@@ -73,7 +73,7 @@ test.describe('@review-overlay @integration Review overlay - deep link', () => {
         const deadline = Date.now() + 25_000;
         let url = location.href;
         let since = Date.now();
-        let target: Element | null = null;
+        let target: Element | null;
         for (;;) {
           if (location.href !== url) {
             url = location.href;

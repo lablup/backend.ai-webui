@@ -11,10 +11,10 @@
  * - `shell` null → backend `shlex.split(command)` then exec (argv, no shell).
  *
  * The WebUI therefore stops tokenizing on the write path and sends the user's
- * raw command string in `command` plus a `shell` derived from the UI mode. The
- * deprecated `startCommand: [String!]` token list is only sent to managers that
- * the WebUI gates below 26.8.0 (see `formatShellCommand` /
- * `tokenizeShellCommand`, and the capability comment in `client.ts`).
+ * raw command string in `command` plus a `shell` derived from the UI mode. It
+ * never sends the deprecated `startCommand: [String!]` token list; that list is
+ * only read, to prefill from a revision that has no `command`
+ * (`deriveCommandModeState`).
  */
 import { formatShellCommand } from './parseCliCommand';
 
@@ -122,20 +122,6 @@ export function resolveCommandShell(params: {
   const { execution, shell } = params;
   if (execution === 'exec') return null;
   return shell?.trim() || DEFAULT_MODEL_SERVICE_SHELL;
-}
-
-/**
- * Whether a runtime variant reads the vfolder config files (i.e. is a
- * "custom" variant that exposes Service Configuration/command/port fields).
- * `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
- * undefined, so this falls back to the legacy `name === 'custom'` heuristic
- * — NEVER `?? false`, which would hide those fields for legacy managers
- * running a custom variant.
- */
-export function resolvesReadsVfolderConfigFiles(
-  variant?: { name?: string; readsVfolderConfigFiles?: boolean | null } | null,
-): boolean {
-  return variant?.readsVfolderConfigFiles ?? variant?.name === 'custom';
 }
 
 /**

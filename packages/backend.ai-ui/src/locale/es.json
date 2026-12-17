@@ -1435,7 +1435,6 @@
     "Rank": "Rango",
     "RankTooltip": "Orden de visualización entre parámetros del mismo runtime. Los valores más bajos aparecen primero.",
     "Required": "Obligatorio",
-    "RuntimeVariantId": "ID de Runtime",
     "RuntimeVariantWithID": "Runtime (ID)",
     "UIType": "Tipo de UI",
     "UITypeCheckbox": "Casilla de Verificación",

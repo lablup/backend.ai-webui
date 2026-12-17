@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0ccc0dffb17f55c452d01e42d5186afa>>
+ * @generated SignedSource<<4d7952796678198ee95c26ec4f2c582d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -322,12 +322,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1e5b95fb63ed14aaccf9413cfbe95766",
+    "cacheID": "9a246e5cce8fb4a7575b46e8a4b63211",
     "id": null,
     "metadata": {},
     "name": "FailedLoginsPanelQuery",
     "operationKind": "query",
-    "text": "query FailedLoginsPanelQuery(\n  $failed: LoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistoryV2(filter: $failed, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        user {\n          basicInfo {\n            email\n          }\n          id\n        }\n        ...BAILoginHistoryTableFragment\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp @since(version: \"26.9.0\")\n  failReason\n  createdAt\n}\n"
+    "text": "query FailedLoginsPanelQuery(\n  $failed: LoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistoryV2(filter: $failed, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        user {\n          basicInfo {\n            email\n          }\n          id\n        }\n        ...BAILoginHistoryTableFragment\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp\n  failReason\n  createdAt\n}\n"
   }
 };
 })();

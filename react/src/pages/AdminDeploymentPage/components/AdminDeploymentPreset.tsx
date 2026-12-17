@@ -11,7 +11,7 @@ import type {
 import { App } from '../../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../../hooks';
+import { useWebUINavigate } from '../../../hooks';
 import AdminDeploymentPresetTable, {
   type DeploymentPresetNodeInList,
 } from './AdminDeploymentPresetTable';
@@ -84,7 +84,6 @@ const AdminDeploymentPreset = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
   const webuiNavigate = useWebUINavigate();
 
   const [deletingPreset, setDeletingPreset] =
@@ -140,15 +139,11 @@ const AdminDeploymentPreset = ({
     webuiNavigate(buildPath('admin', 'deployments/deployment-presets/new'));
   };
 
-  // AND/OR/NOT on DeploymentRevisionPresetFilter arrived in 26.7.0.
-  const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('26.7.0');
-
   return (
     <BAIFlex direction="column" align="stretch" gap={'sm'}>
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
           <BAIGraphQLPropertyFilter<DeploymentRevisionPresetFilter>
-            maxConditions={supportsSubFilter ? undefined : 1}
             filterProperties={[
               {
                 key: 'name',

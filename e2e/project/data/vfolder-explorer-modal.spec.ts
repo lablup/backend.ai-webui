@@ -265,7 +265,7 @@ test.describe(
         //    fallback images query resolves an image, so allow it time to settle.
         const fileBrowserButton = await modal.getFileBrowserButton();
 
-        let fellBackToInstalledImage = false;
+        let fellBackToInstalledImage: boolean;
         try {
           await expect(fileBrowserButton).toBeEnabled({ timeout: 20000 });
           fellBackToInstalledImage = true;

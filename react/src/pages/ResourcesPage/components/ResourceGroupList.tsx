@@ -87,9 +87,6 @@ const ResourceGroupList: React.FC = () => {
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const baiClient = useSuspendedBackendaiClient();
-  // AND/OR/NOT sub-filters need manager 26.7.0; older ones reject them, so
-  // restrict to a single condition.
-  const supportsSubFilter = baiClient.isManagerVersionCompatibleWith('26.7.0');
   const [activeType, setActiveType] = useState<'active' | 'inactive'>('active');
   const [
     openCreateModal,
@@ -463,7 +460,6 @@ const ResourceGroupList: React.FC = () => {
             />
           </BAISegmentedControl>
           <BAIGraphQLPropertyFilter<ResourceGroupFilter>
-            singleCondition={!supportsSubFilter}
             filterProperties={[
               {
                 key: 'name',

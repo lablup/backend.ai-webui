@@ -2,7 +2,6 @@
 // scenarios: 10 (Agent Stats Widget), 11 (Recently Created Sessions Widget), and the
 // admin dashboard entry. Split from e2e/project/dashboard/dashboard.spec.ts.
 import { WIDGET_TIMEOUT, waitForGraphQL } from '../../utils/dashboard-util';
-import { skipUnlessManagerVersion } from '../../utils/feature-gate-util';
 import {
   loginAsAdmin,
   navigateTo,
@@ -287,11 +286,6 @@ test.describe(
         test.beforeEach(async ({ page, request }) => {
           await loginAsAdmin(page, request);
           await navigateTo(page, 'admin/dashboard');
-          await skipUnlessManagerVersion(
-            page,
-            '26.9.0',
-            'The card lists projects through scopedProjectsV2, manager >= 26.9.0',
-          );
         });
 
         test.afterEach(async ({ page }) => {

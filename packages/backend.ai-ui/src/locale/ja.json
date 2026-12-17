@@ -1435,7 +1435,6 @@
     "Rank": "ランク",
     "RankTooltip": "同じランタイムのパラメータ間の表示順序です。値が小さいほど先に表示されます。",
     "Required": "必須",
-    "RuntimeVariantId": "ランタイムバリアント ID",
     "RuntimeVariantWithID": "ランタイムバリアント (ID)",
     "UIType": "UIタイプ",
     "UITypeCheckbox": "チェックボックス",

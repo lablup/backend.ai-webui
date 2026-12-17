@@ -25,7 +25,10 @@
 import { backendaiOptions } from '../global-stores';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import TabCount from '../lib/TabCounter';
-import { INTENTIONAL_LOGOUT_FLAG } from './useLogout';
+import {
+  INTENTIONAL_LOGOUT_FLAG,
+  SERVER_LOGOUT_FAILED_FLAG,
+} from './useLogout';
 import {
   autoLogoutState,
   configLoadedState,
@@ -34,6 +37,7 @@ import {
 } from './useWebUIConfig';
 import { useAtomValue } from 'jotai';
 import { useEffect, useEffectEvent, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Detect whether the current page load is a browser reload.
@@ -95,9 +99,10 @@ interface UseLoginOrchestrationOptions {
   /**
    * Called to check if a session login exists on the server.
    * Equivalent to the old loginPanel.check_login(). Resolves to
-   * `'unreachable'` when the manager could not be reached to tell.
+   * `'unreachable'` when the manager could not be reached to tell, and to
+   * `'unsupported'` when the caller already showed the notice of ADR 0052.
    */
-  onCheckLogin: () => Promise<boolean | 'unreachable'>;
+  onCheckLogin: () => Promise<boolean | 'unreachable' | 'unsupported'>;
 
   /**
    * Called when `onCheckLogin` could not reach the manager; `retry` runs the
@@ -146,6 +151,7 @@ export function useLoginOrchestration({
   connectionMode,
 }: UseLoginOrchestrationOptions): void {
   'use memo';
+  const { t } = useTranslation();
   const isConfigLoaded = useAtomValue(configLoadedState);
   const autoLogout = useAtomValue(autoLogoutState);
 
@@ -188,6 +194,9 @@ export function useLoginOrchestration({
     const wasIntentionalLogout =
       sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG) === '1';
     sessionStorage.removeItem(INTENTIONAL_LOGOUT_FLAG);
+    const serverLogoutFailed =
+      sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG) === '1';
+    sessionStorage.removeItem(SERVER_LOGOUT_FAILED_FLAG);
 
     // Edu-applauncher and applauncher pages are handled by React Router
     // routes that perform their own login flow.
@@ -198,6 +207,17 @@ export function useLoginOrchestration({
 
     if (wasIntentionalLogout) {
       onOpen();
+      if (serverLogoutFailed) {
+        document.dispatchEvent(
+          new CustomEvent('add-bai-notification', {
+            detail: {
+              open: true,
+              type: 'warning',
+              message: t('webui.ServerLogoutFailed'),
+            },
+          }),
+        );
+      }
       return;
     }
 
@@ -230,6 +250,7 @@ export function useLoginOrchestration({
             onServerUnreachable(checkAndDecide);
             return;
           }
+          if (isLoggedIn === 'unsupported') return;
           const currentTime = Date.now() / 1000;
           const lastCloseTime = backendaiOptions.get(
             'last_window_close_time',

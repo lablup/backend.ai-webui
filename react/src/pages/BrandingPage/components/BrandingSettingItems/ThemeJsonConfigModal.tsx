@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../../app-shim';
-import BAICodeEditor from '../../../../components/BAICodeEditor';
 import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { BAIFormItem, Form, type FormInstance } from '../../../../form-engine';
 import {
@@ -26,6 +25,7 @@ import {
   BAIModal,
   BAIModalProps,
   useBAILogger,
+  BAICodeEditor,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';

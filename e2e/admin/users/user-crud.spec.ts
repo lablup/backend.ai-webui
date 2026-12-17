@@ -421,23 +421,6 @@ test.describe.serial(
   },
 );
 
-/** `26.9.0a4` → comparable tuple; a release sorts after its rc/b/a builds. */
-function parseManagerVersion(version: string): Array<number> {
-  const m = version.match(/^v?(\d+)\.(\d+)\.(\d+)(?:(a|b|rc)(\d+))?/);
-  if (!m) return [0, 0, 0, 0, 0];
-  const stage = { a: 0, b: 1, rc: 2 }[m[4] ?? ''] ?? 3;
-  return [+m[1], +m[2], +m[3], stage, +(m[5] ?? 0)];
-}
-
-function isVersionAtLeast(version: string, floor: string): boolean {
-  const a = parseManagerVersion(version);
-  const b = parseManagerVersion(floor);
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return true;
-}
-
 type UserListOperation = { errors?: unknown; count?: number | null };
 
 /** Records every `AdminUserManagementQuery` response the page receives. */
@@ -514,13 +497,6 @@ test.describe(
 
     test.beforeEach(async () => {
       api = await createAdminApiContext();
-      // Gate before any setup: scopedUsersV2 needs 26.9.0a4.
-      const info = await (await api.get('/func/')).json().catch(() => ({}));
-      test.skip(
-        !isVersionAtLeast(String(info?.manager ?? ''), '26.9.0a4'),
-        'scopedUsersV2 needs a Backend.AI manager >= 26.9.0a4 (#10302)',
-      );
-
       // An inactive row, the only kind that offers Permanently Delete.
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-superadmin-inactive-${runId}@lablup.com`;
@@ -836,13 +812,6 @@ test.describe(
       request,
     }) => {
       api = await createAdminApiContext();
-      // Gate before any setup: UserV2Filter.labels needs 26.10.0a5.
-      const info = await (await api.get('/func/')).json().catch(() => ({}));
-      test.skip(
-        !isVersionAtLeast(String(info?.manager ?? ''), '26.10.0a5'),
-        'Filtering users by label needs a Backend.AI manager >= 26.10.0a5 (#10691)',
-      );
-
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-label-user-${runId}@lablup.com`;
       const label = { key: 'e2e-label', value: runId };
@@ -974,13 +943,6 @@ test.describe(
 
     test.beforeEach(async ({ page, request }) => {
       api = await createAdminApiContext();
-      // Gate before any setup: the Users tab reads scopedUsersV2 (26.9.0a4).
-      const info = await (await api.get('/func/')).json().catch(() => ({}));
-      test.skip(
-        !isVersionAtLeast(String(info?.manager ?? ''), '26.9.0a4'),
-        'scopedUsersV2 needs a Backend.AI manager >= 26.9.0a4 (#10302)',
-      );
-
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-act-as-${runId}@lablup.com`;
       // Set before the create call so a partial failure is still purged.

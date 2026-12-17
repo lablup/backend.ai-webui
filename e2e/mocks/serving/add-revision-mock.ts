@@ -51,26 +51,18 @@ export const MOCK_MANUAL_IMAGE_REFERENCE =
 // Runtime-variant nodes
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Build a `RuntimeVariant` node. `readsVfolderConfigFiles` is included by
- * default; pass `omitReadsFlag` to simulate an @since(26.8.0)-stripped response
- * from an older manager (the field is absent from the payload entirely).
- */
+/** Build a `RuntimeVariant` node. */
 export function buildRuntimeVariantNode(
   name: string,
   readsVfolderConfigFiles: boolean,
-  omitReadsFlag = false,
 ): Record<string, unknown> {
-  const node: Record<string, unknown> = {
+  return {
     __typename: 'RuntimeVariant',
     id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
     entityId: MOCK_RUNTIME_VARIANT_UUID,
     name,
+    readsVfolderConfigFiles,
   };
-  if (!omitReadsFlag) {
-    node.readsVfolderConfigFiles = readsVfolderConfigFiles;
-  }
-  return node;
 }
 
 /**
@@ -79,15 +71,10 @@ export function buildRuntimeVariantNode(
  * Runtime select offers exactly one deterministic option.
  *
  * @param name    variant display name (e.g. 'custom', 'vllm')
- * @param reads   value of `readsVfolderConfigFiles` when present
- * @param omitReadsFlag  when true, omit the flag entirely (old-manager sim)
+ * @param reads   value of `readsVfolderConfigFiles`
  */
-export function runtimeVariantSelectMocks(
-  name: string,
-  reads: boolean,
-  omitReadsFlag = false,
-) {
-  const node = buildRuntimeVariantNode(name, reads, omitReadsFlag);
+export function runtimeVariantSelectMocks(name: string, reads: boolean) {
+  const node = buildRuntimeVariantNode(name, reads);
   return {
     BAIRuntimeVariantSelectPaginatedQuery: () => ({
       runtimeVariants: { count: 1, edges: [{ node }] },

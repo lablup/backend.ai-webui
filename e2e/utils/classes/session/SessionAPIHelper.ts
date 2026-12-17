@@ -117,6 +117,7 @@ export class SessionAPIHelper {
         } catch (err: any) {
           throw new Error(
             `createIfNotExists failed: ${err?.message || JSON.stringify(err)}`,
+            { cause: err },
           );
         }
       },

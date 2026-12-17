@@ -12,8 +12,7 @@ import {
   DEFAULT_SESSION_GRID_VIEW,
   type SessionGridViewParams,
 } from '../../helper/sessionResourceGridData';
-import { getSessionV2StatusBuckets } from '../../helper/sessionStatusBuckets';
-import { useSuspendedBackendaiClient } from '../../hooks';
+import { SESSION_V2_STATUS_BUCKETS } from '../../helper/sessionStatusBuckets';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
 import SessionDetailDrawer from '../SessionDetailDrawer';
@@ -106,10 +105,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
-  const baiClient = useSuspendedBackendaiClient();
-  const statusBuckets = getSessionV2StatusBuckets(
-    baiClient.isManagerVersionCompatibleWith('26.8.0'),
-  );
+  const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.AgentSessions',

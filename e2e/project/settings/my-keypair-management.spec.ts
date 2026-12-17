@@ -918,7 +918,6 @@ test.describe(
       await openKeypairModal(page);
 
       const modal = page.getByRole('dialog', { name: 'My Keypair Management' });
-      let deleteTargetKey = '';
 
       // Issue and deactivate a keypair to ensure we have one to delete
       await modal.getByRole('button', { name: 'Issue New Keypair' }).click();
@@ -929,7 +928,7 @@ test.describe(
       const accessKeyText = await credDialog
         .getByText(/^AKIA[A-Z0-9]+$/)
         .textContent();
-      deleteTargetKey = accessKeyText?.trim() ?? '';
+      const deleteTargetKey = accessKeyText?.trim() ?? '';
       await credDialog.getByRole('button', { name: 'Close' }).click();
       await expect(credDialog).toBeHidden();
 

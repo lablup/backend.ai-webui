@@ -3,13 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import {
   BAIFlex,
   BAIIconWithTooltip,
   BAISelect,
   BAISelectProps,
+  useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Info, ShieldUser } from 'lucide-react';
@@ -54,7 +54,12 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
   'use memo';
   const { t } = useTranslation();
 
-  const [value, setValue] = useControllableState_deprecated(selectProps);
+  // An undefined `value` leaves the select uncontrolled.
+  const [value, setValue] = useControllableValue(
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
+  );
   const { projectAdminIds } = useCurrentUserProjectRoles();
   // Shared accessible-project source (FR-3388): the same hook backs
   // `useUrlProjectValidity`, so the selector and URL validation cannot

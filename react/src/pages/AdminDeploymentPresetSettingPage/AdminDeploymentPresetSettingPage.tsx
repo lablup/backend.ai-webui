@@ -14,11 +14,9 @@ import { Form } from '../../form-engine';
 import {
   preStartActionsToInput,
   resolveCommandShell,
-  resolvesReadsVfolderConfigFiles,
 } from '../../helper/modelServiceCommand';
-import { tokenizeShellCommand } from '../../helper/parseCliCommand';
 import { buildPath } from '../../helper/pathBuilder';
-import { useSuspendedBackendaiClient, useWebUINavigate } from '../../hooks';
+import { useWebUINavigate } from '../../hooks';
 import type { RuntimeVariantPresetValueEntry } from '../../hooks/useRuntimeParameterSchema';
 import AdminDeploymentPresetSettingPageContent, {
   type AdminDeploymentPresetFormValue,
@@ -44,19 +42,10 @@ import { useParams } from 'react-router-dom';
 
 const buildModelDefinitionInput = (
   value: ModelDefinitionFormValue | undefined,
-  // The single-string `command` + `shell` fields exist since 26.7.0; the WebUI
-  // gates them at 26.8.0 (see `client.ts`).
-  // older managers only understand the deprecated `startCommand` token list.
-  supportsCommandShell: boolean,
   // Whether the selected runtime variant reads vfolder config files (custom).
   // When false, command/port fields are hidden in the UI, so any stale values
   // in the form store must be excluded from the mutation.
   readsVfolderConfigFiles: boolean,
-  // BA-7210 / FR-3481 (26.9.0+): when true, an omitted name/modelPath/port
-  // is sent as `null` so the server inherits it from the runtime variant
-  // baseline / model mount destination at revision resolution, instead of
-  // the WebUI coercing a fallback value itself.
-  supportsNullableModelDefinition: boolean,
 ) => {
   if (!value?.models?.length) return null;
 
@@ -81,15 +70,6 @@ const buildModelDefinitionInput = (
   // Neither the model definition switch nor any service fields are set → null.
   if (!value.enabled && !hasServiceData) return null;
 
-  // Legacy managers (`PresetModelConfigInput.name`/`modelPath` are
-  // `String!`, min_length=1 server-side, prior to BA-7210) cannot accept a
-  // model entry without a real, non-empty name + modelPath — sending ''
-  // fails backend validation. So the "service-only" submission above (Model
-  // Definition switch off, but Service Configuration has data) is only
-  // possible on managers that support inheriting name/modelPath (26.9.0+);
-  // on older managers, there is no valid payload to send in that state.
-  if (!supportsNullableModelDefinition && !value.enabled) return null;
-
   return {
     models: value.models.flatMap((m) => {
       const service = m.service;
@@ -100,44 +80,27 @@ const buildModelDefinitionInput = (
       // When the model definition switch is off, only send service fields
       // (no name/modelPath/metadata — those belong to the gated section).
       const modelEnabled = !!value.enabled;
-      // BA-7210 (26.9.0+): an omitted name/modelPath/port is sent as `null`
-      // so the server inherits it from the runtime variant baseline / model
-      // mount destination at revision resolution. Older managers require
-      // non-null values, so they keep the previous fallbacks ('' / 8000).
-      const nullableStringField = (value: string | undefined) =>
-        supportsNullableModelDefinition ? value || null : (value ?? '');
-      const portFallback = supportsNullableModelDefinition ? null : 8000;
+      // BA-7210: an omitted name/modelPath/port is sent as `null` so the server
+      // inherits it from the runtime variant baseline / model mount destination.
       return [
         {
-          name: nullableStringField(modelEnabled ? m.name : undefined),
-          modelPath: nullableStringField(
-            modelEnabled ? m.modelPath : undefined,
-          ),
+          name: modelEnabled ? m.name || null : null,
+          modelPath: modelEnabled ? m.modelPath || null : null,
           service: {
-            port: hasCommandData
-              ? (service.port ?? portFallback)
-              : portFallback,
-            // Start Command (FR-3205): when enabled (26.8.0+ by client policy)
-            // send the raw command string in `command` plus a `shell` derived
-            // from the Execution/Shell controls. On older managers fall back
-            // to the deprecated tokenized `startCommand`. When the variant
-            // does not read config files, omit command/shell entirely.
+            port: hasCommandData ? (service.port ?? null) : null,
+            // Start Command (FR-3205): the raw command string in `command` plus
+            // a `shell` derived from the Execution/Shell controls. When the
+            // variant does not read config files, omit command/shell entirely.
             ...(hasCommandData
-              ? supportsCommandShell
-                ? {
-                    command: service.startCommand || null,
-                    shell: service.startCommand
-                      ? resolveCommandShell({
-                          execution: service.execution ?? 'shell',
-                          shell: service.shell,
-                        })
-                      : undefined,
-                  }
-                : {
-                    startCommand: tokenizeShellCommand(
-                      service.startCommand ?? '',
-                    ),
-                  }
+              ? {
+                  command: service.startCommand || null,
+                  shell: service.startCommand
+                    ? resolveCommandShell({
+                        execution: service.execution ?? 'shell',
+                        shell: service.shell,
+                      })
+                    : undefined,
+                }
               : {}),
             preStartActions: preStartActionsToInput(service.preStartActions),
             healthCheck: (() => {
@@ -202,15 +165,6 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
   const webuiNavigate = useWebUINavigate();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
-  // Single-string `command` + `shell` (FR-3205); older managers only
-  // understand the deprecated `startCommand` token list.
-  const supportsCommandShell =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
-  // BA-7210 / FR-3481: newer managers resolve an omitted name/modelPath/port,
-  // so submit sends null; older managers keep the fallback values.
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -291,7 +245,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               node {
                 entityId
                 name
-                readsVfolderConfigFiles @since(version: "26.8.0")
+                readsVfolderConfigFiles
               }
             }
           }
@@ -337,7 +291,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           runtimeVariant(id: $id) @skip(if: $skip) {
             entityId
             name
-            readsVfolderConfigFiles @since(version: "26.8.0")
+            readsVfolderConfigFiles
           }
         }
       `,
@@ -472,7 +426,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
     const selectedVariant = runtimeVariantList.find(
       (rt) => rt.entityId === values.runtimeVariantId,
     );
-    const reads = resolvesReadsVfolderConfigFiles(selectedVariant);
+    const reads = selectedVariant?.readsVfolderConfigFiles ?? false;
 
     setIsSubmitting(true);
     try {
@@ -512,9 +466,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
             resourceOpts: values.resourceOpts ?? [],
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
-              supportsCommandShell,
               !!reads,
-              supportsNullableModelDefinition,
             ),
             openToPublic: values.openToPublic ?? null,
             replicaCount: values.replicaCount ?? null,
@@ -557,9 +509,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
               : null,
             modelDefinition: buildModelDefinitionInput(
               values.modelDefinition,
-              supportsCommandShell,
               !!reads,
-              supportsNullableModelDefinition,
             ),
             openToPublic: values.openToPublic ?? null,
             replicaCount: values.replicaCount!,

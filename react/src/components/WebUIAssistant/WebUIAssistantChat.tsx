@@ -489,7 +489,7 @@ const WebUIAssistantChat: React.FC<WebUIAssistantChatProps> = ({
         abortSignal,
       });
     } catch (e) {
-      throw new Error(getAIErrorMessage(e));
+      throw new Error(getAIErrorMessage(e), { cause: e });
     }
     const { reply, actions, isQuestion } = parseDashboardChatReply(
       answer,

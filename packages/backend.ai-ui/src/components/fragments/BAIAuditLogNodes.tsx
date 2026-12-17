@@ -17,7 +17,6 @@ import {
   BAITable,
   BAITableProps,
 } from '../Table';
-import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
@@ -84,9 +83,6 @@ const BAIAuditLogNodes = ({
   'use memo';
   const { t } = useBAIi18n();
   const actionLabel = useAuditLogActionLabel();
-  const baiClient = useConnectedBAIClient();
-  const isClientIpSupported =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   const auditLogs = useFragment<BAIAuditLogNodesFragment$key>(
     graphql`
@@ -103,7 +99,7 @@ const BAIAuditLogNodes = ({
         entityType
         targetEntityId
         triggeredBy
-        clientIp @since(version: "26.9.0")
+        clientIp
         user {
           id
           entityId
@@ -215,14 +211,12 @@ const BAIAuditLogNodes = ({
           );
         },
       },
-      isClientIpSupported
-        ? {
-            key: 'clientIp',
-            title: t('comp:BAIAuditLogNodes.ClientIp'),
-            dataIndex: 'clientIp',
-            render: (__, record) => record.clientIp || '-',
-          }
-        : undefined,
+      {
+        key: 'clientIp',
+        title: t('comp:BAIAuditLogNodes.ClientIp'),
+        dataIndex: 'clientIp',
+        render: (__, record) => record.clientIp || '-',
+      },
       {
         key: 'entityType',
         title: t('comp:BAIAuditLogNodes.EntityType'),

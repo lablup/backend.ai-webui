@@ -4,7 +4,6 @@
  */
 import { Form, type FormInstance } from '../../form-engine';
 import { COMMAND_SHELL_OPTIONS } from '../../helper/modelServiceCommand';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import '../collapsible-section.css';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -29,8 +28,8 @@ export interface ServiceConfigurationFormItemsProps {
   /**
    * BA-7210 / FR-3481: appended below the base Port tooltip text when the
    * caller's manager supports inheriting an omitted port from the runtime
-   * variant baseline. Only the preset page passes this (gated on manager
-   * 26.9.0); the revision modal never inherits a port.
+   * variant baseline. Only the preset page passes this; the revision modal
+   * never inherits a port.
    */
   portTooltipExtra?: string;
 }
@@ -58,9 +57,6 @@ const ServiceConfigurationFormItems: React.FC<
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const baiClient = useSuspendedBackendaiClient();
-  const supportsCommandShell =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
 
   return (
     // PILOT-DECISION: antd `Collapse` (single bordered panel, size="small",
@@ -75,114 +71,99 @@ const ServiceConfigurationFormItems: React.FC<
       defaultIsOpen
       trigger={t('modelService.ServiceConfiguration')}
     >
-      {/* Execution/Shell controls need the 26.8.0 command/shell API;
-          on older managers only the plain command input below is
-          shown. */}
-      {supportsCommandShell && (
-        // The Collapsible supplies no gap between its trigger and content;
-        // give the first row one explicitly.
-        <BAIFlex
-          gap="sm"
-          align="start"
-          style={{ marginTop: token('--spacing-3') }}
+      {/* The Collapsible supplies no gap between its trigger and content;
+          give the first row one explicitly. */}
+      <BAIFlex
+        gap="sm"
+        align="start"
+        style={{ marginTop: token('--spacing-3') }}
+      >
+        <Form.Item
+          name={[...namePrefix, 'execution']}
+          label={t('modelService.Execution')}
+          tooltip={{
+            // pre-line so the `\n` between the Shell and Exec
+            // descriptions renders as a line break.
+            title: (
+              <span style={{ whiteSpace: 'pre-line' }}>
+                {t('modelService.ExecutionTooltip')}
+              </span>
+            ),
+          }}
+          required
+          rules={[{ required: true }]}
         >
-          <Form.Item
-            name={[...namePrefix, 'execution']}
-            label={t('modelService.Execution')}
-            tooltip={{
-              // pre-line so the `\n` between the Shell and Exec
-              // descriptions renders as a line break.
-              title: (
-                <span style={{ whiteSpace: 'pre-line' }}>
-                  {t('modelService.ExecutionTooltip')}
-                </span>
-              ),
-            }}
-            required
-            rules={[{ required: true }]}
+          <BAIRadioList
+            aria-label={t('modelService.Execution')}
+            orientation="horizontal"
           >
-            <BAIRadioList
-              aria-label={t('modelService.Execution')}
-              orientation="horizontal"
-            >
-              <BAIRadioListItem
-                value="shell"
-                label={t('modelService.ExecutionShell')}
-              />
-              <BAIRadioListItem
-                value="exec"
-                label={t('modelService.ExecutionExec')}
-              />
-            </BAIRadioList>
-          </Form.Item>
-          <Form.Item dependencies={[[...namePrefix, 'execution']]} noStyle>
-            {({ getFieldValue: getExec }: FormInstance) =>
-              // Exec = no shell → hide the Shell field entirely
-              // (submitted `shell` is null).
-              getExec([...namePrefix, 'execution']) === 'exec' ? null : (
-                <Form.Item
-                  name={[...namePrefix, 'shell']}
-                  label={t('modelService.Shell')}
-                  tooltip={t('modelService.ShellTooltip')}
-                  style={{ flex: 1 }}
-                  required
-                  rules={[{ required: true, whitespace: true }]}
-                >
-                  {/* PILOT-DECISION: antd `AutoComplete` →
-                      `TextInput` (free-text AutoComplete
-                      does NOT map to `Typeahead`, which commits
-                      `T | null` and cannot keep a typed string). The
-                      suggestion dropdown is dropped; the known shells
-                      are surfaced in the placeholder instead.
-                      `allowClear` → `hasClear`. */}
-                  <BAITextInput
-                    aria-label={t('modelService.Shell')}
-                    placeholder={COMMAND_SHELL_OPTIONS.map((o) => o.value).join(
-                      ', ',
-                    )}
-                    hasClear
-                  />
-                </Form.Item>
-              )
-            }
-          </Form.Item>
-        </BAIFlex>
-      )}
+            <BAIRadioListItem
+              value="shell"
+              label={t('modelService.ExecutionShell')}
+            />
+            <BAIRadioListItem
+              value="exec"
+              label={t('modelService.ExecutionExec')}
+            />
+          </BAIRadioList>
+        </Form.Item>
+        <Form.Item dependencies={[[...namePrefix, 'execution']]} noStyle>
+          {({ getFieldValue: getExec }: FormInstance) =>
+            // Exec = no shell → hide the Shell field entirely
+            // (submitted `shell` is null).
+            getExec([...namePrefix, 'execution']) === 'exec' ? null : (
+              <Form.Item
+                name={[...namePrefix, 'shell']}
+                label={t('modelService.Shell')}
+                tooltip={t('modelService.ShellTooltip')}
+                style={{ flex: 1 }}
+                required
+                rules={[{ required: true, whitespace: true }]}
+              >
+                {/* PILOT-DECISION: antd `AutoComplete` →
+                    `TextInput` (free-text AutoComplete
+                    does NOT map to `Typeahead`, which commits
+                    `T | null` and cannot keep a typed string). The
+                    suggestion dropdown is dropped; the known shells
+                    are surfaced in the placeholder instead.
+                    `allowClear` → `hasClear`. */}
+                <BAITextInput
+                  aria-label={t('modelService.Shell')}
+                  placeholder={COMMAND_SHELL_OPTIONS.map((o) => o.value).join(
+                    ', ',
+                  )}
+                  hasClear
+                />
+              </Form.Item>
+            )
+          }
+        </Form.Item>
+      </BAIFlex>
       {/* Command input: multi-line textarea in Shell mode (backend
           runs `shell -c command`, so operators work); single-line
           input in Exec mode (shell is null → command run directly as
-          argv, so operators do NOT work). Legacy (<26.8.0) managers
-          get a plain single-line input that is tokenized on submit. */}
+          argv, so operators do NOT work). */}
       <Form.Item dependencies={[[...namePrefix, 'execution']]} noStyle>
         {({ getFieldValue: getMode }: FormInstance) => {
-          const isExec =
-            supportsCommandShell &&
-            getMode([...namePrefix, 'execution']) === 'exec';
+          const isExec = getMode([...namePrefix, 'execution']) === 'exec';
           // Exec splits the input into an argv vector, so label it
           // "Command (argv)" to distinguish it from a shell command.
           const commandLabel = isExec
             ? t('modelService.CommandArgvLabel')
-            : supportsCommandShell
-              ? t('modelService.Command')
-              : t('modelService.StartCommand');
+            : t('modelService.Command');
           return (
             <Form.Item
               name={[...namePrefix, 'startCommand']}
               label={commandLabel}
               tooltip={t('modelService.StartCommandTooltip')}
-              // The hint states how the command will be run.
-              // Managers without the command/shell path still
-              // receive a tokenized `startCommand`, so they keep the
-              // original shell-syntax hint (FR-3166). Single-quoted JSON
-              // survives all three paths (bash -c, shlex.split, tokenizer).
+              // The hint states how the command will be run. Single-quoted
+              // JSON survives both paths (bash -c, shlex.split).
               extra={
                 <BAIFlex direction="column" align="start">
                   <span>
-                    {!supportsCommandShell
-                      ? t('modelService.StartCommandHelperShell')
-                      : isExec
-                        ? t('modelService.CommandExecHelper')
-                        : t('modelService.CommandShellHelper')}
+                    {isExec
+                      ? t('modelService.CommandExecHelper')
+                      : t('modelService.CommandShellHelper')}
                   </span>
                   <span>{t('modelService.CommandJsonArgumentHelper')}</span>
                 </BAIFlex>
@@ -194,14 +175,7 @@ const ServiceConfigurationFormItems: React.FC<
               // only guard against whitespace-only input.
               rules={[{ whitespace: true }]}
             >
-              {!supportsCommandShell ? (
-                // Legacy (<26.8.0): plain single-line input,
-                // tokenized on submit.
-                <BAITextInput
-                  aria-label={commandLabel}
-                  placeholder={placeholders?.command}
-                />
-              ) : isExec ? (
+              {isExec ? (
                 // Exec: argv example, no shell operators.
                 <BAITextInput
                   aria-label={commandLabel}

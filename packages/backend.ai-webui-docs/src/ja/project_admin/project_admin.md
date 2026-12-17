@@ -35,7 +35,7 @@ navTitle: プロジェクト管理者機能
 ![](../images/project_admin_set_admin_action.webp)
 
 :::note
-**プロジェクト管理者を設定**アクションは、**マネージャー26.8.0以降**のスーパー管理者が利用できます。それより古いマネージャーでは表示されず、モデルストアプロジェクトでは無効になります。
+**プロジェクト管理者を設定**アクションはスーパー管理者のみが利用でき、モデルストアプロジェクトでは無効になります。
 :::
 
 このモーダルは以下を提供します:
@@ -61,18 +61,16 @@ navTitle: プロジェクト管理者機能
 プロジェクト管理者ロールを持つプロジェクトを選択すると、サイドバーに **プロジェクト設定** 項目が表示されます。この項目を選択するとサイドバーがプロジェクト管理メニューに切り替わり、そのプロジェクトを管理するための次の項目が表示されます:
 
 - **ダッシュボード** — 現在のプロジェクトの概要
-- **チャット** — [チャットページ](#chat-page)。現在のプロジェクトで稼働中のデプロイメントをすべて選択できます
 - **ユーザー** — 現在のプロジェクトのメンバー
 - **セッション** — 現在のプロジェクトのユーザーが所有するコンピュートセッション
 - **デプロイメント** — 現在のプロジェクトが所有するモデルデプロイメント
+- **チャット** — [チャットページ](#chat-page)。現在のプロジェクトで稼働中のデプロイメントをすべて選択できます
 
 ![=240px](../images/project_admin_sidebar.webp)
-<!-- TODO(screenshot): recapture the project-admin sidebar (/project/:name/admin/users, logged in as a Project Admin) so the new Chat entry is visible. 2026-12-07: the capture backend had no healthy manager all run (webserver /func/health answered 503 "No healthy Manager endpoint is available"), so no login was possible. -->
 
 プロジェクト管理者ページでは、上部のプロジェクトセレクターで選択したプロジェクト配下の項目のみが表示されます。この内容はページ上部のバナーで確認できます。
 
 ![](../images/project_admin_scope_alert.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 <a id="project-admin-dashboard"></a>
 
@@ -91,7 +89,6 @@ navTitle: プロジェクト管理者機能
 **ユーザー** ページには、現在選択されているプロジェクトに所属するすべてのユーザーが表示されます。このページを使用して、プロジェクトのメンバーを一目で確認できます。例えば、プロジェクトのリソースにアクセスできるユーザーを確認したり、非アクティブなアカウントを特定したりできます。
 
 ![](../images/project_admin_users_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
 
@@ -113,7 +110,6 @@ navTitle: プロジェクト管理者機能
 **セッション** ページには、現在選択されているプロジェクトのユーザーが所有するコンピュートセッションが表示されます。このページから、アクティブなワークロードの監視、長時間実行されているセッションの特定、不要になったセッションの終了を行えます。
 
 ![](../images/project_admin_sessions_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
 
@@ -133,7 +129,6 @@ navTitle: プロジェクト管理者機能
 5. 確認ボタンをクリックしてセッションを終了します。
 
 ![=520px](../images/project_admin_terminate_session_modal.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 :::warning
 **強制終了** は、セッションがハングして状態が不当に長時間変化しない場合にのみ使用してください。強制終了はエージェント上の実際のコンテナを削除しないため、その後に手動でのクリーンアップが必要になる場合があります。
@@ -150,14 +145,13 @@ navTitle: プロジェクト管理者機能
 **デプロイメント** ページには、現在選択されているプロジェクトが所有するモデルデプロイメントが表示されます。このページから、推論エンドポイントの管理、デプロイメント設定の編集、使用しなくなったデプロイメントの削除を行えます。
 
 ![](../images/project_admin_deployments_page.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 このページには以下のコントロールが用意されています:
 
-- **実行中 / 終了済み** セグメントコントロール: 現在実行中のデプロイメントと終了したデプロイメントを切り替えます。
-- **プロパティフィルター**: 名前、エンドポイントURL、公開設定で一覧をフィルタリングします。
+- **サービス中 / 一時停止中 / 終了** セグメントコントロール: サービス中のデプロイメント（希望レプリカ数が 1 以上）、一時停止中のデプロイメント（希望レプリカ数が 0）、終了したデプロイメントを切り替えます。デフォルトでは **サービス中** が選択されています。
+- **プロパティフィルター**: **公開** フィルターで一覧を絞り込めます。デプロイメントラベルをサポートするサーバーでは、ラベルキーや値でのフィルタリング、または **ラベル** 列のラベルをクリックした絞り込みもできます。
 
-テーブルにはデプロイメントの名前、リビジョン、ライフサイクル、レプリカ、モデル、所有者、作成日時の各列に加え、必要に応じてドメイン、プロジェクト、リソースグループも表示されます。
+テーブルには、エンドポイントURLと公開の列がデフォルトで表示されます。デプロイメントラベルをサポートするサーバーでは、ラベル列も表示されます。
 
 **リビジョン** 列には、デプロイメントの現在のリビジョンがクリック可能な `#N` リンクとして表示されます。これをクリックすると、現在のリビジョンの詳細を表示するパネルが開きます。
 
@@ -168,10 +162,9 @@ navTitle: プロジェクト管理者機能
 - **デプロイメント名**をクリックすると、プロジェクト管理者スコープ内のデプロイメント詳細ページに移動します。
 - **リビジョン番号**（`#N`）をクリックすると、現在のリビジョンの詳細パネルが開きます。
 - **鉛筆アイコン**をクリックすると、設定モーダルでデプロイメントの構成を編集できます。
-- **ラベルを編集** アクションで、デプロイメントのキーと値のラベルを追加・変更・削除できます。
+- デプロイメントラベルをサポートするサーバーでは、**ラベルを編集** アクションで、デプロイメントのキーと値のラベルを追加・変更・削除できます。
 - **ゴミ箱アイコン**をクリックすると、デプロイメントを削除できます。削除を実行するには、確認モーダルでデプロイメント名を入力する必要があります。
 
 ![](../images/project_admin_deployment_detail.webp)
-<!-- TODO(screenshot): recapture while logged in as a Project Admin; this image still shows the superadmin account. 2026-11-24: the capture run for this image failed against the capture backend (manager 26.10.0a11) and was deferred. -->
 
 デプロイメントのリビジョン、レプリカ、トラフィックルーティングの詳細については、[デプロイ](#model-serving)章を参照してください。

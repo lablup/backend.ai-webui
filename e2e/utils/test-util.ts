@@ -890,6 +890,7 @@ async function retryWithTableRefresh(
         throw new Error(
           'Table refresh button unavailable while polling the vfolder list; ' +
             `last assertion failure: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
         );
       }
     }
