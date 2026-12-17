@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<46f870241765b7f753bf2870bceda41e>>
+ * @generated SignedSource<<4e5d0f9fb768d04b2204791719557a30>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,6 +28,10 @@ export type ImageListRowsFragment$data = ReadonlyArray<{
     readonly totalCount: number;
   };
   readonly isLocal: boolean;
+  readonly labelOverrides: ReadonlyArray<{
+    readonly key: string;
+    readonly value: string | null | undefined;
+  }>;
   readonly labels: ReadonlyArray<{
     readonly key: string;
     readonly value: string;
@@ -52,7 +56,24 @@ export type ImageListRowsFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"ImageListRowsFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "key",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "value",
+    "storageKey": null
+  }
+];
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -165,22 +186,17 @@ const node: ReaderFragment = {
       "kind": "LinkedField",
       "name": "labels",
       "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "key",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "value",
-          "storageKey": null
-        }
-      ],
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ImageLabelOverride",
+      "kind": "LinkedField",
+      "name": "labelOverrides",
+      "plural": true,
+      "selections": (v0/*: any*/),
       "storageKey": null
     },
     {
@@ -293,7 +309,8 @@ const node: ReaderFragment = {
   "type": "Image",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "8f6632a1fa611a2bd025807213712aaa";
+(node as any).hash = "be9cd52267d004faf13b4e4e21d4b79e";
 
 export default node;

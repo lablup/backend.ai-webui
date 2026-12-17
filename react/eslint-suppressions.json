@@ -19,11 +19,6 @@
       "count": 1
     }
   },
-  "src/components/CustomizedImageList.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/components/DashboardPanels/memberCards/DeploymentHealthTable.tsx": {
     "id-denylist": {
       "count": 1
@@ -35,11 +30,6 @@
     }
   },
   "src/components/ManageAppsModal.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/ManageImageResourceLimitModal.tsx": {
     "id-denylist": {
       "count": 1
     }
@@ -110,11 +100,6 @@
     }
   },
   "src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/pages/EnvironmentPage/components/ContainerRegistryList.tsx": {
     "id-denylist": {
       "count": 1
     }

@@ -193,10 +193,10 @@ const MIRRORED = 'mirror.example.com/team-b/python:3.12';
 const queueRegistries = (
   environment: ReturnType<typeof createMockEnvironment>,
   namespaces: Array<NamespaceShape>,
-  /** The server ids related to the domain; omitting it relates every server. */
-  enabledServerIds?: Array<string>,
+  /** The namespace ids related to the domain; omitting it relates every namespace. */
+  enabledNamespaceIds?: Array<string>,
 ) => {
-  const enabled = enabledServerIds ?? namespaces.map((ns) => ns.registryId);
+  const enabled = enabledNamespaceIds ?? namespaces.map((ns) => ns.entityId);
   environment.mock.queueOperationResolver(() => ({
     data: {
       adminContainerRegistryNamespaces: {
@@ -225,10 +225,10 @@ const queueRegistries = (
 
 const renderModal = (
   namespaces: Array<NamespaceShape> = [REGISTRY, NGC_REGISTRY],
-  enabledServerIds?: Array<string>,
+  enabledNamespaceIds?: Array<string>,
 ) => {
   const environment = createMockEnvironment();
-  queueRegistries(environment, namespaces, enabledServerIds);
+  queueRegistries(environment, namespaces, enabledNamespaceIds);
   const onRequestClose = vi.fn();
   const onAdded = vi.fn();
   render(
@@ -346,7 +346,7 @@ describe('ImportImageModal', () => {
     const user = userEvent.setup();
     const { environment } = renderModal(
       [REGISTRY, NGC_REGISTRY],
-      [REGISTRY.registryId],
+      [REGISTRY.entityId],
     );
     await typeReferences(PYTORCH);
 
@@ -361,7 +361,7 @@ describe('ImportImageModal', () => {
     queueRegistries(
       environment,
       [REGISTRY, NGC_REGISTRY],
-      [REGISTRY.registryId, NGC_REGISTRY.registryId],
+      [REGISTRY.entityId, NGC_REGISTRY.entityId],
     );
     await user.click(
       screen.getByRole('button', {
@@ -372,7 +372,7 @@ describe('ImportImageModal', () => {
     expect(mockEnableRequest).toHaveBeenCalledWith({
       input: {
         domainId: 'domain-uuid',
-        containerRegistryId: NGC_REGISTRY.registryId,
+        containerRegistryId: NGC_REGISTRY.entityId,
       },
     });
     await waitFor(() =>
@@ -405,7 +405,7 @@ describe('ImportImageModal', () => {
     const user = userEvent.setup();
     mockScanRequest
       .mockResolvedValueOnce({})
-      .mockRejectedValueOnce({ error_code: 'image_read_not-found' });
+      .mockRejectedValueOnce({ noImage: 'skipped' });
     const { onRequestClose } = renderModal();
     const textArea = await typeReferences(`${PYTHON}\n${PYTORCH}`);
     await waitFor(() =>
@@ -446,6 +446,26 @@ describe('ImportImageModal', () => {
     await waitFor(() =>
       expect(
         screen.getByText('environment.ImportImageScanFailedOnServer'),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it('reads a scan that wrote no image because it could not be read', async () => {
+    const user = userEvent.setup();
+    mockScanRequest.mockRejectedValue({ noImage: 'failed' });
+    renderModal();
+    await typeReferences(PYTHON);
+    await waitFor(() =>
+      expect(
+        screen.getByText(/environment\.ImportImageReady/),
+      ).toBeInTheDocument(),
+    );
+
+    await user.click(importButton());
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('environment.ImageScanReadFailed'),
       ).toBeInTheDocument(),
     );
   });
@@ -520,7 +540,7 @@ describe('ImportImageModal', () => {
       expect(mockEnableRequest).toHaveBeenCalledWith({
         input: {
           domainId: 'domain-uuid',
-          containerRegistryId: MIRROR_REGISTRY.registryId,
+          containerRegistryId: 'namespace-created',
         },
       }),
     );

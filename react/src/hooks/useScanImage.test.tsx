@@ -116,6 +116,98 @@ describe('useScanContainerRegistryNamespace', () => {
     });
   });
 
+  it('rejects a reference scan that wrote no image', async () => {
+    const { environment, scan } = setup();
+    const promise = scan({ namespaceId: 'ns-1', reference: 'python:3.9' });
+    const mutation = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'useScanImageNamespaceMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation as NonNullable<ReturnType<typeof operationNamed>>;
+    });
+    environment.mock.resolve(mutation, {
+      data: {
+        scanContainerRegistryNamespace: {
+          ...scanPayload('SUCCEEDED'),
+          scannedCount: 0,
+          skippedCount: 1,
+        },
+      },
+    });
+
+    await expect(promise).rejects.toMatchObject({ noImage: 'skipped' });
+  });
+
+  it('tells a scan that failed to read the image from one that skipped it', async () => {
+    const { environment, scan } = setup();
+    const promise = scan({ namespaceId: 'ns-1', reference: 'python:3.9' });
+    const mutation = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'useScanImageNamespaceMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation as NonNullable<ReturnType<typeof operationNamed>>;
+    });
+    environment.mock.resolve(mutation, {
+      data: {
+        scanContainerRegistryNamespace: {
+          ...scanPayload('SUCCEEDED', 1),
+          scannedCount: 0,
+        },
+      },
+    });
+
+    await expect(promise).rejects.toMatchObject({ noImage: 'failed' });
+  });
+
+  it('resolves a whole-namespace scan with the failed count', async () => {
+    const { environment, scan } = setup();
+    const promise = scan({ namespaceId: 'ns-1' });
+    const mutation = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'useScanImageNamespaceMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation as NonNullable<ReturnType<typeof operationNamed>>;
+    });
+    environment.mock.resolve(mutation, {
+      data: {
+        scanContainerRegistryNamespace: {
+          ...scanPayload('SUCCEEDED', 2),
+          scannedCount: 0,
+        },
+      },
+    });
+
+    await expect(promise).resolves.toMatchObject({ failedCount: 2 });
+  });
+
+  it('stops polling when the signal fires', async () => {
+    const { environment, scan } = setup();
+    const controller = new AbortController();
+    const promise = scan({ namespaceId: 'ns-1', signal: controller.signal });
+    const mutation = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'useScanImageNamespaceMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation as NonNullable<ReturnType<typeof operationNamed>>;
+    });
+    environment.mock.resolve(mutation, {
+      data: { scanContainerRegistryNamespace: scanPayload('RUNNING') },
+    });
+    await waitFor(() => expect(controller.signal.aborted).toBe(false));
+
+    controller.abort();
+
+    await expect(promise).rejects.toMatchObject({ isAborted: true });
+  });
+
   it('rejects with the error code of a GraphQL error', async () => {
     const { environment, scan } = setup();
     const promise = scan({ namespaceId: 'ns-1' });
@@ -134,15 +226,15 @@ describe('useScanContainerRegistryNamespace', () => {
         data: { scanContainerRegistryNamespace: null },
         errors: [
           {
-            message: 'not found',
-            extensions: { code: 'image_read_not-found' },
+            message: 'forbidden',
+            extensions: { code: 'image_forbidden' },
           },
         ],
       } as never,
     );
 
     await expect(promise).rejects.toMatchObject({
-      error_code: 'image_read_not-found',
+      error_code: 'image_forbidden',
     });
   });
 });

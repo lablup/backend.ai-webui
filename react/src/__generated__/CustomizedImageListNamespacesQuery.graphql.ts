@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<789d2c3ac099a04f5b8ccd440cbabbe3>>
+ * @generated SignedSource<<6b2f1a6771d0c2a94b298647c7a78705>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,6 +19,7 @@ export type CustomizedImageListNamespacesQuery$data = {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
     }>;
+    readonly totalCount: number;
   };
 };
 export type CustomizedImageListNamespacesQuery = {
@@ -64,6 +65,13 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 };
@@ -91,6 +99,7 @@ return {
             "name": "scopedContainerRegistryNamespaces",
             "plural": false,
             "selections": [
+              (v4/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -99,7 +108,7 @@ return {
                 "name": "items",
                 "plural": true,
                 "selections": [
-                  (v4/*: any*/)
+                  (v5/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -135,6 +144,7 @@ return {
             "name": "scopedContainerRegistryNamespaces",
             "plural": false,
             "selections": [
+              (v4/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -143,7 +153,7 @@ return {
                 "name": "items",
                 "plural": true,
                 "selections": [
-                  (v4/*: any*/),
+                  (v5/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -162,16 +172,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1f14076c2d4c7ac164365fdbf430e16a",
+    "cacheID": "00ba07371692ac8139a62b5e224c3e78",
     "id": null,
     "metadata": {},
     "name": "CustomizedImageListNamespacesQuery",
     "operationKind": "query",
-    "text": "query CustomizedImageListNamespacesQuery(\n  $projectIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(scope: {projectIds: $projectIds}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query CustomizedImageListNamespacesQuery(\n  $projectIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(scope: {projectIds: $projectIds}, limit: $limit) @skip(if: $skip) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "38cd7f6d3c9c9f0caa0eb348e01213da";
+(node as any).hash = "0c00d052b5d3c5579e0fa4ce3f98d2b8";
 
 export default node;

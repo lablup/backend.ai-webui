@@ -25,11 +25,11 @@ import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSe
 import {
   useDescribeScanImageError,
   useScanContainerRegistryNamespace,
+  type FinishedScan,
 } from '../../../hooks/useScanImage';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Token } from '@lablup/ui-common/Token';
-import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAITokenRow,
   BAIDeleteConfirmModal,
@@ -165,9 +165,6 @@ const ContainerRegistryList: React.FC<{
                 registryName
                 url
                 type
-                namespaces(limit: 1) {
-                  totalCount
-                }
                 credentials(limit: 1) {
                   items {
                     id
@@ -193,7 +190,7 @@ const ContainerRegistryList: React.FC<{
               ...ContainerRegistryNamespaceModalFragment
             }
           }
-          # Enabled = the domain is related to the server of the namespace.
+          # Enabled = the domain is related to the namespace.
           adminDomainContainerRegistries(
             filter: { domainId: { equals: $domainId } }
             limit: $relationLimit
@@ -219,7 +216,7 @@ const ContainerRegistryList: React.FC<{
       queryOptions,
     );
   const namespaces = adminContainerRegistryNamespaces?.items ?? [];
-  const enabledServerIds = new Set(
+  const enabledNamespaceIds = new Set(
     _.map(adminDomainContainerRegistries.items, 'containerRegistryId'),
   );
 
@@ -312,9 +309,15 @@ const ContainerRegistryList: React.FC<{
         promise: scanNamespace({ namespaceId: record.entityId }),
         onChange: {
           pending: t('registry.RescanImages'),
-          resolved: () => {
+          resolved: (scan: FinishedScan) => {
             page.updateFetchKey();
-            return t('registry.RegistryUpdateFinished');
+            // A namespace scan that ends `SUCCEEDED` can still have skipped
+            // images it failed to read.
+            return scan?.failedCount > 0
+              ? t('environment.ImageScanSomeFailed', {
+                  count: scan.failedCount,
+                })
+              : t('registry.RegistryUpdateFinished');
           },
           rejected: (error) =>
             describeScanError(error, {
@@ -331,76 +334,68 @@ const ContainerRegistryList: React.FC<{
     key: 'enabled',
     title: t('general.Enabled'),
     render: (_value, record) => {
-      const isEnabled = enabledServerIds.has(record.registryId);
+      const isEnabled = enabledNamespaceIds.has(record.entityId);
       const isInFlightRelationMutation =
         isInFlightLinkDomain || isInFlightUnlinkDomain;
       return (
         // antd Switch checked/loading/disabled -> Astryx Switch
         // value/isLoading/isDisabled; `label` is required, hidden here
         // because the column header already names the control (P2).
-        <Tooltip
-          content={t('registry.ServerAppliesToNamespaces', {
-            count: record.registry?.namespaces.totalCount ?? 0,
-          })}
-        >
-          <span>
-            <BAISwitch
-              aria-label={t('general.Enabled')}
-              value={
-                inFlightRowKey === record.id + queryOptions.fetchKey
-                  ? !isEnabled
-                  : isEnabled
-              }
-              disabled={
-                queryOptions.fetchKey !== page.fetchKey ||
-                isInFlightRelationMutation
-              }
-              isLoading={
-                (queryOptions.fetchKey !== page.fetchKey ||
-                  isInFlightRelationMutation) &&
-                inFlightRowKey === record.id + queryOptions.fetchKey
-              }
-              onChange={(isOn) => {
-                setInFlightRowKey(record.id + queryOptions.fetchKey);
-                const onCompleted = (
-                  _res: unknown,
-                  errors: ReadonlyArray<{ message: string }> | null,
-                ) => {
-                  if (errors && errors.length > 0) {
-                    for (const error of errors) {
-                      message.error(error.message);
-                    }
-                  } else {
-                    message.success({
-                      key: 'registry-enabled',
-                      content: isOn
-                        ? t('registry.RegistryTurnedOn')
-                        : t('registry.RegistryTurnedOff'),
-                    });
-                  }
-                  // The refetch also recovers the optimistically-toggled
-                  // switch when the manager returned GraphQL errors.
-                  page.updateFetchKey();
-                };
-                const onError = (error: Error) => {
-                  message.error(getErrorMessage(error));
-                  page.updateFetchKey();
-                };
-                const variables = {
-                  input: {
-                    domainId,
-                    containerRegistryId: record.registryId,
-                  },
-                };
-                if (isOn) {
-                  commitLinkDomain({ variables, onCompleted, onError });
-                } else {
-                  commitUnlinkDomain({ variables, onCompleted, onError });
+        <BAISwitch
+          aria-label={t('general.Enabled')}
+          value={
+            inFlightRowKey === record.id + queryOptions.fetchKey
+              ? !isEnabled
+              : isEnabled
+          }
+          disabled={
+            queryOptions.fetchKey !== page.fetchKey ||
+            isInFlightRelationMutation
+          }
+          isLoading={
+            (queryOptions.fetchKey !== page.fetchKey ||
+              isInFlightRelationMutation) &&
+            inFlightRowKey === record.id + queryOptions.fetchKey
+          }
+          onChange={(isOn) => {
+            setInFlightRowKey(record.id + queryOptions.fetchKey);
+            const onCompleted = (
+              _res: unknown,
+              errors: ReadonlyArray<{ message: string }> | null,
+            ) => {
+              if (errors && errors.length > 0) {
+                for (const error of errors) {
+                  message.error(error.message);
                 }
-              }}
-            />
-          </span>
-        </Tooltip>
+              } else {
+                message.success({
+                  key: 'registry-enabled',
+                  content: isOn
+                    ? t('registry.RegistryTurnedOn')
+                    : t('registry.RegistryTurnedOff'),
+                });
+              }
+              // The refetch also recovers the optimistically-toggled
+              // switch when the manager returned GraphQL errors.
+              page.updateFetchKey();
+            };
+            const onError = (error: Error) => {
+              message.error(getErrorMessage(error));
+              page.updateFetchKey();
+            };
+            const variables = {
+              input: {
+                domainId,
+                containerRegistryId: record.entityId,
+              },
+            };
+            if (isOn) {
+              commitLinkDomain({ variables, onCompleted, onError });
+            } else {
+              commitUnlinkDomain({ variables, onCompleted, onError });
+            }
+          }}
+        />
       );
     },
   };

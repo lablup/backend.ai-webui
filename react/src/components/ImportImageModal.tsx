@@ -152,10 +152,10 @@ const fetchAllRegistries = async (
   domainId: string,
 ): Promise<{
   namespaces: Array<RegistryNamespace>;
-  enabledServerIds: Array<string>;
+  enabledNamespaceIds: Array<string>;
 }> => {
   const namespaces: Array<RegistryNamespace> = [];
-  const enabledServerIds: Array<string> = [];
+  const enabledNamespaceIds: Array<string> = [];
   for (let page = 0; page < REGISTRY_PAGE_LIMIT; page++) {
     const offset = page * REGISTRY_PAGE_SIZE;
     const data: ImportImageModalRegistriesQuery['response'] | undefined =
@@ -166,7 +166,7 @@ const fetchAllRegistries = async (
         { fetchPolicy: 'network-only' },
       ).toPromise();
     namespaces.push(...(data?.adminContainerRegistryNamespaces.items ?? []));
-    enabledServerIds.push(
+    enabledNamespaceIds.push(
       ..._.map(
         data?.adminDomainContainerRegistries.items,
         'containerRegistryId',
@@ -181,7 +181,7 @@ const fetchAllRegistries = async (
       break;
     }
   }
-  return { namespaces, enabledServerIds };
+  return { namespaces, enabledNamespaceIds };
 };
 
 export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
@@ -288,12 +288,12 @@ const ImportImageModalContent: React.FC<{
     registryData.namespaces,
     (node) => !!node.registry?.registryName,
   );
-  const enabledServerIds = new Set(registryData.enabledServerIds);
+  const enabledNamespaceIds = new Set(registryData.enabledNamespaceIds);
   // Images of a registry the domain does not allow register fine but stay out
   // of the domain's image list (manager `ImageAccessCriteria`).
-  const isEnabledInDomain = (registryRow: { registryId?: string | null }) =>
-    registryRow.registryId != null &&
-    enabledServerIds.has(registryRow.registryId);
+  const isEnabledInDomain = (registryRow: { entityId?: string | null }) =>
+    registryRow.entityId != null &&
+    enabledNamespaceIds.has(registryRow.entityId);
 
   const [commitEnableRegistry, isInFlightEnableRegistry] =
     useMutation<ImportImageModalEnableRegistryMutation>(enableRegistryMutation);
@@ -301,8 +301,8 @@ const ImportImageModalContent: React.FC<{
     startRegistryTransition(() => updateRegistryFetchKey());
   // Same write as the Enabled switch on the Registries tab: one relation pair,
   // not a rewrite of the whole list.
-  const enableInDomain = (registryRow: { registryId?: string | null }) => {
-    if (isEnabledInDomain(registryRow) || registryRow.registryId == null) {
+  const enableInDomain = (registryRow: { entityId?: string | null }) => {
+    if (isEnabledInDomain(registryRow) || registryRow.entityId == null) {
       refreshRegistries();
       return;
     }
@@ -310,7 +310,7 @@ const ImportImageModalContent: React.FC<{
       variables: {
         input: {
           domainId,
-          containerRegistryId: registryRow.registryId,
+          containerRegistryId: registryRow.entityId,
         },
       },
       onCompleted: (_res, errors) => {
@@ -384,6 +384,13 @@ const ImportImageModalContent: React.FC<{
   const canSubmit = pendingLines.length > 0 && !hasBlockedLine;
 
   const scanNamespace = useScanContainerRegistryNamespace();
+  // The polling stops when the modal unmounts.
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    return () => controller.abort();
+  }, []);
 
   // Resolves to `null` on success, or to the line's failure message. A
   // transport failure (timeout, 5xx) is described by `describeError` too.
@@ -395,9 +402,11 @@ const ImportImageModalContent: React.FC<{
       await scanNamespace({
         namespaceId: row.entityId,
         reference: `${resolved.imageName}:${resolved.tag}`,
+        signal: abortRef.current?.signal,
       });
       return null;
     } catch (error) {
+      if ((error as ScanError).isAborted) throw error;
       return describeScanError(error as ScanError);
     }
   };
@@ -430,12 +439,15 @@ const ImportImageModalContent: React.FC<{
     return resolved.reason ? reasons[resolved.reason] : null;
   };
 
-  // A tag or repository the registry does not have answers
-  // `image_read_not-found`; a scan that ends `FAILED` or does not end in time
-  // is reported as such.
+  // A scan that ends `SUCCEEDED` with no image written is a tag the registry
+  // does not have (`skipped`) or an image it could not read (`failed`); one
+  // that ends `FAILED` or does not end in time is reported as such.
   const describeScanError = (error: ScanError) => {
-    if (error.error_code === 'image_read_not-found') {
+    if (error.noImage === 'skipped') {
       return t('environment.ImageNotFoundInRegistry');
+    }
+    if (error.noImage === 'failed') {
+      return t('environment.ImageScanReadFailed');
     }
     if (error.scanState === 'FAILED') {
       return t('environment.ImportImageScanFailedOnServer');
@@ -505,6 +517,8 @@ const ImportImageModalContent: React.FC<{
         try {
           failure = await scanImage(resolved);
         } catch (error) {
+          // The modal unmounted: stop without reporting anything.
+          if ((error as ScanError)?.isAborted) return;
           failure = describeError(error);
         }
         if (failure === null) {
@@ -878,8 +892,8 @@ const ImportImageModalContent: React.FC<{
                 });
                 // Enabled here too, or its images would import into a list that
                 // cannot show them; the refresh re-resolves every line it names.
-                if (namespace?.registryId) {
-                  enableInDomain({ registryId: namespace.registryId });
+                if (namespace?.entityId) {
+                  enableInDomain({ entityId: namespace.entityId });
                   return;
                 }
               }

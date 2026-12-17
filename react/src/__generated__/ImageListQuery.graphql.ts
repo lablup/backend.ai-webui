@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b7f46798d1bab94c549f562b0bdb1056>>
+ * @generated SignedSource<<5d37b6f8855222764406c3a8decf74c0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -435,6 +435,16 @@ v17 = [
       {
         "alias": null,
         "args": null,
+        "concreteType": "ImageLabelOverride",
+        "kind": "LinkedField",
+        "name": "labelOverrides",
+        "plural": true,
+        "selections": (v16/*: any*/),
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
         "concreteType": "ImageResourceLimit",
         "kind": "LinkedField",
         "name": "resourceLimits",
@@ -517,16 +527,6 @@ v17 = [
           (v12/*: any*/)
         ],
         "storageKey": "installedAgents(limit:1)"
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ImageLabelOverride",
-        "kind": "LinkedField",
-        "name": "labelOverrides",
-        "plural": true,
-        "selections": (v16/*: any*/),
-        "storageKey": null
       }
     ],
     "storageKey": null
@@ -638,12 +638,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1e47fff982112b5d972f32a52d9da329",
+    "cacheID": "9d87345150c92a29e33a10b24b95000c",
     "id": null,
     "metadata": {},
     "name": "ImageListQuery",
     "operationKind": "query",
-    "text": "query ImageListQuery(\n  $limit: Int!\n  $offset: Int!\n  $adminFilter: AdminImageFilter\n  $scopedFilter: ScopedImageFilter\n  $orderBy: [ImageOrderBy!]\n  $namespaceIds: [UUID!]!\n  $useAdmin: Boolean!\n  $useScoped: Boolean!\n) {\n  adminImages(filter: $adminFilter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $useAdmin) {\n    totalCount\n    items {\n      id\n      ...ImageListRowsFragment\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, filter: $scopedFilter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $useScoped) {\n    totalCount\n    items {\n      id\n      ...ImageListRowsFragment\n    }\n  }\n}\n\nfragment AliasedImageTagTokensFragment on Image {\n  tag\n  labels {\n    key\n    value\n  }\n}\n\nfragment ImageListRowsFragment on Image {\n  id\n  entityId\n  name\n  registryHost\n  project\n  image\n  tag\n  architecture\n  configDigest\n  sizeBytes\n  isLocal\n  type\n  state\n  accelerators\n  labels {\n    key\n    value\n  }\n  resourceLimits {\n    slotName\n    min\n    max\n  }\n  aliases(limit: 10) {\n    items {\n      alias\n      id\n    }\n  }\n  installedAgents(limit: 1) {\n    totalCount\n  }\n  ...AliasedImageTagTokensFragment\n  ...ManageImageResourceLimitModal_image\n  ...ManageAppsModal_image\n}\n\nfragment ManageAppsModal_image on Image {\n  entityId\n  labels {\n    key\n    value\n  }\n  labelOverrides {\n    key\n    value\n  }\n}\n\nfragment ManageImageResourceLimitModal_image on Image {\n  entityId\n  resourceLimits {\n    slotName\n    min\n    max\n  }\n}\n"
+    "text": "query ImageListQuery(\n  $limit: Int!\n  $offset: Int!\n  $adminFilter: AdminImageFilter\n  $scopedFilter: ScopedImageFilter\n  $orderBy: [ImageOrderBy!]\n  $namespaceIds: [UUID!]!\n  $useAdmin: Boolean!\n  $useScoped: Boolean!\n) {\n  adminImages(filter: $adminFilter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $useAdmin) {\n    totalCount\n    items {\n      id\n      ...ImageListRowsFragment\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, filter: $scopedFilter, orderBy: $orderBy, limit: $limit, offset: $offset) @include(if: $useScoped) {\n    totalCount\n    items {\n      id\n      ...ImageListRowsFragment\n    }\n  }\n}\n\nfragment AliasedImageTagTokensFragment on Image {\n  tag\n  labels {\n    key\n    value\n  }\n}\n\nfragment ImageListRowsFragment on Image {\n  id\n  entityId\n  name\n  registryHost\n  project\n  image\n  tag\n  architecture\n  configDigest\n  sizeBytes\n  isLocal\n  type\n  state\n  accelerators\n  labels {\n    key\n    value\n  }\n  labelOverrides {\n    key\n    value\n  }\n  resourceLimits {\n    slotName\n    min\n    max\n  }\n  aliases(limit: 10) {\n    items {\n      alias\n      id\n    }\n  }\n  installedAgents(limit: 1) {\n    totalCount\n  }\n  ...AliasedImageTagTokensFragment\n  ...ManageImageResourceLimitModal_image\n  ...ManageAppsModal_image\n}\n\nfragment ManageAppsModal_image on Image {\n  entityId\n  labels {\n    key\n    value\n  }\n  labelOverrides {\n    key\n    value\n  }\n}\n\nfragment ManageImageResourceLimitModal_image on Image {\n  entityId\n  labels {\n    key\n    value\n  }\n  labelOverrides {\n    key\n    value\n  }\n  resourceLimits {\n    slotName\n    min\n    max\n  }\n}\n"
   }
 };
 })();

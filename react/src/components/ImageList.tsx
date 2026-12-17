@@ -16,6 +16,10 @@ import {
 import { App } from '../app-shim';
 import { isPrivateImage } from '../helper';
 import {
+  applyLabelOverrides,
+  mergeImageResourceLimits,
+} from '../helper/imageResourceLimits';
+import {
   useBackendAIImageMetaData,
   useSuspendedBackendaiClient,
 } from '../hooks';
@@ -32,10 +36,12 @@ import ManageImageResourceLimitModal from './ManageImageResourceLimitModal';
 import ProjectSelectForAdminPage from './ProjectSelectForAdminPage';
 import TableColumnsSettingModal from './TableColumnsSettingModal';
 import { Badge } from '@lablup/ui-common/Badge';
+import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
+import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
@@ -68,6 +74,8 @@ import {
   Key,
   Suspense,
   useDeferredValue,
+  useEffect,
+  useRef,
   useState,
   useTransition,
 } from 'react';
@@ -96,6 +104,13 @@ export interface EnvironmentImage {
   }>;
 }
 
+/** The slots of a row: the label minimums with the administrator's limits on top. */
+const getResourceLimits = (row: ImageRow) =>
+  mergeImageResourceLimits(
+    applyLabelOverrides(row.labels, row.labelOverrides),
+    row.resourceLimits,
+  );
+
 /** An image is installed when an agent the caller can read has it. */
 const isInstalled = (row: ImageRow) => row.installedAgents.totalCount > 0;
 
@@ -106,11 +121,11 @@ const toEnvironmentImage = (row: ImageRow): EnvironmentImage => ({
   tag: row.tag ?? null,
   architecture: row.architecture,
   installed: isInstalled(row),
-  labels: row.labels,
-  resource_limits: _.map(row.resourceLimits, ({ slotName, min, max }) => ({
+  labels: applyLabelOverrides(row.labels, row.labelOverrides),
+  resource_limits: _.map(getResourceLimits(row), ({ slotName, min, max }) => ({
     key: slotName,
-    min: min ?? null,
-    max: max ?? null,
+    min,
+    max,
   })),
 });
 
@@ -258,6 +273,13 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   const columnSetting = useBAITableSettingModal();
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
+  // The polling stops when the list unmounts.
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    return () => controller.abort();
+  }, []);
   const describeScanError = useDescribeScanImageError();
 
   // A superadmin with no project reads every image. Anyone else, and a
@@ -284,6 +306,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         ) {
           scopedContainerRegistryNamespaces(scope: $scope, limit: $limit)
             @skip(if: $skip) {
+            totalCount
             items {
               entityId
             }
@@ -392,6 +415,10 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           key
           value
         }
+        labelOverrides {
+          key
+          value
+        }
         resourceLimits {
           slotName
           min
@@ -414,6 +441,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
   );
 
   const columns: Array<BAIColumnType<ImageRow>> = filterOutEmpty([
+    // TODO(needs-backend): `Image` has no filter on `installedAgents`, so the
+    // installed-only view cannot be a server filter; the badge is read per row.
     {
       title: t('environment.Status'),
       dataIndex: 'installed',
@@ -482,6 +511,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       key: 'version',
       render: (_text, row) => parseImageTag(row.tag).version,
     },
+    // TODO(needs-backend): `ImageOrderBy` has no tag field, so the tags column
+    // cannot sort on the server.
     {
       title: t('environment.Tags'),
       key: 'tags',
@@ -572,7 +603,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       key: 'resource_limits',
       render: (_text, row) => (
         <BAIFlex direction="row" gap="xxs">
-          {row.resourceLimits.map((resourceLimit) => (
+          {getResourceLimits(row).map((resourceLimit) => (
             <BAIResourceNumberWithIcon
               key={resourceLimit.slotName}
               type={resourceLimit.slotName}
@@ -644,15 +675,20 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               tooltip={t('environment.RescanImage')}
               clickAction={async () => {
                 try {
-                  await scanImage({ imageId: row.entityId });
+                  await scanImage({
+                    imageId: row.entityId,
+                    signal: abortRef.current?.signal,
+                  });
                   message.success(
                     t('environment.RescanImageSuccess', { name: row.name }),
                   );
                   page.updateFetchKey();
                 } catch (error) {
+                  // The list unmounted: nothing to report.
+                  if ((error as { isAborted?: boolean })?.isAborted) return;
                   message.error(
                     describeScanError(error, {
-                      notFound: t('environment.ImportImageNotFoundInRegistry'),
+                      notFound: t('environment.ImageNotFoundInRegistry'),
                       forbidden: t('environment.RescanImageRequiresSuperadmin'),
                     }),
                   );
@@ -801,24 +837,44 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                 (style backgroundColor token('--color-accent')) becomes Astryx
                 `Button variant="primary"` — the brand accent comes from the
                 theme layer, not an inline style (P5). */}
-            <Button
-              variant="primary"
-              icon={<ArrowDownToLine size="1em" />}
-              label={t('environment.InstallImage')}
-              onClick={() => {
-                if (selectedRows.length === 0) {
-                  message.error(t('environment.NoImagesAreSelected'));
-                  return;
-                }
-                if (selectedRows.some((image) => !isInstalled(image))) {
-                  setIsOpenInstallModal(true);
-                  return;
-                }
-                message.error(t('environment.AlreadyInstalledImage'));
-              }}
-            />
+            {/* TODO(needs-backend): the v2 schema has no mutation that pulls an
+                image onto an agent. Searched `install`, `pull` and `preload`
+                in the Mutation type; only `scanImage` and `purgeAgentImages`
+                touch images and agents. The install modal still runs the REST
+                install session, so the button stays off until v2 has one. */}
+            <Tooltip content={t('environment.InstallImageNotAvailable')}>
+              <span>
+                <Button
+                  variant="primary"
+                  icon={<ArrowDownToLine size="1em" />}
+                  label={t('environment.InstallImage')}
+                  isDisabled
+                  onClick={() => {
+                    if (selectedRows.length === 0) {
+                      message.error(t('environment.NoImagesAreSelected'));
+                      return;
+                    }
+                    if (selectedRows.some((image) => !isInstalled(image))) {
+                      setIsOpenInstallModal(true);
+                      return;
+                    }
+                    message.error(t('environment.AlreadyInstalledImage'));
+                  }}
+                />
+              </span>
+            </Tooltip>
           </BAIFlex>
         </BAIFlex>
+        {(scopedContainerRegistryNamespaces?.totalCount ?? 0) >
+        NAMESPACE_LIMIT ? (
+          <Banner
+            role="status"
+            status="warning"
+            title={t('environment.NamespaceLimitExceeded', {
+              count: NAMESPACE_LIMIT,
+            })}
+          />
+        ) : null}
         <BAITable
           scroll={{ x: 'max-content' }}
           resizable

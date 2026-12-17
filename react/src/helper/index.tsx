@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { CommittedImage } from '../components/CustomizedImageList';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { EnvironmentImage } from '../components/ImageList';
 import { useSuspendedBackendaiClient } from '../hooks';
@@ -407,7 +406,7 @@ export const isOutsideRangeWithUnits = (
 };
 
 export const getImageFullName = (
-  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
+  image: DeepPartial<Image | EnvironmentImage>,
 ) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}@${image.architecture}`
@@ -420,7 +419,7 @@ export const getImageFullName = (
  * `ImageNode.name` is NOT this — it resolves to `row.image`, the namespace.
  */
 export const getImageCanonical = (
-  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
+  image: DeepPartial<Image | EnvironmentImage>,
 ) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}`
@@ -541,9 +540,7 @@ export const compareImageVersions = (
   return 0;
 };
 
-type PartialImageRef = NonNullable<
-  DeepPartial<Image | CommittedImage | EnvironmentImage>
->;
+type PartialImageRef = NonNullable<DeepPartial<Image | EnvironmentImage>>;
 
 /**
  * Whether an image is marked private via the `ai.backend.features` label.

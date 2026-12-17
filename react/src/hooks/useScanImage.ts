@@ -49,10 +49,46 @@ export interface ScanError {
   scanState?: 'FAILED';
   failedCount?: number;
   isTimeout?: boolean;
+  /** The caller's `AbortSignal` fired; the scan itself keeps running on the server. */
+  isAborted?: boolean;
+  /**
+   * A scan of one reference that ended `SUCCEEDED` with no image written:
+   * `skipped` when the name did not match the namespace or the registry has no
+   * such tag, `failed` when the registry answered but the image could not be read.
+   */
+  noImage?: 'skipped' | 'failed';
 }
 
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
+/**
+ * Waits `ms`, and while the tab is hidden waits until it is shown again. Rejects
+ * with `isAborted` when `signal` fires. Without a `signal` the wait is plain.
+ */
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const abort = () => {
+      cleanup();
+      reject({ isAborted: true } satisfies ScanError);
+    };
+    const timer = setTimeout(() => {
+      if (signal && document.hidden) return;
+      cleanup();
+      resolve();
+    }, ms);
+    const onVisible = () => {
+      if (!document.hidden) {
+        cleanup();
+        resolve();
+      }
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+    if (signal?.aborted) return abort();
+    signal?.addEventListener('abort', abort);
+    if (signal) document.addEventListener('visibilitychange', onVisible);
+  });
 
 const isFinished = (
   state: ContainerRegistryNamespaceScanState,
@@ -74,6 +110,7 @@ type RequestedScan = {
 const waitForScan = async (
   environment: IEnvironment,
   requested: RequestedScan,
+  signal?: AbortSignal,
 ): Promise<FinishedScan> => {
   const deadline = Date.now() + SCAN_POLL_TIMEOUT_MS;
   let scan: RequestedScan = requested;
@@ -81,7 +118,8 @@ const waitForScan = async (
     if (Date.now() > deadline) {
       throw { isTimeout: true } satisfies ScanError;
     }
-    await sleep(SCAN_POLL_INTERVAL_MS);
+    await sleep(SCAN_POLL_INTERVAL_MS, signal);
+    if (signal?.aborted) throw { isAborted: true } satisfies ScanError;
     const data = await fetchQuery<useScanImageStateQuery>(
       environment,
       graphql`
@@ -121,6 +159,20 @@ const waitForScan = async (
   return { ...scan, state: 'SUCCEEDED' };
 };
 
+/**
+ * A scan of one reference that wrote no image did not register it, whatever
+ * the state says.
+ */
+const requireImage = (scan: FinishedScan): FinishedScan => {
+  if (scan.scannedCount === 0) {
+    throw {
+      noImage: scan.failedCount > 0 ? 'failed' : 'skipped',
+      failedCount: scan.failedCount,
+    } satisfies ScanError;
+  }
+  return scan;
+};
+
 const toScanError = (errors: ReadonlyArray<PayloadError>): ScanError => {
   const error = _.first(errors) as ManagerPayloadError | undefined;
   return { error_code: error?.extensions?.code, title: error?.message };
@@ -131,6 +183,8 @@ export interface ScanNamespaceVariables {
   namespaceId: string;
   /** One image and tag of the namespace (`python:3.9`). Left out, the whole namespace is scanned. */
   reference?: string;
+  /** Stops the polling, e.g. when the screen unmounts. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -156,7 +210,7 @@ export const useScanContainerRegistryNamespace = () => {
     }
   `);
 
-  return ({ namespaceId, reference }: ScanNamespaceVariables) =>
+  return ({ namespaceId, reference, signal }: ScanNamespaceVariables) =>
     new Promise<RequestedScan>((resolve, reject) => {
       commitScan({
         variables: {
@@ -174,12 +228,16 @@ export const useScanContainerRegistryNamespace = () => {
         },
         onError: reject,
       });
-    }).then((requested) => waitForScan(environment, requested));
+    })
+      .then((requested) => waitForScan(environment, requested, signal))
+      .then((scan) => (reference ? requireImage(scan) : scan));
 };
 
 export interface ScanImageVariables {
   /** The image `entityId`. */
   imageId: string;
+  /** Stops the polling, e.g. when the screen unmounts. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -201,7 +259,7 @@ export const useScanImage = () => {
     }
   `);
 
-  return ({ imageId }: ScanImageVariables) =>
+  return ({ imageId, signal }: ScanImageVariables) =>
     new Promise<RequestedScan>((resolve, reject) => {
       commitScanImage({
         variables: { id: imageId },
@@ -216,12 +274,14 @@ export const useScanImage = () => {
         },
         onError: reject,
       });
-    }).then((requested) => waitForScan(environment, requested));
+    })
+      .then((requested) => waitForScan(environment, requested, signal))
+      .then(requireImage);
 };
 
 /** The copy only this caller can word: the same failure means different things. */
 export interface ScanImageErrorMessages {
-  /** `image_read_not-found`: the registry has no such tag. */
+  /** The scan wrote no image because the registry has no such name and tag. */
   notFound: string;
   /** 403 — naming the operation the caller was actually attempting. */
   forbidden: string;
@@ -238,8 +298,11 @@ export const useDescribeScanImageError = () => {
   const painKiller = usePainKiller();
 
   return (error: any, messages: ScanImageErrorMessages) => {
-    if (error?.error_code === 'image_read_not-found') {
+    if (error?.noImage === 'skipped') {
       return messages.notFound;
+    }
+    if (error?.noImage === 'failed') {
+      return t('environment.ImageScanReadFailed');
     }
     if (error?.scanState === 'FAILED') {
       return t('environment.ImportImageScanFailedOnServer');

@@ -17,6 +17,7 @@ import { useBackendAIImageMetaData } from '../hooks';
 import { useCurrentScope } from '../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import AliasedImageTagTokens from './AliasedImageTagTokens';
+import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -48,16 +49,6 @@ import {
 
 /** A customized image of the user, read from the public images or from the user's projects. */
 type CustomizedImageRow = CustomizedImageListRowFragment$data[number];
-
-/** The flat shape the image name helpers read. */
-export interface CommittedImage {
-  id: string;
-  registry: string;
-  namespace: string;
-  tag: string | null;
-  architecture: string;
-  labels: ReadonlyArray<{ key: string; value: string }>;
-}
 
 /** The projects, and so the registry namespaces, the user reads are at most this many. */
 const SCOPE_LIMIT = 100;
@@ -108,6 +99,7 @@ const CustomizedImageList: React.FC = () => {
     graphql`
       query CustomizedImageListProjectsQuery($limit: Int!) {
         myProjects(limit: $limit) {
+          totalCount
           items {
             entityId
           }
@@ -131,6 +123,7 @@ const CustomizedImageList: React.FC = () => {
             scope: { projectIds: $projectIds }
             limit: $limit
           ) @skip(if: $skip) {
+            totalCount
             items {
               entityId
             }
@@ -408,6 +401,16 @@ const CustomizedImageList: React.FC = () => {
             }}
           />
         </BAIFlex>
+        {(scopedContainerRegistryNamespaces?.totalCount ?? 0) > SCOPE_LIMIT ||
+        (myProjects.totalCount ?? 0) > SCOPE_LIMIT ? (
+          <Banner
+            role="status"
+            status="warning"
+            title={t('environment.NamespaceLimitExceeded', {
+              count: SCOPE_LIMIT,
+            })}
+          />
+        ) : null}
         <BAITable
           scroll={{ x: 'max-content' }}
           resizable

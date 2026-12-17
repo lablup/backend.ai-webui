@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d1298915c1d2a70a537b8b0d6c5981a6>>
+ * @generated SignedSource<<9cc96b0ac8c0a886859a91dc1c9c5657>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type CustomizedImageListProjectsQuery$data = {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
     }>;
+    readonly totalCount: number;
   };
 };
 export type CustomizedImageListProjectsQuery = {
@@ -43,6 +44,13 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 };
@@ -61,6 +69,7 @@ return {
         "name": "myProjects",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -69,7 +78,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v2/*: any*/)
+              (v3/*: any*/)
             ],
             "storageKey": null
           }
@@ -94,6 +103,7 @@ return {
         "name": "myProjects",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -102,7 +112,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -119,16 +129,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d9794bcff7480fcf33ccb4c46c0adc3a",
+    "cacheID": "394d43049b7192ceb87058f7a9c1f1a4",
     "id": null,
     "metadata": {},
     "name": "CustomizedImageListProjectsQuery",
     "operationKind": "query",
-    "text": "query CustomizedImageListProjectsQuery(\n  $limit: Int!\n) {\n  myProjects(limit: $limit) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query CustomizedImageListProjectsQuery(\n  $limit: Int!\n) {\n  myProjects(limit: $limit) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "152602dff0e59b72eb79b6e1df350518";
+(node as any).hash = "d750d58636325b49ea8b9ae14b3d682b";
 
 export default node;
