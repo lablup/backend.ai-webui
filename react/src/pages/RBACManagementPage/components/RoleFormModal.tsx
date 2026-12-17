@@ -37,10 +37,20 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
+  PreloadedQuery,
   useFragment,
   useLazyLoadQuery,
   useMutation,
+  usePreloadedQuery,
 } from 'react-relay';
+
+export const RoleFormPermissionMatrixQuery = graphql`
+  query RoleFormModalPermissionMatrixQuery {
+    rbacPermissionMatrix {
+      scopeType
+    }
+  }
+`;
 
 // Scope types with a scope-id picker, in the uppercase spelling of the retired
 // `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
@@ -255,11 +265,13 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
 };
 
 interface RoleFormModalProps extends BAIModalProps {
+  queryRef: PreloadedQuery<RoleFormModalPermissionMatrixQuery>;
   roleNodeFrgmt?: RoleFormModalFragment$key | null;
   onRequestClose: (success: boolean) => void;
 }
 
 const RoleFormModal: React.FC<RoleFormModalProps> = ({
+  queryRef,
   roleNodeFrgmt,
   onRequestClose,
   ...baiModalProps
@@ -273,16 +285,9 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const currentDomain = useCurrentDomain();
 
   const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
-            scopeType
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
+    usePreloadedQuery<RoleFormModalPermissionMatrixQuery>(
+      RoleFormPermissionMatrixQuery,
+      queryRef,
     );
 
   // The scope types the manager reports, in its own spelling, that have a

@@ -7,6 +7,7 @@
  `BAINameActionCell`, `Badge` + the ticket-13 status lookup, `Text`,
  `BAIText copyable`, `BAIModal` (host-quota modal), `BAISkeleton`.
 */
+import type { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
@@ -27,7 +28,9 @@ import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContextOrNull } from '../types/projectContext';
 import DeleteForeverVFolderModalV2 from './DeleteForeverVFolderModalV2';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
-import InviteFolderSettingModal from './InviteFolderSettingModal';
+import InviteFolderSettingModal, {
+  InviteFolderSettingQuery,
+} from './InviteFolderSettingModal';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
@@ -110,7 +113,7 @@ const isEnableSorter = (key: string) => {
 
 interface VFolderNameCellProps {
   vfolder: VFolderNodeInList;
-  onShare: () => void;
+  onShare: () => Promise<void>;
   onDelete: () => void;
   onRestore: () => void;
   onDeleteForever: () => void;
@@ -179,7 +182,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           key: 'share',
           title: t('button.Share'),
           icon: <Share2Icon />,
-          onClick: onShare,
+          action: onShare,
         }
       : null,
     // Move to trash (active folders only)
@@ -550,6 +553,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [inviteVFolder, setInviteVFolder] = useState<VFolderNodeInList | null>(
     null,
   );
+  const [inviteQueryRef, loadInviteQuery, disposeInviteQuery] =
+    useQueryLoader<InviteFolderSettingModalQuery>(InviteFolderSettingQuery);
   const { getErrorMessage } = useErrorMessageResolver();
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
@@ -720,7 +725,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                 <VFolderNameCell
                   vfolder={vfolder}
                   noDeployTooltip={noDeployTooltip}
-                  onShare={() => {
+                  onShare={async () => {
                     // Whoever may edit the folder's sharing (its owner, a
                     // superadmin, an admin of its project) gets the share
                     // modal; a recipient sees their own share.
@@ -730,9 +735,26 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                       isSuperAdmin ||
                       (!!ownership?.projectId &&
                         projectAdminIds.includes(ownership.projectId));
-                    canManageShares
-                      ? setInviteVFolder(vfolder)
-                      : setCurrentSharedVFolder(vfolder);
+                    if (!canManageShares) {
+                      setCurrentSharedVFolder(vfolder);
+                      return;
+                    }
+                    const variables: InviteFolderSettingModalQuery['variables'] =
+                      {
+                        vfolderId: vfolder.entityId,
+                        scope: {
+                          target: [
+                            {
+                              entityType: 'vfolder',
+                              entityId: vfolder.entityId,
+                            },
+                          ],
+                        },
+                      };
+                    loadInviteQuery(variables, {
+                      fetchPolicy: 'network-only',
+                    });
+                    setInviteVFolder(vfolder);
                   }}
                   onDelete={() => {
                     const folderId = vfolder?.id;
@@ -981,17 +1003,20 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           setPurgingVFolders([]);
         }}
       />
-      <BAIUnmountAfterClose>
+      {inviteQueryRef != null && (
         <InviteFolderSettingModal
+          queryRef={inviteQueryRef}
+          onReload={loadInviteQuery}
           onRequestClose={(sharingStopped) => {
             // The folder may have left the list this page shows, and its selection with it.
             if (sharingStopped) onRemoveRow?.(inviteVFolder?.id);
             setInviteVFolder(null);
+            disposeInviteQuery();
           }}
           vfolderFrgmt={inviteVFolder}
           open={!!inviteVFolder}
         />
-      </BAIUnmountAfterClose>
+      )}
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
         project={project}
