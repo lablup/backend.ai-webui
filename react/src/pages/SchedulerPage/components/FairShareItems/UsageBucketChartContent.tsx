@@ -2,13 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  DomainV2Filter,
-  ProjectV2Filter,
-  UsageBucketChartContentQuery,
-  UsageBucketChartContentQuery$variables,
-  UserV2Filter,
-} from '../../../../__generated__/UsageBucketChartContentQuery.graphql';
+import { UsageBucketChartContentDomainBucketsQuery } from '../../../../__generated__/UsageBucketChartContentDomainBucketsQuery.graphql';
+import { UsageBucketChartContentProjectBucketsQuery } from '../../../../__generated__/UsageBucketChartContentProjectBucketsQuery.graphql';
+import { UsageBucketChartContentUserBucketsQuery } from '../../../../__generated__/UsageBucketChartContentUserBucketsQuery.graphql';
 import { UsageBucketChartContent_DomainFragment$key } from '../../../../__generated__/UsageBucketChartContent_DomainFragment.graphql';
 import { UsageBucketChartContent_ProjectFragment$key } from '../../../../__generated__/UsageBucketChartContent_ProjectFragment.graphql';
 import { UsageBucketChartContent_UserFragment$key } from '../../../../__generated__/UsageBucketChartContent_UserFragment.graphql';
@@ -23,13 +19,14 @@ import {
   BAIText,
   INITIAL_FETCH_KEY,
   convertToBinaryUnit,
+  useLazyOffsetPageQuery,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
-import { useDeferredValue, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 import {
   Area,
   AreaChart,
@@ -40,6 +37,25 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+
+// The largest `limit` the search of the server accepts.
+const USAGE_BUCKET_PAGE_SIZE = 100;
+
+type DomainBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentDomainBucketsQuery['response']['domainBuckets']
+  >['items']
+>[number];
+type ProjectBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentProjectBucketsQuery['response']['projectBuckets']
+  >['items']
+>[number];
+type UserBucketNode = NonNullable<
+  NonNullable<
+    UsageBucketChartContentUserBucketsQuery['response']['userBuckets']
+  >['items']
+>[number];
 
 interface UsageBucketChartContentProps {
   domainFairShareFrgmt?: UsageBucketChartContent_DomainFragment$key | null;
@@ -72,10 +88,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       fragment UsageBucketChartContent_DomainFragment on DomainFairShare
       @relay(plural: true) {
         id
-        domainName
-        resourceGroup {
-          name
-        }
+        resourceGroupId
+        domainId
       }
     `,
     domainFairShareFrgmt,
@@ -86,10 +100,10 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       fragment UsageBucketChartContent_ProjectFragment on ProjectFairShare
       @relay(plural: true) {
         id
-        domainName
+        resourceGroupId
         projectId
-        resourceGroup {
-          name
+        project {
+          domainId
         }
       }
     `,
@@ -101,252 +115,13 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       fragment UsageBucketChartContent_UserFragment on UserFairShare
       @relay(plural: true) {
         id
-        domainName
+        resourceGroupId
+        userId
         projectId
-        userUuid
-        resourceGroup {
-          name
-        }
       }
     `,
     userFairShareFrgmt,
   );
-
-  const selectedResourceGroupName =
-    domainFairShares?.[0]?.resourceGroup?.name ||
-    projectFairShares?.[0]?.resourceGroup?.name ||
-    userFairShares?.[0]?.resourceGroup?.name ||
-    '';
-  const selectedDomainNames: string[] = (() => {
-    if (domainFairShares && domainFairShares.length > 0) {
-      return domainFairShares
-        .map((d) => d.domainName)
-        .filter((name): name is string => Boolean(name));
-    }
-    if (projectFairShares && projectFairShares.length > 0) {
-      return projectFairShares
-        .map((p) => p.domainName)
-        .filter((name): name is string => Boolean(name));
-    }
-    if (userFairShares && userFairShares.length > 0) {
-      return userFairShares
-        .map((u) => u.domainName)
-        .filter((name): name is string => Boolean(name));
-    }
-    return [];
-  })();
-  const selectedProjectIds: string[] = (() => {
-    if (projectFairShares && projectFairShares.length > 0) {
-      return projectFairShares
-        .map((p) => p.projectId)
-        .filter((id): id is string => Boolean(id));
-    }
-    if (userFairShares && userFairShares.length > 0) {
-      return _.uniq(
-        userFairShares
-          .map((u) => u.projectId)
-          .filter((id): id is string => Boolean(id)),
-      );
-    }
-    return [];
-  })();
-  const selectedUserUuids: string[] =
-    userFairShares
-      ?.map((u) => u.userUuid)
-      .filter((uuid): uuid is string => Boolean(uuid)) ?? [];
-
-  const rangeFilter = {
-    periodStart: {
-      after: dateRange[0].format('YYYY-MM-DD'),
-    },
-    periodEnd: {
-      before: dateRange[1].format('YYYY-MM-DD'),
-    },
-  };
-
-  const queryVariables: UsageBucketChartContentQuery$variables = {
-    periodStart: { after: rangeFilter.periodStart.after },
-    periodEnd: { before: rangeFilter.periodEnd.before },
-    selectedResourceGroupName: selectedResourceGroupName,
-    selectedProjectId: userFairShares?.[0]?.projectId || '',
-    skipDomain: _.isEmpty(domainFairShares) && _.isEmpty(projectFairShares),
-    skipProject: _.isEmpty(projectFairShares) && _.isEmpty(userFairShares),
-    skipUser: _.isEmpty(userFairShares),
-    domainFilter: {
-      OR: selectedDomainNames.map((name) => ({
-        name: { equals: name },
-      })),
-    } satisfies DomainV2Filter,
-    projectFilter: {
-      OR: selectedProjectIds.map((id) => ({
-        id: { equals: id },
-      })),
-    } satisfies ProjectV2Filter,
-    userFilter: {
-      OR: selectedUserUuids.map((uuid) => ({
-        uuid: { equals: uuid },
-      })),
-    } satisfies UserV2Filter,
-    limit: dateRange[1].diff(dateRange[0], 'day'),
-    // One row per selected id; without a bound the V2 connections return 10.
-    domainLimit: Math.max(selectedDomainNames.length, 1),
-    projectLimit: Math.max(selectedProjectIds.length, 1),
-    userLimit: Math.max(selectedUserUuids.length, 1),
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-
-  const { resourceGroups, domains, projects, users } =
-    useLazyLoadQuery<UsageBucketChartContentQuery>(
-      graphql`
-        query UsageBucketChartContentQuery(
-          $domainFilter: DomainV2Filter
-          $projectFilter: ProjectV2Filter
-          $userFilter: UserV2Filter
-          $skipDomain: Boolean!
-          $skipProject: Boolean!
-          $skipUser: Boolean!
-          $periodStart: DateFilter
-          $periodEnd: DateFilter
-          $selectedResourceGroupName: String!
-          $selectedProjectId: UUID!
-          $limit: Int
-          $domainLimit: Int!
-          $projectLimit: Int!
-          $userLimit: Int!
-        ) {
-          resourceGroups: adminResourceGroups(
-            filter: { name: { equals: $selectedResourceGroupName } }
-          ) {
-            edges {
-              node {
-                name
-                resourceInfo {
-                  capacity {
-                    entries {
-                      quantity
-                      resourceType
-                    }
-                  }
-                }
-              }
-            }
-          }
-          domains: adminDomainsV2(filter: $domainFilter, limit: $domainLimit)
-            @skip(if: $skipDomain) {
-            count
-            edges {
-              node {
-                id
-                usageBuckets(
-                  scope: { resourceGroupName: $selectedResourceGroupName }
-                  filter: { periodStart: $periodStart, periodEnd: $periodEnd }
-                  orderBy: [{ field: PERIOD_START, direction: ASC }]
-                  limit: $limit
-                ) {
-                  count
-                  edges {
-                    node {
-                      domainName
-                      metadata {
-                        periodStart
-                      }
-                      averageDailyUsage {
-                        entries {
-                          resourceType
-                          quantity
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          projects: adminProjectsV2(
-            filter: $projectFilter
-            limit: $projectLimit
-          ) @skip(if: $skipProject) {
-            count
-            edges {
-              node {
-                id
-                basicInfo {
-                  name
-                }
-                usageBuckets(
-                  scope: { resourceGroupName: $selectedResourceGroupName }
-                  filter: { periodStart: $periodStart, periodEnd: $periodEnd }
-                  orderBy: [{ field: PERIOD_START, direction: ASC }]
-                  limit: $limit
-                ) {
-                  count
-                  edges {
-                    node {
-                      domainName
-                      projectId
-                      metadata {
-                        periodStart
-                      }
-                      averageDailyUsage {
-                        entries {
-                          quantity
-                          resourceType
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          users: adminUsersV2(filter: $userFilter, limit: $userLimit)
-            @skip(if: $skipUser) {
-            count
-            edges {
-              node {
-                id
-                basicInfo {
-                  email
-                }
-                usageBuckets(
-                  scope: {
-                    resourceGroupName: $selectedResourceGroupName
-                    projectId: $selectedProjectId
-                  }
-                  filter: { periodStart: $periodStart, periodEnd: $periodEnd }
-                  orderBy: [{ field: PERIOD_START, direction: ASC }]
-                  limit: $limit
-                ) {
-                  count
-                  edges {
-                    node {
-                      domainName
-                      projectId
-                      userUuid
-                      metadata {
-                        periodStart
-                      }
-                      averageDailyUsage {
-                        entries {
-                          resourceType
-                          quantity
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      `,
-      deferredQueryVariables,
-      {
-        fetchKey,
-        fetchPolicy:
-          fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
-      },
-    );
 
   const entityType: EntityType = !_.isEmpty(domainFairShares)
     ? 'domain'
@@ -354,63 +129,297 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       ? 'project'
       : 'user';
 
-  // Target entity buckets
-  const targetEdges =
+  const selectedResourceGroupId =
+    domainFairShares?.[0]?.resourceGroupId ||
+    projectFairShares?.[0]?.resourceGroupId ||
+    userFairShares?.[0]?.resourceGroupId ||
+    '';
+  // The buckets of the parent scope give the capacity of each period.
+  const selectedDomainIds: string[] =
     entityType === 'domain'
-      ? domains?.edges
-      : entityType === 'project'
-        ? projects?.edges
-        : users?.edges;
-  const buckets = _.flatMap(
-    targetEdges || [],
-    (edge) => edge?.node?.usageBuckets?.edges || [],
+      ? _.compact(_.map(domainFairShares, 'domainId'))
+      : _.uniq(_.compact(_.map(projectFairShares, (p) => p.project?.domainId)));
+  const selectedProjectIds: string[] = _.uniq(
+    _.compact(
+      entityType === 'project'
+        ? _.map(projectFairShares, 'projectId')
+        : _.map(userFairShares, 'projectId'),
+    ),
+  );
+  const selectedUserIds: string[] = _.compact(_.map(userFairShares, 'userId'));
+
+  const periodVariables = {
+    periodStart: { after: dateRange[0].format('YYYY-MM-DD') },
+    periodEnd: { before: dateRange[1].format('YYYY-MM-DD') },
+  };
+  const queryOptions = {
+    fetchKey,
+    fetchPolicy:
+      fetchKey === INITIAL_FETCH_KEY
+        ? ('store-and-network' as const)
+        : ('network-only' as const),
+  };
+
+  // A page holds at most `USAGE_BUCKET_PAGE_SIZE` buckets, so each query reads
+  // its pages one after another until every bucket is loaded.
+  const domainPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentDomainBucketsQuery,
+    DomainBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentDomainBucketsQuery(
+        $resourceGroupId: UUID!
+        $domainIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipResourceGroup: Boolean!
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        resourceGroup(id: $resourceGroupId) @skip(if: $skipResourceGroup) {
+          name
+          resourceInfo {
+            capacity {
+              slotName
+              quantity
+            }
+          }
+        }
+        domainBuckets: scopedDomainUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            domainId: { in: $domainIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            domainId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            domain {
+              name
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      domainIds: selectedDomainIds,
+      ...periodVariables,
+      skipResourceGroup: entityType !== 'domain',
+      skipBuckets: entityType === 'user',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.domainBuckets
+          ? {
+              items: result.domainBuckets.items,
+              totalCount: result.domainBuckets.totalCount,
+            }
+          : undefined,
+    },
+  );
+  const projectPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentProjectBucketsQuery,
+    ProjectBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentProjectBucketsQuery(
+        $resourceGroupId: UUID!
+        $projectIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        projectBuckets: scopedProjectUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            projectId: { in: $projectIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            projectId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            project {
+              name
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      projectIds: selectedProjectIds,
+      ...periodVariables,
+      skipBuckets: entityType === 'domain',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.projectBuckets
+          ? {
+              items: result.projectBuckets.items,
+              totalCount: result.projectBuckets.totalCount,
+            }
+          : undefined,
+    },
+  );
+  const userPages = useLazyOffsetPageQuery<
+    UsageBucketChartContentUserBucketsQuery,
+    UserBucketNode
+  >(
+    graphql`
+      query UsageBucketChartContentUserBucketsQuery(
+        $resourceGroupId: UUID!
+        $userIds: [UUID!]!
+        $projectIds: [UUID!]!
+        $periodStart: DateFilter
+        $periodEnd: DateFilter
+        $skipBuckets: Boolean!
+        $limit: Int!
+        $offset: Int!
+      ) {
+        userBuckets: scopedUserUsageBuckets(
+          scope: { resourceGroupIds: [$resourceGroupId] }
+          filter: {
+            userId: { in: $userIds }
+            projectId: { in: $projectIds }
+            periodStart: $periodStart
+            periodEnd: $periodEnd
+          }
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $skipBuckets) {
+          totalCount
+          items {
+            id
+            userId
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+            user {
+              email
+            }
+          }
+        }
+      }
+    `,
+    { limit: USAGE_BUCKET_PAGE_SIZE },
+    {
+      resourceGroupId: selectedResourceGroupId,
+      userIds: selectedUserIds,
+      projectIds: selectedProjectIds,
+      ...periodVariables,
+      skipBuckets: entityType !== 'user',
+    },
+    queryOptions,
+    {
+      getPage: (result) =>
+        result.userBuckets
+          ? {
+              items: result.userBuckets.items,
+              totalCount: result.userBuckets.totalCount,
+            }
+          : undefined,
+    },
   );
 
-  // Build entity ID → display name mapping
-  const entityNameMap: Record<string, string> = (() => {
-    if (entityType === 'project') {
-      return _.fromPairs(
-        _.compact(
-          projects?.edges?.map((edge) => {
-            const projectId =
-              edge?.node?.usageBuckets?.edges?.[0]?.node?.projectId;
-            const name = edge?.node?.basicInfo?.name;
-            return projectId && name ? [projectId, name] : null;
-          }),
-        ),
-      );
+  const hasNextPage =
+    domainPages.hasNext || projectPages.hasNext || userPages.hasNext;
+  const isLoadingNextPage =
+    domainPages.isLoadingNext ||
+    projectPages.isLoadingNext ||
+    userPages.isLoadingNext;
+  const loadNextPages = useEffectEvent(() => {
+    domainPages.hasNext && domainPages.loadNext();
+    projectPages.hasNext && projectPages.loadNext();
+    userPages.hasNext && userPages.loadNext();
+  });
+  useEffect(() => {
+    if (hasNextPage && !isLoadingNextPage) {
+      loadNextPages();
     }
-    if (entityType === 'user') {
-      return _.fromPairs(
-        _.compact(
-          users?.edges?.map((edge) => {
-            const userUuid =
-              edge?.node?.usageBuckets?.edges?.[0]?.node?.userUuid;
-            const email = edge?.node?.basicInfo?.email;
-            return userUuid && email ? [userUuid, email] : null;
-          }),
-        ),
-      );
-    }
-    return {};
-  })();
+  }, [hasNextPage, isLoadingNextPage]);
 
-  // Parent scope capacity per period per resourceType
+  const resourceGroup = domainPages.result.resourceGroup;
+
+  // The buckets of the selected entities and of their parent scope.
+  const domainItems: ReadonlyArray<BucketItem> = _.map(
+    domainPages.paginationData,
+    (item) => ({
+      entityId: item.domainId,
+      entityName: item.domain?.name ?? item.domainId,
+      periodStart: item.periodStart,
+      usage: item.averageDailyUsage,
+    }),
+  );
+  const projectItems: ReadonlyArray<BucketItem> = _.map(
+    projectPages.paginationData,
+    (item) => ({
+      entityId: item.projectId,
+      entityName: item.project?.name ?? item.projectId,
+      periodStart: item.periodStart,
+      usage: item.averageDailyUsage,
+    }),
+  );
+  const userItems: ReadonlyArray<BucketItem> = _.map(
+    userPages.paginationData,
+    (item) => ({
+      entityId: item.userId,
+      entityName: item.user?.email ?? item.userId,
+      periodStart: item.periodStart,
+      usage: item.averageDailyUsage,
+    }),
+  );
+
+  const buckets =
+    entityType === 'domain'
+      ? domainItems
+      : entityType === 'project'
+        ? projectItems
+        : userItems;
+  const parentBuckets = entityType === 'project' ? domainItems : projectItems;
+
+  // Parent scope capacity per period per slot
   const parentCapacityMap = buildParentCapacityMap(
     entityType,
-    resourceGroups,
-    domains,
-    projects,
+    resourceGroup?.resourceInfo?.capacity,
+    parentBuckets,
   );
 
-  const chartDataMap = transformToChartData(
-    buckets || [],
-    entityType,
-    parentCapacityMap,
-    entityNameMap,
-  );
+  const chartDataMap = transformToChartData(buckets, parentCapacityMap);
 
-  if (!buckets || buckets.length === 0) {
+  if (buckets.length === 0) {
     // antd `Empty description` → `EmptyState title` (a required string, MAPPING
     // §4). The default antd illustration has no destination and is dropped.
     return (
@@ -434,14 +443,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
 
   const capacityName =
     entityType === 'domain'
-      ? selectedResourceGroupName
-      : entityType === 'project'
-        ? _.uniq(selectedDomainNames.filter(Boolean)).join(', ')
-        : _.uniq(
-            projects?.edges
-              ?.map((e) => e?.node?.basicInfo?.name)
-              .filter(Boolean),
-          ).join(', ') || '';
+      ? (resourceGroup?.name ?? '')
+      : _.uniq(_.map(parentBuckets, 'entityName')).join(', ');
 
   const parentScopeLabel =
     entityType === 'domain'
@@ -658,71 +661,42 @@ interface ResourceChartData {
 
 const CAPACITY_KEY = '_capacity';
 
-type _UsageBucketNode = NonNullable<
-  NonNullable<
-    UsageBucketChartContentQuery['response']['users']
-  >['edges'][number]['node']['usageBuckets']
->['edges'][number]['node'];
+interface BucketItem {
+  entityId: string;
+  entityName: string;
+  periodStart: string;
+  usage: ReadonlyArray<{ slotName: string; quantity: string }>;
+}
 
-type UsageBucketNode = Omit<_UsageBucketNode, 'projectId' | 'userUuid'> &
-  Partial<Pick<_UsageBucketNode, 'projectId' | 'userUuid'>>;
-
-const getEntityIdFromNode = (
-  node: UsageBucketNode,
-  entityType: EntityType,
-): string => {
-  switch (entityType) {
-    case 'domain':
-      return node.domainName || '';
-    case 'project':
-      return node.projectId || '';
-    case 'user':
-      return node.userUuid || '';
-    default:
-      return '';
-  }
-};
-
-// parentCapacityMap: { [resourceType]: { [periodStart]: capacity } }
+// parentCapacityMap: { [slotName]: { [periodStart]: capacity } }
 // For 'domain' entity type, capacity is static from resourceGroup (period key = '*')
 // For 'project'/'user', capacity comes from parent scope's averageDailyUsage per period
 type ParentCapacityMap = Record<string, Record<string, number>>;
 
 const buildParentCapacityMap = (
   entityType: EntityType,
-  resourceGroups: UsageBucketChartContentQuery['response']['resourceGroups'],
-  domains: UsageBucketChartContentQuery['response']['domains'],
-  projects: UsageBucketChartContentQuery['response']['projects'],
+  capacity:
+    ReadonlyArray<{ slotName: string; quantity: string }> | null | undefined,
+  parentBuckets: ReadonlyArray<BucketItem>,
 ): ParentCapacityMap => {
   if (entityType === 'domain') {
-    const entries =
-      resourceGroups?.edges?.[0]?.node?.resourceInfo?.capacity?.entries ?? [];
     return _.fromPairs(
-      entries.map((entry) => [
-        entry.resourceType,
+      _.map(capacity ?? [], (entry) => [
+        entry.slotName,
         { '*': parseFloat(entry.quantity) },
       ]),
     );
   }
 
   // Project → parent is domain; User → parent is project
-  const parentEdges =
-    entityType === 'project' ? domains?.edges : projects?.edges;
-  const bucketNodes = _.compact(
-    _.flatMap(parentEdges ?? [], (edge) =>
-      edge?.node?.usageBuckets?.edges?.map((e) => e?.node),
-    ),
-  );
-
   return _.reduce(
-    bucketNodes,
-    (acc, node) => {
-      const periodKey = node.metadata.periodStart;
-      node.averageDailyUsage?.entries.forEach((entry) => {
-        const rt = entry.resourceType;
-        if (!acc[rt]) acc[rt] = {};
-        acc[rt][periodKey] =
-          (acc[rt][periodKey] ?? 0) + parseFloat(entry.quantity);
+    parentBuckets,
+    (acc, bucket) => {
+      bucket.usage.forEach((entry) => {
+        if (!acc[entry.slotName]) acc[entry.slotName] = {};
+        acc[entry.slotName][bucket.periodStart] =
+          (acc[entry.slotName][bucket.periodStart] ?? 0) +
+          parseFloat(entry.quantity);
       });
       return acc;
     },
@@ -731,15 +705,10 @@ const buildParentCapacityMap = (
 };
 
 const transformToChartData = (
-  buckets: ReadonlyArray<{ readonly node: UsageBucketNode | null } | null>,
-  entityType: EntityType,
+  buckets: ReadonlyArray<BucketItem>,
   parentCapacityMap: ParentCapacityMap,
-  entityNameMap: Record<string, string>,
 ): Record<string, ResourceChartData> => {
-  if (!buckets || buckets.length === 0) return {};
-
-  const getDisplayName = (entityId: string) =>
-    entityNameMap[entityId] || entityId;
+  if (buckets.length === 0) return {};
 
   // Single pass: collect metadata and build nested lookup
   // { [resourceType]: { [period]: { [entity]: value } } }
@@ -751,23 +720,19 @@ const transformToChartData = (
     Record<string, Record<string, number>>
   > = {};
 
-  for (const edge of buckets) {
-    const node = edge?.node;
-    if (!node) continue;
-
-    const periodKey = node.metadata.periodStart;
-    const displayName = getDisplayName(getEntityIdFromNode(node, entityType));
+  for (const bucket of buckets) {
+    const periodKey = bucket.periodStart;
     allPeriods.add(periodKey);
-    allEntities.add(displayName);
+    allEntities.add(bucket.entityName);
 
-    for (const entry of node.averageDailyUsage?.entries ?? []) {
-      const rt = entry.resourceType;
+    for (const entry of bucket.usage) {
+      const rt = entry.slotName;
       allResourceTypes.add(rt);
 
       if (!resourcePeriodMap[rt]) resourcePeriodMap[rt] = {};
       if (!resourcePeriodMap[rt][periodKey])
         resourcePeriodMap[rt][periodKey] = {};
-      resourcePeriodMap[rt][periodKey][displayName] = parseFloat(
+      resourcePeriodMap[rt][periodKey][bucket.entityName] = parseFloat(
         entry.quantity,
       );
     }

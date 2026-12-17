@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<000293cd112f9ad336297b195e521139>>
+ * @generated SignedSource<<2bec66eeeeea351380037219967e73ce>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UsageBucketChartContent_ProjectFragment$data = ReadonlyArray<{
-  readonly domainName: string;
   readonly id: string;
-  readonly projectId: string;
-  readonly resourceGroup: {
-    readonly name: string;
+  readonly project: {
+    readonly domainId: string;
   } | null | undefined;
+  readonly projectId: string;
+  readonly resourceGroupId: string;
   readonly " $fragmentType": "UsageBucketChartContent_ProjectFragment";
 }>;
 export type UsageBucketChartContent_ProjectFragment$key = ReadonlyArray<{
@@ -43,7 +43,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "domainName",
+      "name": "resourceGroupId",
       "storageKey": null
     },
     {
@@ -56,16 +56,16 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroup",
+      "concreteType": "Project",
       "kind": "LinkedField",
-      "name": "resourceGroup",
+      "name": "project",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "name",
+          "name": "domainId",
           "storageKey": null
         }
       ],
@@ -76,6 +76,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "0835c72f58b84be8c5077c8dc947668b";
+(node as any).hash = "3e01035f9923d6432bc50ac0b517a64d";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d5d471a648c0a17c1dc088e3832b65c8>>
+ * @generated SignedSource<<ba663574d41c80173c2606fea6546c4e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,39 +11,34 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupFairShareTableFragment$data = ReadonlyArray<{
-  readonly fairShareSpec: {
-    readonly decayUnitDays: number;
-    readonly defaultWeight: any;
-    readonly halfLifeDays: number;
-    readonly lookbackDays: number;
-    readonly resourceWeights: ReadonlyArray<{
-      readonly resourceType: string;
-      readonly usesDefault: boolean;
-      readonly weight: any;
-    }>;
-  } | null | undefined;
+  readonly createdAt: string;
+  readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly createdAt: string;
-  };
+  readonly isActive: boolean;
   readonly name: string;
   readonly resourceInfo: {
-    readonly capacity: {
-      readonly entries: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
-      }>;
-    };
-    readonly used: {
-      readonly entries: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
-      }>;
-    };
-  } | null | undefined;
-  readonly status: {
-    readonly isActive: boolean;
+    readonly capacity: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly used: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
   };
+  readonly schedulingProfile: {
+    readonly fairShare: {
+      readonly defaultWeight: string;
+      readonly halfLifeDays: number;
+      readonly lookbackDays: number;
+      readonly resourceWeights: ReadonlyArray<{
+        readonly slotName: string;
+        readonly weight: string;
+      }>;
+    };
+    readonly id: string;
+    readonly name: string;
+  } | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupFairShareSettingModalFragment">;
   readonly " $fragmentType": "ResourceGroupFairShareTableFragment";
 }>;
@@ -57,27 +52,30 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "resourceType",
+  "name": "id",
   "storageKey": null
 },
-v1 = [
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "slotName",
+  "storageKey": null
+},
+v3 = [
+  (v2/*: any*/),
   {
     "alias": null,
     "args": null,
-    "concreteType": "ResourceSlotEntry",
-    "kind": "LinkedField",
-    "name": "entries",
-    "plural": true,
-    "selections": [
-      (v0/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "quantity",
-        "storageKey": null
-      }
-    ],
+    "kind": "ScalarField",
+    "name": "quantity",
     "storageKey": null
   }
 ];
@@ -89,113 +87,85 @@ return {
   },
   "name": "ResourceGroupFairShareTableFragment",
   "selections": [
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
+      "storageKey": null
+    },
+    (v1/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "isActive",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "name",
+      "name": "createdAt",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroupStatus",
+      "concreteType": "SchedulingProfile",
       "kind": "LinkedField",
-      "name": "status",
+      "name": "schedulingProfile",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
+        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "isActive",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourceGroupMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "FairShareScalingGroupSpec",
-      "kind": "LinkedField",
-      "name": "fairShareSpec",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "halfLifeDays",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "lookbackDays",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "decayUnitDays",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "defaultWeight",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceWeightEntry",
+          "concreteType": "SchedulingFairShare",
           "kind": "LinkedField",
-          "name": "resourceWeights",
-          "plural": true,
+          "name": "fairShare",
+          "plural": false,
           "selections": [
-            (v0/*: any*/),
             {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
-              "name": "weight",
+              "name": "halfLifeDays",
               "storageKey": null
             },
             {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
-              "name": "usesDefault",
+              "name": "lookbackDays",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "defaultWeight",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "FairShareResourceWeight",
+              "kind": "LinkedField",
+              "name": "resourceWeights",
+              "plural": true,
+              "selections": [
+                (v2/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "weight",
+                  "storageKey": null
+                }
+              ],
               "storageKey": null
             }
           ],
@@ -215,21 +185,21 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceSlot",
+          "concreteType": "ResourceSlotQuantity",
           "kind": "LinkedField",
           "name": "capacity",
-          "plural": false,
-          "selections": (v1/*: any*/),
+          "plural": true,
+          "selections": (v3/*: any*/),
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceSlot",
+          "concreteType": "ResourceSlotQuantity",
           "kind": "LinkedField",
           "name": "used",
-          "plural": false,
-          "selections": (v1/*: any*/),
+          "plural": true,
+          "selections": (v3/*: any*/),
           "storageKey": null
         }
       ],
@@ -246,6 +216,6 @@ return {
 };
 })();
 
-(node as any).hash = "9b0e1691363f8e769b703c3e13e87393";
+(node as any).hash = "207b903ff7dd6f3362a23c528be0ccf6";
 
 export default node;

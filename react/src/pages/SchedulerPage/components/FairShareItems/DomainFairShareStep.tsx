@@ -6,43 +6,33 @@ import {
   DomainFairShareOrderBy,
   DomainFairShareStepQuery,
 } from '../../../../__generated__/DomainFairShareStepQuery.graphql';
-import { convertToOrderBy, handleRowSelectionChange } from '../../../../helper';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
+import { handleRowSelectionChange } from '../../../../helper';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../../hooks/reactPaginationQueryOptions';
 import DomainFairShareTable, {
-  availableDomainFairShareSorterValues,
-  domainFairShareOrderFieldMap,
+  domainFairShareOrderFields,
   DomainFairShare,
 } from './DomainFairShareTable';
 import FairShareStepToolbar from './FairShareStepToolbar';
 import FairShareWeightSettingModal from './FairShareWeightSettingModal';
 import ResourceGroupSchedulerTypeAlert from './ResourceGroupSchedulerTypeAlert';
 import UsageBucketModal from './UsageBucketModal';
-import {
-  BAIFlex,
-  BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
-  useFetchKey,
-} from 'backend.ai-ui';
+import { BAIFlex, BAIUnmountAfterClose } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface DomainFairShareStepProps {
-  resourceGroupName: string;
+  resourceGroupId: string;
   loading?: boolean;
-  onClickDomainName?: (domainName: string) => void;
+  onClickDomain?: (domainId: string) => void;
 }
 
 const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
-  resourceGroupName,
+  resourceGroupId,
   loading,
-  onClickDomainName,
+  onClickDomain,
 }) => {
   'use memo';
-
-  const { t } = useTranslation();
 
   const [selectedRows, setSelectedRows] = useState<Array<DomainFairShare>>([]);
   const [selectedSingleRow, setSelectedSingleRow] =
@@ -50,118 +40,62 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
   const [openWeightSettingModal, setOpenWeightSettingModal] = useState(false);
   const [openUsageModal, setOpenUsageModal] = useState(false);
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+  const page = useBAIOffsetPageStateOnSearchParam<
+    never,
+    DomainFairShareOrderBy
+  >({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: domainFairShareOrderFields,
   });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableDomainFairShareSorterValues),
-      filter: parseAsJson<any>((value) => value),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const queryVariables = {
-    resourceGroupName,
-    filter: {
-      ...(queryParams.filter || {}),
-    },
-    order: convertToOrderBy<DomainFairShareOrderBy>(
-      queryParams.order,
-      domainFairShareOrderFieldMap,
-    ) || [{ field: 'DOMAIN_NAME', direction: 'ASC' }],
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    resourceGroupId,
+    limit: page.variables.limit,
+    offset: page.variables.offset,
+    orderBy: page.variables.orderBy,
   };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredVariables = useDeferredValue(queryVariables);
+  const deferredFetchKey = page.queryOptions.fetchKey;
 
-  const { resourceGroups, domainFairShares } =
+  const { resourceGroup, domainFairShares } =
     useLazyLoadQuery<DomainFairShareStepQuery>(
       graphql`
         query DomainFairShareStepQuery(
-          $resourceGroupName: String!
-          $filter: RGDomainFairShareFilter
-          $order: [DomainFairShareOrderBy!]
+          $resourceGroupId: UUID!
+          $orderBy: [DomainFairShareOrderBy!]
           $limit: Int
           $offset: Int
         ) {
-          resourceGroups: adminResourceGroups(
-            filter: { name: { equals: $resourceGroupName } }
-            limit: 1
-          ) {
-            edges {
-              node {
-                ...ResourceGroupSchedulerTypeAlertFragment
-                ...FairShareWeightSettingModal_ResourceGroupFragment
-              }
-            }
+          resourceGroup(id: $resourceGroupId) {
+            ...ResourceGroupSchedulerTypeAlertFragment
+            ...FairShareWeightSettingModal_ResourceGroupFragment
           }
-          domainFairShares: rgDomainFairShares(
-            scope: { resourceGroupName: $resourceGroupName }
-            filter: $filter
-            orderBy: $order
+          domainFairShares: scopedDomainFairShares(
+            scope: { resourceGroupIds: [$resourceGroupId] }
+            orderBy: $orderBy
             limit: $limit
             offset: $offset
-          )
-            # FIXME: @required(action: THROW) can detect invalid URL params, but cannot distinguish other errors that cause null.
-            @required(action: THROW) {
-            count
-            edges {
-              node {
-                ...DomainFairShareTableFragment
-              }
+          ) {
+            totalCount
+            items {
+              ...DomainFairShareTableFragment
             }
           }
         }
       `,
-      deferredQueryVariables,
-      {
-        fetchKey: deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
+      deferredVariables,
+      page.queryOptions,
     );
 
-  const resourceGroupNode = resourceGroups?.edges?.[0]?.node;
+  const resourceGroupNode = resourceGroup;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="xs">
       <ResourceGroupSchedulerTypeAlert resourceGroupFrgmt={resourceGroupNode} />
       <FairShareStepToolbar
-        filterProperties={[
-          {
-            key: 'domainName',
-            propertyLabel: t('fairShare.Name'),
-            type: 'string',
-          },
-          {
-            key: 'domain.isActive',
-            propertyLabel: t('fairShare.ActiveStatus'),
-            type: 'boolean',
-          },
-        ]}
-        filterValue={queryParams.filter || {}}
-        onChangeFilter={(filter) => {
-          setQueryParams({
-            filter: filter || null,
-          });
-          setTablePaginationOption({ current: 1 });
-        }}
-        fetchKeyLoading={fetchKey !== deferredFetchKey}
+        fetchKeyLoading={page.fetchKey !== deferredFetchKey}
         onRefresh={() => {
-          updateFetchKey();
+          page.updateFetchKey();
         }}
         selection={{
           selectedCount: selectedRows.length,
@@ -171,34 +105,33 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
         }}
       />
       <DomainFairShareTable
-        domainFairShareNodeFragment={
-          domainFairShares?.edges?.map((edge) => edge?.node) || null
-        }
+        domainFairShareNodeFragment={domainFairShares?.items || null}
         loading={
           loading ||
-          queryVariables !== deferredQueryVariables ||
-          fetchKey !== deferredFetchKey
+          queryVariables !== deferredVariables ||
+          page.fetchKey !== deferredFetchKey
         }
+        order={page.order}
+        onChangeOrder={(order) => page.setOrder(order)}
         selectedRows={selectedRows}
         onRowSelect={(selectedRowKeys, currentPageItems) => {
           handleRowSelectionChange(
             selectedRowKeys,
             currentPageItems,
             setSelectedRows,
-            'domainName',
           );
         }}
         onOpenWeightSetting={(row) => {
           setSelectedSingleRow(row);
         }}
-        onClickDomainName={onClickDomainName}
+        onClickDomain={onClickDomain}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          total: domainFairShares?.count || 0,
-          current: tablePaginationOption.current,
+          pageSize: page.tablePaginationOption.pageSize,
+          total: domainFairShares?.totalCount || 0,
+          current: page.tablePaginationOption.current,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
+              page.setTablePaginationOption({
                 current,
                 pageSize,
               });
@@ -216,7 +149,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
           resourceGroupFrgmt={resourceGroupNode}
           onRequestClose={(success) => {
             if (success) {
-              updateFetchKey();
+              page.updateFetchKey();
               setSelectedRows([]);
             }
             setSelectedSingleRow(null);

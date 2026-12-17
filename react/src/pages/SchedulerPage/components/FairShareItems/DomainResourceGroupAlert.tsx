@@ -1,7 +1,6 @@
 import type { DomainResourceGroupAlertFragment$key } from '../../../../__generated__/DomainResourceGroupAlertFragment.graphql';
 import type { DomainResourceGroupAlertQuery } from '../../../../__generated__/DomainResourceGroupAlertQuery.graphql';
 import { Banner } from '@lablup/ui-common/Banner';
-import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -26,34 +25,43 @@ const DomainResourceGroupAlert: React.FC<DomainResourceGroupAlertProps> = ({
 
   const { t } = useTranslation();
 
-  const { domainName, resourceGroupName } = useFragment(
+  const { resourceGroupId, domainId, resourceGroup } = useFragment(
     graphql`
       fragment DomainResourceGroupAlertFragment on DomainFairShare {
-        domainName
-        resourceGroupName
+        resourceGroupId
+        domainId
+        resourceGroup {
+          name
+        }
       }
     `,
     domainFairShareFrgmt,
   );
 
-  const { domain } = useLazyLoadQuery<DomainResourceGroupAlertQuery>(
+  const { allowed } = useLazyLoadQuery<DomainResourceGroupAlertQuery>(
     graphql`
-      query DomainResourceGroupAlertQuery($domainName: String) {
-        domain(name: $domainName) {
-          scaling_groups
+      query DomainResourceGroupAlertQuery(
+        $resourceGroupId: UUID!
+        $domainId: UUID!
+      ) {
+        allowed: adminResourceGroups(
+          filter: {
+            entityId: { equals: $resourceGroupId }
+            domains: { some: { domainId: { equals: $domainId } } }
+          }
+          limit: 1
+        ) {
+          totalCount
         }
       }
     `,
-    { domainName },
+    { resourceGroupId, domainId },
     {
       fetchPolicy: isModalOpen ? 'network-only' : 'store-only',
     },
   );
 
-  if (
-    !resourceGroupName ||
-    _.includes(domain?.scaling_groups ?? [], resourceGroupName)
-  ) {
+  if (allowed.totalCount > 0) {
     return null;
   }
 
@@ -62,7 +70,7 @@ const DomainResourceGroupAlert: React.FC<DomainResourceGroupAlertProps> = ({
       role="alert"
       status="warning"
       title={t('fairShare.DomainNotAllowedInResourceGroup', {
-        resourceGroup: resourceGroupName,
+        resourceGroup: resourceGroup?.name ?? '',
       })}
       {...bannerProps}
     />

@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { UserFairShareOrderField } from '../../../../__generated__/UserFairShareStepQuery.graphql';
 import {
   UserFairShareTableFragment$data,
   UserFairShareTableFragment$key,
@@ -23,7 +22,6 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -31,24 +29,12 @@ export type UserFairShare = NonNullable<
   UserFairShareTableFragment$data[number]
 >;
 
-const availableUserFairShareSorterKeys = [
+export const userFairShareOrderFields = [
   'fairShareFactor',
   'createdAt',
 ] as const;
-// Snake-casing alone would send EMAIL/USERNAME, which the server enum rejects.
-export const userFairShareOrderFieldMap: Record<
-  (typeof availableUserFairShareSorterKeys)[number],
-  UserFairShareOrderField
-> = {
-  fairShareFactor: 'FAIR_SHARE_FACTOR',
-  createdAt: 'CREATED_AT',
-};
-export const availableUserFairShareSorterValues = [
-  ...availableUserFairShareSorterKeys,
-  ...availableUserFairShareSorterKeys.map((key) => `-${key}` as const),
-] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableUserFairShareSorterKeys, key);
+  return _.includes(userFairShareOrderFields, key);
 };
 
 interface UserFairShareTableProps extends BAITableProps<UserFairShare> {
@@ -73,46 +59,26 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
   const { t } = useTranslation();
   const { token } = useTheme();
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableUserFairShareSorterValues),
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const userFairShares = useFragment(
     graphql`
       fragment UserFairShareTableFragment on UserFairShare
       @relay(plural: true) {
-        user {
-          basicInfo {
-            username
-            email
-          }
-        }
         id
-        resourceGroupName
-        domainName
-        projectId
-        userUuid
-        spec {
-          weight
-          usesDefault
-        }
+        weight
+        effectiveWeight
         calculationSnapshot {
           fairShareFactor
           averageDailyDecayedUsage {
-            entries {
-              resourceType
-              quantity
-            }
+            slotName
+            quantity
           }
         }
         createdAt
         updatedAt
-
+        user {
+          username
+          email
+        }
         ...FairShareWeightSettingModal_UserFragment
         ...UsageBucketModal_UserFragment
       }
@@ -125,11 +91,10 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       title: t('fairShare.Email'),
       key: 'email',
       fixed: 'left',
-      dataIndex: 'userEmail',
-      sortKey: 'email',
+      dataIndex: ['user', 'email'],
       render: (_text, record) => (
         <BAINameActionCell
-          title={record?.user?.basicInfo.email}
+          title={record?.user?.email}
           showActions="always"
           actions={[
             {
@@ -143,16 +108,13 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
           ]}
         />
       ),
-      sorter: isEnableSorter('email'),
     },
     {
       title: t('fairShare.Name'),
       key: 'username',
       fixed: 'left',
-      dataIndex: 'userUsername',
-      sortKey: 'username',
-      render: (_text, record) => record?.user?.basicInfo.username,
-      sorter: isEnableSorter('username'),
+      dataIndex: ['user', 'username'],
+      render: (_text, record) => record?.user?.username,
     },
     {
       title: (
@@ -164,7 +126,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'weight',
-      dataIndex: ['spec', 'weight'],
+      dataIndex: 'effectiveWeight',
       render: (weight, record) => (
         <BAIFlex gap="xxs">
           <BAIText>
@@ -176,7 +138,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
             type="secondary"
             style={{ fontSize: token('--font-size-sm') }}
           >
-            {record.spec.usesDefault ? `(${t('fairShare.UsingDefault')})` : ''}
+            {_.isNil(record.weight) ? `(${t('fairShare.UsingDefault')})` : ''}
           </BAIText>
         </BAIFlex>
       ),
@@ -209,33 +171,31 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
         </BAIFlex>
       ),
       key: 'totalUsage',
-      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
+      dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage'],
       render: (entries) => {
         const hasData =
-          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
+          !_.isEmpty(entries) &&
+          _.some(entries, (e) => parseFloat(e.quantity) > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {_.map(
-              entries,
-              (entry: { resourceType: string; quantity: number }, index) => (
-                <BAIFlex key={entry.resourceType} gap="sm" align="center">
-                  {index > 0 && (
-                    <Divider orientation="vertical" style={{ margin: 0 }} />
-                  )}
-                  <BAIResourceNumberWithIcon
-                    type={entry.resourceType}
-                    value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
-                    extra={
-                      <BAIText type="secondary">
-                        / {t('fairShare.DayUnit')}
-                      </BAIText>
-                    }
-                  />
-                </BAIFlex>
-              ),
-            )}
+            {_.map(entries, (entry, index) => (
+              <BAIFlex key={entry.slotName} gap="sm" align="center">
+                {index > 0 && (
+                  <Divider orientation="vertical" style={{ margin: 0 }} />
+                )}
+                <BAIResourceNumberWithIcon
+                  type={entry.slotName}
+                  value={toFixedFloorWithoutTrailingZeros(entry.quantity, 2)}
+                  extra={
+                    <BAIText type="secondary">
+                      / {t('fairShare.DayUnit')}
+                    </BAIText>
+                  }
+                />
+              </BAIFlex>
+            ))}
           </BAIFlex>
         );
       },
@@ -244,14 +204,14 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       title: t('general.ModifiedAt'),
       key: 'updatedAt',
       dataIndex: 'updatedAt',
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
     {
       title: t('general.CreatedAt'),
       key: 'createdAt',
       dataIndex: 'createdAt',
       sorter: isEnableSorter('createdAt'),
-      render: (date) => dayjs(date).format('lll'),
+      render: (date) => (date ? dayjs(date).format('lll') : '-'),
     },
   ];
 
@@ -259,7 +219,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
     <>
       <BAITable
         scroll={{ x: 'max-content' }}
-        rowKey={'userUuid'}
+        rowKey={'id'}
         {...tableProps}
         dataSource={userFairShares || []}
         columns={columns}
@@ -268,15 +228,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
           onChange: (selectedRowKeys) => {
             onRowSelect(selectedRowKeys, userFairShares || []);
           },
-          selectedRowKeys: _.map(selectedRows, (row) => row.userUuid),
-        }}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({
-            order:
-              (order as (typeof availableUserFairShareSorterValues)[number]) ||
-              null,
-          });
+          selectedRowKeys: _.map(selectedRows, (row) => row.id),
         }}
       />
     </>

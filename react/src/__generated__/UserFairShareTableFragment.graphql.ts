@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0fd5fdf7d60fbffb874458df371add4c>>
+ * @generated SignedSource<<9c7d42a840559a7cc0c2f76faa683070>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,31 +12,21 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UserFairShareTableFragment$data = ReadonlyArray<{
   readonly calculationSnapshot: {
-    readonly averageDailyDecayedUsage: {
-      readonly entries: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
-      }>;
-    } | null | undefined;
-    readonly fairShareFactor: any;
+    readonly averageDailyDecayedUsage: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly fairShareFactor: string;
   };
-  readonly createdAt: string;
-  readonly domainName: string;
+  readonly createdAt: string | null | undefined;
+  readonly effectiveWeight: string;
   readonly id: string;
-  readonly projectId: string;
-  readonly resourceGroupName: string;
-  readonly spec: {
-    readonly usesDefault: boolean;
-    readonly weight: any;
-  };
-  readonly updatedAt: string;
+  readonly updatedAt: string | null | undefined;
   readonly user: {
-    readonly basicInfo: {
-      readonly email: string;
-      readonly username: string | null | undefined;
-    };
+    readonly email: string;
+    readonly username: string;
   } | null | undefined;
-  readonly userUuid: string;
+  readonly weight: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"FairShareWeightSettingModal_UserFragment" | "UsageBucketModal_UserFragment">;
   readonly " $fragmentType": "UserFairShareTableFragment";
 }>;
@@ -56,42 +46,6 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2",
-      "kind": "LinkedField",
-      "name": "user",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "username",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "kind": "ScalarField",
       "name": "id",
       "storageKey": null
@@ -100,53 +54,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "resourceGroupName",
+      "name": "weight",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "domainName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "projectId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "userUuid",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "FairShareSpec",
-      "kind": "LinkedField",
-      "name": "spec",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "weight",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "usesDefault",
-          "storageKey": null
-        }
-      ],
+      "name": "effectiveWeight",
       "storageKey": null
     },
     {
@@ -167,34 +82,23 @@ const node: ReaderFragment = {
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceSlot",
+          "concreteType": "ResourceSlotQuantity",
           "kind": "LinkedField",
           "name": "averageDailyDecayedUsage",
-          "plural": false,
+          "plural": true,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "ResourceSlotEntry",
-              "kind": "LinkedField",
-              "name": "entries",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "resourceType",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "quantity",
-                  "storageKey": null
-                }
-              ],
+              "kind": "ScalarField",
+              "name": "slotName",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "quantity",
               "storageKey": null
             }
           ],
@@ -218,6 +122,31 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
+      "alias": null,
+      "args": null,
+      "concreteType": "User",
+      "kind": "LinkedField",
+      "name": "user",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "username",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "email",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "FairShareWeightSettingModal_UserFragment"
@@ -232,6 +161,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "80352f3a2b489834fad2868e20cb2380";
+(node as any).hash = "02b85242212c50c6748c0f6b75632564";
 
 export default node;

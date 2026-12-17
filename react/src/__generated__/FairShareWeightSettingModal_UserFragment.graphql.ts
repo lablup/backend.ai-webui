@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e7f93918a2e88f0aa787ee4777e61527>>
+ * @generated SignedSource<<83d17554a6eca5fdd477b4c2355406c4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,30 +11,15 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type FairShareWeightSettingModal_UserFragment$data = ReadonlyArray<{
-  readonly domain: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
-  } | null | undefined;
-  readonly id: string;
   readonly project: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
+    readonly domainId: string;
   } | null | undefined;
   readonly projectId: string;
-  readonly resourceGroup: {
-    readonly name: string;
-  } | null | undefined;
-  readonly spec: {
-    readonly weight: any;
-  };
   readonly user: {
-    readonly basicInfo: {
-      readonly email: string;
-    };
+    readonly email: string;
   } | null | undefined;
-  readonly userUuid: string;
+  readonly userId: string;
+  readonly weight: string | null | undefined;
   readonly " $fragmentType": "FairShareWeightSettingModal_UserFragment";
 }>;
 export type FairShareWeightSettingModal_UserFragment$key = ReadonlyArray<{
@@ -42,17 +27,7 @@ export type FairShareWeightSettingModal_UserFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"FairShareWeightSettingModal_UserFragment">;
 }>;
 
-const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  }
-];
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -63,89 +38,8 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroup",
-      "kind": "LinkedField",
-      "name": "resourceGroup",
-      "plural": false,
-      "selections": (v0/*: any*/),
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "DomainV2",
-      "kind": "LinkedField",
-      "name": "domain",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "DomainBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ProjectV2",
-      "kind": "LinkedField",
-      "name": "project",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ProjectBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2",
-      "kind": "LinkedField",
-      "name": "user",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "userId",
       "storageKey": null
     },
     {
@@ -159,22 +53,40 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "userUuid",
+      "name": "weight",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "FairShareSpec",
+      "concreteType": "User",
       "kind": "LinkedField",
-      "name": "spec",
+      "name": "user",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "weight",
+          "name": "email",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Project",
+      "kind": "LinkedField",
+      "name": "project",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "domainId",
           "storageKey": null
         }
       ],
@@ -184,8 +96,7 @@ return {
   "type": "UserFairShare",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "362c3a26ed27de516bf8f19abecbd16c";
+(node as any).hash = "2bd39ed20f45086832778fabb6f8183b";
 
 export default node;
