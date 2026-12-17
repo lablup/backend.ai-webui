@@ -5,7 +5,7 @@
 import { AliasedImageTagTokensFragment$key } from '../__generated__/AliasedImageTagTokensFragment.graphql';
 import { useBackendAIImageMetaData } from '../hooks';
 import { ImageTagTokens } from './ImageTags';
-import { imageNodeTagFacts } from 'backend.ai-ui';
+import { imageNodeTagFacts, parseImageTag } from 'backend.ai-ui';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -15,8 +15,9 @@ interface AliasedImageTagTokensProps {
 }
 
 /**
- * The tag chips of a v1 `ImageNode`, for the table columns that show the tags
- * on their own rather than as part of an image row.
+ * The tag chips of a v2 `Image`, for the table columns that show the tags on
+ * their own rather than as part of an image row. The tokens are parsed from
+ * `Image.tag`.
  */
 const AliasedImageTagTokens: React.FC<AliasedImageTagTokensProps> = ({
   imageFrgmt,
@@ -25,12 +26,9 @@ const AliasedImageTagTokens: React.FC<AliasedImageTagTokensProps> = ({
   'use memo';
   const image = useFragment(
     graphql`
-      fragment AliasedImageTagTokensFragment on ImageNode {
+      fragment AliasedImageTagTokensFragment on Image {
+        tag
         labels {
-          key
-          value
-        }
-        tags {
           key
           value
         }
@@ -42,7 +40,11 @@ const AliasedImageTagTokens: React.FC<AliasedImageTagTokensProps> = ({
 
   return (
     <ImageTagTokens
-      facts={imageNodeTagFacts(image?.tags, image?.labels, tagAlias)}
+      facts={imageNodeTagFacts(
+        parseImageTag(image?.tag).tags,
+        image?.labels,
+        tagAlias,
+      )}
       highlightKeyword={highlightKeyword}
     />
   );

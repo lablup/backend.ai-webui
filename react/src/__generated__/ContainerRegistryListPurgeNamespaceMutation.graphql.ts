@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3f5a94c156b55d55c2cf15aa95a982f7>>
+ * @generated SignedSource<<d0e0436e0fdc32bcb6f3a61381424609>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,18 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type CustomizedImageListUntagMutation$variables = {
+export type ContainerRegistryNamespaceState = "PURGING" | "READY" | "%future added value";
+export type ContainerRegistryListPurgeNamespaceMutation$variables = {
   id: string;
 };
-export type CustomizedImageListUntagMutation$data = {
-  readonly untag_image_from_registry: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+export type ContainerRegistryListPurgeNamespaceMutation$data = {
+  readonly purgeContainerRegistryNamespace: {
+    readonly id: string;
+    readonly state: ContainerRegistryNamespaceState;
+  };
 };
-export type CustomizedImageListUntagMutation = {
-  response: CustomizedImageListUntagMutation$data;
-  variables: CustomizedImageListUntagMutation$variables;
+export type ContainerRegistryListPurgeNamespaceMutation = {
+  response: ContainerRegistryListPurgeNamespaceMutation$data;
+  variables: ContainerRegistryListPurgeNamespaceMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -37,27 +38,27 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "image_id",
+        "name": "id",
         "variableName": "id"
       }
     ],
-    "concreteType": "UntagImageFromRegistry",
+    "concreteType": "ContainerRegistryNamespace",
     "kind": "LinkedField",
-    "name": "untag_image_from_registry",
+    "name": "purgeContainerRegistryNamespace",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -69,7 +70,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "CustomizedImageListUntagMutation",
+    "name": "ContainerRegistryListPurgeNamespaceMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -78,20 +79,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "CustomizedImageListUntagMutation",
+    "name": "ContainerRegistryListPurgeNamespaceMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c71657d2d82d32a7b5b91377f22a41fb",
+    "cacheID": "3d10f716b440b0694a1fe5cd7005007d",
     "id": null,
     "metadata": {},
-    "name": "CustomizedImageListUntagMutation",
+    "name": "ContainerRegistryListPurgeNamespaceMutation",
     "operationKind": "mutation",
-    "text": "mutation CustomizedImageListUntagMutation(\n  $id: String!\n) {\n  untag_image_from_registry(image_id: $id) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ContainerRegistryListPurgeNamespaceMutation(\n  $id: UUID!\n) {\n  purgeContainerRegistryNamespace(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "403ccc93953ffe2c119ecfb71a1b8b32";
+(node as any).hash = "699260feac159a17079ddf032a3f73f4";
 
 export default node;

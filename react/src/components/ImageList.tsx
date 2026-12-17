@@ -2,18 +2,25 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ImageListNamespacesQuery } from '../__generated__/ImageListNamespacesQuery.graphql';
 import {
+  AdminImageFilter,
   ImageListQuery,
-  ImageListQuery$data,
-  ImageListQuery$variables,
+  ImageOrderBy,
+  ScopedImageFilter,
 } from '../__generated__/ImageListQuery.graphql';
+import {
+  ImageListRowsFragment$data,
+  ImageListRowsFragment$key,
+} from '../__generated__/ImageListRowsFragment.graphql';
 import { App } from '../app-shim';
-import { getImageCanonical, getImageFullName, isPrivateImage } from '../helper';
+import { isPrivateImage } from '../helper';
 import {
   useBackendAIImageMetaData,
   useSuspendedBackendaiClient,
 } from '../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../hooks/reactPaginationQueryOptions';
+import { useCurrentScope } from '../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import { useDescribeScanImageError, useScanImage } from '../hooks/useScanImage';
 import { ProjectContextOrNull } from '../types/projectContext';
@@ -31,7 +38,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import {
   BAIFlex,
-  BAIPropertyFilter,
+  BAIGraphQLPropertyFilter,
   BAISelectionLabel,
   BAIResourceNumberWithIcon,
   BAISelect,
@@ -40,12 +47,11 @@ import {
   BAIBooleanToken,
   BAITokenRow,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
   convertToBinaryUnit,
   filterOutEmpty,
   filterOutNullAndUndefined,
+  parseImageTag,
   type BAIColumnType,
-  useFetchKey,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -58,7 +64,6 @@ import {
   ScanSearch,
   SquarePenIcon,
 } from 'lucide-react';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import {
   Key,
   Suspense,
@@ -67,38 +72,59 @@ import {
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-export type EnvironmentImage = NonNullableNodeOnEdges<
-  ImageListQuery$data['image_nodes']
->;
+type ImageRow = ImageListRowsFragment$data[number];
 
-const availableImageSorterKeys = [
-  'registry',
-  'architecture',
-  'namespace',
-  'base_image_name',
-  'name',
-  'tag',
-  'status',
-  'is_local',
-  'accelerators',
-] as const;
-const availableImageSorterValues = [
-  ...availableImageSorterKeys,
-  ...availableImageSorterKeys.map((key) => `-${key}` as const),
-] as const;
-const isEnableSorter = (key: string) =>
-  _.includes(availableImageSorterKeys, key);
+/**
+ * The flat shape `ImageInstallModal` and the image name helpers read: the
+ * registry host, the namespace (`image`) and the tag of the canonical name,
+ * with the install state, the labels and the resource limits.
+ */
+export interface EnvironmentImage {
+  id: string;
+  registry: string;
+  namespace: string;
+  tag: string | null;
+  architecture: string;
+  installed: boolean;
+  labels: ReadonlyArray<{ key: string; value: string }>;
+  resource_limits: ReadonlyArray<{
+    key: string;
+    min: string | null;
+    max: string | null;
+  }>;
+}
+
+/** An image is installed when an agent the caller can read has it. */
+const isInstalled = (row: ImageRow) => row.installedAgents.totalCount > 0;
+
+const toEnvironmentImage = (row: ImageRow): EnvironmentImage => ({
+  id: row.id,
+  registry: row.registryHost,
+  namespace: row.image,
+  tag: row.tag ?? null,
+  architecture: row.architecture,
+  installed: isInstalled(row),
+  labels: row.labels,
+  resource_limits: _.map(row.resourceLimits, ({ slotName, min, max }) => ({
+    key: slotName,
+    min: min ?? null,
+    max: max ?? null,
+  })),
+});
+
+/** `image` holds the project as its first path segment; the base image name does not. */
+const getBaseImageName = (row: ImageRow) =>
+  row.project && _.startsWith(row.image, `${row.project}/`)
+    ? row.image.slice(row.project.length + 1)
+    : row.image;
 
 /**
  * Columns that carry detail rather than identity: off until asked for.
  * `status` is in here because the list is live-only unless the user adds a
- * status condition, so the column would read ALIVE on every row by default.
+ * state condition, so the column would read READY on every row by default.
  */
-/** Newest registration first, so an image imported a moment ago is on page 1. */
-const DEFAULT_IMAGE_ORDER = '-created_at';
-
 const DEFAULT_HIDDEN_IMAGE_COLUMN_KEYS = [
   'status',
   'type',
@@ -107,29 +133,21 @@ const DEFAULT_HIDDEN_IMAGE_COLUMN_KEYS = [
   'supported_accelerators',
 ];
 
-/** Every `ImageStatus` the manager knows, i.e. "do not narrow by status". */
-export const ALL_IMAGE_STATUSES = [
-  'ALIVE',
-  'DELETED',
-  'PURGING',
-  'PURGE_ERROR',
+/** The `ImageOrderBy` fields the list sorts by. */
+const IMAGE_ORDER_FIELDS = [
+  'createdAt',
+  'updatedAt',
+  'name',
+  'image',
+  'registryHost',
+  'architecture',
+  'lastUsedAt',
 ] as const;
 
-// Values in the minilang are double-quoted and carry no escapes, so a quoted
-// span can hold anything — `status` included. Blank them before matching.
-const stripQuotedValues = (filter: string) => filter.replace(/"[^"]*"/g, '""');
+/** The images the project select can narrow to are the ones of its registry namespaces; the page has at most this many. */
+const NAMESPACE_LIMIT = 100;
 
-const hasStatusCondition = (filter: string) =>
-  /(?:^|[&|(])\s*status\s/.test(stripQuotedValues(filter));
-
-/**
- * The `filter_by_statuses` argument a given queryfilter needs. A `status`
- * condition is ANDed with it, and its server default is `[ALIVE]`, so such a
- * condition can never match anything else unless the argument widens too.
- * `undefined` leaves the default alone — the list stays live-only.
- */
-export const filterByStatusesFor = (filter: string) =>
-  hasStatusCondition(filter) ? [...ALL_IMAGE_STATUSES] : undefined;
+const IMAGE_STATES = ['READY', 'DELETED', 'PURGING'] as const;
 
 interface ImageListProps {
   /**
@@ -138,8 +156,8 @@ interface ImageListProps {
    * current project.
    *
    * `null` is NOT an error state: the list then scopes to the whole DOMAIN
-   * (`domain:<domainName>`) and the project becomes an optional filter that
-   * narrows it. See ADR-0001 for why `domain:` and not `system:`.
+   * (a superadmin reads every image) and the project becomes an optional
+   * filter that narrows it. See ADR-0001 for why not the ambient project.
    */
   project: ProjectContextOrNull;
   /**
@@ -162,19 +180,6 @@ const ImageList: React.FC<ImageListProps> = ({
 
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-
-  // `image_nodes(scope_id:)` is NON-NULL, so there is no "omit it" form — but
-  // `ScopeField` accepts `<TYPE>:<ID>` for TYPE in system/domain/project/user
-  // (manager `api/gql_legacy/fields.py`). With no project filter the list
-  // therefore defaults to the caller's own DOMAIN: the widest scope this page
-  // may legitimately show, and an exact match for a domain admin's authority
-  // (`/admin/environment` is `access: 'admin'`). `system:` is deliberately NOT
-  // used — the manager derives it from the caller's own project memberships
-  // and raises `IndexError` for an admin who belongs to zero projects
-  // (`models/image/row.py`). See ADR-0001.
-  const scopeId = project
-    ? `project:${project.id}`
-    : `domain:${baiClient._config.domainName}`;
 
   const projectSelect = (
     <BAIFlex gap="xs" align="center" wrap="wrap">
@@ -214,7 +219,7 @@ const ImageList: React.FC<ImageListProps> = ({
 
   return (
     <ImageListInScope
-      scopeId={scopeId}
+      projectId={project?.id ?? null}
       projectSelect={projectSelect}
       style={style}
     />
@@ -222,15 +227,15 @@ const ImageList: React.FC<ImageListProps> = ({
 };
 
 interface ImageListInScopeProps {
-  /** `project:<id>` when the filter is active, `domain:<name>` otherwise. */
-  scopeId: string;
+  /** The project filter; `null` reads the whole domain. */
+  projectId: string | null;
   /** The project filter control, rendered inside the filter row. */
   projectSelect: React.ReactNode;
   style?: React.CSSProperties;
 }
 
 const ImageListInScope: React.FC<ImageListInScopeProps> = ({
-  scopeId,
+  projectId,
   projectSelect,
   style,
 }) => {
@@ -238,134 +243,177 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
 
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-  const [selectedRows, setSelectedRows] = useState<EnvironmentImage[]>([]);
+  const { domain } = useCurrentScope();
+  const [selectedRows, setSelectedRows] = useState<ImageRow[]>([]);
   const [, { tagAlias }] = useBackendAIImageMetaData();
-  const [managingApp, setManagingApp] = useState<EnvironmentImage | null>(null);
+  const [managingApp, setManagingApp] = useState<ImageRow | null>(null);
   const [managingResourceLimit, setManagingResourceLimit] =
-    useState<EnvironmentImage | null>(null);
+    useState<ImageRow | null>(null);
   const [isOpenInstallModal, setIsOpenInstallModal] = useState<boolean>(false);
   const [isOpenImportImageModal, setIsOpenImportImageModal] =
     useState<boolean>(false);
-  const [fetchKey, updateFetchKey] = useFetchKey();
   const [, startTransition] = useTransition();
   const [installingImages, setInstallingImages] = useState<string[]>([]);
   const { message } = App.useApp();
-  const [imageFilter, setImageFilter] = useState('');
   const columnSetting = useBAITableSettingModal();
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const scanImage = useScanImage();
   const describeScanError = useDescribeScanImageError();
 
+  // A superadmin with no project reads every image. Anyone else, and a
+  // project filter, read the images of the registry namespaces the scope
+  // reaches.
+  const isAdminScope = baiClient.is_superadmin && !projectId;
+
   // Selected rows belong to one scope. Reset during render rather than
   // remounting on a `key`, which would discard the deferred scope transition
   // below (it renders the previous list while the new scope loads).
-  const [selectedRowsScopeId, setSelectedRowsScopeId] = useState(scopeId);
-  if (selectedRowsScopeId !== scopeId) {
-    setSelectedRowsScopeId(scopeId);
+  const [selectedRowsProjectId, setSelectedRowsProjectId] = useState(projectId);
+  if (selectedRowsProjectId !== projectId) {
+    setSelectedRowsProjectId(projectId);
     setSelectedRows([]);
   }
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 20,
-  });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableImageSorterValues),
-    },
-    { history: 'replace' },
-  );
-
-  const queryVariables: ImageListQuery$variables = {
-    scopeId,
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.first,
-    filter: imageFilter || undefined,
-    order: queryParams.order || DEFAULT_IMAGE_ORDER,
-    filterByStatuses: filterByStatusesFor(imageFilter),
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
-  // TODO(needs-backend): #10300 ImageV2 has no `installed`, registry, tag, version, type or is_local
-  // field, and `ImageV2Filter` has no equivalent of the legacy filter string.
-  const { image_nodes } = useLazyLoadQuery<ImageListQuery>(
-    graphql`
-      query ImageListQuery(
-        $scopeId: ScopeField!
-        $offset: Int
-        $first: Int
-        $filter: String
-        $order: String
-        $filterByStatuses: [ImageStatus]
-      ) {
-        image_nodes(
-          scope_id: $scopeId
-          offset: $offset
-          first: $first
-          filter: $filter
-          order: $order
-          filter_by_statuses: $filterByStatuses
+  const { scopedContainerRegistryNamespaces } =
+    useLazyLoadQuery<ImageListNamespacesQuery>(
+      graphql`
+        query ImageListNamespacesQuery(
+          $scope: ContainerRegistryNamespaceScope!
+          $limit: Int!
+          $skip: Boolean!
         ) {
-          edges @required(action: THROW) {
-            node @required(action: THROW) {
-              id @required(action: THROW)
-              tag
-              registry
-              architecture
-              digest
-              installed
-              labels {
-                key
-                value
-              }
-              humanized_name
-              resource_limits {
-                key
-                min
-                max
-              }
-              namespace
-              base_image_name
-              tags {
-                key
-                value
-              }
-              version
-              size_bytes
-              is_local
-              supported_accelerators
-              status
-              type
-              aliases
-              ...AliasedImageTagTokensFragment
-              ...ManageImageResourceLimitModal_image
-              ...ManageAppsModal_image
+          scopedContainerRegistryNamespaces(scope: $scope, limit: $limit)
+            @skip(if: $skip) {
+            items {
+              entityId
             }
           }
-          count
+        }
+      `,
+      {
+        scope: projectId ? { projectIds: [projectId] } : domain,
+        limit: NAMESPACE_LIMIT,
+        skip: isAdminScope,
+      },
+      { fetchPolicy: 'store-and-network' },
+    );
+  const namespaceIds = _.map(
+    scopedContainerRegistryNamespaces?.items,
+    'entityId',
+  );
+
+  const {
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    ...page
+  } = useBAIOffsetPageStateOnSearchParam<AdminImageFilter, ImageOrderBy>({
+    pageSize: 20,
+    // Newest registration first, so an image imported a moment ago is on page 1.
+    order: '-createdAt',
+    orderFields: IMAGE_ORDER_FIELDS,
+  });
+  const deferredVariables = useDeferredValue(variables);
+
+  const { adminImages, scopedImages } = useLazyLoadQuery<ImageListQuery>(
+    graphql`
+      query ImageListQuery(
+        $limit: Int!
+        $offset: Int!
+        $adminFilter: AdminImageFilter
+        $scopedFilter: ScopedImageFilter
+        $orderBy: [ImageOrderBy!]
+        $namespaceIds: [UUID!]!
+        $useAdmin: Boolean!
+        $useScoped: Boolean!
+      ) {
+        adminImages(
+          filter: $adminFilter
+          orderBy: $orderBy
+          limit: $limit
+          offset: $offset
+        ) @include(if: $useAdmin) {
+          totalCount
+          items {
+            id
+            ...ImageListRowsFragment
+          }
+        }
+        scopedImages(
+          scope: { containerRegistryNamespaceIds: $namespaceIds }
+          filter: $scopedFilter
+          orderBy: $orderBy
+          limit: $limit
+          offset: $offset
+        ) @include(if: $useScoped) {
+          totalCount
+          items {
+            id
+            ...ImageListRowsFragment
+          }
         }
       }
     `,
-    deferredQueryVariables,
     {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
+      limit: deferredVariables.limit,
+      offset: deferredVariables.offset,
+      adminFilter: deferredVariables.filter,
+      scopedFilter: deferredVariables.filter as ScopedImageFilter | undefined,
+      orderBy: deferredVariables.orderBy,
+      namespaceIds,
+      useAdmin: isAdminScope,
+      useScoped: !isAdminScope && namespaceIds.length > 0,
     },
+    queryOptions,
+  );
+  const imagePage = adminImages ?? scopedImages;
+
+  const imageData = useFragment<ImageListRowsFragment$key>(
+    graphql`
+      fragment ImageListRowsFragment on Image @relay(plural: true) {
+        id
+        entityId
+        name
+        registryHost
+        project
+        image
+        tag
+        architecture
+        configDigest
+        sizeBytes
+        isLocal
+        type
+        state
+        accelerators
+        labels {
+          key
+          value
+        }
+        resourceLimits {
+          slotName
+          min
+          max
+        }
+        aliases(limit: 10) {
+          items {
+            alias
+          }
+        }
+        installedAgents(limit: 1) {
+          totalCount
+        }
+        ...AliasedImageTagTokensFragment
+        ...ManageImageResourceLimitModal_image
+        ...ManageAppsModal_image
+      }
+    `,
+    _.compact(imagePage?.items ?? []),
   );
 
-  const imageData = filterOutNullAndUndefined(
-    image_nodes?.edges?.map((edge) => edge?.node) ?? [],
-  );
-  const columns: Array<BAIColumnType<EnvironmentImage>> = filterOutEmpty([
+  const columns: Array<BAIColumnType<ImageRow>> = filterOutEmpty([
     {
       title: t('environment.Status'),
       dataIndex: 'installed',
@@ -374,7 +422,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         <BAIFlex direction="row" gap="xxs" wrap="wrap">
           {row?.id && installingImages.includes(row.id) ? (
             <Badge variant="info" label={t('environment.Installing')} />
-          ) : row?.installed ? (
+          ) : isInstalled(row) ? (
             <Badge variant="success" label={t('environment.Installed')} />
           ) : null}
           {/* An installed private image cannot be picked in the session
@@ -397,64 +445,57 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         // The table cell is `white-space: nowrap; overflow: hidden`, so an
         // untruncated path is clipped rather than wrapped.
         <BAIText monospace copyable ellipsis={{ tooltip: true }}>
-          {getImageFullName(row) || ''}
+          {`${row.name}@${row.architecture}`}
         </BAIText>
       ),
-      // Computed (`getImageFullName`); `name` is the server column the path is
-      // built from, so it is the closest ordering the backend colmap offers.
-      sorter: isEnableSorter('name'),
+      sorter: true,
       sortKey: 'name',
       width: 480,
     },
     {
       title: t('environment.Registry'),
-      dataIndex: 'registry',
+      dataIndex: 'registryHost',
       key: 'registry',
-      sorter: isEnableSorter('registry'),
+      sorter: true,
+      sortKey: 'registryHost',
     },
     {
       title: t('environment.Architecture'),
       dataIndex: 'architecture',
       key: 'architecture',
-      sorter: isEnableSorter('architecture'),
+      sorter: true,
     },
     {
       title: t('environment.Namespace'),
       key: 'namespace',
-      dataIndex: 'namespace',
-      sorter: isEnableSorter('namespace'),
+      dataIndex: 'image',
+      sorter: true,
+      sortKey: 'image',
     },
     {
       title: t('environment.BaseImageName'),
       key: 'base_image_name',
-      dataIndex: 'base_image_name',
-      sorter: isEnableSorter('base_image_name'),
-      render: (text) => tagAlias(text),
+      render: (_text, row) => tagAlias(getBaseImageName(row)),
     },
     {
       title: t('environment.Version'),
       key: 'version',
-      dataIndex: 'version',
+      render: (_text, row) => parseImageTag(row.tag).version,
     },
     {
       title: t('environment.Tags'),
       key: 'tags',
-      dataIndex: 'tags',
-      // The backend orders by the raw `tag` column, not the parsed KV list.
-      sorter: isEnableSorter('tag'),
-      sortKey: 'tag',
       render: (_text, row) => <AliasedImageTagTokens imageFrgmt={row} />,
     },
     {
       title: t('environment.ImageStatus'),
       key: 'status',
-      dataIndex: 'status',
-      sorter: isEnableSorter('status'),
+      dataIndex: 'state',
       render: (value) =>
         value ? (
           <Badge
             variant={
-              value === 'ALIVE'
+              value === 'READY'
                 ? 'success'
                 : value === 'DELETED'
                   ? 'error'
@@ -470,21 +511,18 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
       title: t('data.Type'),
       key: 'type',
       dataIndex: 'type',
-      // `type` is in the backend order colmap but points at a column that does
-      // not exist on the image row, so ordering by it raises server-side.
       render: (value) => value ?? '-',
     },
     {
       title: t('environment.Local'),
       key: 'is_local',
-      dataIndex: 'is_local',
-      sorter: isEnableSorter('is_local'),
+      dataIndex: 'isLocal',
       render: (value) => <BAIBooleanToken value={value} />,
     },
     {
       title: t('environment.Size'),
       key: 'size_bytes',
-      dataIndex: 'size_bytes',
+      dataIndex: 'sizeBytes',
       render: (value) => {
         // `convertToBinaryUnit` throws on anything it cannot parse, which
         // would take the whole table down with it.
@@ -499,10 +537,9 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
     {
       title: t('environment.Aliases'),
       key: 'aliases',
-      dataIndex: 'aliases',
       render: (_text, row) => (
         <BAITokenRow
-          items={_.map(_.compact(row.aliases), (alias) => ({
+          items={_.map(row.aliases.items, ({ alias }) => ({
             key: alias,
             label: alias,
           }))}
@@ -512,40 +549,35 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
     {
       title: t('environment.SupportedAccelerators'),
       key: 'supported_accelerators',
-      dataIndex: 'supported_accelerators',
-      // The backend order colmap calls this column `accelerators`.
-      sorter: isEnableSorter('accelerators'),
-      sortKey: 'accelerators',
       render: (_text, row) =>
-        _.isEmpty(row.supported_accelerators)
+        _.isEmpty(row.accelerators)
           ? '-'
-          : _.join(_.compact(row.supported_accelerators), ', '),
+          : _.join(_.compact(row.accelerators), ', '),
     },
     {
       title: t('environment.Digest'),
-      dataIndex: 'digest',
+      dataIndex: 'configDigest',
       key: 'digest',
       render: (_text, row) => (
         // antd `Text ellipsis={{tooltip}} maxWidth 200` -> Astryx Text
         // maxLines (truncate tooltip built in); width lives on the BAIFlex
         // wrapper because Astryx Text has no style/width prop.
         <BAIFlex style={{ maxWidth: 200 }} align="stretch">
-          <Text maxLines={1}>{row.digest ?? ''}</Text>
+          <Text maxLines={1}>{row.configDigest ?? ''}</Text>
         </BAIFlex>
       ),
     },
     {
       title: t('environment.ResourceLimit'),
-      dataIndex: 'resource_limits',
       key: 'resource_limits',
       render: (_text, row) => (
         <BAIFlex direction="row" gap="xxs">
-          {row?.resource_limits?.map((resource_limit) => (
+          {row.resourceLimits.map((resourceLimit) => (
             <BAIResourceNumberWithIcon
-              key={resource_limit?.key}
-              type={resource_limit?.key || ''}
-              value={resource_limit?.min || '0'}
-              max={resource_limit?.max || 'Infinity'}
+              key={resourceLimit.slotName}
+              type={resourceLimit.slotName}
+              value={resourceLimit.min || '0'}
+              max={resourceLimit.max || 'Infinity'}
             />
           ))}
         </BAIFlex>
@@ -601,9 +633,9 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               setManagingApp(row);
             }}
           />
-          {/* `adminScanImage` is superadmin-only; a non-ALIVE row is not
+          {/* `scanImage` is superadmin-only; a non-READY row is not
               offered a refresh. */}
-          {baiClient.is_superadmin && row.status === 'ALIVE' ? (
+          {baiClient.is_superadmin && row.state === 'READY' ? (
             <IconButton
               className="bai-action-accent"
               variant="ghost"
@@ -611,20 +643,16 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               label={t('environment.RescanImage')}
               tooltip={t('environment.RescanImage')}
               clickAction={async () => {
-                const canonical = getImageCanonical(row) ?? '';
-                const architecture = row.architecture ?? '';
                 try {
-                  await scanImage({ canonical, architecture });
+                  await scanImage({ imageId: row.entityId });
                   message.success(
-                    t('environment.RescanImageSuccess', { name: canonical }),
+                    t('environment.RescanImageSuccess', { name: row.name }),
                   );
-                  updateFetchKey();
+                  page.updateFetchKey();
                 } catch (error) {
                   message.error(
                     describeScanError(error, {
-                      notFound: t('environment.ImportImageNotFoundInRegistry', {
-                        architecture,
-                      }),
+                      notFound: t('environment.ImportImageNotFoundInRegistry'),
                       forbidden: t('environment.RescanImageRequiresSuperadmin'),
                     }),
                   );
@@ -658,18 +686,12 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
         <BAIFlex justify="between" gap="xs" wrap="wrap">
           <BAIFlex gap="xs" align="center" wrap="wrap">
             {projectSelect}
-            <BAIPropertyFilter
-              filterProperties={filterOutEmpty([
+            <BAIGraphQLPropertyFilter<AdminImageFilter>
+              filterProperties={[
                 {
-                  key: 'id',
+                  key: 'entityId',
                   propertyLabel: t('environment.ID'),
-                  type: 'string',
-                  defaultOperator: '==',
-                },
-                {
-                  key: 'image',
-                  propertyLabel: t('environment.Image'),
-                  type: 'string',
+                  type: 'uuid',
                 },
                 {
                   key: 'name',
@@ -677,29 +699,18 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   type: 'string',
                 },
                 {
-                  key: 'registry',
+                  key: 'registryHost',
                   propertyLabel: t('environment.Registry'),
                   type: 'string',
                 },
                 {
-                  key: 'architecture',
-                  propertyLabel: t('environment.Architecture'),
+                  key: 'project',
+                  propertyLabel: t('environment.RegistryProject'),
                   type: 'string',
-                  strictSelection: true,
-                  defaultOperator: '==',
-                  options: [
-                    { label: 'x86_64', value: 'x86_64' },
-                    { label: 'aarch64', value: 'aarch64' },
-                  ],
                 },
                 {
-                  key: 'namespace',
+                  key: 'image',
                   propertyLabel: t('environment.Namespace'),
-                  type: 'string',
-                },
-                {
-                  key: 'base_image_name',
-                  propertyLabel: t('environment.BaseImageName'),
                   type: 'string',
                 },
                 {
@@ -708,22 +719,29 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   type: 'string',
                 },
                 {
-                  key: 'status',
-                  propertyLabel: t('environment.ImageStatus'),
+                  key: 'architecture',
+                  propertyLabel: t('environment.Architecture'),
                   type: 'string',
                   strictSelection: true,
-                  defaultOperator: '==',
-                  options: _.map([...ALL_IMAGE_STATUSES], (status) => ({
-                    label: status,
-                    value: status,
+                  defaultOperator: 'equals',
+                  options: [
+                    { label: 'x86_64', value: 'x86_64' },
+                    { label: 'aarch64', value: 'aarch64' },
+                  ],
+                },
+                {
+                  key: 'state',
+                  propertyLabel: t('environment.ImageStatus'),
+                  type: 'enum',
+                  options: _.map([...IMAGE_STATES], (state) => ({
+                    label: state,
+                    value: state,
                   })),
                 },
                 {
                   key: 'type',
                   propertyLabel: t('data.Type'),
-                  type: 'string',
-                  strictSelection: true,
-                  defaultOperator: '==',
+                  type: 'enum',
                   options: [
                     { label: 'COMPUTE', value: 'COMPUTE' },
                     { label: 'SERVICE', value: 'SERVICE' },
@@ -731,22 +749,12 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   ],
                 },
                 {
-                  key: 'is_local',
+                  key: 'isLocal',
                   propertyLabel: t('environment.Local'),
                   type: 'boolean',
                 },
                 {
-                  key: 'project',
-                  propertyLabel: t('environment.RegistryProject'),
-                  type: 'string',
-                },
-                {
-                  key: 'registry_id',
-                  propertyLabel: t('environment.RegistryID'),
-                  type: 'uuid',
-                },
-                {
-                  key: 'created_at',
+                  key: 'createdAt',
                   propertyLabel: t('general.CreatedAt'),
                   type: 'datetime',
                 },
@@ -755,11 +763,10 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   propertyLabel: t('environment.SupportedAccelerators'),
                   type: 'string',
                 },
-              ])}
-              value={imageFilter || undefined}
+              ]}
+              value={filter}
               onChange={(value) => {
-                setImageFilter(value || '');
-                setTablePaginationOption({ current: 1 });
+                setFilter(value ?? null);
               }}
             />
           </BAIFlex>
@@ -777,11 +784,11 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               isLoading={isPendingRefreshTransition}
               onClick={() => {
                 setSelectedRows([]);
-                startRefreshTransition(() => updateFetchKey());
+                startRefreshTransition(() => page.updateFetchKey());
               }}
             />
-            {/* `adminScanImage` is superadmin-only, a narrower role than this
-                admin-scoped tab. */}
+            {/* `scanContainerRegistryNamespace` is superadmin-only, a
+                narrower role than this admin-scoped tab. */}
             {baiClient.is_superadmin ? (
               <Button
                 variant="secondary"
@@ -803,7 +810,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                   message.error(t('environment.NoImagesAreSelected'));
                   return;
                 }
-                if (selectedRows.some((image) => !image.installed)) {
+                if (selectedRows.some((image) => !isInstalled(image))) {
                   setIsOpenInstallModal(true);
                   return;
                 }
@@ -817,10 +824,10 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           resizable
           rowKey="id"
           pagination={{
-            total: image_nodes?.count ?? undefined,
-            ...tablePaginationOption,
-            onChange: (page, pageSize) => {
-              setTablePaginationOption({ current: page, pageSize });
+            total: imagePage?.totalCount ?? undefined,
+            ...page.tablePaginationOption,
+            onChange: (current, pageSize) => {
+              page.setTablePaginationOption({ current, pageSize });
             },
             extraContent: (
               <IconButton
@@ -831,22 +838,18 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
               />
             ),
           }}
-          dataSource={imageData}
+          dataSource={filterOutNullAndUndefined(imageData)}
           columns={_.filter(
             columns,
             (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
           )}
           loading={
-            deferredFetchKey !== fetchKey ||
-            deferredQueryVariables !== queryVariables
+            queryOptions.fetchKey !== page.fetchKey ||
+            deferredVariables !== variables
           }
-          order={queryParams.order}
-          onChangeOrder={(order) => {
-            setQueryParams({
-              order: order as
-                (typeof availableImageSorterValues)[number] | null,
-            });
-            setTablePaginationOption({ current: 1 });
+          order={order}
+          onChangeOrder={(nextOrder) => {
+            setOrder(nextOrder);
           }}
           rowSelection={{
             type: 'checkbox',
@@ -875,7 +878,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           setManagingResourceLimit(null);
           if (success)
             startTransition(() => {
-              updateFetchKey();
+              page.updateFetchKey();
             });
         }}
         imageFrgmt={managingResourceLimit}
@@ -886,7 +889,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           setManagingApp(null);
           if (success)
             startTransition(() => {
-              updateFetchKey();
+              page.updateFetchKey();
             });
         }}
         imageFrgmt={managingApp}
@@ -897,8 +900,8 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           onRequestClose={() => setIsOpenImportImageModal(false)}
           onAdded={() => {
             startTransition(() => {
-              setTablePaginationOption({ current: 1 });
-              updateFetchKey();
+              page.setTablePaginationOption({ current: 1 });
+              page.updateFetchKey();
             });
           }}
         />
@@ -917,7 +920,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
             setIsOpenInstallModal(false);
           }}
           setInstallingImages={setInstallingImages}
-          selectedRows={selectedRows}
+          selectedRows={_.map(selectedRows, toEnvironmentImage)}
         />
       </BAIUnmountAfterClose>
       <TableColumnsSettingModal

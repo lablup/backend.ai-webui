@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2e0cd614e80d785fbd8524bdec29a237>>
+ * @generated SignedSource<<8598073a9e4009146001c5855370c031>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ManageImageResourceLimitModal_image$data = {
-  readonly id: string;
-  readonly resource_limits: ReadonlyArray<{
-    readonly key: string | null | undefined;
+  readonly entityId: string;
+  readonly resourceLimits: ReadonlyArray<{
     readonly max: string | null | undefined;
     readonly min: string | null | undefined;
-  } | null | undefined> | null | undefined;
+    readonly slotName: string;
+  }>;
   readonly " $fragmentType": "ManageImageResourceLimitModal_image";
 };
 export type ManageImageResourceLimitModal_image$key = {
@@ -34,22 +34,22 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceLimit",
+      "concreteType": "ImageResourceLimit",
       "kind": "LinkedField",
-      "name": "resource_limits",
+      "name": "resourceLimits",
       "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "key",
+          "name": "slotName",
           "storageKey": null
         },
         {
@@ -70,10 +70,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "ImageNode",
+  "type": "Image",
   "abstractKey": null
 };
 
-(node as any).hash = "6cb6fc78a327f0c2ade6bfbf2289a96c";
+(node as any).hash = "449ce7a6d64653767d9fa84319fee50c";
 
 export default node;

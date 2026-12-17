@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c8961d1c0f3741d189d1a2881ba19bd9>>
+ * @generated SignedSource<<4fdbc9f9ad3a1056d49303ebcb20100c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,20 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ImageType = "COMPUTE" | "SERVICE" | "SYSTEM" | "%future added value";
 export type UpdateImageInput = {
-  architecture?: string | null | undefined;
-  configDigest?: string | null | undefined;
-  image?: string | null | undefined;
-  isLocal?: boolean | null | undefined;
-  labels?: any | null | undefined;
-  name?: string | null | undefined;
-  registry?: string | null | undefined;
-  resourceLimits?: any | null | undefined;
-  sizeBytes?: number | null | undefined;
-  supportedAccelerators?: string | null | undefined;
-  tag?: string | null | undefined;
-  type?: string | null | undefined;
+  labelOverrides?: ReadonlyArray<ImageLabelOverrideInput> | null | undefined;
+  resourceLimits?: ReadonlyArray<ImageResourceLimitInput> | null | undefined;
+  type?: ImageType | null | undefined;
+};
+export type ImageLabelOverrideInput = {
+  key: string;
+  value?: string | null | undefined;
+};
+export type ImageResourceLimitInput = {
+  max?: string | null | undefined;
+  min?: string | null | undefined;
+  slotName: string;
 };
 export type ManageImageResourceLimitModalMutation$variables = {
   id: string;
@@ -29,9 +30,12 @@ export type ManageImageResourceLimitModalMutation$variables = {
 };
 export type ManageImageResourceLimitModalMutation$data = {
   readonly updateImage: {
-    readonly item: {
-      readonly id: string;
-    };
+    readonly id: string;
+    readonly resourceLimits: ReadonlyArray<{
+      readonly max: string | null | undefined;
+      readonly min: string | null | undefined;
+      readonly slotName: string;
+    }>;
   };
 };
 export type ManageImageResourceLimitModalMutation = {
@@ -67,7 +71,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "UpdateImagePayload",
+    "concreteType": "Image",
     "kind": "LinkedField",
     "name": "updateImage",
     "plural": false,
@@ -75,16 +79,37 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ImageV2",
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ImageResourceLimit",
         "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
+        "name": "resourceLimits",
+        "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "id",
+            "name": "slotName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "min",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "max",
             "storageKey": null
           }
         ],
@@ -112,16 +137,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3570439ebf319cbc8149c89579a7f3c5",
+    "cacheID": "f04baec0db22d6de326e02bc6bf7123b",
     "id": null,
     "metadata": {},
     "name": "ManageImageResourceLimitModalMutation",
     "operationKind": "mutation",
-    "text": "mutation ManageImageResourceLimitModalMutation(\n  $id: UUID!\n  $input: UpdateImageInput!\n) {\n  updateImage(id: $id, input: $input) {\n    item {\n      id\n    }\n  }\n}\n"
+    "text": "mutation ManageImageResourceLimitModalMutation(\n  $id: UUID!\n  $input: UpdateImageInput!\n) {\n  updateImage(id: $id, input: $input) {\n    id\n    resourceLimits {\n      slotName\n      min\n      max\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e7838b26fdf350015cfb9fd65a5370f7";
+(node as any).hash = "8c40f9debf20473e569467be5e4c2068";
 
 export default node;

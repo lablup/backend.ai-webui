@@ -17,7 +17,6 @@ import {
   BAIModalProps,
   BAIDynamicUnitInputNumber,
   BAINumberInput,
-  toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -46,10 +45,10 @@ const ManageImageResourceLimitModal: React.FC<
 
   const image = useFragment(
     graphql`
-      fragment ManageImageResourceLimitModal_image on ImageNode {
-        id
-        resource_limits {
-          key
+      fragment ManageImageResourceLimitModal_image on Image {
+        entityId
+        resourceLimits {
+          slotName
           min
           max
         }
@@ -65,8 +64,11 @@ const ManageImageResourceLimitModal: React.FC<
         $input: UpdateImageInput!
       ) {
         updateImage(id: $id, input: $input) {
-          item {
-            id
+          id
+          resourceLimits {
+            slotName
+            min
+            max
           }
         }
       }
@@ -82,27 +84,24 @@ const ManageImageResourceLimitModal: React.FC<
       return;
     }
     const fieldsValue = await formRef.current?.getFieldsValue();
-    // `{ <slot>: { min, max } }`, dropping empty bounds as `modify_image` did.
-    const resourceLimits = _.fromPairs(
-      Object.entries(fieldsValue)
-        .map(([key, value]: [string, any]) => ({
-          key,
-          min: _.toString(value),
-          max: image.resource_limits?.find((item) => item?.key === key)?.max,
-        }))
-        .filter((item) => !_.isEmpty(item.min))
-        .map(({ key, min, max }) => [
-          key,
-          _.isEmpty(max) ? { min } : { min, max },
-        ]),
-    );
+    // The list replaces the old one, so every slot keeps its maximum; a slot
+    // with an empty minimum is left out.
+    const resourceLimits = Object.entries(fieldsValue)
+      .map(([slotName, value]: [string, any]) => ({
+        slotName,
+        min: _.toString(value),
+        max:
+          image.resourceLimits?.find((item) => item.slotName === slotName)
+            ?.max ?? null,
+      }))
+      .filter((item) => !_.isEmpty(item.min));
 
     // Image resource limits are pure DB metadata read by the scheduler at
     // session-enqueue time, so a modification applies to newly created
     // sessions immediately without any image reinstall.
     commitModifyImageInput({
       variables: {
-        id: toLocalId(image.id),
+        id: image.entityId,
         input: { resourceLimits },
       },
       onCompleted: (_res, errors) => {
@@ -147,20 +146,20 @@ const ManageImageResourceLimitModal: React.FC<
           ref={formRef}
           layout="vertical"
           initialValues={_.fromPairs(
-            _.map(image?.resource_limits ?? [], (item) => [
-              item?.key,
-              item?.min,
+            _.map(image?.resourceLimits ?? [], (item) => [
+              item.slotName,
+              item.min,
             ]),
           )}
         >
           {/* ADR 0020 R2: a fixed two-column split. */}
           <Grid columns={2} columnGap={6} rowGap={4} align="start">
             {_.map(
-              _.chunk(image?.resource_limits ?? [], 2),
+              _.chunk(image?.resourceLimits ?? [], 2),
               (resourceLimitChunk, index) => (
                 <Fragment key={index}>
                   {_.map(resourceLimitChunk, (resourceLimit) => {
-                    const key = _.get(resourceLimit, 'key', '');
+                    const key = resourceLimit.slotName;
 
                     if (!key) {
                       return null;

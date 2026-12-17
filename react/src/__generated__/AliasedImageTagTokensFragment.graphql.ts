@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<09b67647caf4c946a8023bf0da45634e>>
+ * @generated SignedSource<<6f2e46bbb8b15e2f43dfb799fac53b35>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,10 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type AliasedImageTagTokensFragment$data = {
   readonly labels: ReadonlyArray<{
-    readonly key: string | null | undefined;
-    readonly value: string | null | undefined;
-  } | null | undefined> | null | undefined;
-  readonly tags: ReadonlyArray<{
-    readonly key: string | null | undefined;
-    readonly value: string | null | undefined;
-  } | null | undefined> | null | undefined;
+    readonly key: string;
+    readonly value: string;
+  }>;
+  readonly tag: string | null | undefined;
   readonly " $fragmentType": "AliasedImageTagTokensFragment";
 };
 export type AliasedImageTagTokensFragment$key = {
@@ -26,24 +23,7 @@ export type AliasedImageTagTokensFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"AliasedImageTagTokensFragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "key",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "value",
-    "storageKey": null
-  }
-];
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -52,29 +32,40 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "KVPair",
-      "kind": "LinkedField",
-      "name": "labels",
-      "plural": true,
-      "selections": (v0/*: any*/),
+      "kind": "ScalarField",
+      "name": "tag",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "KVPair",
+      "concreteType": "ImageLabel",
       "kind": "LinkedField",
-      "name": "tags",
+      "name": "labels",
       "plural": true,
-      "selections": (v0/*: any*/),
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "key",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "value",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "ImageNode",
+  "type": "Image",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "944b22aafddeca28e0228e9b937d392f";
+(node as any).hash = "afc8f9178befcb69f54db2efa6fd79c7";
 
 export default node;
