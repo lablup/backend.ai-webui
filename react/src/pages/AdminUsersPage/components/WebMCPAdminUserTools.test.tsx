@@ -10,7 +10,6 @@ import {
   type BAITableColumnOverrideRecord,
   type WebMCPToolDescriptor,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { Suspense, type ReactNode } from 'react';
 import {
   graphql,
@@ -28,7 +27,6 @@ const registerTool =
 const modelContextGetter = vi.fn(() => ({ registerTool }));
 
 const USER_UUID = '33333333-3333-3333-3333-333333333333';
-const USER_GLOBAL_ID = btoa(`UserV2:${USER_UUID}`);
 
 const toolNamed = (name: string) =>
   registerTool.mock.calls.map(([tool]) => tool).find((t) => t.name === name)!;
@@ -66,11 +64,9 @@ describe('WebMCPAdminUserTools', () => {
     const data = useLazyLoadQuery<WebMCPAdminUserToolsTestQuery>(
       graphql`
         query WebMCPAdminUserToolsTestQuery @relay_test_operation {
-          adminUsersV2(limit: 10) {
-            edges {
-              node {
-                ...WebMCPAdminUserToolsFragment
-              }
+          adminUsers(limit: 10) {
+            items {
+              ...WebMCPAdminUserToolsFragment
             }
           }
         }
@@ -79,7 +75,7 @@ describe('WebMCPAdminUserTools', () => {
     );
     return (
       <WebMCPAdminUserTools
-        usersFrgmt={_.compact(_.map(data.adminUsersV2?.edges, 'node'))}
+        usersFrgmt={data.adminUsers.items}
         columnOverrides={columnOverrides}
         page={1}
         pageSize={10}
@@ -97,21 +93,18 @@ describe('WebMCPAdminUserTools', () => {
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
-        UserV2: () => ({
-          id: USER_GLOBAL_ID,
-          basicInfo: {
-            email: 'admin@example.com',
-            fullName: 'Admin',
-            username: 'admin',
-          },
-          organization: {
-            domainName: 'default',
-            role: 'SUPERADMIN',
-            resourcePolicy: 'default',
-            mainAccessKey: 'AKIAEXAMPLE',
-          },
-          status: { status: 'ACTIVE', statusInfo: null },
-          timestamps: { createdAt: '2026-01-01', modifiedAt: '2026-02-01' },
+        User: () => ({
+          entityId: USER_UUID,
+          email: 'admin@example.com',
+          fullName: 'Admin',
+          username: 'admin',
+          role: 'SUPERADMIN',
+          isActive: true,
+          state: 'READY',
+          createdAt: '2026-01-01',
+          updatedAt: '2026-02-01',
+          domain: { name: 'default' },
+          resourcePolicy: { name: 'default' },
         }),
       }),
     );
@@ -150,7 +143,7 @@ describe('WebMCPAdminUserTools', () => {
   it('lists the rendered users, pruned by the column settings', async () => {
     renderUsers({
       columnOverrides: {
-        main_access_key: { hidden: true },
+        status: { hidden: true },
         email: { hidden: true },
       },
     });
@@ -168,10 +161,8 @@ describe('WebMCPAdminUserTools', () => {
           domainName: 'default',
           role: 'SUPERADMIN',
           resourcePolicy: 'default',
-          status: 'ACTIVE',
-          statusInfo: null,
           createdAt: '2026-01-01',
-          modifiedAt: '2026-02-01',
+          updatedAt: '2026-02-01',
         },
       ],
       count: 1,
@@ -182,7 +173,7 @@ describe('WebMCPAdminUserTools', () => {
   });
 
   it('reports the tab view and the user whose modal is open', async () => {
-    renderUsers({ openedUserId: USER_GLOBAL_ID });
+    renderUsers({ openedUserId: USER_UUID });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(toolNamed('bai_get_user_filter').execute({})).resolves.toEqual(

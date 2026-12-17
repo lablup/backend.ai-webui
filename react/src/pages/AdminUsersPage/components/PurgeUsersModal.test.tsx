@@ -19,11 +19,9 @@ import {
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 /**
- * FR-3990: the two "also delete" options are per-purge choices, so reopening
- * the modal must not carry the previous user's answers over. The reset is
- * `BAIUnmountAfterClose` dropping the modal after close (FR-4061), so every
- * harness renders through it, as AdminUserManagement does. `t` is
- * identity-mapped, so the assertions read as i18n keys.
+ * Every harness renders through `BAIUnmountAfterClose` (FR-4061), as
+ * AdminUserManagement does. `t` is identity-mapped, so the assertions read as
+ * i18n keys.
  */
 
 vi.mock('react-i18next', async () => {
@@ -43,21 +41,17 @@ const useUsers = () => {
   const data = useLazyLoadQuery<PurgeUsersModalTestQuery>(
     graphql`
       query PurgeUsersModalTestQuery {
-        adminUsersV2(limit: 1) {
-          edges {
-            node {
-              id
-              ...PurgeUsersModalFragment
-            }
+        adminUsers(limit: 1) {
+          items {
+            id
+            ...PurgeUsersModalFragment
           }
         }
       }
     `,
     {},
   );
-  return (data.adminUsersV2?.edges ?? [])
-    .map((edge) => edge?.node)
-    .filter((node): node is NonNullable<typeof node> => node != null);
+  return data.adminUsers.items;
 };
 
 const Harness: React.FC<{
@@ -99,19 +93,13 @@ const SelfClosingHarness: React.FC<{
   );
 };
 
-// `toLocalId` decodes the global id, so it has to be a real one.
-const USER_GLOBAL_ID = btoa('UserV2:00000000-0000-0000-0000-000000000001');
-
 const renderModal = (afterClose?: () => void) => {
   const environment = createMockEnvironment();
   const onOk = vi.fn();
   const onCancel = vi.fn();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      UserV2: () => ({
-        id: USER_GLOBAL_ID,
-        basicInfo: { email: 'purge-target@example.com' },
-      }),
+      User: () => ({ email: 'purge-target@example.com' }),
     }),
   );
   const ui = (open: boolean) => (
@@ -139,13 +127,6 @@ const renderModal = (afterClose?: () => void) => {
   };
 };
 
-const optionCheckboxes = () => [
-  screen.getByRole('checkbox', {
-    name: 'credential.DeleteSharedVirtualFolders',
-  }),
-  screen.getByRole('checkbox', { name: 'credential.DeleteDeploymentsAsWell' }),
-];
-
 const confirmAndSubmit = async (user: ReturnType<typeof userEvent.setup>) => {
   const input = await screen.findByRole('textbox');
   await user.type(input, 'credential.PermanentlyDelete');
@@ -156,29 +137,12 @@ const confirmAndSubmit = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(okButton);
 };
 
-describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
-  it('starts both purge options unchecked again on every open', async () => {
-    const user = userEvent.setup();
-    const { reopen } = renderModal();
-
-    for (const checkbox of optionCheckboxes()) {
-      await user.click(checkbox);
-      expect(checkbox).toBeChecked();
-    }
-
-    await reopen();
-
-    for (const checkbox of optionCheckboxes()) {
-      expect(checkbox).not.toBeChecked();
-    }
-  });
-
+describe('PurgeUsersModal (FR-4061)', () => {
   // `BAIUnmountAfterClose` injects `afterClose` and unmounts on it; a modal
   // that swallowed the prop stayed mounted, which is how the leak above began.
   it('forwards afterClose to the confirm modal', () => {
     const afterClose = vi.fn();
     const { close } = renderModal(afterClose);
-    optionCheckboxes();
     expect(afterClose).not.toHaveBeenCalled();
     close();
     expect(afterClose).toHaveBeenCalledTimes(1);
@@ -190,9 +154,7 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     const onOk = vi.fn();
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        UserV2: () => ({ id: btoa('UserV2:u1') }),
-      }),
+      MockPayloadGenerator.generate(operation),
     );
     render(
       <RelayEnvironmentProvider environment={environment}>
@@ -213,9 +175,9 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     await act(async () => {
       environment.mock.resolveMostRecentOperation((operation) =>
         MockPayloadGenerator.generate(operation, {
-          BulkPurgeUsersV2Payload: () => ({
-            successes: ['u1'],
-            failed: [{ userId: 'u2', message: 'boom' }],
+          PartialBulkUserPayload: () => ({
+            successes: [{}],
+            failed: [{ id: 'u2', message: 'boom' }],
           }),
         }),
       );
@@ -224,7 +186,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     expect(await screen.findByText('boom')).toBeInTheDocument();
     expect(onOk).not.toHaveBeenCalled();
     expect(afterClose).not.toHaveBeenCalled();
-    optionCheckboxes();
 
     // Escape dismisses the topmost dialog only: the report closes, `onOk`
     // closes the confirm, and the wrapper drops the whole component.
@@ -232,11 +193,6 @@ describe('PurgeUsersModal (FR-3990 / FR-4061)', () => {
     expect(screen.queryByText('boom')).toBeNull();
     expect(onOk).toHaveBeenCalledTimes(1);
     expect(afterClose).toHaveBeenCalledTimes(1);
-    expect(
-      screen.queryByRole('checkbox', {
-        name: 'credential.DeleteSharedVirtualFolders',
-      }),
-    ).toBeNull();
   });
 });
 
@@ -255,7 +211,7 @@ describe('PurgeUsersModal (FR-4008)', () => {
     });
     environment.mock.resolveMostRecentOperation((operation) =>
       MockPayloadGenerator.generate(operation, {
-        BulkPurgeUsersV2Payload: () => ({
+        PartialBulkUserPayload: () => ({
           successes: [],
           failed: [],
         }),

@@ -3,10 +3,8 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useCustomThemeConfig } from '../../hooks/useCustomThemeConfig';
-import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import AboutBackendAIModal from '../AboutBackendAIModal';
 import PrivacyPolicyModal from '../PrivacyPolicyModal';
-import SignoutModal from '../SignoutModal';
 import TermsOfServiceModal from '../TermsOfServiceModal';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Link } from '@lablup/ui-common/Link';
@@ -40,9 +38,7 @@ const WebUISiderFooter: React.FC = () => {
   const { t } = useTranslation();
   const { token } = useTheme();
   const { rawThemeConfig } = useCustomThemeConfig();
-  const loginConfig = useEffectiveLoginConfig();
 
-  const [isOpenSignoutModal, { toggle: toggleSignoutModal }] = useToggle(false);
   const [isOpenTOSModal, { toggle: toggleTOSModal }] = useToggle(false);
   const [isOpenPrivacyPolicyModal, { toggle: togglePrivacyPolicyModal }] =
     useToggle(false);
@@ -62,10 +58,6 @@ const WebUISiderFooter: React.FC = () => {
       <AboutBackendAIModal
         open={isOpenAboutBackendAIModal}
         onRequestClose={toggleAboutBackendAIModal}
-      />
-      <SignoutModal
-        open={isOpenSignoutModal}
-        onRequestClose={toggleSignoutModal}
       />
     </>
   );
@@ -122,24 +114,6 @@ const WebUISiderFooter: React.FC = () => {
         >
           {t('webui.menu.AboutBackendAI')}
         </Link>
-        {!!loginConfig.allow_signout && (
-          <>
-            <Text type="supporting">·</Text>
-            <Link
-              data-testid="button-leave-service"
-              type="supporting"
-              color="inherit"
-              xstyle={styles.footerLink}
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                toggleSignoutModal();
-              }}
-            >
-              {t('webui.menu.LeaveService')}
-            </Link>
-          </>
-        )}
       </HStack>
       <Text type="supporting" size="xsm" as="div">
         <address className="sidebar-footer">

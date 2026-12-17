@@ -5,7 +5,6 @@
 import { PurgeUsersModalBulkMutation } from '../../../__generated__/PurgeUsersModalBulkMutation.graphql';
 import { PurgeUsersModalFragment$key } from '../../../__generated__/PurgeUsersModalFragment.graphql';
 import { App } from '../../../app-shim';
-import { VStack } from '@lablup/ui-common/Stack';
 import {
   BAIBulkErrorModal,
   type BAIColumnsType,
@@ -13,7 +12,7 @@ import {
   type BAIDeleteConfirmModalProps,
   filterOutNullAndUndefined,
   useBAILogger,
-  BAICheckboxInput,
+  usePartialBulkFailures,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
@@ -27,11 +26,11 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 // (BUI) has no Astryx equivalent to extend in place. The public prop
 // contract (`usersFrgmt`/`open`/`onOk`/`onCancel`) is kept unchanged so
 // AdminUserManagement.tsx's 2 call sites don't need to change.
-interface PurgeFailure {
-  key: string;
+type PurgeFailure = {
+  id: string;
   email: string;
   message: string;
-}
+};
 
 export interface PurgeUsersModalProps extends Pick<
   BAIDeleteConfirmModalProps,
@@ -56,12 +55,10 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const userList = filterOutNullAndUndefined(
     useFragment(
       graphql`
-        fragment PurgeUsersModalFragment on UserV2 @relay(plural: true) {
+        fragment PurgeUsersModalFragment on User @relay(plural: true) {
           id
           entityId
-          basicInfo {
-            email
-          }
+          email
         }
       `,
       usersFrgmt,
@@ -72,27 +69,23 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [isPending, setIsPending] = useState(false);
-  // The two purge options are independent booleans, not a validated form —
-  // per BAIDeleteConfirmModal's own PILOT-DECISION 1, a form STATE
-  // ENGINE is only warranted when there's something to validate. Plain state
-  // is the whole mechanism here too.
-  const [purgeSharedVfolders, setPurgeSharedVfolders] = useState(false);
-  const [deleteModelServices, setDeleteModelServices] = useState(false);
-  // Per-user failures of the last request; `total` is what the request
-  // carried, kept apart from the selection the parent clears on success.
-  const [failureReport, setFailureReport] = useState<{
-    failures: PurgeFailure[];
-    total: number;
-    purgedCount: number;
-  } | null>(null);
+  // How many users the last request purged, kept apart from the selection the
+  // parent clears on success.
+  const [purgedCount, setPurgedCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const failureReport = usePartialBulkFailures<PurgeFailure>((f) => f.id);
 
   const [commitBulkPurge, isInFlightBulkPurge] =
     useMutation<PurgeUsersModalBulkMutation>(graphql`
-      mutation PurgeUsersModalBulkMutation($input: BulkPurgeUsersV2Input!) {
-        adminBulkPurgeUsersV2(input: $input) {
-          successes
+      mutation PurgeUsersModalBulkMutation($input: PartialBulkPurgeUserInput!) {
+        partialBulkPurgeUser(input: $input) {
+          successes {
+            id
+            state
+            desiredState
+          }
           failed {
-            userId
+            id
             message
           }
         }
@@ -102,19 +95,12 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const handleAction = () => {
     return new Promise<void>((resolve, reject) => {
       setIsPending(true);
-      // checked = delete endpoints (don't delegate), unchecked = delegate ownership
-      const delegateEndpointOwnership = !deleteModelServices;
-
-      const userIds = userList.map((user) => user.entityId);
+      const emailByUserId = _.fromPairs(
+        _.map(userList, (u) => [u.entityId, u.email]),
+      );
       commitBulkPurge({
         variables: {
-          input: {
-            userIds,
-            options: {
-              purgeSharedVfolders,
-              delegateEndpointOwnership,
-            },
-          },
+          input: { ids: userList.map((user) => user.entityId) },
         },
         onCompleted: (res, errors) => {
           setIsPending(false);
@@ -123,38 +109,29 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
             reject(new Error(errors.map((e) => e.message).join(', ')));
             return;
           }
-          const adminBulkPurgeUsersV2 = res.adminBulkPurgeUsersV2;
-          if (!adminBulkPurgeUsersV2) {
-            message.error(t('error.UnknownError'));
-            reject(new Error(t('error.UnknownError')));
-            return;
-          }
-          const { successes, failed } = adminBulkPurgeUsersV2;
-          const purgedCount = successes?.length ?? 0;
+          const { successes, failed } = res.partialBulkPurgeUser;
+          const succeeded = successes.length;
 
-          if (failed.length > 0) {
-            const emailByUserId = _.fromPairs(
-              _.map(userList, (u) => [u.entityId, u.basicInfo.email]),
-            );
-            setFailureReport({
-              total: userList.length,
-              purgedCount,
-              failures: _.map(failed, (f) => ({
-                key: f.userId,
-                email: emailByUserId[f.userId] ?? f.userId,
-                message: f.message,
-              })),
-            });
-          }
+          // A failed user is listed with the reason; the request still counts
+          // as done for the users that were purged.
+          failureReport.report(
+            failed.map((f) => ({
+              id: f.id,
+              email: emailByUserId[f.id] ?? f.id,
+              message: f.message,
+            })),
+          );
+          setPurgedCount(succeeded);
+          setTotalCount(userList.length);
 
           // An empty `failed` list is success even at a zero count. A partial
           // success keeps the confirm open under the report; `onOk` (close +
           // reload) then runs once the report is dismissed.
-          if (failed.length === 0 || purgedCount > 0) {
+          if (failed.length === 0 || succeeded > 0) {
             message.success(
-              t('credential.UsersPermanentlyDeleted', {
+              t('credential.UsersPurgeRequested', {
                 total: userList.length,
-                count: purgedCount,
+                count: succeeded,
               }),
             );
             if (failed.length === 0) onOk?.();
@@ -192,43 +169,26 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
         confirmLoading={isPending || isInFlightBulkPurge}
         items={_.map(userList, (user) => ({
           key: user.id,
-          label: user.basicInfo.email,
+          label: user.email,
         }))}
         requireConfirmInput
         confirmText={t('credential.PermanentlyDelete')}
         inputProps={{ placeholder: t('credential.PermanentlyDelete') }}
-        cannotBeUndoneText={t('dialog.warning.CannotBeUndone')}
+        cannotBeUndoneText={`${t('credential.PurgeUsersPendingNotice')} ${t('dialog.warning.CannotBeUndone')}`}
         okText={t('credential.PermanentlyDelete')}
         cancelText={t('button.Cancel')}
-        extraContent={
-          <VStack gap={1} align="stretch">
-            <BAICheckboxInput
-              value={purgeSharedVfolders}
-              onChange={setPurgeSharedVfolders}
-            >
-              {t('credential.DeleteSharedVirtualFolders')}
-            </BAICheckboxInput>
-            <BAICheckboxInput
-              value={deleteModelServices}
-              onChange={setDeleteModelServices}
-            >
-              {t('credential.DeleteDeploymentsAsWell')}
-            </BAICheckboxInput>
-          </VStack>
-        }
         onOk={handleAction}
       />
       <BAIBulkErrorModal<PurgeFailure>
-        open={!!failureReport}
+        {...failureReport.bulkErrorModalProps}
         alertDescription={t('credential.PurgeUsersPartialFailureDescription', {
-          failed: failureReport?.failures.length ?? 0,
-          total: failureReport?.total ?? 0,
+          failed: failureReport.failures.length,
+          total: totalCount,
         })}
         columns={failureColumns}
-        dataSource={failureReport?.failures ?? []}
         onRequestClose={() => {
-          setFailureReport(null);
-          if (failureReport && failureReport.purgedCount > 0) onOk?.();
+          failureReport.clear();
+          if (purgedCount > 0) onOk?.();
         }}
       />
     </>

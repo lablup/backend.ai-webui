@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b648267855e82819b02f6a602dfe37fd>>
+ * @generated SignedSource<<743656a43f6d52f7f008441b3e67fb71>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,17 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type UpdateUsersModalFragment$data = ReadonlyArray<{
-  readonly basicInfo: {
-    readonly email: string;
-  };
+  readonly email: string;
   readonly entityId: string;
+  readonly generalProjects: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly type: ProjectType;
+    }>;
+  };
   readonly id: string;
   readonly " $fragmentType": "UpdateUsersModalFragment";
 }>;
@@ -23,7 +28,15 @@ export type UpdateUsersModalFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"UpdateUsersModalFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -38,36 +51,65 @@ const node: ReaderFragment = {
       "name": "id",
       "storageKey": null
     },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "entityId",
+      "name": "email",
       "storageKey": null
     },
     {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2BasicInfo",
+      "alias": "generalProjects",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "filter",
+          "value": {
+            "type": {
+              "equals": "GENERAL"
+            }
+          }
+        },
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "ProjectPage",
       "kind": "LinkedField",
-      "name": "basicInfo",
+      "name": "projects",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "email",
+          "concreteType": "Project",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "type",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "projects(filter:{\"type\":{\"equals\":\"GENERAL\"}},limit:100)"
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "a16df54c642f5c4ec476e5952876e995";
+(node as any).hash = "a2d927cab4ec049a671a57f050a4e98b";
 
 export default node;

@@ -2,21 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { BulkCreateUserFromCSVModalGroupsQuery } from '../../../__generated__/BulkCreateUserFromCSVModalGroupsQuery.graphql';
 import {
   BulkCreateUserFromCSVModalMutation,
-  CreateUserV2Input,
+  CreateUserInput,
+  UserRole,
 } from '../../../__generated__/BulkCreateUserFromCSVModalMutation.graphql';
-import type { GeneratedKeypairListModalFragment$key } from '../../../__generated__/GeneratedKeypairListModalFragment.graphql';
-import {
-  UserRoleV2,
-  UserStatusV2,
-} from '../../../__generated__/UserSettingModalBulkCreateMutation.graphql';
+import type { BulkCreateUserFromCSVModalPoliciesQuery } from '../../../__generated__/BulkCreateUserFromCSVModalPoliciesQuery.graphql';
+import type { BulkCreateUserFromCSVModalProjectsQuery } from '../../../__generated__/BulkCreateUserFromCSVModalProjectsQuery.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import BAIPanelItem from '../../../components/BAIPanelItem';
 import { passwordPattern } from '../../../components/LoginFormPanel';
-import ProjectSelect from '../../../components/ProjectSelect';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form } from '../../../form-engine';
 import {
@@ -31,13 +27,12 @@ import {
   parseBoolean,
 } from '../../../helper/bulkUserCSV';
 import { downloadBlob, parseCSV } from '../../../helper/csv-util';
-import { useCurrentDomainValue } from '../../../hooks';
+import { useCurrentDomain } from '../../../hooks';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
   type FailedUserCreation,
 } from './BulkCreateUserFailure';
-import GeneratedKeypairListModal from './GeneratedKeypairListModal';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
@@ -46,6 +41,7 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { VStack } from '@lablup/ui-common/VStack';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIAdminProjectSelect,
   BAIAlert,
   BAIButton,
   BAIFlex,
@@ -56,8 +52,6 @@ import {
   BAISkeleton,
   BAITable,
   BAIText,
-  BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
   tokenColorForTagColor,
   useBAILogger,
   useBAISignedRequestWithPromise,
@@ -99,19 +93,24 @@ import {
 const EMAIL_PATTERN =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
 
-const statusToV2: Record<string, UserStatusV2> = {
-  active: 'ACTIVE',
-  inactive: 'INACTIVE',
-  'before-verification': 'BEFORE_VERIFICATION',
-  deleted: 'DELETED',
+// Both CSV statuses are made of the two fields a new user has.
+const statusToFields: Record<
+  string,
+  Pick<CreateUserInput, 'isActive' | 'emailVerified'>
+> = {
+  active: { isActive: true },
+  inactive: { isActive: false },
+  'before-verification': { isActive: false, emailVerified: false },
 };
 
-const roleToV2: Record<string, UserRoleV2> = {
+const roleToV2: Record<string, UserRole> = {
   user: 'USER',
   admin: 'ADMIN',
   superadmin: 'SUPERADMIN',
   monitor: 'MONITOR',
 };
+
+const PAGE_LIMIT = 100;
 
 // Column aliases, the template, parseBoolean, and the header-recognition /
 // required-column / row-extraction helpers live in ../helper/bulkUserCSV so the
@@ -120,8 +119,9 @@ const roleToV2: Record<string, UserRoleV2> = {
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface GlobalDefaults {
-  groupIds: string[];
-  resourcePolicy: string;
+  projectIds: string[];
+  /** UUID of the resource policy; empty leaves it to the server default. */
+  resourcePolicyId: string;
   description: string;
   defaultPassword: string;
   needPasswordChange: boolean;
@@ -138,6 +138,7 @@ interface ValidatedRow {
   status: string;
   description: string;
   needPasswordChange: boolean;
+  /** The policy name; empty when neither the CSV nor a default names one. */
   resourcePolicy: string;
   projectName: string;
   fromDefaults: Record<string, true>;
@@ -166,7 +167,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const currentDomainName = useCurrentDomainValue();
+  const { id: currentDomainId } = useCurrentDomain();
   const baiRequest = useBAISignedRequestWithPromise();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -181,8 +182,8 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     Set<CanonicalUserColumn>
   >(new Set());
   const [globalDefaults, setGlobalDefaults] = useState<GlobalDefaults>({
-    groupIds: [],
-    resourcePolicy: 'default',
+    projectIds: [],
+    resourcePolicyId: '',
     description: '',
     defaultPassword: '',
     needPasswordChange: false,
@@ -213,83 +214,150 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   // unmounted on close (BAIUnmountAfterClose), so the next session starts from
   // false. Mirrors `AssignRoleModal`'s `hasAssignedAny`.
   const [hasCreatedAny, setHasCreatedAny] = useState(false);
-  // All active groups for the current domain, used to map project name <-> id.
-  // The UI (preview, selectors) works with names; only the mutation uses ids.
-  const [groupList, setGroupList] = useState<
+  // The projects of the current domain, used to map project name <-> id. The
+  // UI (preview, selectors) works with names; only the mutation uses ids.
+  const [projectList, setProjectList] = useState<
     ReadonlyArray<{ id: string; name: string }>
   >([]);
-  // Whether the group list has finished loading. Project-name validation is skipped until this is true so rows are
-  // not transiently flagged as "unknown project" while the fetch is in flight.
-  const [groupsLoaded, setGroupsLoaded] = useState(false);
-  // Keypairs of the just-created users, shown in a download modal on success
-  // (full or partial) — mirroring the single-user create flow.
-  // adminBulkCreateUsersWithKeypairV2 returns each keypair's one-time secret
-  // key directly in the payload; no follow-up fetch is needed.
-  const [createdKeypairs, setCreatedKeypairs] =
-    useState<GeneratedKeypairListModalFragment$key | null>(null);
+  // Whether the project list has finished loading. Project-name validation is
+  // skipped until this is true so rows are not transiently flagged as
+  // "unknown project" while the fetch is in flight.
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
+  // The resource policies, used to map the policy name of the CSV <-> id.
+  const [policyList, setPolicyList] = useState<
+    ReadonlyArray<{ id: string; name: string }>
+  >([]);
+  const [policiesLoaded, setPoliciesLoaded] = useState(false);
 
   const relayEnvironment = useRelayEnvironment();
 
   const [commitBulkCreateUsers, isInFlight] =
     useMutation<BulkCreateUserFromCSVModalMutation>(graphql`
       mutation BulkCreateUserFromCSVModalMutation(
-        $input: BulkCreateUserV2Input!
+        $input: PartialBulkCreateUserInput!
       ) {
-        adminBulkCreateUsersWithKeypairV2(input: $input) {
-          created {
-            keypair {
-              ...GeneratedKeypairListModalFragment
-            }
+        partialBulkCreateUser(input: $input) {
+          successes {
+            id
+            email
           }
           failed {
             index
-            username
-            email
             message
           }
         }
       }
     `);
 
-  // Imperative query used to resolve project name <-> group id, so the preview
-  // can display names and the mutation can convert them to ids.
-  const groupsQuery = graphql`
-    query BulkCreateUserFromCSVModalGroupsQuery(
-      $domain_name: String
-      $type: [String]
+  // Imperative queries used to resolve project and policy names to ids.
+  const projectsQuery = graphql`
+    query BulkCreateUserFromCSVModalProjectsQuery(
+      $domainId: UUID!
+      $limit: Int!
+      $offset: Int!
     ) {
-      groups(domain_name: $domain_name, is_active: true, type: $type) {
-        id
-        name
+      adminProjects(
+        filter: { domainId: { equals: $domainId }, type: { equals: GENERAL } }
+        orderBy: [{ name: ASC }]
+        limit: $limit
+        offset: $offset
+      ) {
+        totalCount
+        items {
+          entityId
+          name
+        }
+      }
+    }
+  `;
+  const policiesQuery = graphql`
+    query BulkCreateUserFromCSVModalPoliciesQuery($limit: Int!, $offset: Int!) {
+      adminResourcePolicies(
+        orderBy: [{ name: ASC }]
+        limit: $limit
+        offset: $offset
+      ) {
+        totalCount
+        items {
+          entityId
+          name
+        }
       }
     }
   `;
 
-  const loadGroups = useEffectEvent(() => {
-    fetchQuery<BulkCreateUserFromCSVModalGroupsQuery>(
-      relayEnvironment,
-      groupsQuery,
-      { domain_name: currentDomainName, type: ['GENERAL', 'MODEL_STORE'] },
-      { fetchPolicy: 'store-or-network' },
-    )
-      .toPromise()
-      .then((result) => {
-        setGroupList(
-          _.compact(result?.groups).flatMap((g) =>
-            g.id ? [{ id: g.id, name: g.name ?? g.id }] : [],
-          ),
+  // Reads every page of an offset list.
+  const fetchAllPages = async <TItem,>(
+    fetchPage: (
+      offset: number,
+    ) => Promise<{ totalCount: number; items: ReadonlyArray<TItem> } | null>,
+  ) => {
+    const all: TItem[] = [];
+    for (;;) {
+      const page = await fetchPage(all.length);
+      if (!page || page.items.length === 0) break;
+      all.push(...page.items);
+      if (all.length >= page.totalCount) break;
+    }
+    return all;
+  };
+
+  const loadProjects = useEffectEvent(() => {
+    fetchAllPages(async (offset) => {
+      const result = await fetchQuery<BulkCreateUserFromCSVModalProjectsQuery>(
+        relayEnvironment,
+        projectsQuery,
+        { domainId: currentDomainId, limit: PAGE_LIMIT, offset },
+        { fetchPolicy: 'store-or-network' },
+      ).toPromise();
+      return result?.adminProjects ?? null;
+    })
+      .then((projects) => {
+        setProjectList(
+          projects.map((project) => ({
+            id: project.entityId,
+            name: project.name,
+          })),
         );
         // Only mark loaded on success — on failure leave validation disabled so
         // we degrade to the prior behaviour instead of flagging every project.
-        setGroupsLoaded(true);
+        setProjectsLoaded(true);
       })
       .catch((err) => {
-        logger.error('Failed to load groups for name resolution', err);
+        logger.error('Failed to load projects for name resolution', err);
+      });
+  });
+
+  const loadPolicies = useEffectEvent(() => {
+    fetchAllPages(async (offset) => {
+      const result = await fetchQuery<BulkCreateUserFromCSVModalPoliciesQuery>(
+        relayEnvironment,
+        policiesQuery,
+        { limit: PAGE_LIMIT, offset },
+        { fetchPolicy: 'store-or-network' },
+      ).toPromise();
+      return result?.adminResourcePolicies ?? null;
+    })
+      .then((policies) => {
+        setPolicyList(
+          policies.map((policy) => ({
+            id: policy.entityId,
+            name: policy.name,
+          })),
+        );
+        setPoliciesLoaded(true);
+      })
+      .catch((err) => {
+        logger.error(
+          'Failed to load resource policies for name resolution',
+          err,
+        );
       });
   });
 
   useEffect(() => {
-    loadGroups();
+    loadProjects();
+    loadPolicies();
   }, []);
 
   const loadDynamicAliases = useEffectEvent(() => {
@@ -318,24 +386,26 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   // field names override static ones so export CSV round-trips work in any locale.
   const columnAliases = mergeColumnAliases(dynamicColumnAliases);
 
-  const idToName = _.fromPairs(groupList.map((g) => [g.id, g.name]));
-  const nameToId = _.fromPairs(groupList.map((g) => [g.name, g.id]));
+  const idToName = _.fromPairs(projectList.map((g) => [g.id, g.name]));
+  const nameToId = _.fromPairs(projectList.map((g) => [g.name, g.id]));
+  const policyIdToName = _.fromPairs(policyList.map((p) => [p.id, p.name]));
+  const policyNameToId = _.fromPairs(policyList.map((p) => [p.name, p.id]));
 
   const emailCount = _.countBy(rawRows, (r) => r.email.trim().toLowerCase());
 
   const validatedRows: ValidatedRow[] = rawRows.map((raw, index) => {
     const fromDefaults: Record<string, true> = {};
 
-    // Only the string-valued global defaults are applied this way. Constraining
-    // the key prevents passing a boolean/array default (e.g. needPasswordChange,
-    // groupIds), where String(...) would yield a misleading "false"/joined-ids
-    // value.
+    // Only the string-valued global defaults are applied this way.
     const applyDefault = (
       rawVal: string,
       key: 'resourcePolicy' | 'description',
     ): string => {
       if (rawVal.trim()) return rawVal.trim();
-      const def = globalDefaults[key];
+      const def =
+        key === 'resourcePolicy'
+          ? (policyIdToName[globalDefaults.resourcePolicyId] ?? '')
+          : globalDefaults.description;
       if (def) {
         fromDefaults[key] = true;
         return def;
@@ -350,8 +420,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     const fullName = raw.full_name.trim();
     const role = (raw.role.trim() || 'user').toLowerCase();
     const status = (raw.status.trim() || 'active').toLowerCase();
-    const resourcePolicy =
-      applyDefault(raw.resource_policy, 'resourcePolicy') || 'default';
+    const resourcePolicy = applyDefault(raw.resource_policy, 'resourcePolicy');
     const description = applyDefault(raw.description, 'description');
     // need_password_change: per-row CSV value when the column is present,
     // otherwise the global default. Mark as a default-sourced value so the
@@ -364,7 +433,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     }
     // Project: per-row name from CSV; empty rows fall back to global defaults at submit time.
     const projectName = raw.project.trim();
-    if (!projectName && globalDefaults.groupIds.length > 0) {
+    if (!projectName && globalDefaults.projectIds.length > 0) {
       fromDefaults.project = true;
     }
 
@@ -393,17 +462,29 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     if (!(role in roleToV2)) {
       fieldErrors.role = t('credential.validation.CSVInvalidRole', { role });
     }
-    if (!(status in statusToV2)) {
+    if (!(status in statusToFields)) {
       fieldErrors.status = t('credential.validation.CSVInvalidStatus', {
         status,
       });
     }
 
-    // Project: a per-row project name must resolve to a real group of the
+    // A policy named in the CSV must exist.
+    if (
+      raw.resource_policy.trim() &&
+      policiesLoaded &&
+      !policyNameToId[resourcePolicy]
+    ) {
+      fieldErrors.resourcePolicy = t(
+        'credential.validation.CSVUnknownResourcePolicy',
+        { policy: resourcePolicy },
+      );
+    }
+
+    // Project: a per-row project name must resolve to a real project of the
     // current domain, otherwise the user would be created with no project
-    // membership unnoticed. Skip while groups are still loading.
+    // membership unnoticed. Skip while projects are still loading.
     if (projectName) {
-      if (groupsLoaded && !nameToId[projectName]) {
+      if (projectsLoaded && !nameToId[projectName]) {
         fieldErrors.project = t('credential.validation.CSVUnknownProject', {
           project: projectName,
         });
@@ -455,7 +536,11 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     (r) => r.password && r.fieldErrors.password,
   ).length;
   const invalidValue = validatedRows.filter(
-    (r) => r.fieldErrors.role || r.fieldErrors.status || r.fieldErrors.project,
+    (r) =>
+      r.fieldErrors.role ||
+      r.fieldErrors.status ||
+      r.fieldErrors.project ||
+      r.fieldErrors.resourcePolicy,
   ).length;
 
   const errorCategories = [
@@ -506,7 +591,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     setOnlyErrors(false);
     setFailedUsers([]);
     setCreatedCount(0);
-    setCreatedKeypairs(null);
   };
 
   const loadCSVText = (name: string, text: string) => {
@@ -571,48 +655,36 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   const handleSubmit = async () => {
     const validRows = validatedRows.filter((r) => r.isValid);
 
-    const users: CreateUserV2Input[] = validRows.map((r) => {
-      // The UI works with project names; convert to group ids only here, at the
+    const users: CreateUserInput[] = validRows.map((r) => {
+      // The UI works with project names; convert to ids only here, at the
       // mutation boundary. Per-row CSV name takes priority over global defaults.
-      let groupIds: string[] | null = null;
+      let projectIds: string[] | null = null;
       if (r.projectName) {
         const resolvedId = nameToId[r.projectName];
-        groupIds = resolvedId ? [resolvedId] : null;
-      } else if (globalDefaults.groupIds.length > 0) {
-        groupIds = globalDefaults.groupIds;
+        projectIds = resolvedId ? [resolvedId] : null;
+      } else if (globalDefaults.projectIds.length > 0) {
+        projectIds = globalDefaults.projectIds;
       }
 
-      // Required (non-null) fields per CreateUserV2Input — always sent, taken
-      // from the CSV value or a sensible client default. role/status/
-      // needPasswordChange/domainName have no server-side default, so a value
-      // must always be present even when the column is absent from the CSV.
-      const user: CreateUserV2Input = {
+      const user: CreateUserInput = {
         email: r.email,
         username: r.username,
         password: r.password,
-        domainName: currentDomainName,
+        domainId: currentDomainId,
         needPasswordChange: r.needPasswordChange,
-        status: statusToV2[r.status] || 'ACTIVE',
+        ...statusToFields[r.status],
         role: roleToV2[r.role] || 'USER',
         // Nullable optional fields — null when neither the CSV nor a global
         // default supplies a value (the column may be absent entirely).
         fullName: r.fullName || null,
         description: r.description || null,
-        groupIds,
+        projectIds,
       };
 
-      // resourcePolicy is optional and non-null (server applies "default" when
-      // omitted). Only send it when the CSV provides a value or the admin set a
-      // non-default global default; otherwise omit so the server default wins.
-      const resourcePolicyProvided =
-        presentColumns.has('resource_policy') &&
-        !r.fromDefaults.resourcePolicy &&
-        !!r.resourcePolicy;
-      const globalResourcePolicyOverride =
-        !!globalDefaults.resourcePolicy &&
-        globalDefaults.resourcePolicy !== 'default';
-      if (resourcePolicyProvided || globalResourcePolicyOverride) {
-        user.resourcePolicy = r.resourcePolicy;
+      // Left out, the server applies the default policy for users.
+      const resourcePolicyId = policyNameToId[r.resourcePolicy];
+      if (resourcePolicyId) {
+        user.resourcePolicyId = resourcePolicyId;
       }
 
       return user;
@@ -620,7 +692,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
 
     await new Promise<void>((resolve) => {
       commitBulkCreateUsers({
-        variables: { input: { users } },
+        variables: { input: { items: users } },
         onCompleted: (res, errors) => {
           if (errors?.[0]) {
             message.error(errors[0].message || t('error.UnknownError'));
@@ -628,19 +700,11 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
             resolve();
             return;
           }
-          const createdList =
-            res.adminBulkCreateUsersWithKeypairV2?.created ?? [];
-          const succeededCount = createdList.length;
-          const failed = res.adminBulkCreateUsersWithKeypairV2?.failed ?? [];
+          const { successes, failed } = res.partialBulkCreateUser;
+          const succeededCount = successes.length;
           setCreatedCount(succeededCount);
           if (succeededCount > 0) {
             setHasCreatedAny(true);
-          }
-          // Surface keypairs first: secret keys are one-time and must be shown
-          // regardless of whether some rows failed.
-          const keypairs = _.map(createdList, (created) => created.keypair);
-          if (keypairs.length > 0) {
-            setCreatedKeypairs(keypairs);
           }
           if (failed.length > 0) {
             // Immediate failure notice as a toast on top of the detail modal
@@ -653,17 +717,14 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
               }),
             );
             // The per-user reasons only reach the admin through the error
-            // modal, so nothing closes here — it renders on top of the preview
-            // (or of the keypair list, when some users were created), leaving
-            // the loaded CSV in place for a retry.
-            setFailedUsers(toFailedUserCreations(failed));
+            // modal, so nothing closes here — it renders on top of the
+            // preview, leaving the loaded CSV in place for a retry.
+            setFailedUsers(toFailedUserCreations(failed, users));
           } else {
             message.success(
               t('credential.BulkCreateUserSuccess', { count: succeededCount }),
             );
-            if (keypairs.length === 0) {
-              onRequestClose(true);
-            }
+            onRequestClose(true);
           }
           resolve();
         },
@@ -777,11 +838,11 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   // select "default" (which delegates to the server default), and that is
   // still a configured global default worth showing.
   const showResourcePolicy =
-    presentColumns.has('resource_policy') || !!globalDefaults.resourcePolicy;
+    presentColumns.has('resource_policy') || !!globalDefaults.resourcePolicyId;
   const showDescription =
     presentColumns.has('description') || !!globalDefaults.description.trim();
   const showProject =
-    presentColumns.has('project') || globalDefaults.groupIds.length > 0;
+    presentColumns.has('project') || globalDefaults.projectIds.length > 0;
 
   const tableColumns = _.compact([
     {
@@ -913,10 +974,10 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           return <BAIText>{record.projectName}</BAIText>;
         }
         // Fall back to global defaults (show resolved names).
-        if (globalDefaults.groupIds.length === 0) {
+        if (globalDefaults.projectIds.length === 0) {
           return <BAIText type="secondary">{'—'}</BAIText>;
         }
-        const names = globalDefaults.groupIds.map((id) => idToName[id] ?? id);
+        const names = globalDefaults.projectIds.map((id) => idToName[id] ?? id);
         const display = names.join(', ');
         return (
           <BAIText type="secondary" ellipsis={{ tooltip: true }}>
@@ -1135,24 +1196,22 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
               style={{ marginBottom: token('--spacing-3') }}
             >
               <Suspense fallback={<BAISkeleton />}>
-                <ProjectSelect
-                  mode="multiple"
-                  domain={currentDomainName}
-                  disableDefaultFilter
-                  lockedProjectTypes={['MODEL_STORE']}
-                  value={
-                    globalDefaults.groupIds.length > 0
-                      ? globalDefaults.groupIds
-                      : []
-                  }
+                <BAIAdminProjectSelect
+                  multiple
+                  label={t('session.launcher.Project')}
+                  isLabelHidden
+                  filter={{
+                    domainId: { equals: currentDomainId },
+                    type: { equals: 'GENERAL' },
+                  }}
+                  value={globalDefaults.projectIds}
                   onChange={(v) =>
                     setGlobalDefaults((prev) => ({
                       ...prev,
-                      groupIds: Array.isArray(v) ? (v as string[]) : [],
+                      projectIds: Array.isArray(v) ? v : [],
                     }))
                   }
                   placeholder={t('credential.NoDefaultPlaceholder')}
-                  style={{ width: '100%' }}
                 />
               </Suspense>
             </BAIFormItem>
@@ -1163,13 +1222,13 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
             >
               <Suspense fallback={<BAISkeleton />}>
                 <UserResourcePolicySelect
-                  value={globalDefaults.resourcePolicy}
+                  value={globalDefaults.resourcePolicyId}
                   onChange={(v) =>
                     setGlobalDefaults((prev) => ({
                       ...prev,
                       // Defensive: keep it empty rather than storing the
                       // string "undefined" if no value comes through.
-                      resourcePolicy: v ? String(v) : '',
+                      resourcePolicyId: v ? String(v) : '',
                     }))
                   }
                   placeholder={t('credential.NoDefaultPlaceholder')}
@@ -1379,30 +1438,9 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
           />
         )}
       </BAIFlex>
-      <BAIUnmountAfterClose>
-        <GeneratedKeypairListModal
-          open={!!createdKeypairs}
-          keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
-          onRequestClose={() => {
-            const hadFailures = !_.isEmpty(failedUsers);
-            setCreatedKeypairs(null);
-            if (!hadFailures) {
-              // Full success — nothing left to review, finish the whole flow.
-              onRequestClose(true);
-            }
-            // Partial failure: leave failedUsers as-is. The failure modal
-            // below is the next step — its `open` gate flips true now that
-            // createdKeypairs is cleared, showing over this still-open,
-            // still-loaded form (FR-3419).
-          }}
-        />
-      </BAIUnmountAfterClose>
-      {/* The failure report — shown immediately when every row failed (no
-          keypairs to show first), or as the step after the admin dismisses
-          the keypair modal above when some rows succeeded. Never shown
-          together with the keypair modal (FR-3419). */}
+      {/* The failure report, over the still-open, still-loaded form (FR-3419). */}
       <BulkCreateUserErrorModal
-        open={!createdKeypairs && !_.isEmpty(failedUsers)}
+        open={!_.isEmpty(failedUsers)}
         failedUsers={failedUsers}
         createdCount={createdCount}
         onRequestClose={() => setFailedUsers([])}

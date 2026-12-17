@@ -3,22 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { UserInfoModalFragment$key } from '../../../__generated__/UserInfoModalFragment.graphql';
-import { useTOTPSupported } from '../../../hooks/backendai';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Spinner } from '@lablup/ui-common/Spinner';
 import { Token } from '@lablup/ui-common/Token';
-import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIEntityLabelTargetCell,
   BAIFlex,
-  BAIIconWithTooltip,
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { TriangleAlert } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -35,46 +30,39 @@ const UserInfoModal: React.FC<Props> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const { token } = useTheme();
   const isLabelable = useIsLabelableEntityType('user');
-
-  const { isTOTPSupported, isLoading: isLoadingManagerSupportingTOTP } =
-    useTOTPSupported();
 
   const user = useFragment(
     graphql`
-      fragment UserInfoModalFragment on UserV2 {
+      fragment UserInfoModalFragment on User {
         entityId
-        basicInfo {
-          email
-          username
-          fullName
-          description
+        email
+        username
+        fullName
+        description
+        role
+        isActive
+        state
+        totp {
+          activated
         }
-        status {
-          status
-          needPasswordChange
+        password {
+          changeRequired
         }
-        security {
-          totpActivated
-            @skipOnClient(if: $isNotSupportTotp)
-            @skip(if: $isNotSupportTotp)
-          sudoSessionEnabled
+        domain {
+          name
         }
-        organization {
-          domainName
-          role
-          resourcePolicy
-          mainAccessKey
+        resourcePolicy {
+          name
+          allowSudo
         }
-        projects(limit: 1000) {
-          edges {
-            node {
-              id
-              basicInfo {
-                name
-              }
-            }
+        storagePolicy {
+          name
+        }
+        projects(limit: 100) {
+          items {
+            id
+            name
           }
         }
       }
@@ -100,50 +88,43 @@ const UserInfoModal: React.FC<Props> = ({
         label={{ position: 'start', width: '50%' }}
       >
         <MetadataListItem label={t('credential.UserID')}>
-          {user?.basicInfo.email}
+          {user?.email}
         </MetadataListItem>
         <MetadataListItem label={t('credential.Description')}>
-          {user?.basicInfo.description}
+          {user?.description}
         </MetadataListItem>
         <MetadataListItem label={t('credential.UserName')}>
-          {user?.basicInfo.username}
+          {user?.username}
         </MetadataListItem>
         <MetadataListItem label={t('credential.FullName')}>
-          {user?.basicInfo.fullName}
+          {user?.fullName}
         </MetadataListItem>
-        <MetadataListItem label={t('credential.MainAccessKey')}>
-          {user?.organization.mainAccessKey}
-        </MetadataListItem>
-        <MetadataListItem label={t('credential.DescActiveUser')}>
-          {user?.status.status === 'ACTIVE' ? t('button.Yes') : t('button.No')}
+        <MetadataListItem label={t('credential.UserStatus')}>
+          {user?.state === 'PURGING'
+            ? t('credential.Purging')
+            : user?.state === 'DELETED'
+              ? t('credential.Deleted')
+              : user?.isActive
+                ? t('general.Active')
+                : t('general.Inactive')}
         </MetadataListItem>
         <MetadataListItem label={t('credential.DescRequirePasswordChange')}>
-          {user?.status.needPasswordChange ? t('button.Yes') : t('button.No')}
+          {user?.password?.changeRequired ? t('button.Yes') : t('button.No')}
         </MetadataListItem>
+        {/* Sudo is a permission of the resource policy of the user. */}
         <MetadataListItem label={t('credential.EnableSudoSession')}>
-          {user?.security.sudoSessionEnabled ? t('button.Yes') : t('button.No')}
+          {user?.resourcePolicy?.allowSudo ? t('button.Yes') : t('button.No')}
+          {user?.resourcePolicy?.name && ` (${user.resourcePolicy.name})`}
         </MetadataListItem>
-        {isTOTPSupported && (
-          <MetadataListItem label={t('webui.menu.TotpActivated')}>
-            {/* PILOT-DECISION: antd `Spin spinning` overlays a dimmed
-                spinner on top of existing content; Astryx `Spinner` has no
-                wrap/overlay mode, so the loading state replaces the value
-                outright instead of dimming it. */}
-            {isLoadingManagerSupportingTOTP ? (
-              <Spinner size="sm" />
-            ) : user?.security.totpActivated ? (
-              t('button.Yes')
-            ) : (
-              t('button.No')
-            )}
-          </MetadataListItem>
-        )}
+        <MetadataListItem label={t('webui.menu.TotpActivated')}>
+          {user?.totp.activated ? t('button.Yes') : t('button.No')}
+        </MetadataListItem>
         {isLabelable && user && (
           <MetadataListItem label={t('entityLabel.Labels')}>
             <BAIEntityLabelTargetCell
               entityType="user"
               entityId={user.entityId}
-              name={user.basicInfo.email}
+              name={user.email}
             />
           </MetadataListItem>
         )}
@@ -153,37 +134,23 @@ const UserInfoModal: React.FC<Props> = ({
         label={{ position: 'start', width: '50%' }}
       >
         <MetadataListItem label={t('credential.Role')}>
-          {user?.organization.role}
+          {user?.role}
         </MetadataListItem>
         <MetadataListItem label={t('credential.Domain')}>
-          {user?.organization.domainName}
+          {user?.domain?.name}
         </MetadataListItem>
         <MetadataListItem label={t('credential.ResourcePolicy')}>
-          {user?.organization.resourcePolicy}
+          {user?.resourcePolicy?.name}
+        </MetadataListItem>
+        <MetadataListItem label={t('credential.StoragePolicy')}>
+          {user?.storagePolicy?.name}
         </MetadataListItem>
         <MetadataListItem label={t('credential.ProjectAndGroup')}>
-          {user && !user.projects ? (
-            <BAIIconWithTooltip
-              content={t('credential.FailedToLoadProjects')}
-              icon={
-                <TriangleAlert
-                  style={{ color: token('--color-error') }}
-                  size="1em"
-                />
-              }
-            />
-          ) : (
-            <BAIFlex gap="xs" wrap="wrap">
-              {_.map(user?.projects?.edges, (edge) => {
-                return (
-                  <Token
-                    key={edge?.node?.id}
-                    label={edge?.node?.basicInfo.name}
-                  />
-                );
-              })}
-            </BAIFlex>
-          )}
+          <BAIFlex gap="xs" wrap="wrap">
+            {_.map(user?.projects?.items, (project) => {
+              return <Token key={project.id} label={project.name} />;
+            })}
+          </BAIFlex>
         </MetadataListItem>
       </BAIMetadataList>
     </BAIModal>

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9e86f8cebb35f92f8f30fe438de12f25>>
+ * @generated SignedSource<<9b0bbc73167477e56fda1304dc3d0b09>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,37 +9,38 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
-export type UpdateUserV2Input = {
-  allowedClientIp?: ReadonlyArray<string> | null | undefined;
-  containerGids?: ReadonlyArray<number> | null | undefined;
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type UpdateUserInput = {
+  allowedClientIps?: ReadonlyArray<string> | null | undefined;
   containerMainGid?: number | null | undefined;
   containerUid?: number | null | undefined;
   description?: string | null | undefined;
-  domainName?: string | null | undefined;
+  domainId?: string | null | undefined;
+  email?: string | null | undefined;
+  emailVerified?: boolean | null | undefined;
   fullName?: string | null | undefined;
-  groupIds?: ReadonlyArray<string> | null | undefined;
-  mainAccessKey?: string | null | undefined;
+  integrationName?: string | null | undefined;
+  isActive?: boolean | null | undefined;
   needPasswordChange?: boolean | null | undefined;
-  oldPassword?: string | null | undefined;
   password?: string | null | undefined;
-  resourcePolicy?: string | null | undefined;
-  role?: UserRoleV2 | null | undefined;
-  status?: UserStatusV2 | null | undefined;
-  sudoSessionEnabled?: boolean | null | undefined;
+  resourcePolicyId?: string | null | undefined;
+  role?: UserRole | null | undefined;
+  sessionProfileId?: string | null | undefined;
+  storagePolicyId?: string | null | undefined;
+  storageProfileId?: string | null | undefined;
   username?: string | null | undefined;
 };
 export type AdminUserManagementUpdateUserMutation$variables = {
-  input: UpdateUserV2Input;
-  userId: string;
+  id: string;
+  input: UpdateUserInput;
 };
 export type AdminUserManagementUpdateUserMutation$data = {
-  readonly adminUpdateUserV2: {
-    readonly user: {
-      readonly id: string;
-    };
-  } | null | undefined;
+  readonly updateUser: {
+    readonly id: string;
+    readonly isActive: boolean;
+    readonly state: UserState;
+  };
 };
 export type AdminUserManagementUpdateUserMutation = {
   response: AdminUserManagementUpdateUserMutation$data;
@@ -47,52 +48,57 @@ export type AdminUserManagementUpdateUserMutation = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "input"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "userId"
-},
-v2 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "input"
+  }
+],
+v1 = [
   {
     "alias": null,
     "args": [
       {
         "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
+        "name": "id",
+        "variableName": "id"
       },
       {
         "kind": "Variable",
-        "name": "userId",
-        "variableName": "userId"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "UpdateUserV2Payload",
+    "concreteType": "User",
     "kind": "LinkedField",
-    "name": "adminUpdateUserV2",
+    "name": "updateUser",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
-        "kind": "LinkedField",
-        "name": "user",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "isActive",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -101,38 +107,32 @@ v2 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AdminUserManagementUpdateUserMutation",
-    "selections": (v2/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AdminUserManagementUpdateUserMutation",
-    "selections": (v2/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "110dd81e48285a9c65ccd92b637cf083",
+    "cacheID": "43536034410e9d0c5b2218f543418865",
     "id": null,
     "metadata": {},
     "name": "AdminUserManagementUpdateUserMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminUserManagementUpdateUserMutation(\n  $userId: UUID!\n  $input: UpdateUserV2Input!\n) {\n  adminUpdateUserV2(userId: $userId, input: $input) {\n    user {\n      id\n    }\n  }\n}\n"
+    "text": "mutation AdminUserManagementUpdateUserMutation(\n  $id: UUID!\n  $input: UpdateUserInput!\n) {\n  updateUser(id: $id, input: $input) {\n    id\n    isActive\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "05073e5ace10d1925fb899826b61ee8b";
+(node as any).hash = "8a08c8b064ae5ac13e1effcc1d30549a";
 
 export default node;

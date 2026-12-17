@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e2c8a7f690c74b8bfe98d9a1ac400560>>
+ * @generated SignedSource<<9d9d16ea886750e96d77598fe2565317>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,55 +9,55 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
+export type UserDesiredState = "PURGED" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIAdminUserV2TableFragment$data = ReadonlyArray<{
-  readonly basicInfo: {
-    readonly description: string | null | undefined;
-    readonly email: string;
-    readonly fullName: string | null | undefined;
-    readonly integrationName: string | null | undefined;
-    readonly username: string | null | undefined;
-  };
+  readonly allowedClientIps: ReadonlyArray<string> | null | undefined;
   readonly container: {
-    readonly containerGids: ReadonlyArray<number> | null | undefined;
-    readonly containerMainGid: number | null | undefined;
-    readonly containerUid: number | null | undefined;
+    readonly mainGid: number | null | undefined;
+    readonly uid: number | null | undefined;
   };
-  readonly entityId: string;
-  readonly id: string;
-  readonly organization: {
-    readonly domainName: string | null | undefined;
-    readonly mainAccessKey: string | null | undefined;
-    readonly resourcePolicy: string;
-    readonly role: UserRoleV2 | null | undefined;
-  };
-  readonly projects?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly name: string;
-        };
-        readonly id: string;
-      };
-    }>;
+  readonly createdAt: string;
+  readonly description: string | null | undefined;
+  readonly desiredState: UserDesiredState | null | undefined;
+  readonly domain: {
+    readonly name: string;
   } | null | undefined;
-  readonly security: {
-    readonly allowedClientIp: ReadonlyArray<string> | null | undefined;
-    readonly sudoSessionEnabled: boolean;
-    readonly totpActivated?: boolean | null | undefined;
-    readonly totpActivatedAt?: string | null | undefined;
+  readonly email: string;
+  readonly entityId: string;
+  readonly fullName: string | null | undefined;
+  readonly id: string;
+  readonly integrationName: string | null | undefined;
+  readonly isActive: boolean;
+  readonly password: {
+    readonly changeRequired: boolean;
+  } | null | undefined;
+  readonly projects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
   };
-  readonly status: {
-    readonly needPasswordChange: boolean | null | undefined;
-    readonly status: UserStatusV2;
-    readonly statusInfo: string | null | undefined;
+  readonly resourcePolicy: {
+    readonly allowSudo: boolean | null | undefined;
+    readonly entityId: string;
+    readonly name: string;
+  } | null | undefined;
+  readonly role: UserRole;
+  readonly state: UserState;
+  readonly storagePolicy: {
+    readonly entityId: string;
+    readonly name: string;
+  } | null | undefined;
+  readonly totp: {
+    readonly activated: boolean;
+    readonly activatedAt: string | null | undefined;
   };
-  readonly timestamps: {
-    readonly createdAt: string | null | undefined;
-    readonly modifiedAt: string | null | undefined;
-  };
+  readonly updatedAt: string;
+  readonly username: string;
   readonly " $fragmentType": "BAIAdminUserV2TableFragment";
 } | null | undefined>;
 export type BAIAdminUserV2TableFragment$key = ReadonlyArray<{
@@ -72,13 +72,23 @@ var v0 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
 };
 return {
   "argumentDefinitions": [
-    {
-      "kind": "RootArgument",
-      "name": "isNotSupportTotp"
-    },
     {
       "defaultValue": false,
       "kind": "LocalArgument",
@@ -96,54 +106,97 @@ return {
       "field": (v0/*: any*/),
       "action": "NONE"
     },
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "entityId",
+      "name": "email",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
+      "kind": "ScalarField",
+      "name": "username",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "fullName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "description",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "integrationName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "role",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "isActive",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "allowedClientIps",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "UserTotp",
       "kind": "LinkedField",
-      "name": "basicInfo",
+      "name": "totp",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "email",
+          "name": "activated",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "fullName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "username",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "description",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "integrationName",
+          "name": "activatedAt",
           "storageKey": null
         }
       ],
@@ -152,39 +205,102 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2OrganizationInfo",
+      "concreteType": "UserPassword",
       "kind": "LinkedField",
-      "name": "organization",
+      "name": "password",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "domainName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "role",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "resourcePolicy",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "mainAccessKey",
+          "name": "changeRequired",
           "storageKey": null
         }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "UserContainer",
+      "kind": "LinkedField",
+      "name": "container",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "uid",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "mainGid",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "updatedAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Domain",
+      "kind": "LinkedField",
+      "name": "domain",
+      "plural": false,
+      "selections": [
+        (v2/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourcePolicy",
+      "kind": "LinkedField",
+      "name": "resourcePolicy",
+      "plural": false,
+      "selections": [
+        (v1/*: any*/),
+        (v2/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "allowSudo",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "StoragePolicy",
+      "kind": "LinkedField",
+      "name": "storagePolicy",
+      "plural": false,
+      "selections": [
+        (v1/*: any*/),
+        (v2/*: any*/)
       ],
       "storageKey": null
     },
@@ -199,10 +315,10 @@ return {
             {
               "kind": "Literal",
               "name": "limit",
-              "value": 1000
+              "value": 100
             }
           ],
-          "concreteType": "ProjectV2Connection",
+          "concreteType": "ProjectPage",
           "kind": "LinkedField",
           "name": "projects",
           "plural": false,
@@ -210,190 +326,28 @@ return {
             {
               "alias": null,
               "args": null,
-              "concreteType": "ProjectV2Edge",
+              "concreteType": "Project",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "ProjectV2",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v0/*: any*/),
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "ProjectBasicInfo",
-                      "kind": "LinkedField",
-                      "name": "basicInfo",
-                      "plural": false,
-                      "selections": [
-                        {
-                          "alias": null,
-                          "args": null,
-                          "kind": "ScalarField",
-                          "name": "name",
-                          "storageKey": null
-                        }
-                      ],
-                      "storageKey": null
-                    }
-                  ],
-                  "storageKey": null
-                }
+                (v0/*: any*/),
+                (v1/*: any*/),
+                (v2/*: any*/)
               ],
               "storageKey": null
             }
           ],
-          "storageKey": "projects(limit:1000)"
+          "storageKey": "projects(limit:100)"
         }
       ]
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2SecurityInfo",
-      "kind": "LinkedField",
-      "name": "security",
-      "plural": false,
-      "selections": [
-        {
-          "condition": "isNotSupportTotp",
-          "kind": "Condition",
-          "passingValue": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "totpActivated",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "totpActivatedAt",
-              "storageKey": null
-            }
-          ]
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "sudoSessionEnabled",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "allowedClientIp",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2StatusInfo",
-      "kind": "LinkedField",
-      "name": "status",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "status",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "statusInfo",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "needPasswordChange",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2ContainerSettings",
-      "kind": "LinkedField",
-      "name": "container",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "containerUid",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "containerMainGid",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "containerGids",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "EntityTimestamps",
-      "kind": "LinkedField",
-      "name": "timestamps",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "modifiedAt",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "22732a6cb15d719a4e4b79f0a8319c06";
+(node as any).hash = "1c455180f60793b0d0cfbd939dafc4b3";
 
 export default node;

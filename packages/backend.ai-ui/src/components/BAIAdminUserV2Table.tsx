@@ -30,9 +30,8 @@ export type UserV2InList = NonNullable<
 const availableUserV2SorterKeys = [
   'email',
   'username',
-  'status',
   'createdAt',
-  'modifiedAt',
+  'updatedAt',
 ] as const;
 
 export const availableUserV2SorterValues = [
@@ -81,67 +80,58 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
 
   const users = useFragment(
     graphql`
-      fragment BAIAdminUserV2TableFragment on UserV2
+      fragment BAIAdminUserV2TableFragment on User
       @argumentDefinitions(
         withProjects: { type: "Boolean", defaultValue: false }
       )
       @relay(plural: true) {
         id @required(action: NONE)
         entityId
-        basicInfo {
-          email
-          fullName
-          username
-          description
-          integrationName
+        email
+        username
+        fullName
+        description
+        integrationName
+        role
+        isActive
+        state
+        desiredState
+        allowedClientIps
+        totp {
+          activated
+          activatedAt
         }
-        organization {
-          domainName
-          role
-          resourcePolicy
-          mainAccessKey
+        password {
+          changeRequired
         }
-        # limit: 1000 on every UserV2.projects selection: Relay requires
+        container {
+          uid
+          mainGid
+        }
+        createdAt
+        updatedAt
+        domain {
+          name
+        }
+        resourcePolicy {
+          entityId
+          name
+          allowSudo
+        }
+        storagePolicy {
+          entityId
+          name
+        }
+        # limit: 100 on every User.projects selection: Relay requires
         # identical arguments across the fragments spread on one parent, and
         # the default page (10) truncates a member's list. Opt-in so a
         # project-scoped surface never fetches memberships of OTHER projects.
-        projects(limit: 1000) @include(if: $withProjects) {
-          edges {
-            node {
-              id
-              basicInfo {
-                name
-              }
-            }
+        projects(limit: 100) @include(if: $withProjects) {
+          items {
+            id
+            entityId
+            name
           }
-        }
-        security {
-          # @skipOnClient strips the field from the request text; the standard
-          # @skip keeps Relay's own operation in step, so the store is not left
-          # permanently missing these fields (which would defeat every
-          # store-or-network cache hit).
-          totpActivated
-            @skipOnClient(if: $isNotSupportTotp)
-            @skip(if: $isNotSupportTotp)
-          totpActivatedAt
-            @skipOnClient(if: $isNotSupportTotp)
-            @skip(if: $isNotSupportTotp)
-          sudoSessionEnabled
-          allowedClientIp
-        }
-        status {
-          status
-          statusInfo
-          needPasswordChange
-        }
-        container {
-          containerUid
-          containerMainGid
-          containerGids
-        }
-        timestamps {
-          createdAt
-          modifiedAt
         }
       }
     `,
@@ -158,7 +148,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         required: true,
         sorter: isEnableSorter('email'),
         render: (__, record) => (
-          <BAIText copyable>{record.basicInfo?.email ?? '-'}</BAIText>
+          <BAIText copyable>{record.email ?? '-'}</BAIText>
         ),
       },
       {
@@ -181,83 +171,61 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         title: t('comp:UserNodes.Username'),
         dataIndex: 'username',
         sorter: isEnableSorter('username'),
-        render: (__, record) => record.basicInfo?.username || '-',
+        render: (__, record) => record.username || '-',
       },
       {
         key: 'full_name',
         title: t('comp:UserNodes.FullName'),
         exportKey: 'full_name',
-        render: (__, record) => record.basicInfo?.fullName || '-',
+        render: (__, record) => record.fullName || '-',
       },
       {
         key: 'domain_name',
         title: t('comp:UserNodes.DomainName'),
-        dataIndex: 'domainName',
         exportKey: 'domain_name',
-        sorter: isEnableSorter('domainName'),
-        render: (__, record) => record.organization?.domainName || '-',
+        render: (__, record) => record.domain?.name || '-',
       },
       withProjects && {
         key: 'projects',
         title: t('comp:UserNodes.Projects'),
-        sortKey: 'projectName',
-        sorter: isEnableSorter('projectName'),
         defaultHidden: true,
         render: (__, record) => (
           <BAITokenList
             variant="text"
             maxInline={2}
-            items={_.compact(
-              _.map(
-                record.projects?.edges,
-                (edge) => edge?.node?.basicInfo?.name,
-              ),
-            )}
+            items={_.compact(_.map(record.projects?.items, 'name'))}
           />
         ),
       },
       {
         key: 'integration_name',
         title: t('comp:UserNodes.IntegrationName'),
-        render: (__, record) => record.basicInfo?.integrationName || '-',
+        render: (__, record) => record.integrationName || '-',
       },
       {
         key: 'system_role',
         title: t('comp:UserNodes.Role'),
         exportKey: 'role',
-        render: (__, record) => record.organization?.role || '-',
+        render: (__, record) => record.role || '-',
       },
       {
         key: 'resource_policy',
         title: t('comp:UserNodes.ResourcePolicy'),
         exportKey: 'resource_policy_name',
-        render: (__, record) => record.organization?.resourcePolicy || '-',
+        render: (__, record) => record.resourcePolicy?.name || '-',
       },
       {
-        key: 'main_access_key',
-        title: t('comp:UserNodes.MainAccessKey'),
-        exportKey: 'main_access_key',
-        render: (__, record) =>
-          record.organization?.mainAccessKey ? (
-            <BAIText
-              copyable
-              ellipsis={{ tooltip: true }}
-              monospace
-              style={{ maxWidth: 120 }}
-            >
-              {record.organization.mainAccessKey}
-            </BAIText>
-          ) : (
-            '-'
-          ),
+        key: 'storage_policy',
+        title: t('comp:UserNodes.StoragePolicy'),
+        render: (__, record) => record.storagePolicy?.name || '-',
       },
       {
+        // The sudo permission comes from the resource policy of the user, so
+        // the column shows that policy's value and nothing here edits it.
         key: 'sudo_session_enabled',
         title: t('comp:UserNodes.SudoSessionEnabled'),
         render: (__, record) => (
-          <BAIBooleanToken
-            value={record.security?.sudoSessionEnabled ?? false}
-          />
+          <BAIBooleanToken value={record.resourcePolicy?.allowSudo ?? false} />
         ),
       },
       {
@@ -265,7 +233,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         title: t('comp:UserNodes.TwoFA'),
         render: (__, record) => (
           <BAIBooleanToken
-            value={record.security?.totpActivated ?? false}
+            value={record.totp.activated}
             trueLabel={t('comp:UserNodes.Enabled')}
             falseLabel={t('comp:UserNodes.Disabled')}
           />
@@ -275,8 +243,8 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         key: 'totp_activated_at',
         title: t('comp:UserNodes.TwoFAActivatedAt'),
         render: (__, record) =>
-          record.security?.totpActivatedAt
-            ? dayjs(record.security.totpActivatedAt).format('lll')
+          record.totp.activatedAt
+            ? dayjs(record.totp.activatedAt).format('lll')
             : '-',
       },
       {
@@ -286,33 +254,36 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
           <BAITokenList
             variant="text"
             maxInline={1}
-            items={record.security?.allowedClientIp ?? []}
+            items={record.allowedClientIps ?? []}
           />
         ),
       },
       {
         key: 'status',
         title: t('comp:UserNodes.Status'),
-        dataIndex: 'status',
-        sorter: isEnableSorter('status'),
-        render: (__, record) => record.status?.status || '-',
-      },
-      {
-        key: 'status_info',
-        title: t('comp:UserNodes.StatusInfo'),
-        render: (__, record) => record.status?.statusInfo || '-',
+        render: (__, record) => {
+          if (record.state === 'PURGING' || record.desiredState === 'PURGED') {
+            return t('comp:UserNodes.Purging');
+          }
+          if (record.state === 'DELETED') {
+            return t('comp:UserNodes.Deleted');
+          }
+          return record.isActive
+            ? t('comp:UserNodes.Active')
+            : t('comp:UserNodes.Inactive');
+        },
       },
       {
         key: 'need_password_change',
         title: t('comp:UserNodes.NeedPasswordChange'),
         render: (__, record) => (
-          <BAIBooleanToken value={record.status?.needPasswordChange} />
+          <BAIBooleanToken value={record.password?.changeRequired ?? false} />
         ),
       },
       {
         key: 'description',
         title: t('comp:UserNodes.Description'),
-        render: (__, record) => record.basicInfo?.description || '-',
+        render: (__, record) => record.description || '-',
       },
       {
         key: 'container_uid',
@@ -324,7 +295,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
             />
           </BAIFlex>
         ),
-        render: (__, record) => record.container?.containerUid ?? '-',
+        render: (__, record) => record.container.uid ?? '-',
       },
       {
         key: 'container_main_gid',
@@ -336,25 +307,7 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
             />
           </BAIFlex>
         ),
-        render: (__, record) => record.container?.containerMainGid ?? '-',
-      },
-      {
-        key: 'container_gids',
-        title: (
-          <BAIFlex gap="xxs" align="center">
-            {t('comp:UserNodes.ContainerGIDs')}
-            <BAIQuestionIconWithTooltip
-              title={t('comp:UserNodes.ContainerGIDsTooltip')}
-            />
-          </BAIFlex>
-        ),
-        render: (__, record) => (
-          <BAITokenList
-            variant="text"
-            maxInline={1}
-            items={record.container?.containerGids ?? []}
-          />
-        ),
+        render: (__, record) => record.container.mainGid ?? '-',
       },
       {
         key: 'created_at',
@@ -364,36 +317,29 @@ const BAIAdminUserV2Table: React.FC<BAIAdminUserV2TableProps> = ({
         sorter: isEnableSorter('createdAt'),
         defaultSortOrder: 'descend',
         render: (__, record) =>
-          record.timestamps?.createdAt
-            ? dayjs(record.timestamps.createdAt).format('lll')
-            : '-',
+          record.createdAt ? dayjs(record.createdAt).format('lll') : '-',
       },
       {
         key: 'modified_at',
         title: t('comp:UserNodes.ModifiedAt'),
-        dataIndex: 'modifiedAt',
+        dataIndex: 'updatedAt',
         exportKey: 'modified_at',
-        sorter: isEnableSorter('modifiedAt'),
+        sorter: isEnableSorter('updatedAt'),
         render: (__, record) =>
-          record.timestamps?.modifiedAt
-            ? dayjs(record.timestamps.modifiedAt).format('lll')
-            : '-',
+          record.updatedAt ? dayjs(record.updatedAt).format('lll') : '-',
       },
-      // UserV2 carries no entityLabels field, so each row loads its own.
+      // Each row loads and edits its own labels.
       isLabelable && {
         key: 'labels',
         title: t('comp:BAIEntityLabelTokens.Labels'),
-        render: (__, record) =>
-          record.entityId ? (
-            <BAIEntityLabelTargetCell
-              entityType="user"
-              entityId={record.entityId}
-              name={record.basicInfo?.email ?? undefined}
-              onLabelClick={onLabelClick}
-            />
-          ) : (
-            '-'
-          ),
+        render: (__, record) => (
+          <BAIEntityLabelTargetCell
+            entityType="user"
+            entityId={record.entityId}
+            name={record.email}
+            onLabelClick={onLabelClick}
+          />
+        ),
       },
     ]),
     (column) => {

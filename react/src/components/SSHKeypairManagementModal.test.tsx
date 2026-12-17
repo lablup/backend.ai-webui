@@ -5,10 +5,12 @@
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import SSHKeypairManagementModal from './SSHKeypairManagementModal';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -18,20 +20,6 @@ vi.mock('react-i18next', () => ({
   }),
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
-
-const postSSHKeypair = vi.fn();
-const fetchSSHKeypair = vi.fn();
-
-vi.mock('../hooks', async (importOriginal) => {
-  const originalModule = await importOriginal<typeof import('../hooks')>();
-  return {
-    ...originalModule,
-    useSuspendedBackendaiClient: () => ({
-      postSSHKeypair,
-      fetchSSHKeypair,
-    }),
-  };
-});
 
 const messageError = vi.fn();
 const messageSuccess = vi.fn();
@@ -51,79 +39,96 @@ vi.mock('../app-shim', async (importOriginal) => {
 
 const onRequestClose = vi.fn();
 
-const renderModal = () =>
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({
-          defaultOptions: { queries: { retry: 0 }, mutations: { retry: 0 } },
-        })
-      }
-    >
-      <SSHKeypairManagementModal open onRequestClose={onRequestClose} />
-    </QueryClientProvider>,
+const KEY_ID = '11111111-1111-1111-1111-111111111111';
+
+const renderModal = () => {
+  const environment = createMockEnvironment();
+  environment.mock.queueOperationResolver((operation) =>
+    MockPayloadGenerator.generate(operation, {
+      SSHKeyPage: () => ({
+        items: [
+          {
+            fieldId: KEY_ID,
+            publicKey: 'ssh-rsa EXISTING',
+            isDefault: false,
+          },
+        ],
+      }),
+    }),
   );
+  const view = render(
+    <RelayEnvironmentProvider environment={environment}>
+      <Suspense fallback={null}>
+        <SSHKeypairManagementModal open onRequestClose={onRequestClose} />
+      </Suspense>
+    </RelayEnvironmentProvider>,
+  );
+  return { environment, ...view };
+};
 
 describe('SSHKeypairManagementModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    fetchSSHKeypair.mockResolvedValue({ ssh_public_key: 'ssh-rsa EXISTING' });
   });
 
-  it('shows the current public key in an editable field', async () => {
+  it('lists the registered public keys', async () => {
     renderModal();
-    await waitFor(() =>
-      expect(screen.getByLabelText('userSettings.PublicKey')).toHaveValue(
-        'ssh-rsa EXISTING',
-      ),
-    );
-    expect(
-      screen.queryByLabelText('userSettings.PrivateKey'),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText('ssh-rsa EXISTING')).toBeInTheDocument();
   });
 
-  it('saves the edited public key and closes', async () => {
-    postSSHKeypair.mockResolvedValue({});
+  it('adds a public key with createMySshKey', async () => {
     const user = userEvent.setup();
-    renderModal();
+    const { environment } = renderModal();
+    await screen.findByText('ssh-rsa EXISTING');
 
-    await waitFor(() =>
-      expect(screen.getByLabelText('userSettings.PublicKey')).toHaveValue(
-        'ssh-rsa EXISTING',
-      ),
-    );
-    await user.clear(screen.getByLabelText('userSettings.PublicKey'));
     await user.type(
-      screen.getByLabelText('userSettings.PublicKey'),
+      screen.getByRole('textbox', { name: 'userSettings.PublicKey' }),
       'ssh-ed25519 NEW',
     );
-    await user.click(screen.getByRole('button', { name: 'button.Save' }));
-
-    await waitFor(() => expect(onRequestClose).toHaveBeenCalledTimes(1));
-    expect(postSSHKeypair).toHaveBeenCalledWith({ pubkey: 'ssh-ed25519 NEW' });
-    expect(messageSuccess).toHaveBeenCalledWith(
-      'userSettings.SSHKeypairEnterManuallyFinished',
-    );
-  });
-
-  it('keeps the modal open and shows the error when the save is rejected', async () => {
-    postSSHKeypair.mockRejectedValue({
-      statusCode: 400,
-      title: '400 Bad Request',
-      message: 'server responded failure: 400 Bad Request',
-      description: 'The SSH keypair is invalid.',
-    });
-    const user = userEvent.setup();
-    renderModal();
+    await user.click(screen.getByRole('button', { name: 'button.Add' }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText('userSettings.PublicKey')).toHaveValue(
-        'ssh-rsa EXISTING',
-      ),
+      expect(
+        environment.mock
+          .getAllOperations()
+          .some(
+            (operation) =>
+              operation.request.node.operation.name ===
+              'SSHKeypairManagementModalCreateMutation',
+          ),
+      ).toBe(true),
     );
-    await user.click(screen.getByRole('button', { name: 'button.Save' }));
+    const operation = environment.mock
+      .getAllOperations()
+      .find(
+        (op) =>
+          op.request.node.operation.name ===
+          'SSHKeypairManagementModalCreateMutation',
+      )!;
+    expect(operation.request.variables).toEqual({
+      input: { publicKey: 'ssh-ed25519 NEW' },
+    });
+  });
 
-    await waitFor(() => expect(messageError).toHaveBeenCalledTimes(1));
-    expect(onRequestClose).not.toHaveBeenCalled();
+  it('sets a key as default with updateSshKey', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal();
+    await screen.findByText('ssh-rsa EXISTING');
+
+    await user.click(
+      screen.getByRole('button', { name: 'userSettings.SetDefaultSSHKey' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .find(
+            (op) =>
+              op.request.node.operation.name ===
+              'SSHKeypairManagementModalSetDefaultMutation',
+          )?.request.variables,
+      ).toEqual({ id: KEY_ID, input: { isDefault: true } }),
+    );
   });
 });
