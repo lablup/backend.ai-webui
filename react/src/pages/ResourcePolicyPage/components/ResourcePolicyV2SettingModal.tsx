@@ -33,6 +33,7 @@ import {
   BAINumberInput,
   BAISelect,
   BAITextInput,
+  buildUpdateInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -51,6 +52,24 @@ const sudoToFormValue = (allowSudo: boolean | null | undefined) =>
 
 const sudoFromFormValue = (value: string | undefined) =>
   value === SUDO_ALLOW ? true : value === SUDO_DENY ? false : null;
+
+// The form key of each field of the update input.
+const UPDATE_INPUT_FORM_KEYS: Record<string, string> = {
+  defaultForUnspecified: 'default_for_unspecified',
+  totalResourceSlots: 'total_resource_slots',
+  maxContainersPerSession: 'max_containers_per_session',
+  maxPendingSessionCount: 'max_pending_session_count',
+  maxConcurrentSessions: 'max_concurrent_sessions',
+  maxConcurrentSftpSessions: 'max_concurrent_sftp_sessions',
+  maxTier: 'max_tier',
+  allowSudo: 'allow_sudo',
+  containerUidMin: 'container_uid_min',
+  containerUidMax: 'container_uid_max',
+  maxSessionCountPerModelSession: 'max_session_count_per_model_session',
+  maxCustomizedImageCount: 'max_customized_image_count',
+  maxConcurrentLogins: 'max_concurrent_logins',
+  maxNetworkCount: 'max_network_count',
+};
 
 interface ResourcePolicyV2SettingModalProps extends Omit<
   BAIModalProps,
@@ -145,29 +164,44 @@ const ResourcePolicyV2SettingModal: React.FC<
       }
     `);
 
-  // A slot with no limit has no numeric limit to prefill, so it is left out and
-  // the field renders as "unlimited" (empty).
+  // A slot the policy lists with no quantity is unlimited. A slot the policy
+  // does not list follows `defaultForUnspecified`: 0 under `LIMITED`, no limit
+  // under `UNLIMITED`. An unlimited slot has no number to prefill, so it is
+  // left out and the field renders as "unlimited" (empty).
+  const isLimitedByDefault =
+    resourcePolicy?.defaultForUnspecified === 'LIMITED';
+  const listedQuantities = _.fromPairs(
+    _.map(resourcePolicy?.totalResourceSlots, (entry) => [
+      entry.slotName,
+      entry.quantity,
+    ]),
+  );
   const initialTotalResourceSlots: Record<string, string> = {};
-  _.forEach(resourcePolicy?.totalResourceSlots, (entry) => {
-    if (_.isNil(entry.quantity)) return;
-    if (_.includes(entry.slotName, 'mem')) {
+  _.forEach(_.keys(resourceSlots), (slotName) => {
+    const quantity = _.has(listedQuantities, slotName)
+      ? listedQuantities[slotName]
+      : isLimitedByDefault
+        ? '0'
+        : null;
+    if (_.isNil(quantity)) return;
+    if (_.includes(slotName, 'mem')) {
       let autoUnitResult = convertToBinaryUnit(
-        _.toString(entry.quantity),
+        _.toString(quantity),
         'auto',
         2,
         true,
       );
       if (autoUnitResult?.unit === '' || autoUnitResult?.unit === 'k') {
         autoUnitResult = convertToBinaryUnit(
-          _.toString(entry.quantity),
+          _.toString(quantity),
           'm',
           3,
           true,
         );
       }
-      initialTotalResourceSlots[entry.slotName] = autoUnitResult?.value || '0g';
+      initialTotalResourceSlots[slotName] = autoUnitResult?.value || '0g';
     } else {
-      initialTotalResourceSlots[entry.slotName] = _.toString(entry.quantity);
+      initialTotalResourceSlots[slotName] = _.toString(quantity);
     }
   });
 
@@ -193,26 +227,42 @@ const ResourcePolicyV2SettingModal: React.FC<
     max_network_count: resourcePolicy?.maxNetworkCount ?? null,
   };
 
+  // A slot the form does not show keeps the limit the policy has.
+  const toSlotsInput = (formSlots: Record<string, unknown> | undefined) => {
+    const edited = _.map(_.keys(resourceSlots), (slotName) => {
+      const value = formSlots?.[slotName];
+      return {
+        slotName,
+        // An emptied field is unlimited: `null` is no limit.
+        quantity:
+          _.isNil(value) || value === ''
+            ? null
+            : _.includes(slotName, 'mem')
+              ? _.toString(
+                  convertToBinaryUnit(value as string, '', 0)?.numberFixed,
+                )
+              : _.toString(value),
+      };
+    });
+    const kept = _.filter(
+      resourcePolicy?.totalResourceSlots,
+      (entry) => !_.has(resourceSlots, entry.slotName),
+    ).map((entry) => ({
+      slotName: entry.slotName,
+      quantity: entry.quantity ?? null,
+    }));
+    return [...edited, ...kept];
+  };
+  const normalizeSlots = (formSlots: Record<string, unknown> | undefined) =>
+    _.pickBy(formSlots, (value) => !_.isNil(value) && value !== '');
+
   const handleOk = () => {
     return formRef?.current
       ?.validateFields()
       .then((values) => {
-        const totalResourceSlots = _.map(
-          _.pickBy(
-            values.total_resource_slots,
-            (value) => !_.isNil(value) && value !== '',
-          ),
-          (value, slotName) => ({
-            slotName,
-            quantity: _.includes(slotName, 'mem')
-              ? _.toString(convertToBinaryUnit(value, '', 0)?.numberFixed)
-              : _.toString(value),
-          }),
-        );
-
         const commonInput = {
           defaultForUnspecified: values.default_for_unspecified,
-          totalResourceSlots,
+          totalResourceSlots: toSlotsInput(values.total_resource_slots),
           maxContainersPerSession: values.max_containers_per_session ?? null,
           maxPendingSessionCount: values.max_pending_session_count ?? null,
           maxConcurrentSessions: values.max_concurrent_sessions ?? null,
@@ -256,7 +306,28 @@ const ResourcePolicyV2SettingModal: React.FC<
             },
           });
         } else {
-          const input: UpdateResourcePolicyInput = commonInput;
+          // Only the fields the form changed go to the server.
+          const changed = buildUpdateInput(
+            {
+              ...initialValues,
+              total_resource_slots: normalizeSlots(initialTotalResourceSlots),
+            },
+            {
+              ...values,
+              total_resource_slots: normalizeSlots(values.total_resource_slots),
+            },
+          );
+          const input: UpdateResourcePolicyInput = _.pickBy(
+            commonInput,
+            (__, key) => {
+              const formKey = UPDATE_INPUT_FORM_KEYS[key];
+              return _.has(changed, formKey);
+            },
+          );
+          if (_.isEmpty(input)) {
+            onCancel();
+            return;
+          }
           commitModifyResourcePolicy({
             variables: { id: resourcePolicy.entityId, input },
             onCompleted(res, errors) {
@@ -286,13 +357,20 @@ const ResourcePolicyV2SettingModal: React.FC<
   const numberField = (
     name: string,
     label: string,
-    options: { max?: number; disableUnlimited?: boolean } = {},
+    options: {
+      max?: number;
+      disableUnlimited?: boolean;
+      rules?: React.ComponentProps<typeof FormItemWithUnlimited>['rules'];
+      dependencies?: string[];
+    } = {},
   ) => (
     <FormItemWithUnlimited
       name={name}
       unlimitedValue={null}
       label={label}
       disableUnlimited={options.disableUnlimited}
+      rules={options.rules}
+      dependencies={options.dependencies}
     >
       <BAINumberInput
         width="100%"
@@ -479,10 +557,27 @@ const ResourcePolicyV2SettingModal: React.FC<
               {numberField(
                 'container_uid_min',
                 t('resourcePolicy.ContainerUidMin'),
+                { dependencies: ['container_uid_max'] },
               )}
               {numberField(
                 'container_uid_max',
                 t('resourcePolicy.ContainerUidMax'),
+                {
+                  dependencies: ['container_uid_min'],
+                  rules: [
+                    ({ getFieldValue }) => ({
+                      validator(__, value) {
+                        const min = getFieldValue('container_uid_min');
+                        if (!_.isNil(min) && !_.isNil(value) && min > value) {
+                          return Promise.reject(
+                            new Error(t('resourcePolicy.ContainerUidRange')),
+                          );
+                        }
+                        return Promise.resolve();
+                      },
+                    }),
+                  ],
+                },
               )}
             </Grid>
           </Card>

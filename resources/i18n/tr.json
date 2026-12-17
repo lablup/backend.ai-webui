@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Oturum Başına Kapsayıcı",
     "ContainerUidMax": "En yüksek konteyner UID'si",
     "ContainerUidMin": "En düşük konteyner UID'si",
+    "ContainerUidRange": "En düşük konteyner UID'si en yüksek UID'den büyük olamaz.",
     "CreateKeypairResourcePolicy": "Anahtar Çifti Kaynak Politikası Oluştur",
     "CreatePolicy": "Politika Oluştur",
     "CreateProjectResourcePolicy": "Proje Kaynak Politikası Oluştur",

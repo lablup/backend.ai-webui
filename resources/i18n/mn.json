@@ -3140,6 +3140,7 @@
     "ContainerPerSession": "Нэг контэйнерт ноогдох Session",
     "ContainerUidMax": "Контейнерийн дээд UID",
     "ContainerUidMin": "Контейнерийн доод UID",
+    "ContainerUidRange": "Контейнерийн доод UID нь дээд UID-аас их байж болохгүй.",
     "CreateKeypairResourcePolicy": "Түлхүүрийн нөөцийн бодлого үүсгэх",
     "CreatePolicy": "Бодлого үүсгэх",
     "CreateProjectResourcePolicy": "Төслийн нөөцийн бодлого үүсгэх",

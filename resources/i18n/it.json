@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Contenitore per sessione",
     "ContainerUidMax": "UID massimo del container",
     "ContainerUidMin": "UID minimo del container",
+    "ContainerUidRange": "L'UID minimo del container non può superare l'UID massimo.",
     "CreateKeypairResourcePolicy": "Crea politica delle risorse per la coppia di chiavi",
     "CreatePolicy": "Crea politica",
     "CreateProjectResourcePolicy": "Crea politica delle risorse del progetto",

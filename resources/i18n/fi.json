@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Säiliö istuntoa kohti",
     "ContainerUidMax": "Säiliön suurin UID",
     "ContainerUidMin": "Säiliön pienin UID",
+    "ContainerUidRange": "Säiliön pienin UID ei saa olla suurempi kuin suurin UID.",
     "CreateKeypairResourcePolicy": "Luo avainparin resurssikäytäntö",
     "CreatePolicy": "Luo politiikka",
     "CreateProjectResourcePolicy": "Luo projektin resurssikäytäntö",

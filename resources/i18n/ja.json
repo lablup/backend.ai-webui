@@ -3141,6 +3141,7 @@
     "ContainerPerSession": "セッションごとのコンテナ",
     "ContainerUidMax": "最大コンテナUID",
     "ContainerUidMin": "最小コンテナUID",
+    "ContainerUidRange": "最小コンテナUIDは最大コンテナUIDより大きくできません。",
     "CreateKeypairResourcePolicy": "キーペアリソースポリシーの作成",
     "CreatePolicy": "ポリシーを作成",
     "CreateProjectResourcePolicy": "プロジェクトリソースポリシーの作成",

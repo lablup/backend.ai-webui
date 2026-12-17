@@ -3141,6 +3141,7 @@
     "ContainerPerSession": "Container pro Sitzung",
     "ContainerUidMax": "Maximale Container-UID",
     "ContainerUidMin": "Minimale Container-UID",
+    "ContainerUidRange": "Die minimale Container-UID darf nicht größer als die maximale sein.",
     "CreateKeypairResourcePolicy": "Schlüsselpaar-Ressourcenrichtlinie erstellen",
     "CreatePolicy": "Richtlinie erstellen",
     "CreateProjectResourcePolicy": "Projektressourcenrichtlinie erstellen",

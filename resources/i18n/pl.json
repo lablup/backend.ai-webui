@@ -3141,6 +3141,7 @@
     "ContainerPerSession": "Kontener na sesję",
     "ContainerUidMax": "Maksymalny UID kontenera",
     "ContainerUidMin": "Minimalny UID kontenera",
+    "ContainerUidRange": "Minimalny UID kontenera nie może być większy niż maksymalny.",
     "CreateKeypairResourcePolicy": "Utwórz politykę zasobów pary kluczy",
     "CreatePolicy": "Stwórz politykę",
     "CreateProjectResourcePolicy": "Utwórz politykę zasobów projektu",

@@ -274,16 +274,16 @@ const renderEditModal = () => {
 };
 
 describe('ResourcePresetSettingModal edit contract', () => {
-  it('saves an existing preset through the UUID-keyed update mutation only', async () => {
+  it('sends only the changed name through the UUID-keyed update mutation', async () => {
     const user = userEvent.setup();
     const { seenOperations } = renderEditModal();
 
-    // Editing: the name is shown but locked, and the button reads Save.
     const presetName = await screen.findByLabelText(
       'resourcePreset.PresetName',
     );
-    expect(presetName).toHaveAttribute('aria-disabled', 'true');
-    expect(presetName).toHaveAttribute('readonly');
+    expect(presetName).toHaveValue(EXISTING_PRESET.name);
+    await user.clear(presetName);
+    await user.type(presetName, 'renamed-preset');
     await user.click(screen.getByRole('button', { name: /button.Save/ }));
 
     await waitFor(() => {
@@ -293,15 +293,42 @@ describe('ResourcePresetSettingModal edit contract', () => {
       );
       expect(modify).toBeDefined();
       expect(modify?.variables.id).toBe(EXISTING_PRESET.entityId);
-      expect(modify?.variables).not.toHaveProperty('name');
-      expect(modify?.variables.input).not.toHaveProperty('name');
-      expect(modify?.variables.input).not.toHaveProperty('resourceGroupId');
+      expect(modify?.variables.input).toEqual({ name: 'renamed-preset' });
     });
     expect(
       seenOperations.some(
         (operation) =>
           operation.name === 'ResourcePresetSettingModalCreateMutation' ||
-          operation.name === 'ResourcePresetSettingModalAdminCreateMutation',
+          operation.name === 'ResourcePresetSettingModalAdminCreateMutation' ||
+          operation.name === 'ResourcePresetSettingModalResourceGroupMutation',
+      ),
+    ).toBe(false);
+  });
+
+  it('moves the preset to another resource group with its own mutation', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal();
+
+    await user.click(
+      await screen.findByTestId('mock-admin-resource-group-select'),
+    );
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const move = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalResourceGroupMutation',
+      );
+      expect(move).toBeDefined();
+      expect(move?.variables.id).toBe(EXISTING_PRESET.entityId);
+      expect(move?.variables.input).toEqual({
+        resourceGroupId: 'rg-from-admin-scope',
+      });
+    });
+    expect(
+      seenOperations.some(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
       ),
     ).toBe(false);
   });

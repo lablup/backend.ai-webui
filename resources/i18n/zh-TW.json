@@ -3143,6 +3143,7 @@
     "ContainerPerSession": "每個會話的容器",
     "ContainerUidMax": "最大容器 UID",
     "ContainerUidMin": "最小容器 UID",
+    "ContainerUidRange": "最小容器 UID 不可大於最大容器 UID。",
     "CreateKeypairResourcePolicy": "建立密鑰對資源策略",
     "CreatePolicy": "建立政策",
     "CreateProjectResourcePolicy": "建立專案資源策略",

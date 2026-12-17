@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Kontena Setiap Sesi",
     "ContainerUidMax": "UID kontena maksimum",
     "ContainerUidMin": "UID kontena minimum",
+    "ContainerUidRange": "UID kontena minimum tidak boleh melebihi UID maksimum.",
     "CreateKeypairResourcePolicy": "Buat Dasar Sumber Pasangan Kunci",
     "CreatePolicy": "Buat Dasar",
     "CreateProjectResourcePolicy": "Buat Dasar Sumber Projek",

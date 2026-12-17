@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Κοντέινερ ανά περίοδο σύνδεσης",
     "ContainerUidMax": "Μέγιστο UID κοντέινερ",
     "ContainerUidMin": "Ελάχιστο UID κοντέινερ",
+    "ContainerUidRange": "Το ελάχιστο UID κοντέινερ δεν μπορεί να υπερβαίνει το μέγιστο.",
     "CreateKeypairResourcePolicy": "Δημιουργία πολιτικής πόρων ζεύγους κλειδιών",
     "CreatePolicy": "Δημιουργία πολιτικής",
     "CreateProjectResourcePolicy": "Δημιουργία πολιτικής πόρων έργου",

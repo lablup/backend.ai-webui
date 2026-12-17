@@ -2569,6 +2569,7 @@
         "resourcePolicy.Concurrency",
         "resourcePolicy.ContainerUidMax",
         "resourcePolicy.ContainerUidMin",
+        "resourcePolicy.ContainerUidRange",
         "resourcePolicy.CreateResourcePolicy",
         "resourcePolicy.CreateStoragePolicy",
         "resourcePolicy.CreatedAt",

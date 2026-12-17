@@ -3141,6 +3141,7 @@
     "ContainerPerSession": "세션 당 컨테이너",
     "ContainerUidMax": "최대 컨테이너 UID",
     "ContainerUidMin": "최소 컨테이너 UID",
+    "ContainerUidRange": "최소 컨테이너 UID는 최대 컨테이너 UID보다 클 수 없습니다.",
     "CreateKeypairResourcePolicy": "키페어 자원 정책 생성",
     "CreatePolicy": "정책 생성",
     "CreateProjectResourcePolicy": "프로젝트 자원 정책 생성",

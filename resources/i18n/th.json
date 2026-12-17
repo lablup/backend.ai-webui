@@ -3131,6 +3131,7 @@
     "ContainerPerSession": "คอนเทนเนอร์ต่อเซสชัน",
     "ContainerUidMax": "UID คอนเทนเนอร์สูงสุด",
     "ContainerUidMin": "UID คอนเทนเนอร์ต่ำสุด",
+    "ContainerUidRange": "UID คอนเทนเนอร์ต่ำสุดต้องไม่มากกว่าค่าสูงสุด",
     "CreateKeypairResourcePolicy": "สร้างนโยบายทรัพยากรคู่คีย์",
     "CreatePolicy": "สร้างนโยบาย",
     "CreateProjectResourcePolicy": "สร้างนโยบายทรัพยากรโครงการ",

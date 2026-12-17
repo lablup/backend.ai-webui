@@ -193,7 +193,18 @@ const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
   };
 
   // First visit: mount, direct URL entry, reload.
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
+  const loadTabOnMount = useEffectEvent(() => {
+    // A `tab` outside the allowed list (an old `keypair`, `user` or `project`
+    // link) opens the default tab; its filter and order belong to a tab that
+    // no longer exists, so they are dropped.
+    const rawTab = new URLSearchParams(window.location.search).get('tab');
+    if (rawTab !== null && tabParser.parse(rawTab) === null) {
+      loadTabQuery(tabParser.defaultValue, defaultSnapshot);
+      mirrorSnapshot(tabParser.defaultValue, defaultSnapshot, 'replace');
+      return;
+    }
+    loadTabFromQueryParams();
+  });
   useEffect(() => {
     loadTabOnMount();
   }, []);

@@ -27,6 +27,7 @@ import {
   BAINumberInput,
   BAISelect,
   BAITextInput,
+  buildUpdateInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -165,7 +166,28 @@ const StoragePolicyV2SettingModal: React.FC<
             },
           });
         } else {
-          const input: UpdateStoragePolicyInput = commonInput;
+          // Only the fields the form changed go to the server.
+          const changed = buildUpdateInput(initialValues, values);
+          const input: UpdateStoragePolicyInput = _.pickBy(
+            {
+              maxVfolderCount: commonInput.maxVfolderCount,
+              maxQuotaScopeSize: commonInput.maxQuotaScopeSize,
+              permissions: commonInput.permissions,
+            },
+            (__, key) =>
+              _.has(
+                changed,
+                {
+                  maxVfolderCount: 'max_vfolder_count',
+                  maxQuotaScopeSize: 'max_quota_scope_size',
+                  permissions: 'permissions',
+                }[key] ?? key,
+              ),
+          );
+          if (_.isEmpty(input)) {
+            onCancel();
+            return;
+          }
           commitModifyStoragePolicy({
             variables: { id: storagePolicy.entityId, input },
             onCompleted(_res, errors) {

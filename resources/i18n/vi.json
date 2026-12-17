@@ -3141,6 +3141,7 @@
     "ContainerPerSession": "Vùng chứa mỗi phiên",
     "ContainerUidMax": "UID container tối đa",
     "ContainerUidMin": "UID container tối thiểu",
+    "ContainerUidRange": "UID container tối thiểu không được lớn hơn UID tối đa.",
     "CreateKeypairResourcePolicy": "Tạo chính sách tài nguyên cặp khóa",
     "CreatePolicy": "Tạo chính sách",
     "CreateProjectResourcePolicy": "Tạo chính sách tài nguyên dự án",

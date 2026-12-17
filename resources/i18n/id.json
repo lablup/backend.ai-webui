@@ -3142,6 +3142,7 @@
     "ContainerPerSession": "Kontainer Per Sesi",
     "ContainerUidMax": "UID kontainer maksimum",
     "ContainerUidMin": "UID kontainer minimum",
+    "ContainerUidRange": "UID kontainer minimum tidak boleh lebih besar dari UID maksimum.",
     "CreateKeypairResourcePolicy": "Buat Kebijakan Sumber Daya Pasangan Kunci",
     "CreatePolicy": "Buat Kebijakan",
     "CreateProjectResourcePolicy": "Buat Kebijakan Sumber Daya Proyek",

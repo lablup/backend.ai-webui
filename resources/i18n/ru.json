@@ -3139,6 +3139,7 @@
     "ContainerPerSession": "Контейнер на сеанс",
     "ContainerUidMax": "Максимальный UID контейнера",
     "ContainerUidMin": "Минимальный UID контейнера",
+    "ContainerUidRange": "Минимальный UID контейнера не может быть больше максимального.",
     "CreateKeypairResourcePolicy": "Создать политику ресурсов пары ключей",
     "CreatePolicy": "Создать политику",
     "CreateProjectResourcePolicy": "Создать ресурсную политику проекта",
