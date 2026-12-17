@@ -511,7 +511,7 @@ function purgeRegistries(
         adminContainerRegistries(filter: $filter, limit: 100) {
           items {
             entityId registryName
-            namespaces(limit: 100) { items { entityId } }
+            namespaces(orderBy: [{ namespace: ASC }], limit: 100) { items { entityId } }
           }
         }
       }`,

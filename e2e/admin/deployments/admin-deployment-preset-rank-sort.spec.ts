@@ -34,7 +34,7 @@ async function createRankedPresets(
   );
   const img = await gqlAdmin(
     api,
-    `query { adminImages(filter: { state: { equals: READY } }, limit: 500) { items { entityId image } } }`,
+    `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) { items { entityId image } } }`,
   );
   const images: Array<{ entityId: string; image: string }> =
     img.adminImages?.items ?? [];

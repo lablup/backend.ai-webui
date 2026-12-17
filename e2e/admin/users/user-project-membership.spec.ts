@@ -30,7 +30,7 @@ async function listUserProjectIds(
     api,
     `query($email: String!) {
       adminUsers(filter: { email: { equals: $email } }, limit: 1) {
-        items { projects(limit: 1000) { items { entityId } } }
+        items { projects(limit: 100) { items { entityId } } }
       }
     }`,
     { email },

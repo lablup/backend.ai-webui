@@ -30,7 +30,7 @@ export function readRegistry(
         adminContainerRegistries(filter: $filter, limit: 10) {
           items {
             entityId registryName url type
-            namespaces(limit: 1) { items { namespace } }
+            namespaces(orderBy: [{ namespace: ASC }], limit: 1) { items { namespace } }
           }
         }
       }`,
@@ -74,7 +74,7 @@ export function registryList(
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
       `query { adminContainerRegistries(limit: 100) {
-        items { registryName url type namespaces(limit: 1) { items { namespace } } }
+        items { registryName url type namespaces(orderBy: [{ namespace: ASC }], limit: 1) { items { namespace } } }
       } }`,
       {},
     );
@@ -226,7 +226,7 @@ export async function updateRegistry(
       }
       const namespaces = await client.query(
         `query($id: UUID!) {
-          containerRegistry(id: $id) { namespaces(limit: 1) { items { entityId } } }
+          containerRegistry(id: $id) { namespaces(orderBy: [{ namespace: ASC }], limit: 1) { items { entityId } } }
         }`,
         { id: entityId },
       );

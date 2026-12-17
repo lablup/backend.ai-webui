@@ -138,6 +138,42 @@ export async function gqlAdmin<T = any>(
 const ADMIN_PAGE_SIZE = 100;
 
 /**
+ * Reads every page of an admin search (v2 rejects a `limit` above 100).
+ * `args` holds the arguments before `limit` (end with a space or newline).
+ */
+async function gqlAdminAllPages<T>(
+  api: APIRequestContext,
+  rootField: string,
+  {
+    args = '',
+    variableDeclarations = '',
+    variables = {},
+    selection,
+  }: {
+    args?: string;
+    variableDeclarations?: string;
+    variables?: Record<string, unknown>;
+    selection: string;
+  },
+): Promise<T[]> {
+  const found: T[] = [];
+  for (let offset = 0; ; offset += ADMIN_PAGE_SIZE) {
+    const data = await gqlAdmin<Record<string, { items: T[] }>>(
+      api,
+      `query($offset: Int!${variableDeclarations}) {
+        ${rootField}(${args} limit: ${ADMIN_PAGE_SIZE}, offset: $offset) {
+          items { ${selection} }
+        }
+      }`,
+      { ...variables, offset },
+    );
+    const items = data[rootField]?.items ?? [];
+    found.push(...items);
+    if (items.length < ADMIN_PAGE_SIZE) return found;
+  }
+}
+
+/**
  * Lists every user whose email matches `pattern`, active and inactive
  * (`adminUsers` without a state condition returns the `READY` users).
  * Reads every page, so the match is pagination-immune.
@@ -273,16 +309,17 @@ async function findResourcePolicyId(
   api: APIRequestContext,
   name: string,
 ): Promise<string | null> {
-  const data = await gqlAdmin<{
-    adminResourcePolicies: { items: Array<{ entityId: string; name: string }> };
-  }>(
+  const policies = await gqlAdminAllPages<{ entityId: string; name: string }>(
     api,
-    `query { adminResourcePolicies(limit: 1000) { items { entityId name } } }`,
+    'adminResourcePolicies',
+    {
+      args: 'filter: { name: { equals: $name } }',
+      variableDeclarations: ', $name: String!',
+      variables: { name },
+      selection: 'entityId name',
+    },
   );
-  return (
-    data.adminResourcePolicies.items.find((p) => p.name === name)?.entityId ??
-    null
-  );
+  return policies.find((p) => p.name === name)?.entityId ?? null;
 }
 
 /**
@@ -329,15 +366,12 @@ export async function sweepStaleKeypairResourcePoliciesViaApi(
   pattern: RegExp,
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
-  const data = await gqlAdmin<{
-    adminResourcePolicies: {
-      items: Array<{ name: string; createdAt: string }>;
-    };
-  }>(
+  const policies = await gqlAdminAllPages<{ name: string; createdAt: string }>(
     api,
-    `query { adminResourcePolicies(limit: 1000) { items { name createdAt } } }`,
+    'adminResourcePolicies',
+    { selection: 'name createdAt' },
   );
-  const stale = data.adminResourcePolicies.items.filter((p) => {
+  const stale = policies.filter((p) => {
     const createdAt = new Date(p.createdAt).getTime();
     return (
       pattern.test(p.name) &&
@@ -514,11 +548,9 @@ const TERMINAL_DEPLOYMENT_STATES = new Set(['TERMINATING', 'TERMINATED']);
 const LIVE_DEPLOYMENT_STATE_FILTER = { notIn: ['TERMINATING', 'TERMINATED'] };
 
 /**
- * Lists every deployment whose name matches `pattern`. `limit: 300`
- * comfortably covers realistic leak volumes without needing offset
- * pagination. With `liveOnly`, terminated deployments are filtered out
- * server-side, so the accumulated terminated rows of earlier runs cannot fill
- * the 300-row window and hide a live leak.
+ * Lists every deployment whose name matches `pattern`, reading every page.
+ * With `liveOnly`, terminated deployments are filtered out server-side, so
+ * the accumulated terminated rows of earlier runs do not slow the read.
  */
 export async function listDeploymentsByPattern(
   api: APIRequestContext,
@@ -527,27 +559,20 @@ export async function listDeploymentsByPattern(
 ): Promise<
   Array<{ id: string; name: string; status: string; createdAt: string }>
 > {
-  const data = await gqlAdmin<{
-    adminDeployments: {
-      items: Array<{
-        entityId: string;
-        name: string;
-        state: string;
-        createdAt: string;
-      }>;
-    };
-  }>(
-    api,
-    `query($filter: AdminDeploymentFilter) {
-      adminDeployments(filter: $filter, limit: 300) {
-        items { entityId name state createdAt }
-      }
-    }`,
-    {
+  const deployments = await gqlAdminAllPages<{
+    entityId: string;
+    name: string;
+    state: string;
+    createdAt: string;
+  }>(api, 'adminDeployments', {
+    args: 'filter: $filter,',
+    variableDeclarations: ', $filter: AdminDeploymentFilter',
+    variables: {
       filter: options.liveOnly ? { state: LIVE_DEPLOYMENT_STATE_FILTER } : null,
     },
-  );
-  return (data.adminDeployments?.items ?? [])
+    selection: 'entityId name state createdAt',
+  });
+  return deployments
     .map((d) => ({
       id: d.entityId,
       name: d.name,
@@ -832,7 +857,7 @@ export async function createDeploymentWithRevisionViaApi(
       adminImages: { items: Array<{ entityId: string; image: string }> };
     }>(
       api,
-      `query { adminImages(filter: { state: { equals: READY } }, limit: 200) {
+      `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) {
         items { entityId image }
       } }`,
     ),
@@ -1574,15 +1599,12 @@ export async function sweepStaleResourceGroupsViaApi(
   pattern: RegExp,
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
-  const data = await gqlAdmin<{
-    adminResourceGroups: {
-      items: Array<{ name: string; createdAt: string }>;
-    };
-  }>(
+  const groups = await gqlAdminAllPages<{ name: string; createdAt: string }>(
     api,
-    `query { adminResourceGroups(limit: 1000) { items { name createdAt } } }`,
+    'adminResourceGroups',
+    { selection: 'name createdAt' },
   );
-  const stale = data.adminResourceGroups.items.filter((g) => {
+  const stale = groups.filter((g) => {
     const createdAt = new Date(g.createdAt).getTime();
     return (
       pattern.test(g.name) &&

@@ -128,7 +128,7 @@ test.describe(
         const result = await (globalThis as any).backendaiclient.query(
           `query {
             myUser {
-              projects(filter: { state: { equals: READY } }, limit: 1000) {
+              projects(filter: { state: { equals: READY }, type: { equals: PERSONAL } }, limit: 1) {
                 items { name type }
               }
             }

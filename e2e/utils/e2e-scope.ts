@@ -110,7 +110,7 @@ export function getE2EProjectName(api?: APIRequestContext): Promise<string> {
             adminApi,
             `query($email: String!) {
               adminUsers(filter: { email: { equals: $email } }, limit: 1) {
-                items { projects(limit: 1000) { items { entityId } } }
+                items { projects(limit: 100) { items { entityId } } }
               }
             }`,
             { email },
@@ -136,7 +136,7 @@ export function getE2EProjectName(api?: APIRequestContext): Promise<string> {
                   type: { equals: GENERAL }
                   domainId: { equals: $domainId }
                 }
-                limit: 1000
+                limit: 100
               ) { items { entityId name } }
             }`,
             { domainId: await findDomainIdViaApi(adminApi, domainName) },

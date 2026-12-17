@@ -20,7 +20,7 @@ export function personalProjectName(browser: Browser) {
       const result = await client.query(
         `query {
           myUser {
-            projects(filter: { state: { equals: READY } }, limit: 1000) {
+            projects(filter: { state: { equals: READY }, type: { equals: PERSONAL } }, limit: 1) {
               items { name type }
             }
           }
@@ -44,7 +44,7 @@ export function projectId(browser: Browser, name: string) {
       const result = await client.query(
         `query {
           myUser {
-            projects(filter: { state: { equals: READY } }, limit: 1000) {
+            projects(filter: { state: { equals: READY } }, limit: 100) {
               items { entityId name }
             }
           }

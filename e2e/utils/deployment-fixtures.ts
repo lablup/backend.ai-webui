@@ -496,7 +496,7 @@ export async function ensureDeploymentPreset(
   // clusters with a different registry layout.
   const imgData = await gqlViaClient(
     page,
-    `query { adminImages(filter: { state: { equals: READY } }, limit: 500) { items { entityId image tag } } }`,
+    `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) { items { entityId image tag } } }`,
   );
   const images: Array<{ entityId: string; image: string; tag: string }> =
     imgData.adminImages?.items ?? [];
