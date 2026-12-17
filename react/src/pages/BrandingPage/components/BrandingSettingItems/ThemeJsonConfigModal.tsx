@@ -32,6 +32,10 @@ import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+const FORM_NAME = 'themeJson';
+// The id Form.Item names in the editor's aria-describedby (`<field id>_help`).
+const ISSUES_ID = `${FORM_NAME}_text_help`;
+
 interface ThemeJsonConfigModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
@@ -52,10 +56,8 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { logger } = useBAILogger();
 
   const formRef = useRef<FormInstance<ThemeJsonFormValues>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -78,9 +80,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
         // the converted draft through the v2 gate below.
         const migrated = migrateV1AppearanceConfig(parsedValue);
         if (migrated) {
-          formRef.current?.setFieldsValue({
-            text: JSON.stringify(migrated, null, 2),
-          });
+          setValue(JSON.stringify(migrated, null, 2));
           message.info(t('theme.ConvertedV1ThemeConfig'));
           return;
         }
@@ -122,21 +122,19 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   return;
                 }
 
-                // `setFieldsValue` drops the issues of the text it replaces.
+                // `setValue` drops the issues of the text it replaces.
                 try {
                   const parsed = JSON.parse(content);
                   // An operator's pre-FR-3605 theme.json arrives in the v1
                   // shape; it is converted rather than left to fail the schema.
                   const migrated = migrateV1AppearanceConfig(parsed);
-                  formRef.current?.setFieldsValue({
-                    text: JSON.stringify(migrated ?? parsed, null, 2),
-                  });
+                  setValue(JSON.stringify(migrated ?? parsed, null, 2));
                   if (migrated) {
                     message.info(t('theme.ConvertedV1ThemeConfig'));
                   }
                 } catch (error) {
                   // Invalid JSON format - still load content into editor for user to fix
-                  formRef.current?.setFieldsValue({ text: content });
+                  setValue(content);
                   message.error(t('theme.InvalidJsonFileAlert'));
                   logger.warn('Invalid JSON format in imported file', error);
                 }
@@ -145,6 +143,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
             <Button
               icon={<Import size="1em" />}
               label={t('theme.button.ImportFromJson')}
+              isDisabled={isChecking}
               onClick={() => jsonFileInputRef.current?.click()}
             />
             <Button
@@ -166,9 +165,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                 // As OK does: a v1 document is converted, and the next export writes it.
                 const migrated = migrateV1AppearanceConfig(parsedValue);
                 if (migrated) {
-                  formRef.current?.setFieldsValue({
-                    text: JSON.stringify(migrated, null, 2),
-                  });
+                  setValue(JSON.stringify(migrated, null, 2));
                   message.info(t('theme.ConvertedV1ThemeConfig'));
                   return;
                 }
@@ -201,6 +198,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
       {/* Laid out like SettingsJsonModal; the editor takes the height left. */}
       <Form
         ref={formRef}
+        name={FORM_NAME}
         component={false}
         initialValues={{ text: JSON.stringify(themeConfig ?? {}, null, 2) }}
       >
@@ -233,6 +231,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   } catch (error) {
                     return Promise.reject(
                       <ValidationIssueAlert
+                        id={ISSUES_ID}
                         title={t('general.NotValidJson')}
                         issues={[
                           {
@@ -266,6 +265,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   if (issues.length > 0) {
                     return Promise.reject(
                       <ValidationIssueAlert
+                        id={ISSUES_ID}
                         issues={issues}
                         style={{ flexShrink: 0 }}
                       />,
@@ -279,6 +279,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               label={t('theme.ThemeJsonConfiguration')}
               language="json"
               editable
+              isLocked={isChecking}
               height="100%"
               style={{ flex: 1, minHeight: 0 }}
             />

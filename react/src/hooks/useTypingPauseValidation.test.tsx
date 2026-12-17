@@ -4,28 +4,35 @@
  */
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import { useTypingPauseValidation } from './useTypingPauseValidation';
+import { Button } from '@lablup/ui-common/Button';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const announce = vi.hoisted(() => vi.fn());
+vi.mock('@lablup/ui-common/hooks', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAnnounce: () => announce,
+}));
 
 interface Values {
   text: string;
 }
 
 const validate = vi.fn(async (text: string) => {
-  if (text.includes('slow'))
+  if (text.includes('slower'))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  else if (text.includes('slow'))
     await new Promise((resolve) => setTimeout(resolve, 100));
   if (text.includes('bad')) return Promise.reject(`issue in ${text}`);
 });
 const onSubmitted = vi.fn();
 let form: FormInstance<Values> | null = null;
 
-const TextForm = () => {
+const TextForm = ({ warningOnly = false }: { warningOnly?: boolean }) => {
   const formRef = useRef<FormInstance<Values>>(null);
-  const { afterTypingPause, validateNow } = useTypingPauseValidation(
-    formRef,
-    'text',
-  );
+  const { afterTypingPause, validateNow, setValue, isChecking } =
+    useTypingPauseValidation(formRef, 'text');
   return (
     <Form
       ref={(instance) => {
@@ -36,15 +43,23 @@ const TextForm = () => {
     >
       <BAIFormItem
         name="text"
-        rules={[{ validator: afterTypingPause(validate) }]}
+        rules={[{ warningOnly, validator: afterTypingPause(validate) }]}
       >
-        <input aria-label="text" />
+        <input aria-label="text" readOnly={isChecking} />
       </BAIFormItem>
       <button
         type="button"
         onClick={() => validateNow().then(onSubmitted, () => undefined)}
       >
         submit
+      </button>
+      {/* clickAction runs in a transition, as BAIModal's OK does. */}
+      <Button
+        label="submit in a transition"
+        clickAction={() => validateNow().then(onSubmitted, () => undefined)}
+      />
+      <button type="button" onClick={() => setValue('bad import')}>
+        import
       </button>
     </Form>
   );
@@ -62,6 +77,7 @@ describe('useTypingPauseValidation', () => {
     vi.useFakeTimers();
     validate.mockClear();
     onSubmitted.mockClear();
+    announce.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -118,6 +134,43 @@ describe('useTypingPauseValidation', () => {
     expect(onSubmitted).not.toHaveBeenCalled();
   });
 
+  it('keeps the text read-only while a submit is checked', async () => {
+    render(<TextForm />);
+    type('slow');
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps the text read-only while a submit started in a transition is checked', async () => {
+    render(<TextForm />);
+    type('slow');
+    fireEvent.click(screen.getByText('submit in a transition'));
+    await wait(0);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(100);
+    expect(onSubmitted).toHaveBeenCalledWith({ text: 'slow' });
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
+  it('keeps the text read-only until overlapping submits are checked', async () => {
+    render(<TextForm />);
+    type('slower');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(50);
+    fireEvent.click(screen.getByText('submit'));
+    // The engine turns the first down once the second starts.
+    await wait(970);
+    expect(screen.getByLabelText('text')).toHaveAttribute('readonly');
+    await wait(50);
+    expect(onSubmitted).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('text')).not.toHaveAttribute('readonly');
+  });
+
   it('shows nothing for a text that code replaced during the wait', async () => {
     render(<TextForm />);
     type('bad');
@@ -126,5 +179,58 @@ describe('useTypingPauseValidation', () => {
     await wait(400);
     expect(validate).not.toHaveBeenCalled();
     expect(screen.queryByText('issue in bad')).not.toBeInTheDocument();
+  });
+
+  it('announces issues when they appear and on a rejected submit, not on every pause', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('general.ValidationIssues');
+
+    type('bad 2');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(announce).toHaveBeenCalledTimes(2);
+
+    type('good');
+    await wait(400);
+    type('bad again');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not announce for a text that changed while it was validated', async () => {
+    render(<TextForm />);
+    type('slow bad');
+    await wait(450);
+    type('slow bad 2');
+    await wait(100);
+    expect(announce).not.toHaveBeenCalled();
+    await wait(500);
+    expect(screen.getByText('issue in slow bad 2')).toBeInTheDocument();
+    expect(announce).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the issues of a text set in code again', async () => {
+    render(<TextForm />);
+    type('bad');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('import'));
+    type('bad import edited');
+    await wait(400);
+    expect(announce).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a warning-only submit to its confirmation', async () => {
+    render(<TextForm warningOnly />);
+    type('bad');
+    fireEvent.click(screen.getByText('submit'));
+    await wait(0);
+    expect(announce).not.toHaveBeenCalled();
   });
 });
