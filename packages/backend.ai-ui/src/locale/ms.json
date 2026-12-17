@@ -14,10 +14,6 @@
     "Status": "Status",
     "Version": "Versi"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Dibenarkan",
-    "Permission": "Kebenaran"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Aktifkan",
     "ActivateArtifacts": "Aktifkan artifak",
@@ -1146,9 +1142,9 @@
     "Result": "Keputusan"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Kunci Akses",
     "CreatedAt": "Dicipta pada",
     "LastAccessedAt": "Akses Terakhir",
+    "LoginClientType": "Jenis Klien",
     "User": "Pengguna"
   },
   "comp:BAIModal": {

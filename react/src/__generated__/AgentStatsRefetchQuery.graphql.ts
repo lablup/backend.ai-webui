@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5ee410b8c6a7432c34251fd88979e516>>
+ * @generated SignedSource<<021c0df72983828fb8fe60374a0d0bb9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -46,7 +46,7 @@ v3 = {
 },
 v4 = [
   {
-    "alias": "count",
+    "alias": null,
     "args": null,
     "kind": "ScalarField",
     "name": "totalCount",
@@ -205,16 +205,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "0efbbfe3652e37e66644e0537e2d0db1",
+    "cacheID": "8088a97f835191610a8e3693878964d3",
     "id": null,
     "metadata": {},
     "name": "AgentStatsRefetchQuery",
     "operationKind": "query",
-    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentResources: adminAgentResourceAggregate(filter: {status: {equals: ALIVE}}, groupBy: {slotName: {}}, limit: 100) {\n    groups {\n      key {\n        slotName\n      }\n      capacity {\n        sum\n      }\n      prereserved {\n        sum\n      }\n      reserved {\n        sum\n      }\n      used {\n        sum\n      }\n    }\n  }\n  aliveAgents: adminAgents(filter: {status: {equals: ALIVE}}, limit: 1) {\n    count: totalCount\n  }\n  schedulableAgents: adminAgents(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    count: totalCount\n  }\n}\n"
+    "text": "query AgentStatsRefetchQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentResources: adminAgentResourceAggregate(filter: {status: {equals: ALIVE}}, groupBy: {slotName: {}}, limit: 100) {\n    groups {\n      key {\n        slotName\n      }\n      capacity {\n        sum\n      }\n      prereserved {\n        sum\n      }\n      reserved {\n        sum\n      }\n      used {\n        sum\n      }\n    }\n  }\n  aliveAgents: adminAgents(filter: {status: {equals: ALIVE}}, limit: 1) {\n    totalCount\n  }\n  schedulableAgents: adminAgents(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c05b188069cc8d93722e03ed7fd846ed";
+(node as any).hash = "d580250db314ebd6b6de9716df5f8187";
 
 export default node;

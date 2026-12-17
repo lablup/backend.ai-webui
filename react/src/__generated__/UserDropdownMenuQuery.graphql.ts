@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d3191c618b525f75264e7f66c8c047c5>>
+ * @generated SignedSource<<c8f1dc0b084afc4504a08ef8210f12ec>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,19 +10,15 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type UserDropdownMenuQuery$variables = {
-  isNotSupportTotp: boolean;
-};
+export type UserDropdownMenuQuery$variables = Record<PropertyKey, never>;
 export type UserDropdownMenuQuery$data = {
   readonly myClientIp: {
     readonly clientIp: string;
-  } | null | undefined;
-  readonly myUserV2: {
-    readonly basicInfo: {
-      readonly fullName: string | null | undefined;
-    };
+  };
+  readonly myUser: {
+    readonly fullName: string | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"UserProfileSettingModalBodyFragment">;
-  } | null | undefined;
+  };
 };
 export type UserDropdownMenuQuery = {
   response: UserDropdownMenuQuery$data;
@@ -30,21 +26,14 @@ export type UserDropdownMenuQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "isNotSupportTotp"
-  }
-],
-v1 = {
+var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "fullName",
   "storageKey": null
 },
-v2 = {
+v1 = {
   "alias": null,
   "args": null,
   "concreteType": "MyClientIp",
@@ -64,7 +53,7 @@ v2 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [],
     "kind": "Fragment",
     "metadata": null,
     "name": "UserDropdownMenuQuery",
@@ -72,23 +61,12 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UserV2BasicInfo",
-            "kind": "LinkedField",
-            "name": "basicInfo",
-            "plural": false,
-            "selections": [
-              (v1/*: any*/)
-            ],
-            "storageKey": null
-          },
+          (v0/*: any*/),
           {
             "args": null,
             "kind": "FragmentSpread",
@@ -97,44 +75,26 @@ return {
         ],
         "storageKey": null
       },
-      (v2/*: any*/)
+      (v1/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [],
     "kind": "Operation",
     "name": "UserDropdownMenuQuery",
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UserV2BasicInfo",
-            "kind": "LinkedField",
-            "name": "basicInfo",
-            "plural": false,
-            "selections": [
-              (v1/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "email",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
+          (v0/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -145,23 +105,30 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2SecurityInfo",
+            "kind": "ScalarField",
+            "name": "email",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "allowedClientIps",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "UserTotp",
             "kind": "LinkedField",
-            "name": "security",
+            "name": "totp",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "totpActivated",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "allowedClientIp",
+                "name": "activated",
                 "storageKey": null
               }
             ],
@@ -170,20 +137,20 @@ return {
         ],
         "storageKey": null
       },
-      (v2/*: any*/)
+      (v1/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "72cdd42f58f945b40db58f0375f9e73e",
+    "cacheID": "cfd92b6404bb94eba2de348f5fa28143",
     "id": null,
     "metadata": {},
     "name": "UserDropdownMenuQuery",
     "operationKind": "query",
-    "text": "query UserDropdownMenuQuery(\n  $isNotSupportTotp: Boolean!\n) {\n  myUserV2 {\n    basicInfo {\n      fullName\n    }\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment TOTPActivateModalFragment on UserV2 {\n  basicInfo {\n    email\n  }\n  security {\n    totpActivated @skip(if: $isNotSupportTotp) @skipOnClient(if: $isNotSupportTotp)\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on UserV2 {\n  id\n  basicInfo {\n    email\n    fullName\n  }\n  security {\n    totpActivated @skipOnClient(if: $isNotSupportTotp)\n    allowedClientIp\n  }\n  ...TOTPActivateModalFragment\n}\n"
+    "text": "query UserDropdownMenuQuery {\n  myUser {\n    fullName\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment TOTPActivateModalFragment on User {\n  email\n  totp {\n    activated\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on User {\n  id\n  email\n  fullName\n  allowedClientIps\n  totp {\n    activated\n  }\n  ...TOTPActivateModalFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4292e90c51f4835a4e23aa127fa91d74";
+(node as any).hash = "45bbb2834c0d8acd6fbe2b801b1fbf43";
 
 export default node;

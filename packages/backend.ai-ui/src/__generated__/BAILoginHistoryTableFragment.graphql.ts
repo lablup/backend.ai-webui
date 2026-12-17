@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7166f036026b722639bd2fbe512adc0d>>
+ * @generated SignedSource<<9b7e0dfe3748a2906e5c897e336eb620>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,9 @@ import { FragmentRefs } from "relay-runtime";
 export type BAILoginHistoryTableFragment$data = ReadonlyArray<{
   readonly clientIp: string | null | undefined;
   readonly createdAt: string;
-  readonly domainName: string;
+  readonly domain: {
+    readonly name: string;
+  } | null | undefined;
   readonly failReason: string | null | undefined;
   readonly id: string;
   readonly result: LoginAttemptResult;
@@ -50,8 +52,19 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "domainName",
+      "concreteType": "Domain",
+      "kind": "LinkedField",
+      "name": "domain",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
@@ -76,10 +89,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "LoginHistoryV2",
+  "type": "LoginHistory",
   "abstractKey": null
 };
 
-(node as any).hash = "1b02dd5933f6ba300cfc48d8647df59f";
+(node as any).hash = "6cd6ea70c86311669a346be294805240";
 
 export default node;

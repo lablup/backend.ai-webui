@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<febaf7a8bbebcc19472a6c679223e21d>>
+ * @generated SignedSource<<20f98707499edaaf665a8a3232668b02>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,18 +10,18 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type LoginSessionOrderField = "CREATED_AT" | "LAST_ACCESSED_AT" | "STATUS" | "%future added value";
 export type LoginSessionStatus = "ACTIVE" | "INVALIDATED" | "REVOKED" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type LoginSessionFilter = {
-  AND?: ReadonlyArray<LoginSessionFilter> | null | undefined;
-  NOT?: ReadonlyArray<LoginSessionFilter> | null | undefined;
-  OR?: ReadonlyArray<LoginSessionFilter> | null | undefined;
-  accessKey?: StringFilter | null | undefined;
+export type ScopedLoginSessionFilter = {
+  AND?: ReadonlyArray<ScopedLoginSessionFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedLoginSessionFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedLoginSessionFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
+  invalidatedAt?: DateTimeFilter | null | undefined;
   lastAccessedAt?: DateTimeFilter | null | undefined;
-  status?: LoginSessionStatusFilter | null | undefined;
+  loginClientTypeId?: UUIDFilter | null | undefined;
+  status?: LoginSessionStatusEnumFilter | null | undefined;
   userId?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
@@ -30,33 +30,11 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type LoginSessionStatusFilter = {
+export type LoginSessionStatusEnumFilter = {
   equals?: LoginSessionStatus | null | undefined;
   in?: ReadonlyArray<LoginSessionStatus> | null | undefined;
   notEquals?: LoginSessionStatus | null | undefined;
   notIn?: ReadonlyArray<LoginSessionStatus> | null | undefined;
-};
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
-  equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -65,24 +43,21 @@ export type DateTimeFilter = {
   notEquals?: string | null | undefined;
 };
 export type LoginSessionOrderBy = {
-  direction?: OrderDirection;
-  field: LoginSessionOrderField;
+  createdAt?: OrderDirection | null | undefined;
 };
 export type LoginSessionQuery$variables = {
-  filter?: LoginSessionFilter | null | undefined;
+  filter?: ScopedLoginSessionFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   orderBy?: ReadonlyArray<LoginSessionOrderBy> | null | undefined;
 };
 export type LoginSessionQuery$data = {
-  readonly myLoginSessionsV2: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAILoginSessionTableFragment">;
-      };
+  readonly myLoginSessions: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAILoginSessionTableFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type LoginSessionQuery = {
   response: LoginSessionQuery$data;
@@ -136,7 +111,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v6 = {
@@ -161,35 +136,24 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "LoginSessionV2Connection",
+        "concreteType": "LoginSessionPage",
         "kind": "LinkedField",
-        "name": "myLoginSessionsV2",
+        "name": "myLoginSessions",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "LoginSessionV2Edge",
+            "concreteType": "LoginSession",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "LoginSessionV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAILoginSessionTableFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAILoginSessionTableFragment"
               }
             ],
             "storageKey": null
@@ -215,26 +179,48 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "LoginSessionV2Connection",
+        "concreteType": "LoginSessionPage",
         "kind": "LinkedField",
-        "name": "myLoginSessionsV2",
+        "name": "myLoginSessions",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "LoginSessionV2Edge",
+            "concreteType": "LoginSession",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "LoginSessionV2",
+                "kind": "ScalarField",
+                "name": "fieldId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "lastAccessedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "User",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "user",
                 "plural": false,
                 "selections": [
                   (v6/*: any*/),
@@ -242,60 +228,28 @@ return {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "fieldId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "accessKey",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "lastAccessedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2",
-                    "kind": "LinkedField",
-                    "name": "user",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UserV2BasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "email",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
+                    "name": "email",
                     "storageKey": null
                   }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "LoginClientType",
+                "kind": "LinkedField",
+                "name": "loginClientType",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "name",
+                    "storageKey": null
+                  },
+                  (v6/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -308,16 +262,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1c704fcef9d7a9afcbae7386d3c52610",
+    "cacheID": "2987ee831a412d3c42444c6d477fee9f",
     "id": null,
     "metadata": {},
     "name": "LoginSessionQuery",
     "operationKind": "query",
-    "text": "query LoginSessionQuery(\n  $filter: LoginSessionFilter\n  $orderBy: [LoginSessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginSessionsV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginSessionTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginSessionTableFragment on LoginSessionV2 {\n  id\n  fieldId\n  accessKey\n  createdAt\n  lastAccessedAt\n  user {\n    id\n    basicInfo {\n      email\n    }\n  }\n}\n"
+    "text": "query LoginSessionQuery(\n  $filter: ScopedLoginSessionFilter\n  $orderBy: [LoginSessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginSessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAILoginSessionTableFragment\n      id\n    }\n  }\n}\n\nfragment BAILoginSessionTableFragment on LoginSession {\n  id\n  fieldId\n  createdAt\n  lastAccessedAt\n  user {\n    id\n    email\n  }\n  loginClientType {\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8e94abd053b13ae1aec108d68c4eec30";
+(node as any).hash = "47a8e2613861cc96ba692b4bae76543d";
 
 export default node;

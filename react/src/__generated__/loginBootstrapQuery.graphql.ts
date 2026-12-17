@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6b15ab0168d8ea4fd02fca887a88c920>>
+ * @generated SignedSource<<bfda361edf4fff038d61f0c5c6bdc524>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,43 +9,21 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type loginBootstrapQuery$variables = Record<PropertyKey, never>;
 export type loginBootstrapQuery$data = {
-  readonly groups: ReadonlyArray<{
-    readonly description: string | null | undefined;
-    readonly id: string | null | undefined;
-    readonly is_active: boolean | null | undefined;
-    readonly name: string | null | undefined;
-  } | null | undefined> | null | undefined;
-  readonly myKeypairs: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly accessKey: string;
-        readonly id: string;
-        readonly resourcePolicy: string;
-        readonly userId: string;
-      };
-    }>;
-  } | null | undefined;
-  readonly myUserV2: {
-    readonly basicInfo: {
-      readonly email: string;
-      readonly fullName: string | null | undefined;
-      readonly username: string | null | undefined;
-    };
+  readonly myUser: {
+    readonly domain: {
+      readonly name: string;
+    } | null | undefined;
+    readonly email: string;
     readonly entityId: string;
+    readonly fullName: string | null | undefined;
     readonly id: string;
-    readonly organization: {
-      readonly domainName: string | null | undefined;
-      readonly role: UserRoleV2 | null | undefined;
-    };
-    readonly status: {
-      readonly needPasswordChange: boolean | null | undefined;
-      readonly status: UserStatusV2;
-    };
-  } | null | undefined;
+    readonly isActive: boolean;
+    readonly role: UserRole;
+    readonly username: string;
+  };
 };
 export type loginBootstrapQuery = {
   response: loginBootstrapQuery$data;
@@ -60,66 +38,86 @@ var v0 = {
   "name": "id",
   "storageKey": null
 },
-v1 = [
-  {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Literal",
-        "name": "filter",
-        "value": {
-          "isDefault": true
-        }
-      },
-      {
-        "kind": "Literal",
-        "name": "limit",
-        "value": 1
-      }
-    ],
-    "concreteType": "KeyPairConnection",
-    "kind": "LinkedField",
-    "name": "myKeypairs",
-    "plural": false,
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "username",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "email",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "fullName",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "role",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "isActive",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
+  "fragment": {
+    "argumentDefinitions": [],
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "loginBootstrapQuery",
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "KeyPairV2Edge",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "edges",
-        "plural": true,
+        "name": "myUser",
+        "plural": false,
         "selections": [
+          (v0/*: any*/),
+          (v1/*: any*/),
+          (v2/*: any*/),
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "KeyPairV2",
+            "concreteType": "Domain",
             "kind": "LinkedField",
-            "name": "node",
+            "name": "domain",
             "plural": false,
             "selections": [
-              (v0/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "accessKey",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "userId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "resourcePolicy",
-                "storageKey": null
-              }
+              (v7/*: any*/)
             ],
             "storageKey": null
           }
@@ -127,163 +125,6 @@ v1 = [
         "storageKey": null
       }
     ],
-    "storageKey": "myKeypairs(filter:{\"isDefault\":true},limit:1)"
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "UserV2",
-    "kind": "LinkedField",
-    "name": "myUserV2",
-    "plural": false,
-    "selections": [
-      (v0/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "entityId",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserV2BasicInfo",
-        "kind": "LinkedField",
-        "name": "basicInfo",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "username",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "email",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "fullName",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserV2StatusInfo",
-        "kind": "LinkedField",
-        "name": "status",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "needPasswordChange",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserV2OrganizationInfo",
-        "kind": "LinkedField",
-        "name": "organization",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "role",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "domainName",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Literal",
-        "name": "is_active",
-        "value": true
-      },
-      {
-        "kind": "Literal",
-        "name": "type",
-        "value": [
-          "GENERAL"
-        ]
-      }
-    ],
-    "concreteType": "Group",
-    "kind": "LinkedField",
-    "name": "groups",
-    "plural": true,
-    "selections": [
-      (v0/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "name",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "description",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "is_active",
-        "storageKey": null
-      }
-    ],
-    "storageKey": "groups(is_active:true,type:[\"GENERAL\"])"
-  }
-];
-return {
-  "fragment": {
-    "argumentDefinitions": [],
-    "kind": "Fragment",
-    "metadata": null,
-    "name": "loginBootstrapQuery",
-    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -292,19 +133,51 @@ return {
     "argumentDefinitions": [],
     "kind": "Operation",
     "name": "loginBootstrapQuery",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "User",
+        "kind": "LinkedField",
+        "name": "myUser",
+        "plural": false,
+        "selections": [
+          (v0/*: any*/),
+          (v1/*: any*/),
+          (v2/*: any*/),
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Domain",
+            "kind": "LinkedField",
+            "name": "domain",
+            "plural": false,
+            "selections": [
+              (v7/*: any*/),
+              (v0/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "2cb1f2f220697664361da8fdf07878b3",
+    "cacheID": "cc36fc943598121b248cb9751cff0a9a",
     "id": null,
     "metadata": {},
     "name": "loginBootstrapQuery",
     "operationKind": "query",
-    "text": "query loginBootstrapQuery {\n  myKeypairs(filter: {isDefault: true}, limit: 1) {\n    edges {\n      node {\n        id\n        accessKey\n        userId\n        resourcePolicy\n      }\n    }\n  }\n  myUserV2 {\n    id\n    entityId\n    basicInfo {\n      username\n      email\n      fullName\n    }\n    status {\n      status\n      needPasswordChange\n    }\n    organization {\n      role\n      domainName\n    }\n  }\n  groups(is_active: true, type: [\"GENERAL\"]) {\n    id\n    name\n    description\n    is_active\n  }\n}\n"
+    "text": "query loginBootstrapQuery {\n  myUser {\n    id\n    entityId\n    username\n    email\n    fullName\n    role\n    isActive\n    domain {\n      name\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c5c6d6c415203923f4ebd801fe788ef4";
+(node as any).hash = "ce55f852f240b09ddf0ad93de0d4d9c8";
 
 export default node;

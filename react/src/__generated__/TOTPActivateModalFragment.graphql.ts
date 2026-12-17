@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9859b31d3c8377334607578564096061>>
+ * @generated SignedSource<<ae22ab5d5766c8e1f65554fdc2665ca9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,11 +11,9 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type TOTPActivateModalFragment$data = {
-  readonly basicInfo: {
-    readonly email: string;
-  };
-  readonly security: {
-    readonly totpActivated?: boolean | null | undefined;
+  readonly email: string;
+  readonly totp: {
+    readonly activated: boolean;
   };
   readonly " $fragmentType": "TOTPActivateModalFragment";
 };
@@ -25,12 +23,7 @@ export type TOTPActivateModalFragment$key = {
 };
 
 const node: ReaderFragment = {
-  "argumentDefinitions": [
-    {
-      "kind": "RootArgument",
-      "name": "isNotSupportTotp"
-    }
-  ],
+  "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "TOTPActivateModalFragment",
@@ -38,51 +31,33 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
+      "kind": "ScalarField",
+      "name": "email",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "UserTotp",
       "kind": "LinkedField",
-      "name": "basicInfo",
+      "name": "totp",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "email",
+          "name": "activated",
           "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2SecurityInfo",
-      "kind": "LinkedField",
-      "name": "security",
-      "plural": false,
-      "selections": [
-        {
-          "condition": "isNotSupportTotp",
-          "kind": "Condition",
-          "passingValue": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "totpActivated",
-              "storageKey": null
-            }
-          ]
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
 
-(node as any).hash = "a8097421cb683bde50a7bd7cb9d7c67a";
+(node as any).hash = "5c8587ed75c9c31eba7d6dbcac7289cf";
 
 export default node;

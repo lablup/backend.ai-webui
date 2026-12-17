@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f75928fa0495272f7316ebaa2629c4ce>>
+ * @generated SignedSource<<01d2b3afed1b57bcbab5ce47488b72c2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,11 +11,11 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type PasswordChangeRequestAlertQuery$variables = Record<PropertyKey, never>;
 export type PasswordChangeRequestAlertQuery$data = {
-  readonly myUserV2: {
-    readonly status: {
-      readonly needPasswordChange: boolean | null | undefined;
-    };
-  } | null | undefined;
+  readonly myUser: {
+    readonly password: {
+      readonly changeRequired: boolean;
+    } | null | undefined;
+  };
 };
 export type PasswordChangeRequestAlertQuery = {
   response: PasswordChangeRequestAlertQuery$data;
@@ -26,16 +26,16 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "alias": null,
   "args": null,
-  "concreteType": "UserV2StatusInfo",
+  "concreteType": "UserPassword",
   "kind": "LinkedField",
-  "name": "status",
+  "name": "password",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "needPasswordChange",
+      "name": "changeRequired",
       "storageKey": null
     }
   ],
@@ -51,9 +51,9 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
           (v0/*: any*/)
@@ -73,9 +73,9 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
           (v0/*: any*/),
@@ -92,16 +92,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "acd9f75ed99d084c67edaf42d6f1f5ba",
+    "cacheID": "a93feaf7499e1900e0e678d313254a40",
     "id": null,
     "metadata": {},
     "name": "PasswordChangeRequestAlertQuery",
     "operationKind": "query",
-    "text": "query PasswordChangeRequestAlertQuery {\n  myUserV2 {\n    status {\n      needPasswordChange\n    }\n    id\n  }\n}\n"
+    "text": "query PasswordChangeRequestAlertQuery {\n  myUser {\n    password {\n      changeRequired\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4c28db8fbde7fcbdd47b63bb48b363ea";
+(node as any).hash = "55766694ddf889bcd96913c6bc1eff96";
 
 export default node;

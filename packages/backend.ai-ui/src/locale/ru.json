@@ -14,10 +14,6 @@
     "Status": "Статус",
     "Version": "Версия"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Разрешено",
-    "Permission": "Разрешение"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Активировать",
     "ActivateArtifacts": "Активируйте артефакты",
@@ -1146,9 +1142,9 @@
     "Result": "Результат"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Ключ доступа",
     "CreatedAt": "Создано в",
     "LastAccessedAt": "Последний доступ",
+    "LoginClientType": "Тип клиента",
     "User": "Пользователь"
   },
   "comp:BAIModal": {

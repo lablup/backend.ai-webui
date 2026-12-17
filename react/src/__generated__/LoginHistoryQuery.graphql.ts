@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6b9faa7fccfd6ab7b907c404f843687d>>
+ * @generated SignedSource<<245a54e9b5c60a88c02c065b116bab7f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,40 +11,24 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type LoginAttemptResult = "EVICTED" | "EXPIRED" | "FAILED_BLOCKED" | "FAILED_INVALID_CREDENTIALS" | "FAILED_PASSWORD_EXPIRED" | "FAILED_REJECTED_BY_HOOK" | "FAILED_SESSION_ALREADY_EXISTS" | "FAILED_USER_INACTIVE" | "LOGOUT" | "REVOKED_BY_ADMIN" | "REVOKED_BY_USER" | "SUCCESS" | "%future added value";
-export type LoginHistoryOrderField = "CREATED_AT" | "DOMAIN_NAME" | "RESULT" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type LoginHistoryFilter = {
-  AND?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
-  NOT?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
-  OR?: ReadonlyArray<LoginHistoryFilter> | null | undefined;
+export type ScopedLoginHistoryFilter = {
+  AND?: ReadonlyArray<ScopedLoginHistoryFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedLoginHistoryFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedLoginHistoryFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
-  result?: LoginHistoryResultFilter | null | undefined;
+  result?: LoginAttemptResultEnumFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
 };
-export type StringFilter = {
-  contains?: string | null | undefined;
-  endsWith?: string | null | undefined;
+export type UUIDFilter = {
   equals?: string | null | undefined;
-  iContains?: string | null | undefined;
-  iEndsWith?: string | null | undefined;
-  iEquals?: string | null | undefined;
-  iIn?: ReadonlyArray<string> | null | undefined;
-  iNotContains?: string | null | undefined;
-  iNotEndsWith?: string | null | undefined;
-  iNotEquals?: string | null | undefined;
-  iNotIn?: ReadonlyArray<string> | null | undefined;
-  iNotStartsWith?: string | null | undefined;
-  iStartsWith?: string | null | undefined;
   in?: ReadonlyArray<string> | null | undefined;
-  notContains?: string | null | undefined;
-  notEndsWith?: string | null | undefined;
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
-  notStartsWith?: string | null | undefined;
-  startsWith?: string | null | undefined;
 };
-export type LoginHistoryResultFilter = {
+export type LoginAttemptResultEnumFilter = {
   equals?: LoginAttemptResult | null | undefined;
   in?: ReadonlyArray<LoginAttemptResult> | null | undefined;
   notEquals?: LoginAttemptResult | null | undefined;
@@ -56,31 +40,22 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
 export type LoginHistoryOrderBy = {
-  direction?: OrderDirection;
-  field: LoginHistoryOrderField;
+  createdAt?: OrderDirection | null | undefined;
 };
 export type LoginHistoryQuery$variables = {
-  filter?: LoginHistoryFilter | null | undefined;
+  filter?: ScopedLoginHistoryFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   orderBy?: ReadonlyArray<LoginHistoryOrderBy> | null | undefined;
 };
 export type LoginHistoryQuery$data = {
-  readonly myLoginHistoryV2: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAILoginHistoryTableFragment">;
-      };
+  readonly myLoginHistories: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAILoginHistoryTableFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type LoginHistoryQuery = {
   response: LoginHistoryQuery$data;
@@ -134,7 +109,14 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 };
 return {
@@ -152,35 +134,24 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "LoginHistoryV2Connection",
+        "concreteType": "LoginHistoryPage",
         "kind": "LinkedField",
-        "name": "myLoginHistoryV2",
+        "name": "myLoginHistories",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "LoginHistoryV2Edge",
+            "concreteType": "LoginHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "LoginHistoryV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAILoginHistoryTableFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAILoginHistoryTableFragment"
               }
             ],
             "storageKey": null
@@ -206,71 +177,66 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "LoginHistoryV2Connection",
+        "concreteType": "LoginHistoryPage",
         "kind": "LinkedField",
-        "name": "myLoginHistoryV2",
+        "name": "myLoginHistories",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "LoginHistoryV2Edge",
+            "concreteType": "LoginHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "LoginHistoryV2",
+                "kind": "ScalarField",
+                "name": "result",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Domain",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "domain",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "id",
+                    "name": "name",
                     "storageKey": null
                   },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "result",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "domainName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "clientIp",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "failReason",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  }
+                  (v6/*: any*/)
                 ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clientIp",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "failReason",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
                 "storageKey": null
               }
             ],
@@ -282,16 +248,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d8d789527937a92c4fde89746be4ab00",
+    "cacheID": "42cfdfb2cd3717f310e72d482fd3ae62",
     "id": null,
     "metadata": {},
     "name": "LoginHistoryQuery",
     "operationKind": "query",
-    "text": "query LoginHistoryQuery(\n  $filter: LoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistoryV2(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAILoginHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistoryV2 {\n  id\n  result\n  domainName\n  clientIp\n  failReason\n  createdAt\n}\n"
+    "text": "query LoginHistoryQuery(\n  $filter: ScopedLoginHistoryFilter\n  $orderBy: [LoginHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  myLoginHistories(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAILoginHistoryTableFragment\n      id\n    }\n  }\n}\n\nfragment BAILoginHistoryTableFragment on LoginHistory {\n  id\n  result\n  domain {\n    name\n    id\n  }\n  clientIp\n  failReason\n  createdAt\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e87d7bf9cea51106011c02a4e6b6a633";
+(node as any).hash = "31bd9be98aee515b6cfec26dda9081e1";
 
 export default node;

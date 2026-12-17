@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8bcd1f9e58f4b773cda1d6fcad9d2722>>
+ * @generated SignedSource<<b0456ab592be50774ef9f434624339ca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type EduAppLauncherSessionQuery$variables = {
-  id: any;
+  id: string;
 };
 export type EduAppLauncherSessionQuery$data = {
-  readonly compute_session_node: {
+  readonly session: {
     readonly " $fragmentSpreads": FragmentRefs<"useBackendAIAppLauncherFragment">;
   } | null | undefined;
 };
@@ -37,7 +37,28 @@ v1 = [
     "name": "id",
     "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -48,9 +69,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
           {
@@ -74,76 +95,56 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
+        "concreteType": "Session",
         "kind": "LinkedField",
-        "name": "compute_session_node",
+        "name": "session",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "name",
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "resourceGroup",
+            "plural": false,
+            "selections": [
+              (v3/*: any*/),
+              (v4/*: any*/)
+            ],
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "row_id",
+            "concreteType": "Project",
+            "kind": "LinkedField",
+            "name": "project",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/),
+              (v4/*: any*/)
+            ],
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "vfolder_mounts",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "scaling_group",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "project_id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "service_ports",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
+          (v4/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "680a6c5ac0eb98543af7a03eaf17ad2f",
+    "cacheID": "6c7a2660caccf16c549e9409c2a20af8",
     "id": null,
     "metadata": {},
     "name": "EduAppLauncherSessionQuery",
     "operationKind": "query",
-    "text": "query EduAppLauncherSessionQuery(\n  $id: GlobalIDField!\n) {\n  compute_session_node(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on ComputeSessionNode {\n  name\n  row_id\n  vfolder_mounts\n  scaling_group\n  project_id\n  service_ports\n}\n"
+    "text": "query EduAppLauncherSessionQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n  resourceGroup {\n    name\n    id\n  }\n  project {\n    entityId\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ca2d3b3929f623028fe5c6b7a786658f";
+(node as any).hash = "ff3bb3bb9ee2c4243c55a3bbcf11d03c";
 
 export default node;

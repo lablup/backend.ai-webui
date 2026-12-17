@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6ee481d1ebb27ab17fb22fa5e47f719a>>
+ * @generated SignedSource<<48db2c2052149979498c728884130439>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,14 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UserProfileSettingModalBodyFragment$data = {
-  readonly basicInfo: {
-    readonly email: string;
-    readonly fullName: string | null | undefined;
-  };
+  readonly allowedClientIps: ReadonlyArray<string> | null | undefined;
+  readonly email: string;
+  readonly fullName: string | null | undefined;
   readonly id: string;
-  readonly security: {
-    readonly allowedClientIp: ReadonlyArray<string> | null | undefined;
-    readonly totpActivated: boolean | null | undefined;
+  readonly totp: {
+    readonly activated: boolean;
   };
   readonly " $fragmentSpreads": FragmentRefs<"TOTPActivateModalFragment">;
   readonly " $fragmentType": "UserProfileSettingModalBodyFragment";
@@ -29,12 +27,7 @@ export type UserProfileSettingModalBodyFragment$key = {
 };
 
 const node: ReaderFragment = {
-  "argumentDefinitions": [
-    {
-      "kind": "RootArgument",
-      "name": "isNotSupportTotp"
-    }
-  ],
+  "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "UserProfileSettingModalBodyFragment",
@@ -49,48 +42,37 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
-      "kind": "LinkedField",
-      "name": "basicInfo",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "email",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "fullName",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "email",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2SecurityInfo",
+      "kind": "ScalarField",
+      "name": "fullName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "allowedClientIps",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "UserTotp",
       "kind": "LinkedField",
-      "name": "security",
+      "name": "totp",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "totpActivated",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "allowedClientIp",
+          "name": "activated",
           "storageKey": null
         }
       ],
@@ -102,10 +84,10 @@ const node: ReaderFragment = {
       "name": "TOTPActivateModalFragment"
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
 
-(node as any).hash = "b005183696a0e84b2f9d8476cfb7da8f";
+(node as any).hash = "e8780ca045834ab1b8af15363b247e16";
 
 export default node;
