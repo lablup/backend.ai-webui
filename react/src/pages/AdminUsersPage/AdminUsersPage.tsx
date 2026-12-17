@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { AdminUserCredentialListQuery as AdminUserCredentialListQueryType } from '../../__generated__/AdminUserCredentialListQuery.graphql';
 import {
   AdminUserManagementQuery as AdminUserManagementQueryType,
   UserV2Filter,
@@ -17,10 +16,7 @@ import {
 } from '../../hooks';
 import { useSuspendedTOTPSupported } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import AdminUserCredentialList, {
-  AdminUserCredentialListQuery,
-  CREDENTIAL_LIST_DEFAULT_PAGE_SIZE,
-} from './components/AdminUserCredentialList';
+import AdminUserLoginSessionList from './components/AdminUserLoginSessionList';
 import AdminUserManagement, {
   AdminUserManagementQuery,
   USER_LIST_DEFAULT_PAGE_SIZE,
@@ -49,45 +45,34 @@ import {
   type UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
 
-const tabParser = parseAsStringLiteral(['users', 'credentials']).withDefault(
+const tabParser = parseAsStringLiteral(['users', 'loginSessions']).withDefault(
   'users',
 );
 const statusParser = parseAsStringLiteral(['ACTIVE', 'INACTIVE']).withDefault(
   'ACTIVE',
 );
-const activeTypeParser = parseAsStringLiteral([
-  'active',
-  'inactive',
-]).withDefault('active');
 
-type TabKey = 'users' | 'credentials';
+type TabKey = 'users' | 'loginSessions';
 type UsersVariables = AdminUserManagementQueryType['variables'];
-type CredentialsVariables = AdminUserCredentialListQueryType['variables'];
-type TabVariables = UsersVariables | CredentialsVariables;
 
 type TabSnapshot = {
   queryParams: {
     filter: string | null;
     order: string | null;
     status: 'ACTIVE' | 'INACTIVE';
-    activeType: 'active' | 'inactive';
   };
   tablePaginationOption: { current: number; pageSize: number };
 };
 
-const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
+const defaultSnapshotOf = (): TabSnapshot => ({
   queryParams: {
     filter: null,
     order: null,
     status: statusParser.defaultValue,
-    activeType: activeTypeParser.defaultValue,
   },
   tablePaginationOption: {
     current: 1,
-    pageSize:
-      tab === 'users'
-        ? USER_LIST_DEFAULT_PAGE_SIZE
-        : CREDENTIAL_LIST_DEFAULT_PAGE_SIZE,
+    pageSize: USER_LIST_DEFAULT_PAGE_SIZE,
   },
 });
 
@@ -112,21 +97,16 @@ const AdminUsersPage: React.FC = () => {
       filter: parseAsString,
       order: parseAsString,
       status: statusParser,
-      activeType: activeTypeParser,
     },
     { history: 'replace' },
   );
   const { tablePaginationOption, setTablePaginationOption } =
     useBAIPaginationOptionStateOnSearchParam(
-      defaultSnapshotOf(queryParams.tab).tablePaginationOption,
+      defaultSnapshotOf().tablePaginationOption,
     );
 
   const [usersQueryRef, loadUsersQuery] =
     useQueryLoader<AdminUserManagementQueryType>(AdminUserManagementQuery);
-  const [credentialsQueryRef, loadCredentialsQuery] =
-    useQueryLoader<AdminUserCredentialListQueryType>(
-      AdminUserCredentialListQuery,
-    );
 
   // What the URL currently describes — both the snapshot `useKeyedSnapshot`
   // stores for the active tab and what a browser navigation reloads from.
@@ -165,53 +145,23 @@ const AdminUsersPage: React.FC = () => {
     });
   };
 
-  const credentialsVariablesOf = (
-    snapshot: TabSnapshot,
-  ): CredentialsVariables => {
-    const { queryParams: params, tablePaginationOption: pagination } = snapshot;
-    return {
-      limit: pagination.pageSize,
-      offset: (pagination.current - 1) * pagination.pageSize,
-      is_active: params.activeType !== 'inactive',
-      filter: params.filter,
-      order: params.order,
-    };
-  };
-
   // Child-driven changes arrive as complete GraphQL variables; mirror them
   // back to the URL keys so the snapshot effect captures the new state.
-  const snapshotOfVariables = (
-    tab: TabKey,
-    variables: TabVariables,
-  ): TabSnapshot => {
+  const snapshotOfVariables = (variables: UsersVariables): TabSnapshot => {
     const pageSize =
-      variables.limit ?? defaultSnapshotOf(tab).tablePaginationOption.pageSize;
-    const tablePaginationOption = {
-      current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
-      pageSize,
-    };
-    if (tab === 'users') {
-      const v = variables as UsersVariables;
-      const restFilter = _.omit(v.filter ?? {}, ['status', 'domainName']);
-      return {
-        queryParams: {
-          filter: _.isEmpty(restFilter) ? null : JSON.stringify(restFilter),
-          order: convertFirstOrderByToString(v.orderBy),
-          status: v.filter?.status?.equals === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE',
-          activeType: 'active',
-        },
-        tablePaginationOption,
-      };
-    }
-    const v = variables as CredentialsVariables;
+      variables.limit ?? defaultSnapshotOf().tablePaginationOption.pageSize;
+    const restFilter = _.omit(variables.filter ?? {}, ['status', 'domainName']);
     return {
       queryParams: {
-        filter: v.filter ?? null,
-        order: v.order ?? null,
-        status: 'ACTIVE',
-        activeType: v.is_active === false ? 'inactive' : 'active',
+        filter: _.isEmpty(restFilter) ? null : JSON.stringify(restFilter),
+        order: convertFirstOrderByToString(variables.orderBy),
+        status:
+          variables.filter?.status?.equals === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE',
       },
-      tablePaginationOption,
+      tablePaginationOption: {
+        current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
+        pageSize,
+      },
     };
   };
 
@@ -223,25 +173,9 @@ const AdminUsersPage: React.FC = () => {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    const snapshot = snapshotOfVariables('users', variables);
+    const snapshot = snapshotOfVariables(variables);
     setQueryParams(
       { tab: 'users', ...snapshot.queryParams },
-      { history: 'replace' },
-    );
-    setTablePaginationOption(snapshot.tablePaginationOption);
-  };
-
-  const handleCredentialsReload = (
-    variables: CredentialsVariables,
-    options?: UseQueryLoaderLoadQueryOptions,
-  ) => {
-    loadCredentialsQuery(variables, {
-      fetchPolicy: 'store-and-network',
-      ...options,
-    });
-    const snapshot = snapshotOfVariables('credentials', variables);
-    setQueryParams(
-      { tab: 'credentials', ...snapshot.queryParams },
       { history: 'replace' },
     );
     setTablePaginationOption(snapshot.tablePaginationOption);
@@ -250,10 +184,6 @@ const AdminUsersPage: React.FC = () => {
   const loadTabQuery = (tab: TabKey, snapshot: TabSnapshot) => {
     if (tab === 'users') {
       loadUsersQuery(usersVariablesOf(snapshot), {
-        fetchPolicy: 'store-and-network',
-      });
-    } else {
-      loadCredentialsQuery(credentialsVariablesOf(snapshot), {
         fetchPolicy: 'store-and-network',
       });
     }
@@ -283,8 +213,8 @@ const AdminUsersPage: React.FC = () => {
       label: t('credential.Users'),
     },
     {
-      key: 'credentials',
-      label: t('credential.Credentials'),
+      key: 'loginSessions',
+      label: t('credential.LoginSessions'),
     },
   ];
 
@@ -294,7 +224,7 @@ const AdminUsersPage: React.FC = () => {
       onTabChange={(key) => {
         const tab = tabParser.parse(key) ?? tabParser.defaultValue;
         if (tab === currentTab) return;
-        const snapshot = peekTabSnapshot(tab) ?? defaultSnapshotOf(tab);
+        const snapshot = peekTabSnapshot(tab) ?? defaultSnapshotOf();
         setCurrentTab(tab);
         loadTabQuery(tab, snapshot);
         setQueryParams({ tab, ...snapshot.queryParams }, { history: 'push' });
@@ -317,17 +247,10 @@ const AdminUsersPage: React.FC = () => {
             </BAIFlex>
           </BAIErrorBoundary>
         )}
-        {currentTab === 'credentials' && (
+        {currentTab === 'loginSessions' && (
           <BAIErrorBoundary>
             <BAIFlex direction="column" align="stretch">
-              {credentialsQueryRef ? (
-                <AdminUserCredentialList
-                  queryRef={credentialsQueryRef}
-                  onReload={handleCredentialsReload}
-                />
-              ) : (
-                <BAISkeleton />
-              )}
+              <AdminUserLoginSessionList />
             </BAIFlex>
           </BAIErrorBoundary>
         )}

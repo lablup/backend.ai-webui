@@ -21,9 +21,6 @@ describe('resolveHelpDocPath', () => {
     expect(resolveHelpDocPath('agent', 'storages')).toBe(
       'admin_menu.html#storages',
     );
-    expect(resolveHelpDocPath('credential', 'credentials')).toBe(
-      'admin_menu.html#manage-users-keypairs',
-    );
   });
 
   it('falls back to the page default for an unmapped tab', () => {

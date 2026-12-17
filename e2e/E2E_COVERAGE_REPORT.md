@@ -744,9 +744,9 @@
 
 ### 17. User Credentials (`/credential`)
 
-**Test files:** [`e2e/admin/users/user-crud.spec.ts`](admin/users/user-crud.spec.ts), [`e2e/admin/users/bulk-user-creation.spec.ts`](admin/users/bulk-user-creation.spec.ts), [`e2e/admin/users/credential-keypair.spec.ts`](admin/users/credential-keypair.spec.ts), [`e2e/admin/users/user-ip-restriction-enforcement.spec.ts`](admin/users/user-ip-restriction-enforcement.spec.ts), [`e2e/admin/users/bulk-create-from-csv.spec.ts`](admin/users/bulk-create-from-csv.spec.ts), [`e2e/admin/users/bulk-create-from-csv-submit.spec.ts`](admin/users/bulk-create-from-csv-submit.spec.ts), [`e2e/admin/users/user-project-membership.spec.ts`](admin/users/user-project-membership.spec.ts), [`e2e/admin/users/user-login-unblock.spec.ts`](admin/users/user-login-unblock.spec.ts)
+**Test files:** [`e2e/admin/users/user-crud.spec.ts`](admin/users/user-crud.spec.ts), [`e2e/admin/users/bulk-user-creation.spec.ts`](admin/users/bulk-user-creation.spec.ts), [`e2e/admin/users/user-ip-restriction-enforcement.spec.ts`](admin/users/user-ip-restriction-enforcement.spec.ts), [`e2e/admin/users/bulk-create-from-csv.spec.ts`](admin/users/bulk-create-from-csv.spec.ts), [`e2e/admin/users/bulk-create-from-csv-submit.spec.ts`](admin/users/bulk-create-from-csv-submit.spec.ts), [`e2e/admin/users/user-project-membership.spec.ts`](admin/users/user-project-membership.spec.ts), [`e2e/admin/users/user-login-unblock.spec.ts`](admin/users/user-login-unblock.spec.ts)
 
-**Tabs:** Users | Credentials
+**Tabs:** Users | Login Sessions
 
 #### Users Tab
 
@@ -780,22 +780,11 @@
 | User table filtering                                     | ❌     | -                                                                                                                           |
 | User table sorting                                       | ❌     | -                                                                                                                           |
 
-#### Credentials Tab
+#### Login Sessions Tab
 
-**Primary action:** "+" → `KeypairSettingModal`
-**Table link:** Keypair name → `KeypairInfoModal`
-**Row actions:** Edit → `KeypairSettingModal`, SSH → `SSHKeypairManagementModal`, Delete → Popconfirm
+No e2e tests.
 
-| Feature                                        | Status | Test                                                  |
-| ---------------------------------------------- | ------ | ----------------------------------------------------- |
-| Keypair list rendering                         | ✅     | `Admin can see Credential list with expected columns` |
-| Keypair name click → KeypairInfoModal          | ✅     | `Admin can view Keypair info modal`                   |
-| Active/Inactive filter                         | ✅     | `Admin can see Active/Inactive radio filter`          |
-| Create keypair → KeypairSettingModal           | ❌     | -                                                     |
-| Edit keypair → KeypairSettingModal             | ❌     | -                                                     |
-| SSH key management → SSHKeypairManagementModal | ❌     | -                                                     |
-
-**Coverage: 🔶 20/27 features**
+**Coverage: 🔶 17/21 features**
 
 ---
 
@@ -815,25 +804,24 @@
 
 ### 19. User Settings (`/usersettings`)
 
-**Test files:** [`e2e/project/settings/my-keypair-management.spec.ts`](project/settings/my-keypair-management.spec.ts)
+**Test files:** none
 
 **Tabs:** General | Logs
 
 #### General Tab
 
-**Modals:** `MyKeypairManagementModal` (keypair info/management), `SSHKeypairManagementModal`, `ShellScriptEditModal`
+**Modals:** `SSHKeypairManagementModal`, `ShellScriptEditModal`
 
-| Feature                                            | Status | Test                                        |
-| -------------------------------------------------- | ------ | ------------------------------------------- |
-| Language selection                                 | ❌     | -                                           |
-| Desktop notifications toggle                       | ❌     | -                                           |
-| Compact sidebar toggle                             | ❌     | -                                           |
-| Auto-logout configuration                          | ❌     | -                                           |
-| My keypair management → MyKeypairManagementModal   | ✅     | 25 tests in `my-keypair-management.spec.ts` |
-| SSH keypair management → SSHKeypairManagementModal | ❌     | -                                           |
-| Bootstrap script → ShellScriptEditModal            | ❌     | -                                           |
-| User config script → ShellScriptEditModal          | ❌     | -                                           |
-| Experimental features toggle                       | ❌     | -                                           |
+| Feature                                            | Status | Test |
+| -------------------------------------------------- | ------ | ---- |
+| Language selection                                 | ❌     | -    |
+| Desktop notifications toggle                       | ❌     | -    |
+| Compact sidebar toggle                             | ❌     | -    |
+| Auto-logout configuration                          | ❌     | -    |
+| SSH keypair management → SSHKeypairManagementModal | ❌     | -    |
+| Bootstrap script → ShellScriptEditModal            | ❌     | -    |
+| User config script → ShellScriptEditModal          | ❌     | -    |
+| Experimental features toggle                       | ❌     | -    |
 
 #### Logs Tab
 
@@ -841,7 +829,7 @@
 | ----------------- | ------ | ---- |
 | Error log viewing | ❌     | -    |
 
-**Coverage: 🔶 1/10 features**
+**Coverage: 🔶 0/9 features**
 
 ---
 
