@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f3bbfb1393e3378c575ccb99bd2e2199>>
+ * @generated SignedSource<<0784eba3a0e125f2f1d6448fcd13f546>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,24 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type OperationType = "CREATE" | "GRANT_ALL" | "GRANT_HARD_DELETE" | "GRANT_READ" | "GRANT_SOFT_DELETE" | "GRANT_UPDATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type RolePresetOrderField = "CREATED_AT" | "NAME" | "SCOPE_TYPE" | "UPDATED_AT" | "%future added value";
-export type RolePresetFilter = {
-  AND?: ReadonlyArray<RolePresetFilter> | null | undefined;
-  NOT?: ReadonlyArray<RolePresetFilter> | null | undefined;
-  OR?: ReadonlyArray<RolePresetFilter> | null | undefined;
+export type RolePresetState = "DELETED" | "READY" | "%future added value";
+export type AdminRolePresetFilter = {
+  AND?: ReadonlyArray<AdminRolePresetFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminRolePresetFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminRolePresetFilter> | null | undefined;
   autoAssign?: boolean | null | undefined;
   autoAssignToOwner?: boolean | null | undefined;
-  deleted?: boolean | null | undefined;
-  deletedAt?: NullableDateTimeFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
-  permissions?: RolePresetPermissionNestedFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
   scopeType?: StringFilter | null | undefined;
+  state?: RolePresetStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -57,41 +55,11 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type RolePresetPermissionNestedFilter = {
-  every?: RolePermissionPresetFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: RolePermissionPresetFilter | null | undefined;
-  some?: RolePermissionPresetFilter | null | undefined;
-};
-export type RolePermissionPresetFilter = {
-  AND?: ReadonlyArray<RolePermissionPresetFilter> | null | undefined;
-  NOT?: ReadonlyArray<RolePermissionPresetFilter> | null | undefined;
-  OR?: ReadonlyArray<RolePermissionPresetFilter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  operation?: OperationTypeFilter | null | undefined;
-  permission?: PermissionBitFilter | null | undefined;
-  rolePresetId?: UUIDFilter | null | undefined;
-};
-export type PermissionBitFilter = {
-  equals?: PermissionBit | null | undefined;
-  in?: ReadonlyArray<PermissionBit> | null | undefined;
-  notEquals?: PermissionBit | null | undefined;
-  notIn?: ReadonlyArray<PermissionBit> | null | undefined;
-};
-export type OperationTypeFilter = {
-  equals?: OperationType | null | undefined;
-  in?: ReadonlyArray<OperationType> | null | undefined;
-  notEquals?: OperationType | null | undefined;
-  notIn?: ReadonlyArray<OperationType> | null | undefined;
+export type RolePresetStateEnumFilter = {
+  equals?: RolePresetState | null | undefined;
+  in?: ReadonlyArray<RolePresetState> | null | undefined;
+  notEquals?: RolePresetState | null | undefined;
+  notIn?: ReadonlyArray<RolePresetState> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -99,42 +67,40 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
 export type RolePresetOrderBy = {
-  direction?: OrderDirection;
-  field: RolePresetOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type RolePresetListTabQuery$variables = {
-  filter?: RolePresetFilter | null | undefined;
-  limit?: number | null | undefined;
-  offset?: number | null | undefined;
+  filter?: AdminRolePresetFilter | null | undefined;
+  limit: number;
+  offset: number;
   orderBy?: ReadonlyArray<RolePresetOrderBy> | null | undefined;
 };
 export type RolePresetListTabQuery$data = {
   readonly adminRolePresets: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"RolePresetDetailDrawerFragment" | "RolePresetNodesFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"RolePresetDetailDrawerFragment" | "RolePresetNodesFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type RolePresetListTabQuery = {
   response: RolePresetListTabQuery$data;
@@ -188,14 +154,14 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "id",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "totalCount",
   "storageKey": null
 };
 return {
@@ -213,45 +179,34 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RolePresetConnection",
+        "concreteType": "RolePresetPage",
         "kind": "LinkedField",
         "name": "adminRolePresets",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RolePresetEdge",
+            "concreteType": "RolePreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "RolePreset",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RolePresetNodesFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RolePresetDetailDrawerFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "RolePresetNodesFragment"
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "RolePresetDetailDrawerFragment"
               }
             ],
             "storageKey": null
-          }
+          },
+          (v6/*: any*/)
         ],
         "storageKey": null
       }
@@ -273,112 +228,101 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RolePresetConnection",
+        "concreteType": "RolePresetPage",
         "kind": "LinkedField",
         "name": "adminRolePresets",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RolePresetEdge",
+            "concreteType": "RolePreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RolePreset",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "scopeType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "autoAssign",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RolePermissionPresetPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "permissionPresets",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scopeType",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "autoAssign",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RolePermissionPresetConnection",
-                    "kind": "LinkedField",
-                    "name": "permissionPresets",
-                    "plural": false,
-                    "selections": [
-                      (v5/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "deleted",
-                    "storageKey": null
-                  }
+                  (v6/*: any*/)
                 ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
                 "storageKey": null
               }
             ],
             "storageKey": null
-          }
+          },
+          (v6/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "b0e6410c3e7e1c712b7bf55cccfe1ca7",
+    "cacheID": "656f9c94803576ac5113d58c20f05fcf",
     "id": null,
     "metadata": {},
     "name": "RolePresetListTabQuery",
     "operationKind": "query",
-    "text": "query RolePresetListTabQuery(\n  $filter: RolePresetFilter\n  $orderBy: [RolePresetOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminRolePresets(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        ...RolePresetNodesFragment\n        ...RolePresetDetailDrawerFragment\n      }\n    }\n  }\n}\n\nfragment RolePresetDetailDrawerFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  deleted\n  createdAt\n  updatedAt\n  ...RolePresetPermissionTableFragment\n}\n\nfragment RolePresetNodesFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  createdAt\n  updatedAt\n  permissionPresets {\n    count\n  }\n}\n\nfragment RolePresetPermissionTableFragment on RolePreset {\n  id\n  entityId\n  scopeType\n}\n"
+    "text": "query RolePresetListTabQuery(\n  $filter: AdminRolePresetFilter\n  $orderBy: [RolePresetOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRolePresets(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      ...RolePresetNodesFragment\n      ...RolePresetDetailDrawerFragment\n    }\n    totalCount\n  }\n}\n\nfragment RolePresetDetailDrawerFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  state\n  createdAt\n  updatedAt\n  ...RolePresetPermissionTableFragment\n}\n\nfragment RolePresetNodesFragment on RolePreset {\n  id\n  entityId\n  name\n  scopeType\n  autoAssign\n  createdAt\n  updatedAt\n  permissionPresets {\n    totalCount\n  }\n}\n\nfragment RolePresetPermissionTableFragment on RolePreset {\n  id\n  entityId\n  scopeType\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3aea9bd6d0a9020ea3e58f06c66338fc";
+(node as any).hash = "06b48084fc23970302bac0956d13c983";
 
 export default node;

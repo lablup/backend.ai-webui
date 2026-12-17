@@ -74,7 +74,7 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
         name
         scopeType
         autoAssign
-        deleted
+        state
         createdAt
         updatedAt
         ...RolePresetPermissionTableFragment
@@ -118,10 +118,12 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
               <MetadataListItem label={t('rbac.Status')}>
                 <Token
                   color={tokenColorForTagColor(
-                    rolePreset.deleted ? 'default' : 'green',
+                    rolePreset.state === 'DELETED' ? 'default' : 'green',
                   )}
                   label={
-                    rolePreset.deleted ? t('rbac.Deleted') : t('rbac.Active')
+                    rolePreset.state === 'DELETED'
+                      ? t('rbac.Deleted')
+                      : t('rbac.Active')
                   }
                 />
               </MetadataListItem>

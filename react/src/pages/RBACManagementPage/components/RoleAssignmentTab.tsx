@@ -5,18 +5,19 @@
 import { RoleAssignmentTabBulkRevokeMutation } from '../../../__generated__/RoleAssignmentTabBulkRevokeMutation.graphql';
 import { RoleAssignmentTabFragment$key } from '../../../__generated__/RoleAssignmentTabFragment.graphql';
 import {
-  RoleAssignmentFilter,
-  RoleAssignmentOrderBy,
+  AdminRoleUserFilter,
   RoleAssignmentTabQuery,
+  RoleUserOrderBy,
 } from '../../../__generated__/RoleAssignmentTabQuery.graphql';
 import { App } from '../../../app-shim';
-import { convertToOrderBy } from '../../../helper';
 import { reasonMessage } from '../../../helper/mutationError';
+import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import AssignRoleModal from './AssignRoleModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIAdminUserV2Select,
   BAIBulkErrorModal,
   BAIButton,
   BAIDeleteConfirmModal,
@@ -24,33 +25,31 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAINameActionCell,
+  BAISelect,
   BAISelectionLabel,
   BAITable,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
+  combineFilters,
   useBAILogger,
-  useFetchKey,
   useMutationWithPromise,
+  usePartialBulkFailures,
   type BAIColumnsType,
+  type PartialBulkFailureRow,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { PlusIcon, Trash2 } from 'lucide-react';
-import React, { useDeferredValue, useState } from 'react';
+import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-type AssignmentOrder =
-  | 'EMAIL_ASC'
-  | 'EMAIL_DESC'
-  | 'USERNAME_ASC'
-  | 'USERNAME_DESC'
-  | 'GRANTED_AT_ASC'
-  | 'GRANTED_AT_DESC';
+/** The most pairs one partial bulk link or unlink takes. */
+const ROLE_USER_BULK_MAX_ITEMS = 100;
 
-/** One failed revocation, shaped for the shared `BAIBulkErrorModal` table. */
-interface FailedRevocation {
-  key: string;
+/** One refused revocation, as `RoleUserFailure` reports it. */
+interface RevocationFailure {
+  roleId: string;
+  userId: string;
   userLabel: string;
   message: string;
 }
@@ -73,24 +72,27 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     { userId: string; label: string }[] | null
   >(null);
   // One row per user the server refused on the last revoke; the error modal
-  // is open while non-empty.
-  const [failedRevocations, setFailedRevocations] = useState<
-    FailedRevocation[]
-  >([]);
-  const [fetchKey, updateFetchKey] = useFetchKey();
+  // is open while there are rows.
+  const revocationFailures = usePartialBulkFailures<RevocationFailure>(
+    (failure) => failure.userId,
+  );
 
   // Pagination / order / filter live in local React state (not the URL);
   // they reset whenever the drawer content remounts.
-  const [queryParams, setQueryParams] = useState<{
-    current: number;
-    pageSize: number;
-    order: AssignmentOrder | null;
-    filter: RoleAssignmentFilter | null;
-  }>({
-    current: 1,
+  const {
+    variables,
+    queryOptions,
+    tablePaginationOption,
+    setTablePaginationOption,
+    order,
+    setOrder,
+    setFilter,
+    fetchKey,
+    updateFetchKey,
+  } = useBAIOffsetPageState<AdminRoleUserFilter, RoleUserOrderBy>({
     pageSize: 10,
-    order: null,
-    filter: null,
+    order: '-grantedAt',
+    orderFields: ['grantedAt'],
   });
 
   const data = useFragment(
@@ -109,27 +111,23 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
 
   const roleId = data.entityId;
 
-  const projectScopeId =
-    data.scopeType?.toUpperCase() === 'PROJECT'
-      ? (data.scopeId ?? undefined)
-      : undefined;
-
   // System project admin roles are managed from the project page (FR-3424).
   const isReadOnly =
     data.source === 'SYSTEM' &&
-    !!projectScopeId &&
+    data.scopeType?.toLowerCase() === 'project' &&
     !!data.name?.toLowerCase().includes('admin');
 
   const mutateBulkRevokeRole =
     useMutationWithPromise<RoleAssignmentTabBulkRevokeMutation>(graphql`
       mutation RoleAssignmentTabBulkRevokeMutation(
-        $input: BulkRevokeRoleInput!
+        $input: PartialBulkUnlinkRoleUserInput!
       ) {
-        partialBulkRevokeRoles(input: $input) {
-          revoked {
-            id
+        partialBulkUnlinkRoleUser(input: $input) {
+          successes {
+            purgedId @deleteRecord
           }
           failed {
+            roleId
             userId
             message
           }
@@ -137,91 +135,60 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
       }
     `);
 
-  const limit = queryParams.pageSize;
   const queryVariables = {
-    filter: {
-      ...(queryParams.filter ?? {}),
-      roleId: { equals: roleId },
-    },
-    orderBy: convertToOrderBy<RoleAssignmentOrderBy>(queryParams.order),
-    limit,
-    offset: queryParams.current > 1 ? (queryParams.current - 1) * limit : 0,
+    ...variables,
+    filter:
+      combineFilters<AdminRoleUserFilter>([
+        { roleId: { equals: roleId } },
+        variables.filter,
+      ]) ?? undefined,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  // RBAC management is superadmin-only, so this reads adminRoleAssignments on
+  // RBAC management is superadmin-only, so this reads adminRoleUsers on
   // purpose instead of a scoped search (ADR 0011's system-management exception).
-  const { adminRoleAssignments } = useLazyLoadQuery<RoleAssignmentTabQuery>(
+  const { adminRoleUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
     graphql`
       query RoleAssignmentTabQuery(
-        $filter: RoleAssignmentFilter
-        $orderBy: [RoleAssignmentOrderBy!]
-        $limit: Int
-        $offset: Int
+        $filter: AdminRoleUserFilter
+        $orderBy: [RoleUserOrderBy!]
+        $limit: Int!
+        $offset: Int!
       ) {
-        adminRoleAssignments(
+        adminRoleUsers(
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
+          items {
+            id
+            userId
+            grantedAt
+            user {
               id
-              userId
-              grantedAt
-              user {
-                id
-                basicInfo {
-                  email
-                  fullName
-                }
-              }
+              email
+              fullName
             }
           }
+          totalCount
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||
-    deferredFetchKey !== fetchKey;
+    queryOptions.fetchKey !== fetchKey;
 
-  const assignments = _.compact(
-    _.map(adminRoleAssignments?.edges, (edge) =>
-      edge?.node
-        ? {
-            userId: edge.node.userId,
-            email: edge.node.user?.basicInfo?.email,
-            fullName: edge.node.user?.basicInfo?.fullName,
-            grantedAt: edge.node.grantedAt,
-          }
-        : null,
-    ),
-  );
-  const totalCount = adminRoleAssignments?.count ?? 0;
-
-  const handleFilterChange = (newFilter: RoleAssignmentFilter | undefined) => {
-    setQueryParams((prev) => ({
-      ...prev,
-      filter: newFilter ?? null,
-      current: 1,
-    }));
-  };
-
-  const handleRefresh = () => {
-    updateFetchKey();
-  };
+  const assignments = adminRoleUsers.items.map((item) => ({
+    userId: item.userId,
+    email: item.user?.email,
+    fullName: item.user?.fullName,
+    grantedAt: item.grantedAt,
+  }));
+  const totalCount = adminRoleUsers.totalCount;
 
   const handleBulkRevoke = (userIds: string[]) => {
     const targets = userIds.map((userId) => {
@@ -232,7 +199,9 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     setRevokingTargets(targets);
   };
 
-  const failureColumns: BAIColumnsType<FailedRevocation> = [
+  const failureColumns: BAIColumnsType<
+    PartialBulkFailureRow<RevocationFailure>
+  > = [
     {
       key: 'user',
       title: t('credential.UserID'),
@@ -256,21 +225,38 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         />
       )}
       <BAIFlex justify="between" align="start" gap="sm" wrap="wrap">
-        <BAIGraphQLPropertyFilter<RoleAssignmentFilter>
+        {/* TODO(needs-backend): AdminRoleUserFilter has no condition on the
+            user's email or name, so the filter picks the user by UUID. */}
+        <BAIGraphQLPropertyFilter<AdminRoleUserFilter>
           filterProperties={[
             {
-              key: 'email',
+              key: 'userId',
               propertyLabel: t('credential.UserID'),
-              type: 'string',
-            },
-            {
-              key: 'username',
-              propertyLabel: t('credential.FullName'),
-              type: 'string',
+              type: 'uuid',
+              fixedOperator: 'equals',
+              renderInput: ({ onAddCondition, value, isDisabled }) => (
+                <Suspense fallback={<BAISelect disabled loading />}>
+                  <BAIAdminUserV2Select
+                    valuePropName="id"
+                    value={value}
+                    isDisabled={isDisabled}
+                    label={t('credential.UserID')}
+                    isLabelHidden
+                    onChange={(userId, option) =>
+                      onAddCondition(
+                        userId as string | undefined,
+                        Array.isArray(option)
+                          ? option[0]?.label
+                          : option?.label,
+                      )
+                    }
+                  />
+                </Suspense>
+              ),
             },
           ]}
-          value={queryParams.filter ?? undefined}
-          onChange={handleFilterChange}
+          value={variables.filter}
+          onChange={(newFilter) => setFilter(newFilter ?? null)}
         />
         <BAIFlex gap="xs">
           {selectedRowKeys.length > 0 && (
@@ -296,8 +282,8 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
           )}
           <BAIFetchKeyButton
             loading={isPendingRefetch}
-            value=""
-            onChange={() => handleRefresh()}
+            value={fetchKey}
+            onChange={updateFetchKey}
           />
           {!isReadOnly && (
             <BAIButton
@@ -316,11 +302,11 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         loading={isPendingRefetch}
         size="small"
         pagination={{
-          pageSize: queryParams.pageSize,
-          current: queryParams.current,
+          pageSize: tablePaginationOption.pageSize,
+          current: tablePaginationOption.current,
           total: totalCount,
           onChange: (current, pageSize) => {
-            setQueryParams((prev) => ({ ...prev, current, pageSize }));
+            setTablePaginationOption({ current, pageSize });
           },
         }}
         rowSelection={
@@ -333,13 +319,8 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 getRowLabel: (record) => record.email ?? record.userId,
               }
         }
-        order={queryParams.order}
-        onChangeOrder={(newOrder) => {
-          setQueryParams((prev) => ({
-            ...prev,
-            order: (newOrder as AssignmentOrder) ?? null,
-          }));
-        }}
+        order={order}
+        onChangeOrder={(newOrder) => setOrder(newOrder)}
         columns={[
           {
             key: 'email',
@@ -365,14 +346,13 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 }
               />
             ),
-            sorter: true,
           },
           {
             key: 'username',
             dataIndex: 'username',
+            // TODO(needs-backend): RoleUserOrderBy sorts by grantedAt only, so the email and name columns do not sort.
             title: t('credential.FullName'),
             render: (_, record) => record.fullName || '-',
-            sorter: true,
           },
           {
             key: 'grantedAt',
@@ -390,11 +370,10 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         <AssignRoleModal
           open={isAssignModalOpen}
           roleId={roleId}
-          projectId={projectScopeId}
           onRequestClose={(success) => {
             setIsAssignModalOpen(false);
             if (success) {
-              handleRefresh();
+              updateFetchKey();
             }
           }}
         />
@@ -414,63 +393,71 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         onOk={() => {
           if (!revokingTargets) return;
           const targets = revokingTargets;
-          const labelOf = (userId: string) =>
-            targets.find((target) => target.userId === userId)?.label ?? userId;
           // Keep only the failed users selected so the next revoke retries them.
-          const markFailures = (failures: FailedRevocation[]) => {
-            setSelectedRowKeys(failures.map((failure) => failure.key));
+          const markFailures = (failures: ReadonlyArray<RevocationFailure>) => {
+            setSelectedRowKeys(failures.map((failure) => failure.userId));
             message.error(
               t('rbac.BulkRevokePartialFailure', { count: failures.length }),
             );
-            setFailedRevocations(failures);
+            revocationFailures.report(failures);
           };
-          return mutateBulkRevokeRole({
-            input: { userIds: targets.map((target) => target.userId), roleId },
-          })
-            .then(({ partialBulkRevokeRoles: { revoked, failed } }) => {
-              setRevokingTargets(null);
-              if (!_.isEmpty(revoked)) {
-                handleRefresh();
-              }
-              if (_.isEmpty(failed)) {
-                message.success(t('rbac.UserRevoked'));
-                setSelectedRowKeys([]);
-                return;
-              }
-              failed.forEach((failure) =>
-                logger.error('Failed to revoke role', failure.message),
-              );
-              markFailures(
-                failed.map((failure) => ({
-                  key: failure.userId,
-                  userLabel: labelOf(failure.userId),
-                  message: failure.message,
-                })),
-              );
-            })
-            .catch((error) => {
-              // A rejected request counts every requested user as failed.
-              logger.error('Failed to bulk revoke role', error);
-              setRevokingTargets(null);
-              markFailures(
-                targets.map(({ userId, label }) => ({
-                  key: userId,
-                  userLabel: label,
-                  message: reasonMessage(error),
-                })),
-              );
-            });
+          const labelOf = (userId: string) =>
+            targets.find((target) => target.userId === userId)?.label ?? userId;
+          // One request per chunk of pairs; a rejected chunk fails every pair in it.
+          const requests = _.chunk(targets, ROLE_USER_BULK_MAX_ITEMS).map(
+            (chunk) =>
+              mutateBulkRevokeRole({
+                input: {
+                  items: chunk.map(({ userId }) => ({ roleId, userId })),
+                },
+              }).then(
+                ({ partialBulkUnlinkRoleUser: { successes, failed } }) => ({
+                  revoked: successes.length,
+                  failed: failed.map((failure) => ({
+                    ...failure,
+                    userLabel: labelOf(failure.userId),
+                  })),
+                }),
+                (error) => {
+                  // A rejected request counts every requested user as failed.
+                  logger.error('Failed to bulk revoke role', error);
+                  return {
+                    revoked: 0,
+                    failed: chunk.map(({ userId, label }) => ({
+                      roleId,
+                      userId,
+                      userLabel: label,
+                      message: reasonMessage(error),
+                    })),
+                  };
+                },
+              ),
+          );
+          return Promise.all(requests).then((results) => {
+            setRevokingTargets(null);
+            const failed = results.flatMap((result) => result.failed);
+            if (_.sumBy(results, 'revoked') > 0) {
+              updateFetchKey();
+            }
+            if (_.isEmpty(failed)) {
+              message.success(t('rbac.UserRevoked'));
+              setSelectedRowKeys([]);
+              return;
+            }
+            failed.forEach((failure) =>
+              logger.error('Failed to revoke role', failure.message),
+            );
+            markFailures(failed);
+          });
         }}
         onCancel={() => setRevokingTargets(null)}
       />
-      <BAIBulkErrorModal<FailedRevocation>
-        open={!_.isEmpty(failedRevocations)}
+      <BAIBulkErrorModal<PartialBulkFailureRow<RevocationFailure>>
         alertDescription={t('rbac.BulkRevokePartialFailure', {
-          count: failedRevocations.length,
+          count: revocationFailures.failures.length,
         })}
         columns={failureColumns}
-        dataSource={failedRevocations}
-        onRequestClose={() => setFailedRevocations([])}
+        {...revocationFailures.bulkErrorModalProps}
       />
     </BAIFlex>
   );

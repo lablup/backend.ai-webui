@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d34c1f0a81dd44bc637d5eb52ee94bd4>>
+ * @generated SignedSource<<7670e8b8812556383c0fb7bf57a1218d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
 export type UpdateRoleInput = {
   autoAssign?: boolean | null | undefined;
   description?: string | null | undefined;
-  id?: string | null | undefined;
   name?: string | null | undefined;
-  status?: RoleStatus | null | undefined;
 };
 export type RoleFormModalUpdateMutation$variables = {
   id: string;

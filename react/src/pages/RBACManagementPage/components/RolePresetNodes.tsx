@@ -32,17 +32,11 @@ export type RolePresetNodeInList = NonNullable<
   RolePresetNodesFragment$data[number]
 >;
 
-// `convertToOrderBy` snake-cases + uppercases these into RolePresetOrderField.
-const availableRolePresetSorterKeys = [
+/** The `RolePresetOrderBy` fields the columns sort by. */
+export const rolePresetOrderFields = [
   'name',
-  'scopeType',
   'createdAt',
   'updatedAt',
-] as const;
-
-export const availableRolePresetSorterValues = [
-  ...availableRolePresetSorterKeys,
-  ...availableRolePresetSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
 interface RolePresetNodesProps extends Omit<
@@ -53,9 +47,7 @@ interface RolePresetNodesProps extends Omit<
   customizeColumns?: (
     baseColumns: BAIColumnType<RolePresetNodeInList>[],
   ) => BAIColumnType<RolePresetNodeInList>[];
-  onChangeOrder?: (
-    order: (typeof availableRolePresetSorterValues)[number] | null,
-  ) => void;
+  onChangeOrder?: (order: string | null) => void;
   /** Fired when a label token is clicked; the surface filters its list by it. */
   onLabelClick?: (label: BAIEntityLabel) => void;
 }
@@ -85,7 +77,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
         createdAt
         updatedAt
         permissionPresets {
-          count
+          totalCount
         }
       }
     `,
@@ -104,7 +96,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
       key: 'scopeType',
       title: t('rbac.ScopeType'),
       dataIndex: 'scopeType',
-      sorter: true,
+      // TODO(needs-backend): RolePresetOrderBy has no scopeType, so the column does not sort.
       render: (scopeType: string) => (
         <Token
           color={tokenColorForTagColor('blue')}
@@ -116,7 +108,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
       key: 'permissions',
       title: t('rbac.Permissions'),
       render: (_value, record: RolePresetNodeInList) =>
-        record.permissionPresets?.count ?? '-',
+        record.permissionPresets.totalCount,
     },
     {
       key: 'autoAssign',
@@ -196,9 +188,7 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
             : pagination
         }
         onChangeOrder={(order) => {
-          onChangeOrder?.(
-            (order as (typeof availableRolePresetSorterValues)[number]) || null,
-          );
+          onChangeOrder?.(order || null);
         }}
       />
       <TableColumnsSettingModal

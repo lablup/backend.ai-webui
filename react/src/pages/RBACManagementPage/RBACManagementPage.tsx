@@ -6,20 +6,19 @@ import { RBACManagementPageActivateRoleMutation } from '../../__generated__/RBAC
 import { RBACManagementPageDeactivateRoleMutation } from '../../__generated__/RBACManagementPageDeactivateRoleMutation.graphql';
 import { RBACManagementPagePurgeRoleMutation } from '../../__generated__/RBACManagementPagePurgeRoleMutation.graphql';
 import {
+  AdminRoleFilter,
   RBACManagementPageQuery,
-  RoleFilter,
   RoleOrderBy,
 } from '../../__generated__/RBACManagementPageQuery.graphql';
 import { RBACManagementPageScopeTypesQuery } from '../../__generated__/RBACManagementPageScopeTypesQuery.graphql';
 import { App } from '../../app-shim';
-import { convertToOrderBy } from '../../helper';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
 import RoleFormModal from './components/RoleFormModal';
 import RoleNodes, {
   type RoleNodeInList,
-  availableRoleSorterValues,
+  roleOrderFields,
 } from './components/RoleNodes';
 import RolePresetListTab from './components/RolePresetListTab';
 import WebMCPRoleListTools from './components/WebMCPRoleListTools';
@@ -37,10 +36,8 @@ import {
   BAIUnmountAfterClose,
   BAIAdminUserV2Select,
   filterOutEmpty,
-  filterOutNullAndUndefined,
-  INITIAL_FETCH_KEY,
+  combineFilters,
   useBAILogger,
-  useFetchKey,
   useMutationWithPromise,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -50,30 +47,31 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
-import {
-  parseAsJson,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from 'nuqs';
+import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 const statusFilterValues = ['ACTIVE', 'DELETED'] as const;
+const roleStateOfStatus = {
+  ACTIVE: 'READY',
+  DELETED: 'DELETED',
+} as const;
 const tabValues = ['roles', 'presets'] as const;
 
-// Since 26.9.0 scope types are lowercase names the manager lists, not an enum
-// the client could enumerate.
+// The scope types are names the permission matrix lists, not an enum the
+// client could enumerate.
 const ScopeTypeSelect: React.FC<Omit<BAISelectProps, 'options'>> = (props) => {
   'use memo';
   const { t } = useTranslation();
-  const { rbacScopeEntityCombinations } =
+  const { permissionMatrix } =
     useLazyLoadQuery<RBACManagementPageScopeTypesQuery>(
       graphql`
         query RBACManagementPageScopeTypesQuery {
-          rbacScopeEntityCombinations {
-            scopeType
+          permissionMatrix {
+            items {
+              scopeType
+            }
           }
         }
       `,
@@ -87,7 +85,9 @@ const ScopeTypeSelect: React.FC<Omit<BAISelectProps, 'options'>> = (props) => {
       label={t('rbac.ScopeType')}
       isLabelHidden
       style={{ width: '100%' }}
-      options={(rbacScopeEntityCombinations ?? []).map(({ scopeType }) => ({
+      options={_.uniq(
+        (permissionMatrix?.items ?? []).map(({ scopeType }) => scopeType),
+      ).map((scopeType) => ({
         label: t(rbacTypeI18nKey(scopeType), { defaultValue: scopeType }),
         value: scopeType,
       }))}
@@ -101,54 +101,44 @@ const RoleListTab: React.FC = () => {
 
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('role');
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
-
+  const { variables, queryOptions, order, setOrder, setFilter, ...page } =
+    useBAIOffsetPageStateOnSearchParam<AdminRoleFilter, RoleOrderBy>({
+      pageSize: 10,
+      orderFields: roleOrderFields,
+    });
   const [queryParams, setQueryParams] = useQueryStates(
     {
       status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE'),
-      order: parseAsStringLiteral(availableRoleSorterValues),
-      filter: parseAsJson<RoleFilter>((value) => value as RoleFilter),
     },
     {
       history: 'replace',
     },
   );
+  const { fetchKey, updateFetchKey } = page;
 
   // The property filter and a label-token click both land here.
-  const applyFilter = (value: RoleFilter | undefined) => {
-    setQueryParams({ filter: value ?? null });
-    setTablePaginationOption({ current: 1 });
+  const applyFilter = (value: AdminRoleFilter | undefined) => {
+    setFilter(value ?? null);
   };
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-
   const queryVariables = {
-    filter: {
-      status: { in: [queryParams.status] },
-      ...queryParams.filter,
-    },
-    orderBy: convertToOrderBy<RoleOrderBy>(queryParams.order),
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    ...variables,
+    filter:
+      combineFilters<AdminRoleFilter>([
+        { state: { in: [roleStateOfStatus[queryParams.status]] } },
+        variables.filter,
+      ]) ?? undefined,
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const queryRef = useLazyLoadQuery<RBACManagementPageQuery>(
+  const { adminRoles } = useLazyLoadQuery<RBACManagementPageQuery>(
     graphql`
       query RBACManagementPageQuery(
-        $filter: RoleFilter
+        $filter: AdminRoleFilter
         $orderBy: [RoleOrderBy!]
-        $limit: Int
-        $offset: Int
+        $limit: Int!
+        $offset: Int!
       ) {
         adminRoles(
           filter: $filter
@@ -156,26 +146,18 @@ const RoleListTab: React.FC = () => {
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
-              id
-              ...RoleNodesFragment
-              ...WebMCPRoleListToolsFragment
-              ...RoleDetailDrawerV2Fragment
-            }
+          items {
+            id
+            ...RoleNodesFragment
+            ...WebMCPRoleListToolsFragment
+            ...RoleDetailDrawerV2Fragment
           }
+          totalCount
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+    queryOptions,
   );
 
   const { message } = App.useApp();
@@ -185,10 +167,8 @@ const RoleListTab: React.FC = () => {
     useMutation<RBACManagementPageDeactivateRoleMutation>(graphql`
       mutation RBACManagementPageDeactivateRoleMutation($id: UUID!) {
         deleteRole(id: $id) {
-          role {
-            id
-            status
-          }
+          id
+          state
         }
       }
     `);
@@ -197,10 +177,8 @@ const RoleListTab: React.FC = () => {
     useMutation<RBACManagementPageActivateRoleMutation>(graphql`
       mutation RBACManagementPageActivateRoleMutation($id: UUID!) {
         restoreRole(id: $id) {
-          role {
-            id
-            status
-          }
+          id
+          state
         }
       }
     `);
@@ -209,7 +187,7 @@ const RoleListTab: React.FC = () => {
     useMutationWithPromise<RBACManagementPagePurgeRoleMutation>(graphql`
       mutation RBACManagementPagePurgeRoleMutation($id: UUID!) {
         purgeRole(id: $id) {
-          purgedId
+          id
         }
       }
     `);
@@ -266,11 +244,11 @@ const RoleListTab: React.FC = () => {
     setPurgingRole(role);
   };
 
-  const roleNodes = queryRef.adminRoles?.edges?.map((edge) => edge?.node) ?? [];
+  const roleNodes = adminRoles.items;
   // The drawer renders from the selected node's fragment ref — no id-based
   // fetch of its own. If the node has drifted off the current page (rare:
   // reload after list churn), the drawer simply stays closed.
-  const selectedRole = roleNodes.find((role) => role?.id === selectedRoleId);
+  const selectedRole = roleNodes.find((role) => role.id === selectedRoleId);
 
   return (
     <>
@@ -286,7 +264,7 @@ const RoleListTab: React.FC = () => {
               value={queryParams.status}
               onChange={(value) => {
                 setQueryParams({ status: value as typeof queryParams.status });
-                setTablePaginationOption({ current: 1 });
+                page.setTablePaginationOption({ current: 1 });
               }}
             >
               <BAISegmentedControlItem
@@ -298,7 +276,7 @@ const RoleListTab: React.FC = () => {
                 label={t('rbac.Inactive')}
               />
             </BAISegmentedControl>
-            <BAIGraphQLPropertyFilter<RoleFilter>
+            <BAIGraphQLPropertyFilter<AdminRoleFilter>
               filterProperties={filterOutEmpty([
                 {
                   key: 'name',
@@ -317,7 +295,7 @@ const RoleListTab: React.FC = () => {
                   strictSelection: true,
                 },
                 {
-                  key: 'assignedUser.userId',
+                  key: 'users.some.userId',
                   propertyLabel: t('rbac.AssignedUser'),
                   type: 'uuid',
                   fixedOperator: 'equals',
@@ -345,7 +323,7 @@ const RoleListTab: React.FC = () => {
                   ),
                 },
                 {
-                  key: 'mappedScope.scopeType',
+                  key: 'scopeType',
                   propertyLabel: t('rbac.ScopeType'),
                   type: 'enum',
                   fixedOperator: 'equals',
@@ -373,7 +351,7 @@ const RoleListTab: React.FC = () => {
                   ),
                 },
                 {
-                  key: 'mappedScope.scopeId',
+                  key: 'scopeId',
                   propertyLabel: t('rbac.ScopeRawId'),
                   type: 'uuid',
                   fixedOperator: 'equals',
@@ -385,7 +363,7 @@ const RoleListTab: React.FC = () => {
                     })
                   : []),
               ])}
-              value={queryParams.filter ?? undefined}
+              value={variables.filter}
               onChange={applyFilter}
             />
           </BAIFlex>
@@ -393,7 +371,7 @@ const RoleListTab: React.FC = () => {
             <BAIFetchKeyButton
               loading={
                 deferredQueryVariables !== queryVariables ||
-                deferredFetchKey !== fetchKey
+                queryOptions.fetchKey !== fetchKey
               }
               value={fetchKey}
               onChange={(newFetchKey) => {
@@ -410,17 +388,17 @@ const RoleListTab: React.FC = () => {
           </BAIFlex>
         </BAIFlex>
         <WebMCPRoleListTools
-          rolesFrgmt={filterOutNullAndUndefined(roleNodes)}
-          page={tablePaginationOption.current}
-          pageSize={tablePaginationOption.pageSize}
-          total={queryRef.adminRoles?.count}
+          rolesFrgmt={roleNodes}
+          page={page.tablePaginationOption.current}
+          pageSize={page.tablePaginationOption.pageSize}
+          total={adminRoles.totalCount}
           pending={deferredQueryVariables !== queryVariables}
           viewParams={{
             status: queryParams.status,
-            filter: _.isEmpty(queryParams.filter)
+            filter: _.isEmpty(variables.filter)
               ? null
-              : JSON.stringify(queryParams.filter),
-            order: queryParams.order,
+              : JSON.stringify(variables.filter),
+            order,
           }}
           selectedRoleId={selectedRole?.id}
         />
@@ -428,13 +406,10 @@ const RoleListTab: React.FC = () => {
           onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
           rolesFrgmt={roleNodes}
           loading={deferredQueryVariables !== queryVariables}
-          order={queryParams.order}
-          onChangeOrder={(order) => {
-            setQueryParams({ order });
-          }}
+          order={order}
+          onChangeOrder={setOrder}
           customizeColumns={(columns) => {
-            const isDeletedFilter =
-              deferredQueryVariables.filter.status?.in?.[0] === 'DELETED';
+            const isDeletedFilter = queryParams.status === 'DELETED';
             return columns.map((col) =>
               col.key === 'name'
                 ? {
@@ -503,11 +478,11 @@ const RoleListTab: React.FC = () => {
             );
           }}
           pagination={{
-            pageSize: tablePaginationOption.pageSize,
-            current: tablePaginationOption.current,
-            total: queryRef.adminRoles?.count ?? 0,
+            pageSize: page.tablePaginationOption.pageSize,
+            current: page.tablePaginationOption.current,
+            total: adminRoles.totalCount,
             onChange: (current, pageSize) => {
-              setTablePaginationOption({ current, pageSize });
+              page.setTablePaginationOption({ current, pageSize });
             },
           }}
         />

@@ -10,15 +10,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { tableRender, matrix } = vi.hoisted(() => ({
   tableRender: vi.fn(),
   matrix: {
-    rbacPermissionMatrix: [
-      {
-        scopeType: 'DOMAIN',
-        entities: ['agent', 'vfolder', 'session'].map((entityType) => ({
-          entityType,
-          actions: [{ requiredPermission: 'READ' }],
-        })),
-      },
-    ],
+    permissionMatrix: {
+      items: ['agent', 'vfolder', 'session'].map((entityType) => ({
+        scopeType: 'domain',
+        entityType,
+        permissions: ['READ'],
+      })),
+    },
   },
 }));
 
@@ -60,7 +58,7 @@ const save = async () => [];
 const renderGrid = () => {
   render(
     <RBACPermissionGrid
-      scopeType="DOMAIN"
+      scopeType="domain"
       grants={GRANTS}
       grantsVersion={0}
       fetchKey=""

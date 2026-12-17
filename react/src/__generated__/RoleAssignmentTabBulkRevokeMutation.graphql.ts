@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<31d151556570bfb986fdd4feab4f8dcc>>
+ * @generated SignedSource<<f12db3c1102e8c5d0f708110dd41e1b8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,25 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkRevokeRoleInput = {
+export type PartialBulkUnlinkRoleUserInput = {
+  items: ReadonlyArray<RoleUserPairInput>;
+};
+export type RoleUserPairInput = {
   roleId: string;
-  userIds: ReadonlyArray<string>;
+  userId: string;
 };
 export type RoleAssignmentTabBulkRevokeMutation$variables = {
-  input: BulkRevokeRoleInput;
+  input: PartialBulkUnlinkRoleUserInput;
 };
 export type RoleAssignmentTabBulkRevokeMutation$data = {
-  readonly partialBulkRevokeRoles: {
+  readonly partialBulkUnlinkRoleUser: {
     readonly failed: ReadonlyArray<{
       readonly message: string;
+      readonly roleId: string;
       readonly userId: string;
     }>;
-    readonly revoked: ReadonlyArray<{
-      readonly id: string;
+    readonly successes: ReadonlyArray<{
+      readonly purgedId: string;
     }>;
   };
 };
@@ -42,73 +46,82 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
-      }
-    ],
-    "concreteType": "BulkRevokeRolePayload",
-    "kind": "LinkedField",
-    "name": "partialBulkRevokeRoles",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "RoleAssignment",
-        "kind": "LinkedField",
-        "name": "revoked",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "BulkRevokeRoleError",
-        "kind": "LinkedField",
-        "name": "failed",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "userId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "message",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "input",
+    "variableName": "input"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "purgedId",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "RoleUserFailure",
+  "kind": "LinkedField",
+  "name": "failed",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "roleId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "userId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "message",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "RoleAssignmentTabBulkRevokeMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "PartialBulkUnlinkRoleUserPayload",
+        "kind": "LinkedField",
+        "name": "partialBulkUnlinkRoleUser",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "UnlinkedRoleUser",
+            "kind": "LinkedField",
+            "name": "successes",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          },
+          (v3/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -117,19 +130,53 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "RoleAssignmentTabBulkRevokeMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "PartialBulkUnlinkRoleUserPayload",
+        "kind": "LinkedField",
+        "name": "partialBulkUnlinkRoleUser",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "UnlinkedRoleUser",
+            "kind": "LinkedField",
+            "name": "successes",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "filters": null,
+                "handle": "deleteRecord",
+                "key": "",
+                "kind": "ScalarHandle",
+                "name": "purgedId"
+              }
+            ],
+            "storageKey": null
+          },
+          (v3/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "80d8c27f318a9917224bd51a7dfab070",
+    "cacheID": "082af6a592ec85f98f72507e9cfa073e",
     "id": null,
     "metadata": {},
     "name": "RoleAssignmentTabBulkRevokeMutation",
     "operationKind": "mutation",
-    "text": "mutation RoleAssignmentTabBulkRevokeMutation(\n  $input: BulkRevokeRoleInput!\n) {\n  partialBulkRevokeRoles(input: $input) {\n    revoked {\n      id\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation RoleAssignmentTabBulkRevokeMutation(\n  $input: PartialBulkUnlinkRoleUserInput!\n) {\n  partialBulkUnlinkRoleUser(input: $input) {\n    successes {\n      purgedId\n    }\n    failed {\n      roleId\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "014b843eb6fdc2deb8caa68bfd7b70c7";
+(node as any).hash = "10320eb7a3e5ddcb7b0618baeaf27386";
 
 export default node;

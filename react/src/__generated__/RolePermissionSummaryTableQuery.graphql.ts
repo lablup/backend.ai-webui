@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<62fd4a5f29b9681d0b19096ea8583c45>>
+ * @generated SignedSource<<de4364f183fa90d59496f4afc1dba135>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,17 +15,15 @@ export type RolePermissionSummaryTableQuery$variables = {
   roleId: string;
 };
 export type RolePermissionSummaryTableQuery$data = {
-  readonly adminRole: {
+  readonly role: {
     readonly permissions: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly entityType: string;
-          readonly fieldId: string;
-          readonly id: string;
-          readonly permission: PermissionBit;
-        };
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
       }>;
-    } | null | undefined;
+    };
   } | null | undefined;
 };
 export type RolePermissionSummaryTableQuery = {
@@ -67,7 +65,7 @@ v4 = {
       "variableName": "permissionLimit"
     }
   ],
-  "concreteType": "PermissionConnection",
+  "concreteType": "PermissionPage",
   "kind": "LinkedField",
   "name": "permissions",
   "plural": false,
@@ -75,42 +73,31 @@ v4 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "PermissionEdge",
+      "concreteType": "Permission",
       "kind": "LinkedField",
-      "name": "edges",
+      "name": "items",
       "plural": true,
       "selections": [
+        (v3/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "Permission",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v3/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "fieldId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "entityType",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "permission",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "fieldId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityType",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "permission",
           "storageKey": null
         }
       ],
@@ -134,7 +121,7 @@ return {
         "args": (v2/*: any*/),
         "concreteType": "Role",
         "kind": "LinkedField",
-        "name": "adminRole",
+        "name": "role",
         "plural": false,
         "selections": [
           (v4/*: any*/)
@@ -159,7 +146,7 @@ return {
         "args": (v2/*: any*/),
         "concreteType": "Role",
         "kind": "LinkedField",
-        "name": "adminRole",
+        "name": "role",
         "plural": false,
         "selections": [
           (v4/*: any*/),
@@ -170,16 +157,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "24039a21eed2e566ddd4d7cf29d9cc94",
+    "cacheID": "73c2daff790f7de932dcade0f14bb49e",
     "id": null,
     "metadata": {},
     "name": "RolePermissionSummaryTableQuery",
     "operationKind": "query",
-    "text": "query RolePermissionSummaryTableQuery(\n  $roleId: UUID!\n  $permissionLimit: Int\n) {\n  adminRole(id: $roleId) {\n    permissions(limit: $permissionLimit) {\n      edges {\n        node {\n          id\n          fieldId\n          entityType\n          permission\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query RolePermissionSummaryTableQuery(\n  $roleId: UUID!\n  $permissionLimit: Int\n) {\n  role(id: $roleId) {\n    permissions(limit: $permissionLimit) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f267a26ad9a741257ca459399fb516bb";
+(node as any).hash = "27bf9564554523d946bb693770ae27ed";
 
 export default node;

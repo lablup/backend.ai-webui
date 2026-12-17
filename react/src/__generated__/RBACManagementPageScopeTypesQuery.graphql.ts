@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7107930284942f4d095286015a5bcae2>>
+ * @generated SignedSource<<b863b29fc5195794ca163b8940d9676f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,11 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type RBACManagementPageScopeTypesQuery$variables = Record<PropertyKey, never>;
 export type RBACManagementPageScopeTypesQuery$data = {
-  readonly rbacScopeEntityCombinations: ReadonlyArray<{
-    readonly scopeType: string;
-  }> | null | undefined;
+  readonly permissionMatrix: {
+    readonly items: ReadonlyArray<{
+      readonly scopeType: string;
+    }>;
+  };
 };
 export type RBACManagementPageScopeTypesQuery = {
   response: RBACManagementPageScopeTypesQuery$data;
@@ -25,16 +27,27 @@ var v0 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "ScopeEntityCombination",
+    "concreteType": "PermissionMatrix",
     "kind": "LinkedField",
-    "name": "rbacScopeEntityCombinations",
-    "plural": true,
+    "name": "permissionMatrix",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "scopeType",
+        "concreteType": "PermissionMatrixRow",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "scopeType",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -59,16 +72,16 @@ return {
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "2f46f69d8487ad3ee27647361884d31e",
+    "cacheID": "cbf218b6c8f9a8f5801c5690af240024",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageScopeTypesQuery",
     "operationKind": "query",
-    "text": "query RBACManagementPageScopeTypesQuery {\n  rbacScopeEntityCombinations {\n    scopeType\n  }\n}\n"
+    "text": "query RBACManagementPageScopeTypesQuery {\n  permissionMatrix {\n    items {\n      scopeType\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5b4615a24047dcbda47822f035e117ce";
+(node as any).hash = "dffa0399948b53671e3b5bb88f2bd56c";
 
 export default node;

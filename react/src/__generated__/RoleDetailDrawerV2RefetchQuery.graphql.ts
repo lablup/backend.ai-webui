@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8aa071824422f7ab594cb8ab4dd162c3>>
+ * @generated SignedSource<<60d3ba92f367b259c9da49b406d305ca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -61,9 +61,6 @@ v4 = {
 },
 v5 = [
   (v4/*: any*/)
-],
-v6 = [
-  (v3/*: any*/)
 ];
 return {
   "fragment": {
@@ -137,7 +134,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "status",
+                "name": "state",
                 "storageKey": null
               },
               {
@@ -186,126 +183,14 @@ return {
                   (v2/*: any*/),
                   {
                     "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "DomainBasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": (v5/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "DomainV2",
-                    "abstractKey": null
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ProjectBasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": (v5/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "ProjectV2",
-                    "abstractKey": null
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UserV2BasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "email",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "UserV2",
-                    "abstractKey": null
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "VFolderMetadataInfo",
-                        "kind": "LinkedField",
-                        "name": "metadata",
-                        "plural": false,
-                        "selections": (v5/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "VFolder",
-                    "abstractKey": null
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "SessionV2MetadataInfo",
-                        "kind": "LinkedField",
-                        "name": "metadata",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": "sessionName",
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "name",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "SessionV2",
-                    "abstractKey": null
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ModelDeploymentMetadata",
-                        "kind": "LinkedField",
-                        "name": "metadata",
-                        "plural": false,
-                        "selections": (v5/*: any*/),
-                        "storageKey": null
-                      }
-                    ],
-                    "type": "ModelDeployment",
+                    "selections": (v5/*: any*/),
+                    "type": "Domain",
                     "abstractKey": null
                   },
                   {
                     "kind": "InlineFragment",
                     "selections": (v5/*: any*/),
-                    "type": "ResourceGroup",
+                    "type": "Project",
                     "abstractKey": null
                   },
                   {
@@ -315,32 +200,14 @@ return {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "registryName",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "project",
+                        "name": "email",
                         "storageKey": null
                       }
                     ],
-                    "type": "ContainerRegistryV2",
+                    "type": "User",
                     "abstractKey": null
                   },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": (v6/*: any*/),
-                    "type": "Node",
-                    "abstractKey": "__isNode"
-                  },
-                  {
-                    "kind": "InlineFragment",
-                    "selections": (v6/*: any*/),
-                    "type": "ArtifactRegistry",
-                    "abstractKey": null
-                  }
+                  (v3/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -361,12 +228,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1e0b62ce55795b8adc4bd09e0ca9d4af",
+    "cacheID": "b9e21b59a421f0a0c95c315c307402f3",
     "id": null,
     "metadata": {},
     "name": "RoleDetailDrawerV2RefetchQuery",
     "operationKind": "query",
-    "text": "query RoleDetailDrawerV2RefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RoleDetailDrawerV2Fragment\n    id\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  status\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on DomainV2 {\n      basicInfo {\n        name\n      }\n    }\n    ... on ProjectV2 {\n      basicInfo {\n        name\n      }\n    }\n    ... on UserV2 {\n      basicInfo {\n        email\n      }\n    }\n    ... on VFolder {\n      metadata {\n        name\n      }\n    }\n    ... on SessionV2 {\n      metadata {\n        sessionName: name\n      }\n    }\n    ... on ModelDeployment {\n      metadata {\n        name\n      }\n    }\n    ... on ResourceGroup {\n      name\n    }\n    ... on ContainerRegistryV2 {\n      registryName\n      project\n    }\n    ... on Node {\n      __isNode: __typename\n      id\n    }\n    ... on ArtifactRegistry {\n      id\n    }\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n"
+    "text": "query RoleDetailDrawerV2RefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RoleDetailDrawerV2Fragment\n    id\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n"
   }
 };
 })();

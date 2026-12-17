@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c476d1b0ae3881add0f4a3d41193b01b>>
+ * @generated SignedSource<<4fab2d632d12c967f6d0eeafa293ab2e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type RoleNodesFragment$data = ReadonlyArray<{
   readonly autoAssign: boolean;
@@ -24,23 +24,13 @@ export type RoleNodesFragment$data = ReadonlyArray<{
   } | null | undefined;
   readonly rolePresetId: string | null | undefined;
   readonly scope: {
-    readonly basicInfo?: {
-      readonly domainName?: string;
-      readonly projectName: string;
-      readonly userEmail?: string;
-    };
-    readonly metadata?: {
-      readonly name: string;
-      readonly sessionName?: string;
-    };
+    readonly email?: string;
     readonly name?: string;
-    readonly project?: string | null | undefined;
-    readonly registryName?: string;
   } | null | undefined;
   readonly scopeId: string;
   readonly scopeType: string;
   readonly source: RoleSource;
-  readonly status: RoleStatus;
+  readonly state: RoleState;
   readonly updatedAt: string;
   readonly " $fragmentType": "RoleNodesFragment";
 } | null | undefined>;
@@ -109,7 +99,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -174,142 +164,14 @@ return {
       "selections": [
         {
           "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": "projectName",
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "ProjectV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "DomainBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": "domainName",
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "DomainV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "UserV2BasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": "userEmail",
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "email",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "UserV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "VFolderMetadataInfo",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "VFolder",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "SessionV2MetadataInfo",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": "sessionName",
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "type": "SessionV2",
-          "abstractKey": null
-        },
-        {
-          "kind": "InlineFragment",
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ModelDeploymentMetadata",
-              "kind": "LinkedField",
-              "name": "metadata",
-              "plural": false,
-              "selections": (v1/*: any*/),
-              "storageKey": null
-            }
-          ],
-          "type": "ModelDeployment",
+          "selections": (v1/*: any*/),
+          "type": "Domain",
           "abstractKey": null
         },
         {
           "kind": "InlineFragment",
           "selections": (v1/*: any*/),
-          "type": "ResourceGroup",
+          "type": "Project",
           "abstractKey": null
         },
         {
@@ -319,18 +181,11 @@ return {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
-              "name": "registryName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "project",
+              "name": "email",
               "storageKey": null
             }
           ],
-          "type": "ContainerRegistryV2",
+          "type": "User",
           "abstractKey": null
         }
       ],
@@ -342,6 +197,6 @@ return {
 };
 })();
 
-(node as any).hash = "3b76b8c7f183f6512ebe0e630c1a3203";
+(node as any).hash = "4773006faec13f4b057659f43a68171b";
 
 export default node;

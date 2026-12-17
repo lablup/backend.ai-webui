@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<19881b61a8df70f4d43fdf3a8cdb70e9>>
+ * @generated SignedSource<<a5a160c142702e873609f2dcdf029cb6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,14 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 export type RBACManagementPageDeactivateRoleMutation$variables = {
   id: string;
 };
 export type RBACManagementPageDeactivateRoleMutation$data = {
   readonly deleteRole: {
-    readonly role: {
-      readonly id: string;
-      readonly status: RoleStatus;
-    };
+    readonly id: string;
+    readonly state: RoleState;
   };
 };
 export type RBACManagementPageDeactivateRoleMutation = {
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "DeleteRolePayload",
+    "concreteType": "Role",
     "kind": "LinkedField",
     "name": "deleteRole",
     "plural": false,
@@ -52,26 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "Role",
-        "kind": "LinkedField",
-        "name": "role",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -96,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "184839538311bd5547d7fa564a64d351",
+    "cacheID": "b11200239de6b923ecadb88d28510302",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageDeactivateRoleMutation",
     "operationKind": "mutation",
-    "text": "mutation RBACManagementPageDeactivateRoleMutation(\n  $id: UUID!\n) {\n  deleteRole(id: $id) {\n    role {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation RBACManagementPageDeactivateRoleMutation(\n  $id: UUID!\n) {\n  deleteRole(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dd649cd15662a361893cbbc0aa025109";
+(node as any).hash = "ca572f0f984d1d23734faea7a3d5c653";
 
 export default node;
