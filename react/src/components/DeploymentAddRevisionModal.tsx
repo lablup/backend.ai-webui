@@ -1169,30 +1169,31 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const ids = _.compact(mounts.map((m) => m.vfolderId));
     if (ids.length === 0) return;
     try {
-      const result =
-        await fetchQuery<DeploymentAddRevisionModalMountFoldersQuery>(
-          relayEnvironment,
-          graphql`
-            query DeploymentAddRevisionModalMountFoldersQuery(
-              $filter: ScopedVFolderFilter
-              $limit: Int!
-            ) {
-              myVFolders(filter: $filter, limit: $limit) {
-                items {
+      // `vfolder(id:)` reads a folder by id whatever its scope, so a folder of
+      // the deployment's project is found too.
+      const results = await Promise.all(
+        ids.map((id) =>
+          fetchQuery<DeploymentAddRevisionModalMountFoldersQuery>(
+            relayEnvironment,
+            graphql`
+              query DeploymentAddRevisionModalMountFoldersQuery($id: UUID!) {
+                vfolder(id: $id) {
                   entityId
                   name
                 }
               }
-            }
-          `,
-          { filter: { entityId: { in: ids } }, limit: ids.length },
-          { fetchPolicy: 'store-or-network' },
-        ).toPromise();
+            `,
+            { id },
+            { fetchPolicy: 'store-or-network' },
+          ).toPromise(),
+        ),
+      );
       const names = new Map(
-        (result?.myVFolders.items ?? []).map((item) => [
-          item.entityId,
-          item.name,
-        ]),
+        results.flatMap((result) =>
+          result?.vfolder
+            ? [[result.vfolder.entityId, result.vfolder.name]]
+            : [],
+        ),
       );
       const destinations = new Map(
         mounts.map((m) => [m.vfolderId, m.mountDestination ?? undefined]),
