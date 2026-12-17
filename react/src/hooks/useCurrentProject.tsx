@@ -2,12 +2,16 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentDomain, useSuspendedBackendaiClient } from '.';
+import { useSuspendedBackendaiClient } from '.';
 import { RelayEnvironment } from '../RelayEnvironment';
+import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
 import type { useCurrentProjectResourceGroupsQuery } from '../__generated__/useCurrentProjectResourceGroupsQuery.graphql';
-import type { useCurrentProjectViewerQuery } from '../__generated__/useCurrentProjectViewerQuery.graphql';
 import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes';
-import { useCurrentUserInfo, useRecentProjectGroup } from './backendai';
+import {
+  currentUserInfoQuery,
+  useCurrentUserInfo,
+  useRecentProjectGroup,
+} from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
@@ -156,11 +160,10 @@ export interface CurrentScope {
 
 /** The `scope` inputs of the v2 scoped searches for the current domain, project, resource group and user. */
 export const useCurrentScope = (): CurrentScope => {
-  const { id: domainId } = useCurrentDomain();
+  const [{ uuid: userId, domainId }] = useCurrentUserInfo();
   const { id: projectId } = useCurrentProjectValue();
   const resourceGroup = useCurrentResourceGroup();
   const resourceGroupId = resourceGroup?.id ?? null;
-  const [{ uuid: userId }] = useCurrentUserInfo();
   return {
     domainId,
     projectId: projectId ?? null,
@@ -186,27 +189,6 @@ const emptyResourceGroupsResult: ResourceGroupsForCurrentProject = {
   sftpResourceGroups: undefined,
 };
 
-// Read once per store: the scope of the resource group search needs the user's ids and role.
-const viewerAtom = atom(() =>
-  fetchQuery<useCurrentProjectViewerQuery>(
-    RelayEnvironment,
-    graphql`
-      query useCurrentProjectViewerQuery {
-        myUser {
-          id
-          entityId
-          domainId
-          role
-        }
-      }
-    `,
-    {},
-    { fetchPolicy: 'network-only' },
-  )
-    .toPromise()
-    .catch(() => undefined),
-);
-
 const resourceGroupsForCurrentProjectAtom = atom(
   async (get): Promise<ResourceGroupsForCurrentProject> => {
     // NOTE: cannot use hook inside atom
@@ -215,7 +197,14 @@ const resourceGroupsForCurrentProjectAtom = atom(
       return emptyResourceGroupsResult;
     }
 
-    const viewer = await get(viewerAtom);
+    const viewer = await fetchQuery<backendaiCurrentUserInfoQuery>(
+      RelayEnvironment,
+      currentUserInfoQuery,
+      {},
+      { fetchPolicy: 'store-or-network' },
+    )
+      .toPromise()
+      .catch(() => undefined);
     if (!viewer) {
       return emptyResourceGroupsResult;
     }

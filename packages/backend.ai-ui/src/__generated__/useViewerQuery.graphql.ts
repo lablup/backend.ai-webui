@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ef1ea1091a9f671d432e37078fe6e3d3>>
+ * @generated SignedSource<<7d591c9f88e17c1bec904659dfdcbdd3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,34 +25,29 @@ export type useViewerQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
-    "kind": "ClientExtension",
+    "alias": null,
+    "args": null,
+    "concreteType": "User",
+    "kind": "LinkedField",
+    "name": "myUser",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "User",
-        "kind": "LinkedField",
-        "name": "myUser",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "role",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "role",
         "storageKey": null
       }
-    ]
+    ],
+    "storageKey": null
   }
 ];
 return {
@@ -73,12 +68,12 @@ return {
     "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "3c45a863d24227d145465e7589ce22ac",
+    "cacheID": "fc477e216e5413439180cc3f503d20d2",
     "id": null,
     "metadata": {},
     "name": "useViewerQuery",
     "operationKind": "query",
-    "text": null
+    "text": "query useViewerQuery {\n  myUser {\n    id\n    role\n  }\n}\n"
   }
 };
 })();

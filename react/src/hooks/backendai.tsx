@@ -131,20 +131,24 @@ export type mutationOptions<T> = {
   onError?: (error: any) => void;
 };
 
+export const currentUserInfoQuery = graphql`
+  query backendaiCurrentUserInfoQuery {
+    myUser {
+      id
+      entityId
+      email
+      fullName
+      domainId
+      role
+    }
+  }
+`;
+
 export const useCurrentUserInfo = () => {
   'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const { myUser } = useLazyLoadQuery<backendaiCurrentUserInfoQuery>(
-    graphql`
-      query backendaiCurrentUserInfoQuery {
-        myUser {
-          id
-          entityId
-          email
-          fullName
-        }
-      }
-    `,
+    currentUserInfoQuery,
     {},
     { fetchPolicy: 'store-or-network' },
   );
@@ -156,6 +160,7 @@ export const useCurrentUserInfo = () => {
       full_name: fullName,
       email: myUser.email,
       uuid: myUser.entityId,
+      domainId: myUser.domainId,
       username: loginConfig.maskUserInfo ? maskUserIdentity(name) : name,
     },
   ] as const;

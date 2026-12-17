@@ -31,7 +31,6 @@ const { environmentRef } = vi.hoisted(() => ({
 
 vi.mock('.', () => ({
   useSuspendedBackendaiClient: vi.fn(() => ({})),
-  useCurrentDomain: () => ({ id: 'domain-1', name: 'default' }),
   useWebUINavigate: () => vi.fn(),
 }));
 vi.mock('../RelayEnvironment', () => ({
@@ -39,9 +38,10 @@ vi.mock('../RelayEnvironment', () => ({
     return environmentRef.current;
   },
 }));
-vi.mock('./backendai', () => ({
+vi.mock('./backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./backendai')>()),
   useRecentProjectGroup: () => ({ writeRecentProjectGroup: vi.fn() }),
-  useCurrentUserInfo: () => [{ uuid: 'user-1' }],
+  useCurrentUserInfo: () => [{ uuid: 'user-1', domainId: 'domain-1' }],
 }));
 
 const renderAt = (pathname: string) => {
@@ -102,17 +102,19 @@ describe('useCurrentScope', () => {
   ) => {
     await waitFor(() =>
       expect(
-        operationNamed(environment, 'useCurrentProjectViewerQuery'),
+        operationNamed(environment, 'backendaiCurrentUserInfoQuery'),
       ).toBeDefined(),
     );
     await act(async () => {
       environment.mock.resolve(
-        operationNamed(environment, 'useCurrentProjectViewerQuery')!,
+        operationNamed(environment, 'backendaiCurrentUserInfoQuery')!,
         {
           data: {
             myUser: {
               id: 'User:user-1',
               entityId: 'user-1',
+              email: 'user@example.com',
+              fullName: 'User',
               domainId: 'domain-1',
               role,
             },
@@ -218,6 +220,37 @@ describe('useCurrentScope', () => {
       'rg-1',
     ]);
     expect(read.request.variables.filter).toEqual({ isActive: true });
+  });
+
+  it('reads the user again on the next project after the user read failed', async () => {
+    const environment = environmentRef.current!;
+    const result = await mountScope();
+    await waitFor(() =>
+      expect(
+        operationNamed(environment, 'backendaiCurrentUserInfoQuery'),
+      ).toBeDefined(),
+    );
+    await act(async () => {
+      environment.mock.reject(
+        operationNamed(environment, 'backendaiCurrentUserInfoQuery')!,
+        new Error('unavailable'),
+      );
+    });
+    await waitFor(() => expect(result.current?.scope.resourceGroup).toBeNull());
+
+    await act(async () => {
+      result.current.switchProject({
+        projectName: 'project-b',
+        projectId: 'project-b-uuid',
+      });
+    });
+    await resolveViewer(environment, 'USER');
+    await resolveResourceGroups(environment, 'project-b-uuid', ['rg-2']);
+    await waitFor(() =>
+      expect(result.current?.scope.resourceGroup).toEqual({
+        resourceGroupIds: ['rg-2-uuid'],
+      }),
+    );
   });
 
   it('returns the scope of the current project after the project changes', async () => {

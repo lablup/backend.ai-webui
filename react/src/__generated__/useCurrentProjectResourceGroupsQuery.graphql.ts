@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9bd9a3f6a9d6e04cf15ba8cebfb4b33c>>
+ * @generated SignedSource<<60be44045a6fbe30a3c88250bf6cd686>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -259,77 +259,72 @@ v1 = {
 },
 v2 = [
   {
-    "kind": "ClientExtension",
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "filter",
+        "variableName": "filter"
+      },
+      {
+        "kind": "Literal",
+        "name": "limit",
+        "value": 100
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
+      },
+      {
+        "kind": "Variable",
+        "name": "scope",
+        "variableName": "scope"
+      }
+    ],
+    "concreteType": "ResourceGroupPage",
+    "kind": "LinkedField",
+    "name": "scopedResourceGroups",
+    "plural": false,
     "selections": [
       {
         "alias": null,
-        "args": [
-          {
-            "kind": "Variable",
-            "name": "filter",
-            "variableName": "filter"
-          },
-          {
-            "kind": "Literal",
-            "name": "limit",
-            "value": 100
-          },
-          {
-            "kind": "Literal",
-            "name": "orderBy",
-            "value": [
-              {
-                "name": "ASC"
-              }
-            ]
-          },
-          {
-            "kind": "Variable",
-            "name": "scope",
-            "variableName": "scope"
-          }
-        ],
-        "concreteType": "ResourceGroupPage",
+        "args": null,
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "scopedResourceGroups",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroup",
-            "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
         "storageKey": null
       }
-    ]
+    ],
+    "storageKey": null
   }
 ];
 return {
@@ -356,12 +351,12 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "2065fc4f5a2d238d0c4d00c4881f17ae",
+    "cacheID": "5824d34fb0aedc639c2e8328dc952ad5",
     "id": null,
     "metadata": {},
     "name": "useCurrentProjectResourceGroupsQuery",
     "operationKind": "query",
-    "text": null
+    "text": "query useCurrentProjectResourceGroupsQuery(\n  $scope: ResourceGroupScope!\n  $filter: ScopedResourceGroupFilter!\n) {\n  scopedResourceGroups(scope: $scope, filter: $filter, orderBy: [{name: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
