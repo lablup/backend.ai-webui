@@ -24,13 +24,10 @@ export const availableProjectSorterValues = [
   ...availableProjectSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
-// The default namespace of the project; all of them when none is the default.
+// The default namespace of the project; none when no relation is the default.
 const defaultRegistries = <T extends { isDefault: boolean }>(
   items: ReadonlyArray<T> | undefined,
-): ReadonlyArray<T> => {
-  const defaults = _.filter(items, 'isDefault');
-  return _.isEmpty(defaults) ? (items ?? []) : defaults;
-};
+): ReadonlyArray<T> => _.filter(items, 'isDefault');
 
 const isEnableSorter = (key: string) => {
   return _.includes(availableProjectSorterKeys, key);
