@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<58ed7bbc247fb2fb821888d799483222>>
+ * @generated SignedSource<<2d807594f26abe3aa9466e4c72029a33>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -42,7 +42,7 @@ export type VFolderNodesV2Fragment$data = ReadonlyArray<{
   } | null | undefined;
   readonly updatedAt: string;
   readonly usageMode: VFolderUsageMode;
-  readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderNodesV2AutoMountCellFragment">;
+  readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "InviteFolderSettingModalFragment" | "SharedFolderPermissionInfoModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderNodesV2AutoMountCellFragment">;
   readonly " $fragmentType": "VFolderNodesV2Fragment";
 } | null | undefined>;
 export type VFolderNodesV2Fragment$key = ReadonlyArray<{
@@ -244,6 +244,16 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
+      "name": "SharedFolderPermissionInfoModalV2Fragment"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "InviteFolderSettingModalFragment"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
       "name": "DeleteForeverVFolderModalV2Fragment"
     }
   ],
@@ -252,6 +262,6 @@ return {
 };
 })();
 
-(node as any).hash = "e4dbc5c96e70ed08b13fce7fd309bdfb";
+(node as any).hash = "544247042529e1f8a11f90f068311a39";
 
 export default node;

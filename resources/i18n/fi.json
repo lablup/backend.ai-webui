@@ -370,7 +370,6 @@
     "NotAutoMounted": "Tätä kansiota ei liitetä automaattisesti.",
     "NotConfigured": "Ei määritetty",
     "PleaseEnterMountDestination": "Anna liitospolku.",
-    "ReadWriteDelete": "Luku, kirjoitus ja poisto",
     "RemoveAutoMount": "Poista automaattinen liitos",
     "RemoveAutoMountConfirm": "Lopetetaanko tämän kansion automaattinen liittäminen?",
     "ScopeProject": "Asetettu projektille",

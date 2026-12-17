@@ -13,10 +13,10 @@ import { InviteFolderSettingModalCancelShareMutation } from '../__generated__/In
 import { InviteFolderSettingModalCreateShareMutation } from '../__generated__/InviteFolderSettingModalCreateShareMutation.graphql';
 import { InviteFolderSettingModalExistingShareQuery } from '../__generated__/InviteFolderSettingModalExistingShareQuery.graphql';
 import { InviteFolderSettingModalFragment$key } from '../__generated__/InviteFolderSettingModalFragment.graphql';
+import { InviteFolderSettingModalPurgeMountPolicyMutation } from '../__generated__/InviteFolderSettingModalPurgeMountPolicyMutation.graphql';
 import { InviteFolderSettingModalQuery } from '../__generated__/InviteFolderSettingModalQuery.graphql';
 import { InviteFolderSettingModalRevokeShareMutation } from '../__generated__/InviteFolderSettingModalRevokeShareMutation.graphql';
-import { InviteFolderSettingModalSetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalSetMountPolicyMutation.graphql';
-import { InviteFolderSettingModalUnsetMountPolicyMutation } from '../__generated__/InviteFolderSettingModalUnsetMountPolicyMutation.graphql';
+import { InviteFolderSettingModalUpdateMountPolicyMutation } from '../__generated__/InviteFolderSettingModalUpdateMountPolicyMutation.graphql';
 import { App } from '../app-shim';
 import { localeCompare } from '../helper';
 import { useCurrentUserInfo } from '../hooks/backendai';
@@ -111,8 +111,8 @@ interface ShareNodeLike {
   recipientEntityId?: string | null;
   recipientEmail?: string | null;
   recipientEntity?:
-    | { __typename: 'UserV2'; basicInfo?: { email: string } | null }
-    | { __typename: 'ProjectV2'; basicInfo?: { name: string } | null }
+    | { __typename: 'User'; email?: string }
+    | { __typename: 'Project'; name?: string }
     | { __typename: string }
     | null;
 }
@@ -151,14 +151,14 @@ const toShareRows = (
         // unknown. A project the caller may not read is named from their
         // own project list, else by its id.
         const name = projectId
-          ? (entity?.__typename === 'ProjectV2' &&
-              'basicInfo' in entity &&
-              entity.basicInfo?.name) ||
+          ? (entity?.__typename === 'Project' &&
+              'name' in entity &&
+              entity.name) ||
             projectNameById[projectId] ||
             projectId
-          : (entity?.__typename === 'UserV2' &&
-              'basicInfo' in entity &&
-              entity.basicInfo?.email) ||
+          : (entity?.__typename === 'User' &&
+              'email' in entity &&
+              entity.email) ||
             share.recipientEmail ||
             unknownUserLabel;
         return {
@@ -187,14 +187,7 @@ const toShareRows = (
 };
 
 const toMountLevel = (permission?: string | null): MountLevel | null =>
-  permission === 'READ_ONLY' || permission === 'ro'
-    ? 'ro'
-    : permission === 'READ_WRITE' ||
-        permission === 'RW_DELETE' ||
-        permission === 'rw' ||
-        permission === 'wd'
-      ? 'rw'
-      : null;
+  permission === 'READ_ONLY' ? 'ro' : permission === 'READ_WRITE' ? 'rw' : null;
 
 const toMountPermission = (level: MountLevel) =>
   level === 'ro' ? 'READ_ONLY' : 'READ_WRITE';
@@ -232,17 +225,19 @@ const useMountLevelLabels = () => {
   return { options, labelOf };
 };
 
-const SetMountPolicyMutation = graphql`
-  mutation InviteFolderSettingModalSetMountPolicyMutation(
+const UpdateMountPolicyMutation = graphql`
+  mutation InviteFolderSettingModalUpdateMountPolicyMutation(
     $vfolderId: UUID!
-    $input: SetVFolderMountPolicyInput!
+    $userId: UUID!
+    $permission: VFolderMountPermission!
   ) {
-    setVFolderMountPolicy(vfolderId: $vfolderId, input: $input) {
-      policy {
-        id
-        userId
-        permission
-      }
+    updateVFolderMountPolicy(
+      vfolderId: $vfolderId
+      userId: $userId
+      input: { permission: $permission }
+    ) {
+      userId
+      permission
     }
   }
 `;
@@ -254,40 +249,36 @@ const ExistingShareQuery = graphql`
   query InviteFolderSettingModalExistingShareQuery(
     $vfolderId: UUID!
     $scope: EntityShareScope!
-    $filter: EntityShareFilter
+    $filter: ScopedEntityShareFilter
   ) {
-    entityShares(scope: $scope, filter: $filter, limit: 10) {
-      edges {
-        node {
-          id
-          entityId
-          recipientEntityType
-          recipientEntityId
-          recipientEmail
-          status
-          permissions
-          recipientEntity @catch(to: NULL) {
-            __typename
-            ... on UserV2 {
-              entityId
-              basicInfo {
-                email
-              }
-            }
-            ... on ProjectV2 {
-              basicInfo {
-                name
-              }
-            }
+    scopedEntityShares(scope: $scope, filter: $filter, limit: 10) {
+      items {
+        id
+        entityId
+        recipientEntityType
+        recipientEntityId
+        recipientEmail
+        status
+        permissions
+        recipientEntity @catch(to: NULL) {
+          __typename
+          ... on User {
+            entityId
+            email
+          }
+          ... on Project {
+            name
           }
         }
       }
     }
-    vfolderMountPolicies(vfolderId: $vfolderId) {
-      items {
-        id
-        userId
-        permission
+    vfolder(id: $vfolderId) {
+      id
+      mountPolicies(limit: 100) {
+        items {
+          userId
+          permission
+        }
       }
     }
   }
@@ -395,14 +386,12 @@ const CreateShareMutation = graphql`
     $input: CreateEntityShareInput!
   ) {
     createEntityShare(input: $input) {
-      share {
-        id
-        entityId
-        recipientEmail
-        status
-        # Selected so the listed row follows the restated cap at once.
-        permissions
-      }
+      id
+      entityId
+      recipientEmail
+      status
+      # Selected so the listed row follows the restated cap at once.
+      permissions
     }
   }
 `;
@@ -430,22 +419,23 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
       fragment InviteFolderSettingModalFragment on VFolder {
         id
         entityId
-        metadata {
-          name
-          usageMode
-        }
-        accessControl {
-          permission
-          ownershipType
-        }
-        ownership {
-          userId
-          projectId
+        name
+        usageMode
+        defaultMountPermission
+        projectId
+        # null where the caller may not read the owning project.
+        project {
+          type
+          creatorId
         }
       }
     `,
     vfolderFrgmt,
   );
+
+  // A folder is owned by a project; a user's own folders belong to the
+  // personal project, whose creator is the owner.
+  const isPersonal = vfolder?.project?.type === 'PERSONAL';
 
   return (
     <BAIModal
@@ -462,17 +452,14 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
       {baiModalProps.open && vfolder ? (
         <InviteFolderSettingModalBody
           vfolderId={vfolder.entityId}
-          folderName={vfolder.metadata?.name ?? ''}
+          folderName={vfolder.name}
           defaultMountLevel={
-            toMountLevel(vfolder.accessControl?.permission) ?? 'ro'
+            toMountLevel(vfolder.defaultMountPermission) ?? 'ro'
           }
           // Model project folders stay read-only (FR-1290).
-          restrictToReadOnly={
-            vfolder.metadata?.usageMode === 'MODEL' &&
-            vfolder.accessControl?.ownershipType === 'GROUP'
-          }
-          ownerUserId={vfolder.ownership?.userId ?? null}
-          ownerProjectId={vfolder.ownership?.projectId ?? null}
+          restrictToReadOnly={vfolder.usageMode === 'MODEL' && !isPersonal}
+          ownerUserId={isPersonal ? (vfolder.project?.creatorId ?? null) : null}
+          ownerProjectId={vfolder.projectId}
           onSharingStopped={() => setSharingStopped(true)}
         />
       ) : null}
@@ -547,9 +534,9 @@ const InviteFolderSettingModalBody: React.FC<{
   const [recipientError, setRecipientError] = useState<string | null>(null);
   const [isDefaultMountModalOpen, setIsDefaultMountModalOpen] = useState(false);
 
-  const setMountPolicy =
-    useMutationWithPromise<InviteFolderSettingModalSetMountPolicyMutation>(
-      SetMountPolicyMutation,
+  const updateMountPolicy =
+    useMutationWithPromise<InviteFolderSettingModalUpdateMountPolicyMutation>(
+      UpdateMountPolicyMutation,
     );
   const createShare =
     useMutationWithPromise<InviteFolderSettingModalCreateShareMutation>(
@@ -589,7 +576,7 @@ const InviteFolderSettingModalBody: React.FC<{
           {
             vfolderId,
             scope: {
-              target: [
+              targets: [
                 { entityType: VFOLDER_ENTITY_TYPE, entityId: vfolderId },
               ],
             },
@@ -605,8 +592,8 @@ const InviteFolderSettingModalBody: React.FC<{
           { fetchPolicy: 'network-only' },
         ).toPromise();
       const existingRows = toShareRows(
-        _.map(existing?.entityShares?.edges, 'node'),
-        existing?.vfolderMountPolicies?.items,
+        existing?.scopedEntityShares?.items ?? [],
+        existing?.vfolder?.mountPolicies?.items,
         defaultMountLevel,
         t('data.invitation.UnknownUser'),
         projectNameById,
@@ -647,12 +634,10 @@ const InviteFolderSettingModalBody: React.FC<{
       });
       if (inviteTarget.kind === 'user') {
         try {
-          await setMountPolicy({
+          await updateMountPolicy({
             vfolderId,
-            input: {
-              userId: inviteTarget.userId,
-              permission: toMountPermission(mountLevel),
-            },
+            userId: inviteTarget.userId,
+            permission: toMountPermission(mountLevel),
           });
         } catch {
           // The share exists at the folder default now; show it and say so.
@@ -765,11 +750,7 @@ const InviteFolderSettingModalBody: React.FC<{
                     }}
                   >
                     <BAIScopedUserSelect
-                      scope={{
-                        project: _.map(memberProjectIds, (value) => ({
-                          value,
-                        })),
-                      }}
+                      scope={{ projectIds: memberProjectIds }}
                       allowCustomSelect
                       allowClear
                       filter={
@@ -998,51 +979,47 @@ const SharedUserTable: React.FC<{
   const deferredFetchKey = useDeferredValue(fetchKey);
   const isRefetching = deferredFetchKey !== fetchKey;
 
-  const { entityShares, vfolderMountPolicies } =
+  const { scopedEntityShares, vfolder } =
     useLazyLoadQuery<InviteFolderSettingModalQuery>(
       graphql`
         query InviteFolderSettingModalQuery(
           $vfolderId: UUID!
           $scope: EntityShareScope!
         ) {
-          entityShares(
+          scopedEntityShares(
             scope: $scope
             filter: { status: { in: [PENDING, ACCEPTED] } }
             limit: 100
           ) {
-            edges {
-              node {
-                id
-                entityId
-                recipientEntityType
-                recipientEntityId
-                recipientEmail
-                status
-                permissions
-                # The person or project the offer goes to, when the caller may
-                # read it; an address resolves to the user holding it.
-                recipientEntity @catch(to: NULL) {
-                  __typename
-                  ... on UserV2 {
-                    entityId
-                    basicInfo {
-                      email
-                    }
-                  }
-                  ... on ProjectV2 {
-                    basicInfo {
-                      name
-                    }
-                  }
+            items {
+              id
+              entityId
+              recipientEntityType
+              recipientEntityId
+              recipientEmail
+              status
+              permissions
+              # The person or project the offer goes to, when the caller may
+              # read it; an address resolves to the user holding it.
+              recipientEntity @catch(to: NULL) {
+                __typename
+                ... on User {
+                  entityId
+                  email
+                }
+                ... on Project {
+                  name
                 }
               }
             }
           }
-          vfolderMountPolicies(vfolderId: $vfolderId) {
-            items {
-              id
-              userId
-              permission
+          vfolder(id: $vfolderId) {
+            id
+            mountPolicies(limit: 100) {
+              items {
+                userId
+                permission
+              }
             }
           }
         }
@@ -1050,7 +1027,7 @@ const SharedUserTable: React.FC<{
       {
         vfolderId,
         scope: {
-          target: [{ entityType: VFOLDER_ENTITY_TYPE, entityId: vfolderId }],
+          targets: [{ entityType: VFOLDER_ENTITY_TYPE, entityId: vfolderId }],
         },
       },
       {
@@ -1062,34 +1039,34 @@ const SharedUserTable: React.FC<{
       },
     );
 
-  const policyByUserId = _.keyBy(vfolderMountPolicies?.items, 'userId');
+  const mountPolicies = vfolder?.mountPolicies?.items;
+  const policyByUserId = _.keyBy(mountPolicies, 'userId');
   const rows = toShareRows(
-    _.map(entityShares?.edges, 'node'),
-    vfolderMountPolicies?.items,
+    scopedEntityShares?.items ?? [],
+    mountPolicies,
     defaultMountLevel,
     t('data.invitation.UnknownUser'),
     projectNameById,
   );
 
-  const setMountPolicy =
-    useMutationWithPromise<InviteFolderSettingModalSetMountPolicyMutation>(
-      SetMountPolicyMutation,
+  const updateMountPolicy =
+    useMutationWithPromise<InviteFolderSettingModalUpdateMountPolicyMutation>(
+      UpdateMountPolicyMutation,
     );
   const createShare =
     useMutationWithPromise<InviteFolderSettingModalCreateShareMutation>(
       CreateShareMutation,
     );
-  const unsetMountPolicy =
-    useMutationWithPromise<InviteFolderSettingModalUnsetMountPolicyMutation>(
+  const purgeMountPolicy =
+    useMutationWithPromise<InviteFolderSettingModalPurgeMountPolicyMutation>(
       graphql`
-        mutation InviteFolderSettingModalUnsetMountPolicyMutation(
+        mutation InviteFolderSettingModalPurgeMountPolicyMutation(
           $vfolderId: UUID!
-          $input: UnsetVFolderMountPolicyInput!
+          $userId: UUID!
         ) {
-          unsetVFolderMountPolicy(vfolderId: $vfolderId, input: $input) {
+          purgeVFolderMountPolicy(vfolderId: $vfolderId, userId: $userId) {
             vfolderId
             userId
-            removed
           }
         }
       `,
@@ -1098,10 +1075,8 @@ const SharedUserTable: React.FC<{
     useMutationWithPromise<InviteFolderSettingModalRevokeShareMutation>(graphql`
       mutation InviteFolderSettingModalRevokeShareMutation($id: UUID!) {
         revokeEntityShare(id: $id) {
-          share {
-            id
-            status
-          }
+          id
+          status
         }
       }
     `);
@@ -1109,10 +1084,8 @@ const SharedUserTable: React.FC<{
     useMutationWithPromise<InviteFolderSettingModalCancelShareMutation>(graphql`
       mutation InviteFolderSettingModalCancelShareMutation($id: UUID!) {
         cancelEntityShare(id: $id) {
-          share {
-            id
-            status
-          }
+          id
+          status
         }
       }
     `);
@@ -1152,9 +1125,10 @@ const SharedUserTable: React.FC<{
   const handleChangeMountLevel = async (row: ShareRow, level: MountLevel) => {
     if (!row.userId) return;
     try {
-      await setMountPolicy({
+      await updateMountPolicy({
         vfolderId,
-        input: { userId: row.userId, permission: toMountPermission(level) },
+        userId: row.userId,
+        permission: toMountPermission(level),
       });
       message.success(t('data.permission.PermissionModified'));
       updateFetchKey();
@@ -1168,7 +1142,7 @@ const SharedUserTable: React.FC<{
       await revokeShare({ id: row.shareId });
       onSharingStopped();
       if (row.userId && policyByUserId[row.userId]) {
-        await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
+        await purgeMountPolicy({ vfolderId, userId: row.userId });
       }
       message.success(t('data.invitation.SharingStopped'));
       updateFetchKey();
@@ -1183,7 +1157,7 @@ const SharedUserTable: React.FC<{
       // The invite wrote the policy row; left behind it would outrank the
       // folder default the next time this user is shared the folder.
       if (row.userId && policyByUserId[row.userId]) {
-        await unsetMountPolicy({ vfolderId, input: { userId: row.userId } });
+        await purgeMountPolicy({ vfolderId, userId: row.userId });
       }
       message.success(t('data.invitation.InvitationCanceled'));
       updateFetchKey();

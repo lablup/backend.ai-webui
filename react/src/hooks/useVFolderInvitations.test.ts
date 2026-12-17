@@ -14,8 +14,8 @@ const share = (overrides: Partial<RecipientShare>): RecipientShare => ({
   targetEntityType: 'vfolder',
   targetEntityId: 'vf-1',
   createdAt: '2026-10-19T00:00:00Z',
-  sharer: { basicInfo: { email: 'admin@example.com' } },
-  targetEntity: { __typename: 'VFolder', metadata: { name: 'data' } },
+  sharer: { email: 'admin@example.com' },
+  targetEntity: { __typename: 'VFolder', name: 'data' },
   ...overrides,
 });
 
@@ -59,7 +59,7 @@ describe('toInvitationItems (#10329)', () => {
     const items = toInvitationItems([
       share({
         entityId: 'own',
-        sharer: { basicInfo: { email: 'me@example.com' } },
+        sharer: { email: 'me@example.com' },
       }),
       share({ entityId: 'theirs' }),
     ]);

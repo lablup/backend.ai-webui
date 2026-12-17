@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c722fb437cbfcbfdde291d3391bda063>>
+ * @generated SignedSource<<380b722e5404a1dc2b8e1327aa06747b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,24 +9,21 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type UpdateVFolderV2Input = {
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
+export type UpdateVFolderInput = {
   cloneable?: boolean | null | undefined;
+  defaultMountPermission?: VFolderMountPermission | null | undefined;
   name?: string | null | undefined;
-  permission?: VFolderMountPermission | null | undefined;
 };
 export type FolderDefaultMountPermissionModalUpdateMutation$variables = {
-  input: UpdateVFolderV2Input;
+  input: UpdateVFolderInput;
   vfolderId: string;
 };
 export type FolderDefaultMountPermissionModalUpdateMutation$data = {
-  readonly updateVfolderV2: {
-    readonly vfolder: {
-      readonly accessControl: {
-        readonly permission: VFolderMountPermission;
-      };
-      readonly id: string;
-    };
+  readonly updateVFolder: {
+    readonly defaultMountPermission: VFolderMountPermission;
+    readonly id: string;
+    readonly mountPermission: VFolderMountPermission;
   };
 };
 export type FolderDefaultMountPermissionModalUpdateMutation = {
@@ -51,54 +48,39 @@ v2 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
+        "name": "id",
+        "variableName": "vfolderId"
       },
       {
         "kind": "Variable",
-        "name": "vfolderId",
-        "variableName": "vfolderId"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "UpdateVFolderV2Payload",
+    "concreteType": "VFolder",
     "kind": "LinkedField",
-    "name": "updateVfolderV2",
+    "name": "updateVFolder",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "VFolder",
-        "kind": "LinkedField",
-        "name": "vfolder",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "VFolderAccessControlInfo",
-            "kind": "LinkedField",
-            "name": "accessControl",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "permission",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "defaultMountPermission",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "mountPermission",
         "storageKey": null
       }
     ],
@@ -129,16 +111,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "4a490ae896f1faba144e165eebd5a88c",
+    "cacheID": "4dd809a4abae65574ccbc89f274092d8",
     "id": null,
     "metadata": {},
     "name": "FolderDefaultMountPermissionModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation FolderDefaultMountPermissionModalUpdateMutation(\n  $vfolderId: UUID!\n  $input: UpdateVFolderV2Input!\n) {\n  updateVfolderV2(vfolderId: $vfolderId, input: $input) {\n    vfolder {\n      id\n      accessControl {\n        permission\n      }\n    }\n  }\n}\n"
+    "text": "mutation FolderDefaultMountPermissionModalUpdateMutation(\n  $vfolderId: UUID!\n  $input: UpdateVFolderInput!\n) {\n  updateVFolder(id: $vfolderId, input: $input) {\n    id\n    defaultMountPermission\n    mountPermission\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "64885613b007fcdcc8511544a9e4db67";
+(node as any).hash = "d356c6861bec985745ec334095251155";
 
 export default node;

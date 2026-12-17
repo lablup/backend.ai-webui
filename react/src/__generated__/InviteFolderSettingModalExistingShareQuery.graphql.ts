@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7eef4f79d811f2a6ec0c30b2b802b8f4>>
+ * @generated SignedSource<<be555adb9a4c99229aa78a591b73e7c9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,30 +11,33 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type EntityShareStatus = "ACCEPTED" | "CANCELED" | "PENDING" | "REJECTED" | "REVOKED" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type EntityShareScope = {
-  recipient?: ReadonlyArray<UUIDScope> | null | undefined;
-  recipientProject?: ReadonlyArray<UUIDScope> | null | undefined;
-  sharer?: ReadonlyArray<UUIDScope> | null | undefined;
-  target?: ReadonlyArray<EntityShareTargetScope> | null | undefined;
+  recipientProjectIds?: ReadonlyArray<string> | null | undefined;
+  recipientUserIds?: ReadonlyArray<string> | null | undefined;
+  sharerUserIds?: ReadonlyArray<string> | null | undefined;
+  targets?: ReadonlyArray<EntityShareTargetInput> | null | undefined;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type EntityShareTargetScope = {
+export type EntityShareTargetInput = {
   entityId: string;
   entityType: string;
 };
-export type EntityShareFilter = {
+export type ScopedEntityShareFilter = {
+  AND?: ReadonlyArray<ScopedEntityShareFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedEntityShareFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedEntityShareFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  expiresAt?: DateTimeFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   recipientEmail?: StringFilter | null | undefined;
   recipientEntityId?: UUIDFilter | null | undefined;
-  status?: EntityShareStatusFilter | null | undefined;
+  recipientEntityType?: StringFilter | null | undefined;
+  sharerUserId?: UUIDFilter | null | undefined;
+  status?: EntityShareStatusEnumFilter | null | undefined;
   targetEntityId?: UUIDFilter | null | undefined;
-};
-export type EntityShareStatusFilter = {
-  equals?: EntityShareStatus | null | undefined;
-  in?: ReadonlyArray<EntityShareStatus> | null | undefined;
+  targetEntityType?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -64,47 +67,70 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
+export type EntityShareStatusEnumFilter = {
+  equals?: EntityShareStatus | null | undefined;
+  in?: ReadonlyArray<EntityShareStatus> | null | undefined;
+  notEquals?: EntityShareStatus | null | undefined;
+  notIn?: ReadonlyArray<EntityShareStatus> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
 export type InviteFolderSettingModalExistingShareQuery$variables = {
-  filter?: EntityShareFilter | null | undefined;
+  filter?: ScopedEntityShareFilter | null | undefined;
   scope: EntityShareScope;
   vfolderId: string;
 };
 export type InviteFolderSettingModalExistingShareQuery$data = {
-  readonly entityShares: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly permissions: ReadonlyArray<PermissionBit>;
-        readonly recipientEmail: string | null | undefined;
-        readonly recipientEntity: {
-          readonly __typename: "ProjectV2";
-          readonly basicInfo: {
-            readonly name: string;
-          };
-        } | {
-          readonly __typename: "UserV2";
-          readonly basicInfo: {
-            readonly email: string;
-          };
-          readonly entityId: string;
-        } | {
-          // This will never be '%other', but we need some
-          // value in case none of the concrete values match.
-          readonly __typename: "%other";
-        } | null | undefined;
-        readonly recipientEntityId: string | null | undefined;
-        readonly recipientEntityType: string | null | undefined;
-        readonly status: EntityShareStatus;
-      };
-    }>;
-  } | null | undefined;
-  readonly vfolderMountPolicies: {
+  readonly scopedEntityShares: {
     readonly items: ReadonlyArray<{
+      readonly entityId: string;
       readonly id: string;
-      readonly permission: VFolderMountPermission;
-      readonly userId: string;
+      readonly permissions: ReadonlyArray<PermissionBit>;
+      readonly recipientEmail: string | null | undefined;
+      readonly recipientEntity: {
+        readonly __typename: "Project";
+        readonly name: string;
+      } | {
+        readonly __typename: "User";
+        readonly email: string;
+        readonly entityId: string;
+      } | {
+        // This will never be '%other', but we need some
+        // value in case none of the concrete values match.
+        readonly __typename: "%other";
+      } | null | undefined;
+      readonly recipientEntityId: string | null | undefined;
+      readonly recipientEntityType: string | null | undefined;
+      readonly status: EntityShareStatus;
     }>;
+  };
+  readonly vfolder: {
+    readonly id: string;
+    readonly mountPolicies: {
+      readonly items: ReadonlyArray<{
+        readonly permission: VFolderMountPermission;
+        readonly userId: string;
+      }>;
+    };
   } | null | undefined;
 };
 export type InviteFolderSettingModalExistingShareQuery = {
@@ -208,23 +234,12 @@ v12 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
-      "kind": "LinkedField",
-      "name": "basicInfo",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "email",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "email",
       "storageKey": null
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 },
 v13 = {
@@ -233,23 +248,12 @@ v13 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ProjectBasicInfo",
-      "kind": "LinkedField",
-      "name": "basicInfo",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     }
   ],
-  "type": "ProjectV2",
+  "type": "Project",
   "abstractKey": null
 },
 v14 = {
@@ -257,47 +261,61 @@ v14 = {
   "args": [
     {
       "kind": "Variable",
-      "name": "vfolderId",
+      "name": "id",
       "variableName": "vfolderId"
     }
   ],
-  "concreteType": "VFolderMountPoliciesPayload",
+  "concreteType": "VFolder",
   "kind": "LinkedField",
-  "name": "vfolderMountPolicies",
+  "name": "vfolder",
   "plural": false,
   "selections": [
+    (v4/*: any*/),
     {
       "alias": null,
-      "args": null,
-      "concreteType": "VFolderMountPolicy",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 100
+        }
+      ],
+      "concreteType": "VFolderMountPolicyPage",
       "kind": "LinkedField",
-      "name": "items",
-      "plural": true,
+      "name": "mountPolicies",
+      "plural": false,
       "selections": [
-        (v4/*: any*/),
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "userId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "permission",
+          "concreteType": "VFolderMountPolicy",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "userId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "permission",
+              "storageKey": null
+            }
+          ],
           "storageKey": null
         }
       ],
-      "storageKey": null
+      "storageKey": "mountPolicies(limit:100)"
     }
   ],
   "storageKey": null
-},
-v15 = [
-  (v4/*: any*/)
-];
+};
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -312,54 +330,43 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
-        "name": "entityShares",
+        "name": "scopedEntityShares",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
               {
-                "alias": null,
-                "args": null,
-                "concreteType": "EntityShare",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v4/*: any*/),
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  {
-                    "kind": "CatchField",
-                    "field": {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": null,
-                      "kind": "LinkedField",
-                      "name": "recipientEntity",
-                      "plural": false,
-                      "selections": [
-                        (v11/*: any*/),
-                        (v12/*: any*/),
-                        (v13/*: any*/)
-                      ],
-                      "storageKey": null
-                    },
-                    "to": "NULL"
-                  }
-                ],
-                "storageKey": null
+                "kind": "CatchField",
+                "field": {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": null,
+                  "kind": "LinkedField",
+                  "name": "recipientEntity",
+                  "plural": false,
+                  "selections": [
+                    (v11/*: any*/),
+                    (v12/*: any*/),
+                    (v13/*: any*/)
+                  ],
+                  "storageKey": null
+                },
+                "to": "NULL"
               }
             ],
             "storageKey": null
@@ -385,60 +392,38 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
-        "name": "entityShares",
+        "name": "scopedEntityShares",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "EntityShare",
+                "concreteType": null,
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "recipientEntity",
                 "plural": false,
                 "selections": [
-                  (v4/*: any*/),
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": null,
-                    "kind": "LinkedField",
-                    "name": "recipientEntity",
-                    "plural": false,
-                    "selections": [
-                      (v11/*: any*/),
-                      (v12/*: any*/),
-                      (v13/*: any*/),
-                      {
-                        "kind": "InlineFragment",
-                        "selections": (v15/*: any*/),
-                        "type": "Node",
-                        "abstractKey": "__isNode"
-                      },
-                      {
-                        "kind": "InlineFragment",
-                        "selections": (v15/*: any*/),
-                        "type": "ArtifactRegistry",
-                        "abstractKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
+                  (v11/*: any*/),
+                  (v12/*: any*/),
+                  (v13/*: any*/),
+                  (v4/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -452,16 +437,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "531c966efd5a4bea919c3f992f5e8eab",
+    "cacheID": "f5f888e6096590c5e9fe6bd391bc42ec",
     "id": null,
     "metadata": {},
     "name": "InviteFolderSettingModalExistingShareQuery",
     "operationKind": "query",
-    "text": "query InviteFolderSettingModalExistingShareQuery(\n  $vfolderId: UUID!\n  $scope: EntityShareScope!\n  $filter: EntityShareFilter\n) {\n  entityShares(scope: $scope, filter: $filter, limit: 10) {\n    edges {\n      node {\n        id\n        entityId\n        recipientEntityType\n        recipientEntityId\n        recipientEmail\n        status\n        permissions\n        recipientEntity {\n          __typename\n          ... on UserV2 {\n            entityId\n            basicInfo {\n              email\n            }\n          }\n          ... on ProjectV2 {\n            basicInfo {\n              name\n            }\n          }\n          ... on Node {\n            __isNode: __typename\n            id\n          }\n          ... on ArtifactRegistry {\n            id\n          }\n        }\n      }\n    }\n  }\n  vfolderMountPolicies(vfolderId: $vfolderId) {\n    items {\n      id\n      userId\n      permission\n    }\n  }\n}\n"
+    "text": "query InviteFolderSettingModalExistingShareQuery(\n  $vfolderId: UUID!\n  $scope: EntityShareScope!\n  $filter: ScopedEntityShareFilter\n) {\n  scopedEntityShares(scope: $scope, filter: $filter, limit: 10) {\n    items {\n      id\n      entityId\n      recipientEntityType\n      recipientEntityId\n      recipientEmail\n      status\n      permissions\n      recipientEntity {\n        __typename\n        ... on User {\n          entityId\n          email\n        }\n        ... on Project {\n          name\n        }\n        id\n      }\n    }\n  }\n  vfolder(id: $vfolderId) {\n    id\n    mountPolicies(limit: 100) {\n      items {\n        userId\n        permission\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "35f5844d11b2b382ff60fcb4e0d8a733";
+(node as any).hash = "582c14f7d7dd4b3ab2f92cbc76df3e6b";
 
 export default node;

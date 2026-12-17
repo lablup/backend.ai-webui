@@ -57,15 +57,12 @@ const FolderDefaultMountPermissionModal: React.FC<
       graphql`
         mutation FolderDefaultMountPermissionModalUpdateMutation(
           $vfolderId: UUID!
-          $input: UpdateVFolderV2Input!
+          $input: UpdateVFolderInput!
         ) {
-          updateVfolderV2(vfolderId: $vfolderId, input: $input) {
-            vfolder {
-              id
-              accessControl {
-                permission
-              }
-            }
+          updateVFolder(id: $vfolderId, input: $input) {
+            id
+            defaultMountPermission
+            mountPermission
           }
         }
       `,
@@ -85,7 +82,9 @@ const FolderDefaultMountPermissionModal: React.FC<
     try {
       await updateFolder({
         vfolderId,
-        input: { permission: value === 'rw' ? 'READ_WRITE' : 'READ_ONLY' },
+        input: {
+          defaultMountPermission: value === 'rw' ? 'READ_WRITE' : 'READ_ONLY',
+        },
       });
       message.success(t('data.permission.PermissionModified'));
       document.dispatchEvent(new CustomEvent('backend-ai-folder-updated'));

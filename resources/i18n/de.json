@@ -370,7 +370,6 @@
     "NotAutoMounted": "Dieser Ordner wird nicht automatisch eingehängt.",
     "NotConfigured": "Nicht konfiguriert",
     "PleaseEnterMountDestination": "Geben Sie den Mount-Pfad ein.",
-    "ReadWriteDelete": "Lesen, Schreiben & Löschen",
     "RemoveAutoMount": "Auto-Mount entfernen",
     "RemoveAutoMountConfirm": "Auto-Mount dieses Ordners beenden?",
     "ScopeProject": "Im Projekt festgelegt",

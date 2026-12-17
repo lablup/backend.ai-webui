@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f9365a967df7f5e68483bef061e1986d>>
+ * @generated SignedSource<<5597d558fefbaef8eeb8e563ee0ac5a1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,9 @@ export type SharedFolderPermissionInfoModalV2LeaveMutation$variables = {
 };
 export type SharedFolderPermissionInfoModalV2LeaveMutation$data = {
   readonly leaveEntityShare: {
-    readonly share: {
-      readonly id: string;
-      readonly status: EntityShareStatus;
-    };
-  } | null | undefined;
+    readonly id: string;
+    readonly status: EntityShareStatus;
+  };
 };
 export type SharedFolderPermissionInfoModalV2LeaveMutation = {
   response: SharedFolderPermissionInfoModalV2LeaveMutation$data;
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "EntitySharePayload",
+    "concreteType": "EntityShare",
     "kind": "LinkedField",
     "name": "leaveEntityShare",
     "plural": false,
@@ -52,26 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "EntityShare",
-        "kind": "LinkedField",
-        "name": "share",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "status",
         "storageKey": null
       }
     ],
@@ -96,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "dc9e7d693d58554f67977f9ce7d4b0cf",
+    "cacheID": "0161e07b9535bd6ddcc61c343171b458",
     "id": null,
     "metadata": {},
     "name": "SharedFolderPermissionInfoModalV2LeaveMutation",
     "operationKind": "mutation",
-    "text": "mutation SharedFolderPermissionInfoModalV2LeaveMutation(\n  $id: UUID!\n) {\n  leaveEntityShare(id: $id) {\n    share {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation SharedFolderPermissionInfoModalV2LeaveMutation(\n  $id: UUID!\n) {\n  leaveEntityShare(id: $id) {\n    id\n    status\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "77407a34e7d05ee7e98a82314f65d52b";
+(node as any).hash = "3da2213220ff33a27f1cc413696e02c9";
 
 export default node;

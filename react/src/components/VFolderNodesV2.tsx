@@ -6,8 +6,6 @@
  (`BAITable`, Astryx engine). Cells and satellites are Astryx:
  `BAINameActionCell`, `Badge`, `Text`, `BAIText copyable`.
 */
-import type { InviteFolderSettingModalFragment$key } from '../__generated__/InviteFolderSettingModalFragment.graphql';
-import type { SharedFolderPermissionInfoModalV2Fragment$key } from '../__generated__/SharedFolderPermissionInfoModalV2Fragment.graphql';
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import type { VFolderNodesV2AutoMountCellFragment$key } from '../__generated__/VFolderNodesV2AutoMountCellFragment.graphql';
 import { VFolderNodesV2DeleteMutation } from '../__generated__/VFolderNodesV2DeleteMutation.graphql';
@@ -437,8 +435,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         }
         ...VFolderNodesV2AutoMountCellFragment
         ...VFolderNodeIdenticonV2Fragment
-        # TODO(v2-folder-share): spread SharedFolderPermissionInfoModalV2Fragment
-        # and InviteFolderSettingModalFragment once the share modals move to v2.
+        ...SharedFolderPermissionInfoModalV2Fragment
+        ...InviteFolderSettingModalFragment
         # TODO(v2-notification): spread BAINodeNotificationItemFragment once the
         # notification item reads the v2 types.
         ...DeleteForeverVFolderModalV2Fragment
@@ -765,20 +763,12 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             if (sharingStopped) onRemoveRow?.(inviteVFolder?.id);
             setInviteVFolder(null);
           }}
-          // TODO(v2-folder-share): drop the cast once the row fragment spreads
-          // InviteFolderSettingModalFragment.
-          vfolderFrgmt={
-            inviteVFolder as unknown as InviteFolderSettingModalFragment$key | null
-          }
+          vfolderFrgmt={inviteVFolder}
           open={!!inviteVFolder}
         />
       </BAIUnmountAfterClose>
       <SharedFolderPermissionInfoModalV2
-        // TODO(v2-folder-share): drop the cast once the row fragment spreads
-        // SharedFolderPermissionInfoModalV2Fragment.
-        vfolderFrgmt={
-          currentSharedVFolder as unknown as SharedFolderPermissionInfoModalV2Fragment$key | null
-        }
+        vfolderFrgmt={currentSharedVFolder}
         project={project}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {

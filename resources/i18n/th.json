@@ -370,7 +370,6 @@
     "NotAutoMounted": "โฟลเดอร์นี้ไม่ได้เมานต์อัตโนมัติ",
     "NotConfigured": "ยังไม่ได้ตั้งค่า",
     "PleaseEnterMountDestination": "กรอกพาธที่เมานต์",
-    "ReadWriteDelete": "อ่าน เขียน และลบ",
     "RemoveAutoMount": "ลบการเมานต์อัตโนมัติ",
     "RemoveAutoMountConfirm": "หยุดเมานต์โฟลเดอร์นี้อัตโนมัติหรือไม่?",
     "ScopeProject": "ตั้งค่าที่โปรเจกต์",

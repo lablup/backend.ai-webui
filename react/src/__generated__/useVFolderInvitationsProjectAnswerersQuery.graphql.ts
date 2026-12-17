@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f0da4a56c0707a7b9a7894b2d366fbd3>>
+ * @generated SignedSource<<d64b052311159a1878142b6a4aa7a86f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,21 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type PermissionTarget = {
+export type HeldPermissionQueryInput = {
   entityType: string;
   scopeId: string;
   scopeType: string;
 };
 export type useVFolderInvitationsProjectAnswerersQuery$variables = {
-  targets: ReadonlyArray<PermissionTarget>;
+  items: ReadonlyArray<HeldPermissionQueryInput>;
 };
 export type useVFolderInvitationsProjectAnswerersQuery$data = {
-  readonly myAtomicBulkScopePermissions: {
+  readonly myHeldPermissions: {
     readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
       readonly scopeId: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type useVFolderInvitationsProjectAnswerersQuery = {
   response: useVFolderInvitationsProjectAnswerersQuery$data;
@@ -36,7 +36,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "targets"
+    "name": "items"
   }
 ],
 v1 = [
@@ -47,23 +47,23 @@ v1 = [
         "fields": [
           {
             "kind": "Variable",
-            "name": "targets",
-            "variableName": "targets"
+            "name": "items",
+            "variableName": "items"
           }
         ],
         "kind": "ObjectValue",
         "name": "input"
       }
     ],
-    "concreteType": "MyAtomicBulkScopePermissionsPayload",
+    "concreteType": "MyHeldPermissionsPayload",
     "kind": "LinkedField",
-    "name": "myAtomicBulkScopePermissions",
+    "name": "myHeldPermissions",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ScopeEntityPermission",
+        "concreteType": "HeldPermission",
         "kind": "LinkedField",
         "name": "items",
         "plural": true,
@@ -107,16 +107,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f5d34b46fb6351ffa0444b8f7e41694b",
+    "cacheID": "6b5cfe5c70e7ae61ebabdddbbf037191",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsProjectAnswerersQuery",
     "operationKind": "query",
-    "text": "query useVFolderInvitationsProjectAnswerersQuery(\n  $targets: [PermissionTarget!]!\n) {\n  myAtomicBulkScopePermissions(input: {targets: $targets}) {\n    items {\n      scopeId\n      permissions\n    }\n  }\n}\n"
+    "text": "query useVFolderInvitationsProjectAnswerersQuery(\n  $items: [HeldPermissionQueryInput!]!\n) {\n  myHeldPermissions(input: {items: $items}) {\n    items {\n      scopeId\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0fbd5a4bc7e5a1f95a1d690bc9e8d8a4";
+(node as any).hash = "f5e64f20db5b85bc87b06feb7e2c8d71";
 
 export default node;

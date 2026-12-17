@@ -48,81 +48,67 @@ const VFolderAutoMountMetadataSection: React.FC<
   const [isModalOpen, setIsModalOpen] = useState(false);
   const baiClient = useSuspendedBackendaiClient();
 
-  // `project` is caught in this fragment, not at the explorer's node: a share
-  // recipient reads the folder but not its project (#10647).
+  // `project` is read in this fragment, not at the explorer's node: a share
+  // recipient reads the folder but not its project (#10647), and it is null then.
   const vfolder = useFragment(
     graphql`
       fragment VFolderAutoMountMetadataSectionFragment on VFolder {
         entityId
-        metadata {
-          name
-        }
-        accessControl {
-          ownershipType
-        }
-        ownership {
-          userId
-          projectId
+        name
+        projectId
+        project {
+          type
           creatorId
-          creatorEmail
-          project @catch(to: NULL) {
-            basicInfo {
-              type
-            }
+          creator {
+            email
           }
         }
-        vfolderAutoMounts(limit: 1) {
-          edges {
-            node {
-              entityId
-              scopeType
-              scopeId
-              mountDestination
-              subpath
-              mountPermission
-              ...VFolderAutoMountSettingModalFragment
-            }
+        autoMounts(limit: 1) {
+          items {
+            entityId
+            projectId
+            userId
+            mountDestination
+            subpath
+            mountPermission
+            ...VFolderAutoMountSettingModalFragment
           }
         }
       }
     `,
     vfolderFrgmt,
   );
-  const autoMount = vfolder.vfolderAutoMounts?.edges[0]?.node ?? null;
+  const autoMount = vfolder.autoMounts?.items[0] ?? null;
 
   // ADR 0044: a personal project's folder auto-mounts for its user, any other
   // project folder for its project; null when the project cannot be read.
-  const { userId, projectId, creatorId, project } = vfolder.ownership ?? {};
+  const { project } = vfolder;
   const addScope = ((): AutoMountScope | null => {
-    if (vfolder.accessControl?.ownershipType === 'USER') {
-      return userId ? { scopeType: 'USER', scopeId: userId } : null;
+    if (!project) return null;
+    if (project.type !== 'PERSONAL') {
+      return { scopeType: 'PROJECT', scopeId: vfolder.projectId };
     }
-    if (!projectId || !project) return null;
-    if (project.basicInfo.type !== 'PERSONAL') {
-      return { scopeType: 'PROJECT', scopeId: projectId };
-    }
-    return creatorId ? { scopeType: 'USER', scopeId: creatorId } : null;
+    return project.creatorId
+      ? { scopeType: 'USER', scopeId: project.creatorId }
+      : null;
   })();
   const scope: AutoMountScope | null = autoMount
-    ? {
-        scopeType: autoMount.scopeType as VFolderAutoMountScopeType,
-        scopeId: autoMount.scopeId,
-      }
+    ? autoMount.userId
+      ? { scopeType: 'USER', scopeId: autoMount.userId }
+      : autoMount.projectId
+        ? { scopeType: 'PROJECT', scopeId: autoMount.projectId }
+        : addScope
     : addScope;
 
   const deleteAutoMount =
     useMutationWithPromise<VFolderAutoMountMetadataSectionDeleteMutation>(
       graphql`
-        mutation VFolderAutoMountMetadataSectionDeleteMutation(
-          $input: DeleteVFolderAutoMountInput!
-        ) {
-          deleteVfolderAutoMount(input: $input) {
-            vfolderAutoMount {
+        mutation VFolderAutoMountMetadataSectionDeleteMutation($id: UUID!) {
+          deleteVFolderAutoMount(id: $id) {
+            id
+            vfolder {
               id
-              vfolder {
-                id
-                ...VFolderNodesV2AutoMountCellFragment
-              }
+              ...VFolderNodesV2AutoMountCellFragment
             }
           }
         }
@@ -132,7 +118,7 @@ const VFolderAutoMountMetadataSection: React.FC<
   const handleDelete = async () => {
     if (!autoMount) return;
     try {
-      await deleteAutoMount({ input: { id: autoMount.entityId } });
+      await deleteAutoMount({ id: autoMount.entityId });
       message.success(t('autoMount.AutoMountRemoved'));
     } catch (error) {
       message.error(getErrorMessage(error));
@@ -220,9 +206,7 @@ const VFolderAutoMountMetadataSection: React.FC<
           <BAIMetadataListItem label={t('autoMount.MountPermission')}>
             {autoMount.mountPermission === 'READ_ONLY'
               ? t('data.ReadOnly')
-              : autoMount.mountPermission === 'READ_WRITE'
-                ? t('data.ReadWrite')
-                : t('autoMount.ReadWriteDelete')}
+              : t('data.ReadWrite')}
           </BAIMetadataListItem>
         </BAIMetadataList>
       ) : (
@@ -236,12 +220,12 @@ const VFolderAutoMountMetadataSection: React.FC<
           scopeId={scope.scopeId}
           vfolder={{
             id: vfolder.entityId,
-            name: vfolder.metadata?.name ?? '',
+            name: vfolder.name,
           }}
           vfolderAutoMountFrgmt={autoMount}
           otherUserEmail={
             scope.scopeType === 'USER' && scope.scopeId !== baiClient.user_uuid
-              ? (vfolder.ownership?.creatorEmail ?? scope.scopeId)
+              ? (vfolder.project?.creator?.email ?? scope.scopeId)
               : null
           }
           onRequestClose={() => setIsModalOpen(false)}
@@ -259,23 +243,25 @@ const PermissionCheckedHeader: React.FC<{
 }> = ({ scope, title, buildActions }) => {
   'use memo';
   const { t } = useTranslation();
-  const { myScopePermissions } =
+  const { myHeldPermissions } =
     useLazyLoadQuery<VFolderAutoMountMetadataSectionPermissionQuery>(
       graphql`
         query VFolderAutoMountMetadataSectionPermissionQuery(
           $scopeType: String!
           $scopeId: UUID!
         ) {
-          myScopePermissions(
+          myHeldPermissions(
             input: {
-              target: {
-                scopeType: $scopeType
-                scopeId: $scopeId
-                entityType: "vfolder_auto_mount"
-              }
+              items: [
+                {
+                  scopeType: $scopeType
+                  scopeId: $scopeId
+                  entityType: "vfolder_auto_mount"
+                }
+              ]
             }
           ) {
-            item {
+            items {
               permissions
             }
           }
@@ -287,7 +273,7 @@ const PermissionCheckedHeader: React.FC<{
       },
       { fetchPolicy: 'store-and-network' },
     );
-  const permissions = myScopePermissions?.item.permissions ?? [];
+  const permissions = myHeldPermissions?.items[0]?.permissions ?? [];
   const reason =
     scope.scopeType === 'PROJECT'
       ? t('autoMount.NoPermissionToSetProjectAutoMount')

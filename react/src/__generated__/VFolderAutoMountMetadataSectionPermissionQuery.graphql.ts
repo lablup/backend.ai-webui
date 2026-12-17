@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<20de15cf33e83fbab7bd841b4696021a>>
+ * @generated SignedSource<<6cce5bbeeca985722f38c747cb80bab4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,11 @@ export type VFolderAutoMountMetadataSectionPermissionQuery$variables = {
   scopeType: string;
 };
 export type VFolderAutoMountMetadataSectionPermissionQuery$data = {
-  readonly myScopePermissions: {
-    readonly item: {
+  readonly myHeldPermissions: {
+    readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
-    };
-  } | null | undefined;
+    }>;
+  };
 };
 export type VFolderAutoMountMetadataSectionPermissionQuery = {
   response: VFolderAutoMountMetadataSectionPermissionQuery$data;
@@ -44,43 +44,49 @@ v2 = [
       {
         "fields": [
           {
-            "fields": [
+            "items": [
               {
-                "kind": "Literal",
-                "name": "entityType",
-                "value": "vfolder_auto_mount"
-              },
-              {
-                "kind": "Variable",
-                "name": "scopeId",
-                "variableName": "scopeId"
-              },
-              {
-                "kind": "Variable",
-                "name": "scopeType",
-                "variableName": "scopeType"
+                "fields": [
+                  {
+                    "kind": "Literal",
+                    "name": "entityType",
+                    "value": "vfolder_auto_mount"
+                  },
+                  {
+                    "kind": "Variable",
+                    "name": "scopeId",
+                    "variableName": "scopeId"
+                  },
+                  {
+                    "kind": "Variable",
+                    "name": "scopeType",
+                    "variableName": "scopeType"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "items.0"
               }
             ],
-            "kind": "ObjectValue",
-            "name": "target"
+            "kind": "ListValue",
+            "name": "items"
           }
         ],
         "kind": "ObjectValue",
         "name": "input"
       }
     ],
-    "concreteType": "MyScopePermissionsPayload",
+    "concreteType": "MyHeldPermissionsPayload",
     "kind": "LinkedField",
-    "name": "myScopePermissions",
+    "name": "myHeldPermissions",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ScopeEntityPermission",
+        "concreteType": "HeldPermission",
         "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
@@ -120,16 +126,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "66daad7b484585ae6025c4178fc5e613",
+    "cacheID": "44c3e68eb3076d7a9332e9905fdf80bf",
     "id": null,
     "metadata": {},
     "name": "VFolderAutoMountMetadataSectionPermissionQuery",
     "operationKind": "query",
-    "text": "query VFolderAutoMountMetadataSectionPermissionQuery(\n  $scopeType: String!\n  $scopeId: UUID!\n) {\n  myScopePermissions(input: {target: {scopeType: $scopeType, scopeId: $scopeId, entityType: \"vfolder_auto_mount\"}}) {\n    item {\n      permissions\n    }\n  }\n}\n"
+    "text": "query VFolderAutoMountMetadataSectionPermissionQuery(\n  $scopeType: String!\n  $scopeId: UUID!\n) {\n  myHeldPermissions(input: {items: [{scopeType: $scopeType, scopeId: $scopeId, entityType: \"vfolder_auto_mount\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bf478fa8dce393db1d1452ae9e9a5e4f";
+(node as any).hash = "f7cd830a7dca45c11e0c570c5164cf5a";
 
 export default node;

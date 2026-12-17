@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8978658b6913fbfc949fa7cd5df47a40>>
+ * @generated SignedSource<<f0571f5be85f73756d5395f9c3ed699e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type VFolderAutoMountMetadataSectionTestQuery$variables = {
   vfolderId: string;
 };
 export type VFolderAutoMountMetadataSectionTestQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly " $fragmentSpreads": FragmentRefs<"VFolderAutoMountMetadataSectionFragment">;
   } | null | undefined;
 };
@@ -34,7 +34,7 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
 ],
@@ -49,28 +49,35 @@ v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "projectId",
   "storageKey": null
 },
 v4 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "UUID"
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
 },
 v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "ID"
+  "type": "UUID"
 },
 v6 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "String"
+  "type": "ID"
 },
 v7 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "String"
+},
+v8 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
@@ -88,7 +95,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -114,66 +121,31 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderMetadataInfo",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           },
+          (v3/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderAccessControlInfo",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "accessControl",
+            "name": "project",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "ownershipType",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "VFolderOwnershipInfo",
-            "kind": "LinkedField",
-            "name": "ownership",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "userId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "projectId",
+                "name": "type",
                 "storageKey": null
               },
               {
@@ -186,40 +158,23 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "creatorEmail",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ProjectV2",
+                "concreteType": "User",
                 "kind": "LinkedField",
-                "name": "project",
+                "name": "creator",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ProjectBasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "type",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "email",
                     "storageKey": null
                   },
-                  (v3/*: any*/)
+                  (v4/*: any*/)
                 ],
                 "storageKey": null
-              }
+              },
+              (v4/*: any*/)
             ],
             "storageKey": null
           },
@@ -232,140 +187,121 @@ return {
                 "value": 1
               }
             ],
-            "concreteType": "VFolderAutoMountConnection",
+            "concreteType": "VFolderAutoMountPage",
             "kind": "LinkedField",
-            "name": "vfolderAutoMounts",
+            "name": "autoMounts",
             "plural": false,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "VFolderAutoMountEdge",
+                "concreteType": "VFolderAutoMount",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v2/*: any*/),
+                  (v3/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "VFolderAutoMount",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "scopeType",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "scopeId",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "mountDestination",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "subpath",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "mountPermission",
-                        "storageKey": null
-                      },
-                      (v3/*: any*/)
-                    ],
+                    "kind": "ScalarField",
+                    "name": "userId",
                     "storageKey": null
-                  }
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "mountDestination",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "subpath",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "mountPermission",
+                    "storageKey": null
+                  },
+                  (v4/*: any*/)
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": "vfolderAutoMounts(limit:1)"
+            "storageKey": "autoMounts(limit:1)"
           },
-          (v3/*: any*/)
+          (v4/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "09bd8a4de1245cfd2476b2ebd8de1429",
+    "cacheID": "550edc083cda4101f3301452ef6c6bf9",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "vfolderV2": {
+        "vfolder": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "VFolder"
         },
-        "vfolderV2.accessControl": {
+        "vfolder.autoMounts": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "VFolderAccessControlInfo"
+          "type": "VFolderAutoMountPage"
         },
-        "vfolderV2.accessControl.ownershipType": {
+        "vfolder.autoMounts.items": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "VFolderAutoMount"
+        },
+        "vfolder.autoMounts.items.entityId": (v5/*: any*/),
+        "vfolder.autoMounts.items.id": (v6/*: any*/),
+        "vfolder.autoMounts.items.mountDestination": (v7/*: any*/),
+        "vfolder.autoMounts.items.mountPermission": {
           "enumValues": [
-            "USER",
-            "GROUP"
+            "NONE",
+            "READ_ONLY",
+            "READ_WRITE"
           ],
           "nullable": false,
           "plural": false,
-          "type": "VFolderOwnershipType"
+          "type": "VFolderMountPermission"
         },
-        "vfolderV2.entityId": (v4/*: any*/),
-        "vfolderV2.id": (v5/*: any*/),
-        "vfolderV2.metadata": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderMetadataInfo"
-        },
-        "vfolderV2.metadata.name": (v6/*: any*/),
-        "vfolderV2.ownership": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderOwnershipInfo"
-        },
-        "vfolderV2.ownership.creatorEmail": {
+        "vfolder.autoMounts.items.projectId": (v8/*: any*/),
+        "vfolder.autoMounts.items.subpath": (v7/*: any*/),
+        "vfolder.autoMounts.items.userId": (v8/*: any*/),
+        "vfolder.entityId": (v5/*: any*/),
+        "vfolder.id": (v6/*: any*/),
+        "vfolder.name": (v7/*: any*/),
+        "vfolder.project": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "String"
+          "type": "Project"
         },
-        "vfolderV2.ownership.creatorId": (v7/*: any*/),
-        "vfolderV2.ownership.project": {
+        "vfolder.project.creator": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
-          "type": "ProjectV2"
+          "type": "User"
         },
-        "vfolderV2.ownership.project.basicInfo": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ProjectBasicInfo"
-        },
-        "vfolderV2.ownership.project.basicInfo.type": {
+        "vfolder.project.creator.email": (v7/*: any*/),
+        "vfolder.project.creator.id": (v6/*: any*/),
+        "vfolder.project.creatorId": (v8/*: any*/),
+        "vfolder.project.id": (v6/*: any*/),
+        "vfolder.project.type": {
           "enumValues": [
             "GENERAL",
             "MODEL_STORE",
@@ -373,62 +309,18 @@ return {
           ],
           "nullable": false,
           "plural": false,
-          "type": "ProjectTypeV2"
+          "type": "ProjectType"
         },
-        "vfolderV2.ownership.project.id": (v5/*: any*/),
-        "vfolderV2.ownership.projectId": (v7/*: any*/),
-        "vfolderV2.ownership.userId": (v7/*: any*/),
-        "vfolderV2.vfolderAutoMounts": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "VFolderAutoMountConnection"
-        },
-        "vfolderV2.vfolderAutoMounts.edges": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "VFolderAutoMountEdge"
-        },
-        "vfolderV2.vfolderAutoMounts.edges.node": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderAutoMount"
-        },
-        "vfolderV2.vfolderAutoMounts.edges.node.entityId": (v4/*: any*/),
-        "vfolderV2.vfolderAutoMounts.edges.node.id": (v5/*: any*/),
-        "vfolderV2.vfolderAutoMounts.edges.node.mountDestination": (v6/*: any*/),
-        "vfolderV2.vfolderAutoMounts.edges.node.mountPermission": {
-          "enumValues": [
-            "READ_ONLY",
-            "READ_WRITE",
-            "RW_DELETE"
-          ],
-          "nullable": false,
-          "plural": false,
-          "type": "MountPermission"
-        },
-        "vfolderV2.vfolderAutoMounts.edges.node.scopeId": (v4/*: any*/),
-        "vfolderV2.vfolderAutoMounts.edges.node.scopeType": {
-          "enumValues": [
-            "PROJECT",
-            "USER"
-          ],
-          "nullable": false,
-          "plural": false,
-          "type": "VFolderAutoMountScopeType"
-        },
-        "vfolderV2.vfolderAutoMounts.edges.node.subpath": (v6/*: any*/)
+        "vfolder.projectId": (v5/*: any*/)
       }
     },
     "name": "VFolderAutoMountMetadataSectionTestQuery",
     "operationKind": "query",
-    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  metadata {\n    name\n  }\n  accessControl {\n    ownershipType\n  }\n  ownership {\n    userId\n    projectId\n    creatorId\n    creatorEmail\n    project {\n      basicInfo {\n        type\n      }\n      id\n    }\n  }\n  vfolderAutoMounts(limit: 1) {\n    edges {\n      node {\n        entityId\n        scopeType\n        scopeId\n        mountDestination\n        subpath\n        mountPermission\n        ...VFolderAutoMountSettingModalFragment\n        id\n      }\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n"
+    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  name\n  projectId\n  project {\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  autoMounts(limit: 1) {\n    items {\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n      ...VFolderAutoMountSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e48a7ae57f9c3f3d2e6fcaba86fd4240";
+(node as any).hash = "cccdd787f82ff63ba3fd845aa1779161";
 
 export default node;

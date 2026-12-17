@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<704a7c58d42f93e9d8e9f15202434ad7>>
+ * @generated SignedSource<<9598687e85747b74ef0bdffd46edbec0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,30 +9,26 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UnsetVFolderMountPolicyInput = {
+export type InviteFolderSettingModalPurgeMountPolicyMutation$variables = {
   userId: string;
-};
-export type InviteFolderSettingModalUnsetMountPolicyMutation$variables = {
-  input: UnsetVFolderMountPolicyInput;
   vfolderId: string;
 };
-export type InviteFolderSettingModalUnsetMountPolicyMutation$data = {
-  readonly unsetVFolderMountPolicy: {
-    readonly removed: boolean;
+export type InviteFolderSettingModalPurgeMountPolicyMutation$data = {
+  readonly purgeVFolderMountPolicy: {
     readonly userId: string;
     readonly vfolderId: string;
-  } | null | undefined;
+  };
 };
-export type InviteFolderSettingModalUnsetMountPolicyMutation = {
-  response: InviteFolderSettingModalUnsetMountPolicyMutation$data;
-  variables: InviteFolderSettingModalUnsetMountPolicyMutation$variables;
+export type InviteFolderSettingModalPurgeMountPolicyMutation = {
+  response: InviteFolderSettingModalPurgeMountPolicyMutation$data;
+  variables: InviteFolderSettingModalPurgeMountPolicyMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "input"
+  "name": "userId"
 },
 v1 = {
   "defaultValue": null,
@@ -45,8 +41,8 @@ v2 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
+        "name": "userId",
+        "variableName": "userId"
       },
       {
         "kind": "Variable",
@@ -54,9 +50,9 @@ v2 = [
         "variableName": "vfolderId"
       }
     ],
-    "concreteType": "UnsetVFolderMountPolicyPayload",
+    "concreteType": "VFolderMountPolicy",
     "kind": "LinkedField",
-    "name": "unsetVFolderMountPolicy",
+    "name": "purgeVFolderMountPolicy",
     "plural": false,
     "selections": [
       {
@@ -72,13 +68,6 @@ v2 = [
         "kind": "ScalarField",
         "name": "userId",
         "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "removed",
-        "storageKey": null
       }
     ],
     "storageKey": null
@@ -92,7 +81,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "InviteFolderSettingModalUnsetMountPolicyMutation",
+    "name": "InviteFolderSettingModalPurgeMountPolicyMutation",
     "selections": (v2/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -104,20 +93,20 @@ return {
       (v0/*: any*/)
     ],
     "kind": "Operation",
-    "name": "InviteFolderSettingModalUnsetMountPolicyMutation",
+    "name": "InviteFolderSettingModalPurgeMountPolicyMutation",
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "2ca0c23a2b3ade9bef63a83ffa58955b",
+    "cacheID": "a352cad62e2fb4f49d301ce50465a336",
     "id": null,
     "metadata": {},
-    "name": "InviteFolderSettingModalUnsetMountPolicyMutation",
+    "name": "InviteFolderSettingModalPurgeMountPolicyMutation",
     "operationKind": "mutation",
-    "text": "mutation InviteFolderSettingModalUnsetMountPolicyMutation(\n  $vfolderId: UUID!\n  $input: UnsetVFolderMountPolicyInput!\n) {\n  unsetVFolderMountPolicy(vfolderId: $vfolderId, input: $input) {\n    vfolderId\n    userId\n    removed\n  }\n}\n"
+    "text": "mutation InviteFolderSettingModalPurgeMountPolicyMutation(\n  $vfolderId: UUID!\n  $userId: UUID!\n) {\n  purgeVFolderMountPolicy(vfolderId: $vfolderId, userId: $userId) {\n    vfolderId\n    userId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "400d965fbff9269751c0ba4ebcbf28bf";
+(node as any).hash = "1597ed7bba2a8c44bcd2c20cc09dbfe8";
 
 export default node;

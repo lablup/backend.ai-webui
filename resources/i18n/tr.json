@@ -370,7 +370,6 @@
     "NotAutoMounted": "Bu klasör otomatik olarak bağlanmıyor.",
     "NotConfigured": "Yapılandırılmadı",
     "PleaseEnterMountDestination": "Bağlama yolunu girin.",
-    "ReadWriteDelete": "Okuma, yazma ve silme",
     "RemoveAutoMount": "Otomatik bağlamayı kaldır",
     "RemoveAutoMountConfirm": "Bu klasörün otomatik bağlanması durdurulsun mu?",
     "ScopeProject": "Projede ayarlandı",
