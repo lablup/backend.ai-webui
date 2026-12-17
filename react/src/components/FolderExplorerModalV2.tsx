@@ -19,16 +19,14 @@
    tickets 25/28 own their internals).
 */
 import { FolderExplorerModalV2OwnershipFragment$key } from '../__generated__/FolderExplorerModalV2OwnershipFragment.graphql';
-import { FolderExplorerModalV2OwnershipProjectQuery } from '../__generated__/FolderExplorerModalV2OwnershipProjectQuery.graphql';
 import { FolderExplorerModalV2Query } from '../__generated__/FolderExplorerModalV2Query.graphql';
 import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { formatToUUID } from '../helper';
-import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
-import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
+import { useMyStorageVolumePermissions } from '../hooks/useMyStorageVolumePermissions';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
@@ -52,7 +50,6 @@ import {
   BAIModal,
   type BAIModalProps,
   BAIUnmountAfterClose,
-  toGlobalId,
   useFetchKey,
   useInterval,
   VFolderFile,
@@ -124,9 +121,6 @@ interface FolderExplorerProps extends Omit<
   onRequestClose: () => void;
 }
 
-// Read through the legacy `group_node`, which skips the RBAC own check that
-// `vfolderV2.ownership.project` runs, so a personal project is recognised even
-// when the caller holds no project role on it (FR-3983).
 const OwnershipProjectBanner: React.FC<{
   vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
 }> = ({ vfolderNodeFrgmt }) => {
@@ -136,47 +130,29 @@ const OwnershipProjectBanner: React.FC<{
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
   // that field error into a failed node — Relay 20 lets an inner catch's
   // errors bubble, marked handled, into the outer result (#10647).
-  const { ownership } = useFragment(
+  const { project } = useFragment(
     graphql`
       fragment FolderExplorerModalV2OwnershipFragment on VFolder {
-        ownership {
-          projectId
-          project @catch(to: NULL) {
-            basicInfo {
-              name
-            }
-          }
+        project @catch(to: NULL) {
+          name
+          type
         }
       }
     `,
     vfolderNodeFrgmt,
   );
-  const projectId = ownership.projectId ?? '';
-  const projectName = ownership.project?.basicInfo?.name;
-  const { group_node } =
-    useLazyLoadQuery<FolderExplorerModalV2OwnershipProjectQuery>(
-      graphql`
-        query FolderExplorerModalV2OwnershipProjectQuery($projectId: String!) {
-          group_node(id: $projectId) {
-            id
-            type
-          }
-        }
-      `,
-      { projectId: toGlobalId('GroupNode', projectId) },
-    );
 
   // The header never offers a personal project, so a folder in one is not
   // "in another project" — the mismatch is structural, not a user choice.
-  if (group_node?.type === 'PERSONAL') {
+  if (project?.type === 'PERSONAL') {
     return null;
   }
   return (
     <Banner
       role="status"
       title={
-        projectName
-          ? t('data.NotInProject', { projectName })
+        project?.name
+          ? t('data.NotInProject', { projectName: project.name })
           : t('data.BelongsToDifferentProject')
       }
       status="info"
@@ -185,7 +161,7 @@ const OwnershipProjectBanner: React.FC<{
 };
 
 // `vfolderID` is the dash-less form the opener reads from `?folder=…`; the V2
-// `vfolderV2` resolver expects a canonical `UUID!`.
+// `vfolder` resolver expects a canonical `UUID!`.
 const toVFolderUuid = (vfolderID: string) =>
   vfolderID.length === 32 ? formatToUUID(vfolderID) : vfolderID;
 
@@ -198,18 +174,14 @@ const useFolderExplorerQuery = (vfolderID: string) => {
   const { vfolderNode } = useLazyLoadQuery<FolderExplorerModalV2Query>(
     graphql`
       query FolderExplorerModalV2Query($vfolderId: UUID!) {
-        vfolderNode: vfolderV2(vfolderId: $vfolderId) @catch(to: RESULT) {
+        vfolderNode: vfolder(id: $vfolderId) @catch(to: RESULT) {
           unmanagedPath
-          host
+          storageVolumeId
           id
           entityId
-          metadata {
-            name
-          }
+          name
           permissions
-          ownership {
-            projectId
-          }
+          projectId
           ...FolderExplorerModalV2OwnershipFragment
           ...FolderExplorerHeaderV2Fragment
           ...VFolderAutoMountMetadataSectionFragment
@@ -280,11 +252,8 @@ const FolderExplorerBody: React.FC<{
   const { xl } = useBAIBreakpoint();
 
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
-  const currentDomain = useCurrentDomainValue();
   const { pageProject } = usePageProject();
-  const currentUserAccessKey = baiClient?._config?.accessKey;
   const fileExplorerRef = useRef<BAIFileExplorerRef>(null);
 
   // Observed so the drag can be clamped against the real row width. Without a
@@ -326,23 +295,10 @@ const FolderExplorerBody: React.FC<{
   const { vfolderNode, hasDetailError } = useFolderExplorerQuery(vfolderID);
 
   const isFolderReadable = !!vfolderNode;
-  const folderName = vfolderNode?.metadata?.name;
-  const folderHost = vfolderNode?.host ?? '';
+  const folderName = vfolderNode?.name;
   const folderUnmanagedPath = vfolderNode?.unmanagedPath;
 
-  // Permission calculation follows the folder's own ownership project when
-  // the folder is project-owned (what the user can do must not depend on the
-  // header selection). For user-owned folders there is no ownership project:
-  // keep the previous ambient scope on general pages, and skip the
-  // group-scope lookup entirely on super-admin routes (`null`).
-  const permissionProjectId =
-    vfolderNode?.ownership?.projectId ?? pageProject?.id ?? null;
-  const { unitedAllowedPermissionByVolume } =
-    useMergedAllowedStorageHostPermission(
-      currentDomain,
-      permissionProjectId,
-      currentUserAccessKey,
-    );
+  const { permissionsOf } = useMyStorageVolumePermissions();
 
   // FIXME: This is a temporary workaround to notify file deletion to use WebUI Notification.
   const { upsertNotification, closeNotification } = useSetBAINotification();
@@ -378,16 +334,7 @@ const FolderExplorerBody: React.FC<{
     }
     loadAuditLogQuery(
       {
-        scope: {
-          entity: [
-            {
-              // The manager's own `EntityType`, not the RBAC enum (FR-3982).
-              entityType: 'vfolder',
-              entityId: vfolderUuid,
-            },
-          ],
-        },
-        orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+        target: { entity: { type: 'vfolder', id: vfolderUuid } },
         limit: baiPaginationOption.limit,
         offset: baiPaginationOption.offset,
       },
@@ -417,33 +364,27 @@ const FolderExplorerBody: React.FC<{
   // for it (upload and mkdir are CREATE, rename is UPDATE, delete is
   // SOFT_DELETE) plus the storage host permission matching the operation
   // (FR-4140, #10647).
-  const hostPermissions = unitedAllowedPermissionByVolume[folderHost];
+  const volumePermissions = permissionsOf(vfolderNode?.storageVolumeId);
   const hasContentPermission = (
     permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
-    hostPermission: string,
+    volumePermission: (typeof volumePermissions)[number],
   ) =>
     _.includes(vfolderNode?.permissions, permissionBit) &&
-    _.includes(hostPermissions, hostPermission);
+    _.includes(volumePermissions, volumePermission);
   const hasDownloadContentPermission = _.includes(
-    hostPermissions,
-    'download-file',
+    volumePermissions,
+    'DOWNLOAD_FILE',
   );
   const hasUploadContentPermission = hasContentPermission(
     'CREATE',
-    'upload-file',
+    'UPLOAD_FILE',
   );
-  const hasCreateContentPermission = hasContentPermission(
-    'CREATE',
-    'create-vfolder',
-  );
+  const hasCreateContentPermission = hasContentPermission('CREATE', 'CREATE');
   const hasDeleteContentPermission = hasContentPermission(
     'SOFT_DELETE',
-    'delete-vfolder',
+    'DELETE',
   );
-  const hasModifyContentPermission = hasContentPermission(
-    'UPDATE',
-    'modify-vfolder',
-  );
+  const hasModifyContentPermission = hasContentPermission('UPDATE', 'MODIFY');
   // TODO: Skip permission check due to inaccurate API response. Update when API is fixed.
   const hasNoPermissions = false;
 
@@ -631,8 +572,8 @@ const FolderExplorerBody: React.FC<{
             status="error"
           />
         ) : pageProject !== null &&
-          pageProject.id !== vfolderNode?.ownership?.projectId &&
-          !!vfolderNode?.ownership?.projectId ? (
+          !!vfolderNode?.projectId &&
+          pageProject.id !== vfolderNode.projectId ? (
           <ErrorBoundary
             // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
             fallback={null}

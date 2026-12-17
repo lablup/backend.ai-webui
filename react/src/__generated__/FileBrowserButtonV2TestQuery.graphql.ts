@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<16d416694009355b44a0dc34427351a3>>
+ * @generated SignedSource<<2f75875680e70443b52b92619703958d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type FileBrowserButtonV2TestQuery$variables = {
   vfolderId: string;
 };
 export type FileBrowserButtonV2TestQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly " $fragmentSpreads": FragmentRefs<"FileBrowserButtonV2Fragment">;
   } | null | undefined;
 };
@@ -34,16 +34,10 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
-],
-v2 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "String"
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -56,7 +50,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -82,7 +76,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -103,25 +97,14 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "host",
+            "name": "name",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderMetadataInfo",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "storageVolumeId",
             "storageKey": null
           }
         ],
@@ -130,45 +113,49 @@ return {
     ]
   },
   "params": {
-    "cacheID": "83bc6dcbf20f9bd7141cfb2b501ed39f",
+    "cacheID": "22c209a6d66c51cbbb9252841573aac7",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "vfolderV2": {
+        "vfolder": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "VFolder"
         },
-        "vfolderV2.entityId": {
+        "vfolder.entityId": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "UUID"
         },
-        "vfolderV2.host": (v2/*: any*/),
-        "vfolderV2.id": {
+        "vfolder.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
         },
-        "vfolderV2.metadata": {
+        "vfolder.name": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "VFolderMetadataInfo"
+          "type": "String"
         },
-        "vfolderV2.metadata.name": (v2/*: any*/)
+        "vfolder.storageVolumeId": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "UUID"
+        }
       }
     },
     "name": "FileBrowserButtonV2TestQuery",
     "operationKind": "query",
-    "text": "query FileBrowserButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...FileBrowserButtonV2Fragment\n    id\n  }\n}\n\nfragment FileBrowserButtonV2Fragment on VFolder {\n  id\n  entityId\n  host\n  metadata {\n    name\n  }\n}\n"
+    "text": "query FileBrowserButtonV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...FileBrowserButtonV2Fragment\n    id\n  }\n}\n\nfragment FileBrowserButtonV2Fragment on VFolder {\n  id\n  entityId\n  name\n  storageVolumeId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f0907a3848dc17be7f2abb61cab08bdd";
+(node as any).hash = "07bcb34019a588ef11bab52326249bc3";
 
 export default node;

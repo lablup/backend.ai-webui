@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<65bac859bbd8c761d5ed30c86a914307>>
+ * @generated SignedSource<<20ec9710f9160b98d9c8d344dedc29a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -52,6 +52,15 @@ v3 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "limit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   },
   {
     "kind": "Variable",
@@ -170,16 +179,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9b0aa12448982cac13e2e441dc5260d9",
+    "cacheID": "948f42e4ba3ac76e5d0f46579ea2cd52",
     "id": null,
     "metadata": {},
     "name": "ImageListNamespacesQuery",
     "operationKind": "query",
-    "text": "query ImageListNamespacesQuery(\n  $scope: ContainerRegistryNamespaceScope!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(scope: $scope, limit: $limit) @skip(if: $skip) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query ImageListNamespacesQuery(\n  $scope: ContainerRegistryNamespaceScope!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: $scope, limit: $limit) @skip(if: $skip) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "321dfab77c24d70c6d2de9f806851261";
+(node as any).hash = "32f953686b82d60434e188ea4f7e894d";
 
 export default node;

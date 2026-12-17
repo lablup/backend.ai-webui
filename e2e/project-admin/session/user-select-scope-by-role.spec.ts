@@ -1,6 +1,11 @@
 // FR-4119: the project-admin session page lists the project's members. The
 // admin console half is in e2e/admin/session/admin-user-select-scope-by-role.spec.ts.
-import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
+import {
+  createAdminApiContext,
+  createProjectViaApi,
+  gqlAdmin,
+  purgeProjectViaApi,
+} from '../../utils/admin-api';
 import { getE2EDomainName } from '../../utils/e2e-scope';
 import {
   loginAsUser,
@@ -11,7 +16,6 @@ import {
 import {
   recordUserSelectOperations,
   searchAndPickUser,
-  toRawUUID,
 } from '../../utils/user-select-util';
 import test, { APIRequestContext, expect } from '@playwright/test';
 
@@ -40,78 +44,54 @@ test.describe(
         api = await createAdminApiContext();
         // The e2e accounts' domain: it is not `default` on every server.
         const domainName = await getE2EDomainName(api);
-        const created = await gqlAdmin<{
-          create_group: { group: { id: string } };
-        }>(
-          api,
-          `mutation ($name: String!, $domain: String!) {
-            create_group(name: $name, props: { domain_name: $domain }) {
-              group { id }
-            }
-          }`,
-          { name: projectName, domain: domainName },
-        );
-        projectId = created.create_group.group.id;
+        projectId = await createProjectViaApi(api, projectName, { domainName });
 
-        const { adminUsersV2 } = await gqlAdmin<{
-          adminUsersV2: {
-            edges: Array<{
-              node: { id: string; basicInfo: { email: string } };
-            }>;
-          };
+        const { adminUsers } = await gqlAdmin<{
+          adminUsers: { items: Array<{ entityId: string; email: string }> };
         }>(
           api,
           `query ($emails: [String!]) {
-            adminUsersV2(filter: { email: { in: $emails } }) {
-              edges { node { id basicInfo { email } } }
+            adminUsers(filter: { email: { in: $emails } }, limit: 100) {
+              items { entityId email }
             }
           }`,
           { emails: [userInfo.user.email, userInfo.user2.email] },
         );
         const idByEmail = Object.fromEntries(
-          adminUsersV2.edges.map((e) => [
-            e.node.basicInfo.email,
-            toRawUUID(e.node.id),
-          ]),
+          adminUsers.items.map((user) => [user.email, user.entityId]),
         );
         projectAdminId = idByEmail[userInfo.user.email];
         memberIds = Object.values(idByEmail);
         await gqlAdmin(
           api,
-          `mutation ($gid: UUID!, $uids: [String]) {
-            modify_group(gid: $gid, props: { user_update_mode: "add", user_uuids: $uids }) { ok }
+          `mutation ($id: UUID!, $input: JoinProjectUsersInput!) {
+            joinProjectUsers(id: $id, input: $input) { changedUserIds }
           }`,
-          { gid: projectId, uids: memberIds },
+          { id: projectId, input: { userIds: memberIds } },
         );
 
-        // The project's own admin role, as 'Set Project Admin' grants it on 26.9.
+        // The project's own admin role, as 'Set Project Admin' grants it.
         const { adminRoles } = await gqlAdmin<{
-          adminRoles: { edges: Array<{ node: { id: string } }> };
+          adminRoles: { items: Array<{ entityId: string }> };
         }>(
           api,
-          `query ($filter: RoleFilter) {
-            adminRoles(filter: $filter, first: 50) { edges { node { id } } }
+          `query ($filter: AdminRoleFilter) {
+            adminRoles(filter: $filter, limit: 50) { items { entityId } }
           }`,
           {
             filter: {
-              status: { equals: 'ACTIVE' },
-              mappedScope: {
-                scopeType: { iEquals: 'project' },
-                scopeId: { equals: projectId },
-              },
-              permissions: {
-                some: { entityType: { iEquals: 'scope_admin' } },
-              },
+              scopeType: { iEquals: 'project' },
+              scopeId: { equals: projectId },
             },
           },
         );
-        roleId = toRawUUID(adminRoles.edges[0].node.id);
+        roleId = adminRoles.items[0].entityId;
         await gqlAdmin(
           api,
-          `mutation ($input: BulkAssignRoleInput!) {
-            adminBulkAssignRole(input: $input) { failed { message } }
+          `mutation ($input: RoleUserPairInput!) {
+            linkRoleUser(input: $input) { roleId userId }
           }`,
-          { input: { roleId, userIds: [projectAdminId], projectId } },
+          { input: { roleId, userId: projectAdminId } },
         );
       }
 
@@ -119,30 +99,22 @@ test.describe(
         if (!api || !projectId) return;
         const steps: Array<[string, Record<string, unknown>]> = [
           [
-            `mutation ($input: RevokeRoleInput!) { adminRevokeRole(input: $input) { id } }`,
+            `mutation ($input: RoleUserPairInput!) { unlinkRoleUser(input: $input) { roleId } }`,
             { input: { userId: projectAdminId, roleId } },
           ],
           [
-            `mutation ($gid: UUID!, $uids: [String]) {
-              modify_group(gid: $gid, props: { user_update_mode: "remove", user_uuids: $uids }) { ok }
+            `mutation ($id: UUID!, $input: LeaveProjectUsersInput!) {
+              leaveProjectUsers(id: $id, input: $input) { changedUserIds }
             }`,
-            { gid: projectId, uids: memberIds },
-          ],
-          [
-            `mutation ($gid: UUID!) { delete_group(gid: $gid) { ok } }`,
-            { gid: projectId },
-          ],
-          [
-            `mutation ($gid: UUID!) { purge_group(gid: $gid) { ok } }`,
-            { gid: projectId },
+            { id: projectId, input: { userIds: memberIds } },
           ],
         ];
         for (const [query, variables] of steps) {
-          if (!projectId) break;
           await gqlAdmin(api, query, variables).catch((error) =>
             console.warn(`[user-select cleanup] ${String(error)}`),
           );
         }
+        await purgeProjectViaApi(api, projectId);
         await api.dispose();
       });
 
@@ -184,7 +156,7 @@ test.describe(
         expect(scoped.length).toBeGreaterThan(0);
         for (const op of scoped) {
           expect(op.variables.scope).toEqual({
-            project: [{ value: projectId }],
+            projectIds: [projectId],
           });
           expect(op.response?.errors).toBeUndefined();
         }

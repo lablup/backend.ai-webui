@@ -194,7 +194,7 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
           scheduler
           pendingTimeoutSeconds
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
         }
         ...ResourceGroupSettingModalFragment

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2d807594f26abe3aa9466e4c72029a33>>
+ * @generated SignedSource<<44ec897babd15236344142823d50d82d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,13 +18,15 @@ import { FragmentRefs } from "relay-runtime";
 export type VFolderNodesV2Fragment$data = ReadonlyArray<{
   readonly cloneable: boolean;
   readonly createdAt: string;
-  readonly desiredState: VFolderDesiredState | null | undefined;
   readonly entityId: string;
   readonly entityLabels: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
   };
   readonly id: string;
   readonly name: string;
+  readonly notificationFrgmt: {
+    readonly " $fragmentSpreads": FragmentRefs<"BAINodeNotificationItemFragment">;
+  };
   readonly permissions: ReadonlyArray<PermissionBit>;
   readonly project: {
     readonly creator: {
@@ -36,12 +38,13 @@ export type VFolderNodesV2Fragment$data = ReadonlyArray<{
   } | null | undefined;
   readonly projectId: string;
   readonly quotaScopeId: string;
-  readonly state: VFolderState;
   readonly storageVolume: {
     readonly name: string;
   } | null | undefined;
   readonly updatedAt: string;
   readonly usageMode: VFolderUsageMode;
+  readonly vfolderDesiredState: VFolderDesiredState | null | undefined;
+  readonly vfolderState: VFolderState;
   readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "InviteFolderSettingModalFragment" | "SharedFolderPermissionInfoModalV2Fragment" | "VFolderNodeIdenticonV2Fragment" | "VFolderNodesV2AutoMountCellFragment">;
   readonly " $fragmentType": "VFolderNodesV2Fragment";
 } | null | undefined>;
@@ -86,14 +89,14 @@ return {
     },
     (v0/*: any*/),
     {
-      "alias": null,
+      "alias": "vfolderState",
       "args": null,
       "kind": "ScalarField",
       "name": "state",
       "storageKey": null
     },
     {
-      "alias": null,
+      "alias": "vfolderDesiredState",
       "args": null,
       "kind": "ScalarField",
       "name": "desiredState",
@@ -211,6 +214,15 @@ return {
           "kind": "Literal",
           "name": "limit",
           "value": 100
+        },
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "key": "ASC"
+            }
+          ]
         }
       ],
       "concreteType": "EntityLabelPage",
@@ -229,7 +241,7 @@ return {
           "name": "BAIEntityLabelSettingModalFragment"
         }
       ],
-      "storageKey": "entityLabels(limit:100)"
+      "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
     },
     {
       "args": null,
@@ -252,6 +264,22 @@ return {
       "name": "InviteFolderSettingModalFragment"
     },
     {
+      "fragment": {
+        "kind": "InlineFragment",
+        "selections": [
+          {
+            "args": null,
+            "kind": "FragmentSpread",
+            "name": "BAINodeNotificationItemFragment"
+          }
+        ],
+        "type": "Node",
+        "abstractKey": "__isNode"
+      },
+      "kind": "AliasedInlineFragmentSpread",
+      "name": "notificationFrgmt"
+    },
+    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "DeleteForeverVFolderModalV2Fragment"
@@ -262,6 +290,6 @@ return {
 };
 })();
 
-(node as any).hash = "544247042529e1f8a11f90f068311a39";
+(node as any).hash = "3aa66b3972395e513462d80cc062027d";
 
 export default node;

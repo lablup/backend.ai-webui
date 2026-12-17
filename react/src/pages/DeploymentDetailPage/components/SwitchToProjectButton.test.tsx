@@ -81,12 +81,13 @@ describe('SwitchToProjectButton', () => {
     });
   });
 
-  it('falls back to the group_node lookup when no project name is given', async () => {
+  it('falls back to the project lookup when no project name is given', async () => {
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
-        GroupNode: () => ({
-          id: btoa('GroupNode:project-0000'),
+        Project: () => ({
+          id: btoa('Project:project-0000'),
+          entityId: 'project-0000',
           name: 'beta',
         }),
       }),

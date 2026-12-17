@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b4e663238d42c03ef187e21c0628f01c>>
+ * @generated SignedSource<<1457d85f35571337e608f909d4f735f0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,11 +25,11 @@ export type WebMCPVFolderListToolsFragment$data = ReadonlyArray<{
     readonly name: string;
     readonly type: ProjectType;
   } | null | undefined;
-  readonly state: VFolderState;
   readonly storageVolume: {
     readonly name: string;
   } | null | undefined;
   readonly usageMode: VFolderUsageMode;
+  readonly vfolderState: VFolderState;
   readonly " $fragmentType": "WebMCPVFolderListToolsFragment";
 }>;
 export type WebMCPVFolderListToolsFragment$key = ReadonlyArray<{
@@ -62,7 +62,7 @@ return {
     },
     (v0/*: any*/),
     {
-      "alias": null,
+      "alias": "vfolderState",
       "args": null,
       "kind": "ScalarField",
       "name": "state",
@@ -144,6 +144,6 @@ return {
 };
 })();
 
-(node as any).hash = "d5b5372b1646ad96568dc871b05d1767";
+(node as any).hash = "df2b1ff00f30e04e1361c32ef5279ace";
 
 export default node;

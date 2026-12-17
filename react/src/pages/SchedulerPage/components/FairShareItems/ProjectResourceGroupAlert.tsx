@@ -39,38 +39,45 @@ const ProjectResourceGroupAlert: React.FC<ProjectResourceGroupAlertProps> = ({
   );
 
   // The project may also use the resource groups of its domain.
-  const { allowed } = useLazyLoadQuery<ProjectResourceGroupAlertQuery>(
-    graphql`
-      query ProjectResourceGroupAlertQuery(
-        $resourceGroupId: UUID!
-        $projectId: UUID!
-        $domainId: UUID!
-      ) {
-        allowed: adminResourceGroups(
-          filter: {
-            entityId: { equals: $resourceGroupId }
-            OR: [
-              { projects: { some: { projectId: { equals: $projectId } } } }
-              { domains: { some: { domainId: { equals: $domainId } } } }
-            ]
-          }
-          limit: 1
+  const { viaProject, viaDomain } =
+    useLazyLoadQuery<ProjectResourceGroupAlertQuery>(
+      graphql`
+        query ProjectResourceGroupAlertQuery(
+          $resourceGroupId: UUID!
+          $projectId: UUID!
+          $domainId: UUID!
         ) {
-          totalCount
+          viaProject: adminProjectResourceGroups(
+            filter: {
+              resourceGroupId: { equals: $resourceGroupId }
+              projectId: { equals: $projectId }
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
+          viaDomain: adminDomainResourceGroups(
+            filter: {
+              resourceGroupId: { equals: $resourceGroupId }
+              domainId: { equals: $domainId }
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
         }
-      }
-    `,
-    {
-      resourceGroupId,
-      projectId,
-      domainId: project?.domainId ?? '',
-    },
-    {
-      fetchPolicy: isModalOpen ? 'network-only' : 'store-only',
-    },
-  );
+      `,
+      {
+        resourceGroupId,
+        projectId,
+        domainId: project?.domainId ?? '',
+      },
+      {
+        fetchPolicy: isModalOpen ? 'network-only' : 'store-only',
+      },
+    );
 
-  if (allowed.totalCount > 0) {
+  if (viaProject.totalCount + viaDomain.totalCount > 0) {
     return null;
   }
 

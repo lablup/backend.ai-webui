@@ -1,6 +1,11 @@
 // spec: FR-3985 (#9747) — the resource step settles under the "Minimum requirements" preset
-import { createAdminApiContext } from '../../utils/admin-api';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import {
+  createAdminApiContext,
+  createVFolderViaApi,
+  purgeVFolderByIdViaApi,
+} from '../../utils/admin-api';
+import { getE2EStorageVolumeId } from '../../utils/e2e-scope';
+import { loginAsAdmin, navigateTo, userInfo } from '../../utils/test-util';
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 
 const MINIMUM_REQUIRED_LABEL = 'Minimum requirements';
@@ -76,15 +81,8 @@ test.describe(
     test.afterEach(async () => {
       if (!api) return;
       if (createdFolderId) {
-        // Best-effort: move to trash, then purge, so nothing is left on the shared server.
-        await api
-          .delete('/func/folders', { data: { vfolder_id: createdFolderId } })
-          .catch(() => undefined);
-        await api
-          .post('/func/folders/delete-from-trash-bin', {
-            data: { vfolder_id: createdFolderId },
-          })
-          .catch(() => undefined);
+        // Best-effort: delete, then purge, so nothing is left on the shared server.
+        await purgeVFolderByIdViaApi(api, createdFolderId);
       }
       await api.dispose();
       api = undefined;
@@ -96,11 +94,11 @@ test.describe(
       const consoleErrors = collectConsoleErrors(page);
       const folderName = `e2e-min-preset-path-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
       api = await createAdminApiContext();
-      const created = await api.post('/func/folders', {
-        data: { name: folderName, usage_mode: 'general', permission: 'rw' },
-      });
-      expect(created.ok()).toBeTruthy();
-      createdFolderId = (await created.json()).id;
+      createdFolderId = await createVFolderViaApi(
+        api,
+        folderName,
+        await getE2EStorageVolumeId(userInfo.admin),
+      );
 
       await openResourceStep(page);
       await selectMinimumRequiredPreset(page);

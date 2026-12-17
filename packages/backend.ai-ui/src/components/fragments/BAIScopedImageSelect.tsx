@@ -285,6 +285,7 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
           $limit: Int!
         ) {
           scopedContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
             scope: $scope
             filter: { isGlobal: false }
             limit: $limit

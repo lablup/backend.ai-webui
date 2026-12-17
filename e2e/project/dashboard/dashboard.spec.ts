@@ -35,18 +35,21 @@ async function mockUserConfig(
     }
     const response = await route.fetch();
     const json = await response.json();
-    const configs: Array<{ configName: string; config: any }> =
-      json?.data?.myAppConfigs ?? [];
-    const current = configs.find((c) => c.configName === 'userConfig');
+    const configs: Array<{ name: string; settings: any }> =
+      json?.data?.myAppConfigs?.items ?? [];
+    const current = configs.find((c) => c.name === 'userConfig');
     const next = {
-      configName: 'userConfig',
-      config: edit(current?.config ?? {}),
+      name: 'userConfig',
+      settings: edit(current?.settings ?? {}),
     };
     json.data = {
       ...json.data,
-      myAppConfigs: current
-        ? configs.map((c) => (c === current ? { ...c, ...next } : c))
-        : [...configs, next],
+      myAppConfigs: {
+        ...json.data?.myAppConfigs,
+        items: current
+          ? configs.map((c) => (c === current ? { ...c, ...next } : c))
+          : [...configs, next],
+      },
     };
     await route.fulfill({ response, json });
   });
@@ -84,7 +87,7 @@ async function deletePanelIfPresent(page: Page, panelTitle: string) {
     (response) => {
       const body = response.request().postData() ?? '';
       return (
-        body.includes('useAppConfigMyUpsertMutation') &&
+        /useAppConfig(Update|Create)Mutation/.test(body) &&
         !body.includes(panelTitle) &&
         response.ok()
       );

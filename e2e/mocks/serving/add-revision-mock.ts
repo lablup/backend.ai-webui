@@ -77,7 +77,7 @@ export function runtimeVariantSelectMocks(name: string, reads: boolean) {
   const node = buildRuntimeVariantNode(name, reads);
   return {
     BAIRuntimeVariantSelectPaginatedQuery: () => ({
-      runtimeVariants: { count: 1, edges: [{ node }] },
+      publicRuntimeVariants: { totalCount: 1, items: [node] },
     }),
     // The value query `@skip`s when nothing is selected (`skip: true`); return
     // a null variant in that case so the empty selection resolves cleanly.
@@ -219,7 +219,7 @@ export function buildAddedRevision(): Record<string, unknown> {
     },
     modelMountConfig: null,
     extraMounts: [],
-    imageV2: null,
+    image: null,
     modelDefinition: null,
     deployment: null,
   };

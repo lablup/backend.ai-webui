@@ -22,9 +22,8 @@ import {
 /**
  * Everything the app needs to come up as the signed-in user, in one GraphQL
  * round trip. The webserver refuses it for a session it does not hold, so the
- * same document doubles as the login check (FR-2367). `myKeypairs` and
- * `myUserV2` resolve to the requester; a session authorizes with the default
- * keypair, so that one is the session's access key.
+ * same document doubles as the login check (FR-2367). `myUser` resolves to the
+ * requester.
  *
  * No version directives (`@since` …) here: the probe runs before
  * `get_manager_version` (an authenticated call), so the manager version is
@@ -32,48 +31,22 @@ import {
  */
 const loginBootstrapQueryNode = graphql`
   query loginBootstrapQuery {
-    myKeypairs(filter: { isDefault: true }, limit: 1) {
-      edges {
-        node {
-          id
-          accessKey
-          userId
-          resourcePolicy
-        }
-      }
-    }
-    myUserV2 {
+    myUser {
       id
       entityId
-      basicInfo {
-        username
-        email
-        fullName
+      username
+      email
+      fullName
+      role
+      isActive
+      domain {
+        name
       }
-      status {
-        status
-        needPasswordChange
-      }
-      organization {
-        role
-        domainName
-      }
-    }
-    groups(is_active: true, type: ["GENERAL"]) {
-      id
-      name
-      description
-      is_active
     }
   }
 `;
 
 export type LoginBootstrap = loginBootstrapQuery$data;
-
-/** The access key the bootstrapped session authorizes with. */
-export const bootstrapAccessKey = (
-  bootstrap: LoginBootstrap | null | undefined,
-): string | undefined => bootstrap?.myKeypairs?.edges[0]?.node.accessKey;
 
 const AUTH_FAILED_TYPE = 'https://api.backend.ai/probs/auth-failed';
 
@@ -157,7 +130,7 @@ export class UnsupportedManagerVersionError extends Error {
 }
 
 /**
- * The session is live but the manager failed to resolve `myKeypairs` or `myUserV2`
+ * The session is live but the manager failed to resolve `myUser`
  * (an `errors[]` entry that is not a refusal). Not a reason to log out.
  * `message` is the manager's text, else empty.
  */
@@ -215,13 +188,10 @@ function createLoginEnvironment(client: BackendAIClient) {
     }
     // Relay would hand back the nulls as data; `client.query` threw instead.
     const { data, errors } = result as {
-      data?: { myKeypairs?: unknown; myUserV2?: unknown } | null;
+      data?: { myUser?: unknown } | null;
       errors?: unknown[];
     };
-    if (
-      errors?.length &&
-      (data?.myKeypairs == null || data?.myUserV2 == null)
-    ) {
+    if (errors?.length && data?.myUser == null) {
       throw new LoginBootstrapIncompleteError(result);
     }
     return result;
@@ -255,9 +225,6 @@ export function isNoAnswerError(err: unknown): boolean {
  * Ask the manager for the signed-in user's bootstrap data. `null` means no
  * session. Thrown: no answer, or `LoginBootstrapIncompleteError`; an HTTP error
  * answer counts as no answer when `checkReachable` then throws.
- * On success the client adopts the identity `login-check` used to supply;
- * when the session id is not known locally, `check_login` supplies it and
- * its verdict wins.
  */
 export async function probeLoginSession(
   client: BackendAIClient,
@@ -292,8 +259,6 @@ export async function probeLoginSession(
     }
     return null;
   }
-  if (!client.adoptLoginSession(bootstrapAccessKey(bootstrap))) {
-    if (!(await client.check_login())) return null;
-  }
+  // `myUser` resolved, so the session is live; v2 has no `login-check` call.
   return bootstrap;
 }

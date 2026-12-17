@@ -555,12 +555,9 @@ const SessionDetailContent: React.FC<{
             if (key === 'auditLog' && session.entityId && !auditLogQueryRef) {
               loadAuditLogQuery(
                 {
-                  scope: {
-                    entity: [
-                      { entityType: 'SESSION', entityId: session.entityId },
-                    ],
+                  target: {
+                    entity: { type: 'session', id: session.entityId },
                   },
-                  orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
                   limit: pageVariables.limit,
                   offset: pageVariables.offset,
                 },

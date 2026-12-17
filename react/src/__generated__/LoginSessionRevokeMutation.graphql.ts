@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6ccbacbed920495dece8b9b5c3393d76>>
+ * @generated SignedSource<<5264a12d68eefb6840312ec81b14a703>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,9 @@ export type LoginSessionRevokeMutation$variables = {
   sessionId: string;
 };
 export type LoginSessionRevokeMutation$data = {
-  readonly myRevokeLoginSession: {
-    readonly success: boolean;
-  } | null | undefined;
+  readonly revokeLoginSession: {
+    readonly id: string;
+  };
 };
 export type LoginSessionRevokeMutation = {
   response: LoginSessionRevokeMutation$data;
@@ -36,20 +36,20 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "sessionId",
+        "name": "id",
         "variableName": "sessionId"
       }
     ],
-    "concreteType": "RevokeLoginSessionPayload",
+    "concreteType": "LoginSession",
     "kind": "LinkedField",
-    "name": "myRevokeLoginSession",
+    "name": "revokeLoginSession",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "success",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -74,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "41df35ebbb822fb28cf96d030cc8595e",
+    "cacheID": "149d872670043dd5018403e13ce0573f",
     "id": null,
     "metadata": {},
     "name": "LoginSessionRevokeMutation",
     "operationKind": "mutation",
-    "text": "mutation LoginSessionRevokeMutation(\n  $sessionId: UUID!\n) {\n  myRevokeLoginSession(sessionId: $sessionId) {\n    success\n  }\n}\n"
+    "text": "mutation LoginSessionRevokeMutation(\n  $sessionId: UUID!\n) {\n  revokeLoginSession(id: $sessionId) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bfd0aab9f619a61072e04fab314a1b4b";
+(node as any).hash = "114dc50fa1bbba542a621a02913e0fbe";
 
 export default node;

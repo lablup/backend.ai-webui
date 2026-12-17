@@ -140,7 +140,7 @@ const ContainerRegistryList: React.FC<{
       graphql`
         query ContainerRegistryListQuery(
           $filter: AdminContainerRegistryNamespaceFilter
-          $orderBy: [ContainerRegistryNamespaceOrderBy!]
+          $orderBy: [ContainerRegistryNamespaceOrderBy!] = [{ namespace: ASC }]
           $limit: Int!
           $offset: Int!
         ) {
@@ -164,7 +164,7 @@ const ContainerRegistryList: React.FC<{
                 registryName
                 url
                 type
-                credentials(limit: 1) {
+                credentials(orderBy: [{ name: ASC }], limit: 1) {
                   items {
                     id
                     entityId

@@ -88,7 +88,7 @@ const ContainerRegistryServerModal: React.FC<
         type
         sslVerify
         settings
-        namespaces(limit: 1) {
+        namespaces(orderBy: [{ namespace: ASC }], limit: 1) {
           totalCount
         }
       }

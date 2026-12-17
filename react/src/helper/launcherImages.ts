@@ -107,7 +107,7 @@ export const fetchLauncherImages = async (
             orderBy: [{ name: ASC }]
             offset: $offset
             limit: $limit
-          ) {
+          ) @catch(to: RESULT) {
             totalCount
             items {
               ...launcherImagesImageFragment
@@ -118,10 +118,13 @@ export const fetchLauncherImages = async (
       { offset, limit: IMAGE_PAGE_LIMIT },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-    images.push(
-      ..._.map(page?.publicImages.items, (item) => toLauncherImage(item)),
-    );
-    if (offset + IMAGE_PAGE_LIMIT >= (page?.publicImages.totalCount ?? 0)) {
+    // A user the public image search refuses still launches from the images
+    // of the scope's namespaces.
+    const publicImages = page?.publicImages.ok
+      ? page.publicImages.value
+      : undefined;
+    images.push(..._.map(publicImages?.items, (item) => toLauncherImage(item)));
+    if (offset + IMAGE_PAGE_LIMIT >= (publicImages?.totalCount ?? 0)) {
       break;
     }
   }
@@ -138,6 +141,7 @@ export const fetchLauncherImages = async (
           $limit: Int!
         ) {
           scopedContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
             scope: { domainIds: $domainIds, projectIds: $projectIds }
             filter: { isGlobal: false }
             offset: $offset

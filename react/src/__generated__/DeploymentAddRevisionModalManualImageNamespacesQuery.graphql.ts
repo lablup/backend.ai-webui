@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c8279b87aa13036015f6b73c13514942>>
+ * @generated SignedSource<<d391f5e2f791409b23df300a4de597aa>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,6 +44,15 @@ v1 = [
     "kind": "Literal",
     "name": "limit",
     "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   },
   {
     "fields": [
@@ -137,16 +146,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "25c62dbb0241bcc888550fec8bac0e51",
+    "cacheID": "68cc458bd6e6359656ec021e643733f6",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalManualImageNamespacesQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalManualImageNamespacesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedContainerRegistryNamespaces(scope: {projectIds: $projectIds}, filter: {isGlobal: false}, limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalManualImageNamespacesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: {projectIds: $projectIds}, filter: {isGlobal: false}, limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ac8d6fb462947e76cbc5571bce2c8e1f";
+(node as any).hash = "c98b31587f268ede8d62b94131d326ac";
 
 export default node;

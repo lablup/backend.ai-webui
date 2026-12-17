@@ -14,10 +14,6 @@
     "Status": "Trạng thái",
     "Version": "Phiên bản"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Được phép",
-    "Permission": "Quyền"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Kích hoạt",
     "ActivateArtifacts": "Kích hoạt hiện vật",
@@ -1146,9 +1142,9 @@
     "Result": "Kết quả"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Khóa truy cập",
     "CreatedAt": "Được tạo tại",
     "LastAccessedAt": "Truy cập lần cuối",
+    "LoginClientType": "Loại máy khách",
     "User": "Người dùng"
   },
   "comp:BAIModal": {

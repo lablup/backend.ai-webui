@@ -20,13 +20,11 @@ interface Props extends BAIModalProps {
   currentClientIp?: string;
   onRequestClose: (success?: boolean) => void;
   onRequestRefresh: () => void;
-  totpSupported?: boolean;
 }
 
 const UserProfileSettingModal: React.FC<Props> = ({
   onRequestClose,
   onRequestRefresh,
-  totpSupported,
   userFrgmt,
   currentClientIp,
   ...baiModalProps
@@ -60,7 +58,6 @@ const UserProfileSettingModal: React.FC<Props> = ({
         <UserProfileSettingModalBody
           userFrgmt={userFrgmt}
           currentClientIp={currentClientIp}
-          totpSupported={totpSupported}
           onRequestClose={onRequestClose}
           onRequestRefresh={onRequestRefresh}
           submitRef={submitRef}

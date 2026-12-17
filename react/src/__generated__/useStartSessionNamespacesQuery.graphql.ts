@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5ab2d665ed90b78f7d5ed70d1bdcddaf>>
+ * @generated SignedSource<<2c7c1009a2fa5640aaae92d0e793dfb8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,6 +44,15 @@ v1 = [
     "kind": "Literal",
     "name": "limit",
     "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   },
   {
     "fields": [
@@ -137,16 +146,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "be0de3db59dd607a077a4ae0d0a5a415",
+    "cacheID": "18b00335d985a233089351516104059c",
     "id": null,
     "metadata": {},
     "name": "useStartSessionNamespacesQuery",
     "operationKind": "query",
-    "text": "query useStartSessionNamespacesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedContainerRegistryNamespaces(scope: {projectIds: $projectIds}, filter: {isGlobal: false}, limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query useStartSessionNamespacesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: {projectIds: $projectIds}, filter: {isGlobal: false}, limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f47a0f42ad76f563b7cb8b789076d1f9";
+(node as any).hash = "3592d8febd3ce8c7173b936e5c4833d4";
 
 export default node;

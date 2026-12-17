@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3ddb61bb0c509ae5436f65424de4fd25>>
+ * @generated SignedSource<<fae74125d7d578152495e2bd7f22628d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -30,6 +30,15 @@ var v0 = [
     "kind": "Literal",
     "name": "limit",
     "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "name": "ASC"
+      }
+    ]
   }
 ],
 v1 = {
@@ -83,7 +92,7 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "adminSchedulingProfiles(limit:100)"
+        "storageKey": "adminSchedulingProfiles(limit:100,orderBy:[{\"name\":\"ASC\"}])"
       }
     ],
     "type": "Query",
@@ -125,21 +134,21 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "adminSchedulingProfiles(limit:100)"
+        "storageKey": "adminSchedulingProfiles(limit:100,orderBy:[{\"name\":\"ASC\"}])"
       }
     ]
   },
   "params": {
-    "cacheID": "1332a6ee0617ee5b433dac1f86e41904",
+    "cacheID": "dda01d8ee159e006bce0b302bf76aa54",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupSettingModalSchedulingProfilesQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupSettingModalSchedulingProfilesQuery {\n  adminSchedulingProfiles(limit: 100) {\n    items {\n      entityId\n      name\n      scheduler\n      id\n    }\n  }\n}\n"
+    "text": "query ResourceGroupSettingModalSchedulingProfilesQuery {\n  adminSchedulingProfiles(orderBy: [{name: ASC}], limit: 100) {\n    items {\n      entityId\n      name\n      scheduler\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9b7c37baf18b132abe04124cc022fba1";
+(node as any).hash = "ac7d2e9b323db6ac3ee9d7622bde5d6c";
 
 export default node;

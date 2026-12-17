@@ -3,7 +3,6 @@ import {
   BAIColumnType,
   BAITable,
   BAITableProps,
-  BAIText,
   filterOutEmpty,
   filterOutNullAndUndefined,
 } from '..';
@@ -20,10 +19,7 @@ export type LoginSessionNodeInList = NonNullable<
   BAILoginSessionTableFragment$data[number]
 >;
 
-const availableLoginSessionSorterKeys = [
-  'createdAt',
-  'lastAccessedAt',
-] as const;
+const availableLoginSessionSorterKeys = ['createdAt'] as const;
 
 export const availableLoginSessionSorterValues = [
   ...availableLoginSessionSorterKeys,
@@ -67,18 +63,18 @@ const BAILoginSessionTable = ({
 
   const loginSessions = useFragment<BAILoginSessionTableFragment$key>(
     graphql`
-      fragment BAILoginSessionTableFragment on LoginSessionV2
+      fragment BAILoginSessionTableFragment on LoginSession
       @relay(plural: true) {
         id
         fieldId
-        accessKey
         createdAt
         lastAccessedAt
         user {
           id
-          basicInfo {
-            email
-          }
+          email
+        }
+        loginClientType {
+          name
         }
       }
     `,
@@ -91,20 +87,12 @@ const BAILoginSessionTable = ({
         key: 'user',
         title: t('comp:BAILoginSessionTable.User'),
         fixed: 'left',
-        render: (__, record) => record.user?.basicInfo.email || '-',
+        render: (__, record) => record.user?.email || '-',
       },
       {
-        key: 'accessKey',
-        title: t('comp:BAILoginSessionTable.AccessKey'),
-        dataIndex: 'accessKey',
-        render: (__, record) =>
-          record.accessKey ? (
-            <BAIText monospace copyable>
-              {record.accessKey}
-            </BAIText>
-          ) : (
-            '-'
-          ),
+        key: 'loginClientType',
+        title: t('comp:BAILoginSessionTable.LoginClientType'),
+        render: (__, record) => record.loginClientType?.name || '-',
       },
       {
         key: 'createdAt',
@@ -118,7 +106,6 @@ const BAILoginSessionTable = ({
         key: 'lastAccessedAt',
         title: t('comp:BAILoginSessionTable.LastAccessedAt'),
         dataIndex: 'lastAccessedAt',
-        sorter: isEnableSorter('lastAccessedAt'),
         render: (__, record) =>
           record.lastAccessedAt
             ? dayjs(record.lastAccessedAt).format('lll')

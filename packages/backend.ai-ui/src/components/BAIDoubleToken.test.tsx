@@ -104,4 +104,12 @@ describe('BAIDoubleToken', () => {
     expect(match).toHaveTextContent('py');
     expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
   });
+
+  it('skips a null or undefined value', () => {
+    const { container } = render(
+      <BAIDoubleToken values={['Installation', null, undefined]} />,
+    );
+    const tokens = Array.from(root(container).children);
+    expect(tokens.map((el) => el.textContent)).toEqual(['Installation']);
+  });
 });

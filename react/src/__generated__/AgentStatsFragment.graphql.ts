@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<43f9b59308d414cc87ddedb41b957206>>
+ * @generated SignedSource<<d97076141856625f8f5d723a69806312>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -31,10 +31,10 @@ export type AgentStatsFragment$data = {
     }>;
   }, unknown>;
   readonly aliveAgents: Result<{
-    readonly count: number;
+    readonly totalCount: number;
   }, unknown>;
   readonly schedulableAgents: Result<{
-    readonly count: number;
+    readonly totalCount: number;
   }, unknown>;
   readonly " $fragmentType": "AgentStatsFragment";
 };
@@ -72,7 +72,7 @@ v3 = {
 },
 v4 = [
   {
-    "alias": "count",
+    "alias": null,
     "args": null,
     "kind": "ScalarField",
     "name": "totalCount",
@@ -236,6 +236,6 @@ return {
 };
 })();
 
-(node as any).hash = "c05b188069cc8d93722e03ed7fd846ed";
+(node as any).hash = "d580250db314ebd6b6de9716df5f8187";
 
 export default node;

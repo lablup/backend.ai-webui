@@ -18,7 +18,6 @@ vi.mock('react-i18next', async (importOriginal) => {
 });
 
 const messageSuccess = vi.fn();
-const messageWarning = vi.fn();
 const messageError = vi.fn();
 
 vi.mock('../app-shim', async (importOriginal) => {
@@ -29,7 +28,6 @@ vi.mock('../app-shim', async (importOriginal) => {
       useApp: () => ({
         message: {
           success: messageSuccess,
-          warning: messageWarning,
           error: messageError,
         },
         modal: {},
@@ -40,6 +38,8 @@ vi.mock('../app-shim', async (importOriginal) => {
 
 let environment: RelayMockEnvironment;
 
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+
 const renderUnblock = () =>
   renderHook(() => useUnblockUserLogin(), {
     wrapper: ({ children }: { children: React.ReactNode }) => (
@@ -49,66 +49,42 @@ const renderUnblock = () =>
     ),
   });
 
-const resolveWith = (data: Record<string, unknown>) => {
-  const operation = environment.mock.getMostRecentOperation();
-  act(() => {
-    environment.mock.resolve(operation, { data });
-  });
-  return operation.request.variables;
-};
-
 beforeEach(() => {
   environment = createMockEnvironment();
   vi.clearAllMocks();
 });
 
 describe('useUnblockUserLogin', () => {
-  it('clears the block under both the email and a distinct username', async () => {
+  it('clears the block of the user by id', async () => {
     const { result } = renderUnblock();
     let done!: Promise<void>;
     act(() => {
-      done = result.current({ email: 'a@example.com', username: 'alice' });
+      done = result.current(USER_ID);
     });
-    const variables = resolveWith({
-      byEmail: { success: true },
-      byUsername: { success: true },
+    const operation = environment.mock.getMostRecentOperation();
+    act(() => {
+      environment.mock.resolve(operation, {
+        data: { unblockUserLogin: { id: 'user-id' } },
+      });
     });
     await done;
 
-    expect(variables).toEqual({
-      email: 'a@example.com',
-      username: 'alice',
-      includeUsername: true,
-    });
+    expect(operation.request.variables).toEqual({ id: USER_ID });
     expect(messageSuccess).toHaveBeenCalledWith('credential.LoginUnblocked');
   });
 
-  it('skips the username alias when it is missing or equals the email', async () => {
+  it('reports a failed request as an error', async () => {
     const { result } = renderUnblock();
     let done!: Promise<void>;
     act(() => {
-      done = result.current({ email: 'a@example.com', username: null });
+      done = result.current(USER_ID);
     });
-    const variables = resolveWith({ byEmail: { success: true } });
-    await done;
-
-    expect(variables.includeUsername).toBe(false);
-    expect(messageSuccess).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports success:false as not unblocked', async () => {
-    const { result } = renderUnblock();
-    let done!: Promise<void>;
     act(() => {
-      done = result.current({ email: 'a@example.com', username: 'alice' });
-    });
-    resolveWith({
-      byEmail: { success: true },
-      byUsername: { success: false },
+      environment.mock.rejectMostRecentOperation(new Error('refused'));
     });
     await done;
 
-    expect(messageWarning).toHaveBeenCalledWith('credential.LoginNotUnblocked');
+    expect(messageError).toHaveBeenCalledWith('refused');
     expect(messageSuccess).not.toHaveBeenCalled();
   });
 });

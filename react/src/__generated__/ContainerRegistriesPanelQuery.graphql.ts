@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b759b6cf546b86b438bcd1a55ee0b914>>
+ * @generated SignedSource<<5a39defbf271ab3075c429ce3bd8ab81>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -116,6 +116,15 @@ v9 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "namespaceLimit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   }
 ],
 v10 = {
@@ -279,16 +288,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "791eb712c69c407d0dfc2933a9b08474",
+    "cacheID": "a397c6cf6b4bd086c8ee6fc1ddc8cda3",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistriesPanelQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistriesPanelQuery(\n  $limit: Int!\n  $offset: Int!\n  $namespaceLimit: Int!\n) {\n  registries: adminContainerRegistries(orderBy: [{registryName: ASC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      registryName\n      url\n      type\n      namespaces(limit: $namespaceLimit) {\n        totalCount\n        items {\n          entityId\n          namespace\n          isGlobal\n          id\n        }\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query ContainerRegistriesPanelQuery(\n  $limit: Int!\n  $offset: Int!\n  $namespaceLimit: Int!\n) {\n  registries: adminContainerRegistries(orderBy: [{registryName: ASC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      registryName\n      url\n      type\n      namespaces(orderBy: [{namespace: ASC}], limit: $namespaceLimit) {\n        totalCount\n        items {\n          entityId\n          namespace\n          isGlobal\n          id\n        }\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0695138c7fd966e717f43d8caff3cd0a";
+(node as any).hash = "09f0c1f995d73c58071bd5dd45efd575";
 
 export default node;

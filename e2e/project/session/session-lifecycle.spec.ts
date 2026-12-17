@@ -1,6 +1,9 @@
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import { sessionDetailMockResponse } from '../../mocks/session/session-detail-mock';
-import { createMockSessionNode } from '../../mocks/session/session-list-mock';
+import {
+  createMockSessionNode,
+  globalIdOf,
+} from '../../mocks/session/session-list-mock';
 import { SessionDetailPage } from '../../utils/classes/session/SessionDetailPage';
 import { SessionLauncher } from '../../utils/classes/session/SessionLauncher';
 import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
@@ -386,19 +389,13 @@ const readChipSessionCount = async (page: Page) => {
 const countOwnUnfinishedSessions = (page: Page) =>
   page.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
-    const { user } = await client.query('query { user { uuid } }', {});
     const result = await client.query(
-      `query ($scopeId: ScopeField, $filter: String) {
-        compute_session_nodes(scope_id: $scopeId, filter: $filter, first: 0) {
-          count
-        }
+      `query ($filter: ScopedSessionFilter) {
+        mySessions(filter: $filter, limit: 1) { totalCount }
       }`,
-      {
-        scopeId: `user:${user.uuid}`,
-        filter: 'status != "TERMINATED" & status != "CANCELLED"',
-      },
+      { filter: { state: { notIn: ['TERMINATED', 'CANCELLED'] } } },
     );
-    return result.compute_session_nodes.count as number;
+    return result.mySessions.totalCount as number;
   });
 
 test.describe(
@@ -453,29 +450,25 @@ test.describe(
         name: MOCK_DETAIL_SESSION_NAME,
       });
       const startingSession = createMockSessionNode({
-        id: btoa('ComputeSessionNode:mock-session-uuid-002'),
-        row_id: 'mock-session-uuid-002',
+        id: globalIdOf('Session', '11111111-1111-4111-8111-000000000002'),
+        entityId: '11111111-1111-4111-8111-000000000002',
         name: 'mock-session-monitor-starting',
-        status: 'PENDING',
-        agent_ids: [],
-        occupied_slots: '{}',
-        kernel_nodes: { __typename: 'KernelConnection', edges: [] },
+        state: 'PENDING',
+        kernels: { __typename: 'KernelPage', items: [] },
       });
       const watched = [runningSession, startingSession];
       await setupGraphQLMocks(page, {
         useSessionMonitorQuery: (variables) => ({
-          matching: { count: watched.length },
+          matching: { totalCount: watched.length },
           ...(variables.withBreakdown && {
-            runningCount: { count: 1 },
+            runningCount: { totalCount: 1 },
           }),
           ...((variables.withBreakdown || variables.withStarting) && {
-            startingCount: { count: 1 },
+            startingCount: { totalCount: 1 },
           }),
-          ...(variables.withErrors && { errorCount: { count: 0 } }),
+          ...(variables.withErrors && { errorCount: { totalCount: 0 } }),
           ...(variables.withEntries && {
-            compute_session_nodes: {
-              edges: watched.map((node) => ({ node })),
-            },
+            sessions: { items: watched },
           }),
         }),
         SessionDetailContentQuery: sessionDetailMockResponse,

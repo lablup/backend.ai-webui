@@ -9,12 +9,13 @@
 - On `/`, the browser requests no module of the [authenticated shell](0048-login-page-bundle-without-the-authenticated-shell.md#glossary) or of its first page for such a manager: `preloadAfterSignIn` runs only after the check passes.
 - `MIN_SUPPORTED_MANAGER_LINE` in `packages/backend.ai-client/src/manager-compat.ts` writes the floor line of the branch in code.
 - The check compares lines only. It ignores patch and pre-release parts, and it lets through a version it cannot read a line from.
+- **v2 manager**: The v2 Go manager has no version endpoint (`GET /` and `GET /api/v2/` answer 404). `Client.get_manager_version()` sends no request and leaves the version `null`, which the check passes, so the sign-in is never blocked by it and the notice stays unreachable until the v2 manager reports a version.
 - **Out of scope**: the routes whose page loads before sign-in and imports `MainLayout.tsx` (`/interactive-login`, `/cli-login`, `/edu-applauncher`, `/applauncher`).
 
 ## Context
 
 - **Removed fallbacks**: [ADR 0010](0010-component-level-manager-version-gates.md) removes the version gates and fallback branches at or below the floor. On a manager below the floor, GraphQL documents ask for fields that manager does not have, and each screen fails when it loads. ADR 0010 recorded this as **No login floor**.
-- **Version after sign-in**: The manager answers `GET /` with its version only to an authenticated caller (lablup/backend.ai#16736, backported to the `26.9` and `26.4` lines). `Client.get_manager_version()` therefore runs after sign-in, and `connectViaGQL` (`react/src/helper/loginSessionAuth.ts`) awaits it on every sign-in path.
+- **Version after sign-in**: On a manager that has the endpoint, the manager answers `GET /` with its version only to an authenticated caller (lablup/backend.ai#16736, backported to the `26.9` and `26.4` lines). `Client.get_manager_version()` therefore runs after sign-in, and `connectViaGQL` (`react/src/helper/loginSessionAuth.ts`) awaits it on every sign-in path.
 - **App gate**: The authenticated shell renders only below a component that calls `useSuspendedBackendaiClient()` (ADR 0048 section 1). That hook waits for the `backend-ai-connected` event, which `LoginView` and `STokenLoginBoundary` dispatch after `connectViaGQL` returns.
 - **Early download**: ADR 0048 section 2 started the shell download at the first key in the credential form, before any server had answered.
 
@@ -28,7 +29,7 @@ sequenceDiagram
   participant P as preloadAfterSignIn
   participant G as AfterSignIn gate
   U->>C: signed-in client, onManagerSupported
-  C->>M: GET / through get_manager_version
+  C->>M: GET / through get_manager_version (a manager that has the endpoint)
   M-->>C: manager version
   alt line below MIN_SUPPORTED_MANAGER_LINE
     C->>M: POST /server/logout in session mode outside an act-as tab

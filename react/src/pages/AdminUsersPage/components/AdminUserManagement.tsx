@@ -75,7 +75,7 @@ export const AdminUserManagementQuery = graphql`
   query AdminUserManagementQuery(
     $scope: UserScope!
     $filter: ScopedUserFilter
-    $orderBy: [UserOrderBy!]
+    $orderBy: [UserOrderBy!] = [{ createdAt: DESC }]
     $limit: Int!
     $offset: Int!
   ) {
@@ -354,11 +354,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               description: email,
               okText: t('credential.UnblockLogin'),
               cancelText: t('button.Cancel'),
-              onConfirm: () =>
-                unblockUserLogin({
-                  email,
-                  username: record.username,
-                }),
+              onConfirm: () => unblockUserLogin(userId),
             },
           },
           isSuperAdmin &&

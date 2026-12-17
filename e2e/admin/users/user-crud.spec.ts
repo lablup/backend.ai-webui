@@ -1,6 +1,7 @@
 // spec: e2e/admin/users/user_crud.test-plan.md
 import {
   createAdminApiContext,
+  createUserWithProjectsViaApi,
   gqlAdmin,
   purgeUserViaApi,
 } from '../../utils/admin-api';
@@ -439,7 +440,7 @@ function recordUserListResponses(page: Page): Array<UserListOperation> {
     const body = await response.json().catch(() => null);
     operations.push({
       errors: body?.errors,
-      count: body?.data?.scopedUsersV2?.count,
+      count: body?.data?.scopedUsers?.totalCount,
     });
   });
   return operations;
@@ -486,7 +487,7 @@ async function expectRowActions(
   }
 }
 
-// #10310: the Users tab reads scopedUsersV2 (ADR 0012) and keeps the user and
+// #10310: the Users tab reads scopedUsers (ADR 0012) and keeps the user and
 // management actions for superadmins. Signs in as the e2e superadmin.
 test.describe(
   'User list - Superadmin',
@@ -501,26 +502,12 @@ test.describe(
       const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
       const email = `e2e-superadmin-inactive-${runId}@lablup.com`;
       const domainName = await getE2EDomainName(api);
-      const { create_user } = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string };
-      }>(
-        api,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg }
-        }`,
-        {
-          email,
-          props: {
-            username: email.split('@')[0],
-            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
-            need_password_change: false,
-            domain_name: domainName,
-            is_active: false,
-            status: 'inactive',
-          },
-        },
-      );
-      expect(create_user.ok, create_user.msg).toBe(true);
+      await createUserWithProjectsViaApi(api, {
+        email,
+        password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+        domainName: domainName,
+        isActive: false,
+      });
       inactiveEmail = email;
     });
 
@@ -638,26 +625,12 @@ test.describe(
       const email = `e2e-user-label-${runId}@lablup.com`;
       // Set before the create call so a partial failure is still purged.
       labelUserEmail = email;
-      const { create_user } = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string };
-      }>(
-        api,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg }
-        }`,
-        {
-          email,
-          props: {
-            username: email.split('@')[0],
-            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
-            need_password_change: false,
-            domain_name: await getE2EDomainName(api),
-            is_active: true,
-            status: 'active',
-          },
-        },
-      );
-      expect(create_user.ok, create_user.msg).toBe(true);
+      await createUserWithProjectsViaApi(api, {
+        email,
+        password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+        domainName: await getE2EDomainName(api),
+        isActive: true,
+      });
     });
 
     test.afterEach(async () => {
@@ -770,7 +743,7 @@ test.describe(
         if (labelId) {
           await gqlAdmin(
             adminApi,
-            `mutation($id: ID!) { purgeEntityLabel(id: $id) { label { id } } }`,
+            `mutation($id: UUID!) { purgeEntityLabel(id: $id) { fieldId } }`,
             { id: labelId },
           ).catch((error) =>
             console.warn(`could not purge label ${labelId}:`, error),
@@ -797,43 +770,26 @@ test.describe(
       const email = `e2e-label-user-${runId}@lablup.com`;
       const label = { key: 'e2e-label', value: runId };
       const domainName = await getE2EDomainName(api);
-      const { create_user } = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string; user: { uuid: string } };
-      }>(
-        api,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg user { uuid } }
-        }`,
-        {
-          email,
-          props: {
-            username: email.split('@')[0],
-            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
-            need_password_change: false,
-            domain_name: domainName,
-            is_active: false,
-            status: 'inactive',
-          },
-        },
-      );
-      expect(create_user.ok, create_user.msg).toBe(true);
+      const userId = await createUserWithProjectsViaApi(api, {
+        email,
+        password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+        domainName: domainName,
+        isActive: false,
+      });
       labeledEmail = email;
-      const { upsertEntityLabel } = await gqlAdmin<{
-        upsertEntityLabel: { label: { fieldId: string } };
+      const { setEntityLabel } = await gqlAdmin<{
+        setEntityLabel: { fieldId: string };
       }>(
         api,
-        `mutation($input: UpsertEntityLabelInput!) {
-          upsertEntityLabel(input: $input) { label { fieldId } }
+        `mutation($input: SetEntityLabelInput!) {
+          setEntityLabel(input: $input) { fieldId }
         }`,
         {
-          input: {
-            target: { entityType: 'user', entityId: create_user.user.uuid },
-            ...label,
-          },
+          input: { target: { type: 'user', id: userId }, ...label },
         },
       );
       // purgeEntityLabel takes the label's fieldId, not its global id.
-      labelId = upsertEntityLabel.label.fieldId;
+      labelId = setEntityLabel.fieldId;
 
       // The superadmin intro tour (AdminViewSwitchTour) otherwise covers the page.
       await page.addInitScript(() => {
@@ -881,8 +837,8 @@ test.describe(
       // The label is unique to this run, so the manager returns only this user.
       const body = await response.json();
       expect(body.errors).toBeUndefined();
-      expect(body.data.scopedUsersV2.count).toBe(1);
-      expect(JSON.stringify(body.data.scopedUsersV2.edges)).toContain(email);
+      expect(body.data.scopedUsers.totalCount).toBe(1);
+      expect(JSON.stringify(body.data.scopedUsers.items)).toContain(email);
       await expect(
         page.locator('.uic-data-grid__body[aria-busy="true"]'),
       ).toHaveCount(0, { timeout: 20000 });
@@ -928,26 +884,12 @@ test.describe(
       const email = `e2e-act-as-${runId}@lablup.com`;
       // Set before the create call so a partial failure is still purged.
       actAsEmail = email;
-      const { create_user } = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string };
-      }>(
-        api,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg }
-        }`,
-        {
-          email,
-          props: {
-            username: email.split('@')[0],
-            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
-            need_password_change: false,
-            domain_name: await getE2EDomainName(api),
-            is_active: true,
-            status: 'active',
-          },
-        },
-      );
-      expect(create_user.ok, create_user.msg).toBe(true);
+      await createUserWithProjectsViaApi(api, {
+        email,
+        password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+        domainName: await getE2EDomainName(api),
+        isActive: true,
+      });
 
       await loginAsAdmin(page, request);
     });

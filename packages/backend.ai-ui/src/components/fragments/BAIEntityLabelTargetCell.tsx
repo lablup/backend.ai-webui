@@ -39,7 +39,11 @@ const BAIEntityLabelTargetCellContent = ({
     useLazyLoadQuery<BAIEntityLabelTargetCellQuery>(
       graphql`
         query BAIEntityLabelTargetCellQuery($scope: EntityLabelScope!) {
-          scopedEntityLabels(scope: $scope, limit: 100) {
+          scopedEntityLabels(
+            orderBy: [{ key: ASC }]
+            scope: $scope
+            limit: 100
+          ) {
             ...BAIEntityLabelTokensFragment
             ...BAIEntityLabelSettingModalFragment
           }

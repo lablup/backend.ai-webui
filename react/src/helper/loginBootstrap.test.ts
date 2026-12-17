@@ -14,30 +14,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 // A full response for the bootstrap document, as the manager returns it.
 const bootstrap = {
-  myKeypairs: {
-    edges: [
-      {
-        node: {
-          id: 'KeyPairV2:AKIATEST',
-          accessKey: 'AKIATEST',
-          userId: 'uuid-1',
-          resourcePolicy: 'default',
-        },
-      },
-    ],
-  },
-  myUserV2: {
-    id: 'UserV2:uuid-1',
+  myUser: {
+    id: 'User:uuid-1',
     entityId: 'uuid-1',
-    basicInfo: {
-      username: 'user',
-      email: 'user@example.com',
-      fullName: 'Test User',
-    },
-    status: { status: 'ACTIVE', needPasswordChange: false },
-    organization: { role: 'USER', domainName: 'default' },
+    username: 'user',
+    email: 'user@example.com',
+    fullName: 'Test User',
+    role: 'USER',
+    isActive: true,
+    domain: { name: 'default' },
   },
-  groups: [{ id: 'g-1', name: 'default', description: null, is_active: true }],
 };
 
 // The shape `_wrapWithPromise` throws for a webserver 401.
@@ -53,8 +39,8 @@ const authFailed = {
 // The GraphQL router's shape for the same refusal: HTTP 200, the manager's
 // 401 wrapped per subgraph field, every root field null.
 const routerAuthFailed = {
-  data: { myKeypairs: null, myUserV2: null, groups: null },
-  errors: ['myKeypairs', 'myUserV2', 'groups'].map((field) => ({
+  data: { myUser: null },
+  errors: ['myUser'].map((field) => ({
     message: 'Unexpected empty "data" and "errors" fields in result: …',
     path: [field],
     extensions: {
@@ -82,7 +68,6 @@ function makeClient(overrides: Record<string, unknown> = {}) {
     isManagerVersionCompatibleWith(this: { _managerVersion: string }) {
       return this._managerVersion !== '';
     },
-    adoptLoginSession: vi.fn().mockReturnValue(true),
     check_login: vi.fn().mockResolvedValue(true),
     probeServer: vi.fn().mockResolvedValue(undefined),
     get_manager_version: vi.fn().mockResolvedValue('26.10.0'),
@@ -111,12 +96,8 @@ describe('isSessionAuthFailure', () => {
   it('does not mistake one refused subgraph on a live session for a refusal', () => {
     expect(
       isSessionAuthFailure({
-        data: {
-          myKeypairs: bootstrap.myKeypairs,
-          myUserV2: bootstrap.myUserV2,
-          groups: null,
-        },
-        errors: routerAuthFailed.errors.slice(2),
+        data: { myUser: bootstrap.myUser },
+        errors: routerAuthFailed.errors,
       }),
     ).toBe(false);
   });
@@ -138,9 +119,8 @@ describe('probeLoginSession', () => {
   it('sends the compiled bootstrap document once and adopts the session', async () => {
     const client = makeClient();
     const data = await probeLoginSession(client);
-    expect(data?.myKeypairs?.edges[0]?.node.accessKey).toBe('AKIATEST');
-    expect(data?.myUserV2?.basicInfo?.email).toBe('user@example.com');
-    expect(data?.groups?.[0]?.name).toBe('default');
+    expect(data?.myUser?.email).toBe('user@example.com');
+    expect(data?.myUser?.domain?.name).toBe('default');
     expect(client._wrapWithPromise).toHaveBeenCalledTimes(1);
     const [method, path, body] = client.newSignedRequest.mock.calls[0];
     expect(method).toBe('POST');
@@ -148,7 +128,6 @@ describe('probeLoginSession', () => {
     expect((body as { query: string }).query).toMatch(
       /^query loginBootstrapQuery\b/,
     );
-    expect(client.adoptLoginSession).toHaveBeenCalledWith('AKIATEST');
     expect(client.check_login).not.toHaveBeenCalled();
   });
 
@@ -157,7 +136,6 @@ describe('probeLoginSession', () => {
       _wrapWithPromise: vi.fn().mockRejectedValue(authFailed),
     });
     await expect(probeLoginSession(client)).resolves.toBeNull();
-    expect(client.adoptLoginSession).not.toHaveBeenCalled();
     expect(client.check_login).not.toHaveBeenCalled();
     expect(client.probeServer).not.toHaveBeenCalled();
   });
@@ -167,7 +145,6 @@ describe('probeLoginSession', () => {
       _wrapWithPromise: vi.fn().mockResolvedValue(routerAuthFailed),
     });
     await expect(probeLoginSession(client)).resolves.toBeNull();
-    expect(client.adoptLoginSession).not.toHaveBeenCalled();
     expect(client.check_login).not.toHaveBeenCalled();
   });
 
@@ -210,8 +187,8 @@ describe('probeLoginSession', () => {
   it('reports an unresolved identity as incomplete without a reachability check', async () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue({
-        data: { myKeypairs: null, myUserV2: null, groups: null },
-        errors: [{ message: 'resolver failed', path: ['myUserV2'] }],
+        data: { myUser: null },
+        errors: [{ message: 'resolver failed', path: ['myUser'] }],
       }),
     });
     await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
@@ -224,7 +201,7 @@ describe('probeLoginSession', () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue({
         data: null,
-        errors: [{ message: 'Cannot query field "myUserV2"' }],
+        errors: [{ message: 'Cannot query field "myUser"' }],
       }),
       get_manager_version: vi.fn().mockResolvedValue('25.15.2'),
     });
@@ -241,7 +218,7 @@ describe('probeLoginSession', () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue({
         data: null,
-        errors: [{ message: 'Cannot query field "myUserV2"' }],
+        errors: [{ message: 'Cannot query field "myUser"' }],
       }),
       get_manager_version: vi.fn().mockResolvedValue('25.15.2'),
       actAsUserId: 'uuid-2',
@@ -281,7 +258,6 @@ describe('probeLoginSession', () => {
         .mockRejectedValue({ isError: true, statusCode: 403 }),
     });
     await expect(probeLoginSession(client)).resolves.toBeNull();
-    expect(client.adoptLoginSession).not.toHaveBeenCalled();
     expect(client.probeServer).not.toHaveBeenCalled();
   });
 
@@ -301,52 +277,17 @@ describe('probeLoginSession', () => {
     expect(client.probeServer).not.toHaveBeenCalled();
   });
 
-  it('rejects, without asking check_login, when the identity fails to resolve', async () => {
+  it('rejects when the identity fails to resolve', async () => {
     const client = makeClient({
       _wrapWithPromise: vi.fn().mockResolvedValue({
-        data: {
-          myKeypairs: bootstrap.myKeypairs,
-          myUserV2: null,
-          groups: null,
-        },
-        errors: [{ message: 'resolver failed', path: ['myUserV2'] }],
+        data: { myUser: null },
+        errors: [{ message: 'resolver failed', path: ['myUser'] }],
       }),
     });
     await expect(probeLoginSession(client)).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
     expect(client.check_login).not.toHaveBeenCalled();
-  });
-
-  it('accepts a bootstrap whose groups alone failed', async () => {
-    const client = makeClient({
-      _wrapWithPromise: vi.fn().mockResolvedValue({
-        data: { ...bootstrap, groups: null },
-        errors: [{ message: 'groups failed', path: ['groups'] }],
-      }),
-    });
-    await expect(probeLoginSession(client)).resolves.toMatchObject({
-      myKeypairs: bootstrap.myKeypairs,
-      groups: null,
-    });
-  });
-
-  it('falls back to check_login when the session id is not known locally', async () => {
-    const client = makeClient({
-      adoptLoginSession: vi.fn().mockReturnValue(false),
-    });
-    await expect(probeLoginSession(client)).resolves.toMatchObject({
-      myKeypairs: bootstrap.myKeypairs,
-    });
-    expect(client.check_login).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports no session when the check_login fallback refuses', async () => {
-    const client = makeClient({
-      adoptLoginSession: vi.fn().mockReturnValue(false),
-      check_login: vi.fn().mockResolvedValue(false),
-    });
-    await expect(probeLoginSession(client)).resolves.toBeNull();
   });
 });
 

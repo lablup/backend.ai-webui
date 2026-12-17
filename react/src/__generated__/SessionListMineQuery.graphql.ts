@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0dee04c7a59ae2c0a664f10da2882388>>
+ * @generated SignedSource<<9981219a0148e00b40ef73a3c06813ba>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -486,6 +486,15 @@ return {
                     "kind": "Literal",
                     "name": "limit",
                     "value": 100
+                  },
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
                   }
                 ],
                 "concreteType": "EntityLabelPage",
@@ -527,7 +536,7 @@ return {
                     "storageKey": null
                   }
                 ],
-                "storageKey": "entityLabels(limit:100)"
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               },
               {
                 "alias": null,
@@ -559,12 +568,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "471697af8f71c8212fb5427e731b8c8c",
+    "cacheID": "fcfe206bfd8212c21f3d00123465ffd7",
     "id": null,
     "metadata": {},
     "name": "SessionListMineQuery",
     "operationKind": "query",
-    "text": "query SessionListMineQuery(\n  $filter: ScopedSessionFilter!\n  $orderBy: [SessionOrderBy!]!\n  $limit: Int!\n  $offset: Int!\n) {\n  sessions: mySessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      createdAt\n      ...BAISessionNodesV2Fragment\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
+    "text": "query SessionListMineQuery(\n  $filter: ScopedSessionFilter!\n  $orderBy: [SessionOrderBy!]!\n  $limit: Int!\n  $offset: Int!\n) {\n  sessions: mySessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      createdAt\n      ...BAISessionNodesV2Fragment\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();

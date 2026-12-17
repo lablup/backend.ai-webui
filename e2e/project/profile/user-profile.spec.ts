@@ -653,16 +653,26 @@ test.describe(
         }
         const api = await createAdminApiContext();
         try {
-          const result = await gqlAdmin<{
-            modify_user?: { ok?: boolean; msg?: string };
+          const found = await gqlAdmin<{
+            adminUsers: { items: Array<{ entityId: string }> };
           }>(
             api,
-            `mutation($email: String!, $props: ModifyUserInput!) {
-              modify_user(email: $email, props: $props) { ok msg }
+            `query($email: String!) {
+              adminUsers(filter: { email: { equals: $email } }, limit: 1) {
+                items { entityId }
+              }
             }`,
-            { email: PW_EMAIL, props: { need_password_change: true } },
+            { email: PW_EMAIL },
           );
-          expect(result.modify_user?.ok, result.modify_user?.msg).toBe(true);
+          const id = found.adminUsers.items[0]?.entityId;
+          expect(id, `user ${PW_EMAIL}`).toBeTruthy();
+          await gqlAdmin(
+            api,
+            `mutation($id: UUID!, $input: UpdateUserInput!) {
+              updateUser(id: $id, input: $input) { entityId }
+            }`,
+            { id, input: { needPasswordChange: true } },
+          );
         } finally {
           await api.dispose();
         }
@@ -711,22 +721,8 @@ test.describe(
           toastRegion(page).getByText('Profile has been successfully updated.'),
         ).toBeVisible({ timeout: 10000 });
 
-        const api = await createAdminApiContext();
-        try {
-          const data = await gqlAdmin<{
-            user?: { need_password_change?: boolean | null };
-          }>(
-            api,
-            `query($email: String) {
-              user(email: $email) { need_password_change }
-            }`,
-            { email: PW_EMAIL },
-          );
-          expect(data.user?.need_password_change).toBe(false);
-        } finally {
-          await api.dispose();
-        }
-
+        // The v2 `User` type does not expose the flag, so the reload below
+        // (the banner stays hidden) is the check.
         await page.reload();
         await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
           timeout: 20000,

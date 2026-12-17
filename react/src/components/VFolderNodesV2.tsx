@@ -99,7 +99,7 @@ const isEnableSorter = (key: string) => {
 
 // `VFolderState` -> Badge variant. `Record` makes a new state a type error.
 const VFOLDER_STATE_VARIANT: Record<
-  Exclude<VFolderNodeInList['state'], '%future added value'>,
+  Exclude<VFolderNodeInList['vfolderState'], '%future added value'>,
   'info' | 'success' | 'error' | 'warning' | 'neutral'
 > = {
   CREATING: 'info',
@@ -109,7 +109,9 @@ const VFOLDER_STATE_VARIANT: Record<
   PURGING: 'warning',
 };
 
-export const variantForVFolderState = (state: VFolderNodeInList['state']) =>
+export const variantForVFolderState = (
+  state: VFolderNodeInList['vfolderState'],
+) =>
   state === '%future added value' ? 'neutral' : VFOLDER_STATE_VARIANT[state];
 
 interface VFolderNameCellProps {
@@ -152,7 +154,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
 
   const isPipelineFolder = vfolder?.usageMode === 'DATA';
   const isModelFolder = vfolder?.usageMode === 'MODEL';
-  const isDeleted = isDeletedCategory(vfolder?.state);
+  const isDeleted = isDeletedCategory(vfolder?.vfolderState);
   const hasDeletePermission = _.includes(vfolder?.permissions, 'SOFT_DELETE');
 
   const vfolderId = vfolder.entityId;
@@ -216,7 +218,8 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           icon: <RotateCcwIcon />,
           disabled: isPipelineFolder
             ? { reason: t('data.folders.CannotRestorePipelineFolder') }
-            : vfolder?.state !== 'DELETED' || vfolder?.desiredState != null
+            : vfolder?.vfolderState !== 'DELETED' ||
+                vfolder?.vfolderDesiredState != null
               ? { reason: t('data.folders.DeletionAlreadyStarted') }
               : false,
           popConfirm: {
@@ -236,7 +239,8 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
           icon: <Trash2Icon />,
           type: 'danger' as const,
           disabled:
-            vfolder?.state !== 'DELETED' || vfolder?.desiredState != null
+            vfolder?.vfolderState !== 'DELETED' ||
+            vfolder?.vfolderDesiredState != null
               ? { reason: t('data.folders.DeletionAlreadyStarted') }
               : false,
           onClick: onDeleteForever,
@@ -407,8 +411,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         id @required(action: NONE)
         entityId
         name
-        state
-        desiredState
+        vfolderState: state
+        vfolderDesiredState: desiredState
         usageMode
         cloneable
         quotaScopeId
@@ -428,7 +432,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             email
           }
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
@@ -436,8 +440,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         ...VFolderNodeIdenticonV2Fragment
         ...SharedFolderPermissionInfoModalV2Fragment
         ...InviteFolderSettingModalFragment
-        # TODO(v2-notification): spread BAINodeNotificationItemFragment once the
-        # notification item reads the v2 types.
+        ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
         ...DeleteForeverVFolderModalV2Fragment
       }
     `,
@@ -480,6 +483,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     upsertNotification({
       open: true,
       key: `vfolder-error-${vfolder?.id}`,
+      node: vfolder.notificationFrgmt,
       description: getErrorMessage(error).replace(/\(ids[\s\S]*$/, ''),
       extraDescription: !_.isEmpty(occupiedSession) ? (
         <VStack align="stretch">
@@ -568,6 +572,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                     const handleError = (error: Error) => {
                       upsertNotification({
                         key: `vfolder-error-${folderId}`,
+                        node: vfolder.notificationFrgmt,
                         description: getErrorMessage(error),
                         open: true,
                       });
@@ -611,9 +616,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           {
             key: 'status',
             title: t('data.folders.Status'),
-            dataIndex: 'state',
+            dataIndex: 'vfolderState',
             sortKey: 'status',
-            render: (state: VFolderNodeInList['state']) => (
+            render: (state: VFolderNodeInList['vfolderState']) => (
               <Badge variant={variantForVFolderState(state)} label={state} />
             ),
             sorter: isEnableSorter('status'),
@@ -732,7 +737,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                     <BAIEntityLabelCell
                       entityLabelsFrgmt={vfolder.entityLabels}
                       onEdit={
-                        isDeletedCategory(vfolder.state)
+                        isDeletedCategory(vfolder.vfolderState)
                           ? undefined
                           : () => setLabelingVFolder(vfolder)
                       }

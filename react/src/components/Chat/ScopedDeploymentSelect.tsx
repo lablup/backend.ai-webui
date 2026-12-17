@@ -87,8 +87,9 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
       fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
     },
     {
-      getTotal: (result) => result.scopedDeployments.totalCount,
-      getItem: (result) => result.scopedDeployments.items,
+      // A `store-only` read of a closed select leaves the root field unset.
+      getTotal: (result) => result.scopedDeployments?.totalCount ?? 0,
+      getItem: (result) => result.scopedDeployments?.items ?? [],
       getId: (node) => node?.entityId,
     },
   );
@@ -111,7 +112,7 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
       isLoading={isLoading || searchStr !== deferredSearchStr}
       isLoadingNext={isLoadingNext}
       options={options}
-      total={scopedDeployments.totalCount}
+      total={scopedDeployments?.totalCount}
       searchValue={searchStr}
       onSearch={setSearchStr}
       endReached={loadNext}

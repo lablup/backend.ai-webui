@@ -14,10 +14,6 @@
     "Status": "สถานะ",
     "Version": "เวอร์ชัน"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "อนุญาตแล้ว",
-    "Permission": "สิทธิ์"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "เปิดใช้งาน",
     "ActivateArtifacts": "เปิดใช้งานสิ่งประดิษฐ์",
@@ -1146,9 +1142,9 @@
     "Result": "ผลลัพธ์"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "คีย์การเข้าถึง",
     "CreatedAt": "สร้างเมื่อ",
     "LastAccessedAt": "เข้าถึงล่าสุด",
+    "LoginClientType": "ประเภทไคลเอนต์",
     "User": "ผู้ใช้"
   },
   "comp:BAIModal": {

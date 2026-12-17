@@ -6,7 +6,9 @@
 // kernel-count guard rather than the phase guard.
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import {
+  createMockKernel,
   createMockSessionNode,
+  globalIdOf,
   sessionListMockResponse,
 } from '../../mocks/session/session-list-mock';
 import { loginAsUser, navigateTo } from '../../utils/test-util';
@@ -17,46 +19,26 @@ const SINGLE_NODE_SESSION_NAME = 'e2e-mock-single-node-creating';
 const RESCHEDULED_REASON =
   'This session was preempted and returned to the queue; it will be scheduled again automatically.';
 
-function mockKernelEdge(sessionKey: string, index: number, status: string) {
-  const rowId = `mock-kernel-${sessionKey}-${index}`;
-  return {
-    __typename: 'KernelEdge',
-    node: {
-      __typename: 'KernelNode',
-      id: btoa(`KernelNode:${rowId}`),
-      row_id: rowId,
-      live_stat: null,
-      cluster_role: index === 0 ? 'main' : 'sub',
-      cluster_hostname: index === 0 ? 'main1' : `sub${index}`,
-      cluster_idx: index,
-      status,
-      status_info: null,
-      agent_id: 'mock-agent-001',
-      container_id: null,
-      image: null,
-    },
-  };
-}
-
 function mockSessionNode(
   key: string,
   name: string,
-  status: string,
+  state: string,
   kernelStatuses: ReadonlyArray<string>,
   overrides: Record<string, unknown> = {},
 ) {
-  const rowId = `mock-session-${key}`;
+  const uuid = `77777777-7777-4777-8777-0000000000${key === 'multi' ? '01' : '02'}`;
   return createMockSessionNode({
-    id: btoa(`ComputeSessionNode:${rowId}`),
-    row_id: rowId,
+    id: globalIdOf('Session', uuid),
+    entityId: uuid,
     name,
-    status,
-    cluster_mode: kernelStatuses.length > 1 ? 'MULTI_NODE' : 'SINGLE_NODE',
-    cluster_size: kernelStatuses.length,
-    kernel_nodes: {
-      __typename: 'KernelConnection',
-      edges: kernelStatuses.map((kernelStatus, index) =>
-        mockKernelEdge(key, index, kernelStatus),
+    state,
+    desiredState: 'RUNNING',
+    clusterMode: kernelStatuses.length > 1 ? 'MULTI_NODE' : 'SINGLE_NODE',
+    clusterSize: kernelStatuses.length,
+    kernels: {
+      __typename: 'KernelPage',
+      items: kernelStatuses.map((kernelState, index) =>
+        createMockKernel({ state: kernelState }, index),
       ),
     },
     ...overrides,
@@ -70,16 +52,28 @@ async function openSessionListWithMockedSessions(page: Page) {
         mockSessionNode('multi', MULTI_NODE_SESSION_NAME, 'CREATING', [
           'RUNNING',
           'CREATING',
-          'PULLING',
+          'PREPARING',
         ]),
-        mockSessionNode(
-          'single',
-          SINGLE_NODE_SESSION_NAME,
+        mockSessionNode('single', SINGLE_NODE_SESSION_NAME, 'CREATING', [
           'CREATING',
-          ['CREATING'],
-          { status_info: 'RESCHEDULED' },
-        ),
+        ]),
       ]),
+    // The reason in the tooltip is the message of the latest state transition.
+    SessionStatusBadgeReasonQuery: () => ({
+      scopedTransitionHistories: {
+        __typename: 'TransitionHistoryPage',
+        items: [
+          {
+            __typename: 'TransitionHistory',
+            id: btoa('TransitionHistory:mock-reason-001'),
+            toState: 'PENDING',
+            errorCode: null,
+            message: RESCHEDULED_REASON,
+            createdAt: '2025-06-01T10:00:00+00:00',
+          },
+        ],
+      },
+    }),
   });
   await navigateTo(page, 'session');
 }
@@ -117,19 +111,22 @@ test.describe(
       await expect(breakdown.getByText('1 / 3', { exact: true })).toBeVisible();
 
       // The bar draws only non-empty buckets; the legend lists every bucket
-      // of the creating phase, PENDING at zero.
-      for (const status of ['RUNNING', 'CREATING', 'PULLING']) {
+      // of the creating phase, PULLING and PENDING at zero. A PREPARING kernel
+      // counts in the CREATING bucket.
+      for (const status of ['RUNNING', 'CREATING']) {
         await expect(
           breakdown.getByTestId(`kernel-progress-segment-${status}`),
         ).toBeVisible();
       }
-      await expect(
-        breakdown.getByTestId('kernel-progress-segment-PENDING'),
-      ).toHaveCount(0);
+      for (const status of ['PULLING', 'PENDING']) {
+        await expect(
+          breakdown.getByTestId(`kernel-progress-segment-${status}`),
+        ).toHaveCount(0);
+      }
       for (const [status, count] of [
         ['RUNNING', '1'],
-        ['CREATING', '1'],
-        ['PULLING', '1'],
+        ['CREATING', '2'],
+        ['PULLING', '0'],
         ['PENDING', '0'],
       ]) {
         const legendRow = breakdown

@@ -10,14 +10,32 @@ export interface SessionImage {
 
 type AgentRow = { id: string };
 type ImageRow = {
-  name: string;
-  namespace: string | null;
-  registry: string;
-  tag: string;
+  /** The path of the image in its registry, with the project. */
+  image: string;
+  registryHost: string;
+  tag: string | null;
   architecture: string;
-  installed_agents: string[] | null;
+  accelerators: string[];
+  installedAgentIds: string[];
   labels: Array<{ key: string; value: string }> | null;
 };
+
+// The image fields every lookup reads; `installedAgents` stands for "installed".
+const IMAGE_FIELDS = `image registryHost tag architecture accelerators
+  labels { key value }
+  installedAgents(limit: 100) { items { entityId } }`;
+
+const toImageRow = (node: any): ImageRow => ({
+  image: node.image,
+  registryHost: node.registryHost,
+  tag: node.tag,
+  architecture: node.architecture,
+  accelerators: node.accelerators ?? [],
+  installedAgentIds: (node.installedAgents?.items ?? []).map(
+    (agent: any) => agent.entityId,
+  ),
+  labels: node.labels ?? null,
+});
 
 /**
  * Picks an image that every alive agent in `resourceGroup` already has and
@@ -55,18 +73,51 @@ export async function findRunnableImage(
     )
     .toBe(true);
 
-  const { agents, images } = (await browser.evaluate(async (group: string) => {
-    const client = (globalThis as any).backendaiclient;
-    const agentData = await client.query(
-      `query ($group: String) { agents(status: "ALIVE", scaling_group: $group) { id } }`,
-      { group },
-    );
-    const imageData = await client.query(
-      `query { images(is_installed: true) { name namespace registry tag architecture installed_agents labels { key value } } }`,
-      {},
-    );
-    return { agents: agentData.agents, images: imageData.images };
-  }, resourceGroup)) as { agents: AgentRow[]; images: ImageRow[] };
+  const { agents, images } = (await browser.evaluate(
+    async ({ group, fields }: { group: string; fields: string }) => {
+      const client = (globalThis as any).backendaiclient;
+      const groupData = await client.query(
+        `query ($name: String!) {
+          adminResourceGroups(filter: { name: { equals: $name } }, limit: 1) {
+            items { entityId }
+          }
+        }`,
+        { name: group },
+      );
+      const groupId = groupData.adminResourceGroups.items[0]?.entityId;
+      const agentData = groupId
+        ? await client.query(
+            `query ($groupId: UUID!) {
+              adminAgents(
+                filter: {
+                  status: { equals: ALIVE }
+                  resourceGroupId: { equals: $groupId }
+                }
+                limit: 100
+              ) { items { entityId } }
+            }`,
+            { groupId },
+          )
+        : { adminAgents: { items: [] } };
+      const items: any[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const page = await client.query(
+          `query ($offset: Int!) { adminImages(limit: 100, offset: $offset) { totalCount items { ${fields} } } }`,
+          { offset },
+        );
+        items.push(...page.adminImages.items);
+        if (offset + 100 >= page.adminImages.totalCount) break;
+      }
+      const imageData = { adminImages: { items } };
+      return {
+        agents: agentData.adminAgents.items.map((agent: any) => ({
+          id: agent.entityId,
+        })),
+        images: imageData.adminImages.items,
+      };
+    },
+    { group: resourceGroup, fields: IMAGE_FIELDS },
+  )) as { agents: AgentRow[]; images: unknown[] };
 
   const agentIds = agents.map((agent) => agent.id);
   if (agentIds.length === 0) {
@@ -75,15 +126,17 @@ export async function findRunnableImage(
     );
   }
   const candidates = images
+    .map(toImageRow)
     .filter((image) =>
-      agentIds.every((id) => image.installed_agents?.includes(id)),
+      agentIds.every((id) => image.installedAgentIds.includes(id)),
     )
     .filter(
       (image) =>
+        image.accelerators.length === 0 &&
         !image.labels?.some((label) => label.key === "ai.backend.accelerators"),
     )
     .map((image) => {
-      const environment = `${image.registry}/${image.namespace ?? image.name}`;
+      const environment = `${image.registryHost}/${image.image}`;
       return {
         environment,
         version: `${environment}:${image.tag}@${image.architecture}`,
@@ -116,32 +169,43 @@ export async function findNotInstalledEnvironment(browser: Browser) {
       { timeout: 30_000 },
     )
     .toBe(true);
-  const { images, imageInfo } = (await browser.evaluate(async () => {
-    const client = (globalThis as any).backendaiclient;
-    const data = await client.query(
-      `query { images { name namespace registry tag architecture installed supported_accelerators labels { key value } } }`,
-      {},
-    );
-    const metadata = await fetch("/resources/image_metadata.json")
-      .then((res) => res.json())
-      .catch(() => ({}));
-    return { images: data.images, imageInfo: metadata.imageInfo ?? {} };
-  })) as {
-    images: Array<
-      ImageRow & {
-        installed: boolean | null;
-        supported_accelerators: string[] | null;
+  const { images, imageInfo } = (await browser.evaluate(
+    async (fields: string) => {
+      const client = (globalThis as any).backendaiclient;
+      const items: any[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const page = await client.query(
+          `query ($offset: Int!) { adminImages(limit: 100, offset: $offset) { totalCount items { ${fields} } } }`,
+          { offset },
+        );
+        items.push(...page.adminImages.items);
+        if (offset + 100 >= page.adminImages.totalCount) break;
       }
-    >;
+      const data = { adminImages: { items } };
+      const metadata = await fetch("/resources/image_metadata.json")
+        .then((res) => res.json())
+        .catch(() => ({}));
+      return {
+        images: data.adminImages.items,
+        imageInfo: metadata.imageInfo ?? {},
+      };
+    },
+    IMAGE_FIELDS,
+  )) as {
+    images: unknown[];
     imageInfo: Record<
       string,
       { name?: string; label?: Array<{ tag?: string }> }
     >;
   };
+  const rows = images.map((node) => {
+    const row = toImageRow(node);
+    return { ...row, installed: row.installedAgentIds.length > 0 };
+  });
 
-  const groups = new Map<string, typeof images>();
-  for (const image of images) {
-    const key = `${image.registry}/${image.namespace ?? image.name}`;
+  const groups = new Map<string, typeof rows>();
+  for (const image of rows) {
+    const key = `${image.registryHost}/${image.image}`;
     groups.set(key, [...(groups.get(key) ?? []), image]);
   }
   const displayName = (environment: string) => {
@@ -160,7 +224,7 @@ export async function findNotInstalledEnvironment(browser: Browser) {
           (label) => label.tag ?? "",
         ),
         ...group.flatMap((image) => [
-          ...(image.supported_accelerators ?? []),
+          ...image.accelerators,
           ...(image.labels ?? []).map((label) => label.value),
         ]),
       ]
@@ -205,17 +269,25 @@ export async function findNotInstalledEnvironment(browser: Browser) {
 
 /** Whether the manager reports the image (full name) as installed. */
 export async function isImageInstalled(browser: Browser, fullName: string) {
-  return browser.evaluate(async (target: string) => {
-    const client = (globalThis as any).backendaiclient;
-    const data = await client.query(
-      `query { images { name namespace registry tag architecture installed } }`,
-      {},
-    );
-    const image = data.images.find(
-      (i: any) =>
-        `${i.registry}/${i.namespace ?? i.name}:${i.tag}@${i.architecture}` ===
-        target,
-    );
-    return image ? Boolean(image.installed) : "absent";
-  }, fullName);
+  return browser.evaluate(
+    async ({ target, fields }: { target: string; fields: string }) => {
+      const client = (globalThis as any).backendaiclient;
+      const items: any[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const page = await client.query(
+          `query ($offset: Int!) { adminImages(limit: 100, offset: $offset) { totalCount items { ${fields} } } }`,
+          { offset },
+        );
+        items.push(...page.adminImages.items);
+        if (offset + 100 >= page.adminImages.totalCount) break;
+      }
+      const data = { adminImages: { items } };
+      const image = data.adminImages.items.find(
+        (i: any) =>
+          `${i.registryHost}/${i.image}:${i.tag}@${i.architecture}` === target,
+      );
+      return image ? (image.installedAgents?.items?.length ?? 0) > 0 : "absent";
+    },
+    { target: fullName, fields: IMAGE_FIELDS },
+  );
 }

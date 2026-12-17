@@ -37,10 +37,10 @@ const DomainResourceGroupWarningIcon: React.FC<
         $resourceGroupId: UUID!
         $domainId: UUID!
       ) {
-        allowed: adminResourceGroups(
+        allowed: adminDomainResourceGroups(
           filter: {
-            entityId: { equals: $resourceGroupId }
-            domains: { some: { domainId: { equals: $domainId } } }
+            resourceGroupId: { equals: $resourceGroupId }
+            domainId: { equals: $domainId }
           }
           limit: 1
         ) {

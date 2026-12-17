@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7bb4a6e2e958a4ab3fc29aa252b8f693>>
+ * @generated SignedSource<<924aa80fe8d6d7f76739083b908491b3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -53,6 +53,15 @@ v1 = [
         "kind": "Variable",
         "name": "offset",
         "variableName": "offset"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "namespace": "ASC"
+          }
+        ]
       }
     ],
     "concreteType": "ContainerRegistryNamespacePage",
@@ -114,16 +123,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "666acfdb65c07c34268fbae1c44cab1b",
+    "cacheID": "acebd9fefd760b1d8497daf715803846",
     "id": null,
     "metadata": {},
     "name": "MaintenanceSettingListNamespacesQuery",
     "operationKind": "query",
-    "text": "query MaintenanceSettingListNamespacesQuery(\n  $limit: Int!\n  $offset: Int!\n) {\n  adminContainerRegistryNamespaces(limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n    }\n  }\n}\n"
+    "text": "query MaintenanceSettingListNamespacesQuery(\n  $limit: Int!\n  $offset: Int!\n) {\n  adminContainerRegistryNamespaces(orderBy: [{namespace: ASC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9ee663172db93f2f8ac4b3c1669a3f4a";
+(node as any).hash = "9d97764ad0b2899f8482f10ecfdef24b";
 
 export default node;

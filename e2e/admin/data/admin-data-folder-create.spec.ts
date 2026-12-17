@@ -2,7 +2,7 @@
 // project context (the header selector is hidden), so the folder-creation
 // modal embeds its own required "Target Project" selector — the created
 // folder must land in exactly the project chosen inside the modal.
-import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
+import { purgeVFoldersByNameViaApi } from '../../utils/admin-api';
 import { FolderCreationModal } from '../../utils/classes/vfolder/FolderCreationModal';
 import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import { getE2EProjectName } from '../../utils/e2e-scope';
@@ -33,30 +33,11 @@ test.describe(
     test.afterEach(async ({ page }) => {
       await cleanupVFolderSafely(page, folderName, 'admin-data');
       // The row's trash action can be disabled for project folders (lts), so
-      // purge whatever the UI left behind over REST.
-      let api: Awaited<ReturnType<typeof createAdminApiContext>> | undefined;
+      // purge whatever the UI left behind through the API.
       try {
-        api = await createAdminApiContext();
-        const { vfolder_list } = await gqlAdmin<{
-          vfolder_list: { items: Array<{ id: string; status: string }> };
-        }>(
-          api,
-          `query($filter: String) {
-            vfolder_list(limit: 10, offset: 0, filter: $filter) { items { id status } }
-          }`,
-          { filter: `name == "${folderName}"` },
-        );
-        for (const { id, status } of vfolder_list.items) {
-          if (status === 'delete-complete') continue;
-          await api.delete('/func/folders', { data: { vfolder_id: id } });
-          await api.post('/func/folders/delete-from-trash-bin', {
-            data: { vfolder_id: id },
-          });
-        }
+        await purgeVFoldersByNameViaApi([folderName]);
       } catch (error) {
-        console.warn(`could not purge "${folderName}" over REST:`, error);
-      } finally {
-        await api?.dispose().catch(() => {});
+        console.warn(`could not purge "${folderName}" over the API:`, error);
       }
     });
 

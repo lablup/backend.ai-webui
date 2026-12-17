@@ -14,10 +14,6 @@
     "Status": "상태",
     "Version": "버전"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "허용",
-    "Permission": "권한"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "활성화",
     "ActivateArtifacts": "아티팩트를 활성화",
@@ -1146,9 +1142,9 @@
     "Result": "결과"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "액세스 키",
     "CreatedAt": "생성 시각",
     "LastAccessedAt": "마지막 접근 시각",
+    "LoginClientType": "클라이언트 종류",
     "User": "사용자"
   },
   "comp:BAIModal": {

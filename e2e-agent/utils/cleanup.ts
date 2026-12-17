@@ -48,56 +48,51 @@ export async function terminateSession(
 
 export type VFolderInfo = {
   id: string;
-  status: string;
-  ownership_type: string;
-  group: string | null;
-  usage_mode: string;
+  state: string;
+  projectId: string;
+  usageMode: string;
 };
 
-// Finds the folder the signed-in user sees and, with `purge`, deletes it
-// forever. The legacy list without a project returns only user-owned folders,
-// so it also lists every project the user belongs to.
+// Finds the folder the signed-in user sees (`myVFolders` reads the user's own
+// and every project's folders) and, with `purge`, deletes it forever.
 function vfolderOp(browser: Browser, name: string, purge: boolean) {
   return browser.evaluate(
     async ({ folderName, purge }: { folderName: string; purge: boolean }) => {
       const client = (globalThis as any).backendaiclient;
       if (client?.ready !== true) return { folder: null, result: "not ready" };
-      const projects = await client.query(
-        `query {
-          myUserV2 {
-            projects(filter: { isActive: true }, limit: 1000) {
-              edges { node { entityId } }
-            }
+      const found = await client.query(
+        `query($filter: ScopedVFolderFilter) {
+          myVFolders(filter: $filter, limit: 1) {
+            items { entityId state projectId usageMode }
           }
         }`,
-        {},
+        {
+          filter: {
+            name: { equals: folderName },
+            state: { in: ["CREATING", "READY", "FAILED", "DELETED"] },
+          },
+        },
       );
-      const groupIds = [
-        null,
-        ...(projects?.myUserV2?.projects?.edges ?? [])
-          .map((edge: any) => edge?.node?.entityId)
-          .filter(Boolean),
-      ];
-      let folder: any = null;
-      for (const groupId of groupIds) {
-        const folders: any[] = await client.vfolder.list(groupId);
-        folder = folders.find((f) => f?.name === folderName) ?? null;
-        if (folder) break;
-      }
+      const folder = found?.myVFolders?.items?.[0] ?? null;
       if (!folder) return { folder: null, result: "already gone" };
       const info = {
-        id: folder.id as string,
-        status: folder.status as string,
-        ownership_type: folder.ownership_type as string,
-        group: (folder.group ?? null) as string | null,
-        usage_mode: folder.usage_mode as string,
+        id: folder.entityId as string,
+        state: folder.state as string,
+        projectId: folder.projectId as string,
+        usageMode: folder.usageMode as string,
       };
       if (!purge) return { folder: info, result: "found" };
       try {
-        if (folder.status === "ready") {
-          await client.vfolder.delete_by_id(folder.id);
+        if (folder.state === "READY") {
+          await client.query(
+            `mutation($id: UUID!) { deleteVFolder(id: $id) { entityId } }`,
+            { id: folder.entityId },
+          );
         }
-        await client.vfolder.delete_from_trash_bin(folder.id);
+        await client.query(
+          `mutation($id: UUID!) { purgeVFolder(id: $id) { entityId } }`,
+          { id: folder.entityId },
+        );
         return { folder: info, result: "deleted" };
       } catch (e: any) {
         return {
@@ -121,7 +116,7 @@ export function vfolderInfo(
 }
 
 export async function vfolderStatus(browser: Browser, name: string) {
-  return (await vfolderInfo(browser, name))?.status ?? "absent";
+  return (await vfolderInfo(browser, name))?.state ?? "absent";
 }
 
 function purgeVFolder(browser: Browser, name: string) {

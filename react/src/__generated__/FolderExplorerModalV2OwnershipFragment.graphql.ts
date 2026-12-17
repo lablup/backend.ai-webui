@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0db73f8b222af8d287e4f9e3792dc879>>
+ * @generated SignedSource<<f1e41de94b3361b9b236a56f54a7498a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type FolderExplorerModalV2OwnershipFragment$data = {
-  readonly ownership: {
-    readonly project: {
-      readonly basicInfo: {
-        readonly name: string;
-      };
-    } | null | undefined;
-    readonly projectId: string | null | undefined;
-  };
+  readonly project: {
+    readonly name: string;
+    readonly type: ProjectType;
+  } | null | undefined;
   readonly " $fragmentType": "FolderExplorerModalV2OwnershipFragment";
 };
 export type FolderExplorerModalV2OwnershipFragment$key = {
@@ -33,61 +30,39 @@ const node: ReaderFragment = {
   "name": "FolderExplorerModalV2OwnershipFragment",
   "selections": [
     {
-      "alias": null,
-      "args": null,
-      "concreteType": "VFolderOwnershipInfo",
-      "kind": "LinkedField",
-      "name": "ownership",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "projectId",
-          "storageKey": null
-        },
-        {
-          "kind": "CatchField",
-          "field": {
+      "kind": "CatchField",
+      "field": {
+        "alias": null,
+        "args": null,
+        "concreteType": "Project",
+        "kind": "LinkedField",
+        "name": "project",
+        "plural": false,
+        "selections": [
+          {
             "alias": null,
             "args": null,
-            "concreteType": "ProjectV2",
-            "kind": "LinkedField",
-            "name": "project",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ProjectBasicInfo",
-                "kind": "LinkedField",
-                "name": "basicInfo",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           },
-          "to": "NULL"
-        }
-      ],
-      "storageKey": null
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "type",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      "to": "NULL"
     }
   ],
   "type": "VFolder",
   "abstractKey": null
 };
 
-(node as any).hash = "0256b475a6756f13180b542661f5d37f";
+(node as any).hash = "d5c09a8b1da582594e1274e32a77af46";
 
 export default node;

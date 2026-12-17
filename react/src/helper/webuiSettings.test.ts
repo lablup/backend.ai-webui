@@ -276,20 +276,24 @@ describe('isValidWebUISetting', () => {
 describe('readDomainWebUISettings', () => {
   it('returns the settings sub-key of domainConfig', () => {
     expect(
-      readDomainWebUISettings([
-        {
-          configName: 'domainConfig',
-          config: { settings: { hideAgents: false } },
-        },
-      ]),
+      readDomainWebUISettings({
+        items: [
+          {
+            name: 'domainConfig',
+            settings: { settings: { hideAgents: false } },
+          },
+        ],
+      }),
     ).toEqual({ hideAgents: false });
   });
 
   it('is undefined without a document or when the read failed', () => {
-    expect(readDomainWebUISettings([])).toBeUndefined();
+    expect(readDomainWebUISettings({ items: [] })).toBeUndefined();
     expect(readDomainWebUISettings(null)).toBeUndefined();
     expect(
-      readDomainWebUISettings([{ configName: 'domainConfig', config: {} }]),
+      readDomainWebUISettings({
+        items: [{ name: 'domainConfig', settings: {} }],
+      }),
     ).toBeUndefined();
   });
 });

@@ -149,7 +149,7 @@ export const queueWaitStats = (
 };
 
 /** The failed audit entries the cause card groups, newest first. */
-export const FAILURE_CAUSE_SAMPLE_SIZE = 500;
+export const FAILURE_CAUSE_SAMPLE_SIZE = 100;
 
 const ISO_TIME_PATTERN =
   /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?/g;

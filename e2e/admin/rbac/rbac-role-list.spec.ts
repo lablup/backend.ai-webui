@@ -284,7 +284,9 @@ test.describe(
       await filterChip.click();
     });
 
-    test('Superadmin can sort role list by Role Name column', async ({
+    // TODO(needs-backend): v2 has no serving index for a role name order
+    // (RoleOrderBy.name), so the Role Name column is not sortable.
+    test.fixme('Superadmin can sort role list by Role Name column', async ({
       page,
       request,
     }) => {

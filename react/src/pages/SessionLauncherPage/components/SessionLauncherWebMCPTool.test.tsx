@@ -27,7 +27,7 @@ vi.mock('../../../hooks', async (importOriginal) => ({
   }),
 }));
 vi.mock('../../../hooks/useMountableStorageHosts', () => ({
-  useMountableStorageHosts: () => ['local:volume1'],
+  useMountableStorageHosts: () => ['66666666-7777-4888-8999-000000000000'],
 }));
 
 const VERSION = 'cr.backend.ai/stable/python:3.9-ubuntu20.04@x86_64';
@@ -416,7 +416,7 @@ describe('SessionLauncherWebMCPTool', () => {
       projectIds: ['project-1'],
     });
     expect(JSON.stringify(variables.filter)).toContain(
-      '"storageVolumeId":{"in":["local:volume1"]}',
+      '"storageVolumeId":{"in":["66666666-7777-4888-8999-000000000000"]}',
     );
     expect(variables.filter).toMatchObject({
       AND: expect.arrayContaining([

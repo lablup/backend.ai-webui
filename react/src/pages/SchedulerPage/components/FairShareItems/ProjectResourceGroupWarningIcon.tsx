@@ -35,35 +35,42 @@ const ProjectResourceGroupWarningIcon: React.FC<
   );
 
   // The project may also use the resource groups of its domain.
-  const { allowed } = useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
-    graphql`
-      query ProjectResourceGroupWarningIconQuery(
-        $resourceGroupId: UUID!
-        $projectId: UUID!
-        $domainId: UUID!
-      ) {
-        allowed: adminResourceGroups(
-          filter: {
-            entityId: { equals: $resourceGroupId }
-            OR: [
-              { projects: { some: { projectId: { equals: $projectId } } } }
-              { domains: { some: { domainId: { equals: $domainId } } } }
-            ]
-          }
-          limit: 1
+  const { viaProject, viaDomain } =
+    useLazyLoadQuery<ProjectResourceGroupWarningIconQuery>(
+      graphql`
+        query ProjectResourceGroupWarningIconQuery(
+          $resourceGroupId: UUID!
+          $projectId: UUID!
+          $domainId: UUID!
         ) {
-          totalCount
+          viaProject: adminProjectResourceGroups(
+            filter: {
+              resourceGroupId: { equals: $resourceGroupId }
+              projectId: { equals: $projectId }
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
+          viaDomain: adminDomainResourceGroups(
+            filter: {
+              resourceGroupId: { equals: $resourceGroupId }
+              domainId: { equals: $domainId }
+            }
+            limit: 1
+          ) {
+            totalCount
+          }
         }
-      }
-    `,
-    {
-      resourceGroupId,
-      projectId,
-      domainId: project?.domainId ?? '',
-    },
-  );
+      `,
+      {
+        resourceGroupId,
+        projectId,
+        domainId: project?.domainId ?? '',
+      },
+    );
 
-  if (allowed.totalCount > 0) {
+  if (viaProject.totalCount + viaDomain.totalCount > 0) {
     return null;
   }
 

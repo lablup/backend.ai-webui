@@ -5,11 +5,15 @@ import { markAdminViewSwitchToursSeen } from "../../utils/admin-view-tours";
 const aliveAgentCount = (browser: Browser) =>
   browser
     .evaluate(async () => {
-      const res = await (globalThis as any).backendaiclient.agent.list(
-        "ALIVE",
-        ["id"],
+      const res = await (globalThis as any).backendaiclient.query(
+        `query {
+          adminAgents(filter: { status: { equals: ALIVE } }, limit: 1) {
+            totalCount
+          }
+        }`,
+        {},
       );
-      return (res?.agents ?? []).length as number;
+      return (res?.adminAgents?.totalCount ?? 0) as number;
     })
     .catch(() => -1);
 

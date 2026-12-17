@@ -14,10 +14,6 @@
     "Status": "Estado",
     "Version": "Versión"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Permitido",
-    "Permission": "Permiso"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Activar",
     "ActivateArtifacts": "Activar artefactos",
@@ -1146,9 +1142,9 @@
     "Result": "Resultado"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Clave de acceso",
     "CreatedAt": "Creado en",
     "LastAccessedAt": "Último acceso",
+    "LoginClientType": "Tipo de cliente",
     "User": "Usuario"
   },
   "comp:BAIModal": {

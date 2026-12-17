@@ -4,12 +4,7 @@
  */
 import { SwitchToProjectButtonQuery } from '../../../__generated__/SwitchToProjectButtonQuery.graphql';
 import { useSwitchProject } from '../../../hooks/useRouteScope';
-import {
-  BAIButton,
-  BAIButtonProps,
-  toGlobalId,
-  toLocalId,
-} from 'backend.ai-ui';
+import { BAIButton, BAIButtonProps } from 'backend.ai-ui';
 import React, { Suspense, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -61,22 +56,22 @@ const SwitchToProjectButtonWithQuery: React.FC<
   Omit<SwitchToProjectButtonProps, 'projectName'>
 > = ({ projectId, ...buttonProps }) => {
   'use memo';
-  const { group_node } = useLazyLoadQuery<SwitchToProjectButtonQuery>(
+  const { project } = useLazyLoadQuery<SwitchToProjectButtonQuery>(
     graphql`
-      query SwitchToProjectButtonQuery($projectId: String!) {
-        group_node(id: $projectId) {
-          id
+      query SwitchToProjectButtonQuery($projectId: UUID!) {
+        project(id: $projectId) {
+          entityId
           name
         }
       }
     `,
-    { projectId: toGlobalId('GroupNode', projectId) },
+    { projectId },
   );
 
   return (
     <SwitchToProjectButtonView
-      projectId={toLocalId(group_node?.id || '')}
-      projectName={group_node?.name}
+      projectId={project?.entityId ?? ''}
+      projectName={project?.name}
       {...buttonProps}
     />
   );

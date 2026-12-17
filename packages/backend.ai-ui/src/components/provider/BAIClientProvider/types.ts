@@ -4,7 +4,6 @@ export interface BAIClient {
   vfolder: {
     info: (name: string) => Promise<vfolderInfo>;
     list: (path: string) => Promise<any>;
-    list_hosts: () => Promise<VFolderHosts>;
     list_all_hosts: () => Promise<{
       allowed: Array<string>;
       default: string;
@@ -93,21 +92,6 @@ export type vfolderInfo = {
   used_bytes: number;
   user: string;
 };
-
-export interface VFolderHosts {
-  allowed: Array<string>;
-  default: string;
-  volume_info: {
-    [key: string]: {
-      backend: string;
-      capabilities: Array<string>;
-      sftp_scaling_groups: Array<string>;
-      usage: {
-        percentage: number;
-      };
-    };
-  };
-}
 
 export type VFolderDownloadToken = {
   token: string;

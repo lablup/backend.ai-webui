@@ -10,6 +10,7 @@ import {
   fixedWindowOf,
   isStorableWindow,
   parseTimeRange,
+  withTopLevelCreatedAt,
   planBuckets,
   rangeToDateTimeFilter,
   windowRange,
@@ -300,5 +301,34 @@ describe('fixed windows', () => {
     );
     expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThanOrEqual(1);
     expect(plan.states.every((state) => state === 'settled')).toBe(true);
+  });
+});
+
+describe('withTopLevelCreatedAt', () => {
+  const window = [
+    { createdAt: { after: 'a' } },
+    { createdAt: { before: 'b' } },
+  ];
+
+  it('lifts the bounds of a top AND', () => {
+    expect(withTopLevelCreatedAt({ AND: window })).toEqual({
+      createdAt: { after: 'a', before: 'b' },
+    });
+  });
+
+  it('lifts the bounds of a nested AND beside the panel filter', () => {
+    expect(
+      withTopLevelCreatedAt({
+        AND: [{ entityType: { equals: 'user' } }, { AND: window }],
+      }),
+    ).toEqual({
+      createdAt: { after: 'a', before: 'b' },
+      AND: [{ entityType: { equals: 'user' } }],
+    });
+  });
+
+  it('returns a filter with no createdAt as it is', () => {
+    const filter = { entityType: { equals: 'user' } };
+    expect(withTopLevelCreatedAt(filter)).toBe(filter);
   });
 });

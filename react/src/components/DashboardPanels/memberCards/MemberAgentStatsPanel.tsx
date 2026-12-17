@@ -14,8 +14,33 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// One page holds every agent a user can see; the aggregates have no resource sums.
-export const AGENT_LIMIT = 1000;
+// The aggregates have no resource sums, so the agents are read in pages of the
+// maximum size (100) and summed. The pages beyond the last one hold no agent.
+export const AGENT_PAGE_COUNT = 5;
+
+/** The agents of the pages that were read, with the total the first page reports. */
+export const readAgentPages = <
+  T extends {
+    readonly totalCount: number;
+    readonly items: ReadonlyArray<unknown>;
+  },
+>(
+  pages: ReadonlyArray<Parameters<typeof readPrimary<T>>[0]>,
+): {
+  totalCount: number;
+  items: Array<T['items'][number]>;
+  /** More agents exist than the pages hold, so sums and counts of the items fall short. */
+  truncated: boolean;
+} | null => {
+  const first = readPrimary(pages[0]);
+  if (!first) return null;
+  const items = pages.flatMap((page) => readPrimary(page)?.items ?? []);
+  return {
+    totalCount: first.totalCount,
+    items,
+    truncated: first.totalCount > items.length,
+  };
+};
 
 interface AgentSlots {
   readonly resources: ReadonlyArray<{
@@ -50,13 +75,82 @@ const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
     graphql`
       query MemberAgentStatsPanelQuery(
         $scope: AgentScope!
-        $limit: Int!
         $hasScope: Boolean!
       ) {
-        scopedAgents(
+        page0: scopedAgents(
           scope: $scope
           filter: { status: { equals: ALIVE } }
-          limit: $limit
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 0
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page1: scopedAgents(
+          scope: $scope
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 100
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page2: scopedAgents(
+          scope: $scope
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 200
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page3: scopedAgents(
+          scope: $scope
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 300
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
+          items {
+            schedulable
+            resources {
+              slotName
+              capacity
+              used
+            }
+          }
+        }
+        page4: scopedAgents(
+          scope: $scope
+          filter: { status: { equals: ALIVE } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 400
         ) @include(if: $hasScope) @catch(to: RESULT) {
           totalCount
           items {
@@ -72,19 +166,24 @@ const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
     `,
     {
       scope: { resourceGroupIds: allowed?.ids ?? [] },
-      limit: AGENT_LIMIT,
       hasScope: (allowed?.ids.length ?? 0) > 0,
     },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const page = readPrimary(data.scopedAgents);
+  const page = readAgentPages([
+    data.page0,
+    data.page1,
+    data.page2,
+    data.page3,
+    data.page4,
+  ]);
   const items = page?.items ?? [];
   return (
     <AgentStatsView
       totalResource={page ? agentSlotTotals(items) : null}
-      schedulableText={countText(
+      schedulableText={`${countText(
         items.filter((item) => item.schedulable).length,
-      )}
+      )}${page?.truncated ? '+' : ''}`}
       aliveText={countText(page?.totalCount ?? null)}
     />
   );

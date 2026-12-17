@@ -7,7 +7,7 @@ import { randomUUID } from 'crypto';
  * exercised without writing labels onto shared entities (roles, role presets).
  *
  * - `listQuery` answers from the real backend; the first unfiltered response
- *   picks the target row (its `edges[0].node.entityId`).
+ *   picks the target row (its `items[0].entityId`).
  * - That row's label cell gets `label` appended to its real labels.
  * - A `listQuery` whose `filter.labels` carries the label answers with the
  *   target row only, as a manager holding that label would.
@@ -34,17 +34,17 @@ export async function mockEntityLabelOnFirstRow(
         const json = structuredClone(unfiltered);
         json.data[connectionField] = {
           ...json.data[connectionField],
-          count: 1,
-          edges: [{ node: target }],
+          totalCount: 1,
+          items: [target],
         };
         await route.fulfill({ json });
         return;
       }
       const response = await route.fetch();
       const json = await response.json();
-      if (!unfiltered && json?.data?.[connectionField]?.edges?.length) {
+      if (!unfiltered && json?.data?.[connectionField]?.items?.length) {
         unfiltered = json;
-        target = json.data[connectionField].edges[0].node;
+        target = json.data[connectionField].items[0];
       }
       await route.fulfill({ response, json });
       return;
@@ -52,24 +52,22 @@ export async function mockEntityLabelOnFirstRow(
     if (
       operation === 'BAIEntityLabelTargetCellQuery' &&
       target &&
-      body?.variables?.scope?.[0]?.entityId === target.entityId
+      body?.variables?.scope?.targets?.[0]?.id === target.entityId
     ) {
       const response = await route.fetch();
       const json = await response.json();
-      if (!json?.data?.entityLabels) {
+      if (!json?.data?.scopedEntityLabels) {
         await route.fulfill({ response });
         return;
       }
       const fieldId = randomUUID();
-      json.data.entityLabels.edges = [
-        ...(json.data.entityLabels.edges ?? []),
+      json.data.scopedEntityLabels.items = [
+        ...(json.data.scopedEntityLabels.items ?? []),
         {
-          node: {
-            id: Buffer.from(`EntityLabel:${fieldId}`).toString('base64'),
-            fieldId,
-            key: label.key,
-            value: label.value,
-          },
+          id: Buffer.from(`EntityLabel:${fieldId}`).toString('base64'),
+          fieldId,
+          key: label.key,
+          value: label.value,
         },
       ];
       await route.fulfill({ response, json });

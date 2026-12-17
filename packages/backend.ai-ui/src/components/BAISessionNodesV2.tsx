@@ -185,7 +185,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
           id
           email
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }

@@ -84,7 +84,7 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
       query ProjectAdminUsersPageQuery(
         $scope: UserScope!
         $filter: ScopedUserFilter
-        $orderBy: [UserOrderBy!]
+        $orderBy: [UserOrderBy!] = [{ createdAt: DESC }]
         $limit: Int!
         $offset: Int!
       ) {

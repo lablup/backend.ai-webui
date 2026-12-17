@@ -37,11 +37,25 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   }),
 }));
 
+// The slot types come from `publicResourceSlotTypes` through `fetchQuery`.
 const getResourceSlots = vi.fn();
-vi.mock('../../../hooks', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../hooks')>()),
-  useSuspendedBackendaiClient: () => ({
-    get_resource_slots: getResourceSlots,
+vi.mock('react-relay', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-relay')>()),
+  useRelayEnvironment: () => ({}),
+}));
+vi.mock('relay-runtime', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('relay-runtime')>()),
+  fetchQuery: () => ({
+    toPromise: async () => ({
+      publicResourceSlotTypes: {
+        items: Object.entries(
+          (await getResourceSlots()) as Record<string, string>,
+        ).map(([slotName, slotType]) => ({
+          slotName,
+          slotType: slotType.toUpperCase(),
+        })),
+      },
+    }),
   }),
 }));
 
@@ -106,7 +120,29 @@ describe('ConfigurationsSettingList', () => {
     for (const checkbox of checkboxes) expect(checkbox).toBeChecked();
   });
 
-  it('hands a failed slot read to the tab boundary instead of unchecked rows', async () => {
+  it('shows unchecked rows when the slot read is refused', async () => {
+    // A v2 resolver error answers HTTP 200 with errors[] and null data;
+    // Relay throws "No data returned" and keeps the errors on `source`.
+    getResourceSlots.mockRejectedValue(
+      Object.assign(new Error('No data returned for operation'), {
+        source: {
+          data: null,
+          errors: [
+            {
+              message: 'forbidden',
+              extensions: { code: 'resource-slot-type_search_forbidden' },
+            },
+          ],
+        },
+      }),
+    );
+    renderTab();
+
+    expect(await findCheckbox('ROCMGPUSupport')).not.toBeChecked();
+    expect(screen.queryByText('tab error')).not.toBeInTheDocument();
+  });
+
+  it('hands any other failed slot read to the tab boundary', async () => {
     getResourceSlots.mockRejectedValue(new Error('500'));
     renderTab();
 

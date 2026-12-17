@@ -134,7 +134,7 @@ const ReservoirPage: React.FC = () => {
       graphql`
         query ReservoirPageQuery(
           $filter: AdminArtifactFilter
-          $orderBy: [ArtifactOrderBy!]
+          $orderBy: [ArtifactOrderBy!] = [{ createdAt: DESC }]
           $limit: Int!
           $offset: Int!
         ) {
@@ -148,7 +148,10 @@ const ReservoirPage: React.FC = () => {
               ...ScanArtifactModelsFromHuggingFaceModalRegistriesFragment
             }
           }
-          total: adminArtifacts(filter: { state: { in: [READY, DELETED] } }) {
+          total: adminArtifacts(
+            orderBy: [{ createdAt: DESC }]
+            filter: { state: { in: [READY, DELETED] } }
+          ) {
             totalCount
           }
           adminArtifacts(
@@ -305,12 +308,7 @@ const ReservoirPage: React.FC = () => {
                     propertyLabel: t('reservoirPage.Source'),
                     type: 'string',
                   },
-                  {
-                    fixedOperator: 'contains',
-                    key: 'registry.some.name',
-                    propertyLabel: t('reservoirPage.Registry'),
-                    type: 'string',
-                  },
+                  // TODO(needs-backend): the artifact filter rejects the registry relation (registry.some.name); only registryId is served.
                   {
                     fixedOperator: 'equals',
                     key: 'type',

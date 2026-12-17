@@ -72,7 +72,7 @@ const SchedulingProfileSelect: React.FC<{
     useLazyLoadQuery<ResourceGroupSettingModalSchedulingProfilesQuery>(
       graphql`
         query ResourceGroupSettingModalSchedulingProfilesQuery {
-          adminSchedulingProfiles(limit: 100) {
+          adminSchedulingProfiles(orderBy: [{ name: ASC }], limit: 100) {
             items {
               entityId
               name

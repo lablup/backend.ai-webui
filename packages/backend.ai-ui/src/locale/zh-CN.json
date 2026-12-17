@@ -14,10 +14,6 @@
     "Status": "状态",
     "Version": "版本"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "已允许",
-    "Permission": "权限"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "激活",
     "ActivateArtifacts": "激活工件",
@@ -1146,9 +1142,9 @@
     "Result": "结果"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "访问密钥",
     "CreatedAt": "创建于",
     "LastAccessedAt": "最后访问时间",
+    "LoginClientType": "客户端类型",
     "User": "用户"
   },
   "comp:BAIModal": {

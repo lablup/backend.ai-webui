@@ -14,10 +14,6 @@
     "Status": "ステータス",
     "Version": "バージョン"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "許可済み",
-    "Permission": "権限"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "活性化",
     "ActivateArtifacts": "アーティファクトをアクティブにします",
@@ -1146,9 +1142,9 @@
     "Result": "結果"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "アクセスキー",
     "CreatedAt": "作成日",
     "LastAccessedAt": "最終アクセス日",
+    "LoginClientType": "クライアントの種類",
     "User": "ユーザー"
   },
   "comp:BAIModal": {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f99fa345b7f57555c857f08f5f188c1b>>
+ * @generated SignedSource<<e5b35f0821d7d5705b7e264444f77680>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,15 +11,15 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAILoginSessionTableFragment$data = ReadonlyArray<{
-  readonly accessKey: string;
   readonly createdAt: string;
   readonly fieldId: string;
   readonly id: string;
   readonly lastAccessedAt: string | null | undefined;
+  readonly loginClientType: {
+    readonly name: string;
+  } | null | undefined;
   readonly user: {
-    readonly basicInfo: {
-      readonly email: string;
-    };
+    readonly email: string;
     readonly id: string;
   } | null | undefined;
   readonly " $fragmentType": "BAILoginSessionTableFragment";
@@ -57,13 +57,6 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "accessKey",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "createdAt",
       "storageKey": null
     },
@@ -77,7 +70,7 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2",
+      "concreteType": "User",
       "kind": "LinkedField",
       "name": "user",
       "plural": false,
@@ -86,30 +79,37 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "email",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "LoginClientType",
+      "kind": "LinkedField",
+      "name": "loginClientType",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "LoginSessionV2",
+  "type": "LoginSession",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "951db8f8c2f9e63e9dc2d1aa3a7b896b";
+(node as any).hash = "e54ee57bc799f13025901691406c85b8";
 
 export default node;

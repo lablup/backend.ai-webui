@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d7eb02638ec85518029d89b1d0501216>>
+ * @generated SignedSource<<18555aa7f931cf4744454a3d936f1318>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -504,6 +504,15 @@ return {
                     "kind": "Literal",
                     "name": "limit",
                     "value": 100
+                  },
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
                   }
                 ],
                 "concreteType": "EntityLabelPage",
@@ -545,7 +554,7 @@ return {
                     "storageKey": null
                   }
                 ],
-                "storageKey": "entityLabels(limit:100)"
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               },
               {
                 "alias": null,
@@ -577,12 +586,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "eca41226ee03a2d93caa6f3060fe634e",
+    "cacheID": "e5e50f118c89adb0ba5cb5bd88d48e2a",
     "id": null,
     "metadata": {},
     "name": "SessionListScopedQuery",
     "operationKind": "query",
-    "text": "query SessionListScopedQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter!\n  $orderBy: [SessionOrderBy!]!\n  $limit: Int!\n  $offset: Int!\n) {\n  sessions: scopedSessions(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      createdAt\n      ...BAISessionNodesV2Fragment\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
+    "text": "query SessionListScopedQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter!\n  $orderBy: [SessionOrderBy!]!\n  $limit: Int!\n  $offset: Int!\n) {\n  sessions: scopedSessions(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      createdAt\n      ...BAISessionNodesV2Fragment\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();

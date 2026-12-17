@@ -1175,7 +1175,7 @@ test(
     deploymentsToCleanup.push(name);
     const params = { name: unique(name) };
     await prepareBannerShell(app, screen, browser, name, {
-      status: "STOPPED",
+      status: "TERMINATED",
       withRevision: true,
       desiredReplicaCount: 0,
       runningReplicaCount: 0,
@@ -1210,7 +1210,7 @@ test(
     deploymentsToCleanup.push(name);
     const params = { name: unique(name) };
     await prepareBannerShell(app, screen, browser, name, {
-      status: "STOPPED",
+      status: "TERMINATED",
     });
 
     await agent.act(

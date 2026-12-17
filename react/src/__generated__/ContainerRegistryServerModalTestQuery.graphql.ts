@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9c89378aaa8d3654410c882287cfa26a>>
+ * @generated SignedSource<<655cccd470482c6cd584696d9408325c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,14 +24,15 @@ export type ContainerRegistryServerModalTestQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  }
+var v0 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1
+},
+v1 = [
+  (v0/*: any*/)
 ],
-v1 = {
+v2 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -46,7 +47,7 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v0/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "ContainerRegistryPage",
         "kind": "LinkedField",
         "name": "adminContainerRegistries",
@@ -83,7 +84,7 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v0/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "ContainerRegistryPage",
         "kind": "LinkedField",
         "name": "adminContainerRegistries",
@@ -141,7 +142,18 @@ return {
               },
               {
                 "alias": null,
-                "args": (v0/*: any*/),
+                "args": [
+                  (v0/*: any*/),
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "namespace": "ASC"
+                      }
+                    ]
+                  }
+                ],
                 "concreteType": "ContainerRegistryNamespacePage",
                 "kind": "LinkedField",
                 "name": "namespaces",
@@ -155,7 +167,7 @@ return {
                     "storageKey": null
                   }
                 ],
-                "storageKey": "namespaces(limit:1)"
+                "storageKey": "namespaces(limit:1,orderBy:[{\"namespace\":\"ASC\"}])"
               },
               {
                 "alias": null,
@@ -173,7 +185,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3671b5275979c4b79cd8752a3366b475",
+    "cacheID": "fde05c77f3e2f4e4cb417b23e940ded6",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -213,7 +225,7 @@ return {
           "plural": false,
           "type": "Int"
         },
-        "adminContainerRegistries.items.registryName": (v1/*: any*/),
+        "adminContainerRegistries.items.registryName": (v2/*: any*/),
         "adminContainerRegistries.items.settings": {
           "enumValues": null,
           "nullable": false,
@@ -226,13 +238,13 @@ return {
           "plural": false,
           "type": "Boolean"
         },
-        "adminContainerRegistries.items.type": (v1/*: any*/),
-        "adminContainerRegistries.items.url": (v1/*: any*/)
+        "adminContainerRegistries.items.type": (v2/*: any*/),
+        "adminContainerRegistries.items.url": (v2/*: any*/)
       }
     },
     "name": "ContainerRegistryServerModalTestQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistryServerModalTestQuery {\n  adminContainerRegistries(limit: 1) {\n    items {\n      ...ContainerRegistryServerModalFragment\n      id\n    }\n  }\n}\n\nfragment ContainerRegistryServerModalFragment on ContainerRegistry {\n  entityId\n  registryName\n  url\n  type\n  sslVerify\n  settings\n  namespaces(limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query ContainerRegistryServerModalTestQuery {\n  adminContainerRegistries(limit: 1) {\n    items {\n      ...ContainerRegistryServerModalFragment\n      id\n    }\n  }\n}\n\nfragment ContainerRegistryServerModalFragment on ContainerRegistry {\n  entityId\n  registryName\n  url\n  type\n  sslVerify\n  settings\n  namespaces(orderBy: [{namespace: ASC}], limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();

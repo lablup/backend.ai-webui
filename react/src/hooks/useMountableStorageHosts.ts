@@ -2,32 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentDomainValue, useSuspendedBackendaiClient } from '.';
-import { MOUNT_IN_SESSION_PERMISSION } from '../helper/storageHostPermission';
-import { useMergedAllowedStorageHostPermission } from './useMergedAllowedStorageHostPermission';
+import { useMyStorageVolumePermissions } from './useMyStorageVolumePermissions';
+import * as _ from 'lodash-es';
 
 /**
- * Hosts a session in this project may mount folders from: those granting
- * `mount-in-session` once the domain, project and keypair policies are merged.
- * Suspends.
+ * Storage volumes a session may mount folders from: those granting
+ * `MOUNT_IN_SESSION` to the caller. Suspends.
  */
-export const useMountableStorageHosts = (
-  projectId: string | null,
-): Array<string> => {
+export const useMountableStorageHosts = (): Array<string> => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
-  const currentDomain = useCurrentDomainValue();
+  const { myStorageVolumePermissions } = useMyStorageVolumePermissions();
 
-  const { unitedAllowedPermissionByVolume } =
-    useMergedAllowedStorageHostPermission(
-      currentDomain,
-      projectId,
-      baiClient?._config?.accessKey,
-    );
-
-  return Object.entries(unitedAllowedPermissionByVolume)
-    .filter(([, permissions]) =>
-      permissions.includes(MOUNT_IN_SESSION_PERMISSION),
-    )
-    .map(([host]) => host);
+  return _.map(
+    _.filter(myStorageVolumePermissions, (volume) =>
+      _.includes(volume.permissions, 'MOUNT_IN_SESSION'),
+    ),
+    'storageVolumeId',
+  );
 };

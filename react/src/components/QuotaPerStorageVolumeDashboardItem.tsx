@@ -2,8 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
+import { useVHostInfo } from '../hooks/useVHostInfo';
 import QuotaPerStorageVolumePanelCard, {
   type VolumeInfo,
 } from './QuotaPerStorageVolumePanelCard';
@@ -25,17 +24,10 @@ const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
-  const baiClient = useSuspendedBackendaiClient();
-
-  const { data: vhostInfo } = useSuspenseTanQuery<{
-    volume_info?: Record<string, Omit<VolumeInfo, 'id'>>;
-  } | null>({
-    queryKey: ['vhostInfo'],
-    queryFn: () => baiClient.vfolder.list_hosts(),
-  });
+  const { vhostInfo } = useVHostInfo();
 
   const quotaSupportedEntry = _.find(
-    _.entries(vhostInfo?.volume_info ?? {}),
+    _.entries(vhostInfo.volume_info),
     ([, info]) => _.includes(info?.capabilities, 'quota'),
   );
   const defaultVolumeInfo: VolumeInfo | undefined = quotaSupportedEntry

@@ -8,16 +8,16 @@ import { graphql } from 'react-relay';
 
 interface PollableVFolder {
   id: string;
-  state: string;
-  desiredState?: string | null;
+  vfolderState: string;
+  vfolderDesiredState?: string | null;
 }
 
 // A folder is in transition while the worker makes it (`CREATING`), purges it
 // (`PURGING`) or has a purge request to handle (`desiredState`).
 const isInTransition = (vfolder: PollableVFolder) =>
-  vfolder.state === 'CREATING' ||
-  vfolder.state === 'PURGING' ||
-  vfolder.desiredState != null;
+  vfolder.vfolderState === 'CREATING' ||
+  vfolder.vfolderState === 'PURGING' ||
+  vfolder.vfolderDesiredState != null;
 
 /**
  * Keeps the folders of a list in step with the worker: the folders in

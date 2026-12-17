@@ -50,23 +50,44 @@ async function seedSessionHistory(page: import('@playwright/test').Page) {
     async (history) => {
       const client = (globalThis as any).backendaiclient;
       try {
-        const raw = await client.query(
-          `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
-          {},
+        const me = await client.query(`query { myUser { entityId } }`, {});
+        const userId = me.myUser.entityId;
+        const read = await client.query(
+          `query($scope: AppConfigFragmentScope!) {
+            scopedAppConfigFragments(scope: $scope, limit: 100) {
+              items { entityId name settings }
+            }
+          }`,
+          { scope: { userId } },
         );
-        const config = {
-          ...(raw?.myAppConfigFragmentsByNames?.[0]?.config ?? {}),
+        const fragment = read.scopedAppConfigFragments.items.find(
+          (item: any) => item.name === 'userConfig',
+        );
+        const stored =
+          typeof fragment?.settings === 'string'
+            ? JSON.parse(fragment.settings)
+            : (fragment?.settings ?? {});
+        const settings = {
+          ...stored,
           recentSessionHistory: history,
           pinnedSessionHistory: [],
         };
-        const result = await client.query(
-          `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
-          myUpsertAppConfigFragments(input: $input) { failed { message } }
-        }`,
-          { input: { items: [{ configName: 'userConfig', config }] } },
-        );
-        const failed = result?.myUpsertAppConfigFragments?.failed ?? [];
-        return failed.length > 0 ? failed[0].message : null;
+        if (fragment) {
+          await client.query(
+            `mutation($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+              updateAppConfigFragment(id: $id, input: $input) { entityId }
+            }`,
+            { id: fragment.entityId, input: { settings } },
+          );
+        } else {
+          await client.query(
+            `mutation($input: CreateAppConfigFragmentInput!) {
+              createAppConfigFragment(input: $input) { entityId }
+            }`,
+            { input: { scope: { userId }, name: 'userConfig', settings } },
+          );
+        }
+        return null;
       } catch (e: any) {
         return e?.message || e?.title || String(e);
       }

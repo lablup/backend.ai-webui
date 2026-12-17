@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<901ffeed5f2ab363874acedaa0575087>>
+ * @generated SignedSource<<a0f556fe2dc2392dec09991e2ae0ab8c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -271,6 +271,15 @@ v4 = [
             "variableName": "limit"
           },
           {
+            "kind": "Literal",
+            "name": "orderBy",
+            "value": [
+              {
+                "email": "ASC"
+              }
+            ]
+          },
+          {
             "kind": "Variable",
             "name": "scope",
             "variableName": "scope"
@@ -354,16 +363,16 @@ return {
     "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "14f371448f1095589a0f91890e0021a8",
+    "cacheID": "e6079285e3d820dc812288bc93dcdb44",
     "id": null,
     "metadata": {},
     "name": "BAIScopedUserSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIScopedUserSelectValueQuery(\n  $scope: UserScope!\n  $selectedFilter: ScopedUserFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  scopedUsers(scope: $scope, filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      email\n      fullName\n    }\n  }\n}\n"
+    "text": "query BAIScopedUserSelectValueQuery(\n  $scope: UserScope!\n  $selectedFilter: ScopedUserFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  scopedUsers(orderBy: [{email: ASC}], scope: $scope, filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      email\n      fullName\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1bf832c6bce3e99cbe5a645562b81fc3";
+(node as any).hash = "815b67872c936dc2c18dc7bfc9d63fcd";
 
 export default node;

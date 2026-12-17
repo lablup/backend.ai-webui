@@ -4,14 +4,9 @@
  */
 import { FileBrowserButtonV2Fragment$key } from '../__generated__/FileBrowserButtonV2Fragment.graphql';
 import { App } from '../app-shim';
-import { MOUNT_IN_SESSION_PERMISSION } from '../helper/storageHostPermission';
-import {
-  useCurrentDomainValue,
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-} from '../hooks';
+import { useWebUINavigate } from '../hooks';
 import { useDefaultFileBrowserImageWithFallback } from '../hooks/useDefaultImagesWithFallback';
-import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
+import { useMyStorageVolumePermissions } from '../hooks/useMyStorageVolumePermissions';
 import { useProjectPath } from '../hooks/useRouteScope';
 import {
   StartSessionWithDefaultValue,
@@ -116,15 +111,7 @@ const FileBrowserButtonWithProject: React.FC<
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
 
-  const baiClient = useSuspendedBackendaiClient();
-  const currentDomain = useCurrentDomainValue();
-  const currentUserAccessKey = baiClient?._config?.accessKey;
-  const { unitedAllowedPermissionByVolume } =
-    useMergedAllowedStorageHostPermission(
-      currentDomain,
-      project.id,
-      currentUserAccessKey,
-    );
+  const { permissionsOf } = useMyStorageVolumePermissions();
 
   const { getErrorMessage } = useErrorMessageResolver();
   const { startSessionWithDefault, upsertSessionNotification } =
@@ -137,18 +124,16 @@ const FileBrowserButtonWithProject: React.FC<
       fragment FileBrowserButtonV2Fragment on VFolder {
         id
         entityId
-        host
-        metadata {
-          name
-        }
+        name
+        storageVolumeId
       }
     `,
     vfolderNodeFrgmt,
   );
 
   const hasAccessPermission = _.includes(
-    unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
-    MOUNT_IN_SESSION_PERMISSION,
+    permissionsOf(vfolderNode?.storageVolumeId),
+    'MOUNT_IN_SESSION',
   );
 
   const getTooltipTitle = () => {
@@ -174,7 +159,7 @@ const FileBrowserButtonWithProject: React.FC<
     vfolderMounts: [
       {
         vfolderId: vfolderNode.entityId,
-        name: vfolderNode.metadata.name,
+        name: vfolderNode.name,
       },
     ],
     reuseIfExists: true,
