@@ -435,19 +435,6 @@ export const useSuspendedBackendaiClient = () => {
   return client as BackendAIClient;
 };
 
-interface ImageMetadata {
-  name: string;
-  description: string;
-  group: string;
-  tags: string[];
-  icon: string;
-  label: {
-    category: string;
-    tag: string;
-    color: string;
-  }[];
-}
-
 export const imageParser = {
   getBaseVersion: (imageName: string) => {
     return (
@@ -464,18 +451,7 @@ export const imageParser = {
 export const useBackendAIImageMetaData = () => {
   'use memo';
 
-  const { data: metadata } = useSuspenseTanQuery<{
-    imageInfo: {
-      [key: string]: ImageMetadata | undefined;
-    };
-    tagAlias: {
-      [key: string]: string;
-    };
-    tagReplace: {
-      [key: string]: string;
-    };
-    groupSortKeyMap?: { [key: string]: string };
-  }>(imageMetadataQueryOptions);
+  const { data: metadata } = useSuspenseTanQuery(imageMetadataQueryOptions());
 
   const getImageMeta = (imageName: string) => {
     // registry/name:tag@architecture

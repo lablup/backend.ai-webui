@@ -9,7 +9,6 @@ import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
-  ImageMetaData,
   ResourceSlotDetail,
   type ResourceSlotName,
   useBAISignedRequestWithPromise,
@@ -76,7 +75,7 @@ export const useDeviceMetaData = (key = 'first') => {
 
 export const useImageMetaData = () => {
   'use memo';
-  return useTanQuery<ImageMetaData>(imageMetadataQueryOptions);
+  return useTanQuery(imageMetadataQueryOptions());
 };
 
 /**
