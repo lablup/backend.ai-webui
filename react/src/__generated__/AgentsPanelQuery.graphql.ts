@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4e8b84528ff5bcbc35e45a7ed3cd4685>>
+ * @generated SignedSource<<d699d5c6649474d13558720a49c28a97>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { Result } from "relay-runtime";
+import { FragmentRefs, Result } from "relay-runtime";
 export type AgentStatus = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 export type AgentsPanelQuery$variables = {
   groupLimit: number;
@@ -19,16 +19,7 @@ export type AgentsPanelQuery$variables = {
 export type AgentsPanelQuery$data = {
   readonly agents: Result<{
     readonly items: ReadonlyArray<{
-      readonly entityId: string;
-      readonly name: string;
-      readonly resourceGroup: {
-        readonly name: string;
-      } | null | undefined;
-      readonly runningKernels: {
-        readonly totalCount: number;
-      };
-      readonly schedulable: boolean;
-      readonly status: AgentStatus;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIAgentTableFragment">;
     }>;
     readonly totalCount: number;
   }, unknown>;
@@ -146,7 +137,7 @@ v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "id",
   "storageKey": null
 },
 v8 = {
@@ -154,47 +145,6 @@ v8 = {
   "args": null,
   "kind": "ScalarField",
   "name": "name",
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "schedulable",
-  "storageKey": null
-},
-v10 = {
-  "alias": "runningKernels",
-  "args": [
-    {
-      "kind": "Literal",
-      "name": "filter",
-      "value": {
-        "state": {
-          "equals": "RUNNING"
-        }
-      }
-    },
-    {
-      "kind": "Literal",
-      "name": "limit",
-      "value": 1
-    }
-  ],
-  "concreteType": "KernelPage",
-  "kind": "LinkedField",
-  "name": "kernels",
-  "plural": false,
-  "selections": [
-    (v6/*: any*/)
-  ],
-  "storageKey": "kernels(filter:{\"state\":{\"equals\":\"RUNNING\"}},limit:1)"
-},
-v11 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
   "storageKey": null
 };
 return {
@@ -232,23 +182,11 @@ return {
               "name": "items",
               "plural": true,
               "selections": [
-                (v7/*: any*/),
-                (v8/*: any*/),
-                (v3/*: any*/),
-                (v9/*: any*/),
                 {
-                  "alias": null,
                   "args": null,
-                  "concreteType": "ResourceGroup",
-                  "kind": "LinkedField",
-                  "name": "resourceGroup",
-                  "plural": false,
-                  "selections": [
-                    (v8/*: any*/)
-                  ],
-                  "storageKey": null
-                },
-                (v10/*: any*/)
+                  "kind": "FragmentSpread",
+                  "name": "BAIAgentTableFragment"
+                }
               ],
               "storageKey": null
             }
@@ -290,9 +228,64 @@ return {
             "plural": true,
             "selections": [
               (v7/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
               (v8/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "addr",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "region",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "architecture",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "firstContactAt",
+                "storageKey": null
+              },
               (v3/*: any*/),
-              (v9/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "version",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "schedulable",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourceGroupId",
+                "storageKey": null
+              },
               {
                 "alias": null,
                 "args": null,
@@ -302,12 +295,68 @@ return {
                 "plural": false,
                 "selections": [
                   (v8/*: any*/),
-                  (v11/*: any*/)
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               },
-              (v10/*: any*/),
-              (v11/*: any*/)
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AgentComputePlugin",
+                "kind": "LinkedField",
+                "name": "computePlugins",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "pluginName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "value",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AgentResource",
+                "kind": "LinkedField",
+                "name": "resources",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "slotName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "capacity",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "used",
+                    "storageKey": null
+                  },
+                  (v7/*: any*/)
+                ],
+                "storageKey": null
+              }
             ],
             "storageKey": null
           }
@@ -317,16 +366,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a799bfb396bc58473d1ce181d4d1553b",
+    "cacheID": "0a01d5a47d787e3ddd5f4e13095fcaeb",
     "id": null,
     "metadata": {},
     "name": "AgentsPanelQuery",
     "operationKind": "query",
-    "text": "query AgentsPanelQuery(\n  $limit: Int!\n  $offset: Int!\n  $groupLimit: Int!\n) {\n  statuses: adminAgentAggregate(groupBy: {status: {}}, limit: $groupLimit) {\n    groups {\n      key {\n        status\n      }\n      count\n    }\n  }\n  agents: adminAgents(limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      name\n      status\n      schedulable\n      resourceGroup {\n        name\n        id\n      }\n      runningKernels: kernels(filter: {state: {equals: RUNNING}}, limit: 1) {\n        totalCount\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query AgentsPanelQuery(\n  $limit: Int!\n  $offset: Int!\n  $groupLimit: Int!\n) {\n  statuses: adminAgentAggregate(groupBy: {status: {}}, limit: $groupLimit) {\n    groups {\n      key {\n        status\n      }\n      count\n    }\n  }\n  agents: adminAgents(limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAIAgentTableFragment\n      id\n    }\n  }\n}\n\nfragment BAIAgentTableFragment on Agent {\n  id\n  entityId\n  name\n  addr\n  region\n  architecture\n  firstContactAt\n  status\n  version\n  schedulable\n  resourceGroupId\n  resourceGroup {\n    name\n    id\n  }\n  computePlugins {\n    pluginName\n    value\n  }\n  resources {\n    slotName\n    capacity\n    used\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b8fda19cbf1ccd8587ef0e5c467b659b";
+(node as any).hash = "2b617a7baa421967a7a22ee4a4b1dba4";
 
 export default node;

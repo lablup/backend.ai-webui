@@ -146,6 +146,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
         id: presetId,
         scope: { userId },
         input: {
+          filterLabels: metricFilterLabels(metricName),
           timeRange: {
             start: dayjs.unix(Number(startDate)).toISOString(),
             end: dayjs.unix(Number(endDate)).toISOString(),
@@ -243,6 +244,15 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
 };
 
 export default SessionMetricGraph;
+
+/**
+ * The labels that pick one metric out of the container utilization preset; `current` is the raw
+ * value the `cpu_util` `/ 10` conversion below expects.
+ */
+export const metricFilterLabels = (metricName: string) => [
+  { key: 'container_metric_name', value: metricName },
+  { key: 'value_type', value: 'current' },
+];
 
 const getMetricData = (
   values: ReadonlyArray<{ readonly timestamp: number; readonly value: string }>,

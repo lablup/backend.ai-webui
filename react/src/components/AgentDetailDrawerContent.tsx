@@ -208,7 +208,6 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           <Suspense fallback={<BAISkeleton />}>
             {sessionsQueryRef && (
               <AgentSessions
-                agentName={agent?.name ?? ''}
                 queryRef={sessionsQueryRef}
                 onReload={loadSessionsQuery}
               />

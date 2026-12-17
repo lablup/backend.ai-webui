@@ -70,7 +70,7 @@ const formatDate = (value?: string | null) =>
   value ? dayjs(value).format('lll') : '-';
 
 /** The `scoped*` scope of a card: the viewer's own rows, else the page's project, else the current domain. */
-const searchScopeOf = ({
+export const searchScopeOf = ({
   ownerId,
   projectId,
   domainId,
@@ -82,7 +82,7 @@ const searchScopeOf = ({
       : { domainIds: [domainId] };
 
 /** The panel's condition as a v2 filter; a string saved before the filters became objects reads none. */
-const filterObjectOf = (
+export const filterObjectOf = (
   filter: ResourceQueryArgs['filter'],
 ): GraphQLFilter | undefined =>
   typeof filter === 'string' ? undefined : toV2GraphQLFilter(filter);
@@ -104,24 +104,6 @@ const selectOffsetPage = <T extends Record<string, any>>(
   page: { totalCount: number; items: ReadonlyArray<T> } | null | undefined,
 ): ResourceConnectionResult<T> | null =>
   page ? { count: page.totalCount, nodes: page.items } : null;
-
-/**
- * A legacy session minilang filter narrowed to resource groups; undefined when
- * neither is set. Only the session resource grid, which still reads the
- * legacy list, uses it.
- */
-export const withResourceGroupClause = (
-  filter: string | null | undefined,
-  resourceGroups: ReadonlyArray<string> | null | undefined,
-): string | undefined => {
-  const clause = resourceGroups?.length
-    ? resourceGroups
-        .map((name) => `scaling_group == ${JSON.stringify(name)}`)
-        .join(' | ')
-    : '';
-  if (!clause) return filter || undefined;
-  return filter ? `(${filter}) & (${clause})` : clause;
-};
 
 const sessionConfig: ResourceConfig<resourceRegistrySessionQuery, SessionNode> =
   {

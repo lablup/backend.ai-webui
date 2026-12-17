@@ -17,6 +17,7 @@ import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAICard, BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -55,6 +56,8 @@ type Bucket = NonNullable<
 >['items'][number];
 
 /** The server reports a day's usage as quantity times seconds. */
+dayjs.extend(utc);
+
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
 /** Sums the average allocation of every resource group per day (quantity x seconds / 86400); memory is in bytes, the accelerators together. */
@@ -79,7 +82,7 @@ export const toDailyUsage = (
               : 0,
           );
         return {
-          date: dayjs(day).valueOf(),
+          date: dayjs.utc(day).valueOf(),
           sessions: 0,
           cpu: sumOf((slot) => slot === 'cpu'),
           mem: sumOf((slot) => slot === 'mem'),
@@ -137,8 +140,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
 
   const chartData = data.map((d, i) => ({
     index: i,
-    axisLabel: dayjs(d.date).format('MMM DD'),
-    tooltipLabel: dayjs(d.date).format('MMM DD'),
+    axisLabel: dayjs.utc(d.date).format('MMM DD'),
+    tooltipLabel: dayjs.utc(d.date).format('MMM DD'),
     value: formatValue(d[dataKey]),
   }));
 
@@ -239,7 +242,7 @@ const BucketPages: React.FC<{
       filter: {
         userId: { equals: userId },
         periodStart: {
-          after: dayjs().subtract(HISTORY_DAYS, 'day').format(DAY_FORMAT),
+          after: dayjs.utc().subtract(HISTORY_DAYS, 'day').format(DAY_FORMAT),
         },
       },
       limit: BUCKET_LIMIT,
@@ -268,16 +271,21 @@ const BucketPages: React.FC<{
 /** The sessions created on each of the last days, one count each. */
 const useDailySessionCounts = (
   userId: string,
+  resourceGroupIds: ReadonlyArray<string>,
   fetchKey?: string,
 ): Array<number> => {
   'use memo';
-  const today = dayjs().startOf('day');
+  const today = dayjs.utc().startOf('day');
   const windows = _.range(HISTORY_DAYS).map((index) => {
     const start = today.subtract(HISTORY_DAYS - 1 - index, 'day');
-    return withinWindow('createdAt', {
-      after: start.toISOString(),
-      before: start.add(1, 'day').toISOString(),
-    });
+    return {
+      ...withinWindow('createdAt', {
+        after: start.toISOString(),
+        before: start.add(1, 'day').toISOString(),
+      }),
+      // The resource groups the usage buckets are read from.
+      resourceGroupId: { in: [...resourceGroupIds] },
+    };
   });
   const data = useLazyLoadQuery<AllocationHistoryStatisticsSessionsQuery>(
     graphql`
@@ -341,7 +349,11 @@ const AllocationHistoryStatistics: React.FC<
   const resourceGroupIds = (nonSftpResourceGroups ?? []).map(
     (group) => group.id,
   );
-  const sessionCounts = useDailySessionCounts(userId, fetchKey);
+  const sessionCounts = useDailySessionCounts(
+    userId,
+    resourceGroupIds,
+    fetchKey,
+  );
 
   return (
     <BucketPages
@@ -352,10 +364,10 @@ const AllocationHistoryStatistics: React.FC<
       previous={[]}
     >
       {(buckets) => {
-        const today = dayjs().startOf('day');
+        const today = dayjs.utc().startOf('day');
         // Every day of the week gets a bar, also one without a bucket.
         const byDay = _.keyBy(toDailyUsage(buckets), (day) =>
-          dayjs(day.date).format(DAY_FORMAT),
+          dayjs.utc(day.date).format(DAY_FORMAT),
         );
         const daily = sessionCounts.map((sessions, index) => {
           const date = today.subtract(HISTORY_DAYS - 1 - index, 'day');

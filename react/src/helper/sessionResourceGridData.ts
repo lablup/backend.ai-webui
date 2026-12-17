@@ -58,6 +58,7 @@ export const LIVE_SESSION_STATUSES = [
  */
 export const NOT_YET_ALLOCATED_SESSION_STATUSES = [
   'PENDING',
+  'RESERVED',
   'SCHEDULED',
   'PREPARING',
   'PREPARED',
@@ -69,6 +70,55 @@ export const isNotYetAllocatedSession = (status: string): boolean =>
   NOT_YET_ALLOCATED_SESSION_STATUSES.includes(status);
 
 export type SlotMap = Record<string, string>;
+
+/** A slot quantity of a v2 resource allocation: `used` is null until measured. */
+export interface SlotUsage {
+  slotName: string;
+  reserved: string;
+  used?: string | null;
+}
+
+/**
+ * The live stat of a kernel from its resource allocations: each slot's `used` against its
+ * `reserved` amount, under the key the grid reads (`cpu_util`, `mem`, `<family>_util`).
+ * A slot not measured yet has no entry.
+ */
+export const liveStatOfAllocations = (
+  allocations: ReadonlyArray<SlotUsage>,
+): SessionLiveStats =>
+  Object.fromEntries(
+    allocations.flatMap(({ slotName, reserved, used }) => {
+      const capacity = parseFloat(reserved);
+      const current = used == null ? NaN : parseFloat(used);
+      if (!Number.isFinite(current) || !(capacity > 0)) return [];
+      return [
+        [
+          utilKeyForSlot(slotName),
+          {
+            current: used ?? '',
+            capacity: reserved,
+            pct: String((current / capacity) * 100),
+            unit_hint: '',
+          },
+        ],
+      ];
+    }),
+  );
+
+/** The slot map of a v2 session: what is used, else what is requested. */
+export const slotMapOfAllocation = (allocation: {
+  readonly used: ReadonlyArray<{ slotName: string; quantity: string }>;
+  readonly requested: ReadonlyArray<{ slotName: string; quantity: string }>;
+}): { slots: SlotMap; slotsAreRequested: boolean } => {
+  const toMap = (list: ReadonlyArray<{ slotName: string; quantity: string }>) =>
+    Object.fromEntries(list.map((entry) => [entry.slotName, entry.quantity]));
+  const used = toMap(allocation.used);
+  const slotsAreRequested = _.isEmpty(used);
+  return {
+    slots: slotsAreRequested ? toMap(allocation.requested) : used,
+    slotsAreRequested,
+  };
+};
 
 const parseJSONObject = (raw?: string | null): Record<string, any> => {
   try {
@@ -315,3 +365,25 @@ export const availableLiveStatMetrics = (
       k.includes('_util') ? 0 : k === 'mem' ? 1 : k.includes('_mem') ? 2 : 3;
     return rank(a) - rank(b) || a.localeCompare(b);
   });
+
+/**
+ * The v2 filter of a session list's status tab and type tab, for the grid view.
+ * `type` is the tab value (`all`, `interactive`, ...).
+ */
+export const sessionGridTabFilter = (
+  statusCategory: 'running' | 'finished' | undefined,
+  type: string | undefined,
+) => ({
+  state:
+    statusCategory === 'finished'
+      ? { in: ['TERMINATED' as const, 'CANCELLED' as const] }
+      : { notIn: ['TERMINATED' as const, 'CANCELLED' as const] },
+  ...(type && type !== 'all'
+    ? {
+        sessionType: {
+          equals: type.toUpperCase() as
+            'INTERACTIVE' | 'BATCH' | 'INFERENCE' | 'SYSTEM',
+        },
+      }
+    : {}),
+});

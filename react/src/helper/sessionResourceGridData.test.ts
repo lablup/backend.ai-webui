@@ -9,6 +9,9 @@ import {
   availableResourceSlots,
   isNotYetAllocatedSession,
   kernelMetricPct,
+  liveStatOfAllocations,
+  sessionGridTabFilter,
+  slotMapOfAllocation,
   memKeyForSlot,
   parseResourceValue,
   sessionHasResource,
@@ -565,5 +568,41 @@ describe('resource-mode util/mem dimensions', () => {
       },
     );
     expect(cells).toEqual([{ color: 'nd' }]);
+  });
+});
+
+describe('v2 allocations', () => {
+  it('turns used against reserved into the live stat keys of the grid', () => {
+    const stat = liveStatOfAllocations([
+      { slotName: 'cpu', reserved: '4', used: '1' },
+      { slotName: 'mem', reserved: '1000', used: '500' },
+      { slotName: 'cuda.device', reserved: '1', used: null },
+    ]);
+    expect(stat.cpu_util?.pct).toBe('25');
+    expect(stat.mem?.pct).toBe('50');
+    expect(stat.cuda_util).toBeUndefined();
+  });
+
+  it('reads the used slots, else the requested ones', () => {
+    const requested = [{ slotName: 'cpu', quantity: '2' }];
+    expect(slotMapOfAllocation({ used: [], requested }).slots).toEqual({
+      cpu: '2',
+    });
+    expect(
+      slotMapOfAllocation({
+        used: [{ slotName: 'cpu', quantity: '1' }],
+        requested,
+      }),
+    ).toEqual({ slots: { cpu: '1' }, slotsAreRequested: false });
+  });
+
+  it('builds the filter of the list tabs', () => {
+    expect(sessionGridTabFilter('finished', 'batch')).toEqual({
+      state: { in: ['TERMINATED', 'CANCELLED'] },
+      sessionType: { equals: 'BATCH' },
+    });
+    expect(sessionGridTabFilter('running', 'all')).toEqual({
+      state: { notIn: ['TERMINATED', 'CANCELLED'] },
+    });
   });
 });

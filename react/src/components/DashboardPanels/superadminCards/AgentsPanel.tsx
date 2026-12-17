@@ -10,8 +10,7 @@ import { countText } from '../countAliases';
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { AGENT_STATUSES } from './superadminCardData';
-import { Token } from '@lablup/ui-common/Token';
-import { BAIFlex, BAITable, tokenColorForStatus } from 'backend.ai-ui';
+import { BAIAgentTable, BAIFlex } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -21,7 +20,6 @@ const STATUS_GROUP_LIMIT = 10;
 
 const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   'use memo';
-  const { t } = useTranslation();
   const {
     baiPaginationOption,
     tablePaginationOption,
@@ -50,19 +48,7 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
         agents: adminAgents(limit: $limit, offset: $offset) @catch(to: RESULT) {
           totalCount
           items {
-            entityId
-            name
-            status
-            schedulable
-            resourceGroup {
-              name
-            }
-            runningKernels: kernels(
-              filter: { state: { equals: RUNNING } }
-              limit: 1
-            ) {
-              totalCount
-            }
+            ...BAIAgentTableFragment
           }
         }
       }
@@ -92,46 +78,19 @@ const AgentList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
           size: 'sm',
         }))}
       />
-      <BAITable
+      <BAIAgentTable
         size="small"
-        rowKey="entityId"
-        dataSource={[...(agents?.items ?? [])]}
+        agentsFragment={agents?.items ?? []}
         loading={deferredVariables !== variables}
         scroll={{ x: 'max-content' }}
-        columns={[
-          {
-            key: 'name',
-            title: t('agent.Agent'),
-            render: (_value, agent) => agent.name,
-          },
-          {
-            key: 'resourceGroup',
-            title: t('agent.ResourceGroup'),
-            render: (_value, agent) => agent.resourceGroup?.name ?? '-',
-          },
-          {
-            key: 'status',
-            title: t('agent.Status'),
-            render: (_value, agent) => (
-              <Token
-                color={tokenColorForStatus('agent', agent.status)}
-                label={agent.status}
-              />
+        // The card lists who and where the agents are, and their state.
+        customizeColumns={(baseColumns) =>
+          baseColumns.filter((column) =>
+            ['name', 'resourceGroup', 'status', 'schedulable'].includes(
+              String(column.key),
             ),
-          },
-          {
-            key: 'schedulable',
-            title: t('agent.Schedulable'),
-            render: (_value, agent) =>
-              agent.schedulable ? t('button.Yes') : t('button.No'),
-          },
-          {
-            key: 'containers',
-            title: t('dashboard.card.Containers'),
-            align: 'right',
-            render: (_value, agent) => agent.runningKernels.totalCount,
-          },
-        ]}
+          )
+        }
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
