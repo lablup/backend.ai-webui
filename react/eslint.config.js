@@ -216,6 +216,8 @@ export default [
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
       'no-restricted-syntax': ['error', ...restrictedSyntax],
+      // URLs, select values and request variables use `entityId`; Relay `id` is a store key only.
+      'id-denylist': ['error', 'toLocalId', 'toGlobalId'],
     },
   },
 

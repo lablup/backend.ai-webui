@@ -335,10 +335,18 @@ type KnownGlobalIdType =
   | 'ImageV2'
   | 'ContainerRegistryNode';
 
+/**
+ * @deprecated Pass the `entityId` (UUID) field to URLs, select values and
+ * request variables. Relay `id` is a store key only.
+ */
 export const toGlobalId = (type: KnownGlobalIdType, id: string): string => {
   return btoa(`${type}:${id}`);
 };
 
+/**
+ * @deprecated Select the `entityId` (UUID) field instead of decoding the
+ * Relay `id`.
+ */
 export const toLocalId = (globalId: string): string => {
   return atob(globalId).split(':')?.[1];
 };

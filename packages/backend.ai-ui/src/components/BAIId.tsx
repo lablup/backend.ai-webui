@@ -3,7 +3,14 @@ import BAIText, { type BAITextProps } from './BAIText';
 import React from 'react';
 
 export type BAIIdProps = Omit<BAITextProps, 'children'> &
-  ({ uuid: string; globalId?: never } | { uuid?: never; globalId: string });
+  (
+    | { uuid: string; globalId?: never }
+    | {
+        uuid?: never;
+        /** @deprecated Pass the `entityId` field as `uuid`. */
+        globalId: string;
+      }
+  );
 
 // Safely decode a Relay global id to its local id.
 // Falls back to the raw input when the value is not a valid Relay global id
