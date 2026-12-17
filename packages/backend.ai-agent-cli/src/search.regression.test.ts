@@ -50,7 +50,7 @@ const EXPECTATIONS: Expectation[] = [
     reason: 'name-exact',
     contains: [
       'docs:admin_menu#admin_menu-manage-resource-preset',
-      'schema:Query.resource_preset',
+      'schema:Query.resourcePreset',
       // The `verb-delete` verb names the preset in its context, so it rides along.
       'term:verb-delete',
     ],
@@ -58,17 +58,16 @@ const EXPECTATIONS: Expectation[] = [
   },
   {
     // The manual has no "Session status" heading; the detail panel is where
-    // the status is documented. `ComputeSessionNode.status` is the field the
-    // session table renders under `session.Status`, which is what lifts it.
+    // the status is documented. The schema names `LoginSessionStatus` as a
+    // phrase, which leads.
     query: 'session status',
-    top: 'schema:ComputeSessionNode.status',
-    reason: 'name-tokens',
+    top: 'schema:LoginSessionStatus',
+    reason: 'name-phrase',
     contains: [
       'docs:sessions_all#sessions_all-session-detail-panel',
       'docs:sessions_all#sessions_all-session-scheduling-history',
     ],
     normalisedTo: ['Session Status'],
-    uiLabels: { 'schema:ComputeSessionNode.status': 'Status' },
   },
   {
     query: 'vfolder',
@@ -81,19 +80,19 @@ const EXPECTATIONS: Expectation[] = [
     query: 'model service',
     top: 'term:model-serving',
     reason: 'heading-phrase',
-    contains: ['schema:ModelServiceConfig'],
+    contains: ['docs:deployment#deployment-creating-a-deployment'],
   },
   {
     // Three headings carry the phrase; the shortest one is the most focused,
     // which is what the title-length tie-break picks. The schema's
-    // `SchedulingResult` ties at 80 but loses on description coverage.
+    // `SchedulingProfile` ties at 80 but loses on description coverage.
     query: 'scheduling',
     top: 'docs:deployment#deployment-scheduling-history',
     reason: 'heading-phrase',
     contains: [
       'docs:appendix#appendix-automated-job-scheduling',
       'docs:sessions_all#sessions_all-session-scheduling-history',
-      'schema:SchedulingResult',
+      'schema:SchedulingProfile',
     ],
   },
   {
@@ -106,20 +105,18 @@ const EXPECTATIONS: Expectation[] = [
   {
     // Korean query: no English token matches, so recall comes entirely from
     // the exact i18n label match that expands it to the English label, which
-    // then names the `EnvironmentVariables` input type exactly.
+    // then names a manual heading as a phrase.
     query: '환경 변수',
-    top: 'schema:EnvironmentVariables',
-    reason: 'name-exact',
-    contains: [
-      'docs:sessions_all#sessions_all-how-to-add-environment-variable-before-creating-a-session',
-    ],
+    top: 'docs:sessions_all#sessions_all-how-to-add-environment-variable-before-creating-a-session',
+    reason: 'heading-phrase',
+    contains: ['docs:sessions_all#sessions_all-environments'],
     normalisedTo: ['Environment Variables'],
   },
   {
     query: 'endpoint',
     top: 'term:endpoint',
     reason: 'exact-title',
-    contains: ['docs:login#login-api-endpoint', 'schema:Endpoint'],
+    contains: ['docs:login#login-api-endpoint'],
   },
   {
     query: 'keypair',
@@ -127,7 +124,6 @@ const EXPECTATIONS: Expectation[] = [
     reason: 'exact-title',
     contains: [
       'docs:admin_menu#admin_menu-manage-users-keypairs',
-      'schema:Query.keypair',
     ],
     normalisedTo: ['keypair', 'Keypair'],
   },
@@ -137,7 +133,6 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:agent',
     reason: 'exact-title',
     contains: ['docs:admin_menu#admin_menu-manage-agent-nodes', 'schema:Agent'],
-    uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
     normalisedTo: ['agent'],
   },
   {
@@ -149,36 +144,32 @@ const EXPECTATIONS: Expectation[] = [
     normalisedTo: ['agent'],
   },
   {
-    // Qualified name: `compute session node status` is the field's own
-    // spelling-independent key, so it is an exact match.
-    query: 'ComputeSessionNode status',
-    top: 'schema:ComputeSessionNode.status',
-    reason: 'name-exact',
-    contains: ['schema:ComputeSessionNode.status_info'],
-    uiLabels: { 'schema:ComputeSessionNode.status': 'Status' },
+    // The query is spelling-independent, so the capitalised form ranks like
+    // the lower-case one.
+    query: 'Session status',
+    top: 'schema:LoginSessionStatus',
+    reason: 'name-phrase',
+    contains: ['schema:LoginSession.status'],
   },
   {
-    // `KeypairResourcePolicyV2` tokenises to exactly the three query tokens
-    // (the trailing `v2` does not count), but the manual's own heading carries
-    // all three too and wins at 75.
+    // The schema has no keypair type, so the manual's own heading carries all
+    // three tokens and wins at 75.
     query: 'resource policy keypair',
     top: 'docs:admin_menu#admin_menu-keypair-resource-policy',
     reason: 'heading-tokens',
-    contains: ['schema:KeypairResourcePolicyV2'],
   },
   {
     // `scaling group` is the deprecated spelling of `resource group`;
-    // terminology normalises it, and the schema still uses the old name.
+    // terminology normalises it to the name the schema uses.
     query: 'scaling group',
     top: 'term:resource-group',
     reason: 'exact-title',
     contains: [
       'docs:admin_menu#admin_menu-resource-group',
-      'schema:ScalingGroup',
-      'schema:ComputeSessionNode.scaling_group',
+      'schema:ResourceGroup',
+      'schema:Agent.resourceGroup',
     ],
     normalisedTo: ['resource group'],
-    uiLabels: { 'schema:ComputeSessionNode.scaling_group': 'Resource Group' },
   },
   {
     // Japanese query, cross-language i18n normalisation: `セッション` is the
@@ -303,7 +294,7 @@ describe('search surface', () => {
   });
 
   it('keeps a reserved slot for every domain under a tight limit', () => {
-    const domains = search('keypair', 3).hits.map((hit) => hit.domain);
+    const domains = search('resource group', 3).hits.map((hit) => hit.domain);
     expect(new Set(domains)).toEqual(new Set(DOMAINS));
   });
 
@@ -340,16 +331,16 @@ describe('search surface', () => {
 
   it('localises the UI label without changing the hit', () => {
     const korean = runSearch(context, {
-      query: 'session status',
+      query: 'status',
       lang: 'ko',
       domains: ['schema'],
       limit: 5,
     });
     const hit = korean.hits.find(
-      (one) => one.id === 'schema:ComputeSessionNode.status',
+      (one) => one.id === 'schema:ResourceGroup.isActive',
     );
     expect(hit?.uiLabel).toEqual({
-      key: 'session.Status',
+      key: 'general.Status',
       label: '상태',
       lang: 'ko',
     });
@@ -362,8 +353,8 @@ describe('schema index', () => {
   it('parses the SDL into types, fields and enum values', () => {
     expect(schema.stats.types).toBeGreaterThan(1000);
     expect(schema.stats.fields).toBeGreaterThan(5000);
-    expect(schema.stats.enumValues).toBeGreaterThan(500);
-    expect(schema.byName.has('ComputeSessionNode')).toBe(true);
+    expect(schema.stats.enumValues).toBeGreaterThan(300);
+    expect(schema.byName.has('Session')).toBe(true);
     // Federation plumbing is not part of the API surface.
     expect([...schema.byName.keys()].some((name) => name.includes('__'))).toBe(
       false,
@@ -376,12 +367,8 @@ describe('schema index', () => {
 
   it('maps i18n labels back to the fields the WebUI renders', () => {
     const index = buildI18nReverseIndex(context, schema);
-    expect(index.byField.get('ComputeSessionNode.status')).toEqual([
-      'session.Status',
-    ]);
-    expect(index.byKey.get('session.Status')).toContain(
-      'ComputeSessionNode.status',
-    );
+    expect(index.byField.get('Role.name')).toEqual(['rbac.RoleName']);
+    expect(index.byKey.get('rbac.RoleName')).toContain('Role.name');
     expect(index.stats.labelledFields).toBeGreaterThan(20);
   });
 });
@@ -389,16 +376,16 @@ describe('schema index', () => {
 describe('schema show', () => {
   it('reports a field, its type and the marker it inherits', () => {
     const data = showSchemaEntry(context, {
-      id: 'ComputeSessionNode.status',
+      id: 'Role.name',
       lang: 'en',
     });
     expect(data.entryKind).toBe('field');
-    expect(data.type).toBe('String');
-    expect(data.addedIn).toBe('24.09.0');
+    expect(data.type).toBe('String!');
+    expect(data.addedIn).toBe('27.01.0');
     expect(data.markerSource).toBe('type');
     expect(data.uiLabel).toEqual({
-      key: 'session.Status',
-      label: 'Status',
+      key: 'rbac.RoleName',
+      label: 'Role Name',
       lang: 'en',
     });
     expect(data.path).toMatch(/^data\/schema\.graphql:\d+$/);
@@ -406,26 +393,16 @@ describe('schema show', () => {
 
   it('reports a field that carries its own marker', () => {
     const data = showSchemaEntry(context, {
-      id: 'ComputeSessionNode.priority',
+      id: 'Session.designatedAgentIds',
       lang: 'en',
     });
     expect(data.markerSource).toBe('own');
-    expect(data.addedIn).toBe('24.09.0');
-  });
-
-  it('reports a deprecated type with the note that replaces it', () => {
-    const data = showSchemaEntry(context, {
-      id: 'ContainerRegistry',
-      lang: 'en',
-    });
-    expect(data.deprecatedSince).toBe('24.09.0');
-    expect(data.deprecatedNote).toContain('ContainerRegistryNode');
-    expect(data.interfaces).toContain('Node');
+    expect(data.addedIn).toBe('27.01.0');
   });
 
   it('lists enum values with their inherited markers', () => {
     const data = showSchemaEntry(context, {
-      id: 'SessionV2Status',
+      id: 'SessionState',
       lang: 'en',
     });
     expect(data.graphqlKind).toBe('enum');
@@ -435,23 +412,19 @@ describe('schema show', () => {
 
   it('shows one enum value', () => {
     const data = showSchemaEntry(context, {
-      id: 'SessionV2Status.RUNNING',
+      id: 'SessionState.RUNNING',
       lang: 'en',
     });
     expect(data.entryKind).toBe('enum-value');
-    expect(data.typeName).toBe('SessionV2Status');
+    expect(data.typeName).toBe('SessionState');
   });
 
-  it('prints the pagination-mode rule for a connection field', () => {
+  it('prints the pagination-mode rule for a list field', () => {
     const data = showSchemaEntry(context, {
-      id: 'Query.adminKeypairResourcePoliciesV2',
+      id: 'Query.adminAgents',
       lang: 'en',
     });
-    expect(data.pagination?.modes).toEqual([
-      'forward cursor (first + after)',
-      'backward cursor (last + before)',
-      'offset (limit + offset)',
-    ]);
+    expect(data.pagination?.modes).toEqual(['offset (limit + offset)']);
     expect(data.pagination?.reference).toBe(
       '.claude/rules/graphql-pagination.md',
     );
@@ -459,7 +432,7 @@ describe('schema show', () => {
 
   it('leaves a non-connection field without a pagination block', () => {
     expect(
-      showSchemaEntry(context, { id: 'ComputeSessionNode.status', lang: 'en' })
+      showSchemaEntry(context, { id: 'Session.state', lang: 'en' })
         .pagination,
     ).toBeUndefined();
   });
@@ -467,10 +440,10 @@ describe('schema show', () => {
   it('tolerates the schema: prefix and the wrong identifier spelling', () => {
     expect(
       showSchemaEntry(context, {
-        id: 'schema:computesessionnode.STATUS',
+        id: 'schema:session.STATE',
         lang: 'en',
       }).id,
-    ).toBe('ComputeSessionNode.status');
+    ).toBe('Session.state');
   });
 });
 
@@ -520,15 +493,15 @@ describe('search, docs and schema commands', () => {
     const json = await invoke([
       'schema',
       'show',
-      'ComputeSessionNode.status',
+      'Role.name',
       '--json',
     ]);
-    const text = await invoke(['schema', 'show', 'ComputeSessionNode.status']);
+    const text = await invoke(['schema', 'show', 'Role.name']);
     const { data } = JSON.parse(json.stdout);
     for (const value of [data.id, data.type, data.addedIn, data.url]) {
       expect(text.stdout).toContain(value);
     }
-    expect(text.stdout).toContain('Status (session.Status, en)');
+    expect(text.stdout).toContain('Role Name (rbac.RoleName, en)');
   });
 
   it('prints the normalisation header once per canonical term', async () => {
@@ -542,8 +515,8 @@ describe('search, docs and schema commands', () => {
   });
 
   it('names the owning field in the normalisation header when known', async () => {
-    const { stdout } = await invoke(['search', 'Resource Group']);
-    expect(stdout).toContain('-> ComputeSessionNode.scaling_group');
+    const { stdout } = await invoke(['search', 'Role Name']);
+    expect(stdout).toContain('-> Role.name');
   });
 
   it('treats `docs search` as `search --domain docs`', async () => {
@@ -603,8 +576,8 @@ describe('search, docs and schema commands', () => {
   it('exits 5 with suggestions on an unknown id', async () => {
     for (const argv of [
       ['docs', 'show', 'docs:vfolder#vfolder-nope'],
-      ['schema', 'show', 'ComputeSessionNodes'],
-      ['schema', 'show', 'ComputeSessionNode.nope'],
+      ['schema', 'show', 'Sessions'],
+      ['schema', 'show', 'Session.nope'],
     ]) {
       const { exitCode, stderr } = await invoke([...argv, '--json']);
       expect(exitCode, argv.join(' ')).toBe(EXIT.notFound);
@@ -672,7 +645,7 @@ describe('performance', () => {
   it('runs schema show under 500 ms', () => {
     cold();
     const started = performance.now();
-    showSchemaEntry(context, { id: 'ComputeSessionNode.status', lang: 'en' });
+    showSchemaEntry(context, { id: 'Session.state', lang: 'en' });
     expect(performance.now() - started).toBeLessThan(500);
   });
 });

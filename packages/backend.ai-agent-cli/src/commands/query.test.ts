@@ -6,10 +6,12 @@ import {
   parseDocument,
   parseVariables,
   selectedSchemaIds,
+  validateAgainstSchema,
 } from '../query/document.js';
 import { resolveRepoContext } from '../repo-context.js';
 import { runCli } from '../run.js';
 import { saveSession } from '../session.js';
+import { buildASTSchema, parse, validateSchema } from 'graphql';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -80,14 +82,12 @@ const rowUuid = (index: number) =>
 const globalId = (type: string, id: string) =>
   Buffer.from(`${type}:${id}`, 'utf8').toString('base64');
 
-const sessionEdges = (count: number) =>
+const sessionItems = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
-    node: {
-      id: globalId('ComputeSessionNode', rowUuid(index)),
-      row_id: rowUuid(index),
-      name: `session-${index}`,
-      status_info: 'x'.repeat(400),
-    },
+    id: globalId('Session', rowUuid(index)),
+    entityId: rowUuid(index),
+    name: `session-${index}`,
+    tag: 'x'.repeat(400),
   }));
 
 beforeEach(() => {
@@ -116,7 +116,7 @@ describe('SDL pre-validation', () => {
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 1) { edges { node { nope_field } } } }',
+        'query { mySessions(limit: 1, offset: 0) { items { nope_field } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.error);
@@ -126,7 +126,7 @@ describe('SDL pre-validation', () => {
     expect(envelope.code).toBe('schema_mismatch');
     expect(envelope.suggestions?.join(' ')).toContain('nope_field');
     // The hint names a type the reader can actually look up.
-    expect(envelope.hint).toBe('bai-agent schema show ComputeSessionNode');
+    expect(envelope.hint).toBe('bai-agent schema show Session');
   });
 
   it('falls back to the root type when the bad field is on Query', async () => {
@@ -141,28 +141,30 @@ describe('SDL pre-validation', () => {
     await expect(
       run([
         'query',
-        'query Unused($x: Int) { user { email } }',
+        'query Unused($x: Int) { myUser { email } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.error);
     expect(fetchMock).not.toHaveBeenCalled();
     // "Variable "$x" is never used" names no type at all.
-    expect(jsonErr().hint).toBe('bai-agent schema show Query.user');
+    expect(jsonErr().hint).toBe('bai-agent schema show Query.myUser');
   });
 
   it('skips the built-in scalar a nullability complaint names', async () => {
     await expect(
       run([
         'query',
-        'query($limit: Int) { compute_session_list(limit: $limit, offset: 0) { total_count } }',
+        'mutation($name: String) { adminEnableNotificationChannelType(name: $name) { name } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.error);
     expect(fetchMock).not.toHaveBeenCalled();
     const envelope = jsonErr();
-    expect(envelope.suggestions?.join(' ')).toContain('expecting type "Int!"');
-    // `schema show Int` would exit 5; the field the argument belongs to does not.
-    expect(envelope.hint).toBe('bai-agent schema show Query.compute_session_list');
+    expect(envelope.suggestions?.join(' ')).toContain(
+      'expecting type "String!"',
+    );
+    // `schema show String` would exit 5; the field the argument belongs to does not.
+    expect(envelope.hint).toBe('bai-agent schema show Mutation.adminEnableNotificationChannelType');
   });
 
   it('rejects a document with more than one operation, with no fetch', async () => {
@@ -189,9 +191,41 @@ describe('SDL pre-validation', () => {
   });
 });
 
+describe('the @oneOf default-value schema error', () => {
+  const ONE_OF_DEFAULT = /^OneOf input field .+ cannot have a default value\.$/;
+  const build = (sdl: string) =>
+    buildASTSchema(parse(sdl), { assumeValidSDL: true });
+
+  it('is skipped, so documents validate against the shipped schema', () => {
+    const schema = executableSchema(resolveRepoContext(cwd));
+    expect(
+      validateSchema(schema).some((error) => ONE_OF_DEFAULT.test(error.message)),
+    ).toBe(true);
+    expect(() =>
+      validateAgainstSchema(schema, parse('query { myUser { email } }')),
+    ).not.toThrow();
+  });
+
+  it('is the only schema error skipped', () => {
+    const schema = build(
+      'directive @oneOf on INPUT_OBJECT\ninput Pick @oneOf { a: Int = null }\ntype Empty\ntype Query { a(pick: Pick): Int }',
+    );
+    expect(() =>
+      validateAgainstSchema(schema, parse('query { a }')),
+    ).toThrowError(
+      expect.objectContaining({
+        code: 'schema_mismatch',
+        suggestions: [
+          expect.stringContaining('Type Empty must define one or more fields'),
+        ],
+      }),
+    );
+  });
+});
+
 describe('the mutation allow-list', () => {
   const CREATE_VFOLDER =
-    'mutation { createVfolderV2(input: {name: "x"}) { vfolder { id } } }';
+    'mutation { createVFolder(input: {name: "x"}) { id } }';
 
   it('refuses every mutation without --allow-mutation, with no fetch', async () => {
     await expect(run(['query', CREATE_VFOLDER, '--json'])).resolves.toBe(
@@ -208,7 +242,7 @@ describe('the mutation allow-list', () => {
     await expect(
       run([
         'query',
-        'mutation { delete_user(email: "a@b.c") { ok } }',
+        'mutation { deleteUser(id: "00000000-0000-4000-8000-000000000001") { id } }',
         '--allow-mutation',
         '--json',
       ]),
@@ -224,7 +258,7 @@ describe('the mutation allow-list', () => {
     await expect(
       run([
         'query',
-        'mutation { create_resource_preset(name: "p", props: {resource_slots: "{}"}) { ok } }',
+        'mutation { createResourcePreset(input: {name: "p", resourceGroupId: "00000000-0000-4000-8000-000000000001", resourceSlots: []}) { id } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.mutationRefused);
@@ -241,13 +275,13 @@ describe('the mutation allow-list', () => {
   });
 
   it('executes an allow-listed mutation when the flag is given', async () => {
-    stubFetch({ data: { createVfolderV2: { vfolder: { id: 'vf-9' } } } });
+    stubFetch({ data: { createVFolder: { id: 'vf-9' } } });
 
     await expect(
       run(['query', CREATE_VFOLDER, '--allow-mutation', '--json']),
     ).resolves.toBe(EXIT.ok);
     expect(gqlCalls()).toHaveLength(1);
-    expect(jsonOut().data.result.createVfolderV2.vfolder.id).toBe('vf-9');
+    expect(jsonOut().data.result.createVFolder.id).toBe('vf-9');
   });
 });
 
@@ -263,14 +297,14 @@ describe('variables', () => {
   });
 
   it('sends repeated --var flags as query variables', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: [] } } });
+    stubFetch({ data: { mySessions: { items: [] } } });
 
     await expect(
       run([
         'query',
-        'query Sessions($first: Int) { compute_session_nodes(first: $first) { edges { node { id } } } }',
+        'query Sessions($limit: Int!) { mySessions(limit: $limit, offset: 0) { items { id } } }',
         '--var',
-        'first=2',
+        'limit=2',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -278,17 +312,17 @@ describe('variables', () => {
     const body = JSON.parse(String(gqlCalls()[0][1].body)) as {
       variables: Record<string, unknown>;
     };
-    expect(body.variables).toEqual({ first: 2 });
-    expect(jsonOut().data.variables).toEqual({ first: 2 });
+    expect(body.variables).toEqual({ limit: 2 });
+    expect(jsonOut().data.variables).toEqual({ limit: 2 });
   });
 });
 
 describe('--max-bytes', () => {
   const DOC =
-    'query { compute_session_nodes(first: 40) { edges { node { id row_id name status_info } } } }';
+    'query { mySessions(limit: 40, offset: 0) { items { id entityId name tag } } }';
 
   it('cuts the result to the budget and lists the truncated paths', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(40) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(40) } } });
 
     await expect(
       run(['query', DOC, '--max-bytes', '2000', '--json']),
@@ -297,19 +331,19 @@ describe('--max-bytes', () => {
     const data = jsonOut().data;
     expect(data.truncated.length).toBeGreaterThan(0);
     // Deepest-first: a leaf string is cut before the array around it.
-    expect(data.truncated[0]).toMatch(/edges\[\d+\]\.node\.status_info$/);
-    expect(data.result.compute_session_nodes.edges.length).toBeLessThan(40);
+    expect(data.truncated[0]).toMatch(/items\[\d+\]\.tag$/);
+    expect(data.result.mySessions.items.length).toBeLessThan(40);
   });
 
   it('never cuts an id, so every surviving link still resolves', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(40) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(40) } } });
 
     await expect(
       run(['query', DOC, '--max-bytes', '2000', '--json']),
     ).resolves.toBe(EXIT.ok);
 
     const data = jsonOut().data;
-    expect(data.truncated.filter((path: string) => /\.(row_)?id$/.test(path)))
+    expect(data.truncated.filter((path: string) => /\.(entityId|id)$/.test(path)))
       .toEqual([]);
     for (const link of data.links) {
       expect(link.id).not.toContain('…');
@@ -318,21 +352,19 @@ describe('--max-bytes', () => {
   });
 
   it('drops the links of rows that did not survive the cut', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(40) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(40) } } });
 
     await expect(
       run(['query', DOC, '--max-bytes', '2000', '--json']),
     ).resolves.toBe(EXIT.ok);
 
     const data = jsonOut().data;
-    expect(data.links).toHaveLength(
-      data.result.compute_session_nodes.edges.length,
-    );
+    expect(data.links).toHaveLength(data.result.mySessions.items.length);
     expect(data.links.length).toBeLessThan(40);
   });
 
   it('leaves a small result untouched', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(1) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(1) } } });
 
     await expect(run(['query', DOC, '--json'])).resolves.toBe(EXIT.ok);
     expect(jsonOut().data.truncated).toEqual([]);
@@ -348,12 +380,12 @@ describe('--max-bytes', () => {
 
 describe('webui link annotation', () => {
   it('annotates session nodes and lists them in the envelope', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(2) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(2) } } });
 
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 2) { edges { node { id row_id name } } } }',
+        'query { mySessions(limit: 2, offset: 0) { items { id entityId name } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -361,23 +393,23 @@ describe('webui link annotation', () => {
     const data = jsonOut().data;
     expect(data.links).toHaveLength(2);
     expect(data.links[0]).toMatchObject({
-      path: 'compute_session_nodes.edges[0].node',
+      path: 'mySessions.items[0]',
       resource: 'session',
       id: rowUuid(0),
       webui_path: `/session?sessionDetail=${rowUuid(0)}`,
       webui_url: `${WEBUI}/session?sessionDetail=${rowUuid(0)}`,
     });
     // The annotation is on the node itself, not only in `links`.
-    expect(
-      data.result.compute_session_nodes.edges[1].node.webui_path,
-    ).toBe(`/session?sessionDetail=${rowUuid(1)}`);
+    expect(data.result.mySessions.items[1].webui_path).toBe(
+      `/session?sessionDetail=${rowUuid(1)}`,
+    );
   });
 
   it('decodes the Relay global id when only `id` was selected', async () => {
     stubFetch({
       data: {
-        compute_session_nodes: {
-          edges: [{ node: { id: globalId('ComputeSessionNode', rowUuid(7)) } }],
+        mySessions: {
+          items: [{ id: globalId('Session', rowUuid(7)) }],
         },
       },
     });
@@ -385,7 +417,7 @@ describe('webui link annotation', () => {
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 1) { edges { node { id } } } }',
+        'query { mySessions(limit: 1, offset: 0) { items { id } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -397,17 +429,17 @@ describe('webui link annotation', () => {
     });
   });
 
-  it('links the created folder of a createVfolderV2 payload', async () => {
+  it('links the created folder of a createVFolder payload', async () => {
     stubFetch({
       data: {
-        createVfolderV2: { vfolder: { id: globalId('VFolder', rowUuid(3)) } },
+        createVFolder: { id: globalId('VFolder', rowUuid(3)) },
       },
     });
 
     await expect(
       run([
         'query',
-        'mutation { createVfolderV2(input: {name: "x"}) { vfolder { id } } }',
+        'mutation { createVFolder(input: {name: "x"}) { id } }',
         '--allow-mutation',
         '--json',
       ]),
@@ -415,7 +447,7 @@ describe('webui link annotation', () => {
 
     expect(jsonOut().data.links).toEqual([
       {
-        path: 'createVfolderV2.vfolder',
+        path: 'createVFolder',
         resource: 'vfolder',
         id: rowUuid(3),
         webui_path: `/data?folder=${rowUuid(3)}`,
@@ -426,30 +458,30 @@ describe('webui link annotation', () => {
 
   it('hints instead of linking when the id resolves to no uuid', async () => {
     stubFetch({
-      data: { compute_session_nodes: { edges: [{ node: { id: 'row-0' } }] } },
+      data: { mySessions: { items: [{ id: 'row-0' }] } },
     });
 
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 1) { edges { node { id } } } }',
+        'query { mySessions(limit: 1, offset: 0) { items { id } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
 
     const data = jsonOut().data;
     expect(data.links).toEqual([]);
-    const node = data.result.compute_session_nodes.edges[0].node;
+    const node = data.result.mySessions.items[0];
     expect(node.webui_path).toBeUndefined();
-    expect(node.webui_link_hint).toContain('select row_id');
+    expect(node.webui_link_hint).toContain('select entityId');
   });
 
   it('prefers --webui over the stored origin', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(1) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(1) } } });
 
     await run([
       'query',
-      'query { compute_session_nodes(first: 1) { edges { node { id row_id } } } }',
+      'query { mySessions(limit: 1, offset: 0) { items { id entityId } } }',
       '--webui',
       'https://ui.example.com',
       '--json',
@@ -460,23 +492,23 @@ describe('webui link annotation', () => {
   });
 
   it('leaves an unmapped root field alone', async () => {
-    stubFetch({ data: { domain: { name: 'default' } } });
+    stubFetch({ data: { myClientIp: { clientIp: '10.0.0.1' } } });
 
     await expect(
-      run(['query', 'query { domain(name: "default") { name } }', '--json']),
+      run(['query', 'query { myClientIp { clientIp } }', '--json']),
     ).resolves.toBe(EXIT.ok);
     expect(jsonOut().data.links).toEqual([]);
   });
 });
 
 describe('list-page links', () => {
-  it('points a user_nodes result at the users list page', async () => {
+  it('points an adminUsers result at the users list page', async () => {
     stubFetch({
       data: {
-        user_nodes: {
-          edges: [
-            { node: { id: 'VXNlcjow', username: 'alice' } },
-            { node: { id: 'VXNlcjox', username: 'bob' } },
+        adminUsers: {
+          items: [
+            { id: 'VXNlcjow', username: 'alice' },
+            { id: 'VXNlcjox', username: 'bob' },
           ],
         },
       },
@@ -485,7 +517,7 @@ describe('list-page links', () => {
     await expect(
       run([
         'query',
-        'query { user_nodes(first: 2) { edges { node { id username } } } }',
+        'query { adminUsers(limit: 2, offset: 0) { items { id username } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -494,26 +526,32 @@ describe('list-page links', () => {
     // One link per root field, not per row, and no id: the page addresses none.
     expect(data.links).toEqual([
       {
-        path: 'user_nodes',
+        path: 'adminUsers',
         resource: 'user',
         webui_path: '/admin/users?tab=users',
         webui_url: `${WEBUI}/admin/users?tab=users`,
         requires: 'admin',
       },
     ]);
-    expect(data.result.user_nodes.edges[0].node.webui_path).toBeUndefined();
+    expect(data.result.adminUsers.items[0].webui_path).toBeUndefined();
   });
 
-  it('points a resource_presets result at the environment preset tab', async () => {
-    stubFetch({ data: { resource_presets: [{ name: 'gpu-1' }] } });
+  it('points an adminResourcePresets result at the environment preset tab', async () => {
+    stubFetch({
+      data: { adminResourcePresets: { items: [{ name: 'gpu-1' }] } },
+    });
 
     await expect(
-      run(['query', 'query { resource_presets { name } }', '--json']),
+      run([
+        'query',
+        'query { adminResourcePresets(limit: 1, offset: 0) { items { name } } }',
+        '--json',
+      ]),
     ).resolves.toBe(EXIT.ok);
 
     expect(jsonOut().data.links).toEqual([
       {
-        path: 'resource_presets',
+        path: 'adminResourcePresets',
         resource: 'resource_preset',
         webui_path: '/admin/environment?tab=preset',
         webui_url: `${WEBUI}/admin/environment?tab=preset`,
@@ -525,9 +563,9 @@ describe('list-page links', () => {
   it('covers the other list-only root fields the manual points at', async () => {
     stubFetch({
       data: {
-        agent_list: { items: [{ id: 'agent-1' }] },
-        scaling_groups: [{ name: 'default' }],
-        groups: [{ id: 'g-1' }],
+        adminAgents: { items: [{ id: 'agent-1' }] },
+        adminResourceGroups: { items: [{ name: 'default' }] },
+        adminProjects: { items: [{ id: 'g-1' }] },
       },
     });
 
@@ -535,9 +573,9 @@ describe('list-page links', () => {
       run([
         'query',
         `query {
-          agent_list(limit: 1, offset: 0) { items { id } }
-          scaling_groups { name }
-          groups { id }
+          adminAgents(limit: 1, offset: 0) { items { id } }
+          adminResourceGroups(limit: 1, offset: 0) { items { name } }
+          adminProjects(limit: 1, offset: 0) { items { id } }
         }`,
         '--json',
       ]),
@@ -556,33 +594,12 @@ describe('list-page links', () => {
     ]);
   });
 
-  it('points the caller-scoped image list at /my-environment, unmarked', async () => {
-    stubFetch({
-      data: { customized_images: [{ id: 'SW1hZ2VOb2RlOjA=', namespace: 'ns' }] },
-    });
-
-    await expect(
-      run(['query', 'query { customized_images { id namespace } }', '--json']),
-    ).resolves.toBe(EXIT.ok);
-
-    // `/my-environment` is the page this very field backs, and it is open to
-    // any authenticated account — so no `requires`.
-    expect(jsonOut().data.links).toEqual([
-      {
-        path: 'customized_images',
-        resource: 'my_environment',
-        webui_path: '/my-environment',
-        webui_url: `${WEBUI}/my-environment`,
-      },
-    ]);
-  });
-
-  it('emits no link for myKeypairs: the only keypair list is admin-only', async () => {
+  it('emits no link for myProjects: the only project list is admin-only', async () => {
     stubFetch({
       data: {
-        myKeypairs: {
-          edges: [{ node: { id: 'S2V5UGFpclYyOjA=', accessKey: 'AKIA' } }],
-          count: 1,
+        myProjects: {
+          items: [{ id: 'UHJvamVjdDow', name: 'default' }],
+          totalCount: 1,
         },
       },
     });
@@ -590,7 +607,7 @@ describe('list-page links', () => {
     await expect(
       run([
         'query',
-        'query { myKeypairs(first: 1) { edges { node { id accessKey } } count } }',
+        'query { myProjects(limit: 1, offset: 0) { items { id name } totalCount } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -599,20 +616,24 @@ describe('list-page links', () => {
   });
 
   it('emits no list link for a root field that came back empty', async () => {
-    stubFetch({ data: { resource_presets: [] } });
+    stubFetch({ data: { adminResourcePresets: { items: [] } } });
 
     await expect(
-      run(['query', 'query { resource_presets { name } }', '--json']),
+      run([
+        'query',
+        'query { adminResourcePresets(limit: 1, offset: 0) { items { name } } }',
+        '--json',
+      ]),
     ).resolves.toBe(EXIT.ok);
     expect(jsonOut().data.links).toEqual([]);
   });
 
-  it('points a Strawberry keypair list at the credentials tab', async () => {
+  it('points an image list at the environment page', async () => {
     stubFetch({
       data: {
-        adminKeypairsV2: {
-          edges: [{ node: { id: 'S2V5UGFpclYyOjA=', accessKey: 'AKIA' } }],
-          count: 1,
+        adminImages: {
+          items: [{ id: 'SW1hZ2U6MA==' }],
+          totalCount: 1,
         },
       },
     });
@@ -620,43 +641,14 @@ describe('list-page links', () => {
     await expect(
       run([
         'query',
-        'query { adminKeypairsV2(first: 1) { edges { node { id accessKey } } count } }',
+        'query { adminImages(limit: 1, offset: 0) { items { id } totalCount } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
 
     expect(jsonOut().data.links).toEqual([
       {
-        path: 'adminKeypairsV2',
-        resource: 'keypair',
-        webui_path: '/admin/users?tab=credentials',
-        webui_url: `${WEBUI}/admin/users?tab=credentials`,
-        requires: 'admin',
-      },
-    ]);
-  });
-
-  it('points a Strawberry image list at the environment page', async () => {
-    stubFetch({
-      data: {
-        adminImagesV2: {
-          edges: [{ node: { id: 'SW1hZ2VWMjow' } }],
-          count: 1,
-        },
-      },
-    });
-
-    await expect(
-      run([
-        'query',
-        'query { adminImagesV2(first: 1) { edges { node { id } } count } }',
-        '--json',
-      ]),
-    ).resolves.toBe(EXIT.ok);
-
-    expect(jsonOut().data.links).toEqual([
-      {
-        path: 'adminImagesV2',
+        path: 'adminImages',
         resource: 'environment',
         webui_path: '/admin/environment',
         webui_url: `${WEBUI}/admin/environment`,
@@ -665,43 +657,30 @@ describe('list-page links', () => {
     ]);
   });
 
-  it('emits no list link for a connection whose edges came back empty', async () => {
-    stubFetch({ data: { user_nodes: { edges: [], count: 0 } } });
+  it('emits no list link for a list whose items came back empty', async () => {
+    stubFetch({ data: { adminUsers: { items: [], totalCount: 0 } } });
 
     await expect(
       run([
         'query',
-        'query { user_nodes(first: 2) { edges { node { id } } count } }',
+        'query { adminUsers(limit: 2, offset: 0) { items { id } totalCount } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
     expect(jsonOut().data.links).toEqual([]);
   });
 
-  it('emits no list link for a Graphene list whose items came back empty', async () => {
-    stubFetch({ data: { agent_list: { items: [], total_count: 0 } } });
-
-    await expect(
-      run([
-        'query',
-        'query { agent_list(limit: 1, offset: 0) { items { id } total_count } }',
-        '--json',
-      ]),
-    ).resolves.toBe(EXIT.ok);
-    expect(jsonOut().data.links).toEqual([]);
-  });
-
-  it('keeps the list link when the connection carries rows', async () => {
+  it('keeps the list link when the list carries rows', async () => {
     stubFetch({
       data: {
-        user_nodes: { edges: [{ node: { id: 'VXNlcjow' } }], count: 1 },
+        adminUsers: { items: [{ id: 'VXNlcjow' }], totalCount: 1 },
       },
     });
 
     await expect(
       run([
         'query',
-        'query { user_nodes(first: 2) { edges { node { id } } count } }',
+        'query { adminUsers(limit: 2, offset: 0) { items { id } totalCount } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -711,22 +690,22 @@ describe('list-page links', () => {
   });
 
   it('emits no list link for a singular root field', async () => {
-    // `Query.user` returns `User`, the same type `user_nodes` lists — but the
+    // `Query.myUser` returns `User`, the same type `adminUsers` lists — but the
     // users page is a list of many, and it is admin-only, so a regular account
     // asking for its own row would have got a link it cannot open.
-    stubFetch({ data: { user: { email: 'alice@example.com' } } });
+    stubFetch({ data: { myUser: { email: 'alice@example.com' } } });
 
     await expect(
-      run(['query', 'query { user { email } }', '--json']),
+      run(['query', 'query { myUser { email } }', '--json']),
     ).resolves.toBe(EXIT.ok);
     expect(jsonOut().data.links).toEqual([]);
   });
 
-  it('emits no list link for a singular image or keypair either', async () => {
+  it('emits no list link for a singular image or agent either', async () => {
     stubFetch({
       data: {
         image: { name: 'python' },
-        keypair: { access_key: 'AKIA' },
+        agent: { name: 'agent-1' },
       },
     });
 
@@ -734,8 +713,8 @@ describe('list-page links', () => {
       run([
         'query',
         `query {
-          image(reference: "python") { name }
-          keypair(access_key: "AKIA") { access_key }
+          image(id: "00000000-0000-4000-8000-000000000001") { name }
+          agent(id: "00000000-0000-4000-8000-000000000002") { name }
         }`,
         '--json',
       ]),
@@ -747,55 +726,26 @@ describe('list-page links', () => {
 describe('root-field aliases', () => {
   it('reads the schema field, not the alias, for a list link', async () => {
     // The alias happens to be a self-scoped root field's name. It must not
-    // send the admin image list to `/my-environment`.
+    // suppress the admin project list link.
     stubFetch({
-      data: { customized_images: [{ id: rowUuid(3), namespace: 'ns' }] },
+      data: { myProjects: { items: [{ id: rowUuid(3), name: 'default' }] } },
     });
 
     await expect(
       run([
         'query',
-        'query { customized_images: images { id namespace } }',
+        'query { myProjects: adminProjects(limit: 1, offset: 0) { items { id name } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
 
     expect(jsonOut().data.links).toEqual([
       {
-        path: 'customized_images',
-        resource: 'environment',
-        webui_path: '/admin/environment',
-        webui_url: `${WEBUI}/admin/environment`,
-        requires: 'admin',
-      },
-    ]);
-  });
-
-  it('does not let an alias suppress a link via the null override', async () => {
-    stubFetch({
-      data: {
-        myKeypairs: {
-          edges: [{ node: { id: 'S2V5UGFpclYyOjA=', accessKey: 'AKIA' } }],
-          count: 1,
-        },
-      },
-    });
-
-    await expect(
-      run([
-        'query',
-        'query { myKeypairs: adminKeypairsV2(first: 1) { edges { node { id accessKey } } count } }',
-        '--json',
-      ]),
-    ).resolves.toBe(EXIT.ok);
-
-    expect(jsonOut().data.links).toEqual([
-      {
-        path: 'myKeypairs',
-        resource: 'keypair',
-        webui_path: '/admin/users?tab=credentials',
-        webui_url: `${WEBUI}/admin/users?tab=credentials`,
-        requires: 'admin',
+        path: 'myProjects',
+        resource: 'project',
+        webui_path: '/admin/project',
+        webui_url: `${WEBUI}/admin/project`,
+        requires: 'superadmin',
       },
     ]);
   });
@@ -803,12 +753,12 @@ describe('root-field aliases', () => {
   it('annotates per-row links under an aliased root field', async () => {
     // The alias used to resolve no root field at all, so an aliased session
     // query silently got no links.
-    stubFetch({ data: { sessions: { edges: sessionEdges(2) } } });
+    stubFetch({ data: { sessions: { items: sessionItems(2) } } });
 
     await expect(
       run([
         'query',
-        'query { sessions: compute_session_nodes(first: 2) { edges { node { id row_id name } } } }',
+        'query { sessions: mySessions(limit: 2, offset: 0) { items { id entityId name } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -816,15 +766,15 @@ describe('root-field aliases', () => {
     const data = jsonOut().data;
     // The path uses the response key, so it still resolves inside `result`.
     expect(data.links.map((link: any) => link.path)).toEqual([
-      'sessions.edges[0].node',
-      'sessions.edges[1].node',
+      'sessions.items[0]',
+      'sessions.items[1]',
     ]);
     expect(data.links[0]).toMatchObject({
       resource: 'session',
       id: rowUuid(0),
       webui_path: `/session?sessionDetail=${rowUuid(0)}`,
     });
-    expect(data.result.sessions.edges[1].node.webui_path).toBe(
+    expect(data.result.sessions.items[1].webui_path).toBe(
       `/session?sessionDetail=${rowUuid(1)}`,
     );
   });
@@ -834,13 +784,17 @@ describe('root-field aliases', () => {
     async (alias) => {
       // These aliases collide with inherited `Object.prototype` members on a
       // plain response-key dictionary, which used to make the real field name
-      // ('images') silently never get recorded — and the link vanish.
+      // ('adminImages') silently never get recorded — and the link vanish.
       stubFetch({
-        data: { [alias]: [{ id: rowUuid(3), namespace: 'ns' }] },
+        data: { [alias]: { items: [{ id: rowUuid(3) }] } },
       });
 
       await expect(
-        run(['query', `query { ${alias}: images { id namespace } }`, '--json']),
+        run([
+          'query',
+          `query { ${alias}: adminImages(limit: 1, offset: 0) { items { id } } }`,
+          '--json',
+        ]),
       ).resolves.toBe(EXIT.ok);
 
       expect(jsonOut().data.links).toEqual([
@@ -857,21 +811,18 @@ describe('root-field aliases', () => {
 
   it('leaves an unaliased document behaving exactly as before', async () => {
     stubFetch({
-      data: { customized_images: [{ id: 'SW1hZ2VOb2RlOjA=', namespace: 'ns' }] },
+      data: { myProjects: { items: [{ id: 'UHJvamVjdDow', name: 'default' }] } },
     });
 
     await expect(
-      run(['query', 'query { customized_images { id namespace } }', '--json']),
+      run([
+        'query',
+        'query { myProjects(limit: 1, offset: 0) { items { id name } } }',
+        '--json',
+      ]),
     ).resolves.toBe(EXIT.ok);
 
-    expect(jsonOut().data.links).toEqual([
-      {
-        path: 'customized_images',
-        resource: 'my_environment',
-        webui_path: '/my-environment',
-        webui_url: `${WEBUI}/my-environment`,
-      },
-    ]);
+    expect(jsonOut().data.links).toEqual([]);
   });
 });
 
@@ -884,7 +835,7 @@ describe('auth', () => {
     await expect(
       run([
         'query',
-        'query { user { email } }',
+        'query { myUser { email } }',
         '--endpoint',
         ENDPOINT,
         '--json',
@@ -897,12 +848,12 @@ describe('auth', () => {
 
 describe('--json links notice', () => {
   it('prints a links summary to stderr, not stdout', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(1) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(1) } } });
 
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 1) { edges { node { id row_id name } } } }',
+        'query { mySessions(limit: 1, offset: 0) { items { id entityId name } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);
@@ -915,10 +866,16 @@ describe('--json links notice', () => {
   });
 
   it('names the access an admin-only page demands', async () => {
-    stubFetch({ data: { resource_presets: [{ name: 'gpu-1' }] } });
+    stubFetch({
+      data: { adminResourcePresets: { items: [{ name: 'gpu-1' }] } },
+    });
 
     await expect(
-      run(['query', 'query { resource_presets { name } }', '--json']),
+      run([
+        'query',
+        'query { adminResourcePresets(limit: 1, offset: 0) { items { name } } }',
+        '--json',
+      ]),
     ).resolves.toBe(EXIT.ok);
 
     expect(err.join('')).toBe(
@@ -929,12 +886,12 @@ describe('--json links notice', () => {
 
 describe('text output', () => {
   it('mirrors the JSON surface', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: sessionEdges(1) } } });
+    stubFetch({ data: { mySessions: { items: sessionItems(1) } } });
 
     await expect(
       run([
         'query',
-        'query { compute_session_nodes(first: 1) { edges { node { id row_id name } } } }',
+        'query { mySessions(limit: 1, offset: 0) { items { id entityId name } } }',
       ]),
     ).resolves.toBe(EXIT.ok);
 
@@ -952,54 +909,52 @@ describe('selectedSchemaIds', () => {
 
   it('names every selected field by the type that declares it', () => {
     expect(
-      ids(
-        'query { compute_session_nodes(first: 1) { edges { node { status } } } }',
-      ),
+      ids('query { mySessions(limit: 1, offset: 0) { items { state } } }'),
     ).toEqual(
-      expect.arrayContaining([
-        'Query.compute_session_nodes',
-        'ComputeSessionNode.status',
-      ]),
+      expect.arrayContaining(['Query.mySessions', 'Session.state']),
     );
   });
 
   it('names an enum literal by its enum, and a variable by its type', () => {
-    expect(ids('query { images(filter_by_statuses: [ALIVE]) { name } }')).toContain(
-      'ImageStatus.ALIVE',
-    );
     expect(
       ids(
-        'query Images($f: [ImageStatus]) { images(filter_by_statuses: $f) { name } }',
+        'query { adminAgents(filter: { status: { equals: ALIVE } }) { items { name } } }',
       ),
-    ).toContain('ImageStatus');
+    ).toContain('AgentStatus.ALIVE');
+    expect(
+      ids(
+        'query Agents($f: AgentFilter) { adminAgents(filter: $f) { items { name } } }',
+      ),
+    ).toContain('AgentFilter');
   });
 
   it('falls back to the parent type for a meta field, and repeats no id', () => {
     const found = ids(
-      'query { compute_session_nodes(first: 1) { edges { node { __typename status } } } }',
+      'query { mySessions(limit: 1, offset: 0) { items { __typename state } } }',
     );
-    expect(found).toContain('ComputeSessionNode');
+    expect(found).toContain('Session');
     expect(found).toHaveLength(new Set(found).size);
   });
 
   it('leaves a built-in scalar variable out', () => {
     expect(
-      ids('query Sessions($first: Int) { compute_session_nodes(first: $first) { count } }'),
+      ids(
+        'query Sessions($limit: Int) { mySessions(limit: $limit) { totalCount } }',
+      ),
     ).not.toContain('Int');
   });
 
-  // `RuntimeVariantFilter` dates from 26.4.2 and carries no marker of its own,
-  // but its `AND` field is `Added in 26.7.0`: naming only the type would let a
-  // 26.4.x manager look aligned.
+  // An input-object field carries its own marker while its type usually does
+  // not, so naming only the type would let an older manager look aligned.
   it('names an input-object field written inline in an argument', () => {
     expect(
       ids(
-        'query { runtimeVariants(filter: { AND: [{ name: { equals: "vllm" } }] }) { count } }',
+        'query { adminRuntimeVariants(filter: { AND: [{ name: { equals: "vllm" } }] }) { totalCount } }',
       ),
     ).toEqual(
       expect.arrayContaining([
-        'RuntimeVariantFilter.AND',
-        'RuntimeVariantFilter.name',
+        'AdminRuntimeVariantFilter.AND',
+        'AdminRuntimeVariantFilter.name',
         'StringFilter.equals',
       ]),
     );
@@ -1007,14 +962,14 @@ describe('selectedSchemaIds', () => {
 
   it('names an input-object field supplied through a variable value', () => {
     const found = ids(
-      'query Variants($filter: RuntimeVariantFilter) { runtimeVariants(filter: $filter) { count } }',
+      'query Variants($filter: AdminRuntimeVariantFilter) { adminRuntimeVariants(filter: $filter) { totalCount } }',
       { filter: { AND: [{ name: { equals: 'vllm' } }] } },
     );
     expect(found).toEqual(
       expect.arrayContaining([
-        'RuntimeVariantFilter',
-        'RuntimeVariantFilter.AND',
-        'RuntimeVariantFilter.name',
+        'AdminRuntimeVariantFilter',
+        'AdminRuntimeVariantFilter.AND',
+        'AdminRuntimeVariantFilter.name',
         'StringFilter.equals',
       ]),
     );
@@ -1024,18 +979,18 @@ describe('selectedSchemaIds', () => {
   it('skips a variable key the input type does not declare', () => {
     expect(
       ids(
-        'query Variants($filter: RuntimeVariantFilter) { runtimeVariants(filter: $filter) { count } }',
+        'query Variants($filter: AdminRuntimeVariantFilter) { adminRuntimeVariants(filter: $filter) { totalCount } }',
         { filter: { nope: 1 } },
       ),
-    ).not.toContain('RuntimeVariantFilter.nope');
+    ).not.toContain('AdminRuntimeVariantFilter.nope');
   });
 
   it('reads no variable value when none was supplied', () => {
     expect(
       ids(
-        'query Variants($filter: RuntimeVariantFilter) { runtimeVariants(filter: $filter) { count } }',
+        'query Variants($filter: AdminRuntimeVariantFilter) { adminRuntimeVariants(filter: $filter) { totalCount } }',
       ),
-    ).toEqual(expect.arrayContaining(['RuntimeVariantFilter']));
+    ).toEqual(expect.arrayContaining(['AdminRuntimeVariantFilter']));
   });
 });
 
@@ -1043,14 +998,14 @@ describe('version alignment', () => {
   // Older than every `Added in` marker in the committed SDL.
   const OLD = '20.03.0';
   const DOC =
-    'query { compute_session_nodes(first: 1) { edges { node { status } } } }';
+    'query { mySessions(limit: 1, offset: 0) { items { state } } }';
 
   /** Every document the run actually sent to the manager. */
   const sentDocuments = () =>
     gqlCalls().map(([, init]) => String(init?.body ?? ''));
 
   it('warns on stderr and carries the verdict in --json', async () => {
-    stubManager(OLD, { data: { compute_session_nodes: { edges: [] } } });
+    stubManager(OLD, { data: { mySessions: { items: [] } } });
 
     await expect(run(['query', DOC, '--json'])).resolves.toBe(EXIT.ok);
 
@@ -1060,35 +1015,34 @@ describe('version alignment', () => {
     const { alignment } = jsonOut().data;
     expect(alignment.aligned).toBe(false);
     expect(alignment.newer.map((finding: { id: string }) => finding.id)).toContain(
-      'ComputeSessionNode.status',
+      'Session.state',
     );
   });
 
   it('refuses under --strict without sending the document', async () => {
-    stubManager(OLD, { data: { compute_session_nodes: { edges: [] } } });
+    stubManager(OLD, { data: { mySessions: { items: [] } } });
 
     await expect(run(['query', DOC, '--strict', '--json'])).resolves.toBe(
       EXIT.error,
     );
 
     expect(
-      sentDocuments().some((body) => body.includes('compute_session_nodes')),
+      sentDocuments().some((body) => body.includes('mySessions')),
     ).toBe(false);
     const envelope = jsonErr();
     expect(envelope.code).toBe('version_mismatch');
     expect(envelope.hint).toBe(`bai-agent schema sync --tag ${OLD}`);
   });
 
-  // A 26.4.2 manager has `Query.runtimeVariants` and `RuntimeVariantFilter`,
-  // but not the filter's `AND` (26.7.0). The mismatch only exists inside the
-  // variable's value.
+  // The filter's own fields are checked as well as the filter type, so a
+  // variable value cannot carry a field the manager lacks.
   it('refuses a variable value carrying a field the manager lacks', async () => {
-    stubManager('26.4.2', { data: { runtimeVariants: { count: 0 } } });
+    stubManager('26.4.2', { data: { adminRuntimeVariants: { totalCount: 0 } } });
 
     await expect(
       run([
         'query',
-        'query Variants($filter: RuntimeVariantFilter) { runtimeVariants(filter: $filter) { count } }',
+        'query Variants($filter: AdminRuntimeVariantFilter) { adminRuntimeVariants(filter: $filter) { totalCount } }',
         '--var',
         'filter={"AND":[{"name":{"equals":"vllm"}}]}',
         '--strict',
@@ -1096,14 +1050,14 @@ describe('version alignment', () => {
       ]),
     ).resolves.toBe(EXIT.error);
 
-    expect(sentDocuments().some((body) => body.includes('runtimeVariants'))).toBe(
-      false,
-    );
+    expect(
+      sentDocuments().some((body) => body.includes('adminRuntimeVariants')),
+    ).toBe(false);
     expect(jsonErr().code).toBe('version_mismatch');
   });
 
   it('says nothing when the manager version cannot be read', async () => {
-    stubFetch({ data: { compute_session_nodes: { edges: [] } } });
+    stubFetch({ data: { mySessions: { items: [] } } });
 
     await expect(run(['query', DOC, '--strict', '--json'])).resolves.toBe(
       EXIT.ok,

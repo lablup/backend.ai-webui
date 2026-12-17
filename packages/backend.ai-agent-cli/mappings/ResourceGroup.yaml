@@ -1,40 +1,42 @@
 # yaml-language-server: $schema=./schema.json
-# The Strawberry V2 shape of `ScalingGroup`, split into nested config objects.
 type: ResourceGroup
 concept: resource-group
 docs: admin_menu#resource-group
-meaning: One resource group, read through the V2 API that groups its settings into nested config objects.
+meaning: One resource group — the pool of agents a session or a deployment can be scheduled onto.
 fields:
   name:
     meaning: The resource group's name, which is what the launcher's Resource Group selector shows.
     docs: admin_menu#resource-group
-  status:
-    meaning: Whether the group takes new sessions and whether every project may use it.
+  description:
+    meaning: The free-text note an administrator left on the resource group.
     docs: admin_menu#resource-group
-  scheduler:
-    label: Scheduler
-    meaning: The scheduling policy and its options for this group's pending queue.
+  isActive:
+    label: Active
+    meaning: Whether the scheduler may place new sessions on this resource group's agents.
+    docs: admin_menu#resource-group
+  isPublic:
+    label: Public
+    meaning: Whether every project can use the resource group, or only the ones explicitly bound to it.
+    docs: admin_menu#resource-group
+  useHostNetwork:
+    label: Host Network
+    meaning: Whether the group's sessions use the host network instead of an isolated one.
+    docs: admin_menu#resource-group
+  schedulingProfile:
+    label: Scheduling Profile
+    meaning: The scheduling policy, its options and the fair-share settings this group's pending queue uses.
     concept: fair-share-scheduler
     docs: admin_menu#fair-share-scheduler
-  network:
-    label: Network
-    meaning: The group's App Proxy and host-network settings.
-    concept: app-proxy
-    docs: deployment#accessing-your-deployment
-  fairShareSpec:
-    label: Fair Share
-    meaning: The fair-share weights this group's scheduler divides capacity by.
-    concept: fair-share
-    docs: admin_menu#resource-group-fair-share-settings
+  sessionProfile:
+    label: Session Profile
+    meaning: The launcher defaults a session created in this group starts from.
+    docs: sessions_all#start-a-new-session
   resourceInfo:
     label: Resources
     meaning: The total and allocated resource slots across the group's agents.
     docs: agent_summary#columns
-  defaultSessionOptions:
-    label: Default Session Options
-    meaning: The launcher defaults a session created in this group starts from.
-    docs: sessions_all#start-a-new-session
-  defaultDeploymentOptions:
-    label: Default Deployment Options
-    meaning: The defaults a deployment created in this group starts from.
-    docs: deployment#creating-a-deployment
+  agents:
+    label: Agents
+    meaning: How many of the group's agents are in each status, which is what the resource panels total.
+    concept: agent
+    docs: agent_summary#columns

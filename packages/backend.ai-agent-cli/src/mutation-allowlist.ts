@@ -25,17 +25,12 @@ export interface AllowedMutation {
 
 export const MUTATION_ALLOWLIST: readonly AllowedMutation[] = [
   {
-    name: 'createVfolderV2',
+    name: 'createVFolder',
     resource: 'vfolder',
     reason: 'creates an empty VFolder; reversible from the Data page',
   },
   {
-    name: 'createVFolderInProject',
-    resource: 'vfolder',
-    reason: 'creates an empty project VFolder; reversible from the Data page',
-  },
-  {
-    name: 'create_resource_preset',
+    name: 'createResourcePreset',
     resource: 'environment',
     reason:
       'adds a resource preset row; reversible from the Environment page',

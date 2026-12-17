@@ -491,7 +491,7 @@ describe('schema show against a mocked manager', () => {
     const { exitCode, stdout, stderr } = await invoke([
       'schema',
       'show',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
@@ -499,7 +499,7 @@ describe('schema show against a mocked manager', () => {
     const { data } = JSON.parse(stdout);
     expect(data.alignment.managerVersion).toBe('20.03.0');
     expect(data.alignment.aligned).toBe(false);
-    expect(data.alignment.newer[0].id).toBe('ComputeSessionNode.status');
+    expect(data.alignment.newer[0].id).toBe('Session.state');
   });
 
   it('exits 1 with version_mismatch under --strict', async () => {
@@ -514,7 +514,7 @@ describe('schema show against a mocked manager', () => {
     const { exitCode, stderr } = await invoke([
       'schema',
       'show',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--strict',
       '--json',
     ]);
@@ -528,7 +528,7 @@ describe('schema show against a mocked manager', () => {
     const spy = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', spy);
 
-    await invoke(['schema', 'show', 'ComputeSessionNode.status', '--json']);
+    await invoke(['schema', 'show', 'Session.state', '--json']);
     await invoke(['doctor', '--json']);
     await invoke(['version', '--json']);
     await invoke(['search', 'storage folder', '--json']);
@@ -589,7 +589,7 @@ describe('explain against a mocked manager', () => {
 
     const { exitCode, stdout, stderr } = await invoke([
       'explain',
-      'Role.status=ACTIVE',
+      'Role.state=READY',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
@@ -598,7 +598,7 @@ describe('explain against a mocked manager', () => {
     expect(data.alignment.aligned).toBe(false);
     expect(
       data.alignment.newer.map((finding: { id: string }) => finding.id),
-    ).toEqual(['Role.status', 'RoleStatus.ACTIVE']);
+    ).toEqual(['Role.state', 'RoleState.READY']);
   });
 
   it('exits 1 with version_mismatch under --strict', async () => {
@@ -607,7 +607,7 @@ describe('explain against a mocked manager', () => {
 
     const { exitCode, stderr } = await invoke([
       'explain',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--strict',
       '--json',
     ]);
@@ -623,7 +623,7 @@ describe('explain against a mocked manager', () => {
 
     const { exitCode } = await invoke([
       'explain',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);

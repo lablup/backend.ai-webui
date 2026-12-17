@@ -15,7 +15,7 @@ export interface MappingIssue {
   level: MappingIssueLevel;
   /** `mappings/<Type>.yaml`, or `-` for a repository-wide observation. */
   file: string;
-  /** What the issue is about: `ComputeSessionNode.status=RUNNING`. */
+  /** What the issue is about: `Session.state=RUNNING`. */
   ref: string;
   message: string;
 }

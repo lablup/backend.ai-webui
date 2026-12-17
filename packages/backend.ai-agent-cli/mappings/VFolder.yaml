@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=./schema.json
+type: VFolder
+concept: storage-folder
+docs: vfolder#create-storage-folder
+meaning: One storage folder — the persistent space users keep data in and mount into sessions.
+fields:
+  name:
+    meaning: The folder's name, unique per owner, and what the Data page lists it under.
+    docs: vfolder#create-storage-folder
+  storageVolume:
+    meaning: The storage host the folder physically lives on.
+    docs: vfolder#create-storage-folder
+  state:
+    meaning: "Where the folder is in its lifecycle: being created, usable, failed, soft deleted or being purged."
+    docs: vfolder#delete-folder
+    values:
+      CREATING:
+        label: Creating
+        meaning: The folder is being created on its storage volume.
+        variant: info
+      READY:
+        label: Ready
+        meaning: The folder is usable and can be mounted.
+        variant: success
+      FAILED:
+        label: Failed
+        meaning: Creating the folder failed.
+        variant: error
+      DELETED:
+        label: Deleted
+        meaning: The folder was soft deleted and can be restored.
+        variant: warning
+      PURGING:
+        label: Purging
+        meaning: The folder's files are being removed for good.
+        variant: warning
+  usageMode:
+    meaning: What the folder is meant to hold, which decides where the UI offers it.
+    docs: vfolder#models
+    values:
+      GENERAL:
+        label: General
+        meaning: An ordinary data folder, offered everywhere a folder can be mounted.
+        variant: neutral
+      MODEL:
+        label: Model
+        meaning: A folder holding a served model, offered when a deployment is created.
+        concept: model-serving
+        variant: purple
+      DATA:
+        label: Data
+        meaning: A pipeline folder managed by Backend.AI FastTrack, which the WebUI does not let users delete.
+        variant: cyan
+  mountPermission:
+    label: Mount Permission
+    meaning: What the folder's owner granted on it, which limits what a session mounting it may do.
+    docs: vfolder#file-operations
+    values:
+      NONE:
+        label: None
+        meaning: The caller may not mount the folder.
+        variant: neutral
+      READ_ONLY:
+        label: Read Only
+        meaning: Files can be read but not changed.
+        variant: green
+      READ_WRITE:
+        label: Read Write
+        meaning: Files can be read and written, but not deleted.
+        variant: blue
+  cloneable:
+    meaning: Whether users are allowed to make their own copy of this folder.
+    docs: vfolder#create-storage-folder
+  quotaScopeId:
+    meaning: The quota scope the folder is accounted against, which is either its owner or its project.
+    docs: vfolder#create-storage-folder

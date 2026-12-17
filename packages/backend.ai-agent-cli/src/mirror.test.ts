@@ -20,8 +20,8 @@ beforeAll(() => {
 const SAMPLE_ARGS: Record<string, string[]> = {
   search: ['storage folder'],
   docs: ['search', 'storage folder'],
-  schema: ['show', 'ComputeSessionNode.status'],
-  explain: ['ComputeSessionNode.status=RUNNING'],
+  schema: ['show', 'Session.state'],
+  explain: ['Session.state=RUNNING'],
 };
 
 /**

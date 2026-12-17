@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 const EXTRA_READS = [
   'package.json',
   SCHEMA_META_FILE,
-  'data/client-directives.graphql',
   `${HOST_COMPONENT_DIR}/components/Foo.tsx`,
   'packages/backend.ai-webui-docs/terminology.json',
   'packages/backend.ai-webui-docs/docs-toolkit.config.yaml',

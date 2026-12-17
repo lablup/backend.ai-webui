@@ -242,7 +242,7 @@ export const schemaCommand = defineCommand<SchemaData>({
       const id = argument?.trim();
       if (!id) {
         throw new CliError('usage', 'schema show requires a name.', {
-          hint: `${CLI_NAME} schema show ComputeSessionNode.status`,
+          hint: `${CLI_NAME} schema show Session.state`,
         });
       }
       const shown = showSchemaEntry(repo, {

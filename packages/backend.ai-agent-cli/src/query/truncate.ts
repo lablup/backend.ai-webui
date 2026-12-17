@@ -12,8 +12,8 @@ const MIN_STRING = 16;
  */
 export const UNCUTTABLE_KEYS: readonly string[] = [
   'id',
-  'row_id',
-  'endpoint_id',
+  'entityId',
+  'fieldId',
   'webui_path',
   'webui_url',
 ];

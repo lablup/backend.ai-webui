@@ -3,6 +3,7 @@ import { CLI_NAME } from '../meta.js';
 import type { RepoContext } from '../repo-context.js';
 import type {
   DocumentNode,
+  GraphQLError,
   GraphQLInputType,
   GraphQLSchema,
   OperationTypeNode,
@@ -14,24 +15,15 @@ import {
   getNamedType,
   isInputObjectType,
   parse,
+  specifiedRules,
   TypeInfo,
-  validate,
+  validateSchema,
+  ValidationContext,
   visit,
+  visitInParallel,
   visitWithTypeInfo,
 } from 'graphql';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-
-/**
- * Directives the WebUI client strips before sending
- * (`manipulateGraphQLQueryWithClientDirectives`). They are not in the composed
- * SDL, so a document that uses them would fail validation without this file.
- */
-export const CLIENT_DIRECTIVES_FILE = 'data/client-directives.graphql';
-
-export function clientDirectivesPath(context: RepoContext): string {
-  return join(context.repoRoot, CLIENT_DIRECTIVES_FILE);
-}
+import { readFileSync, statSync } from 'node:fs';
 
 /**
  * The checkout's SDL as an executable schema.
@@ -43,12 +35,9 @@ export function clientDirectivesPath(context: RepoContext): string {
  * validate; nothing has to be stripped.
  */
 function buildExecutableSchema(context: RepoContext): GraphQLSchema {
-  const sources = [readFileSync(context.schemaPath, 'utf8')];
-  const directives = clientDirectivesPath(context);
-  if (existsSync(directives)) {
-    sources.push(readFileSync(directives, 'utf8'));
-  }
-  return buildASTSchema(parse(sources.join('\n')), { assumeValidSDL: true });
+  return buildASTSchema(parse(readFileSync(context.schemaPath, 'utf8')), {
+    assumeValidSDL: true,
+  });
 }
 
 const CACHE = new Map<string, { mtimeMs: number; schema: GraphQLSchema }>();
@@ -263,6 +252,32 @@ export function rootFieldIn(
 }
 
 /**
+ * The schema carries `= null` defaults on `@oneOf` input fields, a backend.ai
+ * defect that `validateSchema` rejects. The rule is skipped so documents still
+ * validate; every other schema error is kept.
+ */
+const ONE_OF_DEFAULT_ERROR = /^OneOf input field .+ cannot have a default value\.$/;
+
+/** `validate` from graphql-js, minus the `@oneOf` default-value schema error. */
+function validateDocument(
+  schema: GraphQLSchema,
+  document: DocumentNode,
+): readonly GraphQLError[] {
+  const schemaErrors = validateSchema(schema).filter(
+    (error) => !ONE_OF_DEFAULT_ERROR.test(error.message),
+  );
+  if (schemaErrors.length > 0) return schemaErrors;
+  const errors: GraphQLError[] = [];
+  const typeInfo = new TypeInfo(schema);
+  const context = new ValidationContext(schema, document, typeInfo, (error) =>
+    errors.push(error),
+  );
+  const visitor = visitInParallel(specifiedRules.map((rule) => rule(context)));
+  visit(document, visitWithTypeInfo(typeInfo, visitor));
+  return errors;
+}
+
+/**
  * Validates against the checkout's SDL. Throws `schema_mismatch` (exit 1)
  * carrying every validator message, before any network call is made.
  */
@@ -270,7 +285,7 @@ export function validateAgainstSchema(
   schema: GraphQLSchema,
   document: DocumentNode,
 ): void {
-  const errors = validate(schema, document);
+  const errors = validateDocument(schema, document);
   if (errors.length === 0) return;
   const messages = errors.map((error) => error.message);
   const nearest = nearestTypeIn(messages) ?? rootFieldIn(schema, document);
