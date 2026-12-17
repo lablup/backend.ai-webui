@@ -1,8 +1,13 @@
 // spec: FolderExplorerModal-Test-Plan.md
-import { createAccountApiContext } from '../../utils/admin-api';
+import {
+  createAccountApiContext,
+  createVFolderViaApi,
+  findMyVFolderIdByName,
+  purgeVFolderByIdViaApi,
+} from '../../utils/admin-api';
 import { FolderExplorerModal } from '../../utils/classes/vfolder/FolderExplorerModal';
 import { cleanupVFolderSafely } from '../../utils/cleanup-util';
-import { getE2EVFolderHost } from '../../utils/e2e-scope';
+import { getE2EStorageVolumeId } from '../../utils/e2e-scope';
 import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
 import {
   loginAsUser,
@@ -331,16 +336,11 @@ test.describe(
       // create response was lost.
       folderName = `e2e-test-folder-explorer-label-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       api = await createAccountApiContext(userInfo.user);
-      const created = await api.post('/func/folders', {
-        data: {
-          name: folderName,
-          host: await getE2EVFolderHost(),
-          usage_mode: 'general',
-          permission: 'rw',
-        },
-      });
-      expect(created.ok()).toBeTruthy();
-      folderId = (await created.json()).id;
+      folderId = await createVFolderViaApi(
+        api,
+        folderName,
+        await getE2EStorageVolumeId(),
+      );
 
       await navigateTo(page, `data?folder=${folderId}`);
       const modal = new FolderExplorerModal(page);
@@ -384,27 +384,11 @@ test.describe(
       api = undefined;
       try {
         if (!folderId && folderName) {
-          const list = await userApi.get('/func/folders').catch(() => null);
-          const folders = list?.ok() ? await list.json() : [];
-          folderId = folders.find(
-            (folder: { name: string }) => folder.name === folderName,
-          )?.id;
+          folderId = await findMyVFolderIdByName(userApi, folderName).catch(
+            () => undefined,
+          );
         }
-        if (folderId) {
-          for (const [method, path] of [
-            ['delete', '/func/folders'],
-            ['post', '/func/folders/delete-from-trash-bin'],
-          ] as const) {
-            const res = await userApi[method](path, {
-              data: { vfolder_id: folderId },
-            }).catch(() => null);
-            if (!res?.ok()) {
-              console.warn(
-                `could not clean up folder ${folderId} (${path}, status=${res?.status()})`,
-              );
-            }
-          }
-        }
+        if (folderId) await purgeVFolderByIdViaApi(userApi, folderId);
       } finally {
         await userApi.dispose();
       }

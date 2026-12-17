@@ -167,14 +167,14 @@ test.describe(
           }
           const response = await route.fetch();
           const body = await response.json();
-          for (const entry of body?.data?.myAppConfigs ?? []) {
-            if (entry?.configName !== 'userConfig') continue;
-            const isString = typeof entry.config === 'string';
+          for (const entry of body?.data?.myAppConfigs?.items ?? []) {
+            if (entry?.name !== 'userConfig') continue;
+            const isString = typeof entry.settings === 'string';
             const config = isString
-              ? JSON.parse(entry.config || '{}')
-              : (entry.config ?? {});
+              ? JSON.parse(entry.settings || '{}')
+              : (entry.settings ?? {});
             config.skip_project_folder_confirm = false;
-            entry.config = isString ? JSON.stringify(config) : config;
+            entry.settings = isString ? JSON.stringify(config) : config;
           }
           await route.fulfill({ response, json: body });
         });
