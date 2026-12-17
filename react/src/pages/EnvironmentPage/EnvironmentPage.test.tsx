@@ -255,7 +255,10 @@ describe('EnvironmentPage tab queries', () => {
 
   it("starts only the clicked tab's query, and restores the URL state of the tab it returns to", async () => {
     const user = userEvent.setup();
-    const { requestsOf } = renderPage('?order=-name&current=3');
+    const filter = 'name ilike "%python%"';
+    const { requestsOf } = renderPage(
+      `?${new URLSearchParams({ filter, order: '-name', current: '3' })}`,
+    );
     expect(requestsOf('ImageListQuery')).toHaveLength(1);
     expect(requestsOf('ResourcePresetListQuery')).toHaveLength(0);
 
@@ -270,6 +273,7 @@ describe('EnvironmentPage tab queries', () => {
       screen.getByRole('button', { name: 'environment.Images' }),
     );
     expect(_.last(requestsOf('ImageListQuery'))).toMatchObject({
+      filter,
       order: '-name',
       offset: 40,
       first: 20,

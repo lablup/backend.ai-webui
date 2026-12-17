@@ -73,4 +73,26 @@ describe('ResourcesPage', () => {
 
     await waitFor(() => expect(window.location.search).not.toContain('order='));
   });
+
+  it('loads the resource groups with the status, filter, order and page of the URL', () => {
+    const filter = { name: { contains: 'gpu' } };
+    const { environment } = renderPage(
+      `?${new URLSearchParams({
+        tab: 'resourceGroup',
+        status: 'INACTIVE',
+        filter: JSON.stringify(filter),
+        order: '-createdAt',
+        current: '2',
+      })}`,
+    );
+
+    expect(
+      environment.mock.getMostRecentOperation().request.variables,
+    ).toMatchObject({
+      filter: { ...filter, isActive: false },
+      orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+      limit: 10,
+      offset: 10,
+    });
+  });
 });

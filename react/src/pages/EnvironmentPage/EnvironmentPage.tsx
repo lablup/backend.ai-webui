@@ -13,6 +13,7 @@ import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import ImageList, {
   availableImageSorterValues,
   DEFAULT_IMAGE_ORDER,
+  filterByStatusesFor,
   IMAGE_LIST_DEFAULT_PAGE_SIZE,
   ImageListQuery,
 } from '../../components/ImageList';
@@ -162,6 +163,8 @@ const EnvironmentPage = () => {
       loadImagesQuery(
         {
           scopeId: imageScopeIdOf(projectOf(project)?.id),
+          filter: filter || undefined,
+          filterByStatuses: filterByStatusesFor(filter ?? ''),
           first: pageSize,
           offset,
           order:
@@ -207,6 +210,7 @@ const EnvironmentPage = () => {
     if (variables === imagesQueryRef?.variables) return;
     const pageSize = variables.first ?? IMAGE_LIST_DEFAULT_PAGE_SIZE;
     setQueryParams({
+      filter: variables.filter ?? null,
       order:
         variables.order === DEFAULT_IMAGE_ORDER
           ? null
