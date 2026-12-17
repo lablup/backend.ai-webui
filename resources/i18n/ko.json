@@ -3205,7 +3205,7 @@
     "Unrestricted": "제한 없음",
     "UpdateKeypairResourcePolicy": "키페어 자원 정책 수정",
     "UpdateProjectResourcePolicy": "프로젝트 자원 정책 수정",
-    "UpdateResourcePolicy": "리소스 정책 수정",
+    "UpdateResourcePolicy": "자원 정책 수정",
     "UpdateStoragePolicy": "스토리지 정책 수정",
     "UpdateUserResourcePolicy": "사용자 자원 정책 수정",
     "User": "사용자",
