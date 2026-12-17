@@ -62,13 +62,14 @@ flowchart LR
 
 ### 2. react's resolvers only turn the condition on
 
-| File                     | Setting                                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `react/tsconfig.json`    | `"customConditions": ["@backend.ai/source"]` (`moduleResolution: "bundler"`)                   |
-| `react/vite.config.ts`   | `resolve.conditions: ['@backend.ai/source', ...defaultClientConditions]`                       |
-| `react/vitest.config.ts` | `resolve.conditions: ['@backend.ai/source']`, `ssr.resolve.conditions: ['@backend.ai/source']` |
+| File                     | Setting                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `react/tsconfig.json`    | `"customConditions": ["@backend.ai/source"]` (`moduleResolution: "bundler"`)                                  |
+| `react/vite.config.ts`   | `resolve.conditions: ['@backend.ai/source', ...defaultClientConditions]`                                      |
+| `react/vitest.config.ts` | `resolve.conditions: ['@backend.ai/source', 'module-sync']`, `ssr.resolve.conditions: ['@backend.ai/source']` |
 
-- **Keep Vite defaults**: In Vite 6, setting `resolve.conditions` replaces the default value, so `vite.config.ts` spreads `defaultClientConditions` from `vite` after the condition. Vitest appends its own defaults (`node`, `development|production`) after the configured value, so `vitest.config.ts` lists only the condition. If `vitest.config.ts` spread `defaultClientConditions`, Vitest would add `module` and `browser`, and the tests would pick the package's browser build.
+- **Keep Vite defaults**: In Vite 6, setting `resolve.conditions` replaces the default value, so `vite.config.ts` spreads `defaultClientConditions` from `vite` after the condition. Vitest appends its own defaults (`node`, `development|production`) after the configured value, so `vitest.config.ts` does not spread them. If `vitest.config.ts` spread `defaultClientConditions`, Vitest would add `module` and `browser`, and the tests would pick the package's browser build.
+- **`module-sync` in tests**: `vitest.config.ts` also lists `module-sync`, so Vite resolves `react-router-dom` to its ES module build, the one Node picks for an `import`. Without it Vite picks the CommonJS build, whose `require('react-router/dom')` loads the ES module build when the run starts through `pnpm exec`, and a test then holds two copies of react-router (`useNavigate() may be used only in the context of a <Router>`). ADR 0036 section 5 covers where the tests run.
 - **No redirects**: The configs in `react/` declare no `paths`, `include`, or `resolve.alias` for `backend.ai-ui`. The `paths` and alias for `backend.ai-client` are outside the scope of this decision.
 - **buiSrc stays**: The resolver does not use the `buiSrc` constant in the two Vite configs. The constant remains because the `relay()` plugin in `react/vite-plugins/relay.ts` uses it to decide which files are BUI files and get BUI's Relay `artifactDirectory`.
 - **SSR environment too**: In Vite 6, the top-level `resolve.conditions` applies only to the client environment. Vitest handles the test selection of `--changed` (import tracing) and the `@vitest-environment node` tests in the ssr environment, so `react/vitest.config.ts` also puts `@backend.ai/source` in `ssr.resolve.conditions`. Without it, BUI resolves to `dist/` in that step, and `vitest --changed` on a branch that changes only BUI selects none of the related react tests.
