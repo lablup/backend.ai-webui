@@ -2,7 +2,7 @@
   "base": "v2-go-api",
   "head": "refactor/gh-11969-v2-test-mocks",
   "baseSha": "01ca3c2ce7909ed3f2a077efa920ebb11554e01c",
-  "headSha": "73ab6055209c8f91d13a81e591a44b08dc0cbcc8",
+  "headSha": "c7c5b2b21425f9b4df5cc88208aed48d6599e52a",
   "adrs": [
     {
       "id": "0036",
