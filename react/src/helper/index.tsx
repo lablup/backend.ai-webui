@@ -1084,7 +1084,7 @@ export function listenToBackgroundTask<
  * @deprecated Builds the Strawberry `{ field, direction }` shape. Use
  * `convertToV2OrderBy` for a v2 `@oneOf` OrderBy input.
  *
- * Converts an order string (e.g., 'name' or '-name') to a GraphQL v2 (Strawberry) OrderBy array.
+ * Converts an order string (e.g., 'name' or '-name') to a Strawberry OrderBy array.
  * If the order string is a joined array dataIndex path ('.' from BAITable,
  * ',' from the antd era), only the last segment is used as the field name.
  *
@@ -1160,7 +1160,7 @@ export const convertFirstOrderByToString = (
   return `${first.direction === 'DESC' ? '-' : ''}${_.camelCase(first.field)}`;
 };
 
-type OrderByField<TOrderBy> = TOrderBy extends unknown
+export type OrderByField<TOrderBy> = TOrderBy extends unknown
   ? Extract<keyof TOrderBy, string>
   : never;
 
@@ -1192,7 +1192,8 @@ export const convertToV2OrderBy = <TOrderBy extends object>(
 };
 
 /**
- * Reverses `convertToV2OrderBy` for the first entry of a v2 OrderBy list.
+ * Reverses `convertToV2OrderBy` for the first entry of a v2 OrderBy list,
+ * mapping the field back through `fieldNameMap`.
  *
  * @example
  * convertFirstV2OrderByToString([{ createdAt: 'DESC' }])
@@ -1200,13 +1201,15 @@ export const convertToV2OrderBy = <TOrderBy extends object>(
  */
 export const convertFirstV2OrderByToString = (
   orderBy: ReadonlyArray<object> | null | undefined,
+  fieldNameMap?: Record<string, string>,
 ): string | null => {
   const entry = _.find(
     _.toPairs(orderBy?.[0] ?? {}),
     ([, direction]) => direction === 'ASC' || direction === 'DESC',
   );
   if (!entry) return null;
-  return `${entry[1] === 'DESC' ? '-' : ''}${entry[0]}`;
+  const field = _.findKey(fieldNameMap, (mapped) => mapped === entry[0]);
+  return `${entry[1] === 'DESC' ? '-' : ''}${field ?? entry[0]}`;
 };
 
 /**

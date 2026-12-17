@@ -205,4 +205,49 @@ describe('useLazyOffsetPageQuery', () => {
     );
     expect(result.current.hasNext).toBe(false);
   });
+
+  it('keeps every item that has no id', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: {
+        adminProjectsV2: {
+          count: 3,
+          edges: ['a', 'b', 'c'].map((name) => ({
+            node: { id: `ProjectV2:${name}`, entityId: name },
+          })),
+        },
+      },
+    }));
+
+    const { result } = renderHook(
+      () =>
+        useLazyOffsetPageQuery<
+          BAIAdminProjectSelectPaginatedQuery,
+          { entityId: string }
+        >(
+          query,
+          { limit: LIMIT },
+          { filter: {} },
+          { fetchPolicy: 'network-only' },
+          {
+            getPage: (r) => ({
+              items: (r.adminProjectsV2?.edges ?? []).map((edge) => ({
+                entityId: edge?.node?.entityId as string,
+              })),
+              totalCount: r.adminProjectsV2?.count ?? 0,
+            }),
+          },
+        ),
+      {
+        wrapper: ({ children }) => (
+          <RelayEnvironmentProvider environment={environment}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </RelayEnvironmentProvider>
+        ),
+      },
+    );
+
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(ids(result.current.paginationData)).toEqual(['a', 'b', 'c']);
+  });
 });

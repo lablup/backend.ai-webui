@@ -3,8 +3,11 @@ import {
   useBAIOffsetPageStateOnSearchParam,
 } from './reactPaginationQueryOptions';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import type { V2GraphQLFilter } from 'backend.ai-ui';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
+
+type TestOrderBy = { createdAt: 'ASC' | 'DESC' } | { name: 'ASC' | 'DESC' };
 
 const renderOnSearchParam = (
   searchParams: string,
@@ -12,9 +15,10 @@ const renderOnSearchParam = (
 ) =>
   renderHook(
     () =>
-      useBAIOffsetPageStateOnSearchParam({
+      useBAIOffsetPageStateOnSearchParam<V2GraphQLFilter, TestOrderBy>({
         pageSize: 10,
         order: '-createdAt',
+        orderFields: ['createdAt', 'name'],
       }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -64,6 +68,12 @@ describe('useBAIOffsetPageStateOnSearchParam', () => {
     });
   });
 
+  it('falls back to the default order when the stored field is not sortable', () => {
+    const { result } = renderOnSearchParam('?order=-status');
+    expect(result.current.order).toBe('-createdAt');
+    expect(result.current.variables.orderBy).toEqual([{ createdAt: 'DESC' }]);
+  });
+
   it('returns to the first page and writes the v2 filter on setFilter', async () => {
     const onUrlUpdate = vi.fn();
     const { result } = renderOnSearchParam('?current=3', onUrlUpdate);
@@ -95,7 +105,11 @@ describe('useBAIOffsetPageStateOnSearchParam', () => {
 describe('useBAIOffsetPageState', () => {
   it('keeps the page, order and filter in component state', () => {
     const { result } = renderHook(() =>
-      useBAIOffsetPageState({ pageSize: 5, order: 'name' }),
+      useBAIOffsetPageState<V2GraphQLFilter, TestOrderBy>({
+        pageSize: 5,
+        order: 'name',
+        orderFields: ['createdAt', 'name'],
+      }),
     );
     act(() => result.current.setTablePaginationOption({ current: 2 }));
     expect(result.current.variables).toEqual({

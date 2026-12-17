@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 // import { offset_to_cursor } from "../helper";
-import { convertToV2OrderBy } from '../helper';
+import { convertToV2OrderBy, type OrderByField } from '../helper';
 import { LazyLoadQueryOptions } from '../helper/types';
 import {
   INITIAL_FETCH_KEY,
@@ -424,9 +424,12 @@ interface BAIOffsetPageInitialOption<TOrderBy> {
   current?: number;
   /** UI order string, e.g. `-createdAt`. */
   order?: string;
-  orderFieldNameMap?: Parameters<
-    typeof convertToV2OrderBy<TOrderBy & object>
-  >[1];
+  /**
+   * The v2 OrderBy fields the list sorts by. A stored order on another field
+   * falls back to `order`.
+   */
+  orderFields: ReadonlyArray<OrderByField<TOrderBy>>;
+  orderFieldNameMap?: Record<string, OrderByField<TOrderBy>>;
 }
 
 export interface BAIOffsetPageVariables<TFilter, TOrderBy> {
@@ -477,7 +480,22 @@ const useOffsetPageState = <TFilter extends V2GraphQLFilter, TOrderBy>(
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
   const { current, pageSize } = values;
-  const order = values.order || initialOptions.order;
+  const toOrderBy = (value: string | null | undefined) =>
+    convertToV2OrderBy<TOrderBy & object>(
+      value,
+      initialOptions.orderFieldNameMap as Record<
+        string,
+        OrderByField<TOrderBy & object>
+      >,
+    );
+  const storedOrderBy = toOrderBy(values.order);
+  const isSortable = _.every(storedOrderBy, (entry) =>
+    _.every(_.keys(entry), (key) =>
+      _.includes(initialOptions.orderFields, key),
+    ),
+  );
+  const order =
+    values.order && isSortable ? values.order : initialOptions.order;
   const filter = toV2GraphQLFilter<TFilter>(values.filter);
 
   return {
@@ -485,10 +503,7 @@ const useOffsetPageState = <TFilter extends V2GraphQLFilter, TOrderBy>(
       limit: pageSize,
       offset: current > 1 ? (current - 1) * pageSize : 0,
       filter,
-      orderBy: convertToV2OrderBy<TOrderBy & object>(
-        order,
-        initialOptions.orderFieldNameMap,
-      ),
+      orderBy: toOrderBy(order),
     },
     tablePaginationOption: { pageSize, current },
     setTablePaginationOption: (pagination) => {

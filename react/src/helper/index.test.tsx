@@ -121,6 +121,13 @@ describe('convertFirstV2OrderByToString', () => {
       convertFirstV2OrderByToString([{ createdAt: 'DESC' }, { name: 'ASC' }]),
     ).toBe('-createdAt');
   });
+  it('maps the field back through fieldNameMap', () => {
+    expect(
+      convertFirstV2OrderByToString([{ userEmail: 'DESC' }], {
+        email: 'userEmail',
+      }),
+    ).toBe('-email');
+  });
 });
 
 describe('convertFirstOrderByToString', () => {

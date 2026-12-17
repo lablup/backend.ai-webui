@@ -18,7 +18,7 @@ type OffsetPage<ItemType> = {
 type OffsetPageOptions<Result, ItemType> = {
   /** The v2 `<X>Page` of the result, e.g. `(r) => r.adminDomains`. */
   getPage: (result: Result) => OffsetPage<ItemType> | null | undefined;
-  /** Defaults to the item's `id`. */
+  /** Defaults to the item's `id`. Items with no id are never deduplicated. */
   getId?: (item: ItemType) => string | undefined | null;
 };
 
@@ -110,9 +110,16 @@ export function useLazyOffsetPageQuery<
       // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
       previousResult.current = [];
     }
-    return items
-      ? _.uniqBy([...previousResult.current, ...items], getId) // eslint-disable-line react-hooks/refs
-      : undefined;
+    if (!items) return undefined;
+    const seenIds = new Set<string>();
+    // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
+    return _.filter([...previousResult.current, ...items], (item) => {
+      const id = getId(item);
+      if (_.isNil(id)) return true;
+      if (seenIds.has(id)) return false;
+      seenIds.add(id);
+      return true;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
