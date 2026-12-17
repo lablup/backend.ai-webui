@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e1c4f9406d41ec072f735b7283f48327>>
+ * @generated SignedSource<<96beb8b8f63d1fe0023bb02fcf46eaf9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,9 @@ export type useVFolderInvitationsAcceptMutation$variables = {
 };
 export type useVFolderInvitationsAcceptMutation$data = {
   readonly acceptEntityShare: {
-    readonly share: {
-      readonly id: string;
-      readonly status: EntityShareStatus;
-    };
-  } | null | undefined;
+    readonly id: string;
+    readonly status: EntityShareStatus;
+  };
 };
 export type useVFolderInvitationsAcceptMutation = {
   response: useVFolderInvitationsAcceptMutation$data;
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "EntitySharePayload",
+    "concreteType": "EntityShare",
     "kind": "LinkedField",
     "name": "acceptEntityShare",
     "plural": false,
@@ -52,26 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "EntityShare",
-        "kind": "LinkedField",
-        "name": "share",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "status",
         "storageKey": null
       }
     ],
@@ -96,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "4a9451b7f9a52cf6f07818ba62216b2e",
+    "cacheID": "3e1071aecdf36acef0f2e7209e75c9db",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsAcceptMutation",
     "operationKind": "mutation",
-    "text": "mutation useVFolderInvitationsAcceptMutation(\n  $id: UUID!\n) {\n  acceptEntityShare(id: $id) {\n    share {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation useVFolderInvitationsAcceptMutation(\n  $id: UUID!\n) {\n  acceptEntityShare(id: $id) {\n    id\n    status\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "19aeb7a0dc8935ae11ab278a3972c9e5";
+(node as any).hash = "dafa464a2d7baee589b027163d619c7f";
 
 export default node;

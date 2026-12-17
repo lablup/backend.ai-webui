@@ -5,9 +5,12 @@
 import {
   ScopedVFolderFilter,
   VFolderNodeListPageQuery,
-  VFolderNodeListPageQuery$data,
   VFolderOrderBy,
 } from '../../__generated__/VFolderNodeListPageQuery.graphql';
+import {
+  VFolderNodeListPageRowsFragment$data,
+  VFolderNodeListPageRowsFragment$key,
+} from '../../__generated__/VFolderNodeListPageRowsFragment.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import DeleteForeverVFolderModalV2 from '../../components/DeleteForeverVFolderModalV2';
@@ -71,10 +74,9 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-type VFolderNodesType =
-  VFolderNodeListPageQuery$data['scopedVFolders']['items'][number];
+type VFolderNodesType = VFolderNodeListPageRowsFragment$data['items'][number];
 
 interface VFolderNodeListPageProps {}
 
@@ -227,13 +229,17 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
 
   useCreateActionArrival(openCreateModal);
 
-  // Every project, the personal one included, lists its own folders and those
-  // shared to it; the user scope is only the fallback when no project is set.
+  // The personal project lists the caller's own folders and those shared to
+  // them (`myVFolders`); `scopedVFolders` reads the `project_id` column only, so
+  // it never returns a shared folder. Another project lists its own folders.
+  // TODO(needs-backend): a folder shared to a project is in no v2 list.
+  const isMine = !projectContext || projectContext.id === personalProject?.id;
   const vfolderScope = projectContext
     ? { projectIds: [projectContext.id] }
     : { userIds: [currentUser.uuid] };
 
   const queryVariables = {
+    isMine,
     scope: vfolderScope,
     limit: variables.limit,
     offset: variables.offset,
@@ -244,53 +250,79 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  const { scopedVFolders, ...folderCounts } =
-    useLazyLoadQuery<VFolderNodeListPageQuery>(
-      graphql`
-        query VFolderNodeListPageQuery(
-          $scope: VFolderScope!
-          $limit: Int!
-          $offset: Int!
-          $filter: ScopedVFolderFilter
-          $orderBy: [VFolderOrderBy!]
-          $filterForActiveCount: ScopedVFolderFilter
-          $filterForDeletedCount: ScopedVFolderFilter
-        ) {
-          scopedVFolders(
-            scope: $scope
-            limit: $limit
-            offset: $offset
-            filter: $filter
-            orderBy: $orderBy
-          ) {
-            items {
-              id @required(action: THROW)
-              entityId
-              name
-              state
-              desiredState
-              ...VFolderNodesV2Fragment
-              ...WebMCPVFolderListToolsFragment
-              ...DeleteVFolderModalV2Fragment
-              ...DeleteForeverVFolderModalV2Fragment
-              ...RestoreVFolderModalV2Fragment
-            }
-            totalCount
-          }
-          active: scopedVFolders(scope: $scope, filter: $filterForActiveCount) {
-            totalCount
-          }
-          deleted: scopedVFolders(
-            scope: $scope
-            filter: $filterForDeletedCount
-          ) {
-            totalCount
-          }
+  const queryData = useLazyLoadQuery<VFolderNodeListPageQuery>(
+    graphql`
+      query VFolderNodeListPageQuery(
+        $isMine: Boolean!
+        $scope: VFolderScope!
+        $limit: Int!
+        $offset: Int!
+        $filter: ScopedVFolderFilter
+        $orderBy: [VFolderOrderBy!]
+        $filterForActiveCount: ScopedVFolderFilter
+        $filterForDeletedCount: ScopedVFolderFilter
+      ) {
+        scoped: scopedVFolders(
+          scope: $scope
+          limit: $limit
+          offset: $offset
+          filter: $filter
+          orderBy: $orderBy
+        ) @skip(if: $isMine) {
+          ...VFolderNodeListPageRowsFragment
         }
-      `,
-      deferredQueryVariables,
-      queryOptions,
-    );
+        mine: myVFolders(
+          limit: $limit
+          offset: $offset
+          filter: $filter
+          orderBy: $orderBy
+        ) @include(if: $isMine) {
+          ...VFolderNodeListPageRowsFragment
+        }
+        active: scopedVFolders(scope: $scope, filter: $filterForActiveCount)
+          @skip(if: $isMine) {
+          totalCount
+        }
+        deleted: scopedVFolders(scope: $scope, filter: $filterForDeletedCount)
+          @skip(if: $isMine) {
+          totalCount
+        }
+        myActive: myVFolders(filter: $filterForActiveCount)
+          @include(if: $isMine) {
+          totalCount
+        }
+        myDeleted: myVFolders(filter: $filterForDeletedCount)
+          @include(if: $isMine) {
+          totalCount
+        }
+      }
+    `,
+    deferredQueryVariables,
+    queryOptions,
+  );
+  const scopedVFolders = useFragment<VFolderNodeListPageRowsFragment$key>(
+    graphql`
+      fragment VFolderNodeListPageRowsFragment on VFolderPage {
+        items {
+          id @required(action: THROW)
+          entityId
+          name
+          state
+          desiredState
+          ...VFolderNodesV2Fragment
+          ...WebMCPVFolderListToolsFragment
+          ...DeleteVFolderModalV2Fragment
+          ...DeleteForeverVFolderModalV2Fragment
+          ...RestoreVFolderModalV2Fragment
+        }
+        totalCount
+      }
+    `,
+    (deferredQueryVariables.isMine ? queryData.mine : queryData.scoped) ?? null,
+  ) ?? { items: [], totalCount: 0 };
+  const folderCounts = deferredQueryVariables.isMine
+    ? { active: queryData.myActive, deleted: queryData.myDeleted }
+    : { active: queryData.active, deleted: queryData.deleted };
 
   const vfolderNodes = scopedVFolders.items;
 

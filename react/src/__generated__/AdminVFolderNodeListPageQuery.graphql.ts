@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66c4a20d0476e7aed689f28cd6b43051>>
+ * @generated SignedSource<<86906174e0e918dcc2752b46252e9ce9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -323,6 +323,32 @@ v13 = {
   "kind": "ScalarField",
   "name": "projectId",
   "storageKey": null
+},
+v14 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "User",
+  "kind": "LinkedField",
+  "name": "creator",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "email",
+      "storageKey": null
+    },
+    (v6/*: any*/)
+  ],
+  "storageKey": null
+},
+v15 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountPermission",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -506,25 +532,7 @@ return {
                     "name": "creatorId",
                     "storageKey": null
                   },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "User",
-                    "kind": "LinkedField",
-                    "name": "creator",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "email",
-                        "storageKey": null
-                      },
-                      (v6/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
+                  (v14/*: any*/),
                   (v6/*: any*/)
                 ],
                 "storageKey": null
@@ -625,18 +633,21 @@ return {
                         "name": "subpath",
                         "storageKey": null
                       },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "mountPermission",
-                        "storageKey": null
-                      }
+                      (v15/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
                 "storageKey": "autoMounts(limit:1)"
+              },
+              (v14/*: any*/),
+              (v15/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "defaultMountPermission",
+                "storageKey": null
               }
             ],
             "storageKey": null
@@ -649,12 +660,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f2ad7a70f0c3e6901bb34d0cba9651b6",
+    "cacheID": "01f85e04ee6eda643ac2624ec70abf91",
     "id": null,
     "metadata": {},
     "name": "AdminVFolderNodeListPageQuery",
     "operationKind": "query",
-    "text": "query AdminVFolderNodeListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForCounts: AdminVFolderFilter\n) {\n  adminVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...VFolderNodesV2Fragment\n      ...DeleteVFolderModalV2Fragment\n      ...DeleteForeverVFolderModalV2Fragment\n      ...RestoreVFolderModalV2Fragment\n    }\n    totalCount\n  }\n  adminVFolderAggregate(filter: $filterForCounts, groupBy: {state: {}}) {\n    groups {\n      key {\n        state\n      }\n      count\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n"
+    "text": "query AdminVFolderNodeListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForCounts: AdminVFolderFilter\n) {\n  adminVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...VFolderNodesV2Fragment\n      ...DeleteVFolderModalV2Fragment\n      ...DeleteForeverVFolderModalV2Fragment\n      ...RestoreVFolderModalV2Fragment\n    }\n    totalCount\n  }\n  adminVFolderAggregate(filter: $filterForCounts, groupBy: {state: {}}) {\n    groups {\n      key {\n        state\n      }\n      count\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment SharedFolderPermissionInfoModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  quotaScopeId\n  project {\n    creator {\n      email\n      id\n    }\n    id\n  }\n  creator {\n    email\n    id\n  }\n  ...VFolderPermissionCellV2Fragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...SharedFolderPermissionInfoModalV2Fragment\n  ...InviteFolderSettingModalFragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n\nfragment VFolderPermissionCellV2Fragment on VFolder {\n  mountPermission\n}\n"
   }
 };
 })();

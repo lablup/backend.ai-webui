@@ -33,20 +33,20 @@ vi.mock('../hooks', async (importOriginal) => ({
 
 const TestRenderer: React.FC = () => {
   'use memo';
-  const { vfolderV2 } =
+  const { vfolder } =
     useLazyLoadQuery<VFolderAutoMountMetadataSectionTestQuery>(
       graphql`
         query VFolderAutoMountMetadataSectionTestQuery($vfolderId: UUID!)
         @relay_test_operation {
-          vfolderV2(vfolderId: $vfolderId) {
+          vfolder(id: $vfolderId) {
             ...VFolderAutoMountMetadataSectionFragment
           }
         }
       `,
       { vfolderId: '00000000-0000-0000-0000-000000000001' },
     );
-  return vfolderV2 ? (
-    <VFolderAutoMountMetadataSection vfolderFrgmt={vfolderV2} />
+  return vfolder ? (
+    <VFolderAutoMountMetadataSection vfolderFrgmt={vfolder} />
   ) : null;
 };
 
@@ -62,21 +62,16 @@ const renderSection = ({
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       VFolder: () => ({
-        accessControl: { ownershipType: 'GROUP' },
-        ownership: {
-          userId: null,
-          projectId: 'folder-project-id',
-          creatorId: 'creator-user-id',
-          project: { basicInfo: { type: projectType } },
-        },
-        vfolderAutoMounts: { edges: [] },
+        projectId: 'folder-project-id',
+        project: { type: projectType, creatorId: 'creator-user-id' },
+        autoMounts: { items: [] },
       }),
     }),
   );
   environment.mock.queueOperationResolver((operation) => {
     permissionVariables.push(operation.request.variables);
     return {
-      data: { myScopePermissions: { item: { permissions } } },
+      data: { myHeldPermissions: { items: [{ permissions }] } },
     };
   });
   render(

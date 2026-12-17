@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9246ed8c78c1ac46e002596d9d9452c8>>
+ * @generated SignedSource<<4ae19180a891085ae9a1b603144dd2a3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type InviteFolderSettingModalTestQuery$variables = {
   vfolderId: string;
 };
 export type InviteFolderSettingModalTestQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly " $fragmentSpreads": FragmentRefs<"InviteFolderSettingModalFragment">;
   } | null | undefined;
 };
@@ -34,7 +34,7 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
 ];
@@ -50,7 +50,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -76,7 +76,7 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -96,76 +96,43 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderMetadataInfo",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "usageMode",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderAccessControlInfo",
-            "kind": "LinkedField",
-            "name": "accessControl",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "permission",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "ownershipType",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "usageMode",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderOwnershipInfo",
-            "kind": "LinkedField",
-            "name": "ownership",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "userId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "projectId",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "defaultMountPermission",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "projectId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "quotaScopeId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "permissions",
             "storageKey": null
           }
         ],
@@ -174,16 +141,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bb8eac24958a2268ce68b3307c48caba",
+    "cacheID": "be2ccc7453a20e834bf0f726aa3f8f65",
     "id": null,
     "metadata": {},
     "name": "InviteFolderSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query InviteFolderSettingModalTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    ...InviteFolderSettingModalFragment\n    id\n  }\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  metadata {\n    name\n    usageMode\n  }\n  accessControl {\n    permission\n    ownershipType\n  }\n  ownership {\n    userId\n    projectId\n  }\n}\n"
+    "text": "query InviteFolderSettingModalTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...InviteFolderSettingModalFragment\n    id\n  }\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e6e958087229e3e8a96bad2218ae9794";
+(node as any).hash = "4b29794e166ee189fe35419c0d93f1c3";
 
 export default node;

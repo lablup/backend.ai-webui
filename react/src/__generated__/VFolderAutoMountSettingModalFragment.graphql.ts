@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5119579034ed2bf64fabb2bf26a7ab2c>>
+ * @generated SignedSource<<19dc8e6629e3c78fdfe98b1c79f89e91>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,12 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type VFolderAutoMountSettingModalFragment$data = {
   readonly entityId: string;
   readonly mountDestination: string;
-  readonly mountPermission: MountPermission;
+  readonly mountPermission: VFolderMountPermission;
   readonly subpath: string;
   readonly " $fragmentType": "VFolderAutoMountSettingModalFragment";
 };

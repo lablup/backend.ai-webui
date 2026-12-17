@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<15c1508291972817e855d5f4ea49e5aa>>
+ * @generated SignedSource<<9e247705021a23927a0d2e2752e63502>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UUIDScope = {
-  value: string;
-};
 export type SharedFolderPermissionInfoModalV2ProjectSharesQuery$variables = {
   folderId: string;
-  projects: ReadonlyArray<UUIDScope>;
+  projectIds: ReadonlyArray<string>;
 };
 export type SharedFolderPermissionInfoModalV2ProjectSharesQuery$data = {
-  readonly entityShares: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly targetEntityType: string;
-      };
+  readonly scopedEntityShares: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly targetEntityType: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type SharedFolderPermissionInfoModalV2ProjectSharesQuery = {
   response: SharedFolderPermissionInfoModalV2ProjectSharesQuery$data;
@@ -40,7 +35,7 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "projects"
+  "name": "projectIds"
 },
 v2 = [
   {
@@ -76,8 +71,8 @@ v2 = [
     "fields": [
       {
         "kind": "Variable",
-        "name": "recipientProject",
-        "variableName": "projects"
+        "name": "recipientProjectIds",
+        "variableName": "projectIds"
       }
     ],
     "kind": "ObjectValue",
@@ -111,32 +106,21 @@ return {
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
-        "name": "entityShares",
+        "name": "scopedEntityShares",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "EntityShare",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v3/*: any*/),
-                  (v4/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v3/*: any*/),
+              (v4/*: any*/)
             ],
             "storageKey": null
           }
@@ -159,37 +143,26 @@ return {
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
-        "name": "entityShares",
+        "name": "scopedEntityShares",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v3/*: any*/),
+              (v4/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "EntityShare",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v3/*: any*/),
-                  (v4/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
@@ -201,16 +174,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "764a3316c3c436bf4a3bdc37db30330f",
+    "cacheID": "cffbc119b068aab731b71d3689f08410",
     "id": null,
     "metadata": {},
     "name": "SharedFolderPermissionInfoModalV2ProjectSharesQuery",
     "operationKind": "query",
-    "text": "query SharedFolderPermissionInfoModalV2ProjectSharesQuery(\n  $projects: [UUIDScope!]!\n  $folderId: UUID!\n) {\n  entityShares(scope: {recipientProject: $projects}, filter: {targetEntityId: {equals: $folderId}, status: {equals: ACCEPTED}}, limit: 1) {\n    edges {\n      node {\n        entityId\n        targetEntityType\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query SharedFolderPermissionInfoModalV2ProjectSharesQuery(\n  $projectIds: [UUID!]!\n  $folderId: UUID!\n) {\n  scopedEntityShares(scope: {recipientProjectIds: $projectIds}, filter: {targetEntityId: {equals: $folderId}, status: {equals: ACCEPTED}}, limit: 1) {\n    items {\n      entityId\n      targetEntityType\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8e827d90d6941fa5449b5774976f6b34";
+(node as any).hash = "21b68e292c1470599ed50dc559584f53";
 
 export default node;

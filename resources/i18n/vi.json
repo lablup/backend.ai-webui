@@ -370,7 +370,6 @@
     "NotAutoMounted": "Thư mục này không được gắn tự động.",
     "NotConfigured": "Chưa cấu hình",
     "PleaseEnterMountDestination": "Nhập đường dẫn gắn.",
-    "ReadWriteDelete": "Đọc, ghi và xóa",
     "RemoveAutoMount": "Xóa gắn tự động",
     "RemoveAutoMountConfirm": "Ngừng gắn tự động thư mục này?",
     "ScopeProject": "Đặt trên dự án",

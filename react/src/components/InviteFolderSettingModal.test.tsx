@@ -98,111 +98,102 @@ const RESOLVERS = {
   VFolder: () => ({
     id: VFOLDER_GLOBAL_ID,
     entityId: VFOLDER_ID,
-    metadata: { name: 'team-datasets', usageMode: 'GENERAL' },
-    accessControl: { permission: 'READ_ONLY', ownershipType: 'USER' },
-    // The current user owns the folder, so the settings card offers Edit.
-    ownership: { userId: 'owner-uuid', projectId: null },
+    name: 'team-datasets',
+    usageMode: 'GENERAL',
+    defaultMountPermission: 'READ_ONLY',
+    projectId: 'personal-project-id',
+    quotaScopeId: 'user:owner-uuid',
+    // The caller holds UPDATE on the folder, so the settings card offers Edit.
+    permissions: ['READ', 'UPDATE'],
   }),
-  EntityShareConnection: () => ({
-    edges: [
+  EntitySharePage: () => ({
+    items: [
       {
         // An accepted share names its user and carries the address.
-        node: {
-          id: 'EntityShare:accepted',
-          entityId: ACCEPTED_SHARE_ID,
-          recipientEntityType: 'user',
-          recipientEntityId: USER2_ID,
-          recipientEmail: 'user2@example.com',
-          recipientEntity: {
-            __typename: 'UserV2',
-            id: btoa(`UserV2:${USER2_ID}`),
-            entityId: USER2_ID,
-            basicInfo: { email: 'user2@example.com' },
-          },
-          permissions: ['READ'],
-          status: 'ACCEPTED',
+        id: 'EntityShare:accepted',
+        entityId: ACCEPTED_SHARE_ID,
+        recipientEntityType: 'user',
+        recipientEntityId: USER2_ID,
+        recipientEmail: 'user2@example.com',
+        recipientEntity: {
+          __typename: 'User',
+          id: btoa(`User:${USER2_ID}`),
+          entityId: USER2_ID,
+          email: 'user2@example.com',
         },
+        permissions: ['READ'],
+        status: 'ACCEPTED',
       },
       {
         // An e-mail invite to an address without an account: no user node.
-        node: {
-          id: 'EntityShare:pending',
-          entityId: PENDING_SHARE_ID,
-          recipientEntityType: null,
-          recipientEntityId: null,
-          recipientEmail: 'nobody@example.com',
-          recipientEntity: null,
-          permissions: ['CREATE', 'READ', 'UPDATE', 'SOFT_DELETE'],
-          status: 'PENDING',
-        },
+        id: 'EntityShare:pending',
+        entityId: PENDING_SHARE_ID,
+        recipientEntityType: null,
+        recipientEntityId: null,
+        recipientEmail: 'nobody@example.com',
+        recipientEntity: null,
+        permissions: ['CREATE', 'READ', 'UPDATE', 'SOFT_DELETE'],
+        status: 'PENDING',
       },
       {
         // A user-id invite: no address until it is accepted; the recipient
         // node names the person.
-        node: {
-          id: 'EntityShare:pending-user',
-          entityId: PENDING_USER_SHARE_ID,
-          recipientEntityType: 'user',
-          recipientEntityId: USER3_ID,
-          recipientEmail: null,
-          recipientEntity: {
-            __typename: 'UserV2',
-            id: btoa(`UserV2:${USER3_ID}`),
-            entityId: USER3_ID,
-            basicInfo: { email: 'user3@example.com' },
-          },
-          permissions: ['READ'],
-          status: 'PENDING',
+        id: 'EntityShare:pending-user',
+        entityId: PENDING_USER_SHARE_ID,
+        recipientEntityType: 'user',
+        recipientEntityId: USER3_ID,
+        recipientEmail: null,
+        recipientEntity: {
+          __typename: 'User',
+          id: btoa(`User:${USER3_ID}`),
+          entityId: USER3_ID,
+          email: 'user3@example.com',
         },
+        permissions: ['READ'],
+        status: 'PENDING',
       },
       {
         // A project invite (#10659): named by the project node the share resolves.
-        node: {
-          id: 'EntityShare:pending-project',
-          entityId: PENDING_PROJECT_SHARE_ID,
-          recipientEntityType: 'project',
-          recipientEntityId: PROJECT2_ID,
-          recipientEmail: null,
-          recipientEntity: {
-            __typename: 'ProjectV2',
-            basicInfo: { name: 'team-beta' },
-          },
-          permissions: ['CREATE', 'READ', 'UPDATE', 'SOFT_DELETE'],
-          status: 'PENDING',
+        id: 'EntityShare:pending-project',
+        entityId: PENDING_PROJECT_SHARE_ID,
+        recipientEntityType: 'project',
+        recipientEntityId: PROJECT2_ID,
+        recipientEmail: null,
+        recipientEntity: {
+          __typename: 'Project',
+          name: 'team-beta',
         },
+        permissions: ['CREATE', 'READ', 'UPDATE', 'SOFT_DELETE'],
+        status: 'PENDING',
       },
       {
-        node: {
-          id: 'EntityShare:revoked',
-          entityId: 'revoked-share',
-          recipientEntityType: null,
-          recipientEntityId: null,
-          recipientEmail: 'old@example.com',
-          recipientEntity: null,
-          permissions: ['READ'],
-          status: 'REVOKED',
-        },
+        id: 'EntityShare:revoked',
+        entityId: 'revoked-share',
+        recipientEntityType: null,
+        recipientEntityId: null,
+        recipientEmail: 'old@example.com',
+        recipientEntity: null,
+        permissions: ['READ'],
+        status: 'REVOKED',
       },
     ],
   }),
-  VFolderMountPoliciesPayload: () => ({
+  VFolderMountPolicyPage: () => ({
     items: [
-      { id: 'policy-1', userId: USER2_ID, permission: 'READ_WRITE' },
+      { userId: USER2_ID, permission: 'READ_WRITE' },
       // The user-id invite wrote its policy row when it was sent.
-      { id: 'policy-3', userId: USER3_ID, permission: 'READ_ONLY' },
+      { userId: USER3_ID, permission: 'READ_ONLY' },
     ],
   }),
   // The select's search finds user3 by address; any other typed address is
   // offered as an e-mail invite.
-  UserV2Connection: (context: MockResolverContext) => ({
-    edges: JSON.stringify(context.args ?? {}).includes('user3')
+  UserPage: (context: MockResolverContext) => ({
+    items: JSON.stringify(context.args ?? {}).includes('user3')
       ? [
           {
-            node: {
-              id: btoa(`UserV2:${USER3_ID}`),
-              entityId: USER3_ID,
-              basicInfo: { email: 'user3@example.com' },
-            },
+            id: btoa(`User:${USER3_ID}`),
+            entityId: USER3_ID,
+            email: 'user3@example.com',
           },
         ]
       : [],
@@ -215,7 +206,7 @@ const Harness: React.FC<{ onRequestClose?: () => void }> = ({
   const data = useLazyLoadQuery<InviteFolderSettingModalTestQuery>(
     graphql`
       query InviteFolderSettingModalTestQuery($vfolderId: UUID!) {
-        vfolderV2(vfolderId: $vfolderId) {
+        vfolder(id: $vfolderId) {
           ...InviteFolderSettingModalFragment
         }
       }
@@ -224,7 +215,7 @@ const Harness: React.FC<{ onRequestClose?: () => void }> = ({
   );
   return (
     <InviteFolderSettingModal
-      vfolderFrgmt={data.vfolderV2 ?? null}
+      vfolderFrgmt={data.vfolder ?? null}
       open
       onRequestClose={onRequestClose}
     />
@@ -296,13 +287,13 @@ const operationNames = (environment: RelayMockEnvironment) =>
 
 // The open (pending or accepted) shares the pre-invite check finds for the
 // picked recipient; a test that wants the override notice fills it.
-let existingShareEdges: Array<{ node: Record<string, unknown> }> = [];
+let existingShareItems: Array<Record<string, unknown>> = [];
 const resolversFor = (operation: any) =>
   operation.request.node.params.name ===
   'InviteFolderSettingModalExistingShareQuery'
     ? {
         ...RESOLVERS,
-        EntityShareConnection: () => ({ edges: existingShareEdges }),
+        EntitySharePage: () => ({ items: existingShareItems }),
       }
     : RESOLVERS;
 
@@ -499,23 +490,21 @@ describe('InviteFolderSettingModal (#10295)', () => {
 
   it('tells the inviter before an invite restates a share the recipient already holds', async () => {
     installPopoverMock();
-    existingShareEdges = [
+    existingShareItems = [
       {
-        node: {
-          id: 'EntityShare:accepted-user3',
-          entityId: ACCEPTED_SHARE_ID,
-          recipientEntityType: 'user',
-          recipientEntityId: USER3_ID,
-          recipientEmail: null,
-          recipientEntity: {
-            __typename: 'UserV2',
-            id: btoa(`UserV2:${USER3_ID}`),
-            entityId: USER3_ID,
-            basicInfo: { email: 'user3@example.com' },
-          },
-          permissions: ['READ'],
-          status: 'ACCEPTED',
+        id: 'EntityShare:accepted-user3',
+        entityId: ACCEPTED_SHARE_ID,
+        recipientEntityType: 'user',
+        recipientEntityId: USER3_ID,
+        recipientEmail: null,
+        recipientEntity: {
+          __typename: 'User',
+          id: btoa(`User:${USER3_ID}`),
+          entityId: USER3_ID,
+          email: 'user3@example.com',
         },
+        permissions: ['READ'],
+        status: 'ACCEPTED',
       },
     ];
     try {
@@ -563,7 +552,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
         ),
       );
     } finally {
-      existingShareEdges = [];
+      existingShareItems = [];
     }
   });
 
@@ -644,7 +633,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
       permissions: ['READ'],
     });
     expect(operationNames(environment)).not.toContain(
-      'InviteFolderSettingModalSetMountPolicyMutation',
+      'InviteFolderSettingModalUpdateMountPolicyMutation',
     );
   });
 
@@ -717,7 +706,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
       ).toHaveTextContent('data.folders.SelectProjectToShare'),
     );
     expect(operationNames(environment)).not.toContain(
-      'InviteFolderSettingModalSetMountPolicyMutation',
+      'InviteFolderSettingModalUpdateMountPolicyMutation',
     );
   });
 
@@ -793,7 +782,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
     expect(saveButton).not.toHaveAttribute('aria-disabled');
     await user.click(saveButton);
 
-    // `updateVfolderV2` answers with the folder, and the card follows the
+    // `updateVFolder` answers with the folder, and the card follows the
     // store.
     await waitFor(() =>
       expect(operationNames(environment)).toContain(
@@ -809,7 +798,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
       )!;
     expect(update.request.variables).toEqual({
       vfolderId: VFOLDER_ID,
-      input: { permission: 'READ_WRITE' },
+      input: { defaultMountPermission: 'READ_WRITE' },
     });
     await act(async () => {
       environment.mock.resolve(
@@ -819,7 +808,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
           VFolder: () => ({
             id: VFOLDER_GLOBAL_ID,
             entityId: VFOLDER_ID,
-            accessControl: { permission: 'READ_WRITE', ownershipType: 'USER' },
+            defaultMountPermission: 'READ_WRITE',
           }),
         }),
       );
@@ -855,15 +844,15 @@ describe('InviteFolderSettingModal (#10295)', () => {
     ).toEqual({ id: ACCEPTED_SHARE_ID });
     await waitFor(() =>
       expect(operationNames(environment)).toContain(
-        'InviteFolderSettingModalUnsetMountPolicyMutation',
+        'InviteFolderSettingModalPurgeMountPolicyMutation',
       ),
     );
     expect(
       await resolveMutation(
         environment,
-        'InviteFolderSettingModalUnsetMountPolicyMutation',
+        'InviteFolderSettingModalPurgeMountPolicyMutation',
       ),
-    ).toEqual({ vfolderId: VFOLDER_ID, input: { userId: USER2_ID } });
+    ).toEqual({ vfolderId: VFOLDER_ID, userId: USER2_ID });
   });
 
   it('keeps the share and tells the owner when the mount level fails to apply', async () => {
@@ -900,7 +889,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
     );
     await waitFor(() =>
       expect(operationNames(environment)).toContain(
-        'InviteFolderSettingModalSetMountPolicyMutation',
+        'InviteFolderSettingModalUpdateMountPolicyMutation',
       ),
     );
     const policyOperation = environment.mock
@@ -908,7 +897,7 @@ describe('InviteFolderSettingModal (#10295)', () => {
       .find(
         (candidate) =>
           candidate.request.node.params.name ===
-          'InviteFolderSettingModalSetMountPolicyMutation',
+          'InviteFolderSettingModalUpdateMountPolicyMutation',
       );
     await act(async () => {
       environment.mock.reject(policyOperation!, new Error('policy refused'));
@@ -951,15 +940,15 @@ describe('InviteFolderSettingModal (#10295)', () => {
     ).toEqual({ id: PENDING_USER_SHARE_ID });
     await waitFor(() =>
       expect(operationNames(environment)).toContain(
-        'InviteFolderSettingModalUnsetMountPolicyMutation',
+        'InviteFolderSettingModalPurgeMountPolicyMutation',
       ),
     );
     expect(
       await resolveMutation(
         environment,
-        'InviteFolderSettingModalUnsetMountPolicyMutation',
+        'InviteFolderSettingModalPurgeMountPolicyMutation',
       ),
-    ).toEqual({ vfolderId: VFOLDER_ID, input: { userId: USER3_ID } });
+    ).toEqual({ vfolderId: VFOLDER_ID, userId: USER3_ID });
   });
 
   it('cancels a pending e-mail invitation', async () => {
