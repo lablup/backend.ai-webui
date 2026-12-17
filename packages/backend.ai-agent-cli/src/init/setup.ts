@@ -186,8 +186,8 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
   const endpoint = normalizeEndpoint(rawEndpoint);
   let { path: configPath } = updateConfig({ endpoint }, env);
 
-  // 2. Manager version — session-less, so a manager with
-  //    lablup/backend.ai#16736 refuses it until the user logs in.
+  // 2. Manager version — session-less, so a manager that refuses it (401)
+  //    needs the user to log in first.
   let manager: SetupData['manager'];
   try {
     manager = await deps.fetchVersion(endpoint);

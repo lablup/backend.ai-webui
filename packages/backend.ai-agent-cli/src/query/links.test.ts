@@ -27,7 +27,7 @@ describe('resolveLinkId', () => {
   });
 
   it('decodes a Relay global id to the uuid the page takes', () => {
-    expect(resolveLinkId('session', globalId('ComputeSessionNode', UUID))).toBe(
+    expect(resolveLinkId('session', globalId('Session', UUID))).toBe(
       UUID,
     );
     expect(resolveLinkId('vfolder', globalId('VFolder', UUID))).toBe(UUID);
@@ -37,7 +37,7 @@ describe('resolveLinkId', () => {
     expect(resolveLinkId('session', 'row-0')).toBeUndefined();
     // Base64 that decodes to something with no uuid in it.
     expect(
-      resolveLinkId('session', globalId('ComputeSessionNode', 'not-a-uuid')),
+      resolveLinkId('session', globalId('Session', 'not-a-uuid')),
     ).toBeUndefined();
     expect(
       resolveLinkId('vfolder', Buffer.from(UUID).toString('base64')),
@@ -45,14 +45,14 @@ describe('resolveLinkId', () => {
   });
 
   it('keeps the global id for the one page that matches on it', () => {
-    const encoded = globalId('RoleNode', UUID);
+    const encoded = globalId('Role', UUID);
     expect(resolveLinkId('role', encoded)).toBe(encoded);
   });
 });
 
 describe('annotateLinks', () => {
   it('links a node carrying only a global id', () => {
-    const value = { id: globalId('ComputeSessionNode', UUID) };
+    const value = { id: globalId('Session', UUID) };
     const links = annotateLinks(value, 'session', 'node', undefined);
 
     expect(links).toEqual([
@@ -74,26 +74,15 @@ describe('annotateLinks', () => {
 });
 
 describe('LIST_RESOURCE_BY_TYPE', () => {
-  it('carries both subgraph spellings of every resource it covers', () => {
-    // The Strawberry rows the table used to be missing: `adminKeypairsV2`
-    // resolves to `KeyPairV2` and `adminImagesV2` to `ImageV2`, so without
-    // them the V2 lists got no link although their Graphene twins did.
-    expect(LIST_RESOURCE_BY_TYPE.KeyPairV2).toBe('keypair');
-    expect(LIST_RESOURCE_BY_TYPE.ImageV2).toBe('environment');
-
-    for (const [graphene, strawberry] of [
-      ['User', 'UserV2'],
-      ['KeyPair', 'KeyPairV2'],
-      ['Agent', 'AgentV2'],
-      ['ScalingGroup', 'ResourceGroup'],
-      ['Group', 'ProjectV2'],
-      ['ResourcePreset', 'ResourcePresetV2'],
-      ['Image', 'ImageV2'],
-    ] as const) {
-      expect(LIST_RESOURCE_BY_TYPE[strawberry]).toBe(
-        LIST_RESOURCE_BY_TYPE[graphene],
-      );
-    }
+  it('covers every list resource under its v2 type name', () => {
+    expect(LIST_RESOURCE_BY_TYPE).toEqual({
+      User: 'user',
+      Agent: 'agent',
+      ResourceGroup: 'resource_group',
+      Project: 'project',
+      ResourcePreset: 'resource_preset',
+      Image: 'environment',
+    });
   });
 });
 
@@ -108,14 +97,12 @@ describe('listResourceForRootField', () => {
     // of those pages are admin-only.
     for (const field of [
       'user',
-      'user_from_uuid',
-      'user_node',
-      'keypair',
+      'myUser',
       'agent',
-      'group',
+      'project',
       'image',
-      'resource_preset',
-      'scaling_group',
+      'resourcePreset',
+      'resourceGroup',
     ]) {
       expect([field, listOf(field)]).toEqual([field, undefined]);
     }
@@ -123,30 +110,20 @@ describe('listResourceForRootField', () => {
 
   it('still links every list-shaped root field the table covers', () => {
     const fields = [
-      // GraphQL list types — `[User]`, `[Agent]`, …
-      ['users', 'user'],
-      ['keypairs', 'keypair'],
-      ['agents', 'agent'],
-      ['groups', 'project'],
-      ['groups_by_name', 'project'],
-      ['scaling_groups', 'resource_group'],
-      ['resource_presets', 'resource_preset'],
-      ['images', 'environment'],
-      // Graphene `*List` containers — `items: [X]!`
-      ['user_list', 'user'],
-      ['keypair_list', 'keypair'],
-      ['agent_list', 'agent'],
-      // Relay connections — `edges { node }`
-      ['user_nodes', 'user'],
-      ['agent_nodes', 'agent'],
-      ['group_nodes', 'project'],
-      ['image_nodes', 'environment'],
-      ['adminUsersV2', 'user'],
-      ['adminKeypairsV2', 'keypair'],
-      ['adminProjectsV2', 'project'],
-      ['domainProjectsV2', 'project'],
-      ['adminResourcePresetsV2', 'resource_preset'],
-      ['adminImagesV2', 'environment'],
+      ['adminUsers', 'user'],
+      ['adminUsersConnection', 'user'],
+      ['adminProjectsConnection', 'project'],
+      ['scopedUsers', 'user'],
+      ['adminAgents', 'agent'],
+      ['scopedAgents', 'agent'],
+      ['adminProjects', 'project'],
+      ['scopedProjects', 'project'],
+      ['adminResourceGroups', 'resource_group'],
+      ['scopedResourceGroups', 'resource_group'],
+      ['adminResourcePresets', 'resource_preset'],
+      ['publicResourcePresets', 'resource_preset'],
+      ['adminImages', 'environment'],
+      ['publicImages', 'environment'],
     ] as const;
 
     expect(fields.map(([field]) => [field, listOf(field)])).toEqual(
@@ -157,39 +134,32 @@ describe('listResourceForRootField', () => {
   it('leaves the per-row link of a singular root field alone', () => {
     // The list-shape rule is `listResourceForRootField`'s alone: a detail page
     // addresses one row, which is exactly what a singular field returns.
-    expect(resourceForRootField(schema, 'Query', 'compute_session')).toBe(
+    expect(resourceForRootField(schema, 'Query', 'session')).toBe('session');
+    expect(resourceForRootField(schema, 'Query', 'vfolder')).toBe('vfolder');
+    expect(resourceForRootField(schema, 'Query', 'deployment')).toBe(
+      'deployment',
+    );
+    expect(resourceForRootField(schema, 'Query', 'mySessions')).toBe(
       'session',
     );
-    expect(resourceForRootField(schema, 'Query', 'vfolder_node')).toBe(
-      'vfolder',
-    );
-    expect(resourceForRootField(schema, 'Query', 'endpoint')).toBe('deployment');
   });
 
-  it('gives a self-scoped root field the user-scope page, or none', () => {
-    // `customized_images` is the field `/my-environment` itself runs, and its
-    // rows are `ImageNode` — the type table alone would send a regular account
-    // to the admin-only `/admin/environment`.
-    expect(listOf('customized_images')).toBe('my_environment');
-    // `myKeypairs` resolves to the same `KeyPairV2` the admin field returns,
-    // but the only keypair list lives on the admin-gated credentials tab.
-    expect(listOf('myKeypairs')).toBeUndefined();
+  it('gives a self-scoped root field no link', () => {
+    // `myProjects` resolves to the same `Project` rows the admin field
+    // returns, but the only project list lives on the admin-gated page.
+    expect(listOf('myProjects')).toBeUndefined();
     // The admin-wide twin is unaffected.
-    expect(listOf('adminKeypairsV2')).toBe('keypair');
-    expect(listOf('images')).toBe('environment');
+    expect(listOf('adminProjects')).toBe('project');
   });
 
   it('applies the self-scoped override to Query only', () => {
     expect(
-      listResourceForRootField(schema, 'Mutation', 'customized_images'),
+      listResourceForRootField(schema, 'Mutation', 'myProjects'),
     ).toBeUndefined();
   });
 
   it('names every self-scoped override for the reader', () => {
-    expect(SELF_SCOPED_LIST_BY_ROOT_FIELD).toEqual({
-      myKeypairs: null,
-      customized_images: 'my_environment',
-    });
+    expect(SELF_SCOPED_LIST_BY_ROOT_FIELD).toEqual({ myProjects: null });
   });
 });
 
@@ -217,7 +187,7 @@ describe('link access marker', () => {
   });
 
   it('marks a per-row link on an admin-gated detail page too', () => {
-    const encoded = globalId('RoleNode', UUID);
+    const encoded = globalId('Role', UUID);
     const [roleLink] = annotateLinks({ id: encoded }, 'role', 'node', undefined);
     expect(roleLink.resource).toBe('role');
     expect(roleLink.webui_path.startsWith('/admin/rbac?roleDetail=')).toBe(true);
@@ -240,47 +210,44 @@ describe('annotateResult with root-field aliases', () => {
   ) => annotateResult(schema, 'Query', result, undefined, fieldNameByResponseKey);
 
   it('resolves the schema field, not the alias, for a list link', () => {
-    // `customized_images` is a self-scoped root field; as an ALIAS of `images`
-    // it must not drag `/my-environment` onto the admin image list.
     expect(
-      annotate({ customized_images: [{ id: 'i-1' }] }, {
-        customized_images: 'images',
-      }),
+      annotate({ mine: { items: [{ id: 'p-1' }] } }, { mine: 'adminProjects' }),
     ).toEqual([
       {
-        path: 'customized_images',
-        resource: 'environment',
-        webui_path: '/admin/environment',
-        requires: 'admin',
+        path: 'mine',
+        resource: 'project',
+        webui_path: '/admin/project',
+        requires: 'superadmin',
       },
     ]);
   });
 
   it('does not let an alias trip the null self-scoped override', () => {
-    // `myKeypairs` maps to `null` — "emit no link". Aliasing the admin-wide
+    // `myProjects` maps to `null` — "emit no link". Aliasing the admin-wide
     // field to that name used to suppress its link entirely.
     expect(
-      annotate({ myKeypairs: { edges: [{ node: { id: 'k-1' } }] } }, {
-        myKeypairs: 'adminKeypairsV2',
-      }),
+      annotate(
+        { myProjects: { items: [{ id: 'p-1' }] } },
+        { myProjects: 'adminProjects' },
+      ),
     ).toEqual([
       {
-        path: 'myKeypairs',
-        resource: 'keypair',
-        webui_path: '/admin/users?tab=credentials',
-        requires: 'admin',
+        path: 'myProjects',
+        resource: 'project',
+        webui_path: '/admin/project',
+        requires: 'superadmin',
       },
     ]);
   });
 
   it('keeps the response key in the path of a per-row link', () => {
     const links = annotate(
-      { sessions: { edges: [{ node: { row_id: UUID } }] } },
-      { sessions: 'compute_session_nodes' },
+      { sessions: { items: [{ entityId: UUID }] } },
+      { sessions: 'mySessions' },
     );
     expect(links).toEqual([
       {
-        path: 'sessions.edges[0].node',
+        path: 'sessions.items[0]',
         resource: 'session',
         id: UUID,
         webui_path: `/session?sessionDetail=${UUID}`,
@@ -289,17 +256,11 @@ describe('annotateResult with root-field aliases', () => {
   });
 
   it('treats a missing map as identity, unchanged from before', () => {
-    const result = { compute_session_nodes: { edges: [{ node: { row_id: UUID } }] } };
+    const result = { mySessions: { items: [{ entityId: UUID }] } };
     expect(annotate(result)).toEqual(
-      annotate(result, { compute_session_nodes: 'compute_session_nodes' }),
+      annotate(result, { mySessions: 'mySessions' }),
     );
-    expect(annotate({ customized_images: [{ id: 'i-1' }] })).toEqual([
-      {
-        path: 'customized_images',
-        resource: 'my_environment',
-        webui_path: '/my-environment',
-      },
-    ]);
+    expect(annotate({ myProjects: { items: [{ id: 'p-1' }] } })).toEqual([]);
   });
 
   it.each(['constructor', 'toString', '__proto__'] as const)(
@@ -310,17 +271,19 @@ describe('annotateResult with root-field aliases', () => {
       // name is ever recorded. `parseDocument` is the code that actually
       // builds this map in production; go through it rather than hand-rolling
       // one, so the assertion below is on the real fix.
-      const { operations } = parseDocument(`query { ${alias}: images { id } }`);
+      const { operations } = parseDocument(
+        `query { ${alias}: adminProjects { items { id } } }`,
+      );
       const map = operations[0].rootFieldByResponseKey;
-      expect(map[alias]).toBe('images');
+      expect(map[alias]).toBe('adminProjects');
       expect(Object.getPrototypeOf(map)).toBeNull();
 
-      expect(annotate({ [alias]: [{ id: 'i-1' }] }, map)).toEqual([
+      expect(annotate({ [alias]: { items: [{ id: 'p-1' }] } }, map)).toEqual([
         {
           path: alias,
-          resource: 'environment',
-          webui_path: '/admin/environment',
-          requires: 'admin',
+          resource: 'project',
+          webui_path: '/admin/project',
+          requires: 'superadmin',
         },
       ]);
     },

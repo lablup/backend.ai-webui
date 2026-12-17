@@ -11,17 +11,17 @@ const SESSION_ID = 'abcdefghijklmnopqrstuvwxyz012345';
 
 const DEAD_SESSION_BODY = {
   errors: [{ message: 'error_code "user_auth_unauthorized"' }],
-  data: { user: null },
+  data: { myUser: null },
 };
 
 const LIVE_USER_BODY = {
   data: {
-    user: {
+    myUser: {
       email: 'admin@lablup.com',
-      role: 'superadmin',
-      domain_name: 'default',
-      full_name: 'Admin Lablu',
-      status: 'active',
+      role: 'SUPERADMIN',
+      domain: { name: 'default' },
+      fullName: 'Admin Lablu',
+      state: 'READY',
     },
   },
 };
@@ -69,7 +69,7 @@ describe('whoami', () => {
     );
     const text = out.join('');
     expect(text).toContain('admin@lablup.com');
-    expect(text).toContain('superadmin');
+    expect(text).toContain('SUPERADMIN');
     expect(text).toContain(ENDPOINT);
     expect(text).toContain('abcd…2345');
     expect(text).not.toContain(SESSION_ID);

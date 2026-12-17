@@ -19,31 +19,21 @@ export type LinkedResource = Extract<
  *
  * Deliberately **small and hand-maintained**: only types whose page takes a
  * per-row URL param are here, so an unrecognised type produces no link rather
- * than a guessed one. Both the Graphene (`*Node`, `Item`) and the Strawberry
- * (`V2`) spellings are listed because the two subgraphs name the same resource
- * differently. Add a row when a page gains an addressable row.
+ * than a guessed one. Add a row when a page gains an addressable row.
  */
 export const RESOURCE_BY_TYPE: Readonly<Record<string, LinkedResource>> = {
   // session — /session?sessionDetail=<id>
-  ComputeSessionNode: 'session',
-  ComputeSession: 'session',
-  SessionV2: 'session',
+  Session: 'session',
   // vfolder — /data?folder=<id>
-  VirtualFolderNode: 'vfolder',
-  VirtualFolder: 'vfolder',
   VFolder: 'vfolder',
   // deployment — /deployments/<id>
-  Endpoint: 'deployment',
-  EndpointNode: 'deployment',
+  Deployment: 'deployment',
   // model card — /model-store?modelCard=<id>
   ModelCard: 'model_card',
-  ModelCardV2: 'model_card',
   // role — /admin/rbac?roleDetail=<id>
   Role: 'role',
-  RoleNode: 'role',
   // artifact — /admin/reservoir/<id>
   Artifact: 'artifact',
-  ArtifactNode: 'artifact',
 };
 
 /**
@@ -54,63 +44,42 @@ export const RESOURCE_BY_TYPE: Readonly<Record<string, LinkedResource>> = {
 export const LIST_RESOURCE_BY_TYPE: Readonly<Record<string, ListResource>> = {
   // users — /admin/users?tab=users
   User: 'user',
-  UserNode: 'user',
-  UserV2: 'user',
-  // keypairs — /admin/users?tab=credentials
-  KeyPair: 'keypair',
-  KeyPairV2: 'keypair',
   // agents — /admin/agent?tab=agents
   Agent: 'agent',
-  AgentNode: 'agent',
-  AgentV2: 'agent',
   // resource groups — /admin/agent?tab=resourceGroup
-  ScalingGroup: 'resource_group',
   ResourceGroup: 'resource_group',
-  // projects (called groups on the Graphene subgraph) — /admin/project
-  Group: 'project',
-  GroupNode: 'project',
-  ProjectV2: 'project',
+  // projects — /admin/project
+  Project: 'project',
   // resource presets — /admin/environment?tab=preset
   ResourcePreset: 'resource_preset',
-  ResourcePresetV2: 'resource_preset',
   // images — /admin/environment, whose default tab is the image list
   Image: 'environment',
-  ImageNode: 'environment',
-  ImageV2: 'environment',
 };
 
 /**
  * Root fields the manager scopes to the **calling account**, overriding what
  * `LIST_RESOURCE_BY_TYPE` would say from the row type alone. The row type is
- * shared with the admin-wide field (`myKeypairs` and `adminKeypairsV2` both
- * resolve to `KeyPairV2`), so the distinction only exists at the field.
+ * shared with the admin-wide field, so the distinction only exists at the
+ * field.
  *
  * `null` means "emit no link": the rows are the caller's own, but no page in
  * the app lists them for a non-admin, and a wrong link is worse than none.
  *
- * - `myKeypairs` -> null. The only keypair list is the credentials tab of
- *   `/admin/users`, which the `/admin/*` subtree gates on domain admin.
- *   `/my-environment` is NOT it: that page renders `CustomizedImageList`
- *   only — images, no keypairs (`MyEnvironmentPage.tsx`).
- * - `customized_images` -> `/my-environment`, which is exactly the page that
- *   runs this field (`CustomizedImageList.tsx`). Its rows are `ImageNode`, so
- *   the type table would otherwise send a regular account to the admin-only
- *   `/admin/environment`.
+ * - `myProjects` -> null. The only project list is `/admin/project`, which the
+ *   `/admin/*` subtree gates on domain admin.
  */
 export const SELF_SCOPED_LIST_BY_ROOT_FIELD: Readonly<
   Record<string, ListResource | null>
 > = {
-  myKeypairs: null,
-  customized_images: 'my_environment',
+  myProjects: null,
 };
 
 /**
- * Id fields checked on a node, in **preference** order. `row_id` first: most
- * WebUI pages take the raw UUID, not the base64 Relay global id that `id`
- * carries. (The truncator protects the same names — see `UNCUTTABLE_KEYS` —
+ * Id fields checked on a node, in **preference** order. `entityId` first: most
+ * WebUI pages take the raw UUID, not the global id that `id` carries. (The truncator protects the same names — see `UNCUTTABLE_KEYS` —
  * but that list is about what may be cut, not which id wins.)
  */
-export const ID_FIELDS = ['row_id', 'endpoint_id', 'id'] as const;
+export const ID_FIELDS = ['entityId', 'fieldId', 'id'] as const;
 
 /**
  * The id form each detail page's URL param takes. A `uuid` page reads the raw
@@ -128,7 +97,7 @@ export const ID_FORM: Readonly<Record<LinkedResource, 'uuid' | 'global'>> = {
 
 /** Annotated on a node whose id cannot produce a link the page would open. */
 export const NO_LINK_HINT =
-  'no WebUI link: this id is neither a uuid nor a Relay global id — select row_id';
+  'no WebUI link: this id is neither a uuid nor a Relay global id — select entityId';
 
 const UUID =
   /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/i;
@@ -186,8 +155,8 @@ const isListType = (printed: string): boolean => printed.includes('[');
 /**
  * A row type a root field resolves to, plus whether the way there ran through
  * a list. That is what separates a root field returning MANY rows from one
- * returning a single object of the same type — `Query.user_nodes` and
- * `Query.user` both resolve to `User`.
+ * returning a single object of the same type — `Query.adminUsers` and
+ * `Query.myUser` both resolve to `User`.
  */
 interface RowTypeCandidate {
   typeName: string;
@@ -269,7 +238,7 @@ export function resourceForRootField(
  * The list page a root field's rows live on, when they have no detail page.
  *
  * List-shaped root fields only. A list-page link answers "where do these rows
- * live", which a singular field (`Query.user: User`) never asked; and several
+ * live", which a singular field (`Query.myUser: User`) never asked; and several
  * of these pages are admin-only, so a regular account running a query it is
  * allowed to run would get a link it cannot open.
  */
@@ -429,8 +398,8 @@ const isEmptyRootField = (value: unknown): boolean => {
  * A result object is keyed by **response key**, which is the alias when the
  * document gave one — so `fieldNameByResponseKey` (from `parseDocument`) is
  * what turns a key back into the schema field every lookup here needs. Without
- * it `customized_images: images` would be read as the self-scoped field it is
- * aliased to, and `sessions: compute_session_nodes` would resolve nothing.
+ * it `myProjects: adminProjects` would be read as the self-scoped field it is
+ * aliased to, and `sessions: mySessions` would resolve nothing.
  * The map is optional and falls back to identity, which is exactly the
  * behaviour of a document that uses no aliases.
  *

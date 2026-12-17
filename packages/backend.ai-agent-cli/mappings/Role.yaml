@@ -11,22 +11,18 @@ fields:
   description:
     meaning: The free-text note explaining what the role is for.
     docs: rbac_management#create-a-role
-  status:
-    label: Status
-    meaning: Whether the role still grants anything, and whether it can be assigned.
+  state:
+    label: State
+    meaning: Whether the role still exists; a soft deleted role grants nothing.
     docs: rbac_management#view-role-details
     values:
-      ACTIVE:
-        label: Active
+      READY:
+        label: Ready
         meaning: The role grants its permissions and can be assigned to users.
         variant: success
-      INACTIVE:
-        label: Inactive
-        meaning: The role is kept but grants nothing until it is activated again.
-        variant: warning
       DELETED:
         label: Deleted
-        meaning: The role was removed; existing assignments no longer grant anything.
+        meaning: The role was soft deleted; existing assignments no longer grant anything.
         variant: error
   source:
     label: Source

@@ -179,14 +179,14 @@ An unknown id exits 5 (`not_found`) with up to five close ids.
 A schema hit that the WebUI renders carries the i18n label it is shown under:
 
 ```
-id:       schema:ComputeSessionNode.status
+id:       schema:Role.name
 domain:   schema
 score:    80
-title:    ComputeSessionNode.status
+title:    Role.name
 url:      https://github.com/lablup/backend.ai-webui/blob/main/data/schema.graphql#L3310
-UI label: Status (session.Status, en)
+UI label: Role Name (rbac.RoleName, en)
 reason:   name-tokens
-command:  bai-agent schema show ComputeSessionNode.status
+command:  bai-agent schema show Role.name
 ```
 
 ### Domains
@@ -205,7 +205,7 @@ query with the canonical English term. There is no morphological handling.
 
 ```
 normalised: "환경 변수" -> Environment Variables (i18n ko adminDeploymentPreset.EnvironmentVariables)
-normalised: "Resource Group" -> Resource Group (i18n en session.ResourceGroup -> ComputeSessionNode.scaling_group)
+normalised: "Role Name" -> Role Name (i18n en rbac.RoleName -> Role.name)
 ```
 
 Non-English i18n stores are consulted only for a query carrying non-ASCII
@@ -234,23 +234,22 @@ The schema domain runs the same table against identifiers instead of prose:
 | 40–75 | `name-tokens` | every query token is in the entry's name tokens; scaled by how much of the name the query accounts for |
 | 10–35 | `desc-tokens` | the SDL description carries the query's tokens                                                         |
 
-Names are compared **spelling-independently**: `scaling_group`, `scalingGroup`
-and `ScalingGroup` are one key, so `--domain schema` answers the same for all
+Names are compared **spelling-independently**: `resource_group`, `resourceGroup`
+and `ResourceGroup` are one key, so `--domain schema` answers the same for all
 three. A field's name tokens are its declaring type's plus its own, which is why
-`ComputeSessionNode status` is an exact match, and its _own_ tokens are what the
+`Session state` is an exact match, and its _own_ tokens are what the
 phrase band sees.
 
 **Long identifiers match on their tail.** An identifier of four or more tokens
 only takes part in name-token matching through its last two:
-`admin_keypair_resource_policies_v2` answers to "resource policies", not to
+`admin_resource_group_storage_volumes` answers to "storage volumes", not to
 "admin". A trailing API-version token (`v2`) does not count towards the length
-and rides along, so `KeypairResourcePolicyV2` still matches
-"resource policy keypair" in full.
+and rides along.
 
 **A field the WebUI renders reaches the phrase band.** When a name-token match
 covers at least one of the field's own tokens _and_ the field carries a UI
-label, its score is lifted to 80: `ComputeSessionNode.status` is what
-"session status" means, even though `ComputeSession.status` is the shorter name.
+label, its score is lifted to 80: `Role.name` is what "role name"
+means, even though `RoleUser` is the shorter name.
 
 Ties break on body coverage, then title length, then heading depth, then id, so
 the order is stable; within one domain a UI-linked schema hit wins first. A
@@ -297,31 +296,31 @@ Types, fields, arguments, enum values, descriptions, `@deprecated` and the
 `@join__type` subgraphs are kept; `join__*` / `link__*` plumbing is dropped.
 
 ```bash
-bai-agent schema show ComputeSessionNode.status
-bai-agent schema show Query.adminKeypairResourcePoliciesV2
-bai-agent schema show SessionV2Status.RUNNING
+bai-agent schema show Role.name
+bai-agent schema show Query.adminAgents
+bai-agent schema show SessionState.RUNNING
 ```
 
 ```
-id:           ComputeSessionNode.status
+id:           Role.name
 entryKind:    field
 graphqlKind:  object
-declaredIn:   ComputeSessionNode
-type:         String
-addedIn:      24.09.0
+declaredIn:   Role
+type:         String!
+addedIn:      27.01.0
 markerSource: type
-UI label:     Status (session.Status, en)
+UI label:     Role Name (rbac.RoleName, en)
 path:         data/schema.graphql:3310
 url:          https://github.com/lablup/backend.ai-webui/blob/main/data/schema.graphql#L3310
 ```
 
 A name resolves exactly, then case-insensitively, then spelling-independently
-(`computesessionnode.STATUS` works). An unknown name exits 5 (`not_found`) with
+(`role.NAME` works). An unknown name exits 5 (`not_found`) with
 up to five close names — from the type's own members when the type resolved.
 
 ### Version markers
 
-Strawberry writes `Added in 25.6.0. …` / `Deprecated since 24.09.0. …` into
+The schema writes `Added in 27.01.0. …` / `Deprecated since 24.09.0. …` into
 descriptions. Those are parsed out into `addedIn` / `deprecatedSince` /
 `deprecatedNote`. A member with no marker of its own **inherits its type's**, and
 `markerSource` says which happened: `own`, `type` or `none`. `bai-agent doctor`
@@ -331,7 +330,7 @@ carry their own).
 ### Connection fields
 
 A field that takes pagination arguments prints the modes it actually offers and
-the one rule that matters, because the Strawberry V2 connections reject mixed
+the one rule that matters, because the list fields reject mixed
 arguments at runtime:
 
 ```
@@ -425,15 +424,16 @@ Each command narrows the comparison to what it touched: `schema show` and
 field its document names — including the fields inside a `--var` value, since a
 filter input usually carries no marker of its own while its fields do. `query`
 runs the gate **before** the request, so `--strict` refuses a document the
-manager cannot answer instead of sending it.
+manager cannot answer instead of sending it. The v2 manager documents no
+version endpoint yet, so today the check does not run against it: `--strict`
+prints a warning that the alignment was not checked and lets the command go on.
 
-The manager version is read from `GET <endpoint>/func/`, which answers
-`{ version, manager }` — the same call the WebUI client makes
-(`packages/backend.ai-client/src/client.ts`, `get_manager_version` →
-`getServerVersion` → `GET /`, rewritten to `/func/` in SESSION mode).
-`/server/version` is the fallback. A manager with lablup/backend.ai#16736
-answers only a signed-in session, so `init` and `doctor` without one report
-that the version needs `login`. The answer is cached per
+The manager version is read from `GET <endpoint>/api/v2/version`, which should
+answer `{ version, manager }` (the v2 manager documents no version endpoint
+yet, so a manager that does not answer reports no version and the gate stays
+silent). A manager that answers only a signed-in session makes `init` and
+`doctor` report that the version needs `login`. Every request goes out unsigned
+with the session cookie (`POST <endpoint>/api/admin/gql` for GraphQL, ADR 0055). The answer is cached per
 process, so a run asks once. Introspection is attempted **opportunistically**
 (`{ __schema { queryType { name } } }`, once) purely to confirm the GraphQL
 endpoint answers; a manager with introspection disabled reports nothing and the
@@ -462,7 +462,7 @@ import { checkVersionAlignment } from 'backend.ai-agent-cli';
 const alignment: VersionAlignment = checkVersionAlignment(
   schemaCtx,          // { schema: SchemaIndex } — schemaContext(repo) satisfies it
   managerVersion,     // e.g. '26.8.0rc1'
-  selectedFields?,    // ['ComputeSessionNode.status', …]; omit for the whole schema
+  selectedFields?,    // ['Session.state', …]; omit for the whole schema
 );
 ```
 
@@ -487,7 +487,7 @@ it with `renderAlignment(alignment)` so text and JSON stay one surface. All four
 
 ## The i18n reverse index
 
-The schema says `ComputeSessionNode.status`; the UI says "Status". The reverse
+The schema says `Role.name`; the UI says "Role Name". The reverse
 index connects the two by scanning `react/src/**/*.tsx` once per process:
 
 1. every `` graphql`…` `` tag in a file is read for `fragment … on <Type>`, so a
@@ -597,14 +597,14 @@ blindly: it is validated against **this checkout's** SDL first, so a document
 written from a stale mental model fails locally instead of burning a round trip.
 
 ```bash
-bai-agent query 'query { compute_session_nodes(first: 3) { edges { node { id row_id name status } } } }'
-bai-agent query --file ./sessions.graphql --var first=10
-cat sessions.graphql | bai-agent query --var first=10 --json
+bai-agent query 'query { mySessions(limit: 3, offset: 0) { items { id entityId name state } } }'
+bai-agent query --file ./sessions.graphql --var limit=10
+cat sessions.graphql | bai-agent query --var limit=10 --json
 ```
 
 The document comes from the positional argument, `--file <path>`, or stdin — in
 that order, and passing both an argument and `--file` is a usage error.
-`--var k=v` is repeatable; each value is JSON when it parses (`--var first=10`,
+`--var k=v` is repeatable; each value is JSON when it parses (`--var limit=10`,
 `--var ids=["a","b"]`) and a plain string otherwise.
 
 ### Pre-validation
@@ -612,9 +612,9 @@ that order, and passing both an argument and `--file` is a usage error.
 `data/schema.graphql` is built with `buildASTSchema(..., { assumeValidSDL: true })`
 — it is a composed federation supergraph, so its `@join__*` / `@link` plumbing
 would fail a strict SDL check, and the directives are declared in the document
-itself so nothing has to be stripped. `data/client-directives.graphql` is
-concatenated in, so a document carrying `@since` / `@skipOnClient` (which the
-WebUI client strips before sending) still validates.
+itself so nothing has to be stripped. The schema's `@oneOf` input fields carry
+`= null` defaults, a backend.ai defect that `validateSchema` rejects; that one
+error is skipped and every other schema error is still reported.
 
 A document the schema rejects exits **1** with code `schema_mismatch`, every
 validator message under `suggestions`, and a hint naming the nearest type:
@@ -622,9 +622,9 @@ validator message under `suggestions`, and a hint naming the nearest type:
 ```
 error: The document does not match the checkout's schema (1 problem(s)).
 code:  schema_mismatch
-- Cannot query field "nope_field" on type "ComputeSessionNode".
-- bai-agent cookbook compute_session_nodes
-hint:  bai-agent schema show ComputeSessionNode
+- Cannot query field "nope_field" on type "Session".
+- bai-agent cookbook mySessions
+hint:  bai-agent schema show Session
 ```
 
 The last suggestion is the [cookbook](#cookbook) entry for the root field the
@@ -634,13 +634,13 @@ one, and the cookbook has a working version. It falls back to
 
 A message that names only built-in scalars — a variable's nullability, say —
 falls back to the operation's root field (`bai-agent schema show
-Query.compute_session_list`), and to `bai-agent schema sync` only when even that
+Query.mySessions`), and to `bai-agent schema sync` only when even that
 is unavailable — see [`schema sync`](#schema-sync).
 
 Pagination arguments are **not** special-cased here — the one-mode rule
 (`first`/`after` XOR `last`/`before` XOR `limit`/`offset`, see
 `.claude/rules/graphql-pagination.md`) is enforced by the manager at runtime,
-and mixing modes on a `*V2` connection fails there, not in validation.
+and mixing modes on a list field fails there, not in validation.
 
 ### Mutations
 
@@ -650,7 +650,7 @@ with code `mutation_refused` **before any network call**, hinting the WebUI page
 where a human can do it instead:
 
 ```
-error: Mutation "createVfolderV2" needs --allow-mutation.
+error: Mutation "createVFolder" needs --allow-mutation.
 code:  mutation_refused
 hint:  /data
 ```
@@ -658,11 +658,10 @@ hint:  /data
 The seed list is deliberately tiny, and destructive fields (`delete*`, `purge*`,
 `terminate*`, `revoke*`) are never on it:
 
-| Mutation                 | Page                 |
-| ------------------------ | -------------------- |
-| `createVfolderV2`        | `/data`              |
-| `createVFolderInProject` | `/data`              |
-| `create_resource_preset` | `/admin/environment` |
+| Mutation               | Page                 |
+| ---------------------- | -------------------- |
+| `createVFolder`        | `/data`              |
+| `createResourcePreset` | `/admin/environment` |
 
 **There is no compute-session creation mutation in the schema** — Backend.AI
 creates sessions over REST (`POST /session`), not GraphQL — so the "create a
@@ -676,7 +675,7 @@ trimmed towards it **deepest-first**: innermost arrays and strings are halved
 before the shape around them is, so the envelope keeps its structure. Every cut
 path is listed in `data.truncated`.
 
-The trim is best-effort. `id` / `row_id` / `endpoint_id` and the `webui_path` /
+The trim is best-effort. `id` / `entityId` / `fieldId` and the `webui_path` /
 `webui_url` derived from them are **never removed** (half an id is a wrong id,
 and a halved link opens nothing), numeric and boolean leaves are left alone,
 and the pass loop stops after 32 rounds. A result made mostly of protected
@@ -696,25 +695,25 @@ session's `webui` field; with neither, only `webui_path` is emitted.
 
 The type tables (`src/query/links.ts`) are small and hand-maintained on purpose
 — an unrecognised type produces no link rather than a guessed one. One container
-level is unwrapped: a Relay `*Connection` (`edges { node }`), a Graphene `*List`
-(`items`), or a single-field Strawberry `*Payload`.
+level is unwrapped: a `*Page` (`items`), a Relay `*Connection` (`edges { node }`),
+or a single-field `*Payload`.
 
-| Return type                                         | Resource   | Page                          | `requires`   |
-| --------------------------------------------------- | ---------- | ----------------------------- | ------------ |
-| `ComputeSessionNode`, `ComputeSession`, `SessionV2` | session    | `/session?sessionDetail=<id>` | —            |
-| `VirtualFolderNode`, `VirtualFolder`, `VFolder`     | vfolder    | `/data?folder=<id>`           | —            |
-| `Endpoint`, `EndpointNode`                          | deployment | `/deployments/<id>`           | —            |
-| `ModelCard`, `ModelCardV2`                          | model_card | `/model-store?modelCard=<id>` | —            |
-| `Role`, `RoleNode`                                  | role       | `/admin/rbac?roleDetail=<id>` | `superadmin` |
-| `Artifact`, `ArtifactNode`                          | artifact   | `/admin/reservoir/<id>`       | `admin`      |
+| Return type  | Resource   | Page                          | `requires`   |
+| ------------ | ---------- | ----------------------------- | ------------ |
+| `Session`    | session    | `/session?sessionDetail=<id>` | —            |
+| `VFolder`    | vfolder    | `/data?folder=<id>`           | —            |
+| `Deployment` | deployment | `/deployments/<id>`           | —            |
+| `ModelCard`  | model_card | `/model-store?modelCard=<id>` | —            |
+| `Role`       | role       | `/admin/rbac?roleDetail=<id>` | `superadmin` |
+| `Artifact`   | artifact   | `/admin/reservoir/<id>`       | `admin`      |
 
-The id is the first of `row_id`, `endpoint_id`, `id` that carries a non-empty
+The id is the first of `entityId`, `fieldId`, `id` that carries a non-empty
 string, **resolved to the form the page reads**: these pages take the raw uuid,
-so a base64 Relay global id (`<TypeName>:<uuid>` — all a Strawberry type like
-`VFolder` or `SessionV2` exposes) is decoded to the uuid first. `/admin/rbac` is
+so a base64 global id (`<TypeName>:<uuid>`, which is what `id` carries) is
+decoded to the uuid first. `/admin/rbac` is
 the exception: it matches `roleDetail` against the node's global `id`, so a role
 link keeps it. An id that is neither a uuid nor a decodable global id produces
-**no** link — the node carries `webui_link_hint` ("select row_id") instead of a
+**no** link — the node carries `webui_link_hint` ("select entityId") instead of a
 path that opens nothing.
 
 #### List-only resources
@@ -725,31 +724,28 @@ gets **one** entry in `data.links` per root field, pointing at the list page,
 with no `id` and no annotation on the rows themselves.
 
 List-shaped is read off the SDL, not off the response: the root field's type is
-a GraphQL list (`[User]`), a Relay connection (`edges`), or a Graphene list
+a GraphQL list (`[User]`), a Relay connection (`edges`), or a page
 container (`items`). A singular root field returning a bare object of the same
-type — `user`, `keypair`, `image`, `group`, `resource_preset` — gets **no**
+type — `user`, `myUser`, `image`, `project`, `resourcePreset` — gets **no**
 link: a list page is not where one row lives, and most of these pages are
 admin-only, so a non-admin would get a link they cannot open. An empty
 list-shaped root field gets no link either — null, `[]`, a connection whose
-`edges` is empty, or a Graphene list whose `items` is empty.
+`edges` is empty, or a page whose `items` is empty.
 
-| Return type                          | Resource        | Page                             | `requires`   |
-| ------------------------------------ | --------------- | -------------------------------- | ------------ |
-| `User`, `UserNode`, `UserV2`         | user            | `/admin/users?tab=users`         | `admin`      |
-| `KeyPair`, `KeyPairV2`               | keypair         | `/admin/users?tab=credentials`   | `admin`      |
-| `Agent`, `AgentNode`, `AgentV2`      | agent           | `/admin/agent?tab=agents`        | `superadmin` |
-| `ScalingGroup`, `ResourceGroup`      | resource_group  | `/admin/agent?tab=resourceGroup` | `superadmin` |
-| `Group`, `GroupNode`, `ProjectV2`    | project         | `/admin/project`                 | `superadmin` |
-| `ResourcePreset`, `ResourcePresetV2` | resource_preset | `/admin/environment?tab=preset`  | `admin`      |
-| `Image`, `ImageNode`, `ImageV2`      | environment     | `/admin/environment`             | `admin`      |
+| Return type      | Resource        | Page                             | `requires`   |
+| ---------------- | --------------- | -------------------------------- | ------------ |
+| `User`           | user            | `/admin/users?tab=users`         | `admin`      |
+| `Agent`          | agent           | `/admin/agent?tab=agents`        | `superadmin` |
+| `ResourceGroup`  | resource_group  | `/admin/agent?tab=resourceGroup` | `superadmin` |
+| `Project`        | project         | `/admin/project`                 | `superadmin` |
+| `ResourcePreset` | resource_preset | `/admin/environment?tab=preset`  | `admin`      |
+| `Image`          | environment     | `/admin/environment`             | `admin`      |
 
-So `user_nodes`, `user_list`, `adminUsersV2` and friends all land on the users
-list; `resource_presets` and `adminResourcePresetsV2` on the environment page's
-preset tab; `scaling_groups` and `adminResourceGroups` on the resources page's
-resource-group tab; `groups`, `group_nodes`, `adminProjectsV2` and
-`domainProjectsV2` on the projects page; `keypair_list` and `adminKeypairsV2`
-on the credentials tab; `images`, `image_nodes` and `adminImagesV2` on the
-environment page.
+So `adminUsers` and `scopedUsers` land on the users list; `adminResourcePresets`
+and `publicResourcePresets` on the environment page's preset tab;
+`adminResourceGroups` and `scopedResourceGroups` on the resources page's
+resource-group tab; `adminProjects` and `scopedProjects` on the projects page;
+`adminImages`, `scopedImages` and `publicImages` on the environment page.
 
 #### Every link says what the page will demand
 
@@ -764,8 +760,8 @@ applies to per-row links too: a `role` row points at `/admin/rbac`, so it
 carries `requires: "superadmin"`.
 
 This matters because permission to run a query is not permission to open the
-page: an ordinary account may legitimately list its own keypairs while the only
-keypair _page_ is admin-only. The one-line stderr notice carries it too:
+page: an ordinary account may legitimately list its own projects while the only
+project _page_ is admin-only. The one-line stderr notice carries it too:
 
 ```
 links: 1 — resource_preset (admin) https://webui.example.com/admin/environment?tab=preset
@@ -777,20 +773,18 @@ unchanged, so a consumer that ignores it behaves exactly as it did.
 #### Caller-scoped root fields
 
 A handful of root fields are scoped to the calling account, and their row type
-is the same one the admin-wide field returns (`myKeypairs` and
-`adminKeypairsV2` both resolve to `KeyPairV2`), so the distinction only exists
-at the field. `SELF_SCOPED_LIST_BY_ROOT_FIELD` in `src/query/links.ts` overrides
-the type table for those:
+is the same one the admin-wide field returns (`myProjects` and `adminProjects`
+both resolve to `Project`), so the distinction only exists at the field.
+`SELF_SCOPED_LIST_BY_ROOT_FIELD` in `src/query/links.ts` overrides the type
+table for those:
 
-| Root field          | Link                                                   |
-| ------------------- | ------------------------------------------------------ |
-| `customized_images` | `/my-environment` — the page that runs this very field |
-| `myKeypairs`        | **none** — see below                                   |
+| Root field   | Link                 |
+| ------------ | -------------------- |
+| `myProjects` | **none** — see below |
 
-`myKeypairs` gets no link at all. `/my-environment` is not a keypair page: it
-renders `CustomizedImageList` only (images). The single keypair list in the app
-is the credentials tab of `/admin/users`, which the `/admin/*` subtree gates on
-domain admin, and a link a caller cannot open is worse than no link.
+`myProjects` gets no link at all. The single project list in the app is
+`/admin/project`, which the `/admin/*` subtree gates on domain admin, and a link
+a caller cannot open is worse than no link.
 
 ### Path rules are restated, not imported
 
@@ -811,7 +805,7 @@ so it works from a checkout and from the npm install alike.
 ```bash
 bai-agent cookbook --list          # number, title and root field(s) per entry
 bai-agent cookbook 3               # one entry: heading, prose, GraphQL document
-bai-agent cookbook vfolder_nodes   # the entry whose document uses that root field
+bai-agent cookbook myVFolders   # the entry whose document uses that root field
 ```
 
 An argument that is all digits selects by entry number; anything else is matched
@@ -825,9 +819,9 @@ exits **5** `not_found` with the whole list under `suggestions`. `--json` return
 user** — and, for every piece of the answer, where that meaning came from:
 
 ```bash
-bai-agent explain ComputeSessionNode                  # a type
-bai-agent explain ComputeSessionNode.status           # a field
-bai-agent explain ComputeSessionNode.status=RUNNING   # one of its values
+bai-agent explain Agent                  # a type
+bai-agent explain Agent.status           # a field
+bai-agent explain Agent.status=ALIVE     # one of its values
 ```
 
 ```
@@ -835,14 +829,14 @@ label
 
 derived:  auto
 label:    Status
-key:      session.Status
+key:      agent.Status
 lang:     en
 
 meaning
 
 derived:  curated
-text:     The containers are up and accepting work; apps and the terminal can be opened.
-via:      ComputeSessionNode.status=RUNNING
+text:     The agent is reporting in and can be scheduled onto.
+via:      Agent.status=ALIVE
 ```
 
 Five pieces, each tagged `derived: auto | heuristic | curated | MISSING`:
@@ -871,17 +865,17 @@ The curated tier lives in `mappings/<Type>.yaml`, one file per type, validated
 against `mappings/schema.json` (JSON Schema draft-07) by `ajv`:
 
 ```yaml
-type: ComputeSessionNode
-concept: compute-session # a concept id in terminology.json
-docs: sessions_all#session-detail-panel
+type: Agent
+concept: agent # a concept id in terminology.json
+docs: admin_menu#manage-agent-nodes
 fields:
   status:
-    meaning: Lifecycle state of the session as the manager scheduled and ran it.
-    docs: sessions_all#session-detail-panel
+    meaning: Whether the manager can still reach the agent.
+    docs: admin_menu#manage-agent-nodes
     values:
-      RUNNING:
-        label: Running
-        meaning: The containers are up and accepting work.
+      ALIVE:
+        label: Alive
+        meaning: The agent is reporting in and can be scheduled onto.
         variant: success
 ```
 
@@ -932,7 +926,7 @@ Cloning https://github.com/lablup/backend.ai-webui.git (v26.8.1, data paths only
 1. **Endpoint** — asked for (the recorded one is the default); `--endpoint`
    skips the question. Saved to `config.json` even when nothing else runs,
    so `login`, `whoami` and `doctor` find it later.
-2. **Manager version** — `GET <endpoint>/func/`, which needs no session.
+2. **Manager version** — `GET <endpoint>/api/v2/version`, read without a session when the manager allows it.
 3. **Ref** — the highest WebUI tag sharing the manager's `major.minor`
    (`26.8.1` → `v26.8.1`, `26.9.0rc1` → `v26.9.0-rc.3`), listed with
    `git ls-remote`; no such tag, or no manager version, means `main` with a

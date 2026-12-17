@@ -13,7 +13,7 @@ fields:
   author:
     meaning: Who published the model, as the card file declares it.
     docs: deployment#model-card-details
-  version:
+  modelVersion:
     meaning: The revision of the model the card describes.
     docs: deployment#model-card-details
   task:
@@ -36,7 +36,7 @@ fields:
     label: License
     meaning: The licence the model is published under, which governs how it may be used.
     docs: deployment#model-card-details
-  min_resource:
+  resourceRequirements:
     label: Minimum Resources
     meaning: The smallest resource allocation the model is expected to serve on.
     docs: deployment#deploying-a-model
@@ -44,7 +44,7 @@ fields:
     label: README
     meaning: The model's long description, rendered as the body of its card.
     docs: deployment#model-card-details
-  vfolder_node:
+  vfolder:
     label: Model Folder
     meaning: The storage folder holding the model files a deployment mounts.
     concept: storage-folder

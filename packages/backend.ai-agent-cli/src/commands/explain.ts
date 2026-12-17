@@ -169,7 +169,7 @@ export const explainCommand = defineCommand<ExplainWithAlignment>({
     const target = context.args[0]?.trim();
     if (!target) {
       throw new CliError('usage', 'explain requires a name.', {
-        hint: `${CLI_NAME} explain ComputeSessionNode.status=RUNNING`,
+        hint: `${CLI_NAME} explain Session.state=RUNNING`,
       });
     }
     const repo = resolveRepoContext(context.cwd);

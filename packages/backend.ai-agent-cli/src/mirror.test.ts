@@ -20,8 +20,8 @@ beforeAll(() => {
 const SAMPLE_ARGS: Record<string, string[]> = {
   search: ['storage folder'],
   docs: ['search', 'storage folder'],
-  schema: ['show', 'ComputeSessionNode.status'],
-  explain: ['ComputeSessionNode.status=RUNNING'],
+  schema: ['show', 'Session.state'],
+  explain: ['Session.state=RUNNING'],
 };
 
 /**
@@ -34,7 +34,11 @@ const SAMPLE_DATA: Record<string, unknown> = {
     kind: 'setup',
     endpoint: 'https://manager.example.com',
     endpointSource: 'flag',
-    manager: { manager: '26.8.1', apiVersion: 'v8.20240915', source: '/func/' },
+    manager: {
+      manager: '26.8.1',
+      apiVersion: 'v8.20240915',
+      source: '/api/v2/version',
+    },
     ref: { ref: 'v26.8.1', source: 'manager', reason: 'highest v26.8.* tag' },
     checkout: {
       root: '/home/user/.local/share/backend.ai-agent/checkout',

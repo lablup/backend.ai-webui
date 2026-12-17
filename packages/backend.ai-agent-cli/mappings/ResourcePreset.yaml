@@ -6,15 +6,15 @@ fields:
   name:
     meaning: The preset's name, which is what the launcher's preset selector shows.
     docs: admin_menu#manage-resource-preset
-  resource_slots:
+  resourceSlots:
     label: Resource Slots
     meaning: The CPU, memory and accelerator amounts picking this preset fills the launcher with.
     docs: sessions_all#resource-allocation
-  shared_memory:
+  sharedMemory:
     label: Shared Memory
     meaning: The /dev/shm size the preset's sessions get, which some frameworks need raised.
     docs: sessions_all#resource-allocation
-  scaling_group_name:
+  resourceGroup:
     label: Resource Group
     meaning: The resource group this preset is offered in; an empty value offers it everywhere.
     concept: resource-group

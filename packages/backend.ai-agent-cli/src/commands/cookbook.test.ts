@@ -65,9 +65,9 @@ describe('the cookbook file', () => {
 
   it('reads the root fields out of each entry’s document', () => {
     const { entries } = loadCookbook();
-    expect(findEntry(entries, 'vfolder_nodes')?.number).toBe(3);
-    expect(findEntry(entries, 'adminProjectsV2')?.number).toBe(9);
-    expect(findEntry(entries, '3')?.rootFields).toContain('vfolder_nodes');
+    expect(findEntry(entries, 'myVFolders')?.number).toBe(3);
+    expect(findEntry(entries, 'adminProjects')?.number).toBe(9);
+    expect(findEntry(entries, '3')?.rootFields).toContain('myVFolders');
   });
 
   it('keeps a `###` heading under its `##` section', () => {
@@ -90,7 +90,7 @@ describe('the cookbook file', () => {
         '### 2. Second',
         '',
         '```graphql',
-        'query { vfolder_nodes(first: 1) { count } }',
+        'query { myVFolders(limit: 1, offset: 0) { totalCount } }',
         '```',
         '',
       ].join('\n'),
@@ -119,32 +119,32 @@ describe('bai-agent cookbook', () => {
     const third = data.entries.find(
       (entry: CookbookSummary) => entry.number === 3,
     );
-    expect(third?.rootFields).toContain('vfolder_nodes');
+    expect(third?.rootFields).toContain('myVFolders');
     expect(third?.title.length).toBeGreaterThan(0);
   });
 
   it('lists the entries when no argument is given', async () => {
     await expect(run(['cookbook'])).resolves.toBe(EXIT.ok);
     const printed = out.join('');
-    expect(printed).toContain('vfolder_nodes');
-    expect(printed).toContain('adminProjectsV2');
+    expect(printed).toContain('myVFolders');
+    expect(printed).toContain('adminProjects');
   });
 
   it('prints one entry by number, with its heading, prose and document', async () => {
     await expect(run(['cookbook', '3', '--json'])).resolves.toBe(EXIT.ok);
     const data = jsonOut<Extract<CookbookData, { kind: 'entry' }>>();
     expect(data.entry.number).toBe(3);
-    expect(data.entry.rootFields).toContain('vfolder_nodes');
+    expect(data.entry.rootFields).toContain('myVFolders');
     expect(data.entry.body).toMatch(/^### 3\. /);
     expect(data.entry.body).toContain('```graphql');
-    expect(data.entry.body).toContain('vfolder_nodes(first: $first');
+    expect(data.entry.body).toContain('myVFolders(');
   });
 
   it('prints the entry a root field belongs to', async () => {
-    await expect(run(['cookbook', 'adminProjectsV2'])).resolves.toBe(EXIT.ok);
+    await expect(run(['cookbook', 'adminProjects'])).resolves.toBe(EXIT.ok);
     const printed = out.join('');
     expect(printed).toContain('entry:');
-    expect(printed).toContain('adminProjectsV2(limit: $limit');
+    expect(printed).toContain('adminProjects(limit: $limit');
   });
 
   it('exits 5 not_found with the list as suggestions', async () => {
@@ -155,7 +155,7 @@ describe('bai-agent cookbook', () => {
     expect(envelope.code).toBe('not_found');
     expect(envelope.hint).toBe('bai-agent cookbook --list');
     expect(envelope.suggestions?.length).toBeGreaterThanOrEqual(8);
-    expect(envelope.suggestions?.join('\n')).toContain('vfolder_nodes');
+    expect(envelope.suggestions?.join('\n')).toContain('myVFolders');
   });
 
   it('exits 5 for an entry number the cookbook does not have', async () => {
@@ -168,8 +168,8 @@ describe('bai-agent cookbook', () => {
 
 describe('cookbookCommandFor', () => {
   it('names the entry for a root field the cookbook covers', () => {
-    expect(cookbookCommandFor(['vfolder_nodes'])).toBe(
-      'bai-agent cookbook vfolder_nodes',
+    expect(cookbookCommandFor(['myVFolders'])).toBe(
+      'bai-agent cookbook myVFolders',
     );
   });
 
@@ -205,17 +205,17 @@ describe('query schema_mismatch', () => {
     await expect(
       run([
         'query',
-        'query { vfolder_nodes(first: 1) { edges { node { nope_field } } } }',
+        'query { myVFolders(limit: 1, offset: 0) { items { nope_field } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.error);
     expect(fetchMock).not.toHaveBeenCalled();
     const envelope = jsonErr();
     expect(envelope.code).toBe('schema_mismatch');
-    expect(envelope.suggestions).toContain('bai-agent cookbook vfolder_nodes');
+    expect(envelope.suggestions).toContain('bai-agent cookbook myVFolders');
     // The validator messages still come first, and the type hint is untouched.
     expect(envelope.suggestions?.[0]).toContain('nope_field');
-    expect(envelope.hint).toBe('bai-agent schema show VirtualFolderNode');
+    expect(envelope.hint).toBe('bai-agent schema show VFolder');
   });
 
   it('falls back to the cookbook list when nothing covers the root field', async () => {

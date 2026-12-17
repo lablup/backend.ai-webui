@@ -373,7 +373,13 @@ export async function applyVersionAlignmentGate(
       fetchImpl: options.fetchImpl,
     });
   } catch {
-    // An unreachable manager is not a version mismatch; stay quiet.
+    // An unreachable manager is not a version mismatch; stay quiet, except
+    // under `--strict`, where a skipped check must not look like a pass.
+    if (options.strict) {
+      options.notify?.(
+        'warning: the manager version could not be read, so the schema alignment was not checked',
+      );
+    }
     return {};
   }
 
