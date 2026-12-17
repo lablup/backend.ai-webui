@@ -553,7 +553,12 @@ type PartialImageRef = NonNullable<
 export const isPrivateImage = (
   image: PartialImageRef | null | undefined,
 ): boolean => {
-  return _.some(image?.labels, (label) => {
+  const labels = image?.labels as
+    | ReadonlyArray<
+        { key?: string | null; value?: string | null } | null | undefined
+      >
+    | undefined;
+  return _.some(labels, (label) => {
     return (
       label?.key === 'ai.backend.features' &&
       label?.value?.split(' ').includes('private')

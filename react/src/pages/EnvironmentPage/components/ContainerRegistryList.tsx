@@ -2,27 +2,32 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ContainerRegistryListCreateDomainRegistryRelationMutation } from '../../../__generated__/ContainerRegistryListCreateDomainRegistryRelationMutation.graphql';
-import { ContainerRegistryListEditingRegistryQuery } from '../../../__generated__/ContainerRegistryListEditingRegistryQuery.graphql';
-import { ContainerRegistryListPurgeDomainRegistryRelationMutation } from '../../../__generated__/ContainerRegistryListPurgeDomainRegistryRelationMutation.graphql';
-import { ContainerRegistryListPurgeMutation } from '../../../__generated__/ContainerRegistryListPurgeMutation.graphql';
+import { ContainerRegistryListDomainRelationsQuery } from '../../../__generated__/ContainerRegistryListDomainRelationsQuery.graphql';
+import { ContainerRegistryListLinkDomainMutation } from '../../../__generated__/ContainerRegistryListLinkDomainMutation.graphql';
+import { ContainerRegistryListPurgeNamespaceMutation } from '../../../__generated__/ContainerRegistryListPurgeNamespaceMutation.graphql';
+import { ContainerRegistryListPurgeServerMutation } from '../../../__generated__/ContainerRegistryListPurgeServerMutation.graphql';
 import {
+  AdminContainerRegistryNamespaceFilter,
   ContainerRegistryListQuery,
   ContainerRegistryListQuery$data,
-  ContainerRegistryV2Filter,
-  ContainerRegistryV2OrderBy,
+  ContainerRegistryNamespaceOrderBy,
 } from '../../../__generated__/ContainerRegistryListQuery.graphql';
+import { ContainerRegistryListServersQuery } from '../../../__generated__/ContainerRegistryListServersQuery.graphql';
+import { ContainerRegistryListUnlinkDomainMutation } from '../../../__generated__/ContainerRegistryListUnlinkDomainMutation.graphql';
 import { App } from '../../../app-shim';
-import ContainerRegistryEditorModal, {
-  toLegacyRegistryType,
-} from '../../../components/ContainerRegistryEditorModal';
+import ContainerRegistryCredentialModal from '../../../components/ContainerRegistryCredentialModal';
+import ContainerRegistryNamespaceModal from '../../../components/ContainerRegistryNamespaceModal';
+import ContainerRegistryServerModal from '../../../components/ContainerRegistryServerModal';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
-import { convertToOrderBy } from '../../../helper';
-import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
+import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
-import { usePainKiller } from '../../../hooks/usePainKiller';
+import {
+  useDescribeScanImageError,
+  useScanContainerRegistryNamespace,
+  type FinishedScan,
+} from '../../../hooks/useScanImage';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Token } from '@lablup/ui-common/Token';
@@ -33,341 +38,327 @@ import {
   BAINameActionCell,
   BAIGraphQLPropertyFilter,
   BAITable,
-  INITIAL_FETCH_KEY,
+  BAISelect,
+  BAISwitch,
+  BAIUnmountAfterClose,
+  combineFilters,
   filterOutNullAndUndefined,
-  toGlobalId,
   type BAIColumnType,
   type BAIColumnsType,
-  useBAILogger,
-  useFetchKey,
-  BAISwitch,
-  useErrorMessageResolver,
-  BAIUnmountAfterClose,
   useBAITableSettingModal,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
-  Trash2,
-  RotateCw,
-  Settings,
-  RefreshCw,
+  KeyRoundIcon,
   PlusIcon,
+  RefreshCw,
+  RotateCw,
+  ServerIcon,
+  Settings,
   SquarePenIcon,
+  Trash2,
 } from 'lucide-react';
-import { parseAsJson, parseAsString, useQueryStates } from 'nuqs';
-import React, { Suspense, useState, useDeferredValue } from 'react';
+import { parseAsString, useQueryState } from 'nuqs';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
-/** How many allowed projects a row shows before the "and N more" indicator; also the `first:` on `projects`. */
+/** How many allowed projects a row shows before the "and N more" indicator. */
 const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
+/** The servers the server filter lists, and the domain relations read, are at most this many. */
+const SERVER_LIMIT = 100;
 
+/** A row of the list: a registry namespace with its server. */
 export type ContainerRegistry = NonNullable<
   NonNullable<
-    NonNullable<
-      NonNullable<ContainerRegistryListQuery$data>['adminContainerRegistriesV2']
-    >['edges'][number]
-  >['node']
+    ContainerRegistryListQuery$data['adminContainerRegistryNamespaces']
+  >['items'][number]
 >;
 
-type EditorModalProps = Omit<
-  React.ComponentProps<typeof ContainerRegistryEditorModal>,
-  'containerRegistryFrgmt'
->;
+type EditingModal = 'namespace' | 'server' | 'credential';
 
-/** The editor still saves through the legacy node, so it loads that node for the V2 row being edited. */
-const EditingRegistryModal: React.FC<
-  EditorModalProps & { entityId: string }
-> = ({ entityId, ...modalProps }) => {
-  'use memo';
-  const { container_registry_node } =
-    useLazyLoadQuery<ContainerRegistryListEditingRegistryQuery>(
-      graphql`
-        query ContainerRegistryListEditingRegistryQuery($id: String!) {
-          container_registry_node(id: $id) {
-            ...ContainerRegistryEditorModalFragment
-          }
-        }
-      `,
-      { id: toGlobalId('ContainerRegistryNode', entityId) },
-      { fetchPolicy: 'network-only' },
-    );
-  return (
-    <ContainerRegistryEditorModal
-      containerRegistryFrgmt={container_registry_node}
-      {...modalProps}
-    />
-  );
-};
+const toDisplayName = (record: ContainerRegistry) =>
+  [record.registry?.registryName, record.namespace].filter(Boolean).join('/');
 
 const ContainerRegistryList: React.FC<{
   style?: React.CSSProperties;
 }> = ({ style }) => {
   'use memo';
-  const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const painKiller = usePainKiller();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
   const columnSetting = useBAITableSettingModal();
+  const { domainId } = useCurrentScope();
+  const scanNamespace = useScanContainerRegistryNamespace();
+  const describeScanError = useDescribeScanImageError();
+  const { t } = useTranslation();
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      filter: parseAsJson<ContainerRegistryV2Filter>(
-        (value) => value as ContainerRegistryV2Filter,
-      ),
-      order: parseAsString,
-    },
-    { history: 'replace' },
+  const [registryId, setRegistryId] = useQueryState(
+    'registryId',
+    parseAsString,
   );
 
   const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    ...page
+  } = useBAIOffsetPageStateOnSearchParam<
+    AdminContainerRegistryNamespaceFilter,
+    ContainerRegistryNamespaceOrderBy
+  >({
     pageSize: 20,
+    order: '-createdAt',
+    orderFields: ['namespace', 'isGlobal', 'createdAt', 'updatedAt'],
   });
 
-  const queryVariables = {
-    domain: baiClient._config.domainName,
-    filter: queryParams.filter,
-    orderBy:
-      convertToOrderBy<ContainerRegistryV2OrderBy>(queryParams.order) ?? null,
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
-    allowedProjectPreviewCount: ALLOWED_PROJECT_PREVIEW_COUNT,
-  };
+  const { adminContainerRegistries: servers } =
+    useLazyLoadQuery<ContainerRegistryListServersQuery>(
+      graphql`
+        query ContainerRegistryListServersQuery($limit: Int!) {
+          adminContainerRegistries(
+            orderBy: [{ registryName: ASC }]
+            limit: $limit
+          ) {
+            items {
+              entityId
+              registryName
+            }
+          }
+        }
+      `,
+      { limit: SERVER_LIMIT },
+      queryOptions,
+    );
 
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
-  const { adminContainerRegistriesV2 } =
+  const { adminContainerRegistryNamespaces } =
     useLazyLoadQuery<ContainerRegistryListQuery>(
       graphql`
         query ContainerRegistryListQuery(
-          $domain: String!
-          $filter: ContainerRegistryV2Filter
-          $orderBy: [ContainerRegistryV2OrderBy!]
-          $limit: Int
-          $offset: Int
-          $allowedProjectPreviewCount: Int
+          $filter: AdminContainerRegistryNamespaceFilter
+          $orderBy: [ContainerRegistryNamespaceOrderBy!]
+          $limit: Int!
+          $offset: Int!
         ) {
-          adminContainerRegistriesV2(
+          adminContainerRegistryNamespaces(
             filter: $filter
             orderBy: $orderBy
             limit: $limit
             offset: $offset
           ) {
-            count
-            edges {
-              node {
+            totalCount
+            items {
+              id
+              entityId
+              registryId
+              namespace
+              isGlobal
+              state
+              registry {
                 id
                 entityId
                 registryName
                 url
                 type
-                project
-                username
-                password
-                # Enabled = related to the current domain.
-                currentDomain: domains(filter: { name: { equals: $domain } }) {
-                  count
+                credentials(limit: 1) {
+                  items {
+                    id
+                    entityId
+                    name
+                    settings
+                    secretFields
+                    ...ContainerRegistryCredentialModalFragment
+                  }
                 }
-                projects(first: $allowedProjectPreviewCount) {
-                  count
-                  edges {
-                    node {
-                      id
-                      basicInfo {
-                        name
-                      }
-                    }
+                ...ContainerRegistryServerModalFragment
+              }
+              projects(limit: 100) {
+                totalCount
+                items {
+                  id
+                  project {
+                    id
+                    name
                   }
                 }
               }
+              ...ContainerRegistryNamespaceModalFragment
             }
           }
         }
       `,
-      deferredQueryVariables,
       {
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-        fetchKey: deferredFetchKey,
+        filter: combineFilters<AdminContainerRegistryNamespaceFilter>([
+          registryId ? { registryId: { equals: registryId } } : undefined,
+          variables.filter,
+        ]),
+        orderBy: variables.orderBy,
+        limit: variables.limit,
+        offset: variables.offset,
       },
+      queryOptions,
     );
-  const containerRegistries = _.map(adminContainerRegistriesV2?.edges, 'node');
+  const namespaces = adminContainerRegistryNamespaces?.items ?? [];
+  const pageNamespaceIds = _.map(namespaces, 'entityId');
 
-  const [commitPurgeMutation, isInFlightPurgeMutation] =
-    useMutation<ContainerRegistryListPurgeMutation>(graphql`
-      mutation ContainerRegistryListPurgeMutation($id: UUID!) {
-        adminPurgeContainerRegistryV2(id: $id) {
-          purgedId
+  // Enabled = the domain is related to the namespace. Only the namespaces of
+  // this page are asked about.
+  const { adminDomainContainerRegistries } =
+    useLazyLoadQuery<ContainerRegistryListDomainRelationsQuery>(
+      graphql`
+        query ContainerRegistryListDomainRelationsQuery(
+          $filter: AdminDomainContainerRegistryFilter
+          $limit: Int!
+          $skip: Boolean!
+        ) {
+          adminDomainContainerRegistries(filter: $filter, limit: $limit)
+            @skip(if: $skip) {
+            items {
+              id
+              containerRegistryId
+            }
+          }
+        }
+      `,
+      {
+        filter: {
+          domainId: { equals: domainId },
+          containerRegistryId: { in: pageNamespaceIds },
+        },
+        limit: Math.max(pageNamespaceIds.length, 1),
+        skip: _.isEmpty(pageNamespaceIds),
+      },
+      queryOptions,
+    );
+  const enabledNamespaceIds = new Set(
+    _.map(adminDomainContainerRegistries?.items, 'containerRegistryId'),
+  );
+
+  const [commitPurgeNamespace, isInFlightPurgeNamespace] =
+    useMutation<ContainerRegistryListPurgeNamespaceMutation>(graphql`
+      mutation ContainerRegistryListPurgeNamespaceMutation($id: UUID!) {
+        purgeContainerRegistryNamespace(id: $id) {
+          id
+          state
         }
       }
     `);
 
-  const [commitCreateRelationMutation, isInFlightCreateRelationMutation] =
-    useMutation<ContainerRegistryListCreateDomainRegistryRelationMutation>(
-      graphql`
-        mutation ContainerRegistryListCreateDomainRegistryRelationMutation(
-          $domainId: UUID!
-          $containerRegistryId: UUID!
-        ) {
-          createDomainContainerRegistryRelations(
-            input: {
-              items: [
-                {
-                  domainId: $domainId
-                  containerRegistryId: $containerRegistryId
-                }
-              ]
-            }
-          ) {
-            items {
-              domainId
-              containerRegistryId
-            }
-          }
+  const [commitPurgeServer, isInFlightPurgeServer] =
+    useMutation<ContainerRegistryListPurgeServerMutation>(graphql`
+      mutation ContainerRegistryListPurgeServerMutation($id: UUID!) {
+        purgeContainerRegistry(id: $id) {
+          id
+          state
         }
-      `,
-    );
+      }
+    `);
 
-  const [commitPurgeRelationMutation, isInFlightPurgeRelationMutation] =
-    useMutation<ContainerRegistryListPurgeDomainRegistryRelationMutation>(
-      graphql`
-        mutation ContainerRegistryListPurgeDomainRegistryRelationMutation(
-          $domainId: UUID!
-          $containerRegistryId: UUID!
-        ) {
-          purgeDomainContainerRegistryRelations(
-            input: {
-              items: [
-                {
-                  domainId: $domainId
-                  containerRegistryId: $containerRegistryId
-                }
-              ]
-            }
-          ) {
-            items {
-              domainId
-              containerRegistryId
-            }
-          }
+  const [commitLinkDomain, isInFlightLinkDomain] =
+    useMutation<ContainerRegistryListLinkDomainMutation>(graphql`
+      mutation ContainerRegistryListLinkDomainMutation(
+        $input: DomainContainerRegistryPairInput!
+      ) {
+        linkDomainContainerRegistry(input: $input) {
+          id
+          domainId
+          containerRegistryId
         }
-      `,
-    );
+      }
+    `);
 
-  const { t } = useTranslation();
-  const [editingRegistry, setEditingRegistry] =
-    useState<ContainerRegistry | null>();
-  const [deletingRegistry, setDeletingRegistry] =
-    useState<ContainerRegistry | null>();
-  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [commitUnlinkDomain, isInFlightUnlinkDomain] =
+    useMutation<ContainerRegistryListUnlinkDomainMutation>(graphql`
+      mutation ContainerRegistryListUnlinkDomainMutation(
+        $input: DomainContainerRegistryPairInput!
+      ) {
+        unlinkDomainContainerRegistry(input: $input) {
+          purgedId
+          domainId
+          containerRegistryId
+        }
+      }
+    `);
 
+  const [editing, setEditing] = useState<{
+    modal: EditingModal;
+    record: ContainerRegistry;
+  } | null>(null);
+  const [isNewNamespaceModalOpen, setIsNewNamespaceModalOpen] = useState(false);
+  const [isNewServerModalOpen, setIsNewServerModalOpen] = useState(false);
+  const [deletingNamespace, setDeletingNamespace] =
+    useState<ContainerRegistry | null>(null);
+  const [deletingServer, setDeletingServer] =
+    useState<ContainerRegistry | null>(null);
   const [inFlightRowKey, setInFlightRowKey] = useState<string>();
 
-  const editorModalProps: EditorModalProps = {
-    open: !!editingRegistry || isNewModalOpen,
-    // The table reads V2 records, which the legacy save does not patch.
-    onOk: (type) => {
-      message.success({
-        key: type === 'create' ? 'registry-added' : 'registry-modified',
-        content:
-          type === 'create'
-            ? t('registry.RegistrySuccessfullyAdded')
-            : t('registry.RegistrySuccessfullyModified'),
-      });
-      updateFetchKey();
-      setEditingRegistry(null);
-      setIsNewModalOpen(false);
-    },
-    onCancel: () => {
-      setEditingRegistry(null);
-      setIsNewModalOpen(false);
-    },
+  const closeModals = () => {
+    setEditing(null);
+    setIsNewNamespaceModalOpen(false);
+    setIsNewServerModalOpen(false);
+  };
+  const modalProps = {
     centered: false,
+    onCancel: closeModals,
+  };
+  const handleSaved = (type: 'create' | 'modify') => {
+    message.success({
+      key: type === 'create' ? 'registry-added' : 'registry-modified',
+      content:
+        type === 'create'
+          ? t('registry.RegistrySuccessfullyAdded')
+          : t('registry.RegistrySuccessfullyModified'),
+    });
+    page.updateFetchKey();
+    closeModals();
   };
 
-  const rescanImage = async (
-    registry_name: string,
-    project: string | undefined | null,
-  ) => {
-    const notiKey = upsertNotification({
-      message: `${t('maintenance.RescanImages')}: ${registry_name}${project ? `/${project}` : ''}`,
+  const rescanNamespace = (record: ContainerRegistry) => {
+    upsertNotification({
+      message: `${t('maintenance.RescanImages')}: ${toDisplayName(record)}`,
       description: t('registry.UpdatingRegistryInfo'),
       open: true,
       backgroundTask: {
         status: 'pending',
+        // The notification outlives the list, so no `signal`; a hidden tab still pauses.
+        promise: scanNamespace({
+          namespaceId: record.entityId,
+          pauseWhenHidden: true,
+        }),
+        onChange: {
+          pending: t('registry.RescanImages'),
+          resolved: (scan: FinishedScan) => {
+            page.updateFetchKey();
+            // A namespace scan that ends `SUCCEEDED` can still have skipped
+            // images it failed to read.
+            return scan?.failedCount > 0
+              ? t('environment.ImageScanSomeFailed', {
+                  count: scan.failedCount,
+                })
+              : t('registry.RegistryUpdateFinished');
+          },
+          rejected: (error) =>
+            describeScanError(error, {
+              notFound: t('registry.RegistryUpdateFailed'),
+              forbidden: t('registry.RegistryUpdateFailed'),
+            }),
+        },
       },
       duration: 0,
     });
-    const handleReScanError = (err: any) => {
-      logger.error(err);
-      upsertNotification({
-        key: notiKey,
-        backgroundTask: {
-          status: 'rejected',
-        },
-        duration: 1,
-      });
-      if (err && err.message) {
-        document.dispatchEvent(
-          new CustomEvent('add-bai-notification', {
-            detail: {
-              open: true,
-              type: 'error',
-              message: painKiller.relieve(err.title),
-              description: err.message,
-            },
-          }),
-        );
-      }
-    };
-    baiClient.maintenance
-      .rescan_images(registry_name, project ?? undefined)
-      .then(({ rescan_images }: any) => {
-        if (rescan_images.ok) {
-          upsertNotification({
-            key: notiKey,
-            backgroundTask: {
-              status: 'pending',
-              percent: 0,
-              taskId: rescan_images.task_id,
-              onChange: {
-                pending: t('registry.RescanImages'),
-                resolved: t('registry.RegistryUpdateFinished'),
-                rejected: t('registry.RegistryUpdateFailed'),
-              },
-            },
-          });
-        } else {
-          upsertNotification({
-            key: notiKey,
-            backgroundTask: {
-              status: 'rejected',
-            },
-            duration: 1,
-          });
-        }
-      })
-      .catch(handleReScanError);
   };
 
   const enabledColumn: BAIColumnType<ContainerRegistry> = {
     key: 'enabled',
     title: t('general.Enabled'),
     render: (_value, record) => {
-      const isEnabled = (record.currentDomain?.count ?? 0) > 0;
+      const isEnabled = enabledNamespaceIds.has(record.entityId);
       const isInFlightRelationMutation =
-        isInFlightCreateRelationMutation || isInFlightPurgeRelationMutation;
+        isInFlightLinkDomain || isInFlightUnlinkDomain;
       return (
         // antd Switch checked/loading/disabled -> Astryx Switch
         // value/isLoading/isDisabled; `label` is required, hidden here
@@ -375,50 +366,56 @@ const ContainerRegistryList: React.FC<{
         <BAISwitch
           aria-label={t('general.Enabled')}
           value={
-            inFlightRowKey === record.id + deferredFetchKey
+            inFlightRowKey === record.id + queryOptions.fetchKey
               ? !isEnabled
               : isEnabled
           }
-          disabled={deferredFetchKey !== fetchKey || isInFlightRelationMutation}
+          disabled={
+            queryOptions.fetchKey !== page.fetchKey ||
+            isInFlightRelationMutation
+          }
           isLoading={
-            (deferredFetchKey !== fetchKey || isInFlightRelationMutation) &&
-            inFlightRowKey === record.id + deferredFetchKey
+            (queryOptions.fetchKey !== page.fetchKey ||
+              isInFlightRelationMutation) &&
+            inFlightRowKey === record.id + queryOptions.fetchKey
           }
           onChange={(isOn) => {
-            setInFlightRowKey(record.id + deferredFetchKey);
-            (isOn ? commitCreateRelationMutation : commitPurgeRelationMutation)(
-              {
-                variables: {
-                  domainId: baiClient._config.domainId,
-                  containerRegistryId: record.entityId,
-                },
-                onCompleted: (_res, errors) => {
-                  if (errors && errors?.length > 0) {
-                    const errorMsgList = _.map(
-                      errors,
-                      (error) => error.message,
-                    );
-                    for (const error of errorMsgList) {
-                      message.error(error);
-                    }
-                  } else {
-                    message.success({
-                      key: 'registry-enabled',
-                      content: isOn
-                        ? t('registry.RegistryTurnedOn')
-                        : t('registry.RegistryTurnedOff'),
-                    });
-                  }
-                  // The refetch also recovers the optimistically-toggled
-                  // switch when the manager returned GraphQL errors.
-                  updateFetchKey();
-                },
-                onError: (error) => {
-                  message.error(getErrorMessage(error));
-                  updateFetchKey();
-                },
+            setInFlightRowKey(record.id + queryOptions.fetchKey);
+            const onCompleted = (
+              _res: unknown,
+              errors: ReadonlyArray<{ message: string }> | null,
+            ) => {
+              if (errors && errors.length > 0) {
+                for (const error of errors) {
+                  message.error(error.message);
+                }
+              } else {
+                message.success({
+                  key: 'registry-enabled',
+                  content: isOn
+                    ? t('registry.RegistryTurnedOn')
+                    : t('registry.RegistryTurnedOff'),
+                });
+              }
+              // The refetch also recovers the optimistically-toggled
+              // switch when the manager returned GraphQL errors.
+              page.updateFetchKey();
+            };
+            const onError = (error: Error) => {
+              message.error(getErrorMessage(error));
+              page.updateFetchKey();
+            };
+            const variables = {
+              input: {
+                domainId,
+                containerRegistryId: record.entityId,
               },
-            );
+            };
+            if (isOn) {
+              commitLinkDomain({ variables, onCompleted, onError });
+            } else {
+              commitUnlinkDomain({ variables, onCompleted, onError });
+            }
           }}
         />
       );
@@ -429,29 +426,35 @@ const ContainerRegistryList: React.FC<{
     {
       key: 'registry_name',
       title: t('registry.RegistryName'),
-      dataIndex: 'registryName',
-      sorter: true,
-      fixed: 'left',
-      render: (name: string, record) => (
+      render: (_value, record) => (
         <BAINameActionCell
-          title={name}
+          title={record.registry?.registryName ?? record.registryId}
           showActions="always"
-          actions={[
+          actions={_.compact([
             {
               key: 'edit',
-              title: t('button.Edit'),
+              title: t('registry.ModifyNamespace'),
               icon: <SquarePenIcon />,
               onClick: () => {
-                setEditingRegistry(record);
+                setEditing({ modal: 'namespace', record });
               },
             },
-            {
-              key: 'delete',
-              title: t('button.Delete'),
-              icon: <Trash2 size="1em" />,
-              type: 'danger',
+            record.registry && {
+              key: 'server',
+              title: t('registry.ModifyServer'),
+              icon: <ServerIcon size="1em" />,
               onClick: () => {
-                setDeletingRegistry(record);
+                setEditing({ modal: 'server', record });
+              },
+            },
+            record.registry && {
+              key: 'credential',
+              title: _.first(record.registry.credentials.items)
+                ? t('registry.ModifyCredential')
+                : t('registry.AddCredential'),
+              icon: <KeyRoundIcon size="1em" />,
+              onClick: () => {
+                setEditing({ modal: 'credential', record });
               },
             },
             {
@@ -459,60 +462,79 @@ const ContainerRegistryList: React.FC<{
               title: t('maintenance.RescanImages'),
               icon: <RefreshCw size="1em" />,
               onClick: () => {
-                rescanImage(record.registryName, record.project);
+                rescanNamespace(record);
               },
             },
-          ]}
+            {
+              key: 'delete',
+              title: t('button.Delete'),
+              icon: <Trash2 size="1em" />,
+              type: 'danger' as const,
+              onClick: () => {
+                setDeletingNamespace(record);
+              },
+            },
+            record.registry && {
+              key: 'delete-server',
+              title: t('registry.DeleteServer'),
+              icon: <Trash2 size="1em" />,
+              type: 'danger' as const,
+              onClick: () => {
+                setDeletingServer(record);
+              },
+            },
+          ])}
         />
       ),
     },
     {
       key: 'url',
       title: t('registry.RegistryURL'),
-      dataIndex: 'url',
+      render: (_value, record) => record.registry?.url,
     },
     {
       key: 'type',
       title: t('registry.Type'),
-      dataIndex: 'type',
-      render: (value: string) => toLegacyRegistryType(value),
+      render: (_value, record) => record.registry?.type,
     },
     {
-      key: 'project',
-      title: t('registry.Project'),
-      dataIndex: 'project',
-      render: (value) => {
-        return value ? <Token key={value} label={value} /> : null;
-      },
+      key: 'namespace',
+      title: t('environment.Namespace'),
+      dataIndex: 'namespace',
+      sorter: true,
+      render: (value: string) =>
+        value ? <Token key={value} label={value} /> : null,
     },
     {
       key: 'username',
       title: t('registry.Username'),
-      dataIndex: 'username',
+      render: (_value, record) =>
+        (
+          _.first(record.registry?.credentials.items)?.settings as
+            { username?: string } | undefined
+        )?.username,
     },
     {
       key: 'password',
       title: t('registry.Password'),
-      dataIndex: 'password',
+      render: (_value, record) =>
+        _.isEmpty(_.first(record.registry?.credentials.items)?.secretFields)
+          ? null
+          : '********',
     },
     {
       key: 'allowed_groups',
       title: t('registry.AllowedProjects'),
-      render: (_value, record) => {
-        const projects = filterOutNullAndUndefined(
-          _.map(record.projects?.edges, (edge) => edge?.node),
-        );
-        return (
-          <BAITokenRow
-            items={_.map(projects, (project) => ({
-              key: project.id,
-              label: project.basicInfo.name,
-            }))}
-            maxCount={ALLOWED_PROJECT_PREVIEW_COUNT}
-            totalCount={record.projects?.count ?? undefined}
-          />
-        );
-      },
+      render: (_value, record) => (
+        <BAITokenRow
+          items={_.map(record.projects.items, (item) => ({
+            key: item.id,
+            label: item.project?.name ?? '',
+          }))}
+          maxCount={ALLOWED_PROJECT_PREVIEW_COUNT}
+          totalCount={record.projects.totalCount}
+        />
+      ),
     },
     enabledColumn,
   ];
@@ -520,6 +542,8 @@ const ContainerRegistryList: React.FC<{
   const [storedHiddenColumnKeys, setHiddenColumnKeys] =
     useHiddenColumnKeysSetting('ContainerRegistryList');
   const hiddenColumnKeys = storedHiddenColumnKeys ?? [];
+
+  const editingRegistry = editing?.record;
 
   return (
     <BAIFlex
@@ -529,7 +553,6 @@ const ContainerRegistryList: React.FC<{
       style={{
         flex: 1,
         ...style,
-        // height: 'calc(100vh - 183px)',
       }}
     >
       <BAIFlex
@@ -539,35 +562,61 @@ const ContainerRegistryList: React.FC<{
         align="start"
         wrap="wrap"
       >
-        <BAIGraphQLPropertyFilter<ContainerRegistryV2Filter>
-          filterProperties={[
-            {
-              key: 'registryName',
-              propertyLabel: t('registry.RegistryName'),
-              type: 'string',
-            },
-          ]}
-          value={queryParams.filter ?? undefined}
-          onChange={(value) => {
-            setQueryParams({ filter: value ?? null });
-          }}
-        />
+        <BAIFlex gap="xs" align="center" wrap="wrap">
+          <BAISelect
+            aria-label={t('registry.Server')}
+            placeholder={t('registry.AllServers')}
+            allowClear
+            showSearch={false}
+            style={{ minWidth: 180 }}
+            value={registryId ?? undefined}
+            onChange={(value) => {
+              void setRegistryId(value ?? null);
+              page.setTablePaginationOption({ current: 1 });
+            }}
+            options={_.map(servers.items, (server) => ({
+              value: server.entityId,
+              label: server.registryName,
+            }))}
+          />
+          <BAIGraphQLPropertyFilter<AdminContainerRegistryNamespaceFilter>
+            filterProperties={[
+              {
+                key: 'namespace',
+                propertyLabel: t('environment.Namespace'),
+                type: 'string',
+              },
+            ]}
+            value={filter}
+            onChange={(value) => {
+              setFilter(value ?? null);
+            }}
+          />
+        </BAIFlex>
         <BAIFlex gap="xs">
           <IconButton
             label={t('button.Refresh')}
             tooltip={t('button.Refresh')}
-            isLoading={deferredFetchKey !== fetchKey}
+            isLoading={queryOptions.fetchKey !== page.fetchKey}
             icon={<RotateCw size="1em" />}
             onClick={() => {
-              updateFetchKey();
+              page.updateFetchKey();
+            }}
+          />
+          <Button
+            variant="secondary"
+            icon={<PlusIcon />}
+            label={t('registry.AddServer')}
+            onClick={() => {
+              setIsNewServerModalOpen(true);
             }}
           />
           <Button
             variant="primary"
             icon={<PlusIcon />}
-            label={t('registry.AddRegistry')}
+            label={t('registry.AddNamespace')}
             onClick={() => {
-              setIsNewModalOpen(true);
+              setIsNewNamespaceModalOpen(true);
             }}
           />
         </BAIFlex>
@@ -576,12 +625,12 @@ const ContainerRegistryList: React.FC<{
         scroll={{ x: 'max-content' }}
         rowKey={(record) => record.id}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          total: adminContainerRegistriesV2?.count ?? 0,
-          current: tablePaginationOption.current,
+          pageSize: page.tablePaginationOption.pageSize,
+          total: adminContainerRegistryNamespaces?.totalCount ?? 0,
+          current: page.tablePaginationOption.current,
           onChange(current, pageSize) {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
+              page.setTablePaginationOption({
                 current,
                 pageSize,
               });
@@ -596,14 +645,12 @@ const ContainerRegistryList: React.FC<{
             />
           ),
         }}
-        onChangeOrder={(order) => {
-          setQueryParams({ order: order ?? null });
+        order={order}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder);
         }}
-        loading={
-          deferredQueryVariables !== queryVariables ||
-          deferredFetchKey !== fetchKey
-        }
-        dataSource={filterOutNullAndUndefined(containerRegistries)}
+        loading={queryOptions.fetchKey !== page.fetchKey}
+        dataSource={filterOutNullAndUndefined(namespaces)}
         columns={
           _.filter(
             columns,
@@ -611,57 +658,82 @@ const ContainerRegistryList: React.FC<{
           ) as BAIColumnType<ContainerRegistry>[]
         }
       />
-      {editingRegistry ? (
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <ContainerRegistryNamespaceModal
+            {...modalProps}
+            open={editing?.modal === 'namespace' || isNewNamespaceModalOpen}
+            namespaceFrgmt={
+              editing?.modal === 'namespace' ? editingRegistry : null
+            }
+            onOk={handleSaved}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <ContainerRegistryServerModal
+            {...modalProps}
+            open={editing?.modal === 'server' || isNewServerModalOpen}
+            serverFrgmt={
+              editing?.modal === 'server' ? editingRegistry?.registry : null
+            }
+            onOk={handleSaved}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
+      {editing?.modal === 'credential' && editingRegistry?.registry ? (
         <Suspense fallback={null}>
-          <EditingRegistryModal
-            entityId={editingRegistry.entityId}
-            {...editorModalProps}
+          <ContainerRegistryCredentialModal
+            {...modalProps}
+            open
+            registryId={editingRegistry.registryId}
+            credentialFrgmt={_.first(
+              editingRegistry.registry.credentials.items,
+            )}
+            onOk={handleSaved}
           />
         </Suspense>
-      ) : (
-        <BAIUnmountAfterClose>
-          <ContainerRegistryEditorModal {...editorModalProps} />
-        </BAIUnmountAfterClose>
-      )}
+      ) : null}
       <BAIDeleteConfirmModal
-        open={!!deletingRegistry}
+        open={!!deletingNamespace}
         title={t('dialog.title.DeleteSomething', {
-          name: deletingRegistry?.registryName,
+          name: deletingNamespace ? toDisplayName(deletingNamespace) : '',
         })}
         target={t('general.ContainerRegistry')}
         items={
-          deletingRegistry
+          deletingNamespace
             ? [
                 {
-                  key: deletingRegistry.id,
-                  label: deletingRegistry.registryName,
+                  key: deletingNamespace.id,
+                  label: toDisplayName(deletingNamespace),
                 },
               ]
             : []
         }
-        confirmText={deletingRegistry?.registryName ?? ''}
+        confirmText={deletingNamespace ? toDisplayName(deletingNamespace) : ''}
         requireConfirmInput
-        confirmLoading={isInFlightPurgeMutation}
+        confirmLoading={isInFlightPurgeNamespace}
         onOk={() => {
-          if (deletingRegistry) {
-            commitPurgeMutation({
+          if (deletingNamespace) {
+            commitPurgeNamespace({
               variables: {
-                id: deletingRegistry.entityId,
+                id: deletingNamespace.entityId,
               },
               onCompleted: (_res, error) => {
                 if (error) {
-                  setDeletingRegistry(null);
+                  setDeletingNamespace(null);
                   message.error({
                     key: 'registry-deletion-failed',
                     content: t('dialog.ErrorOccurred'),
                   });
                 } else {
-                  updateFetchKey();
+                  page.updateFetchKey();
                   message.success({
                     key: 'registry-deleted',
                     content: t('registry.RegistrySuccessfullyDeleted'),
                   });
-                  setDeletingRegistry(null);
+                  setDeletingNamespace(null);
                 }
               },
               onError: () => {
@@ -672,11 +744,67 @@ const ContainerRegistryList: React.FC<{
               },
             });
           } else {
-            setDeletingRegistry(null);
+            setDeletingNamespace(null);
           }
         }}
         onCancel={() => {
-          setDeletingRegistry(null);
+          setDeletingNamespace(null);
+        }}
+      />
+      <BAIDeleteConfirmModal
+        open={!!deletingServer}
+        title={t('dialog.title.DeleteSomething', {
+          name: deletingServer?.registry?.registryName,
+        })}
+        target={t('registry.Server')}
+        items={
+          deletingServer?.registry
+            ? [
+                {
+                  key: deletingServer.registry.id,
+                  label: deletingServer.registry.registryName,
+                },
+              ]
+            : []
+        }
+        confirmText={deletingServer?.registry?.registryName ?? ''}
+        requireConfirmInput
+        confirmLoading={isInFlightPurgeServer}
+        onOk={() => {
+          if (deletingServer?.registry) {
+            commitPurgeServer({
+              variables: {
+                id: deletingServer.registry.entityId,
+              },
+              onCompleted: (_res, error) => {
+                if (error) {
+                  setDeletingServer(null);
+                  message.error({
+                    key: 'registry-deletion-failed',
+                    content: t('dialog.ErrorOccurred'),
+                  });
+                } else {
+                  page.updateFetchKey();
+                  message.success({
+                    key: 'registry-deleted',
+                    content: t('registry.RegistrySuccessfullyDeleted'),
+                  });
+                  setDeletingServer(null);
+                }
+              },
+              onError: () => {
+                message.error({
+                  key: 'registry-deletion-failed',
+                  content: t('dialog.ErrorOccurred'),
+                });
+              },
+            });
+          } else {
+            setDeletingServer(null);
+          }
+        }}
+        onCancel={() => {
+          setDeletingServer(null);
         }}
       />
       <TableColumnsSettingModal

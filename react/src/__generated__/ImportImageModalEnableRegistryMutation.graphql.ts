@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4531198e4c92b2188f7393f3677cdf9d>>
+ * @generated SignedSource<<6ca8e8ae296ff6a64937172ebe9640ab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ImportImageModalEnableRegistryMutation$variables = {
+export type DomainContainerRegistryPairInput = {
   containerRegistryId: string;
   domainId: string;
 };
+export type ImportImageModalEnableRegistryMutation$variables = {
+  input: DomainContainerRegistryPairInput;
+};
 export type ImportImageModalEnableRegistryMutation$data = {
-  readonly createDomainContainerRegistryRelations: {
-    readonly items: ReadonlyArray<{
-      readonly containerRegistryId: string;
-      readonly domainId: string;
-    }>;
-  } | null | undefined;
+  readonly linkDomainContainerRegistry: {
+    readonly containerRegistryId: string;
+    readonly domainId: string;
+    readonly id: string;
+  };
 };
 export type ImportImageModalEnableRegistryMutation = {
   response: ImportImageModalEnableRegistryMutation$data;
@@ -27,77 +29,47 @@ export type ImportImageModalEnableRegistryMutation = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "containerRegistryId"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "domainId"
-},
-v2 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "input"
+  }
+],
+v1 = [
   {
     "alias": null,
     "args": [
       {
-        "fields": [
-          {
-            "items": [
-              {
-                "fields": [
-                  {
-                    "kind": "Variable",
-                    "name": "containerRegistryId",
-                    "variableName": "containerRegistryId"
-                  },
-                  {
-                    "kind": "Variable",
-                    "name": "domainId",
-                    "variableName": "domainId"
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "items.0"
-              }
-            ],
-            "kind": "ListValue",
-            "name": "items"
-          }
-        ],
-        "kind": "ObjectValue",
-        "name": "input"
+        "kind": "Variable",
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "CreateDomainContainerRegistryRelationsPayload",
+    "concreteType": "DomainContainerRegistry",
     "kind": "LinkedField",
-    "name": "createDomainContainerRegistryRelations",
+    "name": "linkDomainContainerRegistry",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "DomainContainerRegistryRelation",
-        "kind": "LinkedField",
-        "name": "items",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "domainId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "containerRegistryId",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "domainId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "containerRegistryId",
         "storageKey": null
       }
     ],
@@ -106,38 +78,32 @@ v2 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "ImportImageModalEnableRegistryMutation",
-    "selections": (v2/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "ImportImageModalEnableRegistryMutation",
-    "selections": (v2/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "e70c48c4a552db5bfa29141b86030d35",
+    "cacheID": "59c45a006c9a9a776e38441c50ab784d",
     "id": null,
     "metadata": {},
     "name": "ImportImageModalEnableRegistryMutation",
     "operationKind": "mutation",
-    "text": "mutation ImportImageModalEnableRegistryMutation(\n  $domainId: UUID!\n  $containerRegistryId: UUID!\n) {\n  createDomainContainerRegistryRelations(input: {items: [{domainId: $domainId, containerRegistryId: $containerRegistryId}]}) {\n    items {\n      domainId\n      containerRegistryId\n    }\n  }\n}\n"
+    "text": "mutation ImportImageModalEnableRegistryMutation(\n  $input: DomainContainerRegistryPairInput!\n) {\n  linkDomainContainerRegistry(input: $input) {\n    id\n    domainId\n    containerRegistryId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "01d039e0870f60c9549ccb89bf4d298c";
+(node as any).hash = "5723e0cb6f81c619cb5c5967ee0c8e0b";
 
 export default node;

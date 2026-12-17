@@ -14,7 +14,6 @@ import {
   BAIModal,
   BAIModalProps,
   BAITextInput,
-  toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -27,6 +26,8 @@ interface ManageAppsModalProps extends BAIModalProps {
   imageFrgmt: ManageAppsModal_image$key | null;
   onRequestClose: (success: boolean) => void;
 }
+
+const SERVICE_PORTS_LABEL = 'ai.backend.service-ports';
 
 type ServicePort = { app: string; protocol: string; port: number };
 
@@ -43,9 +44,13 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
 
   const image = useFragment(
     graphql`
-      fragment ManageAppsModal_image on ImageNode {
-        id
+      fragment ManageAppsModal_image on Image {
+        entityId
         labels {
+          key
+          value
+        }
+        labelOverrides {
           key
           value
         }
@@ -58,8 +63,10 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
     useMutation<ManageAppsModalMutation>(graphql`
       mutation ManageAppsModalMutation($id: UUID!, $input: UpdateImageInput!) {
         updateImage(id: $id, input: $input) {
-          item {
-            id
+          id
+          labelOverrides {
+            key
+            value
           }
         }
       }
@@ -67,29 +74,22 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
 
   if (!image) return null;
 
+  // A session reads the value of a key from the overrides before the labels.
   const getServicePorts = () => {
-    let servicePorts: ServicePort[] = [];
-    if (image.labels) {
-      const servicePortsIdx = _.findIndex(
-        image.labels as { key: string; value: string }[],
-        (item: { [key: string]: string }) =>
-          item !== null && item?.key === 'ai.backend.service-ports',
-      );
-      if (servicePortsIdx !== -1) {
-        const rawValue = image.labels[servicePortsIdx]?.value;
-        if (rawValue) {
-          servicePorts = rawValue.split(',').map((e: string): ServicePort => {
-            const sp = e.split(':');
-            return {
-              app: sp[0],
-              protocol: sp[1],
-              port: Number(sp[2]),
-            };
-          });
-        }
-      }
-    }
-    return servicePorts;
+    const override = _.find(image.labelOverrides, { key: SERVICE_PORTS_LABEL });
+    const rawValue = override
+      ? override.value
+      : _.find(image.labels, { key: SERVICE_PORTS_LABEL })?.value;
+    return rawValue
+      ? rawValue.split(',').map((e: string): ServicePort => {
+          const sp = e.split(':');
+          return {
+            app: sp[0],
+            protocol: sp[1],
+            port: Number(sp[2]),
+          };
+        })
+      : [];
   };
   const servicePorts = getServicePorts();
 
@@ -97,34 +97,29 @@ const ManageAppsModal: React.FC<ManageAppsModalProps> = ({
     formRef.current
       ?.validateFields()
       .then(() => {
-        const values = formRef.current
-          ?.getFieldValue('apps')
-          .map((item: { app: string; protocol: string; port: number }) => {
-            return `${item.app}:${item.protocol}:${item.port}`;
-          })
-          .join(',');
-        const labels = _.map(
-          image.labels as { key: string; value: string }[],
-          (label) => {
-            if (label.key.includes('service-ports')) {
-              return { key: label.key, value: values };
-            } else {
-              return { key: label.key, value: label.value?.toString() || '' };
-            }
-          },
+        const value = _.join(
+          _.map(
+            formRef.current?.getFieldValue('apps') as Array<ServicePort>,
+            (item) => `${item.app}:${item.protocol}:${item.port}`,
+          ),
+          ',',
         );
+        // The list replaces the old one, so the other overrides are sent back
+        // as they are. An empty list is `null`: a session uses no ports.
+        const labelOverrides = [
+          ..._.map(
+            _.reject(image.labelOverrides, { key: SERVICE_PORTS_LABEL }),
+            ({ key, value }) => ({ key, value }),
+          ),
+          { key: SERVICE_PORTS_LABEL, value: _.isEmpty(value) ? null : value },
+        ];
         // Service ports are stored as image label metadata read by the
         // manager at session-creation time, so a modification applies to
         // newly created sessions immediately without any image reinstall.
         commitModifyImageInput({
           variables: {
-            id: toLocalId(image.id),
-            input: {
-              // An empty label list left the labels untouched under `modify_image`.
-              labels: _.isEmpty(labels)
-                ? undefined
-                : _.fromPairs(_.map(labels, (l) => [l.key, l.value])),
-            },
+            id: image.entityId,
+            input: { labelOverrides },
           },
           onCompleted: (_res, errors) => {
             if (errors && errors?.length > 0) {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2e0cd614e80d785fbd8524bdec29a237>>
+ * @generated SignedSource<<3b9a8b4c08c77b5e27d057ea167fe092>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,20 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ManageImageResourceLimitModal_image$data = {
-  readonly id: string;
-  readonly resource_limits: ReadonlyArray<{
-    readonly key: string | null | undefined;
+  readonly entityId: string;
+  readonly labelOverrides: ReadonlyArray<{
+    readonly key: string;
+    readonly value: string | null | undefined;
+  }>;
+  readonly labels: ReadonlyArray<{
+    readonly key: string;
+    readonly value: string;
+  }>;
+  readonly resourceLimits: ReadonlyArray<{
     readonly max: string | null | undefined;
     readonly min: string | null | undefined;
-  } | null | undefined> | null | undefined;
+    readonly slotName: string;
+  }>;
   readonly " $fragmentType": "ManageImageResourceLimitModal_image";
 };
 export type ManageImageResourceLimitModal_image$key = {
@@ -24,7 +32,24 @@ export type ManageImageResourceLimitModal_image$key = {
   readonly " $fragmentSpreads": FragmentRefs<"ManageImageResourceLimitModal_image">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "key",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "value",
+    "storageKey": null
+  }
+];
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -34,22 +59,42 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceLimit",
+      "concreteType": "ImageLabel",
       "kind": "LinkedField",
-      "name": "resource_limits",
+      "name": "labels",
+      "plural": true,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ImageLabelOverride",
+      "kind": "LinkedField",
+      "name": "labelOverrides",
+      "plural": true,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ImageResourceLimit",
+      "kind": "LinkedField",
+      "name": "resourceLimits",
       "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "key",
+          "name": "slotName",
           "storageKey": null
         },
         {
@@ -70,10 +115,11 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "ImageNode",
+  "type": "Image",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "6cb6fc78a327f0c2ade6bfbf2289a96c";
+(node as any).hash = "d3336d33df43db7a5cf438c9eaa7b85b";
 
 export default node;
