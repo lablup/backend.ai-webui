@@ -363,4 +363,27 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
     expect(error.stack ?? '').not.toContain('secret-token');
     expect(error.stack ?? '').not.toContain('secret-key');
   });
+
+  it('sendRequest path: a malformed JSON body keeps its parse error in the message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('<html>', {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    );
+
+    const rejection = await sendRequest({
+      uri: 'http://mock-appproxy/v2/proxy/token/session-id/add',
+      method: 'GET',
+    }).catch((e: unknown) => e);
+    expect(rejection).toBeInstanceOf(Error);
+    expect((rejection as Error).message).toMatch(/^Request failed: /);
+    expect((rejection as Error).message).not.toBe(
+      'Request failed: network error.',
+    );
+  });
 });
