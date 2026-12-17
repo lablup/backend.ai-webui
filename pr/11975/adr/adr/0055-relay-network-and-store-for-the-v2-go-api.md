@@ -4,7 +4,7 @@
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
-- `data/schema.graphql` is a copy of `api/schema.graphql` of the backend.ai `v2` branch, and relay-compiler reads it alone. No client directive (`@since`, `@sinceMultiple`, `@deprecatedSince`, `@deprecatedSinceMultiple`, `@skipOnClient`) exists, and no document or component chooses fields by manager version.
+- `data/schema.graphql` is `api/schema.graphql` of the backend.ai `v2` branch with every `extend type` block merged into its base type, and relay-compiler reads it alone. No client directive (`@since`, `@sinceMultiple`, `@deprecatedSince`, `@deprecatedSinceMultiple`, `@skipOnClient`) exists, and no document or component chooses fields by manager version.
 - Every request goes out unsigned with the login session cookie: GraphQL is `POST /api/admin/gql`, REST is below `/api/v2`. There is no subscription network; state changes arrive by [polling](#glossary).
 - An error is read from GraphQL `errors[].extensions.code` or from the REST problem+json `error_code` and `msg`, both shaped `{domain}_{operation}_{detail}`.
 - The Relay store keys a `Node` by its global `id` and a [non-Node id type](#glossary) by `<typename>:<uuid>`.
@@ -36,11 +36,11 @@ flowchart LR
 
 ### 1. Schema and compiler
 
-| Item              | Value                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Schema            | `data/schema.graphql`, an unchanged copy of backend.ai `v2` `api/schema.graphql`. `relay-base.config.js` points relay-compiler at it; no merged schema is written |
-| Client directives | None. `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts` and `graphqlClientDirectives.ts` are deleted                                    |
-| Version gates     | None. A field the schema has is selected; a field it lacks is not. `isManagerVersionCompatibleWith` and `supports` calls go with the screens that hold them       |
+| Item              | Value                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema            | `data/schema.graphql`, written by `node scripts/sync-v2-schema.mjs <backend.ai>/api/schema.graphql`, which merges the `extend type` blocks into their base types with `buildSchema` and `printSchema`. relay-compiler reads an `extend type` field in a schema file as a client extension and leaves it out of the operation text. `relay-base.config.js` points relay-compiler at it |
+| Client directives | None. `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts` and `graphqlClientDirectives.ts` are deleted                                                                                                                                                                                                                                                        |
+| Version gates     | None. A field the schema has is selected; a field it lacks is not. `isManagerVersionCompatibleWith` and `supports` calls go with the screens that hold them                                                                                                                                                                                                                           |
 
 ### 2. Requests
 
