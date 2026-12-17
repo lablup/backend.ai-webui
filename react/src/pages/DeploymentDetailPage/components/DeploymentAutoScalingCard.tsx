@@ -187,17 +187,20 @@ const DeploymentAutoScalingCardContent: React.FC<
 
   const totalCount = data.deployment?.autoScalingRules.totalCount ?? 0;
 
-  // Only the presets the page's rules use are read. A page has at most 10.
+  // Only the presets the page's rules use are read. The limit is the number of distinct ids, since the page default is 10.
   const presetIds = _.uniq(_.map(autoScalingRuleNodes, 'metricPresetId'));
   const { publicMetricPresets } =
     useLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
       graphql`
         query DeploymentAutoScalingCardPresetsQuery(
           $ids: [UUID!]!
+          $limit: Int!
           $skip: Boolean!
         ) {
-          publicMetricPresets(filter: { entityId: { in: $ids } })
-            @skip(if: $skip) {
+          publicMetricPresets(
+            filter: { entityId: { in: $ids } }
+            limit: $limit
+          ) @skip(if: $skip) {
             items {
               id
               entityId
@@ -206,7 +209,11 @@ const DeploymentAutoScalingCardContent: React.FC<
           }
         }
       `,
-      { ids: presetIds, skip: presetIds.length === 0 },
+      {
+        ids: presetIds,
+        limit: presetIds.length,
+        skip: presetIds.length === 0,
+      },
     );
   const presetMap = new Map<string, string>(
     _.map(publicMetricPresets?.items, (preset) => [

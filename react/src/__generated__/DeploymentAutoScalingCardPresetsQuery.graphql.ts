@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d01626b5b7f5ec908cd8d67bc2494d2f>>
+ * @generated SignedSource<<a2c5b396a7b26f79f89c1fe3787e953d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentAutoScalingCardPresetsQuery$variables = {
   ids: ReadonlyArray<string>;
+  limit: number;
   skip: boolean;
 };
 export type DeploymentAutoScalingCardPresetsQuery$data = {
@@ -33,6 +34,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "ids"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
   },
   {
     "defaultValue": null,
@@ -65,6 +71,11 @@ v1 = [
             ],
             "kind": "ObjectValue",
             "name": "filter"
+          },
+          {
+            "kind": "Variable",
+            "name": "limit",
+            "variableName": "limit"
           }
         ],
         "concreteType": "MetricPresetPage",
@@ -128,16 +139,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3bf6df6ec1f24bdacc05b44130e1d908",
+    "cacheID": "f771be30ed8289789306ebcd0dbeb61c",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardPresetsQuery",
     "operationKind": "query",
-    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
+    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "021c5f5afaaffc1e75841034c8cb4e96";
+(node as any).hash = "b28de74e4c38a206527e3d6ef3bbbff2";
 
 export default node;
