@@ -1321,8 +1321,9 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
+      // The URI carries the proxy token and permit_key: keep it out of the message.
       throw new Error(
-        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS / 1000} seconds.`,
         { cause: e },
       );
     }
