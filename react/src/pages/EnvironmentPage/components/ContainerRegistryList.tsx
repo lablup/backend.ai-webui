@@ -7,7 +7,7 @@ import { ContainerRegistryListEditingRegistryQuery } from '../../../__generated_
 import { ContainerRegistryListPurgeDomainRegistryRelationMutation } from '../../../__generated__/ContainerRegistryListPurgeDomainRegistryRelationMutation.graphql';
 import { ContainerRegistryListPurgeMutation } from '../../../__generated__/ContainerRegistryListPurgeMutation.graphql';
 import {
-  ContainerRegistryListQuery,
+  ContainerRegistryListQuery as ContainerRegistryListQueryType,
   ContainerRegistryListQuery$data,
   ContainerRegistryV2Filter,
   ContainerRegistryV2OrderBy,
@@ -19,7 +19,6 @@ import ContainerRegistryEditorModal, {
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
 import { convertToOrderBy } from '../../../helper';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
 import { usePainKiller } from '../../../hooks/usePainKiller';
@@ -33,13 +32,12 @@ import {
   BAINameActionCell,
   BAIGraphQLPropertyFilter,
   BAITable,
-  INITIAL_FETCH_KEY,
   filterOutNullAndUndefined,
   toGlobalId,
   type BAIColumnType,
   type BAIColumnsType,
   useBAILogger,
-  useFetchKey,
+  useEventNotStable,
   BAISwitch,
   useErrorMessageResolver,
   BAIUnmountAfterClose,
@@ -54,13 +52,19 @@ import {
   PlusIcon,
   SquarePenIcon,
 } from 'lucide-react';
-import { parseAsJson, parseAsString, useQueryStates } from 'nuqs';
 import React, { Suspense, useState, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import {
+  graphql,
+  useLazyLoadQuery,
+  useMutation,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
 /** How many allowed projects a row shows before the "and N more" indicator; also the `first:` on `projects`. */
-const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
+export const ALLOWED_PROJECT_PREVIEW_COUNT = 3;
 
 export type ContainerRegistry = NonNullable<
   NonNullable<
@@ -100,107 +104,92 @@ const EditingRegistryModal: React.FC<
   );
 };
 
-const ContainerRegistryList: React.FC<{
+export const ContainerRegistryListQuery = graphql`
+  query ContainerRegistryListQuery(
+    $domain: String!
+    $filter: ContainerRegistryV2Filter
+    $orderBy: [ContainerRegistryV2OrderBy!]
+    $limit: Int
+    $offset: Int
+    $allowedProjectPreviewCount: Int
+  ) {
+    adminContainerRegistriesV2(
+      filter: $filter
+      orderBy: $orderBy
+      limit: $limit
+      offset: $offset
+    ) {
+      count
+      edges {
+        node {
+          id
+          entityId
+          registryName
+          url
+          type
+          project
+          username
+          password
+          # Enabled = related to the current domain.
+          currentDomain: domains(filter: { name: { equals: $domain } }) {
+            count
+          }
+          projects(first: $allowedProjectPreviewCount) {
+            count
+            edges {
+              node {
+                id
+                basicInfo {
+                  name
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const CONTAINER_REGISTRY_LIST_DEFAULT_PAGE_SIZE = 20;
+
+interface ContainerRegistryListProps {
+  queryRef: PreloadedQuery<ContainerRegistryListQueryType>;
+  onReload: (
+    variables: ContainerRegistryListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
   style?: React.CSSProperties;
-}> = ({ style }) => {
+}
+
+const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
+  queryRef,
+  onReload,
+  style,
+}) => {
   'use memo';
   const { logger } = useBAILogger();
   const baiClient = useSuspendedBackendaiClient();
-  const [fetchKey, updateFetchKey] = useFetchKey();
   const painKiller = usePainKiller();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
   const columnSetting = useBAITableSettingModal();
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      filter: parseAsJson<ContainerRegistryV2Filter>(
-        (value) => value as ContainerRegistryV2Filter,
-      ),
-      order: parseAsString,
-    },
-    { history: 'replace' },
+  const variables = queryRef.variables;
+  const pageSize = variables.limit ?? CONTAINER_REGISTRY_LIST_DEFAULT_PAGE_SIZE;
+  const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
+
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
+  const refreshList = useEventNotStable(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 20,
-  });
-
-  const queryVariables = {
-    domain: baiClient._config.domainName,
-    filter: queryParams.filter,
-    orderBy:
-      convertToOrderBy<ContainerRegistryV2OrderBy>(queryParams.order) ?? null,
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
-    allowedProjectPreviewCount: ALLOWED_PROJECT_PREVIEW_COUNT,
-  };
-
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
   const { adminContainerRegistriesV2 } =
-    useLazyLoadQuery<ContainerRegistryListQuery>(
-      graphql`
-        query ContainerRegistryListQuery(
-          $domain: String!
-          $filter: ContainerRegistryV2Filter
-          $orderBy: [ContainerRegistryV2OrderBy!]
-          $limit: Int
-          $offset: Int
-          $allowedProjectPreviewCount: Int
-        ) {
-          adminContainerRegistriesV2(
-            filter: $filter
-            orderBy: $orderBy
-            limit: $limit
-            offset: $offset
-          ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                registryName
-                url
-                type
-                project
-                username
-                password
-                # Enabled = related to the current domain.
-                currentDomain: domains(filter: { name: { equals: $domain } }) {
-                  count
-                }
-                projects(first: $allowedProjectPreviewCount) {
-                  count
-                  edges {
-                    node {
-                      id
-                      basicInfo {
-                        name
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      `,
-      deferredQueryVariables,
-      {
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-        fetchKey: deferredFetchKey,
-      },
+    usePreloadedQuery<ContainerRegistryListQueryType>(
+      ContainerRegistryListQuery,
+      deferredQueryRef,
     );
   const containerRegistries = _.map(adminContainerRegistriesV2?.edges, 'node');
 
@@ -285,7 +274,7 @@ const ContainerRegistryList: React.FC<{
             ? t('registry.RegistrySuccessfullyAdded')
             : t('registry.RegistrySuccessfullyModified'),
       });
-      updateFetchKey();
+      refreshList();
       setEditingRegistry(null);
       setIsNewModalOpen(false);
     },
@@ -375,17 +364,17 @@ const ContainerRegistryList: React.FC<{
         <BAISwitch
           aria-label={t('general.Enabled')}
           value={
-            inFlightRowKey === record.id + deferredFetchKey
+            inFlightRowKey === `${record.id}${deferredQueryRef.fetchKey}`
               ? !isEnabled
               : isEnabled
           }
-          disabled={deferredFetchKey !== fetchKey || isInFlightRelationMutation}
+          disabled={isPending || isInFlightRelationMutation}
           isLoading={
-            (deferredFetchKey !== fetchKey || isInFlightRelationMutation) &&
-            inFlightRowKey === record.id + deferredFetchKey
+            (isPending || isInFlightRelationMutation) &&
+            inFlightRowKey === `${record.id}${deferredQueryRef.fetchKey}`
           }
           onChange={(isOn) => {
-            setInFlightRowKey(record.id + deferredFetchKey);
+            setInFlightRowKey(`${record.id}${deferredQueryRef.fetchKey}`);
             (isOn ? commitCreateRelationMutation : commitPurgeRelationMutation)(
               {
                 variables: {
@@ -411,11 +400,11 @@ const ContainerRegistryList: React.FC<{
                   }
                   // The refetch also recovers the optimistically-toggled
                   // switch when the manager returned GraphQL errors.
-                  updateFetchKey();
+                  refreshList();
                 },
                 onError: (error) => {
                   message.error(getErrorMessage(error));
-                  updateFetchKey();
+                  refreshList();
                 },
               },
             );
@@ -547,19 +536,19 @@ const ContainerRegistryList: React.FC<{
               type: 'string',
             },
           ]}
-          value={queryParams.filter ?? undefined}
+          value={variables.filter ?? undefined}
           onChange={(value) => {
-            setQueryParams({ filter: value ?? null });
+            onReload({ ...variables, filter: value ?? null });
           }}
         />
         <BAIFlex gap="xs">
           <IconButton
             label={t('button.Refresh')}
             tooltip={t('button.Refresh')}
-            isLoading={deferredFetchKey !== fetchKey}
+            isLoading={isPending}
             icon={<RotateCw size="1em" />}
             onClick={() => {
-              updateFetchKey();
+              refreshList();
             }}
           />
           <Button
@@ -576,14 +565,15 @@ const ContainerRegistryList: React.FC<{
         scroll={{ x: 'max-content' }}
         rowKey={(record) => record.id}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
+          pageSize,
           total: adminContainerRegistriesV2?.count ?? 0,
-          current: tablePaginationOption.current,
+          current,
           onChange(current, pageSize) {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
-                current,
-                pageSize,
+              onReload({
+                ...variables,
+                limit: pageSize,
+                offset: (current - 1) * pageSize,
               });
             }
           },
@@ -597,12 +587,13 @@ const ContainerRegistryList: React.FC<{
           ),
         }}
         onChangeOrder={(order) => {
-          setQueryParams({ order: order ?? null });
+          onReload({
+            ...variables,
+            orderBy:
+              convertToOrderBy<ContainerRegistryV2OrderBy>(order) ?? null,
+          });
         }}
-        loading={
-          deferredQueryVariables !== queryVariables ||
-          deferredFetchKey !== fetchKey
-        }
+        loading={isPending}
         dataSource={filterOutNullAndUndefined(containerRegistries)}
         columns={
           _.filter(
@@ -656,7 +647,7 @@ const ContainerRegistryList: React.FC<{
                     content: t('dialog.ErrorOccurred'),
                   });
                 } else {
-                  updateFetchKey();
+                  refreshList();
                   message.success({
                     key: 'registry-deleted',
                     content: t('registry.RegistrySuccessfullyDeleted'),
