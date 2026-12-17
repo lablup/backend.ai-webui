@@ -11,44 +11,32 @@ import type {
 } from 'graphql';
 import {
   buildASTSchema,
+  GraphQLError,
   getNamedType,
   isInputObjectType,
   parse,
+  specifiedRules,
   TypeInfo,
-  validate,
+  validateSchema,
+  ValidationContext,
   visit,
+  visitInParallel,
   visitWithTypeInfo,
 } from 'graphql';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-
-/**
- * Directives the WebUI client strips before sending
- * (`manipulateGraphQLQueryWithClientDirectives`). They are not in the composed
- * SDL, so a document that uses them would fail validation without this file.
- */
-export const CLIENT_DIRECTIVES_FILE = 'data/client-directives.graphql';
-
-export function clientDirectivesPath(context: RepoContext): string {
-  return join(context.repoRoot, CLIENT_DIRECTIVES_FILE);
-}
+import { readFileSync, statSync } from 'node:fs';
 
 /**
  * The checkout's SDL as an executable schema.
  *
- * `assumeValidSDL` is load-bearing: `data/schema.graphql` is a **composed
- * federation supergraph**, so it carries `@join__*` / `@link` plumbing that a
- * strict SDL validation rejects. The directives are declared in the document
- * itself, so `buildASTSchema` keeps them and documents that use them still
- * validate; nothing has to be stripped.
+ * `assumeValidSDL` is load-bearing: `data/schema.graphql` carries `@oneOf`
+ * input fields with `= null` defaults, which a strict SDL validation rejects.
+ * `buildASTSchema` keeps the directives declared in the document itself, so
+ * documents that use them still validate.
  */
 function buildExecutableSchema(context: RepoContext): GraphQLSchema {
-  const sources = [readFileSync(context.schemaPath, 'utf8')];
-  const directives = clientDirectivesPath(context);
-  if (existsSync(directives)) {
-    sources.push(readFileSync(directives, 'utf8'));
-  }
-  return buildASTSchema(parse(sources.join('\n')), { assumeValidSDL: true });
+  return buildASTSchema(parse(readFileSync(context.schemaPath, 'utf8')), {
+    assumeValidSDL: true,
+  });
 }
 
 const CACHE = new Map<string, { mtimeMs: number; schema: GraphQLSchema }>();
@@ -236,7 +224,7 @@ export function nearestTypeIn(messages: string[]): string | undefined {
 }
 
 /**
- * `Query.compute_session_list` — the operation's first root field, when the
+ * `Query.mySessions` — the operation's first root field, when the
  * schema really declares it. The fallback hint for a message that names no
  * type of its own, so `hint` stays a command that resolves.
  */
@@ -263,6 +251,50 @@ export function rootFieldIn(
 }
 
 /**
+ * The schema carries `= null` defaults on `@oneOf` input fields, a backend.ai
+ * defect that `validateSchema` rejects. The rule is skipped so documents still
+ * validate; every other schema error is kept.
+ */
+const ONE_OF_DEFAULT_ERROR =
+  /^OneOf input field .+ cannot have a default value\.$/;
+
+/** Same error cap as graphql-js `validate`. */
+const MAX_ERRORS = 100;
+
+const ABORT = new Error('validation aborted');
+
+/** `validate` from graphql-js, minus the `@oneOf` default-value schema error. */
+function validateDocument(
+  schema: GraphQLSchema,
+  document: DocumentNode,
+): readonly GraphQLError[] {
+  const schemaErrors = validateSchema(schema).filter(
+    (error) => !ONE_OF_DEFAULT_ERROR.test(error.message),
+  );
+  if (schemaErrors.length > 0) return schemaErrors;
+  const errors: GraphQLError[] = [];
+  const typeInfo = new TypeInfo(schema);
+  const context = new ValidationContext(schema, document, typeInfo, (error) => {
+    if (errors.length >= MAX_ERRORS) {
+      errors.push(
+        new GraphQLError(
+          'Too many validation errors, error limit reached. Validation aborted.',
+        ),
+      );
+      throw ABORT;
+    }
+    errors.push(error);
+  });
+  const visitor = visitInParallel(specifiedRules.map((rule) => rule(context)));
+  try {
+    visit(document, visitWithTypeInfo(typeInfo, visitor));
+  } catch (error) {
+    if (error !== ABORT) throw error;
+  }
+  return errors;
+}
+
+/**
  * Validates against the checkout's SDL. Throws `schema_mismatch` (exit 1)
  * carrying every validator message, before any network call is made.
  */
@@ -270,7 +302,7 @@ export function validateAgainstSchema(
   schema: GraphQLSchema,
   document: DocumentNode,
 ): void {
-  const errors = validate(schema, document);
+  const errors = validateDocument(schema, document);
   if (errors.length === 0) return;
   const messages = errors.map((error) => error.message);
   const nearest = nearestTypeIn(messages) ?? rootFieldIn(schema, document);
@@ -311,7 +343,9 @@ function addInputValueIds(
   }
   if (!isInputObjectType(named) || typeof value !== 'object') return;
   const fields = named.getFields();
-  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+  for (const [key, nested] of Object.entries(
+    value as Record<string, unknown>,
+  )) {
     const field = fields[key];
     if (!field) continue;
     ids.add(`${named.name}.${key}`);

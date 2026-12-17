@@ -4,6 +4,7 @@ import { readConfig } from '../config.js';
 import { CliError, EXIT } from '../errors.js';
 import {
   fetchManagerVersion,
+  VERSION_PATHS,
   fetchPublicManagerVersion,
   fetchWhoAmI,
 } from '../manager.js';
@@ -591,7 +592,7 @@ const alignmentGroup: CheckGroup = {
     });
 
     const session = alignmentSession({ cwd });
-    // Older managers answer `/func/` anonymously, so the endpoint alone can be
+    // A manager may answer the version path anonymously, so the endpoint alone can be
     // enough before anyone has logged in — the same endpoint `resolveEndpoint`
     // gives every other command, never a second precedence.
     // A session-less probe only for an endpoint `init` recorded on purpose:
@@ -636,12 +637,16 @@ const alignmentGroup: CheckGroup = {
         group: 'alignment',
         check: 'manager version',
         status: 'warn',
-        detail: error instanceof Error ? error.message : String(error),
+        detail:
+          error instanceof CliError && error.code === 'auth_required'
+            ? error.message
+            : `the manager does not answer the version path (${VERSION_PATHS.join(', ')})`,
         hint:
-          session ||
-          (error instanceof CliError && error.code === 'auth_required')
+          error instanceof CliError && error.code === 'auth_required'
             ? `${CLI_NAME} login --endpoint ${endpoint}`
-            : `${CLI_NAME} init --endpoint <manager url>`,
+            : session
+              ? `${CLI_NAME} schema sync --dry-run`
+              : `${CLI_NAME} init --endpoint <manager url>`,
       });
       checks.push({
         group: 'alignment',

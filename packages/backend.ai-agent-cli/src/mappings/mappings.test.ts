@@ -50,8 +50,8 @@ describe('shipped mappings', () => {
 describe('schema.json validation', () => {
   it('rejects an unknown key', () => {
     const dir = fixtureDir({
-      'ComputeSessionNode.yaml': [
-        'type: ComputeSessionNode',
+      'Session.yaml': [
+        'type: Session',
         'meanng: typo in the key name',
       ].join('\n'),
     });
@@ -62,8 +62,8 @@ describe('schema.json validation', () => {
 
   it('rejects a concept key that is not a terminology id shape', () => {
     const dir = fixtureDir({
-      'ComputeSessionNode.yaml': [
-        'type: ComputeSessionNode',
+      'Session.yaml': [
+        'type: Session',
         'concept: Compute Session',
       ].join('\n'),
     });
@@ -71,7 +71,7 @@ describe('schema.json validation', () => {
   });
 
   it('rejects a file whose name does not match its type', () => {
-    const dir = fixtureDir({ 'Wrong.yaml': 'type: ComputeSessionNode\n' });
+    const dir = fixtureDir({ 'Wrong.yaml': 'type: Session\n' });
     expect(loadMappings(dir).issues[0].message).toContain(
       'does not match the file name stem',
     );
@@ -98,7 +98,7 @@ describe('schema.json validation', () => {
   });
 
   it('rejects a malformed YAML document', () => {
-    const dir = fixtureDir({ 'ComputeSessionNode.yaml': 'type: [unclosed\n' });
+    const dir = fixtureDir({ 'Session.yaml': 'type: [unclosed\n' });
     expect(loadMappings(dir).issues[0].message).toContain('YAML parse error');
   });
 });
@@ -111,15 +111,15 @@ describe('reference resolution', () => {
 
   it('flags a field that is not on the type', () => {
     const dir = fixtureDir({
-      'ComputeSessionNode.yaml': [
-        'type: ComputeSessionNode',
+      'Session.yaml': [
+        'type: Session',
         'fields:',
         '  no_such_field:',
         '    meaning: This field does not exist.',
       ].join('\n'),
     });
     expect(failures(dir)).toEqual([
-      'ComputeSessionNode.no_such_field: field "no_such_field" is not declared on ComputeSessionNode',
+      'Session.no_such_field: field "no_such_field" is not declared on Session',
     ]);
   });
 
@@ -132,8 +132,8 @@ describe('reference resolution', () => {
 
   it('flags a docs heading that does not exist', () => {
     const dir = fixtureDir({
-      'ComputeSessionNode.yaml': [
-        'type: ComputeSessionNode',
+      'Session.yaml': [
+        'type: Session',
         'docs: sessions_all#no-such-heading',
       ].join('\n'),
     });
@@ -144,8 +144,8 @@ describe('reference resolution', () => {
 
   it('flags a concept that is not in terminology.json', () => {
     const dir = fixtureDir({
-      'ComputeSessionNode.yaml': [
-        'type: ComputeSessionNode',
+      'Session.yaml': [
+        'type: Session',
         'concept: no-such-concept',
       ].join('\n'),
     });
@@ -159,13 +159,13 @@ describe('reference resolution', () => {
       'Role.yaml': [
         'type: Role',
         'fields:',
-        '  status:',
+        '  state:',
         '    values:',
         '      NOT_A_STATUS:',
-        '        meaning: This value is not in RoleStatus.',
+        '        meaning: This value is not in RoleState.',
       ].join('\n'),
     });
-    expect(failures(dir)[0]).toContain('is not a value of enum RoleStatus');
+    expect(failures(dir)[0]).toContain('is not a value of enum RoleState');
   });
 
   it('warns when a curated enum is only half covered', () => {
@@ -173,16 +173,16 @@ describe('reference resolution', () => {
       'Role.yaml': [
         'type: Role',
         'fields:',
-        '  status:',
+        '  state:',
         '    values:',
-        '      ACTIVE:',
+        '      READY:',
         '        meaning: The role grants its permissions.',
       ].join('\n'),
     });
     const warnings = resolveMappings(context, dir).issues.filter(
-      (issue) => issue.level === 'warn' && issue.ref === 'Role.status',
+      (issue) => issue.level === 'warn' && issue.ref === 'Role.state',
     );
-    expect(warnings[0].message).toContain('missing INACTIVE, DELETED');
+    expect(warnings[0].message).toContain('missing DELETED');
   });
 
   it('still reports an enum field as unmapped when its mapping curates no values', () => {

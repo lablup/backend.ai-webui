@@ -1,10 +1,8 @@
 # yaml-language-server: $schema=./schema.json
-# The pre-node Agent type. Same vocabulary as AgentNode; the Agent Summary page
-# and the legacy admin agent list still read it.
 type: Agent
 concept: agent
 docs: admin_menu#manage-agent-nodes
-meaning: One agent, read through the pre-node API that the Agent Summary page still uses.
+meaning: One agent — the Backend.AI daemon on a physical node that actually runs a session's containers.
 fields:
   status:
     meaning: Whether the manager can still reach the agent, and therefore whether it can take new sessions.
@@ -29,16 +27,24 @@ fields:
   schedulable:
     meaning: Whether an administrator allows the scheduler to place new sessions on this agent.
     docs: admin_menu#manage-agent-nodes
-  scaling_group:
+  resourceGroup:
     meaning: The resource group this agent contributes its resources to.
     concept: resource-group
     docs: admin_menu#resource-group
-  live_stat:
-    label: Utilization
-    meaning: The agent's most recent utilization sample, which the Agent Summary panels chart.
+  resources:
+    label: Resources
+    meaning: The capacity, reserved and used amount of each resource slot the agent owns.
     docs: agent_summary#columns
-  compute_plugins:
+  computePlugins:
     label: Accelerators
     meaning: The accelerator plugins the agent loaded, which is what makes fractional GPU slots available.
     concept: fractional-gpu
     docs: agent_summary#columns
+  region:
+    meaning: The cloud region or platform the agent's node sits in.
+    concept: physical-node
+    docs: admin_menu#manage-agent-nodes
+  architecture:
+    meaning: The CPU architecture of the agent's node, which decides which images can run on it.
+    concept: kernel-image
+    docs: admin_menu#manage-agent-nodes

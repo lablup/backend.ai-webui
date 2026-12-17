@@ -1,16 +1,29 @@
 import { CliError } from './errors.js';
 import { CLI_NAME, cliVersion } from './meta.js';
 
-/** Mirrors what the WebUI client sends in SESSION mode (`newSignedRequest`). */
-export const MANAGER_API_VERSION = 'v8.20240915';
-export const GQL_PATH = '/func/admin/gql';
+/** The v2 manager serves GraphQL at `POST /api/admin/gql` (ADR 0055). */
+export const GQL_PATH = '/api/admin/gql';
+
+/**
+ * The login session cookie.
+ * TODO(needs-backend): the v2 manager has not fixed the cookie name; the
+ * session id the login flow stores is sent under this one.
+ */
+export const SESSION_COOKIE_NAME = 'session_id';
+
+/** The v2 requests carry the session as a cookie, never a header (ADR 0055). */
+function sessionHeaders(session: ManagerSession): Record<string, string> {
+  return session.sessionId
+    ? { Cookie: `${SESSION_COOKIE_NAME}=${session.sessionId}` }
+    : {};
+}
 
 export const WHOAMI_QUERY =
-  'query { user { email role domain_name full_name status } }';
+  'query { myUser { email role fullName state domain { name } } }';
 
 export interface ManagerSession {
   endpoint: string;
-  /** Empty for a session-less call; a manager with lablup/backend.ai#16736 refuses `/func/` then. */
+  /** Empty for a session-less call; a manager may refuse the version path then. */
   sessionId: string;
 }
 
@@ -71,8 +84,8 @@ function graphQlErrorMessage(body: unknown): string | undefined {
 }
 
 /**
- * One authenticated GraphQL call against `<endpoint>/func/admin/gql`, with the
- * same headers the WebUI sends in SESSION mode.
+ * One authenticated GraphQL call against `<endpoint>/api/admin/gql`, with the
+ * session cookie.
  */
 export async function gqlRequest<T = unknown>(
   session: ManagerSession,
@@ -89,9 +102,7 @@ export async function gqlRequest<T = unknown>(
       headers: {
         'Content-Type': 'application/json',
         'User-Agent': `Backend.AI ${CLI_NAME}/${cliVersion()}`,
-        'X-BackendAI-Version': MANAGER_API_VERSION,
-        'X-BackendAI-Date': new Date().toISOString(),
-        'X-BackendAI-SessionID': session.sessionId,
+        ...sessionHeaders(session),
       },
       body: JSON.stringify({
         query: request.query,
@@ -150,25 +161,25 @@ export async function fetchWhoAmI(
   options: ManagerRequestOptions = {},
 ): Promise<WhoAmI> {
   const data = await gqlRequest<{
-    user?: {
+    myUser?: {
       email?: string;
       role?: string;
-      domain_name?: string;
-      full_name?: string;
-      status?: string;
+      fullName?: string | null;
+      state?: string;
+      domain?: { name?: string } | null;
     } | null;
   }>(session, { query: WHOAMI_QUERY }, options);
 
-  const user = data?.user;
+  const user = data?.myUser;
   if (!user?.email) {
     throw authRequiredError(session.endpoint);
   }
   return {
     email: user.email,
     role: user.role ?? 'unknown',
-    domainName: user.domain_name ?? 'unknown',
-    fullName: user.full_name ?? undefined,
-    status: user.status ?? undefined,
+    domainName: user.domain?.name ?? 'unknown',
+    fullName: user.fullName ?? undefined,
+    status: user.state ?? undefined,
   };
 }
 
@@ -177,13 +188,12 @@ export async function fetchWhoAmI(
 /* -------------------------------------------------------------------------- */
 
 /**
- * What the WebUI client calls for the manager version: in SESSION mode
- * `getServerVersion()` issues `GET /`, which the client rewrites to
- * `<endpoint>/func/` and reads `{ version, manager }` from
- * (`packages/backend.ai-client/src/client.ts`, `get_manager_version`).
- * Managers with lablup/backend.ai#16736 answer it only to a signed-in session.
+ * Where the manager version is read from.
+ * TODO(needs-backend): the v2 manager documents no version endpoint, so this
+ * path is a placeholder; a manager that does not answer it reports no version
+ * and the alignment gate stays silent.
  */
-export const VERSION_PATHS = ['/func/', '/server/version'] as const;
+export const VERSION_PATHS = ['/api/v2/version'] as const;
 
 /** Reachability probe only; the SDL is never rebuilt from introspection. */
 export const INTROSPECTION_PROBE = '{ __schema { queryType { name } } }';
@@ -243,11 +253,7 @@ export async function fetchManagerVersion(
         headers: {
           Accept: 'application/json',
           'User-Agent': `Backend.AI ${CLI_NAME}/${cliVersion()}`,
-          'X-BackendAI-Version': MANAGER_API_VERSION,
-          'X-BackendAI-Date': new Date().toISOString(),
-          ...(session.sessionId
-            ? { 'X-BackendAI-SessionID': session.sessionId }
-            : {}),
+          ...sessionHeaders(session),
         },
       });
       if (response.status === 401) refused = true;
@@ -279,8 +285,8 @@ export async function fetchManagerVersion(
 
 /**
  * The manager version with no session at all, which lets `init` pick a data
- * ref before anyone has logged in. Older managers only: a manager with
- * lablup/backend.ai#16736 refuses it (401).
+ * ref before anyone has logged in. A manager that refuses it (401) needs a
+ * login first.
  */
 export function fetchPublicManagerVersion(
   endpoint: string,

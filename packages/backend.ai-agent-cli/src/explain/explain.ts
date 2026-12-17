@@ -135,7 +135,7 @@ export function explain(
   const { name, value } = parseExplainTarget(options.target);
   if (!name) {
     throw new CliError('usage', 'explain requires a name.', {
-      hint: 'bai-agent explain ComputeSessionNode.status=RUNNING',
+      hint: 'bai-agent explain Session.state=RUNNING',
     });
   }
 

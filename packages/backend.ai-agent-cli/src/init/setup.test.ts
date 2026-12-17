@@ -64,7 +64,11 @@ function fakeDeps(env: ReturnType<typeof freshEnv>): {
     },
     fetchVersion: async () => {
       calls.push('version');
-      return { manager: '26.8.1', apiVersion: 'v8.20240915', source: '/func/' };
+      return {
+        manager: '26.8.1',
+        apiVersion: 'v8.20240915',
+        source: '/api/v2/version',
+      };
     },
     sync: (options) => {
       calls.push(`sync ${options?.ref}`);

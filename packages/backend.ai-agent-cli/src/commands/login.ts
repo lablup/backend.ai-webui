@@ -260,6 +260,9 @@ async function runPaste(
   return finish(endpoint, stripTrailingSlashes(webui), sessionId, 'paste');
 }
 
+// TODO(needs-backend): the browser hand-off (`/cli-login`, `--paste`) still
+// borrows a webserver session id; the login Story replaces it once the v2
+// login API is fixed.
 /**
  * The WebUI origin serving `/cli-login`: the flag, then the origin a previous
  * login used, then this checkout's dev server — and, with no checkout at all,

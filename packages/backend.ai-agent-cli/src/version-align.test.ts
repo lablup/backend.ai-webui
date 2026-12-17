@@ -2,8 +2,8 @@ import { updateConfig } from './config.js';
 import { EXIT } from './errors.js';
 import { clearManagerVersionCache } from './manager.js';
 import { resolveRepoContext } from './repo-context.js';
-import { sha256Of } from './schema-meta.js';
 import { runCli } from './run.js';
+import { sha256Of } from './schema-meta.js';
 import type { SchemaIndex } from './search/schema-sdl.js';
 import { saveSession } from './session.js';
 import {
@@ -284,7 +284,7 @@ describe('checkVersionAlignment', () => {
   });
 });
 
-/** `/func/` answers the version; the gql endpoint answers the probe. */
+/** `/api/v2/version` answers the version; the gql endpoint answers the probe. */
 function fakeManager(managerVersion: string) {
   const calls: string[] = [];
   return {
@@ -292,13 +292,13 @@ function fakeManager(managerVersion: string) {
     impl: vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
       calls.push(url);
-      if (url.endsWith('/func/')) {
+      if (url.endsWith('/api/v2/version')) {
         return new Response(
           JSON.stringify({ version: 'v8.20240915', manager: managerVersion }),
           { status: 200 },
         );
       }
-      if (url.endsWith('/func/admin/gql')) {
+      if (url.endsWith('/api/admin/gql')) {
         return new Response(
           JSON.stringify({
             data: { __schema: { queryType: { name: 'Query' } } },
@@ -427,10 +427,39 @@ describe('the version gate', () => {
     expect(alignment?.newerCount).toBe(0);
   });
 
+  it('says the check was skipped under --strict when no version is readable', async () => {
+    const notes: string[] = [];
+    const impl = vi.fn(
+      async () => new Response('{}', { status: 404 }),
+    ) as unknown as typeof fetch;
+    const result = await applyVersionAlignmentGate({
+      cwd: repoCwd,
+      schemaCtx: { schema: fakeSchema() },
+      strict: true,
+      notify: (line) => notes.push(line),
+      fetchImpl: impl,
+      endpointFlag: ENDPOINT,
+    });
+    expect(result).toEqual({});
+    expect(notes).toEqual([
+      expect.stringContaining('alignment was not checked'),
+    ]);
+
+    notes.length = 0;
+    await applyVersionAlignmentGate({
+      cwd: repoCwd,
+      schemaCtx: { schema: fakeSchema() },
+      notify: (line) => notes.push(line),
+      fetchImpl: impl,
+      endpointFlag: ENDPOINT,
+    });
+    expect(notes).toEqual([]);
+  });
+
   it('skips introspection silently when the manager has it disabled', async () => {
     const impl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
-      if (url.endsWith('/func/')) {
+      if (url.endsWith('/api/v2/version')) {
         return new Response(JSON.stringify({ manager: '25.6.0' }), {
           status: 200,
         });
@@ -491,7 +520,7 @@ describe('schema show against a mocked manager', () => {
     const { exitCode, stdout, stderr } = await invoke([
       'schema',
       'show',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
@@ -499,7 +528,7 @@ describe('schema show against a mocked manager', () => {
     const { data } = JSON.parse(stdout);
     expect(data.alignment.managerVersion).toBe('20.03.0');
     expect(data.alignment.aligned).toBe(false);
-    expect(data.alignment.newer[0].id).toBe('ComputeSessionNode.status');
+    expect(data.alignment.newer[0].id).toBe('Session.state');
   });
 
   it('exits 1 with version_mismatch under --strict', async () => {
@@ -514,7 +543,7 @@ describe('schema show against a mocked manager', () => {
     const { exitCode, stderr } = await invoke([
       'schema',
       'show',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--strict',
       '--json',
     ]);
@@ -528,7 +557,7 @@ describe('schema show against a mocked manager', () => {
     const spy = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', spy);
 
-    await invoke(['schema', 'show', 'ComputeSessionNode.status', '--json']);
+    await invoke(['schema', 'show', 'Session.state', '--json']);
     await invoke(['doctor', '--json']);
     await invoke(['version', '--json']);
     await invoke(['search', 'storage folder', '--json']);
@@ -589,7 +618,7 @@ describe('explain against a mocked manager', () => {
 
     const { exitCode, stdout, stderr } = await invoke([
       'explain',
-      'Role.status=ACTIVE',
+      'Role.state=READY',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
@@ -598,7 +627,7 @@ describe('explain against a mocked manager', () => {
     expect(data.alignment.aligned).toBe(false);
     expect(
       data.alignment.newer.map((finding: { id: string }) => finding.id),
-    ).toEqual(['Role.status', 'RoleStatus.ACTIVE']);
+    ).toEqual(['Role.state', 'RoleState.READY']);
   });
 
   it('exits 1 with version_mismatch under --strict', async () => {
@@ -607,7 +636,7 @@ describe('explain against a mocked manager', () => {
 
     const { exitCode, stderr } = await invoke([
       'explain',
-      'ComputeSessionNode.status',
+      'Session.state',
       '--strict',
       '--json',
     ]);
@@ -621,11 +650,7 @@ describe('explain against a mocked manager', () => {
     const spy = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', spy);
 
-    const { exitCode } = await invoke([
-      'explain',
-      'ComputeSessionNode.status',
-      '--json',
-    ]);
+    const { exitCode } = await invoke(['explain', 'Session.state', '--json']);
     expect(exitCode).toBe(EXIT.ok);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -664,12 +689,12 @@ describe('doctor schema alignment', () => {
     expect(data.summary.fail).toBe(0);
   });
 
-  /** Any URL answers; only `/func/` carries a version. */
+  /** Any URL answers; only `/api/v2/version` carries a version. */
   const stubManager = (managerVersion: string) =>
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: Parameters<typeof fetch>[0]) =>
-        String(input).endsWith('/func/')
+        String(input).endsWith('/api/v2/version')
           ? new Response(
               JSON.stringify({
                 version: 'v8.20240915',
@@ -704,6 +729,38 @@ describe('doctor schema alignment', () => {
       savedAt: new Date().toISOString(),
     });
 
+  it('points at login when the manager refuses the version path (401)', async () => {
+    loggedIn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 401 })),
+    );
+
+    const { stdout } = await invoke(['doctor', '--json']);
+    const probe = alignmentChecks(stdout).find(
+      (check) => check.check === 'manager version',
+    ) as { status: string; detail: string; hint?: string };
+    expect(probe.status).toBe('warn');
+    expect(probe.hint).toBe(`bai-agent login --endpoint ${ENDPOINT}`);
+  });
+
+  it('says the manager does not answer the version path on a 404', async () => {
+    loggedIn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 404 })),
+    );
+
+    const { stdout } = await invoke(['doctor', '--json']);
+    const probe = alignmentChecks(stdout).find(
+      (check) => check.check === 'manager version',
+    ) as { status: string; detail: string; hint?: string };
+    expect(probe.status).toBe('warn');
+    expect(probe.detail).toContain('does not answer the version path');
+    expect(probe.detail).toContain('/api/v2/version');
+    expect(probe.hint).not.toContain('login');
+  });
+
   it('falls back to the marker comparison when the recorded tag is stale', async () => {
     loggedIn();
     stubManager('25.6.0');
@@ -711,7 +768,9 @@ describe('doctor schema alignment', () => {
 
     const { stdout } = await invoke(['doctor', '--json'], cwd);
     const checks = alignmentChecks(stdout);
-    const meta = checks.find((check) => check.check === 'data/schema.meta.json');
+    const meta = checks.find(
+      (check) => check.check === 'data/schema.meta.json',
+    );
     const verdict = checks.find((check) => check.check === 'verdict');
 
     // The separate metadata warn still fires …
@@ -734,7 +793,9 @@ describe('doctor schema alignment', () => {
 
     const { stdout } = await invoke(['doctor', '--json'], cwd);
     const checks = alignmentChecks(stdout);
-    const meta = checks.find((check) => check.check === 'data/schema.meta.json');
+    const meta = checks.find(
+      (check) => check.check === 'data/schema.meta.json',
+    );
     const verdict = checks.find((check) => check.check === 'verdict');
 
     expect(meta?.status).toBe('ok');
