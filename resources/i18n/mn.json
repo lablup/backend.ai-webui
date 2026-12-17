@@ -2424,6 +2424,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "Клиентийн IP",
     "LoginTime": "Нэвтэрсэн цаг",
     "Result": "Үр дүн"
   },

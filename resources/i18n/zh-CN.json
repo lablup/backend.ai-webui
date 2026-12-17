@@ -2425,6 +2425,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "客户端 IP",
     "LoginTime": "登录时间",
     "Result": "结果"
   },

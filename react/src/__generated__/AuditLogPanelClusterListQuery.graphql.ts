@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a7c3501f5898d08f468dd16061bea73e>>
+ * @generated SignedSource<<a34ca851cebfee401ac37f18c5f49d6c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -89,6 +89,7 @@ export type AuditLogPanelClusterListQuery$variables = {
 export type AuditLogPanelClusterListQuery$data = {
   readonly logs: Result<{
     readonly items: ReadonlyArray<{
+      readonly triggeredBy: string | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"BAIAuditLogNodesFragment">;
     }>;
     readonly totalCount: number;
@@ -140,6 +141,13 @@ v2 = {
   "kind": "ScalarField",
   "name": "totalCount",
   "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "triggeredBy",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -167,6 +175,7 @@ return {
               "name": "items",
               "plural": true,
               "selections": [
+                (v3/*: any*/),
                 {
                   "args": null,
                   "kind": "FragmentSpread",
@@ -207,6 +216,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -288,13 +298,6 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "triggeredBy",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "clientIp",
                 "storageKey": null
               }
@@ -307,16 +310,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4cd57011b7aac301779893e0d24b9c22",
+    "cacheID": "eadbe49f1a3122a66fb5f5ca534f8100",
     "id": null,
     "metadata": {},
     "name": "AuditLogPanelClusterListQuery",
     "operationKind": "query",
-    "text": "query AuditLogPanelClusterListQuery(\n  $filter: AdminAuditLogFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  logs: adminAuditLogs(filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAIAuditLogNodesFragment\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLog {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  durationMs\n  requestId\n  actionId\n  entityType\n  entityId\n  triggeredBy\n  clientIp\n}\n"
+    "text": "query AuditLogPanelClusterListQuery(\n  $filter: AdminAuditLogFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  logs: adminAuditLogs(filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      triggeredBy\n      ...BAIAuditLogNodesFragment\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLog {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  durationMs\n  requestId\n  actionId\n  entityType\n  entityId\n  triggeredBy\n  clientIp\n}\n"
   }
 };
 })();
 
-(node as any).hash = "082cb4c3ff46c6384b828dbedd6ca5d3";
+(node as any).hash = "996067b17cc0ff6b861dd955718a04e7";
 
 export default node;

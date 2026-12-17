@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<931fd7892fb0a257db689e4956d0e1b9>>
+ * @generated SignedSource<<d9852a1591e8d75c73a496787ba9cc63>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -99,6 +99,7 @@ export type resourceRegistryAuditLogQuery$data = {
   readonly scopedAuditLogs: Result<{
     readonly items: ReadonlyArray<{
       readonly id: string;
+      readonly triggeredBy: string | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"BAIAuditLogNodesFragment">;
     }>;
     readonly totalCount: number;
@@ -165,6 +166,13 @@ v6 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "triggeredBy",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -198,6 +206,7 @@ return {
               "plural": true,
               "selections": [
                 (v6/*: any*/),
+                (v7/*: any*/),
                 {
                   "args": null,
                   "kind": "FragmentSpread",
@@ -244,6 +253,7 @@ return {
             "plural": true,
             "selections": [
               (v6/*: any*/),
+              (v7/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -318,13 +328,6 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "triggeredBy",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "clientIp",
                 "storageKey": null
               }
@@ -337,16 +340,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7dabbbf1260e4de1dc9c8c3c3d667d7c",
+    "cacheID": "c86d3d2cf7123adcea924769575758ae",
     "id": null,
     "metadata": {},
     "name": "resourceRegistryAuditLogQuery",
     "operationKind": "query",
-    "text": "query resourceRegistryAuditLogQuery(\n  $target: AuditLogTargetInput!\n  $filter: ScopedAuditLogFilter\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogs(target: $target, filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAuditLogNodesFragment\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLog {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  durationMs\n  requestId\n  actionId\n  entityType\n  entityId\n  triggeredBy\n  clientIp\n}\n"
+    "text": "query resourceRegistryAuditLogQuery(\n  $target: AuditLogTargetInput!\n  $filter: ScopedAuditLogFilter\n  $limit: Int\n  $offset: Int\n) {\n  scopedAuditLogs(target: $target, filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      triggeredBy\n      ...BAIAuditLogNodesFragment\n    }\n  }\n}\n\nfragment BAIAuditLogNodesFragment on AuditLog {\n  id\n  createdAt\n  actionName\n  operation\n  status\n  description\n  durationMs\n  requestId\n  actionId\n  entityType\n  entityId\n  triggeredBy\n  clientIp\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6f0132c306279be50de413b49b180df1";
+(node as any).hash = "923b3fcaedd7c1c4b62e7f6c2dcbb705";
 
 export default node;

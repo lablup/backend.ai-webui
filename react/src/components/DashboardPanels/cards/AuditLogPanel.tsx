@@ -35,6 +35,7 @@ import {
   type AuditLogScope,
   type PanelComponentProps,
 } from '../types';
+import { useAuditLogUserEmails } from '../useAuditLogUserEmails';
 import ScopedCard from './ScopedCard';
 import {
   BAIAuditLogNodes,
@@ -521,6 +522,7 @@ export const ScopedAuditLogList: React.FC<
             ) @catch(to: RESULT) {
               totalCount
               items {
+                triggeredBy
                 ...BAIAuditLogNodesFragment
               }
             }
@@ -541,6 +543,7 @@ export const ScopedAuditLogList: React.FC<
             ) @catch(to: RESULT) {
               totalCount
               items {
+                triggeredBy
                 ...BAIAuditLogNodesFragment
               }
             }
@@ -601,10 +604,16 @@ export const AuditLogRows: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const logs = readPrimary(data.logs);
+  const userEmails = useAuditLogUserEmails(
+    (logs?.items ?? []).flatMap((log) =>
+      log.triggeredBy ? [log.triggeredBy] : [],
+    ),
+  );
   const order = auditColumnOrder(hideTriggeredBy);
   return (
     <BAIAuditLogNodes
       auditLogFrgmt={logs?.items ?? []}
+      userEmails={userEmails}
       {...(fitCardWidth ? { scroll: { x: undefined } } : {})}
       loading={loading}
       customizeColumns={(columns) =>

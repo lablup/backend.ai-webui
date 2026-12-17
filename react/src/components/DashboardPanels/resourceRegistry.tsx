@@ -368,6 +368,7 @@ export const auditLogClusterQuery = graphql`
       totalCount
       items {
         id
+        triggeredBy
         ...BAIAuditLogNodesFragment
       }
     }
@@ -397,6 +398,7 @@ const auditLogConfig: ResourceConfig<resourceRegistryAuditLogQuery, unknown> = {
         totalCount
         items {
           id
+          triggeredBy
           ...BAIAuditLogNodesFragment
         }
       }

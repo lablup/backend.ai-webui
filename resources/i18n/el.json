@@ -2423,6 +2423,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP πελάτη",
     "LoginTime": "Ώρα σύνδεσης",
     "Result": "Αποτέλεσμα"
   },

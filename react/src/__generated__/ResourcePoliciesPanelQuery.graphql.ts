@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2ef9c65856773018e0c0d077aec50e4b>>
+ * @generated SignedSource<<06f3434b33d69f520dfc0fe99f18b44b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,14 +13,10 @@ import { Result } from "relay-runtime";
 export type ResourcePoliciesPanelQuery$variables = Record<PropertyKey, never>;
 export type ResourcePoliciesPanelQuery$data = {
   readonly resource: Result<{
-    readonly total: {
-      readonly count: number;
-    };
+    readonly totalCount: number;
   }, unknown>;
   readonly storage: Result<{
-    readonly total: {
-      readonly count: number;
-    };
+    readonly totalCount: number;
   }, unknown>;
 };
 export type ResourcePoliciesPanelQuery = {
@@ -31,54 +27,39 @@ export type ResourcePoliciesPanelQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 1
+  }
+],
+v1 = [
+  {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v1 = {
-  "alias": "resource",
-  "args": null,
-  "concreteType": "ResourcePolicyAggregate",
-  "kind": "LinkedField",
-  "name": "adminResourcePolicyAggregate",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ResourcePolicyAggregateValues",
-      "kind": "LinkedField",
-      "name": "total",
-      "plural": false,
-      "selections": (v0/*: any*/),
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
 v2 = {
-  "alias": "storage",
-  "args": null,
-  "concreteType": "StoragePolicyAggregate",
+  "alias": "resource",
+  "args": (v0/*: any*/),
+  "concreteType": "ResourcePolicyPage",
   "kind": "LinkedField",
-  "name": "adminStoragePolicyAggregate",
+  "name": "adminResourcePolicies",
   "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "StoragePolicyAggregateValues",
-      "kind": "LinkedField",
-      "name": "total",
-      "plural": false,
-      "selections": (v0/*: any*/),
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
+  "selections": (v1/*: any*/),
+  "storageKey": "adminResourcePolicies(limit:1)"
+},
+v3 = {
+  "alias": "storage",
+  "args": (v0/*: any*/),
+  "concreteType": "StoragePolicyPage",
+  "kind": "LinkedField",
+  "name": "adminStoragePolicies",
+  "plural": false,
+  "selections": (v1/*: any*/),
+  "storageKey": "adminStoragePolicies(limit:1)"
 };
 return {
   "fragment": {
@@ -89,12 +70,12 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v1/*: any*/),
+        "field": (v2/*: any*/),
         "to": "RESULT"
       },
       {
         "kind": "CatchField",
-        "field": (v2/*: any*/),
+        "field": (v3/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -107,21 +88,21 @@ return {
     "kind": "Operation",
     "name": "ResourcePoliciesPanelQuery",
     "selections": [
-      (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "aa5ecb029378fc66da0a50880c0c1c37",
+    "cacheID": "6ab2768395a4d60d40012c476bacd0dc",
     "id": null,
     "metadata": {},
     "name": "ResourcePoliciesPanelQuery",
     "operationKind": "query",
-    "text": "query ResourcePoliciesPanelQuery {\n  resource: adminResourcePolicyAggregate {\n    total {\n      count\n    }\n  }\n  storage: adminStoragePolicyAggregate {\n    total {\n      count\n    }\n  }\n}\n"
+    "text": "query ResourcePoliciesPanelQuery {\n  resource: adminResourcePolicies(limit: 1) {\n    totalCount\n  }\n  storage: adminStoragePolicies(limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "78e6cc3cf2a8349c8760482cfe72c044";
+(node as any).hash = "592a299839b937d05b5dfc2cbcedb284";
 
 export default node;

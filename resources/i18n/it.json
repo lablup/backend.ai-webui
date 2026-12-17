@@ -2423,6 +2423,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP del client",
     "LoginTime": "Ora di accesso",
     "Result": "Risultato"
   },

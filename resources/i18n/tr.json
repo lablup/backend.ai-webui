@@ -2423,6 +2423,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "İstemci IP'si",
     "LoginTime": "Oturum Açma Zamanı",
     "Result": "Sonuç"
   },

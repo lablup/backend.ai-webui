@@ -2423,6 +2423,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "Asiakkaan IP",
     "LoginTime": "Kirjautumisaika",
     "Result": "Tulos"
   },

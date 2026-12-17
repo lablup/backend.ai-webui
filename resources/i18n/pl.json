@@ -2424,6 +2424,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP klienta",
     "LoginTime": "Czas logowania",
     "Result": "Wynik"
   },

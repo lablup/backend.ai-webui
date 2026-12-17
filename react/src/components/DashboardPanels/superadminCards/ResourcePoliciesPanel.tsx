@@ -20,15 +20,11 @@ const PolicyCounts: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   const data = useLazyLoadQuery<ResourcePoliciesPanelQuery>(
     graphql`
       query ResourcePoliciesPanelQuery {
-        resource: adminResourcePolicyAggregate @catch(to: RESULT) {
-          total {
-            count
-          }
+        resource: adminResourcePolicies(limit: 1) @catch(to: RESULT) {
+          totalCount
         }
-        storage: adminStoragePolicyAggregate @catch(to: RESULT) {
-          total {
-            count
-          }
+        storage: adminStoragePolicies(limit: 1) @catch(to: RESULT) {
+          totalCount
         }
       }
     `,

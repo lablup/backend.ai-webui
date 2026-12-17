@@ -11,6 +11,7 @@ import { readPrimary } from './panelPermission';
 import { auditLogClusterQuery, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
+import { useAuditLogUserEmails } from './useAuditLogUserEmails';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
 import { BAIAuditLogNodes } from 'backend.ai-ui';
@@ -65,10 +66,14 @@ export const AuditLogNodesPanelContent: React.FC<{
   );
   const connection = readPrimary(data.scopedAuditLogs);
   const logs = connection?.items ?? [];
+  const userEmails = useAuditLogUserEmails(
+    logs.flatMap((log) => (log.triggeredBy ? [log.triggeredBy] : [])),
+  );
 
   return (
     <BAIAuditLogNodes
       auditLogFrgmt={logs}
+      userEmails={userEmails}
       size="small"
       // The audit log reads come newest first only.
       loading={deferredVariables !== variables || deferredFetchKey !== fetchKey}

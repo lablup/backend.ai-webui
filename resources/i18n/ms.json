@@ -2423,6 +2423,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP Klien",
     "LoginTime": "Masa Log Masuk",
     "Result": "Keputusan"
   },

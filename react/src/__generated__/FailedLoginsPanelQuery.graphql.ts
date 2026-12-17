@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<38edc99c3ebdf42a34522e34b8e28828>>
+ * @generated SignedSource<<65abb4f7b8c029bc5afd2320ea71d652>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -47,6 +47,7 @@ export type FailedLoginsPanelQuery$variables = {
 export type FailedLoginsPanelQuery$data = {
   readonly failedLogins: Result<{
     readonly items: ReadonlyArray<{
+      readonly clientIp: string | null | undefined;
       readonly createdAt: string;
       readonly id: string;
       readonly result: LoginAttemptResult;
@@ -131,10 +132,17 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "createdAt",
+  "name": "clientIp",
   "storageKey": null
 },
 v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "createdAt",
+  "storageKey": null
+},
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -170,6 +178,7 @@ return {
                 (v3/*: any*/),
                 (v4/*: any*/),
                 (v5/*: any*/),
+                (v6/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -178,7 +187,7 @@ return {
                   "name": "user",
                   "plural": false,
                   "selections": [
-                    (v6/*: any*/)
+                    (v7/*: any*/)
                   ],
                   "storageKey": null
                 }
@@ -220,6 +229,7 @@ return {
               (v3/*: any*/),
               (v4/*: any*/),
               (v5/*: any*/),
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -228,7 +238,7 @@ return {
                 "name": "user",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
+                  (v7/*: any*/),
                   (v3/*: any*/)
                 ],
                 "storageKey": null
@@ -242,16 +252,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ca53cb1c3a3cf58c703acd337a4acf35",
+    "cacheID": "01953171818a7652a883bb6baba0e867",
     "id": null,
     "metadata": {},
     "name": "FailedLoginsPanelQuery",
     "operationKind": "query",
-    "text": "query FailedLoginsPanelQuery(\n  $failed: AdminLoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistories(filter: $failed, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      result\n      createdAt\n      user {\n        email\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query FailedLoginsPanelQuery(\n  $failed: AdminLoginHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failedLogins: adminLoginHistories(filter: $failed, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      result\n      clientIp\n      createdAt\n      user {\n        email\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e6eb7cbb109e6cbd53e1ed00d9955623";
+(node as any).hash = "3def9590688dde12ccb8ddbe0c8651b0";
 
 export default node;

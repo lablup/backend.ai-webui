@@ -70,6 +70,7 @@ const FailedLogins: React.FC<{
           items {
             id
             result
+            clientIp
             createdAt
             user {
               email
@@ -123,6 +124,11 @@ const FailedLogins: React.FC<{
                 label={login.result}
               />
             ),
+          },
+          {
+            key: 'clientIp',
+            title: t('loginHistory.ClientIp'),
+            render: (_value, login) => login.clientIp || '-',
           },
         ]}
         pagination={{
