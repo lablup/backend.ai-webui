@@ -50,6 +50,7 @@ const PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE = 100;
 const useResourceSlotTypesFetcher = () => {
   const environment = useRelayEnvironment();
   return async () => {
+    // A caller the public scope refuses sees no slot type instead of a crash.
     const response = await fetchQuery<backendaiResourceSlotTypesQuery>(
       environment,
       graphql`
@@ -74,7 +75,9 @@ const useResourceSlotTypesFetcher = () => {
       `,
       { limit: PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE },
       { fetchPolicy: 'network-only' },
-    ).toPromise();
+    )
+      .toPromise()
+      .catch(() => null);
     return response?.publicResourceSlotTypes.items ?? [];
   };
 };

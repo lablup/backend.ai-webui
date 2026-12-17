@@ -20,7 +20,10 @@ export type BAIDoubleTokenValue = DoubleTokenValue & {
 };
 
 export interface BAIDoubleTokenProps extends Omit<DoubleTokenProps, 'values'> {
-  values?: Array<string> | Array<BAIDoubleTokenValue>;
+  /** A null or undefined entry is skipped. */
+  values?:
+    | Array<string | null | undefined>
+    | Array<BAIDoubleTokenValue | null | undefined>;
 }
 
 const BAIDoubleToken: React.FC<BAIDoubleTokenProps> = ({
@@ -34,27 +37,29 @@ const BAIDoubleToken: React.FC<BAIDoubleTokenProps> = ({
       {...props}
       highlightKeyword={highlightKeyword}
       values={
-        values?.map((value) => {
-          if (typeof value === 'string') return value;
-          const { copyable, ...rest } = value;
-          if (!copyable || rest.endContent !== undefined) return rest;
-          // `endContent` replaces the visible label and the highlight does
-          // not reach into it, so the label is highlighted here.
-          return {
-            ...rest,
-            endContent: (
-              <BAIText copyable={{ text: rest.label }} inheritColor>
-                {highlightKeyword !== undefined ? (
-                  <BAITextHighlighter keyword={highlightKeyword}>
-                    {rest.label}
-                  </BAITextHighlighter>
-                ) : (
-                  rest.label
-                )}
-              </BAIText>
-            ),
-          };
-        }) as DoubleTokenProps['values']
+        (values as Array<string | BAIDoubleTokenValue | null | undefined>)
+          ?.filter((value) => value != null)
+          .map((value) => {
+            if (typeof value === 'string') return value;
+            const { copyable, ...rest } = value;
+            if (!copyable || rest.endContent !== undefined) return rest;
+            // `endContent` replaces the visible label and the highlight does
+            // not reach into it, so the label is highlighted here.
+            return {
+              ...rest,
+              endContent: (
+                <BAIText copyable={{ text: rest.label }} inheritColor>
+                  {highlightKeyword !== undefined ? (
+                    <BAITextHighlighter keyword={highlightKeyword}>
+                      {rest.label}
+                    </BAITextHighlighter>
+                  ) : (
+                    rest.label
+                  )}
+                </BAIText>
+              ),
+            };
+          }) as DoubleTokenProps['values']
       }
     />
   );
