@@ -86,21 +86,21 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   };
 });
 
-type GroupMock = { id: string; name: string };
+type ProjectMock = { id: string; entityId: string; name: string };
 
 const TestRenderer: React.FC = () => {
   const data = useLazyLoadQuery<ImportArtifactRevisionToFolderModalTestQuery>(
     graphql`
       query ImportArtifactRevisionToFolderModalTestQuery @relay_test_operation {
-        groups(is_active: true, type: ["MODEL_STORE"]) {
-          ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment
+        adminProjects(filter: { type: { equals: MODEL_STORE } }, limit: 100) {
+          items {
+            ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment
+          }
         }
-        artifact(id: "test-artifact-id") {
+        artifact(id: "00000000-0000-4000-8000-000000000001") {
           revisions(limit: 1) {
-            edges {
-              node {
-                ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment
-              }
+            items {
+              ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment
             }
           }
         }
@@ -108,25 +108,28 @@ const TestRenderer: React.FC = () => {
     `,
     {},
   );
-  const revisions = data.artifact?.revisions?.edges?.map((edge) => edge.node);
-  if (!data.groups || !revisions) return null;
+  const revisions = data.artifact?.revisions.items;
+  if (!data.adminProjects || !revisions) return null;
   return (
     <ImportArtifactRevisionToFolderModal
       open
       selectedArtifactRevisionFrgmt={revisions}
-      modelStoreProjectsFrgmt={data.groups.filter((group) => !!group)}
+      modelStoreProjectsFrgmt={data.adminProjects.items}
     />
   );
 };
 
-const renderModal = (groups: Array<GroupMock>) => {
+const renderModal = (projects: Array<ProjectMock>) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       // Pin the list length explicitly — the default generator would always
-      // produce exactly one Group.
-      Query: () => ({ groups }),
-      ArtifactRevision: () => ({ id: 'test-revision-id' }),
+      // produce exactly one Project.
+      ProjectPage: () => ({ items: projects }),
+      ArtifactRevision: () => ({
+        id: 'test-revision-id',
+        fieldId: '00000000-0000-4000-8000-000000000002',
+      }),
     }),
   );
   render(
@@ -141,8 +144,9 @@ const renderModal = (groups: Array<GroupMock>) => {
   return { environment };
 };
 
-const MODEL_STORE_PROJECT: GroupMock = {
-  id: 'model-store-project-id',
+const MODEL_STORE_PROJECT: ProjectMock = {
+  id: 'model-store-project-node-id',
+  entityId: 'model-store-project-id',
   name: 'model-store-project-name',
 };
 

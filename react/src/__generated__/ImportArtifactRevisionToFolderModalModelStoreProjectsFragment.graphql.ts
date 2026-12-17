@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7be55abfdd5599a352e4960d6badf21e>>
+ * @generated SignedSource<<ef49c1f846e5908c38a8b6c33cdff653>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,8 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ImportArtifactRevisionToFolderModalModelStoreProjectsFragment$data = ReadonlyArray<{
-  readonly id: string | null | undefined;
-  readonly name: string | null | undefined;
+  readonly entityId: string;
+  readonly name: string;
   readonly " $fragmentType": "ImportArtifactRevisionToFolderModalModelStoreProjectsFragment";
 }>;
 export type ImportArtifactRevisionToFolderModalModelStoreProjectsFragment$key = ReadonlyArray<{
@@ -32,7 +32,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
     {
@@ -43,10 +43,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "Group",
+  "type": "Project",
   "abstractKey": null
 };
 
-(node as any).hash = "03c2ef0be48adf59428cecc52d866468";
+(node as any).hash = "4c7962ac93173a8e93b46d6683b9c23e";
 
 export default node;

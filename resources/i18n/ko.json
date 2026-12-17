@@ -3051,6 +3051,7 @@
     "PullLatestVersion": "최신 ({{version}}) 버전을 가져옵니다",
     "PullSelectedVersions": "선택한 버전 가져오기",
     "PullThisVersion": "해당 버전 가져오기",
+    "PulledArtifactNeedsApproval": "아티팩트 {{name}}: {{version}}을(를) 받았습니다. 승인이 필요합니다.",
     "PullingArtifact": "아티팩트 가져오는 중 {{name}}: {{version}}",
     "Registry": "레지스트리",
     "RemoveSelectedVersions": "선택한 버전 제거하기",
@@ -3306,6 +3307,8 @@
     "ModelStoreFolderMountTooltip": "허깅 페이스 모델을 선택된 폴더에 저장합니다. 모델 사용 방식의 모델 스토어 전용 프로젝트에서만 사용 가능합니다.",
     "Scan": "스캔하기",
     "ScanFromHuggingFace": "허깅 페이스에서 스캔하기",
+    "ScannedModel": "모델 {{modelId}} 스캔 완료",
+    "ScanningModel": "모델 {{modelId}} 스캔 중",
     "SuccessfullyScannedModel": "허깅 페이스에서 모델 스캔하기 요청을 보냈습니다.",
     "Version": "버전"
   },

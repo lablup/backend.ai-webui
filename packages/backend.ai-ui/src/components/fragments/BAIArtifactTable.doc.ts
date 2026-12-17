@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The artifact list of the Reservoir page. It reads the plural fragment `BAIArtifactTableArtifactFragment` on `Artifact`, so the caller passes an ARRAY of artifact nodes (spread the fragment on the connection node and filter out nulls before handing it over). The fragment already pulls the latest revision, the type token and the status badge, so no extra selection is needed at the call site. Columns are fixed and built internally: name with description and BAIArtifactTypeToken, an availability control (Deactivate when `ALIVE`, Activate when `DELETED`, nothing otherwise), latest version with BAIArtifactStatusBadge and a pull button shown only while that revision is `SCANNED`, size, scanned and updated relative times, plus type, registry and source columns that ship hidden by default. Name, type, size, scanned and updated carry server-side sorters whose emitted order strings map onto `ArtifactOrderField` (`name` -> `NAME`, `scannedAt` -> `SCANNED_AT`, …), so the page converts the order string with `convertToOrderBy` and feeds it back through `order`. Everything except `dataSource`, `columns`, `rowKey`, `onChangeOrder` and `disableSorter` passes through to BAITable — loading, `order`, pagination, rowSelection, onRow and the rest. `onChangeOrder` is consumed and re-emitted narrowed to `availableArtifactSorterValues`, and `disableSorter` is consumed to strip the sorters from the column set; neither reaches BAITable as given.',
+      'The artifact list of the Reservoir page. It reads the plural fragment `BAIArtifactTableArtifactFragment` on `Artifact`, so the caller passes an ARRAY of artifact nodes (spread the fragment on the items of the `adminArtifacts` page before handing it over). The fragment already pulls the latest revision, the type token and the status badge, so no extra selection is needed at the call site. Columns are fixed and built internally: name with description and BAIArtifactTypeToken, a state control (Deactivate when `READY`, Activate when `DELETED`, nothing otherwise), latest version with BAIArtifactStatusBadge and a pull button shown only while that revision is `SCANNED`, size, scanned and updated relative times, plus type, registry and source columns that ship hidden by default. Name, type, scanned and updated carry server-side sorters whose emitted order strings are fields of `ArtifactOrderBy` (`name`, `scannedAt`, …), so the page converts the order string with `convertToV2OrderBy` and feeds it back through `order`. The source column shows `sourceRegistryType`, or the type of the artifact’s own registry when it has none, and links it to the registry `url` only in the second case. Everything except `dataSource`, `columns`, `rowKey`, `onChangeOrder` and `disableSorter` passes through to BAITable — loading, `order`, pagination, rowSelection, onRow and the rest. `onChangeOrder` is consumed and re-emitted narrowed to `availableArtifactSorterValues`, and `disableSorter` is consumed to strip the sorters from the column set; neither reaches BAITable as given.',
     bestPractices: [
       {
         guidance: true,
@@ -46,7 +46,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Assume the pull button is present on every row — it renders only when the latest revision status is `SCANNED`, and it is disabled while the artifact availability is not `ALIVE`.',
+          'Assume the pull button is present on every row — it renders only when the latest revision state is `SCANNED`, and it is disabled while the artifact state is not `READY`.',
       },
     ],
   },
@@ -69,14 +69,14 @@ export const docs = {
       name: 'onClickDelete',
       type: '(artifactId: string) => void',
       description:
-        'Called with the artifact id when the Deactivate control is clicked, which is rendered only for rows whose availability is `ALIVE`.',
+        'Called with the artifact id when the Deactivate control is clicked, which is rendered only for rows whose state is `READY`.',
       required: true,
     },
     {
       name: 'onClickRestore',
       type: '(artifactId: string) => void',
       description:
-        'Called with the artifact id when the Activate control is clicked, which is rendered only for rows whose availability is `DELETED`.',
+        'Called with the artifact id when the Activate control is clicked, which is rendered only for rows whose state is `DELETED`.',
       required: true,
     },
     {

@@ -3049,6 +3049,7 @@
     "PullLatestVersion": "Τραβήξτε το τελευταίο ({{version}}) έκδοση",
     "PullSelectedVersions": "Τραβήξτε επιλεγμένες εκδόσεις",
     "PullThisVersion": "Κατεβάστε αυτή την έκδοση",
+    "PulledArtifactNeedsApproval": "Το αντικείμενο {{name}}: {{version}} λήφθηκε και χρειάζεται έγκριση.",
     "PullingArtifact": "Τράβηγμα Artifact {{name}}: {{version}}",
     "Registry": "Αρχείο",
     "RemoveSelectedVersions": "Αφαιρέστε τις επιλεγμένες εκδόσεις",
@@ -3304,6 +3305,8 @@
     "ModelStoreFolderMountTooltip": "Αποθηκεύει το μοντέλο Hugging Face στον επιλεγμένο φάκελο. Διατίθεται μόνο για έργα αποκλειστικά Model Store με τρόπο χρήσης 'μοντέλου'.",
     "Scan": "Σάρωση",
     "ScanFromHuggingFace": "Σάρωση από το Hugging Face",
+    "ScannedModel": "Ολοκληρώθηκε η σάρωση του μοντέλου {{modelId}}",
+    "ScanningModel": "Σάρωση του μοντέλου {{modelId}}",
     "SuccessfullyScannedModel": "Το αίτημα σάρωσης μοντέλου από το Hugging Face στάλθηκε με επιτυχία.",
     "Version": "Έκδοση"
   },

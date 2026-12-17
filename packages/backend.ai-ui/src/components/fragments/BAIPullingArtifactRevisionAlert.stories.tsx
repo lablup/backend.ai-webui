@@ -72,7 +72,7 @@ const QueryResolver = (props?: { onOk?: () => void }) => {
     useLazyLoadQuery<BAIPullingArtifactRevisionAlertStoriesQuery>(
       graphql`
         query BAIPullingArtifactRevisionAlertStoriesQuery {
-          artifactRevision(id: "test-id") {
+          artifactRevision(id: "00000000-0000-4000-8000-000000000001") {
             ...BAIPullingArtifactRevisionAlertFragment
           }
         }
@@ -107,7 +107,8 @@ export const Default: Story = {
       mockResolvers={{
         ArtifactRevision: () => ({
           id: 'QXJ0aWZhY3RSZXZpc2lvbjox',
-          status: 'PULLING',
+          state: 'PULLING',
+          progress: { totalBytes: 1000, downloadedBytes: 420 },
           version: 'v1.2.3',
         }),
       }}
@@ -134,7 +135,8 @@ export const WithCallback: Story = {
       mockResolvers={{
         ArtifactRevision: () => ({
           id: 'QXJ0aWZhY3RSZXZpc2lvbjoy',
-          status: 'PULLING',
+          state: 'PULLING',
+          progress: { totalBytes: 1000, downloadedBytes: 420 },
           version: 'v2.0.0-beta.1',
         }),
       }}

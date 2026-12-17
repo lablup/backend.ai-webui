@@ -9,7 +9,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
  * BAIArtifactStatusBadge displays the status of an artifact revision using a neutral Badge.
  *
  * Key features:
- * - Displays artifact revision status (AVAILABLE, FAILED, NEEDS_APPROVAL, etc.)
+ * - Displays artifact revision state (AVAILABLE, FAILED, NEEDS_APPROVAL, etc.)
+ * - Shows the download percent while PULLING and the target while a request is pending
  * - Uses an Astryx Badge (neutral variant)
  * - Consumes Relay fragment for data
  *
@@ -28,7 +29,7 @@ const meta: Meta<typeof BAIArtifactStatusBadge> = {
 
 ## Features
 - Displays artifact revision status as a Badge
-- Supports all artifact status types (AVAILABLE, FAILED, NEEDS_APPROVAL, PULLED, PULLING, REJECTED, SCANNED, VERIFYING)
+- Supports all artifact status types (SCANNED, PULLING, VERIFYING, NEEDS_APPROVAL, AVAILABLE, FAILED, REJECTED, CLEANING)
 - Uses Relay fragment for data fetching
 
 ## Usage
@@ -54,7 +55,7 @@ const QueryResolver = () => {
     useLazyLoadQuery<BAIArtifactStatusBadgeStoriesQuery>(
       graphql`
         query BAIArtifactStatusBadgeStoriesQuery {
-          artifactRevision(id: "test-id") {
+          artifactRevision(id: "00000000-0000-4000-8000-000000000001") {
             ...BAIArtifactStatusBadgeFragment
           }
         }
@@ -84,7 +85,11 @@ export const Default: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'AVAILABLE' }),
+          ArtifactRevision: () => ({
+            state: 'AVAILABLE',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -108,7 +113,11 @@ export const Pulling: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'PULLING' }),
+          ArtifactRevision: () => ({
+            state: 'PULLING',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -118,13 +127,13 @@ export const Pulling: Story = {
 };
 
 /**
- * Story showing PULLED status.
+ * Story showing CLEANING status.
  */
-export const Pulled: Story = {
+export const Cleaning: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Displays an artifact revision with PULLED status.',
+        story: 'Displays an artifact revision with CLEANING status.',
       },
     },
   },
@@ -132,7 +141,7 @@ export const Pulled: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'PULLED' }),
+          ArtifactRevision: () => ({ state: 'CLEANING' }),
         }}
       >
         <QueryResolver />
@@ -156,7 +165,11 @@ export const Verifying: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'VERIFYING' }),
+          ArtifactRevision: () => ({
+            state: 'VERIFYING',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -180,7 +193,11 @@ export const Scanned: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'SCANNED' }),
+          ArtifactRevision: () => ({
+            state: 'SCANNED',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -204,7 +221,11 @@ export const NeedsApproval: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'NEEDS_APPROVAL' }),
+          ArtifactRevision: () => ({
+            state: 'NEEDS_APPROVAL',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -228,7 +249,11 @@ export const Rejected: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'REJECTED' }),
+          ArtifactRevision: () => ({
+            state: 'REJECTED',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -252,7 +277,11 @@ export const Failed: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ArtifactRevision: () => ({ status: 'FAILED' }),
+          ArtifactRevision: () => ({
+            state: 'FAILED',
+            desiredState: null,
+            progress: null,
+          }),
         }}
       >
         <QueryResolver />
@@ -276,7 +305,7 @@ export const AllStatuses: Story = {
     const statuses = [
       'AVAILABLE',
       'PULLING',
-      'PULLED',
+      'CLEANING',
       'VERIFYING',
       'SCANNED',
       'NEEDS_APPROVAL',
@@ -286,11 +315,15 @@ export const AllStatuses: Story = {
 
     return (
       <BAIFlex direction="column" gap="md">
-        {statuses.map((status) => (
+        {statuses.map((state) => (
           <RelayResolver
-            key={status}
+            key={state}
             mockResolvers={{
-              ArtifactRevision: () => ({ status }),
+              ArtifactRevision: () => ({
+                state,
+                desiredState: null,
+                progress: null,
+              }),
             }}
           >
             <QueryResolver />
@@ -299,4 +332,58 @@ export const AllStatuses: Story = {
       </BAIFlex>
     );
   },
+};
+
+/**
+ * Story showing the download percent of a PULLING revision.
+ */
+export const PullingWithProgress: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Displays the downloaded share next to PULLING, from `progress`.',
+      },
+    },
+  },
+  render: () => (
+    <RelayResolver
+      mockResolvers={{
+        ArtifactRevision: () => ({
+          state: 'PULLING',
+          desiredState: 'AVAILABLE',
+          progress: { totalBytes: 1000, downloadedBytes: 420 },
+        }),
+      }}
+    >
+      <QueryResolver />
+    </RelayResolver>
+  ),
+};
+
+/**
+ * Story showing a requested state that is not reached yet.
+ */
+export const RequestPending: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Displays the target (`desiredState`) after the state while a request is not carried out yet.',
+      },
+    },
+  },
+  render: () => (
+    <RelayResolver
+      mockResolvers={{
+        ArtifactRevision: () => ({
+          state: 'CLEANING',
+          desiredState: 'SCANNED',
+          progress: null,
+        }),
+      }}
+    >
+      <QueryResolver />
+    </RelayResolver>
+  ),
 };

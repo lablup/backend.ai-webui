@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e27b39e3f5619b6fa12cbc51ccb66143>>
+ * @generated SignedSource<<b3118c0af3827e23fa3943eb17bb825f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,18 +12,18 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ImportArtifactRevisionToFolderModalTestQuery$variables = Record<PropertyKey, never>;
 export type ImportArtifactRevisionToFolderModalTestQuery$data = {
+  readonly adminProjects: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalModelStoreProjectsFragment">;
+    }>;
+  };
   readonly artifact: {
     readonly revisions: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalArtifactRevisionFragment">;
-        };
+      readonly items: ReadonlyArray<{
+        readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalArtifactRevisionFragment">;
       }>;
-    } | null | undefined;
+    };
   } | null | undefined;
-  readonly groups: ReadonlyArray<{
-    readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalModelStoreProjectsFragment">;
-  } | null | undefined> | null | undefined;
 };
 export type ImportArtifactRevisionToFolderModalTestQuery = {
   response: ImportArtifactRevisionToFolderModalTestQuery$data;
@@ -34,22 +34,24 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "is_active",
-    "value": true
+    "name": "filter",
+    "value": {
+      "type": {
+        "equals": "MODEL_STORE"
+      }
+    }
   },
   {
     "kind": "Literal",
-    "name": "type",
-    "value": [
-      "MODEL_STORE"
-    ]
+    "name": "limit",
+    "value": 100
   }
 ],
 v1 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-artifact-id"
+    "value": "00000000-0000-4000-8000-000000000001"
   }
 ],
 v2 = [
@@ -70,6 +72,12 @@ v4 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
+  "type": "UUID"
+},
+v5 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
   "type": "ID"
 };
 return {
@@ -82,18 +90,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "Group",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "groups",
-        "plural": true,
+        "name": "adminProjects",
+        "plural": false,
         "selections": [
           {
+            "alias": null,
             "args": null,
-            "kind": "FragmentSpread",
-            "name": "ImportArtifactRevisionToFolderModalModelStoreProjectsFragment"
+            "concreteType": "Project",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ImportArtifactRevisionToFolderModalModelStoreProjectsFragment"
+              }
+            ],
+            "storageKey": null
           }
         ],
-        "storageKey": "groups(is_active:true,type:[\"MODEL_STORE\"])"
+        "storageKey": "adminProjects(filter:{\"type\":{\"equals\":\"MODEL_STORE\"}},limit:100)"
       },
       {
         "alias": null,
@@ -106,7 +125,7 @@ return {
           {
             "alias": null,
             "args": (v2/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -114,26 +133,15 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
                   {
-                    "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "ImportArtifactRevisionToFolderModalArtifactRevisionFragment"
-                      }
-                    ],
-                    "storageKey": null
+                    "kind": "FragmentSpread",
+                    "name": "ImportArtifactRevisionToFolderModalArtifactRevisionFragment"
                   }
                 ],
                 "storageKey": null
@@ -142,7 +150,7 @@ return {
             "storageKey": "revisions(limit:1)"
           }
         ],
-        "storageKey": "artifact(id:\"test-artifact-id\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ],
     "type": "Query",
@@ -157,21 +165,39 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "Group",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "groups",
-        "plural": true,
+        "name": "adminProjects",
+        "plural": false,
         "selections": [
-          (v3/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "name",
+            "concreteType": "Project",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              (v3/*: any*/)
+            ],
             "storageKey": null
           }
         ],
-        "storageKey": "groups(is_active:true,type:[\"MODEL_STORE\"])"
+        "storageKey": "adminProjects(filter:{\"type\":{\"equals\":\"MODEL_STORE\"}},limit:100)"
       },
       {
         "alias": null,
@@ -184,7 +210,7 @@ return {
           {
             "alias": null,
             "args": (v2/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -192,28 +218,17 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v3/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v3/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fieldId",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "fieldId",
                     "storageKey": null
                   }
                 ],
@@ -224,74 +239,65 @@ return {
           },
           (v3/*: any*/)
         ],
-        "storageKey": "artifact(id:\"test-artifact-id\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ]
   },
   "params": {
-    "cacheID": "f802abfba7a2e5433d5e9e19d68438b2",
+    "cacheID": "78db9498d3349b5d3ac7b169b5b5fd35",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
+        "adminProjects": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "ProjectPage"
+        },
+        "adminProjects.items": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "Project"
+        },
+        "adminProjects.items.entityId": (v4/*: any*/),
+        "adminProjects.items.id": (v5/*: any*/),
+        "adminProjects.items.name": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "String"
+        },
         "artifact": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Artifact"
         },
-        "artifact.id": (v4/*: any*/),
+        "artifact.id": (v5/*: any*/),
         "artifact.revisions": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
-          "type": "ArtifactRevisionConnection"
+          "type": "ArtifactRevisionPage"
         },
-        "artifact.revisions.edges": {
+        "artifact.revisions.items": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "ArtifactRevisionEdge"
-        },
-        "artifact.revisions.edges.node": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
           "type": "ArtifactRevision"
         },
-        "artifact.revisions.edges.node.fieldId": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UUID"
-        },
-        "artifact.revisions.edges.node.id": (v4/*: any*/),
-        "groups": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": true,
-          "type": "Group"
-        },
-        "groups.id": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "UUID"
-        },
-        "groups.name": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "String"
-        }
+        "artifact.revisions.items.fieldId": (v4/*: any*/),
+        "artifact.revisions.items.id": (v5/*: any*/)
       }
     },
     "name": "ImportArtifactRevisionToFolderModalTestQuery",
     "operationKind": "query",
-    "text": "query ImportArtifactRevisionToFolderModalTestQuery {\n  groups(is_active: true, type: [\"MODEL_STORE\"]) {\n    ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n  }\n  artifact(id: \"test-artifact-id\") {\n    revisions(limit: 1) {\n      edges {\n        node {\n          ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n          id\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Group {\n  id\n  name\n}\n"
+    "text": "query ImportArtifactRevisionToFolderModalTestQuery {\n  adminProjects(filter: {type: {equals: MODEL_STORE}}, limit: 100) {\n    items {\n      ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n      id\n    }\n  }\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 1) {\n      items {\n        ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Project {\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9ea242f369a7dbc93817a32f5ff0a8b7";
+(node as any).hash = "fcda7801d255969d37c9f9d6a916c153";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<59d91f1eb673a22cb59ea59721e7f4ba>>
+ * @generated SignedSource<<93506a6b52eb289b0fe15137d67e04a1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,24 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
-export type CleanupArtifactRevisionsInput = {
-  artifactRevisionIds: ReadonlyArray<string>;
+import { FragmentRefs } from "relay-runtime";
+export type PartialBulkCleanupArtifactRevisionInput = {
+  ids: ReadonlyArray<string>;
 };
 export type BAIDeleteArtifactRevisionsModalCleanupVersionMutation$variables = {
-  input: CleanupArtifactRevisionsInput;
+  input: PartialBulkCleanupArtifactRevisionInput;
 };
 export type BAIDeleteArtifactRevisionsModalCleanupVersionMutation$data = {
-  readonly cleanupArtifactRevisions: {
-    readonly artifactRevisions: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly status: ArtifactStatus;
-        };
-      }>;
-    };
-  } | null | undefined;
+  readonly partialBulkCleanupArtifactRevision: {
+    readonly failed: ReadonlyArray<{
+      readonly id: string;
+      readonly message: string;
+    }>;
+    readonly successes: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactStatusBadgeFragment">;
+    }>;
+  };
 };
 export type BAIDeleteArtifactRevisionsModalCleanupVersionMutation = {
   response: BAIDeleteArtifactRevisionsModalCleanupVersionMutation$data;
@@ -51,7 +52,26 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "status",
+  "name": "id",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PartialBulkFailure",
+  "kind": "LinkedField",
+  "name": "failed",
+  "plural": true,
+  "selections": [
+    (v2/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "message",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
@@ -64,45 +84,29 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "CleanupArtifactRevisionsPayload",
+        "concreteType": "PartialBulkArtifactRevisionPayload",
         "kind": "LinkedField",
-        "name": "cleanupArtifactRevisions",
+        "name": "partialBulkCleanupArtifactRevision",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "artifactRevisions",
-            "plural": false,
+            "name": "successes",
+            "plural": true,
             "selections": [
+              (v2/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIArtifactStatusBadgeFragment"
               }
             ],
             "storageKey": null
-          }
+          },
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
@@ -119,44 +123,54 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "CleanupArtifactRevisionsPayload",
+        "concreteType": "PartialBulkArtifactRevisionPayload",
         "kind": "LinkedField",
-        "name": "cleanupArtifactRevisions",
+        "name": "partialBulkCleanupArtifactRevision",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "artifactRevisions",
-            "plural": false,
+            "name": "successes",
+            "plural": true,
             "selections": [
+              (v2/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ArtifactImportProgress",
                 "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
+                "name": "progress",
+                "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v2/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "id",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "totalBytes",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "downloadedBytes",
                     "storageKey": null
                   }
                 ],
@@ -164,23 +178,24 @@ return {
               }
             ],
             "storageKey": null
-          }
+          },
+          (v3/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "03897a25039ccf906a0013edbae95224",
+    "cacheID": "d456483d671b1c83dcccd6baead56dd4",
     "id": null,
     "metadata": {},
     "name": "BAIDeleteArtifactRevisionsModalCleanupVersionMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIDeleteArtifactRevisionsModalCleanupVersionMutation(\n  $input: CleanupArtifactRevisionsInput!\n) {\n  cleanupArtifactRevisions(input: $input) {\n    artifactRevisions {\n      edges {\n        node {\n          status\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "mutation BAIDeleteArtifactRevisionsModalCleanupVersionMutation(\n  $input: PartialBulkCleanupArtifactRevisionInput!\n) {\n  partialBulkCleanupArtifactRevision(input: $input) {\n    successes {\n      id\n      ...BAIArtifactStatusBadgeFragment\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a1b18aa3dacff842d5e39ba15c4e3994";
+(node as any).hash = "a14fe78e113da86d38d11575aaee0318";
 
 export default node;

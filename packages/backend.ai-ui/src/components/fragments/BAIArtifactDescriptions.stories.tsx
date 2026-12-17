@@ -70,7 +70,7 @@ const QueryResolver = () => {
   const { artifact } = useLazyLoadQuery<BAIArtifactDescriptionsStoriesQuery>(
     graphql`
       query BAIArtifactDescriptionsStoriesQuery {
-        artifact(id: "test-id") {
+        artifact(id: "00000000-0000-4000-8000-000000000001") {
           ...BAIArtifactDescriptionsFragment
         }
       }
@@ -101,9 +101,10 @@ export const Default: Story = {
           type: 'MODEL',
           description:
             'Deep residual learning model for image classification with 50 layers. Pre-trained on ImageNet dataset.',
-          source: {
-            name: 'Hugging Face',
-            url: 'https://huggingface.co/models',
+          sourceRegistryType: null,
+          registry: {
+            type: 'huggingface',
+            url: 'https://huggingface.co',
           },
         }),
       }}
@@ -131,9 +132,10 @@ export const WithoutDescription: Story = {
           name: 'TensorFlow Runtime Package',
           type: 'PACKAGE',
           description: null,
-          source: {
-            name: 'GitHub',
-            url: 'https://github.com/tensorflow/tensorflow',
+          sourceRegistryType: 'huggingface',
+          registry: {
+            type: 'reservoir',
+            url: 'https://reservoir.example.com',
           },
         }),
       }}
@@ -162,9 +164,10 @@ export const LongDescription: Story = {
           type: 'IMAGE',
           description:
             'NVIDIA CUDA is a parallel computing platform and programming model developed by NVIDIA for general computing on graphical processing units (GPUs). With CUDA, developers can dramatically speed up computing applications by harnessing the power of GPUs. This container image includes the complete CUDA toolkit, cuDNN libraries, and NCCL for multi-GPU communication. It is optimized for deep learning frameworks and high-performance computing applications.',
-          source: {
-            name: 'NVIDIA NGC',
-            url: 'https://catalog.ngc.nvidia.com/',
+          sourceRegistryType: 'huggingface',
+          registry: {
+            type: 'reservoir',
+            url: 'https://reservoir.example.com',
           },
         }),
       }}
@@ -193,19 +196,31 @@ export const DifferentTypes: Story = {
         type: 'MODEL',
         description:
           'Pre-trained BERT model for natural language understanding.',
-        source: { name: 'Hugging Face', url: 'https://huggingface.co/' },
+        sourceRegistryType: null,
+        registry: {
+          type: 'huggingface',
+          url: 'https://huggingface.co',
+        },
       },
       {
         name: 'PyTorch Package',
         type: 'PACKAGE',
         description: 'Machine learning framework for Python.',
-        source: { name: 'PyPI', url: 'https://pypi.org/project/torch/' },
+        sourceRegistryType: 'huggingface',
+        registry: {
+          type: 'reservoir',
+          url: 'https://reservoir.example.com',
+        },
       },
       {
         name: 'Ubuntu 22.04 Base Image',
         type: 'IMAGE',
         description: 'Official Ubuntu 22.04 LTS container image.',
-        source: { name: 'Docker Hub', url: 'https://hub.docker.com/' },
+        sourceRegistryType: null,
+        registry: {
+          type: 'huggingface',
+          url: 'https://huggingface.co',
+        },
       },
     ];
 

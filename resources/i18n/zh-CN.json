@@ -3051,6 +3051,7 @@
     "PullLatestVersion": "拉最新（{{version}}）版本",
     "PullSelectedVersions": "拉选定的版本",
     "PullThisVersion": "拉取此版本",
+    "PulledArtifactNeedsApproval": "已拉取制品 {{name}}：{{version}}，需要审批。",
     "PullingArtifact": "拉动伪影{{name}}: {{version}}",
     "Registry": "注册表",
     "RemoveSelectedVersions": "删除选定的版本",
@@ -3306,6 +3307,8 @@
     "ModelStoreFolderMountTooltip": "将 Hugging Face 模型保存到所选文件夹。仅适用于处于“模型使用”模式的模型存储专用项目。",
     "Scan": "扫描",
     "ScanFromHuggingFace": "从 Hugging Face 扫描",
+    "ScannedModel": "已扫描模型 {{modelId}}",
+    "ScanningModel": "正在扫描模型 {{modelId}}",
     "SuccessfullyScannedModel": "已成功向 Hugging Face 发送模型扫描请求。",
     "Version": "版本"
   },

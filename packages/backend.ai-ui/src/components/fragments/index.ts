@@ -47,6 +47,15 @@ export type {
   BAIDeleteArtifactRevisionsModalArtifactFragmentKey,
   BAIDeleteArtifactRevisionsModalArtifactRevisionFragmentKey,
 } from './BAIDeleteArtifactRevisionsModal';
+export {
+  ARTIFACT_REVISION_STATES,
+  getArtifactRevisionProgressPercent,
+  getArtifactRevisionStatusLabel,
+  getArtifactSource,
+  isArtifactRevisionCleanable,
+  isArtifactRevisionImportable,
+  isArtifactRevisionInTransition,
+} from './artifactHelpers';
 export { default as BAIArtifactTypeToken } from './BAIArtifactTypeToken';
 export type { BAIArtifactTypeTokenProps } from './BAIArtifactTypeToken';
 export { default as BAIArtifactStatusBadge } from './BAIArtifactStatusBadge';

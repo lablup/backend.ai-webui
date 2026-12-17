@@ -994,7 +994,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} версии исключены.",
     "FailedToRemoveVersions": "Не удалось удалить версии.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "Только версии, которые не притягивают или отсканируют, могут быть удалены.",
+    "OnlyCleanableVersionsCanBeRemoved": "Удалить можно только версии в состоянии NEEDS_APPROVAL, AVAILABLE, FAILED или REJECTED.",
     "RemoveVersions": "Удалить версии",
     "Size": "Размер",
     "SuccessFullyRemoved": "Успешно удалено {{count}} версии.",

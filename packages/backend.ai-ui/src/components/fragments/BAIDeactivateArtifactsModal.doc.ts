@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Confirmation modal for taking one or more artifacts out of service on the Reservoir page. It reads a plural `BAIDeactivateArtifactsModalArtifactsFragment` on `Artifact` (selecting `id` and `name`), so the caller spreads that fragment on the artifact rows it selects from and passes the selected array as `selectedArtifactsFragment`. Confirming runs the `deleteArtifacts` mutation over the local ids of that array — which flips `availability` rather than destroying the artifact, so BAIActivateArtifactsModal can reverse it — reports the result through the app-shim message API, and calls `onOk` only when no errors came back. The confirm button is styled as danger and shows a loading state while the mutation is in flight. Its content is wrapped in BAIUnmountAfterClose; remaining props are spread onto BAIModal last, so a caller-supplied `title`, `okText` or `okButtonProps` wins.',
+      'Confirmation modal for taking one or more artifacts out of service on the Reservoir page. It reads a plural `BAIDeactivateArtifactsModalArtifactsFragment` on `Artifact` (selecting `id` and `name`), so the caller spreads that fragment on the artifact rows it selects from and passes the selected array as `selectedArtifactsFragment`. Confirming runs the `partialBulkDeleteArtifact` mutation over the `entityId`s of that array — which soft deletes (`state` `DELETED`) rather than destroying the artifact, so BAIActivateArtifactsModal can reverse it — reports the result through the app-shim message API, and calls `onOk` only when no errors came back. The confirm button is styled as danger and shows a loading state while the mutation is in flight. Its content is wrapped in BAIUnmountAfterClose; remaining props are spread onto BAIModal last, so a caller-supplied `title`, `okText` or `okButtonProps` wins.',
     bestPractices: [
       {
         guidance: true,
@@ -26,7 +26,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Clear the selection and refresh the artifact list inside `onOk`; the mutation returns only `id` and `availability`.',
+          'Clear the selection and refresh the artifact list inside `onOk`; the mutation returns only `id` and `state`.',
       },
       {
         guidance: true,

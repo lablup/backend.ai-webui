@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5a5a4b3bffa279531cf71aedfc2be4f4>>
+ * @generated SignedSource<<6306aa401063b54d83cb2db697ba0008>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,28 +10,29 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type ArtifactRemoteStatus = "AVAILABLE" | "FAILED" | "SCANNED" | "%future added value";
-export type ArtifactRevisionOrderField = "CREATED_AT" | "SIZE" | "STATUS" | "UPDATED_AT" | "VERSION" | "%future added value";
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
+export type ArtifactRemoteState = "AVAILABLE" | "FAILED" | "SCANNED" | "%future added value";
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
+export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
 export type ArtifactRevisionFilter = {
-  AND?: ReadonlyArray<ArtifactRevisionFilter> | null | undefined;
-  NOT?: ReadonlyArray<ArtifactRevisionFilter> | null | undefined;
-  OR?: ReadonlyArray<ArtifactRevisionFilter> | null | undefined;
   artifactId?: UUIDFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: ArtifactRevisionDesiredStateEnumFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
-  remoteStatus?: ArtifactRevisionRemoteStatusFilter | null | undefined;
-  size?: IntFilter | null | undefined;
-  status?: ArtifactRevisionStatusFilter | null | undefined;
+  remoteState?: ArtifactRemoteStateEnumFilter | null | undefined;
+  sizeBytes?: BigIntFilter | null | undefined;
+  sourceUpdatedAt?: DateTimeFilter | null | undefined;
+  state?: ArtifactRevisionStateEnumFilter | null | undefined;
+  storageNamespaceId?: UUIDFilter | null | undefined;
+  targetVfolderId?: UUIDFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   version?: StringFilter | null | undefined;
 };
-export type ArtifactRevisionStatusFilter = {
-  equals?: ArtifactStatus | null | undefined;
-  in?: ReadonlyArray<ArtifactStatus> | null | undefined;
-};
-export type ArtifactRevisionRemoteStatusFilter = {
-  equals?: ArtifactRemoteStatus | null | undefined;
-  in?: ReadonlyArray<ArtifactRemoteStatus> | null | undefined;
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -55,13 +56,7 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type IntFilter = {
+export type BigIntFilter = {
   equals?: number | null | undefined;
   greaterThan?: number | null | undefined;
   greaterThanOrEqual?: number | null | undefined;
@@ -69,16 +64,43 @@ export type IntFilter = {
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
 };
+export type ArtifactRevisionDesiredStateEnumFilter = {
+  equals?: ArtifactRevisionDesiredState | null | undefined;
+  in?: ReadonlyArray<ArtifactRevisionDesiredState> | null | undefined;
+  notEquals?: ArtifactRevisionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ArtifactRevisionDesiredState> | null | undefined;
+};
+export type ArtifactRevisionStateEnumFilter = {
+  equals?: ArtifactRevisionState | null | undefined;
+  in?: ReadonlyArray<ArtifactRevisionState> | null | undefined;
+  notEquals?: ArtifactRevisionState | null | undefined;
+  notIn?: ReadonlyArray<ArtifactRevisionState> | null | undefined;
+};
+export type ArtifactRemoteStateEnumFilter = {
+  equals?: ArtifactRemoteState | null | undefined;
+  in?: ReadonlyArray<ArtifactRemoteState> | null | undefined;
+  notEquals?: ArtifactRemoteState | null | undefined;
+  notIn?: ReadonlyArray<ArtifactRemoteState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
 export type ArtifactRevisionOrderBy = {
-  direction?: OrderDirection;
-  field: ArtifactRevisionOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  sizeBytes?: OrderDirection | null | undefined;
+  state?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
+  version?: OrderDirection | null | undefined;
 };
 export type ReservoirArtifactDetailPageQuery$variables = {
-  filter: ArtifactRevisionFilter;
+  filter?: ArtifactRevisionFilter | null | undefined;
   id: string;
   limit: number;
   offset: number;
-  orderBy: ReadonlyArray<ArtifactRevisionOrderBy>;
+  orderBy?: ReadonlyArray<ArtifactRevisionOrderBy> | null | undefined;
 };
 export type ReservoirArtifactDetailPageQuery$data = {
   readonly artifact: {
@@ -86,52 +108,48 @@ export type ReservoirArtifactDetailPageQuery$data = {
     readonly entityId: string;
     readonly id: string;
     readonly latestVersion: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly id: string;
-          readonly size: any | null | undefined;
-          readonly status: ArtifactStatus;
-          readonly version: string;
-          readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableLatestRevisionFragment" | "BAIImportArtifactModalArtifactRevisionFragment">;
-        };
+      readonly items: ReadonlyArray<{
+        readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+        readonly id: string;
+        readonly sizeBytes: number | null | undefined;
+        readonly state: ArtifactRevisionState;
+        readonly version: string;
+        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableLatestRevisionFragment" | "BAIImportArtifactModalArtifactRevisionFragment">;
       }>;
-    } | null | undefined;
+    };
     readonly name: string;
-    readonly pullingArtifactRevisions: {
-      readonly __id: string;
-      readonly count: number;
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly id: string;
-          readonly status: ArtifactStatus;
-          readonly " $fragmentSpreads": FragmentRefs<"BAIPullingArtifactRevisionAlertFragment">;
-        };
+    readonly pullingRevisions: {
+      readonly items: ReadonlyArray<{
+        readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+        readonly id: string;
+        readonly state: ArtifactRevisionState;
+        readonly " $fragmentSpreads": FragmentRefs<"BAIPullingArtifactRevisionAlertFragment">;
       }>;
-    } | null | undefined;
+      readonly totalCount: number;
+    };
     readonly registry: {
-      readonly name: string | null | undefined;
-      readonly url: string | null | undefined;
-    };
-    readonly revisions: {
-      readonly count: number;
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly id: string;
-          readonly status: ArtifactStatus;
-          readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDeleteButtonFragment" | "BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactRevisionTableArtifactRevisionFragment" | "BAIDeleteArtifactRevisionsModalArtifactRevisionFragment" | "BAIImportArtifactModalArtifactRevisionFragment" | "ImportArtifactRevisionToFolderButtonFragment" | "ImportArtifactRevisionToFolderModalArtifactRevisionFragment">;
-        };
-      }>;
+      readonly name: string;
+      readonly type: string;
+      readonly url: string;
     } | null | undefined;
-    readonly source: {
-      readonly name: string | null | undefined;
-      readonly url: string | null | undefined;
+    readonly revisions: {
+      readonly items: ReadonlyArray<{
+        readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+        readonly id: string;
+        readonly state: ArtifactRevisionState;
+        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDeleteButtonFragment" | "BAIArtifactRevisionDownloadButtonFragment" | "BAIArtifactRevisionTableArtifactRevisionFragment" | "BAIDeleteArtifactRevisionsModalArtifactRevisionFragment" | "BAIImportArtifactModalArtifactRevisionFragment" | "ImportArtifactRevisionToFolderButtonFragment" | "ImportArtifactRevisionToFolderModalArtifactRevisionFragment">;
+      }>;
+      readonly totalCount: number;
     };
+    readonly sourceRegistryType: string | null | undefined;
     readonly updatedAt: string;
     readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactTypeTokenFragment" | "BAIDeleteArtifactRevisionsModalArtifactFragment" | "BAIImportArtifactModalArtifactFragment">;
   } | null | undefined;
-  readonly groups: ReadonlyArray<{
-    readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalModelStoreProjectsFragment">;
-  } | null | undefined> | null | undefined;
+  readonly modelStoreProjects: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"ImportArtifactRevisionToFolderModalModelStoreProjectsFragment">;
+    }>;
+  };
 };
 export type ReservoirArtifactDetailPageQuery = {
   response: ReservoirArtifactDetailPageQuery$data;
@@ -199,34 +217,25 @@ v9 = {
   "name": "description",
   "storageKey": null
 },
-v10 = [
-  (v8/*: any*/),
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "url",
-    "storageKey": null
-  }
-],
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "sourceRegistryType",
+  "storageKey": null
+},
 v11 = {
   "alias": null,
   "args": null,
-  "concreteType": "SourceInfo",
-  "kind": "LinkedField",
-  "name": "registry",
-  "plural": false,
-  "selections": (v10/*: any*/),
+  "kind": "ScalarField",
+  "name": "type",
   "storageKey": null
 },
 v12 = {
   "alias": null,
   "args": null,
-  "concreteType": "SourceInfo",
-  "kind": "LinkedField",
-  "name": "source",
-  "plural": false,
-  "selections": (v10/*: any*/),
+  "kind": "ScalarField",
+  "name": "url",
   "storageKey": null
 },
 v13 = {
@@ -241,12 +250,10 @@ v14 = {
   "name": "orderBy",
   "value": [
     {
-      "direction": "DESC",
-      "field": "VERSION"
+      "version": "DESC"
     },
     {
-      "direction": "DESC",
-      "field": "UPDATED_AT"
+      "updatedAt": "DESC"
     }
   ]
 },
@@ -255,10 +262,15 @@ v15 = [
     "kind": "Literal",
     "name": "filter",
     "value": {
-      "status": {
+      "state": {
         "equals": "PULLING"
       }
     }
+  },
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 50
   },
   (v14/*: any*/)
 ],
@@ -266,82 +278,24 @@ v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "status",
+  "name": "state",
   "storageKey": null
 },
 v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "__typename",
+  "name": "desiredState",
   "storageKey": null
 },
-v19 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "cursor",
-  "storageKey": null
-},
-v20 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "PageInfo",
-  "kind": "LinkedField",
-  "name": "pageInfo",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "endCursor",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "hasNextPage",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "hasPreviousPage",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "startCursor",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v21 = {
-  "kind": "ClientExtension",
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "__id",
-      "storageKey": null
-    }
-  ]
-},
-v22 = [
+v19 = [
   {
     "kind": "Literal",
     "name": "limit",
@@ -349,26 +303,26 @@ v22 = [
   },
   (v14/*: any*/)
 ],
-v23 = {
+v20 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "size",
+  "name": "sizeBytes",
   "storageKey": null
 },
-v24 = {
+v21 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "version",
   "storageKey": null
 },
-v25 = {
+v22 = {
   "args": null,
   "kind": "FragmentSpread",
   "name": "BAIImportArtifactModalArtifactRevisionFragment"
 },
-v26 = [
+v23 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -390,25 +344,52 @@ v26 = [
     "variableName": "orderBy"
   }
 ],
-v27 = [
+v24 = [
   {
     "kind": "Literal",
-    "name": "is_active",
-    "value": true
+    "name": "filter",
+    "value": {
+      "type": {
+        "equals": "MODEL_STORE"
+      }
+    }
   },
   {
     "kind": "Literal",
-    "name": "type",
-    "value": [
-      "MODEL_STORE"
-    ]
+    "name": "limit",
+    "value": 100
   }
 ],
-v28 = {
+v25 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "fieldId",
+  "storageKey": null
+},
+v26 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "ArtifactImportProgress",
+  "kind": "LinkedField",
+  "name": "progress",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "totalBytes",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "downloadedBytes",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
@@ -441,101 +422,90 @@ return {
             "name": "BAIArtifactTypeTokenFragment"
           },
           (v9/*: any*/),
-          (v11/*: any*/),
-          (v12/*: any*/),
+          (v10/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtifactRegistry",
+            "kind": "LinkedField",
+            "name": "registry",
+            "plural": false,
+            "selections": [
+              (v8/*: any*/),
+              (v11/*: any*/),
+              (v12/*: any*/)
+            ],
+            "storageKey": null
+          },
           (v13/*: any*/),
           {
-            "alias": "pullingArtifactRevisions",
+            "alias": "pullingRevisions",
             "args": (v15/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
-            "name": "__ReservoirArtifactDetailPage_pullingArtifactRevisions_connection",
+            "name": "revisions",
             "plural": false,
             "selections": [
               (v16/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v6/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
                   {
-                    "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v17/*: any*/),
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIPullingArtifactRevisionAlertFragment"
-                      },
-                      (v18/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v19/*: any*/)
-                ],
-                "storageKey": null
-              },
-              (v20/*: any*/),
-              (v21/*: any*/)
-            ],
-            "storageKey": "__ReservoirArtifactDetailPage_pullingArtifactRevisions_connection(filter:{\"status\":{\"equals\":\"PULLING\"}},orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
-          },
-          {
-            "alias": "latestVersion",
-            "args": (v22/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
-            "kind": "LinkedField",
-            "name": "revisions",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ArtifactRevisionEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v23/*: any*/),
-                      (v24/*: any*/),
-                      (v17/*: any*/),
-                      (v25/*: any*/),
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionTableLatestRevisionFragment"
-                      }
-                    ],
-                    "storageKey": null
+                    "kind": "FragmentSpread",
+                    "name": "BAIPullingArtifactRevisionAlertFragment"
                   }
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": "revisions(limit:1,orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
+            "storageKey": "revisions(filter:{\"state\":{\"equals\":\"PULLING\"}},limit:50,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
+          },
+          {
+            "alias": "latestVersion",
+            "args": (v19/*: any*/),
+            "concreteType": "ArtifactRevisionPage",
+            "kind": "LinkedField",
+            "name": "revisions",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ArtifactRevision",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v6/*: any*/),
+                  (v20/*: any*/),
+                  (v21/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v22/*: any*/),
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionTableLatestRevisionFragment"
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "revisions(limit:1,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
           },
           {
             "alias": null,
-            "args": (v26/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "args": (v23/*: any*/),
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -544,54 +514,44 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v6/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
                   {
-                    "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v17/*: any*/),
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionTableArtifactRevisionFragment"
-                      },
-                      (v25/*: any*/),
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIDeleteArtifactRevisionsModalArtifactRevisionFragment"
-                      },
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionDeleteButtonFragment"
-                      },
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionDownloadButtonFragment"
-                      },
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "ImportArtifactRevisionToFolderButtonFragment"
-                      },
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "ImportArtifactRevisionToFolderModalArtifactRevisionFragment"
-                      }
-                    ],
-                    "storageKey": null
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionTableArtifactRevisionFragment"
+                  },
+                  (v22/*: any*/),
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIDeleteArtifactRevisionsModalArtifactRevisionFragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionDeleteButtonFragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionDownloadButtonFragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "ImportArtifactRevisionToFolderButtonFragment"
+                  },
+                  {
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "ImportArtifactRevisionToFolderModalArtifactRevisionFragment"
                   }
                 ],
                 "storageKey": null
@@ -613,20 +573,31 @@ return {
         "storageKey": null
       },
       {
-        "alias": null,
-        "args": (v27/*: any*/),
-        "concreteType": "Group",
+        "alias": "modelStoreProjects",
+        "args": (v24/*: any*/),
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "groups",
-        "plural": true,
+        "name": "adminProjects",
+        "plural": false,
         "selections": [
           {
+            "alias": null,
             "args": null,
-            "kind": "FragmentSpread",
-            "name": "ImportArtifactRevisionToFolderModalModelStoreProjectsFragment"
+            "concreteType": "Project",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ImportArtifactRevisionToFolderModalModelStoreProjectsFragment"
+              }
+            ],
+            "storageKey": null
           }
         ],
-        "storageKey": "groups(is_active:true,type:[\"MODEL_STORE\"])"
+        "storageKey": "adminProjects(filter:{\"type\":{\"equals\":\"MODEL_STORE\"}},limit:100)"
       }
     ],
     "type": "Query",
@@ -655,21 +626,29 @@ return {
           (v6/*: any*/),
           (v7/*: any*/),
           (v8/*: any*/),
+          (v11/*: any*/),
+          (v9/*: any*/),
+          (v10/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "type",
+            "concreteType": "ArtifactRegistry",
+            "kind": "LinkedField",
+            "name": "registry",
+            "plural": false,
+            "selections": [
+              (v8/*: any*/),
+              (v11/*: any*/),
+              (v12/*: any*/),
+              (v6/*: any*/)
+            ],
             "storageKey": null
           },
-          (v9/*: any*/),
-          (v11/*: any*/),
-          (v12/*: any*/),
           (v13/*: any*/),
           {
-            "alias": "pullingArtifactRevisions",
+            "alias": "pullingRevisions",
             "args": (v15/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -678,90 +657,55 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v17/*: any*/),
-                      (v28/*: any*/),
-                      (v24/*: any*/),
-                      (v18/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v19/*: any*/)
-                ],
-                "storageKey": null
-              },
-              (v20/*: any*/),
-              (v21/*: any*/)
-            ],
-            "storageKey": "revisions(filter:{\"status\":{\"equals\":\"PULLING\"}},orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
-          },
-          {
-            "alias": "pullingArtifactRevisions",
-            "args": (v15/*: any*/),
-            "filters": [
-              "filter",
-              "orderBy"
-            ],
-            "handle": "connection",
-            "key": "ReservoirArtifactDetailPage_pullingArtifactRevisions",
-            "kind": "LinkedHandle",
-            "name": "revisions"
-          },
-          {
-            "alias": "latestVersion",
-            "args": (v22/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
-            "kind": "LinkedField",
-            "name": "revisions",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ArtifactRevisionEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v23/*: any*/),
-                      (v24/*: any*/),
-                      (v17/*: any*/),
-                      (v28/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v6/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v25/*: any*/),
+                  (v21/*: any*/),
+                  (v26/*: any*/)
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": "revisions(limit:1,orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
+            "storageKey": "revisions(filter:{\"state\":{\"equals\":\"PULLING\"}},limit:50,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
+          },
+          {
+            "alias": "latestVersion",
+            "args": (v19/*: any*/),
+            "concreteType": "ArtifactRevisionPage",
+            "kind": "LinkedField",
+            "name": "revisions",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ArtifactRevision",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v6/*: any*/),
+                  (v20/*: any*/),
+                  (v21/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v25/*: any*/)
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "revisions(limit:1,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
           },
           {
             "alias": null,
-            "args": (v26/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "args": (v23/*: any*/),
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -770,28 +714,19 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v17/*: any*/),
-                      (v24/*: any*/),
-                      (v23/*: any*/),
-                      (v13/*: any*/),
-                      (v28/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v6/*: any*/),
+                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v21/*: any*/),
+                  (v20/*: any*/),
+                  (v13/*: any*/),
+                  (v26/*: any*/),
+                  (v25/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -802,43 +737,43 @@ return {
         "storageKey": null
       },
       {
-        "alias": null,
-        "args": (v27/*: any*/),
-        "concreteType": "Group",
+        "alias": "modelStoreProjects",
+        "args": (v24/*: any*/),
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "groups",
-        "plural": true,
+        "name": "adminProjects",
+        "plural": false,
         "selections": [
-          (v6/*: any*/),
-          (v8/*: any*/)
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Project",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v6/*: any*/)
+            ],
+            "storageKey": null
+          }
         ],
-        "storageKey": "groups(is_active:true,type:[\"MODEL_STORE\"])"
+        "storageKey": "adminProjects(filter:{\"type\":{\"equals\":\"MODEL_STORE\"}},limit:100)"
       }
     ]
   },
   "params": {
-    "cacheID": "c57efb2f5a2a64167be91ca4799f46fc",
+    "cacheID": "ebcc05acc26ef87fc74c6739ceda5204",
     "id": null,
-    "metadata": {
-      "connection": [
-        {
-          "count": null,
-          "cursor": null,
-          "direction": "bidirectional",
-          "path": [
-            "artifact",
-            "pullingArtifactRevisions"
-          ]
-        }
-      ]
-    },
+    "metadata": {},
     "name": "ReservoirArtifactDetailPageQuery",
     "operationKind": "query",
-    "text": "query ReservoirArtifactDetailPageQuery(\n  $id: ID!\n  $offset: Int!\n  $limit: Int!\n  $filter: ArtifactRevisionFilter!\n  $orderBy: [ArtifactRevisionOrderBy!]!\n) {\n  artifact(id: $id) {\n    id\n    entityId\n    name\n    ...BAIArtifactTypeTokenFragment\n    description\n    registry {\n      name\n      url\n    }\n    source {\n      name\n      url\n    }\n    updatedAt\n    pullingArtifactRevisions: revisions(filter: {status: {equals: PULLING}}, orderBy: [{field: VERSION, direction: DESC}, {field: UPDATED_AT, direction: DESC}]) {\n      count\n      edges {\n        node {\n          id\n          status\n          ...BAIPullingArtifactRevisionAlertFragment\n          __typename\n        }\n        cursor\n      }\n      pageInfo {\n        endCursor\n        hasNextPage\n        hasPreviousPage\n        startCursor\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{field: VERSION, direction: DESC}, {field: UPDATED_AT, direction: DESC}]) {\n      edges {\n        node {\n          id\n          size\n          version\n          status\n          ...BAIImportArtifactModalArtifactRevisionFragment\n          ...BAIArtifactRevisionTableLatestRevisionFragment\n        }\n      }\n    }\n    revisions(offset: $offset, limit: $limit, orderBy: $orderBy, filter: $filter) {\n      count\n      edges {\n        node {\n          id\n          status\n          ...BAIArtifactRevisionTableArtifactRevisionFragment\n          ...BAIImportArtifactModalArtifactRevisionFragment\n          ...BAIDeleteArtifactRevisionsModalArtifactRevisionFragment\n          ...BAIArtifactRevisionDeleteButtonFragment\n          ...BAIArtifactRevisionDownloadButtonFragment\n          ...ImportArtifactRevisionToFolderButtonFragment\n          ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n        }\n      }\n    }\n    ...BAIImportArtifactModalArtifactFragment\n    ...BAIDeleteArtifactRevisionsModalArtifactFragment\n  }\n  groups(is_active: true, type: [\"MODEL_STORE\"]) {\n    ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  source {\n    name\n    url\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  status\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  status\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  size\n  status\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  status\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIDeleteArtifactRevisionsModalArtifactFragment on Artifact {\n  id\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIDeleteArtifactRevisionsModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  size\n  status\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  size\n  status\n}\n\nfragment BAIPullingArtifactRevisionAlertFragment on ArtifactRevision {\n  id\n  fieldId\n  status\n  version\n}\n\nfragment ImportArtifactRevisionToFolderButtonFragment on ArtifactRevision {\n  status\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Group {\n  id\n  name\n}\n"
+    "text": "query ReservoirArtifactDetailPageQuery(\n  $id: UUID!\n  $offset: Int!\n  $limit: Int!\n  $filter: ArtifactRevisionFilter\n  $orderBy: [ArtifactRevisionOrderBy!]\n) {\n  artifact(id: $id) {\n    id\n    entityId\n    name\n    ...BAIArtifactTypeTokenFragment\n    description\n    sourceRegistryType\n    registry {\n      name\n      type\n      url\n      id\n    }\n    updatedAt\n    pullingRevisions: revisions(filter: {state: {equals: PULLING}}, orderBy: [{version: DESC}, {updatedAt: DESC}], limit: 50) {\n      totalCount\n      items {\n        id\n        state\n        desiredState\n        ...BAIPullingArtifactRevisionAlertFragment\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n      items {\n        id\n        sizeBytes\n        version\n        state\n        desiredState\n        ...BAIImportArtifactModalArtifactRevisionFragment\n        ...BAIArtifactRevisionTableLatestRevisionFragment\n      }\n    }\n    revisions(offset: $offset, limit: $limit, orderBy: $orderBy, filter: $filter) {\n      totalCount\n      items {\n        id\n        state\n        desiredState\n        ...BAIArtifactRevisionTableArtifactRevisionFragment\n        ...BAIImportArtifactModalArtifactRevisionFragment\n        ...BAIDeleteArtifactRevisionsModalArtifactRevisionFragment\n        ...BAIArtifactRevisionDeleteButtonFragment\n        ...BAIArtifactRevisionDownloadButtonFragment\n        ...ImportArtifactRevisionToFolderButtonFragment\n        ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment\n      }\n    }\n    ...BAIImportArtifactModalArtifactFragment\n    ...BAIDeleteArtifactRevisionsModalArtifactFragment\n  }\n  modelStoreProjects: adminProjects(filter: {type: {equals: MODEL_STORE}}, limit: 100) {\n    items {\n      ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  sourceRegistryType\n  registry {\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  sizeBytes\n  state\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIDeleteArtifactRevisionsModalArtifactFragment on Artifact {\n  id\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIDeleteArtifactRevisionsModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  sizeBytes\n  state\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  sizeBytes\n  state\n}\n\nfragment BAIPullingArtifactRevisionAlertFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n\nfragment ImportArtifactRevisionToFolderButtonFragment on ArtifactRevision {\n  state\n}\n\nfragment ImportArtifactRevisionToFolderModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n}\n\nfragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Project {\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c9c9ccc6c7b98198b8dc6cc3db8e5044";
+(node as any).hash = "90ef856a43baac62ce08e9d25be9d6f1";
 
 export default node;

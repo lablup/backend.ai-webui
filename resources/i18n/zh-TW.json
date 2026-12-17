@@ -3053,6 +3053,7 @@
     "PullLatestVersion": "拉最新（{{version}}）版本",
     "PullSelectedVersions": "拉選定的版本",
     "PullThisVersion": "拉取此版本",
+    "PulledArtifactNeedsApproval": "已拉取構件 {{name}}：{{version}}，需要核准。",
     "PullingArtifact": "拉動偽影{{name}}: {{version}}",
     "Registry": "註冊表",
     "RemoveSelectedVersions": "刪除選定的版本",
@@ -3308,6 +3309,8 @@
     "ModelStoreFolderMountTooltip": "將 Hugging Face 模型儲存到所選資料夾。僅在以「模型使用」為模式的模型商店專用專案中可用。",
     "Scan": "掃描",
     "ScanFromHuggingFace": "從 Hugging Face 掃描",
+    "ScannedModel": "已掃描模型 {{modelId}}",
+    "ScanningModel": "正在掃描模型 {{modelId}}",
     "SuccessfullyScannedModel": "已成功向 Hugging Face 發送模型掃描請求。",
     "Version": "版本"
   },

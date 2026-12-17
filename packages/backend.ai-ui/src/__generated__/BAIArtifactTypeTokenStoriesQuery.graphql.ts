@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3d974cd4fb9c0fd141e6479e1de25e66>>
+ * @generated SignedSource<<91f460fd26017f5a27f9e8c2f01d66fc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-id"
+    "value": "00000000-0000-4000-8000-000000000001"
   }
 ];
 return {
@@ -50,7 +50,7 @@ return {
             "name": "BAIArtifactTypeTokenFragment"
           }
         ],
-        "storageKey": "artifact(id:\"test-id\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ],
     "type": "Query",
@@ -85,21 +85,21 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "artifact(id:\"test-id\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ]
   },
   "params": {
-    "cacheID": "cd3962224f3d57d1be6fbf4b9554b456",
+    "cacheID": "a8f989fc8dd00e2a4f9c7f26a07f9325",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactTypeTokenStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactTypeTokenStoriesQuery {\n  artifact(id: \"test-id\") {\n    ...BAIArtifactTypeTokenFragment\n    id\n  }\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n"
+    "text": "query BAIArtifactTypeTokenStoriesQuery {\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    ...BAIArtifactTypeTokenFragment\n    id\n  }\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2af805b826ef9c70e09b815fac9f22ba";
+(node as any).hash = "fac472da10d46786febe3669ae7a14db";
 
 export default node;

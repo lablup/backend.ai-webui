@@ -3050,6 +3050,7 @@
     "PullLatestVersion": "СУРГАЛТЫН СУРГАЛТ ({{version}}) хувилбар",
     "PullSelectedVersions": "Сонгосон хувилбарыг татаж аваарай",
     "PullThisVersion": "Энэ хувилбарыг татаж авах",
+    "PulledArtifactNeedsApproval": "{{name}}: {{version}} артефактыг татсан бөгөөд зөвшөөрөл шаардлагатай.",
     "PullingArtifact": "Artifact {{name}}: {{version}}",
     "Registry": "Шлах",
     "RemoveSelectedVersions": "Сонгосон хувилбаруудыг устгана уу",
@@ -3305,6 +3306,8 @@
     "ModelStoreFolderMountTooltip": "Hugging Face моделийг сонгогдсон хавтас руу хадгална. Энэ нь зөвхөн модел ашиглах горимтой, моделын агуулахад зориулагдсан төслүүдэд л боломжтой.",
     "Scan": "Скан хийх",
     "ScanFromHuggingFace": "Hugging Face-аас сканлах",
+    "ScannedModel": "{{modelId}} загварын скан дууслаа",
+    "ScanningModel": "{{modelId}} загварыг скан хийж байна",
     "SuccessfullyScannedModel": "Hugging Face дээр загварыг сканлах хүсэлтийг амжилттай илгээлээ.",
     "Version": "Хувилбар"
   },

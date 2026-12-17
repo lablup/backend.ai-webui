@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2ed24231f7a1e401ef0481987d830ca7>>
+ * @generated SignedSource<<b1bf8747caaa3940c2350a09abc9ab7a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,17 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
+export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactStatusBadgeFragment$data = {
-  readonly status: ArtifactStatus;
+  readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+  readonly id: string;
+  readonly progress: {
+    readonly downloadedBytes: number;
+    readonly totalBytes: number;
+  } | null | undefined;
+  readonly state: ArtifactRevisionState;
   readonly " $fragmentType": "BAIArtifactStatusBadgeFragment";
 };
 export type BAIArtifactStatusBadgeFragment$key = {
@@ -30,7 +37,46 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "id",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ArtifactImportProgress",
+      "kind": "LinkedField",
+      "name": "progress",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "totalBytes",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "downloadedBytes",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -38,6 +84,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "51ab4c3c7b077c9d899b9f12305960b8";
+(node as any).hash = "7a0c412d307fb4d9f97880352d44200a";
 
 export default node;

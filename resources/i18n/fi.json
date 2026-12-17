@@ -3049,6 +3049,7 @@
     "PullLatestVersion": "Vedä uusin ({{version}}) versio",
     "PullSelectedVersions": "Vedä valittuja versioita",
     "PullThisVersion": "Hae tämä versio",
+    "PulledArtifactNeedsApproval": "Artefakti {{name}}: {{version}} on noudettu ja vaatii hyväksynnän.",
     "PullingArtifact": "Artefaktin vetäminen {{name}}: {{version}}",
     "Registry": "Rekisteröinti",
     "RemoveSelectedVersions": "Poista valitut versiot",
@@ -3304,6 +3305,8 @@
     "ModelStoreFolderMountTooltip": "Tallenna Hugging Face -malli valittuun kansioon. Käytettävissä vain Model Store -projekteissa, jotka ovat mallin käyttö -tilassa.",
     "Scan": "Skannaa",
     "ScanFromHuggingFace": "Skannaa Hugging Face -palvelusta",
+    "ScannedModel": "Malli {{modelId}} skannattu",
+    "ScanningModel": "Skannataan mallia {{modelId}}",
     "SuccessfullyScannedModel": "Pyyntö mallin skannaamisesta Hugging Facelle lähetettiin onnistuneesti.",
     "Version": "Versio"
   },

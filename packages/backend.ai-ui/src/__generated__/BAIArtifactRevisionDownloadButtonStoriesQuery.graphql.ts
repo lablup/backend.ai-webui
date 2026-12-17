@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<873a34efc59087502ac9273900b97e6a>>
+ * @generated SignedSource<<ddffa57676114a7ac8f10340db5559c1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactRevisionDownloadButtonStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAIArtifactRevisionDownloadButtonStoriesQuery$data = {
-  readonly artifactRevisions: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment">;
-      };
+  readonly adminArtifactRevisions: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionDownloadButtonFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIArtifactRevisionDownloadButtonStoriesQuery = {
   response: BAIArtifactRevisionDownloadButtonStoriesQuery$data;
@@ -29,7 +27,7 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
   },
   {
@@ -48,40 +46,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIArtifactRevisionDownloadButtonFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIArtifactRevisionDownloadButtonFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ],
     "type": "Query",
@@ -96,63 +83,52 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ]
   },
   "params": {
-    "cacheID": "77a4d987273a48514738c15aca128a7e",
+    "cacheID": "c94c32c1a99d6c74e4f81ee5cc060041",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionDownloadButtonStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionDownloadButtonStoriesQuery {\n  artifactRevisions(offset: 0, first: 10) {\n    edges {\n      node {\n        ...BAIArtifactRevisionDownloadButtonFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  status\n}\n"
+    "text": "query BAIArtifactRevisionDownloadButtonStoriesQuery {\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIArtifactRevisionDownloadButtonFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n}\n"
   }
 };
 })();
 
-(node as any).hash = "110e07e8baadc5bd84cb7bb1803ec55c";
+(node as any).hash = "5e5dd0e09b2909ef68a831225cf31954";
 
 export default node;

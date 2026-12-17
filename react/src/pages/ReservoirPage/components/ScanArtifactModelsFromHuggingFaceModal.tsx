@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ScanArtifactModelsFromHuggingFaceModalMutation } from '../../../__generated__/ScanArtifactModelsFromHuggingFaceModalMutation.graphql';
+import { ScanArtifactModelsFromHuggingFaceModalRegistriesFragment$key } from '../../../__generated__/ScanArtifactModelsFromHuggingFaceModalRegistriesFragment.graphql';
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -10,27 +11,32 @@ import {
   BAIFlex,
   BAIModal,
   BAIModalProps,
+  BAISelect,
   BAIText,
   useBAILogger,
   BAITextInput,
 } from 'backend.ai-ui';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useMutation } from 'react-relay';
+import { graphql, useFragment, useMutation } from 'react-relay';
 
 export interface ScanArtifactModelsFromHuggingFaceModalProps extends BAIModalProps {
+  registriesFrgmt: ScanArtifactModelsFromHuggingFaceModalRegistriesFragment$key;
+  /** Called once the scan is requested. `scan.id` is the Relay id of the scan. */
   onRequestClose?: (
     e: React.MouseEvent<HTMLElement>,
-    artifactId: string,
+    scan: { id: string; modelId: string },
   ) => void;
 }
 
 type ScanArtifactModelsFromHuggingFaceModalInput = {
+  registryId?: string;
   modelId: string;
   revision?: string;
 };
 
 const ScanArtifactModelsFromHuggingFaceModal = ({
+  registriesFrgmt,
   onRequestClose,
   ...modalProps
 }: ScanArtifactModelsFromHuggingFaceModalProps) => {
@@ -42,23 +48,28 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
     useRef<FormInstance<ScanArtifactModelsFromHuggingFaceModalInput>>(null);
   const { message } = App.useApp();
 
+  const registries =
+    useFragment<ScanArtifactModelsFromHuggingFaceModalRegistriesFragment$key>(
+      graphql`
+        fragment ScanArtifactModelsFromHuggingFaceModalRegistriesFragment on ArtifactRegistry
+        @relay(plural: true) {
+          id
+          entityId
+          name
+        }
+      `,
+      registriesFrgmt,
+    );
+
   const [scanArtifactModels, isInflightScanArtifactModels] =
     useMutation<ScanArtifactModelsFromHuggingFaceModalMutation>(graphql`
       mutation ScanArtifactModelsFromHuggingFaceModalMutation(
-        $input: ScanArtifactModelsInput!
+        $registryId: UUID!
+        $input: ScanArtifactRegistryInput!
       ) {
-        scanArtifactModels(input: $input) {
-          artifactRevision {
-            count
-            edges {
-              node {
-                artifact {
-                  id
-                  entityId
-                }
-              }
-            }
-          }
+        scanArtifactRegistry(id: $registryId, input: $input) {
+          id
+          state
         }
       }
     `);
@@ -81,6 +92,7 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
             .then((values) => {
               scanArtifactModels({
                 variables: {
+                  registryId: values.registryId ?? '',
                   input: {
                     models: [
                       {
@@ -102,24 +114,15 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
                     );
                     return;
                   }
-                  const artifactEdges =
-                    res.scanArtifactModels?.artifactRevision?.edges ?? [];
-                  const artifactId =
-                    artifactEdges[0]?.node?.artifact?.entityId ?? null;
-                  if (!artifactId) {
-                    message.error(
-                      t(
-                        'scanArtifactModelsFromHuggingFaceModal.FailedToScanModelFromHuggingFace',
-                      ),
-                    );
-                    return;
-                  }
                   message.success(
                     t(
                       'scanArtifactModelsFromHuggingFaceModal.SuccessfullyScannedModel',
                     ),
                   );
-                  onRequestClose?.(e, artifactId);
+                  onRequestClose?.(e, {
+                    id: res.scanArtifactRegistry.id,
+                    modelId: values.modelId,
+                  });
                 },
                 onError: (error) => {
                   message.error(
@@ -139,11 +142,30 @@ const ScanArtifactModelsFromHuggingFaceModal = ({
           formRef.current?.resetFields();
         }}
       >
-        <Form ref={formRef} layout="vertical" preserve={false}>
+        <Form
+          ref={formRef}
+          layout="vertical"
+          preserve={false}
+          initialValues={{ registryId: registries[0]?.entityId }}
+        >
           <BAIFlex direction="column" align="stretch">
             <BAIText style={{ marginBottom: token('--spacing-5') }}>
               {t('scanArtifactModelsFromHuggingFaceModal.ModalDescription')}
             </BAIText>
+            <Form.Item
+              label={t('reservoirPage.Registry')}
+              name="registryId"
+              required
+              rules={[{ required: true }]}
+            >
+              <BAISelect
+                aria-label={t('reservoirPage.Registry')}
+                options={registries.map((registry) => ({
+                  label: registry.name,
+                  value: registry.entityId,
+                }))}
+              />
+            </Form.Item>
             <Form.Item
               label={t('scanArtifactModelsFromHuggingFaceModal.ModelID')}
               name="modelId"

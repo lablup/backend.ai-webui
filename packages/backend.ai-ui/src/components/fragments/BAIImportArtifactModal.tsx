@@ -19,6 +19,7 @@ import BAIText from '../BAIText';
 import BAIUnmountAfterClose from '../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable } from '../Table';
 import BAIArtifactDescriptions from './BAIArtifactDescriptions';
+import { isArtifactRevisionImportable } from './artifactHelpers';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -40,7 +41,8 @@ export interface BAIImportArtifactModalProps extends Omit<
   onOk: (
     e: React.MouseEvent<HTMLElement>,
     tasks: {
-      taskId: string;
+      /** `fieldId` of the revision whose import was requested. */
+      revisionId: string;
       version: string;
       artifact: {
         id: string;
@@ -49,7 +51,6 @@ export interface BAIImportArtifactModalProps extends Omit<
     }[],
   ) => void;
   onCancel: NonNullable<BAIModalProps['onCancel']>;
-  connectionIds?: string[];
 }
 
 const BAIImportArtifactModal = ({
@@ -57,7 +58,6 @@ const BAIImportArtifactModal = ({
   selectedArtifactRevisionFrgmt,
   onOk,
   onCancel,
-  connectionIds,
   ...modalProps
 }: BAIImportArtifactModalProps) => {
   const { t } = useBAIi18n();
@@ -83,8 +83,8 @@ const BAIImportArtifactModal = ({
           id
           fieldId
           version
-          size
-          status
+          sizeBytes
+          state
         }
       `,
       selectedArtifactRevisionFrgmt,
@@ -93,30 +93,25 @@ const BAIImportArtifactModal = ({
   const [importArtifacts, isInflightImportArtifacts] =
     useMutation<BAIImportArtifactModalImportArtifactsMutation>(graphql`
       mutation BAIImportArtifactModalImportArtifactsMutation(
-        $input: ImportArtifactsInput!
-        $connectionIds: [ID!]!
+        $input: PartialBulkImportArtifactRevisionInput!
       ) {
-        importArtifacts(input: $input) {
-          tasks {
-            taskId
-            artifactRevision {
-              version
-            }
+        partialBulkImportArtifactRevision(input: $input) {
+          successes {
+            id
+            fieldId
+            version
+            ...BAIArtifactStatusBadgeFragment
           }
-          artifactRevisions {
-            edges @appendEdge(connections: $connectionIds) {
-              node {
-                id
-                status
-              }
-            }
+          failed {
+            id
+            message
           }
         }
       }
     `);
 
   const filteredSelectedRevisions = selectedArtifactRevision.filter(
-    (revision) => revision.status === 'SCANNED',
+    (revision) => isArtifactRevisionImportable(revision.state),
   );
 
   const columns: BAIColumnsType<ArtifactRevision> = [
@@ -129,9 +124,9 @@ const BAIImportArtifactModal = ({
     },
     {
       title: t('comp:BAIImportArtifactModal.Size'),
-      dataIndex: 'size',
-      key: 'size',
-      render: (size: string) => (
+      dataIndex: 'sizeBytes',
+      key: 'sizeBytes',
+      render: (size: number | null) => (
         <BAIText monospace>
           {size ? convertToDecimalUnit(size, 'auto')?.displayValue : 'N/A'}
         </BAIText>
@@ -148,11 +143,11 @@ const BAIImportArtifactModal = ({
           importArtifacts({
             variables: {
               input: {
-                artifactRevisionIds: filteredSelectedRevisions.map(
-                  (revision) => revision.fieldId,
-                ),
+                items: filteredSelectedRevisions.map((revision) => ({
+                  id: revision.fieldId,
+                  input: {},
+                })),
               },
-              connectionIds: connectionIds ?? [],
             },
             onCompleted: (res, errors) => {
               if (errors && errors.length > 0) {
@@ -164,30 +159,34 @@ const BAIImportArtifactModal = ({
                 );
                 return;
               }
-              const importArtifacts = res.importArtifacts;
-              if (!importArtifacts) {
-                message.error(
-                  t('comp:BAIImportArtifactModal.FailedToPullVersions'),
-                );
+              const { successes, failed } =
+                res.partialBulkImportArtifactRevision;
+              failed.forEach((failure) => {
+                message.error(failure.message);
+              });
+              if (successes.length === 0) {
+                if (failed.length === 0) {
+                  message.error(
+                    t('comp:BAIImportArtifactModal.FailedToPullVersions'),
+                  );
+                }
                 return;
               }
               message.success(
                 t('comp:BAIImportArtifactModal.SuccessFullyPulled', {
-                  count: importArtifacts.artifactRevisions.edges.length,
+                  count: successes.length,
                 }),
               );
               onOk(
                 e,
-                importArtifacts.tasks
-                  .filter((task) => task.taskId != null)
-                  .map((task) => ({
-                    taskId: task.taskId!,
-                    version: task.artifactRevision.version,
-                    artifact: {
-                      id: selectedArtifact?.entityId ?? '',
-                      name: selectedArtifact?.name ?? '',
-                    },
-                  })),
+                successes.map((revision) => ({
+                  revisionId: revision.fieldId,
+                  version: revision.version,
+                  artifact: {
+                    id: selectedArtifact?.entityId ?? '',
+                    name: selectedArtifact?.name ?? '',
+                  },
+                })),
               );
             },
             onError: (err) => {

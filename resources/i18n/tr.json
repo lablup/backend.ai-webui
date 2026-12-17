@@ -3049,6 +3049,7 @@
     "PullLatestVersion": "En son ({{version}}) sürümü çekin",
     "PullSelectedVersions": "Seçilen sürümleri çekin",
     "PullThisVersion": "Bu sürümü çek",
+    "PulledArtifactNeedsApproval": "{{name}}: {{version}} yapıtı alındı ve onay gerekiyor.",
     "PullingArtifact": "Artefakt {{name}}: {{version}}",
     "Registry": "Sicil",
     "RemoveSelectedVersions": "Seçilen sürümleri kaldırın",
@@ -3304,6 +3305,8 @@
     "ModelStoreFolderMountTooltip": "Hugging Face modelini seçilen klasöre kaydeder. Sadece 'model store' kullanımına ayrılmış projelerde kullanılabilir.",
     "Scan": "Tara",
     "ScanFromHuggingFace": "Hugging Face'ten tara",
+    "ScannedModel": "{{modelId}} modeli tarandı",
+    "ScanningModel": "{{modelId}} modeli taranıyor",
     "SuccessfullyScannedModel": "Hugging Face'te model tarama isteği başarıyla gönderildi.",
     "Version": "Sürüm"
   },

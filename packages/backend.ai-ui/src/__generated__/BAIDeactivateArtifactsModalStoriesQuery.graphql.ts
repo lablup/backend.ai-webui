@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b4555a4ae47bc90469c74d6b1f9ed384>>
+ * @generated SignedSource<<81a6ad89cc627c8e4ff2ff5d8d1c3ed1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIDeactivateArtifactsModalStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAIDeactivateArtifactsModalStoriesQuery$data = {
-  readonly artifacts: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIDeactivateArtifactsModalArtifactsFragment">;
-      };
+  readonly adminArtifacts: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAIDeactivateArtifactsModalArtifactsFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIDeactivateArtifactsModalStoriesQuery = {
   response: BAIDeactivateArtifactsModalStoriesQuery$data;
@@ -29,7 +27,7 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
   },
   {
@@ -48,40 +46,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactConnection",
+        "concreteType": "ArtifactPage",
         "kind": "LinkedField",
-        "name": "artifacts",
+        "name": "adminArtifacts",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactEdge",
+            "concreteType": "Artifact",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "Artifact",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIDeactivateArtifactsModalArtifactsFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIDeactivateArtifactsModalArtifactsFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifacts(first:10,offset:0)"
+        "storageKey": "adminArtifacts(limit:10,offset:0)"
       }
     ],
     "type": "Query",
@@ -96,70 +83,59 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "ArtifactConnection",
+        "concreteType": "ArtifactPage",
         "kind": "LinkedField",
-        "name": "artifacts",
+        "name": "adminArtifacts",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactEdge",
+            "concreteType": "Artifact",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Artifact",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifacts(first:10,offset:0)"
+        "storageKey": "adminArtifacts(limit:10,offset:0)"
       }
     ]
   },
   "params": {
-    "cacheID": "b8f5f0b37bbe1588144e5664d2b6128a",
+    "cacheID": "4df31b3bd3acd5cbc1d758ab68b4a192",
     "id": null,
     "metadata": {},
     "name": "BAIDeactivateArtifactsModalStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIDeactivateArtifactsModalStoriesQuery {\n  artifacts(offset: 0, first: 10) {\n    edges {\n      node {\n        ...BAIDeactivateArtifactsModalArtifactsFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIDeactivateArtifactsModalArtifactsFragment on Artifact {\n  id\n  entityId\n  name\n}\n"
+    "text": "query BAIDeactivateArtifactsModalStoriesQuery {\n  adminArtifacts(offset: 0, limit: 10) {\n    items {\n      ...BAIDeactivateArtifactsModalArtifactsFragment\n      id\n    }\n  }\n}\n\nfragment BAIDeactivateArtifactsModalArtifactsFragment on Artifact {\n  id\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "62755d4a528917eb88590facd80b7764";
+(node as any).hash = "40c132fe533eb6b038f12cd3dfefa0d9";
 
 export default node;

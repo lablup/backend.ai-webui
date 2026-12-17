@@ -994,7 +994,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} sürümleri hariç tutulur.",
     "FailedToRemoveVersions": "Sürümleri kaldırılamadı.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "Yalnızca çekme veya taranmayan sürümler kaldırılabilir.",
+    "OnlyCleanableVersionsCanBeRemoved": "Yalnızca NEEDS_APPROVAL, AVAILABLE, FAILED veya REJECTED durumundaki sürümler kaldırılabilir.",
     "RemoveVersions": "Sürümleri Kaldır",
     "Size": "Boyut",
     "SuccessFullyRemoved": "{{count}} sürümlerini başarıyla kaldırdı.",

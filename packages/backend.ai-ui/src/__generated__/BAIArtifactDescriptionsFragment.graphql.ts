@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b817448f4c0af5cdfb9b2e127ab7f429>>
+ * @generated SignedSource<<90246bafd47db73ef9aefe929a01ce58>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,10 +13,11 @@ import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactDescriptionsFragment$data = {
   readonly description: string | null | undefined;
   readonly name: string;
-  readonly source: {
-    readonly name: string | null | undefined;
-    readonly url: string | null | undefined;
-  };
+  readonly registry: {
+    readonly type: string;
+    readonly url: string;
+  } | null | undefined;
+  readonly sourceRegistryType: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactTypeTokenFragment">;
   readonly " $fragmentType": "BAIArtifactDescriptionsFragment";
 };
@@ -25,21 +26,19 @@ export type BAIArtifactDescriptionsFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactDescriptionsFragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "BAIArtifactDescriptionsFragment",
   "selections": [
-    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "name",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -50,12 +49,25 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "SourceInfo",
+      "kind": "ScalarField",
+      "name": "sourceRegistryType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ArtifactRegistry",
       "kind": "LinkedField",
-      "name": "source",
+      "name": "registry",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "type",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -75,8 +87,7 @@ return {
   "type": "Artifact",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "6b8b05b1999cb37d1990e80a12ae600a";
+(node as any).hash = "3e3645f31aaddf4724b1f212dcc7b743";
 
 export default node;

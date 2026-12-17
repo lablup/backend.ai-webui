@@ -16,6 +16,10 @@ import { BAIColumnType, BAITable, BAITableProps } from '../Table';
 import BAIArtifactRevisionDownloadButton from './BAIArtifactRevisionDownloadButton';
 import BAIArtifactStatusBadge from './BAIArtifactStatusBadge';
 import BAIArtifactTypeToken from './BAIArtifactTypeToken';
+import {
+  getArtifactSource,
+  isArtifactRevisionImportable,
+} from './artifactHelpers';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import dayjs from 'dayjs';
@@ -80,9 +84,9 @@ export const getTypeIcon = (type: string, size: number = 16) => {
 export type Artifact =
   NonNullable<BAIArtifactTableArtifactFragment$data>[number];
 
-// Each key snake_cases + uppercases into an `ArtifactOrderField` value, so the
-// caller can hand the emitted order string straight to `convertToOrderBy`.
-// No `size`: the server ignores `ArtifactOrderField.SIZE` since 26.9.0 (a size belongs to a revision).
+// Each key is a field of `ArtifactOrderBy`, so the caller can hand the emitted
+// order string straight to `convertToV2OrderBy`.
+// No `size`: a size belongs to a revision.
 export const availableArtifactSorterKeys = [
   'name',
   'type',
@@ -134,32 +138,25 @@ const BAIArtifactTable = ({
         description
         updatedAt
         scannedAt
-        availability
+        state
+        sourceRegistryType
         registry {
           name
-          url
-        }
-        source {
-          name
+          type
           url
         }
         ...BAIArtifactTypeTokenFragment
         latestVersion: revisions(
           limit: 1
-          orderBy: [
-            { field: VERSION, direction: DESC }
-            { field: UPDATED_AT, direction: DESC }
-          ]
+          orderBy: [{ version: DESC }, { updatedAt: DESC }]
         ) {
-          edges {
-            node {
-              id
-              version
-              size
-              status
-              ...BAIArtifactStatusBadgeFragment
-              ...BAIArtifactRevisionDownloadButtonFragment
-            }
+          items {
+            id
+            version
+            sizeBytes
+            state
+            ...BAIArtifactStatusBadgeFragment
+            ...BAIArtifactRevisionDownloadButtonFragment
           }
         }
       }
@@ -202,7 +199,7 @@ const BAIArtifactTable = ({
       // argument — the Astryx/antd `(value, record, index)` contract. This is
       // the canonical form for every computed column in this codebase.
       render: (_value, record: Artifact) => {
-        const availability = record.availability;
+        const state = record.state;
         // PILOT-DECISION (to-astryx W2-D): antd v6's `color` + `variant`
         // emphasis pair has no Astryx counterpart — `Button.variant` is a
         // closed 4-value enum with no colour escape hatch (P5). Deactivate is
@@ -211,7 +208,7 @@ const BAIArtifactTable = ({
         // secondary button. `title` now reaches Astryx's real `tooltip` prop
         // AND supplies the icon-only button's accessible name (P8) — under
         // antd it was only a native `title` attribute.
-        if (availability === 'ALIVE') {
+        if (state === 'READY') {
           return (
             <BAIButton
               title={t('comp:BAIArtifactTable.Deactivate')}
@@ -221,7 +218,7 @@ const BAIArtifactTable = ({
               onClick={() => onClickDelete(record.id)}
             />
           );
-        } else if (availability === 'DELETED') {
+        } else if (state === 'DELETED') {
           return (
             <BAIButton
               title={t('comp:BAIArtifactTable.Activate')}
@@ -237,7 +234,7 @@ const BAIArtifactTable = ({
       title: t('comp:BAIArtifactRevisionTable.LatestVersion'),
       key: 'latest_version',
       render: (_value, record: Artifact) => {
-        const latestVersion = record.latestVersion?.edges[0]?.node;
+        const latestVersion = record.latestVersion?.items[0];
 
         if (!latestVersion || _.isEmpty(latestVersion))
           return <BAIText monospace>N/A</BAIText>;
@@ -246,11 +243,11 @@ const BAIArtifactTable = ({
           <BAIFlex gap={'xs'} wrap="wrap" align="center">
             <BAIText monospace>{latestVersion.version}</BAIText>
             <BAIArtifactStatusBadge artifactRevisionFrgmt={latestVersion} />
-            {latestVersion.status === 'SCANNED' ? (
+            {isArtifactRevisionImportable(latestVersion.state) ? (
               <BAIArtifactRevisionDownloadButton
                 title={t('comp:BAIArtifactTable.PullLatestVersion')}
                 revisionsFrgmt={[latestVersion]}
-                disabled={record.availability !== 'ALIVE'}
+                disabled={record.state !== 'READY'}
                 size="small"
                 onClick={() => onClickPull(record.id, latestVersion.id)}
               />
@@ -264,13 +261,20 @@ const BAIArtifactTable = ({
       key: 'size',
       sorter: isEnableSorter('size'),
       render: (_value, record: Artifact) => {
-        const latestVersion = record.latestVersion?.edges[0]?.node;
-        if (!latestVersion || _.isEmpty(latestVersion) || !latestVersion.size)
+        const latestVersion = record.latestVersion?.items[0];
+        if (
+          !latestVersion ||
+          _.isEmpty(latestVersion) ||
+          !latestVersion.sizeBytes
+        )
           return <BAIText monospace>N/A</BAIText>;
 
         return (
           <BAIText monospace>
-            {convertToDecimalUnit(latestVersion.size, 'auto')?.displayValue}
+            {
+              convertToDecimalUnit(latestVersion.sizeBytes, 'auto')
+                ?.displayValue
+            }
           </BAIText>
         );
       },
@@ -315,14 +319,10 @@ const BAIArtifactTable = ({
       dataIndex: 'registry.name',
       key: 'registry.name',
       render: (_value, record: Artifact) => {
-        return record?.source ? (
-          <Text>
-            {record?.registry
-              ? `${record.registry.name} (${record.registry.url})`
-              : 'N/A'}
-          </Text>
+        return record?.registry ? (
+          <Text>{`${record.registry.name} (${record.registry.url})`}</Text>
         ) : (
-          '-'
+          'N/A'
         );
       },
       defaultHidden: true,
@@ -332,16 +332,14 @@ const BAIArtifactTable = ({
       dataIndex: 'source.name',
       key: 'source.name',
       render: (_value, record: Artifact) => {
-        return record?.source ? (
-          <Link
-            href={record.source.url ?? ''}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {record.source.name || 'N/A'}
+        const source = getArtifactSource(record);
+        if (!source.name) return '-';
+        return source.url ? (
+          <Link href={source.url} target="_blank" rel="noopener noreferrer">
+            {source.name}
           </Link>
         ) : (
-          '-'
+          <Text>{source.name}</Text>
         );
       },
       defaultHidden: true,

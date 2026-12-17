@@ -994,7 +994,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} Οι εκδόσεις εξαιρούνται.",
     "FailedToRemoveVersions": "Αποτυχία κατάργησης των εκδόσεων.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "Μόνο εκδόσεις που δεν είναι σε τράβηγμα ή σαρωμένη μπορούν να αφαιρεθούν.",
+    "OnlyCleanableVersionsCanBeRemoved": "Μπορούν να αφαιρεθούν μόνο εκδόσεις στην κατάσταση NEEDS_APPROVAL, AVAILABLE, FAILED ή REJECTED.",
     "RemoveVersions": "Καταργήστε τις εκδόσεις",
     "Size": "Μέγεθος",
     "SuccessFullyRemoved": "Κατάργηση επιτυχώς {{count}} εκδόσεις.",

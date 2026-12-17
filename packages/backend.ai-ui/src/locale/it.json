@@ -994,7 +994,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "Le versioni {{count}} sono escluse.",
     "FailedToRemoveVersions": "Impossibile rimuovere le versioni.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "È possibile rimuovere solo le versioni che non sono in tiro o scansionati.",
+    "OnlyCleanableVersionsCanBeRemoved": "È possibile rimuovere solo le versioni nello stato NEEDS_APPROVAL, AVAILABLE, FAILED o REJECTED.",
     "RemoveVersions": "Rimuovere le versioni",
     "Size": "Misurare",
     "SuccessFullyRemoved": "Rimosse correttamente {{count}} versioni.",

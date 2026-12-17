@@ -3052,6 +3052,7 @@
     "PullLatestVersion": "Tarik versi terbaru ({{{version}})",
     "PullSelectedVersions": "Tarik versi yang dipilih",
     "PullThisVersion": "Tarik versi ini",
+    "PulledArtifactNeedsApproval": "Artefak {{name}}: {{version}} telah diambil dan memerlukan persetujuan.",
     "PullingArtifact": "Menarik Artifact {{name}}: {{version}}",
     "Registry": "Registri",
     "RemoveSelectedVersions": "Hapus versi yang dipilih",
@@ -3307,6 +3308,8 @@
     "ModelStoreFolderMountTooltip": "Simpan model Hugging Face ke folder yang dipilih. Hanya tersedia untuk proyek khusus Model Store dalam mode penggunaan model.",
     "Scan": "Pindai",
     "ScanFromHuggingFace": "Pindai dari Hugging Face",
+    "ScannedModel": "Model {{modelId}} selesai dipindai",
+    "ScanningModel": "Memindai model {{modelId}}",
     "SuccessfullyScannedModel": "Permintaan pemindaian model ke Hugging Face berhasil dikirim.",
     "Version": "Versi"
   },

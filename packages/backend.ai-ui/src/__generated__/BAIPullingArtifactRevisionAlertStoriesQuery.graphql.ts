@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<22374723c40e2abdb955d219c9d1ce66>>
+ * @generated SignedSource<<34d9d8e699ae3bbad3d9f1247619609a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "test-id"
+    "value": "00000000-0000-4000-8000-000000000001"
   }
 ];
 return {
@@ -50,7 +50,7 @@ return {
             "name": "BAIPullingArtifactRevisionAlertFragment"
           }
         ],
-        "storageKey": "artifactRevision(id:\"test-id\")"
+        "storageKey": "artifactRevision(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ],
     "type": "Query",
@@ -88,32 +88,50 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "status",
+            "name": "version",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "version",
+            "concreteType": "ArtifactImportProgress",
+            "kind": "LinkedField",
+            "name": "progress",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "totalBytes",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "downloadedBytes",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevision(id:\"test-id\")"
+        "storageKey": "artifactRevision(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ]
   },
   "params": {
-    "cacheID": "7ea13ce7a349644de23f406d2cd82136",
+    "cacheID": "53cd2cf1e3136820855c90e1497b6829",
     "id": null,
     "metadata": {},
     "name": "BAIPullingArtifactRevisionAlertStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIPullingArtifactRevisionAlertStoriesQuery {\n  artifactRevision(id: \"test-id\") {\n    ...BAIPullingArtifactRevisionAlertFragment\n    id\n  }\n}\n\nfragment BAIPullingArtifactRevisionAlertFragment on ArtifactRevision {\n  id\n  fieldId\n  status\n  version\n}\n"
+    "text": "query BAIPullingArtifactRevisionAlertStoriesQuery {\n  artifactRevision(id: \"00000000-0000-4000-8000-000000000001\") {\n    ...BAIPullingArtifactRevisionAlertFragment\n    id\n  }\n}\n\nfragment BAIPullingArtifactRevisionAlertFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5879107e033d684c4cc44c48f350e669";
+(node as any).hash = "84f969f0edfe1820e363f59d51efcecf";
 
 export default node;

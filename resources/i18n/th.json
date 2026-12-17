@@ -3041,6 +3041,7 @@
     "PullLatestVersion": "ดึงเวอร์ชันล่าสุด ({{version}})",
     "PullSelectedVersions": "ดึงเวอร์ชันที่เลือก",
     "PullThisVersion": "ดึงเวอร์ชันนี้",
+    "PulledArtifactNeedsApproval": "ดึงอาร์ติแฟกต์ {{name}}: {{version}} แล้ว และต้องได้รับการอนุมัติ",
     "PullingArtifact": "การดึง Artifact {{name}}: {{version}}",
     "Registry": "การลงทะเบียน",
     "RemoveSelectedVersions": "ลบเวอร์ชันที่เลือก",
@@ -3293,6 +3294,8 @@
     "ModelStoreFolderMountTooltip": "บันทึกโมเดล Hugging Face ลงในโฟลเดอร์ที่เลือกได้ ใช้ได้เฉพาะในโปรเจกต์ที่เป็นคลังโมเดล (model store) ซึ่งตั้งค่าโหมดการใช้งานเป็นแบบโมเดลเท่านั้น",
     "Scan": "สแกน",
     "ScanFromHuggingFace": "สแกนจาก Hugging Face",
+    "ScannedModel": "สแกนโมเดล {{modelId}} เสร็จแล้ว",
+    "ScanningModel": "กำลังสแกนโมเดล {{modelId}}",
     "SuccessfullyScannedModel": "ส่งคำขอสแกนโมเดลไปยัง Hugging Face สำเร็จแล้ว",
     "Version": "เวอร์ชัน"
   },

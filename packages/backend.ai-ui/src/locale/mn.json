@@ -994,7 +994,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} хувилбарыг хасч болно.",
     "FailedToRemoveVersions": "Хувилбаруудыг арилгаж чадсангүй.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "Зөвхөн татах, сканнердсан, сканнердах боломжгүй хувилбарыг арилгаж болно.",
+    "OnlyCleanableVersionsCanBeRemoved": "Зөвхөн NEEDS_APPROVAL, AVAILABLE, FAILED эсвэл REJECTED төлөвтэй хувилбарыг устгах боломжтой.",
     "RemoveVersions": "Хувилбарыг устгах",
     "Size": "Хэмжээ",
     "SuccessFullyRemoved": "Амжилттай хассан {{тоолох} хувилбарууд.",

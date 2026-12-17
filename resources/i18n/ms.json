@@ -3049,6 +3049,7 @@
     "PullLatestVersion": "Tarik versi terkini ({{version}})",
     "PullSelectedVersions": "Tarik versi yang dipilih",
     "PullThisVersion": "Tarik versi ini",
+    "PulledArtifactNeedsApproval": "Artifak {{name}}: {{version}} telah ditarik dan memerlukan kelulusan.",
     "PullingArtifact": "Menarik artifak {{name}}: {{version}}",
     "Registry": "Pendaftaran",
     "RemoveSelectedVersions": "Keluarkan versi yang dipilih",
@@ -3304,6 +3305,8 @@
     "ModelStoreFolderMountTooltip": "Simpan model Hugging Face ke folder yang dipilih. Hanya tersedia untuk projek Model Store sahaja dalam mod penggunaan model.",
     "Scan": "Imbas",
     "ScanFromHuggingFace": "Imbas dari Hugging Face",
+    "ScannedModel": "Model {{modelId}} selesai diimbas",
+    "ScanningModel": "Mengimbas model {{modelId}}",
     "SuccessfullyScannedModel": "Permintaan imbasan model di Hugging Face berjaya dihantar.",
     "Version": "Versi"
   },
