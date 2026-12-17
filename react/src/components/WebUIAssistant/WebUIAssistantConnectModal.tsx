@@ -8,7 +8,7 @@ import { Form } from '../../form-engine';
 import { useWebUINavigate } from '../../hooks';
 import { useMyAppConfig } from '../../hooks/useAppConfig';
 import { useProjectPath } from '../../hooks/useRouteScope';
-import DeploymentTokenSelect from '../Chat/DeploymentTokenSelect';
+import DeploymentTokenInput from '../Chat/DeploymentTokenInput';
 import MyDeploymentSelect from '../Chat/MyDeploymentSelect';
 import {
   setCustomEndpointApiKey,
@@ -34,8 +34,6 @@ import {
   BAIModal,
   BAISegmentedControl,
   BAISegmentedControlItem,
-  BAISelect,
-  toGlobalId,
   useErrorMessageResolver,
   type BAIModalProps,
 } from 'backend.ai-ui';
@@ -288,24 +286,12 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
                 label={t('webuiAssistant.Token')}
                 extra={t('webuiAssistant.TokenHint')}
               >
-                <Suspense
-                  fallback={
-                    <BAISelect
-                      aria-label={t('webuiAssistant.Token')}
-                      placeholder={t('chatui.SelectToken')}
-                      loading
-                      disabled
-                      style={{ width: '100%' }}
-                    />
-                  }
-                >
-                  <DeploymentTokenSelect
-                    deploymentId={deploymentId}
-                    value={token}
-                    onChange={setToken}
-                    style={{ width: '100%' }}
-                  />
-                </Suspense>
+                <DeploymentTokenInput
+                  deploymentId={deploymentId}
+                  value={token}
+                  onChange={setToken}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             )}
           </Form>
@@ -352,20 +338,16 @@ const DeploymentEndpoint: React.FC<{
   const { deployment } =
     useLazyLoadQuery<WebUIAssistantConnectModalDeploymentQuery>(
       graphql`
-        query WebUIAssistantConnectModalDeploymentQuery($id: ID!) {
+        query WebUIAssistantConnectModalDeploymentQuery($id: UUID!) {
           deployment(id: $id) @catch {
-            networkAccess {
-              endpointUrl
-            }
+            url
           }
         }
       `,
-      { id: toGlobalId('ModelDeployment', deploymentId) },
+      { id: deploymentId },
       { fetchPolicy: 'network-only' },
     );
-  const endpointURL = deployment.ok
-    ? (deployment.value?.networkAccess.endpointUrl ?? null)
-    : null;
+  const endpointURL = deployment.ok ? (deployment.value?.url ?? null) : null;
   const report = useEffectEvent(() => onResolved(endpointURL));
   useEffect(() => {
     report();

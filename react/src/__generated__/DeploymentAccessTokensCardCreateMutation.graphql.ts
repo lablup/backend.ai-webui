@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<efc579018c3c9b15dcf903f727d6b4d5>>
+ * @generated SignedSource<<3feb121ba76f9fb0cde2fedebc1a6591>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,23 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type CreateAccessTokenInput = {
-  expiresAt: string;
-  modelDeploymentId: string;
+export type CreateDeploymentAccessTokenInput = {
+  expiresAt?: string | null | undefined;
 };
 export type DeploymentAccessTokensCardCreateMutation$variables = {
-  input: CreateAccessTokenInput;
+  deploymentId: string;
+  input: CreateDeploymentAccessTokenInput;
 };
 export type DeploymentAccessTokensCardCreateMutation$data = {
-  readonly createAccessToken: {
+  readonly createDeploymentAccessToken: {
     readonly accessToken: {
       readonly createdAt: string;
       readonly expiresAt: string | null | undefined;
+      readonly fieldId: string;
       readonly id: string;
-      readonly token: string;
     };
-  } | null | undefined;
+    readonly token: string;
+  };
 };
 export type DeploymentAccessTokensCardCreateMutation = {
   response: DeploymentAccessTokensCardCreateMutation$data;
@@ -33,6 +34,11 @@ export type DeploymentAccessTokensCardCreateMutation = {
 
 const node: ConcreteRequest = (function(){
 var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "deploymentId"
+  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -45,19 +51,31 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "deploymentId",
+        "variableName": "deploymentId"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateAccessTokenPayload",
+    "concreteType": "CreateDeploymentAccessTokenPayload",
     "kind": "LinkedField",
-    "name": "createAccessToken",
+    "name": "createDeploymentAccessToken",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "AccessToken",
+        "kind": "ScalarField",
+        "name": "token",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "DeploymentAccessToken",
         "kind": "LinkedField",
         "name": "accessToken",
         "plural": false,
@@ -73,7 +91,7 @@ v1 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "token",
+            "name": "fieldId",
             "storageKey": null
           },
           {
@@ -115,16 +133,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "8c08238f7222fe51a04881e736d82b15",
+    "cacheID": "c2ca8bacfdafc6a3be23680091ceb793",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentAccessTokensCardCreateMutation(\n  $input: CreateAccessTokenInput!\n) {\n  createAccessToken(input: $input) {\n    accessToken {\n      id\n      token\n      createdAt\n      expiresAt\n    }\n  }\n}\n"
+    "text": "mutation DeploymentAccessTokensCardCreateMutation(\n  $deploymentId: UUID!\n  $input: CreateDeploymentAccessTokenInput!\n) {\n  createDeploymentAccessToken(deploymentId: $deploymentId, input: $input) {\n    token\n    accessToken {\n      id\n      fieldId\n      createdAt\n      expiresAt\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4ba926c16e8cf928584ec3a34cde8b34";
+(node as any).hash = "f008730f80cd1d743a1cfdb5b9faaa67";
 
 export default node;

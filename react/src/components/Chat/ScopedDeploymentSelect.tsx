@@ -4,7 +4,7 @@
  */
 import {
   ScopedDeploymentSelectQuery,
-  type DeploymentSearchScope,
+  type DeploymentScope,
 } from '../../__generated__/ScopedDeploymentSelectQuery.graphql';
 import DeploymentSelect, {
   type DeploymentListSelectProps,
@@ -19,10 +19,10 @@ import { graphql } from 'react-relay';
 
 export interface ScopedDeploymentSelectProps extends DeploymentListSelectProps {
   /** Lists every deployment chat can talk to in this scope (ADR 0012). */
-  scope: DeploymentSearchScope;
+  scope: DeploymentScope;
 }
 
-export type { DeploymentSearchScope };
+export type { DeploymentScope };
 
 const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
   scope,
@@ -36,16 +36,15 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
   const [searchStr, setSearchStr] = useState<string>('');
   const deferredSearchStr = useDeferredValue(searchStr);
 
-  const sharedFilter = deferredSearchStr
-    ? { name: { iContains: deferredSearchStr } }
-    : undefined;
   // A RUNNING, traffic-active replica.
   const filter: ScopedDeploymentSelectQuery['variables']['filter'] = {
-    ...sharedFilter,
+    ...(deferredSearchStr
+      ? { name: { iContains: deferredSearchStr } }
+      : undefined),
     replicas: {
       some: {
-        status: { equals: 'RUNNING' },
-        trafficStatus: { equals: 'ACTIVE' },
+        state: { equals: 'RUNNING' },
+        traffic: { equals: 'ACTIVE' },
       },
     },
   };
@@ -57,18 +56,14 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
     isLoadingNext,
   } = useLazyPaginatedQuery<
     ScopedDeploymentSelectQuery,
-    NonNullable<
-      NonNullable<
-        ScopedDeploymentSelectQuery['response']['scopedDeployments']
-      >['edges'][number]
-    >['node']
+    ScopedDeploymentSelectQuery['response']['scopedDeployments']['items'][number]
   >(
     graphql`
       query ScopedDeploymentSelectQuery(
-        $scope: DeploymentSearchScope!
+        $scope: DeploymentScope!
         $offset: Int!
         $limit: Int!
-        $filter: DeploymentFilter
+        $filter: ScopedDeploymentFilter
       ) {
         scopedDeployments(
           scope: $scope
@@ -76,15 +71,11 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
           limit: $limit
           filter: $filter
         ) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
-              }
-            }
+          totalCount
+          items {
+            id
+            entityId
+            name
           }
         }
       }
@@ -96,17 +87,16 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
       fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
     },
     {
-      getTotal: (result) => result.scopedDeployments?.count,
-      getItem: (result) =>
-        result.scopedDeployments?.edges?.map((edge) => edge?.node),
+      getTotal: (result) => result.scopedDeployments.totalCount,
+      getItem: (result) => result.scopedDeployments.items,
       getId: (node) => node?.entityId,
     },
   );
 
   const options: Array<BAIComplexSelectOption> = _.compact(
     _.map(paginationData, (node) =>
-      node?.entityId && node.metadata.name
-        ? { value: node.entityId, label: node.metadata.name }
+      node?.entityId && node.name
+        ? { value: node.entityId, label: node.name }
         : null,
     ),
   );
@@ -121,7 +111,7 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
       isLoading={isLoading || searchStr !== deferredSearchStr}
       isLoadingNext={isLoadingNext}
       options={options}
-      total={scopedDeployments?.count ?? undefined}
+      total={scopedDeployments.totalCount}
       searchValue={searchStr}
       onSearch={setSearchStr}
       endReached={loadNext}

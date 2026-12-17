@@ -22,7 +22,7 @@ import type {
 import ModelSelect from './ModelSelect';
 import MyDeploymentSelect from './MyDeploymentSelect';
 import ScopedDeploymentSelect, {
-  type DeploymentSearchScope,
+  type DeploymentScope,
 } from './ScopedDeploymentSelect';
 import { Button } from '@lablup/ui-common/Button';
 import {
@@ -75,7 +75,7 @@ const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
 
 interface ChatHeaderProps {
   project: ProjectContextOrNull;
-  deploymentScope?: DeploymentSearchScope | null;
+  deploymentScope?: DeploymentScope | null;
   showCompareMenuItem?: boolean;
   closable?: boolean;
   cloneable?: boolean;
@@ -141,12 +141,10 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   // Using fragment instead of just the id to support future DeploymentSelect extensions
   const deployment = useFragment(
     graphql`
-      fragment ChatHeader_Deployment on ModelDeployment {
+      fragment ChatHeader_Deployment on Deployment {
         id
         entityId
-        metadata {
-          name
-        }
+        name
       }
     `,
     deploymentFrgmt,
@@ -295,7 +293,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             deploymentName={
               customEndpointURL
                 ? getCustomEndpointHost(customEndpointURL)
-                : deployment?.metadata.name
+                : deployment?.name
             }
             value={modelId}
             onChange={(modelId) => {

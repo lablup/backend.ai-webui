@@ -5,7 +5,7 @@
 // `Form`/`FormInstance` state engine stays (SHIM); visuals are BAIFormItem.
 import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
-import DeploymentTokenSelect from './DeploymentTokenSelect';
+import DeploymentTokenInput from './DeploymentTokenInput';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -26,7 +26,6 @@ type CustomModelFormProps = {
   basePath?: string;
   token?: string;
   deploymentId?: string | null;
-  currentProjectId?: string | null;
   loading: boolean;
   hasNoDesiredReplicas?: boolean;
   onSubmit?: (formData: CustomModelFormValues) => void;
@@ -37,7 +36,6 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   basePath,
   token,
   deploymentId,
-  currentProjectId,
   loading,
   hasNoDesiredReplicas,
   onSubmit,
@@ -98,16 +96,17 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
           />
         </BAIFormItem>
         <BAIFormItem label={t('modelService.Token')} name="token">
-          <DeploymentTokenSelect
+          <DeploymentTokenInput
             loading={loading}
             disabled={loading}
             deploymentId={deploymentId}
-            currentProjectId={currentProjectId}
-            style={
-              deploymentId
-                ? { width: 'fit-content' }
-                : { width: shrinkControlSize ? '100%' : '200px' }
-            }
+            style={{ width: shrinkControlSize ? '100%' : '320px' }}
+            onTokenCreated={(createdToken) => {
+              onSubmit?.({
+                basePath: formRef.current?.getFieldValue('basePath') ?? '',
+                token: createdToken,
+              });
+            }}
           />
         </BAIFormItem>
         <Button

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2b32f02d9eca9ab5b68bc72e1e9d252c>>
+ * @generated SignedSource<<4b7534b1ff6a59c6f473b2acb82bf5cf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,10 +12,7 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentAccessTokensCard_deployment$data = {
   readonly entityId: string;
-  readonly id: string;
-  readonly networkAccess: {
-    readonly endpointUrl: string | null | undefined;
-  };
+  readonly url: string | null | undefined;
   readonly " $fragmentType": "DeploymentAccessTokensCard_deployment";
 };
 export type DeploymentAccessTokensCard_deployment$key = {
@@ -33,39 +30,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentNetworkAccess",
-      "kind": "LinkedField",
-      "name": "networkAccess",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "endpointUrl",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "url",
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "58ad32b2842a5c91fb4b81a4384e2b60";
+(node as any).hash = "3e2a0598bd275ac1ea0710e871d057e0";
 
 export default node;
