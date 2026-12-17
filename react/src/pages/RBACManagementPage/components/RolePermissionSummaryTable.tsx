@@ -9,6 +9,7 @@ import { RolePermissionSummaryTableRevokeMutation } from '../../../__generated__
 import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
 import RBACPermissionGrid, {
+  PERMISSION_BULK_MAX_ITEMS,
   type RBACPermissionChanges,
   type RBACPermissionSaveFailure,
 } from './RBACPermissionGrid';
@@ -76,15 +77,13 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         $roleId: UUID!
         $permissionLimit: Int
       ) {
-        adminRole(id: $roleId) {
+        role(id: $roleId) {
           permissions(limit: $permissionLimit) {
-            edges {
-              node {
-                id
-                fieldId
-                entityType
-                permission
-              }
+            items {
+              id
+              fieldId
+              entityType
+              permission
             }
           }
         }
@@ -103,10 +102,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
   const grantPermissions =
     useMutationWithPromise<RolePermissionSummaryTableGrantMutation>(graphql`
       mutation RolePermissionSummaryTableGrantMutation(
-        $input: BulkAddRolePermissionsInput!
+        $input: PartialBulkAddRolePermissionInput!
       ) {
-        partialBulkAddRolePermissions(input: $input) {
-          items {
+        partialBulkAddRolePermission(input: $input) {
+          successes {
             id
             entityType
             permission
@@ -122,10 +121,10 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
   const revokePermissions =
     useMutationWithPromise<RolePermissionSummaryTableRevokeMutation>(graphql`
       mutation RolePermissionSummaryTableRevokeMutation(
-        $input: BulkRemoveRolePermissionsInput!
+        $input: PartialBulkRemoveRolePermissionInput!
       ) {
-        partialBulkRemoveRolePermissions(input: $input) {
-          items {
+        partialBulkRemoveRolePermission(input: $input) {
+          successes {
             id
           }
           failed {
@@ -136,79 +135,80 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
       }
     `);
 
-  const grants = _.compact(
-    (data.adminRole?.permissions?.edges ?? []).map((edge) => edge?.node),
-  ).map((node) => ({
+  const grants = (data.role?.permissions.items ?? []).map((node) => ({
     id: node.fieldId,
     entityType: node.entityType,
     permission: node.permission,
   }));
 
   const save = async ({ toGrant, toRevoke }: RBACPermissionChanges) => {
-    const [grantResult, revokeResult] = await Promise.allSettled([
-      toGrant.length > 0
-        ? grantPermissions({
-            input: {
-              permissions: toGrant.map(({ entityType, bit }) => ({
-                roleId,
-                entityType,
-                permission: bit,
-              })),
-            },
-          })
-        : Promise.resolve(null),
-      toRevoke.length > 0
-        ? revokePermissions({
-            input: { permissionIds: toRevoke.map(({ id }) => id) },
-          })
-        : Promise.resolve(null),
-    ]);
-
     const failures: RBACPermissionSaveFailure[] = [];
-    if (grantResult.status === 'fulfilled') {
-      grantResult.value?.partialBulkAddRolePermissions.failed.forEach(
-        (failure) => {
-          logger.error('Failed to grant permission', failure.message);
-          failures.push({
-            entityType: failure.entityType ?? '',
-            bit: failure.permission ?? '',
-            message: failure.message,
-          });
-        },
-      );
-    } else {
-      logger.error('Failed to grant permissions', grantResult.reason);
-      toGrant.forEach(({ entityType, bit }) =>
-        failures.push({
-          entityType,
-          bit,
-          message: reasonMessage(grantResult.reason),
-        }),
-      );
-    }
-    if (revokeResult.status === 'fulfilled') {
-      const failedById = new Map(
-        (revokeResult.value?.partialBulkRemoveRolePermissions.failed ?? []).map(
-          (failure) => [String(failure.permissionId), failure.message],
+    const grantRequests = _.chunk(toGrant, PERMISSION_BULK_MAX_ITEMS).map(
+      (chunk) =>
+        grantPermissions({
+          input: {
+            roleId,
+            permissions: chunk.map(({ entityType, bit }) => ({
+              entityType,
+              permission: bit,
+            })),
+          },
+        }).then(
+          (result) => {
+            result.partialBulkAddRolePermission.failed.forEach((failure) => {
+              logger.error('Failed to grant permission', failure.message);
+              failures.push({
+                entityType: failure.entityType ?? '',
+                bit: failure.permission ?? '',
+                message: failure.message,
+              });
+            });
+          },
+          (reason) => {
+            logger.error('Failed to grant permissions', reason);
+            chunk.forEach(({ entityType, bit }) =>
+              failures.push({
+                entityType,
+                bit,
+                message: reasonMessage(reason),
+              }),
+            );
+          },
         ),
-      );
-      toRevoke.forEach(({ entityType, bit, id }) => {
-        const failureMessage = failedById.get(id);
-        if (failureMessage !== undefined) {
-          logger.error('Failed to revoke permission', failureMessage);
-          failures.push({ entityType, bit, message: failureMessage });
-        }
-      });
-    } else {
-      logger.error('Failed to revoke permissions', revokeResult.reason);
-      toRevoke.forEach(({ entityType, bit }) =>
-        failures.push({
-          entityType,
-          bit,
-          message: reasonMessage(revokeResult.reason),
-        }),
-      );
-    }
+    );
+    const revokeRequests = _.chunk(toRevoke, PERMISSION_BULK_MAX_ITEMS).map(
+      (chunk) =>
+        revokePermissions({
+          input: { permissionIds: chunk.map(({ id }) => id) },
+        }).then(
+          (result) => {
+            const failedById = new Map(
+              result.partialBulkRemoveRolePermission.failed.map((failure) => [
+                String(failure.permissionId),
+                failure.message,
+              ]),
+            );
+            chunk.forEach(({ entityType, bit, id }) => {
+              const failureMessage = failedById.get(id);
+              if (failureMessage !== undefined) {
+                logger.error('Failed to revoke permission', failureMessage);
+                failures.push({ entityType, bit, message: failureMessage });
+              }
+            });
+          },
+          (reason) => {
+            logger.error('Failed to revoke permissions', reason);
+            chunk.forEach(({ entityType, bit }) =>
+              failures.push({
+                entityType,
+                bit,
+                message: reasonMessage(reason),
+              }),
+            );
+          },
+        ),
+    );
+    await Promise.all([...grantRequests, ...revokeRequests]);
     return failures;
   };
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3fad8ae686d46b77d90817e825bb3a20>>
+ * @generated SignedSource<<eece1c7eea56d09e2746bbe47ee48602>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
+export type RoleState = "DELETED" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPRoleListToolsFragment$data = ReadonlyArray<{
   readonly autoAssign: boolean;
@@ -22,7 +22,7 @@ export type WebMCPRoleListToolsFragment$data = ReadonlyArray<{
   readonly scopeId: string;
   readonly scopeType: string;
   readonly source: RoleSource;
-  readonly status: RoleStatus;
+  readonly state: RoleState;
   readonly updatedAt: string;
   readonly " $fragmentType": "WebMCPRoleListToolsFragment";
 }>;
@@ -78,7 +78,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -121,6 +121,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "485d5f8fb4a0a450d5557a4de0a78628";
+(node as any).hash = "d175f59d28c413b858699706f0dc20c2";
 
 export default node;

@@ -6,7 +6,6 @@ import type { WebMCPRoleListToolsTestQuery } from '../../../__generated__/WebMCP
 import WebMCPRoleListTools from './WebMCPRoleListTools';
 import { render, waitFor } from '@testing-library/react';
 import { BAIWebMCPProvider, type WebMCPToolDescriptor } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -39,11 +38,9 @@ const TestRenderer: React.FC<{
   const data = useLazyLoadQuery<WebMCPRoleListToolsTestQuery>(
     graphql`
       query WebMCPRoleListToolsTestQuery @relay_test_operation {
-        adminRoles(first: 10) {
-          edges {
-            node {
-              ...WebMCPRoleListToolsFragment
-            }
+        adminRoles(limit: 10, offset: 0) {
+          items {
+            ...WebMCPRoleListToolsFragment
           }
         }
       }
@@ -52,7 +49,7 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPRoleListTools
-      rolesFrgmt={_.compact(_.map(data.adminRoles?.edges, 'node'))}
+      rolesFrgmt={data.adminRoles.items}
       page={1}
       pageSize={10}
       total={1}
@@ -78,21 +75,19 @@ const renderTools = ({
     MockPayloadGenerator.generate(operation, {
       Query: () => ({
         adminRoles: {
-          edges: [
+          items: [
             {
-              node: {
-                id: ROLE_GLOBAL_ID,
-                entityId: ROLE_UUID,
-                name: 'auditor',
-                description: 'Reads audit logs',
-                scopeType: 'PROJECT',
-                scopeId: SCOPE_UUID,
-                source: 'CUSTOM',
-                status: 'ACTIVE',
-                autoAssign: true,
-                createdAt: '2026-09-25T00:00:00Z',
-                updatedAt: '2026-09-26T00:00:00Z',
-              },
+              id: ROLE_GLOBAL_ID,
+              entityId: ROLE_UUID,
+              name: 'auditor',
+              description: 'Reads audit logs',
+              scopeType: 'project',
+              scopeId: SCOPE_UUID,
+              source: 'CUSTOM',
+              state: 'READY',
+              autoAssign: true,
+              createdAt: '2026-09-25T00:00:00Z',
+              updatedAt: '2026-09-26T00:00:00Z',
             },
           ],
         },
@@ -140,9 +135,9 @@ describe('WebMCPRoleListTools', () => {
         {
           id: ROLE_UUID,
           name: 'auditor',
-          scopeType: 'PROJECT',
+          scopeType: 'project',
           scopeId: SCOPE_UUID,
-          status: 'ACTIVE',
+          state: 'READY',
           autoAssign: true,
         },
       ],

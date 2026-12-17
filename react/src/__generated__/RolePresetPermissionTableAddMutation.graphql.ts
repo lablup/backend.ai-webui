@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<24555f7f1e17808510ce297cf2f64abe>>
+ * @generated SignedSource<<93c386bd7323d222c08b6b116d441400>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,26 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type OperationType = "CREATE" | "GRANT_ALL" | "GRANT_HARD_DELETE" | "GRANT_READ" | "GRANT_SOFT_DELETE" | "GRANT_UPDATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type BulkAddRolePermissionPresetsInput = {
-  permissions: ReadonlyArray<RolePermissionPresetEntryInput>;
+export type PartialBulkAddRolePresetPermissionInput = {
+  permissions: ReadonlyArray<RolePermissionPresetInput>;
   rolePresetId: string;
 };
-export type RolePermissionPresetEntryInput = {
+export type RolePermissionPresetInput = {
   entityType: string;
-  operation?: OperationType | null | undefined;
   permission: PermissionBit;
 };
 export type RolePresetPermissionTableAddMutation$variables = {
-  input: BulkAddRolePermissionPresetsInput;
+  input: PartialBulkAddRolePresetPermissionInput;
 };
 export type RolePresetPermissionTableAddMutation$data = {
-  readonly atomicBulkAddRolePresetPermissions: {
-    readonly items: ReadonlyArray<{
+  readonly partialBulkAddRolePresetPermission: {
+    readonly failed: ReadonlyArray<{
+      readonly entityType: string | null | undefined;
+      readonly message: string;
+      readonly permission: PermissionBit | null | undefined;
+    }>;
+    readonly successes: ReadonlyArray<{
       readonly id: string;
     }>;
   };
@@ -53,9 +56,9 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "AtomicBulkAddRolePresetPermissionsPayload",
+    "concreteType": "PartialBulkRolePresetPermissionPayload",
     "kind": "LinkedField",
-    "name": "atomicBulkAddRolePresetPermissions",
+    "name": "partialBulkAddRolePresetPermission",
     "plural": false,
     "selections": [
       {
@@ -63,7 +66,7 @@ v1 = [
         "args": null,
         "concreteType": "RolePermissionPreset",
         "kind": "LinkedField",
-        "name": "items",
+        "name": "successes",
         "plural": true,
         "selections": [
           {
@@ -71,6 +74,38 @@ v1 = [
             "args": null,
             "kind": "ScalarField",
             "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "PartialBulkPermissionPresetFailure",
+        "kind": "LinkedField",
+        "name": "failed",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityType",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "permission",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "message",
             "storageKey": null
           }
         ],
@@ -98,16 +133,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "df20af7bc0e023ee9484001152772c11",
+    "cacheID": "4c622180093905b90ef294a0ff21f36a",
     "id": null,
     "metadata": {},
     "name": "RolePresetPermissionTableAddMutation",
     "operationKind": "mutation",
-    "text": "mutation RolePresetPermissionTableAddMutation(\n  $input: BulkAddRolePermissionPresetsInput!\n) {\n  atomicBulkAddRolePresetPermissions(input: $input) {\n    items {\n      id\n    }\n  }\n}\n"
+    "text": "mutation RolePresetPermissionTableAddMutation(\n  $input: PartialBulkAddRolePresetPermissionInput!\n) {\n  partialBulkAddRolePresetPermission(input: $input) {\n    successes {\n      id\n    }\n    failed {\n      entityType\n      permission\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b54158188c916d2479f3dbe2bd76a855";
+(node as any).hash = "aba79c7de5df3653f087af23100001e8";
 
 export default node;

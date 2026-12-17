@@ -4,35 +4,28 @@
  */
 import { RoleFormModalCreateMutation } from '../../../__generated__/RoleFormModalCreateMutation.graphql';
 import { RoleFormModalFragment$key } from '../../../__generated__/RoleFormModalFragment.graphql';
-import { RoleFormModalPermissionMatrixQuery } from '../../../__generated__/RoleFormModalPermissionMatrixQuery.graphql';
-import { RoleFormModalResourceGroupQuery } from '../../../__generated__/RoleFormModalResourceGroupQuery.graphql';
+import { RoleFormModalScopeTypesQuery } from '../../../__generated__/RoleFormModalScopeTypesQuery.graphql';
 import { RoleFormModalUpdateMutation } from '../../../__generated__/RoleFormModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import { Form } from '../../../form-engine';
+import { reasonMessage } from '../../../helper/mutationError';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
-import { useCurrentDomain } from '../../../hooks';
 import {
-  BAIAdminContainerRegistrySelect,
-  BAIAdminKeypairResourcePolicySelect,
-  BAIAdminModelServiceSelect,
   BAIAdminProjectSelect,
-  BAIAdminResourceGroupSelect,
-  BAIAdminSessionSelect,
-  BAIScopedVFolderSelect,
+  BAIAdminUserV2Select,
+  BAIDomainSelectV2,
   BAIFlex,
-  BAIKeypairSelect,
   BAIModal,
   BAIModalProps,
-  BAIProjectResourcePolicySelect,
   BAISelect,
-  BAIStorageHostSelect,
-  BAIAdminUserV2Select,
+  buildUpdateInput,
   useBAILogger,
+  useErrorMessageResolver,
   BAICheckboxInput,
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -42,47 +35,20 @@ import {
   useMutation,
 } from 'react-relay';
 
-// Scope types with a scope-id picker, in the uppercase spelling of the retired
-// `RBACElementType` enum; managers >= 26.9.0 report them lowercase.
-export const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
-  // Scope ID select implemented
-  'DOMAIN',
-  'PROJECT',
-  'USER',
-  'VFOLDER',
-  'RESOURCE_GROUP',
-  'SESSION',
-  'MODEL_DEPLOYMENT',
-  'CONTAINER_REGISTRY',
-  'STORAGE_HOST',
-  'KEYPAIR',
-  'KEYPAIR_RESOURCE_POLICY',
-  'PROJECT_RESOURCE_POLICY',
-  // TODO: Scope ID select to be implemented in separate stacks
-  // 'IMAGE',
-  // 'ARTIFACT',
-  // 'ARTIFACT_REGISTRY',
-  // 'ARTIFACT_REVISION',
-  // 'RESOURCE_PRESET',
-  // 'USER_RESOURCE_POLICY',
-  // 'ROLE',
-  // TODO: No management UI in WebUI yet
-  // 'DEPLOYMENT',
-  // 'NOTIFICATION_CHANNEL',
-  // 'NETWORK',
-  // 'SESSION_TEMPLATE',
-  // 'APP_CONFIG',
-  // 'AUDIT_LOG',
-  // 'EVENT_LOG',
-  // 'NOTIFICATION_RULE',
-];
+/** The scope types that own a role, and the `RoleOwnerScope` key of each. */
+const ROLE_OWNER_SCOPE_KEYS = {
+  domain: 'domainId',
+  project: 'projectId',
+  user: 'userId',
+} as const;
 
-/**
- * PILOT-DECISION P3C-4: this used to `extend SelectProps` (antd) and spread the
- * whole antd prop bag into ten different selects. The Astryx siblings do not
- * take antd props, so the router now declares the narrow contract its two call
- * sites actually use — the rest is what `Form.Item` injects.
- */
+type RoleOwnerScopeType = keyof typeof ROLE_OWNER_SCOPE_KEYS;
+
+const isRoleOwnerScopeType = (
+  scopeType: string | undefined,
+): scopeType is RoleOwnerScopeType =>
+  !!scopeType && _.has(ROLE_OWNER_SCOPE_KEYS, scopeType);
+
 interface ScopeIdSelectProps {
   scopeType?: string;
   /** Injected by `Form.Item`. */
@@ -98,32 +64,13 @@ type ScopeIdBranchProps = Omit<ScopeIdSelectProps, 'scopeType'> & {
   isLabelHidden?: boolean;
 };
 
-const ResourceGroupScopeIdSelect: React.FC<ScopeIdBranchProps> = (props) => {
-  'use memo';
-  const queryRef = useLazyLoadQuery<RoleFormModalResourceGroupQuery>(
-    graphql`
-      query RoleFormModalResourceGroupQuery {
-        ...BAIAdminResourceGroupSelect_resourceGroupsFragment
-      }
-    `,
-    {},
-    { fetchPolicy: 'store-and-network' },
-  );
-  return <BAIAdminResourceGroupSelect queryRef={queryRef} {...props} />;
-};
-
-/** True for the DOMAIN scope, whose id is the signed-in domain and is never shown. */
-export const isDomainScopeType = (scopeType?: string) =>
-  scopeType?.toUpperCase() === 'DOMAIN';
-
+/** Picks the UUID of the domain, the project or the user that owns a role. */
 export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
-  scopeType: rawScopeType,
+  scopeType,
   ...selectProps
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const scopeType = rawScopeType?.toUpperCase();
-  const { id: domainId } = useCurrentDomain();
   // The surrounding `Form.Item` already prints "Scope ID", so the Astryx
   // field's own label is the accessible name only.
   const branchProps: ScopeIdBranchProps = {
@@ -141,89 +88,11 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
       options={[]}
     />
   );
-  if (scopeType === 'PROJECT') {
+  if (scopeType === 'domain') {
     return (
       // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
-        <BAIAdminProjectSelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'USER') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIAdminUserV2Select valuePropName="id" {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'VFOLDER') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIScopedVFolderSelect
-          {...branchProps}
-          scope={{ domain: [{ value: domainId }] }}
-        />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'SESSION') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIAdminSessionSelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'MODEL_DEPLOYMENT') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIAdminModelServiceSelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'CONTAINER_REGISTRY') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIAdminContainerRegistrySelect
-          valuePropName="row_id"
-          {...branchProps}
-        />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'STORAGE_HOST') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIStorageHostSelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'KEYPAIR') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIKeypairSelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'KEYPAIR_RESOURCE_POLICY') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIAdminKeypairResourcePolicySelect {...branchProps} />
-      </Suspense>
-    );
-  }
-  if (scopeType === 'PROJECT_RESOURCE_POLICY') {
-    return (
-      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-      <Suspense fallback={fallback}>
-        <BAIProjectResourcePolicySelect
+        <BAIDomainSelectV2
           aria-label={branchProps.label}
           placeholder={branchProps.placeholder}
           value={branchProps.value}
@@ -233,11 +102,19 @@ export const ScopeIdSelect: React.FC<ScopeIdSelectProps> = ({
       </Suspense>
     );
   }
-  if (scopeType === 'RESOURCE_GROUP') {
+  if (scopeType === 'project') {
     return (
       // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense fallback={fallback}>
-        <ResourceGroupScopeIdSelect {...branchProps} />
+        <BAIAdminProjectSelect {...branchProps} />
+      </Suspense>
+    );
+  }
+  if (scopeType === 'user') {
+    return (
+      // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
+      <Suspense fallback={fallback}>
+        <BAIAdminUserV2Select valuePropName="id" {...branchProps} />
       </Suspense>
     );
   }
@@ -268,36 +145,33 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
+  const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
   const [form] = Form.useForm();
   const scopeType = Form.useWatch('scopeType', form) as string | undefined;
-  const currentDomain = useCurrentDomain();
 
-  const { rbacPermissionMatrix } =
-    useLazyLoadQuery<RoleFormModalPermissionMatrixQuery>(
-      graphql`
-        query RoleFormModalPermissionMatrixQuery {
-          rbacPermissionMatrix {
+  const { permissionMatrix } = useLazyLoadQuery<RoleFormModalScopeTypesQuery>(
+    graphql`
+      query RoleFormModalScopeTypesQuery {
+        permissionMatrix {
+          items {
             scopeType
           }
         }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network' },
-    );
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-and-network' },
+  );
 
-  // The scope types the manager reports, in its own spelling, that have a
-  // scope-id picker.
-  const scopeTypeOptions = _.uniqBy(
-    (rbacPermissionMatrix ?? []).filter((combination) =>
-      RBAC_ELEMENT_TYPES.includes(combination.scopeType.toUpperCase()),
-    ),
-    (combination) => combination.scopeType.toUpperCase(),
-  ).map((combination) => ({
-    value: combination.scopeType,
-    label: t(rbacTypeI18nKey(combination.scopeType), {
-      defaultValue: combination.scopeType,
-    }),
-  }));
+  // The scope types of the permission matrix that own a role.
+  const scopeTypeOptions = _.uniq(
+    permissionMatrix.items.map(({ scopeType: type }) => type.toLowerCase()),
+  )
+    .filter(isRoleOwnerScopeType)
+    .map((type) => ({
+      value: type,
+      label: t(rbacTypeI18nKey(type), { defaultValue: type }),
+    }));
 
   const editingRole = useFragment(
     graphql`
@@ -317,13 +191,16 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
   const [commitCreateRole, isInFlightCreateRole] =
     useMutation<RoleFormModalCreateMutation>(graphql`
       mutation RoleFormModalCreateMutation($input: CreateRoleInput!) {
-        adminCreateRole(input: $input) {
+        createRole(input: $input) {
           id
+          entityId
           name
           description
           source
-          status
+          state
           autoAssign
+          scopeType
+          scopeId
           createdAt
           updatedAt
         }
@@ -346,11 +223,20 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
       }
     `);
 
-  const isDuplicateError = (errorMessage: string) => {
-    return (
-      errorMessage.includes('409') ||
-      errorMessage.toLowerCase().includes('duplicate') ||
-      errorMessage.toLowerCase().includes('already exists')
+  // The input path of a failed rule is the form field, except the scope.
+  const showMutationError = (error: unknown) => {
+    const fieldErrors = getFormFieldErrors(error, {
+      mapPath: (path) => (path[0] === 'scope' ? ['scopeId'] : path.slice(0, 1)),
+    });
+    if (fieldErrors.length > 0) {
+      form.setFields(fieldErrors);
+      return;
+    }
+    logger.error(error);
+    message.error(
+      Array.isArray(error)
+        ? reasonMessage(error)
+        : getErrorMessage(error, t('general.ErrorOccurred')),
     );
   };
 
@@ -359,107 +245,62 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
       .validateFields()
       .then((values) => {
         if (isEditMode && editingRole) {
-          const changedFields: {
-            name?: string;
-            description?: string | null;
-            autoAssign?: boolean;
-          } = {};
-          if (values.name !== editingRole.name) {
-            changedFields.name = values.name;
-          }
-          if (
-            (values.description || null) !== (editingRole.description || null)
-          ) {
-            changedFields.description = values.description || null;
-          }
-          if (values.autoAssign !== editingRole.autoAssign) {
-            changedFields.autoAssign = values.autoAssign;
-          }
+          const input = buildUpdateInput(
+            {
+              name: editingRole.name,
+              description: editingRole.description ?? null,
+              autoAssign: editingRole.autoAssign,
+            },
+            {
+              name: values.name as string,
+              description: (values.description || null) as string | null,
+              autoAssign: values.autoAssign as boolean,
+            },
+          );
 
-          if (Object.keys(changedFields).length === 0) {
+          if (_.isEmpty(input)) {
             onRequestClose(false);
             return;
           }
 
           commitUpdateRole({
-            variables: {
-              id: editingRole.entityId,
-              input: changedFields,
-            },
+            variables: { id: editingRole.entityId, input },
             onCompleted: (_data, errors) => {
               if (errors && errors.length > 0) {
-                const errorMessage = errors[0]?.message || '';
-                if (isDuplicateError(errorMessage)) {
-                  form.setFields([
-                    {
-                      name: 'name',
-                      errors: [t('rbac.DuplicateRoleName')],
-                    },
-                  ]);
-                  return;
-                }
-                logger.error(errors[0]);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                showMutationError(errors);
                 return;
               }
               message.success(t('rbac.RoleUpdated'));
               onRequestClose(true);
             },
-            onError: (error) => {
-              const errorMessage = error?.message || '';
-              if (isDuplicateError(errorMessage)) {
-                form.setFields([
-                  { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
-                ]);
-              } else {
-                logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
-              }
-            },
+            onError: showMutationError,
           });
         } else {
-          const scopeId = isDomainScopeType(values.scopeType)
-            ? currentDomain.id
-            : values.scopeId;
+          const ownerScopeType: unknown = values.scopeType;
+          if (!isRoleOwnerScopeType(ownerScopeType as string | undefined)) {
+            return;
+          }
           commitCreateRole({
             variables: {
               input: {
                 name: values.name,
                 description: values.description || null,
                 autoAssign: values.autoAssign,
-                scope: { scopeType: values.scopeType, scopeId },
+                scope: {
+                  [ROLE_OWNER_SCOPE_KEYS[ownerScopeType as RoleOwnerScopeType]]:
+                    values.scopeId,
+                },
               },
             },
             onCompleted: (_data, errors) => {
               if (errors && errors.length > 0) {
-                const errorMessage = errors[0]?.message || '';
-                if (isDuplicateError(errorMessage)) {
-                  form.setFields([
-                    {
-                      name: 'name',
-                      errors: [t('rbac.DuplicateRoleName')],
-                    },
-                  ]);
-                  return;
-                }
-                logger.error(errors[0]);
-                message.error(errorMessage || t('general.ErrorOccurred'));
+                showMutationError(errors);
                 return;
               }
               message.success(t('rbac.RoleCreated'));
               onRequestClose(true);
             },
-            onError: (error) => {
-              const errorMessage = error?.message || '';
-              if (isDuplicateError(errorMessage)) {
-                form.setFields([
-                  { name: 'name', errors: [t('rbac.DuplicateRoleName')] },
-                ]);
-              } else {
-                logger.error(error);
-                message.error(errorMessage || t('general.ErrorOccurred'));
-              }
-            },
+            onError: showMutationError,
           });
         }
       })
@@ -533,26 +374,24 @@ const RoleFormModal: React.FC<RoleFormModalProps> = ({
                 onChange={() => form.setFieldsValue({ scopeId: undefined })}
               />
             </Form.Item>
-            {!isDomainScopeType(scopeType) && (
-              <Form.Item
-                name="scopeId"
-                label={t('rbac.ScopeId')}
-                style={{ flex: 1 }}
-                rules={[
-                  {
-                    required: true,
-                    message: t('general.ValueRequired', {
-                      name: t('rbac.ScopeId'),
-                    }),
-                  },
-                ]}
-              >
-                <ScopeIdSelect
-                  scopeType={scopeType}
-                  placeholder={t('rbac.ScopeId')}
-                />
-              </Form.Item>
-            )}
+            <Form.Item
+              name="scopeId"
+              label={t('rbac.ScopeId')}
+              style={{ flex: 1 }}
+              rules={[
+                {
+                  required: true,
+                  message: t('general.ValueRequired', {
+                    name: t('rbac.ScopeId'),
+                  }),
+                },
+              ]}
+            >
+              <ScopeIdSelect
+                scopeType={scopeType}
+                placeholder={t('rbac.ScopeId')}
+              />
+            </Form.Item>
           </BAIFlex>
         )}
       </Form>

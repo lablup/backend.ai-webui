@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<52cd6452bbb11033b043b540727ca474>>
+ * @generated SignedSource<<4ae1df147600f711f33d6f9653fe9023>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,7 +14,7 @@ export type RBACManagementPagePurgeRoleMutation$variables = {
 };
 export type RBACManagementPagePurgeRoleMutation$data = {
   readonly purgeRole: {
-    readonly purgedId: string;
+    readonly id: string;
   };
 };
 export type RBACManagementPagePurgeRoleMutation = {
@@ -40,7 +40,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "PurgeRolePayload",
+    "concreteType": "Role",
     "kind": "LinkedField",
     "name": "purgeRole",
     "plural": false,
@@ -49,7 +49,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "purgedId",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -74,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "feb00ca7d5c319fd8b502834750c791b",
+    "cacheID": "38572175c7c928a8f097d8dfbcc390c3",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPagePurgeRoleMutation",
     "operationKind": "mutation",
-    "text": "mutation RBACManagementPagePurgeRoleMutation(\n  $id: UUID!\n) {\n  purgeRole(id: $id) {\n    purgedId\n  }\n}\n"
+    "text": "mutation RBACManagementPagePurgeRoleMutation(\n  $id: UUID!\n) {\n  purgeRole(id: $id) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "995e3846851bfb6fad3388c088fa6a04";
+(node as any).hash = "a816de883930627c01ff026cd845dd75";
 
 export default node;

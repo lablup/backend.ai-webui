@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<933ca85f800e5adb13c662148aafd3f7>>
+ * @generated SignedSource<<5feef2c483f2bcc0c5dab77ccd1ccdf6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,20 +15,18 @@ export type RolePresetPermissionTableQuery$variables = {
   rolePresetId: string;
 };
 export type RolePresetPermissionTableQuery$data = {
-  readonly adminRolePreset: {
+  readonly rolePreset: {
     readonly permissionCount: {
-      readonly count: number;
-    } | null | undefined;
+      readonly totalCount: number;
+    };
     readonly permissionPresets: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly entityType: string;
-          readonly fieldId: string;
-          readonly id: string;
-          readonly permission: PermissionBit;
-        };
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
       }>;
-    } | null | undefined;
+    };
   } | null | undefined;
 };
 export type RolePresetPermissionTableQuery = {
@@ -57,7 +55,7 @@ v2 = [
 v3 = {
   "alias": "permissionCount",
   "args": null,
-  "concreteType": "RolePermissionPresetConnection",
+  "concreteType": "RolePermissionPresetPage",
   "kind": "LinkedField",
   "name": "permissionPresets",
   "plural": false,
@@ -66,7 +64,7 @@ v3 = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "count",
+      "name": "totalCount",
       "storageKey": null
     }
   ],
@@ -88,7 +86,7 @@ v5 = {
       "variableName": "permissionLimit"
     }
   ],
-  "concreteType": "RolePermissionPresetConnection",
+  "concreteType": "RolePermissionPresetPage",
   "kind": "LinkedField",
   "name": "permissionPresets",
   "plural": false,
@@ -96,42 +94,31 @@ v5 = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "RolePermissionPresetEdge",
+      "concreteType": "RolePermissionPreset",
       "kind": "LinkedField",
-      "name": "edges",
+      "name": "items",
       "plural": true,
       "selections": [
+        (v4/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "RolePermissionPreset",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v4/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "fieldId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "entityType",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "permission",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "fieldId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityType",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "permission",
           "storageKey": null
         }
       ],
@@ -155,7 +142,7 @@ return {
         "args": (v2/*: any*/),
         "concreteType": "RolePreset",
         "kind": "LinkedField",
-        "name": "adminRolePreset",
+        "name": "rolePreset",
         "plural": false,
         "selections": [
           (v3/*: any*/),
@@ -181,7 +168,7 @@ return {
         "args": (v2/*: any*/),
         "concreteType": "RolePreset",
         "kind": "LinkedField",
-        "name": "adminRolePreset",
+        "name": "rolePreset",
         "plural": false,
         "selections": [
           (v3/*: any*/),
@@ -193,16 +180,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3bc94467a3e336011db932b835f58c81",
+    "cacheID": "96015c1beb99cfa50ae93e3d32b18afb",
     "id": null,
     "metadata": {},
     "name": "RolePresetPermissionTableQuery",
     "operationKind": "query",
-    "text": "query RolePresetPermissionTableQuery(\n  $rolePresetId: ID!\n  $permissionLimit: Int\n) {\n  adminRolePreset(id: $rolePresetId) {\n    permissionCount: permissionPresets {\n      count\n    }\n    permissionPresets(limit: $permissionLimit) {\n      edges {\n        node {\n          id\n          fieldId\n          entityType\n          permission\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query RolePresetPermissionTableQuery(\n  $rolePresetId: UUID!\n  $permissionLimit: Int\n) {\n  rolePreset(id: $rolePresetId) {\n    permissionCount: permissionPresets {\n      totalCount\n    }\n    permissionPresets(limit: $permissionLimit) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b963cec1e4a842f01dc863b73943a45b";
+(node as any).hash = "3eead9890a2acb026b19795e9609ef64";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<47eefa22f02eae87c9ee7f6ba5dec78d>>
+ * @generated SignedSource<<caa84122e0b4f1a39a307efbc40d1279>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,24 +9,28 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkAssignRoleInput = {
-  projectId?: string | null | undefined;
+export type PartialBulkLinkRoleUserInput = {
+  items: ReadonlyArray<RoleUserPairInput>;
+};
+export type RoleUserPairInput = {
   roleId: string;
-  userIds: ReadonlyArray<string>;
+  userId: string;
 };
 export type AssignRoleModalBulkAssignMutation$variables = {
-  input: BulkAssignRoleInput;
+  input: PartialBulkLinkRoleUserInput;
 };
 export type AssignRoleModalBulkAssignMutation$data = {
-  readonly partialBulkAssignRoles: {
-    readonly assigned: ReadonlyArray<{
+  readonly partialBulkLinkRoleUser: {
+    readonly failed: ReadonlyArray<{
+      readonly message: string;
+      readonly roleId: string;
+      readonly userId: string;
+    }>;
+    readonly successes: ReadonlyArray<{
       readonly grantedAt: string;
       readonly grantedBy: string | null | undefined;
       readonly id: string;
-      readonly userId: string;
-    }>;
-    readonly failed: ReadonlyArray<{
-      readonly message: string;
+      readonly roleId: string;
       readonly userId: string;
     }>;
   };
@@ -48,10 +52,17 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "roleId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "userId",
   "storageKey": null
 },
-v2 = [
+v3 = [
   {
     "alias": null,
     "args": [
@@ -61,17 +72,17 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkAssignRolePayload",
+    "concreteType": "PartialBulkLinkRoleUserPayload",
     "kind": "LinkedField",
-    "name": "partialBulkAssignRoles",
+    "name": "partialBulkLinkRoleUser",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "RoleAssignment",
+        "concreteType": "RoleUser",
         "kind": "LinkedField",
-        "name": "assigned",
+        "name": "successes",
         "plural": true,
         "selections": [
           {
@@ -82,6 +93,7 @@ v2 = [
             "storageKey": null
           },
           (v1/*: any*/),
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -102,12 +114,13 @@ v2 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkAssignRoleError",
+        "concreteType": "RoleUserFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
           (v1/*: any*/),
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -128,7 +141,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "AssignRoleModalBulkAssignMutation",
-    "selections": (v2/*: any*/),
+    "selections": (v3/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -137,19 +150,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AssignRoleModalBulkAssignMutation",
-    "selections": (v2/*: any*/)
+    "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "396c28c9e72b4b47bcd73a5644af1eb9",
+    "cacheID": "98b8cd9f5db8b6f6605b90b4718536c8",
     "id": null,
     "metadata": {},
     "name": "AssignRoleModalBulkAssignMutation",
     "operationKind": "mutation",
-    "text": "mutation AssignRoleModalBulkAssignMutation(\n  $input: BulkAssignRoleInput!\n) {\n  partialBulkAssignRoles(input: $input) {\n    assigned {\n      id\n      userId\n      grantedBy\n      grantedAt\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation AssignRoleModalBulkAssignMutation(\n  $input: PartialBulkLinkRoleUserInput!\n) {\n  partialBulkLinkRoleUser(input: $input) {\n    successes {\n      id\n      roleId\n      userId\n      grantedBy\n      grantedAt\n    }\n    failed {\n      roleId\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cafb130273f47ea8035f1afb97fb8031";
+(node as any).hash = "9af0c14d5ee728f9a4ae98b23d961513";
 
 export default node;

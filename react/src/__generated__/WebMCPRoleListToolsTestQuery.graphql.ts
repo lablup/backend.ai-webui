@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d760ef36bad2b6c1eb52a38f2095969a>>
+ * @generated SignedSource<<25c6c5d2d342aa8a5e9eb1091bb1ade8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,12 +13,10 @@ import { FragmentRefs } from "relay-runtime";
 export type WebMCPRoleListToolsTestQuery$variables = Record<PropertyKey, never>;
 export type WebMCPRoleListToolsTestQuery$data = {
   readonly adminRoles: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"WebMCPRoleListToolsFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"WebMCPRoleListToolsFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type WebMCPRoleListToolsTestQuery = {
   response: WebMCPRoleListToolsTestQuery$data;
@@ -29,8 +27,13 @@ const node: ConcreteRequest = (function(){
 var v0 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
+  },
+  {
+    "kind": "Literal",
+    "name": "offset",
+    "value": 0
   }
 ],
 v1 = {
@@ -61,7 +64,7 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "RoleConnection",
+        "concreteType": "RolePage",
         "kind": "LinkedField",
         "name": "adminRoles",
         "plural": false,
@@ -69,32 +72,21 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RoleEdge",
+            "concreteType": "Role",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "Role",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "WebMCPRoleListToolsFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "WebMCPRoleListToolsFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminRoles(first:10)"
+        "storageKey": "adminRoles(limit:10,offset:0)"
       }
     ],
     "type": "Query",
@@ -109,7 +101,7 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "RoleConnection",
+        "concreteType": "RolePage",
         "kind": "LinkedField",
         "name": "adminRoles",
         "plural": false,
@@ -117,154 +109,137 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RoleEdge",
+            "concreteType": "Role",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Role",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "source",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "autoAssign",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scopeType",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scopeId",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "source",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "autoAssign",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "scopeType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "scopeId",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminRoles(first:10)"
+        "storageKey": "adminRoles(limit:10,offset:0)"
       }
     ]
   },
   "params": {
-    "cacheID": "04fc3e92307d48ab8a521e8f55d373fa",
+    "cacheID": "b4140621a34ace9b1122ef0af393ab04",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
         "adminRoles": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
-          "type": "RoleConnection"
+          "type": "RolePage"
         },
-        "adminRoles.edges": {
+        "adminRoles.items": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "RoleEdge"
-        },
-        "adminRoles.edges.node": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
           "type": "Role"
         },
-        "adminRoles.edges.node.autoAssign": {
+        "adminRoles.items.autoAssign": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "Boolean"
         },
-        "adminRoles.edges.node.createdAt": (v1/*: any*/),
-        "adminRoles.edges.node.description": {
+        "adminRoles.items.createdAt": (v1/*: any*/),
+        "adminRoles.items.description": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "String"
         },
-        "adminRoles.edges.node.entityId": (v2/*: any*/),
-        "adminRoles.edges.node.id": {
+        "adminRoles.items.entityId": (v2/*: any*/),
+        "adminRoles.items.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
         },
-        "adminRoles.edges.node.name": (v3/*: any*/),
-        "adminRoles.edges.node.scopeId": (v2/*: any*/),
-        "adminRoles.edges.node.scopeType": (v3/*: any*/),
-        "adminRoles.edges.node.source": {
+        "adminRoles.items.name": (v3/*: any*/),
+        "adminRoles.items.scopeId": (v2/*: any*/),
+        "adminRoles.items.scopeType": (v3/*: any*/),
+        "adminRoles.items.source": {
           "enumValues": [
             "SYSTEM",
             "CUSTOM"
@@ -273,26 +248,25 @@ return {
           "plural": false,
           "type": "RoleSource"
         },
-        "adminRoles.edges.node.status": {
+        "adminRoles.items.state": {
           "enumValues": [
-            "ACTIVE",
-            "INACTIVE",
+            "READY",
             "DELETED"
           ],
           "nullable": false,
           "plural": false,
-          "type": "RoleStatus"
+          "type": "RoleState"
         },
-        "adminRoles.edges.node.updatedAt": (v1/*: any*/)
+        "adminRoles.items.updatedAt": (v1/*: any*/)
       }
     },
     "name": "WebMCPRoleListToolsTestQuery",
     "operationKind": "query",
-    "text": "query WebMCPRoleListToolsTestQuery {\n  adminRoles(first: 10) {\n    edges {\n      node {\n        ...WebMCPRoleListToolsFragment\n        id\n      }\n    }\n  }\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  status\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
+    "text": "query WebMCPRoleListToolsTestQuery {\n  adminRoles(limit: 10, offset: 0) {\n    items {\n      ...WebMCPRoleListToolsFragment\n      id\n    }\n  }\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "40a12471beef10bab136212657b6666a";
+(node as any).hash = "cf56a6d5587278a3d322cd0ec9a8c84a";
 
 export default node;

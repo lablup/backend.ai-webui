@@ -56,51 +56,21 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
         name
         description
         source
-        status
+        state
         autoAssign
         createdAt
         updatedAt
         scopeType
         scopeId
-        # Aliases only where nullability differs: the manager caps a document
-        # at 20 aliases and the list query carries every drawer fragment.
         scope {
-          ... on DomainV2 {
-            basicInfo {
-              name
-            }
-          }
-          ... on ProjectV2 {
-            basicInfo {
-              name
-            }
-          }
-          ... on UserV2 {
-            basicInfo {
-              email
-            }
-          }
-          ... on VFolder {
-            metadata {
-              name
-            }
-          }
-          ... on SessionV2 {
-            metadata {
-              sessionName: name
-            }
-          }
-          ... on ModelDeployment {
-            metadata {
-              name
-            }
-          }
-          ... on ResourceGroup {
+          ... on Domain {
             name
           }
-          ... on ContainerRegistryV2 {
-            registryName
-            project
+          ... on Project {
+            name
+          }
+          ... on User {
+            email
           }
         }
         rolePresetId
@@ -116,7 +86,7 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
   // (`project_member-1a2b3c4d`); the last match beats a scope name.
   const roleKind = role.name?.match(/.*(admin|member)/i)?.[1]?.toLowerCase();
   const presetFilter = role.rolePresetId
-    ? { id: { equals: role.rolePresetId } }
+    ? { entityId: { equals: role.rolePresetId } }
     : {
         ...(role.scopeType && {
           scopeType: { equals: role.scopeType.toLowerCase() },
@@ -148,9 +118,12 @@ const RoleDetailDrawerContentV2: React.FC<RoleDetailDrawerContentV2Props> = ({
           </MetadataListItem>
           <MetadataListItem label={t('rbac.Status')}>
             <Token
-              color={tokenColorForStatus('role', role.status ?? undefined)}
+              color={tokenColorForStatus(
+                'role',
+                role.state === 'READY' ? 'ACTIVE' : role.state,
+              )}
               label={
-                role.status === 'ACTIVE' ? t('rbac.Active') : t('rbac.Inactive')
+                role.state === 'READY' ? t('rbac.Active') : t('rbac.Inactive')
               }
             />
           </MetadataListItem>
