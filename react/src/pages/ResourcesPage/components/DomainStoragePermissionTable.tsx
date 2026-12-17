@@ -135,24 +135,34 @@ const DomainStoragePermissionTable: React.FC<
     }
     // The mutation replaces every assignment of the domain, so the other
     // storage groups are sent back as they are, read again just before saving.
-    const latest = await fetchQuery<DomainStoragePermissionTableLatestQuery>(
-      environment,
-      graphql`
-        query DomainStoragePermissionTableLatestQuery($id: UUID!) {
-          domain(id: $id) {
-            storageGroupAssignments {
-              storageGroupId
-              storagePolicyId
-              storageProfileId
+    let latest;
+    try {
+      latest = await fetchQuery<DomainStoragePermissionTableLatestQuery>(
+        environment,
+        graphql`
+          query DomainStoragePermissionTableLatestQuery($id: UUID!) {
+            domain(id: $id) {
+              storageGroupAssignments {
+                storageGroupId
+                storagePolicyId
+                storageProfileId
+              }
             }
           }
-        }
-      `,
-      { id: domain.entityId },
-      { fetchPolicy: 'network-only' },
-    ).toPromise();
+        `,
+        { id: domain.entityId },
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+    } catch (err) {
+      return { ok: false, msg: (err as Error)?.message };
+    }
+    // Without the latest assignments the replace would drop the other
+    // storage groups of the domain.
+    if (!latest?.domain) {
+      return { ok: false, msg: t('storageHost.permission.SaveFailed') };
+    }
     const items = [
-      ...(latest?.domain?.storageGroupAssignments ?? [])
+      ...latest.domain.storageGroupAssignments
         .filter((item) => item.storageGroupId !== storageGroupId)
         .map((item) => ({
           storageGroupId: item.storageGroupId,

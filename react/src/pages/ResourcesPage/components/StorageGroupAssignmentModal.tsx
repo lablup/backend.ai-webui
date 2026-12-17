@@ -145,6 +145,7 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
         modal.confirm({
           title: t('storageHost.permission.ConfirmUnassign'),
           okText: t('storageHost.permission.Update'),
+          okButtonProps: { danger: true },
           onOk: () => resolve(true),
           onCancel: () => resolve(false),
         });
@@ -153,7 +154,10 @@ const StorageGroupAssignmentModal: React.FC<Props> = ({
     }
     setIsSaving(true);
     try {
-      const result = await onSave(policyId, profileId);
+      const result = await onSave(policyId, profileId).catch((err: Error) => ({
+        ok: false,
+        msg: err?.message,
+      }));
       if (result.ok) {
         message.success(result.msg || t('storageHost.permission.SaveSuccess'));
         onRequestClose();

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ecd1ab05a8a0c2a3c31154799484f59b>>
+ * @generated SignedSource<<71cbdd9467a284485ba63f2584455b41>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,6 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type StorageVolumeState = "DELETED" | "READY" | "%future added value";
 export type StorageProxyListQuery$variables = {
   limit: number;
   offset: number;
@@ -20,7 +19,6 @@ export type StorageProxyListQuery$data = {
     readonly items: ReadonlyArray<{
       readonly id: string;
       readonly name: string;
-      readonly state: StorageVolumeState;
       readonly storageBackend: {
         readonly name: string;
         readonly storageBackendType: {
@@ -100,13 +98,6 @@ v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "state",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "capabilities",
   "storageKey": null
 };
@@ -139,7 +130,6 @@ return {
             "selections": [
               (v4/*: any*/),
               (v5/*: any*/),
-              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -158,7 +148,7 @@ return {
                     "plural": false,
                     "selections": [
                       (v5/*: any*/),
-                      (v7/*: any*/)
+                      (v6/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -231,7 +221,6 @@ return {
             "selections": [
               (v4/*: any*/),
               (v5/*: any*/),
-              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -250,7 +239,7 @@ return {
                     "plural": false,
                     "selections": [
                       (v5/*: any*/),
-                      (v7/*: any*/),
+                      (v6/*: any*/),
                       (v4/*: any*/)
                     ],
                     "storageKey": null
@@ -276,6 +265,13 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "storageGroupId",
                 "storageKey": null
               }
@@ -288,16 +284,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "25949cc82678e5f1e5b84cee60daf22e",
+    "cacheID": "bac1e57e3c7f845f1eaacba2d0c84310",
     "id": null,
     "metadata": {},
     "name": "StorageProxyListQuery",
     "operationKind": "query",
-    "text": "query StorageProxyListQuery(\n  $offset: Int!\n  $limit: Int!\n) {\n  adminStorageVolumes(limit: $limit, offset: $offset, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      name\n      state\n      storageBackend {\n        name\n        storageBackendType {\n          name\n          capabilities\n          id\n        }\n        id\n      }\n      storageGroup {\n        name\n        id\n      }\n      ...StorageHostDetailDrawerFragment\n    }\n  }\n}\n\nfragment DomainStoragePermissionTable_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n}\n\nfragment ProjectFolderPermissionPanel_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n  ...DomainStoragePermissionTable_storageVolumeFrgmt\n  ...ProjectStoragePermissionTable_storageVolumeFrgmt\n}\n\nfragment ProjectStoragePermissionTable_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n}\n\nfragment StorageHostDetailDrawerContentFragment on StorageVolume {\n  name\n  ...StorageHostResourcePanelFragment\n  ...ProjectFolderPermissionPanel_storageVolumeFrgmt\n}\n\nfragment StorageHostDetailDrawerFragment on StorageVolume {\n  ...StorageHostDetailDrawerContentFragment\n}\n\nfragment StorageHostResourcePanelFragment on StorageVolume {\n  state\n  storageBackend {\n    name\n    storageBackendType {\n      name\n      capabilities\n      id\n    }\n    id\n  }\n  storageGroup {\n    name\n    id\n  }\n}\n"
+    "text": "query StorageProxyListQuery(\n  $offset: Int!\n  $limit: Int!\n) {\n  adminStorageVolumes(limit: $limit, offset: $offset, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      name\n      storageBackend {\n        name\n        storageBackendType {\n          name\n          capabilities\n          id\n        }\n        id\n      }\n      storageGroup {\n        name\n        id\n      }\n      ...StorageHostDetailDrawerFragment\n    }\n  }\n}\n\nfragment DomainStoragePermissionTable_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n}\n\nfragment ProjectFolderPermissionPanel_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n  ...DomainStoragePermissionTable_storageVolumeFrgmt\n  ...ProjectStoragePermissionTable_storageVolumeFrgmt\n}\n\nfragment ProjectStoragePermissionTable_storageVolumeFrgmt on StorageVolume {\n  storageGroupId\n}\n\nfragment StorageHostDetailDrawerContentFragment on StorageVolume {\n  name\n  ...StorageHostResourcePanelFragment\n  ...ProjectFolderPermissionPanel_storageVolumeFrgmt\n}\n\nfragment StorageHostDetailDrawerFragment on StorageVolume {\n  ...StorageHostDetailDrawerContentFragment\n}\n\nfragment StorageHostResourcePanelFragment on StorageVolume {\n  state\n  storageBackend {\n    name\n    storageBackendType {\n      name\n      capabilities\n      id\n    }\n    id\n  }\n  storageGroup {\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b3f52b7a8faa36edf6384d4ff787bf0d";
+(node as any).hash = "1e9387c478f56205b06422b2c8e684f2";
 
 export default node;

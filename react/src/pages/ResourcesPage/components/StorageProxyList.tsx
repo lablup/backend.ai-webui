@@ -80,7 +80,6 @@ const StorageProxyList = () => {
           items {
             id
             name
-            state
             storageBackend {
               name
               storageBackendType {
@@ -110,7 +109,7 @@ const StorageProxyList = () => {
   // usage API exists.
   const columns: BAIColumnsType<StorageVolume> = [
     {
-      title: t('storageHost.permission.Name'),
+      title: t('resourcePolicy.Name'),
       key: 'name',
       dataIndex: 'name',
       fixed: 'left',
@@ -119,11 +118,6 @@ const StorageProxyList = () => {
           {value}
         </BAILink>
       ),
-    },
-    {
-      title: t('general.Status'),
-      key: 'state',
-      dataIndex: 'state',
     },
     {
       title: t('agent.BackendType'),
@@ -187,16 +181,6 @@ const StorageProxyList = () => {
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIFlex justify="end" wrap="wrap" gap="sm">
-        {/* // TODO: implement filter when filter and order are supported
-          <BAIPropertyFilter
-            filterProperties={[
-              {
-                key: 'id',
-                propertyLabel: 'ID',
-                type: 'string',
-              },
-            ]}
-          /> */}
         <AutoUpdateFetchKeyButton
           settingId="storage-proxy-list"
           loading={

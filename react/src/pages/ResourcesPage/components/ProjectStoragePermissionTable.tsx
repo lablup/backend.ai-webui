@@ -169,37 +169,64 @@ const ProjectStoragePermissionTable: React.FC<
       (item) => item.storageGroupId === storageGroupId,
     );
 
-  const commitRow = async (
+  type LatestAssignment = {
+    storageGroupId: string;
+    storagePolicyId: string | null | undefined;
+    storageProfileId: string | null | undefined;
+  };
+
+  // Reads the assignments of all rows again with one request for each 100 ids.
+  const readLatestAssignments = async (
+    ids: string[],
+  ): Promise<Map<string, ReadonlyArray<LatestAssignment>>> => {
+    const latest = new Map<string, ReadonlyArray<LatestAssignment>>();
+    for (const idChunk of _.chunk(ids, 100)) {
+      const result = await fetchQuery<ProjectStoragePermissionTableLatestQuery>(
+        environment,
+        graphql`
+          query ProjectStoragePermissionTableLatestQuery(
+            $filter: AdminProjectFilter
+          ) {
+            adminProjects(filter: $filter, limit: 100) {
+              items {
+                entityId
+                storageGroupAssignments {
+                  storageGroupId
+                  storagePolicyId
+                  storageProfileId
+                }
+              }
+            }
+          }
+        `,
+        { filter: { entityId: { in: idChunk } } },
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+      for (const item of result?.adminProjects?.items ?? []) {
+        latest.set(item.entityId, item.storageGroupAssignments);
+      }
+    }
+    return latest;
+  };
+
+  const commitRow = (
     row: ProjectRow,
+    latestAssignments: ReadonlyArray<LatestAssignment> | undefined,
     policyId: string | null,
     profileId: string | null,
   ): Promise<{ ok: boolean; msg?: string | null }> => {
-    if (!storageGroupId) {
-      return {
+    // Without the latest assignments the replace would drop the other
+    // storage groups of the project.
+    if (!storageGroupId || !latestAssignments) {
+      return Promise.resolve({
         ok: false,
         msg: t('storageHost.permission.SaveFailed'),
-      };
+      });
     }
     // The mutation replaces every assignment of the project, so the other
-    // storage groups are sent back as they are, read again just before saving.
-    const latest = await fetchQuery<ProjectStoragePermissionTableLatestQuery>(
-      environment,
-      graphql`
-        query ProjectStoragePermissionTableLatestQuery($id: UUID!) {
-          project(id: $id) {
-            storageGroupAssignments {
-              storageGroupId
-              storagePolicyId
-              storageProfileId
-            }
-          }
-        }
-      `,
-      { id: row.entityId },
-      { fetchPolicy: 'network-only' },
-    ).toPromise();
+    // storage groups are sent back as they are.
     const items = [
-      ...(latest?.project?.storageGroupAssignments ?? [])
+      ...latestAssignments
         .filter((item) => item.storageGroupId !== storageGroupId)
         .map((item) => ({
           storageGroupId: item.storageGroupId,
@@ -235,10 +262,21 @@ const ProjectStoragePermissionTable: React.FC<
       return { ok: false, msg: t('storageHost.permission.SaveFailed') };
     }
 
+    let latest: Map<string, ReadonlyArray<LatestAssignment>>;
+    try {
+      latest = await readLatestAssignments(
+        editingRows.map((row) => row.entityId),
+      );
+    } catch (err) {
+      return { ok: false, msg: (err as Error)?.message };
+    }
+
     // Apply the chosen policy and profile to every editing row (single or bulk
     // overwrite).
     const settled = await Promise.all(
-      editingRows.map((row) => commitRow(row, policyId, profileId)),
+      editingRows.map((row) =>
+        commitRow(row, latest.get(row.entityId), policyId, profileId),
+      ),
     );
 
     const okCount = settled.filter((s) => s.ok).length;
@@ -274,7 +312,7 @@ const ProjectStoragePermissionTable: React.FC<
             filterProperties={[
               {
                 key: 'name',
-                propertyLabel: t('storageHost.permission.Name'),
+                propertyLabel: t('resourcePolicy.Name'),
                 type: 'string',
               },
             ]}
@@ -347,7 +385,7 @@ const ProjectStoragePermissionTable: React.FC<
         }}
         columns={[
           {
-            title: t('storageHost.permission.Name'),
+            title: t('resourcePolicy.Name'),
             dataIndex: 'name',
             key: 'name',
             fixed: 'left',
