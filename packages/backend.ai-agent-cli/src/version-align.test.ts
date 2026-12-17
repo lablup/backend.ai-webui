@@ -284,7 +284,7 @@ describe('checkVersionAlignment', () => {
   });
 });
 
-/** `/func/` answers the version; the gql endpoint answers the probe. */
+/** `/api/v2/version` answers the version; the gql endpoint answers the probe. */
 function fakeManager(managerVersion: string) {
   const calls: string[] = [];
   return {
@@ -292,13 +292,13 @@ function fakeManager(managerVersion: string) {
     impl: vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
       calls.push(url);
-      if (url.endsWith('/func/')) {
+      if (url.endsWith('/api/v2/version')) {
         return new Response(
           JSON.stringify({ version: 'v8.20240915', manager: managerVersion }),
           { status: 200 },
         );
       }
-      if (url.endsWith('/func/admin/gql')) {
+      if (url.endsWith('/api/admin/gql')) {
         return new Response(
           JSON.stringify({
             data: { __schema: { queryType: { name: 'Query' } } },
@@ -430,7 +430,7 @@ describe('the version gate', () => {
   it('skips introspection silently when the manager has it disabled', async () => {
     const impl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
-      if (url.endsWith('/func/')) {
+      if (url.endsWith('/api/v2/version')) {
         return new Response(JSON.stringify({ manager: '25.6.0' }), {
           status: 200,
         });
@@ -664,12 +664,12 @@ describe('doctor schema alignment', () => {
     expect(data.summary.fail).toBe(0);
   });
 
-  /** Any URL answers; only `/func/` carries a version. */
+  /** Any URL answers; only `/api/v2/version` carries a version. */
   const stubManager = (managerVersion: string) =>
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: Parameters<typeof fetch>[0]) =>
-        String(input).endsWith('/func/')
+        String(input).endsWith('/api/v2/version')
           ? new Response(
               JSON.stringify({
                 version: 'v8.20240915',

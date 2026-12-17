@@ -75,7 +75,7 @@ fields:
         meaning: A session Backend.AI runs for itself, such as an SFTP or FileBrowser helper.
         variant: neutral
   priority:
-    meaning: The scheduling priority the session was queued with; a higher number is served first.
+    meaning: The priority compared when the session is preempted.
     docs: sessions_all#session-scheduling-history
   resourceGroup:
     meaning: The resource group whose agents the session was scheduled onto.

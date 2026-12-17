@@ -155,8 +155,8 @@ const isListType = (printed: string): boolean => printed.includes('[');
 /**
  * A row type a root field resolves to, plus whether the way there ran through
  * a list. That is what separates a root field returning MANY rows from one
- * returning a single object of the same type — `Query.user_nodes` and
- * `Query.user` both resolve to `User`.
+ * returning a single object of the same type — `Query.adminUsers` and
+ * `Query.myUser` both resolve to `User`.
  */
 interface RowTypeCandidate {
   typeName: string;
@@ -238,7 +238,7 @@ export function resourceForRootField(
  * The list page a root field's rows live on, when they have no detail page.
  *
  * List-shaped root fields only. A list-page link answers "where do these rows
- * live", which a singular field (`Query.user: User`) never asked; and several
+ * live", which a singular field (`Query.myUser: User`) never asked; and several
  * of these pages are admin-only, so a regular account running a query it is
  * allowed to run would get a link it cannot open.
  */
@@ -398,8 +398,8 @@ const isEmptyRootField = (value: unknown): boolean => {
  * A result object is keyed by **response key**, which is the alias when the
  * document gave one — so `fieldNameByResponseKey` (from `parseDocument`) is
  * what turns a key back into the schema field every lookup here needs. Without
- * it `customized_images: images` would be read as the self-scoped field it is
- * aliased to, and `sessions: compute_session_nodes` would resolve nothing.
+ * it `myProjects: adminProjects` would be read as the self-scoped field it is
+ * aliased to, and `sessions: mySessions` would resolve nothing.
  * The map is optional and falls back to identity, which is exactly the
  * behaviour of a document that uses no aliases.
  *

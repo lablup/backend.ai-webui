@@ -53,7 +53,7 @@ fields:
         variant: cyan
   mountPermission:
     label: Mount Permission
-    meaning: What the folder's owner granted on it, which limits what a session mounting it may do.
+    meaning: What the caller may do when mounting the folder. It is NONE without the read permission, READ_WRITE for the owner of a personal folder, then the caller's mount policy, and last the folder's `defaultMountPermission`.
     docs: vfolder#file-operations
     values:
       NONE:
@@ -66,7 +66,7 @@ fields:
         variant: green
       READ_WRITE:
         label: Read Write
-        meaning: Files can be read and written, but not deleted.
+        meaning: Files can be read and written.
         variant: blue
   cloneable:
     meaning: Whether users are allowed to make their own copy of this folder.

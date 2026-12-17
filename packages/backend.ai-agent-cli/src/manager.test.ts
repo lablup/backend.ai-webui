@@ -72,18 +72,19 @@ describe('isAuthFailure', () => {
 });
 
 describe('gqlRequest', () => {
-  it('sends the SESSION-mode headers the WebUI sends', async () => {
+  it('posts to /api/admin/gql with the session cookie, unsigned', async () => {
     const fetchImpl = jsonResponse(200, { data: { ok: true } });
 
     await gqlRequest(SESSION, { query: 'query { ok }' }, { fetchImpl });
 
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0] as [string, RequestInit];
-    expect(url).toBe(`${SESSION.endpoint}/func/admin/gql`);
+    expect(url).toBe(`${SESSION.endpoint}/api/admin/gql`);
     const headers = init.headers as Record<string, string>;
-    expect(headers['X-BackendAI-SessionID']).toBe(SESSION.sessionId);
-    expect(headers['X-BackendAI-Version']).toBe('v8.20240915');
-    expect(headers['X-BackendAI-Date']).toBeTruthy();
+    expect(headers.Cookie).toBe(`session_id=${SESSION.sessionId}`);
+    expect(headers['X-BackendAI-SessionID']).toBeUndefined();
+    expect(headers['X-BackendAI-Version']).toBeUndefined();
+    expect(headers['X-BackendAI-Date']).toBeUndefined();
     expect(JSON.parse(String(init.body))).toEqual({
       query: 'query { ok }',
       variables: {},
@@ -147,29 +148,29 @@ describe('fetchWhoAmI', () => {
   it('maps the manager fields onto the CLI shape', async () => {
     const fetchImpl = jsonResponse(200, {
       data: {
-        user: {
+        myUser: {
           email: 'admin@lablup.com',
-          role: 'superadmin',
-          domain_name: 'default',
-          full_name: 'Admin Lablu',
-          status: 'active',
+          role: 'SUPERADMIN',
+          domain: { name: 'default' },
+          fullName: 'Admin Lablu',
+          state: 'READY',
         },
       },
     });
 
     await expect(fetchWhoAmI(SESSION, { fetchImpl })).resolves.toEqual({
       email: 'admin@lablup.com',
-      role: 'superadmin',
+      role: 'SUPERADMIN',
       domainName: 'default',
       fullName: 'Admin Lablu',
-      status: 'active',
+      status: 'READY',
     });
   });
 
   it('treats a null user as an auth failure', async () => {
     await expect(
       fetchWhoAmI(SESSION, {
-        fetchImpl: jsonResponse(200, { data: { user: null } }),
+        fetchImpl: jsonResponse(200, { data: { myUser: null } }),
       }),
     ).rejects.toMatchObject({ code: 'auth_required' });
   });
@@ -178,7 +179,7 @@ describe('fetchWhoAmI', () => {
 describe('fetchPublicManagerVersion', () => {
   beforeEach(() => clearManagerVersionCache());
 
-  it('reads an older manager that answers /func/ anonymously', async () => {
+  it('reads a manager that answers the version path anonymously', async () => {
     await expect(
       fetchPublicManagerVersion(SESSION.endpoint, {
         fetchImpl: jsonResponse(200, {
@@ -186,7 +187,7 @@ describe('fetchPublicManagerVersion', () => {
           manager: '26.9.0',
         }),
       }),
-    ).resolves.toMatchObject({ manager: '26.9.0', source: '/func/' });
+    ).resolves.toMatchObject({ manager: '26.9.0', source: '/api/v2/version' });
   });
 
   it('points at login when the manager refuses an anonymous caller', async () => {

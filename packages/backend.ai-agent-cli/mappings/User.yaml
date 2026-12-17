@@ -4,7 +4,7 @@ docs: admin_menu#browse-and-manage-users
 meaning: One user account, as the admin Users page lists and edits it.
 fields:
   email:
-    meaning: The address the user signs in with; it is the account's identity and cannot be changed.
+    meaning: The address the user signs in with; it can be changed with `UpdateUserInput.email`.
     docs: admin_menu#browse-and-manage-users
   username:
     label: User Name

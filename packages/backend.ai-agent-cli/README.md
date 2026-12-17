@@ -426,13 +426,12 @@ filter input usually carries no marker of its own while its fields do. `query`
 runs the gate **before** the request, so `--strict` refuses a document the
 manager cannot answer instead of sending it.
 
-The manager version is read from `GET <endpoint>/func/`, which answers
-`{ version, manager }` — the same call the WebUI client makes
-(`packages/backend.ai-client/src/client.ts`, `get_manager_version` →
-`getServerVersion` → `GET /`, rewritten to `/func/` in SESSION mode).
-`/server/version` is the fallback. A manager with lablup/backend.ai#16736
-answers only a signed-in session, so `init` and `doctor` without one report
-that the version needs `login`. The answer is cached per
+The manager version is read from `GET <endpoint>/api/v2/version`, which should
+answer `{ version, manager }` (the v2 manager documents no version endpoint
+yet, so a manager that does not answer reports no version and the gate stays
+silent). A manager that answers only a signed-in session makes `init` and
+`doctor` report that the version needs `login`. Every request goes out unsigned
+with the session cookie (`POST <endpoint>/api/admin/gql` for GraphQL, ADR 0055). The answer is cached per
 process, so a run asks once. Introspection is attempted **opportunistically**
 (`{ __schema { queryType { name } } }`, once) purely to confirm the GraphQL
 endpoint answers; a manager with introspection disabled reports nothing and the
@@ -925,7 +924,7 @@ Cloning https://github.com/lablup/backend.ai-webui.git (v26.8.1, data paths only
 1. **Endpoint** — asked for (the recorded one is the default); `--endpoint`
    skips the question. Saved to `config.json` even when nothing else runs,
    so `login`, `whoami` and `doctor` find it later.
-2. **Manager version** — `GET <endpoint>/func/`, which needs no session.
+2. **Manager version** — `GET <endpoint>/api/v2/version`, read without a session when the manager allows it.
 3. **Ref** — the highest WebUI tag sharing the manager's `major.minor`
    (`26.8.1` → `v26.8.1`, `26.9.0rc1` → `v26.9.0-rc.3`), listed with
    `git ls-remote`; no such tag, or no manager version, means `main` with a

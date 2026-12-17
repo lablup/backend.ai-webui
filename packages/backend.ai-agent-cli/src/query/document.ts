@@ -3,7 +3,6 @@ import { CLI_NAME } from '../meta.js';
 import type { RepoContext } from '../repo-context.js';
 import type {
   DocumentNode,
-  GraphQLError,
   GraphQLInputType,
   GraphQLSchema,
   OperationTypeNode,
@@ -12,6 +11,7 @@ import type {
 } from 'graphql';
 import {
   buildASTSchema,
+  GraphQLError,
   getNamedType,
   isInputObjectType,
   parse,
@@ -28,11 +28,10 @@ import { readFileSync, statSync } from 'node:fs';
 /**
  * The checkout's SDL as an executable schema.
  *
- * `assumeValidSDL` is load-bearing: `data/schema.graphql` is a **composed
- * federation supergraph**, so it carries `@join__*` / `@link` plumbing that a
- * strict SDL validation rejects. The directives are declared in the document
- * itself, so `buildASTSchema` keeps them and documents that use them still
- * validate; nothing has to be stripped.
+ * `assumeValidSDL` is load-bearing: `data/schema.graphql` carries `@oneOf`
+ * input fields with `= null` defaults, which a strict SDL validation rejects.
+ * `buildASTSchema` keeps the directives declared in the document itself, so
+ * documents that use them still validate.
  */
 function buildExecutableSchema(context: RepoContext): GraphQLSchema {
   return buildASTSchema(parse(readFileSync(context.schemaPath, 'utf8')), {
@@ -225,7 +224,7 @@ export function nearestTypeIn(messages: string[]): string | undefined {
 }
 
 /**
- * `Query.compute_session_list` — the operation's first root field, when the
+ * `Query.mySessions` — the operation's first root field, when the
  * schema really declares it. The fallback hint for a message that names no
  * type of its own, so `hint` stays a command that resolves.
  */
@@ -258,7 +257,12 @@ export function rootFieldIn(
  */
 const ONE_OF_DEFAULT_ERROR = /^OneOf input field .+ cannot have a default value\.$/;
 
+/** Same error cap as graphql-js `validate`. */
+const MAX_ERRORS = 100;
+
 /** `validate` from graphql-js, minus the `@oneOf` default-value schema error. */
+const ABORT = new Error('validation aborted');
+
 function validateDocument(
   schema: GraphQLSchema,
   document: DocumentNode,
@@ -269,11 +273,23 @@ function validateDocument(
   if (schemaErrors.length > 0) return schemaErrors;
   const errors: GraphQLError[] = [];
   const typeInfo = new TypeInfo(schema);
-  const context = new ValidationContext(schema, document, typeInfo, (error) =>
-    errors.push(error),
-  );
+  const context = new ValidationContext(schema, document, typeInfo, (error) => {
+    if (errors.length >= MAX_ERRORS) {
+      errors.push(
+        new GraphQLError(
+          'Too many validation errors, error limit reached. Validation aborted.',
+        ),
+      );
+      throw ABORT;
+    }
+    errors.push(error);
+  });
   const visitor = visitInParallel(specifiedRules.map((rule) => rule(context)));
-  visit(document, visitWithTypeInfo(typeInfo, visitor));
+  try {
+    visit(document, visitWithTypeInfo(typeInfo, visitor));
+  } catch (error) {
+    if (error !== ABORT) throw error;
+  }
   return errors;
 }
 

@@ -58,8 +58,9 @@ const EXPECTATIONS: Expectation[] = [
   },
   {
     // The manual has no "Session status" heading; the detail panel is where
-    // the status is documented. The schema names `LoginSessionStatus` as a
-    // phrase, which leads.
+    // the status is documented. `Session.state` does not match "status", and
+    // the reverse index cannot yet link `session.Status` to it, so the schema
+    // side leads with `LoginSessionStatus`.
     query: 'session status',
     top: 'schema:LoginSessionStatus',
     reason: 'name-phrase',
@@ -144,12 +145,12 @@ const EXPECTATIONS: Expectation[] = [
     normalisedTo: ['agent'],
   },
   {
-    // The query is spelling-independent, so the capitalised form ranks like
-    // the lower-case one.
-    query: 'Session status',
-    top: 'schema:LoginSessionStatus',
-    reason: 'name-phrase',
-    contains: ['schema:LoginSession.status'],
+    // Qualified name: `Session state` is the field's own spelling-independent
+    // key, so it is an exact match (the enum `SessionState` ties at 100).
+    query: 'Session state',
+    top: 'schema:SessionState',
+    reason: 'name-exact',
+    contains: ['schema:Session.state'],
   },
   {
     // The schema has no keypair type, so the manual's own heading carries all
@@ -425,6 +426,17 @@ describe('schema show', () => {
       lang: 'en',
     });
     expect(data.pagination?.modes).toEqual(['offset (limit + offset)']);
+    expect(data.pagination?.reference).toBe(
+      '.claude/rules/graphql-pagination.md',
+    );
+  });
+
+  it('prints the cursor mode of a connection field', () => {
+    const data = showSchemaEntry(context, {
+      id: 'Query.adminUsersConnection',
+      lang: 'en',
+    });
+    expect(data.pagination?.modes).toEqual(['forward cursor (first + after)']);
     expect(data.pagination?.reference).toBe(
       '.claude/rules/graphql-pagination.md',
     );

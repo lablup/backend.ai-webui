@@ -111,6 +111,8 @@ describe('listResourceForRootField', () => {
   it('still links every list-shaped root field the table covers', () => {
     const fields = [
       ['adminUsers', 'user'],
+      ['adminUsersConnection', 'user'],
+      ['adminProjectsConnection', 'project'],
       ['scopedUsers', 'user'],
       ['adminAgents', 'agent'],
       ['scopedAgents', 'agent'],

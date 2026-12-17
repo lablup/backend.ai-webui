@@ -591,7 +591,7 @@ const alignmentGroup: CheckGroup = {
     });
 
     const session = alignmentSession({ cwd });
-    // Older managers answer `/func/` anonymously, so the endpoint alone can be
+    // A manager may answer the version path anonymously, so the endpoint alone can be
     // enough before anyone has logged in — the same endpoint `resolveEndpoint`
     // gives every other command, never a second precedence.
     // A session-less probe only for an endpoint `init` recorded on purpose:

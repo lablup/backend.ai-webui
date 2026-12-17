@@ -60,7 +60,7 @@ const stubManager = (version: string, body: unknown) => {
 };
 
 const isGql = (input: Parameters<typeof fetch>[0]) =>
-  String(input).endsWith('/admin/gql');
+  String(input).endsWith('/api/admin/gql');
 
 /** GraphQL calls only; the gate's version probes are not the subject. */
 const gqlCalls = () =>
@@ -204,6 +204,23 @@ describe('the @oneOf default-value schema error', () => {
     expect(() =>
       validateAgainstSchema(schema, parse('query { myUser { email } }')),
     ).not.toThrow();
+  });
+
+  it('stops collecting document errors at 100', () => {
+    const schema = executableSchema(resolveRepoContext(cwd));
+    const fields = Array.from({ length: 150 }, (_, index) => `f${index}`);
+    expect(() =>
+      validateAgainstSchema(
+        schema,
+        parse(`query { myUser { ${fields.join(' ')} } }`),
+      ),
+    ).toThrowError(
+      expect.objectContaining({
+        suggestions: expect.arrayContaining([
+          'Too many validation errors, error limit reached. Validation aborted.',
+        ]),
+      }),
+    );
   });
 
   it('is the only schema error skipped', () => {
@@ -681,6 +698,38 @@ describe('list-page links', () => {
       run([
         'query',
         'query { adminUsers(limit: 2, offset: 0) { items { id } totalCount } }',
+        '--json',
+      ]),
+    ).resolves.toBe(EXIT.ok);
+    expect(
+      jsonOut().data.links.map((link: any) => link.webui_path),
+    ).toEqual(['/admin/users?tab=users']);
+  });
+
+  it('emits no list link for a connection whose edges came back empty', async () => {
+    stubFetch({ data: { adminUsersConnection: { edges: [] } } });
+
+    await expect(
+      run([
+        'query',
+        'query { adminUsersConnection(first: 2) { edges { node { id } } } }',
+        '--json',
+      ]),
+    ).resolves.toBe(EXIT.ok);
+    expect(jsonOut().data.links).toEqual([]);
+  });
+
+  it('keeps the list link when the connection carries rows', async () => {
+    stubFetch({
+      data: {
+        adminUsersConnection: { edges: [{ node: { id: 'VXNlcjow' } }] },
+      },
+    });
+
+    await expect(
+      run([
+        'query',
+        'query { adminUsersConnection(first: 2) { edges { node { id } } } }',
         '--json',
       ]),
     ).resolves.toBe(EXIT.ok);

@@ -37,6 +37,6 @@ fields:
     docs: agent_summary#columns
   agents:
     label: Agents
-    meaning: How many of the group's agents are in each status, which is what the resource panels total.
+    meaning: The agents of the group, as a page of agents.
     concept: agent
     docs: agent_summary#columns
