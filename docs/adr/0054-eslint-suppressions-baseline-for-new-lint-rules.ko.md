@@ -13,7 +13,7 @@
 - **Rules without a check**: CLAUDE.md, `.github/instructions/react.instructions.md`, `.claude/rules/`에는 `'use memo'` 지시어나 새 `useMemo` 금지처럼 어떤 lint 규칙도 검사하지 않는 규칙이 적혀 있다. epic #11852의 구조 검토는 규칙마다 기존 위반을 약 20개에서 약 300개까지 셌다(#11945~#11950).
 - **No warning stage**: 모든 package가 `--max-warnings=0`으로 lint한다. 그래서 `warn`으로 켠 규칙은 첫 warning에서 실패하고, `error`로 켠 규칙은 기존 위반마다 실패한다.
 - **Per-site disables**: ADR 0051은 기존 위반 32곳을 각각 `eslint-disable` 주석 하나로 남겼다. 위반이 수백 곳인 규칙이라면 source 파일에 그런 주석이 수백 개 붙는다.
-- **ESLint bulk suppressions**: ESLint 9.24가 [bulk suppressions](#용어)를 추가했다. workspace는 `pnpm-workspace.yaml` catalog에서 ESLint를 `^9.39.5`로 고정한다.
+- **ESLint bulk suppressions**: ESLint 9.24가 [bulk suppressions](#용어)를 추가했다. workspace는 `pnpm-workspace.yaml` catalog에서 ESLint를 `^10.16.0`으로 고정한다.
 
 ## 설계도
 

@@ -13,7 +13,7 @@
 - **Rules without a check**: CLAUDE.md, `.github/instructions/react.instructions.md` and `.claude/rules/` state rules that no lint rule checks, such as the `'use memo'` directive and the ban on new `useMemo`. The structural review of epic #11852 counted from about twenty to about three hundred existing violations per rule (#11945 to #11950).
 - **No warning stage**: Every package lints with `--max-warnings=0`. A rule turned on as `warn` therefore fails at its first warning, and a rule turned on as `error` fails on every existing violation.
 - **Per-site disables**: ADR 0051 kept its 32 existing violations with one `eslint-disable` comment each. A rule with hundreds of violations would add hundreds of such comments to source files.
-- **ESLint bulk suppressions**: ESLint 9.24 added [bulk suppressions](#glossary). The workspace pins ESLint `^9.39.5` in the `pnpm-workspace.yaml` catalog.
+- **ESLint bulk suppressions**: ESLint 9.24 added [bulk suppressions](#glossary). The workspace pins ESLint `^10.16.0` in the `pnpm-workspace.yaml` catalog.
 
 ## Diagram
 
