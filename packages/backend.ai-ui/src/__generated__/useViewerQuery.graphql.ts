@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2d5472cf16f2f36d8d9c52822cd2dca3>>
+ * @generated SignedSource<<ef1ea1091a9f671d432e37078fe6e3d3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,13 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type useViewerQuery$variables = Record<PropertyKey, never>;
 export type useViewerQuery$data = {
-  readonly myUserV2: {
-    readonly organization: {
-      readonly role: UserRoleV2 | null | undefined;
-    };
-  } | null | undefined;
+  readonly myUser: {
+    readonly id: string;
+    readonly role: UserRole;
+  };
 };
 export type useViewerQuery = {
   response: useViewerQuery$data;
@@ -24,44 +23,45 @@ export type useViewerQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "UserV2OrganizationInfo",
-  "kind": "LinkedField",
-  "name": "organization",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "role",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-};
+var v0 = [
+  {
+    "kind": "ClientExtension",
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "User",
+        "kind": "LinkedField",
+        "name": "myUser",
+        "plural": false,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "role",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": [],
     "kind": "Fragment",
     "metadata": null,
     "name": "useViewerQuery",
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserV2",
-        "kind": "LinkedField",
-        "name": "myUserV2",
-        "plural": false,
-        "selections": [
-          (v0/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
+    "selections": (v0/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -70,39 +70,19 @@ return {
     "argumentDefinitions": [],
     "kind": "Operation",
     "name": "useViewerQuery",
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserV2",
-        "kind": "LinkedField",
-        "name": "myUserV2",
-        "plural": false,
-        "selections": [
-          (v0/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "2365c95d23367c591783462fa054bdf6",
+    "cacheID": "3c45a863d24227d145465e7589ce22ac",
     "id": null,
     "metadata": {},
     "name": "useViewerQuery",
     "operationKind": "query",
-    "text": "query useViewerQuery {\n  myUserV2 {\n    organization {\n      role\n    }\n    id\n  }\n}\n"
+    "text": null
   }
 };
 })();
 
-(node as any).hash = "8e32f43bceed495270720030b058c19d";
+(node as any).hash = "7941e8ec20d49264b363febfc36ab675";
 
 export default node;

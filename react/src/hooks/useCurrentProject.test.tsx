@@ -14,13 +14,30 @@
  * in `helper/projectAgnosticRoutes.test.tsx`; here we only assert that the
  * hook honours it, imperatively (no router context is mounted).
  */
-import { useCurrentProjectValue } from './useCurrentProject';
-import { renderHook } from '@testing-library/react';
+import { useCurrentProjectValue, useCurrentScope } from './useCurrentProject';
+import { useSwitchProject } from './useRouteScope';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
+import { Suspense } from 'react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMockEnvironment } from 'relay-test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The hook only needs the client for its suspense gate.
+const { environmentRef } = vi.hoisted(() => ({
+  environmentRef: {
+    current: undefined as ReturnType<typeof createMockEnvironment> | undefined,
+  },
+}));
+
 vi.mock('.', () => ({
-  useSuspendedBackendaiClient: vi.fn(),
+  useSuspendedBackendaiClient: vi.fn(() => ({})),
+  useCurrentDomain: () => ({ id: 'domain-1', name: 'default' }),
+  useWebUINavigate: () => vi.fn(),
+}));
+vi.mock('../RelayEnvironment', () => ({
+  get RelayEnvironment() {
+    return environmentRef.current;
+  },
 }));
 vi.mock('./backendai', () => ({
   useRecentProjectGroup: () => ({ writeRecentProjectGroup: vi.fn() }),
@@ -60,5 +77,119 @@ describe('useCurrentProjectValue dev-mode straggler warning (FR-3414)', () => {
   ])('stays silent when read under the project-scoped route %s', (pathname) => {
     renderAt(pathname);
     expect(console.warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('useCurrentScope', () => {
+  const resolveResourceGroups = async (
+    environment: ReturnType<typeof createMockEnvironment>,
+    projectId: string,
+    names: string[],
+  ) => {
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .some((op) => op.request.variables.projectId === projectId),
+      ).toBe(true),
+    );
+    const operation = environment.mock
+      .getAllOperations()
+      .find((op) => op.request.variables.projectId === projectId)!;
+    await act(async () => {
+      environment.mock.resolve(operation, {
+        data: {
+          scopedResourceGroups: {
+            items: names.map((name) => ({
+              id: `ResourceGroup:${name}`,
+              entityId: `${name}-uuid`,
+              name,
+            })),
+          },
+        },
+      });
+    });
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    environmentRef.current = createMockEnvironment();
+    (globalThis as any).backendaiclient = {
+      current_group: 'project-a',
+      current_group_id: 'project-a-uuid',
+    };
+  });
+  afterEach(() => {
+    delete (globalThis as any).backendaiclient;
+    vi.restoreAllMocks();
+  });
+
+  it('returns the scope of the current project after the project changes', async () => {
+    const environment = environmentRef.current!;
+    const store = createStore();
+    const probe: {
+      current?: {
+        scope: ReturnType<typeof useCurrentScope>;
+        switchProject: ReturnType<typeof useSwitchProject>;
+      };
+    } = {};
+    const Probe = () => {
+      probe.current = {
+        scope: useCurrentScope(),
+        switchProject: useSwitchProject(),
+      };
+      return null;
+    };
+    // The global admin scope has no project in the URL, so switching the
+    // project writes the current project directly.
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <Suspense fallback={null}>
+              <Probe />
+            </Suspense>
+          ),
+        },
+      ],
+      { initialEntries: ['/admin/users'] },
+    );
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <RouterProvider router={router} />
+        </Provider>,
+      );
+    });
+    const result = probe as Required<typeof probe>;
+
+    await resolveResourceGroups(environment, 'project-a-uuid', ['rg-1']);
+    await waitFor(() =>
+      expect(result.current?.scope).toEqual({
+        domainId: 'domain-1',
+        projectId: 'project-a-uuid',
+        resourceGroupId: 'rg-1-uuid',
+        domain: { domainIds: ['domain-1'] },
+        project: { projectIds: ['project-a-uuid'] },
+        resourceGroup: { resourceGroupIds: ['rg-1-uuid'] },
+      }),
+    );
+
+    await act(async () => {
+      result.current.switchProject({
+        projectName: 'project-b',
+        projectId: 'project-b-uuid',
+      });
+    });
+    await resolveResourceGroups(environment, 'project-b-uuid', ['rg-2']);
+    await waitFor(() =>
+      expect(result.current?.scope.project).toEqual({
+        projectIds: ['project-b-uuid'],
+      }),
+    );
+    expect(result.current.scope.resourceGroup).toEqual({
+      resourceGroupIds: ['rg-2-uuid'],
+    });
   });
 });
