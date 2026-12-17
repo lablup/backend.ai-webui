@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<20a5f2ce1e7005e455dff00cf9bacabb>>
+ * @generated SignedSource<<608bae76a9c3cde1fc80e58215ec5b5a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,37 +32,38 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      }
-    ],
-    "concreteType": "PurgeRetentionPolicyPayload",
-    "kind": "LinkedField",
-    "name": "purgeRetentionPolicy",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "entityId",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AdminRetentionPolicyDeleteMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "RetentionPolicy",
+        "kind": "LinkedField",
+        "name": "purgeRetentionPolicy",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -71,15 +72,35 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AdminRetentionPolicyDeleteMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "RetentionPolicy",
+        "kind": "LinkedField",
+        "name": "purgeRetentionPolicy",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "b9028fcf3cb4560195eb0fcc28bedab6",
+    "cacheID": "b12f526d3c58fdaa34e8f519b6fe8281",
     "id": null,
     "metadata": {},
     "name": "AdminRetentionPolicyDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminRetentionPolicyDeleteMutation(\n  $id: UUID!\n) {\n  purgeRetentionPolicy(id: $id) {\n    entityId\n  }\n}\n"
+    "text": "mutation AdminRetentionPolicyDeleteMutation(\n  $id: UUID!\n) {\n  purgeRetentionPolicy(id: $id) {\n    entityId\n    id\n  }\n}\n"
   }
 };
 })();

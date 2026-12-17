@@ -20,11 +20,7 @@ export type RetentionPolicyInList = NonNullable<
   BAIAdminRetentionPolicyTableFragment$data[number]
 >;
 
-const availableRetentionPolicySorterKeys = [
-  'category',
-  'createdAt',
-  'lastSweptAt',
-] as const;
+const availableRetentionPolicySorterKeys = ['category', 'createdAt'] as const;
 
 export const availableRetentionPolicySorterValues = [
   ...availableRetentionPolicySorterKeys,
@@ -112,7 +108,6 @@ const BAIAdminRetentionPolicyTable = ({
         title: t('comp:BAIAdminRetentionPolicyTable.LastSweptAt'),
         dataIndex: 'lastSweptAt',
         key: 'lastSweptAt',
-        sorter: isEnableSorter('lastSweptAt'),
         render: (__, row) =>
           row.lastSweptAt ? (
             dayjs(row.lastSweptAt).format('lll')

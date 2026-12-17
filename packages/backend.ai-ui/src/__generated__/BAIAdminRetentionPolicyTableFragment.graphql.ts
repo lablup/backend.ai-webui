@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aeba6e33af6b7d7b902fec4200da02cd>>
+ * @generated SignedSource<<824e0fa02573d1e1d78d8a48f6d2e46a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "RECONCILE_HISTORY" | "ROLES_INVITATIONS" | "SESSIONS" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
+export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "ROLES_INVITATIONS" | "RUNTIME_OBSERVATIONS" | "SESSIONS" | "TRANSITION_HISTORY" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIAdminRetentionPolicyTableFragment$data = ReadonlyArray<{
   readonly category: RetentionCategory;

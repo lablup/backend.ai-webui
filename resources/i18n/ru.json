@@ -350,9 +350,7 @@
     "Result": "Результат",
     "ResultDenied": "Отклонено",
     "ResultFailed": "Ошибка",
-    "ResultRunning": "Выполняется",
     "ResultSuccess": "Успешно",
-    "ResultUnknown": "Неизвестно",
     "Time": "Время",
     "TriggeredBy": "Инициировано",
     "TriggeredByFilterPlaceholder": "Поиск по ID"
@@ -3250,9 +3248,11 @@
       "DEPLOYMENTS": "Развёртывания",
       "LOGIN": "История входов",
       "LOGS": "Журналы",
-      "RECONCILE_HISTORY": "История согласования",
+      "PROJECTS": "Проекты",
       "ROLES_INVITATIONS": "Роли и приглашения",
+      "RUNTIME_OBSERVATIONS": "Наблюдения времени выполнения",
       "SESSIONS": "Сеансы",
+      "TRANSITION_HISTORY": "История переходов",
       "USAGE_BUCKETS": "Сводки использования",
       "USAGE_RECORDS": "Записи использования"
     }

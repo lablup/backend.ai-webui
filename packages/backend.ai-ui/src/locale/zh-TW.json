@@ -51,9 +51,11 @@
       "DEPLOYMENTS": "部署",
       "LOGIN": "登入記錄",
       "LOGS": "日誌",
-      "RECONCILE_HISTORY": "協調記錄",
+      "PROJECTS": "專案",
       "ROLES_INVITATIONS": "角色與邀請",
+      "RUNTIME_OBSERVATIONS": "執行階段觀測記錄",
       "SESSIONS": "工作階段",
+      "TRANSITION_HISTORY": "狀態轉換記錄",
       "USAGE_BUCKETS": "使用量彙總",
       "USAGE_RECORDS": "使用記錄"
     }
@@ -965,9 +967,7 @@
     "Result": "結果",
     "ResultDenied": "已拒絕",
     "ResultFailed": "失敗",
-    "ResultRunning": "進行中",
     "ResultSuccess": "成功",
-    "ResultUnknown": "未知",
     "Time": "時間",
     "TriggeredBy": "觸發者"
   },

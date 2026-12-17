@@ -1,16 +1,16 @@
 import type {
-  AuditLogOrderBy,
-  AuditLogScope,
+  AuditLogTargetInput,
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
-import { convertToOrderBy } from '../helper';
+import type { ScopedAuditLogUserEmailsQuery } from '../__generated__/ScopedAuditLogUserEmailsQuery.graphql';
+import { useCurrentUserRole } from '../hooks/backendai';
+import { useCurrentScope } from '../hooks/useCurrentProject';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIAuditLogNodes,
   type BAIAuditLogNodesProps,
   BAIFlex,
   BAIGraphQLPropertyFilter,
-  filterOutNullAndUndefined,
   useFetchKey,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -19,32 +19,58 @@ import { useTranslation } from 'react-i18next';
 import {
   graphql,
   PreloadedQuery,
+  useLazyLoadQuery,
   usePreloadedQuery,
   UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
 
-export type { AuditLogScope };
+export type { AuditLogTargetInput };
 
 export const ScopedAuditLogQuery = graphql`
   query ScopedAuditLogQuery(
-    $scope: AuditLogScope!
-    $filter: AuditLogFilter
-    $orderBy: [AuditLogOrderBy!]
+    $target: AuditLogTargetInput!
+    $filter: ScopedAuditLogFilter
     $limit: Int
     $offset: Int
   ) {
-    scopedAuditLogsV2(
-      scope: $scope
+    scopedAuditLogs(
+      target: $target
       filter: $filter
-      orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          ...BAIAuditLogNodesFragment
-        }
+      totalCount
+      items {
+        triggeredBy
+        ...BAIAuditLogNodesFragment
+      }
+    }
+  }
+`;
+
+const ScopedAuditLogUserEmailsQuery = graphql`
+  query ScopedAuditLogUserEmailsQuery(
+    $ids: [UUID!]!
+    $projectScope: UserScope!
+    $readAdminUsers: Boolean!
+    $readScopedUsers: Boolean!
+  ) {
+    adminUsers(filter: { entityId: { in: $ids } }, limit: 100)
+      @include(if: $readAdminUsers)
+      @catch(to: NULL) {
+      items {
+        entityId
+        email
+      }
+    }
+    scopedUsers(
+      scope: $projectScope
+      filter: { entityId: { in: $ids } }
+      limit: 100
+    ) @include(if: $readScopedUsers) @catch(to: NULL) {
+      items {
+        entityId
+        email
       }
     }
   }
@@ -52,12 +78,7 @@ export const ScopedAuditLogQuery = graphql`
 
 export interface ScopedAuditLogProps extends Omit<
   BAIAuditLogNodesProps,
-  | 'auditLogFrgmt'
-  | 'loading'
-  | 'order'
-  | 'onChangeOrder'
-  | 'dataSource'
-  | 'pagination'
+  'auditLogFrgmt' | 'loading' | 'dataSource' | 'pagination'
 > {
   queryRef: PreloadedQuery<ScopedAuditLogQueryType>;
   onReload: (
@@ -66,12 +87,41 @@ export interface ScopedAuditLogProps extends Omit<
   ) => void;
 }
 
+/** The emails of the requesters of the page, read with a user search; a user the viewer cannot read has no entry. */
+const useAuditLogUserEmails = (ids: string[]) => {
+  'use memo';
+  const { project: projectScope } = useCurrentScope();
+  const userRole = useCurrentUserRole();
+  const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
+  const deferredIds = useDeferredValue(ids);
+  const readAdminUsers = !_.isEmpty(deferredIds) && isAdmin;
+  const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!projectScope;
+  const data = useLazyLoadQuery<ScopedAuditLogUserEmailsQuery>(
+    ScopedAuditLogUserEmailsQuery,
+    {
+      ids: deferredIds,
+      projectScope: projectScope ?? { projectIds: [] },
+      readAdminUsers,
+      readScopedUsers,
+    },
+    // No request when there is nothing to read: the table shows the UUIDs.
+    {
+      fetchPolicy:
+        readAdminUsers || readScopedUsers ? 'store-or-network' : 'store-only',
+    },
+  );
+  const users = isAdmin ? data.adminUsers : data.scopedUsers;
+  return _.fromPairs(
+    _.map(users?.items, (user) => [user.entityId, user.email]),
+  );
+};
+
 /**
- * ScopedAuditLog - Reads a preloaded `scopedAuditLogsV2` query and renders it as
+ * ScopedAuditLog - Reads a preloaded `scopedAuditLogs` query and renders it as
  * a `BAIAuditLogNodes` table with a filter bar and a refresh button. Mirrors the
  * `DeploymentSchedulingHistoryModal` idiom: the consumer owns `useQueryLoader` /
- * `loadQuery` (and the scope); this view reads the `queryRef` via
- * `usePreloadedQuery` and re-runs filter / sort / refresh through `onReload`.
+ * `loadQuery` (and the target); this view reads the `queryRef` via
+ * `usePreloadedQuery` and re-runs filter / refresh / paging through `onReload`.
  * Reading the *deferred* `queryRef` keeps the previous rows visible while the
  * next result loads (inline loading, no Suspense-fallback flash). Render inside a
  * `Suspense` (+ `BAIErrorBoundary`) boundary.
@@ -86,10 +136,6 @@ const ScopedAuditLog = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
 
   const filter = queryRef.variables.filter ?? undefined;
-  const orderBy = queryRef.variables.orderBy?.[0];
-  const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
-    : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -100,6 +146,11 @@ const ScopedAuditLog = ({
   const data = usePreloadedQuery<ScopedAuditLogQueryType>(
     ScopedAuditLogQuery,
     deferredQueryRef,
+  );
+
+  const items = data.scopedAuditLogs.items;
+  const userEmails = useAuditLogUserEmails(
+    _.uniq(_.compact(_.map(items, (item) => item.triggeredBy))),
   );
 
   return (
@@ -123,8 +174,6 @@ const ScopedAuditLog = ({
                 { label: t('auditLog.ResultSuccess'), value: 'SUCCESS' },
                 { label: t('auditLog.ResultFailed'), value: 'ERROR' },
                 { label: t('auditLog.ResultDenied'), value: 'DENIED' },
-                { label: t('auditLog.ResultRunning'), value: 'RUNNING' },
-                { label: t('auditLog.ResultUnknown'), value: 'UNKNOWN' },
               ],
             },
             {
@@ -136,14 +185,26 @@ const ScopedAuditLog = ({
             {
               key: 'operation',
               propertyLabel: t('auditLog.Operation'),
-              type: 'string',
-              fixedOperator: 'contains',
+              type: 'enum',
+              strictSelection: true,
+              options: _.map(
+                [
+                  'CREATE',
+                  'GET',
+                  'SEARCH',
+                  'UPDATE',
+                  'DELETE',
+                  'RESTORE',
+                  'PURGE',
+                ],
+                (value) => ({ label: value, value }),
+              ),
             },
             {
               key: 'triggeredBy',
               propertyLabel: t('auditLog.TriggeredBy'),
-              type: 'string',
-              fixedOperator: 'contains',
+              type: 'uuid',
+              fixedOperator: 'equals',
               placeholder: t('auditLog.TriggeredByFilterPlaceholder'),
             },
             {
@@ -167,21 +228,10 @@ const ScopedAuditLog = ({
       <BAIAuditLogNodes
         resizable
         loading={isRefetching}
-        order={order}
-        onChangeOrder={(nextOrder) => {
-          onReload(
-            {
-              ...queryRef.variables,
-              orderBy: convertToOrderBy<AuditLogOrderBy>(nextOrder),
-              offset: 0,
-            },
-            { fetchPolicy: 'network-only' },
-          );
-        }}
         pagination={{
           pageSize,
           current,
-          total: data.scopedAuditLogsV2?.count ?? 0,
+          total: data.scopedAuditLogs.totalCount,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -193,9 +243,8 @@ const ScopedAuditLog = ({
             );
           },
         }}
-        auditLogFrgmt={filterOutNullAndUndefined(
-          _.map(data.scopedAuditLogsV2?.edges, 'node'),
-        )}
+        auditLogFrgmt={items}
+        userEmails={userEmails}
         {...tableProps}
       />
     </BAIFlex>

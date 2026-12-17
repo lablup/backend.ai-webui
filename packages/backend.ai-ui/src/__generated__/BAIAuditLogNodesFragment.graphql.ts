@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<47a296000537d02367fc8636ec5159df>>
+ * @generated SignedSource<<71081bd8dfa11eb116bc309039844dab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,8 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIAuditLogNodesFragment$data = ReadonlyArray<{
   readonly actionId: string;
@@ -17,21 +18,14 @@ export type BAIAuditLogNodesFragment$data = ReadonlyArray<{
   readonly clientIp: string | null | undefined;
   readonly createdAt: string;
   readonly description: string;
-  readonly duration: string | null | undefined;
+  readonly durationMs: number | null | undefined;
+  readonly entityId: string | null | undefined;
   readonly entityType: string | null | undefined;
   readonly id: string;
-  readonly operation: string;
+  readonly operation: AuditLogOperation;
   readonly requestId: string | null | undefined;
   readonly status: AuditLogStatus;
-  readonly targetEntityId: string | null | undefined;
   readonly triggeredBy: string | null | undefined;
-  readonly user: {
-    readonly basicInfo: {
-      readonly email: string;
-    };
-    readonly entityId: string;
-    readonly id: string;
-  } | null | undefined;
   readonly " $fragmentType": "BAIAuditLogNodesFragment";
 }>;
 export type BAIAuditLogNodesFragment$key = ReadonlyArray<{
@@ -39,15 +33,7 @@ export type BAIAuditLogNodesFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"BAIAuditLogNodesFragment">;
 }>;
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -55,7 +41,13 @@ return {
   },
   "name": "BAIAuditLogNodesFragment",
   "selections": [
-    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "id",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -95,7 +87,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "duration",
+      "name": "durationMs",
       "storageKey": null
     },
     {
@@ -123,7 +115,7 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "targetEntityId",
+      "name": "entityId",
       "storageKey": null
     },
     {
@@ -139,50 +131,12 @@ return {
       "kind": "ScalarField",
       "name": "clientIp",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserV2",
-      "kind": "LinkedField",
-      "name": "user",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "entityId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
-  "type": "AuditLogV2",
+  "type": "AuditLog",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "75251fd0efd85edf9aa0438e0f49a2b9";
+(node as any).hash = "0edc45655cd2858266fb4e9f848e3069";
 
 export default node;

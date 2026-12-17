@@ -4,12 +4,15 @@
  */
 import { AdminRetentionPolicyDeleteMutation } from '../../../__generated__/AdminRetentionPolicyDeleteMutation.graphql';
 import {
-  RetentionPolicyFilter,
+  AdminRetentionPolicyFilter,
   AdminRetentionPolicyQuery as AdminRetentionPolicyQueryType,
   RetentionPolicyOrderBy,
 } from '../../../__generated__/AdminRetentionPolicyQuery.graphql';
 import { App } from '../../../app-shim';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import RetentionPolicySettingModal, {
   RETENTION_CATEGORIES,
 } from './RetentionPolicySettingModal';
@@ -22,7 +25,6 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAINameActionCell,
-  filterOutNullAndUndefined,
   type GraphQLFilter,
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
@@ -40,7 +42,7 @@ import {
 
 export const AdminRetentionPolicyQuery = graphql`
   query AdminRetentionPolicyQuery(
-    $filter: RetentionPolicyFilter
+    $filter: AdminRetentionPolicyFilter
     $orderBy: [RetentionPolicyOrderBy!]
     $limit: Int
     $offset: Int
@@ -51,15 +53,13 @@ export const AdminRetentionPolicyQuery = graphql`
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          id
-          entityId
-          category
-          ...RetentionPolicySettingModalFragment
-          ...BAIAdminRetentionPolicyTableFragment
-        }
+      totalCount
+      items {
+        id
+        entityId
+        category
+        ...RetentionPolicySettingModalFragment
+        ...BAIAdminRetentionPolicyTableFragment
       }
     }
   }
@@ -70,7 +70,7 @@ export const ADMIN_RETENTION_POLICY_DEFAULT_PAGE_SIZE = 10;
 type RetentionPolicyNode = NonNullable<
   NonNullable<
     AdminRetentionPolicyQueryType['response']['adminRetentionPolicies']
-  >['edges'][number]['node']
+  >['items'][number]
 >;
 
 export interface AdminRetentionPolicyProps {
@@ -90,7 +90,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
   const { message } = App.useApp();
 
   const variables = queryRef.variables;
-  const orderValue = convertFirstOrderByToString(variables.orderBy);
+  const orderValue = convertFirstV2OrderByToString(variables.orderBy);
   const pageSize = variables.limit ?? ADMIN_RETENTION_POLICY_DEFAULT_PAGE_SIZE;
   const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
 
@@ -118,9 +118,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
   const [deletingPolicy, setDeletingPolicy] =
     useState<RetentionPolicyNode | null>(null);
 
-  const policies = filterOutNullAndUndefined(
-    _.map(adminRetentionPolicies?.edges, (edge) => edge?.node),
-  );
+  const policies = adminRetentionPolicies.items;
 
   const policyById = _.keyBy(policies, 'entityId');
   const findPolicy = (entityId: string) => policyById[entityId] ?? null;
@@ -134,7 +132,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
           singleCondition
           value={variables.filter ?? undefined}
           onChange={(next) => {
-            const filter: RetentionPolicyFilter = next?.AND
+            const filter: AdminRetentionPolicyFilter = next?.AND
               ? _.assign({}, ..._.castArray(next.AND))
               : (next ?? {});
             onReload({
@@ -148,7 +146,6 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
               key: 'category',
               propertyLabel: t('retentionPolicy.Category'),
               type: 'enum',
-              valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
               options: _.map(RETENTION_CATEGORIES, (category) => ({
@@ -195,12 +192,12 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
         onChangeOrder={(nextOrder) => {
           onReload({
             ...variables,
-            orderBy: convertToOrderBy<RetentionPolicyOrderBy>(nextOrder),
+            orderBy: convertToV2OrderBy<RetentionPolicyOrderBy>(nextOrder),
           });
         }}
         pagination={{
           pageSize,
-          total: adminRetentionPolicies?.count || 0,
+          total: adminRetentionPolicies.totalCount,
           current,
           onChange: (nextCurrent, nextPageSize) => {
             if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
@@ -256,7 +253,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
             setIsOpenSettingModal(false);
             onReload({
               ...variables,
-              filter: { category },
+              filter: { category: { equals: category } },
               orderBy: undefined,
               offset: 0,
             });

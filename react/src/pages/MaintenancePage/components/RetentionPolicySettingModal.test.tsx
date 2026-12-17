@@ -43,6 +43,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         {
           'data-testid': 'mock-category-select',
           value: props.value ?? '',
+          disabled: props.disabled,
           onChange: (e: any) => props.onChange?.(e.target.value),
         },
         React.createElement('option', { value: '' }),
@@ -78,9 +79,9 @@ const setupEnvironment = (
     environment.mock.queueOperationResolver((next) => resolve(next));
     if (name === 'RetentionPolicySettingModalCategoryCheckQuery') {
       return MockPayloadGenerator.generate(operation, {
-        RetentionPolicyConnection: () => ({
-          edges: existingCategoryPolicyEntityId
-            ? [{ node: { entityId: existingCategoryPolicyEntityId } }]
+        RetentionPolicyPage: () => ({
+          items: existingCategoryPolicyEntityId
+            ? [{ entityId: existingCategoryPolicyEntityId }]
             : [],
         }),
       });
@@ -121,10 +122,8 @@ const EditModalHost = ({
     graphql`
       query RetentionPolicySettingModalTestQuery {
         adminRetentionPolicies {
-          edges {
-            node {
-              ...RetentionPolicySettingModalFragment
-            }
+          items {
+            ...RetentionPolicySettingModalFragment
           }
         }
       }
@@ -134,7 +133,7 @@ const EditModalHost = ({
   return (
     <RetentionPolicySettingModal
       open
-      policyFrgmt={data.adminRetentionPolicies?.edges[0]?.node}
+      policyFrgmt={data.adminRetentionPolicies.items[0]}
       onRequestClose={onRequestClose}
       onViewExistingPolicy={vi.fn()}
     />
@@ -191,6 +190,30 @@ describe('RetentionPolicySettingModal', () => {
     ).toBeInTheDocument();
   });
 
+  it('disables the category select in edit mode', async () => {
+    renderEditModal();
+    expect(await screen.findByTestId('mock-category-select')).toBeDisabled();
+  });
+
+  it('closes without a request when nothing changed in edit mode', async () => {
+    const user = userEvent.setup();
+    const { seenOperations, onRequestClose } = renderEditModal();
+
+    await user.click(
+      await screen.findByRole('button', { name: /button.Save/ }),
+    );
+
+    await waitFor(() => {
+      expect(onRequestClose).toHaveBeenCalledWith(false);
+    });
+    expect(
+      findOperation(
+        seenOperations,
+        'RetentionPolicySettingModalUpdateMutation',
+      ),
+    ).toBeUndefined();
+  });
+
   it('closes without success on cancel', async () => {
     const user = userEvent.setup();
     const { onRequestClose } = renderCreateModal();
@@ -225,7 +248,7 @@ describe('RetentionPolicySettingModal', () => {
         seenOperations,
         'RetentionPolicySettingModalCategoryCheckQuery',
       )?.variables,
-    ).toEqual({ filter: { category: 'SESSIONS' } });
+    ).toEqual({ filter: { category: { equals: 'SESSIONS' } } });
     expect(
       findOperation(seenOperations, 'RetentionPolicySettingModalCreateMutation')
         ?.variables,
@@ -280,7 +303,8 @@ describe('RetentionPolicySettingModal', () => {
       findOperation(seenOperations, 'RetentionPolicySettingModalUpdateMutation')
         ?.variables,
     ).toEqual({
-      input: { id: EXISTING_POLICY.entityId, retentionPeriodDays: 90 },
+      id: EXISTING_POLICY.entityId,
+      input: { retentionPeriodDays: 90 },
     });
     expect(
       findOperation(

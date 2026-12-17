@@ -350,9 +350,7 @@
     "Result": "Sonuç",
     "ResultDenied": "Reddedildi",
     "ResultFailed": "Başarısız",
-    "ResultRunning": "Devam ediyor",
     "ResultSuccess": "Başarılı",
-    "ResultUnknown": "Bilinmiyor",
     "Time": "Zaman",
     "TriggeredBy": "Tetikleyen",
     "TriggeredByFilterPlaceholder": "ID'ye göre ara"
@@ -3250,9 +3248,11 @@
       "DEPLOYMENTS": "Dağıtımlar",
       "LOGIN": "Oturum açma geçmişi",
       "LOGS": "Günlükler",
-      "RECONCILE_HISTORY": "Uzlaştırma geçmişi",
+      "PROJECTS": "Projeler",
       "ROLES_INVITATIONS": "Roller ve davetler",
+      "RUNTIME_OBSERVATIONS": "Çalışma Zamanı Gözlemleri",
       "SESSIONS": "Oturumlar",
+      "TRANSITION_HISTORY": "Geçiş Geçmişi",
       "USAGE_BUCKETS": "Kullanım toplamları",
       "USAGE_RECORDS": "Kullanım kayıtları"
     }

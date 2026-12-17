@@ -337,9 +337,7 @@
     "Result": "Result",
     "ResultDenied": "Denied",
     "ResultFailed": "Failed",
-    "ResultRunning": "Running",
     "ResultSuccess": "Success",
-    "ResultUnknown": "Unknown",
     "Time": "Time",
     "TriggeredBy": "Triggered By",
     "TriggeredByFilterPlaceholder": "Search by ID"
@@ -3237,9 +3235,11 @@
       "DEPLOYMENTS": "Deployments",
       "LOGIN": "Login History",
       "LOGS": "Logs",
-      "RECONCILE_HISTORY": "Reconcile History",
+      "PROJECTS": "Projects",
       "ROLES_INVITATIONS": "Roles & Invitations",
+      "RUNTIME_OBSERVATIONS": "Runtime Observations",
       "SESSIONS": "Sessions",
+      "TRANSITION_HISTORY": "Transition History",
       "USAGE_BUCKETS": "Usage Buckets",
       "USAGE_RECORDS": "Usage Records"
     }

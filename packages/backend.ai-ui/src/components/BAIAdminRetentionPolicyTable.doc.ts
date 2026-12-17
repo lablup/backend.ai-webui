@@ -19,7 +19,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The presentational table over a plural `RetentionPolicy` Relay fragment, used by the Data Retention tab of the Maintenance page. It renders the localized record category, the retention period in days, whether the policy is enabled, and when it was last cleaned up ("Not run yet" when it never ran), with the creation and update times as hidden-by-default columns. Category, last cleanup and creation time are server-sortable and the choice is emitted as an order string rather than sorted locally. Pagination, query orchestration, the enable toggle and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
+      'The presentational table over a plural `RetentionPolicy` Relay fragment, used by the Data Retention tab of the Maintenance page. It renders the localized record category, the retention period in days, whether the policy is enabled, and when it was last cleaned up ("Not run yet" when it never ran), with the creation and update times as hidden-by-default columns. Category and creation time are server-sortable and the choice is emitted as an order string rather than sorted locally. Pagination, query orchestration, the enable toggle and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
     bestPractices: [
       {
         guidance: true,
@@ -65,7 +65,7 @@ export const docs = {
     },
     {
       name: 'onChangeOrder',
-      type: "(order: 'category' | '-category' | 'createdAt' | '-createdAt' | 'lastSweptAt' | '-lastSweptAt' | null) => void",
+      type: "(order: 'category' | '-category' | 'createdAt' | '-createdAt' | null) => void",
       description:
         'Fired when the user sorts, with a key optionally prefixed by "-" for descending, or null when sorting is cleared. Convert it to the query `orderBy`; the table does not sort its own rows.',
     },
