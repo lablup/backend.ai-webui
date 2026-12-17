@@ -2,36 +2,29 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { GeneratedKeypairListModalFragment$key } from '../../../__generated__/GeneratedKeypairListModalFragment.graphql';
+import { UserSettingModalBulkCreateMutation } from '../../../__generated__/UserSettingModalBulkCreateMutation.graphql';
 import {
-  UserRoleV2,
-  UserSettingModalBulkCreateMutation,
-  UserStatusV2,
-} from '../../../__generated__/UserSettingModalBulkCreateMutation.graphql';
-import { UserSettingModalCreateMutation } from '../../../__generated__/UserSettingModalCreateMutation.graphql';
+  UserRole,
+  UserSettingModalCreateMutation,
+} from '../../../__generated__/UserSettingModalCreateMutation.graphql';
 import { UserSettingModalFragment$key } from '../../../__generated__/UserSettingModalFragment.graphql';
+import { UserSettingModalJoinProjectMutation } from '../../../__generated__/UserSettingModalJoinProjectMutation.graphql';
+import { UserSettingModalLeaveProjectMutation } from '../../../__generated__/UserSettingModalLeaveProjectMutation.graphql';
 import { UserSettingModalUpdateMutation } from '../../../__generated__/UserSettingModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
-import ProjectSelect from '../../../components/ProjectSelect';
-import TOTPActivateModal from '../../../components/TOTPActivateModalLazy';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form, FormInstance } from '../../../form-engine';
 import { isValidIPOrCidr } from '../../../helper';
 import { roleFromV2 } from '../../../helper/userRole';
-import {
-  useCurrentDomainValue,
-  useSuspendedBackendaiClient,
-} from '../../../hooks';
-import { useCurrentUserRole, useTOTPSupported } from '../../../hooks/backendai';
+import { useCurrentDomain, useSuspendedBackendaiClient } from '../../../hooks';
+import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useTanMutation } from '../../../hooks/reactQueryAlias';
-import AccessKeySelect from './AccessKeySelect';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
   type FailedUserCreation,
 } from './BulkCreateUserFailure';
-import GeneratedKeypairListModal from './GeneratedKeypairListModal';
 import { Text } from '@lablup/ui-common/Text';
 import type { SearchSource, SearchableItem } from '@lablup/ui-common/Typeahead';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -39,7 +32,6 @@ import {
   BAICheckboxInput,
   BAINumberInput,
   BAISwitch,
-  BAITagsInput,
   BAITextArea,
   BAITextInput,
   BAITokenizer,
@@ -49,11 +41,11 @@ import {
   BAIModalProps,
   BAISelect,
   BAISkeleton,
-  BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
+  BAIAdminProjectSelect,
+  buildUpdateInput,
   useBAILogger,
-  useToggle,
-  useUpdatableState,
+  useErrorMessageResolver,
+  useMutationWithPromise,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -62,10 +54,10 @@ import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-type UserRole = {
+type RoleRange = {
   [key: string]: string[];
 };
-const permissionRangeOfRoleChanges: UserRole = {
+const permissionRangeOfRoleChanges: RoleRange = {
   superadmin: [
     'superadmin',
     // 'admin',
@@ -86,17 +78,14 @@ type FormValues = {
   full_name?: string;
   description?: string;
   role: string;
-  group_ids?: string[];
-  status: string;
+  project_ids?: string[];
+  status: 'active' | 'inactive';
   allowed_client_ip?: string[];
-  main_access_key?: string;
   need_password_change: boolean;
   totp_activated?: boolean;
-  sudo_session_enabled?: boolean;
-  resource_policy?: string;
+  resource_policy_id?: string;
   container_uid?: number;
   container_main_gid?: number;
-  container_gids?: number[];
 };
 
 type BulkFormValues = Omit<FormValues, 'email' | 'username' | 'full_name'> & {
@@ -105,26 +94,18 @@ type BulkFormValues = Omit<FormValues, 'email' | 'username' | 'full_name'> & {
   user_count: number;
 };
 
-const statusToV2: Record<string, UserStatusV2> = {
-  active: 'ACTIVE',
-  inactive: 'INACTIVE',
-  'before-verification': 'BEFORE_VERIFICATION',
-  deleted: 'DELETED',
-};
-
-const roleToV2: Record<string, UserRoleV2> = {
-  user: 'USER',
-  admin: 'ADMIN',
-  superadmin: 'SUPERADMIN',
-  monitor: 'MONITOR',
-};
-
-// Reverse maps: v2 enums → the form's v1 string values used by the Select inputs.
-const statusFromV2: Record<string, string> = {
-  ACTIVE: 'active',
-  INACTIVE: 'inactive',
-  BEFORE_VERIFICATION: 'before-verification',
-  DELETED: 'deleted',
+// The form field each input field of a v2 validation error belongs to.
+const inputFieldToFormField: Record<string, string> = {
+  email: 'email',
+  username: 'username',
+  password: 'password',
+  fullName: 'full_name',
+  description: 'description',
+  role: 'role',
+  allowedClientIps: 'allowed_client_ip',
+  resourcePolicyId: 'resource_policy_id',
+  containerUid: 'container_uid',
+  containerMainGid: 'container_main_gid',
 };
 
 const formatBulkEmail = (
@@ -208,23 +189,15 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   const { modal, message } = App.useApp();
   const formRef = useRef<FormInstance<FormValues>>(null);
   const { logger } = useBAILogger();
+  const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
 
   const currentUserRole = useCurrentUserRole();
-  const currentDomainName = useCurrentDomainValue();
+  const { id: currentDomainId } = useCurrentDomain();
   const baiClient = useSuspendedBackendaiClient();
-  const { isTOTPSupported, isLoading: isLoadingManagerSupportingTOTP } =
-    useTOTPSupported();
-  const [isOpenTOTPActivateModal, { toggle: toggleTOTPActivateModal }] =
-    useToggle(false);
-  const [fetchKey, updateFetchKey] = useUpdatableState('initial-fetch');
   const deferredOpen = useDeferredValue(baiModalProps.open);
 
-  const [createdKeypairs, setCreatedKeypairs] =
-    useState<GeneratedKeypairListModalFragment$key | null>();
-
-  // Users the server refused to create. Reported inside the generated-keypair
-  // result modal when some users were created, or in a standalone modal over
-  // this form when none were.
+  // Users the server refused to create, reported in a standalone modal over
+  // this form.
   const [failedUsers, setFailedUsers] = useState<FailedUserCreation[]>([]);
   // The server's own created count for the LAST submit — the mutation may
   // reject users the form considered valid, so this is not derived from the
@@ -239,207 +212,144 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   // the modal is unmounted on close (BAIUnmountAfterClose), so the next
   // session starts from false. Mirrors `AssignRoleModal`'s `hasAssignedAny`.
   const [hasCreatedAny, setHasCreatedAny] = useState(false);
+  // Whether the 2FA of the user was removed here; the list behind this modal
+  // still shows it until it reloads.
+  const [hasRemovedTotp, setHasRemovedTotp] = useState(false);
 
   const user = useFragment(
     graphql`
-      fragment UserSettingModalFragment on UserV2 {
+      fragment UserSettingModalFragment on User {
         id
         entityId
-        basicInfo {
-          email
-          username
-          fullName
-          description
+        email
+        username
+        fullName
+        description
+        role
+        isActive
+        password {
+          changeRequired
         }
-        status {
-          status
-          needPasswordChange
+        allowedClientIps
+        totp {
+          activated
         }
-        organization {
-          domainName
-          role
-          resourcePolicy
-          mainAccessKey
-        }
-        security {
-          totpActivated
-            @skipOnClient(if: $isNotSupportTotp)
-            @skip(if: $isNotSupportTotp)
-          sudoSessionEnabled
-          allowedClientIp
-        }
+        domainId
+        resourcePolicyId
         container {
-          containerUid
-          containerMainGid
-          containerGids
+          uid
+          mainGid
         }
-        # groupIds on save REPLACES the membership list, so the form must
-        # start from every project rather than the connection's default page.
-        projects(limit: 1000) {
-          edges {
-            node {
-              id
-              entityId
-              basicInfo {
-                name
-                type
-              }
-            }
+        # The membership is changed by joining and leaving single projects,
+        # so the form must start from every project, not the default page.
+        projects(limit: 100) {
+          items {
+            id
+            entityId
+            name
+            type
           }
         }
-        ...TOTPActivateModalFragment
       }
     `,
     userSettingFrgmt ?? null,
   );
 
-  // PERSONAL included: the manager ignores it in `groupIds`, and the selector
-  // shows it as a locked option.
+  // The personal project and the model-store project follow the user and are
+  // not part of the editable membership.
   const projectMembershipIds = _.compact(
-    _.map(user?.projects?.edges, (edge) => edge?.node?.entityId),
+    _.map(
+      _.filter(user?.projects.items, (project) => project.type === 'GENERAL'),
+      'entityId',
+    ),
   );
-  const personalProjectNode = _.find(
-    user?.projects?.edges,
-    (edge) => edge?.node?.basicInfo.type === 'PERSONAL',
-  )?.node;
-  const personalProject = personalProjectNode
-    ? {
-        id: personalProjectNode.entityId,
-        name: personalProjectNode.basicInfo.name,
-      }
-    : undefined;
 
-  // >= 26.4.0: adminUpdateUserV2 — edit keyed by userId.
-  const [commitUpdateUserV2, isInFlightUpdateUserV2] =
+  const [commitUpdateUser, isInFlightUpdateUser] =
     useMutation<UserSettingModalUpdateMutation>(graphql`
       mutation UserSettingModalUpdateMutation(
-        $userId: UUID!
-        $input: UpdateUserV2Input!
-        $isNotSupportTotp: Boolean!
+        $id: UUID!
+        $input: UpdateUserInput!
       ) {
-        adminUpdateUserV2(userId: $userId, input: $input) {
-          user {
-            id
-            basicInfo {
-              email
-              fullName
-              username
-              description
-              integrationName
-            }
-            organization {
-              domainName
-              role
-              resourcePolicy
-              mainAccessKey
-            }
-            security {
-              totpActivated @skipOnClient(if: $isNotSupportTotp)
-              totpActivatedAt @skipOnClient(if: $isNotSupportTotp)
-              sudoSessionEnabled
-              allowedClientIp
-            }
-            status {
-              status
-              statusInfo
-              needPasswordChange
-            }
-            container {
-              containerUid
-              containerMainGid
-              containerGids
-            }
-            projects(limit: 1000) {
-              edges {
-                node {
-                  id
-                  entityId
-                  basicInfo {
-                    name
-                    type
-                  }
-                }
-              }
-            }
-            timestamps {
-              createdAt
-              modifiedAt
-            }
+        updateUser(id: $id, input: $input) {
+          id
+          email
+          username
+          fullName
+          description
+          role
+          isActive
+          state
+          allowedClientIps
+          password {
+            changeRequired
           }
+          resourcePolicyId
+          container {
+            uid
+            mainGid
+          }
+          updatedAt
+        }
+      }
+    `);
+  const commitJoinProject =
+    useMutationWithPromise<UserSettingModalJoinProjectMutation>(graphql`
+      mutation UserSettingModalJoinProjectMutation(
+        $projectId: UUID!
+        $input: JoinProjectUsersInput!
+      ) {
+        joinProjectUsers(id: $projectId, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
+  const commitLeaveProject =
+    useMutationWithPromise<UserSettingModalLeaveProjectMutation>(graphql`
+      mutation UserSettingModalLeaveProjectMutation(
+        $projectId: UUID!
+        $input: LeaveProjectUsersInput!
+      ) {
+        leaveProjectUsers(id: $projectId, input: $input) {
+          changedUserIds
         }
       }
     `);
 
-  // >= 26.4.3: adminCreateUserV2 returns the user together with its generated
-  // keypair (secret key shown once), so single create runs fully on v2.
   const [commitCreateUser, isInFlightCommitCreateUser] =
     useMutation<UserSettingModalCreateMutation>(graphql`
-      mutation UserSettingModalCreateMutation(
-        $input: CreateUserV2Input!
-        $isNotSupportTotp: Boolean!
-      ) {
-        adminCreateUserV2(input: $input) {
-          user {
-            id
-            basicInfo {
-              email
-              fullName
-              username
-              description
-              integrationName
-            }
-            organization {
-              domainName
-              role
-              resourcePolicy
-              mainAccessKey
-            }
-            security {
-              totpActivated @skipOnClient(if: $isNotSupportTotp)
-              totpActivatedAt @skipOnClient(if: $isNotSupportTotp)
-              sudoSessionEnabled
-              allowedClientIp
-            }
-            status {
-              status
-              statusInfo
-              needPasswordChange
-            }
-            container {
-              containerUid
-              containerMainGid
-              containerGids
-            }
-            timestamps {
-              createdAt
-              modifiedAt
-            }
+      mutation UserSettingModalCreateMutation($input: CreateUserInput!) {
+        createUser(input: $input) {
+          id
+          email
+          username
+          fullName
+          description
+          role
+          isActive
+          state
+          allowedClientIps
+          resourcePolicyId
+          container {
+            uid
+            mainGid
           }
-          keypair {
-            ...GeneratedKeypairListModalFragment
-          }
+          createdAt
         }
       }
     `);
 
-  // adminBulkCreateUsersWithKeypairV2 replaces the deprecated
-  // adminBulkCreateUsersV2, returning each created user's generated keypair
-  // and one-time secret key.
   const [commitBulkCreateUsers, isInFlightBulkCreateUsers] =
     useMutation<UserSettingModalBulkCreateMutation>(graphql`
       mutation UserSettingModalBulkCreateMutation(
-        $input: BulkCreateUserV2Input!
+        $input: PartialBulkCreateUserInput!
       ) {
-        adminBulkCreateUsersWithKeypairV2(input: $input) {
-          created {
-            keypair {
-              ...GeneratedKeypairListModalFragment
-            }
+        partialBulkCreateUser(input: $input) {
+          successes {
+            id
+            email
           }
           failed {
             index
-            username
-            email
             message
           }
         }
@@ -453,16 +363,51 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   });
 
   const isInFlight =
-    isInFlightUpdateUserV2 ||
+    isInFlightUpdateUser ||
     isInFlightCommitCreateUser ||
     isInFlightBulkCreateUsers;
+
+  // A v2 validation error names the broken input fields; the form shows them
+  // under the matching field. Anything else goes to a toast.
+  const showMutationError = (err: unknown) => {
+    const fieldErrors = getFormFieldErrors(err, {
+      mapPath: (path) => {
+        const field = inputFieldToFormField[String(path[path.length - 1])];
+        return field ? [field] : null;
+      },
+    });
+    if (fieldErrors.length > 0) {
+      formRef.current?.setFields(fieldErrors);
+      return;
+    }
+    message.error(getErrorMessage(err, t('dialog.ErrorOccurred')));
+    logger.error(err);
+  };
+
+  // Joins and leaves the projects the form changed.
+  const changeProjectMembership = async (
+    userId: string,
+    projectIds: string[] | undefined,
+  ) => {
+    if (!projectIds) return;
+    const added = _.difference(projectIds, projectMembershipIds);
+    const removed = _.difference(projectMembershipIds, projectIds);
+    await Promise.all([
+      ..._.map(added, (projectId) =>
+        commitJoinProject({ projectId, input: { userIds: [userId] } }),
+      ),
+      ..._.map(removed, (projectId) =>
+        commitLeaveProject({ projectId, input: { userIds: [userId] } }),
+      ),
+    ]);
+  };
 
   const handleFinish = (values: FormValues) => {
     // Enter in a text input submits too; the OK button's lock does not cover it.
     if (isInFlight) return;
     if (bulkCreate) {
       const bulkValues = values as unknown as BulkFormValues;
-      const users = _.range(1, bulkValues.user_count + 1).map((i) => ({
+      const items = _.range(1, bulkValues.user_count + 1).map((i) => ({
         email: formatBulkEmail(
           bulkValues.email_prefix,
           bulkValues.email_suffix,
@@ -475,20 +420,21 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           bulkValues.user_count,
         ),
         password: bulkValues.password as string,
-        domainName: currentDomainName,
+        domainId: currentDomainId,
         needPasswordChange: bulkValues.need_password_change || false,
-        status: statusToV2[bulkValues.status] || 'ACTIVE',
-        role: roleToV2[bulkValues.role] || 'USER',
+        isActive: bulkValues.status !== 'inactive',
+        role: _.toUpper(bulkValues.role || 'user') as UserRole,
         description: bulkValues.description || null,
-        groupIds: bulkValues.group_ids || null,
-        allowedClientIp: bulkValues.allowed_client_ip || null,
-        resourcePolicy: bulkValues.resource_policy || 'default',
-        sudoSessionEnabled: bulkValues.sudo_session_enabled || false,
+        projectIds: bulkValues.project_ids || null,
+        allowedClientIps: _.isEmpty(bulkValues.allowed_client_ip)
+          ? null
+          : bulkValues.allowed_client_ip,
+        resourcePolicyId: bulkValues.resource_policy_id || null,
       }));
 
       commitBulkCreateUsers({
         variables: {
-          input: { users },
+          input: { items },
         },
         onCompleted: (res, errors) => {
           if (errors?.[0]) {
@@ -497,36 +443,26 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             return;
           }
 
-          const createdList =
-            res.adminBulkCreateUsersWithKeypairV2?.created ?? [];
-          const succeededCount = createdList.length;
-          const failedList =
-            res.adminBulkCreateUsersWithKeypairV2?.failed ?? [];
+          const { successes, failed } = res.partialBulkCreateUser;
+          const succeededCount = successes.length;
           setCreatedCount(succeededCount);
           if (succeededCount > 0) {
             setHasCreatedAny(true);
           }
 
-          // Reveal the generated keypairs (secret keys are returned once).
-          const keypairs = _.map(createdList, (created) => created.keypair);
-          if (keypairs.length > 0) {
-            setCreatedKeypairs(keypairs);
-          }
-
-          if (failedList.length > 0) {
+          if (failed.length > 0) {
             // Immediate failure notice as a toast on top of the detail
             // modal (matches FR-3357's AssignRoleModal) — the modal
             // carries the per-user table, the message the at-a-glance cue.
             message.error(
               t('credential.BulkCreateUserPartialFailure', {
                 successCount: succeededCount,
-                failCount: failedList.length,
+                failCount: failed.length,
               }),
             );
             // The per-user reasons only reach the admin through the error
-            // modal — this form (or the keypair list of the users that were
-            // created) stays open behind it, so nothing closes here.
-            setFailedUsers(toFailedUserCreations(failedList));
+            // modal, which shows over this form, so nothing closes here.
+            setFailedUsers(toFailedUserCreations(failed, items));
             return;
           }
 
@@ -535,117 +471,97 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               count: succeededCount,
             }),
           );
-          if (keypairs.length === 0) {
-            onRequestClose(true);
-          }
+          onRequestClose(true);
         },
-        onError: (err) => {
-          message.error(t('dialog.ErrorOccurred'));
-          logger.error(err);
-        },
+        onError: showMutationError,
       });
       return;
     }
 
-    const formValues = values as FormValues;
-
     if (user) {
-      commitUpdateUserV2({
-        variables: {
-          userId: user.entityId,
-          input: {
-            username: formValues.username,
-            password: formValues.password || undefined,
-            fullName: formValues.full_name,
-            description: formValues.description,
-            status: formValues.status
-              ? statusToV2[formValues.status]
-              : undefined,
-            role: formValues.role ? roleToV2[formValues.role] : undefined,
-            groupIds: formValues.group_ids,
-            allowedClientIp: formValues.allowed_client_ip,
-            needPasswordChange: formValues.need_password_change || false,
-            resourcePolicy: formValues.resource_policy,
-            sudoSessionEnabled: formValues.sudo_session_enabled,
-            mainAccessKey: formValues.main_access_key,
-            containerUid: formValues.container_uid,
-            containerMainGid: formValues.container_main_gid,
-            containerGids: _.map(formValues.container_gids, (v) =>
-              _.toNumber(v),
-            ),
-          },
-          isNotSupportTotp: !isTOTPSupported,
-        },
-        onCompleted: (_res, errors) => {
-          if (errors?.[0]) {
-            message.error(errors[0].message || t('error.UnknownError'));
-            logger.error(errors);
-            return;
-          }
+      const initialValues = {
+        username: user.username,
+        fullName: user.fullName,
+        description: user.description,
+        isActive: user.isActive,
+        role: user.role,
+        allowedClientIps: user.allowedClientIps,
+        needPasswordChange: user.password?.changeRequired ?? false,
+        resourcePolicyId: user.resourcePolicyId,
+        containerUid: user.container.uid,
+        containerMainGid: user.container.mainGid,
+      };
+      const input = buildUpdateInput(initialValues, {
+        username: values.username,
+        // Left empty, the password stays as it is.
+        ...(values.password ? { password: values.password } : {}),
+        fullName: values.full_name,
+        description: values.description,
+        isActive: values.status === 'active',
+        role: values.role
+          ? (_.toUpper(values.role) as typeof initialValues.role)
+          : initialValues.role,
+        allowedClientIps: _.isEmpty(values.allowed_client_ip)
+          ? undefined
+          : values.allowed_client_ip,
+        needPasswordChange: values.need_password_change || false,
+        resourcePolicyId: values.resource_policy_id,
+        containerUid: values.container_uid,
+        containerMainGid: values.container_main_gid,
+      } as Parameters<typeof buildUpdateInput>[1]);
+
+      const updateUser = _.isEmpty(input)
+        ? Promise.resolve()
+        : new Promise<void>((resolve, reject) => {
+            commitUpdateUser({
+              variables: { id: user.entityId, input },
+              onCompleted: (_res, errors) => {
+                if (errors?.[0]) {
+                  reject(new Error(errors[0].message));
+                  return;
+                }
+                resolve();
+              },
+              onError: reject,
+            });
+          });
+      updateUser
+        .then(() => changeProjectMembership(user.entityId, values.project_ids))
+        .then(() => {
           message.success(t('environment.SuccessfullyModified'));
           onRequestClose(true);
-        },
-        onError: (err) => {
-          message.error(t('dialog.ErrorOccurred'));
-          logger.error(err);
-        },
-      });
+        })
+        .catch(showMutationError);
     } else {
       commitCreateUser({
         variables: {
           input: {
-            email: formValues.email,
-            username: formValues.username,
-            password: formValues.password as string,
-            domainName: currentDomainName,
-            needPasswordChange: formValues.need_password_change || false,
-            status: statusToV2[formValues.status] || 'ACTIVE',
-            role: roleToV2[formValues.role] || 'USER',
-            fullName: formValues.full_name || null,
-            description: formValues.description || null,
-            groupIds: formValues.group_ids || null,
-            allowedClientIp: formValues.allowed_client_ip || null,
-            totpActivated: formValues.totp_activated || false,
-            resourcePolicy: formValues.resource_policy || 'default',
-            sudoSessionEnabled: formValues.sudo_session_enabled || false,
-            containerUid: formValues.container_uid ?? null,
-            containerMainGid: formValues.container_main_gid ?? null,
-            containerGids: formValues.container_gids
-              ? _.map(formValues.container_gids, (v) => _.toNumber(v))
-              : null,
+            email: values.email,
+            username: values.username,
+            password: values.password as string,
+            domainId: currentDomainId,
+            needPasswordChange: values.need_password_change || false,
+            isActive: values.status !== 'inactive',
+            role: _.toUpper(values.role || 'user') as UserRole,
+            fullName: values.full_name || null,
+            description: values.description || null,
+            projectIds: values.project_ids || null,
+            allowedClientIps: _.isEmpty(values.allowed_client_ip)
+              ? null
+              : values.allowed_client_ip,
+            resourcePolicyId: values.resource_policy_id || null,
+            containerUid: values.container_uid ?? null,
+            containerMainGid: values.container_main_gid ?? null,
           },
-          isNotSupportTotp: !isTOTPSupported,
         },
-        onCompleted: (res, errors) => {
-          // adminCreateUserV2 reports failures via GraphQL errors
-          // (at most one).
-          const errorMessage = errors?.[0]?.message;
-
-          // Handle "user already exists" error separately to show a more
-          // user-friendly message.
-          if (errorMessage && errorMessage.includes('already exists')) {
-            message.error(t('credential.UserAccountCreatedError'));
-            logger.error(errorMessage);
-            return;
-          }
-
+        onCompleted: (_res, errors) => {
           if (errors?.[0]) {
-            message.error(errorMessage || t('error.UnknownError'));
-            logger.error(errors);
+            showMutationError(errors);
             return;
           }
-
-          if (res.adminCreateUserV2?.keypair) {
-            // Show the created keypair modal (secret key returned once).
-            setCreatedKeypairs([res.adminCreateUserV2.keypair]);
-          } else {
-            onRequestClose(true);
-          }
+          onRequestClose(true);
         },
-        onError: (err) => {
-          message.error(t('dialog.ErrorOccurred'));
-          logger.error(err);
-        },
+        onError: showMutationError,
       });
     }
   };
@@ -670,7 +586,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
       // that creates nothing cannot erase an earlier attempt's success. Stays
       // false on the single-create and edit paths, which keeps their behaviour
       // unchanged.
-      onCancel={() => onRequestClose(hasCreatedAny)}
+      onCancel={() => onRequestClose(hasCreatedAny || hasRemovedTotp)}
       loading={deferredOpen !== baiModalProps.open}
       {...baiModalProps}
     >
@@ -684,40 +600,27 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           initialValues={
             user
               ? {
-                  email: user.basicInfo.email,
-                  username: user.basicInfo.username ?? undefined,
-                  full_name: user.basicInfo.fullName ?? undefined,
-                  description: user.basicInfo.description ?? undefined,
-                  need_password_change: user.status.needPasswordChange ?? false,
-                  status: statusFromV2[user.status.status],
-                  role: user.organization.role
-                    ? roleFromV2[user.organization.role]
+                  email: user.email,
+                  username: user.username,
+                  full_name: user.fullName ?? undefined,
+                  description: user.description ?? undefined,
+                  need_password_change: user.password?.changeRequired ?? false,
+                  status: user.isActive ? 'active' : 'inactive',
+                  role: roleFromV2[user.role],
+                  resource_policy_id: user.resourcePolicyId,
+                  totp_activated: user.totp.activated,
+                  allowed_client_ip: user.allowedClientIps
+                    ? [...user.allowedClientIps]
                     : undefined,
-                  resource_policy: user.organization.resourcePolicy,
-                  main_access_key: user.organization.mainAccessKey ?? undefined,
-                  sudo_session_enabled: user.security.sudoSessionEnabled,
-                  totp_activated: user.security.totpActivated ?? undefined,
-                  allowed_client_ip: user.security.allowedClientIp
-                    ? [...user.security.allowedClientIp]
-                    : undefined,
-                  container_uid: user.container.containerUid ?? undefined,
-                  container_main_gid:
-                    user.container.containerMainGid ?? undefined,
-                  // Convert container_gids from number[] to string[]: the tags
-                  // input (TagsInput) works on strings; the submit
-                  // handler converts back with _.toNumber.
-                  container_gids: user.container.containerGids
-                    ? _.map(user.container.containerGids, (gid) => String(gid))
-                    : undefined,
-                  group_ids: projectMembershipIds,
+                  container_uid: user.container.uid ?? undefined,
+                  container_main_gid: user.container.mainGid ?? undefined,
+                  project_ids: projectMembershipIds,
                 }
               : ({
                   need_password_change: bulkCreate ? true : false,
                   user_count: 1,
                   status: 'active',
                   role: 'user',
-                  is_active: true,
-                  resource_policy: 'default',
                 } as Partial<FormValues>)
           }
           layout="vertical"
@@ -992,14 +895,6 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   value: 'inactive',
                   label: t('general.Inactive'),
                 },
-                {
-                  value: 'deleted',
-                  label: t('credential.InactiveIncludeKeypair'),
-                },
-                {
-                  value: 'before-verification',
-                  label: t('credential.BeforeVerification'),
-                },
               ]}
             />
           </BAIFormItem>
@@ -1021,86 +916,56 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                 />
               </BAIFormItem>
             )}
-          <BAIFormItem
-            name="sudo_session_enabled"
-            label={t('credential.EnableSudoSession')}
-            valuePropName="checked"
-          >
-            <BAICheckboxInput>{t('general.Allow')}</BAICheckboxInput>
-          </BAIFormItem>
-          {!!isTOTPSupported && !bulkCreate && (
+          {!!user && (
             <BAIFormItem
               name="totp_activated"
               label={t('webui.menu.TotpActivated')}
               valuePropName="checked"
               extra={
-                user?.basicInfo.email !== baiClient?.email && (
-                  <Text type="supporting">
-                    {t('credential.AdminCanOnlyRemoveTotp')}
-                  </Text>
-                )
+                <Text type="supporting">
+                  {t('credential.AdminCanOnlyRemoveTotp')}
+                </Text>
               }
             >
+              {/* An administrator can only turn the 2FA of a user off; the user
+                  turns it on in the own settings. */}
               <BAISwitch
                 aria-label={t('webui.menu.TotpActivated')}
-                isLoading={
-                  isLoadingManagerSupportingTOTP ||
-                  mutationToRemoveTotp.isPending
-                }
-                disabled={
-                  user?.basicInfo.email !== baiClient?.email &&
-                  !user?.security.totpActivated
-                }
+                isLoading={mutationToRemoveTotp.isPending}
+                disabled={!user.totp.activated || hasRemovedTotp}
                 onChange={(checked: boolean) => {
-                  if (checked) {
-                    toggleTOTPActivateModal();
-                  } else {
-                    if (user?.security.totpActivated) {
-                      formRef.current?.setFieldValue('totp_activated', true);
-                      modal.confirm({
-                        title: t('totp.TurnOffTotp'),
-                        icon: <CircleAlert size="1em" />,
-                        content: t('totp.ConfirmTotpRemovalBody'),
-                        okText: t('button.Yes'),
-                        okType: 'danger',
-                        cancelText: t('button.No'),
-                        onOk() {
-                          mutationToRemoveTotp.mutate(
-                            user?.basicInfo.email || '',
-                            {
-                              onSuccess: () => {
-                                message.success(
-                                  t('totp.RemoveTotpSetupCompleted'),
-                                );
-                                updateFetchKey();
-                                formRef.current?.setFieldValue(
-                                  'totp_activated',
-                                  false,
-                                );
-                              },
-                              onError: (err) => {
-                                logger.error(err);
-                              },
-                            },
-                          );
-                        },
-                        onCancel() {
+                  if (checked) return;
+                  formRef.current?.setFieldValue('totp_activated', true);
+                  modal.confirm({
+                    title: t('totp.TurnOffTotp'),
+                    icon: <CircleAlert size="1em" />,
+                    content: t('totp.ConfirmTotpRemovalBody'),
+                    okText: t('button.Yes'),
+                    okType: 'danger',
+                    cancelText: t('button.No'),
+                    onOk() {
+                      mutationToRemoveTotp.mutate(user.email, {
+                        onSuccess: () => {
+                          message.success(t('totp.RemoveTotpSetupCompleted'));
+                          setHasRemovedTotp(true);
                           formRef.current?.setFieldValue(
                             'totp_activated',
-                            true,
+                            false,
                           );
                         },
+                        onError: (err) => {
+                          logger.error(err);
+                        },
                       });
-                    }
-                  }
+                    },
+                  });
                 }}
               />
             </BAIFormItem>
           )}
           <BAIFormItem
-            name="resource_policy"
+            name="resource_policy_id"
             label={t('resourcePolicy.ResourcePolicy')}
-            rules={[{ required: !user }]}
           >
             <UserResourcePolicySelect />
           </BAIFormItem>
@@ -1112,19 +977,21 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             }
           >
             <BAIFormItem
-              name="group_ids"
+              name="project_ids"
               label={t('credential.Projects')}
               getValueFromEvent={(value) => value}
               getValueProps={(value) => ({
                 value: _.isArray(value) ? value : projectMembershipIds,
               })}
             >
-              <ProjectSelect
-                mode="multiple"
-                domain={user?.organization.domainName ?? currentDomainName}
-                disableDefaultFilter
-                lockedProjectTypes={!user ? ['MODEL_STORE'] : undefined}
-                personalProject={personalProject}
+              <BAIAdminProjectSelect
+                multiple
+                label={t('credential.Projects')}
+                isLabelHidden
+                filter={{
+                  domainId: { equals: user?.domainId ?? currentDomainId },
+                  type: { equals: 'GENERAL' },
+                }}
               />
             </BAIFormItem>
           </Suspense>
@@ -1201,132 +1068,12 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                   min={1}
                 />
               </BAIFormItem>
-              <BAIFormItem
-                name="container_gids"
-                label={t('credential.ContainerSupplementaryGIDs')}
-                tooltip={t('credential.ContainerSupplementaryGIDsTooltip')}
-                rules={[
-                  () => ({
-                    validator(_rule, values) {
-                      if (
-                        _.isEmpty(values) ||
-                        _.every(values, (v) => {
-                          const num = _.toNumber(v);
-                          return num > 0 && num <= SIGNED_32BIT_MAX_INT;
-                        })
-                      ) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(
-                          new Error(
-                            t(
-                              'credential.validation.PleaseEnterPositiveAndUnder2_31',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  }),
-                  () => ({
-                    validator(_rule, values) {
-                      if (
-                        _.isEmpty(values) ||
-                        _.every(values, (v) => {
-                          return _.isInteger(_.toNumber(v));
-                        })
-                      ) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject(
-                          new Error(
-                            t('credential.validation.PleaseEnterValidNumber'),
-                          ),
-                        );
-                      }
-                    },
-                  }),
-                  () => ({
-                    validator(_rule, values) {
-                      if (
-                        _.isEmpty(values) ||
-                        _.uniq(values).length === values.length
-                      ) {
-                        return Promise.resolve();
-                      }
-                      return Promise.reject(
-                        new Error(
-                          t('credential.validation.PleaseEnterUniqueNumbers'),
-                        ),
-                      );
-                    },
-                  }),
-                ]}
-              >
-                <BAITagsInput
-                  tokenSeparators={[',', ' ']}
-                  aria-label={t('credential.ContainerSupplementaryGIDs')}
-                  placeholder={t(
-                    'credential.ContainerSupplementaryGIDsPlaceholder',
-                  )}
-                />
-              </BAIFormItem>
             </>
           )}
-          {!!user && (
-            <Suspense
-              fallback={
-                <BAIFormItem label={t('credential.MainAccessKey')}>
-                  <BAISelect loading disabled style={{ width: '100%' }} />
-                </BAIFormItem>
-              }
-            >
-              <BAIFormItem
-                name="main_access_key"
-                label={t('credential.MainAccessKey')}
-              >
-                <AccessKeySelect userId={user.entityId} fetchKey={fetchKey} />
-              </BAIFormItem>
-            </Suspense>
-          )}
         </Form>
-        {!!isTOTPSupported && !bulkCreate && (
-          <TOTPActivateModal
-            userFrgmt={user}
-            open={isOpenTOTPActivateModal}
-            onRequestClose={(success) => {
-              if (success) {
-                updateFetchKey();
-              } else {
-                formRef.current?.setFieldValue('totp_activated', false);
-              }
-              toggleTOTPActivateModal();
-            }}
-          />
-        )}
-        <BAIUnmountAfterClose>
-          <GeneratedKeypairListModal
-            open={!!createdKeypairs}
-            keypairFragment={filterOutNullAndUndefined(createdKeypairs)}
-            onRequestClose={() => {
-              const hadFailures = !_.isEmpty(failedUsers);
-              setCreatedKeypairs(null);
-              if (!hadFailures) {
-                // Full success — nothing left to review, finish the whole flow.
-                onRequestClose(true);
-              }
-              // Partial failure: leave failedUsers as-is. BulkCreateUserErrorModal
-              // below is the next step — its `open` gate flips true now that
-              // createdKeypairs is cleared, showing the failures over the
-              // still-open form (FR-3419).
-            }}
-          />
-        </BAIUnmountAfterClose>
-        {/* The failure report — shown immediately when every user failed (no
-            keypairs to show first), or as the step after the admin dismisses
-            the keypair modal above when some users succeeded. Never shown
-            together with the keypair modal (FR-3419). */}
+        {/* The failure report of a bulk create, over the still-open form. */}
         <BulkCreateUserErrorModal
-          open={!createdKeypairs && !_.isEmpty(failedUsers)}
+          open={!_.isEmpty(failedUsers)}
           failedUsers={failedUsers}
           createdCount={createdCount}
           onRequestClose={() => setFailedUsers([])}

@@ -14,7 +14,6 @@ import {
 } from '../../../helper/webmcpPageTools';
 import {
   filterOutNullAndUndefined,
-  toLocalId,
   useBAIWebMCPActive,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
@@ -31,11 +30,9 @@ export const USER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'domain_name', fields: ['domainName'] },
   { key: 'system_role', fields: ['role'] },
   { key: 'resource_policy', fields: ['resourcePolicy'] },
-  { key: 'main_access_key', fields: ['mainAccessKey'] },
   { key: 'status', fields: ['status'] },
-  { key: 'status_info', fields: ['statusInfo'] },
   { key: 'created_at', fields: ['createdAt'] },
-  { key: 'modified_at', fields: ['modifiedAt'] },
+  { key: 'modified_at', fields: ['updatedAt'] },
 ];
 
 export interface WebMCPAdminUserToolsProps {
@@ -48,7 +45,7 @@ export interface WebMCPAdminUserToolsProps {
   pending?: boolean;
   /** The Users tab's URL params (`tab`, `status`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
-  /** Relay id of the user whose detail or edit modal is open. */
+  /** UUID of the user whose detail or edit modal is open. */
   openedUserId?: string | null;
 }
 
@@ -67,26 +64,21 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
 
   const users = useFragment(
     graphql`
-      fragment WebMCPAdminUserToolsFragment on UserV2 @relay(plural: true) {
-        id
-        basicInfo {
-          email
-          fullName
-          username
+      fragment WebMCPAdminUserToolsFragment on User @relay(plural: true) {
+        entityId
+        email
+        username
+        fullName
+        role
+        isActive
+        state
+        createdAt
+        updatedAt
+        domain {
+          name
         }
-        organization {
-          domainName
-          role
-          resourcePolicy
-          mainAccessKey
-        }
-        status {
-          status
-          statusInfo
-        }
-        timestamps {
-          createdAt
-          modifiedAt
+        resourcePolicy {
+          name
         }
       }
     `,
@@ -96,18 +88,21 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
   const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(users),
     (user) => ({
-      id: toLocalId(user.id) ?? user.id,
-      email: user.basicInfo?.email ?? null,
-      username: user.basicInfo?.username ?? null,
-      fullName: user.basicInfo?.fullName ?? null,
-      domainName: user.organization?.domainName ?? null,
-      role: user.organization?.role ?? null,
-      resourcePolicy: user.organization?.resourcePolicy ?? null,
-      mainAccessKey: user.organization?.mainAccessKey ?? null,
-      status: user.status?.status ?? null,
-      statusInfo: user.status?.statusInfo ?? null,
-      createdAt: user.timestamps?.createdAt ?? null,
-      modifiedAt: user.timestamps?.modifiedAt ?? null,
+      id: user.entityId,
+      email: user.email,
+      username: user.username,
+      fullName: user.fullName ?? null,
+      domainName: user.domain?.name ?? null,
+      role: user.role,
+      resourcePolicy: user.resourcePolicy?.name ?? null,
+      status:
+        user.state === 'READY'
+          ? user.isActive
+            ? 'ACTIVE'
+            : 'INACTIVE'
+          : user.state,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
     }),
   );
   const list = visibleRowsResult({
@@ -119,15 +114,11 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
     total,
     pending,
   });
-  const openedId = openedUserId
-    ? (toLocalId(openedUserId) ?? openedUserId)
-    : null;
-
   usePageReadTools({
     noun: 'user',
     plural: 'users',
     rowFields:
-      'Row fields: id (user UUID), email, username, fullName, domainName, role, resourcePolicy, mainAccessKey, status, statusInfo, createdAt, modifiedAt.',
+      'Row fields: id (user UUID), email, username, fullName, domainName, role, resourcePolicy, status, createdAt, updatedAt.',
     currentMeaning:
       'the user whose detail or edit modal is open; users have no deep link, so path is null',
     readRows: () => list,
@@ -137,7 +128,7 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
         { ...viewParams, current: page, pageSize },
         pending,
       ),
-    readCurrent: () => openedItem(list.rows, openedId, null),
+    readCurrent: () => openedItem(list.rows, openedUserId, null),
   });
 
   return null;

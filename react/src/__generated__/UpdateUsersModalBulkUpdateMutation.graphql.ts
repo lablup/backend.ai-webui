@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1033282e4b160d2fc8d52bccb182d69c>>
+ * @generated SignedSource<<611333deaab4b7ff2f098c31d5d50b7c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,93 +9,54 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
-export type BulkUpdateUserV2Input = {
-  users: ReadonlyArray<BulkUpdateUserV2ItemInput>;
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type PartialBulkUpdateUserInput = {
+  items: ReadonlyArray<PartialBulkUpdateUserItemInput>;
 };
-export type BulkUpdateUserV2ItemInput = {
-  input: UpdateUserV2Input;
-  userId: string;
+export type PartialBulkUpdateUserItemInput = {
+  id: string;
+  input: UpdateUserInput;
 };
-export type UpdateUserV2Input = {
-  allowedClientIp?: ReadonlyArray<string> | null | undefined;
-  containerGids?: ReadonlyArray<number> | null | undefined;
+export type UpdateUserInput = {
+  allowedClientIps?: ReadonlyArray<string> | null | undefined;
   containerMainGid?: number | null | undefined;
   containerUid?: number | null | undefined;
   description?: string | null | undefined;
-  domainName?: string | null | undefined;
+  domainId?: string | null | undefined;
+  email?: string | null | undefined;
+  emailVerified?: boolean | null | undefined;
   fullName?: string | null | undefined;
-  groupIds?: ReadonlyArray<string> | null | undefined;
-  mainAccessKey?: string | null | undefined;
+  integrationName?: string | null | undefined;
+  isActive?: boolean | null | undefined;
   needPasswordChange?: boolean | null | undefined;
-  oldPassword?: string | null | undefined;
   password?: string | null | undefined;
-  resourcePolicy?: string | null | undefined;
-  role?: UserRoleV2 | null | undefined;
-  status?: UserStatusV2 | null | undefined;
-  sudoSessionEnabled?: boolean | null | undefined;
+  resourcePolicyId?: string | null | undefined;
+  role?: UserRole | null | undefined;
+  sessionProfileId?: string | null | undefined;
+  storagePolicyId?: string | null | undefined;
+  storageProfileId?: string | null | undefined;
   username?: string | null | undefined;
 };
 export type UpdateUsersModalBulkUpdateMutation$variables = {
-  input: BulkUpdateUserV2Input;
-  isNotSupportTotp: boolean;
+  input: PartialBulkUpdateUserInput;
 };
 export type UpdateUsersModalBulkUpdateMutation$data = {
-  readonly adminBulkUpdateUsersV2: {
+  readonly partialBulkUpdateUser: {
     readonly failed: ReadonlyArray<{
+      readonly id: string;
       readonly message: string;
-      readonly userId: string;
     }>;
-    readonly updatedUsers: ReadonlyArray<{
-      readonly basicInfo: {
-        readonly description: string | null | undefined;
-        readonly email: string;
-        readonly fullName: string | null | undefined;
-        readonly integrationName: string | null | undefined;
-        readonly username: string | null | undefined;
-      };
+    readonly successes: ReadonlyArray<{
       readonly container: {
-        readonly containerGids: ReadonlyArray<number> | null | undefined;
-        readonly containerMainGid: number | null | undefined;
-        readonly containerUid: number | null | undefined;
+        readonly mainGid: number | null | undefined;
+        readonly uid: number | null | undefined;
       };
       readonly id: string;
-      readonly organization: {
-        readonly domainName: string | null | undefined;
-        readonly mainAccessKey: string | null | undefined;
-        readonly resourcePolicy: string;
-        readonly role: UserRoleV2 | null | undefined;
-      };
-      readonly projects: {
-        readonly edges: ReadonlyArray<{
-          readonly node: {
-            readonly basicInfo: {
-              readonly name: string;
-              readonly type: ProjectTypeV2;
-            };
-            readonly id: string;
-          };
-        }>;
-      } | null | undefined;
-      readonly security: {
-        readonly allowedClientIp: ReadonlyArray<string> | null | undefined;
-        readonly sudoSessionEnabled: boolean;
-        readonly totpActivated: boolean | null | undefined;
-        readonly totpActivatedAt: string | null | undefined;
-      };
-      readonly status: {
-        readonly needPasswordChange: boolean | null | undefined;
-        readonly status: UserStatusV2;
-        readonly statusInfo: string | null | undefined;
-      };
-      readonly timestamps: {
-        readonly createdAt: string | null | undefined;
-        readonly modifiedAt: string | null | undefined;
-      };
+      readonly isActive: boolean;
+      readonly resourcePolicyId: string;
+      readonly updatedAt: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type UpdateUsersModalBulkUpdateMutation = {
   response: UpdateUsersModalBulkUpdateMutation$data;
@@ -108,11 +69,6 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "input"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "isNotSupportTotp"
   }
 ],
 v1 = {
@@ -132,180 +88,38 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkUpdateUsersV2Payload",
+    "concreteType": "PartialBulkUserPayload",
     "kind": "LinkedField",
-    "name": "adminBulkUpdateUsersV2",
+    "name": "partialBulkUpdateUser",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "updatedUsers",
+        "name": "successes",
         "plural": true,
         "selections": [
           (v1/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2BasicInfo",
-            "kind": "LinkedField",
-            "name": "basicInfo",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "email",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "fullName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "username",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "description",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "integrationName",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "isActive",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2OrganizationInfo",
-            "kind": "LinkedField",
-            "name": "organization",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "domainName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "role",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "resourcePolicy",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "mainAccessKey",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "resourcePolicyId",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2SecurityInfo",
-            "kind": "LinkedField",
-            "name": "security",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "totpActivated",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "totpActivatedAt",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "sudoSessionEnabled",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "allowedClientIp",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UserV2StatusInfo",
-            "kind": "LinkedField",
-            "name": "status",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "status",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "statusInfo",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "needPasswordChange",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UserV2ContainerSettings",
+            "concreteType": "UserContainer",
             "kind": "LinkedField",
             "name": "container",
             "plural": false,
@@ -314,21 +128,14 @@ v2 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "containerUid",
+                "name": "uid",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "containerMainGid",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "containerGids",
+                "name": "mainGid",
                 "storageKey": null
               }
             ],
@@ -337,92 +144,9 @@ v2 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityTimestamps",
-            "kind": "LinkedField",
-            "name": "timestamps",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "createdAt",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "modifiedAt",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "updatedAt",
             "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": [
-              {
-                "kind": "Literal",
-                "name": "limit",
-                "value": 1000
-              }
-            ],
-            "concreteType": "ProjectV2Connection",
-            "kind": "LinkedField",
-            "name": "projects",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ProjectV2Edge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ProjectV2",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v1/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ProjectBasicInfo",
-                        "kind": "LinkedField",
-                        "name": "basicInfo",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "name",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "type",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": "projects(limit:1000)"
           }
         ],
         "storageKey": null
@@ -430,18 +154,12 @@ v2 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkUpdateUserV2Error",
+        "concreteType": "PartialBulkFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "userId",
-            "storageKey": null
-          },
+          (v1/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -474,16 +192,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "fe20f51246df032d922c376f948fea06",
+    "cacheID": "c7b1e774b41f878726ddfb9f47d0ebde",
     "id": null,
     "metadata": {},
     "name": "UpdateUsersModalBulkUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation UpdateUsersModalBulkUpdateMutation(\n  $input: BulkUpdateUserV2Input!\n  $isNotSupportTotp: Boolean!\n) {\n  adminBulkUpdateUsersV2(input: $input) {\n    updatedUsers {\n      id\n      basicInfo {\n        email\n        fullName\n        username\n        description\n        integrationName\n      }\n      organization {\n        domainName\n        role\n        resourcePolicy\n        mainAccessKey\n      }\n      security {\n        totpActivated @skipOnClient(if: $isNotSupportTotp)\n        totpActivatedAt @skipOnClient(if: $isNotSupportTotp)\n        sudoSessionEnabled\n        allowedClientIp\n      }\n      status {\n        status\n        statusInfo\n        needPasswordChange\n      }\n      container {\n        containerUid\n        containerMainGid\n        containerGids\n      }\n      timestamps {\n        createdAt\n        modifiedAt\n      }\n      projects(limit: 1000) {\n        edges {\n          node {\n            id\n            basicInfo {\n              name\n              type\n            }\n          }\n        }\n      }\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation UpdateUsersModalBulkUpdateMutation(\n  $input: PartialBulkUpdateUserInput!\n) {\n  partialBulkUpdateUser(input: $input) {\n    successes {\n      id\n      isActive\n      resourcePolicyId\n      container {\n        uid\n        mainGid\n      }\n      updatedAt\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9ee118073ee75d76ad27429fed60786e";
+(node as any).hash = "c686f440963ba82df7679f59a4279fab";
 
 export default node;

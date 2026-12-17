@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1ec8921aae89c27fbaf63b7cd3f5f8f0>>
+ * @generated SignedSource<<cbd18a16814b1adf394e16fa599ef764>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,13 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPAdminUserToolsTestQuery$variables = Record<PropertyKey, never>;
 export type WebMCPAdminUserToolsTestQuery$data = {
-  readonly adminUsersV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"WebMCPAdminUserToolsFragment">;
-      };
+  readonly adminUsers: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"WebMCPAdminUserToolsFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type WebMCPAdminUserToolsTestQuery = {
   response: WebMCPAdminUserToolsTestQuery$data;
@@ -34,22 +32,39 @@ var v0 = [
   }
 ],
 v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "name",
+    "storageKey": null
+  },
+  (v1/*: any*/)
+],
+v3 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "DateTime"
+},
+v4 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "ID"
+},
+v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
-},
-v2 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "String"
-},
-v3 = {
-  "enumValues": null,
-  "nullable": true,
-  "plural": false,
-  "type": "DateTime"
 };
 return {
   "fragment": {
@@ -61,40 +76,29 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "UserV2Connection",
+        "concreteType": "UserPage",
         "kind": "LinkedField",
-        "name": "adminUsersV2",
+        "name": "adminUsers",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2Edge",
+            "concreteType": "User",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "UserV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "WebMCPAdminUserToolsFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "WebMCPAdminUserToolsFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminUsersV2(limit:10)"
+        "storageKey": "adminUsers(limit:10)"
       }
     ],
     "type": "Query",
@@ -109,259 +113,197 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "UserV2Connection",
+        "concreteType": "UserPage",
         "kind": "LinkedField",
-        "name": "adminUsersV2",
+        "name": "adminUsers",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2Edge",
+            "concreteType": "User",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2BasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "email",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fullName",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "username",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2OrganizationInfo",
-                    "kind": "LinkedField",
-                    "name": "organization",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "domainName",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "role",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "resourcePolicy",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "mainAccessKey",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2StatusInfo",
-                    "kind": "LinkedField",
-                    "name": "status",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "status",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "statusInfo",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "EntityTimestamps",
-                    "kind": "LinkedField",
-                    "name": "timestamps",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "createdAt",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "modifiedAt",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "entityId",
                 "storageKey": null
-              }
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "email",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "username",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "fullName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "role",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "isActive",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Domain",
+                "kind": "LinkedField",
+                "name": "domain",
+                "plural": false,
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourcePolicy",
+                "kind": "LinkedField",
+                "name": "resourcePolicy",
+                "plural": false,
+                "selections": (v2/*: any*/),
+                "storageKey": null
+              },
+              (v1/*: any*/)
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminUsersV2(limit:10)"
+        "storageKey": "adminUsers(limit:10)"
       }
     ]
   },
   "params": {
-    "cacheID": "a6688215dcb32136ea578ad22b411666",
+    "cacheID": "ee6474cce57909c90aa879b30f214243",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
-        "adminUsersV2": {
+        "adminUsers": {
           "enumValues": null,
-          "nullable": true,
+          "nullable": false,
           "plural": false,
-          "type": "UserV2Connection"
+          "type": "UserPage"
         },
-        "adminUsersV2.edges": {
+        "adminUsers.items": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
-          "type": "UserV2Edge"
+          "type": "User"
         },
-        "adminUsersV2.edges.node": {
+        "adminUsers.items.createdAt": (v3/*: any*/),
+        "adminUsers.items.domain": {
           "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UserV2"
-        },
-        "adminUsersV2.edges.node.basicInfo": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UserV2BasicInfo"
-        },
-        "adminUsersV2.edges.node.basicInfo.email": (v1/*: any*/),
-        "adminUsersV2.edges.node.basicInfo.fullName": (v2/*: any*/),
-        "adminUsersV2.edges.node.basicInfo.username": (v2/*: any*/),
-        "adminUsersV2.edges.node.id": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ID"
-        },
-        "adminUsersV2.edges.node.organization": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "UserV2OrganizationInfo"
-        },
-        "adminUsersV2.edges.node.organization.domainName": (v2/*: any*/),
-        "adminUsersV2.edges.node.organization.mainAccessKey": (v2/*: any*/),
-        "adminUsersV2.edges.node.organization.resourcePolicy": (v1/*: any*/),
-        "adminUsersV2.edges.node.organization.role": {
-          "enumValues": [
-            "USER",
-            "ADMIN",
-            "SUPERADMIN",
-            "MONITOR"
-          ],
           "nullable": true,
           "plural": false,
-          "type": "UserRoleV2"
+          "type": "Domain"
         },
-        "adminUsersV2.edges.node.status": {
+        "adminUsers.items.domain.id": (v4/*: any*/),
+        "adminUsers.items.domain.name": (v5/*: any*/),
+        "adminUsers.items.email": (v5/*: any*/),
+        "adminUsers.items.entityId": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
-          "type": "UserV2StatusInfo"
+          "type": "UUID"
         },
-        "adminUsersV2.edges.node.status.status": {
+        "adminUsers.items.fullName": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "String"
+        },
+        "adminUsers.items.id": (v4/*: any*/),
+        "adminUsers.items.isActive": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "Boolean"
+        },
+        "adminUsers.items.resourcePolicy": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "ResourcePolicy"
+        },
+        "adminUsers.items.resourcePolicy.id": (v4/*: any*/),
+        "adminUsers.items.resourcePolicy.name": (v5/*: any*/),
+        "adminUsers.items.role": {
           "enumValues": [
-            "ACTIVE",
-            "INACTIVE",
-            "DELETED",
-            "BEFORE_VERIFICATION"
+            "SUPERADMIN",
+            "ADMIN",
+            "USER",
+            "MONITOR"
           ],
           "nullable": false,
           "plural": false,
-          "type": "UserStatusV2"
+          "type": "UserRole"
         },
-        "adminUsersV2.edges.node.status.statusInfo": (v2/*: any*/),
-        "adminUsersV2.edges.node.timestamps": {
-          "enumValues": null,
+        "adminUsers.items.state": {
+          "enumValues": [
+            "READY",
+            "DELETED",
+            "PURGING"
+          ],
           "nullable": false,
           "plural": false,
-          "type": "EntityTimestamps"
+          "type": "UserState"
         },
-        "adminUsersV2.edges.node.timestamps.createdAt": (v3/*: any*/),
-        "adminUsersV2.edges.node.timestamps.modifiedAt": (v3/*: any*/)
+        "adminUsers.items.updatedAt": (v3/*: any*/),
+        "adminUsers.items.username": (v5/*: any*/)
       }
     },
     "name": "WebMCPAdminUserToolsTestQuery",
     "operationKind": "query",
-    "text": "query WebMCPAdminUserToolsTestQuery {\n  adminUsersV2(limit: 10) {\n    edges {\n      node {\n        ...WebMCPAdminUserToolsFragment\n        id\n      }\n    }\n  }\n}\n\nfragment WebMCPAdminUserToolsFragment on UserV2 {\n  id\n  basicInfo {\n    email\n    fullName\n    username\n  }\n  organization {\n    domainName\n    role\n    resourcePolicy\n    mainAccessKey\n  }\n  status {\n    status\n    statusInfo\n  }\n  timestamps {\n    createdAt\n    modifiedAt\n  }\n}\n"
+    "text": "query WebMCPAdminUserToolsTestQuery {\n  adminUsers(limit: 10) {\n    items {\n      ...WebMCPAdminUserToolsFragment\n      id\n    }\n  }\n}\n\nfragment WebMCPAdminUserToolsFragment on User {\n  entityId\n  email\n  username\n  fullName\n  role\n  isActive\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2eacba90ed57c7d05d162982d779701d";
+(node as any).hash = "e7fa942674d2c14855cc736e7a0aa888";
 
 export default node;

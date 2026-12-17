@@ -12,11 +12,7 @@ import {
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-/**
- * One user `adminBulkCreateUsersWithKeypairV2` refused to create, shaped for a
- * table. `key` comes from the failure's `index` — its original position in the
- * submitted list, which is unique per response.
- */
+/** One user the server refused to create, shaped for a table. */
 export interface FailedUserCreation {
   key: string;
   email: string;
@@ -24,21 +20,24 @@ export interface FailedUserCreation {
   message: string;
 }
 
-/** The `failed` list as returned by either bulk-create mutation. */
+/** The `failed` list of `partialBulkCreateUser`. */
 type BulkCreateFailures = ReadonlyArray<{
   readonly index: number;
-  readonly email: string;
-  readonly username: string;
   readonly message: string;
 }>;
 
+/**
+ * A failed item names only its position in the request, so the email and the
+ * username come from the item that was sent.
+ */
 export const toFailedUserCreations = (
   failed: BulkCreateFailures,
+  items: ReadonlyArray<{ readonly email: string; readonly username: string }>,
 ): FailedUserCreation[] =>
   failed.map((failure) => ({
     key: String(failure.index),
-    email: failure.email,
-    username: failure.username,
+    email: items[failure.index]?.email ?? '',
+    username: items[failure.index]?.username ?? '',
     message: failure.message,
   }));
 
@@ -82,11 +81,7 @@ interface BulkCreateUserErrorModalProps extends Omit<
 /**
  * Lists the users a bulk create failed on, in its own modal — the single
  * failure report for both bulk-create entry points (FR-3419). Shown over the
- * still-open create form: immediately when every user failed (no keypairs to
- * show first), or as the next step after the admin dismisses the
- * generated-keypair modal when some users succeeded. Never shown alongside
- * the keypair modal — the two are sequential, single-purpose screens, not
- * merged into one.
+ * still-open create form.
  */
 export const BulkCreateUserErrorModal: React.FC<
   BulkCreateUserErrorModalProps

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b648267855e82819b02f6a602dfe37fd>>
+ * @generated SignedSource<<42fd917055ec89f0462c702bcfb9f45e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UpdateUsersModalFragment$data = ReadonlyArray<{
-  readonly basicInfo: {
-    readonly email: string;
-  };
+  readonly email: string;
   readonly entityId: string;
   readonly id: string;
   readonly " $fragmentType": "UpdateUsersModalFragment";
@@ -48,26 +46,15 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
-      "kind": "LinkedField",
-      "name": "basicInfo",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "email",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "email",
       "storageKey": null
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
 
-(node as any).hash = "a16df54c642f5c4ec476e5952876e995";
+(node as any).hash = "5726b4f2d9bcea083987b9c648d6ddb8";
 
 export default node;
