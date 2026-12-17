@@ -22,7 +22,9 @@
  *   - sticky retries fold both `otp` and `force: true` into the same
  *     body when the user satisfies both challenges in sequence.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
+  fillLoginEndpoint,
   loginAsUser,
   modifyConfigToml,
   webServerEndpoint,
@@ -30,18 +32,15 @@ import {
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
-/**
- * Mock answer for the boundary's `probeServer()` ping (and the version read).
- * Needed so the ping step passes and the sequence actually reaches
- * `token_login` where the test-specific response is fulfilled.
- */
-const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
-  version: 'v6.20220615',
-  'backend.ai': '25.0.0',
-};
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
 
-/** Not-logged-in envelope for the fast-path session probe. */
+/** Mock answer for the manager version read (`GET /func/`) after sign-in. */
+const MOCK_SERVER_VERSION = {
+  manager: SUPPORTED_MANAGER_VERSION,
+  version: 'v6.20220615',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
+};
 
 const TOTP_REQUIRED_RESPONSE = {
   authenticated: false,
@@ -110,8 +109,8 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the ping + existing-session probes once so the boundary reaches
- * `token_login`. Individual tests register `**\/server/token-login` on
+ * Install the version read and a refused session probe once so the boundary
+ * reaches `token_login`. Individual tests register `**\/server/token-login` on
  * top of this to drive the flow they care about.
  *
  * Also installs a `config.toml` mock so that `useResolvedApiEndpoint`
@@ -120,8 +119,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  // `/func/health` is the reachability probe; `/func/` answers the version.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
       return;
@@ -154,8 +152,10 @@ test.describe(
       await page.goto(webuiEndpoint);
       // Regression guard: the route-level STokenGuard passes through when
       // no sToken is present, so the ordinary LoginView panel still mounts.
+      await fillLoginEndpoint(page, webServerEndpoint);
       await expect(page.getByLabel('Email or Username')).toBeVisible();
-      await expect(page.getByLabel('Password')).toBeVisible();
+      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0);
     });
 
     test('invalid sToken on `/` surfaces the boundary error card with a Retry button', async ({
@@ -429,7 +429,7 @@ test.describe(
       await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
 
       // The boundary needs a resolved endpoint; point it at the real
-      // webserver so the unmocked ping and config requests resolve.
+      // webserver so the unmocked config requests resolve.
       await modifyConfigToml(page, request, {
         general: { apiEndpoint: webServerEndpoint },
       });

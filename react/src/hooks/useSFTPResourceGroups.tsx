@@ -4,7 +4,11 @@
  */
 import { useBaiSignedRequestWithPromise } from '../helper';
 import { useTanQuery } from './reactQueryAlias';
-import { queryOptions, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 
 type BaiSignedRequest = ReturnType<typeof useBaiSignedRequestWithPromise>;
@@ -176,11 +180,19 @@ export const useSFTPResourceGroups = () => {
 };
 
 /**
- * Non-suspending read of the `proxy -> resource group names` map. Used both by
- * the resource-group list column and by the setting modals, which gate it on a
- * deferred `open` and surface the fetch through their own loading skeletons
- * rather than a Suspense boundary. Pass `enabled: false` for non-superadmins,
- * who cannot read the raw etcd config.
+ * The resource-group list's read of the map, handed down to the detail drawer
+ * and the setting modals so they never fetch it themselves.
+ */
+export type SFTPProxyMapState = Pick<
+  UseQueryResult<Record<string, string[]>>,
+  'data' | 'error' | 'isError' | 'isFetching' | 'refetch'
+>;
+
+/**
+ * Non-suspending read of the `proxy -> resource group names` map. A failure
+ * stays in `error` instead of throwing, so only the SFTP parts of the page
+ * show it. Pass `enabled: false` for non-superadmins, who cannot read the raw
+ * etcd config.
  */
 export const useSFTPProxyResourceGroupsQuery = (options?: {
   enabled?: boolean;

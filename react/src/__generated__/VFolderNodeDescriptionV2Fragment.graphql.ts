@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2bbd7b83d52ff53efda2c5df0a3e6c4a>>
+ * @generated SignedSource<<5d9842f078b3360895205f25de47c64f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderOperationStatus = "CLONING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -340,6 +340,6 @@ return {
 };
 })();
 
-(node as any).hash = "e0332eee328f1527e3bdc4dfd7a6dc68";
+(node as any).hash = "c80090e32ae885dad5ee8e9b255dd962";
 
 export default node;

@@ -361,6 +361,12 @@ export function useMultiStepNotification(
   const eagerResultsRef = useRef<Map<number, Promise<unknown>>>(new Map());
   const isMountedRef = useRef(true);
 
+  // The stack renders the item lazily; fetch it before the first notice, so
+  // that notice does not paint empty.
+  useEffect(() => {
+    import('../components/BAIMultiStepNotificationItem').catch(() => {});
+  }, []);
+
   // Unmount cleanup: abort running sequence and clean up SSE connections
   useEffect(() => {
     const sseCleanupMap = sseCleanupMapRef.current;

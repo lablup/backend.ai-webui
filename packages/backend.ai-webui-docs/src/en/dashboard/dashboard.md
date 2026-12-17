@@ -4,10 +4,8 @@ navTitle: Dashboard
 
 # Dashboard
 
-The **Dashboard** is the page you land on after signing in. It is made up of
-cards, and the cards at the top are shortcuts to the tasks you usually start
-with. Each one names a task, describes it in a sentence, and has a button that
-starts it:
+On the dashboard, you can see key metrics at a glance and start frequently
+performed tasks right away.
 
 - **Start Interactive Session**:
     Click **Start Session** to open the session launcher, where you pick an
@@ -16,6 +14,10 @@ starts it:
 - **Start Batch Session**:
     Click **Start Session** to open the session launcher with the session type
     set to batch, for a command that runs to completion on its own.
+
+- **Start Session from Recent History**:
+    Click **View History** to pick one of the sessions you created recently and
+    open the session launcher at its final step with that session's settings.
 
 - **Create New Storage Folder**:
     Click **Create Folder** to create a storage folder for the files and data
@@ -31,15 +33,16 @@ starts it:
     repository, or a Hugging Face model from its URL. See
     [Start from URL](#start-from-url).
 
-![](../images/dashboard.png)
+![](../images/dashboard.webp)
 
-The cards below them summarize your sessions, resource usage and recent
-activity in the current project:
+The other cards summarize your sessions, resource usage and recent activity in
+the current project:
 
 - **My Sessions**:
     Shows your sessions in the current project by status,
     and the active ones by session type such as *Interactive*, *Batch*,
-    *Inference*, and *Upload*.
+    *Inference*, and *Upload*. Click a status or a session type to list the
+    matching sessions.
 
 - **My Recent Sessions**:
     Lists the sessions you created most recently, newest first.
@@ -67,6 +70,10 @@ activity in the current project:
 - **My Deployments**:
     Lists your model deployments with the health of their replicas.
 
+- **Sessions Created**:
+    Shows how many of your sessions were created in each interval of the period
+    the card is set to.
+
 - **My Activity**:
     Lists your own audit log entries for the period the card is set to.
 
@@ -90,7 +97,7 @@ Click **Edit** to open the edit sidebar, and **Close** to hide it again. The
 sidebar lists every card the page offers, grouped by topic: select a card to
 put it on the board, and clear it to take it off.
 
-![](../images/dashboard_edit_mode.png)
+![](../images/dashboard_edit_mode.webp)
 
 Your arrangement is saved to your account on the server, so it follows you to
 every browser you sign in from. To discard it and restore the default cards
@@ -121,7 +128,7 @@ contains the following fields. **Panel type** and **Data source** are
 required — the dialog will not submit until both are chosen.
 
 - **Data source**: The data source the panel lists. Choose **Sessions**,
-  **Deployments**, or **Data & Storage**.
+  **Deployments**, **Data & Storage**, or **Audit Log**.
 - **Panel type**: How the panel displays the data source. Choose **Table**,
   **Count**, or **Chart**. For the **Sessions** data source, **Grid** is also
   offered.
@@ -133,7 +140,7 @@ A live preview below the fields shows the rows matching the current condition.
 Sorting a column in the preview sets the panel's sort order. Click **Add** to
 place the panel on the board.
 
-![](../images/dashboard_panel_modal.png)
+![](../images/dashboard_panel_modal.webp)
 
 **Deployments** panels list the project's model deployments, using the same
 table as the Deployments page: name, status, replica summary, model, and
@@ -172,9 +179,24 @@ the trash (**Delete**) icon and confirm in the popup.
 :::note
 **Sessions** and **Deployments** panels list data for the current project and
 are available to every project member. **Data & Storage** panels are
-available to superadmins only. A panel whose data source your role cannot
-query remains listed in the sidebar but is not shown on the board.
+available to superadmins only. **Audit Log** panels are available to every
+role and list your own actions on your dashboard, the project's on the
+project admin dashboard, and every record in the cluster on the superadmin
+dashboard. A panel whose data source your role cannot query remains listed in
+the sidebar but is not shown on the board.
 :::
+
+<a id="assistant-proposed-changes"></a>
+
+### Changes Proposed by the WebUI Assistant
+
+When the **WebUI Assistant** is turned on in the **Experimental features**
+section of the [User Settings](#user-settings) page, you can describe a change
+to this dashboard in its chat — hiding a card, moving one, or adding a card or
+panel. The assistant proposes the change on the board instead of saving it,
+marking each affected card **Added**, **Will be hidden**, or **Changed**. Click
+**Apply** to save the proposed changes, or **Discard** to leave the board as it
+was.
 
 ## Automatic Refresh
 
@@ -193,7 +215,7 @@ Hugging Face import is turned on.
 
 ### Import notebook
 
-![=800px](../images/start_from_url_notebook.png)
+![=800px](../images/start_from_url_notebook.webp)
 
 1. Enter a Jupyter Notebook URL (must end with `.ipynb`) in the **Notebook URL**
    field
@@ -223,7 +245,7 @@ project documentation.
 
 ### Import GitHub repository
 
-![=800px](../images/start_from_url_github.png)
+![=800px](../images/start_from_url_github.webp)
 
 1. Enter a valid GitHub repository URL in the **GitHub URL** field
 2. Select a **Storage Host** where the repository will be saved
@@ -235,7 +257,7 @@ when starting a session.
 
 ### Import GitLab repository
 
-![=800px](../images/start_from_url_gitlab.png)
+![=800px](../images/start_from_url_gitlab.webp)
 
 1. Enter a valid GitLab repository URL in the **GitLab URL** field
 2. Optionally specify a **GitLab Branch Name** (defaults to `master`)
@@ -255,7 +277,7 @@ This tab is hidden until you turn on **Import from Hugging Face** in the
 Experimental features may change or be removed in future updates.
 :::
 
-![=800px](../images/start_from_url_huggingface.png)
+![=800px](../images/start_from_url_huggingface.webp)
 
 1. Enter the model in the **Hugging Face Model URL or ID** field. Both a model
    page URL such as `https://huggingface.co/openai/gpt-oss-20b` and a plain

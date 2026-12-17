@@ -116,27 +116,6 @@ const DeploymentOverviewContent: React.FC<{
           renderFallback()
         )}
       </MetadataListItem>
-      <MetadataListItem label={t('deployment.DeploymentId')}>
-        {deployment?.entityId ? (
-          <BAIId
-            uuid={deployment.entityId}
-            copyable
-            ellipsis={false}
-            style={{ maxWidth: 'none' }}
-          />
-        ) : (
-          renderFallback()
-        )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Project')}>
-        {projectName || renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Domain')}>
-        {deployment?.metadata.domainName || renderFallback()}
-      </MetadataListItem>
-      <MetadataListItem label={t('modelStore.ResourceGroup')}>
-        {deployment?.metadata.resourceGroupName || renderFallback()}
-      </MetadataListItem>
       <MetadataListItem label={t('deployment.EndpointUrl')}>
         {deployment?.networkAccess.endpointUrl ? (
           <BAIText copyable>{deployment.networkAccess.endpointUrl}</BAIText>
@@ -182,6 +161,27 @@ const DeploymentOverviewContent: React.FC<{
           />
         </MetadataListItem>
       )}
+      <MetadataListItem label={t('deployment.DeploymentId')}>
+        {deployment?.entityId ? (
+          <BAIId
+            uuid={deployment.entityId}
+            copyable
+            ellipsis={false}
+            style={{ maxWidth: 'none' }}
+          />
+        ) : (
+          renderFallback()
+        )}
+      </MetadataListItem>
+      <MetadataListItem label={t('modelStore.ResourceGroup')}>
+        {deployment?.metadata.resourceGroupName || renderFallback()}
+      </MetadataListItem>
+      <MetadataListItem label={t('deployment.Project')}>
+        {projectName || renderFallback()}
+      </MetadataListItem>
+      <MetadataListItem label={t('deployment.Domain')}>
+        {deployment?.metadata.domainName || renderFallback()}
+      </MetadataListItem>
     </BAIMetadataList>
   );
 };

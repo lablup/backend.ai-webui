@@ -20,11 +20,12 @@ on:
   pull_request:
     paths:
       # Image/PDF-only docs PRs (most of the trigger surface) carry nothing
-      # these text checks can read. Mixed md+png PRs still run — the
+      # these text checks can read. Mixed md+image PRs still run — the
       # include/exclude match is per-file. terminology.json stays in scope:
       # this workflow is the only CI gate for the TERMINOLOGY.md sync check.
       - "packages/backend.ai-webui-docs/**"
       - "!packages/backend.ai-webui-docs/**/*.png"
+      - "!packages/backend.ai-webui-docs/**/*.webp"
       - "!packages/backend.ai-webui-docs/**/*.svg"
       - "!packages/backend.ai-webui-docs/**/*.pdf"
       - ".github/workflows/docs-checks.yml"

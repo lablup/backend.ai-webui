@@ -5,6 +5,8 @@
 import '../../../../__test__/matchMedia.mock.js';
 import type { DeploymentAddRevisionModalTestQuery } from '../../../__generated__/DeploymentAddRevisionModalTestQuery.graphql';
 import DeploymentAddRevisionModal, {
+  definitionPathToSubmit,
+  prefillDefinitionPath,
   toImageFullName,
 } from './DeploymentAddRevisionModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -55,7 +57,6 @@ vi.mock('../../../hooks', async (importOriginal) => {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
       isManagerVersionCompatibleWith: () => false,
-      _config: { allowCustomResourceAllocation: true },
     }),
     useWebUINavigate: () => vi.fn(),
   };
@@ -123,6 +124,12 @@ vi.mock(
   },
 );
 
+let mockRouteScope: 'project' | 'projectAdmin' | 'admin' = 'project';
+vi.mock('../../../hooks/useRouteScope', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouteScope: () => mockRouteScope,
+}));
+
 // In-modal folder creation must target the deployment's project as well.
 vi.mock('../../../components/FolderCreateModal', async () => {
   const React = await import('react');
@@ -131,6 +138,8 @@ vi.mock('../../../components/FolderCreateModal', async () => {
       React.createElement('div', {
         'data-testid': 'mock-folder-create-modal',
         'data-project-id': props.project?.id ?? '',
+        'data-show-project-select': String(!!props.showProjectSelect),
+        'data-project-select-tooltip': props.projectSelectTooltip ?? '',
       }),
   };
 });
@@ -141,6 +150,7 @@ vi.mock('../../../components/ImageEnvironmentSelectFormItems', () => ({
 }));
 vi.mock('../../../components/RuntimeParameterFormSection', () => ({
   default: () => null,
+  RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
 }));
 vi.mock('../../../components/EnvVarFormList', () => ({ default: () => null }));
 vi.mock('../../../hooks/useMountableStorageHosts', () => ({
@@ -153,7 +163,7 @@ vi.mock('../../../components/DeploymentPresetDetailModal', () => ({
 let presetSelectMounts = 0;
 
 // The model-folder picker is the probe for the folder-picker side of the
-// contract: it surfaces the `currentProjectId` it was scoped to.
+// contract: it surfaces the project its `scope` reads.
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
@@ -164,12 +174,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
       autoMountedFolders: [],
       refetch: () => {},
     }),
-    BAIVFolderSelect: (props: any) =>
+    BAIScopedVFolderSelect: (props: any) =>
       React.createElement(
         'button',
         {
           'data-testid': 'mock-vfolder-select',
-          'data-current-project-id': props.currentProjectId ?? '',
+          'data-scope-project-id': props.scope?.project?.[0]?.value ?? '',
           disabled: props.isDisabled ?? props.disabled,
           type: 'button',
         },
@@ -272,7 +282,7 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
     const folderSelect = await screen.findByTestId('mock-vfolder-select');
     // The picker follows the deployment's project — never the ambient one.
     expect(folderSelect).toHaveAttribute(
-      'data-current-project-id',
+      'data-scope-project-id',
       'deployment-project-id',
     );
     expect(folderSelect).toBeEnabled();
@@ -301,6 +311,28 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
       'data-project-id',
       'deployment-project-id',
     );
+    expect(screen.getByTestId('mock-folder-create-modal')).toHaveAttribute(
+      'data-show-project-select',
+      'false',
+    );
+  });
+
+  it('locks the in-modal folder creation to the deployment project with a reason in the admin console', async () => {
+    mockMode = 'custom';
+    mockRouteScope = 'admin';
+    try {
+      renderModal(DEPLOYMENT_METADATA);
+      const folderCreate = await screen.findByTestId(
+        'mock-folder-create-modal',
+      );
+      expect(folderCreate).toHaveAttribute('data-show-project-select', 'true');
+      expect(folderCreate).toHaveAttribute(
+        'data-project-select-tooltip',
+        'data.folders.TargetProjectFixedToDeployment',
+      );
+    } finally {
+      mockRouteScope = 'project';
+    }
   });
 
   it('visibly disables submission instead of falling back to ambient when the project cannot be resolved', async () => {
@@ -318,15 +350,17 @@ describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', ()
     ).toBeInTheDocument();
     // ...submission is disabled...
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: 'deployment.AddRevision' }),
-      ).toBeDisabled();
+      const addRevision = screen.getByRole('button', {
+        name: 'deployment.AddRevision',
+      });
+      expect(addRevision).toHaveAttribute('aria-disabled', 'true');
+      expect(addRevision).not.toHaveAttribute('aria-busy');
     });
     // ...the folder picker is disabled rather than scoped to ambient...
     const folderSelect = screen.getByTestId('mock-vfolder-select');
     expect(folderSelect).toBeDisabled();
     expect(folderSelect).not.toHaveAttribute(
-      'data-current-project-id',
+      'data-scope-project-id',
       'ambient-project-id',
     );
     // ...and the resource form (non-null project required) is not rendered.
@@ -357,6 +391,47 @@ describe('toImageFullName', () => {
   it('resolves to undefined when the preset carries no image', () => {
     expect(toImageFullName(null)).toBeUndefined();
     expect(toImageFullName(undefined)).toBeUndefined();
+  });
+});
+
+describe('model definition path with allowCustomModelDefinitionPath', () => {
+  it('sends no path for a copied revision with a custom path while disallowed', () => {
+    const prefilled = prefillDefinitionPath('configs/llm.yaml', true);
+    expect(prefilled).toBeUndefined();
+    expect(
+      definitionPathToSubmit(prefilled, {
+        readsVfolderConfigFiles: true,
+        isHidden: true,
+      }),
+    ).toBeNull();
+    // Even a value left in the form store is not sent.
+    expect(
+      definitionPathToSubmit('configs/llm.yaml', {
+        readsVfolderConfigFiles: true,
+        isHidden: true,
+      }),
+    ).toBeNull();
+  });
+
+  it('keeps and sends a copied path when a custom path is allowed', () => {
+    const prefilled = prefillDefinitionPath('configs/llm.yaml', false);
+    expect(prefilled).toBe('configs/llm.yaml');
+    expect(
+      definitionPathToSubmit(` ${prefilled} `, {
+        readsVfolderConfigFiles: true,
+        isHidden: false,
+      }),
+    ).toBe('configs/llm.yaml');
+    expect(prefillDefinitionPath('', false)).toBeUndefined();
+  });
+
+  it('sends no path for a variant that does not read the folder config files', () => {
+    expect(
+      definitionPathToSubmit('configs/llm.yaml', {
+        readsVfolderConfigFiles: false,
+        isHidden: false,
+      }),
+    ).toBeNull();
   });
 });
 

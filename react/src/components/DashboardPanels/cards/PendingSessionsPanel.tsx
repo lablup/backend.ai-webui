@@ -15,7 +15,9 @@ import SessionList, {
 } from './SessionList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIFlex,
   BAILink,
+  BAIQuestionIconWithTooltip,
   BAISessionNodesV2,
   BAISkeleton,
   BAIText,
@@ -29,7 +31,8 @@ import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-const PAGE_SIZE = 5;
+// Rows that fit, with the header and the pager, in the card's default three board rows (96px each).
+const PAGE_SIZE = 4;
 const PENDING_FILTER: SessionV2Filter = { status: { in: ['PENDING'] } };
 // Longest waiting first.
 const ORDER_BY = [{ field: 'CREATED_AT' as const, direction: 'ASC' as const }];
@@ -111,7 +114,14 @@ export const customizePendingColumns = (
 ): Array<BAIColumnType<SessionV2InList>> => {
   const reasonColumn: BAIColumnType<SessionV2InList> = {
     key: 'reason',
-    title: t('dashboard.card.LatestSchedulingReason'),
+    title: (
+      <BAIFlex gap="xxs" align="center">
+        {t('dashboard.card.LatestSchedulingReason')}
+        <BAIQuestionIconWithTooltip
+          title={t('dashboard.card.LatestSchedulingReasonTooltip')}
+        />
+      </BAIFlex>
+    ),
     // Takes the width left over, so a long message ellipsizes instead of widening the table.
     onCell: () => ({ style: { maxWidth: 0, width: '100%' } }),
     render: (_value: unknown, session: SessionV2InList) =>
@@ -122,6 +132,14 @@ export const customizePendingColumns = (
     defaultHidden: !PENDING_DEFAULT_COLUMNS.includes(String(column.key)),
     ...(column.key === 'name'
       ? {
+          title: (
+            <BAIFlex gap="xxs" align="center">
+              {column.title as React.ReactNode}
+              <BAIQuestionIconWithTooltip
+                title={t('dashboard.card.PendingSessionNameTooltip')}
+              />
+            </BAIFlex>
+          ),
           render: (_value: unknown, session: SessionV2InList) => (
             <BAILink
               ellipsis
@@ -195,6 +213,8 @@ const PendingSessionTable: React.FC<{
         {({ count, rows }) => (
           <BAISessionNodesV2
             sessionsFrgmt={rows}
+            // No `x`: the columns share the card's width and truncate instead of scrolling sideways.
+            scroll={{ x: undefined }}
             disableSorter
             loading={
               deferredPage.offset !== page.offset ||
@@ -235,6 +255,7 @@ const PendingSessionTable: React.FC<{
             }
             pagination={{
               pageSize: tablePaginationOption.pageSize,
+              showSizeChanger: false,
               current: tablePaginationOption.current,
               total: count,
               onChange: (current, pageSize) =>
@@ -277,10 +298,7 @@ const PendingSessionsPanel: React.FC<PanelComponentProps> = ({
       scope={scope}
       fetchKey={fetchKey}
       heading={{
-        project: {
-          title: t('dashboard.card.PendingSessions'),
-          tooltip: t('dashboard.card.PendingSessionsTooltip'),
-        },
+        project: { title: t('dashboard.card.PendingSessions') },
         domain: {
           title: t('dashboard.card.PendingSessions'),
           tooltip: t('dashboard.card.DomainPendingSessionsTooltip'),

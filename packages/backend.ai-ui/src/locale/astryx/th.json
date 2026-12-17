@@ -76,6 +76,7 @@
   "@astryx.dateTimeInput.timeSuffix": "เวลาของ {label}",
   "@astryx.dialog.close": "ปิด",
   "@astryx.dropdownMenu.label": "เมนู",
+  "@astryx.field.labelTooltip": "เกี่ยวกับ {label}",
   "@astryx.field.optional": "ไม่บังคับ",
   "@astryx.field.required": "จำเป็น",
   "@astryx.fileInput.clearLabel": "ล้าง {label}",

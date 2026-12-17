@@ -15,13 +15,13 @@ import {
 import { ModelCardSelectValueQuery } from '../../../__generated__/ModelCardSelectValueQuery.graphql';
 import ModelBrandIcon from '../../../components/ModelBrandIcon';
 import { useModelStoreProject } from '../../../hooks/useModelStoreProject';
-import { useLazyPaginatedQuery } from '../../../hooks/usePaginatedQuery';
 import {
   BAIComplexSelect,
   useControllableValue,
   type BAIComplexSelectOption,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
+  useLazyPaginatedQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';

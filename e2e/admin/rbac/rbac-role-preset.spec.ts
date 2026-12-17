@@ -364,9 +364,7 @@ test.describe(
       // The role list's Scope Type value is a custom select (a `Scope Type`
       // button), which commits only on Apply — unlike `applyEnumFilter`.
       await openFilterField(page, 'Scope Type');
-      await page
-        .getByRole('button', { name: 'Scope Type', exact: true })
-        .click();
+      await page.getByRole('button', { name: /^Scope Type\b/ }).click();
       await page.getByRole('option', { name: 'Project', exact: true }).click();
       await settleTableAfter(page, 'RBACManagementPageQuery', () =>
         page.getByRole('button', { name: 'Apply', exact: true }).click(),
@@ -418,7 +416,15 @@ test.describe(
       await expect(drawer.getByRole('checkbox')).toHaveCount(0);
 
       await settleTableAfter(page, 'RolePresetListTabQuery', () =>
-        readOnlyAlert.getByRole('link', { name: 'View Presets' }).click(),
+        // The link is the banner's action, outside its role="alert" title and description.
+        drawer
+          .locator('.astryx-banner')
+          .filter({
+            hasText:
+              "Roles automatically created from a preset inherit that preset's permissions.",
+          })
+          .getByRole('link', { name: 'View Presets' })
+          .click(),
       );
 
       await expect(drawer).toBeHidden({ timeout: 10000 });

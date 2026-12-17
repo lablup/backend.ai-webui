@@ -260,18 +260,77 @@ Components that are not related to Relay can be tested using Storybook.
    $ pnpm run storybook
    ```
 
+### Visual regression tests
+
+`pnpm run test:visual:docker` renders every story in Chromium (Vitest browser
+mode through `@storybook/addon-vitest`) and compares what it painted with the
+screenshot committed under `test/visual/__screenshots__/` (ADR 0031). Only the
+default theme (Backend.AI WebUI, light, `en`) is compared. The
+`Vitest visual (backend.ai-ui)` workflow runs the same check and uploads the
+differences as the `visual-diffs` artifact when it fails.
+
+Screenshots differ between operating systems and CPU architectures, so the
+baselines come only from the pinned `mcr.microsoft.com/playwright` container
+(Docker required; on Apple Silicon it runs emulated as `linux/amd64` and is
+slow):
+
+```console
+$ pnpm run test:visual:docker                            # compare
+$ pnpm run test:visual:docker src/components/BAICard     # compare one path
+$ pnpm run test:visual:docker -u                         # rewrite the baselines
+$ pnpm run test:visual:docker src/components/BAICard -u  # put -u after the path
+```
+
+- The baselines are stored in Git LFS and a clone holds pointer files for
+  them; the script pulls them first, so it needs
+  [git-lfs](https://git-lfs.com) (`git lfs install --skip-repo` once). With it
+  set up, `git add` stores the rewritten baselines in LFS. It fetches from
+  the current branch's upstream remote, then origin.
+- A new story has no baseline and fails CI until you add one with `-u`.
+- A baseline no current story produces (a story renamed, removed, or tagged
+  `no-vrt`) fails the run with its path; `-u` deletes it.
+- A story taller or wider than the 1200 × 900 page is captured whole: the page
+  grows to fit for its screenshot, up to 8000 px on each axis. A story larger
+  than that fails with its size; make it smaller or tag it `no-vrt`.
+- When a visual change is intended, rewrite the baselines and commit them with
+  the change, so the review shows the picture changing. When the painted area
+  changes size there is no diff image; compare the actual screenshot in
+  `.vitest-attachments/` with the reference instead.
+- After a `@lablup/ui-common` pin bump (`pnpm run ui-common:pin`), run
+  `pnpm run test:visual:docker -u`, review every changed screenshot, and commit
+  the ones that are expected in the same PR.
+- A story that cannot be stable (random data, a timer it never stops
+  waiting on) gets `tags: ['no-vrt']`, and so does a PoC component no page
+  renders, once in its `meta`.
+- `Date` is frozen at 2026-01-15T12:00:00Z and does not advance, so a lodash
+  `debounce` / `throttle` never runs its trailing call. A story that needs one
+  to fire (a `play` function typing into a debounced search) gets `no-vrt`.
+- `pnpm run test:visual` runs on the host for quick debugging; its screenshots
+  end in `-<platform>-host.png` (on Linux too) and are git-ignored. Only the
+  container, which sets `BUI_VISUAL_CONTAINER=1`, writes the committed
+  `-linux.png` names.
+- Bumping `playwright` rewrites every baseline; the workflow's container tag
+  follows the pin in `package.json` on its own. Bump the root
+  `@playwright/test` to the same version, or the workflow fails.
+- The container keeps `node_modules`, the pnpm store and npm's cache in Docker
+  volumes named `bui-visual-*`. Remove them to reclaim the space:
+  `docker volume ls -q --filter name=bui-visual- | xargs docker volume rm`.
+
 ## Localization
 
 A host selects the language by handing `BAIConfigProvider` a `BAILocale`.
 The per-language modules under `backend.ai-ui/locale/*` (`en_US`, `ko_KR`, …)
-each export one; load only the one you need:
+each export one; load only the one you need, through `loadBAILocale`, which
+adds ui-common's strings for that language:
 
 ```tsx
 import { BAIConfigProvider, type BAILocale } from 'backend.ai-ui';
 import en_US from 'backend.ai-ui/locale/en_US';
 
-// Non-English modules are best loaded on demand:
-// const { default: ko_KR } = await import('backend.ai-ui/locale/ko_KR');
+// Non-English modules are best loaded on demand, with ui-common's strings
+// for the language loading alongside:
+// import { loadBAILocale } from 'backend.ai-ui/locale/uiCommonMessages';
+// const ko_KR = await loadBAILocale('ko', () => import('backend.ai-ui/locale/ko_KR'));
 
 const App = ({ children }) => (
   // please use BAIConfigProvider at the top-level root
@@ -280,8 +339,8 @@ const App = ({ children }) => (
 ```
 
 A non-English module (`import ko_KR from 'backend.ai-ui/locale/ko_KR'` gives
-`{ lang, astryxLocale }`, the Astryx chrome strings for that language) also
-registers its `dayjs` locale and starts loading BUI's catalog for that
+`{ lang, astryxLocale }`, BUI's own Astryx strings for that language only; the
+ui-common `uic.*` strings come from `loadBAILocale`) also registers its `dayjs` locale and starts loading BUI's catalog for that
 language. `BAIConfigProvider` suspends until that catalog is in, so mount it
 under a `<Suspense>` boundary. These modules used to live at
 `backend.ai-ui/dist/locale/*` and carry antd bundles in `BAILocale.antdLocale`;
@@ -299,11 +358,12 @@ Two catalogs, one language.
   is a lazy chunk the instance loads when that language is requested.
 - **Astryx's resolver** (`@lablup/ui-common/i18n`) holds the strings baked
   into Astryx and ui-common components. It takes a locale plus sparse
-  per-locale `overrides`. Each non-English `src/locale/<lang>_<REGION>.ts`
-  module merges ui-common's `uic.*` strings for its language
-  (`withUiCommonMessages`) under BUI's `@astryx.*` overrides from
-  `src/locale/astryx/<lang>.json` into `BAILocale.astryxLocale`. `en_US` has
-  none: both libraries fall back to their shipped English.
+  per-locale `overrides`. `loadBAILocale` loads a
+  `src/locale/<lang>_<REGION>.ts` module and ui-common's `uic.*` strings for
+  its language in parallel (`loadUiCommonMessages`, one chunk per locale), and
+  puts BUI's `@astryx.*` overrides from `src/locale/astryx/<lang>.json` on top
+  in `BAILocale.astryxLocale`. `en_US` has none: both libraries fall back to
+  their shipped English.
 
 `BAIConfigProvider` is the single place a language change lands. It drives
 `buiI18n.changeLanguage`, `dayjs.locale` **and** Astryx's

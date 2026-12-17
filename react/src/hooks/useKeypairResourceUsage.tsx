@@ -40,6 +40,7 @@ export const useKeypairResourceUsage = (fetchKey: string) => {
   const [{ checkPresetInfo, resourceLimitsWithoutResourceGroup }] =
     useResourceLimitAndRemaining({
       currentProjectName: currentProject.name ?? '',
+      currentProjectId: currentProject.id,
       ignorePerContainerConfig: true,
       fetchKey,
     });

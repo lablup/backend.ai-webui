@@ -133,7 +133,9 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   // React Query cache as BAIProjectResourceGroupSelect below, so no duplicate
   // network request is made — we only need the count here to decide whether
   // to render the selection UI or auto-deploy.
-  const { resourceGroups } = useProjectResourceGroups(project.name);
+  const { resourceGroups } = useProjectResourceGroups(project.name, {
+    projectId: project.id,
+  });
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<VFolderDeployModalMutation>(graphql`
@@ -368,6 +370,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
         >
           <BAIProjectResourceGroupSelect
             projectName={project.name}
+            projectId={project.id}
             autoSelectDefault
             style={{ width: '100%' }}
             disabled={noAvailablePresets}

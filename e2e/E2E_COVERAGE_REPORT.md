@@ -1,6 +1,6 @@
 # E2E Test Coverage Report
 
-> **Last Updated:** 2026-11-08
+> **Last Updated:** 2026-11-16
 > **Router Source:** [`react/src/routes.tsx`](../react/src/routes.tsx)
 > **E2E Root:** [`e2e/`](.)
 >
@@ -12,11 +12,11 @@
 
 **Scope:** Coverage metrics apply only to the routes listed below and do **not** include all entries from `react/src/routes.tsx`. Routes such as `/admin-dashboard` (not yet exposed in menu) and `/ai-agent` (experimental) are currently out of scope.
 
-**Overall (in-scope routes): 428 / 582 features covered (74%)**
+**Overall (in-scope routes): 429 / 583 features covered (74%)**
 
 | Page                     | Route                                            | Features | Covered | Status  |
 | ------------------------ | ------------------------------------------------ | :------: | :-----: | :-----: |
-| Authentication           | `/interactive-login`                             |    39    |   37    | 🔶 95%  |
+| Authentication           | `/interactive-login`                             |    40    |   38    | 🔶 95%  |
 | Change Password          | `/change-password`                               |    9     |    9    | ✅ 100% |
 | Start Page               | `/start`                                         |    8     |    6    | 🔶 75%  |
 | Dashboard                | `/dashboard`                                     |    17    |   15    | 🔶 88%  |
@@ -26,7 +26,7 @@
 | Endpoint Detail          | `/serving/:serviceId`                            |    19    |    8    | 🔶 42%  |
 | Service Launcher         | `/service/start`                                 |    5     |    1    | 🔶 20%  |
 | VFolder / Data           | `/data`                                          |    56    |   43    | 🔶 77%  |
-| Model Store              | `/model-store`                                   |    6     |    6    | ✅ 100% |
+| Model Store              | `/model-store`                                   |    5     |    5    | ✅ 100% |
 | Admin Model Store        | `/admin-model-store`                             |    28    |   28    | ✅ 100% |
 | Storage Host             | `/storage-settings/:hostname`                    |    3     |    0    |  ❌ 0%  |
 | My Environment           | `/my-environment`                                |    2     |    2    | ✅ 100% |
@@ -49,13 +49,13 @@
 | Plugin System            | (config-based)                                   |    12    |   12    | ✅ 100% |
 | RBAC Management          | `/rbac`                                          |    26    |   25    | 🔶 96%  |
 | Auto Scaling Rule Preset | `/admin-serving?tab=auto-scaling-rule`           |    33    |   32    | 🔶 97%  |
-| Deployments              | `/deployments`, `/deployments/:id`               |    25    |   22    | 🔶 88%  |
-| Admin Deployment Preset  | `/admin/deployments/deployment-presets/new`      |    5     |    5    | ✅ 100% |
+| Deployments              | `/deployments`, `/deployments/:id`               |    26    |   22    | 🔶 85%  |
+| Admin Deployment Preset  | `/admin/deployments/deployment-presets/new`      |    4     |    4    | ✅ 100% |
 | Runtime Parameters       | `/admin/deployments?tab=runtime-variant-presets` |    5     |    5    | ✅ 100% |
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
-| System Settings          | `/admin/system-settings`                         |    37    |   33    | 🔶 89%  |
-| **Total**                |                                                  | **582**  | **428** | **74%** |
+| System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
+| **Total**                |                                                  | **583**  | **429** | **74%** |
 
 ---
 
@@ -101,7 +101,7 @@
 | Concurrent session cancel & credential preservation  | ✅     | `user can cancel concurrent session modal and return to login form with credentials preserved`                 |
 | Force login (force=true)                             | ✅     | `clicking Proceed to Login sends a second login request with force=true`                                       |
 | Force login + TOTP persistence                       | ✅     | `TOTP is required after force login approval — force flag persists when submitting OTP`                        |
-| Silent re-login skips concurrent modal               | ✅     | `page refresh does not show concurrent session modal for silent re-login attempts`                             |
+| Page refresh skips login call and concurrent modal   | ✅     | `page refresh opens the login form without a login call or the concurrent session modal`                       |
 | Invalid API params error (missing username)          | ✅     | `invalid API params (missing username) shows login failed notification`                                        |
 | Invalid API params error (missing password)          | ✅     | `invalid API params (missing password) shows login failed notification`                                        |
 | Brute-force block (too many failures)                | ✅     | `too many login failures shows brute-force block notification`                                                 |
@@ -113,12 +113,13 @@
 | Monitor role login forbidden                         | ✅     | `monitor role user sees login forbidden notification`                                                          |
 | OpenID login failure banner (`bai_error`)            | ✅     | `User sees an OpenID login failure banner that does not come back after a reload`                              |
 | OpenID login failure — unknown error code            | ✅     | `User sees the error code in a generic banner for an unknown OpenID error`                                     |
+| Manager below the supported version blocks sign-in   | ✅     | `User cannot sign in to a manager below the supported version and can only change the endpoint`                |
 | Sign-in mode switch locked when apiEndpoint is set   | ✅     | `User cannot switch to API sign-in when apiEndpoint is configured`                                             |
 | Sign-in mode switch usable when apiEndpoint is empty | ✅     | `User can switch to API sign-in when apiEndpoint is empty`                                                     |
 | OAuth/SSO login flow                                 | ❌     | -                                                                                                              |
 | Session persistence                                  | ❌     | -                                                                                                              |
 
-**Coverage: 🔶 37/39 features**
+**Coverage: 🔶 38/40 features**
 
 ---
 
@@ -329,30 +330,28 @@
 
 **Modal:** `DeploymentAddRevisionModal` (Advanced/Custom mode)
 
-| Feature                                                                                                                                                                                                                            | Status | Test                                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Manual image name accepted → revision mutation carries resolved id (FR-3278)                                                                                                                                                       | ✅     | `a manually entered image is accepted and submitted as a resolved image`                                                              |
-| Custom-mode Start Command: Execution (Shell/Exec) + Shell input appear immediately, no Basic/Advanced toggle (FR-3205; toggle removed per devops feedback, 2026-08-07)                                                             | ✅     | `Admin sees Execution and Shell controls immediately, and Exec hides Shell`                                                           |
-| Start Command is optional — empty submit reaches the mutation (FR-3205)                                                                                                                                                            | ✅     | `Admin can add a revision with an empty Start Command (the command is optional)`                                                      |
-| Raw command sent verbatim (no tokenization), shell = `/bin/bash` by default when left unchanged (FR-3205)                                                                                                                          | ✅     | `Admin submits the raw command verbatim, with shell = /bin/bash (the default) when left unchanged`                                    |
-| Shell mode submits `shell` = the chosen shell binary (FR-3205)                                                                                                                                                                     | ✅     | `Admin submits shell = the chosen shell binary when Shell mode overrides the default`                                                 |
-| Exec mode submits `shell` = null (FR-3205)                                                                                                                                                                                         | ✅     | `Admin submits shell = null in Exec mode`                                                                                             |
-| Model Definition File Path restored under Advanced Settings, optional (FR-3205)                                                                                                                                                    | ✅     | `Admin finds the restored Model Definition File Path under Advanced Settings`                                                         |
-| Config-reading variant shows Service Configuration; hides runtime-parameter presets (FR-3342)                                                                                                                                      | ✅     | `Admin sees the Service Configuration section for a config-reading variant (custom)`                                                  |
-| Non-config-reading variant shows runtime presets + default-command warning note (FR-3342)                                                                                                                                          | ✅     | `Admin sees runtime-parameter presets and the default-command note for a non-config-reading variant (vllm)`                           |
-| DB `defaultModelDefinition` drives command / port / health-check placeholders (FR-3342)                                                                                                                                            | ✅     | `Admin sees the variant defaultModelDefinition fill the command / port / health-check placeholders`                                   |
-| vfolder `model-definition.yaml` overrides DB-default placeholders (two-layer precedence) (FR-3342)                                                                                                                                 | ✅     | `Admin sees a selected model folder’s model-definition.yaml override the DB-default … placeholders`                                   |
-| Partial vfolder `model-definition.yaml` overrides only its defined fields; the rest fall back to the DB baseline field-by-field (FR-3342)                                                                                          | ✅     | `Admin sees a partial model-definition.yaml override only the fields it defines, falling back to the DB baseline for the rest`        |
-| Model Definition File Path value does not feed back into the command placeholder (FR-3342)                                                                                                                                         | ✅     | `Admin sees the Model Definition File Path leave the command placeholder unchanged`                                                   |
-| Model Definition File Path hidden for a non-config-reading variant (FR-3342)                                                                                                                                                       | ✅     | asserted inside `… default-command note for a non-config-reading variant (vllm)`                                                      |
-| Old-manager name-based `readsVfolderConfigFiles` fallback, reachable from a fresh variant select — `BAIRuntimeVariantSelect` resolves the omitted flag via `?? name === 'custom'` before the modal ever sees `undefined` (FR-3342) | ✅     | `Admin sees the custom service config for an old-manager variant (readsVfolderConfigFiles omitted, name === custom)`                  |
-| Health Check on with every detail field blank: fields optional, Path / Max Retries / Startup Grace Period placeholders from the model definition, the rest from manager defaults, mutation sends only `{ enable: true }` (#10223)  | ✅     | `Admin can add a revision with health check enabled and detail fields left blank`                                                     |
-| Additional Mounts folder select: a general folder is listed, model folders (including the picked one) are not, the pick shows as a source → mount path row, and the added revision carries the mount (#10038)                      | ✅     | `Admin can add a revision that mounts an additional general folder`                                                                   |
-| Old-manager name-based `readsVfolderConfigFiles` fallback via the "Load current revision" prefill path                                                                                                                             | ⏸️     | deferred — needs a full `DeploymentDetailPageQuery` mock with a `currentRevision` whose variant name is `custom` and the flag omitted |
-| Command prefill suppressed when the source revision's variant does not read config files (FR-3342)                                                                                                                                 | ⏸️     | same prefill path as the row above — needs the deferred `DeploymentDetailPageQuery` mock                                              |
-| `definitionPath` sent as null for a non-config-reading variant (FR-3342)                                                                                                                                                           | ⏸️     | submit-path guard; the field is unreachable in the UI for those variants, so only the mutation payload shows it                       |
+| Feature                                                                                                                                                                                                                           | Status | Test                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Manual image name accepted → revision mutation carries resolved id (FR-3278)                                                                                                                                                      | ✅     | `a manually entered image is accepted and submitted as a resolved image`                                                       |
+| Custom-mode Start Command: Execution (Shell/Exec) + Shell input appear immediately, no Basic/Advanced toggle (FR-3205; toggle removed per devops feedback, 2026-08-07)                                                            | ✅     | `Admin sees Execution and Shell controls immediately, and Exec hides Shell`                                                    |
+| Start Command is optional — empty submit reaches the mutation (FR-3205)                                                                                                                                                           | ✅     | `Admin can add a revision with an empty Start Command (the command is optional)`                                               |
+| Raw command sent verbatim (no tokenization), shell = `/bin/bash` by default when left unchanged (FR-3205)                                                                                                                         | ✅     | `Admin submits the raw command verbatim, with shell = /bin/bash (the default) when left unchanged`                             |
+| Shell mode submits `shell` = the chosen shell binary (FR-3205)                                                                                                                                                                    | ✅     | `Admin submits shell = the chosen shell binary when Shell mode overrides the default`                                          |
+| Exec mode submits `shell` = null (FR-3205)                                                                                                                                                                                        | ✅     | `Admin submits shell = null in Exec mode`                                                                                      |
+| Model Definition File Path restored under Advanced Settings, optional (FR-3205)                                                                                                                                                   | ✅     | `Admin finds the restored Model Definition File Path under Advanced Settings`                                                  |
+| Config-reading variant shows Service Configuration; hides runtime-parameter presets (FR-3342)                                                                                                                                     | ✅     | `Admin sees the Service Configuration section for a config-reading variant (custom)`                                           |
+| Non-config-reading variant shows runtime presets + default-command warning note (FR-3342)                                                                                                                                         | ✅     | `Admin sees runtime-parameter presets and the default-command note for a non-config-reading variant (vllm)`                    |
+| DB `defaultModelDefinition` drives command / port / health-check placeholders (FR-3342)                                                                                                                                           | ✅     | `Admin sees the variant defaultModelDefinition fill the command / port / health-check placeholders`                            |
+| vfolder `model-definition.yaml` overrides DB-default placeholders (two-layer precedence) (FR-3342)                                                                                                                                | ✅     | `Admin sees a selected model folder’s model-definition.yaml override the DB-default … placeholders`                            |
+| Partial vfolder `model-definition.yaml` overrides only its defined fields; the rest fall back to the DB baseline field-by-field (FR-3342)                                                                                         | ✅     | `Admin sees a partial model-definition.yaml override only the fields it defines, falling back to the DB baseline for the rest` |
+| Model Definition File Path value does not feed back into the command placeholder (FR-3342)                                                                                                                                        | ✅     | `Admin sees the Model Definition File Path leave the command placeholder unchanged`                                            |
+| Model Definition File Path hidden for a non-config-reading variant (FR-3342)                                                                                                                                                      | ✅     | asserted inside `… default-command note for a non-config-reading variant (vllm)`                                               |
+| Health Check on with every detail field blank: fields optional, Path / Max Retries / Startup Grace Period placeholders from the model definition, the rest from manager defaults, mutation sends only `{ enable: true }` (#10223) | ✅     | `Admin can add a revision with health check enabled and detail fields left blank`                                              |
+| Additional Mounts folder select: a general folder is listed, model folders (including the picked one) are not, the pick shows as a source → mount path row, and the added revision carries the mount (#10038)                     | ✅     | `Admin can add a revision that mounts an additional general folder`                                                            |
+| Command prefill suppressed when the source revision's variant does not read config files (FR-3342)                                                                                                                                | ⏸️     | deferred — the "Load current revision" prefill path needs a full `DeploymentDetailPageQuery` mock with a `currentRevision`     |
+| `definitionPath` sent as null for a non-config-reading variant (FR-3342)                                                                                                                                                          | ⏸️     | submit-path guard; the field is unreachable in the UI for those variants, so only the mutation payload shows it                |
 
-**Coverage: ✅ 17 features (FR-3278 regression guard + FR-3205 Start Command redesign + FR-3342 runtime-variant defaults + #10223 optional health-check fields + #10038 Additional Mounts folder select); 3 deferred**
+**Coverage: ✅ 16 features (FR-3278 regression guard + FR-3205 Start Command redesign + FR-3342 runtime-variant defaults + #10223 optional health-check fields + #10038 Additional Mounts folder select); 2 deferred**
 
 > The FR-3205 preset-side change (the Admin Deployment Preset form no longer coerces
 > Basic mode's `shell` to the client default) has its own suite — see
@@ -370,15 +369,14 @@
 
 **Page:** `AdminDeploymentPresetSettingPageContent` (create-preset wizard, Basic Info step)
 
-| Feature                                                                                                                                                                                                                                                                                                     | Status | Test                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service Configuration shown for a config-reading variant; Start Command / Port optional (BA-6613); Execution/Shell always visible, no Basic/Advanced toggle; Shell pre-filled with the backend default; Exec hides Shell (FR-3474)                                                                          | ✅     | `Admin sees Service Configuration is optional, Execution/Shell always visible with Shell pre-filled, and Exec hides Shell`                         |
-| Full Create submission carries Service Configuration / Health Check / Pre-Start Actions in the expected nested `modelDefinition.models[0].service` shape (FR-3474)                                                                                                                                          | ✅     | `Admin creates a preset carrying Service Configuration, Health Check, and a Pre-Start Action`                                                      |
-| Leaving Start Command and Port blank still submits successfully — `command` omitted, `port` falls back to the submit-mapping layer's default (FR-3474/BA-6613)                                                                                                                                              | ✅     | `Admin creates a preset with Start Command and Port left blank`                                                                                    |
-| Legacy manager (`preset-model-config-type` off): Service Configuration/Health Check/Pre-Start Actions render nested inside Model Definition rather than independently in Basic Info, and the create mutation still carries the required `name`/`modelPath` plus the full nested `service` payload (FR-3481) | ✅     | `Admin sees Service Configuration/Health Check/Pre-Start Actions nested inside Model Definition, and the mutation carries required name/modelPath` |
-| Health Check on with every detail field blank: placeholders show the preset defaults (`/health`, 10, 10, 15, 200, 1800), Create sends only `{ enable: true }` (#10223)                                                                                                                                      | ✅     | `Admin can save a deployment preset with health check enabled and blank detail fields`                                                             |
+| Feature                                                                                                                                                                                                                            | Status | Test                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Service Configuration shown for a config-reading variant; Start Command / Port optional (BA-6613); Execution/Shell always visible, no Basic/Advanced toggle; Shell pre-filled with the backend default; Exec hides Shell (FR-3474) | ✅     | `Admin sees Service Configuration is optional, Execution/Shell always visible with Shell pre-filled, and Exec hides Shell` |
+| Full Create submission carries Service Configuration / Health Check / Pre-Start Actions in the expected nested `modelDefinition.models[0].service` shape (FR-3474)                                                                 | ✅     | `Admin creates a preset carrying Service Configuration, Health Check, and a Pre-Start Action`                              |
+| Leaving Start Command and Port blank still submits successfully — `command` omitted, `port` falls back to the submit-mapping layer's default (FR-3474/BA-6613)                                                                     | ✅     | `Admin creates a preset with Start Command and Port left blank`                                                            |
+| Health Check on with every detail field blank: placeholders show the preset defaults (`/health`, 10, 10, 15, 200, 1800), Create sends only `{ enable: true }` (#10223)                                                             | ✅     | `Admin can save a deployment preset with health check enabled and blank detail fields`                                     |
 
-**Coverage: ✅ 5 features**
+**Coverage: ✅ 4 features**
 
 ---
 
@@ -479,16 +477,15 @@
 
 **Drawer:** `ModelCardDrawer` (card click), **Modal:** `ModelCardDeployModal` (deploy)
 
-| Feature                             | Status | Test                                                                                                             |
-| ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| Model card list rendering           | ✅     | `admin can open model card drawer by clicking a card`                                                            |
-| Model card drawer metadata          | ✅     | `admin can see model description / metadata tags / metadata table / README content in the drawer`                |
-| Deploy button disabled (no presets) | ✅     | `admin cannot deploy when model card has no presets`                                                             |
-| Deploy modal (multi-preset)         | ✅     | `admin can open the Deploy Model modal / see preset options grouped by runtime variant / deploy after selection` |
-| Auto-deploy (single preset + RG)    | ✅     | `admin can auto-deploy when single preset and resource group available`                                          |
-| Post-deploy alerts                  | ✅     | `admin can see "Preparing your service" / "Service Ready" alerts on EndpointDetailPage`                          |
+| Feature                          | Status | Test                                                                                              |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| Model card list rendering        | ✅     | `admin can open model card drawer by clicking a card`                                             |
+| Model card drawer metadata       | ✅     | `admin can see model description / metadata tags / metadata table / README content in the drawer` |
+| Deploy modal (no presets)        | ✅     | `admin sees "No deployment presets available" in the deploy modal / cannot deploy from the modal` |
+| Deploy modal (multi-preset)      | ✅     | `admin can open the Deploy Model modal / see the preset options / change the preset selection`    |
+| Auto-deploy (single preset + RG) | ✅     | `admin can auto-deploy when single preset and resource group available`                           |
 
-**Coverage: ✅ 6/6 features**
+**Coverage: ✅ 5/5 features** (post-deploy banners: see Deployments, `deployment-lifecycle.spec.ts`)
 
 ---
 
@@ -1248,11 +1245,14 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 
 #### Detail Page
 
-| Feature                                                                                                            | Status | Test                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------- |
-| Basic Information card, revision tabs, Replicas / Auto-scaling sections, Access Tokens disabled without a revision | ✅     | `Admin can view the Basic Information and empty-state sections of a newly created deployment` |
-| Edit deployment — Desired Replicas save persists; Cancel does not                                                  | ✅     | `Admin can update a deployment's Desired Replicas via the Edit modal`                         |
-| Revision History tab — URL tab param, filter, table structure, empty state                                         | ✅     | `Admin can view the Revision History tab structure`                                           |
+| Feature                                                                                                            | Status | Test                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------- |
+| Basic Information card, revision tabs, Replicas / Auto-scaling sections, Access Tokens disabled without a revision | ✅     | `Admin can view the Basic Information and empty-state sections of a newly created deployment`               |
+| Edit deployment — Desired Replicas save persists; Cancel does not                                                  | ✅     | `Admin can update a deployment's Desired Replicas via the Edit modal`                                       |
+| Revision History tab — URL tab param, filter, table structure, empty state                                         | ✅     | `Admin can view the Revision History tab structure`                                                         |
+| "Deployment is ready" banner + "Test in Chat" → `/chat?deploymentId=` (status/replicas mocked over a real shell)   | ✅     | `admin sees the "Deployment is ready" banner …` / `admin can open the chat page from "Test in Chat" …`      |
+| Replica warnings (desired 0 / none running) replace the ready banner; hidden once stopped                          | ✅     | `admin sees a warning instead of the ready banner when …` / `admin does not see the replica warning once …` |
+| "No revision is deployed" hidden once stopped; "Test in Chat" hidden when chat is blocklisted                      | ✅     | `admin does not see the "No revision is deployed" warning …` / `admin cannot see "Test in Chat" …`          |
 
 #### Add Revision Modal
 
@@ -1280,7 +1280,7 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 | Replica scheduling completion (Lifecycle leaves Pending → replica scheduled)       | ❌     | Deferred — measured ~40s–20min+ on the shared cluster; out of scope for webui e2e                                        |
 | Revision rollback / promote from Revision History                                  | ❌     | -                                                                                                                        |
 
-**Coverage: 🔶 19/23 features (4 deferred to backend-surface testing or future work)**
+**Coverage: 🔶 22/26 features (4 deferred to backend-surface testing or future work)**
 
 ---
 
@@ -1288,7 +1288,7 @@ External portals (LMS) open these routes with a signed `sToken` plus the app and
 
 **Test files:** [`e2e/admin/deployments/runtime-variant-presets/preset-ui-metadata.spec.ts`](admin/deployments/runtime-variant-presets/preset-ui-metadata.spec.ts)
 
-**Requires:** Superadmin login, `runtime-variant-preset-ui-metadata` feature flag (manager ≥ 26.9.0) — tests skip gracefully on older managers instead of failing.
+**Requires:** Superadmin login, manager ≥ 26.9 (`@requires-manager-v26.9`).
 **Primary action:** "Create Parameter" → `BAIRuntimeVariantPresetSettingModal`
 **Row actions:** Edit → `BAIRuntimeVariantPresetSettingModal`, Delete → `BAIDeleteConfirmModal` (`requireConfirmInput`, so the spec types the parameter name before confirming)
 
@@ -1350,11 +1350,11 @@ is deliberately out of scope — operate above project scope — the header proj
 
 ---
 
-### 34. System Settings (`/admin/system-settings`) — config.toml → app config (#10436)
+### 34. System Settings (`/admin/system-settings`) — config.toml → app config (#10436), save on change (#10941)
 
-**Test files:** [`e2e/admin/system-settings/webui-settings.spec.ts`](admin/system-settings/webui-settings.spec.ts)
+**Test files:** [`e2e-agent/webui-settings/webui-settings.e2e.ts`](../e2e-agent/webui-settings/webui-settings.e2e.ts) — act-only drafts ported from the removed Playwright spec (#10941); the automation adds the checks below back.
 
-**Helpers:** [`e2e/utils/webui-settings-util.ts`](utils/webui-settings-util.ts) — the row table mirroring `WEBUI_SETTING_DEFINITIONS`, `WebUISettingsApi` (snapshot / write / restore of the `settings` sub-key per scope), row and Apply helpers, `enablePublicSlice` for the anonymous `publicConfigByDomain` read.
+**Helpers:** [`e2e/utils/webui-settings-util.ts`](utils/webui-settings-util.ts) — the row table mirroring `WEBUI_SETTING_DEFINITIONS`, `WebUISettingsApi` (snapshot / write / restore of the `settings` sub-key per scope, `expectSaved` to wait for a background write), `effectiveValuesOf` / `readEffectiveWebUISetting` (the value the app uses: domain document, then public document for public keys, then the code default; settings are no longer on `backendaiclient._config`), row helpers, `enablePublicSlice` for the anonymous `publicConfigByDomain` read.
 
 The spec writes the cluster-wide `settings` documents, so it runs sequentially (`test.describe.configure({ mode: 'default' })`), clears both documents around each test, and restores the pre-run snapshot in `afterAll`.
 
@@ -1363,18 +1363,19 @@ The spec writes the cluster-wide `settings` documents, so it runs sequentially (
 | Every group renders for a superadmin                                                                                                                                                                         | ✅     | `superadmin sees every group and every row with its code default`                                                                                                     |
 | Row inventory equals the definition table (`data-testid="webui-setting-<key>"`)                                                                                                                              | ✅     | same test                                                                                                                                                             |
 | Each row shows the code default, no changed marker                                                                                                                                                           | ✅     | same test                                                                                                                                                             |
-| Apply disabled while nothing changed                                                                                                                                                                         | ✅     | same test                                                                                                                                                             |
+| Save-on-change notice shown; no Apply button                                                                                                                                                                 | ✅     | same test                                                                                                                                                             |
 | Domain admin cannot open System Settings (superadmin-only route, no menu item)                                                                                                                               | ✅     | `domain admin cannot open System Settings`                                                                                                                            |
-| Changed marker + per-row reset (checkbox row)                                                                                                                                                                | ✅     | `a checkbox row shows the changed marker and resets to the default`                                                                                                   |
-| Changed marker + per-row reset (number row)                                                                                                                                                                  | ✅     | `a number row shows the changed marker and resets to the default`                                                                                                     |
-| Toolbar Reset deletes both saved documents after a typed confirmation                                                                                                                                        | ✅     | `the Reset button deletes both saved documents after a typed confirmation`                                                                                            |
-| Apply → confirmation → reload; rows stay marked; client reads the new values                                                                                                                                 | ✅     | `Apply confirms, reloads, saves only the changed keys and resetting them removes the document`                                                                        |
-| Only differing keys are saved; resetting them removes the `settings` sub-key                                                                                                                                 | ✅     | same test                                                                                                                                                             |
+| Checkbox row saves on change; per-row reset removes the saved key                                                                                                                                            | ✅     | `a checkbox row saves on change and its reset removes the saved key`                                                                                                  |
+| Number row saves on commit; per-row reset removes the saved key                                                                                                                                              | ✅     | `a number row saves on commit and its reset removes the saved key`                                                                                                    |
+| Toolbar Reset deletes both saved documents after a typed confirmation, without a reload                                                                                                                      | ✅     | `the Reset button deletes both saved documents after a typed confirmation`                                                                                            |
+| A saved change survives a reload; the stored document and the effective values carry it                                                                                                                      | ✅     | `changes save only the changed keys, survive a reload, and resetting them removes the document`                                                                       |
+| Only changed keys are saved; resetting them removes the `settings` sub-key                                                                                                                                   | ✅     | same test                                                                                                                                                             |
 | Superadmin saves a Sign-in row into the public document                                                                                                                                                      | ✅     | `superadmin saves a Sign-in row into the public document`                                                                                                             |
-| Leaving with unapplied changes asks for confirmation (Cancel / Discard)                                                                                                                                      | ✅     | `leaving the page with unapplied changes asks for confirmation`                                                                                                       |
-| `domainConfig.settings` overrides the default for every domain key after sign-in                                                                                                                             | ✅     | `a value in the domain document overrides the default for every domain key after sign-in`                                                                             |
-| Wrong-typed value / absent key keeps the default (client and page)                                                                                                                                           | ✅     | `a wrong-typed value or an absent key keeps the default`                                                                                                              |
-| A key saved under the other scope is ignored                                                                                                                                                                 | ✅     | `a key saved under the other scope is ignored`                                                                                                                        |
+| A failed background save rolls the row back and names it in the "not saved" modal                                                                                                                            | ✅     | `a failed save rolls the row back and names the setting`                                                                                                              |
+| A change reaches the running app without a reload (Downloads menu item)                                                                                                                                      | ✅     | `a change reaches the running app without a reload`                                                                                                                   |
+| `domainConfig.settings` overrides the default for every domain key (effective value and page rows after a fresh sign-in)                                                                                     | ✅     | `a value in the domain document overrides the default for every domain key`                                                                                           |
+| Wrong-typed value / absent key keeps the default (effective value and page)                                                                                                                                  | ✅     | `a wrong-typed value or an absent key keeps the default`                                                                                                              |
+| A key saved under the other scope is ignored (effective value and interactive-login page)                                                                                                                    | ✅     | `a key saved under the other scope is ignored`                                                                                                                        |
 | Public document overrides the login page before sign-in (switch, SSO, debug)                                                                                                                                 | ✅     | `a value in the public document overrides the default on the login page before sign-in`                                                                               |
 | Key absent from the public document keeps the login-page default                                                                                                                                             | ✅     | `a key absent from the public document keeps the login page default`                                                                                                  |
 | `hideAgents` → Agent Summary menu and launcher agent selector                                                                                                                                                | ✅     | `hideAgents controls the Agent Summary menu and the launcher agent selector`                                                                                          |
@@ -1396,10 +1397,10 @@ The spec writes the cluster-wide `settings` documents, so it runs sequentially (
 | `openPortToPublic`, `allowPreferredPort`, `allowNonAuthTCP` → app launcher modal of a running session                                                                                                        | ✅     | `app launcher and commit controls follow the domain document (all on / all off)`                                                                                      |
 | `enableContainerCommit` → Request Container Commit button of a running session                                                                                                                               | ✅     | same test                                                                                                                                                             |
 | `appDownloadUrl` → Desktop App download URL                                                                                                                                                                  | 🔶     | the tab is asserted; the URL goes through `window.open` and is not                                                                                                    |
-| `maxShmPerContainer` → launcher shmem cap                                                                                                                                                                    | ❌     | nothing reads it today; #10709 wires it up                                                                                                                            |
+| `maxShmPerContainer` → launcher shmem cap                                                                                                                                                                    | ✅     | `maxShmPerContainer from the domain document caps the launcher shared memory`                                                                                         |
 | Accelerator caps other than CPU (`maxCUDADevicesPerContainer`, …)                                                                                                                                            | ❌     | need the device in the resource group                                                                                                                                 |
 
-**Coverage: 🔶 33/37 features**
+**Coverage: 🔶 35/38 features**
 
 ---
 
@@ -1486,14 +1487,14 @@ These are core user workflows that affect the largest number of users.
 
 ### Shared Utilities
 
-| Utility                  | Location                                                                                     | Purpose                                                                                                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test-util.ts`           | [`e2e/utils/test-util.ts`](utils/test-util.ts)                                               | Login, config modification (`fetchConfigToml` / `modifyConfigToml`), TOML helpers, sidebar (`getSideNavItem`) and route-error screen locators (`notFoundPageHeading` / `forbiddenPageHeading`) |
-| `webui-settings-util.ts` | [`e2e/utils/webui-settings-util.ts`](utils/webui-settings-util.ts)                           | System Settings rows (`WEBUI_SETTING_ROWS`), `WebUISettingsApi` for the `settings` app-config documents (snapshot / write / restore), Apply and row helpers, `enablePublicSlice`               |
-| `test-util-antd.ts`      | [`e2e/utils/test-util-antd.ts`](utils/test-util-antd.ts)                                     | Ant Design component interaction helpers                                                                                                                                                       |
-| `SessionAPIHelper`       | [`e2e/utils/classes/session/SessionAPIHelper.ts`](utils/classes/session/SessionAPIHelper.ts) | Create and manage sessions via Backend.AI API                                                                                                                                                  |
-| `admin-api.ts`           | [`e2e/utils/admin-api.ts`](utils/admin-api.ts)                                               | Admin GraphQL helpers: users, projects, deployments (`findDeploymentByName`, `setDeploymentTagsViaApi`, delete/sweep)                                                                          |
-| `entity-label-mock.ts`   | [`e2e/utils/entity-label-mock.ts`](utils/entity-label-mock.ts)                               | Mocks an entity label onto a list's first row (`mockEntityLabelOnFirstRow`) and waits for GraphQL request variables, for label flows on shared entities                                        |
+| Utility                  | Location                                                                                     | Purpose                                                                                                                                                                                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `test-util.ts`           | [`e2e/utils/test-util.ts`](utils/test-util.ts)                                               | Login, config modification (`fetchConfigToml` / `modifyConfigToml`), TOML helpers, sidebar (`getSideNavItem`) and route-error screen locators (`notFoundPageHeading` / `forbiddenPageHeading`)                                                                     |
+| `webui-settings-util.ts` | [`e2e/utils/webui-settings-util.ts`](utils/webui-settings-util.ts)                           | System Settings rows (`WEBUI_SETTING_ROWS`), `WebUISettingsApi` for the `settings` app-config documents (snapshot / write / restore / `expectSaved`), effective-value helpers (`effectiveValuesOf`, `readEffectiveWebUISetting`), row helpers, `enablePublicSlice` |
+| `test-util-antd.ts`      | [`e2e/utils/test-util-antd.ts`](utils/test-util-antd.ts)                                     | Ant Design component interaction helpers                                                                                                                                                                                                                           |
+| `SessionAPIHelper`       | [`e2e/utils/classes/session/SessionAPIHelper.ts`](utils/classes/session/SessionAPIHelper.ts) | Create and manage sessions via Backend.AI API (image from the `defaultImportEnvironment` System Setting)                                                                                                                                                           |
+| `admin-api.ts`           | [`e2e/utils/admin-api.ts`](utils/admin-api.ts)                                               | Admin GraphQL helpers: users, projects, deployments (`findDeploymentByName`, `setDeploymentTagsViaApi`, delete/sweep)                                                                                                                                              |
+| `entity-label-mock.ts`   | [`e2e/utils/entity-label-mock.ts`](utils/entity-label-mock.ts)                               | Mocks an entity label onto a list's first row (`mockEntityLabelOnFirstRow`) and waits for GraphQL request variables, for label flows on shared entities                                                                                                            |
 
 ### Page Object Models Needed
 

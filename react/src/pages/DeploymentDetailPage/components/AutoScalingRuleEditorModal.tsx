@@ -10,13 +10,9 @@ import {
 import { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__/AutoScalingRuleEditorModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import ErrorBoundaryWithNullFallback from '../../../components/ErrorBoundaryWithNullFallback';
 import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
-import {
-  CATALOG_FETCH_LIMIT,
-  SIGNED_32BIT_MAX_INT,
-} from '../../../helper/const-vars';
+import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -32,9 +28,11 @@ import {
   BAIModalProps,
   BAISkeleton,
   useBAILogger,
+  SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { RefObject, useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -891,7 +889,10 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       }
       confirmLoading={isInflightCreate || isInflightUpdate}
     >
-      <ErrorBoundaryWithNullFallback>
+      <ErrorBoundary
+        // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+        fallback={null}
+      >
         <React.Suspense fallback={<BAISkeleton rows={6} />}>
           <AutoScalingRuleEditorModalContent
             autoScalingRule={autoScalingRule ?? null}
@@ -900,7 +901,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
             }
           />
         </React.Suspense>
-      </ErrorBoundaryWithNullFallback>
+      </ErrorBoundary>
     </BAIModal>
   );
 };

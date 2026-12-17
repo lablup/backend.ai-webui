@@ -12,6 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import {
   act,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -49,8 +50,20 @@ vi.mock('../../hooks', async (importOriginal) => {
   return {
     ...originalModule,
     useSuspendedBackendaiClient: () => ({
-      _config: { allowCustomResourceAllocation },
+      _config: {},
       resourcePreset: { check: vi.fn().mockResolvedValue(null) },
+    }),
+  };
+});
+vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../hooks/useWebUIConfig')>();
+  const { getDefaultLoginConfig } = await import('../../helper/loginConfig');
+  return {
+    ...actual,
+    useEffectiveLoginConfig: () => ({
+      ...getDefaultLoginConfig(),
+      allowCustomResourceAllocation,
     }),
   };
 });
@@ -162,14 +175,24 @@ const cpuOnlyImage = makeImage([]);
 
 const PRESET_ID = 'preset-cuda';
 
+type ExtraAcceleratorRules = React.ComponentProps<
+  typeof ResourceAllocationFormItems
+>['extraAcceleratorRules'];
+
 const renderRestored = ({
   label,
   image,
   enableResourcePresets = true,
+  extraAcceleratorRules,
+  withTpField = false,
+  initialTp = '1',
 }: {
   label: string | null;
   image: Image;
   enableResourcePresets?: boolean;
+  extraAcceleratorRules?: ExtraAcceleratorRules;
+  withTpField?: boolean;
+  initialTp?: string;
 }) => {
   const environment = createMockEnvironment();
   // One resolver per query: the resource group, then the preset availability.
@@ -219,6 +242,7 @@ const renderRestored = ({
               resourceGroup: 'mock-rg',
               allocationPreset: label,
               environments: { image },
+              runtimeParams: { tp: initialTp },
               resource: {
                 cpu: 1,
                 mem: '1g',
@@ -228,10 +252,17 @@ const renderRestored = ({
               },
             }}
           >
+            {withTpField ? (
+              <Form.Item name={['runtimeParams', 'tp']}>
+                <input aria-label="tp" />
+              </Form.Item>
+            ) : null}
             <ResourceAllocationFormItems
               project={{ id: 'project-id', name: 'project-name' }}
               enableResourcePresets={enableResourcePresets}
               keepRestoredAllocation
+              extraAcceleratorRules={extraAcceleratorRules}
+              extraAcceleratorDependencies={[['runtimeParams', 'tp']]}
             />
           </Form>
         </Suspense>
@@ -243,6 +274,10 @@ const renderRestored = ({
 
 const ERROR_KEY = 'session.launcher.AcceleratorTypeNotSupportedByImage';
 const ITEMS = ['allocationPreset', ['resource', 'acceleratorType']];
+
+// InputNumberWithSlider repeats its item's messages under its input (aria-hidden);
+// count the item's own list only.
+const ITEM_LIST = { ignore: 'script, style, .bai-input-slider__explain *' };
 
 const itemOf = (element: HTMLElement) =>
   element.closest('[data-uic-field-item]')?.getAttribute('data-uic-field-item');
@@ -260,7 +295,7 @@ const validate = async (form: FormInstance) => {
 const expectOneErrorOn = async (form: FormInstance, item: string) => {
   await validate(form);
   await waitFor(() => {
-    const errors = screen.getAllByText(ERROR_KEY);
+    const errors = screen.getAllByText(ERROR_KEY, ITEM_LIST);
     expect(errors).toHaveLength(1);
     expect(itemOf(errors[0])).toBe(item);
   });
@@ -268,7 +303,7 @@ const expectOneErrorOn = async (form: FormInstance, item: string) => {
 
 const expectNoTypeError = async (form: FormInstance) => {
   await validate(form);
-  expect(screen.queryAllByText(ERROR_KEY)).toHaveLength(0);
+  expect(screen.queryAllByText(ERROR_KEY, ITEM_LIST)).toHaveLength(0);
 };
 
 describe('where an accelerator type the image does not support is reported', () => {
@@ -313,5 +348,85 @@ describe('where an accelerator type the image does not support is reported', () 
     allowCustomResourceAllocation = true;
     const form = renderRestored({ label: 'custom', image: rocmOrTpuImage });
     await expectOneErrorOn(form, 'resource_accelerator');
+  });
+});
+
+describe('caller accelerator rules (extraAcceleratorRules)', () => {
+  const WARNING = 'TP_NEEDS_MORE_GPUS';
+  let formRef: FormInstance | undefined;
+  const tpRule: ExtraAcceleratorRules = [
+    {
+      warningOnly: true,
+      validator: async (_rule, value) => {
+        const tp = Number(formRef?.getFieldValue(['runtimeParams', 'tp']));
+        if (value < tp) return Promise.reject(WARNING);
+      },
+    },
+  ];
+
+  const renderWithTpRule = async () => {
+    const form = renderRestored({
+      label: PRESET_ID,
+      image: makeImage(['cuda']),
+      extraAcceleratorRules: tpRule,
+      withTpField: true,
+    });
+    formRef = form;
+    await screen.findByTestId('mock-resource-group-select');
+    await act(async () => {
+      await form
+        .validateFields([['resource', 'accelerator'], 'allocationPreset'])
+        .catch(() => {});
+    });
+    return form;
+  };
+
+  const setTp = async (value: string) => {
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('tp'), { target: { value } });
+    });
+  };
+
+  it('preset-only mode: reports on the visible Resource Presets item and follows a TP-only edit', async () => {
+    allowCustomResourceAllocation = false;
+    await renderWithTpRule();
+    expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull();
+
+    await setTp('2');
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
+    expect(itemOf(warning)).toBe('allocationPreset');
+
+    await setTp('1');
+    await waitFor(() =>
+      expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull(),
+    );
+  });
+
+  it('free mode: a restored mismatch shows on load, before any edit', async () => {
+    allowCustomResourceAllocation = true;
+    formRef = renderRestored({
+      label: PRESET_ID,
+      image: makeImage(['cuda']),
+      extraAcceleratorRules: tpRule,
+      withTpField: true,
+      initialTp: '2',
+    });
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
+    expect(itemOf(warning)).toBe('resource_accelerator');
+  });
+
+  it('free mode: reports on the accelerator item and follows a TP-only edit', async () => {
+    allowCustomResourceAllocation = true;
+    await renderWithTpRule();
+    expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull();
+
+    await setTp('2');
+    const warning = await screen.findByText(WARNING, ITEM_LIST);
+    expect(itemOf(warning)).toBe('resource_accelerator');
+
+    await setTp('1');
+    await waitFor(() =>
+      expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull(),
+    );
   });
 });

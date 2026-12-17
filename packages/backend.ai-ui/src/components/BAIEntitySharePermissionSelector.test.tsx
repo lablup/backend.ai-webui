@@ -126,6 +126,27 @@ describe('BAIEntitySharePermissionSelector', () => {
     expect(trigger()).toHaveTextContent('Custom');
   });
 
+  it('opens from a label drawn outside it that points at the given inputID', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <label htmlFor="share-cap">Outside label</label>
+        <BAIEntitySharePermissionSelector
+          inputID="share-cap"
+          label="Permission"
+          isLabelHidden
+          value={['READ']}
+        />
+      </>,
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('id', 'share-cap');
+    expect(button).toHaveAccessibleName('Permission');
+
+    await user.click(screen.getByText('Outside label'));
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('lists the three presets as plain items, a divider and the Custom row in order', async () => {
     const user = userEvent.setup();
     render(
@@ -268,7 +289,8 @@ describe('BAIEntitySharePermissionSelector', () => {
     expect(trigger()).toHaveTextContent('Read only');
   });
 
-  it('disables the trigger', () => {
+  it('disables the trigger', async () => {
+    const user = userEvent.setup();
     render(
       <BAIEntitySharePermissionSelector
         label="Permission"
@@ -276,6 +298,9 @@ describe('BAIEntitySharePermissionSelector', () => {
         isDisabled
       />,
     );
-    expect(trigger()).toBeDisabled();
+    expect(trigger()).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger()).not.toHaveAttribute('aria-busy');
+    await user.click(trigger());
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
   });
 });

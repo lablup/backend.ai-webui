@@ -19,6 +19,7 @@ on:
       - "packages/backend.ai-client/**"
       - "packages/backend.ai-agent-cli/**"
       - "packages/backend.ai-docs-toolkit/**"
+      - "packages/backend.ai-review-overlay/**"
       - "src/**"
       - "tsconfig.json"
       - "pnpm-lock.yaml"
@@ -38,6 +39,7 @@ on:
       - "packages/backend.ai-client/**"
       - "packages/backend.ai-agent-cli/**"
       - "packages/backend.ai-docs-toolkit/**"
+      - "packages/backend.ai-review-overlay/**"
       - "src/**"
       - "tsconfig.json"
       - "pnpm-lock.yaml"
@@ -83,17 +85,22 @@ jobs:
       #                ../packages/backend.ai-client/src (`paths`), so this
       #                lane catches a BUI change breaking the app.
       #   backend.ai-ui / backend.ai-client / backend.ai-agent-cli /
-      #   backend.ai-docs-toolkit — each package's own tsconfig.
+      #   backend.ai-docs-toolkit / backend.ai-review-overlay — each package's
+      #                own tsconfig.
+      #   review-overlay-host — the overlay client under the Chrome
+      #                extension's flags (ADR 0008).
       #   client-*   — the backend.ai-client package checks that used to live
       #                in backend-ai-client-ci.yml. The agent-cli's matching
       #                lint/build/test trio lives in vitest-agent-cli.yml,
-      #                whose filter also covers the checkout data it reads.
+      #                whose filter also covers the checkout data it reads;
+      #                the review overlay's lint/test pair lives in
+      #                vitest-review-overlay.yml.
       # All tsc lanes are --noEmit and the client build writes only dist/, so
       # nothing here can dirty the __generated__ scope the drift check reads.
       - name: Typecheck and package checks (parallel)
         run: |
           set +e
-          names=(root react backend.ai-ui backend.ai-client backend.ai-agent-cli backend.ai-docs-toolkit client-lint client-test client-build)
+          names=(root react backend.ai-ui backend.ai-client backend.ai-agent-cli backend.ai-docs-toolkit backend.ai-review-overlay review-overlay-host client-lint client-test client-build)
           cmds=(
             "pnpm exec tsc --noEmit -p tsconfig.json"
             "pnpm --prefix ./react exec tsc --noEmit"
@@ -101,6 +108,8 @@ jobs:
             "pnpm --filter backend.ai-client exec tsc --noEmit"
             "pnpm --filter backend.ai-agent-cli exec tsc --noEmit"
             "pnpm --filter backend.ai-docs-toolkit exec tsc --noEmit"
+            "pnpm --filter backend.ai-review-overlay exec tsc --noEmit"
+            "pnpm --filter backend.ai-review-overlay exec tsc --noEmit -p tsconfig.host.json"
             "pnpm --filter backend.ai-client run lint"
             "pnpm --filter backend.ai-client run test"
             "pnpm --filter backend.ai-client run build"

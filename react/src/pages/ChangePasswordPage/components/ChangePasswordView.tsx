@@ -7,7 +7,6 @@ import BAIFormItem from '../../../components/BAIFormItem';
 // Ticket 34: `Form` is the self-hosted engine (was the antd SHIM).
 import { Form } from '../../../form-engine';
 import { useAnonymousBackendaiClient } from '../../../hooks';
-import { Button } from '@lablup/ui-common/Button';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -112,18 +111,10 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
         open={viewState === 'change-password'}
         title={t('webui.menu.ChangePassword')}
         width={420}
-        footer={
-          // BUI `BAIButton.action` is Astryx's native `clickAction`
-          // (wrapper policy: BAIButton DISSOLVES); `block` -> `width="100%"`.
-          <Button
-            variant="primary"
-            width="100%"
-            clickAction={async () => {
-              await handleUpdatePassword();
-            }}
-            label={t('webui.menu.Update')}
-          />
-        }
+        okText={t('webui.menu.Update')}
+        okButtonProps={{ block: true }}
+        onOk={handleUpdatePassword}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         mask={{ closable: false }}
       >
@@ -211,14 +202,10 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
         open={viewState === 'changed-success'}
         title={t('webui.menu.ChangePassword')}
         width={420}
-        footer={
-          <Button
-            variant="primary"
-            width="100%"
-            onClick={redirectToLoginPage}
-            label={t('button.Close')}
-          />
-        }
+        okText={t('button.Close')}
+        okButtonProps={{ block: true }}
+        onOk={redirectToLoginPage}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         mask={{ closable: false }}
       >
@@ -238,14 +225,10 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
         open={viewState === 'invalid-token'}
         title={t('login.InvalidChangePasswordToken')}
         width={420}
-        footer={
-          <Button
-            variant="primary"
-            width="100%"
-            onClick={redirectToLoginPage}
-            label={t('button.Close')}
-          />
-        }
+        okText={t('button.Close')}
+        okButtonProps={{ block: true }}
+        onOk={redirectToLoginPage}
+        footer={(_originNode, { OkBtn }) => <OkBtn />}
         closable={false}
         mask={{ closable: false }}
         afterClose={redirectToLoginPage}

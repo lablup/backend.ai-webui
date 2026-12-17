@@ -786,6 +786,70 @@ export function redactCatalog(catalog) {
   };
 }
 
+/** Where the board's catalog token is read from: this variable, else `CATALOG_TOKEN_FILE` under `$HOME`. */
+export const CATALOG_TOKEN_ENV = "LABLUP_PR_BOARD_TOKEN";
+export const CATALOG_TOKEN_FILE = ".config/lablup-pr-board/token";
+
+/** Only a catalog token is ever sent: an allow-list, so no GitHub token of any shape can pass. */
+export const isCatalogToken = (value) => /^prbcat_[A-Za-z0-9_-]+$/.test(value);
+
+export function isLoopbackHost(hostname) {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return host === "localhost" || host === "::1" || /^127(\.\d{1,3}){3}$/.test(host);
+}
+
+/**
+ * Whether the catalog token may go to `url`: over https, or plain http to this
+ * machine. The legacy board is plain http across the network, where it would travel in clear.
+ */
+export function mayCarryCatalogToken(url) {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === "https:" || (protocol === "http:" && isLoopbackHost(hostname));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `<origin of url>/auth/cli-token`, where the board issues catalog tokens: named
+ * only for an origin the token may go to (https, or loopback http).
+ */
+export function catalogTokenPage(url) {
+  if (mayCarryCatalogToken(url)) return `${new URL(url).origin}/auth/cli-token`;
+  return "the board's https /auth/cli-token page";
+}
+
+const TOKEN_HOME = `${CATALOG_TOKEN_ENV} or ~/${CATALOG_TOKEN_FILE} (chmod 600)`;
+
+/** The line saying where to get a catalog token for `url` and where to put it. */
+export const catalogTokenHowTo = (url, { renew = false } = {}) =>
+  `Get ${renew ? "a new one" : "one"} (prbcat_…) at ${catalogTokenPage(url)} and put it in ${TOKEN_HOME}.`;
+
+/**
+ * The message for a 401/403 from the board. `token` is `{ source }` (never the
+ * value) or null; it was sent exactly when `mayCarryCatalogToken(url)`.
+ */
+export function catalogAuthMessage({ url, status, token }) {
+  const head = `The catalog at ${url} answered HTTP ${status}:`;
+  if (!mayCarryCatalogToken(url)) {
+    return [
+      token
+        ? `${head} it needs a catalog token; the one in ${token.source} is never sent over plain http.`
+        : `${head} it needs a catalog token, and none is set.`,
+      "Reach the board over https: re-join the gateway with `dev-gw join`, or set WEBUI_DEV_ENV_CATALOG_URL to its https URL.",
+      ...(token ? [] : [catalogTokenHowTo(url)]),
+    ].join("\n");
+  }
+  if (!token) {
+    return [`${head} it needs a catalog token, and none is set.`, catalogTokenHowTo(url)].join("\n");
+  }
+  return [
+    `${head} it ${status === 403 ? "refused" : "rejected"} the catalog token in ${token.source}.`,
+    catalogTokenHowTo(url, { renew: true }),
+  ].join("\n");
+}
+
 export function findServer(catalog, serverName) {
   const server = catalog.servers.find((s) => s.name === serverName);
   if (!server) {

@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # pnpm audit reads only the lockfile, so no install and no store cache.
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
       - uses: actions/setup-node@v7.0.0

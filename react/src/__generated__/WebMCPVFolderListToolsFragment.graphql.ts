@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7b16dbf69d3c0283b24bde46c86da3cf>>
+ * @generated SignedSource<<3f02d0e1ee2ae2109d42d026a50c04da>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,7 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type VFolderOperationStatus = "CLONING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
 export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -38,12 +38,6 @@ export type WebMCPVFolderListToolsFragment$data = ReadonlyArray<{
       };
     } | null | undefined;
   };
-  readonly usage: {
-    readonly numFiles: number;
-    readonly usedBytes: {
-      readonly expr: string;
-    };
-  } | null | undefined;
   readonly vfolderStatus: VFolderOperationStatus;
   readonly " $fragmentType": "WebMCPVFolderListToolsFragment";
 }>;
@@ -87,42 +81,6 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "host",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "VFolderUsageInfo",
-      "kind": "LinkedField",
-      "name": "usage",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "numFiles",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "BinarySizeInfo",
-          "kind": "LinkedField",
-          "name": "usedBytes",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "expr",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
       "storageKey": null
     },
     {
@@ -252,6 +210,6 @@ return {
 };
 })();
 
-(node as any).hash = "13dc2202728cbda4bf684786bba2e834";
+(node as any).hash = "9724cd514da18bb3e9dc2a929960eaa0";
 
 export default node;

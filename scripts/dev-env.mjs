@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 // `pnpm run dev-env` — pick a dev API server and test account from the team's
-// catalog (served by the team PR board at `http://board.<domain>/api/catalog`),
+// catalog (served by the team PR board at `<board>/api/catalog`),
 // and write the pick into the git-ignored env files.
 // Conventions: DEV_ENVIRONMENT.md ("Dev servers and test accounts").
 import {
+  CATALOG_TOKEN_ENV,
+  CATALOG_TOKEN_FILE,
   GATE_SCAN_DIRS,
   PROBE_STALE_MINUTES,
   allSettings,
   ambiguityNote,
+  catalogAuthMessage,
+  catalogTokenHowTo,
+  catalogTokenPage,
   compatReport,
   downWarning,
   e2eFallbackWarning,
@@ -20,9 +25,11 @@ import {
   isGateAtOrBelowFloor,
   isGateScanFile,
   isGeneratedConfig,
+  isCatalogToken,
   keptPasswordEmails,
   loginPrefillVars,
   managerSettings,
+  mayCarryCatalogToken,
   parseCatalog,
   parseConfigSet,
   playwrightVars,
@@ -36,6 +43,11 @@ import {
   ignoredOverridesWarning,
   upsertEnv,
 } from "./dev-env-lib.mjs";
+import {
+  boardCatalogUrls,
+  devGwConfigPath,
+  readDevGwConfig,
+} from "./dev-gw.mjs";
 import dotenv from "dotenv";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -77,14 +89,17 @@ const USAGE = `Usage: pnpm run dev-env <command>
                              branch's own line with the catalog servers on
                              each, and the version gates in application code
                              at or below the floor — deletable per ADR 0010.
-                             Reports only; exit 0 even without a catalog`;
+                             Reports only; exit 0 even without a catalog
+
+The board answers only with a catalog token (prbcat_…, from <board>/auth/cli-token),
+read from LABLUP_PR_BOARD_TOKEN or ~/.config/lablup-pr-board/token.`;
 
 class UserError extends Error {}
 
 /**
  * Where to read the catalog: a JSON file (`WEBUI_DEV_ENV_CATALOG`), a URL
  * (`WEBUI_DEV_ENV_CATALOG_URL`), or the board on the gateway host named by
- * the dev-gw config. Plain http: Node's fetch rejects the gateway's internal CA.
+ * the dev-gw config (`boardCatalogUrls`).
  */
 function catalogSource() {
   const file = process.env.WEBUI_DEV_ENV_CATALOG?.trim();
@@ -92,16 +107,9 @@ function catalogSource() {
   const url = process.env.WEBUI_DEV_ENV_CATALOG_URL?.trim();
   if (url) return { url, label: `${url} (WEBUI_DEV_ENV_CATALOG_URL)` };
 
-  const configPath =
-    process.env.DEV_GW_CONFIG?.trim() ||
-    path.join(os.homedir(), ".config", "fw", "dev-gw.json");
-  let domain;
-  try {
-    domain = JSON.parse(fs.readFileSync(configPath, "utf8")).domain;
-  } catch {
-    domain = undefined;
-  }
-  if (typeof domain !== "string" || domain.trim() === "") {
+  const configPath = devGwConfigPath();
+  const [boardUrl, fallbackUrl] = boardCatalogUrls(readDevGwConfig(configPath));
+  if (!boardUrl) {
     throw new UserError(
       `No dev box gateway configured (${configPath} is missing or has no "domain"), ` +
         "so the board's catalog URL is unknown.\n" +
@@ -109,8 +117,39 @@ function catalogSource() {
         "WEBUI_DEV_ENV_CATALOG_URL at a catalog URL.",
     );
   }
-  const boardUrl = `http://board.${domain.trim()}/api/catalog`;
-  return { url: boardUrl, label: boardUrl };
+  return { url: boardUrl, label: boardUrl, fallbackUrl };
+}
+
+const misconfigured = (message) =>
+  Object.assign(new UserError(message), { misconfigured: true });
+
+/**
+ * The board's catalog token as `{ value, source }`, or null when none is set.
+ * `source` names the variable or the file, never the value; a value that is
+ * not a catalog token is refused here, so it never reaches a header.
+ */
+function readCatalogToken(catalogUrl) {
+  let value = process.env[CATALOG_TOKEN_ENV]?.trim();
+  let source = CATALOG_TOKEN_ENV;
+  if (!value) {
+    source = path.join(os.homedir(), CATALOG_TOKEN_FILE);
+    try {
+      value = fs.readFileSync(source, "utf8").trim();
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw misconfigured(
+        `Could not read the catalog token file ${source} (${error.code ?? "unreadable"}).`,
+      );
+    }
+    if (!value) return null;
+  }
+  if (!isCatalogToken(value)) {
+    throw misconfigured(
+      `${source} does not hold a catalog token (prbcat_ followed by letters, digits, "_" or "-"), so nothing was sent. ` +
+        `Get one at ${catalogTokenPage(catalogUrl)}.`,
+    );
+  }
+  return { value, source };
 }
 
 async function readCatalogBody(source) {
@@ -123,10 +162,15 @@ async function readCatalogBody(source) {
       );
     }
   }
+  const token = readCatalogToken(source.url);
+  // Not on plain http to another host (the legacy board): the token would cross the network in clear.
+  const sent = Boolean(token) && mayCarryCatalogToken(source.url);
+  const headers = new Headers({ accept: "application/json" });
+  if (sent) headers.set("authorization", `Bearer ${token.value}`);
   let response;
   try {
     response = await fetch(source.url, {
-      headers: { accept: "application/json" },
+      headers,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch (error) {
@@ -134,28 +178,94 @@ async function readCatalogBody(source) {
       error.name === "TimeoutError"
         ? `no answer within ${FETCH_TIMEOUT_MS / 1000} s`
         : (error.cause?.message ?? error.message);
-    throw new UserError(
-      `Could not reach the catalog at ${source.url}: ${reason}. Is the dev VPN up?`,
+    throw Object.assign(
+      new UserError(
+        `Could not reach the catalog at ${source.url}: ${reason}. Is the dev VPN up?`,
+      ),
+      { timedOut: error.name === "TimeoutError", unreachable: true, reason },
+    );
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw Object.assign(
+      new UserError(
+        catalogAuthMessage({
+          url: source.url,
+          status: response.status,
+          token: token && { source: token.source },
+        }),
+      ),
+      { auth: true, tokenSet: Boolean(token) },
     );
   }
   if (!response.ok) {
-    throw new UserError(
-      `The catalog at ${source.url} answered HTTP ${response.status}.`,
+    throw Object.assign(
+      new UserError(
+        `The catalog at ${source.url} answered HTTP ${response.status}.`,
+      ),
+      { reason: `HTTP ${response.status}` },
     );
   }
   try {
     return await response.json();
   } catch {
-    throw new UserError(`The catalog at ${source.url} did not return JSON.`);
+    throw Object.assign(
+      new UserError(`The catalog at ${source.url} did not return JSON.`),
+      { reason: "not JSON" },
+    );
   }
 }
 
-async function loadCatalog(source = catalogSource()) {
+async function loadCatalogFrom(source) {
   const body = await readCatalogBody(source);
   try {
     return parseCatalog(body);
   } catch (error) {
-    throw new UserError(`${source.label}: ${error.message}`);
+    throw Object.assign(new UserError(`${source.label}: ${error.message}`), {
+      reason: error.message.split("\n")[0],
+    });
+  }
+}
+
+// A re-joined box points at the public-domain board first; until the gateway
+// serves it there, the legacy board still answers. A timeout means the VPN is
+// down for both, so it is not retried (that would double verify's wait).
+async function loadCatalog(source = catalogSource()) {
+  try {
+    return await loadCatalogFrom(source);
+  } catch (error) {
+    if (
+      !(error instanceof UserError) ||
+      !source.fallbackUrl ||
+      error.timedOut ||
+      error.misconfigured
+    )
+      throw error;
+    const [primary, ...primaryHint] = error.message.split("\n");
+    console.error(`note: ${primary} Trying ${source.fallbackUrl}.`);
+    const fallback = { url: source.fallbackUrl, label: source.fallbackUrl };
+    let catalog;
+    try {
+      catalog = await loadCatalogFrom(fallback);
+    } catch (fallbackError) {
+      if (!(fallbackError instanceof UserError)) throw fallbackError;
+      const [fallbackFirst, ...fallbackHint] = fallbackError.message.split("\n");
+      // The legacy board's "reach the board over https" hint is no use while the https board is down.
+      let hint = fallbackHint;
+      if (error.auth) hint = primaryHint;
+      else if (fallbackError.auth) {
+        const state = error.unreachable ? "was unreachable" : "failed";
+        hint = [
+          `The https board at ${source.url} ${state} (${error.reason ?? primary}); ` +
+            "a catalog token works only there, so retry once it answers.",
+          ...(fallbackError.tokenSet ? [] : [catalogTokenHowTo(source.url)]),
+        ];
+      }
+      throw new UserError(
+        [`${primary} The legacy board failed too: ${fallbackFirst}`, ...hint].join("\n"),
+      );
+    }
+    Object.assign(source, fallback, { fallbackUrl: undefined });
+    return catalog;
   }
 }
 
@@ -168,8 +278,10 @@ function missingPasswordNote(server, account) {
 
 async function status() {
   const source = catalogSource();
-  console.log(`source: ${source.label}`);
+  const requested = source.label;
+  console.log(`source: ${requested}`);
   const catalog = await loadCatalog(source);
+  if (source.label !== requested) console.log(`source: ${source.label} (fallback)`);
   const accounts = catalog.servers.flatMap((s) => s.accounts);
   const missing = accounts.filter((a) => !a.passwordAvailable).length;
   console.log(`updated: ${catalog.updatedAt ?? "unknown"}`);

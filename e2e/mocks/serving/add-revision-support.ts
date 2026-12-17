@@ -13,44 +13,6 @@ import { navigateTo } from '../../utils/test-util';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Force manager-version compatibility for '26.8.0' — persistently across
- * full-page reloads via `addInitScript`. `DeploymentAddRevisionModal` gates
- * `command`/`shell` support on `baiClient.isManagerVersionCompatibleWith('26.8.0')`
- * (FR-3205/BA-6551). The shared e2e test backend runs `26.8.0rc1`, which sorts
- * *before* `26.8.0` under PEP440 (release candidates are pre-releases), so the
- * real check is false even though the feature is present. Without the
- * override the command/shell UI silently falls back to the legacy path and
- * every assertion in this file fails or times out waiting for elements that
- * never render.
- */
-export async function installDeploymentFlagOverride(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    let clientRef: any;
-    Object.defineProperty(window, 'backendaiclient', {
-      get() {
-        return clientRef;
-      },
-      set(value: any) {
-        if (
-          value &&
-          typeof value.isManagerVersionCompatibleWith === 'function' &&
-          !value.__depFlagPatched
-        ) {
-          const origCompat = value.isManagerVersionCompatibleWith.bind(value);
-          value.isManagerVersionCompatibleWith = function (version: string) {
-            if (version === '26.8.0') return true;
-            return origCompat(version);
-          };
-          value.__depFlagPatched = true;
-        }
-        clientRef = value;
-      },
-      configurable: true,
-    });
-  });
-}
-
-/**
  * Create a fresh no-revision deployment shell and land on its detail page. The
  * detail page renders the top-level "No revision is deployed" alert whose
  * "Add Revision" button opens the modal with `currentRevision = null` (a clean
@@ -161,6 +123,39 @@ export async function fillManualImageName(
     .filter({ hasText: 'Environments / Version' })
     .locator('.uic-form-item__label--required');
   await expect(environmentsRequiredMark).toHaveCount(0, { timeout: 10000 });
+}
+
+/**
+ * Pick the first preset the account can use: the form selects none on its own,
+ * and the presets a shared server offers differ (unavailable ones are disabled).
+ */
+export async function selectAvailableResourcePreset(
+  page: Page,
+  modal: Locator,
+): Promise<void> {
+  const trigger = modal.getByRole('button', { name: 'Resource Presets' });
+  // Opening the select refetches availability; rows are enabled until it lands.
+  const refetched = page
+    .waitForResponse(
+      (response) =>
+        (response.request().postData() ?? '').includes(
+          'query useSessionResourcePresetsQuery',
+        ),
+      { timeout: 15000 },
+    )
+    .catch(() => undefined);
+  await trigger.click();
+  await refetched;
+  const listbox = page.getByRole('listbox').filter({ visible: true });
+  const option = listbox
+    .getByRole('option', { disabled: false })
+    .filter({ hasNotText: /^(Custom allocation|Minimum requirements)/ })
+    .first();
+  await expect(option).toBeVisible();
+  const name = (await option.innerText()).split('\n')[0].trim();
+  await option.click();
+  await expect(listbox).toHaveCount(0);
+  await expect(trigger).toContainText(name);
 }
 
 /** Uncheck "Apply immediately after adding" so no replica is spun up. */

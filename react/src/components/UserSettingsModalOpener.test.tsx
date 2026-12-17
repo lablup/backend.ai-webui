@@ -10,13 +10,12 @@ import {
   forgetNonSettingsLocation,
   isUserSettingsPath,
 } from '../helper/userSettingsModal';
-import UserSettingsModalOpener, {
-  useUserSettingsModal,
-} from './UserSettingsModalOpener';
+import { useUserSettingsModal } from '../hooks/useUserSettingsModal';
+import UserSettingsModalOpener from './UserSettingsModalOpener';
 import UserSettingsRouteRedirect from './UserSettingsRouteRedirect';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NuqsAdapter } from 'nuqs/adapters/react-router/v6';
+import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { startTransition } from 'react';
 import {
   RouterProvider,
@@ -99,7 +98,7 @@ const renderApp = () => {
   ]);
   render(
     <NuqsAdapter defaultOptions={{ shallow: false }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} useTransitions={false} />
     </NuqsAdapter>,
   );
   return { router };

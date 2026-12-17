@@ -41,8 +41,8 @@ export const collectPagedExportRows = async <Row>(
   }: { pageSize?: number; maxRows?: number } = {},
 ): Promise<PagedExportResult<Row>> => {
   const rows: Row[] = [];
-  let count = 0;
-  let total = 0;
+  let count: number;
+  let total: number;
   do {
     const page = await fetchPage(
       Math.min(pageSize, maxRows - rows.length),

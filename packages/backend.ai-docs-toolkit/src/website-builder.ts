@@ -95,6 +95,17 @@ export interface WebPageContext {
    * lastModified date.
    */
   seo?: PageSeoContext;
+  /** Markdown / llms.txt discovery links for `<head>`; omitted when absent. */
+  llmsLinks?: LlmsHeadLinks;
+}
+
+/**
+ * Page-relative hrefs for the llms.txt v2.1 discovery relations:
+ * `rel="alternate" type="text/markdown"` and `rel="describedby"`.
+ */
+export interface LlmsHeadLinks {
+  markdown?: string;
+  llmsTxt: string;
 }
 
 /**
@@ -210,6 +221,11 @@ export interface PageVersionContext {
    * follow-up sub-task.
    */
   pdfTag?: string;
+  /**
+   * Set by a standalone (`build:web --standalone`) build: the site holds this
+   * one version, so no version switcher or "not in this version" notice.
+   */
+  singleVersion?: boolean;
 }
 
 /**
@@ -807,6 +823,7 @@ function buildHeadAssetTags(
   prefix: string,
   seo: PageSeoContext | undefined,
   peers: LanguagePeer[],
+  llmsLinks?: LlmsHeadLinks,
 ): string {
   const lines: string[] = [
     `<meta charset="utf-8" />`,
@@ -921,6 +938,17 @@ function buildHeadAssetTags(
   if (xDefault) {
     lines.push(
       `<link rel="alternate" hreflang="x-default" href="${escapeHtml(xDefault.href)}" />`,
+    );
+  }
+
+  if (llmsLinks?.markdown) {
+    lines.push(
+      `<link rel="alternate" type="text/markdown" href="${escapeHtml(llmsLinks.markdown)}" />`,
+    );
+  }
+  if (llmsLinks) {
+    lines.push(
+      `<link rel="describedby" href="${escapeHtml(llmsLinks.llmsTxt)}" />`,
     );
   }
 
@@ -1085,7 +1113,7 @@ function buildVersionBanner(context: WebPageContext): string {
  */
 function buildVersionNotice(context: WebPageContext): string {
   const ver = context.versionContext;
-  if (!ver) return "";
+  if (!ver || ver.singleVersion) return "";
   const labels = WEBSITE_LABELS[context.metadata.lang] ?? WEBSITE_LABELS.en;
   const messageTemplate = labels.noticeNotInVersion;
   const dismissLabel = labels.bannerDismiss;
@@ -1135,7 +1163,7 @@ function buildPageHeaderBar(context: WebPageContext): string {
  */
 function buildVersionSwitcher(context: WebPageContext): string {
   const ver = context.versionContext;
-  if (!ver) return "";
+  if (!ver || ver.singleVersion) return "";
   // Build availability JSON: { "25.16": true, "25.10": false, ... }.
   // The script reads this to decide between same-slug and index-fallback.
   const availabilityJson = JSON.stringify(ver.slugAvailability);
@@ -1667,6 +1695,7 @@ export function buildWebPage(context: WebPageContext): string {
     prefix,
     context.seo,
     context.peers,
+    context.llmsLinks,
   );
   // Phase 2 (FR-2726): the version-switcher header bar is folded into
   // the BAI topbar — `buildPageHeaderBar` is intentionally not invoked.
@@ -1986,6 +2015,7 @@ export interface HomePageContext {
   versionContext?: PageVersionContext;
   /** Per-page SEO context. Optional. */
   seo?: PageSeoContext;
+  llmsLinks?: LlmsHeadLinks;
 }
 
 /**
@@ -2187,6 +2217,7 @@ export function buildHomePage(context: HomePageContext): string {
     prefix,
     context.seo,
     peers,
+    context.llmsLinks,
   );
 
   // Body data-* attrs for the code-copy script (it's content-hashed
@@ -2348,6 +2379,13 @@ export interface RootRedirectIndexPageOptions {
    * page.
    */
   basePath?: string;
+  /**
+   * Fire the redirect from any directory index, not only the site root:
+   * a standalone build is served under whatever sub-path the operator
+   * picks. Requires `latestVersion`; a path already holding
+   * `/<latestVersion>/<segment>/` never redirects, so a fallback cannot loop.
+   */
+  anyMountPoint?: boolean;
 }
 
 /** @deprecated Renamed to {@link RootRedirectIndexPageOptions}. */
@@ -2453,9 +2491,16 @@ export function buildRootRedirectIndexPage(
   // `/<basePath>/`, and `/<basePath>/index.html`. The charset guard above
   // already rules out every metacharacter except `.`, but escape the whole
   // class so the escaping is complete on its own terms.
-  const guardSource = basePath
-    ? `^\\/${escapeRegExp(basePath)}\\/?(?:index\\.html)?$`
-    : `^\\/?(?:index\\.html)?$`;
+  if (opts.anyMountPoint && (!latestVersion || basePath)) {
+    throw new Error(
+      "buildRootRedirectIndexPage: anyMountPoint needs latestVersion and no basePath",
+    );
+  }
+  const guardSource = opts.anyMountPoint
+    ? `^(?!.*\\/${escapeRegExp(latestVersion as string)}\\/[^/]+\\/).*\\/(?:index\\.html)?$`
+    : basePath
+      ? `^\\/${escapeRegExp(basePath)}\\/?(?:index\\.html)?$`
+      : `^\\/?(?:index\\.html)?$`;
 
   // The script is intentionally tiny and CSP-friendly. No fetch, no CDN,
   // no eval. It is placed at the top of <head> so it runs synchronously

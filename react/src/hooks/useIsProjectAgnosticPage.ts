@@ -44,7 +44,7 @@ export const useIsProjectAgnosticPage = (): boolean => {
   const menuKey = useCurrentMenuKey();
   const scope = useRouteScope();
   const { pathname } = useLocation();
-  // `admin-dashboard` also has a project-admin route, which stays project-scoped.
+  // `admin-dashboard` and `admin-chat` also have a project-admin route, which stays project-scoped.
   if (
     scope === 'admin' &&
     (PROJECT_AGNOSTIC_MENU_KEYS as readonly string[]).includes(menuKey ?? '')

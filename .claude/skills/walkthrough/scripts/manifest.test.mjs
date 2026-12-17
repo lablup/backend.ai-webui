@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GUARD = resolve(
   HERE,
-  "../../../../react/vite-plugins/review-overlay/client/stop-guard.ts",
+  "../../../../packages/backend.ai-review-overlay/client/stop-guard.ts",
 );
 
 const stop = (over = {}) => ({

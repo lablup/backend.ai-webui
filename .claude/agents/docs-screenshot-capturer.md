@@ -154,11 +154,12 @@ The filename of an existing screenshot encodes a contract about what it shows. S
    # The images are in Git LFS: `git cat-file --filters` would print the pointer text
    # (.lfsconfig excludes these paths), so smudge the pointer explicitly. Needs git-lfs on PATH;
    # it downloads the object when it is not local. A non-LFS blob passes through unchanged.
-   p=packages/backend.ai-webui-docs/src/en/images/foo.png
-   (set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.png
-   file /tmp/old.png   # note WIDTH x HEIGHT
+   p=packages/backend.ai-webui-docs/src/en/images/foo.webp
+   (set -o pipefail; git cat-file blob "main:$p" | git -c lfs.fetchexclude= lfs smudge -- "$p") > /tmp/old.webp
+   pnpm --filter backend.ai-docs-toolkit build   # image:size runs from the toolkit's dist/
+   pnpm --filter backend.ai-webui-docs exec docs-toolkit image:size /tmp/old.webp   # WIDTHxHEIGHT
    ```
-2. Open `/tmp/old.png` and identify its scope:
+2. Open `/tmp/old.webp` and identify its scope:
    - Header strip: very wide, ≤300 px tall (e.g., 2358×222) → use `ref` of `[data-testid="webui-header"]`
    - Modal/dialog only: medium, no chrome (e.g., 988×804) → use `ref` of the `[role="dialog"]` element
    - Sidebar segment: narrow column → use `ref` of the sidebar navigation element from the snapshot
@@ -166,7 +167,7 @@ The filename of an existing screenshot encodes a contract about what it shows. S
    - Full page (~viewport × viewport): `fullPage: true` is acceptable
 3. After capture, sanity-check dimensions match the same order of magnitude as the old. If new dimensions differ by more than ~2× in either axis, you broke the framing — recapture with `ref`.
 
-If the framing genuinely needs to change, **rename the file** to reflect the new scope (e.g., `header.png` → `top_bar_with_session_timer.png`) and update all markdown references — never silently broaden an existing image.
+If the framing genuinely needs to change, **rename the file** to reflect the new scope (e.g., `header.webp` → `top_bar_with_session_timer.webp`) and update all markdown references — never silently broaden an existing image.
 
 ```
 .playwright-mcp/packages/backend.ai-webui-docs/src/en/images/{filename}.png  ← captured with English UI
@@ -179,7 +180,7 @@ If the framing genuinely needs to change, **rename the file** to reflect the new
 
 ### Step 5: Accept Screenshots Through the Visual-Change Gate
 
-After all captures are complete, move them from `.playwright-mcp/` to the docs with `docs-toolkit accept:images`. For each capture it copies the file when there is no existing image (`new`) or when the existing image differs visibly (`changed`: different dimensions, or enough pixels differ overall or within one small area); it leaves the existing file untouched when the two look the same (`unchanged`).
+After all captures are complete, move them from `.playwright-mcp/` to the docs with `docs-toolkit accept:images`. For each capture it copies the file when there is no existing image (`new`) or when the existing image differs visibly (`changed`: different dimensions, or enough pixels differ overall or within one small area); it leaves the existing file untouched when the two look the same (`unchanged`). An accepted capture is stored as lossless WebP (`foo.png` -> `foo.webp`, identical pixels), so pages reference `images/foo.webp`; keep capturing as `.png`.
 
 ```bash
 pnpm --filter backend.ai-docs-toolkit build   # once per run
@@ -194,13 +195,13 @@ Add `--json` to get the measured difference per file. Never point one language's
 
 The gate compares with the file in the working tree. If you run it more than once before the change is committed, report every run's `changed` / `forced` files, not only the last run's.
 
-**Never bypass the gate** — no `cp`, `mv` or other copy into the docs images directory. An `unchanged` result means the capture would only add bytes to the repository. If a skipped image truly must be replaced (e.g. a difference the gate cannot weigh, such as a deliberately updated sample value in a tiny area), rerun the gate for that language with `--force <file.png>` (repeatable) and state in your report which file you forced and why.
+**Never bypass the gate** — no `cp`, `mv` or other copy into the docs images directory. An `unchanged` result means the capture would only add bytes to the repository. If a skipped image truly must be replaced (e.g. a difference the gate cannot weigh, such as a deliberately updated sample value in a tiny area), rerun the gate for that language with `--force <file.png>` (repeatable) and state in your report which stored file you forced (`<name>.webp`, the right side of the gate's `->` line) and why.
 
 If the gate still fails because an existing image is a Git LFS pointer, run `pnpm --filter backend.ai-webui-docs run images:pull` (a plain `git lfs pull` skips the manual's images because of `.lfsconfig`) and rerun it. Do not work around the error.
 
 **Verify per-language uniqueness:**
 ```bash
-md5sum packages/backend.ai-webui-docs/src/*/images/{filename}.png
+md5sum packages/backend.ai-webui-docs/src/*/images/{filename}.webp
 ```
 All 4 hashes must be different (unless the screenshot has no translatable text).
 
@@ -253,7 +254,7 @@ To switch languages in the app:
 
 ### File Naming
 
-- Use `snake_case` with `.png` extension
+- Capture as `snake_case.png`; the gate stores it as `snake_case.webp`
 - Descriptive names: `session_launch_dialog.png`, `admin_dashboard.png`
 - See `SCREENSHOT-GUIDELINES.md` for the full naming convention
 

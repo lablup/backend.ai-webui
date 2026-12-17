@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockUseOptimisticSearchParams = vi.fn();
 
-vi.mock('nuqs/adapters/react-router/v6', () => ({
+vi.mock('nuqs/adapters/react-router/v7', () => ({
   useOptimisticSearchParams: () => mockUseOptimisticSearchParams(),
 }));
 

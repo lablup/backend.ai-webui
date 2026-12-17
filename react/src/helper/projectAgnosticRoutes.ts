@@ -30,9 +30,10 @@
  * `useCurrentProject -> useRouteScope -> useCurrentProject` import cycle -- and
  * its module-init TDZ hazard -- that a direct hook-to-hook import would create.
  *
- * `admin-dashboard` also names the project admin dashboard
- * (`/project/:projectName/admin/dashboard`), which is project-scoped: only its
- * `/admin` route belongs here, so the hook also checks the route scope.
+ * `admin-dashboard` and `admin-chat` also name project admin pages
+ * (`/project/:projectName/admin/dashboard`, `.../admin/chat`), which are
+ * project-scoped: only their `/admin` routes belong here, so the hook also
+ * checks the route scope.
  */
 
 /**
@@ -45,6 +46,7 @@ export const PROJECT_AGNOSTIC_MENU_KEYS = [
   'admin-deployments',
   'admin-data',
   'admin-dashboard',
+  'admin-chat',
   'credential',
   'environment',
   'resource-policy',
@@ -57,6 +59,7 @@ export const PROJECT_AGNOSTIC_MENU_KEYS = [
   'diagnostics',
   'rbac',
   'branding',
+  'system-settings',
   'information',
 ] as const;
 
@@ -117,6 +120,12 @@ export const PROJECT_AGNOSTIC_ROUTE_PATHS: Record<
     // `/admin-dashboard` redirects by role, to a project-scoped page for project admins.
     legacyPaths: [],
   },
+  'admin-chat': {
+    // Also has a project-admin route (`/project/:projectName/admin/chat`), which
+    // stays project-scoped.
+    canonicalPath: '/admin/chat',
+    legacyPaths: [],
+  },
   credential: {
     canonicalPath: '/admin/users',
     legacyPaths: ['/credential'],
@@ -167,6 +176,10 @@ export const PROJECT_AGNOSTIC_ROUTE_PATHS: Record<
   branding: {
     canonicalPath: '/admin/branding',
     legacyPaths: ['/branding'],
+  },
+  'system-settings': {
+    canonicalPath: '/admin/system-settings',
+    legacyPaths: [],
   },
   information: {
     canonicalPath: '/admin/information',

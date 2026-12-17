@@ -17,7 +17,7 @@ export default function removeLoginStates(): void {
       force: true,
     });
   }
-  let entries: fs.Dirent[] = [];
+  let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(LOGIN_STATE_ROOT, { withFileTypes: true });
   } catch {

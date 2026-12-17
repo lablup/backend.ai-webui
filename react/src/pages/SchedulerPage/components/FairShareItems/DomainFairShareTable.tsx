@@ -38,7 +38,6 @@ export type DomainFairShare = NonNullable<
 
 const availableDomainFairShareSorterKeys = [
   'domainName',
-  'domainIsActive',
   'fairShareFactor',
   'createdAt',
 ] as const;
@@ -47,7 +46,6 @@ export const domainFairShareOrderFieldMap: Record<
   DomainFairShareOrderField
 > = {
   domainName: 'DOMAIN_NAME',
-  domainIsActive: 'DOMAIN_IS_ACTIVE',
   fairShareFactor: 'FAIR_SHARE_FACTOR',
   createdAt: 'CREATED_AT',
 };

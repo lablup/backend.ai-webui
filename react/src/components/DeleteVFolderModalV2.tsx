@@ -61,7 +61,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
         metadata {
           name
         }
-        permissions @since(version: "26.9.0rc1")
+        permissions
       }
     `,
     vfolderFrgmts,

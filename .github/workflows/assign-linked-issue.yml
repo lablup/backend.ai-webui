@@ -3,10 +3,10 @@ name: "Assign Linked Issue to PR Author"
 # When a PR is linked to an issue that has no assignee, assign the PR author.
 # Issues that already have an assignee are never touched.
 #
-# Link detection mirrors project-status-sync.yml: GitHub's
-# `closingIssuesReferences` plus a closing-keyword regex over the PR body,
-# because stacked PRs (not targeting the default branch) never populate the
-# former. Only same-repo issues are followed.
+# Link detection combines GitHub's `closingIssuesReferences` with a
+# closing-keyword regex over the PR body, because stacked PRs (not targeting
+# the default branch) never populate the former. Only same-repo issues are
+# followed.
 #
 # Skipped authors: bot accounts, and the logins listed (space-separated) in
 # vars.AUTO_ASSIGN_SKIP_AUTHORS (default: lablup-octodog, the agent account
@@ -14,6 +14,10 @@ name: "Assign Linked Issue to PR Author"
 #
 # Uses `pull_request_target` so fork PRs get a writable token; no PR code is
 # checked out or executed.
+#
+# pull_request_target is allowed only by the repo Actions policy "Allow pull_request_target
+# for PR triage" (Settings > Actions > Policies), which lists this file by path: update it
+# on a rename. Never check out or run pull request code here.
 
 on:
   pull_request_target:

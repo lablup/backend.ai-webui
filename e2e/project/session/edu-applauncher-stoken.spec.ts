@@ -23,19 +23,22 @@
  *
  * The missing-token branch is covered below at route level.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import { webuiEndpoint } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
+// The sign-in stops on a manager below the supported line (ADR 0052).
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
+
 /**
- * Minimal ping + existing-session probes so the boundary reaches
- * `token_login` where test-specific responses are fulfilled. Kept local
- * to the EduAppLauncher spec to avoid cross-module coupling with the
- * auth spec's mocks.
+ * Mock answer for the manager version read (`GET /func/`) after sign-in.
+ * Kept local to the EduAppLauncher spec to avoid cross-module coupling with
+ * the auth spec's mocks.
  */
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /**
@@ -68,8 +71,8 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the config.toml mock, ping probe, and existing-session probe so
- * the boundary reaches `token_login`. Individual tests register
+ * Install the config.toml mock, the version read, and a refused session
+ * probe so the boundary reaches `token_login`. Individual tests register
  * `**\/server/token-login` on top of this to drive the flow they care about.
  *
  * Also installs a `config.toml` mock so that `useResolvedApiEndpoint`
@@ -78,8 +81,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  // `/func/health` is the reachability probe; `/func/` answers the version.
-  await page.route(/\/func\/(health)?$/, async (route) => {
+  await page.route(/\/func\/$/, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue();
       return;

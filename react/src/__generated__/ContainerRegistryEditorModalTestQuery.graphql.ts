@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bee76b50e5c3e301c0a27d92dbb26756>>
+ * @generated SignedSource<<934efcaa58ccb596074635115b0057ef>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -185,13 +185,6 @@ return {
           },
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "is_global",
-            "storageKey": null
-          },
-          {
-            "alias": null,
             "args": [
               {
                 "kind": "Literal",
@@ -253,7 +246,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d526a8fdf7ac09b0e1458d09195804c0",
+    "cacheID": "15d622947a841b70ef1c45c95ae482f7",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -294,7 +287,6 @@ return {
           "type": "JSONString"
         },
         "container_registry_node.id": (v7/*: any*/),
-        "container_registry_node.is_global": (v8/*: any*/),
         "container_registry_node.name": (v6/*: any*/),
         "container_registry_node.project": (v6/*: any*/),
         "container_registry_node.registry_name": (v10/*: any*/),
@@ -312,7 +304,7 @@ return {
     },
     "name": "ContainerRegistryEditorModalTestQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistryEditorModalTestQuery(\n  $id: String!\n) {\n  container_registry_node(id: $id) {\n    ...ContainerRegistryEditorModalFragment\n    id\n  }\n}\n\nfragment ContainerRegistryEditorModalFragment on ContainerRegistryNode {\n  id\n  row_id\n  name\n  registry_name\n  url\n  type\n  project\n  username\n  ssl_verify\n  extra\n  is_global\n  allowed_groups(first: 100) {\n    edges {\n      node {\n        id\n        row_id\n        name\n        type\n        is_active\n        domain_name\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerRegistryEditorModalTestQuery(\n  $id: String!\n) {\n  container_registry_node(id: $id) {\n    ...ContainerRegistryEditorModalFragment\n    id\n  }\n}\n\nfragment ContainerRegistryEditorModalFragment on ContainerRegistryNode {\n  id\n  row_id\n  name\n  registry_name\n  url\n  type\n  project\n  username\n  ssl_verify\n  extra\n  allowed_groups(first: 100) {\n    edges {\n      node {\n        id\n        row_id\n        name\n        type\n        is_active\n        domain_name\n      }\n    }\n  }\n}\n"
   }
 };
 })();

@@ -5,7 +5,6 @@
 import { DeleteForeverVFolderModalV2Fragment$key } from '../__generated__/DeleteForeverVFolderModalV2Fragment.graphql';
 import { DeleteForeverVFolderModalV2Mutation } from '../__generated__/DeleteForeverVFolderModalV2Mutation.graphql';
 import { App } from '../app-shim';
-import { useSuspendedBackendaiClient } from '../hooks';
 import {
   BAIBulkErrorModal,
   type BAIColumnsType,
@@ -41,10 +40,6 @@ const DeleteForeverVFolderModalV2: React.FC<
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  // `successes` is 26.9.0+; `@since` strips it from the document below that
-  // version, and this picks which count to read.
-  const supportsPerIdResults =
-    useSuspendedBackendaiClient().isManagerVersionCompatibleWith('26.9.0');
   // Per-folder failures of the last request; `total` is what the request
   // carried, kept apart from the selection the parent clears on success.
   const [failureReport, setFailureReport] = useState<{
@@ -72,12 +67,11 @@ const DeleteForeverVFolderModalV2: React.FC<
         $input: BulkPurgeVFoldersV2Input!
       ) {
         bulkPurgeVfoldersV2(input: $input) {
-          successes @since(version: "26.9.0")
+          successes
           failed {
             vfolderId
             message
           }
-          purgedCount @deprecatedSince(version: "26.9.0")
         }
       }
     `);
@@ -146,9 +140,8 @@ const DeleteForeverVFolderModalV2: React.FC<
                 );
                 return;
               }
-              const purgedCount = supportsPerIdResults
-                ? (data?.bulkPurgeVfoldersV2?.successes?.length ?? 0)
-                : (data?.bulkPurgeVfoldersV2?.purgedCount ?? 0);
+              const purgedCount =
+                data?.bulkPurgeVfoldersV2?.successes?.length ?? 0;
               const failed = data?.bulkPurgeVfoldersV2?.failed ?? [];
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
@@ -165,8 +158,6 @@ const DeleteForeverVFolderModalV2: React.FC<
                   })),
                 });
               } else if (purgedCount === 0) {
-                // Older managers report only the count, so there is no reason
-                // to show per folder.
                 message.error(
                   t('data.folders.FailedToDeleteFolders', {
                     folderNames: _.map(

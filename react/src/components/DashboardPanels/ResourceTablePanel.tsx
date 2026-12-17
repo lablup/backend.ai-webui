@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOptions';
+import { AuditLogNodesPanelContent } from './AuditLogNodesPanel';
 import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelFrame from './PanelFrame';
 import { SessionNodesPanelContent } from './SessionNodesPanel';
@@ -89,12 +90,21 @@ export const ResourceTableBody: React.FC<
     }));
 
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense fallback={<BAISkeleton />}>
       {/* Keyed by the query-shaping config so a descriptor edit (filter/order)
             resets pagination AND retries out of a stuck error state. */}
       {resourceRegistry[viewDescriptor.resourceType]?.kind ===
       'deploymentNodes' ? (
         <DeploymentNodesPanelContent
+          key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
+          descriptor={viewDescriptor}
+          onChangeOrder={onChangeOrder}
+          fetchKey={fetchKey}
+        />
+      ) : resourceRegistry[viewDescriptor.resourceType]?.kind ===
+        'auditLogNodes' ? (
+        <AuditLogNodesPanelContent
           key={`${viewDescriptor.resourceType}:${JSON.stringify(viewDescriptor.filter ?? null)}:${viewDescriptor.order ?? ''}`}
           descriptor={viewDescriptor}
           onChangeOrder={onChangeOrder}

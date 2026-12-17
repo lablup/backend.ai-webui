@@ -15,7 +15,7 @@ export const waitForGraphQL = async (
   const response = await page.waitForResponse(
     (res) => {
       if (res.request().method() !== 'POST') return false;
-      let body: { query?: string; variables?: unknown } | null = null;
+      let body: { query?: string; variables?: unknown } | null;
       try {
         body = res.request().postDataJSON();
       } catch {

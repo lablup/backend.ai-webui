@@ -10,10 +10,12 @@ import { ResourceGroupDetailDrawerQuery } from '../../../__generated__/ResourceG
 import { ResourceGroupDetailDrawerSettingModalQuery } from '../../../__generated__/ResourceGroupDetailDrawerSettingModalQuery.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
+import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupDefaultDeploymentOptionsPanel from './ResourceGroupDefaultDeploymentOptionsPanel';
 import ResourceGroupDefaultSessionOptionsPanel from './ResourceGroupDefaultSessionOptionsPanel';
 import type { ScalingGroupOpts } from './ResourceGroupList';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
+import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
@@ -61,9 +63,8 @@ import {
 
 type TabKey = 'defaultSessionOptions' | 'defaultDeploymentOptions';
 
-// The basic-info form still edits the graphene `ScalingGroup` (it carries
-// `scheduler_opts`, which `ResourceGroup` does not).
-// The drawer starts this query on the edit click (render-as-you-fetch).
+// TODO(needs-backend): lablup/backend.ai#16371 `adminResourceGroupV2` has no `scheduler_opts`,
+// which the edit form reads; started on the edit click (render-as-you-fetch).
 const SettingModalQuery = graphql`
   query ResourceGroupDetailDrawerSettingModalQuery($name: String!) {
     scaling_group(name: $name) {
@@ -78,6 +79,7 @@ interface ResourceGroupDetailDrawerSettingModalProps {
     | null
     | undefined;
   open?: boolean;
+  sftpProxyMap?: SFTPProxyMapState;
   onRequestClose: (success: boolean) => void;
   // Set by `BAIUnmountAfterClose`; the drawer releases the query in it.
   afterClose?: () => void;
@@ -131,6 +133,7 @@ const ResourceGroupDetailDrawerSettingModal: React.FC<
 const ResourceGroupDetailDrawerContent: React.FC<{
   resourceGroup: ResourceGroupDetailDrawerFragment$data;
   fetchKey: string;
+  sftpProxyMap?: SFTPProxyMapState;
   onClickEdit: () => void;
   // The edit modal's data is in flight; the button shows it.
   isEditPending?: boolean;
@@ -139,6 +142,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
 }> = ({
   resourceGroup,
   fetchKey,
+  sftpProxyMap,
   onClickEdit,
   isEditPending,
   onEditLabels,
@@ -154,7 +158,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
   const deploymentOptionsTabRef = useRef<HTMLButtonElement>(null);
 
   const resourceGroupName = resourceGroup.name;
-  // `ResourceGroup` has no counterpart for `scheduler_opts`.
+  // TODO(needs-backend): lablup/backend.ai#16371 `ResourceGroup` has no `scheduler_opts`.
   const { scaling_group } = useLazyLoadQuery<ResourceGroupDetailDrawerQuery>(
     graphql`
       query ResourceGroupDetailDrawerQuery($name: String!) {
@@ -246,6 +250,14 @@ const ResourceGroupDetailDrawerContent: React.FC<{
             <MetadataListItem label={t('resourceGroup.AppProxyAddress')}>
               {resourceGroup.network.wsproxyAddr || '-'}
             </MetadataListItem>
+            {sftpProxyMap ? (
+              <MetadataListItem label={t('storageProxy.SFTPStorageProxies')}>
+                <SFTPStorageProxyTokens
+                  sftpProxyMap={sftpProxyMap}
+                  groupName={resourceGroup.name}
+                />
+              </MetadataListItem>
+            ) : null}
             <MetadataListItem label={t('general.CreatedAt')}>
               {resourceGroup.metadata.createdAt
                 ? dayjs(resourceGroup.metadata.createdAt).format('lll')
@@ -324,6 +336,8 @@ interface ResourceGroupDetailDrawerProps extends Omit<
   'onClose' | 'title' | 'extra' | 'children'
 > {
   resourceGroupFrgmt?: ResourceGroupDetailDrawerFragment$key | null;
+  /** The list's read of the SFTP proxy map (superadmin only); never fetched here. */
+  sftpProxyMap?: SFTPProxyMapState;
   onRequestClose?: () => void;
   /** Refetches the list query that owns `resourceGroupFrgmt`. */
   onRequestRefetch?: () => void;
@@ -334,6 +348,7 @@ interface ResourceGroupDetailDrawerProps extends Omit<
 
 const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
   resourceGroupFrgmt,
+  sftpProxyMap,
   onRequestClose,
   onRequestRefetch,
   onEditLabels,
@@ -406,6 +421,7 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
           <ResourceGroupDetailDrawerContent
             resourceGroup={resourceGroup}
             fetchKey={fetchKey}
+            sftpProxyMap={sftpProxyMap}
             isEditPending={isPendingEdit}
             onEditLabels={onEditLabels}
             onLabelClick={onLabelClick}
@@ -429,6 +445,7 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
         <ResourceGroupDetailDrawerSettingModal
           open={isSettingModalOpen && !!settingModalQueryRef}
           queryRef={settingModalQueryRef}
+          sftpProxyMap={sftpProxyMap}
           onRequestClose={(success) => {
             setIsSettingModalOpen(false);
             if (success) {

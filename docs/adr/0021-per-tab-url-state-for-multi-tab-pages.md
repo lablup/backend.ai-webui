@@ -123,7 +123,7 @@ flowchart TD
 ### 7. A link to another tab of the page on screen reloads the document
 
 - **Cause**: A router navigation to the current pathname with another query keeps the page mounted and fires no `popstate`, so a section 4 page starts no query.
-- **Rule**: An in-app caller that targets another tab or filter of the page on screen calls `location.assign(href)` instead of `navigate`. `GlobalSearchPalette` and the walkthrough client (`react/vite-plugins/review-overlay/client/guided.ts`) do this.
+- **Rule**: An in-app caller that targets another tab or filter of the page on screen calls `location.assign(href)` instead of `navigate`. `GlobalSearchPalette` and the walkthrough client (`packages/backend.ai-review-overlay/client/guided.ts`) do this.
 - **Electron exception**: `GlobalSearchPalette` calls `location.assign` only when `globalThis.isElectron` is false. In Electron it keeps routing, because a `file://` window cannot load a deep path.
 
 ### 8. A widget tab keeps only its tab key in the URL

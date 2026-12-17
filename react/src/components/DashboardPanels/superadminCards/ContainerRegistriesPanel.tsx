@@ -11,11 +11,7 @@ import ScopedCard from '../cards/ScopedCard';
 import { readPrimary, type CaughtValue } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { Token } from '@lablup/ui-common/Token';
-import {
-  BAIBooleanToken,
-  BAITable,
-  filterOutNullAndUndefined,
-} from 'backend.ai-ui';
+import { BAITable, filterOutNullAndUndefined } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -57,7 +53,6 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
               url
               type
               project
-              isGlobal
             }
           }
         }
@@ -97,11 +92,6 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
           title: t('registry.Project'),
           render: (_value, row) =>
             row.project ? <Token label={row.project} /> : null,
-        },
-        {
-          key: 'isGlobal',
-          title: t('registry.Global'),
-          render: (_value, row) => <BAIBooleanToken value={!!row.isGlobal} />,
         },
       ]}
       pagination={{

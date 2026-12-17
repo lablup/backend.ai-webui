@@ -27,13 +27,12 @@
  the original node is looked up by value in `renderOption`. `optionRender` from
  the call site still wins when present.
 
- PILOT-DECISION — **the popup `header` / `footer` slots are rebuilt on
- `Selector`'s option model, not on a `popupRender` hook.** Astryx has no
- arbitrary popup-body escape hatch. A string `header`/`footer` becomes a
- `{type: 'section', title}` / a trailing divider + disabled option — both
- native, both keyboard-correct. A **node** header/footer has nowhere to land
- and is dropped: three call sites pass one, all of them the model-name hint in
- `Chat/ModelSelect`, which is a plain string and therefore unaffected.
+ PILOT-DECISION — **no popup `header`; `footer` is rebuilt on `Selector`'s
+ option model.** Astryx has no arbitrary popup-body escape hatch. A title above
+ the list comes only from an option group (`{ label, options }` or
+ `BAISelectOptionGroup`), which becomes a `{type: 'section', title, options}`.
+ A string `footer` becomes a trailing divider + disabled option; a node footer
+ is dropped.
 
  PILOT-DECISION — **`mode="tags"` routes to `MultiSelector`, losing free
  entry.** MAPPING §3.1 sends antd's tags mode to `Tokenizer`, whose whole point
@@ -210,6 +209,18 @@ export interface BAISelectProps<ValueType = any, OptionType = BAISelectOption> {
   /** Badges shown before "+N". Only meaningful with `triggerDisplay="badges"`. */
   maxBadges?: number;
   /**
+   * `mode="multiple"` / `mode="tags"`: lists every selected label in a tooltip
+   * on the trigger. Off unless passed; ignored in single mode.
+   */
+  showSelectedOptionsTooltip?: boolean;
+  /**
+   * Single mode: shows the selected option's whole label in a tooltip while
+   * the trigger cuts it off with an ellipsis. None with `labelRender` or a
+   * rich `optionLabelProp="children"` trigger.
+   * @default true
+   */
+  showTooltipOnEllipsis?: boolean;
+  /**
    * antd's trigger-label source selector. Only `'children'` is honoured: the
    * selected option's rich node renders on the closed trigger (FR-3544).
    * Other values fall back to the flattened text label.
@@ -240,7 +251,6 @@ export interface BAISelectProps<ValueType = any, OptionType = BAISelectOption> {
   atBottomThreshold?: number;
   atBottomStateChange?: (atBottom: boolean) => void;
   bottomLoading?: boolean;
-  header?: ReactNode;
   footer?: ReactNode;
   endReached?: () => void;
   searchAction?: (value: string) => Promise<void>;
@@ -258,7 +268,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   atBottomThreshold: _atBottomThreshold,
   atBottomStateChange: _atBottomStateChange,
   bottomLoading: _bottomLoading,
-  header,
   footer,
   endReached: _endReached,
   searchAction: _searchAction,
@@ -278,6 +287,8 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   optionRender,
   triggerDisplay = 'labels',
   maxBadges,
+  showSelectedOptionsTooltip,
+  showTooltipOnEllipsis = true,
   children,
   className,
   style,
@@ -451,11 +462,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   });
 
   const optionsWithSlots: Array<SelectorOptionType> = [
-    ...(_.isString(header)
-      ? ([
-          { type: 'section', title: header, options: [] },
-        ] as Array<SelectorOptionType>)
-      : []),
     ...astryxOptions,
     ...(_.isString(footer)
       ? ([
@@ -608,6 +614,7 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
         // QA2-B-1: labels, not "N selected". See the PILOT-DECISION above.
         triggerDisplay={triggerDisplay}
         maxBadges={maxBadges}
+        showSelectedOptionsTooltip={showSelectedOptionsTooltip}
         hasClear={allowClear}
         onChange={(next) => {
           const originals = next.map(
@@ -629,6 +636,11 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
       // `Selector` shows the clear button for any non-null value, `''` included.
       hasClear={allowClear && resolvedSingleValue !== ''}
       renderValue={labelRender}
+      // The rich trigger's label span is visually hidden (1px), so ui-common
+      // would read it as clipped on every hover.
+      showTooltipOnEllipsis={
+        showTooltipOnEllipsis && richTriggerNode === undefined
+      }
       // `autoSelectOption` is honoured without the antd layout effect: when
       // nothing is selected the resolved first (or caller-chosen) option is
       // the rendered value, and the caller is told on mount by the same

@@ -1,6 +1,6 @@
 // spec: FR-3342 — runtime-variant defaults drive the deployment add-revision
-// model-definition placeholders + section branching (26.8.0-gated fields;
-// fully mocked because no live backend exposes them yet).
+// model-definition placeholders + section branching (runtime-variant fields
+// mocked for deterministic control).
 //
 // Hybrid mock spec: a real no-revision deployment shell is created on the live
 // backend so the real page + Add-Revision modal render, and the Runtime select
@@ -24,11 +24,6 @@
 //      overrides just that placeholder; port/health-check fall back to the
 //      DB baseline field-by-field, proving the merge is per-field and not
 //      all-or-nothing.
-//   5. Old-manager fallback (readsVfolderConfigFiles omitted, name==='custom'):
-//      BAIRuntimeVariantSelect itself resolves the omitted (pre-26.8.0) flag
-//      via `readsVfolderConfigFiles ?? name === 'custom'`, so this is
-//      reachable directly from a fresh variant selection — no separate
-//      "Load current revision" prefill path needed to exercise it.
 import {
   addRevisionMutationMock,
   manualImageResolveMock,
@@ -48,9 +43,9 @@ import {
   createDeploymentAndOpenPage,
   disableAutoApply,
   fillManualImageName,
-  installDeploymentFlagOverride,
   openAddRevisionAdvanced,
   selectRuntimeVariant,
+  selectAvailableResourcePreset,
   submitAddRevision,
 } from '../../mocks/serving/add-revision-support';
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
@@ -81,7 +76,6 @@ async function loginWithVariantMocks(
     (vars: Record<string, any>) => Record<string, any>
   >,
 ): Promise<void> {
-  await installDeploymentFlagOverride(page);
   await loginAsAdmin(page, request);
   await setupGraphQLMocks(page, extraMocks);
 }
@@ -424,25 +418,6 @@ test.describe(
         MOCK_DB_DEFAULT_COMMAND,
       );
     });
-
-    test('Admin sees the custom service config for an old-manager variant (readsVfolderConfigFiles omitted, name === custom)', async ({
-      page,
-      request,
-    }) => {
-      const name = resources.name('deployment', 'e2e-fr3342-oldmgr');
-      await loginWithVariantMocks(page, request, {
-        ...runtimeVariantSelectMocks('custom', true, /* omitReadsFlag */ true),
-        DeploymentAddRevisionModalVariantDefaultQuery:
-          variantDefaultModelDefinitionMock(),
-      });
-      await createDeploymentAndOpenPage(page, name);
-      const modal = await openAddRevisionAdvanced(page);
-      await selectRuntimeVariant(page, modal, 'custom');
-
-      await expect(
-        modal.getByText('Service Configuration', { exact: true }),
-      ).toBeVisible();
-    });
   },
 );
 
@@ -490,6 +465,7 @@ test.describe(
         await selectRuntimeVariant(page, modal, 'custom');
         await selectRevisionModalOption(page, 'Model Folder', folderName);
         await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+        await selectAvailableResourcePreset(page, modal);
         await disableAutoApply(modal);
 
         await modal
@@ -523,13 +499,6 @@ test.describe(
           await expect(input).toHaveAttribute('placeholder', placeholder);
           await expect(input).toHaveValue('');
         }
-
-        // No resource preset is picked for a manually typed image; entering
-        // memory switches the allocation to Custom so the form validates.
-        // TODO: give the memory input a real label (BUI's doubled fallback name).
-        await modal
-          .getByRole('spinbutton', { name: 'Select Select', exact: true })
-          .fill('1');
 
         await submitAddRevision(modal);
 

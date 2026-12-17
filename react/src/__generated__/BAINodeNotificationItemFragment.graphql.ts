@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<391ec00f9b38a25a79c578a9293b8ffe>>
+ * @generated SignedSource<<659fd47ab50ff1dba9b58b3f401e331d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,9 +22,6 @@ export type BAINodeNotificationItemFragment$data = {
   readonly vfolderFrgmt?: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIVirtualFolderNodeNotificationItemV2Fragment">;
   } | null | undefined;
-  readonly virtualFolderNodeFrgmt?: {
-    readonly " $fragmentSpreads": FragmentRefs<"BAIVirtualFolderNodeNotificationItemFragment">;
-  } | null | undefined;
   readonly " $fragmentType": "BAINodeNotificationItemFragment";
 };
 export type BAINodeNotificationItemFragment$key = {
@@ -40,13 +37,6 @@ var v0 = {
   "args": null,
   "kind": "ScalarField",
   "name": "__typename",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "status",
   "storageKey": null
 };
 return {
@@ -71,7 +61,13 @@ return {
       "kind": "InlineFragment",
       "selections": [
         (v0/*: any*/),
-        (v1/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "status",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -131,31 +127,6 @@ return {
       "abstractKey": null
     },
     {
-      "kind": "InlineFragment",
-      "selections": [
-        (v0/*: any*/),
-        (v1/*: any*/),
-        {
-          "fragment": {
-            "kind": "InlineFragment",
-            "selections": [
-              {
-                "args": null,
-                "kind": "FragmentSpread",
-                "name": "BAIVirtualFolderNodeNotificationItemFragment"
-              }
-            ],
-            "type": "VirtualFolderNode",
-            "abstractKey": null
-          },
-          "kind": "AliasedInlineFragmentSpread",
-          "name": "virtualFolderNodeFrgmt"
-        }
-      ],
-      "type": "VirtualFolderNode",
-      "abstractKey": null
-    },
-    {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
@@ -168,6 +139,6 @@ return {
 };
 })();
 
-(node as any).hash = "cf5b9137bde76df9bb38067f541d4b5c";
+(node as any).hash = "c77dedc21132623a373532dd77e8fe57";
 
 export default node;

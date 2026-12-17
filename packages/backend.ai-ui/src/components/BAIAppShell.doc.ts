@@ -110,11 +110,9 @@ export const docs = {
   contentPadding={0}
   pathname={location.pathname}
   banner={
-    <ErrorBoundaryWithNullFallback>
-      <Suspense fallback={null}>
-        <AnnouncementBanner />
-      </Suspense>
-    </ErrorBoundaryWithNullFallback>
+    <Suspense fallback={null}>
+      <AnnouncementBanner />
+    </Suspense>
   }
   sideNav={<WebUISider collapsed={sideCollapsed} onCollapse={setSideCollapsed} />}
   drawer={{

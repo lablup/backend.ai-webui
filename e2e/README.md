@@ -124,6 +124,74 @@ When `E2E_PART` or `E2E_ENV_FILE` is set, the config prints one
 teardown runs after whichever part ran, against that part's server; keep
 `--no-deps` for targeted runs on a shared server.
 
+The agent suite (`e2e-agent/`, run with the `e2e` CLI through `e2e.config.ts`)
+has the same part folders, `e2e-agent/{admin,project,project-admin,common}/<page>/`,
+and the same folder rule; `auth.setup.e2e.ts` (the sign-in sessions) and
+`utils/` stay at its root, and the setup belongs to every part. `E2E_PART` and
+`E2E_ENV_FILE` select its folders and env file the same way (`e2eAgentPartGlobs`
+and `resolveE2EEnvFile` in `e2e-parts.ts`, paths relative to the repository root).
+A chosen env file (`admin` in the part list, or `E2E_ENV_FILE`) wins over `E2E_*`
+values already exported in the shell. `e2e/envs/.env.e2e-agent` is read after the
+env file for the model; with a chosen env file the config refuses endpoints,
+accounts, `E2E_AGENT_APP_URL` and `E2E_DEFAULT_IMAGE` there, so each part opens its
+own `E2E_WEBUI_ENDPOINT` (an exported `E2E_AGENT_APP_URL` still overrides it). A
+part other than `all` writes to `.e2e/<parts>/` (`E2E_PART=project,admin` →
+`.e2e/admin+project/`), and the config prints the same `[e2e] part=…` line.
+
+```bash
+E2E_PART=user  E2E_TELEMETRY_DISABLED=1 pnpm exec e2e list
+E2E_PART=admin pnpm run e2e:agent --exclude-tag draft
+```
+
+#### Agent tests that change server-global state
+
+An `e2e-agent/admin/` test may change server-global state (registries, images,
+System Settings, the announcement) only on the dedicated admin server, under
+rule 5 of `.claude/rules/e2e-admin-prep-via-api.md`. Three helpers in
+`e2e-agent/utils/` carry that contract:
+
+- `admin-part.ts`: `adminPartSelected` is true when `E2E_PART` lists `admin`.
+  Spread `...adminOnly()` into the test options, so the test is skipped in a
+  default run, which talks to the shared server.
+- `admin-cleanup.ts`: a `test` that extends the `cleanup.ts` fixtures with
+  `registriesToCleanup` (push the `e2e-agent-registry-<unique>` name before
+  creating it; teardown drops its domain relations and purges it),
+  `domainConfigSnapshot.capture()` (the domain's whole `domainConfig`
+  document: System Settings rows and the announcement),
+  `publicConfigSnapshot.capture()` (the PUBLIC `publicConfigByDomain`
+  document: the pre-login System Settings rows) and
+  `imageSnapshots.capture(imageId)` (an image's resource limits and labels,
+  restored with `updateImage`). Call `capture()` before the change. Teardown
+  opens a fresh page, writes back what differs (a document that did not exist
+  comes back empty), reads it again to confirm, and runs when the test fails
+  too; a failed restore fails the test. Each snapshot is also written to
+  `.e2e/admin/restore-journal.json` and removed once restored. The helpers
+  throw outside the admin part.
+- The sweep: in an admin-part run the `sign in as admin` setup
+  (`auth.setup.e2e.ts`) calls `sweepAdminLeftovers`, which replays the journal
+  entries a killed run left for this server, purges `e2e-agent-registry-*`
+  registries and removes an announcement titled `e2e-announcement-*`. It does
+  nothing outside the admin part.
+
+```ts
+import { test } from '../../utils/admin-cleanup';
+import { adminOnly } from '../../utils/admin-part';
+
+test(
+  'an admin edits the announcement',
+  { session: 'admin', ...adminOnly() },
+  async ({ app, agent, domainConfigSnapshot }) => {
+    await app.open('/admin/system-settings');
+    await domainConfigSnapshot.capture();
+    // ... publish an announcement titled `e2e-announcement-<unique>`
+  },
+);
+```
+
+Run tests that change the same document or image with one worker
+(`--workers 1`): `capture()` refuses a target another live worker holds a
+snapshot of, since interleaved restores would undo each other.
+
 ### Smoke run against an installed cluster
 
 `e2e/playwright.smoke.config.ts` runs the `@smoke` subset against an already
@@ -166,7 +234,7 @@ pnpm exec playwright test e2e/project/data/
 ```bash
 pnpm exec playwright test e2e/common/auth/login.spec.ts
 pnpm exec playwright test e2e/project/session/session-lifecycle.spec.ts
-pnpm exec playwright test e2e/project/deployments/deployment-lifecycle.spec.ts
+pnpm exec playwright test e2e/project/deployments/deployment-access-token.spec.ts
 ```
 
 ### Parallel execution

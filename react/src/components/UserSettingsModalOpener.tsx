@@ -11,9 +11,8 @@ import {
 } from '../helper/userSettingsModal';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useWebUIMenuItems } from '../hooks/useWebUIMenuItems';
-import UserSettingsModal from './UserSettingsModal';
-import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect } from 'react';
+import { LazyUserSettingsModal } from './lazyUserSettingsModal';
+import { Suspense, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
@@ -70,26 +69,15 @@ const UserSettingsModalOpener = () => {
   if (category === null) return null;
 
   return (
-    <UserSettingsModal
-      category={category}
-      onCategoryChange={setCategory}
-      onRequestClose={close}
-    />
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
+    <Suspense fallback={null}>
+      <LazyUserSettingsModal
+        category={category}
+        onCategoryChange={setCategory}
+        onRequestClose={close}
+      />
+    </Suspense>
   );
 };
 
 export default UserSettingsModalOpener;
-
-/** Entry point for in-app triggers. Pushes, so Back closes the modal. */
-export const useUserSettingsModal = () => {
-  'use memo';
-  const [, setRawCategory] = useQueryState(
-    USER_SETTINGS_PARAM,
-    parseAsString.withOptions({ history: 'push' }),
-  );
-
-  return {
-    open: (category: UserSettingsCategory = 'general') =>
-      setRawCategory(category),
-  };
-};

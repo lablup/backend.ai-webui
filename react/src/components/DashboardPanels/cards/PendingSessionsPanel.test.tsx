@@ -68,12 +68,30 @@ describe('customizePendingColumns', () => {
         true,
       );
     }
-    expect(columns.find((column) => column.key === 'reason')?.title).toBe(
-      'dashboard.card.LatestSchedulingReason',
-    );
     expect(columns.find((column) => column.key === 'elapsedTime')?.title).toBe(
       'dashboard.card.Waiting',
     );
+  });
+
+  it('explains the name and reason columns in an info tooltip on their titles', () => {
+    const columns = columnsWith();
+    for (const [key, label, tooltip] of [
+      ['name', 'name', 'dashboard.card.PendingSessionNameTooltip'],
+      [
+        'reason',
+        'dashboard.card.LatestSchedulingReason',
+        'dashboard.card.LatestSchedulingReasonTooltip',
+      ],
+    ]) {
+      const title = columns.find((column) => column.key === key)
+        ?.title as React.ReactElement<{ children: ReactNode }>;
+      const [text, icon] = title.props.children as [
+        ReactNode,
+        React.ReactElement<{ title: string }>,
+      ];
+      expect(text).toBe(label);
+      expect(icon.props.title).toBe(tooltip);
+    }
   });
 
   it('renders each row reason through renderReason', () => {

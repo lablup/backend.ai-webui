@@ -138,7 +138,7 @@ export const isLocalEnvironment =
 
 /**
  * Remember `endpoint` as the last-used API endpoint before the app loads, so
- * the login page probes it and attempts the silent `/server/login` on load.
+ * the login page probes its session on load.
  * A dev server gets this from `VITE_DEFAULT_API_ENDPOINT`; a production build
  * with an empty `apiEndpoint` has no endpoint until one is stored.
  */
@@ -158,6 +158,8 @@ export async function seedStoredApiEndpoint(
  * their intro modal does not cover the page in a fresh context. Keys already
  * set (e.g. `'false'` by a spec that walks the tour) are left alone.
  */
+// TODO(e2e): the tour flags are account settings (ADR 0035), so this seed reaches
+// only an account without `settings`; write them through the API after sign-in.
 export async function skipAdminViewSwitchTours(page: Page) {
   await page.addInitScript(() => {
     for (const key of [
@@ -425,7 +427,7 @@ async function submitLogin(
   const before = await readLocalStorage(page);
   await fillLoginEndpoint(page, endpoint);
   await page.getByLabel('Email or Username').fill(username);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   // Astryx Button exposes no aria-label — its accessible name is the visible text.
   const loginButton = page.getByRole('button', { name: 'Login', exact: true });
   const account = accountLabel(username);
@@ -447,12 +449,14 @@ async function submitLogin(
           ) {
             return true;
           }
-          // The version probe and login-check the form sends before it.
+          // The session probe, version read and login-check the form sends before it.
           const path = pathBelow(endpoint, response.url());
           return (
             response.status() === 429 &&
             path !== undefined &&
-            /^\/func\/?$|^\/server\/login-check$/.test(path)
+            /^\/func\/?$|^\/func\/admin\/gql$|^\/server\/login-check$/.test(
+              path,
+            )
           );
         },
         { timeout: 30_000 },
@@ -791,26 +795,30 @@ export async function selectPropertyFilter(
   await searchBar.click();
   await page.getByRole('option', { name: propertyName, exact: true }).click();
 
-  // Fill the Value control in the edit popover it opens. The value editor's
-  // accessible name is "Value" (`t('@astryx.powersearch.valueEditor.value')`)
-  // regardless of which control renders it: free-text fields render a
-  // `TextInput` (`role="textbox"`, commits via the popover's Apply button);
-  // strict-selection fields render a `Selector` (`role="combobox"`, commits
-  // immediately on picking an option) — `PowerSearchValueEditor.tsx`.
-  const valueTextbox = page.getByRole('textbox', { name: 'Value' });
-  if (await valueTextbox.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await valueTextbox.fill(searchValue);
-    await page.getByRole('button', { name: 'Apply', exact: true }).click();
-  } else {
-    await page.getByRole('combobox', { name: 'Value' }).click();
+  // The popover renders a "Value" textbox (Apply commits) or combobox (a pick commits).
+  const valueControl = page
+    .getByRole('textbox', { name: 'Value', exact: true })
+    .or(page.getByRole('combobox', { name: 'Value', exact: true }))
+    .filter({ visible: true })
+    .first();
+  await expect(valueControl).toBeVisible({ timeout: 30000 });
+  if ((await valueControl.getAttribute('role')) === 'combobox') {
+    await valueControl.click();
     await page.getByRole('option', { name: searchValue, exact: true }).click();
+  } else {
+    await valueControl.fill(searchValue);
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
   }
 
   // Committing the value hands focus back to the search bar, which reopens
   // the field typeahead (listbox "Search results") over the first table rows
   // and intercepts clicks on their action buttons. Close it before returning.
   const typeahead = page.getByRole('listbox', { name: 'Search results' });
-  if (await typeahead.isVisible({ timeout: 1000 }).catch(() => false)) {
+  const reopened = await typeahead
+    .waitFor({ state: 'visible', timeout: 1000 })
+    .then(() => true)
+    .catch(() => false);
+  if (reopened) {
     await searchBar.press('Escape');
     await expect(typeahead).toBeHidden({ timeout: 5000 });
   }
@@ -882,6 +890,7 @@ async function retryWithTableRefresh(
         throw new Error(
           'Table refresh button unavailable while polling the vfolder list; ' +
             `last assertion failure: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
         );
       }
     }
@@ -1692,6 +1701,23 @@ function overrideSettings(
   };
   for (const key of settings.cleared[scope]) delete merged[key];
   return merged;
+}
+
+/**
+ * `stored` with the settings `modifyConfigToml` serves to `page` for `scope`
+ * layered on top, as that page's route handlers do.
+ */
+export function withRequestedSettings(
+  page: Page,
+  scope: SettingScope,
+  stored: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  const requested = requestedConfigCache.get(page);
+  if (!requested) return stored;
+  const settings = settingsFromToml(requested);
+  return touchesScope(settings, scope)
+    ? overrideSettings(stored, settings, scope)
+    : stored;
 }
 
 type RouteHandler = Parameters<Page['route']>[1];

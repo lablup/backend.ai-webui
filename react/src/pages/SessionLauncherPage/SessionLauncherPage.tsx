@@ -20,21 +20,24 @@ import ResourceAllocationFormItems, {
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
   ResourceAllocationFormValue,
 } from '../../components/SessionFormItems/ResourceAllocationFormItems';
+import SessionTemplateModal from '../../components/SessionTemplateModal';
 import { Form, type FormInstance } from '../../form-engine';
 import { formatDuration } from '../../helper';
+import {
+  type LauncherStepKey,
+  launcherStepKeysOf,
+  launcherValueFromHistory,
+} from '../../helper/sessionLauncherHistory';
 import { normalizeLegacyMountFields } from '../../helper/vfolderMounts';
 import { AGENT_PREFILL_PARAM } from '../../helper/webmcpConstants';
-import {
-  useSuspendedBackendaiClient,
-  useWebUILocation,
-  useWebUINavigate,
-} from '../../hooks';
+import { useWebUILocation, useWebUINavigate } from '../../hooks';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupState,
 } from '../../hooks/useCurrentProject';
 import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
 import { useStartSession } from '../../hooks/useStartSession';
+import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
 import LaunchMultipleSessionsModal from './components/LaunchMultipleSessionsModal';
 import SessionLauncherAgentPrefillNotice from './components/SessionLauncherAgentPrefillNotice';
@@ -46,7 +49,6 @@ import SessionLauncherWebMCPTool from './components/SessionLauncherWebMCPTool';
 import SessionNameFormItem, {
   SessionNameFormItemValue,
 } from './components/SessionNameFormItem';
-import SessionTemplateModal from './components/SessionTemplateModal';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
@@ -66,8 +68,6 @@ import {
   BAIIntervalView,
   BAIUnmountAfterClose,
   type VFolderMountConfigValue,
-  filterOutEmpty,
-  generateRandomString,
   useBAILogger,
   useDebounceFn,
   useErrorMessageResolver,
@@ -122,6 +122,8 @@ type SessionLauncherFormData = Omit<
 export interface SessionResources {
   group_name?: string;
   domain?: string;
+  /** Sent instead of `group_name` / `domain`. */
+  project_id?: string;
   type?: 'interactive' | 'batch' | 'inference' | 'system';
   cluster_mode: 'single-node' | 'multi-node';
   cluster_size: number;
@@ -250,7 +252,7 @@ const SessionLauncherPageContent: React.FC<{
   const { getErrorMessage } = useErrorMessageResolver();
 
   const mainContentDivRef = useAtomValue(mainContentDivRefState);
-  const baiClient = useSuspendedBackendaiClient();
+  const loginConfig = useEffectiveLoginConfig();
   const [, setCurrentGlobalResourceGroup] = useCurrentResourceGroupState();
   // ADR-0001 (FR-3411): pages are the only readers of the ambient current
   // project; ResourceAllocationFormItems takes it as an explicit required
@@ -417,33 +419,24 @@ const SessionLauncherPageContent: React.FC<{
     preserve: true,
   });
 
-  const steps: Array<StepPropsWithKey> = filterOutEmpty([
-    {
-      title: t('session.launcher.SessionType'),
-      key: 'sessionType',
-      // status: form.getFieldError('name').length > 0 ? 'error' : undefined,
-    },
-    {
+  const stepProps: Record<LauncherStepKey, Omit<StepPropsWithKey, 'key'>> = {
+    sessionType: { title: t('session.launcher.SessionType') },
+    environment: {
       title: `${t('session.launcher.Environments')} & ${t(
         'session.launcher.ResourceAllocation',
       )} `,
-      key: 'environment',
     },
-    sessionType !== 'inference' && {
-      title: t('webui.menu.Data&Storage'),
-      key: 'storage',
-    },
-    {
-      title: t('session.launcher.Network'),
-      key: 'network',
-    },
-    {
+    storage: { title: t('webui.menu.Data&Storage') },
+    network: { title: t('session.launcher.Network') },
+    review: {
       title: t('session.launcher.ConfirmAndLaunch'),
       icon: <CirclePlay size="1em" />,
-      // @ts-ignore
-      key: 'review',
     },
-  ]);
+  };
+  // The order lives in launcherStepKeysOf, which the dashboard's Recent History card also reads.
+  const steps: Array<StepPropsWithKey> = launcherStepKeysOf(sessionType).map(
+    (key) => ({ ...stepProps[key], key }) as StepPropsWithKey,
+  );
 
   const currentStepKey = steps[currentStep]?.key;
 
@@ -1070,6 +1063,7 @@ const SessionLauncherPageContent: React.FC<{
                 >
                   <ErrorBoundary
                     fallbackRender={() => {
+                      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                       return null;
                     }}
                   >
@@ -1093,7 +1087,7 @@ const SessionLauncherPageContent: React.FC<{
                     // An SSH/SFTP system session runs in the SFTP resource
                     // group the selector hides from every other session type.
                     includeSFTPResourceGroups={sessionType === 'system'}
-                    enableAgentSelect={!baiClient._config.hideAgents}
+                    enableAgentSelect={!loginConfig.hideAgents}
                     enableResourcePresets
                     showRemainingWarning
                   />
@@ -1488,32 +1482,7 @@ const SessionLauncherPageContent: React.FC<{
       <SessionTemplateModal
         onRequestClose={(formValue) => {
           if (formValue) {
-            const fieldsValue = _.merge(
-              {
-                // reset fields related to optional and nested fields
-                sessionName: '',
-                ports: [],
-                vfolderMounts: [],
-                bootstrap_script: '',
-                num_of_sessions: 1,
-                environments: {
-                  manual: '',
-                },
-                batch: {
-                  enabled: false,
-                  command: undefined,
-                  scheduleDate: undefined,
-                },
-                reuseIfExists: false,
-                agent: ['auto'], // Add the missing 'agent' property
-              } as SessionLauncherFormData,
-              normalizeLegacyMountFields(formValue),
-            );
-
-            if (!_.isEmpty(fieldsValue.sessionName)) {
-              fieldsValue.sessionName =
-                fieldsValue.sessionName + '-' + generateRandomString(4);
-            }
+            const fieldsValue = launcherValueFromHistory(formValue);
             form.setFieldsValue(fieldsValue as SessionLauncherFormData);
             setCurrentStep(steps.length - 1);
             form.validateFields().catch(() => {});
@@ -1523,7 +1492,10 @@ const SessionLauncherPageContent: React.FC<{
         open={isOpenTemplateModal}
       />
       {currentStep === steps.length - 1 ? (
-        <ErrorBoundary fallback={null}>
+        <ErrorBoundary
+          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+          fallback={null}
+        >
           <SessionLauncherValidationTour
             open={validationTourOpen}
             onClose={() => {

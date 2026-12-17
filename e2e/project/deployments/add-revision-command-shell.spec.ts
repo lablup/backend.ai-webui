@@ -35,9 +35,9 @@ import {
   createDeploymentAndOpenPage,
   disableAutoApply,
   fillManualImageName,
-  installDeploymentFlagOverride,
   openAddRevisionAdvanced,
   selectRuntimeVariant,
+  selectAvailableResourcePreset,
   submitAddRevision,
 } from '../../mocks/serving/add-revision-support';
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
@@ -95,7 +95,6 @@ async function setupCommandScenario(
   await modifyConfigToml(page, request, {
     general: { allowManualImageNameForSession: true },
   });
-  await installDeploymentFlagOverride(page);
   await loginAsAdmin(page, request);
 
   // Seed a deterministic model folder before touching the modal. Provisioning
@@ -234,6 +233,7 @@ test.describe(
         // selecting the deterministically-provisioned model folder by name.
         await selectRevisionModalOption(page, 'Model Folder', folderName!);
         await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+        await selectAvailableResourcePreset(page, modal);
         await disableAutoApply(modal);
 
         await submitAddRevision(modal);
@@ -296,6 +296,7 @@ test.describe(
 
         await selectRevisionModalOption(page, 'Model Folder', folderName!);
         await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+        await selectAvailableResourcePreset(page, modal);
         await disableAutoApply(modal);
         await submitAddRevision(modal);
 
@@ -354,6 +355,7 @@ test.describe(
         await shellInput.blur();
 
         await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+        await selectAvailableResourcePreset(page, modal);
         await disableAutoApply(modal);
         await submitAddRevision(modal);
 
@@ -398,6 +400,7 @@ test.describe(
 
         await selectRevisionModalOption(page, 'Model Folder', folderName!);
         await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
+        await selectAvailableResourcePreset(page, modal);
         await disableAutoApply(modal);
         await submitAddRevision(modal);
 

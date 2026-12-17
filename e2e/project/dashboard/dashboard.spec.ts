@@ -9,6 +9,93 @@ import { WIDGET_TIMEOUT, setFailuresOnly } from '../../utils/dashboard-util';
 import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
+/**
+ * Serves `userConfig` with `edit` applied, so a test sees a board or a session
+ * history without writing the shared account's config on the server.
+ */
+async function mockUserConfig(
+  page: Page,
+  edit: (config: Record<string, unknown>) => Record<string, unknown>,
+) {
+  await page.route('**/admin/gql', async (route) => {
+    const request = route.request();
+    let body: { query?: string } = {};
+    try {
+      body = JSON.parse(request.postData() ?? '{}');
+    } catch {
+      // not a GraphQL JSON body
+    }
+    // `userConfig` comes only from the sign-in query; `navigateTo` reloads the page, which sends it again.
+    const isUserConfigQuery =
+      request.method() === 'POST' &&
+      /query\s+loginSessionAuthMyUserQuery\b/.test(body.query ?? '');
+    if (!isUserConfigQuery) {
+      await route.fallback();
+      return;
+    }
+    const response = await route.fetch();
+    const json = await response.json();
+    const configs: Array<{ configName: string; config: any }> =
+      json?.data?.myAppConfigs ?? [];
+    const current = configs.find((c) => c.configName === 'userConfig');
+    const next = {
+      configName: 'userConfig',
+      config: edit(current?.config ?? {}),
+    };
+    json.data = {
+      ...json.data,
+      myAppConfigs: current
+        ? configs.map((c) => (c === current ? { ...c, ...next } : c))
+        : [...configs, next],
+    };
+    await route.fulfill({ response, json });
+  });
+}
+
+/**
+ * Deletes a custom panel from the account's saved board, if it is on it, and
+ * waits for the debounced write that drops it. A no-op when it is not there.
+ */
+async function deletePanelIfPresent(page: Page, panelTitle: string) {
+  const boardItem = page
+    .locator('.uic-board-item')
+    .filter({ hasText: panelTitle });
+  if ((await boardItem.count()) === 0) return;
+  // A failed step can leave the panel modal open over the board.
+  const modal = page.getByRole('dialog').filter({ hasText: 'Add panel' });
+  if (await modal.isVisible()) await page.keyboard.press('Escape');
+  const addButton = page.getByRole('button', { name: 'Add', exact: true });
+  if (!(await addButton.isVisible())) {
+    await page
+      .getByTestId('dashboard-filter-bar')
+      .getByRole('button', { name: 'Edit' })
+      .click();
+  }
+  await page
+    .getByText(panelTitle, { exact: true })
+    // The board item renders the title first; the sider row comes last.
+    .last()
+    .locator('xpath=ancestor::*[.//button[@aria-label="Delete"]][1]')
+    .getByRole('button', { name: 'Delete' })
+    .click();
+  // The board hides the panel before the debounced write: wait for the
+  // upsert that no longer carries it, so the context does not close first.
+  const deletePersisted = page.waitForResponse(
+    (response) => {
+      const body = response.request().postData() ?? '';
+      return (
+        body.includes('useAppConfigMyUpsertMutation') &&
+        !body.includes(panelTitle) &&
+        response.ok()
+      );
+    },
+    { timeout: WIDGET_TIMEOUT },
+  );
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(boardItem).toHaveCount(0);
+  await deletePersisted;
+}
+
 test.describe(
   'Dashboard Page',
   { tag: ['@regression', '@dashboard', '@functional'] },
@@ -66,12 +153,12 @@ test.describe(
             .filter({ hasText: 'My Sessions' })
             .first(),
         ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        // hasText would also match the empty text "No active sessions"; match the card title.
         await expect(
           page
             .locator('.uic-board-item')
-            .filter({ hasText: 'Active Sessions' })
-            .first(),
-        ).not.toBeVisible();
+            .getByRole('heading', { name: 'Active Sessions', exact: true }),
+        ).toHaveCount(0);
       });
 
       test('Regular user sees dashboard without admin-only widgets', async ({
@@ -113,6 +200,94 @@ test.describe(
             .filter({ hasText: 'My Recent Sessions' })
             .first(),
         ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // 6b. Default board and Start cards (#11161)
+    // -----------------------------------------------------------------------
+    test.describe('Default Board', () => {
+      test('User can see the Sessions Created chart card on a default dashboard', async ({
+        page,
+        request,
+      }) => {
+        // 1. Login as a regular user and serve their config without a saved board
+        await loginAsUser(page, request);
+        await mockUserConfig(
+          page,
+          ({ dashboard: _dashboard, ...rest }) => rest,
+        );
+        await navigateTo(page, 'summary');
+
+        // 2. The member board seeds the Sessions Created chart card
+        await expect(
+          page
+            .locator('.uic-board-item')
+            .filter({ hasText: 'Sessions Created' })
+            .first(),
+        ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+      });
+
+      test('User can start a session from the Recent History card on the dashboard', async ({
+        page,
+        request,
+      }) => {
+        const historyName = `e2e-dashboard-history-${Date.now().toString(36)}`;
+        const formValues = {
+          sessionType: 'interactive',
+          sessionName: historyName,
+        };
+
+        // 1. Login as a regular user whose recent history holds one session
+        //    and who has no saved board, so the default Start cards show
+        await loginAsUser(page, request);
+        await mockUserConfig(page, ({ dashboard: _dashboard, ...rest }) => ({
+          ...rest,
+          recentSessionHistory: [
+            {
+              id: `${historyName}-id`,
+              name: historyName,
+              params: new URLSearchParams({
+                formValues: JSON.stringify(formValues),
+              }).toString(),
+              createdAt: new Date().toISOString(),
+            },
+          ],
+          pinnedSessionHistory: [],
+        }));
+        await navigateTo(page, 'summary');
+
+        // 2. The "Start Session from Recent History" card opens the Recent History modal
+        const card = page
+          .locator('.uic-board-item')
+          .filter({ hasText: 'Start Session from Recent History' })
+          .first();
+        await expect(card).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        await card.getByRole('button', { name: 'View History' }).click();
+        const modal = page.getByRole('dialog', { name: 'Recent History' });
+        await expect(modal).toBeVisible();
+
+        // 3. Picking the entry closes the modal and opens the launcher's review step
+        await modal
+          .getByRole('row')
+          .filter({ hasText: historyName })
+          .getByText(historyName)
+          .click();
+        await expect(modal).toBeHidden();
+        await expect(page).toHaveURL(/\/session\/start\?/);
+        await expect(
+          page.getByRole('button', { name: /Confirm and Launch/i }),
+        ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+
+        // 4. The launcher carries the session's settings under a fresh name
+        const launched = JSON.parse(
+          new URL(page.url()).searchParams.get('formValues') ?? '{}',
+        );
+        expect(new URL(page.url()).searchParams.get('step')).toBe('4');
+        expect(launched.sessionType).toBe('interactive');
+        expect(launched.sessionName).toMatch(
+          new RegExp(`^${historyName}-\\w{4}$`),
+        );
       });
     });
 
@@ -162,6 +337,44 @@ test.describe(
         // 3. Verify the widget data remains visible after refresh
         await expect(widget.getByText('Interactive')).toBeVisible();
         await expect(widget.getByText('Batch')).toBeVisible();
+      });
+
+      test('Admin can open own sessions by status and by session type from the My Sessions card', async ({
+        page,
+      }) => {
+        // 1. Locate the "My Sessions" widget by its title
+        const widget = page.locator('.uic-board-item').filter({
+          has: page.getByRole('heading', { name: 'My Sessions', exact: true }),
+        });
+        await expect(widget).toBeVisible({ timeout: WIDGET_TIMEOUT });
+
+        // 2. Click the Running count and verify the modal lists sessions in a table
+        await widget.getByRole('button', { name: /^Running/ }).click();
+        const statusModal = page.getByRole('dialog', {
+          name: 'Status: Running',
+        });
+        await expect(statusModal).toBeVisible();
+        await expect(statusModal.getByRole('table')).toBeVisible({
+          timeout: WIDGET_TIMEOUT,
+        });
+
+        // 3. Close the modal and verify it disappears
+        await statusModal.getByRole('button', { name: 'Close' }).click();
+        await expect(statusModal).toBeHidden();
+
+        // 4. Click the Interactive legend row of the "Active by type" donut
+        await widget.getByRole('button', { name: /^Interactive/ }).click();
+        const typeModal = page.getByRole('dialog', {
+          name: 'Active by type: Interactive',
+        });
+        await expect(typeModal).toBeVisible();
+        await expect(typeModal.getByRole('table')).toBeVisible({
+          timeout: WIDGET_TIMEOUT,
+        });
+
+        // 5. Close the modal and verify it disappears
+        await typeModal.getByRole('button', { name: 'Close' }).click();
+        await expect(typeModal).toBeHidden();
       });
     });
 
@@ -392,6 +605,17 @@ test.describe(
     // 12. Board Layout (always rearrangeable; the edit sider manages panels)
     // -----------------------------------------------------------------------
     test.describe('Board Layout', () => {
+      // The panel tests write the shared admin account's board; one worker, in order.
+      test.describe.configure({ mode: 'default' });
+      let addedPanelTitle: string | undefined;
+      test.beforeEach(() => {
+        addedPanelTitle = undefined;
+      });
+      // Removes a panel left on the board when a test fails before its own cleanup.
+      test.afterEach(async ({ page }) => {
+        if (addedPanelTitle) await deletePanelIfPresent(page, addedPanelTitle);
+      });
+
       test('Admin sees drag and resize handles on the dashboard board', async ({
         page,
         request,
@@ -480,6 +704,7 @@ test.describe(
         // 4. Title the panel with a unique name — the title is how the panel's
         //    condition is expressed on the board.
         const panelTitle = `e2e-panel-${Date.now()}`;
+        addedPanelTitle = panelTitle;
         await modal
           .getByRole('textbox', { name: 'Title', exact: true })
           .fill(panelTitle);
@@ -495,33 +720,137 @@ test.describe(
 
         // 7. Clean up: the board is saved in the account's app config, so the
         //    panel would otherwise follow the admin account into later runs.
+        await deletePanelIfPresent(page, panelTitle);
+      });
+
+      test('Admin can add a custom Audit Log table panel from the dashboard edit sider', async ({
+        page,
+        request,
+      }) => {
+        // 1. Login as admin, open the dashboard, and enter edit mode
+        await loginAsAdmin(page, request);
+        await navigateTo(page, 'summary');
+        await expect(
+          page.getByRole('heading', { name: 'My Sessions' }),
+        ).toBeVisible({ timeout: WIDGET_TIMEOUT });
         await page
-          .getByText(panelTitle, { exact: true })
-          // The board item renders the title first; the sider row comes last.
-          .last()
-          .locator('xpath=ancestor::*[.//button[@aria-label="Delete"]][1]')
-          .getByRole('button', { name: 'Delete' })
+          .getByTestId('dashboard-filter-bar')
+          .getByRole('button', { name: 'Edit' })
           .click();
-        // The board hides the panel before the debounced write: wait for the
-        // upsert that no longer carries it, so the context does not close first.
-        const deletePersisted = page.waitForResponse(
-          (response) => {
-            const body = response.request().postData() ?? '';
-            return (
-              body.includes('useAppConfigMyUpsertMutation') &&
-              !body.includes(panelTitle) &&
-              response.ok()
-            );
-          },
-          { timeout: WIDGET_TIMEOUT },
-        );
+
+        // 2. Open the panel modal and pick the "Audit Log" data source
+        await page.getByRole('button', { name: 'Add', exact: true }).click();
+        const modal = page.getByRole('dialog').filter({ hasText: 'Add panel' });
+        await expect(modal).toBeVisible();
+        await modal.getByRole('combobox', { name: 'Data source' }).click();
         await page
-          .getByRole('button', { name: 'Confirm', exact: true })
+          .getByRole('option', { name: 'Audit Log', exact: true })
           .click();
         await expect(
-          page.locator('.uic-board-item').filter({ hasText: panelTitle }),
-        ).toHaveCount(0);
-        await deletePersisted;
+          modal.getByRole('combobox', { name: 'Data source' }),
+        ).toHaveText('Audit Log');
+
+        // 3. Title the panel with a unique name and add it
+        const panelTitle = `e2e-audit-panel-${Date.now()}`;
+        addedPanelTitle = panelTitle;
+        await modal
+          .getByRole('textbox', { name: 'Title', exact: true })
+          .fill(panelTitle);
+        await modal.getByRole('button', { name: 'Add', exact: true }).click();
+        await expect(modal).toBeHidden();
+
+        // 4. The new panel is an audit log table: Time, Action and Result columns
+        const panel = page
+          .locator('.uic-board-item')
+          .filter({ hasText: panelTitle });
+        await expect(panel).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        for (const column of ['Time', 'Action', 'Result']) {
+          await expect(
+            panel.getByRole('columnheader', { name: column, exact: true }),
+          ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        }
+
+        // 5. Clean up: the board is saved in the account's app config
+        await deletePanelIfPresent(page, panelTitle);
+      });
+
+      test('Admin sees Entity type and Result as list conditions for the Audit Log source', async ({
+        page,
+        request,
+      }) => {
+        // 1. Login as admin, open the dashboard, and open the panel modal
+        await loginAsAdmin(page, request);
+        await navigateTo(page, 'summary');
+        await expect(
+          page.getByRole('heading', { name: 'My Sessions' }),
+        ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        await page
+          .getByTestId('dashboard-filter-bar')
+          .getByRole('button', { name: 'Edit' })
+          .click();
+        await page.getByRole('button', { name: 'Add', exact: true }).click();
+        const modal = page.getByRole('dialog').filter({ hasText: 'Add panel' });
+        await expect(modal).toBeVisible();
+
+        // 2. Switch the data source to "Audit Log"
+        await modal.getByRole('combobox', { name: 'Data source' }).click();
+        await page
+          .getByRole('option', { name: 'Audit Log', exact: true })
+          .click();
+
+        // 3. The condition filter offers the audit log properties
+        await modal.getByRole('combobox', { name: 'Search filters' }).click();
+        for (const property of [
+          'Entity type',
+          'Result',
+          'Action',
+          'Operation',
+        ]) {
+          await expect(
+            page.getByRole('option', { name: property, exact: true }),
+          ).toBeVisible();
+        }
+
+        // 4. Entity type is picked from a list, not typed
+        await page
+          .getByRole('option', { name: 'Entity type', exact: true })
+          .click();
+        const field = modal.getByRole('combobox', { name: 'Field' });
+        await expect(field).toHaveText('Entity type');
+        await expect(
+          modal.getByRole('combobox', { name: 'Value' }),
+        ).toBeVisible();
+        await expect(modal.getByRole('textbox', { name: 'Value' })).toHaveCount(
+          0,
+        );
+
+        // 5. Result is a list of outcomes too
+        await field.click();
+        await page.getByRole('option', { name: 'Result', exact: true }).click();
+        await expect(field).toHaveText('Result');
+        const resultValue = modal.getByRole('combobox', { name: 'Value' });
+        await resultValue.click();
+        await expect(
+          page.getByRole('option', { name: 'Success', exact: true }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(modal).toBeVisible();
+
+        // 6. Action and Operation are free-text conditions
+        for (const property of ['Action', 'Operation']) {
+          await field.click();
+          await page
+            .getByRole('option', { name: property, exact: true })
+            .click();
+          await expect(field).toHaveText(property);
+          await expect(
+            modal.getByRole('textbox', { name: 'Value' }),
+          ).toBeVisible();
+        }
+
+        // 7. Cancel closes the modal without adding a panel
+        await modal.getByRole('button', { name: 'Cancel' }).last().click();
+        await expect(modal).toBeHidden();
       });
     });
   },

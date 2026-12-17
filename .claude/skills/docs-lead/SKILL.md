@@ -170,7 +170,7 @@ copy of an unchanged screenshot to the repository. Relay its per-language
 summary (`N new, N changed, N unchanged (skipped)`) to the user. When the
 change becomes a PR, the PR body lists the skipped files under
 **Screenshots kept (visually unchanged)** and any `--force`d file with its
-reason; a modified PNG that is in neither the `changed` nor the `forced`
+reason; a modified screenshot that is in neither the `changed` nor the `forced`
 list of any capturer run in this topic must not be in the diff. Pass the
 forced list to the reviewer (see the template) so it does not revert them.
 

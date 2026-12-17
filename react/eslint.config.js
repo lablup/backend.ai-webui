@@ -1,17 +1,34 @@
-import { base, bailinkEllipsisRestriction, react } from 'eslint-config-bai';
+import {
+  base,
+  iconGlyphRestrictions,
+  react,
+  reactRestrictedSyntax,
+  suspenseRootRestriction,
+} from 'eslint-config-bai';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
-import jsoncParser from 'jsonc-eslint-parser';
+import * as jsoncParser from 'jsonc-eslint-parser';
 
+const crossPackageRelativeImportBan = {
+  regex: '\\.\\./packages/',
+  message:
+    "Import workspace packages by name ('backend.ai-ui', 'backend.ai-client'), not by a relative path into packages/. A new entry point goes in the package's exports.",
+};
 // Shared base for `no-restricted-imports` so the per-file allowlist blocks
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
-const restrictedImportPatterns = [
+const baseRestrictedImportPatterns = [
   // `locale` and `theme` are published subpath exports, not deep reaches into internals.
   {
     group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
   },
+  {
+    group: ['backend.ai-client/*'],
+    message:
+      "Import from 'backend.ai-client' only. A new entry point goes in the package's exports.",
+  },
+  crossPackageRelativeImportBan,
   // ADR 0009: Astryx is reached only through its @lablup/ui-common mirror.
   {
     group: ['@astryxdesign/*'],
@@ -28,7 +45,24 @@ const restrictedImportPatterns = [
       'Page-local modules are private to their page folder; move the module to react/src (or BUI / ui-common) once shared code needs it (ADR 0024).',
   },
 ];
+const restrictedImportPatterns = [
+  ...baseRestrictedImportPatterns,
+  {
+    group: ['posthog-js', 'posthog-js/*'],
+    message:
+      'posthog-js is imported only by src/components/ProductAnalytics.tsx, which routes.tsx loads only when domainConfig.analytics is set (ADR 0039).',
+  },
+];
 // `no-restricted-imports` sees only static imports and re-exports.
+const posthogDynamicImportBan = [
+  'ImportExpression[source.value=/^posthog-js/]',
+  'ImportExpression > TemplateLiteral.source[quasis.0.value.cooked=/^posthog-js/]',
+  "CallExpression[callee.name='require'][arguments.0.value=/^posthog-js/]",
+].map((selector) => ({
+  selector,
+  message:
+    'posthog-js is imported only by src/components/ProductAnalytics.tsx, statically (ADR 0039).',
+}));
 const astryxDynamicImportBan = [
   'ImportExpression[source.value=/^@astryxdesign\\u002F/]',
   'ImportExpression > TemplateLiteral.source[quasis.0.value.cooked=/^@astryxdesign\\u002F/]',
@@ -51,6 +85,7 @@ const formControlImportBans = [
   ['FileInput'],
   ['MultiSelector'],
   ['NumberInput'],
+  ['PasswordInput'],
   ['RadioList', 'RadioListItem'],
   ['SegmentedControl', 'SegmentedControlItem'],
   ['Selector'],
@@ -82,6 +117,12 @@ formControlImportBans.push({
   importNames: ['DateTimeRangeInput'],
   message: "Import BAIDateTimeRangeInput from 'backend.ai-ui' (ADR 0014).",
 });
+// PasswordInput is reachable under components/ as well as its top-level subpath.
+formControlImportBans.push({
+  name: '@lablup/ui-common/components/PasswordInput',
+  importNames: ['PasswordInput'],
+  message: "Import BAIPasswordInput from 'backend.ai-ui' (ADR 0014).",
+});
 // FR-3428: the URL owns the current project on `/project/:projectName/*`
 // routes (FR-3055). Components switch projects through `useSwitchProject`; the
 // raw setter is reserved for the URL→atom sync layer (allowlist block below).
@@ -98,7 +139,35 @@ const restrictedImportPaths = [
     message:
       "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
   },
+  {
+    name: 'react-router',
+    importNames: ['useNavigate', 'Navigate'],
+    message:
+      "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+  },
   ...formControlImportBans,
+];
+
+const devToolImportBan = [
+  "ImportDeclaration[importKind!='type'][source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]",
+  'ExportNamedDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ExportAllDeclaration[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+  'ImportExpression[source.value=/^backend\\.ai-(graphql-devtools|review-overlay)(\\u002F|$)/]',
+].map((selector) => ({
+  selector,
+  message:
+    'Dev-only tool packages are loaded only by vite.config.ts; app code may import their types with `import type` (ADR 0030).',
+}));
+const restrictedSyntax = [
+  ...reactRestrictedSyntax,
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message:
+      'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
+  },
+  ...astryxDynamicImportBan,
+  ...posthogDynamicImportBan,
+  ...devToolImportBan,
 ];
 
 export default [
@@ -146,15 +215,28 @@ export default [
       // at. Values that must vary at runtime go through CSS custom properties
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+
+  // UI source also may not draw icons with font glyphs (.claude/rules/icons-not-font-glyphs.md);
+  // a rule config replaces, so the entries above are repeated.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
+      '**/*.test.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      '**/*.doc.ts',
+    ],
+    rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "JSXOpeningElement[name.name='style']",
-          message:
-            'Direct <style> elements are forbidden (CSP nonce safety). Import a co-located .css file instead, and drive runtime-variable values through CSS custom properties.',
-        },
-        ...astryxDynamicImportBan,
-        bailinkEllipsisRestriction,
+        ...restrictedSyntax,
+        ...iconGlyphRestrictions,
+        suspenseRootRestriction,
       ],
     },
   },
@@ -174,7 +256,8 @@ export default [
   //   scheduler          -> SchedulerPage
   //   agent              -> ResourcesPage
   //   project            -> ProjectPage
-  //   settings           -> WebUISettingsPage (its Configurations tab)
+  //   settings           -> redirects to system-settings (Configurations tab)
+  //   system-settings    -> WebUISettingsPage
   //   maintenance        -> MaintenancePage
   //   diagnostics        -> DiagnosticsPage
   //   rbac               -> RBACManagementPage
@@ -185,6 +268,8 @@ export default [
   //                                                                (FR-3415)
   //   admin-dashboard    -> AdminDashboardPage + DashboardPanels/** (#10583;
   //                         the project admin variant takes its URL project)
+  //   admin-chat         -> ChatPage + Chat/** (the project admin variant
+  //                         takes its URL project)
   // NOTE: this block redeclares `no-restricted-imports`, which REPLACES the
   // global options above for these files, so the global paths/patterns are
   // repeated here (patterns must be all-strings or all-objects, hence the
@@ -193,8 +278,9 @@ export default [
   // the sanctioned page-level ambient reader (see the ADR).
   {
     files: [
-      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage}/**',
+      'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
+      'src/components/Chat/**',
     ],
     rules: {
       'no-restricted-imports': [
@@ -220,6 +306,12 @@ export default [
             },
             {
               name: 'react-router-dom',
+              importNames: ['useNavigate', 'Navigate'],
+              message:
+                "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
+            },
+            {
+              name: 'react-router',
               importNames: ['useNavigate', 'Navigate'],
               message:
                 "Use 'useWebUINavigate' from 'src/hooks' or '<WebUINavigate>' from 'src/components/WebUINavigate' instead.",
@@ -259,6 +351,31 @@ export default [
   },
 
   {
+    files: ['src/components/ProductAnalytics.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [...baseRestrictedImportPatterns, setCurrentProjectBan],
+          paths: restrictedImportPaths,
+        },
+      ],
+    },
+  },
+
+  {
+    files: ['vite.config.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax.filter(
+          (entry) => !devToolImportBan.includes(entry),
+        ),
+      ],
+    },
+  },
+
+  {
     files: ['**/*.test.*'],
     rules: {
       'no-console': 'off',
@@ -283,7 +400,7 @@ export default [
       'json-schema-validator': jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
+      'json-schema-validator/no-invalid': 'warn',
     },
   },
 

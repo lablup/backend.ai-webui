@@ -13,17 +13,13 @@
  * (`Client._wrapWithPromise`) with only `fetch` stubbed, because the client's
  * error transformation — rejecting with a plain object instead of an `Error` —
  * is the root cause of FR-3478. Re-implementing that transformation in the
- * test would let the two drift apart. The real client is imported by relative
- * path on purpose: the bare `backend.ai-client` specifier is aliased to a stub
- * in vitest.config.ts.
+ * test would let the two drift apart.
  *
  * On the frontend side the tests call the same exported helpers the hook
  * uses in production (`resolveStartServiceErrorMessage`,
  * `buildAppLaunchFailureExtraDescription`) rather than re-composing their
  * logic here, so a regression in those paths fails these tests.
  */
-import { Client } from '../../../packages/backend.ai-client/src/client';
-import { ClientConfig } from '../../../packages/backend.ai-client/src/client-config';
 import {
   coordinatorErrors,
   managerErrors,
@@ -41,6 +37,7 @@ import {
   sendRequest,
 } from './useBackendAIAppLauncher';
 import { renderHook } from '@testing-library/react';
+import { Client, ClientConfig } from 'backend.ai-client';
 import { useErrorMessageResolver } from 'backend.ai-ui';
 
 const LEGACY_PROXY_TEXT = 'Proxy configurator is not responding.';

@@ -54,10 +54,13 @@ test.describe.serial(
       return page.getByRole('dialog', { name: 'RBAC Role Info' });
     }
 
-    // The app-shim's `message.*` renders an Astryx toast (role="status") and
-    // a live-region copy of it, so the text matches twice.
+    // The app-shim's `message.*` renders an Astryx toast in the "Notifications"
+    // region; the card has no role outside a native modal since Astryx 0.7.11.
     function toast(page: Page, text: RegExp) {
-      return page.getByRole('status').filter({ hasText: text }).first();
+      return page
+        .getByRole('region', { name: 'Notifications' })
+        .getByText(text)
+        .first();
     }
 
     // Scope status-filter clicks to the radiogroup — the AutoAssign column
@@ -272,13 +275,14 @@ test.describe.serial(
         .getByRole('button', { name: 'Deactivate', exact: true })
         .click();
 
-      // 6. Verify the role disappears from the "Active" roles list
-      await expect(roleRow).toBeHidden({ timeout: 10000 });
-
-      // 7. Verify a success notification "Role deactivated successfully." appears
+      // 6. Verify a success notification "Role deactivated successfully." appears.
+      // Checked before the row: the toast auto-hides after 4s while the list refetches.
       await expect(toast(page, /Role deactivated successfully/i)).toBeVisible({
         timeout: 10000,
       });
+
+      // 7. Verify the role disappears from the "Active" roles list
+      await expect(roleRow).toBeHidden({ timeout: 10000 });
 
       // 8. Click the "Inactive" filter to verify the role appears there
       await statusFilterOption(page, 'Inactive').click();

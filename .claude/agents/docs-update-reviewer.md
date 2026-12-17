@@ -92,8 +92,8 @@ Check for consistency across the documentation:
 - [ ] Bullet lists (`-`) for features/options
 - [ ] Numbered lists (`1.`) for step-by-step procedures
 - [ ] Admonitions (`:::note`, `:::warning`, ...) for new notes/warnings (3-space indented notes are legacy)
-- [ ] Image format: `![](images/filename.png)`
-- [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.png)`
+- [ ] Image format: `![](images/filename.webp)`
+- [ ] 2× component captures (modal, dropdown, card…, PNG < 1640px wide) carry a width hint of half the PNG width in every locale: `![=520px](images/filename.webp)`
 - [ ] Cross-reference format: `[Display Text](#anchor-id)`
 - [ ] Professional, instructional tone throughout
 - [ ] Second person ("You can...", "Click the...")
@@ -164,17 +164,17 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
 ### Step 7: Image and Reference Review
 
 #### Images
-- [ ] All `![](images/filename.png)` references point to existing files
-- [ ] Image filenames use `snake_case.png` convention
+- [ ] All `![](images/filename.webp)` references point to existing files
+- [ ] Image filenames use `snake_case.webp` convention
 - [ ] Images are placed after introductory text, not before
 - [ ] TODO comments are added for screenshots that need to be captured
 - [ ] No broken image references
-- [ ] Every modified PNG visibly changed. `docs-screenshot-capturer` copies captures through the `docs-toolkit accept:images` gate, so a modified screenshot that looks the same as `main`'s should not be in the diff. Re-check with the gate in dry-run. Revert an `unchanged` file (`git checkout "$base" -- <file>`) unless your prompt lists it as forced by the capturer (docs-lead always passes that list, `none` included); only when your prompt has no such list at all, report it as a warning instead of reverting:
+- [ ] Every modified screenshot visibly changed (match the forced list by file stem: the capturer forces `foo.png`, the diff holds `foo.webp`). `docs-screenshot-capturer` copies captures through the `docs-toolkit accept:images` gate, so a modified screenshot that looks the same as `main`'s should not be in the diff. Re-check with the gate in dry-run. Revert an `unchanged` file (`git checkout "$base" -- <file>`) unless your prompt lists it as forced by the capturer (docs-lead always passes that list, `none` included); only when your prompt has no such list at all, report it as a warning instead of reverting:
   ```bash
   rm -rf /tmp/gate-check
   pnpm --filter backend.ai-docs-toolkit build   # dist/ is gitignored
   base=$(git merge-base origin/main HEAD)
-  git diff --name-only --diff-filter=M "$base" -- 'packages/backend.ai-webui-docs/src/*/images/*.png' |
+  git diff --name-only --diff-filter=M "$base" -- 'packages/backend.ai-webui-docs/src/*/images/*.webp' |
   while read -r f; do
     lang=$(basename "$(dirname "$(dirname "$f")")")
     mkdir -p "/tmp/gate-check/$lang/new" "/tmp/gate-check/$lang/old"
@@ -183,7 +183,7 @@ Verify against rules in `packages/backend.ai-webui-docs/TRANSLATION-GUIDE.md` an
     (set -o pipefail; git cat-file blob "$base:$f" | git -c lfs.fetchexclude= lfs smudge -- "$f") > "/tmp/gate-check/$lang/old/$(basename "$f")"
   done
   for d in /tmp/gate-check/*/; do
-    [ -d "${d}new" ] || continue   # no modified PNG: the glob did not match
+    [ -d "${d}new" ] || continue   # no modified screenshot: the glob did not match
     pnpm --filter backend.ai-webui-docs exec docs-toolkit accept:images --from "${d}new" --to "${d}old" --dry-run
   done
   ```
