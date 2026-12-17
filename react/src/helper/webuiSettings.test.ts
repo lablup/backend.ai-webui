@@ -228,9 +228,6 @@ describe('isValidWebUISetting', () => {
     expect(isValidWebUISetting(cpu, -4)).toBe(false);
     expect(isValidWebUISetting(byKey('maxFileUploadSize'), -1)).toBe(true);
     expect(isValidWebUISetting(byKey('maxFileUploadSize'), -2)).toBe(false);
-    expect(isValidWebUISetting(byKey('storageWarningThreshold'), 101)).toBe(
-      false,
-    );
   });
 
   it('rejects a fraction for a whole-number setting only', () => {
@@ -240,14 +237,11 @@ describe('isValidWebUISetting', () => {
     expect(isValidWebUISetting(byKey('maxCUDADevicesPerContainer'), 1.5)).toBe(
       false,
     );
-    // fGPU shares, memory and a percentage stay fractional.
+    // fGPU shares and memory stay fractional.
     expect(isValidWebUISetting(byKey('maxCUDASharesPerContainer'), 0.5)).toBe(
       true,
     );
     expect(isValidWebUISetting(byKey('maxMemoryPerContainer'), 1.5)).toBe(true);
-    expect(isValidWebUISetting(byKey('storageWarningThreshold'), 85.5)).toBe(
-      true,
-    );
   });
 
   it('marks only number settings as whole-number', () => {

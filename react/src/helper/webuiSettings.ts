@@ -31,7 +31,6 @@ export type WebUISettingGroup =
   | 'menu'
   | 'downloads'
   | 'account'
-  | 'diagnostics'
   | 'plugins';
 
 export interface WebUISettingDefinition {
@@ -117,12 +116,6 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
       options: SSO_VENDOR_OPTIONS,
     },
     def('ssoRealmName', 'public', 'string', 'login'),
-    {
-      ...def('storageWarningThreshold', 'domain', 'number', 'diagnostics'),
-      min: 0,
-      max: 100,
-      unit: '%',
-    },
     // Plugin scripts are loaded at bootstrap, before sign-in, so both keys
     // are anonymous too.
     def('pluginLogin', 'public', 'string', 'plugins', 'loginPlugin'),
@@ -347,7 +340,6 @@ export const WEBUI_SETTING_GROUPS: ReadonlyArray<WebUISettingGroup> = [
   'menu',
   'downloads',
   'account',
-  'diagnostics',
   'plugins',
 ];
 

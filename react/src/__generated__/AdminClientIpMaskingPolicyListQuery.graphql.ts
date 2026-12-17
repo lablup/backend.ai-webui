@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b55b87caa24b03b9e7bc577ef3f4b50e>>
+ * @generated SignedSource<<98a3415e809ea522c2459f3635f30581>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,18 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ClientIPMaskingMode = "DROP" | "NONE" | "TRUNCATE" | "%future added value";
-export type ClientIPMaskingPolicyOrderField = "CREATED_AT" | "MODE" | "TARGET_TYPE" | "UPDATED_AT" | "%future added value";
 export type ClientIPMaskingTarget = "AUDIT_LOGS" | "DEFAULT" | "LOGIN_HISTORY" | "%future added value";
-export type ClientIPMaskingPolicyFilter = {
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type AdminClientIPMaskingPolicyFilter = {
+  AND?: ReadonlyArray<AdminClientIPMaskingPolicyFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminClientIPMaskingPolicyFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminClientIPMaskingPolicyFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  mode?: ClientIPMaskingMode | null | undefined;
-  targetType?: ClientIPMaskingTarget | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  mode?: ClientIPMaskingModeEnumFilter | null | undefined;
+  targetType?: ClientIPMaskingTargetEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -24,31 +30,83 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
+export type ClientIPMaskingTargetEnumFilter = {
+  equals?: ClientIPMaskingTarget | null | undefined;
+  in?: ReadonlyArray<ClientIPMaskingTarget> | null | undefined;
+  notEquals?: ClientIPMaskingTarget | null | undefined;
+  notIn?: ReadonlyArray<ClientIPMaskingTarget> | null | undefined;
+};
+export type ClientIPMaskingModeEnumFilter = {
+  equals?: ClientIPMaskingMode | null | undefined;
+  in?: ReadonlyArray<ClientIPMaskingMode> | null | undefined;
+  notEquals?: ClientIPMaskingMode | null | undefined;
+  notIn?: ReadonlyArray<ClientIPMaskingMode> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
 export type ClientIPMaskingPolicyOrderBy = {
-  direction?: string;
-  field: ClientIPMaskingPolicyOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type AdminClientIpMaskingPolicyListQuery$variables = {
-  filter?: ClientIPMaskingPolicyFilter | null | undefined;
+  filter?: AdminClientIPMaskingPolicyFilter | null | undefined;
   limit?: number | null | undefined;
   orderBy?: ReadonlyArray<ClientIPMaskingPolicyOrderBy> | null | undefined;
 };
 export type AdminClientIpMaskingPolicyListQuery$data = {
   readonly adminClientIpMaskingPolicies: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly ipv4Prefix: number | null | undefined;
-        readonly ipv6Prefix: number | null | undefined;
-        readonly mode: ClientIPMaskingMode;
-        readonly targetType: ClientIPMaskingTarget;
-        readonly updatedAt: string;
-        readonly " $fragmentSpreads": FragmentRefs<"ClientIpMaskingPolicySettingModalFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly ipv4Prefix: number | null | undefined;
+      readonly ipv6Prefix: number | null | undefined;
+      readonly mode: ClientIPMaskingMode;
+      readonly targetType: ClientIPMaskingTarget;
+      readonly updatedAt: string;
+      readonly " $fragmentSpreads": FragmentRefs<"ClientIpMaskingPolicySettingModalFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type AdminClientIpMaskingPolicyListQuery = {
   response: AdminClientIpMaskingPolicyListQuery$data;
@@ -92,52 +150,45 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "id",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "entityId",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "targetType",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "targetType",
+  "name": "mode",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "mode",
+  "name": "ipv4Prefix",
   "storageKey": null
 },
 v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "ipv4Prefix",
-  "storageKey": null
-},
-v10 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "ipv6Prefix",
   "storageKey": null
 },
-v11 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -158,42 +209,30 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "ClientIPMaskingPolicyConnection",
+        "concreteType": "ClientIPMaskingPolicyPage",
         "kind": "LinkedField",
         "name": "adminClientIpMaskingPolicies",
         "plural": false,
         "selections": [
-          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ClientIPMaskingPolicyEdge",
+            "concreteType": "ClientIPMaskingPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ClientIPMaskingPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  (v11/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "ClientIpMaskingPolicySettingModalFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "ClientIpMaskingPolicySettingModalFragment"
               }
             ],
             "storageKey": null
@@ -218,38 +257,26 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "ClientIPMaskingPolicyConnection",
+        "concreteType": "ClientIPMaskingPolicyPage",
         "kind": "LinkedField",
         "name": "adminClientIpMaskingPolicies",
         "plural": false,
         "selections": [
-          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ClientIPMaskingPolicyEdge",
+            "concreteType": "ClientIPMaskingPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ClientIPMaskingPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  (v11/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/)
             ],
             "storageKey": null
           }
@@ -259,16 +286,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ec97ebc5626c5248cb3430d68bf4fffb",
+    "cacheID": "a6c6acbbddd31eb88e370a5715ebd92f",
     "id": null,
     "metadata": {},
     "name": "AdminClientIpMaskingPolicyListQuery",
     "operationKind": "query",
-    "text": "query AdminClientIpMaskingPolicyListQuery(\n  $filter: ClientIPMaskingPolicyFilter\n  $orderBy: [ClientIPMaskingPolicyOrderBy!]\n  $limit: Int\n) {\n  adminClientIpMaskingPolicies(filter: $filter, orderBy: $orderBy, limit: $limit) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        targetType\n        mode\n        ipv4Prefix\n        ipv6Prefix\n        updatedAt\n        ...ClientIpMaskingPolicySettingModalFragment\n      }\n    }\n  }\n}\n\nfragment ClientIpMaskingPolicySettingModalFragment on ClientIPMaskingPolicy {\n  id\n  entityId\n  targetType\n  mode\n  ipv4Prefix\n  ipv6Prefix\n}\n"
+    "text": "query AdminClientIpMaskingPolicyListQuery(\n  $filter: AdminClientIPMaskingPolicyFilter\n  $orderBy: [ClientIPMaskingPolicyOrderBy!]\n  $limit: Int\n) {\n  adminClientIpMaskingPolicies(filter: $filter, orderBy: $orderBy, limit: $limit) {\n    items {\n      id\n      entityId\n      targetType\n      mode\n      ipv4Prefix\n      ipv6Prefix\n      updatedAt\n      ...ClientIpMaskingPolicySettingModalFragment\n    }\n  }\n}\n\nfragment ClientIpMaskingPolicySettingModalFragment on ClientIPMaskingPolicy {\n  id\n  entityId\n  targetType\n  mode\n  ipv4Prefix\n  ipv6Prefix\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5f36575141d8990b392c5affa44e0406";
+(node as any).hash = "11265b3f5a2c403f10eed545c5e7b377";
 
 export default node;

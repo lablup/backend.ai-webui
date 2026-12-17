@@ -86,6 +86,14 @@ const setupEnvironment = (
         }),
       });
     }
+    if (name === 'RetentionPolicySettingModalUpdateMutation') {
+      return MockPayloadGenerator.generate(operation, {
+        RetentionPolicy: () => ({
+          ...EXISTING_POLICY,
+          ...operation.request.variables.input,
+        }),
+      });
+    }
     return MockPayloadGenerator.generate(operation, {
       RetentionPolicy: () => EXISTING_POLICY,
     });
@@ -123,6 +131,7 @@ const EditModalHost = ({
       query RetentionPolicySettingModalTestQuery {
         adminRetentionPolicies {
           items {
+            retentionPeriodDays
             ...RetentionPolicySettingModalFragment
           }
         }
@@ -131,12 +140,17 @@ const EditModalHost = ({
     {},
   );
   return (
-    <RetentionPolicySettingModal
-      open
-      policyFrgmt={data.adminRetentionPolicies.items[0]}
-      onRequestClose={onRequestClose}
-      onViewExistingPolicy={vi.fn()}
-    />
+    <>
+      <span data-testid="listed-days">
+        {data.adminRetentionPolicies.items[0]?.retentionPeriodDays}
+      </span>
+      <RetentionPolicySettingModal
+        open
+        policyFrgmt={data.adminRetentionPolicies.items[0]}
+        onRequestClose={onRequestClose}
+        onViewExistingPolicy={vi.fn()}
+      />
+    </>
   );
 };
 
@@ -312,5 +326,23 @@ describe('RetentionPolicySettingModal', () => {
         'RetentionPolicySettingModalCategoryCheckQuery',
       ),
     ).toBeUndefined();
+  });
+
+  it('shows the changed period in the list after an update', async () => {
+    const user = userEvent.setup();
+    const { onRequestClose } = renderEditModal();
+
+    expect(await screen.findByTestId('listed-days')).toHaveTextContent('30');
+    const daysInput = screen.getByLabelText(
+      'retentionPolicy.RetentionPeriodDays',
+    );
+    await user.clear(daysInput);
+    await user.type(daysInput, '90');
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      expect(onRequestClose).toHaveBeenCalledWith(true);
+    });
+    expect(screen.getByTestId('listed-days')).toHaveTextContent('90');
   });
 });

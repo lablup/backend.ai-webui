@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d3a9685f9607f2a8394709bf85fd7fc7>>
+ * @generated SignedSource<<a5d38885f8064904ca3b878033fd00a9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,23 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AppConfigScopeType = "DOMAIN" | "PUBLIC" | "USER" | "%future added value";
-export type AppConfigScopeRef = {
-  scopeId?: string | null | undefined;
-  scopeType: AppConfigScopeType;
+export type AppConfigFragmentScope = {
+  domainId?: string | null | undefined;
+  userId?: string | null | undefined;
 };
 export type useAppConfigScopedQuery$variables = {
-  configNames: ReadonlyArray<string>;
-  scope: AppConfigScopeRef;
+  limit: number;
+  scope: AppConfigFragmentScope;
 };
 export type useAppConfigScopedQuery$data = {
-  readonly scopedAppConfigFragmentsByNames: ReadonlyArray<{
-    readonly config: any;
-    readonly configName: string;
-    readonly id: string;
-  } | null | undefined> | null | undefined;
+  readonly fragments: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly settings: unknown;
+    }>;
+  } | null | undefined;
 };
 export type useAppConfigScopedQuery = {
   response: useAppConfigScopedQuery$data;
@@ -34,7 +36,7 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "configNames"
+  "name": "limit"
 },
 v1 = {
   "defaultValue": null,
@@ -42,12 +44,12 @@ v1 = {
   "name": "scope"
 },
 v2 = {
-  "alias": null,
+  "alias": "fragments",
   "args": [
     {
       "kind": "Variable",
-      "name": "configNames",
-      "variableName": "configNames"
+      "name": "limit",
+      "variableName": "limit"
     },
     {
       "kind": "Variable",
@@ -55,30 +57,48 @@ v2 = {
       "variableName": "scope"
     }
   ],
-  "concreteType": "AppConfigFragment",
+  "concreteType": "AppConfigFragmentPage",
   "kind": "LinkedField",
-  "name": "scopedAppConfigFragmentsByNames",
-  "plural": true,
+  "name": "scopedAppConfigFragments",
+  "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "configName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "config",
+      "concreteType": "AppConfigFragment",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "id",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "settings",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -116,16 +136,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8df627dc07cf71c155c9574a29909539",
+    "cacheID": "3f5b74485913ac6464dd1d629ebd611a",
     "id": null,
     "metadata": {},
     "name": "useAppConfigScopedQuery",
     "operationKind": "query",
-    "text": "query useAppConfigScopedQuery(\n  $scope: AppConfigScopeRef!\n  $configNames: [String!]!\n) {\n  scopedAppConfigFragmentsByNames(scope: $scope, configNames: $configNames) {\n    id\n    configName\n    config\n  }\n}\n"
+    "text": "query useAppConfigScopedQuery(\n  $scope: AppConfigFragmentScope!\n  $limit: Int!\n) {\n  fragments: scopedAppConfigFragments(scope: $scope, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5f84980224a629eaadd4e7dfadc2df2e";
+(node as any).hash = "446e1f6e683929f3bbd42e213275c622";
 
 export default node;

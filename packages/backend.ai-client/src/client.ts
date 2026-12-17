@@ -1966,8 +1966,6 @@ export class Client {
     let rqst = this.newSignedRequest('POST', '/auth/ssh-keypair', param, null);
     return this._wrapWithPromise(rqst, false);
   }
-
-  // TODO: move attach_background_task function in Maintenance Class to here.
 }
 
 // `Client.ERR_*` are declared as `static readonly ... as const` inside the

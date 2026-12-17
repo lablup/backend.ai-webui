@@ -107,7 +107,6 @@ export interface LoginConfigState {
   maxFileUploadSize: number;
   /** MiB; 0 picks the chunk size from the file size. */
   fileUploadChunkSize: number;
-  storageWarningThreshold: number;
   blockList: string[];
   inactiveList: string[];
   fasttrackEndpoint: string;
@@ -182,7 +181,6 @@ export function getDefaultLoginConfig(): LoginConfigState {
     maxShmPerContainer: 0,
     maxFileUploadSize: -1,
     fileUploadChunkSize: 0,
-    storageWarningThreshold: 90,
     blockList: [],
     inactiveList: [],
     fasttrackEndpoint: '',

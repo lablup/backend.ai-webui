@@ -369,7 +369,6 @@ export type BackendAIClient = {
         task_id: string;
       };
     }>;
-    recalculate_usage: () => Promise<any>;
     [key: string]: any;
   };
   resources: {

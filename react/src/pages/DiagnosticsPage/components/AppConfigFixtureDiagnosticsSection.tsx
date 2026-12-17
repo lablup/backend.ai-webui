@@ -66,29 +66,27 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
   const [isPurgeModalOpen, setIsPurgeModalOpen] = useState(false);
   const [isRepairing, setIsRepairing] = useState(false);
 
-  const { adminAppConfigDefinitions, adminAppConfigAllowLists } =
+  const { adminAppConfigDefinitions, adminAppConfigAllowListItems } =
     useLazyLoadQuery<AppConfigFixtureDiagnosticsSectionQuery>(
       graphql`
         query AppConfigFixtureDiagnosticsSectionQuery {
           adminAppConfigDefinitions(limit: 100, offset: 0) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                configName
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
-          adminAppConfigAllowLists(limit: 100, offset: 0) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                configName
-                scopeType
-                rank
+          adminAppConfigAllowListItems(limit: 100, offset: 0) {
+            totalCount
+            items {
+              id
+              entityId
+              scopeType
+              rank
+              definition {
+                name
               }
             }
           }
@@ -102,26 +100,31 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
     );
 
   // A field that errored resolves to null; analysing it as empty would report everything missing.
-  if (!adminAppConfigDefinitions || !adminAppConfigAllowLists) {
+  if (!adminAppConfigDefinitions || !adminAppConfigAllowListItems) {
     throw new Error('Failed to load the app config definitions or allow list.');
   }
   // A truncated page would make the check and the repair miss rows.
   if (
-    adminAppConfigDefinitions.count > adminAppConfigDefinitions.edges.length ||
-    adminAppConfigAllowLists.count > adminAppConfigAllowLists.edges.length
+    adminAppConfigDefinitions.totalCount >
+      adminAppConfigDefinitions.items.length ||
+    adminAppConfigAllowListItems.totalCount >
+      adminAppConfigAllowListItems.items.length
   ) {
     throw new Error('Too many app config entries to check on one page.');
   }
-  const definitions = _.map(adminAppConfigDefinitions.edges, (e) => ({
-    entityId: String(e.node.entityId),
-    configName: e.node.configName,
+  const definitions = _.map(adminAppConfigDefinitions.items, (item) => ({
+    entityId: item.entityId,
+    configName: item.name,
   }));
-  const allowList = _.map(adminAppConfigAllowLists.edges, (e) => ({
-    entityId: String(e.node.entityId),
-    configName: e.node.configName,
-    scopeType: e.node.scopeType,
-    rank: e.node.rank,
+  const allowList = _.map(adminAppConfigAllowListItems.items, (item) => ({
+    entityId: item.entityId,
+    configName: item.definition?.name ?? '',
+    scopeType: item.scopeType,
+    rank: item.rank,
   }));
+  const definitionIdByName = _.fromPairs(
+    _.map(definitions, (d) => [d.configName, d.entityId]),
+  );
   const analysis = analyzeAppConfigFixture(definitions, allowList);
   const results = checkAppConfigFixture(analysis);
   const plan = planAppConfigFixtureRepair(analysis);
@@ -145,9 +148,8 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
           $input: CreateAppConfigDefinitionInput!
         ) {
           adminCreateAppConfigDefinition(input: $input) {
-            appConfigDefinition {
-              id
-            }
+            id
+            entityId
           }
         }
       `,
@@ -156,12 +158,10 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
     useMutationWithPromise<AppConfigFixtureDiagnosticsSectionAllowListMutation>(
       graphql`
         mutation AppConfigFixtureDiagnosticsSectionAllowListMutation(
-          $input: CreateAppConfigAllowListInput!
+          $input: CreateAppConfigAllowListItemInput!
         ) {
-          adminCreateAppConfigAllowList(input: $input) {
-            appConfigAllowList {
-              id
-            }
+          adminCreateAppConfigAllowListItem(input: $input) {
+            id
           }
         }
       `,
@@ -170,9 +170,9 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
     useMutationWithPromise<AppConfigFixtureDiagnosticsSectionRankMutation>(
       graphql`
         mutation AppConfigFixtureDiagnosticsSectionRankMutation(
-          $items: [UpdateAppConfigAllowListInput!]!
+          $items: [PartialBulkUpdateAppConfigAllowListItemItemInput!]!
         ) {
-          partialBulkUpdateAppConfigAllowLists(input: { items: $items }) {
+          partialBulkUpdateAppConfigAllowListItem(input: { items: $items }) {
             failed {
               id
               message
@@ -187,7 +187,7 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
         mutation AppConfigFixtureDiagnosticsSectionPurgeMutation(
           $definitionIds: [UUID!]!
         ) {
-          partialBulkPurgeAppConfigDefinitions(input: { ids: $definitionIds }) {
+          partialBulkPurgeAppConfigDefinition(input: { ids: $definitionIds }) {
             failed {
               id
               message
@@ -202,7 +202,9 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
         mutation AppConfigFixtureDiagnosticsSectionPurgeAllowListMutation(
           $allowListIds: [UUID!]!
         ) {
-          partialBulkPurgeAppConfigAllowLists(input: { ids: $allowListIds }) {
+          partialBulkPurgeAppConfigAllowListItem(
+            input: { ids: $allowListIds }
+          ) {
             failed {
               id
               message
@@ -235,7 +237,7 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
           const res = await commitPurgeAllowList({
             allowListIds: plan.purgeAllowList.map((e) => e.entityId),
           });
-          return res.partialBulkPurgeAppConfigAllowLists.failed.map(
+          return res.partialBulkPurgeAppConfigAllowListItem.failed.map(
             (f) => f.message,
           );
         });
@@ -245,26 +247,44 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
           const res = await commitPurgeDefinitions({
             definitionIds: plan.purgeDefinitions.map((d) => d.entityId),
           });
-          return res.partialBulkPurgeAppConfigDefinitions.failed.map(
+          return res.partialBulkPurgeAppConfigDefinition.failed.map(
             (f) => f.message,
           );
         });
       }
       // Definitions first: an allow-list entry names a registered definition.
-      for (const configName of plan.createDefinitions) {
+      const createdDefinitionIds: Record<string, string> = {};
+      for (const name of plan.createDefinitions) {
         await runStep(async () => {
-          await commitCreateDefinition({ input: { configName } });
+          const res = await commitCreateDefinition({ input: { name } });
+          createdDefinitionIds[name] =
+            res.adminCreateAppConfigDefinition.entityId;
         });
       }
       for (const entry of plan.createAllowList) {
+        const definitionId =
+          createdDefinitionIds[entry.configName] ??
+          definitionIdByName[entry.configName];
+        if (!definitionId) continue;
         await runStep(async () => {
-          await commitCreateAllowList({ input: entry });
+          await commitCreateAllowList({
+            input: {
+              definitionId,
+              scopeType: entry.scopeType,
+              rank: entry.rank,
+            },
+          });
         });
       }
       if (plan.updateRanks.length > 0) {
         await runStep(async () => {
-          const res = await commitUpdateRanks({ items: plan.updateRanks });
-          return res.partialBulkUpdateAppConfigAllowLists.failed.map(
+          const res = await commitUpdateRanks({
+            items: plan.updateRanks.map(({ id, rank }) => ({
+              id,
+              input: { rank },
+            })),
+          });
+          return res.partialBulkUpdateAppConfigAllowListItem.failed.map(
             (f) => f.message,
           );
         });
@@ -362,10 +382,10 @@ const AppConfigFixturePurgeImpact: React.FC<{
     useLazyLoadQuery<AppConfigFixtureDiagnosticsSectionPurgeImpactQuery>(
       graphql`
         query AppConfigFixtureDiagnosticsSectionPurgeImpactQuery(
-          $filter: AppConfigFragmentFilter!
+          $filter: AdminAppConfigFragmentFilter!
         ) {
           adminAppConfigFragments(filter: $filter, limit: 1, offset: 0) {
-            count
+            totalCount
           }
         }
       `,
@@ -373,10 +393,10 @@ const AppConfigFixturePurgeImpact: React.FC<{
         filter: {
           OR: [
             ...plan.purgeDefinitions.map((d) => ({
-              configName: { equals: d.configName },
+              definition: { some: { name: { equals: d.configName } } },
             })),
             ...plan.purgeAllowList.map((e) => ({
-              configName: { equals: e.configName },
+              definition: { some: { name: { equals: e.configName } } },
               scopeType: {
                 equals: e.scopeType.toUpperCase() as AppConfigScopeType,
               },
@@ -390,7 +410,7 @@ const AppConfigFixturePurgeImpact: React.FC<{
   return (
     <BAIText type="danger">
       {t('diagnostics.AppConfigFixturePurgeFragmentCount', {
-        count: adminAppConfigFragments.count,
+        count: adminAppConfigFragments.totalCount,
       })}
     </BAIText>
   );

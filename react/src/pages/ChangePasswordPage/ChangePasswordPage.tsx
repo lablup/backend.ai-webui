@@ -3,34 +3,27 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
-import { useApiEndpoint } from '../../hooks/useApiEndpoint';
-import React, { Suspense } from 'react';
-
-const ChangePasswordViewLazy = React.lazy(
-  () => import('./components/ChangePasswordView'),
-);
+import { Banner } from '@lablup/ui-common/Banner';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
- * Standalone page for changing forgotten password.
- * Renders outside MainLayout (no sidebar).
- * Gets apiEndpoint from localStorage or config.
+ * Renders outside MainLayout (no sidebar). The v2 server has no API behind
+ * this page, so it only says so.
  */
 const ChangePasswordPage: React.FC = () => {
+  'use memo';
+  const { t } = useTranslation();
   return (
     <>
       <CSSTokenVariables />
-      <Suspense fallback={null}>
-        <ChangePasswordPageContent />
-      </Suspense>
+      <Banner
+        role="status"
+        title={t('general.UnavailableOnServer')}
+        status="info"
+      />
     </>
   );
-};
-
-const ChangePasswordPageContent: React.FC = () => {
-  'use memo';
-  const apiEndpoint = useApiEndpoint();
-
-  return <ChangePasswordViewLazy apiEndpoint={apiEndpoint} active={true} />;
 };
 
 export default ChangePasswordPage;

@@ -1,7 +1,6 @@
 // @ts-nocheck
 export class Maintenance {
   public client: any;
-  public urlPrefix: any;
 
   /**
    * The Maintenance API wrapper.
@@ -10,17 +9,6 @@ export class Maintenance {
    */
   constructor(client) {
     this.client = client;
-    this.urlPrefix = '/resource';
-  }
-
-  /**
-   * Attach to the background task to listen to events
-   * @param {string} task_id - background task id.
-   */
-  attach_background_task(task_id: string): EventSource {
-    let urlStr = '/events/background-task?task_id=' + task_id;
-    let req = this.client.newSignedRequest('GET', urlStr, null);
-    return new EventSource(req.uri, { withCredentials: true });
   }
 
   /**
@@ -69,18 +57,6 @@ export class Maintenance {
       return this.client.query(q, v, null);
     } else {
       return Promise.resolve(false);
-    }
-  }
-
-  async recalculate_usage(): Promise<any> {
-    if (this.client.is_superadmin === true) {
-      let rqst = this.client.newSignedRequest(
-        'POST',
-        `${this.urlPrefix}/recalculate-usage`,
-        null,
-      );
-      // Set specific timeout due to time for recalculate
-      return this.client._wrapWithPromise(rqst, false, null, 60 * 1000);
     }
   }
 }
