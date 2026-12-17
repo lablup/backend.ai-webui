@@ -1670,6 +1670,7 @@
     "SelectedPath": "Terpilih"
   },
   "error": {
+    "InvalidInputValue": "Nilai ini tidak sah ({{rule}}).",
     "UnknownError": "Kesalahan yang tidak diketahui berlaku. \nSila cuba lagi."
   },
   "general": {

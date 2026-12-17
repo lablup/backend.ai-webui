@@ -2,12 +2,14 @@
 name: relay-mutation-store-updates
 description: >
   Use when writing `if (success) updateFetchKey()`, an `onRequestClose`
-  handler, or any refetch after a mutation; when a setting modal handles both
-  create and update behind one fragment prop; when choosing a mutation's
-  response selection set; or when debugging "the list doesn't refresh after
-  saving" / "why is it fetching twice". Covers when Relay patches the
-  normalized store on its own, and when a refetch is genuinely the right
-  answer.
+  handler, or any refetch after a mutation; when building the input of a v2
+  update mutation from form values; when handling a v2 partial bulk payload
+  or an input validation error; when a setting modal handles both create and
+  update behind one fragment prop; when choosing a mutation's response
+  selection set; or when debugging "the list doesn't refresh after saving" /
+  "why is it fetching twice" / "saving cleared a field I did not touch".
+  Covers when Relay patches the normalized store on its own, and when a
+  refetch is genuinely the right answer, against the v2 Go API.
 ---
 
 # Relay Mutation → Store Updates
@@ -15,157 +17,137 @@ description: >
 The rule this skill exists to enforce:
 
 > **A refetch after an update mutation is a bug, not a refresh.**
-> Update mutations should return the changed fields so Relay patches the
-> normalized store by `id`. Refetch only when **list membership** changes.
-
-This skill is the detailed treatment: how to tell the cases apart, and what
-to do in each.
+> v2 update mutations return the entity, so Relay patches the normalized
+> store by `id`. Refetch only when **list membership** changes.
 
 ## Activation Triggers
 
 - Writing or reviewing `onRequestClose={(success) => { if (success) updateFetchKey(); }}`
+- Building the `input` of an `update*` mutation from form values
+- Handling a `PartialBulk*Payload` (`successes`, `failed`)
+- Showing a `request_validate_bad-request` error on the form
 - A modal takes a nullable `*Frgmt` prop and branches create vs update inside
 - Choosing the selection set of a `mutation` payload
-- "The list doesn't refresh after saving" / "why is it fetching twice?"
 
 ## 1. The decision table
 
 Ask **what changed**, not **did it succeed**.
 
-| What the mutation changed                                            | What to do                                                                            |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Fields of an entity already in the store** (update)                | Select the changed fields on the returned node. Relay merges by `id`. **No refetch.** |
-| Same, but a changed field is in the list's **filter/orderBy**        | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted: the user should see the values they just edited on the row they touched, and every list carries a manual refresh (`BAIFetchKeyButton`) for re-evaluating the predicate. |
-| Same, but the payload returns only `ok`/`msg` (legacy)               | Keep the refetch and comment why (§4). Nothing to merge.                              |
-| **List membership** — a row added or removed (create/delete)         | Refetch the list (§6). Don't patch the connection.                                    |
-| Server-derived fields you did not send (computed status, timestamps) | Select those too; refetch only if the server cannot return them (§7).                 |
+| Write                                                         | What to do                                                                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| update, restore, terminate request, state request             | Spread the fragments the screen reads (row, detail) on the returned entity. **No refetch** (§2).                                                                    |
+| Same, but a changed field is in the list's **filter/orderBy** | **Still no refetch — patch the row.** The row may stop matching the active filter, and that is accepted; every list carries a manual refresh (`BAIFetchKeyButton`). |
+| partial bulk update, restore                                  | Spread the row fragment on `successes`; show `failed` when it is not empty (§4).                                                                                    |
+| create, soft delete (row leaves the list), purge              | List membership changed: refetch the list query (fetchKey, §6). A soft delete response with `state: DELETED` already patches a detail screen.                       |
+| unlink                                                        | Select `purgedId @deleteRecord`. A page showing `totalCount` of that relation is not patched, so refetch it.                                                        |
+| link                                                          | Refetch the relation page.                                                                                                                                          |
 
-## 2. Update: fill the selection set
+Do not write a store `updater` by hand: a v2 page has no connection handler,
+so inserting into a list from an updater is guesswork.
 
-An update mutation must return the entity **and** every field the calling UI
-reads that the mutation could have changed. Relay merges the payload into the
-normalized record by `id`, and every component holding that fragment
-re-renders — with no extra network traffic.
+## 2. Update: spread the fragment on the returned entity
 
-```graphql
-# ❌ Payload carries no data, so the store goes stale
-# and the caller is forced to requery the whole list.
-modify_user(email: $email, props: $props) {
-  ok
-  msg
-}
-```
+A v2 single create, update, soft delete, restore and purge return the entity
+itself (`Domain!`, `Session!`). Spread the fragment the UI reads so the
+selection set cannot drift out of sync with the component:
 
 ```graphql
-# ✅ Spread the fragment the UI actually reads, so the selection set
-# cannot drift out of sync with the component.
-modify_user(email: $email, props: $props) {
-  ok
-  msg
-  user {
-    id
-    ...YourListRow_user # ← the fragment your list row already renders
+mutation DomainSettingModalUpdateMutation(
+  $id: UUID!
+  $input: UpdateDomainInput!
+) {
+  updateDomain(id: $id, input: $input) {
+    ...DomainTableRow_domain # ← the fragment the row already renders
+    ...DomainDetail_domain
   }
 }
 ```
 
-If the consumer has no reusable fragment, hand-list every field the UI reads.
-Relay keys normalized records by node id, but on types that implement `Node`
-the compiler adds `id` to the network operation automatically — writing it
-explicitly is a readability convention, not a correctness requirement. The
-real gaps are always missing **fields**, not a missing `id`.
+Every field the UI reads that the mutation could change must be covered.
+A partial selection set gives you the worst of both: no refetch _and_ no store
+update. Before removing a refetch, diff the fields the component's fragment
+reads with the fields the payload returns.
 
-### ⚠️ Partial coverage is worse than refetching
+Server-derived fields you did not send (state, timestamps) come back on the
+entity too; select them.
 
-Dropping the refetch is only safe if the payload covers **every field the UI
-reads that the mutation could change**. A partial selection set gives you the
-worst of both: no refetch _and_ no store update.
+## 3. Update input: send only the changed fields
 
-`UserSettingModal` demonstrates the trap. It **sends** `groupIds` and its
-fragment **reads** `projects { edges { node { id } } }`, but the mutation
-payload never selects `projects` — and the update path skips the refetch.
-Changing a user's project membership succeeds on the server and leaves the UI
-showing the old projects until a manual refresh.
-
-Before removing a refetch, diff the two lists:
-
-1. Fields the component's fragment reads.
-2. Fields the mutation payload returns.
-
-Anything in (1) that the mutation input can change and (2) omits is a stale-UI
-bug. Add it to the selection set — or keep the refetch and say why.
-
-## 3. Is the node even available? Check the schema first
-
-Most of this backend already returns the node; the frontend just isn't asking
-for it. Before concluding a refetch is required, grep the payload type in
-`data/schema.graphql` — if it has a node field, there is no excuse.
-
-## 4. Legacy `ok`/`msg` mutations: keep the refetch
-
-A handful of mutations (`ModifyAgent`, `ModifyImage`, `ModifyKeyPair`,
-`ModifyScalingGroup`, and the three `Modify*ResourcePolicy`) return only
-`ok`/`msg`. There is nothing for Relay to merge, so **keep the refetch and move
-on** — that is the accepted answer, not a gap to close. Leave a one-line
-comment saying the payload carries no node.
-
-Do not open a migration to their node-returning successors as part of an
-unrelated change: it drags in backend version compatibility for little gain.
-If you are already rewriting one of these call sites for another reason and a
-successor exists (e.g. `ModifyResourcePreset` → `UpdateResourcePresetPayload`),
-using it is a bonus, not a requirement.
-
-Writing an `updater` by hand is also possible but rarely worth it. One
-component does this today — `react/src/components/AgentSettingModal.tsx`:
+A v2 update input leaves a missing field as it is and clears a field sent as
+`null`. Sending the whole form therefore clears every empty field. Build the
+input with `buildUpdateInput` (`backend.ai-ui`), which keeps only the fields
+that differ from the initial values and sends a cleared field as `null`:
 
 ```tsx
-commitModifyAgentSetting({
-  variables: { id: toLocalId(agent?.id ?? ""), props: { ... } },
-  updater: (store) => {
-    const agentRecord = store.get(agent?.id || "");
-    if (agentRecord) {
-      agentRecord.setValue(values.schedulable, "schedulable");
-      agentRecord.setValue(values.scaling_group, "scaling_group");
-    }
-  },
-  onCompleted(res, errors) { ... },
-});
+const input = buildUpdateInput(initialValues, values);
+commitUpdate({ variables: { id: domain.entityId, input } });
 ```
 
-Its call site (`AgentNodeItems/AgentActionButtons.tsx`) correspondingly does
-**not** refetch — it only closes. Leave that one as it is.
+Map form names to input names before the call when they differ. If the
+result is empty, skip the mutation.
 
-If you do write an `updater`, cover only fields you sent and know the server
-accepted verbatim. If the server transforms a value, you cannot guess it —
-keep the refetch instead.
+### Input validation errors
+
+An input that breaks a rule fails with `extensions.code`
+`request_validate_bad-request` and `extensions.errors: [{ field, rule, param }]`,
+where `field` is the JSON path inside the input argument (`name`,
+`parts[1].label`). Show them on
+the form fields:
+
+```tsx
+const { getFormFieldErrors } = useErrorMessageResolver();
+// in the catch / onError of the mutation
+const fieldErrors = getFormFieldErrors(error, {
+  mapPath: (path) => (path[0] === "name" ? ["domainName"] : path),
+});
+if (fieldErrors.length > 0) formRef.current?.setFields(fieldErrors);
+else message.error(getErrorMessage(error));
+```
+
+`mapPath` returns `null` for a field that has no form field; show the error
+message for that case.
+
+## 4. Partial bulk: check `failed`
+
+`PartialBulk<X>Payload { successes, failed }` answers 200 even when some or
+all items failed. `failed` items carry `message` and the identifying fields
+(`id`, `index` for a create, the two UUIDs for a relation). Spread the row
+fragment on `successes` so the store is patched, and show `failed` with
+`usePartialBulkFailures` and `BAIBulkErrorModal`:
+
+```tsx
+const { report, bulkErrorModalProps } = usePartialBulkFailures<Failure>(
+  (failure) => failure.id,
+);
+// after the mutation
+if (!report(result.partialBulkUpdateDomain.failed)) onRequestClose(true);
+
+<BAIBulkErrorModal<Failure & { key: string }>
+  columns={failureColumns}
+  alertDescription={t("...")}
+  {...bulkErrorModalProps}
+/>;
+```
+
+A partial bulk create or soft delete still changed list membership: refetch
+the list when `successes` is not empty (§6).
 
 ## 5. Keep `success` honest — decide the refetch at the call site
 
 `onRequestClose(success: boolean)` means **the mutation succeeded**. Pass it
-truthfully.
-
-Do **not** pass `false` after a successful update to suppress a refetch.
-`false` already means "cancelled", so overloading it makes the two
-indistinguishable to the caller — anything the caller later wants to do on
-success (a toast, clearing a selection, closing a drawer) silently stops
-firing after updates. `UserSettingModal` currently does this; it is a bug to
-copy from, not a pattern.
+truthfully. Do **not** pass `false` after a successful update to suppress a
+refetch: `false` already means "cancelled".
 
 **The fragment prop is the discriminator.** A setting modal that handles both
 paths takes a nullable `*Frgmt` — null means create, non-null means update.
-The caller passes that prop, so it can branch on it with no signature change:
-`if (success && entityFrgmt === null) refetch()`. Create adds a row the
-connection doesn't know about; update has already been patched into the store.
-
-One instance serving both paths:
+The caller branches on it: `if (success && entityFrgmt === null) refetch()`.
 
 ```tsx
 <ResourcePresetSettingModal
   resourcePresetFrgmt={editingResourcePreset}
   open={!!editingResourcePreset || isCreating}
   onRequestClose={(success) => {
-    // read the fragment BEFORE the resets below; the handler closes over the
-    // render-time value, so check first and reset after.
+    // read the fragment BEFORE the resets below
     if (success && !editingResourcePreset) {
       startRefetchTransition(() => updateResourcePresetsFetchKey());
     }
@@ -175,67 +157,34 @@ One instance serving both paths:
 />
 ```
 
-When the caller renders **separate instances** for create and edit — as
-`AdminUserManagement` does with `userSettingFrgmt={selectedUser}` and
-`={null}` — the branch collapses. Its edit path still **keeps** the refetch,
-for the §2 reason: the status-toggle payload
-returns only `user { id }`, so the changed fields never come back and there
-is nothing to patch. Fill the payload first if you want to drop that one.
-
 If a caller genuinely cannot know, enrich the result rather than lying about
-success — `ContainerRegistryEditorModal` already passes
-`onOk('create' | 'modify')`.
+success (`onOk('create' | 'modify')`).
 
 ## 6. Create and delete: refetch
 
-**Refetch the list. Don't patch the connection.**
-
-Connection directives (`@appendEdge`, `@deleteRecord`) look like the tidy
-answer, but they break under pagination: appending to a page-sized connection
-pushes rows past the cursor boundary, so the client's idea of the list drifts
-from the server's. Add sorting and filtering — where the new row's position is
-decided server-side — and a client-side insert is simply guessing.
-
-One component uses `@appendEdge` today
-(`packages/backend.ai-ui/src/components/fragments/BAIImportArtifactModal.tsx`).
-Treat it as an exception that predates this rule, not a pattern to copy.
+**Refetch the list. Don't patch the page.** `@appendEdge` breaks under
+pagination, sorting and filtering, where the new row's position is decided
+server-side. The one `@appendEdge` in the tree
+(`packages/backend.ai-ui/src/components/fragments/BAIImportArtifactModal.tsx`)
+predates this rule.
 
 ## 7. When an update may refetch too
 
-Create and delete are settled by §6. An **update** may also legitimately
-refetch when:
+- The mutation has **side effects on other entities** the payload doesn't
+  cover (e.g. changing a resource policy recomputes several users' quotas).
+- **Aggregates** shown alongside the list (counts, totals, usage).
 
-- The mutation has **side effects on other entities** the payload doesn't cover
-  (e.g. changing a resource policy recomputes several users' quotas).
-- **Aggregates** shown alongside the list (counts, totals, usage) are computed
-  server-side.
-- **Bulk mutations** where per-record payloads are impractical.
-
-Leave a one-line reason in these cases. After an update, an unexplained refetch
-reads as the anti-pattern.
-
-## Enforcement
-
-There is none — this skill and code review are the only guardrail, across ~149
-`updateFetchKey()` call sites in `react/src`. A lint rule was considered and
-deliberately left out of scope (FR-3372). If that decision is revisited, the
-landing spot already exists: `react/eslint.config.js` uses `no-restricted-syntax`
-with an AST selector for the CSP `<style>` ban, and the
-`onRequestClose={(success) => { if (success) updateFetchKey(); }}` shape is
-matchable the same way.
+Leave a one-line reason in these cases. After an update, an unexplained
+refetch reads as the anti-pattern.
 
 ## Review Checklist
 
 - [ ] No `if (success) updateFetchKey()` where the mutation was an **update**
-- [ ] No refetch added *because* a changed field is a filter/orderBy property — stale-under-filter is accepted; the manual refresh covers re-evaluation
-- [ ] Every update mutation payload selects the fields the UI reads
-- [ ] Prefer spreading the consumer's fragment over hand-listing fields
-- [ ] Schema checked (`data/schema.graphql`) before concluding a refetch is required
-- [ ] Legacy `ok`/`msg`-only mutation → refetch kept, with a comment saying why
+- [ ] The update input comes from `buildUpdateInput`, not the whole form
+- [ ] The update payload spreads the fragments the UI reads
+- [ ] A partial bulk payload's `failed` is shown, not ignored
+- [ ] An input validation error is shown on the form fields (`getFormFieldErrors`)
 - [ ] `success` is passed truthfully; the refetch decision lives at the call site
-- [ ] Create/delete refetch the list — no `@appendEdge`/`@deleteRecord` added
+- [ ] Create/delete refetch the list — no `@appendEdge` added, no hand-written `updater`
+- [ ] Unlink uses `purgedId @deleteRecord`
 - [ ] A refetch after an **update** has a comment naming why the store can't be patched
-
-## Related
-
-- FR-3170 — the audit epic; FR-3372 — this analysis

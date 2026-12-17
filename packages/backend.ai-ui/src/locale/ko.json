@@ -1671,6 +1671,7 @@
     "SelectedPath": "선택된 경로"
   },
   "error": {
+    "InvalidInputValue": "올바르지 않은 값입니다({{rule}}).",
     "UnknownError": "알 수 없는 오류가 발생했습니다. 다시 시도해 주세요."
   },
   "general": {

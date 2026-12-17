@@ -1670,6 +1670,7 @@
     "SelectedPath": "選択済み"
   },
   "error": {
+    "InvalidInputValue": "無効な値です({{rule}})。",
     "UnknownError": "不明なエラーが発生しました。\nもう一度やり直してください。"
   },
   "general": {

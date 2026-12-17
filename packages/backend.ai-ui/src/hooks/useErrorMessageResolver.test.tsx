@@ -14,7 +14,8 @@ vi.mock('react-i18next', async () => {
   return {
     ...actual,
     useTranslation: () => ({
-      t: (key: string) => key,
+      t: (key: string, options?: { rule?: string }) =>
+        options?.rule ? `${key}:${options.rule}` : key,
     }),
   };
 });
@@ -193,5 +194,64 @@ describe('useErrorMessageResolver', () => {
         },
       ),
     ).toBe('only code (E_BAR)');
+  });
+});
+
+describe('useErrorMessageResolver getFormFieldErrors', () => {
+  const relayValidationError = {
+    source: {
+      errors: [
+        {
+          message: 'invalid input',
+          extensions: {
+            code: 'request_validate_bad-request',
+            errors: [
+              { field: 'name', rule: 'max', param: '64' },
+              { field: 'name', rule: 'alphanum' },
+              { field: 'parts[1].label', rule: 'required' },
+            ],
+          },
+        },
+      ],
+    },
+  };
+
+  it('maps each input path to a form field with one message per rule', () => {
+    const { result } = renderHook(() => useErrorMessageResolver());
+    expect(result.current.getFormFieldErrors(relayValidationError)).toEqual([
+      {
+        name: ['name'],
+        errors: [
+          'error.InvalidInputValue:max=64',
+          'error.InvalidInputValue:alphanum',
+        ],
+      },
+      {
+        name: ['parts', 1, 'label'],
+        errors: ['error.InvalidInputValue:required'],
+      },
+    ]);
+  });
+
+  it('renames and drops fields through mapPath', () => {
+    const { result } = renderHook(() => useErrorMessageResolver());
+    expect(
+      result.current.getFormFieldErrors(relayValidationError, {
+        mapPath: (path) => (path[0] === 'name' ? ['projectName'] : null),
+      }),
+    ).toEqual([
+      {
+        name: ['projectName'],
+        errors: [
+          'error.InvalidInputValue:max=64',
+          'error.InvalidInputValue:alphanum',
+        ],
+      },
+    ]);
+  });
+
+  it('returns no field errors for other errors', () => {
+    const { result } = renderHook(() => useErrorMessageResolver());
+    expect(result.current.getFormFieldErrors(new Error('boom'))).toEqual([]);
   });
 });
