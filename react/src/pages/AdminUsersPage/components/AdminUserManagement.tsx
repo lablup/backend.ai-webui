@@ -2,18 +2,21 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { AdminUserManagementDeleteUserMutation } from '../../../__generated__/AdminUserManagementDeleteUserMutation.graphql';
 import {
   AdminUserManagementQuery as AdminUserManagementQueryType,
   AdminUserManagementQuery$data,
-  UserV2Filter,
-  UserV2OrderBy,
+  ScopedUserFilter,
 } from '../../../__generated__/AdminUserManagementQuery.graphql';
+import { AdminUserManagementRestoreUserMutation } from '../../../__generated__/AdminUserManagementRestoreUserMutation.graphql';
 import { AdminUserManagementUpdateUserMutation } from '../../../__generated__/AdminUserManagementUpdateUserMutation.graphql';
 import { App } from '../../../app-shim';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
 import { type ActAsTarget } from '../../../helper/actAs';
 import { buildUserCSVExportFilter } from '../../../helper/userCSVExportFilter';
-import { useSuspendedBackendaiClient } from '../../../hooks';
+import {
+  useCurrentDomainValue,
+  useSuspendedBackendaiClient,
+} from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
 import { useUnblockUserLogin } from '../../../hooks/useUnblockUserLogin';
@@ -45,9 +48,6 @@ import {
   filterOutNullAndUndefined,
   useBAILogger,
   useToggle,
-  toEntityLabelFilter,
-  entityLabelFilterProperties,
-  useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -74,33 +74,32 @@ import {
 export const AdminUserManagementQuery = graphql`
   query AdminUserManagementQuery(
     $scope: UserScope!
-    $filter: UserV2Filter
-    $orderBy: [UserV2OrderBy!]
-    $limit: Int
-    $offset: Int
-    $isNotSupportTotp: Boolean!
+    $filter: ScopedUserFilter
+    $orderBy: [UserOrderBy!]
+    $limit: Int!
+    $offset: Int!
   ) {
-    scopedUsersV2(
+    scopedUsers(
       scope: $scope
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          id
-          basicInfo {
-            email
-          }
-          ...BAIAdminUserV2TableFragment @arguments(withProjects: true)
-          ...PurgeUsersModalFragment
-          ...UpdateUsersModalFragment
-          ...UserInfoModalFragment
-          ...UserSettingModalFragment
-          ...WebMCPAdminUserToolsFragment
-        }
+      totalCount
+      items {
+        id
+        entityId
+        email
+        isActive
+        state
+        desiredState
+        ...BAIAdminUserV2TableFragment @arguments(withProjects: true)
+        ...PurgeUsersModalFragment
+        ...UpdateUsersModalFragment
+        ...UserInfoModalFragment
+        ...UserSettingModalFragment
+        ...WebMCPAdminUserToolsFragment
       }
     }
   }
@@ -108,20 +107,34 @@ export const AdminUserManagementQuery = graphql`
 
 export const USER_LIST_DEFAULT_PAGE_SIZE = 10;
 
+export type AdminUserListStatus = 'ACTIVE' | 'INACTIVE';
+
+/** What the Users tab shows. The page keeps it in the URL. */
+export interface AdminUserListState {
+  status: AdminUserListStatus;
+  /** The property filter, without the status condition. */
+  filter: ScopedUserFilter | null;
+  order: string | null;
+  current: number;
+  pageSize: number;
+}
+
 interface AdminUserManagementProps {
   queryRef: PreloadedQuery<AdminUserManagementQueryType>;
+  listState: AdminUserListState;
   onReload: (
-    variables: AdminUserManagementQueryType['variables'],
+    nextState: AdminUserListState,
     options?: UseQueryLoaderLoadQueryOptions,
   ) => void;
 }
 
 type UserNode = NonNullable<
-  NonNullable<AdminUserManagementQuery$data['scopedUsersV2']>['edges']
->[number];
+  AdminUserManagementQuery$data['scopedUsers']
+>['items'][number];
 
 const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   queryRef,
+  listState,
   onReload,
 }) => {
   'use memo';
@@ -129,16 +142,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const { logger } = useBAILogger();
   const { t } = useTranslation();
   const { token } = useTheme();
-  const isLabelable = useIsLabelableEntityType('user');
 
   const bailClient = useSuspendedBackendaiClient();
+  const currentDomainName = useCurrentDomainValue();
   const { message } = App.useApp();
 
-  const [selectedUserForInfoModal, setSelectedUserForInfoModal] = useState<
-    UserNode['node'] | null
-  >(null);
+  const [selectedUserForInfoModal, setSelectedUserForInfoModal] =
+    useState<UserNode | null>(null);
   const [selectedUserForSettingModal, setSelectedUserForSettingModal] =
-    useState<UserNode['node'] | null>(null);
+    useState<UserNode | null>(null);
   const [openCreateModal, setOpenCreateModal] = useState<boolean>(false);
   const [openBulkCreateModal, setOpenBulkCreateModal] =
     useState<boolean>(false);
@@ -152,20 +164,9 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     useToggle(false);
   const [actAsTarget, setActAsTarget] = useState<ActAsTarget | null>(null);
 
-  // The page owns URL state and the fetch; this component derives every
-  // filter/order/pagination control from the last requested variables and
-  // funnels changes back through `onReload`.
-  const variables = queryRef.variables;
-  const isTOTPSupported = !variables.isNotSupportTotp;
-  const statusValue =
-    variables.filter?.status?.equals === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE';
-  const propertyFilterValue = _.omit(variables.filter ?? {}, [
-    'status',
-    'domainName',
-  ]);
-  const orderValue = convertFirstOrderByToString(variables.orderBy);
-  const pageSize = variables.limit ?? USER_LIST_DEFAULT_PAGE_SIZE;
-  const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
+  // The page owns URL state and the fetch; this component funnels every
+  // filter/order/pagination change back through `onReload`.
+  const { status, filter, order, current, pageSize } = listState;
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
@@ -177,36 +178,55 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const { supportedFields, exportCSV } = useCSVExport('users');
   const unblockUserLogin = useUnblockUserLogin();
 
-  const { scopedUsersV2 } = usePreloadedQuery<AdminUserManagementQueryType>(
+  const { scopedUsers } = usePreloadedQuery<AdminUserManagementQueryType>(
     AdminUserManagementQuery,
     deferredQueryRef,
   );
+  const users = filterOutNullAndUndefined(scopedUsers.items);
 
-  // >= 26.4.0: adminUpdateUserV2 — status toggle keyed by userId.
-  const [commitUpdateUserV2] =
-    useMutation<AdminUserManagementUpdateUserMutation>(graphql`
+  const [commitUpdateUser] = useMutation<AdminUserManagementUpdateUserMutation>(
+    graphql`
       mutation AdminUserManagementUpdateUserMutation(
-        $userId: UUID!
-        $input: UpdateUserV2Input!
+        $id: UUID!
+        $input: UpdateUserInput!
       ) {
-        adminUpdateUserV2(userId: $userId, input: $input) {
-          user {
-            id
-          }
+        updateUser(id: $id, input: $input) {
+          id
+          isActive
+          state
+        }
+      }
+    `,
+  );
+  const [commitDeleteUser] = useMutation<AdminUserManagementDeleteUserMutation>(
+    graphql`
+      mutation AdminUserManagementDeleteUserMutation($id: UUID!) {
+        deleteUser(id: $id) {
+          id
+          isActive
+          state
+        }
+      }
+    `,
+  );
+  const [commitRestoreUser] =
+    useMutation<AdminUserManagementRestoreUserMutation>(graphql`
+      mutation AdminUserManagementRestoreUserMutation($id: UUID!) {
+        restoreUser(id: $id) {
+          id
+          isActive
+          state
         }
       }
     `);
 
-  // v2 UserV2 fragment refs driving the Update / Purge modals.
-  const selectedUserFragmentRefs = filterOutNullAndUndefined(
-    selectedUserList.map((user) => user?.node),
-  );
+  const selectedUserFragmentRefs = selectedUserList;
 
   // Resolve the full user node (carrying the modal fragment refs) for a row id.
   // The detail / edit modals are driven by the presence of this fragment rather
   // than by an id, so `open` follows whether a user is selected.
   const findUserNode = (id: string) =>
-    scopedUsersV2?.edges?.find((edge) => edge?.node?.id === id)?.node ?? null;
+    users.find((user) => user.id === id) ?? null;
 
   // User management (create, edit, status, purge, unblock) is out of scope for the
   // scoped migration and stays superadmin-only by design (ADR 0012).
@@ -214,9 +234,46 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const canActAs = isSuperAdmin;
 
+  // Runs a status-changing user mutation and reloads the list.
+  const runUserMutation = (
+    commit: (config: {
+      onCompleted: (
+        res: unknown,
+        errors: ReadonlyArray<{ message: string }> | null,
+      ) => void;
+      onError: (error: Error) => void;
+    }) => void,
+    userId: string,
+  ) =>
+    new Promise<void>((resolve) => {
+      commit({
+        onCompleted: (_res, errors) => {
+          if (errors?.[0]) {
+            message.error(errors[0].message || t('error.UnknownError'));
+            logger.error(errors);
+            resolve();
+            return;
+          }
+          message.success(t('credential.StatusUpdatedSuccessfully'));
+          setSelectedUserList((prev) =>
+            prev.filter((user) => user.id !== userId),
+          );
+          onReload(listState, { fetchPolicy: 'network-only' });
+          resolve();
+        },
+        onError: (error) => {
+          message.error(error?.message);
+          logger.error(error);
+          resolve();
+        },
+      });
+    });
+
   const renderEmailWithActions = (__: unknown, record: UserV2InList) => {
-    const email = record.basicInfo?.email ?? '';
-    const isActive = record.status?.status === 'ACTIVE';
+    const email = record.email;
+    const isActive = record.isActive;
+    const isReady = record.state === 'READY';
+    const isDeleted = record.state === 'DELETED' && !record.desiredState;
     const userId = record.entityId;
     return (
       <BAINameActionCell
@@ -231,72 +288,50 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               setSelectedUserForInfoModal(findUserNode(record.id));
             },
           },
-          isSuperAdmin && {
-            key: 'edit',
-            title: t('button.Edit'),
-            icon: <SquarePenIcon />,
-            onClick: () => {
-              setSelectedUserForSettingModal(findUserNode(record.id));
-            },
-          },
-          isSuperAdmin && {
-            key: 'toggle-status',
-            title: isActive
-              ? t('credential.Deactivate')
-              : t('credential.Activate'),
-            icon: isActive ? <BanIcon /> : <UndoIcon />,
-            type: isActive ? ('danger' as const) : ('default' as const),
-            popConfirm: {
-              title: isActive
-                ? t('credential.DeactivateUser')
-                : t('credential.ActivateUser'),
-              description: email,
-              okText: isActive
-                ? t('credential.Deactivate')
-                : t('credential.Activate'),
-              cancelText: t('button.Cancel'),
-              okButtonProps: isActive ? { danger: true } : undefined,
-              onConfirm: () => {
-                const handleStatusUpdated = () => {
-                  message.success(t('credential.StatusUpdatedSuccessfully'));
-                  setSelectedUserList((prev) =>
-                    prev.filter((user) => user?.node?.id !== record?.id),
-                  );
-                  onReload(variables, { fetchPolicy: 'network-only' });
-                };
-
-                if (record?.id) {
-                  return new Promise<void>((resolve) => {
-                    commitUpdateUserV2({
-                      variables: {
-                        userId: record.entityId,
-                        input: { status: isActive ? 'INACTIVE' : 'ACTIVE' },
-                      },
-                      onCompleted: (_res, errors) => {
-                        if (errors?.[0]) {
-                          message.error(
-                            errors[0].message || t('error.UnknownError'),
-                          );
-                          logger.error(errors);
-                          resolve();
-                          return;
-                        }
-                        handleStatusUpdated();
-                        resolve();
-                      },
-                      onError: (error) => {
-                        message.error(error?.message);
-                        logger.error(error);
-                        resolve();
-                      },
-                    });
-                  });
-                }
+          isSuperAdmin &&
+            isReady && {
+              key: 'edit',
+              title: t('button.Edit'),
+              icon: <SquarePenIcon />,
+              onClick: () => {
+                setSelectedUserForSettingModal(findUserNode(record.id));
               },
             },
-          },
+          isSuperAdmin &&
+            isReady && {
+              key: 'toggle-status',
+              title: isActive
+                ? t('credential.Deactivate')
+                : t('credential.Activate'),
+              icon: isActive ? <BanIcon /> : <UndoIcon />,
+              type: isActive ? ('danger' as const) : ('default' as const),
+              popConfirm: {
+                title: isActive
+                  ? t('credential.DeactivateUser')
+                  : t('credential.ActivateUser'),
+                description: email,
+                okText: isActive
+                  ? t('credential.Deactivate')
+                  : t('credential.Activate'),
+                cancelText: t('button.Cancel'),
+                okButtonProps: isActive ? { danger: true } : undefined,
+                onConfirm: () =>
+                  runUserMutation(
+                    (config) =>
+                      commitUpdateUser({
+                        variables: {
+                          id: userId,
+                          input: { isActive: !isActive },
+                        },
+                        ...config,
+                      }),
+                    record.id,
+                  ),
+              },
+            },
           canActAs &&
             isActive &&
+            isReady &&
             userId !== bailClient.user_uuid && {
               key: 'act-as',
               title: t('actAs.UseAsThisUser'),
@@ -306,10 +341,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 setActAsTarget({
                   userId,
                   email,
-                  name:
-                    record.basicInfo?.fullName ||
-                    record.basicInfo?.username ||
-                    '',
+                  name: record.fullName || record.username || '',
                 }),
             },
           isSuperAdmin && {
@@ -325,20 +357,63 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               onConfirm: () =>
                 unblockUserLogin({
                   email,
-                  username: record.basicInfo?.username,
+                  username: record.username,
                 }),
             },
           },
           isSuperAdmin &&
-            !isActive && {
+            isReady && {
+              key: 'delete',
+              title: t('credential.DeleteUser'),
+              icon: <Trash2 size="1em" />,
+              type: 'danger' as const,
+              showInMenu: 'always' as const,
+              popConfirm: {
+                title: t('credential.DeleteUser'),
+                description: email,
+                okText: t('button.Delete'),
+                cancelText: t('button.Cancel'),
+                okButtonProps: { danger: true },
+                onConfirm: () =>
+                  runUserMutation(
+                    (config) =>
+                      commitDeleteUser({
+                        variables: { id: userId },
+                        ...config,
+                      }),
+                    record.id,
+                  ),
+              },
+            },
+          isSuperAdmin &&
+            isDeleted && {
+              key: 'restore',
+              title: t('credential.RestoreUser'),
+              icon: <UndoIcon />,
+              popConfirm: {
+                title: t('credential.RestoreUser'),
+                description: email,
+                okText: t('credential.Restore'),
+                cancelText: t('button.Cancel'),
+                onConfirm: () =>
+                  runUserMutation(
+                    (config) =>
+                      commitRestoreUser({
+                        variables: { id: userId },
+                        ...config,
+                      }),
+                    record.id,
+                  ),
+              },
+            },
+          isSuperAdmin &&
+            isDeleted && {
               key: 'purge',
               title: t('credential.PermanentlyDelete'),
               icon: <Trash2 size="1em" />,
               type: 'danger' as const,
               onClick: () => {
-                if (record?.id) {
-                  setPurgeTargetId(record.id);
-                }
+                setPurgeTargetId(record.id);
               },
             },
         ])}
@@ -346,15 +421,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     );
   };
 
-  // Container UID/GID filters map to a raw GraphQL Int; reject non-integer
-  // input before BAIGraphQLPropertyFilter coerces it via Number(...), which
-  // would otherwise produce NaN / invalid Int variables.
-  const integerRule = {
-    message: t('error.OnlyIntegersAreAllowed'),
-    validate: (value: string) => /^-?\d+$/.test(String(value).trim()),
-  };
-
-  // Filters the v2 user search API evaluates (BA-6247 / BA-6249).
   const extendedFilterProperties: Array<BAIGraphQLFilterProperty> = [
     {
       key: 'fullName',
@@ -362,56 +428,9 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       type: 'string',
     },
     {
-      key: 'resourcePolicy',
-      propertyLabel: t('credential.ResourcePolicy'),
-      type: 'string',
-    },
-    {
       key: 'description',
       propertyLabel: t('credential.Description'),
       type: 'string',
-    },
-    {
-      key: 'statusInfo',
-      propertyLabel: t('credential.StatusInfo'),
-      type: 'string',
-    },
-    {
-      key: 'needPasswordChange',
-      propertyLabel: t('credential.DescRequirePasswordChange'),
-      type: 'boolean',
-    },
-    {
-      key: 'totpActivated',
-      propertyLabel: t('credential.2FAEnabled'),
-      type: 'boolean',
-    },
-    {
-      key: 'sudoSessionEnabled',
-      propertyLabel: t('credential.EnableSudoSession'),
-      type: 'boolean',
-    },
-    {
-      key: 'containerUid',
-      propertyLabel: t('credential.ContainerUID'),
-      type: 'number',
-      rule: integerRule,
-    },
-    {
-      key: 'containerMainGid',
-      propertyLabel: t('credential.ContainerGID'),
-      type: 'number',
-      rule: integerRule,
-    },
-    {
-      // IntArrayFilter: only single-GID membership (`contains`) is exposed
-      // since BAIGraphQLPropertyFilter has no array-operator input for
-      // `containsAny` / `containsAll`.
-      key: 'containerGids',
-      propertyLabel: t('credential.ContainerSupplementaryGIDs'),
-      type: 'number',
-      fixedOperator: 'contains',
-      rule: integerRule,
     },
   ];
 
@@ -422,7 +441,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       type: 'string',
     },
     {
-      key: 'uuid',
+      key: 'entityId',
       propertyLabel: 'ID',
       type: 'uuid',
     },
@@ -430,16 +449,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       key: 'username',
       propertyLabel: t('credential.Name'),
       type: 'string',
-    },
-    {
-      key: 'project.name',
-      propertyLabel: t('general.Project'),
-      type: 'string',
-    },
-    {
-      key: 'project.isActive',
-      propertyLabel: t('credential.ProjectIsActive'),
-      type: 'boolean',
     },
     {
       key: 'integrationName',
@@ -477,24 +486,10 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       ],
     },
     ...extendedFilterProperties,
-    ...(isLabelable
-      ? entityLabelFilterProperties({
-          key: t('entityLabel.LabelKey'),
-          value: t('entityLabel.LabelValue'),
-        })
-      : []),
   ]);
 
-  // The property filter and a label-token click both land here.
-  const applyPropertyFilter = (value: UserV2Filter | undefined) => {
-    onReload({
-      ...variables,
-      filter: {
-        ...(value ?? {}),
-        status: variables.filter?.status,
-      },
-      offset: 0,
-    });
+  const applyPropertyFilter = (value: ScopedUserFilter | undefined) => {
+    onReload({ ...listState, filter: value ?? null, current: 1 });
     setSelectedUserList([]);
   };
 
@@ -509,18 +504,12 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           style={{ flexShrink: 1 }}
         >
           <BAISegmentedControl
-            value={statusValue}
+            value={status}
             onChange={(value) => {
               onReload({
-                ...variables,
-                filter: {
-                  ...propertyFilterValue,
-                  status:
-                    value === 'ACTIVE'
-                      ? { equals: 'ACTIVE' }
-                      : { notEquals: 'ACTIVE' },
-                },
-                offset: 0,
+                ...listState,
+                status: value as AdminUserListStatus,
+                current: 1,
               });
               setSelectedUserList([]);
             }}
@@ -534,13 +523,9 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               label={t('general.Inactive')}
             />
           </BAISegmentedControl>
-          <BAIGraphQLPropertyFilter<UserV2Filter>
+          <BAIGraphQLPropertyFilter<ScopedUserFilter>
             filterProperties={filterProperties}
-            value={
-              _.isEmpty(propertyFilterValue)
-                ? undefined
-                : (propertyFilterValue as UserV2Filter)
-            }
+            value={filter ?? undefined}
             onChange={applyPropertyFilter}
           />
         </BAIFlex>
@@ -559,13 +544,21 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   onClick={toggleUpdateUsersModal}
                 />
               )}
-              {isSuperAdmin && statusValue === 'INACTIVE' && (
+              {isSuperAdmin && status === 'INACTIVE' && (
                 <BAIButton
                   icon={
                     <Trash2
                       style={{ color: token('--color-error') }}
                       size="1em"
                     />
+                  }
+                  // Only a deleted user can be purged; the others need a delete
+                  // first.
+                  disabled={
+                    !_.every(
+                      selectedUserList,
+                      (user) => user.state === 'DELETED' && !user.desiredState,
+                    )
                   }
                   onClick={togglePurgeUsersModal}
                 />
@@ -575,7 +568,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           <BAIFetchKeyButton
             loading={isPending}
             onChange={() => {
-              onReload(variables, { fetchPolicy: 'network-only' });
+              onReload(listState, { fetchPolicy: 'network-only' });
             }}
           />
           {isSuperAdmin && (
@@ -618,62 +611,43 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         </BAIFlex>
       </BAIFlex>
       <WebMCPAdminUserTools
-        usersFrgmt={filterOutNullAndUndefined(
-          _.map(scopedUsersV2?.edges, 'node'),
-        )}
+        usersFrgmt={users}
         columnOverrides={columnOverrides}
         page={current}
         pageSize={pageSize}
-        total={scopedUsersV2?.count}
+        total={scopedUsers.totalCount}
         pending={isPending}
         viewParams={{
           tab: 'users',
-          status: statusValue,
-          filter: _.isEmpty(propertyFilterValue)
-            ? null
-            : JSON.stringify(propertyFilterValue),
-          order: orderValue,
+          status,
+          filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
+          order,
         }}
         openedUserId={
-          selectedUserForInfoModal?.id ?? selectedUserForSettingModal?.id
+          selectedUserForInfoModal?.entityId ??
+          selectedUserForSettingModal?.entityId
         }
       />
       <BAIAdminUserV2Table
-        onLabelClick={(label) =>
-          applyPropertyFilter(toEntityLabelFilter(label))
-        }
-        usersFrgmt={filterOutNullAndUndefined(
-          _.map(scopedUsersV2?.edges, 'node'),
-        )}
+        usersFrgmt={users}
         withProjects
-        customizeColumns={(baseColumns) => {
-          // The TOTP columns are meaningless when the manager has no TOTP
-          // plugin (their data is skipped via @skipOnClient), so hide them.
-          const columns = isTOTPSupported
-            ? baseColumns
-            : baseColumns.filter(
-                (column) =>
-                  column.key !== 'totp_activated' &&
-                  column.key !== 'totp_activated_at',
-              );
-          return [
-            {
-              ...columns[0],
-              render: renderEmailWithActions,
-            },
-            ...columns.slice(1),
-          ];
-        }}
+        customizeColumns={(baseColumns) => [
+          {
+            ...baseColumns[0],
+            render: renderEmailWithActions,
+          },
+          ...baseColumns.slice(1),
+        ]}
         pagination={{
           pageSize,
-          total: scopedUsersV2?.count || 0,
+          total: scopedUsers.totalCount,
           current,
           onChange: (nextCurrent, nextPageSize) => {
             if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload({
-                ...variables,
-                limit: nextPageSize,
-                offset: (nextCurrent - 1) * nextPageSize,
+                ...listState,
+                current: nextCurrent,
+                pageSize: nextPageSize,
               });
               setSelectedUserList([]);
             }
@@ -682,25 +656,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         rowSelection={{
           type: 'checkbox',
           onChange: (keys) => {
-            const userNodes = _.compact(scopedUsersV2?.edges);
-            setSelectedUserList(() => {
-              return userNodes.filter(
-                (edge) => edge.node && keys.includes(edge?.node.id),
-              );
-            });
+            setSelectedUserList(users.filter((user) => keys.includes(user.id)));
           },
-          selectedRowKeys: _.compact(
-            selectedUserList.map((user) => user?.node?.id),
-          ),
+          selectedRowKeys: selectedUserList.map((user) => user.id),
         }}
         onChangeOrder={(nextOrder) => {
-          onReload({
-            ...variables,
-            orderBy: convertToOrderBy<Required<UserV2OrderBy>>(nextOrder),
-          });
+          onReload({ ...listState, order: nextOrder, current: 1 });
           setSelectedUserList([]);
         }}
-        order={orderValue}
+        order={order ?? undefined}
         loading={isPending}
         tableSettings={{
           columnOverrides: columnOverrides,
@@ -713,8 +677,8 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 onExport: async (selectedExportKeys) => {
                   const { filter: exportFilter, unsupportedKeys } =
                     buildUserCSVExportFilter({
-                      ...propertyFilterValue,
-                      domainName: variables.filter?.domainName,
+                      ...filter,
+                      domainName: { equals: currentDomainName },
                     });
                   if (unsupportedKeys.length > 0) {
                     message.warning(
@@ -723,7 +687,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   }
                   await exportCSV(selectedExportKeys, {
                     ...exportFilter,
-                    status: [_.toLower(statusValue)],
+                    status: [_.toLower(status)],
                   }).catch((err) => {
                     message.error(t('general.ErrorOccurred'));
                     logger.error(err);
@@ -754,7 +718,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onRequestClose={(success) => {
             setSelectedUserForSettingModal(null);
             if (success) {
-              onReload(variables, { fetchPolicy: 'network-only' });
+              onReload(listState, { fetchPolicy: 'network-only' });
             }
           }}
         />
@@ -768,7 +732,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
             setOpenCreateModal(false);
             setOpenBulkCreateModal(false);
             if (success) {
-              onReload(variables, { fetchPolicy: 'network-only' });
+              onReload(listState, { fetchPolicy: 'network-only' });
             }
           }}
         />
@@ -779,7 +743,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onRequestClose={(success) => {
             setOpenBulkCreateCSVModal(false);
             if (success) {
-              onReload(variables, { fetchPolicy: 'network-only' });
+              onReload(listState, { fetchPolicy: 'network-only' });
             }
           }}
         />
@@ -790,7 +754,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onOk={() => {
             togglePurgeUsersModal();
             setSelectedUserList([]);
-            onReload(variables, { fetchPolicy: 'network-only' });
+            onReload(listState, { fetchPolicy: 'network-only' });
           }}
           onCancel={() => {
             togglePurgeUsersModal();
@@ -803,19 +767,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           open={!!purgeTargetId}
           onOk={() => {
             setSelectedUserList((prev) =>
-              prev.filter((user) => user?.node?.id !== purgeTargetId),
+              prev.filter((user) => user.id !== purgeTargetId),
             );
             setPurgeTargetId(null);
-            onReload(variables, { fetchPolicy: 'network-only' });
+            onReload(listState, { fetchPolicy: 'network-only' });
           }}
           onCancel={() => {
             setPurgeTargetId(null);
           }}
-          usersFrgmt={filterOutNullAndUndefined(
-            scopedUsersV2?.edges
-              ?.filter((edge) => edge?.node?.id === purgeTargetId)
-              .map((edge) => edge?.node),
-          )}
+          usersFrgmt={users.filter((user) => user.id === purgeTargetId)}
         />
       </BAIUnmountAfterClose>
       <BAIUnmountAfterClose>
@@ -824,7 +784,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onOk={() => {
             toggleUpdateUsersModal();
             setSelectedUserList([]);
-            onReload(variables, { fetchPolicy: 'network-only' });
+            onReload(listState, { fetchPolicy: 'network-only' });
           }}
           onCancel={() => {
             toggleUpdateUsersModal();

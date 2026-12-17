@@ -16,13 +16,8 @@ export const docs = {
   ],
   usage: {
     description:
-      'The presentational table over a plural `UserV2` Relay fragment, used by the admin user-management surfaces. It reads every user field the admin views need — email, local user id, username, full name, domain, project memberships, integration name, role, resource policy, main access key, sudo and TOTP flags, allowed client IPs, status and status info, password-change flag, description, container UID/GID, and the created/modified timestamps — and renders them through BAIText, BAIBooleanToken, BAITokenList and BAIQuestionIconWithTooltip. Sorting is enabled only on the columns the server can order by (email, username, status, domainName, projectName, createdAt, modifiedAt), and it emits that choice as an order string rather than sorting locally. The Projects column is opt-in: it appears only when the surface both passes `withProjects` and spreads the fragment with `@arguments(withProjects: true)`, so a project-scoped page neither fetches nor shows a member’s memberships of other projects. Where it is on, it carries the `projectName` sort key and is `defaultHidden`, so a surface that passes `tableSettings` keeps it out of the default column set while leaving it available in the column picker. When the manager labels users, a Labels column closes the list: `UserV2` carries no `entityLabels` field, so each row renders BAIEntityLabelTargetCell, which loads and edits that user’s labels on its own. Filtering, pagination, query orchestration and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
+      'The presentational table over a plural `User` Relay fragment, used by the admin user-management surfaces. It reads every user field the admin views need — email, user UUID, username, full name, domain, project memberships, integration name, role, resource policy, storage policy, the sudo permission of the resource policy, TOTP state, allowed client IPs, status (active, inactive, deleted or being purged), the password-change flag, description, container UID/main GID, and the created/updated timestamps — and renders them through BAIText, BAIBooleanToken, BAITokenList and BAIQuestionIconWithTooltip. Sorting is enabled only on the columns the server can order by (email, username, createdAt, updatedAt), and it emits that choice as an order string rather than sorting locally. The Projects column is opt-in: it appears only when the surface both passes `withProjects` and spreads the fragment with `@arguments(withProjects: true)`, so a project-scoped page neither fetches nor shows a member’s memberships of other projects. Where it is on, it is `defaultHidden`, so a surface that passes `tableSettings` keeps it out of the default column set while leaving it available in the column picker. When the manager labels users, a Labels column closes the list, and each row renders BAIEntityLabelTargetCell, which loads and edits that user’s labels on its own. Filtering, pagination, query orchestration and row actions belong to the consuming surface: it renders BAITable, and every remaining BAITableProps prop passes straight through.',
     bestPractices: [
-      {
-        guidance: true,
-        description:
-          'Declare an `$isNotSupportTotp` boolean variable on the query that spreads the fragment — the TOTP fields are conditional on it — and drop the two TOTP columns in `customizeColumns` when the manager has no TOTP plugin.',
-      },
       {
         guidance: true,
         description:
@@ -36,7 +31,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Sort on a column outside the seven server-sortable keys — the remaining columns are deliberately non-sortable because the backend cannot order by them.',
+          'Sort on a column outside the four server-sortable keys — the remaining columns are deliberately non-sortable because the backend cannot order by them.',
       },
       {
         guidance: false,
@@ -50,7 +45,7 @@ export const docs = {
       name: 'usersFrgmt',
       type: 'BAIAdminUserV2TableFragment$key',
       description:
-        'Plural fragment reference for the `UserV2` rows to render. Null and undefined entries are dropped before the table sees them.',
+        'Plural fragment reference for the `User` rows to render. Null and undefined entries are dropped before the table sees them.',
       required: true,
     },
     {
@@ -81,30 +76,21 @@ export const docs = {
       name: 'onLabelClick',
       type: '(label: BAIEntityLabel) => void',
       description:
-        'Fired when a token in the Labels column is clicked, with its `key` and `value`. The consuming surface turns it into a `labels` condition on its `UserV2Filter` (`toEntityLabelFilter`) and resets to the first page; left unset, the tokens are display-only.',
+        'Fired when a token in the Labels column is clicked, with its `key` and `value`. The consuming surface turns it into a `labels` condition on its `AdminUserFilter` (`toEntityLabelFilter`) and resets to the first page; left unset, the tokens are display-only.',
     },
   ],
   examples: [
     {
       label: 'Admin user management, with actions in the email column',
       code: `<BAIAdminUserV2Table
-  usersFrgmt={filterOutNullAndUndefined(_.map(adminUsersV2?.edges, 'node'))}
+  usersFrgmt={filterOutNullAndUndefined(scopedUsers.items)}
   loading={isRefetching}
   order={order}
   onChangeOrder={(nextOrder) => setOrder(nextOrder)}
-  customizeColumns={(baseColumns) => {
-    const columns = isTOTPSupported
-      ? baseColumns
-      : baseColumns.filter(
-          (column) =>
-            column.key !== 'totp_activated' &&
-            column.key !== 'totp_activated_at',
-        );
-    return [
-      { ...columns[0], render: renderEmailWithActions, minWidth: 320 },
-      ...columns.slice(1),
-    ];
-  }}
+  customizeColumns={(baseColumns) => [
+    { ...baseColumns[0], render: renderEmailWithActions, minWidth: 320 },
+    ...baseColumns.slice(1),
+  ]}
 />`,
     },
   ],

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2aebccab6b615aa38f139d2b00bc8a32>>
+ * @generated SignedSource<<38e3a134d5f451ff96902d49e0a18d33>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,48 +9,45 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
-export type BulkCreateUserV2Input = {
-  users: ReadonlyArray<CreateUserV2Input>;
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type PartialBulkCreateUserInput = {
+  items: ReadonlyArray<CreateUserInput>;
 };
-export type CreateUserV2Input = {
-  allowedClientIp?: ReadonlyArray<string> | null | undefined;
-  containerGids?: ReadonlyArray<number> | null | undefined;
+export type CreateUserInput = {
+  allowedClientIps?: ReadonlyArray<string> | null | undefined;
   containerMainGid?: number | null | undefined;
   containerUid?: number | null | undefined;
   description?: string | null | undefined;
-  domainName: string;
+  domainId: string;
   email: string;
+  emailVerified?: boolean | null | undefined;
   fullName?: string | null | undefined;
-  groupIds?: ReadonlyArray<string> | null | undefined;
-  needPasswordChange: boolean;
-  password: string;
-  resourcePolicy?: string;
-  role: UserRoleV2;
-  status: UserStatusV2;
-  sudoSessionEnabled?: boolean;
-  totpActivated?: boolean;
+  integrationName?: string | null | undefined;
+  isActive?: boolean | null | undefined;
+  needPasswordChange?: boolean | null | undefined;
+  password?: string | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  resourcePolicyId?: string | null | undefined;
+  role?: UserRole | null | undefined;
+  sessionProfileId?: string | null | undefined;
+  storagePolicyId?: string | null | undefined;
+  storageProfileId?: string | null | undefined;
   username: string;
 };
 export type BulkCreateUserFromCSVModalMutation$variables = {
-  input: BulkCreateUserV2Input;
+  input: PartialBulkCreateUserInput;
 };
 export type BulkCreateUserFromCSVModalMutation$data = {
-  readonly adminBulkCreateUsersWithKeypairV2: {
-    readonly created: ReadonlyArray<{
-      readonly keypair: {
-        readonly " $fragmentSpreads": FragmentRefs<"GeneratedKeypairListModalFragment">;
-      };
-    }>;
+  readonly partialBulkCreateUser: {
     readonly failed: ReadonlyArray<{
-      readonly email: string;
       readonly index: number;
       readonly message: string;
-      readonly username: string;
     }>;
-  } | null | undefined;
+    readonly successes: ReadonlyArray<{
+      readonly email: string;
+      readonly id: string;
+    }>;
+  };
 };
 export type BulkCreateUserFromCSVModalMutation = {
   response: BulkCreateUserFromCSVModalMutation$data;
@@ -67,105 +64,80 @@ var v0 = [
 ],
 v1 = [
   {
-    "kind": "Variable",
-    "name": "input",
-    "variableName": "input"
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "input",
+        "variableName": "input"
+      }
+    ],
+    "concreteType": "PartialBulkCreateUserPayload",
+    "kind": "LinkedField",
+    "name": "partialBulkCreateUser",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "User",
+        "kind": "LinkedField",
+        "name": "successes",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "email",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "PartialBulkCreateFailure",
+        "kind": "LinkedField",
+        "name": "failed",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "index",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "message",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
   }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "email",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "BulkCreateUserV2Error",
-  "kind": "LinkedField",
-  "name": "failed",
-  "plural": true,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "index",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "username",
-      "storageKey": null
-    },
-    (v2/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "message",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "BulkCreateUserFromCSVModalMutation",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "BulkCreateUsersWithKeypairV2Payload",
-        "kind": "LinkedField",
-        "name": "adminBulkCreateUsersWithKeypairV2",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "CreateUserV2Payload",
-            "kind": "LinkedField",
-            "name": "created",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "CreateKeypairPayload",
-                "kind": "LinkedField",
-                "name": "keypair",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "GeneratedKeypairListModalFragment"
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          (v3/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
+    "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -174,104 +146,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BulkCreateUserFromCSVModalMutation",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "BulkCreateUsersWithKeypairV2Payload",
-        "kind": "LinkedField",
-        "name": "adminBulkCreateUsersWithKeypairV2",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "CreateUserV2Payload",
-            "kind": "LinkedField",
-            "name": "created",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "CreateKeypairPayload",
-                "kind": "LinkedField",
-                "name": "keypair",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "secretKey",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "KeyPairV2",
-                    "kind": "LinkedField",
-                    "name": "keypair",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "accessKey",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "UserV2",
-                        "kind": "LinkedField",
-                        "name": "user",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "UserV2BasicInfo",
-                            "kind": "LinkedField",
-                            "name": "basicInfo",
-                            "plural": false,
-                            "selections": [
-                              (v2/*: any*/)
-                            ],
-                            "storageKey": null
-                          },
-                          (v4/*: any*/)
-                        ],
-                        "storageKey": null
-                      },
-                      (v4/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          (v3/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "091685e9dbe94293fd317366a6ddcda6",
+    "cacheID": "f0f3ff7e073a093aa54343fa4b2be7e7",
     "id": null,
     "metadata": {},
     "name": "BulkCreateUserFromCSVModalMutation",
     "operationKind": "mutation",
-    "text": "mutation BulkCreateUserFromCSVModalMutation(\n  $input: BulkCreateUserV2Input!\n) {\n  adminBulkCreateUsersWithKeypairV2(input: $input) {\n    created {\n      keypair {\n        ...GeneratedKeypairListModalFragment\n      }\n    }\n    failed {\n      index\n      username\n      email\n      message\n    }\n  }\n}\n\nfragment GeneratedKeypairListModalFragment on CreateKeypairPayload {\n  secretKey\n  keypair {\n    accessKey\n    user {\n      basicInfo {\n        email\n      }\n      id\n    }\n    id\n  }\n}\n"
+    "text": "mutation BulkCreateUserFromCSVModalMutation(\n  $input: PartialBulkCreateUserInput!\n) {\n  partialBulkCreateUser(input: $input) {\n    successes {\n      id\n      email\n    }\n    failed {\n      index\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "13be706f0ea229fc44c11c63b0230cb1";
+(node as any).hash = "fe44c4088445bcf616c3f130eba1aea5";
 
 export default node;

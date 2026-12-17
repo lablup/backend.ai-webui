@@ -4,31 +4,24 @@
  */
 import type {
   ProjectAdminUsersPageQuery,
-  UserV2Filter,
-  UserV2OrderBy,
+  ScopedUserFilter,
+  UserOrderBy,
 } from '../../__generated__/ProjectAdminUsersPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import { convertToOrderBy } from '../../helper';
-import { useTOTPSupported } from '../../hooks/backendai';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import {
   BAISkeleton,
-  availableUserV2SorterValues,
   BAICard,
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAIAdminUserV2Table,
-  INITIAL_FETCH_KEY,
-  useFetchKey,
+  combineFilters,
   BAISegmentedControl,
   BAISegmentedControlItem,
-  toEntityLabelFilter,
-  entityLabelFilterProperties,
-  useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -44,109 +37,91 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const isLabelable = useIsLabelableEntityType('user');
 
   const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    ...page
+  } = useBAIOffsetPageStateOnSearchParam<ScopedUserFilter, UserOrderBy>({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: ['email', 'username', 'createdAt', 'updatedAt'],
   });
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE'),
-      order: parseAsStringLiteral(availableUserV2SorterValues),
-      filter: parseAsJson<UserV2Filter>((value) => value as UserV2Filter),
-    },
-    {
-      history: 'replace',
-    },
+  const [statusParam, setStatusParam] = useQueryStates(
+    { status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE') },
+    { history: 'replace' },
   );
 
-  // The property filter and a label-token click both land here.
-  const applyFilter = (value: UserV2Filter | undefined) => {
-    setQueryParams({ filter: value ?? null });
-    setTablePaginationOption({ current: 1 });
+  const applyFilter = (value: ScopedUserFilter | undefined) => {
+    setFilter(value ?? null);
   };
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const { isTOTPSupported } = useTOTPSupported();
-
-  const statusFilter =
-    queryParams.status === 'ACTIVE'
-      ? ({ equals: 'ACTIVE' } as const)
-      : ({ notEquals: 'ACTIVE' } as const);
+  // The Inactive tab lists every user that cannot log in: an inactive user,
+  // a deleted one and one being purged.
+  const statusFilter: ScopedUserFilter =
+    statusParam.status === 'ACTIVE'
+      ? { isActive: true }
+      : {
+          state: { in: ['READY', 'DELETED', 'PURGING'] },
+          OR: [{ isActive: false }, { state: { in: ['DELETED', 'PURGING'] } }],
+        };
 
   const queryVariables = {
-    projectId,
-    filter: {
-      ...(queryParams.filter ?? {}),
-      status: statusFilter,
-    },
-    orderBy: convertToOrderBy<Required<UserV2OrderBy>>(queryParams.order),
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
-    isNotSupportTotp: !isTOTPSupported,
+    scope: { projectIds: [projectId] },
+    ...variables,
+    filter: combineFilters<ScopedUserFilter>([statusFilter, variables.filter]),
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const data = useLazyLoadQuery<ProjectAdminUsersPageQuery>(
+  const { scopedUsers } = useLazyLoadQuery<ProjectAdminUsersPageQuery>(
     graphql`
       query ProjectAdminUsersPageQuery(
-        $projectId: UUID!
-        $filter: UserV2Filter
-        $orderBy: [UserV2OrderBy!]
-        $limit: Int
-        $offset: Int
-        $isNotSupportTotp: Boolean!
+        $scope: UserScope!
+        $filter: ScopedUserFilter
+        $orderBy: [UserOrderBy!]
+        $limit: Int!
+        $offset: Int!
       ) {
-        projectUsersV2(
-          scope: { projectId: $projectId }
+        scopedUsers(
+          scope: $scope
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
-              id
-              ...BAIAdminUserV2TableFragment
-            }
+          totalCount
+          items {
+            id
+            ...BAIAdminUserV2TableFragment
           }
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
 
-  const userNodes = data.projectUsersV2?.edges?.map((edge) => edge?.node) ?? [];
-  const total = data.projectUsersV2?.count ?? 0;
+  const total = scopedUsers.totalCount;
 
   const isLoading =
-    deferredQueryVariables !== queryVariables || deferredFetchKey !== fetchKey;
+    deferredQueryVariables !== queryVariables ||
+    queryOptions.fetchKey !== page.fetchKey;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIFlex direction="row" justify="between" wrap="wrap" gap="sm">
         <BAIFlex gap="sm" align="start" wrap="wrap" style={{ flexShrink: 1 }}>
           <BAISegmentedControl
-            value={queryParams.status}
+            value={statusParam.status}
             onChange={(value) => {
-              setQueryParams({ status: value as typeof queryParams.status });
-              setTablePaginationOption({ current: 1 });
+              setStatusParam({ status: value as typeof statusParam.status });
+              page.setTablePaginationOption({ current: 1 });
             }}
           >
             <BAISegmentedControlItem
@@ -158,7 +133,7 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
               label={t('general.Inactive')}
             />
           </BAISegmentedControl>
-          <BAIGraphQLPropertyFilter<UserV2Filter>
+          <BAIGraphQLPropertyFilter<ScopedUserFilter>
             filterProperties={[
               {
                 key: 'email',
@@ -166,7 +141,7 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
                 type: 'string',
               },
               {
-                key: 'uuid',
+                key: 'entityId',
                 propertyLabel: 'ID',
                 type: 'uuid',
               },
@@ -190,49 +165,31 @@ const ProjectAdminUsersContent: React.FC<ProjectAdminUsersContentProps> = ({
                 propertyLabel: t('general.CreatedAt'),
                 type: 'datetime',
               },
-              ...(isLabelable
-                ? entityLabelFilterProperties({
-                    key: t('entityLabel.LabelKey'),
-                    value: t('entityLabel.LabelValue'),
-                  })
-                : []),
             ]}
-            value={queryParams.filter ?? undefined}
+            value={filter ?? undefined}
             onChange={applyFilter}
           />
         </BAIFlex>
         <AutoUpdateFetchKeyButton
           settingId="project-admin-users"
           loading={isLoading}
-          value={fetchKey}
-          onChange={(next) => updateFetchKey(next)}
+          value={page.fetchKey}
+          onChange={(next) => page.updateFetchKey(next)}
         />
       </BAIFlex>
       <BAIAdminUserV2Table
-        onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
-        usersFrgmt={userNodes}
-        customizeColumns={(baseColumns) =>
-          // The TOTP columns are meaningless when the manager has no TOTP
-          // plugin (their data is skipped via @skipOnClient), so hide them.
-          isTOTPSupported
-            ? baseColumns
-            : baseColumns.filter(
-                (column) =>
-                  column.key !== 'totp_activated' &&
-                  column.key !== 'totp_activated_at',
-              )
-        }
+        usersFrgmt={scopedUsers.items}
         loading={isLoading}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({ order });
+        order={order}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder);
         }}
         pagination={{
-          current: tablePaginationOption.current,
-          pageSize: tablePaginationOption.pageSize,
+          current: page.tablePaginationOption.current,
+          pageSize: page.tablePaginationOption.pageSize,
           total,
           onChange: (current, pageSize) => {
-            setTablePaginationOption({ current, pageSize });
+            page.setTablePaginationOption({ current, pageSize });
           },
         }}
       />

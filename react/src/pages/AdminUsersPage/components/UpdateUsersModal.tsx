@@ -2,54 +2,47 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  UpdateUsersModalBulkUpdateMutation,
-  UserStatusV2,
-} from '../../../__generated__/UpdateUsersModalBulkUpdateMutation.graphql';
+import { UpdateUsersModalBulkUpdateMutation } from '../../../__generated__/UpdateUsersModalBulkUpdateMutation.graphql';
 import { UpdateUsersModalFragment$key } from '../../../__generated__/UpdateUsersModalFragment.graphql';
+import { UpdateUsersModalJoinProjectMutation } from '../../../__generated__/UpdateUsersModalJoinProjectMutation.graphql';
+import { UpdateUsersModalLeaveProjectMutation } from '../../../__generated__/UpdateUsersModalLeaveProjectMutation.graphql';
+import { UpdateUsersModalProjectNamesQuery } from '../../../__generated__/UpdateUsersModalProjectNamesQuery.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
-import ProjectSelect from '../../../components/ProjectSelect';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form, FormInstance } from '../../../form-engine';
-import { useCurrentDomainValue } from '../../../hooks';
-import { useTOTPSupported } from '../../../hooks/backendai';
+import { useCurrentDomain } from '../../../hooks';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIAdminProjectSelect,
   BAIFlex,
   BAIListAlert,
   BAIModal,
   BAIModalProps,
   BAISelect,
   useBAILogger,
+  useMutationWithPromise,
   BAINumberInput,
-  BAITagsInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useMutation,
+  useRelayEnvironment,
+} from 'react-relay';
 
 interface UpdateUsersFormValues {
-  group_ids?: string[];
-  status?: 'active' | 'inactive' | 'before-verification' | 'deleted';
-  resource_policy?: string;
+  project_ids?: string[];
+  status?: 'active' | 'inactive' | 'before-verification';
+  resource_policy_id?: string;
   container_uid?: number;
   container_main_gid?: number;
-  container_gids?: string[];
 }
-
-// Maps the form's v1 status strings to the v2 UserStatusV2 enum.
-const statusToV2: Record<
-  NonNullable<UpdateUsersFormValues['status']>,
-  UserStatusV2
-> = {
-  active: 'ACTIVE',
-  inactive: 'INACTIVE',
-  'before-verification': 'BEFORE_VERIFICATION',
-  deleted: 'DELETED',
-};
 
 export interface UpdateUsersModalProps extends Omit<BAIModalProps, 'title'> {
   usersFrgmt: UpdateUsersModalFragment$key;
@@ -61,94 +54,219 @@ const UpdateUsersModal = ({
 }: UpdateUsersModalProps) => {
   'use memo';
   const { t } = useTranslation();
-  const currentDomain = useCurrentDomainValue();
+  const { id: currentDomainId } = useCurrentDomain();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const { isTOTPSupported, isLoading: isTOTPSupportLoading } =
-    useTOTPSupported();
   const formRef = useRef<FormInstance<UpdateUsersFormValues>>(null);
   const [isPending, setIsPending] = useState(false);
+  const relayEnvironment = useRelayEnvironment();
   const users = useFragment(
     graphql`
-      fragment UpdateUsersModalFragment on UserV2 @relay(plural: true) {
+      fragment UpdateUsersModalFragment on User @relay(plural: true) {
         id
         entityId
-        basicInfo {
-          email
+        email
+        generalProjects: projects(
+          filter: { type: { equals: GENERAL } }
+          limit: 100
+        ) {
+          items {
+            entityId
+            type
+          }
         }
       }
     `,
     usersFrgmt,
   );
-  // >= 26.4.0: adminBulkUpdateUsersV2 — single round-trip, keyed by userId.
   const [commitBulkUpdate, isInFlightBulkUpdate] =
     useMutation<UpdateUsersModalBulkUpdateMutation>(graphql`
       mutation UpdateUsersModalBulkUpdateMutation(
-        $input: BulkUpdateUserV2Input!
-        $isNotSupportTotp: Boolean!
+        $input: PartialBulkUpdateUserInput!
       ) {
-        adminBulkUpdateUsersV2(input: $input) {
-          updatedUsers {
+        partialBulkUpdateUser(input: $input) {
+          successes {
             id
-            basicInfo {
-              email
-              fullName
-              username
-              description
-              integrationName
-            }
-            organization {
-              domainName
-              role
-              resourcePolicy
-              mainAccessKey
-            }
-            security {
-              totpActivated @skipOnClient(if: $isNotSupportTotp)
-              totpActivatedAt @skipOnClient(if: $isNotSupportTotp)
-              sudoSessionEnabled
-              allowedClientIp
-            }
-            status {
-              status
-              statusInfo
-              needPasswordChange
-            }
+            isActive
+            resourcePolicyId
             container {
-              containerUid
-              containerMainGid
-              containerGids
+              uid
+              mainGid
             }
-            timestamps {
-              createdAt
-              modifiedAt
-            }
-            projects(limit: 1000) {
-              edges {
-                node {
-                  id
-                  basicInfo {
-                    name
-                    type
-                  }
-                }
-              }
-            }
+            updatedAt
           }
           failed {
-            userId
+            id
             message
           }
         }
       }
     `);
+  const commitLeaveProject =
+    useMutationWithPromise<UpdateUsersModalLeaveProjectMutation>(graphql`
+      mutation UpdateUsersModalLeaveProjectMutation(
+        $projectId: UUID!
+        $input: LeaveProjectUsersInput!
+      ) {
+        leaveProjectUsers(id: $projectId, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
+  const commitJoinProject =
+    useMutationWithPromise<UpdateUsersModalJoinProjectMutation>(graphql`
+      mutation UpdateUsersModalJoinProjectMutation(
+        $projectId: UUID!
+        $input: JoinProjectUsersInput!
+      ) {
+        joinProjectUsers(id: $projectId, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
+
+  // Names of the projects, for the failure message; an id stays as it is when
+  // the lookup fails.
+  const fetchProjectNames = async (projectIds: string[]) => {
+    try {
+      const res = await fetchQuery<UpdateUsersModalProjectNamesQuery>(
+        relayEnvironment,
+        graphql`
+          query UpdateUsersModalProjectNamesQuery($ids: [UUID!]!) {
+            adminProjects(filter: { entityId: { in: $ids } }, limit: 100) {
+              items {
+                entityId
+                name
+              }
+            }
+          }
+        `,
+        { ids: projectIds },
+      ).toPromise();
+      return _.fromPairs(
+        _.map(res?.adminProjects.items, (p) => [p.entityId, p.name]),
+      );
+    } catch (error) {
+      logger.error(error);
+      return {};
+    }
+  };
+
+  const updateUsers = async (values: UpdateUsersFormValues) => {
+    const input = _.omitBy(
+      {
+        isActive: values.status ? values.status === 'active' : undefined,
+        emailVerified: values.status
+          ? values.status !== 'before-verification'
+          : undefined,
+        resourcePolicyId: values.resource_policy_id,
+        containerUid: values.container_uid,
+        containerMainGid: values.container_main_gid,
+      },
+      _.isNil,
+    );
+    const userIds = users.map((user) => user.entityId);
+    let updatedCount = 0;
+    let projectChanged = false;
+    const failedProjectIds: string[] = [];
+    const failedMessages: string[] = [];
+
+    if (!_.isEmpty(input)) {
+      const res = await new Promise<
+        UpdateUsersModalBulkUpdateMutation['response']
+      >((resolve, reject) => {
+        commitBulkUpdate({
+          variables: {
+            input: {
+              items: userIds.map((id) => ({ id, input })),
+            },
+          },
+          onCompleted: (response, errors) => {
+            if (errors && errors.length > 0) {
+              reject(new Error(errors.map((err) => err.message).join(', ')));
+              return;
+            }
+            resolve(response);
+          },
+          onError: reject,
+        });
+      });
+      const { successes, failed } = res.partialBulkUpdateUser;
+      updatedCount = successes.length;
+      failedMessages.push(
+        ...failed.map(
+          (f) =>
+            `${users.find((user) => user.entityId === f.id)?.email ?? f.id}: ${f.message}`,
+        ),
+      );
+    }
+
+    // The selection replaces the project membership of every user: the
+    // projects of a user outside the selection are left, and the selected ones
+    // are joined. The personal and model store projects follow the user and
+    // stay. An empty selection leaves the membership as it is.
+    const selectedProjectIds = values.project_ids ?? [];
+    if (!_.isEmpty(selectedProjectIds)) {
+      const leaves = new Map<string, string[]>();
+      for (const user of users) {
+        for (const project of user.generalProjects.items) {
+          if (
+            project.type === 'GENERAL' &&
+            !selectedProjectIds.includes(project.entityId)
+          ) {
+            leaves.set(project.entityId, [
+              ...(leaves.get(project.entityId) ?? []),
+              user.entityId,
+            ]);
+          }
+        }
+      }
+      const requests = [
+        ...[...leaves].map(([projectId, leavingUserIds]) => ({
+          projectId,
+          send: () =>
+            commitLeaveProject({
+              projectId,
+              input: { userIds: leavingUserIds },
+            }),
+        })),
+        ...selectedProjectIds.map((projectId) => ({
+          projectId,
+          send: () => commitJoinProject({ projectId, input: { userIds } }),
+        })),
+      ];
+      const results = await Promise.allSettled(
+        requests.map((request) => request.send()),
+      );
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          projectChanged = true;
+        } else {
+          failedProjectIds.push(requests[index].projectId);
+        }
+      });
+      if (failedProjectIds.length > 0) {
+        const names = await fetchProjectNames(failedProjectIds);
+        failedMessages.push(
+          t('credential.UpdateUsersProjectsFailed', {
+            projects: failedProjectIds.map((id) => names[id] ?? id).join(', '),
+          }),
+        );
+      }
+    }
+    // With no user field to change, the users count as updated by the
+    // project requests that went through.
+    if (_.isEmpty(input)) {
+      updatedCount = projectChanged ? users.length : 0;
+    }
+    return { updatedCount, failedMessages, projectChanged };
+  };
 
   return (
     <BAIModal
       title={t('credential.UpdateUsers')}
       okText={t('button.Save')}
-      loading={isTOTPSupportLoading}
       confirmLoading={isPending || isInFlightBulkUpdate}
       {...modalProps}
       okButtonProps={{
@@ -160,70 +278,28 @@ const UpdateUsersModal = ({
           ?.validateFields()
           .then((values) => {
             setIsPending(true);
-
-            // v2: same field-inclusion rules as the legacy path, but with
-            // camelCase keys and the UserStatusV2 enum.
-            const input = _.omitBy(
-              {
-                groupIds: values.group_ids,
-                status: values.status ? statusToV2[values.status] : undefined,
-                resourcePolicy: values.resource_policy,
-                containerUid: values.container_uid,
-                containerMainGid: values.container_main_gid,
-                containerGids: !_.isEmpty(values.container_gids)
-                  ? _.map(values.container_gids, (gid) => _.toNumber(gid))
-                  : undefined,
-              },
-              (value) =>
-                _.isNil(value) ||
-                value === '' ||
-                (!_.isNumber(value) && _.isEmpty(value)),
-            );
-
-            commitBulkUpdate({
-              variables: {
-                input: {
-                  users: users.map((user) => ({
-                    userId: user.entityId,
-                    input,
-                  })),
-                },
-                isNotSupportTotp: !isTOTPSupported,
-              },
-              onCompleted: (res, errors) => {
-                if (errors && errors.length > 0) {
-                  message.error(errors.map((err) => err.message).join(', '));
-                  setIsPending(false);
-                  return;
+            updateUsers(values)
+              .then(({ updatedCount, failedMessages, projectChanged }) => {
+                if (failedMessages.length > 0) {
+                  message.error(failedMessages.join(', '));
                 }
-                const adminBulkUpdateUsersV2 = res.adminBulkUpdateUsersV2;
-                if (!adminBulkUpdateUsersV2) {
-                  message.error(t('error.UnknownError'));
-                  setIsPending(false);
-                  return;
-                }
-                const { updatedUsers, failed } = adminBulkUpdateUsersV2;
-
-                if (failed.length > 0) {
-                  message.error(failed.map((f) => f.message).join(', '));
-                }
-
-                if (updatedUsers.length > 0) {
+                if (updatedCount > 0) {
                   message.success(
                     t('credential.UpdatedUsers', {
-                      count: updatedUsers.length,
+                      count: updatedCount,
                       total: users.length,
                     }),
                   );
+                }
+                if (updatedCount > 0 || projectChanged) {
                   modalProps.onOk?.(e);
                 }
-                setIsPending(false);
-              },
-              onError: (error) => {
+              })
+              .catch((error) => {
                 message.error(error.message);
-                setIsPending(false);
-              },
-            });
+                logger.error(error);
+              })
+              .finally(() => setIsPending(false));
           })
           .catch((error) => {
             logger.error('Validation failed:', error);
@@ -237,7 +313,7 @@ const UpdateUsersModal = ({
           title={t('credential.UpdateUsersWarningAlertTitle')}
           items={_.map(users, (user) => ({
             key: user.id,
-            content: user.basicInfo.email,
+            content: user.email,
           }))}
           style={{ marginBottom: token('--spacing-3') }}
         />
@@ -250,11 +326,15 @@ const UpdateUsersModal = ({
               </BAIFormItem>
             }
           >
-            <BAIFormItem name="group_ids" label={t('credential.Projects')}>
-              <ProjectSelect
-                mode="multiple"
-                domain={currentDomain}
-                disableDefaultFilter
+            <BAIFormItem name="project_ids" label={t('credential.Projects')}>
+              <BAIAdminProjectSelect
+                multiple
+                label={t('credential.Projects')}
+                isLabelHidden
+                filter={{
+                  domainId: { equals: currentDomainId },
+                  type: { equals: 'GENERAL' },
+                }}
               />
             </BAIFormItem>
           </Suspense>
@@ -268,10 +348,6 @@ const UpdateUsersModal = ({
                 {
                   value: 'inactive',
                   label: t('general.Inactive'),
-                },
-                {
-                  value: 'deleted',
-                  label: t('credential.InactiveIncludeKeypair'),
                 },
                 {
                   value: 'before-verification',
@@ -288,7 +364,7 @@ const UpdateUsersModal = ({
             }
           >
             <BAIFormItem
-              name="resource_policy"
+              name="resource_policy_id"
               label={t('resourcePolicy.ResourcePolicy')}
             >
               <UserResourcePolicySelect allowClear />
@@ -330,75 +406,6 @@ const UpdateUsersModal = ({
               aria-label={t('credential.ContainerGID')}
               max={SIGNED_32BIT_MAX_INT}
               min={1}
-            />
-          </BAIFormItem>
-          <BAIFormItem
-            name="container_gids"
-            label={t('credential.ContainerSupplementaryGIDs')}
-            tooltip={t('credential.ContainerSupplementaryGIDsTooltip')}
-            rules={[
-              () => ({
-                validator(_rule, values) {
-                  if (
-                    _.isEmpty(values) ||
-                    _.every(values, (v) => {
-                      const num = _.toNumber(v);
-                      return num > 0 && num <= SIGNED_32BIT_MAX_INT;
-                    })
-                  ) {
-                    return Promise.resolve();
-                  } else {
-                    return Promise.reject(
-                      new Error(
-                        t(
-                          'credential.validation.PleaseEnterPositiveAndUnder2_31',
-                        ),
-                      ),
-                    );
-                  }
-                },
-              }),
-              () => ({
-                validator(_rule, values) {
-                  if (
-                    _.isEmpty(values) ||
-                    _.every(values, (v) => {
-                      return _.isInteger(_.toNumber(v));
-                    })
-                  ) {
-                    return Promise.resolve();
-                  } else {
-                    return Promise.reject(
-                      new Error(
-                        t('credential.validation.PleaseEnterValidNumber'),
-                      ),
-                    );
-                  }
-                },
-              }),
-              () => ({
-                validator(_rule, values) {
-                  if (
-                    _.isEmpty(values) ||
-                    _.uniq(values).length === values.length
-                  ) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(
-                    new Error(
-                      t('credential.validation.PleaseEnterUniqueNumbers'),
-                    ),
-                  );
-                },
-              }),
-            ]}
-          >
-            <BAITagsInput
-              tokenSeparators={[',', ' ']}
-              aria-label={t('credential.ContainerSupplementaryGIDs')}
-              placeholder={t(
-                'credential.ContainerSupplementaryGIDsPlaceholder',
-              )}
             />
           </BAIFormItem>
         </Form>

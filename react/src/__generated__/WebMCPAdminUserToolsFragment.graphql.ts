@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cd789dfc8583ad7d491088040a5f5a1a>>
+ * @generated SignedSource<<f5842997d92b7672f590be4ec28407a4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,30 +9,25 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPAdminUserToolsFragment$data = ReadonlyArray<{
-  readonly basicInfo: {
-    readonly email: string;
-    readonly fullName: string | null | undefined;
-    readonly username: string | null | undefined;
-  };
-  readonly id: string;
-  readonly organization: {
-    readonly domainName: string | null | undefined;
-    readonly mainAccessKey: string | null | undefined;
-    readonly resourcePolicy: string;
-    readonly role: UserRoleV2 | null | undefined;
-  };
-  readonly status: {
-    readonly status: UserStatusV2;
-    readonly statusInfo: string | null | undefined;
-  };
-  readonly timestamps: {
-    readonly createdAt: string | null | undefined;
-    readonly modifiedAt: string | null | undefined;
-  };
+  readonly createdAt: string;
+  readonly domain: {
+    readonly name: string;
+  } | null | undefined;
+  readonly email: string;
+  readonly entityId: string;
+  readonly fullName: string | null | undefined;
+  readonly isActive: boolean;
+  readonly resourcePolicy: {
+    readonly name: string;
+  } | null | undefined;
+  readonly role: UserRole;
+  readonly state: UserState;
+  readonly updatedAt: string;
+  readonly username: string;
   readonly " $fragmentType": "WebMCPAdminUserToolsFragment";
 }>;
 export type WebMCPAdminUserToolsFragment$key = ReadonlyArray<{
@@ -40,7 +35,17 @@ export type WebMCPAdminUserToolsFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"WebMCPAdminUserToolsFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "name",
+    "storageKey": null
+  }
+];
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -52,135 +57,91 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2BasicInfo",
-      "kind": "LinkedField",
-      "name": "basicInfo",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "email",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "fullName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "username",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "email",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2OrganizationInfo",
-      "kind": "LinkedField",
-      "name": "organization",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "domainName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "role",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "resourcePolicy",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "mainAccessKey",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "username",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2StatusInfo",
-      "kind": "LinkedField",
-      "name": "status",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "status",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "statusInfo",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "fullName",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "EntityTimestamps",
+      "kind": "ScalarField",
+      "name": "role",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "isActive",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "updatedAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Domain",
       "kind": "LinkedField",
-      "name": "timestamps",
+      "name": "domain",
       "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "modifiedAt",
-          "storageKey": null
-        }
-      ],
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourcePolicy",
+      "kind": "LinkedField",
+      "name": "resourcePolicy",
+      "plural": false,
+      "selections": (v0/*: any*/),
       "storageKey": null
     }
   ],
-  "type": "UserV2",
+  "type": "User",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "42efe0d941fcbd61f4a5ac1902e5cc55";
+(node as any).hash = "e9f18f032ded43672c8cff2a35941c85";
 
 export default node;

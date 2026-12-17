@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0f497505035c5f4ca028b2d749b75835>>
+ * @generated SignedSource<<b934bf0d9e889aa810f10f1942698a6b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,14 +12,12 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type PurgeUsersModalTestQuery$variables = Record<PropertyKey, never>;
 export type PurgeUsersModalTestQuery$data = {
-  readonly adminUsersV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"PurgeUsersModalFragment">;
-      };
+  readonly adminUsers: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"PurgeUsersModalFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type PurgeUsersModalTestQuery = {
   response: PurgeUsersModalTestQuery$data;
@@ -51,41 +49,30 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "UserV2Connection",
+        "concreteType": "UserPage",
         "kind": "LinkedField",
-        "name": "adminUsersV2",
+        "name": "adminUsers",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2Edge",
+            "concreteType": "User",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v1/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "UserV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "PurgeUsersModalFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "PurgeUsersModalFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminUsersV2(limit:1)"
+        "storageKey": "adminUsers(limit:1)"
       }
     ],
     "type": "Query",
@@ -100,75 +87,53 @@ return {
       {
         "alias": null,
         "args": (v0/*: any*/),
-        "concreteType": "UserV2Connection",
+        "concreteType": "UserPage",
         "kind": "LinkedField",
-        "name": "adminUsersV2",
+        "name": "adminUsers",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2Edge",
+            "concreteType": "User",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v1/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2BasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "email",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "email",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "adminUsersV2(limit:1)"
+        "storageKey": "adminUsers(limit:1)"
       }
     ]
   },
   "params": {
-    "cacheID": "a12db620f4073271c0d41ceaa867a70e",
+    "cacheID": "b7072efa1e1b97abf418c7ffc28356d5",
     "id": null,
     "metadata": {},
     "name": "PurgeUsersModalTestQuery",
     "operationKind": "query",
-    "text": "query PurgeUsersModalTestQuery {\n  adminUsersV2(limit: 1) {\n    edges {\n      node {\n        id\n        ...PurgeUsersModalFragment\n      }\n    }\n  }\n}\n\nfragment PurgeUsersModalFragment on UserV2 {\n  id\n  entityId\n  basicInfo {\n    email\n  }\n}\n"
+    "text": "query PurgeUsersModalTestQuery {\n  adminUsers(limit: 1) {\n    items {\n      id\n      ...PurgeUsersModalFragment\n    }\n  }\n}\n\nfragment PurgeUsersModalFragment on User {\n  id\n  entityId\n  email\n}\n"
   }
 };
 })();
 
-(node as any).hash = "75efe01a03cf471fc918e89426a4c1ec";
+(node as any).hash = "2379fae1aa0a8cfaed778debbb0f94ee";
 
 export default node;
