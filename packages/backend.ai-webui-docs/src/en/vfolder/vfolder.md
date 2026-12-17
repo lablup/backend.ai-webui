@@ -143,8 +143,16 @@ The text file editor opens in a modal with a code editor interface. The editor a
 The editor supports both light and dark themes matching your UI preferences. You can edit the file content, then click **Save** to upload the modified file, or **Cancel** to discard changes.
 
 :::note
-Saving from the editor uploads the modified file, so the **Edit File** action requires **both** the `write_content` permission on this storage folder (granted via folder sharing permission or your role on the folder) **and** the `upload-file` permission on the storage host that hosts it. If either grant is missing, the action is unavailable. If the file fails to load, an error message will be displayed.
+Saving from the editor uploads the modified file, so the **Edit File** action requires **both** the `write_content` permission on this storage folder (granted via folder sharing permission or your role on the folder) **and** the `upload-file` permission on the storage host that hosts it. If either grant is missing, the action is unavailable. If the file fails to load, the editor shows a **Failed to load file** error in place of the content, and **Save** is unavailable.
 :::
+
+#### Validation warnings while editing
+
+When you edit a model definition file (`model-definition.yaml` or `model-definition.yml`) or a service definition file (`service-definition.toml`), the editor checks the content against the file's schema each time you stop typing, not only when you save. If problems are found, a **There are validation issues** warning appears above the editor and lists each issue on its own row, with its line number when known (e.g., `Line 3: ...`). The warning disappears as soon as you type again and comes back once you pause, so it always reflects the current content. A long list scrolls inside the warning.
+
+The warning does not block saving: when you click **Save** with issues remaining, the confirmation dialog lists the same issues before the file is saved. Other files are not validated.
+
+<!-- TODO: Capture screenshot of the text file editor showing the validation warning above the editor (#11878) -->
 
 ### Audit log tab
 
