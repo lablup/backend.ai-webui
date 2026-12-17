@@ -3,7 +3,7 @@
 ## Summary
 
 - Every code editor in `react/` and in `packages/backend.ai-graphql-devtools` renders the Astryx `CodeEditor` (`@lablup/ui-common/lab`). `monaco-editor` and `@monaco-editor/react` are no longer dependencies of the workspace.
-- Validation runs in code when the user submits, not as error marks inside the editor.
+- Validation runs in code, as a Form rule: when typing pauses and when the user submits. The issues show in an alert above the editor, not as error marks inside it.
 - ADR 0030 sections 1 and 6 change: the devtools package depends on `@lablup/ui-common` and no longer loads a Monaco runtime.
 
 ## Context
@@ -20,7 +20,7 @@ flowchart LR
     wrapper -->|"value, tokenizer, isReadOnly"| editor["CodeEditor from @lablup/ui-common/lab"]
     wrapper -->|"language name"| languages["helper/codeLanguage.ts"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
-    callSites -->|"text on submit"| validator["helper/schemaValidator.ts"]
+    callSites -->|"text when typing pauses and on submit"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue list"| callSites
 ```
 
@@ -33,6 +33,7 @@ flowchart LR
 - **Undo history**: `BAICodeEditor` keeps its own undo and redo history and handles Cmd/Ctrl+Z itself. `CodeEditor` writes Tab, Enter, and bracket auto-close to the DOM directly, and the browser's undo stack does not record those writes. A step stores the text it removed and the text it inserted, not a copy of the document. A `value` the component did not produce starts a new history.
 - **Final newline**: a browser gives a newline that ends the text no line of its own. An editable `BAICodeEditor` therefore shows one more newline than `value` has. That newline is for display only: `onChange` and the undo history never carry it.
 - **Key handling**: `BAICodeEditor` handles four keys before `CodeEditor` does. Enter breaks the line and repeats its indentation, a typed closing bracket or quote moves the caret over the one already there, a key pressed during IME composition is left to the browser, and the first Escape stays in the editor so that Escape then Tab leaves it without closing the modal around it.
+- **Form control**: inside a `Form.Item`, `BAICodeEditor` is the item's control and takes `value` and `onChange` from the item. It does not show the item's status: the issues are in the alert of section 3.
 - **Style overrides**: `BAICodeEditor.css` holds the three overrides props cannot express: the text box fills a fixed height, `lineWrapping` wraps long lines, and the line number `CodeEditor` gives the display-only newline is hidden. The rules are unlayered because compiled StyleX is unlayered.
 
 ### 2. A language is a name, resolved in `helper/codeLanguage.ts`
@@ -41,17 +42,20 @@ flowchart LR
 - **Language values**: `codeTokenizerFor` returns a tokenizer for TOML, GraphQL, Dockerfile, Java, Lua, Ruby, and PowerShell, which Astryx ships as values under `@lablup/ui-common/CodeBlock/languages`.
 - **File names**: `detectCodeLanguage` maps a file name to a language name and a MIME type. `VFolderTextFileEditorModal` uses it.
 
-### 3. Validation runs on submit
+### 3. Validation is a Form rule: it runs when typing pauses and on submit
 
-- **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it against a JSON Schema with `ajv`. Each `SchemaIssue` carries the line of the first key of its path.
-- **Schema load failure**: a schema that cannot be fetched does not block the submit. The caller logs a warning and goes on.
-- **Presentation**: a modal in `react/src` shows the issues with `ValidationIssueAlert` (`react/src/components/ValidationIssueAlert.tsx`), placed directly above the editor and cleared when the text changes. A dialog that lists issues uses `ValidationIssueList` from the same file. Each issue is one row, with its line number when known. A list longer than about seven rows scrolls in place, so it does not push the editor or the dialog's question out of view. The issues are not repeated in a toast.
-- **A check the text changed under**: a check that waits (a schema fetch) reads the text when it starts. When the text has changed by the time it ends, its result is discarded: no issues are shown and the submit does not go on.
-- **Block or confirm**: each modal decides. A modal that blocks shows the alert and stays open; a modal that lets the user go on asks with `modal.confirm`.
-- **Folder files**: `VFolderTextFileEditorModal` validates `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml` when the user saves. When the file has issues, `modal.confirm` lists them and the file is saved only after the user confirms.
-- **Theme JSON**: `ThemeJsonConfigModal` validates against `/resources/theme.schema.json` on OK and on export. An issue blocks both.
-- **System Settings JSON**: `SettingsJsonModal` checks the text with `parseSettingsJson` on Apply. An issue blocks it.
-- **GraphQL devtools**: `Panel.tsx` validates a query against the checkout's schema when the user runs it. It holds the query back once and sends it on the second run, because the manager's schema can differ from the checkout's.
+- **Validator**: `validateTextAgainstSchema` in `react/src/helper/schemaValidator.ts` parses JSON, YAML, or TOML text with `JSON.parse`, `yaml`, or `smol-toml` and checks it against a JSON Schema with `ajv`. Each `SchemaIssue` carries the line of the first key of its path. A schema is compiled once, and `fetchJsonSchema` fetches a URL once; a fetch that failed is not kept, so the next check tries again.
+- **Form rule**: in a modal of `react/src`, an editor whose text is validated is the control of a `Form.Item`, and the check is a `validator` rule of that item. The Form engine is used as it is, with its default `onChange` trigger: it starts a validation on every change, clears the item's issues when one starts, and shows the result of the latest one only.
+- **Typing pause**: `useTypingPauseValidation` (`react/src/hooks/useTypingPauseValidation.ts`) makes the rule wait 400 ms and end without checking when the value changed during the wait. So the issues go away on the next key and come back once typing stops. The Form engine is not changed for this: the wait is inside the rule.
+- **Submit**: a submit calls the hook's `validateNow`, which is `validateFields()` whose rules do not wait. A submit whose text changes while it is checked does not go on.
+- **Text set in code**: a modal that replaces the text (an imported file, a converted document) calls `setFieldsValue`, which clears the item's issues and drops the result of a run that is still waiting.
+- **Schema load failure**: a schema that cannot be fetched shows no issue and does not block the submit. The rule logs a warning and passes.
+- **Presentation**: the Form only validates; it does not lay the issues out. The editor's `Form.Item` is `noStyle`, so it adds no help text under the editor and no status border. A blocking rule rejects with `ValidationIssueAlert` (`react/src/components/ValidationIssueAlert.tsx`), and a `noStyle` item with `shouldUpdate` renders the item's error directly above the editor, so the alert comes and goes with the issues. A `warningOnly` rule rejects with `ValidationIssueList` from the same file, which the modal shows in a warning alert in the same place. Each issue is one row, with its line number when known. A list longer than about seven rows scrolls in place. JSON that does not parse shows "This is not valid JSON" as the alert's title and the parser's message as its row. The issues are not repeated in a toast.
+- **Block or confirm**: each modal decides. A rule that blocks is an ordinary rule: `validateNow` rejects and the modal stays open. A rule that lets the user go on is `warningOnly`, and the modal asks with `modal.confirm`, which lists the same issues.
+- **Folder files**: `VFolderTextFileEditorModal` gives the editor a `warningOnly` rule for `model-definition.yaml`, `model-definition.yml`, and `service-definition.toml`, and no rule for other files. When the file has issues on save, `modal.confirm` lists them and the file is saved only after the user confirms.
+- **Theme JSON**: `ThemeJsonConfigModal` checks that the text parses and matches `/resources/theme.schema.json`. An issue blocks OK and export. A v1 document passes the rule, because OK converts it.
+- **System Settings JSON**: `SettingsJsonModal` checks the text with `parseSettingsJson`. An issue blocks Apply.
+- **GraphQL devtools**: `Panel.tsx` has no form. It validates a query against the checkout's schema when the user runs it. It holds the query back once and sends it on the second run, because the manager's schema can differ from the checkout's.
 
 ### 4. The devtools package uses the same editor
 
@@ -75,6 +79,7 @@ flowchart LR
 - **Lost editing features**: schema-based completion, in-editor error marks, find and replace, multiple cursors, and the announcement formatting toolbar are gone. Announcement authors write markdown by hand.
 - **Highlighting limit**: with `@astryxdesign/lab` 0.7.17, `CodeEditor` ignores the `tokenizer` prop for text of 2,000 characters or more, so text of that length in a language of `codeTokenizerFor` is not coloured, in `react/` and in the devtools panel.
 - **Large text**: `CodeEditor` renders the whole text. In a 1.16 MB JSON document one keystroke took 150 to 220 ms in Chromium (Playwright, measured for #11858).
+- **Validation while typing**: a check runs on the main thread once per pause in typing, not per key. In a 100 KB YAML file of 5,000 lines, a key took as long with a rule as without one (median 30 ms and 34 ms), and the issues showed 580 ms after the last key (Chromium, Playwright, measured for #11873).
 - **Devtools undo**: the devtools panel uses `CodeEditor` without the history of `BAICodeEditor`, so undo after Tab, Enter, or an auto-closed bracket restores the text only in part.
 - **Validation under a strict policy**: `ajv` builds its validator with `new Function`, so under a `script-src` without `'unsafe-eval'` the validator of section 3 cannot be created and the text is saved or applied unchecked (#11864).
 - **Content security policy**: nothing in the app is known to need `blob:` in `worker-src` any more. The policy in `react/vite.config.ts` and `CSP.md` still carries it; removing it is a separate change that runs the smoke checks of `CSP.md`.
@@ -82,4 +87,5 @@ flowchart LR
 ## Sources
 
 - #11858, decided on 2026-12-11. #11858 replaces #11846, the Monaco upgrade tracking issue.
+- #11873 (2026-12-14) changed section 3: validation moved from the submit handlers into Form rules that also run when typing pauses.
 - Related: [0009 — ui-common as the single entry point to Astryx](0009-ui-common-as-the-single-entry-point-to-astryx.md), [0030 — Dev-only tools as Vite plugin packages](0030-dev-only-tools-as-vite-plugin-packages.md).

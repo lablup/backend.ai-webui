@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ValidateFunction } from 'ajv';
 
 export type SchemaTextFormat = 'json' | 'yaml' | 'toml';
 
@@ -25,16 +26,13 @@ const KEY_LINE_PATTERN: Record<SchemaTextFormat, (key: string) => RegExp> = {
   toml: (key) => new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`),
 };
 
-// Approximate: the line of the first key of the path, not of the failing value.
-const findLineForPath = (
-  text: string,
+const findLineOfKey = (
+  lines: string[],
   format: SchemaTextFormat,
-  instancePath: string,
+  key: string,
 ): number | undefined => {
-  const topKey = instancePath.split('/').filter(Boolean)[0];
-  if (topKey === undefined) return undefined;
-  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(topKey));
-  const index = text.split('\n').findIndex((line) => pattern.test(line));
+  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(key));
+  const index = lines.findIndex((line) => pattern.test(line));
   return index === -1 ? undefined : index + 1;
 };
 
@@ -62,14 +60,22 @@ const toSyntaxIssue = (error: unknown): SchemaIssue => {
   return { kind: 'syntax', message };
 };
 
-const compileSchema = async (schema: object) => {
+// Compiling costs more than a check, and a text is checked as it is typed.
+const compiledSchemas = new WeakMap<object, Promise<ValidateFunction>>();
+
+const compileSchema = (schema: object): Promise<ValidateFunction> => {
+  const cached = compiledSchemas.get(schema);
+  if (cached) return cached;
   const isDraft2020 = String(
     (schema as { $schema?: unknown }).$schema ?? '',
   ).includes('2020-12');
-  const { default: Ajv } = isDraft2020
-    ? await import('ajv/dist/2020')
-    : await import('ajv');
-  return new Ajv({ allErrors: true, strict: false }).compile(schema);
+  const compiled = (isDraft2020 ? import('ajv/dist/2020') : import('ajv')).then(
+    ({ default: Ajv }) =>
+      new Ajv({ allErrors: true, strict: false }).compile(schema),
+  );
+  compiledSchemas.set(schema, compiled);
+  compiled.catch(() => compiledSchemas.delete(schema));
+  return compiled;
 };
 
 /**
@@ -89,15 +95,23 @@ export const validateTextAgainstSchema = async (
   }
   const validate = await compileSchema(schema);
   if (validate(parsed)) return [];
-  return (validate.errors ?? []).map((error) => ({
-    kind: 'schema',
-    message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
-    line: findLineForPath(text, format, error.instancePath),
-  }));
+  const lines = text.split('\n');
+  // Approximate: the line of the first key of the path, not of the failing value.
+  const lineOfKey = new Map<string, number | undefined>();
+  return (validate.errors ?? []).map((error) => {
+    const topKey = error.instancePath.split('/').filter(Boolean)[0];
+    if (topKey !== undefined && !lineOfKey.has(topKey)) {
+      lineOfKey.set(topKey, findLineOfKey(lines, format, topKey));
+    }
+    return {
+      kind: 'schema',
+      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
+      line: topKey === undefined ? undefined : lineOfKey.get(topKey),
+    };
+  });
 };
 
-/** Fetch a JSON schema served under `/resources`. */
-export const fetchJsonSchema = async (url: string): Promise<object> => {
+const loadJsonSchema = async (url: string): Promise<object> => {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
@@ -105,4 +119,19 @@ export const fetchJsonSchema = async (url: string): Promise<object> => {
     );
   }
   return response.json();
+};
+
+const fetchedSchemas = new Map<string, Promise<object>>();
+
+/**
+ * Fetch a JSON schema served under `/resources`, once per URL. A fetch that
+ * failed is not kept: the next call tries again.
+ */
+export const fetchJsonSchema = (url: string): Promise<object> => {
+  const cached = fetchedSchemas.get(url);
+  if (cached) return cached;
+  const fetched = loadJsonSchema(url);
+  fetchedSchemas.set(url, fetched);
+  fetched.catch(() => fetchedSchemas.delete(url));
+  return fetched;
 };
