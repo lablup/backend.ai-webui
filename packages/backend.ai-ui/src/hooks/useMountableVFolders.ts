@@ -1,6 +1,6 @@
 import { useFetchKey } from '.';
 import type {
-  VFolderFilter,
+  ScopedVFolderFilter as VFolderFilter,
   VFolderScope,
 } from '../__generated__/BAIScopedVFolderSelectQuery.graphql';
 import type { useMountableVFoldersAutoMountedQuery } from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
@@ -20,7 +20,7 @@ export interface AutoMountedFolder {
 export interface VFolderMountScope {
   /** The scopes a session mounts from, usually {@link mountableVFolderScope}. */
   scope: VFolderScope;
-  /** Hosts granting `mount-in-session`. */
+  /** `entityId`s (UUIDs) of the storage volumes granting `mount-in-session`. */
   mountableHosts: ReadonlyArray<string>;
 }
 
@@ -29,51 +29,41 @@ export const mountableVFolderScope = (
   userId: string,
   currentProjectId?: string,
 ): VFolderScope => ({
-  user: [{ value: userId }],
-  ...(currentProjectId ? { project: [{ value: currentProjectId }] } : {}),
+  userIds: [userId],
+  ...(currentProjectId ? { projectIds: [currentProjectId] } : {}),
 });
 
 /**
- * The server-side half of the mount gate: a host granting `mount-in-session`.
- * Hosts are sorted so every caller sends the same variables and shares one Relay cache entry.
+ * The server-side half of the mount gate: a ready folder on a storage volume
+ * granting `mount-in-session`. The volumes are sorted so every caller sends
+ * the same variables and shares one Relay cache entry.
  */
 export const mountableVFolderFilter = (
   mountableHosts: ReadonlyArray<string>,
 ): VFolderFilter => ({
-  host: { in: _.sortBy(mountableHosts) },
-  status: { notIn: ['DELETE_COMPLETE'] },
+  storageVolumeId: { in: _.sortBy(mountableHosts) },
+  state: { equals: 'READY' },
 });
 
 /** Leaves out folders being deleted or already deleted. */
 export const notDeletedVFolderFilter: VFolderFilter = {
-  status: {
-    notIn: [
-      'DELETE_PENDING',
-      'DELETE_ONGOING',
-      'DELETE_ERROR',
-      'DELETE_COMPLETE',
-    ],
-  },
+  state: { notIn: ['DELETED', 'PURGING'] },
 };
 
 /** Leaves out folders auto-mounted on the scope's projects or users, which a session mounts on its own. */
 export const notAutoMountedVFolderFilter = (
   scope: VFolderScope,
 ): VFolderFilter => ({
-  autoMounts: {
-    none: {
-      OR: _.compact([
-        !_.isEmpty(scope.project) && {
-          scopeType: { equals: 'PROJECT' as const },
-          scopeId: { in: _.map(scope.project, 'value') },
-        },
-        !_.isEmpty(scope.user) && {
-          scopeType: { equals: 'USER' as const },
-          scopeId: { in: _.map(scope.user, 'value') },
-        },
-      ]),
+  AND: _.compact([
+    !_.isEmpty(scope.projectIds) && {
+      autoMounts: {
+        none: { projectId: { in: [...(scope.projectIds ?? [])] } },
+      },
     },
-  },
+    !_.isEmpty(scope.userIds) && {
+      autoMounts: { none: { userId: { in: [...(scope.userIds ?? [])] } } },
+    },
+  ]),
 });
 
 export type AutoMountedVFoldersLoadError = 'forbidden' | 'failed';
@@ -92,30 +82,27 @@ export const useSuspendedAutoMountedVFolders = ({
 }: VFolderMountScope) => {
   'use memo';
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const { scopedVfolderAutoMounts } =
+  const { scopedVFolderAutoMounts } =
     useLazyLoadQuery<useMountableVFoldersAutoMountedQuery>(
       graphql`
         query useMountableVFoldersAutoMountedQuery(
           $autoMountScope: VFolderAutoMountScope!
           $limit: Int!
         ) {
-          scopedVfolderAutoMounts(
+          scopedVFolderAutoMounts(
             scope: $autoMountScope
             limit: $limit
-            orderBy: [{ field: MOUNT_DESTINATION, direction: ASC }]
+            orderBy: [{ mountDestination: ASC }]
           ) @catch(to: RESULT) {
-            edges {
-              node {
-                vfolderId
-                mountDestination
-                vfolder {
-                  host
-                  status
-                  mountPermission
-                  metadata {
-                    name
-                  }
-                }
+            items {
+              id
+              vfolderId
+              mountDestination
+              vfolder {
+                storageVolumeId
+                state
+                mountPermission
+                name
               }
             }
           }
@@ -123,33 +110,35 @@ export const useSuspendedAutoMountedVFolders = ({
       `,
       {
         // The auto-mount scope has no domain; a session mounts the user's and the project's.
-        autoMountScope: { project: scope.project, user: scope.user },
+        autoMountScope: {
+          projectIds: scope.projectIds,
+          userIds: scope.userIds,
+        },
         limit: AUTO_MOUNTED_FOLDER_LIMIT,
       },
       { fetchKey, fetchPolicy: 'store-and-network' },
     );
 
   const loadError: AutoMountedVFoldersLoadError | undefined =
-    scopedVfolderAutoMounts.ok
+    scopedVFolderAutoMounts.ok
       ? undefined
-      : _.some(
-            scopedVfolderAutoMounts.errors,
-            (error) =>
-              _.get(error, 'extensions.code') === 'permission_access_forbidden',
+      : _.some(scopedVFolderAutoMounts.errors, (error) =>
+            _.endsWith(_.get(error, 'extensions.code'), '_forbidden'),
           )
         ? 'forbidden'
         : 'failed';
   const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
     _.map(
-      scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
-      ({ node }) =>
-        node.vfolder?.status === 'READY' &&
+      scopedVFolderAutoMounts.ok ? scopedVFolderAutoMounts.value?.items : [],
+      (node) =>
+        node.vfolder?.state === 'READY' &&
         !!node.vfolder.mountPermission &&
         node.vfolder.mountPermission !== 'NONE' &&
-        _.includes(mountableHosts, node.vfolder.host)
+        !!node.vfolder.storageVolumeId &&
+        _.includes(mountableHosts, node.vfolder.storageVolumeId)
           ? {
               vfolderId: node.vfolderId,
-              name: node.vfolder.metadata.name,
+              name: node.vfolder.name,
               mountDestination: node.mountDestination,
             }
           : null,

@@ -2,66 +2,51 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIAdminResourceGroupSelect — ticket-27 Astryx sibling of
- `BAIAdminResourceGroupSelect`.
-
- CLASS C (CONVERSION-BRIEF §2.C): the only wrapper in this repo built on
- `usePaginationFragment` (cursor pagination via a `queryRef` fragment key)
- rather than `useLazyPaginatedQuery` (offset pagination). Per the brief,
- `endReached` maps to `loadNext(pageSize)` and `isLoadingNext` to the hook's
- own flag; nothing else about the recipe changes. The `queryRef` prop is
- unchanged — parents still supply the fragment data the same way.
-
- FRONTIER RULE: the antd `BAIAdminResourceGroupSelect` is NOT touched; it
- keeps serving every unmigrated call site until callers move to this sibling.
-
- PILOT-DECISIONs:
-  - resourceGroups use `name` as BOTH their primary key and display label
-    (see the original's own comment: "since scaling group uses name as
-    primary key, use name as value"). Because label and value are always
-    identical for this domain object, there is no separate "selected value
-    -> label" resolution query to keep (unlike the Relay-offset wrappers,
-    where the display name is a different field than the key and can go
-    missing from `options` after paging). `label: key, value: key` is not a
-    fallback here, it is definitionally correct.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load
-    placeholder is dropped — shared "No results" text instead.
+ BAIAdminResourceGroupSelect: resource group picker over `adminResourceGroups`
+ (superadmin, monitor), built on `BAIComplexSelect`. The value is the resource
+ group `entityId` (UUID); the label is its name.
 */
-import { BAIAdminResourceGroupSelectPaginationQuery } from '../../__generated__/BAIAdminResourceGroupSelectPaginationQuery.graphql';
-import { BAIAdminResourceGroupSelect_resourceGroupsFragment$key } from '../../__generated__/BAIAdminResourceGroupSelect_resourceGroupsFragment.graphql';
+import {
+  AdminResourceGroupFilter,
+  BAIAdminResourceGroupSelectPaginatedQuery,
+} from '../../__generated__/BAIAdminResourceGroupSelectPaginatedQuery.graphql';
+import { BAIAdminResourceGroupSelectValueQuery } from '../../__generated__/BAIAdminResourceGroupSelectValueQuery.graphql';
+import { combineFilters } from '../../helper';
+import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
-  type BAILabeledValue,
 } from '../BAIComplexSelect';
 import * as _ from 'lodash-es';
-import { useState } from 'react';
-import { usePaginationFragment } from 'react-relay';
-import { graphql } from 'relay-runtime';
+import { useDeferredValue, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+export type BAIAdminResourceGroupSelectFilter = AdminResourceGroupFilter;
+
+type AdminResourceGroupNode = NonNullable<
+  BAIAdminResourceGroupSelectPaginatedQuery['response']['adminResourceGroups']
+>['items'][number];
 
 export interface BAIAdminResourceGroupSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /**
-   * P3C-6: this is the ASTRYX fragment key. Ticket 27 typed it as the legacy
-   * `BAIAdminResourceGroupSelect_resourceGroupsFragment$key` while the
-   * `graphql` tag below declares `BAIAdminResourceGroupSelect_...` — the
-   * two happen to be structurally identical, so tsc accepted a consumer that
-   * spread the LEGACY fragment into this component, which would then find no
-   * data at runtime. Fixed here as part of the flip.
-   */
-  queryRef: BAIAdminResourceGroupSelect_resourceGroupsFragment$key;
-  /** Plain key(s), as the antd `BAIAdminResourceGroupSelect` exposes. */
+  /** Resource group `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
+  filter?: BAIAdminResourceGroupSelectFilter;
+  open?: boolean;
+  defaultOpen?: boolean;
 }
+
+const PAGE_SIZE = 10;
 
 const BAIAdminResourceGroupSelect: React.FC<
   BAIAdminResourceGroupSelectProps
-> = ({ queryRef, multiple = false, isLoading, ...selectProps }) => {
+> = ({ filter, multiple = false, isLoading, ...selectProps }) => {
   'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
@@ -70,84 +55,136 @@ const BAIAdminResourceGroupSelect: React.FC<
     valuePropName: 'value',
     trigger: 'onChange',
   });
+  const [controllableOpen, setControllableOpen] = useControllableValue<boolean>(
+    selectProps as Record<string, unknown>,
+    {
+      valuePropName: 'open',
+      trigger: 'onOpenChange',
+      defaultValuePropName: 'defaultOpen',
+    },
+  );
+  const deferredOpen = useDeferredValue(controllableOpen);
   const [searchStr, setSearchStr] = useState<string>('');
+  const debouncedDeferredValue = useDebouncedDeferredValue(searchStr);
 
-  const { data, loadNext, isLoadingNext, refetch, hasNext } =
-    usePaginationFragment<
-      BAIAdminResourceGroupSelectPaginationQuery,
-      BAIAdminResourceGroupSelect_resourceGroupsFragment$key
+  // Deferred so a fresh selection does not immediately re-run the value query.
+  const deferredControllableValue = useDeferredValue(controllableValue);
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+
+  // The trigger reads its text from the VALUE, and a resource group chosen on
+  // page 1 is not in `options` once `loadNext` paged past it.
+  const selected = useLazyLoadQuery<BAIAdminResourceGroupSelectValueQuery>(
+    graphql`
+      query BAIAdminResourceGroupSelectValueQuery(
+        $selectedFilter: AdminResourceGroupFilter
+        $limit: Int!
+        $skipSelected: Boolean!
+      ) {
+        adminResourceGroups(filter: $selectedFilter, limit: $limit)
+          @skip(if: $skipSelected) {
+          items {
+            id
+            entityId
+            name
+          }
+        }
+      }
+    `,
+    {
+      selectedFilter: { entityId: { in: selectedKeys } },
+      limit: Math.max(selectedKeys.length, 1),
+      skipSelected: selectedKeys.length === 0,
+    },
+    {
+      fetchPolicy: selectedKeys.length > 0 ? 'store-or-network' : 'store-only',
+    },
+  );
+
+  const { paginationData, result, loadNext, isLoadingNext } =
+    useLazyOffsetPageQuery<
+      BAIAdminResourceGroupSelectPaginatedQuery,
+      AdminResourceGroupNode
     >(
       graphql`
-        fragment BAIAdminResourceGroupSelect_resourceGroupsFragment on Query
-        @argumentDefinitions(
-          first: { type: "Int", defaultValue: 10 }
-          after: { type: "String" }
-          filter: { type: "ResourceGroupFilter" }
-        )
-        @refetchable(queryName: "BAIAdminResourceGroupSelectPaginationQuery") {
-          adminResourceGroups(first: $first, after: $after, filter: $filter)
-            @connection(
-              key: "BAIAdminResourceGroupSelect_adminResourceGroups"
-            ) {
-            count
-            edges {
-              node {
-                id
-                name
-              }
+        query BAIAdminResourceGroupSelectPaginatedQuery(
+          $offset: Int!
+          $limit: Int!
+          $filter: AdminResourceGroupFilter
+          $orderBy: [ResourceGroupOrderBy!]
+        ) {
+          adminResourceGroups(
+            offset: $offset
+            limit: $limit
+            filter: $filter
+            orderBy: $orderBy
+          ) {
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
-      queryRef,
+      { limit: PAGE_SIZE },
+      {
+        filter: combineFilters<BAIAdminResourceGroupSelectFilter>([
+          filter,
+          debouncedDeferredValue
+            ? { name: { iContains: debouncedDeferredValue } }
+            : null,
+        ]),
+        orderBy: [{ name: 'ASC' }],
+      },
+      {
+        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
+      },
+      { getPage: (r) => r.adminResourceGroups },
     );
 
-  const selectedKeys = _.compact(_.castArray(controllableValue ?? []));
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: item.name,
+  }));
 
-  const options = _.compact(
-    _.map(data.adminResourceGroups?.edges, (item) =>
-      item?.node?.name
-        ? { value: item.node.name, label: item.node.name }
-        : null,
+  const nameByKey = new Map(
+    _.map(
+      selected.adminResourceGroups?.items,
+      (item) => [item.entityId, item.name] as const,
     ),
   );
-
-  // label === value for this domain object (see header PILOT-DECISION), so
-  // labelInValue pairs can be constructed directly from the selected keys
-  // with no separate resolution query.
-  const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
-      label: key,
-      value: key,
-    }));
-    if (multiple) return labeled;
-    return labeled[0] ?? null;
-  })();
+  const labeled = _.map(selectedKeys, (key) => ({
+    label: nameByKey.get(key) ?? key,
+    value: key,
+  }));
+  const labeledValue: BAIComplexSelectValue = multiple
+    ? labeled
+    : (labeled[0] ?? null);
 
   return (
     <BAIComplexSelect
       placeholder={t('comp:BAIAdminResourceGroupSelect.PlaceHolder')}
       {...selectProps}
       multiple={multiple}
-      isLoading={isLoading}
+      isLoading={
+        isLoading ||
+        (!!controllableOpen && !deferredOpen) ||
+        controllableValue !== deferredControllableValue ||
+        searchStr !== debouncedDeferredValue
+      }
       isLoadingNext={isLoadingNext}
-      total={data.adminResourceGroups?.count ?? undefined}
+      total={result.adminResourceGroups?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
-        setControllableValue(multiple ? keys : keys[0], undefined);
+        const keys = _.map(_.compact(_.castArray(next ?? [])), 'value');
+        setControllableValue(multiple ? keys : keys[0]);
       }}
       searchValue={searchStr}
-      onSearch={(next) => {
-        setSearchStr(next);
-        refetch({
-          filter: next ? { name: { contains: next } } : null,
-        });
-      }}
-      endReached={() => {
-        hasNext && loadNext(10);
-      }}
+      onSearch={setSearchStr}
+      onOpenChange={setControllableOpen}
+      endReached={loadNext}
     />
   );
 };

@@ -3,44 +3,43 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
  BAIScopedResourceGroupSelect — resource group picker over
- `scopedResourceGroups` (ADR 0012), built on `BAIComplexSelect`. A resource
- group's name is its key and its label, so no value query is needed.
+ `scopedResourceGroups`, built on `BAIComplexSelect`. The value is the
+ resource group `entityId` (UUID); the label is its name.
 */
 import {
   BAIScopedResourceGroupSelectPaginatedQuery,
   ResourceGroupScope,
 } from '../../__generated__/BAIScopedResourceGroupSelectPaginatedQuery.graphql';
+import { BAIScopedResourceGroupSelectValueQuery } from '../../__generated__/BAIScopedResourceGroupSelectValueQuery.graphql';
 import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
 } from '../BAIComplexSelect';
 import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
-import { graphql } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type BAIScopedResourceGroupSelectFilter = NonNullable<
   BAIScopedResourceGroupSelectPaginatedQuery['variables']['filter']
 >;
 
 type ScopedResourceGroupNode = NonNullable<
-  NonNullable<
-    BAIScopedResourceGroupSelectPaginatedQuery['response']['scopedResourceGroups']
-  >['edges'][number]
->['node'];
+  BAIScopedResourceGroupSelectPaginatedQuery['response']['scopedResourceGroups']
+>['items'][number];
 
 export interface BAIScopedResourceGroupSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Resource group name(s). */
+  /** Resource group `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
-  /** The resource groups this scope reaches are listed (ADR 0012). */
+  /** The resource groups this scope reaches are listed: `useCurrentScope().domain`, `.project` or `.user`. */
   scope: ResourceGroupScope;
   filter?: BAIScopedResourceGroupSelectFilter;
   open?: boolean;
@@ -81,8 +80,47 @@ const BAIScopedResourceGroupSelect: React.FC<
   const [searchStr, setSearchStr] = useState<string>('');
   const debouncedDeferredValue = useDebouncedDeferredValue(searchStr);
 
+  // Deferred so a fresh selection does not immediately re-run the value query.
+  const deferredControllableValue = useDeferredValue(controllableValue);
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
+
+  // The trigger reads its text from the VALUE, and a resource group chosen on
+  // page 1 is not in `options` once `loadNext` paged past it.
+  const selected = useLazyLoadQuery<BAIScopedResourceGroupSelectValueQuery>(
+    graphql`
+      query BAIScopedResourceGroupSelectValueQuery(
+        $scope: ResourceGroupScope!
+        $selectedFilter: ScopedResourceGroupFilter
+        $limit: Int!
+        $skipSelected: Boolean!
+      ) {
+        scopedResourceGroups(
+          scope: $scope
+          filter: $selectedFilter
+          limit: $limit
+        ) @skip(if: $skipSelected) {
+          items {
+            id
+            entityId
+            name
+          }
+        }
+      }
+    `,
+    {
+      scope,
+      selectedFilter: { entityId: { in: selectedKeys } },
+      limit: Math.max(selectedKeys.length, 1),
+      skipSelected: selectedKeys.length === 0,
+    },
+    {
+      fetchPolicy: selectedKeys.length > 0 ? 'store-or-network' : 'store-only',
+      fetchKey,
+    },
+  );
+
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIScopedResourceGroupSelectPaginatedQuery,
       ScopedResourceGroupNode
     >(
@@ -91,7 +129,7 @@ const BAIScopedResourceGroupSelect: React.FC<
           $scope: ResourceGroupScope!
           $offset: Int!
           $limit: Int!
-          $filter: ResourceGroupFilter
+          $filter: ScopedResourceGroupFilter
           $orderBy: [ResourceGroupOrderBy!]
         ) {
           scopedResourceGroups(
@@ -101,12 +139,11 @@ const BAIScopedResourceGroupSelect: React.FC<
             filter: $filter
             orderBy: $orderBy
           ) {
-            count
-            edges {
-              node {
-                id
-                name
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -120,27 +157,30 @@ const BAIScopedResourceGroupSelect: React.FC<
             ? { name: { iContains: debouncedDeferredValue } }
             : null,
         ]),
-        orderBy: [{ field: 'NAME', direction: 'ASC' }],
+        orderBy: [{ name: 'ASC' }],
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey,
       },
-      {
-        getTotal: (r) => r.scopedResourceGroups?.count ?? undefined,
-        getItem: (r) => _.compact(_.map(r.scopedResourceGroups?.edges, 'node')),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.scopedResourceGroups },
     );
 
-  const options = _.compact(
-    _.map(paginationData, (item) =>
-      item?.name ? { value: item.name, label: item.name } : null,
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: item.name,
+  }));
+
+  const nameByKey = new Map(
+    _.map(
+      selected.scopedResourceGroups?.items,
+      (item) => [item.entityId, item.name] as const,
     ),
   );
-
-  const selectedKeys = _.compact(_.castArray(controllableValue ?? []));
-  const labeled = selectedKeys.map((key) => ({ label: key, value: key }));
+  const labeled = _.map(selectedKeys, (key) => ({
+    label: nameByKey.get(key) ?? key,
+    value: key,
+  }));
   const labeledValue: BAIComplexSelectValue = multiple
     ? labeled
     : (labeled[0] ?? null);
@@ -153,10 +193,11 @@ const BAIScopedResourceGroupSelect: React.FC<
       isLoading={
         isLoading ||
         (!!controllableOpen && !deferredOpen) ||
+        controllableValue !== deferredControllableValue ||
         searchStr !== debouncedDeferredValue
       }
       isLoadingNext={isLoadingNext}
-      total={result.scopedResourceGroups?.count ?? undefined}
+      total={result.scopedResourceGroups?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

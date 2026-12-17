@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "아티팩트 {{count}}개를 활성화하지 못했습니다",
     "SuccessfullyActivated": "아티팩트를 활성화했습니다."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "키페어 자원 정책을 선택해주세요"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "모델 서비스를 선택해주세요"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "토큰이 업데이트되었습니다."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "프로젝트 이미지",
+    "PublicImages": "공개 이미지",
     "SelectImage": "이미지 선택"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "이름",
     "StorageNodes": "저장소 노드",
     "TotalResourceSlots": "자원 정책"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "키페어를 선택해주세요"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "클라이언트 IP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "스토리지 호스트를 선택해주세요"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "스토리지 프록시를 선택해주세요"
   },
   "comp:BAITable": {
     "CollapseAll": "모두 닫기",

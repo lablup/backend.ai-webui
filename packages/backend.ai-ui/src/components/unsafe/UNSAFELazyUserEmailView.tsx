@@ -19,7 +19,7 @@ export interface UNSAFELazyUserEmailViewProps extends Omit<
   'children'
 > {
   uuid?: string;
-  /** The users this scope reaches are looked up, usually the current domain (ADR 0012). */
+  /** The users this scope reaches are looked up: `useCurrentScope().domain` or `.project`. */
   scope: UserScope;
   fetchKey?: string;
 }
@@ -34,21 +34,17 @@ const UNSAFELazyUserEmailView: React.FC<UNSAFELazyUserEmailViewProps> = ({
   fetchKey,
   ...textProps
 }) => {
-  const { scopedUsersV2 } = useLazyLoadQuery<UNSAFELazyUserEmailViewQuery>(
+  const { scopedUsers } = useLazyLoadQuery<UNSAFELazyUserEmailViewQuery>(
     graphql`
       query UNSAFELazyUserEmailViewQuery($scope: UserScope!, $uuid: UUID!) {
-        scopedUsersV2(
+        scopedUsers(
           scope: $scope
           filter: { entityId: { equals: $uuid } }
           limit: 1
         ) {
-          edges {
-            node {
-              id
-              basicInfo {
-                email
-              }
-            }
+          items {
+            id
+            email
           }
         }
       }
@@ -66,7 +62,7 @@ const UNSAFELazyUserEmailView: React.FC<UNSAFELazyUserEmailViewProps> = ({
       fetchKey,
     },
   );
-  const email = scopedUsersV2?.edges?.[0]?.node?.basicInfo?.email;
+  const email = scopedUsers?.items?.[0]?.email;
   return email && <BAIText {...textProps}>{email}</BAIText>;
 };
 

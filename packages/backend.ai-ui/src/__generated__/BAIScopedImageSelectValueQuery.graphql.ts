@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9c93072304bb4679f3e8095dd3ee7a77>>
+ * @generated SignedSource<<8c1f2c4a6a2869f45cce1c83b81ee5da>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,34 +9,30 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ImageSearchScope = {
-  containerRegistry?: ReadonlyArray<UUIDScope> | null | undefined;
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  public?: boolean;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
-};
 export type BAIScopedImageSelectValueQuery$variables = {
   ids?: ReadonlyArray<string> | null | undefined;
-  scope: ImageSearchScope;
+  limit: number;
+  namespaceIds: ReadonlyArray<string>;
+  skipScoped: boolean;
   skipSelected: boolean;
 };
 export type BAIScopedImageSelectValueQuery$data = {
-  readonly scopedImagesV2?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly identity: {
-          readonly architecture: string;
-          readonly canonicalName: string;
-        };
-      };
+  readonly publicImages?: {
+    readonly items: ReadonlyArray<{
+      readonly architecture: string;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
+  readonly scopedImages?: {
+    readonly items: ReadonlyArray<{
+      readonly architecture: string;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type BAIScopedImageSelectValueQuery = {
   response: BAIScopedImageSelectValueQuery$data;
@@ -44,24 +40,95 @@ export type BAIScopedImageSelectValueQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "ids"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "limit"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "namespaceIds"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipScoped"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipSelected"
+},
+v5 = {
+  "fields": [
+    {
+      "fields": [
+        {
+          "kind": "Variable",
+          "name": "in",
+          "variableName": "ids"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "entityId"
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "filter"
+},
+v6 = {
+  "kind": "Variable",
+  "name": "limit",
+  "variableName": "limit"
+},
+v7 = [
   {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "ids"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "scope"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "skipSelected"
+    "alias": null,
+    "args": null,
+    "concreteType": "Image",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "architecture",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
   }
 ],
-v1 = [
+v8 = [
   {
     "condition": "skipSelected",
     "kind": "Condition",
@@ -70,101 +137,45 @@ v1 = [
       {
         "alias": null,
         "args": [
+          (v5/*: any*/),
+          (v6/*: any*/)
+        ],
+        "concreteType": "ImagePage",
+        "kind": "LinkedField",
+        "name": "publicImages",
+        "plural": false,
+        "selections": (v7/*: any*/),
+        "storageKey": null
+      }
+    ]
+  },
+  {
+    "condition": "skipScoped",
+    "kind": "Condition",
+    "passingValue": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": [
+          (v5/*: any*/),
+          (v6/*: any*/),
           {
             "fields": [
               {
-                "fields": [
-                  {
-                    "kind": "Variable",
-                    "name": "in",
-                    "variableName": "ids"
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "id"
+                "kind": "Variable",
+                "name": "containerRegistryNamespaceIds",
+                "variableName": "namespaceIds"
               }
             ],
             "kind": "ObjectValue",
-            "name": "filter"
-          },
-          {
-            "kind": "Literal",
-            "name": "limit",
-            "value": 100
-          },
-          {
-            "kind": "Variable",
-            "name": "scope",
-            "variableName": "scope"
+            "name": "scope"
           }
         ],
-        "concreteType": "ImageV2Connection",
+        "concreteType": "ImagePage",
         "kind": "LinkedField",
-        "name": "scopedImagesV2",
+        "name": "scopedImages",
         "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ImageV2Edge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ImageV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ImageV2IdentityInfo",
-                    "kind": "LinkedField",
-                    "name": "identity",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "canonicalName",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "architecture",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
+        "selections": (v7/*: any*/),
         "storageKey": null
       }
     ]
@@ -172,32 +183,44 @@ v1 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIScopedImageSelectValueQuery",
-    "selections": (v1/*: any*/),
+    "selections": (v8/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v2/*: any*/),
+      (v1/*: any*/),
+      (v4/*: any*/),
+      (v3/*: any*/)
+    ],
     "kind": "Operation",
     "name": "BAIScopedImageSelectValueQuery",
-    "selections": (v1/*: any*/)
+    "selections": (v8/*: any*/)
   },
   "params": {
-    "cacheID": "e5d920d894b54dab01c081ce017530ae",
+    "cacheID": "0af500420f37859bdebd154385a22d63",
     "id": null,
     "metadata": {},
     "name": "BAIScopedImageSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIScopedImageSelectValueQuery(\n  $ids: [UUID!]\n  $scope: ImageSearchScope!\n  $skipSelected: Boolean!\n) {\n  scopedImagesV2(scope: $scope, filter: {id: {in: $ids}}, limit: 100) @skip(if: $skipSelected) {\n    edges {\n      node {\n        id\n        entityId\n        identity {\n          canonicalName\n          architecture\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedImageSelectValueQuery(\n  $ids: [UUID!]\n  $namespaceIds: [UUID!]!\n  $limit: Int!\n  $skipSelected: Boolean!\n  $skipScoped: Boolean!\n) {\n  publicImages(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      name\n      architecture\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skipScoped) {\n    items {\n      id\n      entityId\n      name\n      architecture\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b561b4e248e4232d7cbe02fa1199f2f5";
+(node as any).hash = "16073b173bfd530c8cb360c1c1ce5c11";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ecefbe87d92d9ad550ff790f27c9e14b>>
+ * @generated SignedSource<<2084233010294f86d074d43bd7472927>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type BAIDomainSelectV2Query$variables = {
-  isActive?: boolean | null | undefined;
   limit: number;
 };
 export type BAIDomainSelectV2Query$data = {
-  readonly adminDomainsV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly name: string;
-        };
-        readonly entityId: string;
-        readonly id: string;
-      };
+  readonly adminDomains: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIDomainSelectV2Query = {
   response: BAIDomainSelectV2Query$data;
@@ -36,11 +31,6 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "isActive"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
     "name": "limit"
   }
 ],
@@ -49,76 +39,61 @@ v1 = [
     "alias": null,
     "args": [
       {
-        "fields": [
-          {
-            "kind": "Variable",
-            "name": "isActive",
-            "variableName": "isActive"
+        "kind": "Literal",
+        "name": "filter",
+        "value": {
+          "state": {
+            "equals": "READY"
           }
-        ],
-        "kind": "ObjectValue",
-        "name": "filter"
+        }
       },
       {
         "kind": "Variable",
         "name": "limit",
         "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
       }
     ],
-    "concreteType": "DomainV2Connection",
+    "concreteType": "DomainPage",
     "kind": "LinkedField",
-    "name": "adminDomainsV2",
+    "name": "adminDomains",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "DomainV2Edge",
+        "concreteType": "Domain",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "DomainV2",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "DomainBasicInfo",
-                "kind": "LinkedField",
-                "name": "basicInfo",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
@@ -146,16 +121,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c68c381179513f26b6fb6663698e6e56",
+    "cacheID": "91d4fe6e5faacb11951c65f9e6020d18",
     "id": null,
     "metadata": {},
     "name": "BAIDomainSelectV2Query",
     "operationKind": "query",
-    "text": "query BAIDomainSelectV2Query(\n  $isActive: Boolean\n  $limit: Int!\n) {\n  adminDomainsV2(filter: {isActive: $isActive}, limit: $limit) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIDomainSelectV2Query(\n  $limit: Int!\n) {\n  adminDomains(filter: {state: {equals: READY}}, orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0f8db6689d173a976ef91e4487eca03c";
+(node as any).hash = "0da943e3f9cfe86c8aa01ef48522c3be";
 
 export default node;

@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Picks a deployment revision preset for a model deployment. It is self-fetching — no fragment reference or queryRef is passed in — but it issues its own Relay queries, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. The option list comes from one of two mutually exclusive paginated sources: the project-wide `deploymentRevisionPresets` connection by default, or the resource-compatible `modelCardAvailablePresets` subset once `modelCardId` is set; only the active one goes to the network, the other stays `store-only`. A third query resolves the labels of the selected ids so the trigger stays correct after the list has paged past them. Options are a flat RANK-ordered list — each row shows the preset name with its description as the secondary line — and the outer value contract is the raw preset UUID, with the labelInValue shape kept internal. Every prop not listed below is passed through to BAIComplexSelect, whose `label` prop is required.',
+      'Picks a deployment revision preset for a model deployment. It is self-fetching — no fragment reference or queryRef is passed in — but it issues its own Relay queries, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. The option list comes from one of two mutually exclusive paginated sources: the `publicDeploymentRevisionPresets` offset page (`orderBy: [{ rank: ASC }]`) by default, or the resource-compatible `modelCard(id).availablePresets` subset once `modelCardId` is set; only the active one goes to the network, the other stays `store-only`. A third query resolves the labels of the selected `entityId`s through `entityId: { in }` so the trigger stays correct after the list has paged past them. Options are a flat rank-ordered list — each row shows the preset name with its description as the secondary line — and the outer value contract is the preset `entityId`, with the labelInValue shape kept internal. Every prop not listed below is passed through to BAIComplexSelect, whose `label` prop is required.',
     bestPractices: [
       {
         guidance: true,
@@ -36,7 +36,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Pass a Relay global id to `modelCardId` or `runtimeVariantId`; both are converted with `convertToUUID` and expect a raw local id.',
+          'Pass a Relay global id to `modelCardId` or `runtimeVariantId`; both expect the `entityId` UUID and are used as-is.',
       },
       {
         guidance: false,
@@ -50,7 +50,7 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected preset id(s) as raw UUIDs. An array when `multiple` is set, a single string otherwise.',
+        'Selected preset `entityId`(s). An array when `multiple` is set, a single string otherwise.',
     },
     {
       name: 'onChange',
@@ -62,13 +62,13 @@ export const docs = {
       name: 'runtimeVariantId',
       type: 'string',
       description:
-        'Raw UUID of a runtime variant. When set, it is AND-ed with the search filter so only that variant’s presets are listed.',
+        'Runtime variant `entityId`. When set, it is sent as `runtimeVariantId: { equals }` together with the `name: { iContains }` search filter so only that variant’s presets are listed.',
     },
     {
       name: 'modelCardId',
       type: 'string',
       description:
-        'Raw model-card UUID. When set, the options come from `modelCardAvailablePresets` — the presets that card is resource-compatible with (manager 26.4.2 and later) — instead of the project-wide list.',
+        'Model card `entityId`. When set, the options come from `modelCard.availablePresets` — the presets that card is resource-compatible with — instead of `publicDeploymentRevisionPresets`.',
     },
     {
       name: 'multiple',

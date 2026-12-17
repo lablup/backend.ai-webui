@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2f6ea869e94d0b70a823aade40a5b9ca>>
+ * @generated SignedSource<<a1925a85c4e81051dddd83f029284545>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,14 +10,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentRevisionPresetFilter = {
-  AND?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
-  NOT?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
-  OR?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  imageId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  openToPublic?: boolean | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
   runtimeVariantId?: UUIDFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -47,21 +49,19 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
 };
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type BAIAvailablePresetSelectPaginatedQuery$variables = {
   filter?: DeploymentRevisionPresetFilter | null | undefined;
@@ -69,22 +69,20 @@ export type BAIAvailablePresetSelectPaginatedQuery$variables = {
   offset: number;
 };
 export type BAIAvailablePresetSelectPaginatedQuery$data = {
-  readonly deploymentRevisionPresets: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly description: string | null | undefined;
-        readonly entityId: string;
-        readonly id: string;
+  readonly publicDeploymentRevisionPresets: {
+    readonly items: ReadonlyArray<{
+      readonly description: string | null | undefined;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly rank: number;
+      readonly runtimeVariant: {
         readonly name: string;
-        readonly rank: number;
-        readonly runtimeVariant: {
-          readonly name: string;
-        } | null | undefined;
-        readonly runtimeVariantId: string;
-      };
+      } | null | undefined;
+      readonly runtimeVariantId: string;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type BAIAvailablePresetSelectPaginatedQuery = {
   response: BAIAvailablePresetSelectPaginatedQuery$data;
@@ -128,8 +126,7 @@ v3 = [
     "name": "orderBy",
     "value": [
       {
-        "direction": "ASC",
-        "field": "RANK"
+        "rank": "ASC"
       }
     ]
   }
@@ -138,7 +135,7 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v5 = {
@@ -197,46 +194,35 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "DeploymentRevisionPresetConnection",
+        "concreteType": "DeploymentRevisionPresetPage",
         "kind": "LinkedField",
-        "name": "deploymentRevisionPresets",
+        "name": "publicDeploymentRevisionPresets",
         "plural": false,
         "selections": [
           (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentRevisionPresetEdge",
+            "concreteType": "DeploymentRevisionPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DeploymentRevisionPreset",
+                "concreteType": "RuntimeVariant",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "runtimeVariant",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariant",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
-                    "selections": [
-                      (v7/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -263,47 +249,36 @@ return {
       {
         "alias": null,
         "args": (v3/*: any*/),
-        "concreteType": "DeploymentRevisionPresetConnection",
+        "concreteType": "DeploymentRevisionPresetPage",
         "kind": "LinkedField",
-        "name": "deploymentRevisionPresets",
+        "name": "publicDeploymentRevisionPresets",
         "plural": false,
         "selections": [
           (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentRevisionPresetEdge",
+            "concreteType": "DeploymentRevisionPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DeploymentRevisionPreset",
+                "concreteType": "RuntimeVariant",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "runtimeVariant",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/),
-                  (v6/*: any*/),
                   (v7/*: any*/),
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "RuntimeVariant",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
-                    "selections": [
-                      (v7/*: any*/),
-                      (v5/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v5/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -316,16 +291,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "0e3f2dd8caf86d1a07e4078c350f91f8",
+    "cacheID": "224082e4d8a00c20943ab2be40d4a954",
     "id": null,
     "metadata": {},
     "name": "BAIAvailablePresetSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIAvailablePresetSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentRevisionPresetFilter\n) {\n  deploymentRevisionPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        description\n        rank\n        runtimeVariantId\n        runtimeVariant {\n          name\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAvailablePresetSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentRevisionPresetFilter\n) {\n  publicDeploymentRevisionPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: [{rank: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      description\n      rank\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "19be911d52b927e652d5ebdfeaa4cf64";
+(node as any).hash = "36e66d921dc7eadd79749bfc94486442";
 
 export default node;

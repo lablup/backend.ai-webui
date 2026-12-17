@@ -14,12 +14,11 @@ export const docs = {
     'combobox',
     'paginated select',
     'relay',
-    'adminUsersV2',
-    'v2',
+    'adminUsers',
   ],
   usage: {
     description:
-      'The superadmin-only user picker over the adminUsersV2 connection, and the V2 sibling of BAIUserSelect. It runs two Relay queries of its own: BAIAdminUserV2SelectPaginatedQuery pages adminUsersV2 ten rows at a time with limit/offset, ordered by EMAIL ascending, and compiles the debounced search text into an email iContains predicate; BAIAdminUserV2SelectValueQuery re-resolves the selected id(s) into emails through a uuid in filter. That second query is load-bearing rather than cosmetic — the trigger reads its text from the value, and a user chosen on page one is no longer in options once loadNext has paged past it — but it only runs under valuePropName="id", because with emails the key already is the label and StringFilter has no in. The option list is fetched when the popup opens, and the trigger shows a loading state while that fetch is in flight, so nothing suspends on mount for it; only the value query can suspend on mount, and only when valuePropName="id" starts with a value already set. The filter prop is a UserV2Filter object, not the query-filter minilang string BAIUserSelect takes, and it is combined with the search and status predicates through the schema AND combinator. The outer value stays a plain key — the email by default, or the local user UUID when valuePropName is "id" — and label-in-value stays inside the wrapper, except that onChange also hands back the matching label pair. The rest of BAIComplexSelectProps passes through, including the required label, isLabelHidden, width, isDisabled and status; options, value, onChange, searchValue, onSearch and total are owned here.',
+      'The user picker over `adminUsers` (superadmin, monitor). It runs two Relay queries of its own: BAIAdminUserV2SelectPaginatedQuery pages `adminUsers` ten rows at a time with limit/offset, `orderBy: [{ email: ASC }]`, and compiles the debounced search text into an `email: { iContains }` predicate; BAIAdminUserV2SelectValueQuery re-resolves the selected id(s) into emails through an `entityId: { in }` filter. That second query is load-bearing rather than cosmetic — the trigger reads its text from the value, and a user chosen on page one is no longer in options once loadNext has paged past it — but it only runs under valuePropName="id", because with emails the key already is the label. The option list is fetched when the popup opens, and the trigger shows a loading state while that fetch is in flight, so nothing suspends on mount for it; only the value query can suspend on mount, and only when valuePropName="id" starts with a value already set. The filter prop is an `AdminUserFilter` object, and it is combined with the search and `isActive` predicates. The outer value stays a plain key — the email by default, or the user `entityId` (UUID) when valuePropName is "id" — and label-in-value stays inside the wrapper, except that onChange also hands back the matching label pair. The rest of BAIComplexSelectProps passes through, including the required label, isLabelHidden, width, isDisabled and status; options, value, onChange, searchValue, onSearch and total are owned here.',
     bestPractices: [
       {
         guidance: true,
@@ -34,12 +33,12 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Set valuePropName="id" whenever the value feeds a V2 mutation input such as adminBulkAssignRole, which takes user UUIDs.',
+          'Set valuePropName="id" whenever the value feeds a mutation input such as adminBulkAssignRole, which takes user UUIDs.',
       },
       {
         guidance: true,
         description:
-          'Build filter as a UserV2Filter object (for example { role: { equals: "USER" } }); it is merged with the search and status predicates under AND.',
+          'Build filter as an `AdminUserFilter` object (for example { role: { equals: "USER" } }); it is combined with the search and `isActive` predicates.',
       },
       {
         guidance: true,
@@ -49,12 +48,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Reach for it on a non-superadmin screen: adminUsersV2 is an admin-scope field, so use BAIUserSelect where the caller may be an ordinary user.',
+          'Reach for it on a non-admin screen: `adminUsers` is an admin-scope field, so use BAIScopedUserSelect where the caller may be an ordinary user.',
       },
       {
         guidance: false,
         description:
-          'Pass a Backend.AI query-filter string to filter — that is BAIUserSelect’s shape; this component takes the typed V2 filter input.',
+          'Pass a Backend.AI query-filter string to filter; this component takes the typed `AdminUserFilter` input.',
       },
       {
         guidance: false,
@@ -68,7 +67,7 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected key, or keys when multiple is set. The key is an email, or a local user id when valuePropName is "id". Omit it and the component keeps the selection itself.',
+        'Selected key, or keys when multiple is set. The key is an email, or the user `entityId` when valuePropName is "id". Omit it and the component keeps the selection itself.',
     },
     {
       name: 'onChange',
@@ -80,20 +79,20 @@ export const docs = {
       name: 'valuePropName',
       type: "'id' | 'email'",
       description:
-        'Which user field becomes the outer key. With "id" the Relay global id is converted to the local UUID and the value-resolution query runs with a uuid in filter; with "email" that query is skipped entirely.',
+        'Which user field becomes the outer key. With "id" the key is the user `entityId` and the value-resolution query runs with an `entityId: { in }` filter; with "email" that query is skipped entirely.',
       default: "'email'",
     },
     {
       name: 'filter',
       type: 'BAIAdminUserV2SelectFilter',
       description:
-        'Extra UserV2Filter input, combined under AND with the status and email predicates in both the paginated option query and the value-resolution query, so a value outside the filter stays unresolved and falls back to printing its key.',
+        'Extra `AdminUserFilter` input, combined with the `isActive` and email predicates in both the paginated option query and the value-resolution query, so a value outside the filter stays unresolved and falls back to printing its key.',
     },
     {
       name: 'excludeInactive',
       type: 'boolean',
       description:
-        'Adds a status equals ACTIVE predicate to the same combined filter, hiding non-active accounts from the list and from label resolution.',
+        'Adds an `isActive: true` predicate to the same combined filter, hiding inactive accounts from the list and from label resolution.',
       default: 'false',
     },
     {
@@ -153,7 +152,7 @@ export const docs = {
   label={t('general.User')}
   isLabelHidden
   excludeInactive
-  filter={{ domainName: { equals: domainName } }}
+  filter={{ domainId: { equals: domainId } }}
   value={userId}
   onChange={(value) => setUserId(value as string | undefined)}
 />`,

@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Admin-scoped picker for a model service (deployment), built on BAIComplexSelect and backed by the `adminDeployments` connection. It runs the page query itself — 10 rows at a time, extended by `loadNext` when the popup scrolls to the bottom, refetched with a debounced `name contains` filter as the user types — and labels each option with the deployment `metadata.name`, falling back to the UUID when the name is missing. The emitted value is the deployment UUID (the node `entityId`). A second query resolves the labels of every selected value through an `entityId` `in` filter on `adminDeployments`. Both queries use `useLazyLoadQuery`, so render it inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
+      'Admin-scoped picker for a model service (deployment), built on BAIComplexSelect and backed by the `adminDeployments` offset page. It runs the page query itself — 10 rows at a time, extended by `loadNext` when the popup scrolls to the bottom, ordered by `orderBy: [{ name: ASC }]`, refetched with a debounced `name: { contains }` filter as the user types — and labels each option with the deployment `name`, falling back to the UUID in the trigger when the selected row is not resolved. The emitted value is the deployment UUID (the node `entityId`). A second query resolves the labels of every selected value through an `AdminDeploymentFilter` `entityId: { in }` on `adminDeployments`. Both queries use `useLazyLoadQuery`, so render it inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
     bestPractices: [
       {
         guidance: true,
@@ -31,7 +31,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Pass the emitted value straight into inputs that expect a deployment UUID — it is the local id, not a Relay global id.',
+          'Pass the emitted value straight into inputs that expect a deployment UUID — it is the `entityId`, not a Relay global id.',
       },
       {
         guidance: false,
@@ -57,7 +57,7 @@ export const docs = {
       name: 'multiple',
       type: 'boolean',
       description:
-        'Switches to multi-selection: `value` and the `onChange` payload become arrays. Label resolution stays limited to the first selected key.',
+        'Switches to multi-selection: `value` and the `onChange` payload become arrays.',
       default: 'false',
     },
     {

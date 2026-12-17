@@ -33,7 +33,7 @@ export interface MockVFolder {
 export interface MockVFolderFileProvidersProps {
   vfolders?: Array<MockVFolder>;
   trees?: MockVFolderFileTrees | (() => MockVFolderFileTrees);
-  /** Folders `scopedVFoldersV2` and `scopedVfolderAutoMounts` answer with, after their scope and filter. */
+  /** Folders `scopedVFolders` and `scopedVFolderAutoMounts` answer with, after their scope and filter. */
   folders?: Array<MockMountFolder>;
   /** Fallback for a Suspense boundary around `children`; omit to render bare. */
   suspenseFallback?: React.ReactNode;
@@ -41,7 +41,8 @@ export interface MockVFolderFileProvidersProps {
 }
 
 interface MockScope {
-  project?: Array<{ value: string }>;
+  projectIds?: Array<string>;
+  userIds?: Array<string>;
 }
 
 interface MockStringFilter {
@@ -56,8 +57,8 @@ interface MockStringFilter {
 
 interface MockFilter {
   name?: MockStringFilter;
-  host?: MockStringFilter;
-  status?: MockStringFilter;
+  storageVolumeId?: MockStringFilter;
+  state?: MockStringFilter;
   usageMode?: MockStringFilter;
   entityId?: MockStringFilter;
   autoMounts?: { exists?: boolean; none?: unknown };
@@ -89,7 +90,7 @@ const matchesAutoMounts = (
   );
 };
 
-/** The `VFolderFilter` subset the mount-folder queries send, evaluated in memory. */
+/** The `ScopedVFolderFilter` subset the mount-folder queries send, evaluated in memory. */
 const matchesVFolderFilter = (
   folder: MockMountFolder,
   filter?: MockFilter | null,
@@ -99,15 +100,15 @@ const matchesVFolderFilter = (
     (!filter.OR || _.some(filter.OR, (f) => matchesVFolderFilter(folder, f))) &&
     !_.some(filter.NOT, (f) => matchesVFolderFilter(folder, f)) &&
     matchesString(folder.name, filter.name) &&
-    matchesString(folder.host, filter.host) &&
-    matchesString(folder.status, filter.status) &&
+    matchesString(folder.host, filter.storageVolumeId) &&
+    matchesString(folder.status, filter.state) &&
     matchesString(folder.usageMode, filter.usageMode) &&
     matchesString(folder.id, filter.entityId) &&
     matchesAutoMounts(folder, filter.autoMounts));
 
 /**
  * Everything a vfolder file-browsing story needs without a backend: a mock
- * Relay environment answering `scopedVFoldersV2` and `scopedVfolderAutoMounts` from `folders` and
+ * Relay environment answering `scopedVFolders` and `scopedVFolderAutoMounts` from `folders` and
  * `vfolder_nodes` / the picker's `vfolderV2` from `vfolders`, and a mock
  * `BAIClient` whose file APIs read and write `trees`.
  */
@@ -144,25 +145,24 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
 
     const inScope = (folder: MockMountFolder, scope?: MockScope) =>
       folder.ownershipType === 'USER' ||
-      _.map(scope?.project, 'value').includes(folder.projectId ?? '');
+      _.includes(scope?.projectIds, folder.projectId ?? '');
 
-    const scopedVfolderAutoMounts = (variables: Record<string, unknown>) => ({
-      edges: (folders ?? [])
+    const scopedVFolderAutoMounts = (variables: Record<string, unknown>) => ({
+      items: (folders ?? [])
         .filter(
           (folder) =>
             folder.autoMountDestination !== undefined &&
             inScope(folder, variables.autoMountScope as MockScope),
         )
         .map((folder) => ({
-          node: {
-            vfolderId: folder.id,
-            mountDestination: folder.autoMountDestination,
-            vfolder: {
-              host: folder.host,
-              status: folder.status,
-              mountPermission: folder.permission,
-              metadata: { name: folder.name },
-            },
+          id: `VFolderAutoMount:${folder.id}`,
+          vfolderId: folder.id,
+          mountDestination: folder.autoMountDestination,
+          vfolder: {
+            storageVolumeId: folder.host,
+            state: folder.status,
+            mountPermission: folder.permission,
+            name: folder.name,
           },
         })),
     });
@@ -176,25 +176,16 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
       const offset = (variables.offset as number | undefined) ?? 0;
       const limit = (variables.limit as number | undefined) ?? matched.length;
       return {
-        count: matched.length,
-        edges: matched.slice(offset, offset + limit).map((folder) => ({
-          node: {
-            id: toGlobalId('VFolder', folder.id),
-            entityId: folder.id,
-            status: folder.status,
-            host: folder.host,
-            metadata: {
-              name: folder.name,
-              usageMode: folder.usageMode,
-              createdAt: folder.createdAt,
-            },
-            accessControl: {
-              permission: folder.permission,
-              ownershipType: folder.ownershipType,
-            },
-            mountPermission: folder.permission,
-            ownership: { creatorEmail: folder.creatorEmail },
-          },
+        totalCount: matched.length,
+        items: matched.slice(offset, offset + limit).map((folder) => ({
+          id: toGlobalId('VFolder', folder.id),
+          entityId: folder.id,
+          name: folder.name,
+          usageMode: folder.usageMode,
+          createdAt: folder.createdAt,
+          mountPermission: folder.permission,
+          storageVolume: { name: folder.host },
+          creator: folder.creatorEmail ? { email: folder.creatorEmail } : null,
         })),
       };
     };
@@ -217,8 +208,8 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
           vfolders.find((folder) => folder.row_id === vfolderId) ?? vfolders[0];
         return MockPayloadGenerator.generate(operation, {
           Query: () => ({
-            scopedVFoldersV2: scopedVFolders(operation.request.variables),
-            scopedVfolderAutoMounts: scopedVfolderAutoMounts(
+            scopedVFolders: scopedVFolders(operation.request.variables),
+            scopedVFolderAutoMounts: scopedVFolderAutoMounts(
               operation.request.variables,
             ),
             vfolder_nodes: { count: edges.length, edges },

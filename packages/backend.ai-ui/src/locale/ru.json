@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "Не удалось активировать артефакты: {{count}}",
     "SuccessfullyActivated": "Успешно активированные артефакты."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Выберите политику ресурсов ключевой пары"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Выберите сервис модели"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Токен успешно обновлён."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Образы проекта",
+    "PublicImages": "Публичные образы",
     "SelectImage": "Выбрать образ"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Имя",
     "StorageNodes": "Узлы хранения",
     "TotalResourceSlots": "Политика ресурсов"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Выберите пару ключей"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP клиента",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Выберите хост хранилища"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Выберите прокси хранилища"
   },
   "comp:BAITable": {
     "CollapseAll": "Свернуть все",

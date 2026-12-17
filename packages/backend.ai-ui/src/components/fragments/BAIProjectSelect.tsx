@@ -2,43 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIProjectSelect — ticket-27 Astryx sibling of `BAIProjectSelect`,
- built on `BAIComplexSelect` (ticket 26), following pattern B of the
- recipe used across the Astryx migration (copy of `BAIUserSelect.tsx`,
- the worked example).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIProjectSelect` is NOT touched by this change. It keeps serving every
- unmigrated call site until ticket 27 moves them. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes — labelInValue
- lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS B (id-valued): the key is the project's raw GraphQL `id` (matching the
- antd original — `toLocalId` is used ONLY when building the `id == "..."`
- filter clause for the value-resolution query, never as the stored key
- itself; this file preserves that exact split).
-
- PILOT-DECISIONs:
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped (see `BAIComplexSelect` header, general policy).
-  - None of this wrapper's other antd affordances (`optionRender`,
-    `labelRender`, `tagRender`) were used by the original, so there is
-    nothing else to record.
+ BAIProjectSelect: project picker over `myProjects`, the projects the caller
+ belongs to, built on `BAIComplexSelect`. The value is the project `entityId`
+ (UUID); the label is its name. `BAIAdminProjectSelect` lists every project.
 */
 import { BAIProjectSelectPaginatedQuery } from '../../__generated__/BAIProjectSelectPaginatedQuery.graphql';
 import { BAIProjectSelectValueQuery } from '../../__generated__/BAIProjectSelectValueQuery.graphql';
-import { toLocalId } from '../../helper';
+import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { mergeFilterValues } from '../BAIPropertyFilter';
 import * as _ from 'lodash-es';
 import {
   useDeferredValue,
@@ -48,11 +27,13 @@ import {
 } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+export type BAIProjectSelectFilter = NonNullable<
+  BAIProjectSelectPaginatedQuery['variables']['filter']
+>;
+
 export type AstryxProjectNode = NonNullable<
-  NonNullable<
-    BAIProjectSelectPaginatedQuery['response']['group_nodes']
-  >['edges'][number]
->['node'];
+  BAIProjectSelectPaginatedQuery['response']['myProjects']
+>['items'][number];
 
 export interface BAIProjectSelectRef {
   refetch: () => void;
@@ -62,10 +43,11 @@ export interface BAIProjectSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIProjectSelect` exposes. */
+  /** Project `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
-  filter?: string;
+  /** The search term owns `name`. */
+  filter?: BAIProjectSelectFilter;
   ref?: React.Ref<BAIProjectSelectRef>;
 }
 
@@ -104,42 +86,30 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
   const deferredControllableValue = useDeferredValue(controllableValue);
   const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
-  const { group_nodes: selectedGroupNodes } =
+  const { myProjects: selectedProjects } =
     useLazyLoadQuery<BAIProjectSelectValueQuery>(
       graphql`
         query BAIProjectSelectValueQuery(
-          $selectedFilter: String
-          $first: Int!
+          $selectedFilter: ScopedProjectFilter
+          $limit: Int!
           $skipSelected: Boolean!
         ) {
-          group_nodes(
-            filter: $selectedFilter
-            first: $first
-            permission: "read_attribute"
-          ) @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                name
-              }
+          myProjects(filter: $selectedFilter, limit: $limit)
+            @skip(if: $skipSelected) {
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
       {
-        selectedFilter: mergeFilterValues(
-          [
-            selectedKeys.length
-              ? mergeFilterValues(
-                  _.map(selectedKeys, (value) => `id == "${toLocalId(value)}"`),
-                  '|',
-                )
-              : null,
-            filter,
-          ],
-          '&',
-        ),
-        first: Math.max(selectedKeys.length, 1),
+        selectedFilter: combineFilters<BAIProjectSelectFilter>([
+          { entityId: { in: selectedKeys } },
+          filter,
+        ]),
+        limit: Math.max(selectedKeys.length, 1),
         skipSelected: selectedKeys.length === 0,
       },
       {
@@ -149,48 +119,44 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<BAIProjectSelectPaginatedQuery, AstryxProjectNode>(
+    useLazyOffsetPageQuery<BAIProjectSelectPaginatedQuery, AstryxProjectNode>(
       graphql`
         query BAIProjectSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: String
+          $filter: ScopedProjectFilter
+          $orderBy: [ProjectOrderBy!]
         ) {
-          group_nodes(
+          myProjects(
             offset: $offset
-            first: $limit
+            limit: $limit
             filter: $filter
-            permission: "read_attribute"
-            order: "-created_at"
+            orderBy: $orderBy
           ) {
-            count
-            edges {
-              node {
-                id
-                name
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
       { limit: 10 },
       {
-        filter: mergeFilterValues([
+        filter: combineFilters<BAIProjectSelectFilter>([
           filter,
           debouncedDeferredValue
-            ? `name ilike "%${debouncedDeferredValue}%"`
+            ? { name: { iContains: debouncedDeferredValue } }
             : null,
         ]),
+        orderBy: [{ createdAt: 'DESC' }],
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.group_nodes?.count ?? undefined,
-        getItem: (r) => r.group_nodes?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.myProjects },
     );
 
   useImperativeHandle(
@@ -205,25 +171,18 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
-      const key = item?.id;
-      return key
-        ? {
-            value: key,
-            label: item?.name ?? key,
-          }
-        : null;
-    }),
-  );
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: item.name,
+  }));
 
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const edge = _.find(
-        selectedGroupNodes?.edges,
-        (e) => e?.node?.id === key,
+      const project = _.find(
+        selectedProjects?.items,
+        (p) => p.entityId === key,
       );
-      return { label: edge?.node?.name ?? key, value: key };
+      return { label: project?.name ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -241,7 +200,7 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.group_nodes?.count ?? undefined}
+      total={result.myProjects?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

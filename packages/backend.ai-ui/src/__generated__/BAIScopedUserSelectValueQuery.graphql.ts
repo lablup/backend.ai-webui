@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4e30d6bd18c4d9025e6552c7dd95dff9>>
+ * @generated SignedSource<<901ffeed5f2ab363874acedaa0575087>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,46 +9,50 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
-export type UserStatusV2 = "ACTIVE" | "BEFORE_VERIFICATION" | "DELETED" | "INACTIVE" | "%future added value";
+export type DomainDesiredState = "PURGED" | "%future added value";
+export type DomainState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ProjectDesiredState = "PURGED" | "%future added value";
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type UserDesiredState = "PURGED" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
 export type UserScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  role?: ReadonlyArray<UUIDScope> | null | undefined;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  roleIds?: ReadonlyArray<string> | null | undefined;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type UserV2Filter = {
-  AND?: ReadonlyArray<UserV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<UserV2Filter> | null | undefined;
-  OR?: ReadonlyArray<UserV2Filter> | null | undefined;
-  containerGids?: IntArrayFilter | null | undefined;
+export type ScopedUserFilter = {
+  AND?: ReadonlyArray<ScopedUserFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedUserFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedUserFilter> | null | undefined;
   containerMainGid?: IntFilter | null | undefined;
   containerUid?: IntFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   description?: StringFilter | null | undefined;
-  domain?: UserDomainNestedFilter | null | undefined;
+  desiredState?: UserDesiredStateEnumFilter | null | undefined;
+  domain?: DomainRelationFilter | null | undefined;
   domainId?: UUIDFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
   email?: StringFilter | null | undefined;
+  emailVerified?: boolean | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   fullName?: StringFilter | null | undefined;
   integrationName?: StringFilter | null | undefined;
-  keypairs?: UserKeypairNestedFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  modifiedAt?: DateTimeFilter | null | undefined;
+  isActive?: boolean | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   needPasswordChange?: boolean | null | undefined;
-  project?: UserProjectNestedFilter | null | undefined;
-  resourcePolicy?: StringFilter | null | undefined;
-  role?: UserRoleV2EnumFilter | null | undefined;
-  status?: UserStatusV2EnumFilter | null | undefined;
-  statusInfo?: StringFilter | null | undefined;
-  sudoSessionEnabled?: boolean | null | undefined;
+  projects?: ProjectRelationFilter | null | undefined;
+  resourcePolicyId?: UUIDFilter | null | undefined;
+  role?: UserRoleEnumFilter | null | undefined;
+  roles?: RoleUserRelationFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  state?: UserStateEnumFilter | null | undefined;
+  storagePolicyId?: UUIDFilter | null | undefined;
+  storageProfileId?: UUIDFilter | null | undefined;
   totpActivated?: boolean | null | undefined;
-  totpActivatedAt?: NullableDateTimeFilter | null | undefined;
+  totpActivatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   username?: StringFilter | null | undefined;
-  uuid?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -78,17 +82,29 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UserStatusV2EnumFilter = {
-  equals?: UserStatusV2 | null | undefined;
-  in?: ReadonlyArray<UserStatusV2> | null | undefined;
-  notEquals?: UserStatusV2 | null | undefined;
-  notIn?: ReadonlyArray<UserStatusV2> | null | undefined;
+export type UserRoleEnumFilter = {
+  equals?: UserRole | null | undefined;
+  in?: ReadonlyArray<UserRole> | null | undefined;
+  notEquals?: UserRole | null | undefined;
+  notIn?: ReadonlyArray<UserRole> | null | undefined;
 };
-export type UserRoleV2EnumFilter = {
-  equals?: UserRoleV2 | null | undefined;
-  in?: ReadonlyArray<UserRoleV2> | null | undefined;
-  notEquals?: UserRoleV2 | null | undefined;
-  notIn?: ReadonlyArray<UserRoleV2> | null | undefined;
+export type UserStateEnumFilter = {
+  equals?: UserState | null | undefined;
+  in?: ReadonlyArray<UserState> | null | undefined;
+  notEquals?: UserState | null | undefined;
+  notIn?: ReadonlyArray<UserState> | null | undefined;
+};
+export type UserDesiredStateEnumFilter = {
+  equals?: UserDesiredState | null | undefined;
+  in?: ReadonlyArray<UserDesiredState> | null | undefined;
+  notEquals?: UserDesiredState | null | undefined;
+  notIn?: ReadonlyArray<UserDesiredState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type IntFilter = {
   equals?: number | null | undefined;
@@ -98,87 +114,116 @@ export type IntFilter = {
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
 };
-export type IntArrayFilter = {
-  contains?: number | null | undefined;
-  containsAll?: ReadonlyArray<number> | null | undefined;
-  containsAny?: ReadonlyArray<number> | null | undefined;
-};
-export type DateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type UserKeypairNestedFilter = {
-  every?: KeypairFilter | null | undefined;
+export type DomainRelationFilter = {
+  every?: DomainFilter | null | undefined;
   exists?: boolean | null | undefined;
-  none?: KeypairFilter | null | undefined;
-  some?: KeypairFilter | null | undefined;
+  none?: DomainFilter | null | undefined;
+  some?: DomainFilter | null | undefined;
 };
-export type KeypairFilter = {
-  AND?: ReadonlyArray<KeypairFilter> | null | undefined;
-  NOT?: ReadonlyArray<KeypairFilter> | null | undefined;
-  OR?: ReadonlyArray<KeypairFilter> | null | undefined;
-  accessKey?: StringFilter | null | undefined;
+export type DomainFilter = {
   createdAt?: DateTimeFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  isAdmin?: boolean | null | undefined;
-  isDefault?: boolean | null | undefined;
-  lastUsed?: DateTimeFilter | null | undefined;
-  resourcePolicy?: StringFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: DomainDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  state?: DomainStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type DomainDesiredStateEnumFilter = {
+  equals?: DomainDesiredState | null | undefined;
+  in?: ReadonlyArray<DomainDesiredState> | null | undefined;
+  notEquals?: DomainDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DomainDesiredState> | null | undefined;
+};
+export type DomainStateEnumFilter = {
+  equals?: DomainState | null | undefined;
+  in?: ReadonlyArray<DomainState> | null | undefined;
+  notEquals?: DomainState | null | undefined;
+  notIn?: ReadonlyArray<DomainState> | null | undefined;
+};
+export type ProjectRelationFilter = {
+  every?: ProjectFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectFilter | null | undefined;
+  some?: ProjectFilter | null | undefined;
+};
+export type ProjectFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: ProjectDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  integrationName?: StringFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  resourcePolicyId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  state?: ProjectStateEnumFilter | null | undefined;
+  storagePolicyId?: UUIDFilter | null | undefined;
+  storageProfileId?: UUIDFilter | null | undefined;
+  type?: ProjectTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type ProjectTypeEnumFilter = {
+  equals?: ProjectType | null | undefined;
+  in?: ReadonlyArray<ProjectType> | null | undefined;
+  notEquals?: ProjectType | null | undefined;
+  notIn?: ReadonlyArray<ProjectType> | null | undefined;
+};
+export type ProjectStateEnumFilter = {
+  equals?: ProjectState | null | undefined;
+  in?: ReadonlyArray<ProjectState> | null | undefined;
+  notEquals?: ProjectState | null | undefined;
+  notIn?: ReadonlyArray<ProjectState> | null | undefined;
+};
+export type ProjectDesiredStateEnumFilter = {
+  equals?: ProjectDesiredState | null | undefined;
+  in?: ReadonlyArray<ProjectDesiredState> | null | undefined;
+  notEquals?: ProjectDesiredState | null | undefined;
+  notIn?: ReadonlyArray<ProjectDesiredState> | null | undefined;
+};
+export type RoleUserRelationFilter = {
+  every?: RoleUserFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: RoleUserFilter | null | undefined;
+  some?: RoleUserFilter | null | undefined;
+};
+export type RoleUserFilter = {
+  grantedAt?: DateTimeFilter | null | undefined;
+  grantedBy?: UUIDFilter | null | undefined;
+  roleId?: UUIDFilter | null | undefined;
   userId?: UUIDFilter | null | undefined;
 };
-export type UserDomainNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type UserProjectNestedFilter = {
-  isActive?: boolean | null | undefined;
-  name?: StringFilter | null | undefined;
-};
-export type EntityLabelNestedFilter = {
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
 export type BAIScopedUserSelectValueQuery$variables = {
   limit: number;
   scope: UserScope;
-  selectedFilter?: UserV2Filter | null | undefined;
+  selectedFilter?: ScopedUserFilter | null | undefined;
   skipSelected: boolean;
 };
 export type BAIScopedUserSelectValueQuery$data = {
-  readonly scopedUsersV2?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly email: string;
-          readonly fullName: string | null | undefined;
-        };
-        readonly entityId: string;
-        readonly id: string;
-      };
+  readonly scopedUsers?: {
+    readonly items: ReadonlyArray<{
+      readonly email: string;
+      readonly entityId: string;
+      readonly fullName: string | null | undefined;
+      readonly id: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIScopedUserSelectValueQuery = {
   response: BAIScopedUserSelectValueQuery$data;
@@ -231,67 +276,45 @@ v4 = [
             "variableName": "scope"
           }
         ],
-        "concreteType": "UserV2Connection",
+        "concreteType": "UserPage",
         "kind": "LinkedField",
-        "name": "scopedUsersV2",
+        "name": "scopedUsers",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2Edge",
+            "concreteType": "User",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "UserV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserV2BasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "email",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fullName",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "email",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "fullName",
                 "storageKey": null
               }
             ],
@@ -331,16 +354,16 @@ return {
     "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "73f803e1b9de2f6f3006e799975668d7",
+    "cacheID": "14f371448f1095589a0f91890e0021a8",
     "id": null,
     "metadata": {},
     "name": "BAIScopedUserSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIScopedUserSelectValueQuery(\n  $scope: UserScope!\n  $selectedFilter: UserV2Filter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  scopedUsersV2(scope: $scope, filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          email\n          fullName\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedUserSelectValueQuery(\n  $scope: UserScope!\n  $selectedFilter: ScopedUserFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  scopedUsers(scope: $scope, filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      email\n      fullName\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "411743b8638ae718f2aaa52604b93e2c";
+(node as any).hash = "1bf832c6bce3e99cbe5a645562b81fc3";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7eec1e1505a8ebb1e7befaa1feb99aa1>>
+ * @generated SignedSource<<dbdf1e5dbe2373887c41d6bbed452891>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,28 +10,21 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type UserScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  role?: ReadonlyArray<UUIDScope> | null | undefined;
-};
-export type UUIDScope = {
-  value: string;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  roleIds?: ReadonlyArray<string> | null | undefined;
 };
 export type UNSAFELazyUserEmailViewQuery$variables = {
   scope: UserScope;
   uuid: string;
 };
 export type UNSAFELazyUserEmailViewQuery$data = {
-  readonly scopedUsersV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly email: string;
-        };
-        readonly id: string;
-      };
+  readonly scopedUsers: {
+    readonly items: ReadonlyArray<{
+      readonly email: string;
+      readonly id: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type UNSAFELazyUserEmailViewQuery = {
   response: UNSAFELazyUserEmailViewQuery$data;
@@ -83,53 +76,31 @@ v1 = [
         "variableName": "scope"
       }
     ],
-    "concreteType": "UserV2Connection",
+    "concreteType": "UserPage",
     "kind": "LinkedField",
-    "name": "scopedUsersV2",
+    "name": "scopedUsers",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2Edge",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "UserV2",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "UserV2BasicInfo",
-                "kind": "LinkedField",
-                "name": "basicInfo",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "email",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "email",
             "storageKey": null
           }
         ],
@@ -157,16 +128,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "2e65e0bf2d52e40ab3683fabefd46509",
+    "cacheID": "b2d55a217448eacf5398ecd16ff34868",
     "id": null,
     "metadata": {},
     "name": "UNSAFELazyUserEmailViewQuery",
     "operationKind": "query",
-    "text": "query UNSAFELazyUserEmailViewQuery(\n  $scope: UserScope!\n  $uuid: UUID!\n) {\n  scopedUsersV2(scope: $scope, filter: {entityId: {equals: $uuid}}, limit: 1) {\n    edges {\n      node {\n        id\n        basicInfo {\n          email\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query UNSAFELazyUserEmailViewQuery(\n  $scope: UserScope!\n  $uuid: UUID!\n) {\n  scopedUsers(scope: $scope, filter: {entityId: {equals: $uuid}}, limit: 1) {\n    items {\n      id\n      email\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c2eca30463d0b069ac333d707944ee15";
+(node as any).hash = "44c5f0cf46e2e0611cf3c43e42a58928";
 
 export default node;

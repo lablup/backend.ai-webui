@@ -1,11 +1,10 @@
 export { default as BAISessionTypeToken } from './BAISessionTypeToken';
 export { default as BAISessionAgentIds } from './BAISessionAgentIds';
 export type { BAISessionTypeTokenProps } from './BAISessionTypeToken';
-export { default as BAIImageNodeSimpleTag } from './BAIImageNodeSimpleTag';
-export type { BAIImageNodeSimpleTagProps } from './BAIImageNodeSimpleTag';
 export {
   default as BAIImageNodeSimpleTagV2,
   imageNodeTagFacts,
+  parseImageTag,
 } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageTagFact } from './BAIImageNodeSimpleTagV2';
 export type { BAIImageNodeSimpleTagV2Props } from './BAIImageNodeSimpleTagV2';
@@ -97,7 +96,10 @@ export type {
   BAIActivateArtifactsModalArtifactsFragmentKey,
 } from './BAIActivateArtifactsModal';
 export { default as BAIAdminResourceGroupSelect } from './BAIAdminResourceGroupSelect';
-export type { BAIAdminResourceGroupSelectProps } from './BAIAdminResourceGroupSelect';
+export type {
+  BAIAdminResourceGroupSelectProps,
+  BAIAdminResourceGroupSelectFilter,
+} from './BAIAdminResourceGroupSelect';
 export {
   default as BAIProjectTable,
   availableProjectSorterKeys,
@@ -109,6 +111,7 @@ export type { BAIAllowedVfolderHostsWithPermissionProps } from './BAIAllowedVfol
 export { default as BAIAdminContainerRegistrySelect } from './BAIAdminContainerRegistrySelect';
 export type {
   BAIAdminContainerRegistrySelectProps,
+  BAIAdminContainerRegistrySelectFilter,
   BAIAdminContainerRegistrySelectRef,
   AstryxContainerRegistryNode,
 } from './BAIAdminContainerRegistrySelect';
@@ -121,10 +124,11 @@ export { default as BAIProjectResourcePolicySelect } from './BAIProjectResourceP
 export type { BAIProjectResourcePolicySelectProps } from './BAIProjectResourcePolicySelect';
 export { default as BAIResourceGroupSelect } from './BAIResourceGroupSelect';
 export type { BAIResourceGroupSelectProps } from './BAIResourceGroupSelect';
-export { useResourceGroupNames } from './BAIResourceGroupSelect';
+export {
+  useAdminResourceGroups,
+  useResourceGroupNames,
+} from './BAIResourceGroupSelect';
 export type { BAIResourceGroupFilter } from './BAIResourceGroupSelect';
-export { default as BAIStorageProxySelect } from './BAIStorageProxySelect';
-export type { BAIStorageProxySelectProps } from './BAIStorageProxySelect';
 export { default as BAIProjectBulkEditModal } from './BAIProjectBulkEditModal';
 export type { BAIProjectBulkEditModalProps } from './BAIProjectBulkEditModal';
 export { default as BAIAgentTable } from './BAIAgentTable';
@@ -197,27 +201,16 @@ export type {
 export { default as BAIProjectSelect } from './BAIProjectSelect';
 export type {
   BAIProjectSelectProps,
+  BAIProjectSelectFilter,
   AstryxProjectNode,
   BAIProjectSelectRef,
 } from './BAIProjectSelect';
-export { default as BAIKeypairSelect } from './BAIKeypairSelect';
-export type {
-  BAIKeypairSelectProps,
-  BAIKeypairSelectRef,
-  AstryxKeypairNode,
-} from './BAIKeypairSelect';
 export { default as BAIAdminProjectSelect } from './BAIAdminProjectSelect';
 export type {
   BAIAdminProjectSelectProps,
   BAIAdminProjectSelectRef,
   AstryxAdminProjectNode,
 } from './BAIAdminProjectSelect';
-export { default as BAIAdminKeypairResourcePolicySelect } from './BAIAdminKeypairResourcePolicySelect';
-export type {
-  BAIAdminKeypairResourcePolicySelectProps,
-  BAIAdminKeypairResourcePolicySelectRef,
-  AstryxAdminKeypairResourcePolicyNode,
-} from './BAIAdminKeypairResourcePolicySelect';
 export { default as BAIAdminModelServiceSelect } from './BAIAdminModelServiceSelect';
 export type {
   BAIAdminModelServiceSelectProps,
@@ -270,6 +263,7 @@ export type {
 export { default as BAIStorageHostSelect } from './BAIStorageHostSelect';
 export type {
   BAIStorageHostSelectProps,
+  BAIStorageHostSelectFilter,
   BAIStorageHostSelectRef,
   StorageHostNode,
 } from './BAIStorageHostSelect';

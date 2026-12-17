@@ -4,11 +4,10 @@
 */
 import { BAIRuntimeVariantSelectPaginatedQuery } from '../../__generated__/BAIRuntimeVariantSelectPaginatedQuery.graphql';
 import { BAIRuntimeVariantSelectValueQuery } from '../../__generated__/BAIRuntimeVariantSelectValueQuery.graphql';
-import { convertToUUID } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -26,10 +25,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type RuntimeVariantNode = NonNullable<
-  NonNullable<
-    BAIRuntimeVariantSelectPaginatedQuery['response']['runtimeVariants']
-  >['edges'][number]
->['node'];
+  BAIRuntimeVariantSelectPaginatedQuery['response']['publicRuntimeVariants']
+>['items'][number];
 
 export interface BAIRuntimeVariantSelectRef {
   refetch: () => void;
@@ -39,7 +36,7 @@ export interface BAIRuntimeVariantSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key, as the antd `BAIRuntimeVariantSelect` exposes. */
+  /** Runtime variant `entityId` (UUID). */
   value?: string | null;
   /** The second argument is the picked option, so a `renderInput` filter can
    * label its token with the variant name while the UUID serializes. */
@@ -102,12 +99,10 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
 
   const deferredControllableValue = useDeferredValue(controllableValue);
 
-  // Selected-value name lookup. `RuntimeVariantFilter` only exposes `name` —
-  // no id filter — so the single selected variant is resolved via the
-  // `runtimeVariant(id:)` point lookup. `@skip` collapses the request when
-  // nothing is selected.
+  // Selected-value name lookup through the `runtimeVariant(id:)` point
+  // lookup. `@skip` collapses the request when nothing is selected.
   const selectedUuid = deferredControllableValue
-    ? convertToUUID(_.toString(deferredControllableValue))
+    ? _.toString(deferredControllableValue)
     : '';
   const { runtimeVariant: selectedVariant } =
     useLazyLoadQuery<BAIRuntimeVariantSelectValueQuery>(
@@ -138,7 +133,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
     : null;
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIRuntimeVariantSelectPaginatedQuery,
       RuntimeVariantNode
     >(
@@ -148,20 +143,18 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
           $limit: Int!
           $filter: RuntimeVariantFilter
         ) {
-          runtimeVariants(
+          publicRuntimeVariants(
             offset: $offset
             limit: $limit
             filter: $filter
-            orderBy: [{ field: NAME, direction: "ASC" }]
+            orderBy: [{ name: ASC }]
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                name
-                readsVfolderConfigFiles
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
+              readsVfolderConfigFiles
             }
           }
         }
@@ -174,11 +167,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.runtimeVariants?.count ?? undefined,
-        getItem: (r) => r.runtimeVariants?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.publicRuntimeVariants },
     );
 
   useImperativeHandle(
@@ -260,7 +249,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.runtimeVariants?.count ?? undefined}
+      total={result.publicRuntimeVariants?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

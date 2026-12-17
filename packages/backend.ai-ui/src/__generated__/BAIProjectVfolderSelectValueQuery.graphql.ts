@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b316d7a45e9f3aaf00ffd629ca2b70f9>>
+ * @generated SignedSource<<fa0a3cba4c81f3542022e88161af1cf5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,9 @@ export type BAIProjectVfolderSelectValueQuery$variables = {
   vfolderId: string;
 };
 export type BAIProjectVfolderSelectValueQuery$data = {
-  readonly vfolderV2?: {
+  readonly vfolder?: {
     readonly id: string;
-    readonly metadata: {
-      readonly name: string;
-    };
+    readonly name: string;
   } | null | undefined;
 };
 export type BAIProjectVfolderSelectValueQuery = {
@@ -48,13 +46,13 @@ v2 = [
         "args": [
           {
             "kind": "Variable",
-            "name": "vfolderId",
+            "name": "id",
             "variableName": "vfolderId"
           }
         ],
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           {
@@ -67,19 +65,8 @@ v2 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderMetadataInfo",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
@@ -112,16 +99,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "cdf5dad5b8fe85a508be77092a741eae",
+    "cacheID": "f976c0fde67720de3f72207a50c7edf9",
     "id": null,
     "metadata": {},
     "name": "BAIProjectVfolderSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIProjectVfolderSelectValueQuery(\n  $vfolderId: UUID!\n  $skip: Boolean!\n) {\n  vfolderV2(vfolderId: $vfolderId) @skip(if: $skip) {\n    id\n    metadata {\n      name\n    }\n  }\n}\n"
+    "text": "query BAIProjectVfolderSelectValueQuery(\n  $vfolderId: UUID!\n  $skip: Boolean!\n) {\n  vfolder(id: $vfolderId) @skip(if: $skip) {\n    id\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2a976a5a7ce24567a081ca8c63c0785d";
+(node as any).hash = "bfb8014290747fb7483b882f26e77c50";
 
 export default node;

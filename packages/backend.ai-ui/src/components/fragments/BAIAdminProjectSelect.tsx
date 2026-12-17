@@ -28,7 +28,7 @@ import { BAIAdminProjectSelectValueQuery } from '../../__generated__/BAIAdminPro
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -44,10 +44,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type AstryxAdminProjectNode = NonNullable<
-  NonNullable<
-    BAIAdminProjectSelectPaginatedQuery['response']['adminProjectsV2']
-  >['edges'][number]
->['node'];
+  BAIAdminProjectSelectPaginatedQuery['response']['adminProjects']
+>['items'][number];
 
 export interface BAIAdminProjectSelectRef {
   refetch: () => void;
@@ -57,7 +55,7 @@ export interface BAIAdminProjectSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIAdminProjectSelect` exposes. */
+  /** Project `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   /**
    * P3C-1: like `BAIUserSelect`, this wrapper keeps antd's second
@@ -117,23 +115,19 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
    * trigger reads its text from the VALUE, and a value chosen on page 1 is
    * not in `options` after `loadNext` has paged past it).
    */
-  const { adminProjectsV2: selectedProjects } =
+  const { adminProjects: selectedProjects } =
     useLazyLoadQuery<BAIAdminProjectSelectValueQuery>(
       graphql`
         query BAIAdminProjectSelectValueQuery(
           $projectIds: [UUID!]!
           $skipSelected: Boolean!
         ) {
-          adminProjectsV2(filter: { id: { in: $projectIds } }, limit: 100)
+          adminProjects(filter: { entityId: { in: $projectIds } }, limit: 100)
             @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  name
-                }
-              }
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -149,7 +143,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIAdminProjectSelectPaginatedQuery,
       AstryxAdminProjectNode
     >(
@@ -157,23 +151,19 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
         query BAIAdminProjectSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: ProjectV2Filter
+          $filter: AdminProjectFilter
         ) {
-          adminProjectsV2(
+          adminProjects(
             offset: $offset
             limit: $limit
             filter: $filter
-            orderBy: [{ field: NAME, direction: ASC }]
+            orderBy: [{ name: ASC }]
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  name
-                }
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -192,11 +182,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.adminProjectsV2?.count ?? undefined,
-        getItem: (r) => r.adminProjectsV2?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.entityId,
-      },
+      { getPage: (r) => r.adminProjects, getId: (item) => item?.entityId },
     );
 
   useImperativeHandle(
@@ -222,7 +208,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       return key
         ? {
             value: key,
-            label: item?.basicInfo?.name ?? key,
+            label: item?.name ?? key,
           }
         : null;
     }),
@@ -231,12 +217,12 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedIds, (key) => {
-      const edge = _.find(
-        selectedProjects?.edges,
-        (e) => keyOfNode(e?.node) === key,
+      const project = _.find(
+        selectedProjects?.items,
+        (p) => keyOfNode(p) === key,
       );
       // Echoing the key as its own label is the antd fallback, made explicit.
-      return { label: edge?.node?.basicInfo?.name ?? key, value: key };
+      return { label: project?.name ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -258,7 +244,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.adminProjectsV2?.count ?? undefined}
+      total={result.adminProjects?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

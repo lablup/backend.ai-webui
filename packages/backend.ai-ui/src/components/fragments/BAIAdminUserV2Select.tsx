@@ -2,9 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- Sibling of `BAIUserSelect` on `adminUsersV2` (superadmin, managers >= 26.2.0):
- same plain-key value contract, but the filter is a `UserV2Filter` object
- rather than the query-filter minilang string.
+ User picker on `adminUsers` (superadmin, monitor). The value is the email, or
+ the user `entityId` (UUID) under `valuePropName="id"`. The filter is an
+ `AdminUserFilter`.
 */
 import { BAIAdminUserV2SelectPaginatedQuery } from '../../__generated__/BAIAdminUserV2SelectPaginatedQuery.graphql';
 import { BAIAdminUserV2SelectValueQuery } from '../../__generated__/BAIAdminUserV2SelectValueQuery.graphql';
@@ -12,7 +12,7 @@ import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -32,10 +32,8 @@ export type BAIAdminUserV2SelectFilter = NonNullable<
 >;
 
 export type AdminUserV2Node = NonNullable<
-  NonNullable<
-    BAIAdminUserV2SelectPaginatedQuery['response']['adminUsersV2']
-  >['edges'][number]
->['node'];
+  BAIAdminUserV2SelectPaginatedQuery['response']['adminUsers']
+>['items'][number];
 
 export interface BAIAdminUserV2SelectRef {
   refetch: () => void;
@@ -45,7 +43,7 @@ export interface BAIAdminUserV2SelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s) — the email, or the local user id under `valuePropName="id"`. */
+  /** Plain key(s): the email, or the user `entityId` (UUID) under `valuePropName="id"`. */
   value?: string | Array<string> | null;
   /**
    * P3C-1: the second `option` argument carries the labelInValue pair(s), so a
@@ -96,9 +94,9 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  // `UserV2Filter` has no merge semantics of its own — combine through `AND`.
+  // `AdminUserFilter` has no merge semantics of its own — combine through `AND`.
   const baseFilter = combineFilters<BAIAdminUserV2SelectFilter>([
-    excludeInactive ? { status: { equals: 'ACTIVE' } } : null,
+    excludeInactive ? { isActive: true } : null,
     filterFromProps,
   ]);
 
@@ -115,24 +113,20 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
    */
   const shouldResolveSelected =
     valuePropName === 'id' && selectedKeys.length > 0;
-  const { adminUsersV2: selectedUsers } =
+  const { adminUsers: selectedUsers } =
     useLazyLoadQuery<BAIAdminUserV2SelectValueQuery>(
       graphql`
         query BAIAdminUserV2SelectValueQuery(
-          $selectedFilter: UserV2Filter
+          $selectedFilter: AdminUserFilter
           $limit: Int!
           $skipSelected: Boolean!
         ) {
-          adminUsersV2(filter: $selectedFilter, limit: $limit)
+          adminUsers(filter: $selectedFilter, limit: $limit)
             @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  email
-                }
-              }
+            items {
+              id
+              entityId
+              email
             }
           }
         }
@@ -140,7 +134,7 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
       {
         selectedFilter: shouldResolveSelected
           ? combineFilters<BAIAdminUserV2SelectFilter>([
-              { uuid: { in: selectedKeys } },
+              { entityId: { in: selectedKeys } },
               baseFilter,
             ])
           : null,
@@ -154,31 +148,27 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<BAIAdminUserV2SelectPaginatedQuery, AdminUserV2Node>(
+    useLazyOffsetPageQuery<BAIAdminUserV2SelectPaginatedQuery, AdminUserV2Node>(
       graphql`
         query BAIAdminUserV2SelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: UserV2Filter
-          $orderBy: [UserV2OrderBy!]
+          $filter: AdminUserFilter
+          $orderBy: [UserOrderBy!]
         ) {
-          adminUsersV2(
+          adminUsers(
             offset: $offset
             limit: $limit
             filter: $filter
             orderBy: $orderBy
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                basicInfo {
-                  username
-                  email
-                  fullName
-                }
-              }
+            totalCount
+            items {
+              id
+              entityId
+              username
+              email
+              fullName
             }
           }
         }
@@ -191,18 +181,14 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
             ? { email: { iContains: debouncedDeferredValue } }
             : null,
         ]),
-        orderBy: [{ field: 'EMAIL', direction: 'ASC' }],
+        orderBy: [{ email: 'ASC' }],
       },
       {
         // P26-6: the open state comes back out of the Astryx popup.
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.adminUsersV2?.count ?? undefined,
-        getItem: (r) => r.adminUsersV2?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.adminUsers },
     );
 
   useImperativeHandle(
@@ -218,15 +204,10 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
   );
 
   const keyOfNode = (
-    node:
-      | { entityId: string; basicInfo?: { email?: string | null } | null }
-      | null
-      | undefined,
+    node: { entityId: string; email?: string | null } | null | undefined,
   ): string | undefined => {
     if (!node) return undefined;
-    return valuePropName === 'id'
-      ? node.entityId
-      : (node.basicInfo?.email ?? undefined);
+    return valuePropName === 'id' ? node.entityId : (node.email ?? undefined);
   };
 
   const options = _.compact(
@@ -235,8 +216,8 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
       return key
         ? {
             value: key,
-            label: item?.basicInfo?.email ?? key,
-            description: item?.basicInfo?.fullName ?? undefined,
+            label: item?.email ?? key,
+            description: item?.fullName ?? undefined,
           }
         : null;
     }),
@@ -246,9 +227,9 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
   const labeledValue: BAIComplexSelectValue = (() => {
     const emailByKey = new Map(
       _.compact(
-        _.map(selectedUsers?.edges, (edge) => {
-          const key = keyOfNode(edge?.node);
-          return key ? ([key, edge?.node?.basicInfo?.email] as const) : null;
+        _.map(selectedUsers?.items, (user) => {
+          const key = keyOfNode(user);
+          return key ? ([key, user.email] as const) : null;
         }),
       ),
     );
@@ -273,7 +254,7 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.adminUsersV2?.count ?? undefined}
+      total={result.adminUsers?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

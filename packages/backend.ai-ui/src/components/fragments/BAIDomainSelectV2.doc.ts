@@ -8,17 +8,17 @@ export const docs = {
   keywords: ['domain', 'select', 'dropdown', 'picker', 'uuid', 'relay'],
   usage: {
     description:
-      'The uuid-valued sibling of BAIDomainSelect: it shows the domain name but emits the domain uuid. It is self-fetching — no fragment reference or queryRef is passed in — but it runs a Relay `adminDomainsV2` query with `store-and-network`, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. That field is superadmin-only. The whole list arrives in one request — there is no pagination or server-side search — and each option value is the node `entityId`. It is a thin wrapper over BAISelect: everything except the props below is passed straight through, and `options` is not accepted because the component owns them.',
+      'The uuid-valued sibling of BAIDomainSelect: it shows the domain name but emits the domain `entityId` (UUID). It is self-fetching — no fragment reference or queryRef is passed in — but it runs a Relay `adminDomains` query (`state: { equals: READY }`, `orderBy: [{ name: ASC }]`, `limit: 100`) with `store-and-network`, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary. That field is for superadmin and monitor only. Only `READY` domains are listed, in one request — there is no pagination or server-side search — and each option value is the node `entityId`. It is a thin wrapper over BAISelect: everything except the props below is passed straight through, and `options` is not accepted because the component owns them.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Choose between this component and BAIDomainSelect from a manager version check, since the two emit different value shapes for the same field.',
+          'Choose between this component and BAIDomainSelect by what the API field takes (`entityId` or domain name), since the two emit different values.',
       },
       {
         guidance: true,
         description:
-          'Store the emitted value as a raw uuid; it is already the node `entityId`, so decoding it again is wrong.',
+          'Store the emitted value as is; it is already the domain `entityId`, so decoding it again is wrong.',
       },
       {
         guidance: true,
@@ -34,23 +34,16 @@ export const docs = {
   },
   props: [
     {
-      name: 'activeOnly',
-      type: 'boolean',
-      description:
-        'Becomes the `isActive` filter argument. Left at the default, only active domains are listed; set it to `false` and the filter is sent as null, so every domain is listed.',
-      default: 'true',
-    },
-    {
       name: 'value',
       type: 'string',
       description:
-        'Selected domain uuid — the local id, not the Relay global id. Uncontrolled use through `defaultValue` is supported by useControllableValue.',
+        'Selected domain `entityId` (UUID). Uncontrolled use through `defaultValue` is supported by useControllableValue.',
     },
     {
       name: 'onChange',
       type: '(value: any, option?: any) => void',
       description:
-        'Fired with the selected domain uuid and the matching option, forwarded from BAISelect.',
+        'Fired with the selected domain `entityId` and the matching option, forwarded from BAISelect.',
     },
     {
       name: 'placeholder',

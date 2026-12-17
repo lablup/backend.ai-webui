@@ -12,25 +12,35 @@ import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-interface Props extends BAISelectProps {
-  activeOnly?: boolean;
-}
-const BAIDomainSelect: React.FC<Props> = ({
-  activeOnly = true,
-  ...selectProps
-}) => {
+// `adminDomains` returns 10 rows when no bound is given; domains are a
+// tenant-level catalog, so one bounded page lists them all.
+const DOMAIN_FETCH_LIMIT = 100;
+
+/**
+ * Domain picker on `adminDomains` (superadmin, monitor). The value is the
+ * domain name. `BAIDomainSelectV2` takes the domain `entityId` (UUID) instead.
+ * Only `READY` domains are listed.
+ */
+const BAIDomainSelect: React.FC<BAISelectProps> = ({ ...selectProps }) => {
   const { t } = useBAIi18n();
   const [value, setValue] = useControllableValue(selectProps);
 
-  const { domains } = useLazyLoadQuery<BAIDomainSelectQuery>(
+  const { adminDomains } = useLazyLoadQuery<BAIDomainSelectQuery>(
     graphql`
-      query BAIDomainSelectQuery($is_active: Boolean) {
-        domains(is_active: $is_active) {
-          name
+      query BAIDomainSelectQuery($limit: Int!) {
+        adminDomains(
+          filter: { state: { equals: READY } }
+          orderBy: [{ name: ASC }]
+          limit: $limit
+        ) {
+          items {
+            id
+            name
+          }
         }
       }
     `,
-    { is_active: activeOnly },
+    { limit: DOMAIN_FETCH_LIMIT },
     {
       fetchPolicy: 'store-and-network',
     },
@@ -43,9 +53,9 @@ const BAIDomainSelect: React.FC<Props> = ({
       onChange={(_value, option) => {
         setValue(_value, option);
       }}
-      options={_.map(domains, (domain) => ({
-        label: domain?.name,
-        value: domain?.name,
+      options={_.map(adminDomains?.items, (domain) => ({
+        label: domain.name,
+        value: domain.name,
       }))}
     />
   );

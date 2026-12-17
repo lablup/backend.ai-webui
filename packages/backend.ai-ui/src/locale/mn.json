@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} артефактыг идэвхжүүлж чадсангүй",
     "SuccessfullyActivated": "Амжилттай идэвхжүүлсэн олдворууд."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Keypair нөөцийн бодлого сонгох"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Моделийн үйлчилгээ сонгох"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Токен амжилттай шинэчлэгдлээ."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Төслийн имаж",
+    "PublicImages": "Нийтийн имаж",
     "SelectImage": "Зураг сонгох"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Нэр",
     "StorageNodes": "Хадгалах цэгүүд",
     "TotalResourceSlots": "Нөөцийн бодлого"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Түлхүүрийн хос сонгох"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Клиентийн IP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Хадгалах хост сонгох"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Хадгалалтын прокси сонгох"
   },
   "comp:BAITable": {
     "CollapseAll": "Бүгдийг хураах",

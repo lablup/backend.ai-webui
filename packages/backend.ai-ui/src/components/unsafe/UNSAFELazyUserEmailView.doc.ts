@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "A last-resort escape hatch that turns a bare user UUID into that user's email. It fires its own `useLazyLoadQuery` for `scopedUsersV2` (filtered to that UUID within `scope`) on every mount, so it suspends and must sit under a Suspense boundary with a text-shaped fallback; when the query returns no user, or the user has no email, it renders nothing at all. Reach for it only where the surrounding query genuinely cannot spread a user fragment — anywhere the parent already selects the user node, read the email from there instead, because each instance is an extra round trip and a separate suspension point. The value is rendered through BAIText and every other prop is forwarded to it, so `type`, `ellipsis`, `copyable` and `style` behave exactly as they do on BAIText.",
+      "A last-resort escape hatch that turns a bare user UUID into that user's email. It fires its own `useLazyLoadQuery` for `scopedUsers` (`filter: { entityId: { equals } }`, `limit: 1`, within `scope`) on every mount, so it suspends and must sit under a Suspense boundary with a text-shaped fallback; when the query returns no user, or the user has no email, it renders nothing at all. Reach for it only where the surrounding query genuinely cannot spread a user fragment — anywhere the parent already selects the user node, read the email from there instead, because each instance is an extra round trip and a separate suspension point. The value is rendered through BAIText and every other prop is forwarded to it, so `type`, `ellipsis`, `copyable` and `style` behave exactly as they do on BAIText.",
     bestPractices: [
       {
         guidance: true,
@@ -56,7 +56,7 @@ export const docs = {
       name: 'scope',
       type: 'UserScope',
       description:
-        'The range the user is looked up in, usually the current domain (`{ domain: [{ value: domainId }] }`, ADR 0012). A user outside it renders nothing.',
+        'The range the user is looked up in, usually the current domain (`useCurrentScope().domain`, `{ domainIds: [domainId] }`). A user outside it renders nothing.',
     },
     {
       name: 'fetchKey',
@@ -73,7 +73,7 @@ export const docs = {
     <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
       <UNSAFELazyUserEmailView
         uuid={session.user_id}
-        scope={{ domain: [{ value: domainId }] }}
+        scope={{ domainIds: [domainId] }}
       />
     </Suspense>
   ) : (
