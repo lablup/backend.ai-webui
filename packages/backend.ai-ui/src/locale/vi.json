@@ -1670,6 +1670,7 @@
     "SelectedPath": "Đã chọn"
   },
   "error": {
+    "InvalidInputValue": "Giá trị này không hợp lệ ({{rule}}).",
     "UnknownError": "Một lỗi không xác định xảy ra. \nHãy thử lại."
   },
   "general": {

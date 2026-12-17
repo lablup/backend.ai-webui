@@ -1670,6 +1670,7 @@
     "SelectedPath": "Valittu"
   },
   "error": {
+    "InvalidInputValue": "Tämä arvo ei kelpaa ({{rule}}).",
     "UnknownError": "Tapahtui tuntematon virhe. \nYritä uudelleen."
   },
   "general": {

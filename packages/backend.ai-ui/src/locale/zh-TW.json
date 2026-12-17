@@ -1670,6 +1670,7 @@
     "SelectedPath": "已選擇"
   },
   "error": {
+    "InvalidInputValue": "值無效（{{rule}}）。",
     "UnknownError": "發生了未知錯誤。請重試。"
   },
   "general": {

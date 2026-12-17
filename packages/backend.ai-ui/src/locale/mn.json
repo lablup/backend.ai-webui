@@ -1670,6 +1670,7 @@
     "SelectedPath": "Сонгогдсон"
   },
   "error": {
+    "InvalidInputValue": "Энэ утга буруу байна ({{rule}}).",
     "UnknownError": "Үл мэдэгдэх алдаа гарлаа. \nДахин оролдоно уу."
   },
   "general": {
