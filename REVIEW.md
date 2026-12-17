@@ -111,6 +111,13 @@ Pre-existing.
    Only the **set** of generated files is worth a glance: a `graphql` tag changed with no
    matching `__generated__` file, or generated files changed with no input that explains them.
    This list is kept in sync with `.claude/rules/review-ignored-paths.md`; change both together.
+7. A missing manager version gate or old-manager fallback, judged from a version number alone. An
+   `Added in X` note in `data/schema.graphql` does not show that a supported manager lacks the
+   field. The manager floor of each branch is set outside this repository
+   (`docs/adr/0011-manager-compatibility-policy-in-the-team-dev-catalog.md`), and the `26.4` in
+   ADR 0010 is only its value when that ADR was written. Report a missing gate only when
+   `pnpm run dev-env compat` lists a supported line older than X, or when application code the PR
+   did not change gates the same field. Quote that evidence.
 
 ## Tags and summary format
 
