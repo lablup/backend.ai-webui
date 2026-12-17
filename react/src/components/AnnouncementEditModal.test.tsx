@@ -39,10 +39,12 @@ vi.mock('../hooks/useAppConfig', () => ({
   }),
 }));
 
-vi.mock('./BAICodeEditor', async () => {
+vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   return {
-    default: () => React.createElement('div', { 'data-testid': 'code-editor' }),
+    ...(await importOriginal<typeof import('backend.ai-ui')>()),
+    BAICodeEditor: () =>
+      React.createElement('div', { 'data-testid': 'code-editor' }),
   };
 });
 
