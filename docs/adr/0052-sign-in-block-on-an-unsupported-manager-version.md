@@ -29,7 +29,7 @@ sequenceDiagram
   participant P as preloadAfterSignIn
   participant G as AfterSignIn gate
   U->>C: signed-in client, onManagerSupported
-  C->>M: GET / through get_manager_version
+  C->>M: GET / through get_manager_version (a manager that has the endpoint)
   M-->>C: manager version
   alt line below MIN_SUPPORTED_MANAGER_LINE
     C->>M: POST /server/logout in session mode outside an act-as tab

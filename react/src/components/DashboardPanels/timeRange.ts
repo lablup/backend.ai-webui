@@ -302,23 +302,21 @@ type CreatedAtBounds = { after?: string; before?: string };
 export const withTopLevelCreatedAt = <TFilter extends object>(
   filter: TFilter,
 ): TFilter => {
-  const { AND, ...rest } = filter as {
-    AND?: ReadonlyArray<{ createdAt?: CreatedAtBounds }>;
-  };
-  if (!Array.isArray(AND)) return filter;
   const bounds: CreatedAtBounds = {};
-  const others: Array<object> = [];
-  for (const item of AND) {
-    const keys = Object.keys(item);
-    if (keys.length === 1 && item.createdAt) {
-      Object.assign(bounds, item.createdAt);
-    } else {
-      others.push(item);
-    }
-  }
-  return {
-    ...rest,
-    ...(Object.keys(bounds).length > 0 ? { createdAt: bounds } : {}),
-    ...(others.length > 0 ? { AND: others } : {}),
-  } as TFilter;
+  /** Takes the `createdAt` out of a condition and its nested `AND`; returns what is left. */
+  const strip = (node: object): object | null => {
+    const { AND, createdAt, ...rest } = node as {
+      AND?: ReadonlyArray<object>;
+      createdAt?: CreatedAtBounds;
+    };
+    if (createdAt) Object.assign(bounds, createdAt);
+    const others = Array.isArray(AND)
+      ? AND.map(strip).filter((item): item is object => item !== null)
+      : [];
+    if (others.length === 0) return Object.keys(rest).length > 0 ? rest : null;
+    return { ...rest, AND: others };
+  };
+  const stripped = strip(filter) ?? {};
+  if (Object.keys(bounds).length === 0) return filter;
+  return { ...stripped, createdAt: bounds } as TFilter;
 };

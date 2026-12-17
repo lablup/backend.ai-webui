@@ -3164,6 +3164,7 @@
     "Name": "Nom",
     "NoPresetName": "Saisissez le nom du préréglage",
     "NoResourcePresetToDisplay": "Pas de préréglages de ressources à afficher",
+    "NoResourceSlotsAvailable": "Les emplacements de ressources n'ont pas pu être lus, les ressources ne peuvent donc pas être définies. Contactez un administrateur.",
     "OnlyAvailableInResourceGroup": "Disponible uniquement dans le groupe de ressources \"{{name}}\"",
     "PresetName": "Nom du préréglage",
     "PresetOnlyAvailableInResourceGroup": "Le préréglage \"{{preset}}\" est disponible uniquement dans le groupe de ressources \"{{name}}\". Veuillez sélectionner un autre groupe de ressources.",

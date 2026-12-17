@@ -3162,6 +3162,7 @@
     "Name": "Nome",
     "NoPresetName": "Inserisci il nome del preset",
     "NoResourcePresetToDisplay": "Nessuna preimpostazione di risorse da visualizzare",
+    "NoResourceSlotsAvailable": "Impossibile leggere gli slot delle risorse, quindi non è possibile impostare le risorse. Contatta un amministratore.",
     "OnlyAvailableInResourceGroup": "Disponibile solo nel gruppo di risorse \"{{name}}\"",
     "PresetName": "Nome predefinito",
     "PresetOnlyAvailableInResourceGroup": "Il preset \"{{preset}}\" è disponibile solo nel gruppo di risorse \"{{name}}\". Seleziona un altro gruppo di risorse.",

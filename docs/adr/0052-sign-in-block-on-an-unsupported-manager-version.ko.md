@@ -15,7 +15,7 @@
 ## Context
 
 - **Removed fallbacks**: [ADR 0010](0010-component-level-manager-version-gates.ko.md)은 floor 이하의 version gate와 fallback branch를 지운다. floor보다 낮은 매니저에서는 GraphQL document가 그 매니저에 없는 field를 요청하고, 각 화면은 load될 때 실패한다. ADR 0010은 이를 **No login floor**로 적어 두었다.
-- **Version after sign-in**: 매니저는 인증된 호출자에게만 `GET /`으로 자기 버전을 알려 준다(lablup/backend.ai#16736, `26.9`와 `26.4` line에 backport됨). 그래서 `Client.get_manager_version()`은 로그인 뒤에 실행되고, `connectViaGQL`(`react/src/helper/loginSessionAuth.ts`)이 모든 로그인 경로에서 그 결과를 기다린다.
+- **Version after sign-in**: 그 endpoint가 있는 매니저는 인증된 호출자에게만 `GET /`으로 자기 버전을 알려 준다(lablup/backend.ai#16736, `26.9`와 `26.4` line에 backport됨). 그래서 `Client.get_manager_version()`은 로그인 뒤에 실행되고, `connectViaGQL`(`react/src/helper/loginSessionAuth.ts`)이 모든 로그인 경로에서 그 결과를 기다린다.
 - **App gate**: authenticated shell은 `useSuspendedBackendaiClient()`를 호출하는 component 아래에서만 render된다(ADR 0048 1절). 그 hook은 `backend-ai-connected` event를 기다리고, `LoginView`와 `STokenLoginBoundary`가 `connectViaGQL`이 반환한 뒤 그 event를 dispatch한다.
 - **Early download**: ADR 0048 2절은 credential form의 첫 키 입력에서, 어떤 서버도 응답하기 전에 shell 다운로드를 시작했다.
 
@@ -29,7 +29,7 @@ sequenceDiagram
   participant P as preloadAfterSignIn
   participant G as AfterSignIn gate
   U->>C: 로그인된 client, onManagerSupported
-  C->>M: get_manager_version으로 GET /
+  C->>M: get_manager_version으로 GET /, endpoint가 있는 매니저
   M-->>C: 매니저 버전
   alt line이 MIN_SUPPORTED_MANAGER_LINE보다 낮음
     C->>M: act-as tab이 아닌 session mode에서 POST /server/logout

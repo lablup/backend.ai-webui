@@ -3164,6 +3164,7 @@
     "Name": "Nome",
     "NoPresetName": "Nome da predefinição de entrada",
     "NoResourcePresetToDisplay": "Não há predefinições de recursos a apresentar",
+    "NoResourceSlotsAvailable": "Não foi possível ler os slots de recursos, pelo que os recursos não podem ser definidos. Contacte um administrador.",
     "OnlyAvailableInResourceGroup": "Disponível apenas no grupo de recursos \"{{name}}\"",
     "PresetName": "Nome Predefinido",
     "PresetOnlyAvailableInResourceGroup": "A predefinição \"{{preset}}\" está disponível apenas no grupo de recursos \"{{name}}\". Selecione outro grupo de recursos.",

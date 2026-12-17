@@ -10,6 +10,9 @@ export type CSVExportScope = 'admin' | 'my';
  * answers 404 (`api/legacy/rest/v2/export.yaml` on `origin/v2` only keeps the
  * Python contract; `internal/` has no export handler). No field is supported,
  * so the export buttons stay hidden, and `exportCSV` rejects without a request.
+ * The export branches that read `supportedFields` stay until a v2 export
+ * exists: `ComputeSessionListPage`, `AdminComputeSessionList`, `ProjectPage`
+ * and `AdminUserManagement` (their `exportSettings`).
  */
 export const useCSVExport = (
   _nodeKey: SupportedNodeKeys,

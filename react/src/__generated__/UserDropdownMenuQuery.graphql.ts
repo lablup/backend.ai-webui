@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<01682dcf8c51230b3d089a6e568e4cee>>
+ * @generated SignedSource<<69b970bf020c7a47ba232f9c8422158c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -115,24 +115,6 @@ return {
             "kind": "ScalarField",
             "name": "allowedClientIps",
             "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "UserTotp",
-            "kind": "LinkedField",
-            "name": "totp",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "activated",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
           }
         ],
         "storageKey": null
@@ -141,12 +123,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8cf40e024e4baa0f33e1e1931e979d7f",
+    "cacheID": "f3d4736582ef488c30f94f6632c3f979",
     "id": null,
     "metadata": {},
     "name": "UserDropdownMenuQuery",
     "operationKind": "query",
-    "text": "query UserDropdownMenuQuery {\n  myUser {\n    fullName\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on User {\n  id\n  email\n  fullName\n  allowedClientIps\n  totp {\n    activated\n  }\n}\n"
+    "text": "query UserDropdownMenuQuery {\n  myUser {\n    fullName\n    ...UserProfileSettingModalBodyFragment\n    id\n  }\n  myClientIp {\n    clientIp\n  }\n}\n\nfragment UserProfileSettingModalBodyFragment on User {\n  id\n  email\n  fullName\n  allowedClientIps\n}\n"
   }
 };
 })();

@@ -105,8 +105,9 @@ const CLIDownloadTab: React.FC = () => {
   // The client requires Python 3.13 (~=3.13.7). Pin it inside a venv and
   // upgrade pip first, otherwise a stale pip on newer Python (e.g. 3.14) walks
   // back to a 4-year-old client whose transitive build (PyYAML) then fails.
-  // Pin the install to the connected manager version so client and server match
-  // (this also stops the silent fallback to the ancient release).
+  // Pin the install to the manager version when it is known so client and
+  // server match. The v2 manager reports none (`managerVersion` is null), so
+  // the install is unpinned there.
   const managerVersion = baiClient?.managerVersion;
   const pipInstall = managerVersion
     ? `pip install "backend.ai-client==${managerVersion}"`

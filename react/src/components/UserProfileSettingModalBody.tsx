@@ -14,7 +14,6 @@ import { Text } from '@lablup/ui-common/Text';
 import {
   BAIText,
   useErrorMessageResolver,
-  BAISwitch,
   BAITagsInput,
   BAITextInput,
 } from 'backend.ai-ui';
@@ -27,7 +26,6 @@ interface Props {
   currentClientIp?: string;
   onRequestClose: (success?: boolean) => void;
   onRequestRefresh: () => void;
-  totpSupported?: boolean;
   /** The frame's Update button runs this, so the body can own the form. */
   submitRef: React.RefObject<(() => void) | null>;
   onReadyChange: (ready: boolean) => void;
@@ -36,13 +34,11 @@ interface Props {
 
 type UserProfileFormValues = {
   full_name: string;
-  totp_activated: boolean;
   allowed_client_ip?: string[];
 };
 
 const UserProfileSettingModalBody: React.FC<Props> = ({
   onRequestClose,
-  totpSupported,
   userFrgmt,
   currentClientIp,
   submitRef,
@@ -63,9 +59,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
         email
         fullName
         allowedClientIps
-        totp {
-          activated
-        }
       }
     `,
     userFrgmt,
@@ -80,9 +73,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           id
           fullName
           allowedClientIps
-          totp {
-            activated
-          }
         }
       }
     `);
@@ -150,6 +140,8 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
     reportSubmitting();
   }, [isInFlightUpdateUser]);
 
+  // TODO(needs-backend): v2 has no TOTP API (no state, no setup or removal
+  // for the caller), so the profile has no TOTP switch.
   return (
     <>
       <Form
@@ -157,7 +149,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
         layout="vertical"
         initialValues={{
           full_name: user?.fullName ?? '',
-          totp_activated: user?.totp?.activated || false,
           allowed_client_ip: user?.allowedClientIps
             ? [...user.allowedClientIps]
             : [],
@@ -249,17 +240,6 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             placeholder={t('credential.AllowedClientIPPlaceholder')}
           />
         </Form.Item>
-        {!!totpSupported && (
-          <Form.Item
-            name="totp_activated"
-            label={t('webui.menu.TotpActivated')}
-            valuePropName="checked"
-          >
-            {/* TODO(needs-backend): v2 has no API to set up or remove the
-                TOTP of the caller, so the switch only shows the state. */}
-            <BAISwitch disabled aria-label={t('webui.menu.TotpActivated')} />
-          </Form.Item>
-        )}
       </Form>
     </>
   );

@@ -3162,6 +3162,7 @@
     "Name": "Nimi",
     "NoPresetName": "Tulo esiasetuksen nimi",
     "NoResourcePresetToDisplay": "Ei resurssien esiasetuksia näytettäväksi",
+    "NoResourceSlotsAvailable": "Resurssipaikkoja ei voitu lukea, joten resursseja ei voi asettaa. Ota yhteyttä ylläpitäjään.",
     "OnlyAvailableInResourceGroup": "Käytettävissä vain resurssiryhmässä \"{{name}}\"",
     "PresetName": "Esiasetuksen nimi",
     "PresetOnlyAvailableInResourceGroup": "Esiasetus \"{{preset}}\" on käytettävissä vain resurssiryhmässä \"{{name}}\". Valitse toinen resurssiryhmä.",

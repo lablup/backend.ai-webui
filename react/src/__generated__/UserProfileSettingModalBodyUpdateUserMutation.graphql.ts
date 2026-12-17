@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e77a3b77b0e9d19b2811dcfa050cfa50>>
+ * @generated SignedSource<<f362b73fe68ee8d81d3c6a3c16814e4e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,9 +22,6 @@ export type UserProfileSettingModalBodyUpdateUserMutation$data = {
     readonly allowedClientIps: ReadonlyArray<string> | null | undefined;
     readonly fullName: string | null | undefined;
     readonly id: string;
-    readonly totp: {
-      readonly activated: boolean;
-    };
   };
 };
 export type UserProfileSettingModalBodyUpdateUserMutation = {
@@ -75,24 +72,6 @@ v1 = [
         "kind": "ScalarField",
         "name": "allowedClientIps",
         "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "UserTotp",
-        "kind": "LinkedField",
-        "name": "totp",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "activated",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
       }
     ],
     "storageKey": null
@@ -116,16 +95,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "57d552f7b14c5f078f1153e747a4734b",
+    "cacheID": "e1c08d8ced378aca5e24b86e84bee790",
     "id": null,
     "metadata": {},
     "name": "UserProfileSettingModalBodyUpdateUserMutation",
     "operationKind": "mutation",
-    "text": "mutation UserProfileSettingModalBodyUpdateUserMutation(\n  $input: UpdateMyUserInput!\n) {\n  updateMyUser(input: $input) {\n    id\n    fullName\n    allowedClientIps\n    totp {\n      activated\n    }\n  }\n}\n"
+    "text": "mutation UserProfileSettingModalBodyUpdateUserMutation(\n  $input: UpdateMyUserInput!\n) {\n  updateMyUser(input: $input) {\n    id\n    fullName\n    allowedClientIps\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3b5df3b1fefa8b25d1fb08826ad7017f";
+(node as any).hash = "1e45f8d387aab4f1fa002bcad679f6f1";
 
 export default node;

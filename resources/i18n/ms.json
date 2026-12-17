@@ -3162,6 +3162,7 @@
     "Name": "Nama",
     "NoPresetName": "Masukkan nama pratetap",
     "NoResourcePresetToDisplay": "Tiada Pratetap Sumber untuk dipaparkan",
+    "NoResourceSlotsAvailable": "Slot sumber tidak dapat dibaca, jadi sumber tidak boleh ditetapkan. Hubungi pentadbir.",
     "OnlyAvailableInResourceGroup": "Hanya tersedia dalam kumpulan sumber \"{{name}}\"",
     "PresetName": "Nama Pratetap",
     "PresetOnlyAvailableInResourceGroup": "Pratetap \"{{preset}}\" hanya tersedia dalam kumpulan sumber \"{{name}}\". Sila pilih kumpulan sumber yang lain.",

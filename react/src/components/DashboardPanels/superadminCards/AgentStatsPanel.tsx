@@ -116,9 +116,9 @@ const AgentStatsContent: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   return (
     <AgentStatsView
       totalResource={alive ? agentSlotTotals(alive.items) : null}
-      schedulableText={countText(
+      schedulableText={`${countText(
         alive ? alive.items.filter((agent) => agent.schedulable).length : null,
-      )}
+      )}${alive?.truncated ? '+' : ''}`}
       aliveText={countText(alive?.totalCount ?? null)}
     />
   );

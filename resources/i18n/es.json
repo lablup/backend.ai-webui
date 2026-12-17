@@ -3162,6 +3162,7 @@
     "Name": "Nombre",
     "NoPresetName": "Nombre de la preselección de entrada",
     "NoResourcePresetToDisplay": "No hay preselecciones de recursos para mostrar",
+    "NoResourceSlotsAvailable": "No se pudieron leer las ranuras de recursos, por lo que no se pueden definir los recursos. Póngase en contacto con un administrador.",
     "OnlyAvailableInResourceGroup": "Solo disponible en el grupo de recursos \"{{name}}\"",
     "PresetName": "Nombre predefinido",
     "PresetOnlyAvailableInResourceGroup": "El preajuste \"{{preset}}\" solo está disponible en el grupo de recursos \"{{name}}\". Seleccione otro grupo de recursos.",

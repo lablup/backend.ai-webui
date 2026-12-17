@@ -5,11 +5,7 @@
 import { UserDropdownMenuQuery } from '../__generated__/UserDropdownMenuQuery.graphql';
 import { maskUserIdentity } from '../helper';
 import { useWebUINavigate } from '../hooks';
-import {
-  useCurrentUserInfo,
-  useCurrentUserRole,
-  useTOTPSupported,
-} from '../hooks/backendai';
+import { useCurrentUserInfo, useCurrentUserRole } from '../hooks/backendai';
 import { useBackToUserView } from '../hooks/useBackToUserView';
 import { useEffectiveAdminRole } from '../hooks/useCurrentUserProjectRoles';
 import { useOpenHelp } from '../hooks/useHelpURL';
@@ -114,7 +110,6 @@ const UserDropdownMenu: React.FC<{
 
   // The settings surface is a modal over the current page, not a route.
   const { open: openUserSettings } = useUserSettingsModal();
-  const { isTOTPSupported } = useTOTPSupported();
 
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [, startRefetchTransition] = useTransition();
@@ -333,7 +328,6 @@ const UserDropdownMenu: React.FC<{
             {isOpenUserSettingModal && (
               <BAIUnmountAfterClose>
                 <UserProfileSettingModal
-                  totpSupported={isTOTPSupported}
                   userFrgmt={user}
                   currentClientIp={currentClientIp}
                   open={isOpenUserSettingModal}

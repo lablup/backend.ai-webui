@@ -5,11 +5,20 @@
 import { useCurrentDomain } from '.';
 import { useAccessibleProjectsDomainQuery } from '../__generated__/useAccessibleProjectsDomainQuery.graphql';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
+import { isPermissionDenied } from '../components/DashboardPanels/panelPermission';
 import { useCurrentUserRole } from './backendai';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
+import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { FetchPolicy } from 'relay-runtime';
+
+interface AccessibleProjectNode {
+  entityId: string;
+  name: string;
+  type: string;
+  resourcePolicy?: { name: string } | null;
+}
 
 interface UseAccessibleProjectsOptions {
   /**
@@ -46,6 +55,7 @@ export const useAccessibleProjects = (
   options?: UseAccessibleProjectsOptions,
 ) => {
   'use memo';
+  const { logger } = useBAILogger();
   const loginConfig = useEffectiveLoginConfig();
   const { name: currentDomainName, id: currentDomainId } = useCurrentDomain();
   const userRole = useCurrentUserRole();
@@ -77,95 +87,386 @@ export const useAccessibleProjects = (
     { domainName, lookup: needsDomainLookup },
     { fetchPolicy: needsDomainLookup ? 'store-or-network' : 'store-only' },
   );
-  const domainId =
-    (isCurrentDomain
-      ? currentDomainId
-      : adminDomains?.ok
-        ? adminDomains.value.items[0]?.entityId
-        : undefined) ?? currentDomainId;
+  const lookedUpDomainId =
+    needsDomainLookup && adminDomains?.ok
+      ? adminDomains.value.items[0]?.entityId
+      : undefined;
+  const domainId = needsDomainLookup ? lookedUpDomainId : currentDomainId;
+  // A lookup that fails or finds nothing lists no project, not the projects
+  // of the current domain.
+  const hasDomain = !!domainId;
+  const domainLookupError = needsDomainLookup && !hasDomain;
   // A domain admin lists the projects of the own domain through its UUID.
-  const isDomainAdmin = userRole === 'admin' && isCurrentDomain && !!domainId;
+  const isDomainAdmin = userRole === 'admin' && isCurrentDomain && hasDomain;
+  const listsAdminProjects = isSuperAdmin && hasDomain;
   // `myProjects` is the membership. A superadmin lists every project of the
   // domain through `adminProjects`, a domain admin through `scopedProjects`;
-  // any other user reads the membership. A root field that fails (a missing
-  // permission) leaves its list empty instead of failing the whole app.
-  // The page size is the maximum of a v2 page query (100).
-  const { myProjects, adminProjects, scopedProjects } =
-    useLazyLoadQuery<useAccessibleProjectsQuery>(
-      graphql`
-        query useAccessibleProjectsQuery(
-          $isSuperAdmin: Boolean!
-          $isDomainAdmin: Boolean!
-          $domainId: UUID!
-        ) {
-          myProjects(
-            filter: { domainId: { equals: $domainId } }
-            orderBy: [{ name: ASC }]
-            limit: 100
-          ) @catch(to: RESULT) {
-            items {
-              id
-              entityId
+  // any other user reads the membership. A v2 page holds at most 100 rows, so
+  // each list reads 5 aliased pages. A root field that fails leaves its list
+  // empty (the failure is logged) instead of failing the whole app.
+  const data = useLazyLoadQuery<useAccessibleProjectsQuery>(
+    graphql`
+      query useAccessibleProjectsQuery(
+        $hasDomain: Boolean!
+        $isSuperAdmin: Boolean!
+        $isDomainAdmin: Boolean!
+        $domainId: UUID!
+      ) {
+        my0: myProjects(
+          filter: { domainId: { equals: $domainId } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 0
+        ) @include(if: $hasDomain) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
               name
-              type
-              resourcePolicy {
-                name
-              }
-            }
-          }
-          adminProjects(
-            filter: {
-              domainId: { equals: $domainId }
-              type: { in: [GENERAL, MODEL_STORE] }
-            }
-            orderBy: [{ name: ASC }]
-            limit: 100
-          ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
-            items {
-              id
-              entityId
-              name
-              type
-              resourcePolicy {
-                name
-              }
-            }
-          }
-          scopedProjects(
-            scope: { domainIds: [$domainId] }
-            filter: { type: { in: [GENERAL, MODEL_STORE] } }
-            orderBy: [{ name: ASC }]
-            limit: 100
-          ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
-            items {
-              id
-              entityId
-              name
-              type
-              resourcePolicy {
-                name
-              }
             }
           }
         }
-      `,
-      { isSuperAdmin, isDomainAdmin, domainId },
-      {
-        fetchPolicy: options?.fetchPolicy ?? 'store-or-network',
-      },
+        my1: myProjects(
+          filter: { domainId: { equals: $domainId } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 100
+        ) @include(if: $hasDomain) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        my2: myProjects(
+          filter: { domainId: { equals: $domainId } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 200
+        ) @include(if: $hasDomain) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        my3: myProjects(
+          filter: { domainId: { equals: $domainId } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 300
+        ) @include(if: $hasDomain) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        my4: myProjects(
+          filter: { domainId: { equals: $domainId } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 400
+        ) @include(if: $hasDomain) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        admin0: adminProjects(
+          filter: {
+            domainId: { equals: $domainId }
+            type: { in: [GENERAL, MODEL_STORE] }
+          }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 0
+        ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        admin1: adminProjects(
+          filter: {
+            domainId: { equals: $domainId }
+            type: { in: [GENERAL, MODEL_STORE] }
+          }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 100
+        ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        admin2: adminProjects(
+          filter: {
+            domainId: { equals: $domainId }
+            type: { in: [GENERAL, MODEL_STORE] }
+          }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 200
+        ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        admin3: adminProjects(
+          filter: {
+            domainId: { equals: $domainId }
+            type: { in: [GENERAL, MODEL_STORE] }
+          }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 300
+        ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        admin4: adminProjects(
+          filter: {
+            domainId: { equals: $domainId }
+            type: { in: [GENERAL, MODEL_STORE] }
+          }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 400
+        ) @include(if: $isSuperAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        scoped0: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { type: { in: [GENERAL, MODEL_STORE] } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 0
+        ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        scoped1: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { type: { in: [GENERAL, MODEL_STORE] } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 100
+        ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        scoped2: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { type: { in: [GENERAL, MODEL_STORE] } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 200
+        ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        scoped3: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { type: { in: [GENERAL, MODEL_STORE] } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 300
+        ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+        scoped4: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { type: { in: [GENERAL, MODEL_STORE] } }
+          orderBy: [{ name: ASC }]
+          limit: 100
+          offset: 400
+        ) @include(if: $isDomainAdmin) @catch(to: RESULT) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            type
+            resourcePolicy {
+              name
+            }
+          }
+        }
+      }
+    `,
+    {
+      hasDomain,
+      isSuperAdmin: listsAdminProjects,
+      isDomainAdmin,
+      domainId: domainId ?? currentDomainId,
+    },
+    {
+      fetchPolicy: options?.fetchPolicy ?? 'store-or-network',
+    },
+  );
+
+  const readProjects = (
+    name: string,
+    caughtPages: ReadonlyArray<
+      | {
+          ok: true;
+          value: {
+            totalCount: number;
+            items: ReadonlyArray<AccessibleProjectNode>;
+          };
+        }
+      | { ok: false; errors: ReadonlyArray<unknown> }
+      | null
+      | undefined
+    >,
+  ): ReadonlyArray<AccessibleProjectNode> | undefined => {
+    const first = caughtPages[0];
+    if (!first) return undefined;
+    caughtPages.forEach((page, index) => {
+      if (page && !page.ok) {
+        // A refusal is expected for some roles; any other error is a failure.
+        const log = isPermissionDenied(page.errors)
+          ? logger.warn
+          : logger.error;
+        log(`${name} page ${index} was not read`, page.errors);
+      }
+    });
+    const items = caughtPages.flatMap((page) =>
+      page?.ok ? page.value.items : [],
     );
+    if (first.ok && first.value.totalCount > items.length) {
+      logger.warn(
+        `${name} lists ${items.length} of ${first.value.totalCount} projects`,
+      );
+    }
+    return items;
+  };
+  const myItems = readProjects('myProjects', [
+    data.my0,
+    data.my1,
+    data.my2,
+    data.my3,
+    data.my4,
+  ]);
+  const adminItems = readProjects('adminProjects', [
+    data.admin0,
+    data.admin1,
+    data.admin2,
+    data.admin3,
+    data.admin4,
+  ]);
+  const scopedItems = readProjects('scopedProjects', [
+    data.scoped0,
+    data.scoped1,
+    data.scoped2,
+    data.scoped3,
+    data.scoped4,
+  ]);
+  if (domainLookupError) {
+    logger.error(`the domain "${domainName}" was not found`, adminDomains);
+  }
 
   const hiddenTypes: ReadonlyArray<string> =
     (userRole === 'admin' || userRole === 'superadmin') &&
     _.includes(blockList, 'model-store')
       ? ['PERSONAL', 'MODEL_STORE']
       : ['PERSONAL'];
-  const toAccessibleProject = (project: {
-    entityId: string;
-    name: string;
-    type: string;
-    resourcePolicy?: { name: string } | null;
-  }) => ({
+  const toAccessibleProject = (project: AccessibleProjectNode) => ({
     id: project.entityId,
     name: project.name,
     type: project.type,
@@ -175,18 +476,13 @@ export const useAccessibleProjects = (
 
   // Read from the membership list rather than adding PERSONAL to a type
   // filter, which would list other users' personal projects to an admin.
-  const memberProjects = _.map(
-    myProjects?.ok ? myProjects.value.items : [],
-    toAccessibleProject,
-  );
+  const memberProjects = _.map(myItems ?? [], toAccessibleProject);
   const accessibleProjects = _.reject(memberProjects, (project) =>
     _.includes(hiddenTypes, project.type),
   );
-  const domainProjects =
-    (adminProjects?.ok ? adminProjects.value : undefined) ??
-    (scopedProjects?.ok ? scopedProjects.value : undefined);
+  const domainProjects = adminItems ?? scopedItems;
   const groups = domainProjects
-    ? _.reject(_.map(domainProjects.items, toAccessibleProject), (project) =>
+    ? _.reject(_.map(domainProjects, toAccessibleProject), (project) =>
         _.includes(hiddenTypes, project.type),
       )
     : accessibleProjects;
@@ -199,7 +495,13 @@ export const useAccessibleProjects = (
     ? { id: personalProjectNode.id, name: personalProjectNode.name }
     : undefined;
 
-  return { groups, accessibleProjects, personalProject };
+  return {
+    groups: domainLookupError ? [] : groups,
+    accessibleProjects: domainLookupError ? [] : accessibleProjects,
+    personalProject,
+    /** True when the domain asked for was not found. */
+    domainLookupError,
+  };
 };
 
 /** Whether `projectId` is the current user's own personal project. */

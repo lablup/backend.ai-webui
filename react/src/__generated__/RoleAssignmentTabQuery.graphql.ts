@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1cab0664259e2bdcc421f9fcdb0b41bf>>
+ * @generated SignedSource<<e1b0c1c7f5992571a76d2e114085ba5f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -48,6 +48,7 @@ export type RoleAssignmentTabQuery$data = {
         readonly id: string;
         readonly state: UserState;
       } | null | undefined;
+      readonly userId: string;
     }>;
     readonly totalCount: number;
   };
@@ -116,6 +117,13 @@ v2 = [
         "plural": true,
         "selections": [
           (v1/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "userId",
+            "storageKey": null
+          },
           {
             "alias": null,
             "args": null,
@@ -195,16 +203,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "1e02e1e2065ec583def67df5c4d3a1ac",
+    "cacheID": "a23fbcdeeb1dd4b0331812647ef5f9ca",
     "id": null,
     "metadata": {},
     "name": "RoleAssignmentTabQuery",
     "operationKind": "query",
-    "text": "query RoleAssignmentTabQuery(\n  $filter: AdminRoleUserFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {\n    items {\n      id\n      grantedAt\n      user {\n        id\n        entityId\n        email\n        fullName\n        state\n      }\n    }\n    totalCount\n  }\n}\n"
+    "text": "query RoleAssignmentTabQuery(\n  $filter: AdminRoleUserFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {\n    items {\n      id\n      userId\n      grantedAt\n      user {\n        id\n        entityId\n        email\n        fullName\n        state\n      }\n    }\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ab78866a38f9ce86e54dda8b4b8c6024";
+(node as any).hash = "ca7438735efaba80b34e77086da7c306";
 
 export default node;

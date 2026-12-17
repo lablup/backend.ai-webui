@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4d55a6c42ca42397e9546e9f6720e7a0>>
+ * @generated SignedSource<<3e72afa432d09860d06cf55ebc2d42bb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,9 +15,6 @@ export type UserProfileSettingModalBodyFragment$data = {
   readonly email: string;
   readonly fullName: string | null | undefined;
   readonly id: string;
-  readonly totp: {
-    readonly activated: boolean;
-  };
   readonly " $fragmentType": "UserProfileSettingModalBodyFragment";
 };
 export type UserProfileSettingModalBodyFragment$key = {
@@ -58,30 +55,12 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "allowedClientIps",
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserTotp",
-      "kind": "LinkedField",
-      "name": "totp",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "activated",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
     }
   ],
   "type": "User",
   "abstractKey": null
 };
 
-(node as any).hash = "5383a100369bb3e11af6f07e7dc6dd9c";
+(node as any).hash = "37e0ff7bb5379b73113c9fb89620f340";
 
 export default node;

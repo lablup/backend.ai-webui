@@ -3162,6 +3162,7 @@
     "Name": "Имя",
     "NoPresetName": "Имя предустановки ввода",
     "NoResourcePresetToDisplay": "Отсутствие отображения предустановок ресурсов",
+    "NoResourceSlotsAvailable": "Не удалось прочитать слоты ресурсов, поэтому ресурсы задать нельзя. Обратитесь к администратору.",
     "OnlyAvailableInResourceGroup": "Доступно только в группе ресурсов \"{{name}}\"",
     "PresetName": "Название предустановки",
     "PresetOnlyAvailableInResourceGroup": "Пресет \"{{preset}}\" доступен только в группе ресурсов \"{{name}}\". Выберите другую группу ресурсов.",

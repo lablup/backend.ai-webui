@@ -26,12 +26,19 @@ export const readAgentPages = <
   },
 >(
   pages: ReadonlyArray<Parameters<typeof readPrimary<T>>[0]>,
-): { totalCount: number; items: Array<T['items'][number]> } | null => {
+): {
+  totalCount: number;
+  items: Array<T['items'][number]>;
+  /** More agents exist than the pages hold, so sums and counts of the items fall short. */
+  truncated: boolean;
+} | null => {
   const first = readPrimary(pages[0]);
   if (!first) return null;
+  const items = pages.flatMap((page) => readPrimary(page)?.items ?? []);
   return {
     totalCount: first.totalCount,
-    items: pages.flatMap((page) => readPrimary(page)?.items ?? []),
+    items,
+    truncated: first.totalCount > items.length,
   };
 };
 
@@ -174,9 +181,9 @@ const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   return (
     <AgentStatsView
       totalResource={page ? agentSlotTotals(items) : null}
-      schedulableText={countText(
+      schedulableText={`${countText(
         items.filter((item) => item.schedulable).length,
-      )}
+      )}${page?.truncated ? '+' : ''}`}
       aliveText={countText(page?.totalCount ?? null)}
     />
   );

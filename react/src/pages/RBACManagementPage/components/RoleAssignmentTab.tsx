@@ -148,6 +148,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {
           items {
             id
+            userId
             grantedAt
             user {
               id
@@ -172,19 +173,14 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     !_.isEqual(deferredQueryVariables, queryVariables) ||
     queryOptions.fetchKey !== fetchKey;
 
-  const assignments = _.compact(
-    adminRoleUsers.items.map((roleUser) =>
-      roleUser.user
-        ? {
-            userId: roleUser.user.entityId,
-            email: roleUser.user.email,
-            fullName: roleUser.user.fullName,
-            state: roleUser.user.state,
-            grantedAt: roleUser.grantedAt,
-          }
-        : null,
-    ),
-  );
+  // A role user whose user the caller cannot read keeps its row, shown by the user id.
+  const assignments = adminRoleUsers.items.map((roleUser) => ({
+    userId: roleUser.user?.entityId ?? roleUser.userId,
+    email: roleUser.user?.email ?? roleUser.userId,
+    fullName: roleUser.user?.fullName ?? '',
+    state: roleUser.user?.state,
+    grantedAt: roleUser.grantedAt,
+  }));
   const totalCount = adminRoleUsers.totalCount;
 
   const handleBulkRevoke = (userIds: string[]) => {

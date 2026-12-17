@@ -3166,6 +3166,7 @@
     "Name": "名稱",
     "NoPresetName": "輸入預設名稱",
     "NoResourcePresetToDisplay": "无资源预置显示",
+    "NoResourceSlotsAvailable": "無法讀取資源槽，因此無法設定資源。請聯絡管理員。",
     "OnlyAvailableInResourceGroup": "僅在 \"{{name}}\" 資源組中可用",
     "PresetName": "預設名稱",
     "PresetOnlyAvailableInResourceGroup": "\"{{preset}}\" 預設僅在 \"{{name}}\" 資源組中可用。請選擇其他資源組。",

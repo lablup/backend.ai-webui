@@ -722,16 +722,6 @@ export class Client {
   }
 
   /**
-   * Return if manager supports OTP / 2FA.
-   *
-   * TODO(needs-backend): the v2 manager has no TOTP API (no `/totp` route and
-   * no TOTP field to set), so this reports `false` without a request.
-   */
-  async isManagerSupportingTOTP() {
-    return false;
-  }
-
-  /**
    * Take the access key and the last `X-BackendAI-SessionID` as the live
    * session; false when either is missing (then `check_login` still applies).
    */

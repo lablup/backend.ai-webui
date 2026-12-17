@@ -3149,6 +3149,7 @@
     "Name": "Name",
     "NoPresetName": "Input preset name",
     "NoResourcePresetToDisplay": "No Resource Presets to display",
+    "NoResourceSlotsAvailable": "The resource slots could not be read, so the resources cannot be set. Contact an administrator.",
     "OnlyAvailableInResourceGroup": "Only available in the \"{{name}}\" resource group",
     "PresetName": "Preset Name",
     "PresetOnlyAvailableInResourceGroup": "The \"{{preset}}\" preset is only available in the \"{{name}}\" resource group. Please select a different resource group.",

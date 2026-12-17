@@ -3165,6 +3165,7 @@
     "Name": "Nama",
     "NoPresetName": "Masukkan nama preset",
     "NoResourcePresetToDisplay": "Tidak ada Preset Sumber Daya yang akan ditampilkan",
+    "NoResourceSlotsAvailable": "Slot sumber daya tidak dapat dibaca, sehingga sumber daya tidak dapat diatur. Hubungi administrator.",
     "OnlyAvailableInResourceGroup": "Hanya tersedia di grup sumber daya \"{{name}}\"",
     "PresetName": "Nama Preset",
     "PresetOnlyAvailableInResourceGroup": "Preset \"{{preset}}\" hanya tersedia di grup sumber daya \"{{name}}\". Silakan pilih grup sumber daya lain.",

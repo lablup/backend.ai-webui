@@ -3164,6 +3164,7 @@
     "Name": "Name",
     "NoPresetName": "Voreinstellungsnamen eingeben",
     "NoResourcePresetToDisplay": "Keine Ressourcenvoreinstellungen anzeigen",
+    "NoResourceSlotsAvailable": "Die Ressourcen-Slots konnten nicht gelesen werden, daher können keine Ressourcen festgelegt werden. Wenden Sie sich an einen Administrator.",
     "OnlyAvailableInResourceGroup": "Nur in der Ressourcengruppe \"{{name}}\" verfügbar",
     "PresetName": "Voreinstellungsname",
     "PresetOnlyAvailableInResourceGroup": "Die Voreinstellung \"{{preset}}\" ist nur in der Ressourcengruppe \"{{name}}\" verfügbar. Bitte wählen Sie eine andere Ressourcengruppe.",

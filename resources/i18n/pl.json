@@ -3164,6 +3164,7 @@
     "Name": "Nazwa",
     "NoPresetName": "Wprowadź nazwę ustawienia wstępnego",
     "NoResourcePresetToDisplay": "Brak ustawień wstępnych zasobów do wyświetlenia",
+    "NoResourceSlotsAvailable": "Nie udało się odczytać slotów zasobów, więc nie można ustawić zasobów. Skontaktuj się z administratorem.",
     "OnlyAvailableInResourceGroup": "Dostępne tylko w grupie zasobów \"{{name}}\"",
     "PresetName": "Zaprogramowana nazwa",
     "PresetOnlyAvailableInResourceGroup": "Ustawienie wstępne \"{{preset}}\" jest dostępne tylko w grupie zasobów \"{{name}}\". Wybierz inną grupę zasobów.",

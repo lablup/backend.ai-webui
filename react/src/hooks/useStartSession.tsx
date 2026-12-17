@@ -298,6 +298,14 @@ export const useStartSession = () => {
         ? await resolveAgentIds(relayEnv, resourceGroupId, agentNames)
         : undefined;
 
+    // No cpu or mem value means the resource slots were not read (the form
+    // shows no input for them): stop instead of sending "undefined".
+    if (
+      values.resource &&
+      (_.isNil(values.resource.cpu) || _.isNil(values.resource.mem))
+    ) {
+      throw new Error(t('resourcePreset.NoResourceSlotsAvailable'));
+    }
     const resources = _.compact([
       values.resource && {
         slotName: 'cpu',

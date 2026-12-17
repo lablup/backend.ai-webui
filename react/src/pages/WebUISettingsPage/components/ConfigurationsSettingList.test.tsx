@@ -121,11 +121,22 @@ describe('ConfigurationsSettingList', () => {
   });
 
   it('shows unchecked rows when the slot read is refused', async () => {
-    getResourceSlots.mockRejectedValue(new Error('Forbidden'));
+    getResourceSlots.mockRejectedValue({
+      statusCode: 403,
+      error_code: 'permission_access_forbidden',
+    });
     renderTab();
 
     expect(await findCheckbox('ROCMGPUSupport')).not.toBeChecked();
     expect(screen.queryByText('tab error')).not.toBeInTheDocument();
+  });
+
+  it('hands any other failed slot read to the tab boundary', async () => {
+    getResourceSlots.mockRejectedValue(new Error('500'));
+    renderTab();
+
+    expect(await screen.findByText('tab error')).toBeVisible();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('shows only the scheduler setting in the general group', async () => {

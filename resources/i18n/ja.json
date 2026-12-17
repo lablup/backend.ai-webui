@@ -3164,6 +3164,7 @@
     "Name": "名前",
     "NoPresetName": "プリセット名を入力",
     "NoResourcePresetToDisplay": "リソースプリセット情報がありません。",
+    "NoResourceSlotsAvailable": "リソーススロットを読み込めなかったため、リソースを設定できません。管理者に連絡してください。",
     "OnlyAvailableInResourceGroup": "\"{{name}}\" リソースグループでのみ使用できます",
     "PresetName": "プリセット名",
     "PresetOnlyAvailableInResourceGroup": "\"{{preset}}\" プリセットは \"{{name}}\" リソースグループでのみ使用できます。別のリソースグループを選択してください。",
