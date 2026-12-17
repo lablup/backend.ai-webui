@@ -1,6 +1,6 @@
 export default {
   schema: [
-    // A copy of `api/schema.graphql` of the backend.ai `v2` branch.
+    // Written by `scripts/sync-v2-schema.mjs` from backend.ai `v2` `api/schema.graphql`.
     "./data/schema.graphql",
   ],
   documents: [

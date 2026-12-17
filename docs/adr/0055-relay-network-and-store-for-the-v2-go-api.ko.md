@@ -4,7 +4,7 @@
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- `data/schema.graphql`은 backend.ai `v2` 브랜치의 `api/schema.graphql` 사본이고, relay-compiler는 이 파일 하나만 읽는다. client directive(`@since`, `@sinceMultiple`, `@deprecatedSince`, `@deprecatedSinceMultiple`, `@skipOnClient`)는 없고, 어떤 문서나 컴포넌트도 manager 버전으로 필드를 고르지 않는다.
+- `data/schema.graphql`은 backend.ai `v2` 브랜치의 `api/schema.graphql`에서 `extend type` 블록을 기본 타입에 합친 schema이고, relay-compiler는 이 파일 하나만 읽는다. client directive(`@since`, `@sinceMultiple`, `@deprecatedSince`, `@deprecatedSinceMultiple`, `@skipOnClient`)는 없고, 어떤 문서나 컴포넌트도 manager 버전으로 필드를 고르지 않는다.
 - 모든 요청은 서명 없이 로그인 세션 쿠키로 나간다. GraphQL은 `POST /api/admin/gql`, REST는 `/api/v2` 아래다. 구독 network는 없고 상태 변화는 [polling](#용어)으로 받는다.
 - 에러는 GraphQL `errors[].extensions.code`나 REST problem+json의 `error_code`, `msg`로 읽는다. 둘 다 `{domain}_{operation}_{detail}` 모양이다.
 - Relay store는 `Node`를 전역 `id`로, [비 Node id 타입](#용어)을 `<typename>:<uuid>`로 키를 만든다.
@@ -36,11 +36,11 @@ flowchart LR
 
 ### 1. Schema와 compiler
 
-| 항목             | 값                                                                                                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Schema           | `data/schema.graphql`. backend.ai `v2`의 `api/schema.graphql`을 바꾸지 않은 사본이다. `relay-base.config.js`가 relay-compiler에 이 파일을 가리키고, 합친 schema는 쓰지 않는다 |
-| Client directive | 없다. `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts`, `graphqlClientDirectives.ts`를 지웠다                                                      |
-| 버전 gate        | 없다. schema에 있는 필드는 고르고 없는 필드는 고르지 않는다. `isManagerVersionCompatibleWith`와 `supports` 호출은 그 호출을 가진 화면과 함께 없어진다                         |
+| 항목             | 값                                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema           | `data/schema.graphql`. `node scripts/sync-v2-schema.mjs <backend.ai>/api/schema.graphql`이 `buildSchema`와 `printSchema`로 `extend type` 블록을 기본 타입에 합쳐 쓴다. relay-compiler는 schema 파일 안의 `extend type` 필드를 client extension으로 읽어 operation 글에서 뺀다. `relay-base.config.js`가 relay-compiler에 이 파일을 가리킨다 |
+| Client directive | 없다. `data/client-directives.graphql`, `react/src/helper/graphql-transformer.ts`, `graphqlClientDirectives.ts`를 지웠다                                                                                                                                                                                                                    |
+| 버전 gate        | 없다. schema에 있는 필드는 고르고 없는 필드는 고르지 않는다. `isManagerVersionCompatibleWith`와 `supports` 호출은 그 호출을 가진 화면과 함께 없어진다                                                                                                                                                                                       |
 
 ### 2. 요청
 
