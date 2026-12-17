@@ -408,7 +408,7 @@ test.describe(
     // -----------------------------------------------------------------------
     // Audit Log: Top Failure Causes Widget
     // -----------------------------------------------------------------------
-    // The card reads adminAuditLogsV2 (manager 26.3.0).
+    // The card reads adminAuditLogs (manager 26.3.0).
     test.describe(
       'Audit Log Top Failure Causes Widget',
       { tag: ['@requires-manager-v26.3'] },

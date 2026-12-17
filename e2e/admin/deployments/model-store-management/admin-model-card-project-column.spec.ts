@@ -102,15 +102,15 @@ test.describe(
       const api = await createAdminApiContext();
       const expected = await gqlAdmin(
         api,
-        `query($filter: ModelCardV2Filter) {
-          adminModelCardsV2(filter: $filter, limit: 1) {
-            edges { node { projectId project { basicInfo { name } } } }
+        `query($filter: AdminModelCardFilter) {
+          adminModelCards(filter: $filter, limit: 1) {
+            items { projectId project { name } }
           }
         }`,
         { filter: { name: { equals: cardName } } },
       ).finally(() => api.dispose());
-      const node = expected.adminModelCardsV2.edges[0]?.node;
-      const projectName: string = node?.project?.basicInfo?.name;
+      const node = expected.adminModelCards.items[0];
+      const projectName: string = node?.project?.name;
       expect(projectName).toBeTruthy();
 
       const adminModelCardPage = new AdminModelCardPage(page);

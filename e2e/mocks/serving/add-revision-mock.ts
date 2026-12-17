@@ -219,7 +219,7 @@ export function buildAddedRevision(): Record<string, unknown> {
     },
     modelMountConfig: null,
     extraMounts: [],
-    imageV2: null,
+    image: null,
     modelDefinition: null,
     deployment: null,
   };

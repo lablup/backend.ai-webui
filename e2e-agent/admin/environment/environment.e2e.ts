@@ -631,9 +631,9 @@ test(
         const body = typeof init?.body === "string" ? init.body : "";
         if (!body.includes("ImageListQuery")) return response;
         const json = await response.clone().json();
-        const node = json?.data?.image_nodes?.edges?.[0]?.node;
+        const node = json?.data?.adminImages?.items?.[0];
         if (!node) return response;
-        node.status = "DELETED";
+        node.state = "DELETED";
         w.__e2eImageListMocked += 1;
         return new Response(JSON.stringify(json), {
           status: response.status,

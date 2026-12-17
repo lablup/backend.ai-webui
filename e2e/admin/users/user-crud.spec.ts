@@ -439,7 +439,7 @@ function recordUserListResponses(page: Page): Array<UserListOperation> {
     const body = await response.json().catch(() => null);
     operations.push({
       errors: body?.errors,
-      count: body?.data?.scopedUsersV2?.count,
+      count: body?.data?.scopedUsers?.totalCount,
     });
   });
   return operations;
@@ -486,7 +486,7 @@ async function expectRowActions(
   }
 }
 
-// #10310: the Users tab reads scopedUsersV2 (ADR 0012) and keeps the user and
+// #10310: the Users tab reads scopedUsers (ADR 0012) and keeps the user and
 // management actions for superadmins. Signs in as the e2e superadmin.
 test.describe(
   'User list - Superadmin',
@@ -881,8 +881,8 @@ test.describe(
       // The label is unique to this run, so the manager returns only this user.
       const body = await response.json();
       expect(body.errors).toBeUndefined();
-      expect(body.data.scopedUsersV2.count).toBe(1);
-      expect(JSON.stringify(body.data.scopedUsersV2.edges)).toContain(email);
+      expect(body.data.scopedUsers.totalCount).toBe(1);
+      expect(JSON.stringify(body.data.scopedUsers.items)).toContain(email);
       await expect(
         page.locator('.uic-data-grid__body[aria-busy="true"]'),
       ).toHaveCount(0, { timeout: 20000 });

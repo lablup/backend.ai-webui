@@ -19,17 +19,17 @@ export function personalProjectName(browser: Browser) {
       if (client?.ready !== true) return null;
       const result = await client.query(
         `query {
-          myUserV2 {
-            projects(filter: { isActive: true }, limit: 1000) {
-              edges { node { basicInfo { name type } } }
+          myUser {
+            projects(filter: { state: { equals: READY } }, limit: 1000) {
+              items { name type }
             }
           }
         }`,
         {},
       );
-      const personal = result?.myUserV2?.projects?.edges
-        ?.map((edge: any) => edge?.node?.basicInfo)
-        .find((info: any) => info?.type === "PERSONAL");
+      const personal = result?.myUser?.projects?.items?.find(
+        (project: any) => project?.type === "PERSONAL",
+      );
       return personal?.name ?? null;
     })
     .catch(() => null);
@@ -43,17 +43,17 @@ export function projectId(browser: Browser, name: string) {
       if (client?.ready !== true) return null;
       const result = await client.query(
         `query {
-          myUserV2 {
-            projects(filter: { isActive: true }, limit: 1000) {
-              edges { node { entityId basicInfo { name } } }
+          myUser {
+            projects(filter: { state: { equals: READY } }, limit: 1000) {
+              items { entityId name }
             }
           }
         }`,
         {},
       );
-      const project = result?.myUserV2?.projects?.edges
-        ?.map((edge: any) => edge?.node)
-        .find((node: any) => node?.basicInfo?.name === projectName);
+      const project = result?.myUser?.projects?.items?.find(
+        (item: any) => item?.name === projectName,
+      );
       return (project?.entityId as string | undefined) ?? null;
     }, name)
     .catch(() => null);

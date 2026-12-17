@@ -26,33 +26,42 @@ export function readRegistry(
   return browser.evaluate(async (name: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($filter: ContainerRegistryV2Filter, $domain: String!) {
-        adminContainerRegistriesV2(filter: $filter, limit: 10, offset: 0) {
-          edges { node {
-            entityId registryName url type project
-            currentDomain: domains(filter: { name: { equals: $domain } }) { count }
-          } }
+      `query($filter: AdminContainerRegistryFilter) {
+        adminContainerRegistries(filter: $filter, limit: 10) {
+          items {
+            entityId registryName url type
+            namespaces(limit: 1) { items { namespace } }
+          }
         }
       }`,
-      {
-        filter: { registryName: { equals: name } },
-        domain: client._config.domainName,
-      },
+      { filter: { registryName: { equals: name } } },
     );
-    const nodes = (data?.adminContainerRegistriesV2?.edges ?? [])
-      .map((e: any) => e?.node)
-      .filter(Boolean);
+    const nodes = data?.adminContainerRegistries?.items ?? [];
     if (nodes.length > 1)
       throw new Error(`${nodes.length} registries named ${name}`);
     const node = nodes[0];
     if (!node) return null;
+    const links = await client.query(
+      `query($filter: AdminDomainContainerRegistryFilter) {
+        adminDomainContainerRegistries(filter: $filter, limit: 1) {
+          totalCount
+        }
+      }`,
+      {
+        filter: {
+          containerRegistryId: { equals: node.entityId },
+          domainId: { equals: client._config.domainId },
+        },
+      },
+    );
     return {
       entityId: String(node.entityId),
       registryName: String(node.registryName),
       url: String(node.url),
       type: String(node.type),
-      project: node.project ?? null,
-      enabled: (node.currentDomain?.count ?? 0) > 0,
+      // The project the registry serves is the name of its namespace.
+      project: node.namespaces?.items?.[0]?.namespace ?? null,
+      enabled: (links?.adminDomainContainerRegistries?.totalCount ?? 0) > 0,
     };
   }, name);
 }
@@ -64,18 +73,22 @@ export function registryList(
   return browser.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query { adminContainerRegistriesV2(limit: 100, offset: 0) {
-        edges { node { registryName url type project username } }
+      `query { adminContainerRegistries(limit: 100) {
+        items { registryName url type namespaces(limit: 1) { items { namespace } } }
       } }`,
       {},
     );
-    return (data?.adminContainerRegistriesV2?.edges ?? [])
-      .map((e: any) => e?.node)
+    return (data?.adminContainerRegistries?.items ?? [])
       .filter((n: any) => typeof n?.registryName === "string")
       .map((n: any) => ({
         name: n.registryName,
         url: String(n.url ?? ""),
-        rowText: [n.registryName, n.url, n.type, n.project, n.username]
+        rowText: [
+          n.registryName,
+          n.url,
+          n.type,
+          n.namespaces?.items?.[0]?.namespace,
+        ]
           .filter(Boolean)
           .join(" "),
       }));
@@ -87,7 +100,7 @@ export const registryNames = (browser: Browser): Promise<string[]> =>
 
 /**
  * Creates a docker registry the test owns, as the Add Registry dialog does
- * (no allowed projects, not related to the domain). Push `name` to
+ * (one namespace for the project, not related to the domain). Push `name` to
  * `registriesToCleanup` first; this throws outside the admin part.
  */
 export async function createRegistry(
@@ -101,24 +114,33 @@ export async function createRegistry(
     async (registry: { name: string; url: string; project: string }) => {
       const client = (globalThis as any).backendaiclient;
       const data = await client.query(
-        `mutation($props: CreateContainerRegistryNodeInputV2!) {
-          create_container_registry_node_v2(props: $props) {
-            container_registry { row_id }
-          }
+        `mutation($input: CreateContainerRegistryInput!) {
+          adminCreateContainerRegistry(input: $input) { entityId }
         }`,
         {
-          props: {
-            registry_name: registry.name,
+          input: {
+            registryName: registry.name,
             url: registry.url,
             type: "docker",
-            project: registry.project,
-            is_global: false,
           },
         },
       );
-      if (!data?.create_container_registry_node_v2?.container_registry) {
+      const registryId = data?.adminCreateContainerRegistry?.entityId;
+      if (!registryId) {
         throw new Error(`registry ${registry.name} was not created`);
       }
+      await client.query(
+        `mutation($input: CreateContainerRegistryNamespaceInput!) {
+          adminCreateContainerRegistryNamespace(input: $input) { entityId }
+        }`,
+        {
+          input: {
+            registryId,
+            namespace: registry.project,
+            isGlobal: false,
+          },
+        },
+      );
       return "created";
     },
     registry,
@@ -141,26 +163,26 @@ export type ImageRow = {
 };
 
 /**
- * The first ALIVE image of the Images tab's default view (newest first), so a
+ * The first READY image of the Images tab's default view (newest first), so a
  * test pins the row the page opens on.
  */
 export function firstListedImage(browser: Browser): Promise<ImageRow> {
   return browser.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($scope: ScopeField!) { image_nodes(scope_id: $scope, first: 1, offset: 0, order: "-created_at", filter_by_statuses: [ALIVE]) {
-        edges { node { id registry namespace tag architecture } }
-      } }`,
-      // The scope the Images tab lists without a project (ImageList.tsx).
-      { scope: `domain:${client._config.domainName}` },
+      `query { adminImages(
+        filter: { state: { equals: READY } }
+        orderBy: [{ createdAt: DESC }]
+        limit: 1
+      ) { items { entityId name architecture } } }`,
+      {},
     );
-    const node = data?.image_nodes?.edges?.[0]?.node;
-    if (!node) throw new Error("the image list is empty");
-    const [, imageId] = atob(node.id).split(":");
+    const image = data?.adminImages?.items?.[0];
+    if (!image) throw new Error("the image list is empty");
     return {
-      imageId,
-      canonical: `${node.registry}/${node.namespace}:${node.tag}`,
-      architecture: String(node.architecture),
+      imageId: String(image.entityId),
+      canonical: String(image.name),
+      architecture: String(image.architecture),
     };
   });
 }
@@ -173,10 +195,10 @@ export function servicePorts(
   return browser.evaluate(async (imageId: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($id: GlobalIDField!) { image_node(id: $id) { labels { key value } } }`,
-      { id: btoa(`ImageNode:${imageId}`) },
+      `query($id: UUID!) { image(id: $id) { labels { key value } } }`,
+      { id: imageId },
     );
-    const label = (data?.image_node?.labels ?? []).find(
+    const label = (data?.image?.labels ?? []).find(
       (l: any) => l?.key === "ai.backend.service-ports",
     );
     return label ? (label.value ?? "") : null;
@@ -194,16 +216,31 @@ export async function updateRegistry(
     async ({ entityId, props }) => {
       const client = (globalThis as any).backendaiclient;
       const data = await client.query(
-        `mutation($id: String!, $props: ModifyContainerRegistryNodeInputV2!) {
-          modify_container_registry_node_v2(id: $id, props: $props) {
-            container_registry { row_id }
-          }
+        `mutation($id: UUID!, $input: UpdateContainerRegistryInput!) {
+          updateContainerRegistry(id: $id, input: $input) { entityId }
         }`,
-        { id: entityId, props },
+        { id: entityId, input: { url: props.url } },
       );
-      if (!data?.modify_container_registry_node_v2?.container_registry) {
+      if (!data?.updateContainerRegistry?.entityId) {
         throw new Error(`registry ${entityId} was not modified`);
       }
+      const namespaces = await client.query(
+        `query($id: UUID!) {
+          containerRegistry(id: $id) { namespaces(limit: 1) { items { entityId } } }
+        }`,
+        { id: entityId },
+      );
+      const namespaceId =
+        namespaces?.containerRegistry?.namespaces?.items?.[0]?.entityId;
+      if (!namespaceId) {
+        throw new Error(`registry ${entityId} has no namespace`);
+      }
+      await client.query(
+        `mutation($id: UUID!, $input: UpdateContainerRegistryNamespaceInput!) {
+          updateContainerRegistryNamespace(id: $id, input: $input) { entityId }
+        }`,
+        { id: namespaceId, input: { namespace: props.project } },
+      );
       return "modified";
     },
     { entityId, props },

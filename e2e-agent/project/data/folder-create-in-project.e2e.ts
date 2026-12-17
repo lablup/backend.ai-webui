@@ -17,16 +17,21 @@ function autoMountOf(browser: Browser, vfolderId: string) {
       if (client?.ready !== true) return null;
       const result = await client.query(
         `query ($id: UUID!) {
-          vfolderV2(vfolderId: $id) {
-            vfolderAutoMounts(limit: 1) {
-              edges { node { scopeType mountDestination } }
+          vfolder(id: $id) {
+            autoMounts(limit: 1) {
+              items { userId mountDestination }
             }
           }
         }`,
         { id },
       );
-      return (result?.vfolderV2?.vfolderAutoMounts?.edges?.[0]?.node ??
-        null) as { scopeType: string; mountDestination: string } | null;
+      const autoMount = result?.vfolder?.autoMounts?.items?.[0];
+      return autoMount
+        ? {
+            scopeType: autoMount.userId ? "USER" : "PROJECT",
+            mountDestination: autoMount.mountDestination as string,
+          }
+        : null;
     }, vfolderId)
     .catch(() => null);
 }
@@ -86,9 +91,8 @@ test(
     await expect
       .poll(() => vfolderInfo(browser, name), { timeout: 30_000 })
       .toMatchObject({
-        status: "ready",
-        ownership_type: "group",
-        group: groupId,
+        state: "READY",
+        projectId: groupId,
       });
 
     await agent.act(
@@ -168,9 +172,8 @@ test(
     await expect
       .poll(() => vfolderInfo(browser, name), { timeout: 30_000 })
       .toMatchObject({
-        status: "ready",
-        ownership_type: "group",
-        group: personalId,
+        state: "READY",
+        projectId: personalId,
       });
     const folderId = (await vfolderInfo(browser, name))?.id as string;
     expect(folderId).toBeTruthy();

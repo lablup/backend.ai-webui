@@ -4,8 +4,8 @@ import {
   MOCK_DEPLOYMENT_ID,
   availablePresetSelectMocks,
   modelCardDeployModalMutationMock,
-  modelCardDeployModalQueryMock,
-  modelCardDeployModalQuerySingleRGMock,
+  modelCardDeployModalResourceGroupsMock,
+  modelCardDeployModalResourceGroupsSingleMock,
   modelStoreListWithMultiPresetsMock,
   modelStoreListWithNoPresetsMock,
   modelStoreListWithSinglePresetMock,
@@ -22,38 +22,6 @@ import { test, expect } from '@playwright/test';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Intercepts the REST endpoints used by `useProjectResourceGroups` so tests
- * can control which resource groups appear in the Deploy modal selector.
- * The hook calls `/scaling-groups?group=...` and `/folders/_/hosts` via the
- * Backend.AI client and is shared by `BAIProjectResourceGroupSelect`.
- */
-async function setupResourceGroupsRestMock(
-  page: any,
-  resourceGroupNames: ReadonlyArray<string>,
-) {
-  await page.route('**/func/scaling-groups**', async (route: any) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        scaling_groups: resourceGroupNames.map((name) => ({ name })),
-      }),
-    });
-  });
-  await page.route('**/func/folders/_/hosts', async (route: any) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        allowed: [],
-        default: '',
-        volume_info: {},
-      }),
-    });
-  });
-}
-
-/**
  * Shared setup: login, navigate to serving (establishes backendaiclient),
  * then set up GraphQL mocks before navigating to the model-store page.
  */
@@ -61,14 +29,8 @@ async function setupModelStorePage(
   page: any,
   request: any,
   mocks: Record<string, (vars: Record<string, any>) => Record<string, any>>,
-  resourceGroupNames: ReadonlyArray<string> = ['default'],
 ) {
   await loginAsAdmin(page, request);
-
-  // Mock the REST endpoints that feed `useProjectResourceGroups` before
-  // anything navigates — the Deploy modal reads resource groups from REST,
-  // not GraphQL, so the GraphQL `scaling_groups` field is not enough.
-  await setupResourceGroupsRestMock(page, resourceGroupNames);
 
   // Set up GraphQL mocks BEFORE any navigation that triggers GQL queries.
   // Mock ServingPageQuery as well to prevent real API calls on the serving page.
@@ -124,7 +86,8 @@ test.describe(
         // the list page query) to load drawer content. Without this mock the
         // drawer title stays empty and the Deploy button is disabled.
         ModelCardDrawerQuery: modelCardDrawerQueryWithMultiPresetsMock(),
-        ModelCardDeployModalQuery: modelCardDeployModalQueryMock(),
+        ModelCardDeployModalResourceGroupsQuery:
+          modelCardDeployModalResourceGroupsMock(),
         ModelCardDeployModalMutation: modelCardDeployModalMutationMock(),
       });
     });
@@ -333,22 +296,18 @@ test.describe(
 
     test.beforeEach(async ({ page, request }) => {
       deployMutationVariables = [];
-      await setupModelStorePage(
-        page,
-        request,
-        {
-          ModelStoreListPageV2Query: modelStoreListWithMultiPresetsMock(),
-          // ModelCardDrawer fires ModelCardDrawerQuery for drawer content.
-          ModelCardDrawerQuery: modelCardDrawerQueryWithMultiPresetsMock(),
-          ModelCardDeployModalQuery: modelCardDeployModalQueryMock(),
-          ModelCardDeployModalMutation: (vars) => {
-            deployMutationVariables.push(vars);
-            return modelCardDeployModalMutationMock()();
-          },
-          ...availablePresetSelectMocks(),
+      await setupModelStorePage(page, request, {
+        ModelStoreListPageV2Query: modelStoreListWithMultiPresetsMock(),
+        // ModelCardDrawer fires ModelCardDrawerQuery for drawer content.
+        ModelCardDrawerQuery: modelCardDrawerQueryWithMultiPresetsMock(),
+        ModelCardDeployModalResourceGroupsQuery:
+          modelCardDeployModalResourceGroupsMock(),
+        ModelCardDeployModalMutation: (vars) => {
+          deployMutationVariables.push(vars);
+          return modelCardDeployModalMutationMock()();
         },
-        ['default', 'gpu-cluster'],
-      );
+        ...availablePresetSelectMocks(),
+      });
     });
 
     test('admin can open the Deploy Model modal by clicking Deploy in the drawer', async ({
@@ -639,7 +598,8 @@ test.describe(
         ModelStoreListPageV2Query: modelStoreListWithSinglePresetMock(),
         // ModelCardDrawer fires ModelCardDrawerQuery for drawer content.
         ModelCardDrawerQuery: modelCardDrawerQueryWithSinglePresetMock(),
-        ModelCardDeployModalQuery: modelCardDeployModalQuerySingleRGMock(),
+        ModelCardDeployModalResourceGroupsQuery:
+          modelCardDeployModalResourceGroupsSingleMock(),
         ModelCardDeployModalMutation: modelCardDeployModalMutationMock(),
       });
 

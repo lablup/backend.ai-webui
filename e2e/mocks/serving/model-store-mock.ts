@@ -7,8 +7,8 @@
  *   - Single-preset model card (1 preset, for auto-deploy scenario)
  *
  * Also provides:
- *   - ModelCardDeployModalQuery mock (runtime variants + scaling groups)
- *   - ModelCardDeployModalQuery single-RG variant (for auto-deploy)
+ *   - ModelCardDeployModalResourceGroupsQuery mock (resource groups of the project)
+ *   - ModelCardDeployModalResourceGroupsQuery single-RG variant (for auto-deploy)
  *   - ModelCardDeployModalMutation mock
  */
 
@@ -24,13 +24,13 @@ const MOCK_MODEL_CARD_NO_PRESETS_UUID = '00000000-0000-0000-0000-000000000002';
 const MOCK_MODEL_CARD_SINGLE_PRESET_UUID =
   '00000000-0000-0000-0000-000000000003';
 export const MOCK_MODEL_CARD_WITH_PRESETS_ID = btoa(
-  `ModelCardV2:${MOCK_MODEL_CARD_WITH_PRESETS_UUID}`,
+  `ModelCard:${MOCK_MODEL_CARD_WITH_PRESETS_UUID}`,
 );
 export const MOCK_MODEL_CARD_NO_PRESETS_ID = btoa(
-  `ModelCardV2:${MOCK_MODEL_CARD_NO_PRESETS_UUID}`,
+  `ModelCard:${MOCK_MODEL_CARD_NO_PRESETS_UUID}`,
 );
 export const MOCK_MODEL_CARD_SINGLE_PRESET_ID = btoa(
-  `ModelCardV2:${MOCK_MODEL_CARD_SINGLE_PRESET_UUID}`,
+  `ModelCard:${MOCK_MODEL_CARD_SINGLE_PRESET_UUID}`,
 );
 
 const MOCK_VFOLDER_UUID = '00000000-0000-0000-0000-000000000010';
@@ -49,7 +49,7 @@ const RUNTIME_VARIANT_TGI_LOCAL_ID = 'runtime-variant-uuid-012';
 // Shared metadata for all mock model cards
 // ─────────────────────────────────────────────────────────────────────────────
 
-const BASE_METADATA = {
+const BASE_CARD_FIELDS = {
   title: 'Mock LLM Model',
   author: 'MockOrg',
   description: 'A mock large language model for testing.',
@@ -62,55 +62,52 @@ const BASE_METADATA = {
   modelVersion: '1.0',
 };
 
-const BASE_MIN_RESOURCE = [
-  { resourceType: 'cpu', quantity: '4' },
-  { resourceType: 'mem', quantity: '8589934592' },
-  { resourceType: 'cuda.device', quantity: '1' },
+const BASE_RESOURCE_REQUIREMENTS = [
+  { slotName: 'cpu', minQuantity: '4' },
+  { slotName: 'mem', minQuantity: '8589934592' },
+  { slotName: 'cuda.device', minQuantity: '1' },
 ];
 
 const BASE_VFOLDER = {
   id: MOCK_VFOLDER_ID,
   entityId: MOCK_VFOLDER_UUID,
-  metadata: { name: 'mock-model-store-folder' },
+  name: 'mock-model-store-folder',
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Individual model card definitions
 // ─────────────────────────────────────────────────────────────────────────────
 
+const MULTI_PRESET_ITEMS = [
+  {
+    id: btoa('DeploymentRevisionPreset:preset-uuid-011'),
+    entityId: 'preset-uuid-011',
+    name: 'gpu-small',
+    runtimeVariantId: RUNTIME_VARIANT_VLLM_LOCAL_ID,
+  },
+  {
+    id: btoa('DeploymentRevisionPreset:preset-uuid-012'),
+    entityId: 'preset-uuid-012',
+    name: 'gpu-medium',
+    runtimeVariantId: RUNTIME_VARIANT_TGI_LOCAL_ID,
+  },
+];
+
 export const MOCK_MODEL_CARD_WITH_MULTI_PRESETS = {
-  __typename: 'ModelCardV2',
+  __typename: 'ModelCard',
   id: MOCK_MODEL_CARD_WITH_PRESETS_ID,
   entityId: MOCK_MODEL_CARD_WITH_PRESETS_UUID,
   name: 'mock-llm-model',
-  metadata: BASE_METADATA,
-  minResource: BASE_MIN_RESOURCE,
+  ...BASE_CARD_FIELDS,
+  resourceRequirements: BASE_RESOURCE_REQUIREMENTS,
   readme: '# Mock LLM Model\n\nA mock model for E2E testing.',
   createdAt: '2026-01-01T00:00:00+00:00',
   updatedAt: null,
+  vfolderId: MOCK_VFOLDER_UUID,
   vfolder: BASE_VFOLDER,
   availablePresets: {
-    count: 2,
-    edges: [
-      {
-        node: {
-          id: btoa('Preset:preset-uuid-011'),
-          entityId: 'preset-uuid-011',
-          name: 'gpu-small',
-          rank: 1,
-          runtimeVariantId: RUNTIME_VARIANT_VLLM_LOCAL_ID,
-        },
-      },
-      {
-        node: {
-          id: btoa('Preset:preset-uuid-012'),
-          entityId: 'preset-uuid-012',
-          name: 'gpu-medium',
-          rank: 1,
-          runtimeVariantId: RUNTIME_VARIANT_TGI_LOCAL_ID,
-        },
-      },
-    ],
+    totalCount: 2,
+    items: MULTI_PRESET_ITEMS,
   },
 };
 
@@ -119,13 +116,10 @@ export const MOCK_MODEL_CARD_NO_PRESETS = {
   id: MOCK_MODEL_CARD_NO_PRESETS_ID,
   entityId: MOCK_MODEL_CARD_NO_PRESETS_UUID,
   name: 'mock-no-preset-model',
-  metadata: {
-    ...BASE_METADATA,
-    title: 'Mock No-Preset Model',
-  },
+  title: 'Mock No-Preset Model',
   availablePresets: {
-    count: 0,
-    edges: [],
+    totalCount: 0,
+    items: [],
   },
 };
 
@@ -134,21 +128,15 @@ export const MOCK_MODEL_CARD_SINGLE_PRESET = {
   id: MOCK_MODEL_CARD_SINGLE_PRESET_ID,
   entityId: MOCK_MODEL_CARD_SINGLE_PRESET_UUID,
   name: 'mock-single-preset-model',
-  metadata: {
-    ...BASE_METADATA,
-    title: 'Mock Single-Preset Model',
-  },
+  title: 'Mock Single-Preset Model',
   availablePresets: {
-    count: 1,
-    edges: [
+    totalCount: 1,
+    items: [
       {
-        node: {
-          id: btoa('Preset:preset-uuid-021'),
-          entityId: 'preset-uuid-021',
-          name: 'gpu-small',
-          rank: 1,
-          runtimeVariantId: RUNTIME_VARIANT_VLLM_LOCAL_ID,
-        },
+        id: btoa('DeploymentRevisionPreset:preset-uuid-021'),
+        entityId: 'preset-uuid-021',
+        name: 'gpu-small',
+        runtimeVariantId: RUNTIME_VARIANT_VLLM_LOCAL_ID,
       },
     ],
   },
@@ -164,9 +152,9 @@ export const MOCK_MODEL_CARD_SINGLE_PRESET = {
  */
 export function modelStoreListWithMultiPresetsMock() {
   return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_WITH_MULTI_PRESETS }],
+    scopedModelCards: {
+      totalCount: 1,
+      items: [MOCK_MODEL_CARD_WITH_MULTI_PRESETS],
     },
   });
 }
@@ -177,9 +165,9 @@ export function modelStoreListWithMultiPresetsMock() {
  */
 export function modelStoreListWithNoPresetsMock() {
   return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_NO_PRESETS }],
+    scopedModelCards: {
+      totalCount: 1,
+      items: [MOCK_MODEL_CARD_NO_PRESETS],
     },
   });
 }
@@ -190,67 +178,45 @@ export function modelStoreListWithNoPresetsMock() {
  */
 export function modelStoreListWithSinglePresetMock() {
   return () => ({
-    projectModelCardsV2: {
-      count: 1,
-      edges: [{ node: MOCK_MODEL_CARD_SINGLE_PRESET }],
+    scopedModelCards: {
+      totalCount: 1,
+      items: [MOCK_MODEL_CARD_SINGLE_PRESET],
     },
   });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ModelCardDeployModalQuery mock factory functions
+// ModelCardDeployModalResourceGroupsQuery mock factory functions
 // ─────────────────────────────────────────────────────────────────────────────
 
+function resourceGroupsResponse(names: ReadonlyArray<string>) {
+  return {
+    scopedResourceGroups: {
+      items: names.map((name, index) => ({
+        __typename: 'ResourceGroup',
+        id: btoa(`ResourceGroup:resource-group-uuid-0${index + 1}`),
+        entityId: `resource-group-uuid-0${index + 1}`,
+        name,
+        isDefault: index === 0,
+      })),
+    },
+  };
+}
+
 /**
- * Returns 2 runtime variants (vllm, huggingface-tgi) and 2 scaling groups.
+ * Returns 2 resource groups of the project.
  * Used for Group C (multi-preset, multi-resource-group) scenarios.
  */
-export function modelCardDeployModalQueryMock() {
-  return () => ({
-    runtimeVariants: {
-      edges: [
-        {
-          node: {
-            __typename: 'RuntimeVariant',
-            id: btoa('RuntimeVariant:runtime-variant-uuid-011'),
-            entityId: 'runtime-variant-uuid-011',
-            name: 'vllm',
-          },
-        },
-        {
-          node: {
-            __typename: 'RuntimeVariant',
-            id: btoa('RuntimeVariant:runtime-variant-uuid-012'),
-            entityId: 'runtime-variant-uuid-012',
-            name: 'huggingface-tgi',
-          },
-        },
-      ],
-    },
-    scaling_groups: [{ name: 'default' }, { name: 'gpu-cluster' }],
-  });
+export function modelCardDeployModalResourceGroupsMock() {
+  return () => resourceGroupsResponse(['default', 'gpu-cluster']);
 }
 
 /**
- * Returns 1 runtime variant and 1 scaling group.
+ * Returns 1 resource group of the project.
  * Used for Group D (auto-deploy) scenarios.
  */
-export function modelCardDeployModalQuerySingleRGMock() {
-  return () => ({
-    runtimeVariants: {
-      edges: [
-        {
-          node: {
-            __typename: 'RuntimeVariant',
-            id: btoa('RuntimeVariant:runtime-variant-uuid-011'),
-            entityId: 'runtime-variant-uuid-011',
-            name: 'vllm',
-          },
-        },
-      ],
-    },
-    scaling_groups: [{ name: 'default' }],
-  });
+export function modelCardDeployModalResourceGroupsSingleMock() {
+  return () => resourceGroupsResponse(['default']);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -263,9 +229,13 @@ export function modelCardDeployModalQuerySingleRGMock() {
  */
 export function modelCardDeployModalMutationMock() {
   return () => ({
-    deployModelCardV2: {
-      deploymentId: MOCK_DEPLOYMENT_ID,
-      deploymentName: 'mock-llm-model-deploy-001',
+    createDeployment: {
+      __typename: 'Deployment',
+      id: btoa(`Deployment:${MOCK_DEPLOYMENT_ID}`),
+      entityId: MOCK_DEPLOYMENT_ID,
+      name: 'mock-llm-model-deploy-001',
+      state: 'PENDING',
+      desiredState: 'RUNNING',
     },
   });
 }
@@ -297,25 +267,20 @@ function buildPresetNode(
     runtimeVariant: {
       __typename: 'RuntimeVariant',
       id: btoa(`RuntimeVariant:${runtimeVariantLocalId}`),
-      entityId: runtimeVariantLocalId,
       name: runtimeVariantName,
     },
-    cluster: { clusterMode: 'SINGLE_NODE', clusterSize: 1 },
-    execution: {
-      imageId: null,
-      startupCommand: null,
-      bootstrapScript: null,
-      environ: [],
-    },
-    resource: { resourceOpts: [] },
+    clusterMode: 'SINGLE_NODE',
+    clusterSize: 1,
+    image: null,
+    resourceOpts: {},
     resourceSlots: [],
     deploymentDefaults: {
       openToPublic: false,
       replicaCount: 1,
       revisionHistoryLimit: 5,
-      deploymentStrategy: 'ROLLING',
+      strategy: 'ROLLING',
     },
-    presetValues: [],
+    modelDefinition: null,
   };
 }
 
@@ -341,23 +306,9 @@ const MULTI_PRESET_NODES = [
  */
 export function modelCardDrawerQueryWithMultiPresetsMock() {
   return (_vars: Record<string, any>) => ({
-    modelCardV2: {
-      __typename: 'ModelCardV2',
-      id: MOCK_MODEL_CARD_WITH_PRESETS_ID,
-      entityId: MOCK_MODEL_CARD_WITH_PRESETS_UUID,
-      name: 'mock-llm-model',
-      metadata: BASE_METADATA,
-      minResource: BASE_MIN_RESOURCE,
-      readme: '# Mock LLM Model\n\nA mock model for E2E testing.',
-      createdAt: '2026-01-01T00:00:00+00:00',
-      updatedAt: null,
-      vfolder: {
-        ...BASE_VFOLDER,
-        // VFolderNodeIdenticonV2Fragment only needs id
-      },
-      availablePresets: {
-        edges: MULTI_PRESET_NODES.map((node) => ({ node })),
-      },
+    modelCard: {
+      ...MOCK_MODEL_CARD_WITH_MULTI_PRESETS,
+      availablePresets: { items: MULTI_PRESET_NODES },
     },
   });
 }
@@ -368,23 +319,10 @@ export function modelCardDrawerQueryWithMultiPresetsMock() {
  */
 export function modelCardDrawerQueryWithNoPresetsMock() {
   return (_vars: Record<string, any>) => ({
-    modelCardV2: {
-      __typename: 'ModelCardV2',
-      id: MOCK_MODEL_CARD_NO_PRESETS_ID,
-      entityId: MOCK_MODEL_CARD_NO_PRESETS_UUID,
-      name: 'mock-no-preset-model',
-      metadata: {
-        ...BASE_METADATA,
-        title: 'Mock No-Preset Model',
-      },
-      minResource: BASE_MIN_RESOURCE,
+    modelCard: {
+      ...MOCK_MODEL_CARD_NO_PRESETS,
       readme: null,
-      createdAt: '2026-01-01T00:00:00+00:00',
-      updatedAt: null,
-      vfolder: BASE_VFOLDER,
-      availablePresets: {
-        edges: [],
-      },
+      availablePresets: { items: [] },
     },
   });
 }
@@ -395,30 +333,17 @@ export function modelCardDrawerQueryWithNoPresetsMock() {
  */
 export function modelCardDrawerQueryWithSinglePresetMock() {
   return (_vars: Record<string, any>) => ({
-    modelCardV2: {
-      __typename: 'ModelCardV2',
-      id: MOCK_MODEL_CARD_SINGLE_PRESET_ID,
-      entityId: MOCK_MODEL_CARD_SINGLE_PRESET_UUID,
-      name: 'mock-single-preset-model',
-      metadata: {
-        ...BASE_METADATA,
-        title: 'Mock Single-Preset Model',
-      },
-      minResource: BASE_MIN_RESOURCE,
+    modelCard: {
+      ...MOCK_MODEL_CARD_SINGLE_PRESET,
       readme: null,
-      createdAt: '2026-01-01T00:00:00+00:00',
-      updatedAt: null,
-      vfolder: BASE_VFOLDER,
       availablePresets: {
-        edges: [
-          {
-            node: buildPresetNode(
-              'preset-uuid-021',
-              'gpu-small',
-              RUNTIME_VARIANT_VLLM_LOCAL_ID,
-              'vllm',
-            ),
-          },
+        items: [
+          buildPresetNode(
+            'preset-uuid-021',
+            'gpu-small',
+            RUNTIME_VARIANT_VLLM_LOCAL_ID,
+            'vllm',
+          ),
         ],
       },
     },
@@ -442,18 +367,18 @@ const SELECTABLE_PRESETS = MULTI_PRESET_NODES.map((preset, index) => ({
 export function availablePresetSelectMocks() {
   return {
     BAIAvailablePresetSelectPaginatedQuery: () => ({
-      deploymentRevisionPresets: {
-        count: SELECTABLE_PRESETS.length,
-        edges: SELECTABLE_PRESETS.map((node) => ({ node })),
+      publicDeploymentRevisionPresets: {
+        totalCount: SELECTABLE_PRESETS.length,
+        items: SELECTABLE_PRESETS,
       },
     }),
     BAIAvailablePresetSelectValueQuery: (vars: Record<string, any>) => {
       const ids: string[] = vars.ids ?? [];
       return {
-        deploymentRevisionPresets: {
-          edges: SELECTABLE_PRESETS.filter((preset) =>
+        publicDeploymentRevisionPresets: {
+          items: SELECTABLE_PRESETS.filter((preset) =>
             ids.includes(preset.entityId),
-          ).map((node) => ({ node })),
+          ),
         },
       };
     },

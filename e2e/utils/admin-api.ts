@@ -692,46 +692,62 @@ export async function createDeploymentWithRevisionViaApi(
     onCreated?: (id: string) => void;
   },
 ): Promise<DeploymentWithRevision> {
-  const { groups } = await gqlAdmin<{
-    groups: Array<{ id: string; name: string }>;
-  }>(api, `query($d: String) { groups(domain_name: $d) { id name } }`, {
-    d: options.domainName,
-  });
-  const projectId = groups.find((g) => g.name === options.projectName)?.id;
+  const { adminProjects } = await gqlAdmin<{
+    adminProjects: { items: Array<{ entityId: string }> };
+  }>(
+    api,
+    `query($name: String!) {
+      adminProjects(filter: { name: { equals: $name } }, limit: 1) {
+        items { entityId }
+      }
+    }`,
+    { name: options.projectName },
+  );
+  const projectId = adminProjects.items[0]?.entityId;
   if (!projectId) throw new Error(`Project ${options.projectName} not found`);
 
-  const [{ scaling_groups_for_user_group: resourceGroups }, rv, img] =
-    await Promise.all([
-      gqlAdmin<{ scaling_groups_for_user_group: Array<{ name: string }> }>(
-        api,
-        `query($g: String!) {
-          scaling_groups_for_user_group(user_group: $g, is_active: true) { name }
-        }`,
-        { g: projectId },
-      ),
-      gqlAdmin<{
-        runtimeVariants: {
-          edges: Array<{ node: { id: string; name: string } }>;
-        };
-      }>(
-        api,
-        `query { runtimeVariants(limit: 100) { edges { node { id name } } } }`,
-      ),
-      gqlAdmin<{
-        images: Array<{ id: string; name: string; installed: boolean }>;
-      }>(api, `query { images(is_operation: false) { id name installed } }`),
-    ]);
-  const resourceGroup = resourceGroups.map((g) => g.name).sort()[0];
-  const variant = rv.runtimeVariants.edges.find(
-    (e) => e.node.name === 'custom',
-  )?.node;
-  // Same image family as deployment-fixtures' preset; installed ones first.
-  const images = [...(img.images ?? [])].sort(
-    (a, b) => Number(b.installed) - Number(a.installed),
+  const [rg, rv, img] = await Promise.all([
+    gqlAdmin<{
+      scopedResourceGroups: {
+        items: Array<{ entityId: string; name: string }>;
+      };
+    }>(
+      api,
+      `query($projectIds: [UUID!]) {
+        scopedResourceGroups(scope: { projectIds: $projectIds }, limit: 100) {
+          items { entityId name }
+        }
+      }`,
+      { projectIds: [projectId] },
+    ),
+    gqlAdmin<{
+      adminRuntimeVariants: {
+        items: Array<{ entityId: string; name: string }>;
+      };
+    }>(
+      api,
+      `query { adminRuntimeVariants(limit: 100) { items { entityId name } } }`,
+    ),
+    gqlAdmin<{
+      adminImages: { items: Array<{ entityId: string; image: string }> };
+    }>(
+      api,
+      `query { adminImages(filter: { state: { equals: READY } }, limit: 200) {
+        items { entityId image }
+      } }`,
+    ),
+  ]);
+  const resourceGroup = [...rg.scopedResourceGroups.items].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )[0];
+  const variant = rv.adminRuntimeVariants.items.find(
+    (v) => v.name === 'custom',
   );
+  // Same image family as deployment-fixtures' preset.
+  const images = img.adminImages.items;
   const image =
-    images.find((i) => i.name === 'bai/ngc-pytorch') ??
-    images.find((i) => /python/i.test(i.name));
+    images.find((i) => i.image === 'bai/ngc-pytorch') ??
+    images.find((i) => /python/i.test(i.image));
   if (!resourceGroup || !variant || !image) {
     throw new Error(
       `Cannot create deployment: resourceGroup=${!!resourceGroup} customRuntime=${!!variant} image=${!!image}`,
@@ -739,35 +755,29 @@ export async function createDeploymentWithRevisionViaApi(
   }
 
   const created = await gqlAdmin<{
-    createModelDeployment: { deployment: { entityId: string } };
+    createDeployment: { entityId: string };
   }>(
     api,
     `mutation($input: CreateDeploymentInput!) {
-      createModelDeployment(input: $input) { deployment { entityId } }
+      createDeployment(input: $input) { entityId }
     }`,
     {
       input: {
-        metadata: {
-          projectId,
-          domainName: options.domainName,
-          resourceGroupName: resourceGroup,
-          name: options.name,
-        },
-        networkAccess: { openToPublic: false },
-        defaultDeploymentStrategy: { type: 'ROLLING' },
+        projectId,
+        resourceGroupId: resourceGroup.entityId,
+        name: options.name,
+        openToPublic: false,
+        strategy: 'ROLLING',
         replicaCount: 0,
         initialRevision: {
-          clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
-          resourceConfig: {
-            resourceSlots: {
-              entries: [
-                { resourceType: 'cpu', quantity: '1' },
-                { resourceType: 'mem', quantity: '1073741824' },
-              ],
-            },
-          },
-          image: { id: toRawUUID(image.id) },
-          modelRuntimeConfig: { runtimeVariantId: toRawUUID(variant.id) },
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
+          resourceSlots: [
+            { slotName: 'cpu', quantity: '1' },
+            { slotName: 'mem', quantity: '1073741824' },
+          ],
+          imageId: image.entityId,
+          runtimeVariantId: variant.entityId,
           modelMountConfig: {
             vfolderId: options.modelFolderId,
             mountDestination: '/models',
@@ -776,27 +786,29 @@ export async function createDeploymentWithRevisionViaApi(
       },
     },
   );
-  const id = created.createModelDeployment.deployment.entityId;
+  const id = created.createDeployment.entityId;
   options.onCreated?.(id);
 
   type Read = {
     deployment: {
       currentRevision: {
-        imageV2: { identity: { canonicalName: string; architecture: string } };
+        image: { name: string; architecture: string } | null;
       } | null;
-      revisionHistory: { edges: Array<{ node: { id: string } }> };
+      revisions: { items: Array<{ fieldId: string }> };
     } | null;
   };
   const read = () =>
     gqlAdmin<Read>(
       api,
-      `query($id: ID!) {
+      `query($id: UUID!) {
         deployment(id: $id) {
-          currentRevision { imageV2 { identity { canonicalName architecture } } }
-          revisionHistory(limit: 1) { edges { node { id } } }
+          currentRevision { image { name architecture } }
+          revisions(orderBy: [{ createdAt: DESC }], limit: 1) {
+            items { fieldId }
+          }
         }
       }`,
-      { id: Buffer.from(`ModelDeployment:${id}`).toString('base64') },
+      { id },
     );
   // The initial revision is only stored; activating it makes it current a few
   // seconds to a minute later, even with zero replicas. Transient errors retry.
@@ -807,23 +819,23 @@ export async function createDeploymentWithRevisionViaApi(
     try {
       const { deployment } = await read();
       lastError = '';
-      const identity = deployment?.currentRevision?.imageV2?.identity;
-      if (identity?.canonicalName) {
+      const currentImage = deployment?.currentRevision?.image;
+      if (currentImage?.name) {
         return {
           id,
-          imageReference: identity.architecture
-            ? `${identity.canonicalName}@${identity.architecture}`
-            : identity.canonicalName,
+          imageReference: currentImage.architecture
+            ? `${currentImage.name}@${currentImage.architecture}`
+            : currentImage.name,
         };
       }
-      const revisionId = deployment?.revisionHistory.edges[0]?.node.id;
+      const revisionId = deployment?.revisions.items[0]?.fieldId;
       if (!activated && revisionId) {
         await gqlAdmin(
           api,
-          `mutation($input: ActivateRevisionInput!) {
-            activateDeploymentRevision(input: $input) { activatedRevisionId }
+          `mutation($id: UUID!, $input: ActivateDeploymentRevisionInput!) {
+            activateDeploymentRevision(id: $id, input: $input) { entityId }
           }`,
-          { input: { deploymentId: id, revisionId: toRawUUID(revisionId) } },
+          { id, input: { revisionId } },
         );
         activated = true;
       }
@@ -1448,75 +1460,4 @@ export async function sweepStaleResourceGroupsViaApi(
     if (await deleteResourceGroupViaApi(api, name)) deleted++;
   }
   return deleted;
-}
-
-/**
- * Issues an inactive keypair for `email` under the user's current resource
- * policy (read from its active keypairs). Returns the new access key.
- */
-export async function createInactiveKeypairViaApi(
-  api: APIRequestContext,
-  email: string,
-): Promise<string> {
-  const data = await gqlAdmin<{
-    user: { uuid: string } | null;
-    keypairs: Array<{ resource_policy: string | null }> | null;
-  }>(
-    api,
-    `query($email: String) {
-      user(email: $email) { uuid }
-      keypairs(email: $email, is_active: true) { resource_policy }
-    }`,
-    { email },
-  );
-  const userId = data.user?.uuid;
-  const resourcePolicy = data.keypairs?.find(
-    (k) => k.resource_policy,
-  )?.resource_policy;
-  if (!userId || !resourcePolicy) {
-    throw new Error(`No user or active keypair policy found for ${email}`);
-  }
-  const created = await gqlAdmin<{
-    adminCreateKeypairV2: { keypair: { accessKey: string } } | null;
-  }>(
-    api,
-    `mutation($input: AdminCreateKeypairInput!) {
-      adminCreateKeypairV2(input: $input) { keypair { accessKey } }
-    }`,
-    { input: { userId, resourcePolicy, isActive: false } },
-  );
-  const accessKey = created.adminCreateKeypairV2?.keypair.accessKey;
-  if (!accessKey) throw new Error(`adminCreateKeypairV2 failed for ${email}`);
-  return accessKey;
-}
-
-/**
- * Deletes a keypair by access key. Returns `false` instead of throwing so
- * teardown never masks the test result.
- */
-export async function deleteKeypairViaApi(
-  api: APIRequestContext,
-  accessKey: string,
-): Promise<boolean> {
-  try {
-    const data = await gqlAdmin<{
-      delete_keypair: { ok: boolean; msg: string } | null;
-    }>(
-      api,
-      `mutation($access_key: String!) {
-        delete_keypair(access_key: $access_key) { ok msg }
-      }`,
-      { access_key: accessKey },
-    );
-    if (!data.delete_keypair?.ok) {
-      console.warn(
-        `[admin-api] delete_keypair did not succeed for ${accessKey}: ${data.delete_keypair?.msg ?? 'no result'}`,
-      );
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.warn(`[admin-api] could not delete keypair ${accessKey}:`, error);
-    return false;
-  }
 }

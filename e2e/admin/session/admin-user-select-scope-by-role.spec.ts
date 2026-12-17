@@ -55,13 +55,18 @@ test.describe(
           () => (globalThis as any).backendaiclient._config.domainName,
         );
         const api = await createAdminApiContext();
-        const { domainV2 } = await gqlAdmin<{
-          domainV2: { entityId: string };
+        const { adminDomains } = await gqlAdmin<{
+          adminDomains: { items: Array<{ entityId: string }> };
         }>(
           api,
-          `query ($name: String!) { domainV2(domainName: $name) { entityId } }`,
+          `query ($name: String!) {
+            adminDomains(filter: { name: { equals: $name } }, limit: 1) {
+              items { entityId }
+            }
+          }`,
           { name: domainName },
         ).finally(() => api.dispose());
+        const domainId = adminDomains.items[0].entityId;
 
         const trigger = await openKeypairPolicyUserFilter(page);
         await searchAndPickUser(page, trigger, 'User', userInfo.user2.email);
@@ -78,7 +83,7 @@ test.describe(
         expect(scoped.length).toBeGreaterThan(0);
         for (const op of scoped) {
           expect(op.variables.scope).toEqual({
-            domain: [{ value: domainV2.entityId }],
+            domainIds: [domainId],
           });
           expect(op.response?.errors).toBeUndefined();
         }

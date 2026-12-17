@@ -421,22 +421,22 @@ export function readImage(
   return browser.evaluate(async (imageId: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($id: GlobalIDField!) {
-        image_node(id: $id) {
-          resource_limits { key min max }
+      `query($id: UUID!) {
+        image(id: $id) {
+          resourceLimits { slotName min max }
           labels { key value }
         }
       }`,
-      { id: btoa(`ImageNode:${imageId}`) },
+      { id: imageId },
     );
-    const image = data?.image_node;
+    const image = data?.image;
     if (!image) return null;
     return {
       imageId,
-      resourceLimits: (image.resource_limits ?? [])
-        .filter((l: any) => l?.key)
+      resourceLimits: (image.resourceLimits ?? [])
+        .filter((l: any) => l?.slotName)
         .map((l: any) => ({
-          key: String(l.key),
+          key: String(l.slotName),
           min: l.min ?? null,
           max: l.max ?? null,
         }))
@@ -464,27 +464,27 @@ function writeImage(
       const client = (globalThis as any).backendaiclient;
       const input: Record<string, unknown> = {};
       if (fields.resourceLimits) {
-        const resourceLimits: Record<string, Record<string, string>> = {};
-        for (const { key, min, max } of fields.resourceLimits) {
-          const bounds: Record<string, string> = {};
-          if (min !== null && min !== "") bounds.min = min;
-          if (max !== null && max !== "") bounds.max = max;
-          if (Object.keys(bounds).length > 0) resourceLimits[key] = bounds;
-        }
-        input.resourceLimits = resourceLimits;
+        input.resourceLimits = fields.resourceLimits.map(
+          ({ key, min, max }) => ({
+            slotName: key,
+            min: min === "" ? null : min,
+            max: max === "" ? null : max,
+          }),
+        );
       }
       if (fields.labels) {
-        const labels: Record<string, string> = {};
-        for (const { key, value } of fields.labels) labels[key] = value ?? "";
-        input.labels = labels;
+        input.labelOverrides = fields.labels.map(({ key, value }) => ({
+          key,
+          value: value ?? "",
+        }));
       }
       const data = await client.query(
         `mutation($id: UUID!, $input: UpdateImageInput!) {
-          updateImage(id: $id, input: $input) { item { id } }
+          updateImage(id: $id, input: $input) { entityId }
         }`,
         { id: imageId, input },
       );
-      if (!data?.updateImage?.item) {
+      if (!data?.updateImage?.entityId) {
         throw new Error(`image ${imageId} was not updated`);
       }
       return "written";
@@ -494,8 +494,8 @@ function writeImage(
 }
 
 /**
- * Drops the domain relations of every registry the filter matches, then
- * purges it. One line per registry, `failed: …` on an error.
+ * Drops the domain links and the namespaces of every registry the filter
+ * matches, then purges it. One line per registry, `failed: …` on an error.
  */
 function purgeRegistries(
   browser: Browser,
@@ -504,48 +504,58 @@ function purgeRegistries(
   return browser.evaluate(async (match: JsonObject) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($filter: ContainerRegistryV2Filter) {
-        adminContainerRegistriesV2(filter: $filter, limit: 100, offset: 0) {
-          edges { node {
+      `query($filter: AdminContainerRegistryFilter) {
+        adminContainerRegistries(filter: $filter, limit: 100) {
+          items {
             entityId registryName
-            domains(limit: 100, offset: 0) { edges { node { entityId } } }
-          } }
+            namespaces(limit: 100) { items { entityId } }
+          }
         }
       }`,
       { filter: { registryName: match } },
     );
-    const registries = (data?.adminContainerRegistriesV2?.edges ?? [])
-      .map((e: any) => e?.node)
-      .filter(Boolean);
+    const registries = data?.adminContainerRegistries?.items ?? [];
     if (registries.length === 0) return "already gone";
     const results: string[] = [];
     for (const registry of registries) {
       try {
-        const items = (registry.domains?.edges ?? [])
-          .map((e: any) => e?.node?.entityId)
-          .filter(Boolean)
-          .map((domainId: string) => ({
-            domainId,
-            containerRegistryId: registry.entityId,
-          }));
-        if (items.length > 0) {
+        const links = await client.query(
+          `query($filter: AdminDomainContainerRegistryFilter) {
+            adminDomainContainerRegistries(filter: $filter, limit: 100) {
+              items { domainId }
+            }
+          }`,
+          { filter: { containerRegistryId: { equals: registry.entityId } } },
+        );
+        for (const link of links?.adminDomainContainerRegistries?.items ?? []) {
           await client.query(
-            `mutation($input: PurgeDomainContainerRegistryRelationsInput!) {
-              purgeDomainContainerRegistryRelations(input: $input) {
-                items { domainId }
-              }
+            `mutation($input: DomainContainerRegistryPairInput!) {
+              unlinkDomainContainerRegistry(input: $input) { purgedId }
             }`,
-            { input: { items } },
+            {
+              input: {
+                domainId: link.domainId,
+                containerRegistryId: registry.entityId,
+              },
+            },
+          );
+        }
+        for (const namespace of registry.namespaces?.items ?? []) {
+          await client.query(
+            `mutation($id: UUID!) {
+              purgeContainerRegistryNamespace(id: $id) { entityId }
+            }`,
+            { id: namespace.entityId },
           );
         }
         const purged = await client.query(
           `mutation($id: UUID!) {
-            adminPurgeContainerRegistryV2(id: $id) { purgedId }
+            purgeContainerRegistry(id: $id) { entityId }
           }`,
           { id: registry.entityId },
         );
         results.push(
-          purged?.adminPurgeContainerRegistryV2?.purgedId
+          purged?.purgeContainerRegistry?.entityId
             ? `${registry.registryName}: purged`
             : `${registry.registryName}: failed: no purged id`,
         );

@@ -53,26 +53,19 @@ test.describe(
         );
         projectId = created.create_group.group.id;
 
-        const { adminUsersV2 } = await gqlAdmin<{
-          adminUsersV2: {
-            edges: Array<{
-              node: { id: string; basicInfo: { email: string } };
-            }>;
-          };
+        const { adminUsers } = await gqlAdmin<{
+          adminUsers: { items: Array<{ entityId: string; email: string }> };
         }>(
           api,
           `query ($emails: [String!]) {
-            adminUsersV2(filter: { email: { in: $emails } }) {
-              edges { node { id basicInfo { email } } }
+            adminUsers(filter: { email: { in: $emails } }, limit: 100) {
+              items { entityId email }
             }
           }`,
           { emails: [userInfo.user.email, userInfo.user2.email] },
         );
         const idByEmail = Object.fromEntries(
-          adminUsersV2.edges.map((e) => [
-            e.node.basicInfo.email,
-            toRawUUID(e.node.id),
-          ]),
+          adminUsers.items.map((user) => [user.email, user.entityId]),
         );
         projectAdminId = idByEmail[userInfo.user.email];
         memberIds = Object.values(idByEmail);

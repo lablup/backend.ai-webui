@@ -142,7 +142,7 @@ test.describe(
       await modal.waitForOpen();
 
       // 2. Verify error message is displayed in modal. The manager answers an
-      // unknown id with a field error on `vfolderV2`, which
+      // unknown id with a field error on `vfolder`, which
       // `FolderExplorerModalV2` reports as "Folder details are unavailable"
       // since #10051; "Folder not found or access denied" is kept for a plain
       // `null` node.

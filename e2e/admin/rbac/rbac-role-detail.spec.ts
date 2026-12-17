@@ -1044,24 +1044,19 @@ test.describe(
       );
       expect(adminRoles.edges).toHaveLength(1);
       const roleId = toLocalId(adminRoles.edges[0].node.id);
-      const { adminUsersV2 } = await gqlAdmin<{
-        adminUsersV2: {
-          edges: Array<{ node: { id: string; basicInfo: { email: string } } }>;
-        };
+      const { adminUsers } = await gqlAdmin<{
+        adminUsers: { items: Array<{ entityId: string; email: string }> };
       }>(
         adminApi,
         `query ($emails: [String!]) {
-          adminUsersV2(filter: { email: { in: $emails } }) {
-            edges { node { id basicInfo { email } } }
+          adminUsers(filter: { email: { in: $emails } }, limit: 100) {
+            items { entityId email }
           }
         }`,
         { emails: userEmails },
       );
       const userIdByEmail = Object.fromEntries(
-        adminUsersV2.edges.map((e) => [
-          e.node.basicInfo.email,
-          toLocalId(e.node.id),
-        ]),
+        adminUsers.items.map((user) => [user.email, user.entityId]),
       );
       expect(Object.keys(userIdByEmail).sort()).toEqual([...userEmails].sort());
       for (const [index, email] of userEmails.entries()) {

@@ -1008,12 +1008,12 @@ export async function moveToTrashAndVerify(
     .filter({ hasText: folderName })
     .getByRole('button', { name: 'Confirm', exact: true });
   await expect(confirmButton).toBeVisible();
-  // Since #10051 the row action commits the `deleteVfolderV2` GraphQL
+  // Since #10051 the row action commits the `deleteVFolder` GraphQL
   // mutation; surface its errors here instead of as a row-gone timeout.
   const deletionResponsePromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' &&
-      (response.request().postData() ?? '').includes('deleteVfolderV2'),
+      (response.request().postData() ?? '').includes('deleteVFolder'),
     { timeout: 30000 },
   );
   await confirmButton.click();
@@ -1021,7 +1021,7 @@ export async function moveToTrashAndVerify(
   const deletionBody = await deletionResponse.json().catch(() => null);
   if (!deletionResponse.ok() || deletionBody?.errors?.length) {
     throw new Error(
-      `deleteVfolderV2 for "${folderName}" failed (${deletionResponse.status()}): ${JSON.stringify(deletionBody?.errors ?? deletionBody).slice(0, 300)}`,
+      `deleteVFolder for "${folderName}" failed (${deletionResponse.status()}): ${JSON.stringify(deletionBody?.errors ?? deletionBody).slice(0, 300)}`,
     );
   }
   // Verify in place: with the name filter still applied, the row must leave

@@ -199,7 +199,7 @@ export async function patchDeploymentDetail(
         modelMountConfig: null,
         modelDefinition: null,
         extraMounts: [],
-        imageV2: null,
+        image: null,
       };
       const originalFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => {

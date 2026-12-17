@@ -61,7 +61,6 @@ export const MOCK_IMAGE_OPTION_ROW_NAME = `Mock Fr 3474 1.0 ${MOCK_IMAGE_ARCHITE
 function buildRuntimeVariantNode() {
   return {
     __typename: 'RuntimeVariant',
-    id: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
     entityId: MOCK_RUNTIME_VARIANT_UUID,
     name: 'custom',
     readsVfolderConfigFiles: true,
@@ -70,8 +69,8 @@ function buildRuntimeVariantNode() {
 
 export function adminPresetRuntimeVariantsMock() {
   return () => ({
-    runtimeVariants: {
-      edges: [{ node: buildRuntimeVariantNode() }],
+    adminRuntimeVariants: {
+      items: [buildRuntimeVariantNode()],
     },
   });
 }
@@ -96,29 +95,27 @@ export function adminPresetSelectedRuntimeVariantMock() {
 
 export function adminPresetResourceSlotTypesMock() {
   return () => ({
-    resourceSlotTypes: {
-      edges: [
+    publicResourceSlotTypes: {
+      items: [
         {
-          node: {
-            __typename: 'ResourceSlotType',
-            id: 'cpu',
-            slotName: 'cpu',
-            slotType: 'count',
-            displayName: 'CPU',
-            displayUnit: 'Core',
-            numberFormat: { binary: false, roundLength: 0 },
-          },
+          __typename: 'ResourceSlotType',
+          id: 'cpu',
+          slotName: 'cpu',
+          slotType: 'count',
+          displayName: 'CPU',
+          displayUnit: 'Core',
+          numberFormatBinary: false,
+          numberFormatRoundLength: 0,
         },
         {
-          node: {
-            __typename: 'ResourceSlotType',
-            id: 'mem',
-            slotName: 'mem',
-            slotType: 'bytes',
-            displayName: 'Memory',
-            displayUnit: 'GiB',
-            numberFormat: { binary: true, roundLength: 0 },
-          },
+          __typename: 'ResourceSlotType',
+          id: 'mem',
+          slotName: 'mem',
+          slotType: 'bytes',
+          displayName: 'Memory',
+          displayUnit: 'GiB',
+          numberFormatBinary: true,
+          numberFormatRoundLength: 0,
         },
       ],
     },
@@ -131,32 +128,35 @@ export function adminPresetResourceSlotTypesMock() {
 
 function buildImageNode() {
   return {
-    __typename: 'ImageV2',
-    id: btoa(`ImageV2:${MOCK_IMAGE_UUID}`),
+    __typename: 'Image',
+    id: btoa(`Image:${MOCK_IMAGE_UUID}`),
     entityId: MOCK_IMAGE_UUID,
-    identity: {
-      canonicalName: MOCK_IMAGE_CANONICAL_NAME,
-      architecture: MOCK_IMAGE_ARCHITECTURE,
-    },
-    // `...BAIImageNodeSimpleTagV2Fragment` (spread by the paginated query
-    // since #9606) selects `metadata { tags labels }`.
-    metadata: { tags: [], labels: [] },
+    name: MOCK_IMAGE_CANONICAL_NAME,
+    tag: '1.0',
+    architecture: MOCK_IMAGE_ARCHITECTURE,
+    // `...BAIImageNodeSimpleTagV2Fragment` selects `labels { key value }`.
+    labels: [],
   };
 }
 
 export function adminPresetImageSelectMocks() {
   const node = buildImageNode();
   return {
+    // The picker lists the public images; with no registry namespace the
+    // scoped list is skipped.
     BAIScopedImageSelectPaginatedQuery: () => ({
-      scopedImagesV2: { count: 1, edges: [{ node }] },
+      publicImages: { totalCount: 1, items: [node] },
     }),
     // The value query `@skip`s while nothing is selected (`skipSelected:
-    // true`); return a null connection in that case so the empty selection
+    // true`); return a null list in that case so the empty selection
     // resolves cleanly.
     BAIScopedImageSelectValueQuery: (variables: Record<string, any>) =>
       variables?.skipSelected
-        ? { scopedImagesV2: null }
-        : { scopedImagesV2: { edges: [{ node }] } },
+        ? { publicImages: null }
+        : { publicImages: { items: [node] } },
+    BAIScopedImageSelectNamespacesQuery: () => ({
+      scopedContainerRegistryNamespaces: { items: [] },
+    }),
   };
 }
 
@@ -177,9 +177,7 @@ export function adminPresetCreateMutationMock(capture: { input: any }) {
       capture.input = variables.input;
     }
     return {
-      adminCreateDeploymentRevisionPreset: {
-        preset: buildCreatedPreset(),
-      },
+      adminCreateDeploymentRevisionPreset: buildCreatedPreset(),
     };
   };
 }
@@ -196,22 +194,21 @@ export function buildCreatedPreset(): Record<string, unknown> {
     entityId: MOCK_CREATED_PRESET_UUID,
     name: 'mock-created-preset',
     description: null,
-    runtimeVariantId: btoa(`RuntimeVariant:${MOCK_RUNTIME_VARIANT_UUID}`),
+    runtimeVariantId: MOCK_RUNTIME_VARIANT_UUID,
     runtimeVariant: { name: 'custom' },
-    cluster: { clusterMode: 'MULTI_NODE', clusterSize: 1 },
-    execution: {
-      imageId: btoa(`ImageV2:${MOCK_IMAGE_UUID}`),
-      startupCommand: null,
-      bootstrapScript: null,
-      environ: [],
-    },
-    resource: { resourceOpts: [] },
+    clusterMode: 'MULTI_NODE',
+    clusterSize: 1,
+    imageId: MOCK_IMAGE_UUID,
+    startupCommand: null,
+    bootstrapScript: null,
+    environ: {},
+    resourceOpts: {},
     resourceSlots: [],
     deploymentDefaults: {
       openToPublic: false,
       replicaCount: 1,
       revisionHistoryLimit: null,
-      deploymentStrategy: 'ROLLING',
+      strategy: 'ROLLING',
     },
     presetValues: [],
     modelDefinition: null,
