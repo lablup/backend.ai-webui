@@ -2,22 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ImageTagsUNSAFELazySessionImageTagQuery } from '../__generated__/ImageTagsUNSAFELazySessionImageTagQuery.graphql';
-import { useBackendAIImageMetaData } from '../hooks';
 import { Divider } from '@lablup/ui-common/Divider';
-import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIDoubleToken,
   BAIFlex,
-  BAIImageMetaIcon,
   BAITextHighlighter,
   type BAIImageTagFact,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
-import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
  * Astryx's vertical `Divider` is `height: 100%`, which a centered flex row
@@ -79,56 +74,4 @@ export const ImageTagTokens: React.FC<ImageTagTokensProps> = ({
       })}
     </BAIFlex>
   );
-};
-
-interface UNSAFELazySessionImageTagProps {
-  sessionId: string | null;
-}
-
-/**
- * The session detail's fallback when the session exposes no image node: the
- * image row from the `compute_session` image string alone, so without chips.
- */
-export const UNSAFELazySessionImageTag: React.FC<
-  UNSAFELazySessionImageTagProps
-> = ({ sessionId }) => {
-  'use memo';
-  const { compute_session } =
-    useLazyLoadQuery<ImageTagsUNSAFELazySessionImageTagQuery>(
-      graphql`
-        query ImageTagsUNSAFELazySessionImageTagQuery($uuid: UUID!) {
-          compute_session(id: $uuid) {
-            image
-            mounts
-            architecture
-          }
-        }
-      `,
-      {
-        uuid: sessionId || '',
-      },
-      {
-        fetchPolicy: sessionId ? 'store-or-network' : 'store-only',
-      },
-    );
-  // After the session query: the metadata hook is a react-query suspense read
-  // and must not be reached before Relay has suspended on the session.
-  const [, { tagAlias, getBaseImage, getBaseVersion }] =
-    useBackendAIImageMetaData();
-
-  const imageFullName =
-    compute_session?.image &&
-    compute_session?.architecture &&
-    compute_session.image + '@' + compute_session.architecture;
-
-  return imageFullName ? (
-    <BAIFlex direction="row" wrap="wrap" gap="xxs">
-      <BAIImageMetaIcon image={imageFullName} />
-      <Text>{tagAlias(getBaseImage(imageFullName))}</Text>
-      <ImageMetaDivider />
-      <Text>{getBaseVersion(imageFullName)}</Text>
-      <ImageMetaDivider />
-      <Text>{compute_session.architecture}</Text>
-    </BAIFlex>
-  ) : null;
 };

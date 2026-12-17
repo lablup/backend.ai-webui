@@ -44,19 +44,25 @@ export const useBackendAIAppLauncher = (
 
   const session = useFragment(
     graphql`
-      fragment useBackendAIAppLauncherFragment on ComputeSessionNode {
+      fragment useBackendAIAppLauncherFragment on Session {
+        entityId @required(action: NONE)
         name
-        row_id @required(action: NONE)
-        vfolder_mounts
-        scaling_group
-        project_id
-        service_ports
+        resourceGroup {
+          name
+        }
+        project {
+          entityId
+        }
       }
     `,
     sessionFrgmt,
   );
 
-  const appNotificationKey = `session-app-${session?.row_id}`;
+  // TODO(needs-backend): the v2 `Session` has no service ports, so no app can
+  // be resolved and every launch ends in an `AppLaunchError`.
+  const servicePorts: string | null = null;
+
+  const appNotificationKey = `session-app-${session?.entityId}`;
 
   // Constants for proxy worker connection
   const PERMIT_KEY_STORAGE_KEY = 'backendaiwebui.appproxy-permit-key';
@@ -81,8 +87,8 @@ export const useBackendAIAppLauncher = (
 
   const getWSProxyVersion = async (): Promise<'v1' | 'v2'> => {
     logger.info('[wsproxy] getWSProxyVersion() called', {
-      scaling_group: session?.scaling_group,
-      project_id: session?.project_id,
+      scaling_group: session?.resourceGroup?.name,
+      project_id: session?.project?.entityId,
       isElectron: globalThis.isElectron,
       debug: isDebugMode,
       forceUseV1Proxy: debugOptions?.forceUseV1Proxy,
@@ -104,8 +110,8 @@ export const useBackendAIAppLauncher = (
     try {
       const result: { wsproxy_version: 'v1' | 'v2' } =
         await baiClient.scalingGroup.getWsproxyVersion(
-          session?.scaling_group,
-          session?.project_id,
+          session?.resourceGroup?.name,
+          session?.project?.entityId,
         );
       logger.info('[wsproxy] backend reported version:', result);
       return result.wsproxy_version;
@@ -215,7 +221,7 @@ export const useBackendAIAppLauncher = (
     }
     const token = response.token;
     return new URL(
-      `proxy/${token}/${session?.row_id}/add?${new URLSearchParams({ app }).toString()}`,
+      `proxy/${token}/${session?.entityId}/add?${new URLSearchParams({ app }).toString()}`,
       proxyURL,
     ).href;
   };
@@ -244,7 +250,7 @@ export const useBackendAIAppLauncher = (
       const loginSessionToken = baiClient._config._session_id;
       const tokenResponse = await baiClient.computeSession.startService(
         loginSessionToken,
-        session?.row_id,
+        session?.entityId,
         app,
         port,
         envs,
@@ -262,7 +268,7 @@ export const useBackendAIAppLauncher = (
       }
       const token = tokenResponse.token;
       return new URL(
-        `v2/proxy/${token}/${session?.row_id}/add?${new URLSearchParams({ app }).toString()}`,
+        `v2/proxy/${token}/${session?.entityId}/add?${new URLSearchParams({ app }).toString()}`,
         tokenResponse.wsproxy_addr,
       ).href;
     } catch (err) {
@@ -326,7 +332,7 @@ export const useBackendAIAppLauncher = (
     }
 
     const uri = new URL(
-      `proxy/${token}/${session?.row_id}/delete?${new URLSearchParams({ app }).toString()}`,
+      `proxy/${token}/${session?.entityId}/delete?${new URLSearchParams({ app }).toString()}`,
       proxyURL,
     );
 
@@ -363,7 +369,7 @@ export const useBackendAIAppLauncher = (
     proxyVersion: string;
     proxyURL: string;
   }) => {
-    if (!session?.service_ports) {
+    if (!servicePorts) {
       return false;
     }
 
@@ -375,7 +381,7 @@ export const useBackendAIAppLauncher = (
           })
         : await _resolveV2ProxyUri({ app, port: null, envs, args });
 
-    const servicePortInfo = JSON.parse(session?.service_ports || '{}').find(
+    const servicePortInfo = JSON.parse(servicePorts || '{}').find(
       ({ name }: { name?: string }) => name === app,
     );
 
@@ -471,11 +477,11 @@ export const useBackendAIAppLauncher = (
     logger.info('[_launchApp] start', {
       app,
       port,
-      session_row_id: session?.row_id,
+      session_row_id: session?.entityId,
       session_name: session?.name,
-      scaling_group: session?.scaling_group,
-      project_id: session?.project_id,
-      service_ports_raw: session?.service_ports,
+      scaling_group: session?.resourceGroup?.name,
+      project_id: session?.project?.entityId,
+      service_ports_raw: servicePorts,
     });
 
     // vscode-desktop uses sshd service internally
@@ -782,7 +788,7 @@ export const useBackendAIAppLauncher = (
             style={{ fontWeight: 'normal' }}
             onClick={() => {
               const newSearchParams = new URLSearchParams(location.search);
-              newSearchParams.set('sessionDetail', session?.row_id || '');
+              newSearchParams.set('sessionDetail', session?.entityId || '');
               webuiNavigate({
                 pathname: buildProjectPath('session'),
                 search: newSearchParams.toString(),

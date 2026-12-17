@@ -301,13 +301,13 @@ const AgentStats: React.FC<AgentStatsProps> = ({ queryRef, ...props }) => {
           filter: { status: { equals: ALIVE } }
           limit: 1
         ) @catch(to: RESULT) {
-          count: totalCount
+          totalCount
         }
         schedulableAgents: adminAgents(
           filter: { status: { equals: ALIVE }, schedulable: true }
           limit: 1
         ) @catch(to: RESULT) {
-          count: totalCount
+          totalCount
         }
       }
     `,

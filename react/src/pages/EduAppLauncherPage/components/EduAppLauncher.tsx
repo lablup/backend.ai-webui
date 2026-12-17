@@ -17,7 +17,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
-import { BAICard, BAIFlex, toGlobalId, useBAILogger } from 'backend.ai-ui';
+import { BAICard, BAIFlex, useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -161,7 +161,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
 
   /**
    * Called by EduAppSessionRelayLoader once the Relay query for the
-   * resolved session resolves. Hands the `ComputeSessionNode` fragment
+   * resolved session resolves. Hands the `Session` fragment
    * ref to the state machine so the launching child can feed it into
    * `useBackendAIAppLauncher`.
    */
@@ -648,14 +648,14 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
         { sessionId, parsedAppName, launchNewSession },
       );
       // Move the state machine to the 'session' stage so the Relay loader
-      // child mounts and fetches the ComputeSessionNode fragment.
+      // child mounts and fetches the Session fragment.
       transition({
         name: 'session',
         sessionRowId: sessionId,
         requestedApp: parsedAppName,
       });
       // The Relay loader child mounts on the 'session' stage, fetches
-      // the ComputeSessionNode fragment, and transitions to 'launching'.
+      // the Session fragment, and transitions to 'launching'.
       // EduAppSessionLauncher then drives useBackendAIAppLauncher.
     } else {
       logger.warn(
@@ -710,7 +710,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
         requestedApp,
       });
       // The Relay loader child mounts on the 'session' stage, fetches
-      // the ComputeSessionNode fragment, and transitions to 'launching'.
+      // the Session fragment, and transitions to 'launching'.
       // EduAppSessionLauncher then drives useBackendAIAppLauncher.
     } else {
       logger.info(
@@ -987,7 +987,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
 };
 
 /**
- * Headless child that loads the `ComputeSessionNode` fragment via Relay
+ * Headless child that loads the `Session` fragment via Relay
  * for the session resolved by the parent's session-creation / lookup
  * flow. Rendering is intentionally empty (FR-2487 will wire this into
  * the Card UI); it only exists so `useLazyLoadQuery` can suspend outside
@@ -1004,16 +1004,16 @@ const EduAppSessionRelayLoader: React.FC<{
 
   const data = useLazyLoadQuery<EduAppLauncherSessionQuery>(
     graphql`
-      query EduAppLauncherSessionQuery($id: GlobalIDField!) {
-        compute_session_node(id: $id) {
+      query EduAppLauncherSessionQuery($id: UUID!) {
+        session(id: $id) {
           ...useBackendAIAppLauncherFragment
         }
       }
     `,
     {
-      id: toGlobalId('ComputeSessionNode', sessionRowId),
+      id: sessionRowId,
     },
-    // `store-or-network` reuses any ComputeSessionNode already in the Relay
+    // `store-or-network` reuses any Session already in the Relay
     // store (e.g., after session creation) and only hits the network when it
     // is absent. `network-only` forced an unconditional extra request on
     // every launcher run, which is wasteful since this PR does not yet
@@ -1026,12 +1026,10 @@ const EduAppSessionRelayLoader: React.FC<{
   // them into the dep array — so identity churn from parent re-renders
   // does not re-invoke the effect.
   const onResolved = useEffectEvent(() => {
-    if (data?.compute_session_node) {
-      onLoaded(data.compute_session_node);
+    if (data?.session) {
+      onLoaded(data.session);
     } else {
-      const err = new Error(
-        `ComputeSessionNode not found for id: ${sessionRowId}`,
-      );
+      const err = new Error(`Session not found for id: ${sessionRowId}`);
       logger.error('[EduAppLauncher] Relay session lookup returned null', err);
       onError(err);
     }
@@ -1045,7 +1043,7 @@ const EduAppSessionRelayLoader: React.FC<{
 
 /**
  * Headless child that drives `useBackendAIAppLauncher` against the
- * resolved `ComputeSessionNode` fragment. Mounted only when the parent
+ * resolved `Session` fragment. Mounted only when the parent
  * state machine reaches the `launching` stage so that the hook (which
  * suspends on `useSuspendedBackendaiClient` and reads a `useFragment`)
  * can be called unconditionally per the Rules of Hooks.
