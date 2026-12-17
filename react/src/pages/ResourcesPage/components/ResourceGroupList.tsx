@@ -4,23 +4,18 @@
  */
 import { ResourceGroupListDeleteMutation } from '../../../__generated__/ResourceGroupListDeleteMutation.graphql';
 import {
-  ResourceGroupFilter,
+  AdminResourceGroupFilter,
   ResourceGroupListQuery,
   ResourceGroupListQuery$data,
   ResourceGroupOrderBy,
 } from '../../../__generated__/ResourceGroupListQuery.graphql';
 import { ResourceGroupListUpdateMutation } from '../../../__generated__/ResourceGroupListUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import { convertToOrderBy } from '../../../helper';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useSFTPProxyResourceGroupsQuery } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupDetailDrawer from './ResourceGroupDetailDrawer';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
-import { SFTPStorageProxyTokens } from './SFTPStorageProxyFields';
-import UpdateResourceGroupsModal from './UpdateResourceGroupsModal';
-import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
@@ -30,16 +25,13 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAINameActionCell,
-  BAIQuestionIconWithTooltip,
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISelectionLabel,
   BAITable,
   BAIUnmountAfterClose,
   filterOutEmpty,
-  filterOutNullAndUndefined,
   useToggle,
-  useUpdatableState,
   BAIEntityLabelBulkEditButton,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
@@ -49,36 +41,15 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import {
-  BanIcon,
-  Check,
-  PlusIcon,
-  SquarePenIcon,
-  Trash2,
-  UndoIcon,
-  X,
-} from 'lucide-react';
+import { BanIcon, Check, PlusIcon, Trash2, UndoIcon, X } from 'lucide-react';
 import React, { useDeferredValue, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 import { PayloadError } from 'relay-runtime';
 
-export interface ScalingGroupOpts {
-  allowed_session_types: ('interactive' | 'batch' | 'inference')[];
-  pending_timeout: number;
-  config: Record<string, any>;
-  agent_selection_strategy: ('dispersed' | 'concentrated')[];
-  agent_selector_config: Record<string, any>;
-  enforce_spreading_endpoint_replica: boolean;
-}
-
 type ResourceGroupNode = NonNullable<
-  NonNullable<
-    NonNullable<
-      ResourceGroupListQuery$data['adminResourceGroups']
-    >['edges'][number]
-  >['node']
->;
+  ResourceGroupListQuery$data['adminResourceGroups']
+>['items'][number];
 
 const ResourceGroupList: React.FC = () => {
   'use memo';
@@ -92,11 +63,10 @@ const ResourceGroupList: React.FC = () => {
     openCreateModal,
     { setRight: openCreateSettingModal, setLeft: hideCreateSettingModal },
   ] = useToggle(false);
-  const [openSFTPModal, setOpenSFTPModal] = useState(false);
-  const [drawerResourceGroupName, setDrawerResourceGroupName] = useState<
+  const [drawerResourceGroupId, setDrawerResourceGroupId] = useState<
     string | null
   >(null);
-  // Kept apart from the name so the drawer keeps its content while closing.
+  // Kept apart from the id so the drawer keeps its content while closing.
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [deletingResourceGroup, setDeletingResourceGroup] = useState<{
     name: string;
@@ -109,54 +79,48 @@ const ResourceGroupList: React.FC = () => {
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.ResourceGroupList',
   );
-  const [fetchKey, updateFetchKey] = useUpdatableState('first');
-  // The page's only read of the SFTP proxy map (superadmin-only raw etcd); the
-  // drawer and the modals get it as a prop. Every SFTP write invalidates it.
-  const sftpProxyMap = useSFTPProxyResourceGroupsQuery({
-    enabled: baiClient.is_superadmin,
-  });
   const [isPendingRefetch, startRefetchTransition] = useTransition();
+
+  const {
+    variables,
+    queryOptions,
+    tablePaginationOption,
+    setTablePaginationOption,
+    order,
+    setOrder,
+    setFilter,
+    filter,
+    updateFetchKey,
+    fetchKey,
+  } = useBAIOffsetPageState<AdminResourceGroupFilter, ResourceGroupOrderBy>({
+    pageSize: 10,
+    order: '-createdAt',
+    orderFields: ['name', 'createdAt'],
+  });
   const refreshList = () => {
     startRefetchTransition(() => {
       updateFetchKey();
     });
-    if (baiClient.is_superadmin) {
-      sftpProxyMap.refetch();
-    }
   };
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-  const [filter, setFilter] = useState<ResourceGroupFilter | undefined>(
-    undefined,
-  );
-  const [order, setOrder] = useState<string | undefined>(undefined);
-
   const queryVariables = {
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    ...variables,
     // The Active/Inactive radio owns `isActive`, so it always wins over the
     // property filter (which does not expose that key).
     filter: {
-      ...filter,
+      ...variables.filter,
       isActive: activeType === 'active',
     },
-    orderBy: convertToOrderBy<ResourceGroupOrderBy>(order) ?? null,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const isRefetching = queryVariables !== deferredQueryVariables;
 
-  // No Driver column: `driver` / `driver_opts` are absent from the strawberry
-  // `ResourceGroup` and the manager never reads them.
   const { adminResourceGroups } = useLazyLoadQuery<ResourceGroupListQuery>(
     graphql`
       query ResourceGroupListQuery(
-        $limit: Int
-        $offset: Int
-        $filter: ResourceGroupFilter
+        $limit: Int!
+        $offset: Int!
+        $filter: AdminResourceGroupFilter
         $orderBy: [ResourceGroupOrderBy!]
       ) {
         adminResourceGroups(
@@ -165,49 +129,36 @@ const ResourceGroupList: React.FC = () => {
           filter: $filter
           orderBy: $orderBy
         ) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              name
-              entityLabels(limit: 100) {
-                ...BAIEntityLabelTokensFragment
-                ...BAIEntityLabelSettingModalFragment
-              }
-              status {
-                isActive
-                isPublic
-                isDefault
-              }
-              metadata {
-                description
-                createdAt
-              }
-              network {
-                wsproxyAddr
-              }
-              scheduler {
-                type
-              }
-              ...ResourceGroupDetailDrawerFragment
+          totalCount
+          items {
+            id
+            entityId
+            name
+            description
+            isActive
+            isPublic
+            isDefault
+            createdAt
+            entityLabels(limit: 100) {
+              ...BAIEntityLabelTokensFragment
+              ...BAIEntityLabelSettingModalFragment
             }
+            schedulingProfile {
+              name
+              scheduler
+            }
+            ...ResourceGroupDetailDrawerFragment
           }
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchPolicy: 'store-and-network',
-      fetchKey,
-    },
+    queryOptions,
   );
 
-  const resourceGroups = filterOutNullAndUndefined(
-    _.map(adminResourceGroups?.edges, 'node'),
-  );
-  const drawerResourceGroup = drawerResourceGroupName
-    ? _.find(resourceGroups, { name: drawerResourceGroupName })
+  const resourceGroups = adminResourceGroups?.items ?? [];
+  const drawerResourceGroup = drawerResourceGroupId
+    ? _.find(resourceGroups, { entityId: drawerResourceGroupId })
     : null;
   // Last group the drawer showed, so it keeps its content while closing even
   // when the group has just left the list.
@@ -225,15 +176,11 @@ const ResourceGroupList: React.FC = () => {
     useMutation<ResourceGroupListUpdateMutation>(graphql`
       mutation ResourceGroupListUpdateMutation(
         $id: UUID!
-        $input: UpdateResourceGroupV2Input!
+        $input: UpdateResourceGroupInput!
       ) {
         updateResourceGroup(id: $id, input: $input) {
-          resourceGroup {
-            id
-            status {
-              isActive
-            }
-          }
+          id
+          isActive
         }
       }
     `);
@@ -241,7 +188,7 @@ const ResourceGroupList: React.FC = () => {
   const [commitDeleteResourceGroup, isInflightCommitDeleteResourceGroup] =
     useMutation<ResourceGroupListDeleteMutation>(graphql`
       mutation ResourceGroupListDeleteMutation($id: UUID!) {
-        purgeResourceGroupV2(id: $id) {
+        purgeResourceGroup(id: $id) {
           entityId
         }
       }
@@ -273,27 +220,27 @@ const ResourceGroupList: React.FC = () => {
         <BAINameActionCell
           title={name}
           onTitleClick={() => {
-            setDrawerResourceGroupName(record.name);
+            setDrawerResourceGroupId(record.entityId);
             setIsDrawerOpen(true);
           }}
           showActions="always"
           actions={[
             {
               key: 'activate-deactivate',
-              title: record.status.isActive
+              title: record.isActive
                 ? t('resourceGroup.Deactivate')
                 : t('resourceGroup.Activate'),
-              icon: record.status.isActive ? <BanIcon /> : <UndoIcon />,
-              type: record.status.isActive ? 'danger' : 'default',
+              icon: record.isActive ? <BanIcon /> : <UndoIcon />,
+              type: record.isActive ? 'danger' : 'default',
               popConfirm: {
-                title: record.status.isActive
+                title: record.isActive
                   ? t('resourceGroup.DeactivateResourceGroup')
                   : t('resourceGroup.ActivateResourceGroup'),
                 description: record?.name,
                 okButtonProps: {
-                  danger: !!record.status.isActive,
+                  danger: !!record.isActive,
                 },
-                okText: record.status.isActive
+                okText: record.isActive
                   ? t('resourceGroup.Deactivate')
                   : t('resourceGroup.Activate'),
                 cancelText: t('button.Cancel'),
@@ -303,7 +250,7 @@ const ResourceGroupList: React.FC = () => {
                       variables: {
                         id: record.entityId,
                         input: {
-                          isActive: !record.status.isActive,
+                          isActive: !record.isActive,
                         },
                       },
                       onCompleted: (_res, errors) => {
@@ -324,7 +271,7 @@ const ResourceGroupList: React.FC = () => {
                         // Toggling `isActive` moves the row to the other
                         // Active/Inactive list, so the membership changes.
                         setSelectedRowKeys((keys) =>
-                          keys.filter((key) => key !== record.name),
+                          keys.filter((key) => key !== record.entityId),
                         );
                         startRefetchTransition(() => {
                           updateFetchKey();
@@ -343,7 +290,7 @@ const ResourceGroupList: React.FC = () => {
             // Deletion is only offered for deactivated groups (Inactive tab);
             // active groups are deactivated first. The row's own status also
             // gates it while a just-activated row waits for the refetch.
-            ...(activeType === 'inactive' && !record.status.isActive
+            ...(activeType === 'inactive' && !record.isActive
               ? [
                   {
                     key: 'delete',
@@ -366,57 +313,33 @@ const ResourceGroupList: React.FC = () => {
     {
       key: 'description',
       title: t('resourceGroup.Description'),
-      dataIndex: ['metadata', 'description'],
-      render: (value) => value || '-',
+      dataIndex: 'description',
+      render: (value: string | null | undefined) => value || '-',
     },
     {
       key: 'is_public',
       title: t('resourceGroup.Public'),
-      dataIndex: ['status', 'isPublic'],
+      dataIndex: 'isPublic',
       render: renderBooleanCell,
     },
     {
       key: 'is_default',
       title: t('resourceGroup.Default'),
-      dataIndex: ['status', 'isDefault'],
+      dataIndex: 'isDefault',
       render: renderBooleanCell,
-    },
-    {
-      key: 'sftp',
-      title: (
-        <BAIFlex gap="xxs">
-          {t('storageProxy.SFTPStorageProxies')}
-          <BAIQuestionIconWithTooltip
-            title={t('storageProxy.SFTPStorageProxiesDescription')}
-          />
-        </BAIFlex>
-      ),
-      // Reading the assignment needs superadmin (raw etcd), so only they see it.
-      hidden: !baiClient.is_superadmin,
-      render: (_value, record) => (
-        <SFTPStorageProxyTokens
-          sftpProxyMap={sftpProxyMap}
-          groupName={record.name}
-        />
-      ),
     },
     {
       key: 'scheduler',
       title: t('resourceGroup.Scheduler'),
-      dataIndex: ['scheduler', 'type'],
-      render: (value) => _.toUpper(value),
-    },
-    {
-      key: 'wsproxy_addr',
-      title: t('resourceGroup.AppProxyAddress'),
-      dataIndex: ['network', 'wsproxyAddr'],
-      render: (value) => value || '-',
+      render: (_value: unknown, record: ResourceGroupNode) =>
+        record.schedulingProfile
+          ? `${record.schedulingProfile.name} (${_.toUpper(record.schedulingProfile.scheduler)})`
+          : '-',
     },
     {
       key: 'created_at',
       title: t('general.CreatedAt'),
-      dataIndex: ['metadata', 'createdAt'],
-      sortKey: 'createdAt',
+      dataIndex: 'createdAt',
       sorter: true,
       render: (value: string | null | undefined) =>
         value ? dayjs(value).format('lll') : '-',
@@ -459,7 +382,7 @@ const ResourceGroupList: React.FC = () => {
               label={t('general.Inactive')}
             />
           </BAISegmentedControl>
-          <BAIGraphQLPropertyFilter<ResourceGroupFilter>
+          <BAIGraphQLPropertyFilter<AdminResourceGroupFilter>
             filterProperties={[
               {
                 key: 'name',
@@ -514,31 +437,17 @@ const ResourceGroupList: React.FC = () => {
               <BAIEntityLabelBulkEditButton
                 entityType="resource_group"
                 targets={resourceGroups
-                  .filter((group) => selectedRowKeys.includes(group.name))
+                  .filter((group) => selectedRowKeys.includes(group.entityId))
                   .map((group) => ({
                     entityId: group.entityId,
                     name: group.name,
                   }))}
                 onLabelsChanged={() => updateFetchKey()}
               />
-              {/* antd Tooltip + icon-only BAIButton → IconButton with its own
-                  `tooltip` (ticket 15/18 idiom: never-disabled icon trigger). */}
-              <IconButton
-                icon={
-                  <SquarePenIcon style={{ color: token('--color-info') }} />
-                }
-                label={t('general.BulkEdit')}
-                tooltip={t('general.BulkEdit')}
-                onClick={() => setOpenSFTPModal(true)}
-              />
             </BAIFlex>
           )}
           <BAIFetchKeyButton
-            loading={
-              isPendingRefetch ||
-              isRefetching ||
-              (baiClient.is_superadmin && sftpProxyMap.isFetching)
-            }
+            loading={isPendingRefetch || isRefetching}
             value={fetchKey}
             onChange={refreshList}
           />
@@ -554,7 +463,7 @@ const ResourceGroupList: React.FC = () => {
 
       <BAITable
         scroll={{ x: 'max-content' }}
-        rowKey={'name'}
+        rowKey={'entityId'}
         resizable
         size="small"
         columns={columns}
@@ -562,14 +471,14 @@ const ResourceGroupList: React.FC = () => {
         loading={isRefetching}
         order={order}
         onChangeOrder={(newOrder) => {
-          setOrder(newOrder ?? undefined);
+          setOrder(newOrder);
           setTablePaginationOption({ current: 1 });
           setSelectedRowKeys([]);
         }}
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: adminResourceGroups?.count ?? 0,
+          total: adminResourceGroups?.totalCount ?? 0,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
@@ -668,7 +577,6 @@ const ResourceGroupList: React.FC = () => {
         <ResourceGroupDetailDrawer
           open={isDrawerOpen}
           resourceGroupFrgmt={drawerResourceGroup ?? shownResourceGroup}
-          sftpProxyMap={baiClient.is_superadmin ? sftpProxyMap : undefined}
           onRequestClose={() => setIsDrawerOpen(false)}
           onEditLabels={
             drawerResourceGroup
@@ -682,19 +590,6 @@ const ResourceGroupList: React.FC = () => {
             setSelectedRowKeys([]);
           }}
           onRequestRefetch={refreshList}
-        />
-      </BAIUnmountAfterClose>
-      <BAIUnmountAfterClose>
-        <UpdateResourceGroupsModal
-          open={openSFTPModal}
-          resourceGroupNames={selectedRowKeys as string[]}
-          sftpProxyMap={sftpProxyMap}
-          onRequestClose={(success) => {
-            setOpenSFTPModal(false);
-            if (success) {
-              setSelectedRowKeys([]);
-            }
-          }}
         />
       </BAIUnmountAfterClose>
     </BAIFlex>

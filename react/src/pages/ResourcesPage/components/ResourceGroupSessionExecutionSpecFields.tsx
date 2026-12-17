@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import BAIFormItem from '../../../components/BAIFormItem';
-import DatePickerISO from '../../../components/DatePickerISO';
 import { Form } from '../../../form-engine';
 import { formatDuration } from '../../../helper';
 import { useCurrentDomain } from '../../../hooks';
@@ -38,8 +37,6 @@ export interface SessionExecutionSpecFormValue {
   resources?: Array<{ resourceType: string; quantity: string }> | null;
   shmem?: string | null;
   isBatchSession?: boolean;
-  startsAtEnabled?: boolean;
-  startsAt?: string | null;
   batchTimeoutEnabled?: boolean;
   batchTimeout?: number | null;
   batchTimeoutUnit?: BatchTimeoutUnit;
@@ -73,19 +70,17 @@ const secondsToBatchTimeout = (
 
 interface KernelExecutionSpecInfo {
   readonly imageId: string | null | undefined;
+  readonly sharedMemory: number | null | undefined;
   readonly resources:
     | ReadonlyArray<{
-        readonly resourceType: string;
+        readonly slotName: string;
         readonly quantity: unknown;
       }>
     | null
     | undefined;
-  readonly resourceOpts:
-    { readonly shmem: string | null | undefined } | null | undefined;
   readonly startupCommand: string | null | undefined;
   readonly bootstrapScript: string | null | undefined;
-  readonly startsAt: string | null | undefined;
-  readonly batchTimeoutSec: number | null | undefined;
+  readonly batchTimeoutSeconds: number | null | undefined;
 }
 
 const bytesToSizeNotation = (bytes: number) => {
@@ -95,99 +90,84 @@ const bytesToSizeNotation = (bytes: number) => {
     : `${Math.round(bytes / 1024 ** 2)}m`;
 };
 
-// The manager answers shmem as "3 MiB"; the size inputs and chips read "3m".
-export const normalizeShmemExpr = (shmem: string | null | undefined) => {
-  const match = shmem?.match(/^(\d+(?:\.\d+)?)\s*([kmgtpe]?)/i);
-  return match ? `${match[1]}${_.toLower(match[2])}` : null;
-};
-
 export const toSessionExecutionSpecFormValue = (
   info: KernelExecutionSpecInfo | null | undefined,
 ): SessionExecutionSpecFormValue => {
   const quantityOf = (slot: string) => {
-    const entry = _.find(info?.resources, { resourceType: slot });
+    const entry = _.find(info?.resources, { slotName: slot });
     return _.isNil(entry) ? undefined : Number(entry.quantity);
   };
   const mem = quantityOf('mem');
-  const timeout = _.isNil(info?.batchTimeoutSec)
+  const timeout = _.isNil(info?.batchTimeoutSeconds)
     ? { batchTimeout: null, batchTimeoutUnit: 's' as const }
-    : secondsToBatchTimeout(info.batchTimeoutSec);
+    : secondsToBatchTimeout(info.batchTimeoutSeconds);
   return {
     imageId: info?.imageId ?? null,
     cpu: quantityOf('cpu') ?? null,
     mem: _.isNil(mem) || _.isNaN(mem) ? null : bytesToSizeNotation(mem),
     resources: _.map(
       _.reject(info?.resources, (entry) =>
-        _.includes(['cpu', 'mem'], entry.resourceType),
+        _.includes(['cpu', 'mem'], entry.slotName),
       ),
       (entry) => ({
-        resourceType: entry.resourceType,
+        resourceType: entry.slotName,
         quantity: String(entry.quantity),
       }),
     ),
-    shmem: normalizeShmemExpr(info?.resourceOpts?.shmem),
+    shmem: _.isNil(info?.sharedMemory)
+      ? null
+      : bytesToSizeNotation(info.sharedMemory),
     isBatchSession: !(
-      _.isEmpty(info?.startsAt) &&
-      _.isNil(info?.batchTimeoutSec) &&
-      _.isEmpty(info?.startupCommand)
+      _.isNil(info?.batchTimeoutSeconds) && _.isEmpty(info?.startupCommand)
     ),
-    startsAtEnabled: !_.isEmpty(info?.startsAt),
-    startsAt: info?.startsAt ?? null,
-    batchTimeoutEnabled: !_.isNil(info?.batchTimeoutSec),
+    batchTimeoutEnabled: !_.isNil(info?.batchTimeoutSeconds),
     ...timeout,
     startupCommand: info?.startupCommand ?? null,
     bootstrapScript: info?.bootstrapScript ?? null,
   };
 };
 
-// An all-empty spec is sent as `null`, which the manager reads as "not configured".
+// Every key is sent, so a cleared field clears the stored value (`null`).
 export const toKernelExecutionSpecInput = (
   value?: SessionExecutionSpecFormValue,
 ) => {
   const blankToNull = (text?: string | null) =>
     _.isEmpty(_.trim(text ?? '')) ? null : text!;
-  const memBytes = blankToNull(value?.mem)
-    ? convertToBinaryUnit(value!.mem!, '', 0)?.number
-    : undefined;
+  const toBytes = (size?: string | null) =>
+    blankToNull(size)
+      ? (convertToBinaryUnit(size!, '', 0)?.number ?? null)
+      : null;
+  const memBytes = toBytes(value?.mem);
   const resources = [
     ...(_.isNil(value?.cpu)
       ? []
-      : [{ resourceType: 'cpu', quantity: String(value.cpu) }]),
+      : [{ slotName: 'cpu', quantity: String(value.cpu) }]),
     ...(_.isNil(memBytes)
       ? []
-      : [{ resourceType: 'mem', quantity: String(memBytes) }]),
+      : [{ slotName: 'mem', quantity: String(memBytes) }]),
     ..._.map(
       _.filter(value?.resources, (entry) => !_.isEmpty(entry?.resourceType)),
       (entry) => ({
-        resourceType: entry.resourceType,
+        slotName: entry.resourceType,
         quantity: _.trim(entry.quantity),
       }),
     ),
   ];
   const isBatch = !!value?.isBatchSession;
-  const batchTimeoutSec =
+  const batchTimeoutSeconds =
     isBatch && value?.batchTimeoutEnabled && !_.isNil(value.batchTimeout)
       ? Math.round(
           value.batchTimeout * SECONDS_PER_UNIT[value.batchTimeoutUnit ?? 's'],
         )
       : null;
-  const input = {
+  return {
     imageId: blankToNull(value?.imageId),
-    // The manager rejects a spec whose `resources` is null; an empty list is
-    // "no slots". `resourceOpts` may stay null.
+    sharedMemory: toBytes(value?.shmem),
     resources,
-    resourceOpts: blankToNull(value?.shmem)
-      ? { shmem: { expr: value!.shmem! } }
-      : null,
     startupCommand: isBatch ? blankToNull(value?.startupCommand) : null,
     bootstrapScript: blankToNull(value?.bootstrapScript),
-    startsAt:
-      isBatch && value?.startsAtEnabled ? blankToNull(value.startsAt) : null,
-    batchTimeoutSec,
+    batchTimeoutSeconds,
   };
-  return _.every(_.omit(input, 'resources'), _.isNil) && _.isEmpty(resources)
-    ? null
-    : input;
 };
 
 // The manager also requires `imageId` once any other spec value is set.
@@ -195,7 +175,9 @@ export const specHasValueBesidesImage = (
   value?: SessionExecutionSpecFormValue,
 ) => {
   const input = toKernelExecutionSpecInput({ ...value, imageId: null });
-  return !_.isNil(input);
+  return (
+    !_.every(_.omit(input, 'resources'), _.isNil) || !_.isEmpty(input.resources)
+  );
 };
 
 const ImageSelectField: React.FC<{
@@ -220,7 +202,7 @@ const ImageSelectField: React.FC<{
       }
     >
       <BAIScopedImageSelect
-        scope={{ domain: [{ value: currentDomainId }], public: true }}
+        scope={{ domainIds: [currentDomainId] }}
         label={t('general.Image')}
         isLabelHidden
         placeholder={t('adminDeploymentPreset.SelectImage')}
@@ -273,10 +255,6 @@ export const SessionExecutionSpecFormFields: React.FC<{
     Form.useWatch([name, 'resources'], form);
   const isBatchSession: boolean | undefined = Form.useWatch(
     [name, 'isBatchSession'],
-    form,
-  );
-  const startsAtEnabled: boolean | undefined = Form.useWatch(
-    [name, 'startsAtEnabled'],
     form,
   );
   const batchTimeoutEnabled: boolean | undefined = Form.useWatch(
@@ -515,8 +493,8 @@ export const SessionExecutionSpecFormFields: React.FC<{
           showSearch={false}
           aria-label={t('session.ClusterMode')}
           options={[
-            { label: t('session.launcher.SingleNode'), value: 'single-node' },
-            { label: t('session.launcher.MultiNode'), value: 'multi-node' },
+            { label: t('session.launcher.SingleNode'), value: 'SINGLE_NODE' },
+            { label: t('session.launcher.MultiNode'), value: 'MULTI_NODE' },
           ]}
         />
       </BAIFormItem>
@@ -542,31 +520,6 @@ export const SessionExecutionSpecFormFields: React.FC<{
       </BAIFormItem>
       {isBatchSession ? (
         <>
-          <BAIFormItem label={t('session.launcher.SessionStartTime')}>
-            <BAIFlex direction="row" gap="xs" align="center">
-              <Form.Item
-                noStyle
-                name={[name, 'startsAtEnabled']}
-                valuePropName="checked"
-              >
-                <BAICheckboxInput
-                  onChange={(checked) => {
-                    if (!checked) {
-                      form.setFieldValue([name, 'startsAt'], undefined);
-                    }
-                  }}
-                >
-                  {t('session.launcher.Enable')}
-                </BAICheckboxInput>
-              </Form.Item>
-              <Form.Item
-                name={[name, 'startsAt']}
-                style={{ marginBottom: 0, flex: 1 }}
-              >
-                <DatePickerISO disabled={!startsAtEnabled} showTime />
-              </Form.Item>
-            </BAIFlex>
-          </BAIFormItem>
           <BAIFormItem
             label={t('session.launcher.BatchJobTimeoutDuration')}
             tooltip={t('session.launcher.BatchJobTimeoutDurationDesc')}

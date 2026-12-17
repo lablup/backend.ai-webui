@@ -29,10 +29,7 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-const testState = vi.hoisted(() => ({
-  isSuperadmin: false,
-  sftpProxyMap: {} as Record<string, unknown>,
-}));
+const testState = vi.hoisted(() => ({ isSuperadmin: false }));
 
 vi.mock('../../../hooks', async (importOriginal) => {
   const originalModule =
@@ -51,26 +48,8 @@ vi.mock('../../../hooks/useBAISetting', () => ({
   useBAISettingUserState: () => [undefined, vi.fn()],
 }));
 
-vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
-  const originalModule =
-    await importOriginal<
-      typeof import('../../../hooks/useSFTPResourceGroups')
-    >();
-  return {
-    ...originalModule,
-    useSFTPProxyResourceGroupsQuery: () => testState.sftpProxyMap,
-  };
-});
-
 beforeEach(() => {
   testState.isSuperadmin = false;
-  testState.sftpProxyMap = {
-    data: {},
-    error: null,
-    isError: false,
-    isFetching: false,
-    refetch: vi.fn(() => Promise.resolve()),
-  };
 });
 
 // The drawer reports a saved edit through `onRequestRefetch`; the stub stands
@@ -89,23 +68,24 @@ vi.mock('./ResourceGroupDetailDrawer', async () => {
   };
 });
 vi.mock('./ResourceGroupSettingModal', () => ({ default: () => null }));
-vi.mock('./UpdateResourceGroupsModal', () => ({ default: () => null }));
 
 const listPayload = (
   operation: OperationDescriptor,
   rows: Array<{ description: string; isActive: boolean }>,
 ) =>
   MockPayloadGenerator.generate(operation, {
-    ResourceGroupConnection: () => ({
-      count: rows.length,
-      edges: rows.map(({ description, isActive }) => ({
-        node: {
-          id: 'UmVzb3VyY2VHcm91cDpyZy1h',
-          entityId: '00000000-0000-0000-0000-000000000001',
-          name: 'rg-a',
-          status: { isActive, isPublic: true, isDefault: false },
-          metadata: { description, createdAt: null },
-        },
+    ResourceGroupPage: () => ({
+      totalCount: rows.length,
+      items: rows.map(({ description, isActive }) => ({
+        id: 'UmVzb3VyY2VHcm91cDpyZy1h',
+        entityId: '00000000-0000-0000-0000-000000000001',
+        name: 'rg-a',
+        description,
+        isActive,
+        isPublic: true,
+        isDefault: false,
+        createdAt: null,
+        schedulingProfile: { name: 'fifo-profile', scheduler: 'fifo' },
       })),
     }),
   });
@@ -171,7 +151,7 @@ describe('ResourceGroupList refresh after a change', () => {
         MockPayloadGenerator.generate(mutation!, {
           ResourceGroup: () => ({
             id: 'UmVzb3VyY2VHcm91cDpyZy1h',
-            status: { isActive: false },
+            isActive: false,
           }),
         }),
       );
@@ -201,64 +181,20 @@ describe('ResourceGroupList refresh after a change', () => {
   });
 });
 
-describe('ResourceGroupList SFTP storage proxy column (superadmin)', () => {
-  beforeEach(() => {
-    testState.isSuperadmin = true;
-  });
-
-  it("shows each group's proxies from the map", async () => {
-    testState.sftpProxyMap = {
-      ...testState.sftpProxyMap,
-      data: { local: ['rg-a'], 'nfs-1': ['rg-b'] },
-    };
+describe('ResourceGroupList columns', () => {
+  it('shows the scheduling profile instead of an App Proxy address or an SFTP proxy', async () => {
     const environment = createMockEnvironment();
     renderList(environment);
     await resolveListQuery(environment, [
       { description: 'group a', isActive: true },
     ]);
 
-    expect(await screen.findByText('local')).toBeInTheDocument();
-    expect(screen.queryByText('nfs-1')).not.toBeInTheDocument();
-  });
-
-  it('marks the cell with an error icon, not "-", when the map fails', async () => {
-    testState.sftpProxyMap = {
-      ...testState.sftpProxyMap,
-      data: undefined,
-      isError: true,
-      error: { message: 'etcd unavailable' },
-    };
-    const environment = createMockEnvironment();
-    renderList(environment);
-    await resolveListQuery(environment, [
-      { description: 'group a', isActive: true },
-    ]);
-
+    expect(await screen.findByText('fifo-profile (FIFO)')).toBeInTheDocument();
     expect(
-      await screen.findByRole('button', {
-        name: /storageProxy\.SFTPStorageProxiesLoadFailedTooltip/,
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it('refetches the map with the list refresh, including the one from the drawer', async () => {
-    const user = userEvent.setup();
-    const environment = createMockEnvironment();
-    renderList(environment);
-    await resolveListQuery(environment, [
-      { description: 'group a', isActive: true },
-    ]);
-    const refetch = testState.sftpProxyMap.refetch as ReturnType<typeof vi.fn>;
-
-    await user.click(
-      screen.getByRole('button', {
-        name: /BAIFetchKeyButton\.Refresh|^Refresh$/,
-      }),
-    );
-    expect(refetch).toHaveBeenCalledTimes(1);
-
-    await user.click(await screen.findByRole('button', { name: 'rg-a' }));
-    await user.click(await screen.findByText('save-in-drawer'));
-    expect(refetch).toHaveBeenCalledTimes(2);
+      screen.queryByText('resourceGroup.AppProxyAddress'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('storageProxy.SFTPStorageProxies'),
+    ).not.toBeInTheDocument();
   });
 });
