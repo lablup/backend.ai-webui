@@ -1,0 +1,57 @@
+{
+  "base": "v2-go-api",
+  "head": "refactor/gh-11969-v2-network",
+  "baseSha": "b31f590595aca61ab77347fb658a89b0a889d6ca",
+  "headSha": "84be994d8d153223a2a80e7170b79212a1aaa2c7",
+  "adrs": [
+    {
+      "id": "0006",
+      "status": "modified",
+      "title": "Version-gated field pairs across manager versions",
+      "files": {
+        "en": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0010",
+      "status": "modified",
+      "title": "Component-level manager version gates",
+      "files": {
+        "en": {
+          "path": "adr/0010-component-level-manager-version-gates.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0010-component-level-manager-version-gates.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0055",
+      "status": "added",
+      "title": "Relay network and store for the v2 Go API",
+      "files": {
+        "en": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0055-relay-network-and-store-for-the-v2-go-api.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
