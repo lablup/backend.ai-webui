@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7dc2df8fd73d591f7e335ccd5b71da13>>
+ * @generated SignedSource<<ba83e71cc22409b7c155bb6ccba4cb41>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,10 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIEntityLabelSettingModalFragment$data = {
-  readonly edges: ReadonlyArray<{
-    readonly node: {
-      readonly fieldId: string;
-      readonly key: string;
-      readonly value: string;
-    };
+  readonly items: ReadonlyArray<{
+    readonly fieldId: string;
+    readonly key: string;
+    readonly value: string;
   }>;
   readonly " $fragmentType": "BAIEntityLabelSettingModalFragment";
 };
@@ -34,51 +32,40 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "EntityLabelEdge",
+      "concreteType": "EntityLabel",
       "kind": "LinkedField",
-      "name": "edges",
+      "name": "items",
       "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "EntityLabel",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "fieldId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "key",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "value",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "fieldId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "key",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "value",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "EntityLabelConnection",
+  "type": "EntityLabelPage",
   "abstractKey": null
 };
 
-(node as any).hash = "9e2ae7207d9a14ccdd2d463995385985";
+(node as any).hash = "510fde28b0b7912ba31f0bc80f313f9e";
 
 export default node;

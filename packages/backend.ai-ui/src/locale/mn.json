@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Үүсгэсэн"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Оролдлого",
-    "Category": "Ангилал",
-    "CreatedAt": "Үүссэн огноо",
-    "ErrorCode": "Алдааны код",
-    "From": "Эх төлөв",
-    "Message": "Зурвас",
-    "Phase": "Шат",
-    "Result": "Үр дүн",
-    "To": "Зорилтот төлөв",
-    "UpdatedAt": "Шинэчлэгдсэн огноо"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Байршуулалт сонгох"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Муудсан",
     "Deploying": "Байршуулж байна",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Шалгаагүй",
     "Pending": "Хүлээгдэж байна",
     "Ready": "Бэлэн",
+    "RollingBack": "Буцааж байна",
     "Scaling": "Хэмжээ өөрчлөгдөж байна",
     "Stopped": "Зогссон",
     "Stopping": "Зогсож байна",
@@ -1216,7 +1202,6 @@
     "Paused": "Түр зогссон",
     "PausedByAutoScaling": "Автомат масштаблалт",
     "PausedByUser": "Хэрэглэгч тохируулсан",
-    "PreferredDomainName": "Давуу домайн",
     "Project": "Төсөл",
     "ProjectID": "Төслийн ID",
     "ReplicaSummary": "Хуулбар",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Хязгааргүй"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Үүсгэсэн огноо",
-    "HealthStatus": "Эрүүл мэндийн төлөв",
-    "RouteId": "Маршрутын ID",
-    "SchedulingHistory": "Хуваарилалтын түүх",
-    "SessionId": "Сессийн ID",
-    "Status": "Төлөв",
-    "TrafficRatio": "Трафикийн харьцаа",
-    "TrafficStatus": "Трафикийн төлөв"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Оролдлого",
-    "Category": "Ангилал",
-    "CreatedAt": "Үүссэн огноо",
-    "ErrorCode": "Алдааны код",
-    "From": "Эх төлөв",
-    "Message": "Зурвас",
-    "Phase": "Шат",
-    "Result": "Үр дүн",
-    "To": "Зорилтот төлөв",
-    "UpdatedAt": "Шинэчлэгдсэн огноо"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Сонголт нэмэх",
     "Category": "Ангилал",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Ажиллах хувилбар сонгох"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Гүйцэтгэгч",
     "Attempts": "Оролдлого",
     "Category": "Ангилал",
     "CreatedAt": "Үүссэн огноо",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Хадгалалтын прокси сонгох"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Үргэлжлэх хугацаа",
-    "ErrorCode": "Алдааны код",
-    "Message": "Зурвас",
-    "Result": "Үр дүн",
-    "ResultMarker": "Энэ оролдлогын үр дүнгийн тэмдэглэгээ",
-    "Step": "Алхам",
-    "Time": "Цаг"
   },
   "comp:BAITable": {
     "CollapseAll": "Бүгдийг хураах",

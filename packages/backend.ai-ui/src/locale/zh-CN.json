@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "创建者"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "尝试次数",
-    "Category": "类别",
-    "CreatedAt": "创建时间",
-    "ErrorCode": "错误代码",
-    "From": "起始状态",
-    "Message": "消息",
-    "Phase": "阶段",
-    "Result": "结果",
-    "To": "目标状态",
-    "UpdatedAt": "更新时间"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "选择部署"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "已降级",
     "Deploying": "部署中",
@@ -1028,6 +1013,7 @@
     "NotChecked": "未检查",
     "Pending": "等待中",
     "Ready": "就绪",
+    "RollingBack": "回滚中",
     "Scaling": "扩缩容中",
     "Stopped": "已停止",
     "Stopping": "停止中",
@@ -1216,7 +1202,6 @@
     "Paused": "已暂停",
     "PausedByAutoScaling": "自动扩缩容",
     "PausedByUser": "用户设置",
-    "PreferredDomainName": "首选域",
     "Project": "项目",
     "ProjectID": "项目ID",
     "ReplicaSummary": "副本数",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "无限"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "创建时间",
-    "HealthStatus": "健康状态",
-    "RouteId": "路由 ID",
-    "SchedulingHistory": "调度历史",
-    "SessionId": "会话 ID",
-    "Status": "状态",
-    "TrafficRatio": "流量比例",
-    "TrafficStatus": "流量状态"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "尝试次数",
-    "Category": "类别",
-    "CreatedAt": "创建时间",
-    "ErrorCode": "错误代码",
-    "From": "起始状态",
-    "Message": "消息",
-    "Phase": "阶段",
-    "Result": "结果",
-    "To": "目标状态",
-    "UpdatedAt": "更新时间"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "添加选项",
     "Category": "类别",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "选择运行时变体"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "执行者",
     "Attempts": "尝试次数",
     "Category": "类别",
     "CreatedAt": "创建时间",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "选择存储代理"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "持续时间",
-    "ErrorCode": "错误代码",
-    "Message": "消息",
-    "Result": "结果",
-    "ResultMarker": "本次尝试的结果标记",
-    "Step": "步骤",
-    "Time": "时间"
   },
   "comp:BAITable": {
     "CollapseAll": "收起全部",

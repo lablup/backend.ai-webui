@@ -89,22 +89,17 @@ type Story = StoryObj<typeof BAISessionClusterMode>;
 const QueryResolver = (
   props?: Omit<BAISessionClusterModeProps, 'sessionFrgmt'>,
 ) => {
-  const { compute_session_node } =
-    useLazyLoadQuery<BAISessionClusterModeStoriesQuery>(
-      graphql`
-        query BAISessionClusterModeStoriesQuery {
-          compute_session_node(id: "test-id") {
-            ...BAISessionClusterModeFragment
-          }
+  const { session } = useLazyLoadQuery<BAISessionClusterModeStoriesQuery>(
+    graphql`
+      query BAISessionClusterModeStoriesQuery {
+        session(id: "00000000-0000-0000-0000-000000000000") {
+          ...BAISessionClusterModeFragment
         }
-      `,
-      {},
-    );
-  return (
-    compute_session_node && (
-      <BAISessionClusterMode sessionFrgmt={compute_session_node} {...props} />
-    )
+      }
+    `,
+    {},
   );
+  return session && <BAISessionClusterMode sessionFrgmt={session} {...props} />;
 };
 
 /**
@@ -126,9 +121,9 @@ export const Default: Story = {
   render: ({ showSize, mode }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          cluster_mode: 'SINGLE',
-          cluster_size: 1,
+        Session: () => ({
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
         }),
       }}
     >
@@ -155,9 +150,9 @@ export const MultiNode: Story = {
   render: ({ showSize, mode }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          cluster_mode: 'MULTI',
-          cluster_size: 4,
+        Session: () => ({
+          clusterMode: 'MULTI_NODE',
+          clusterSize: 4,
         }),
       }}
     >
@@ -184,9 +179,9 @@ export const TagMode: Story = {
   render: ({ showSize, mode }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          cluster_mode: 'MULTI',
-          cluster_size: 8,
+        Session: () => ({
+          clusterMode: 'MULTI_NODE',
+          clusterSize: 8,
         }),
       }}
     >
@@ -213,9 +208,9 @@ export const WithoutSize: Story = {
   render: ({ showSize, mode }) => (
     <RelayResolver
       mockResolvers={{
-        ComputeSessionNode: () => ({
-          cluster_mode: 'MULTI',
-          cluster_size: 4,
+        Session: () => ({
+          clusterMode: 'MULTI_NODE',
+          clusterSize: 4,
         }),
       }}
     >
@@ -281,9 +276,9 @@ export const AllVariants: Story = {
           <RelayResolver
             key={index}
             mockResolvers={{
-              ComputeSessionNode: () => ({
-                cluster_mode: variant.cluster_mode,
-                cluster_size: variant.cluster_size,
+              Session: () => ({
+                clusterMode: variant.cluster_mode,
+                clusterSize: variant.cluster_size,
               }),
             }}
           >

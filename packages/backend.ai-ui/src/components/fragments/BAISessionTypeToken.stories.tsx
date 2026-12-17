@@ -62,22 +62,17 @@ export default meta;
 type Story = StoryObj<typeof BAISessionTypeToken>;
 
 const QueryResolver = () => {
-  const { compute_session_node } =
-    useLazyLoadQuery<BAISessionTypeTokenStoriesQuery>(
-      graphql`
-        query BAISessionTypeTokenStoriesQuery {
-          compute_session_node(id: "test-id") {
-            ...BAISessionTypeTokenFragment
-          }
+  const { session } = useLazyLoadQuery<BAISessionTypeTokenStoriesQuery>(
+    graphql`
+      query BAISessionTypeTokenStoriesQuery {
+        session(id: "00000000-0000-0000-0000-000000000000") {
+          ...BAISessionTypeTokenFragment
         }
-      `,
-      {},
-    );
-  return (
-    compute_session_node && (
-      <BAISessionTypeToken sessionFrgmt={compute_session_node} />
-    )
+      }
+    `,
+    {},
   );
+  return session && <BAISessionTypeToken sessionFrgmt={session} />;
 };
 
 export const Default: Story = {
@@ -93,7 +88,7 @@ export const Default: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ComputeSessionNode: () => ({ type: 'INTERACTIVE' }),
+          Session: () => ({ sessionType: 'INTERACTIVE' }),
         }}
       >
         <QueryResolver />
@@ -115,7 +110,7 @@ export const Batch: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ComputeSessionNode: () => ({ type: 'BATCH' }),
+          Session: () => ({ sessionType: 'BATCH' }),
         }}
       >
         <QueryResolver />
@@ -137,7 +132,7 @@ export const Inference: Story = {
     return (
       <RelayResolver
         mockResolvers={{
-          ComputeSessionNode: () => ({ type: 'INFERENCE' }),
+          Session: () => ({ sessionType: 'INFERENCE' }),
         }}
       >
         <QueryResolver />

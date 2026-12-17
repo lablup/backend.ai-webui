@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "สร้างโดย"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "จำนวนครั้งที่ลอง",
-    "Category": "หมวดหมู่",
-    "CreatedAt": "สร้างเมื่อ",
-    "ErrorCode": "รหัสข้อผิดพลาด",
-    "From": "สถานะต้นทาง",
-    "Message": "ข้อความ",
-    "Phase": "ระยะ",
-    "Result": "ผลลัพธ์",
-    "To": "สถานะปลายทาง",
-    "UpdatedAt": "อัปเดตเมื่อ"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "เลือกการปรับใช้"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "ลดลง",
     "Deploying": "กำลังปรับใช้",
@@ -1028,6 +1013,7 @@
     "NotChecked": "ยังไม่ตรวจสอบ",
     "Pending": "รอดำเนินการ",
     "Ready": "พร้อม",
+    "RollingBack": "กำลังย้อนกลับ",
     "Scaling": "กำลังปรับขนาด",
     "Stopped": "หยุดแล้ว",
     "Stopping": "กำลังหยุด",
@@ -1216,7 +1202,6 @@
     "Paused": "หยุดชั่วคราว",
     "PausedByAutoScaling": "ปรับขนาดอัตโนมัติ",
     "PausedByUser": "ผู้ใช้ตั้งค่า",
-    "PreferredDomainName": "โดเมนที่ต้องการ",
     "Project": "โปรเจกต์",
     "ProjectID": "รหัสโปรเจกต์",
     "ReplicaSummary": "จำนวนสำเนา",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "ไม่ จำกัด"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "สร้างเมื่อ",
-    "HealthStatus": "สถานะระบบ",
-    "RouteId": "รหัสเส้นทาง",
-    "SchedulingHistory": "ประวัติการจัดตาราง",
-    "SessionId": "รหัสเซสชัน",
-    "Status": "สถานะ",
-    "TrafficRatio": "สัดส่วนทราฟฟิก",
-    "TrafficStatus": "สถานะการรับส่งข้อมูล"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "จำนวนครั้งที่ลอง",
-    "Category": "หมวดหมู่",
-    "CreatedAt": "สร้างเมื่อ",
-    "ErrorCode": "รหัสข้อผิดพลาด",
-    "From": "สถานะต้นทาง",
-    "Message": "ข้อความ",
-    "Phase": "ระยะ",
-    "Result": "ผลลัพธ์",
-    "To": "สถานะปลายทาง",
-    "UpdatedAt": "อัปเดตเมื่อ"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "เพิ่มตัวเลือก",
     "Category": "หมวดหมู่",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "เลือกตัวแปรรันไทม์"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "ผู้ดำเนินการ",
     "Attempts": "จำนวนครั้งที่ลอง",
     "Category": "หมวดหมู่",
     "CreatedAt": "สร้างเมื่อ",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "เลือกพร็อกซีที่เก็บข้อมูล"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "ระยะเวลา",
-    "ErrorCode": "รหัสข้อผิดพลาด",
-    "Message": "ข้อความ",
-    "Result": "ผลลัพธ์",
-    "ResultMarker": "เครื่องหมายผลลัพธ์ของความพยายามนี้",
-    "Step": "ขั้นตอน",
-    "Time": "เวลา"
   },
   "comp:BAITable": {
     "CollapseAll": "ยุบทั้งหมด",

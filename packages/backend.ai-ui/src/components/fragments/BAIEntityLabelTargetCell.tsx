@@ -35,18 +35,19 @@ const BAIEntityLabelTargetCellContent = ({
   const [, startRefreshTransition] = useTransition();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { entityLabels } = useLazyLoadQuery<BAIEntityLabelTargetCellQuery>(
-    graphql`
-      query BAIEntityLabelTargetCellQuery($scope: [EntityTarget!]!) {
-        entityLabels(scope: $scope, limit: 100) {
-          ...BAIEntityLabelTokensFragment
-          ...BAIEntityLabelSettingModalFragment
+  const { scopedEntityLabels: entityLabels } =
+    useLazyLoadQuery<BAIEntityLabelTargetCellQuery>(
+      graphql`
+        query BAIEntityLabelTargetCellQuery($scope: EntityLabelScope!) {
+          scopedEntityLabels(scope: $scope, limit: 100) {
+            ...BAIEntityLabelTokensFragment
+            ...BAIEntityLabelSettingModalFragment
+          }
         }
-      }
-    `,
-    { scope: [{ entityType, entityId }] },
-    { fetchKey, fetchPolicy: 'store-and-network' },
-  );
+      `,
+      { scope: { targets: [{ type: entityType, id: entityId }] } },
+      { fetchKey, fetchPolicy: 'store-and-network' },
+    );
 
   return (
     <>

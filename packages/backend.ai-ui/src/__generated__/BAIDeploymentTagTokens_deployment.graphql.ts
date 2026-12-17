@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<610a437c3931e5e1a0c552665837ee87>>
+ * @generated SignedSource<<95bb8ee494b14fe968297054676bf934>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,20 +10,20 @@
 
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type BAIDeploymentTagTokens_metadata$data = {
+export type BAIDeploymentTagTokens_deployment$data = {
   readonly tags: ReadonlyArray<string>;
-  readonly " $fragmentType": "BAIDeploymentTagTokens_metadata";
+  readonly " $fragmentType": "BAIDeploymentTagTokens_deployment";
 };
-export type BAIDeploymentTagTokens_metadata$key = {
-  readonly " $data"?: BAIDeploymentTagTokens_metadata$data;
-  readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentTagTokens_metadata">;
+export type BAIDeploymentTagTokens_deployment$key = {
+  readonly " $data"?: BAIDeploymentTagTokens_deployment$data;
+  readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentTagTokens_deployment">;
 };
 
 const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
-  "name": "BAIDeploymentTagTokens_metadata",
+  "name": "BAIDeploymentTagTokens_deployment",
   "selections": [
     {
       "alias": null,
@@ -33,10 +33,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "ModelDeploymentMetadata",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "b0769ac255daa0b91bfcf58efaf55659";
+(node as any).hash = "0ff91649f7b767847bc3afd90b562d2b";
 
 export default node;

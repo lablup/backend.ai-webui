@@ -1,4 +1,8 @@
-import { planEntityLabelChanges } from './BAIEntityLabelSettingModal';
+import {
+  chunkChangesByTarget,
+  PARTIAL_BULK_ITEM_LIMIT,
+  planEntityLabelChanges,
+} from './BAIEntityLabelSettingModal';
 
 const target = { entityId: 'a', name: 'folder-a' };
 const current = [
@@ -72,5 +76,50 @@ describe('planEntityLabelChanges', () => {
       ['upsert', 'b', 'env'],
       ['upsert', 'b', 'tier'],
     ]);
+  });
+});
+
+describe('chunkChangesByTarget', () => {
+  const changesOf = (targetCount: number, perTarget: number) =>
+    Array.from({ length: targetCount }, (_, i) =>
+      Array.from({ length: perTarget }, (_, j) => ({
+        target: { entityId: `t${i}` },
+        key: `k${j}`,
+      })),
+    ).flat();
+
+  it('keeps one request when within the limit', () => {
+    expect(
+      chunkChangesByTarget(changesOf(2, 3), PARTIAL_BULK_ITEM_LIMIT),
+    ).toHaveLength(1);
+  });
+
+  it('splits 102 changes (34 targets x 3 labels) without splitting a target', () => {
+    const chunks = chunkChangesByTarget(
+      changesOf(34, 3),
+      PARTIAL_BULK_ITEM_LIMIT,
+    );
+    expect(chunks.map((chunk) => chunk.length)).toEqual([99, 3]);
+    chunks.forEach((chunk) => {
+      expect(chunk.length).toBeLessThanOrEqual(PARTIAL_BULK_ITEM_LIMIT);
+    });
+    const flat = chunks.flat();
+    expect(flat).toHaveLength(102);
+    chunks.forEach((chunk) => {
+      const ids = new Set(chunk.map((c) => c.target.entityId));
+      ids.forEach((id) => {
+        expect(flat.filter((c) => c.target.entityId === id)).toHaveLength(
+          chunk.filter((c) => c.target.entityId === id).length,
+        );
+      });
+    });
+  });
+
+  it('splits a single target above the limit', () => {
+    const chunks = chunkChangesByTarget(
+      changesOf(1, 101),
+      PARTIAL_BULK_ITEM_LIMIT,
+    );
+    expect(chunks.map((chunk) => chunk.length)).toEqual([100, 1]);
   });
 });

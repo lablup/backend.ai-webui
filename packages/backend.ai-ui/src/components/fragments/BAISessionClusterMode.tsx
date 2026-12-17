@@ -7,10 +7,10 @@ import React from 'react';
 import { useFragment, graphql } from 'react-relay';
 
 export interface BAISessionClusterModeProps {
-  /** v1 `ComputeSessionNode` fragment. Omit when passing values directly. */
+  /** `Session` fragment. Omit when passing values directly. */
   sessionFrgmt?: BAISessionClusterModeFragment$key | null;
   /**
-   * Cluster mode value (e.g. from the v2 `SessionV2` API). Takes precedence
+   * Cluster mode value (e.g. from a preset). Takes precedence
    * over `sessionFrgmt` when provided.
    */
   clusterMode?: string | null;
@@ -30,16 +30,16 @@ const BAISessionClusterMode: React.FC<BAISessionClusterModeProps> = ({
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`
-      fragment BAISessionClusterModeFragment on ComputeSessionNode {
-        cluster_mode
-        cluster_size
+      fragment BAISessionClusterModeFragment on Session {
+        clusterMode
+        clusterSize
       }
     `,
     sessionFrgmt ?? null,
   );
 
-  const resolvedClusterMode = clusterMode ?? session?.cluster_mode;
-  const resolvedClusterSize = clusterSize ?? session?.cluster_size;
+  const resolvedClusterMode = clusterMode ?? session?.clusterMode;
+  const resolvedClusterSize = clusterSize ?? session?.clusterSize;
   const canShowSize = showSize && !_.isNil(resolvedClusterSize);
 
   const modeTitle = _.startsWith(

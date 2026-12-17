@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d712cae67b2f506268c804d3679cb08f>>
+ * @generated SignedSource<<7973d71829726bd796dc24e151ede40d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,12 +12,10 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIDeploymentOwnerInfo_deployment$data = {
   readonly creator: {
-    readonly basicInfo: {
-      readonly email: string;
-      readonly fullName: string | null | undefined;
-      readonly username: string | null | undefined;
-    };
+    readonly email: string;
+    readonly fullName: string | null | undefined;
     readonly id: string;
+    readonly username: string;
   } | null | undefined;
   readonly id: string;
   readonly " $fragmentType": "BAIDeploymentOwnerInfo_deployment";
@@ -45,7 +43,7 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2",
+      "concreteType": "User",
       "kind": "LinkedField",
       "name": "creator",
       "plural": false,
@@ -54,44 +52,33 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "username",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "fullName",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "email",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "username",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "fullName",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "51992104ffa20a411de63591491a3209";
+(node as any).hash = "8f33e777c919ee084f464b39a55b0f50";
 
 export default node;

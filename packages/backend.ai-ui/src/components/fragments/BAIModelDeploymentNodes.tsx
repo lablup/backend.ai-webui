@@ -37,19 +37,14 @@ export type ModelDeploymentNodeInList = NonNullable<
 >;
 
 /**
- * Sortable column keys, in the same camelCase form every other table uses
- * (see `AdminDeploymentPresetTable`). A sortable column's `dataIndex` matches
- * an entry here, and callers bridge these strings to the server
- * `DeploymentOrderField` enum with the shared `convertToOrderBy` helper
- * (`createdAt` → `CREATED_AT`, `resourceGroup` → `RESOURCE_GROUP`, …). `updatedAt` is
- * intentionally omitted because the server enum does not include it.
+ * Sortable column keys: the keys of the v2 `DeploymentOrderBy` input, so
+ * callers pass the order string to `convertToV2OrderBy` as it is.
  */
 export const availableDeploymentSorterKeys = [
   'name',
+  'state',
   'createdAt',
-  'project',
-  'resourceGroup',
-  'desiredReplicas',
+  'updatedAt',
 ] as const;
 
 export type DeploymentSorterKey =
@@ -101,7 +96,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
 
   const deployments = useFragment<BAIModelDeploymentNodesFragment$key>(
     graphql`
-      fragment BAIModelDeploymentNodesFragment on ModelDeployment
+      fragment BAIModelDeploymentNodesFragment on Deployment
       @relay(plural: true)
       @argumentDefinitions(
         # false skips what only the optional columns read.
@@ -109,37 +104,33 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       ) {
         id
         entityId
+        name
+        state
+        desiredState
         currentRevisionId
-        metadata {
-          projectId
-          domainName
+        replicaCount
+        desiredReplicaCount
+        createdAt
+        updatedAt
+        resourceGroup {
+          id
           name
-          status
-          createdAt
-          updatedAt
-          resourceGroupName
-          projectV2 @include(if: $withDetails) {
-            basicInfo {
-              name
-            }
-            id
-          }
         }
-        networkAccess @include(if: $withDetails) {
-          endpointUrl
-          preferredDomainName
-          openToPublic
+        runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
+          totalCount
         }
-        defaultDeploymentStrategy @include(if: $withDetails) {
-          type
+        projectId @include(if: $withDetails)
+        project @include(if: $withDetails) {
+          id
+          name
         }
-        replicaState {
-          replicaCount
-          desiredReplicaCount
+        domain @include(if: $withDetails) {
+          id
+          name
         }
-        runningReplicas: replicas(filter: { status: { equals: RUNNING } }) {
-          count
-        }
+        url @include(if: $withDetails)
+        openToPublic @include(if: $withDetails)
+        strategy @include(if: $withDetails)
         currentRevision @include(if: $withDetails) {
           id
           revisionNumber
@@ -172,10 +163,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         dataIndex: 'name',
         sorter: isEnableSorter('name'),
         render: (_value, record) => (
-          <BAINameActionCell
-            title={record.metadata?.name ?? '-'}
-            showActions="always"
-          />
+          <BAINameActionCell title={record.name} showActions="always" />
         ),
       },
       {
@@ -203,16 +191,23 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       {
         key: 'status',
         title: t('comp:BAIModelDeploymentNodes.Lifecycle'),
-        dataIndex: ['metadata', 'status'],
+        dataIndex: 'state',
+        sorter: isEnableSorter('state'),
         render: (__, record) => {
-          const status = record.metadata?.status;
+          const status = record.state;
           if (!status || status === '%future added value') {
             return '-';
           }
-          const pauseCause = getDeploymentPauseCause(
-            status,
-            record.replicaState,
-          );
+          // Paused: the user wants it running (`desiredState` READY) with no
+          // replica. Autoscaling changes only `desiredReplicaCount`.
+          const pauseCause =
+            record.desiredState === 'READY'
+              ? getDeploymentPauseCause(status, {
+                  replicaCount: record.replicaCount,
+                  desiredReplicaCount:
+                    record.desiredReplicaCount ?? record.replicaCount,
+                })
+              : null;
           if (pauseCause) {
             return (
               <BAIDoubleBadge
@@ -235,8 +230,6 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       },
       {
         key: 'replicaSummary',
-        dataIndex: 'desiredReplicas',
-        sorter: isEnableSorter('desiredReplicas'),
         title: (
           <BAIFlex gap="xxs" align="center">
             {t('comp:BAIModelDeploymentNodes.ReplicaSummary')}
@@ -250,8 +243,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
           </BAIFlex>
         ),
         render: (__, record) => {
-          const running = record.runningReplicas?.count ?? 0;
-          const desired = record.replicaState?.desiredReplicaCount ?? 0;
+          const running = record.runningReplicas?.totalCount ?? 0;
+          const desired = record.desiredReplicaCount ?? record.replicaCount;
           return (
             <Text>
               {t('comp:BAIModelDeploymentNodes.HealthySummary', {
@@ -285,10 +278,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'replicas',
         title: t('comp:BAIModelDeploymentNodes.Replicas'),
         defaultHidden: true,
-        dataIndex: 'desiredReplicas',
-        sorter: isEnableSorter('desiredReplicas'),
         render: (__, record) => {
-          const desired = record.replicaState?.desiredReplicaCount;
+          const desired = record.desiredReplicaCount ?? record.replicaCount;
           if (!_.isNumber(desired)) {
             return '-';
           }
@@ -305,16 +296,14 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'projectId',
         title: t('comp:BAIModelDeploymentNodes.Project'),
         defaultHidden: true,
-        dataIndex: 'project',
-        sorter: isEnableSorter('project'),
         render: (__, record) => {
-          const projectId = record.metadata?.projectId;
+          const projectId = record.projectId;
           if (!projectId) {
             return <Text color="secondary">-</Text>;
           }
-          const projectName = record.metadata?.projectV2?.basicInfo?.name;
+          const projectName = record.project?.name;
           if (!projectName) {
-            return <BAIId globalId={projectId} copyable />;
+            return <BAIId uuid={projectId} copyable />;
           }
           return (
             <>
@@ -326,7 +315,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
               </BAIText>
               &nbsp;
               <Text color="secondary">
-                (<BAIId globalId={projectId} copyable type="secondary" />)
+                (<BAIId uuid={projectId} copyable type="secondary" />)
               </Text>
             </>
           );
@@ -336,10 +325,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'domainName',
         title: t('comp:BAIModelDeploymentNodes.DomainName'),
         defaultHidden: true,
-        dataIndex: 'domain',
-        sorter: isEnableSorter('domain'),
         render: (__, record) => {
-          const domain = record.metadata?.domainName;
+          const domain = record.domain?.name;
           return domain ? (
             <Text>{domain}</Text>
           ) : (
@@ -351,10 +338,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         key: 'resourceGroup',
         title: t('comp:BAIModelDeploymentNodes.ResourceGroup'),
         defaultHidden: true,
-        dataIndex: 'resourceGroup',
-        sorter: isEnableSorter('resourceGroup'),
         render: (__, record) => {
-          const resourceGroup = record.metadata?.resourceGroupName;
+          const resourceGroup = record.resourceGroup?.name;
           return resourceGroup ? (
             <Text>{resourceGroup}</Text>
           ) : (
@@ -385,9 +370,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         title: t('comp:BAIModelDeploymentNodes.OpenToPublic'),
         defaultHidden: true,
         render: (__, record) => (
-          <BAIBooleanToken
-            value={record.networkAccess?.openToPublic ?? false}
-          />
+          <BAIBooleanToken value={record.openToPublic ?? false} />
         ),
       },
       {
@@ -395,7 +378,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         title: t('comp:BAIModelDeploymentNodes.EndpointURL'),
         defaultHidden: true,
         render: (__, record) => {
-          const url = record.networkAccess?.endpointUrl;
+          const url = record.url;
           if (!url) {
             return <Text color="secondary">-</Text>;
           }
@@ -411,22 +394,11 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         },
       },
       {
-        key: 'preferredDomainName',
-        title: t('comp:BAIModelDeploymentNodes.PreferredDomainName'),
-        defaultHidden: true,
-        render: (__, record) =>
-          record.networkAccess?.preferredDomainName ?? '-',
-      },
-      {
         key: 'strategyType',
         title: t('comp:BAIModelDeploymentNodes.StrategyType'),
         defaultHidden: true,
         render: (__, record) => {
-          const type = record.defaultDeploymentStrategy?.type;
-          if (!type || type === '%future added value') {
-            return '-';
-          }
-          return type;
+          return record.strategy || '-';
         },
       },
       {
@@ -444,9 +416,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         dataIndex: 'updatedAt',
         sorter: isEnableSorter('updatedAt'),
         render: (_, record) =>
-          record.metadata?.updatedAt
-            ? dayjs(record.metadata.updatedAt).format('lll')
-            : '-',
+          record.updatedAt ? dayjs(record.updatedAt).format('lll') : '-',
       },
       {
         key: 'createdAt',
@@ -455,9 +425,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         sorter: isEnableSorter('createdAt'),
         defaultSortOrder: 'descend',
         render: (_, record) =>
-          record.metadata?.createdAt
-            ? dayjs(record.metadata.createdAt).format('lll')
-            : '-',
+          record.createdAt ? dayjs(record.createdAt).format('lll') : '-',
       },
       isLabelable && {
         key: 'labels',

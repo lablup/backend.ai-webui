@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Dibuat oleh"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Percubaan",
-    "Category": "Kategori",
-    "CreatedAt": "Dicipta pada",
-    "ErrorCode": "Kod Ralat",
-    "From": "Status asal",
-    "Message": "Mesej",
-    "Phase": "Fasa",
-    "Result": "Hasil",
-    "To": "Status sasaran",
-    "UpdatedAt": "Dikemas kini pada"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Pilih Penggunaan"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Merosot",
     "Deploying": "Sedang menggunakan",
@@ -1028,6 +1013,7 @@
     "NotChecked": "Tidak Diperiksa",
     "Pending": "Menunggu",
     "Ready": "Sedia",
+    "RollingBack": "Sedang Dipulihkan",
     "Scaling": "Menskalakan",
     "Stopped": "Dihentikan",
     "Stopping": "Sedang berhenti",
@@ -1216,7 +1202,6 @@
     "Paused": "Dijeda",
     "PausedByAutoScaling": "Penskalaan automatik",
     "PausedByUser": "Ditetapkan oleh pengguna",
-    "PreferredDomainName": "Domain Pilihan",
     "Project": "Projek",
     "ProjectID": "ID Projek",
     "ReplicaSummary": "Replika",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Tidak terhad"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Dicipta pada",
-    "HealthStatus": "Status Kesihatan",
-    "RouteId": "ID Laluan",
-    "SchedulingHistory": "Sejarah Penjadualan",
-    "SessionId": "ID Sesi",
-    "Status": "Status",
-    "TrafficRatio": "Nisbah Trafik",
-    "TrafficStatus": "Status Trafik"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Percubaan",
-    "Category": "Kategori",
-    "CreatedAt": "Dicipta pada",
-    "ErrorCode": "Kod Ralat",
-    "From": "Status asal",
-    "Message": "Mesej",
-    "Phase": "Fasa",
-    "Result": "Hasil",
-    "To": "Status sasaran",
-    "UpdatedAt": "Dikemas kini pada"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Tambah Pilihan",
     "Category": "Kategori",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Pilih Varian Runtime"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Pelaku",
     "Attempts": "Percubaan",
     "Category": "Kategori",
     "CreatedAt": "Dicipta pada",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Pilih Proksi Storan"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Tempoh",
-    "ErrorCode": "Kod Ralat",
-    "Message": "Mesej",
-    "Result": "Hasil",
-    "ResultMarker": "Penanda keputusan bagi percubaan ini",
-    "Step": "Langkah",
-    "Time": "Masa"
   },
   "comp:BAITable": {
     "CollapseAll": "Runtuhkan semua",

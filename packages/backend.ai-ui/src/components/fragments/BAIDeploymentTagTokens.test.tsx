@@ -6,12 +6,12 @@ vi.mock('react-relay', async (importOriginal) => ({
   useFragment: (_fragment: unknown, ref: unknown) => ref,
 }));
 
-const metadata = (tags: Array<string>) => ({ tags }) as never;
+const deployment = (tags: Array<string>) => ({ tags }) as never;
 
 describe('BAIDeploymentTagTokens', () => {
   it('splits comma-joined tags into one token each', () => {
     const { container } = render(
-      <BAIDeploymentTagTokens metadataFrgmt={metadata(['a, b', 'c'])} />,
+      <BAIDeploymentTagTokens deploymentFrgmt={deployment(['a, b', 'c'])} />,
     );
 
     expect(container.querySelectorAll('.astryx-token')).toHaveLength(3);
@@ -20,7 +20,7 @@ describe('BAIDeploymentTagTokens', () => {
 
   it('renders the fallback when there is no tag', () => {
     render(
-      <BAIDeploymentTagTokens metadataFrgmt={metadata([])} fallback="-" />,
+      <BAIDeploymentTagTokens deploymentFrgmt={deployment([])} fallback="-" />,
     );
 
     expect(screen.getByText('-')).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('BAIDeploymentTagTokens', () => {
     render(
       <div onClick={onRowClick}>
         <BAIDeploymentTagTokens
-          metadataFrgmt={metadata(['llm'])}
+          deploymentFrgmt={deployment(['llm'])}
           onTagClick={onTagClick}
           stopRowClick
         />

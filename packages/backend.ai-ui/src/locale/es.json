@@ -1006,21 +1006,6 @@
   "comp:BAIDeploymentOwnerInfo": {
     "CreatedBy": "Creado por"
   },
-  "comp:BAIDeploymentSchedulingHistoryNodes": {
-    "Attempts": "Intentos",
-    "Category": "Categoría",
-    "CreatedAt": "Creado el",
-    "ErrorCode": "Código de error",
-    "From": "Estado de origen",
-    "Message": "Mensaje",
-    "Phase": "Fase",
-    "Result": "Resultado",
-    "To": "Estado de destino",
-    "UpdatedAt": "Actualizado el"
-  },
-  "comp:BAIDeploymentSelect": {
-    "SelectDeployment": "Seleccionar despliegue"
-  },
   "comp:BAIDeploymentStatusBadge": {
     "Degraded": "Degradado",
     "Deploying": "Desplegando",
@@ -1028,6 +1013,7 @@
     "NotChecked": "No comprobado",
     "Pending": "Pendiente",
     "Ready": "Listo",
+    "RollingBack": "Revirtiendo",
     "Scaling": "Escalando",
     "Stopped": "Detenido",
     "Stopping": "Deteniéndose",
@@ -1216,7 +1202,6 @@
     "Paused": "En pausa",
     "PausedByAutoScaling": "Escalado automático",
     "PausedByUser": "Establecido por el usuario",
-    "PreferredDomainName": "Dominio preferido",
     "Project": "Proyecto",
     "ProjectID": "ID del proyecto",
     "ReplicaSummary": "Réplicas",
@@ -1325,28 +1310,6 @@
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Ilimitado"
   },
-  "comp:BAIRouteNodes": {
-    "CreatedAt": "Fecha de creación",
-    "HealthStatus": "Estado de salud",
-    "RouteId": "ID de ruta",
-    "SchedulingHistory": "Historial de programación",
-    "SessionId": "ID de sesión",
-    "Status": "Estado",
-    "TrafficRatio": "Proporción de tráfico",
-    "TrafficStatus": "Estado del tráfico"
-  },
-  "comp:BAIRouteSchedulingHistoryNodes": {
-    "Attempts": "Intentos",
-    "Category": "Categoría",
-    "CreatedAt": "Creado el",
-    "ErrorCode": "Código de error",
-    "From": "Estado de origen",
-    "Message": "Mensaje",
-    "Phase": "Fase",
-    "Result": "Resultado",
-    "To": "Estado de destino",
-    "UpdatedAt": "Actualizado el"
-  },
   "comp:BAIRuntimeVariantPresetSettingModal": {
     "AddChoice": "Agregar Opción",
     "Category": "Categoría",
@@ -1453,6 +1416,7 @@
     "SelectRuntimeVariant": "Seleccionar variante de tiempo de ejecución"
   },
   "comp:BAISchedulingHistoryNodes": {
+    "Actor": "Actor",
     "Attempts": "Intentos",
     "Category": "Categoría",
     "CreatedAt": "Creado el",
@@ -1504,15 +1468,6 @@
   },
   "comp:BAIStorageProxySelect": {
     "SelectStorageProxy": "Seleccionar proxy de almacenamiento"
-  },
-  "comp:BAISubStepNodes": {
-    "Duration": "Duración",
-    "ErrorCode": "Código de error",
-    "Message": "Mensaje",
-    "Result": "Resultado",
-    "ResultMarker": "Marcador de resultado de este intento",
-    "Step": "Paso",
-    "Time": "Hora"
   },
   "comp:BAITable": {
     "CollapseAll": "Contraer todo",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bad7936a21ca79c32758a84f123d5aeb>>
+ * @generated SignedSource<<4844f051b30e1fd1ea045061fe891ef8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,25 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type SchedulingResult = "EXPIRED" | "FAILURE" | "GIVE_UP" | "NEED_RETRY" | "SKIPPED" | "STALE" | "SUCCESS" | "%future added value";
+export type TransitionHistoryActorType = "USER" | "WORKER" | "%future added value";
+export type TransitionHistoryCategory = "DESIRED_STATE" | "OBSERVED_STATE" | "STATE" | "%future added value";
+export type TransitionHistoryResult = "FAILURE" | "SUCCESS" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAISchedulingHistoryNodesFragment$data = ReadonlyArray<{
+  readonly actor: {
+    readonly type: TransitionHistoryActorType;
+    readonly userId?: string;
+  } | null | undefined;
   readonly attempts: number;
+  readonly category: TransitionHistoryCategory;
   readonly createdAt: string;
-  readonly fromStatus: string | null | undefined;
+  readonly errorCode: string | null | undefined;
+  readonly fromState: string | null | undefined;
   readonly id: string;
   readonly message: string | null | undefined;
-  readonly phase: string;
-  readonly result: SchedulingResult;
-  readonly toStatus: string | null | undefined;
+  readonly phase: string | null | undefined;
+  readonly result: TransitionHistoryResult;
+  readonly toState: string;
   readonly updatedAt: string;
   readonly " $fragmentType": "BAISchedulingHistoryNodesFragment";
 }>;
@@ -47,6 +55,55 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "category",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "phase",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "fromState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "toState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "result",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "errorCode",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "message",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "attempts",
       "storageKey": null
     },
@@ -67,43 +124,40 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "fromStatus",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "toStatus",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "message",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "phase",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "result",
+      "concreteType": null,
+      "kind": "LinkedField",
+      "name": "actor",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "type",
+          "storageKey": null
+        },
+        {
+          "kind": "InlineFragment",
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "userId",
+              "storageKey": null
+            }
+          ],
+          "type": "TransitionHistoryUserActor",
+          "abstractKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "SessionSchedulingHistory",
+  "type": "TransitionHistory",
   "abstractKey": null
 };
 
-(node as any).hash = "a52af4f53e01beb70d74f67b151aa5e0";
+(node as any).hash = "0667566d4efb5599146c0bb2fbf1279a";
 
 export default node;

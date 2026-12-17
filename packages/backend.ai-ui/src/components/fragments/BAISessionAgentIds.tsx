@@ -37,16 +37,29 @@ const BAISessionAgentIds: React.FC<BAISessionAgentIdsProps> = ({
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`
-      fragment BAISessionAgentIdsFragment on ComputeSessionNode {
-        agent_ids
+      fragment BAISessionAgentIdsFragment on Session {
+        kernels(limit: 100) {
+          items {
+            fieldId
+            agent {
+              entityId
+              name
+            }
+          }
+        }
       }
     `,
     sessionFrgmt,
   );
 
+  // `agent` is null for a viewer without read permission on agents, so the
+  // list is empty and `emptyText` is shown.
   const agents = useMemo(
-    () => _.uniq(session.agent_ids ?? []),
-    [session.agent_ids],
+    () =>
+      _.uniq(
+        _.compact(session.kernels.items.map((kernel) => kernel.agent?.name)),
+      ),
+    [session.kernels.items],
   );
 
   const inline = agents.slice(0, maxInline).join(', ');
