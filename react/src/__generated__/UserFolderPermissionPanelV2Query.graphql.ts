@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<94209905554cb8effdb910b7e1ccc776>>
+ * @generated SignedSource<<e4c49022d0601211158ba903be849c31>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,21 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type KeypairResourcePolicyV2Filter = {
-  AND?: ReadonlyArray<KeypairResourcePolicyV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<KeypairResourcePolicyV2Filter> | null | undefined;
-  OR?: ReadonlyArray<KeypairResourcePolicyV2Filter> | null | undefined;
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type AdminStoragePolicyFilter = {
+  AND?: ReadonlyArray<AdminStoragePolicyFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminStoragePolicyFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminStoragePolicyFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  idleTimeout?: IntFilter | null | undefined;
-  keypair?: KeypairResourcePolicyKeypairNestedFilter | null | undefined;
-  maxConcurrentSessions?: IntFilter | null | undefined;
-  maxConcurrentSftpSessions?: IntFilter | null | undefined;
-  maxContainersPerSession?: IntFilter | null | undefined;
-  maxPendingSessionCount?: IntFilter | null | undefined;
-  maxPriority?: IntFilter | null | undefined;
-  maxSessionLifetime?: IntFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -54,53 +54,38 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type IntFilter = {
-  equals?: number | null | undefined;
-  greaterThan?: number | null | undefined;
-  greaterThanOrEqual?: number | null | undefined;
-  lessThan?: number | null | undefined;
-  lessThanOrEqual?: number | null | undefined;
-  notEquals?: number | null | undefined;
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
 };
-export type KeypairResourcePolicyKeypairNestedFilter = {
-  userId?: UUIDFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type KeypairFilter = {
-  AND?: ReadonlyArray<KeypairFilter> | null | undefined;
-  NOT?: ReadonlyArray<KeypairFilter> | null | undefined;
-  OR?: ReadonlyArray<KeypairFilter> | null | undefined;
-  accessKey?: StringFilter | null | undefined;
+export type EntityLabelFilter = {
   createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
-  isActive?: boolean | null | undefined;
-  isAdmin?: boolean | null | undefined;
-  isDefault?: boolean | null | undefined;
-  lastUsed?: DateTimeFilter | null | undefined;
-  resourcePolicy?: StringFilter | null | undefined;
-  userId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type StoragePolicyOrderBy = {
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
 };
 export type UserFolderPermissionPanelV2Query$variables = {
-  filter?: KeypairResourcePolicyV2Filter | null | undefined;
-  includeKeypairs: boolean;
-  keypairFilter?: KeypairFilter | null | undefined;
-  limit: number;
-  offset: number;
+  filter?: AdminStoragePolicyFilter | null | undefined;
+  limit?: number | null | undefined;
+  offset?: number | null | undefined;
+  orderBy?: ReadonlyArray<StoragePolicyOrderBy> | null | undefined;
 };
 export type UserFolderPermissionPanelV2Query$data = {
-  readonly adminKeypairResourcePoliciesV2: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt">;
-      };
+  readonly adminStoragePolicies: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"StoragePermissionPolicyTable_policiesFrgmt">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type UserFolderPermissionPanelV2Query = {
   response: UserFolderPermissionPanelV2Query$data;
@@ -108,32 +93,29 @@ export type UserFolderPermissionPanelV2Query = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "filter"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "includeKeypairs"
-},
-v2 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "keypairFilter"
-},
-v3 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "limit"
-},
-v4 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "offset"
-},
-v5 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "filter"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "offset"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "orderBy"
+  }
+],
+v1 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -150,75 +132,46 @@ v5 = [
     "variableName": "offset"
   },
   {
-    "kind": "Literal",
+    "kind": "Variable",
     "name": "orderBy",
-    "value": [
-      {
-        "direction": "ASC",
-        "field": "NAME"
-      }
-    ]
+    "variableName": "orderBy"
   }
 ],
-v6 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
+  "name": "totalCount",
   "storageKey": null
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "UserFolderPermissionPanelV2Query",
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "KeypairResourcePolicyV2Connection",
+        "args": (v1/*: any*/),
+        "concreteType": "StoragePolicyPage",
         "kind": "LinkedField",
-        "name": "adminKeypairResourcePoliciesV2",
+        "name": "adminStoragePolicies",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "KeypairResourcePolicyV2Edge",
+            "concreteType": "StoragePolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "KeypairResourcePolicyV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "StoragePermissionPolicyTable_policiesFrgmt"
               }
             ],
             "storageKey": null
@@ -232,171 +185,67 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "UserFolderPermissionPanelV2Query",
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "KeypairResourcePolicyV2Connection",
+        "args": (v1/*: any*/),
+        "concreteType": "StoragePolicyPage",
         "kind": "LinkedField",
-        "name": "adminKeypairResourcePoliciesV2",
+        "name": "adminStoragePolicies",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "KeypairResourcePolicyV2Edge",
+            "concreteType": "StoragePolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "KeypairResourcePolicyV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v7/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "VFolderHostPermissionEntry",
-                    "kind": "LinkedField",
-                    "name": "allowedVfolderHosts",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "host",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "permissions",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "condition": "includeKeypairs",
-                    "kind": "Condition",
-                    "passingValue": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": [
-                          {
-                            "kind": "Variable",
-                            "name": "filter",
-                            "variableName": "keypairFilter"
-                          },
-                          {
-                            "kind": "Literal",
-                            "name": "limit",
-                            "value": 100
-                          }
-                        ],
-                        "concreteType": "KeyPairConnection",
-                        "kind": "LinkedField",
-                        "name": "keypairs",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "KeyPairV2Edge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "KeyPairV2",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v7/*: any*/),
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "accessKey",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "UserV2",
-                                    "kind": "LinkedField",
-                                    "name": "user",
-                                    "plural": false,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "concreteType": "UserV2OrganizationInfo",
-                                        "kind": "LinkedField",
-                                        "name": "organization",
-                                        "plural": false,
-                                        "selections": [
-                                          {
-                                            "alias": null,
-                                            "args": null,
-                                            "kind": "ScalarField",
-                                            "name": "mainAccessKey",
-                                            "storageKey": null
-                                          }
-                                        ],
-                                        "storageKey": null
-                                      },
-                                      (v7/*: any*/)
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ]
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "maxVfolderCount",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "maxQuotaScopeSize",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "permissions",
                 "storageKey": null
               }
             ],
@@ -408,16 +257,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e267bc5259a37fd15190b8106a73fcd3",
+    "cacheID": "5025895cec1e1d08fd8e6c09fab87ed7",
     "id": null,
     "metadata": {},
     "name": "UserFolderPermissionPanelV2Query",
     "operationKind": "query",
-    "text": "query UserFolderPermissionPanelV2Query(\n  $filter: KeypairResourcePolicyV2Filter\n  $limit: Int!\n  $offset: Int!\n  $includeKeypairs: Boolean!\n  $keypairFilter: KeypairFilter\n) {\n  adminKeypairResourcePoliciesV2(filter: $filter, limit: $limit, offset: $offset, orderBy: [{field: NAME, direction: ASC}]) {\n    count\n    edges {\n      node {\n        ...KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt\n        id\n      }\n    }\n  }\n}\n\nfragment KeypairResourcePolicyStoragePermissionTableV2_nodeFrgmt on KeypairResourcePolicyV2 {\n  id\n  entityId\n  name\n  allowedVfolderHosts {\n    host\n    permissions\n  }\n  keypairs(filter: $keypairFilter, limit: 100) @include(if: $includeKeypairs) {\n    edges {\n      node {\n        id\n        accessKey\n        user {\n          organization {\n            mainAccessKey\n          }\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query UserFolderPermissionPanelV2Query(\n  $filter: AdminStoragePolicyFilter\n  $limit: Int\n  $offset: Int\n  $orderBy: [StoragePolicyOrderBy!]\n) {\n  adminStoragePolicies(filter: $filter, limit: $limit, offset: $offset, orderBy: $orderBy) {\n    totalCount\n    items {\n      ...StoragePermissionPolicyTable_policiesFrgmt\n      id\n    }\n  }\n}\n\nfragment StoragePermissionPolicyTable_policiesFrgmt on StoragePolicy {\n  id\n  entityId\n  name\n  maxVfolderCount\n  maxQuotaScopeSize\n  permissions\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ea68f8436af7e34d142a42b103330f26";
+(node as any).hash = "6a5d96e16ad6eb69af31321f333ddd3c";
 
 export default node;

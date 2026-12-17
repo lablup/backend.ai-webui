@@ -19,13 +19,7 @@ interface StorageHostDetailDrawerProps extends Omit<
   'onClose' | 'title' | 'extra' | 'children'
 > {
   storageVolumeFrgmt?: StorageHostDetailDrawerFragment$key | null;
-  /**
-   * Callback to refetch the parent list query. The detail drawer reads the
-   * storage volume via fragment off the list, so the list query is the
-   * source of truth for "refresh the volume's data". `StorageVolume` does
-   * not implement `Node` and is not `@fetchable`, so we cannot use
-   * `useRefetchableFragment` to refetch this single volume in isolation.
-   */
+  /** Refetches the parent list query that owns the storage volume. */
   onRefetchParentList?: () => void;
   onRequestClose?: () => void;
 }

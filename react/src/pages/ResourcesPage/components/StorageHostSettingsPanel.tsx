@@ -2,10 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { StorageHostSettingsPanel_storageVolumeFrgmt$key } from '../../../__generated__/StorageHostSettingsPanel_storageVolumeFrgmt.graphql';
-import { QuotaScopeType, addQuotaScopeTypePrefix } from '../../../helper/index';
 import { useCurrentDomain } from '../../../hooks';
-import QuotaScopeTable from './QuotaScopeTable';
+import QuotaScopeTable, { type QuotaScopeType } from './QuotaScopeTable';
 import {
   BAISkeleton,
   BAIAdminProjectSelect,
@@ -17,28 +15,12 @@ import {
 } from 'backend.ai-ui';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
 
-interface StorageHostSettingsPanelProps {
-  storageVolumeFrgmt: StorageHostSettingsPanel_storageVolumeFrgmt$key | null;
-}
-
-const StorageHostSettingsPanel: React.FC<StorageHostSettingsPanelProps> = ({
-  storageVolumeFrgmt,
-}) => {
+const StorageHostSettingsPanel: React.FC = () => {
   'use memo';
   const { id: currentDomainId } = useCurrentDomain();
-  const domainScope = { domain: [{ value: currentDomainId }] };
+  const domainScope = { domainIds: [currentDomainId] };
   const { t } = useTranslation();
-  const storageVolume = useFragment(
-    graphql`
-      fragment StorageHostSettingsPanel_storageVolumeFrgmt on StorageVolume {
-        id
-        capabilities
-      }
-    `,
-    storageVolumeFrgmt,
-  );
 
   const [currentSettingType, setCurrentSettingType] =
     useState<QuotaScopeType>('user');
@@ -47,26 +29,14 @@ const StorageHostSettingsPanel: React.FC<StorageHostSettingsPanelProps> = ({
   const [userId, setUserId] = useState<string | undefined>();
   const [projectId, setProjectId] = useState<string | undefined>();
 
-  const rawScopeEntityId =
-    currentSettingType === 'project' ? projectId : userId;
-  // QuotaScopeTable issues its own `useLazyLoadQuery` keyed on this scopeId.
-  // When nothing is picked, leave it undefined so the table's `@skip` +
-  // `store-only` policy keeps the request out entirely.
-  const scopeId =
-    rawScopeEntityId && storageVolume?.id
-      ? addQuotaScopeTypePrefix(currentSettingType, rawScopeEntityId)
-      : undefined;
+  const scopeId = currentSettingType === 'project' ? projectId : userId;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIFlex direction="row" align="center" wrap="wrap" gap="md">
         <BAISegmentedControl
           value={currentSettingType}
-          onChange={(value) => {
-            // Keep each side's previous pick when switching scope type;
-            // `rawScopeEntityId` already selects the active side's state.
-            setCurrentSettingType(value as QuotaScopeType);
-          }}
+          onChange={(value) => setCurrentSettingType(value as QuotaScopeType)}
         >
           <BAISegmentedControlItem
             value="user"
@@ -88,8 +58,6 @@ const StorageHostSettingsPanel: React.FC<StorageHostSettingsPanelProps> = ({
             width={240}
           />
         ) : (
-          // valuePropName="id" makes the picked value the user's id (used as
-          // the quota scope entity id), not the email.
           <Suspense
             fallback={<BAISelect disabled loading style={{ width: 240 }} />}
           >
@@ -107,7 +75,7 @@ const StorageHostSettingsPanel: React.FC<StorageHostSettingsPanelProps> = ({
       </BAIFlex>
 
       <Suspense fallback={<BAISkeleton />}>
-        <QuotaScopeTable scopeId={scopeId} hostName={storageVolume?.id ?? ''} />
+        <QuotaScopeTable scopeType={currentSettingType} scopeId={scopeId} />
       </Suspense>
     </BAIFlex>
   );
