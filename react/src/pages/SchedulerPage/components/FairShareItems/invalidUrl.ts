@@ -43,13 +43,7 @@ export const isInvalidFairShareUrlError = (error: unknown): boolean => {
 
 type CaughtField =
   | { readonly ok: true; readonly value?: unknown }
-  | {
-      readonly ok: false;
-      readonly errors: ReadonlyArray<{
-        readonly message?: string;
-        readonly extensions?: Record<string, unknown>;
-      }>;
-    }
+  | { readonly ok: false; readonly errors: unknown }
   | null
   | undefined;
 
@@ -64,15 +58,16 @@ export const assertFairShareUrlTarget = (param: string, field: CaughtField) => {
     if (_.isNil(field.value)) throw new InvalidFairShareUrlError();
     return;
   }
-  const isNotFound = _.some(field.errors, (error) => {
-    const code = error.extensions?.code;
+  const errors = _.castArray(field.errors ?? []);
+  const isNotFound = _.some(errors, (error) => {
+    const code = _.get(error, 'extensions.code');
     return _.isString(code) && _.endsWith(code, NOT_FOUND_CODE_SUFFIX);
   });
   if (isNotFound) throw new InvalidFairShareUrlError();
-  const first = field.errors[0];
+  const rawMessage = _.get(errors[0], 'extensions.rawErrorMessage');
+  const message = _.get(errors[0], 'message');
   throw new Error(
-    _.get(first, 'extensions.rawErrorMessage') ??
-      first?.message ??
+    _.find([rawMessage, message], _.isString) ??
       'The fair share step failed to load.',
   );
 };

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<feff1dd794a0e2e2ff67329ea1865b34>>
+ * @generated SignedSource<<cc025bb5ddc0c2a59d35abf434d6b86c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { Result } from "relay-runtime";
 export type FairShareListNamesQuery$variables = {
   domainId: string;
   projectId: string;
@@ -18,15 +19,15 @@ export type FairShareListNamesQuery$variables = {
   skipResourceGroup: boolean;
 };
 export type FairShareListNamesQuery$data = {
-  readonly domain?: {
+  readonly domain?: Result<{
     readonly name: string;
-  } | null | undefined;
-  readonly project?: {
+  } | null | undefined, unknown>;
+  readonly project?: Result<{
     readonly name: string;
-  } | null | undefined;
-  readonly resourceGroup?: {
+  } | null | undefined, unknown>;
+  readonly resourceGroup?: Result<{
     readonly name: string;
-  } | null | undefined;
+  } | null | undefined, unknown>;
 };
 export type FairShareListNamesQuery = {
   response: FairShareListNamesQuery$data;
@@ -125,14 +126,18 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": null,
-            "args": (v6/*: any*/),
-            "concreteType": "ResourceGroup",
-            "kind": "LinkedField",
-            "name": "resourceGroup",
-            "plural": false,
-            "selections": (v8/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v6/*: any*/),
+              "concreteType": "ResourceGroup",
+              "kind": "LinkedField",
+              "name": "resourceGroup",
+              "plural": false,
+              "selections": (v8/*: any*/),
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       },
@@ -142,14 +147,18 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": null,
-            "args": (v9/*: any*/),
-            "concreteType": "Domain",
-            "kind": "LinkedField",
-            "name": "domain",
-            "plural": false,
-            "selections": (v8/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v9/*: any*/),
+              "concreteType": "Domain",
+              "kind": "LinkedField",
+              "name": "domain",
+              "plural": false,
+              "selections": (v8/*: any*/),
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       },
@@ -159,14 +168,18 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": null,
-            "args": (v10/*: any*/),
-            "concreteType": "Project",
-            "kind": "LinkedField",
-            "name": "project",
-            "plural": false,
-            "selections": (v8/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v10/*: any*/),
+              "concreteType": "Project",
+              "kind": "LinkedField",
+              "name": "project",
+              "plural": false,
+              "selections": (v8/*: any*/),
+              "storageKey": null
+            },
+            "to": "RESULT"
           }
         ]
       }
@@ -251,6 +264,6 @@ return {
 };
 })();
 
-(node as any).hash = "ad66fd5477081969eb36985fce42cca5";
+(node as any).hash = "8b3f79fa24f83df144b28fc40af5c5e3";
 
 export default node;
