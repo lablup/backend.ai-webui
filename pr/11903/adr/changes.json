@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "chore/gh-11874-vitest-react-ci-time",
-  "baseSha": "4ecfba419d7c29d892aa69e90e77207c74e9e5d9",
-  "headSha": "6837426ac62eb50d263d78a5ad5042fce8c67e4b",
+  "baseSha": "7daac629ffcf13bfc64236bd6718b1f8655d6651",
+  "headSha": "7307a4668033bcde846c4cd1c88052c96bb5ea6a",
   "adrs": [
     {
       "id": "0013",

@@ -1,5 +1,7 @@
 # 0011 — Manager compatibility policy in the team dev catalog
 
+> Decision 1절의 **No number in this repository**는 값 하나에 한해 [ADR 0052](0052-sign-in-block-on-an-unsupported-manager-version.ko.md)이 대신한다. `packages/backend.ai-client/src/manager-compat.ts`의 `MIN_SUPPORTED_MANAGER_LINE`이 로그인 검사를 위해 branch의 floor line을 적고, floor를 올리는 사람은 3절의 삭제 PR에서 이 값을 함께 바꾼다. 그 밖의 문서와 파일은 계속 catalog를 가리킨다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
