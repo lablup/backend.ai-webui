@@ -40,6 +40,7 @@ export const useSessionStatusPolling = (
             id
             state
             desiredState
+            result
           }
         }
       }

@@ -5,7 +5,11 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import type { SessionSlotCellTestQuery } from '../../__generated__/SessionSlotCellTestQuery.graphql';
-import { getUtilizationMetricName } from '../../hooks/useSessionUtilization';
+import {
+  getUtilizationMetricName,
+  toCpuUtilizationPercent,
+  toSessionPercents,
+} from '../../hooks/useSessionUtilization';
 import SessionSlotCell from './SessionSlotCell';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
@@ -125,5 +129,31 @@ describe('getUtilizationMetricName', () => {
     expect(getUtilizationMetricName('cpu')).toBe('cpu_util');
     expect(getUtilizationMetricName('mem')).toBe('mem');
     expect(getUtilizationMetricName('cuda.device')).toBe('cuda_util');
+  });
+});
+
+describe('cpu utilization', () => {
+  const series = (...values: string[]) =>
+    values.map((value, index) => ({
+      metric: [
+        { key: 'backendai_session_id', value: 's1' },
+        { key: 'backendai_kernel_id', value: `k${index}` },
+      ],
+      values: [{ value }],
+    }));
+
+  it('reads 45 for a 2-core session that uses 45% of each core', () => {
+    // Each kernel holds one core and reports 45 (one core is 100).
+    const coreSum = toSessionPercents(series('45', '45'), 'cpu_util').s1;
+    expect(coreSum).toBe(90);
+    expect(toCpuUtilizationPercent(coreSum as number, 2)).toBe(45);
+  });
+
+  it('caps the percent at 100', () => {
+    expect(toCpuUtilizationPercent(400, 2)).toBe(100);
+  });
+
+  it('averages the other metrics over the kernels', () => {
+    expect(toSessionPercents(series('40', '60'), 'mem').s1).toBe(50);
   });
 });

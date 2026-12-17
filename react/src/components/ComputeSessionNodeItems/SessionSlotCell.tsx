@@ -17,6 +17,7 @@ import {
 import {
   getUtilizationMetricName,
   SessionUtilizationContext,
+  toCpuUtilizationPercent,
 } from '../../hooks/useSessionUtilization';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
@@ -107,10 +108,19 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
 
   if (type === 'cpu') {
     const CPUOccupiedSlot = parseFloat(occupiedSlots.cpu ?? '1');
+    // `cpu_util` is the sum of the kernels in units of one core.
+    const cpuCoreSum = utilization[getUtilizationMetricName('cpu')];
     return occupiedSlots.cpu ? (
       <UsageBadge
-        percent={utilization[getUtilizationMetricName('cpu')] ?? 0}
+        percent={
+          cpuCoreSum === undefined
+            ? 0
+            : toCpuUtilizationPercent(cpuCoreSum, CPUOccupiedSlot)
+        }
         text={CPUOccupiedSlot}
+        tooltip={`${
+          cpuCoreSum === undefined ? '-' : `${cpuCoreSum.toFixed(1)}%`
+        } / ${CPUOccupiedSlot * 100}%`}
       />
     ) : (
       '-'
@@ -122,6 +132,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
     ) : (
       <UsageBadge
         percent={utilization[getUtilizationMetricName('mem')] ?? 0}
+        tooltip={formatPercentTooltip(
+          utilization[getUtilizationMetricName('mem')],
+        )}
         text={convertToBinaryUnit(mem, 'g', 3)?.displayValue}
       />
     );
@@ -165,6 +178,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
             >
               <UsageBadge
                 percent={utilization[getUtilizationMetricName(key)] ?? 0}
+                tooltip={formatPercentTooltip(
+                  utilization[getUtilizationMetricName(key)],
+                )}
                 text={formattedValue}
               />
               <Divider orientation="vertical" />
@@ -174,6 +190,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
         });
   }
 };
+
+const formatPercentTooltip = (percent: number | undefined) =>
+  percent === undefined ? undefined : `${percent.toFixed(1)} %`;
 
 const percentToSemantic = (
   percent: number,

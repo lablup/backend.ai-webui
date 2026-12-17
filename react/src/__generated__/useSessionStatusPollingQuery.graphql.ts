@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<65d35bc4d1a3eb9f2dc95a754810fa16>>
+ * @generated SignedSource<<689f6c8c19e9a2684bdd096394a6ec49>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
 export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type useSessionStatusPollingQuery$variables = {
   ids: ReadonlyArray<string>;
@@ -18,6 +19,7 @@ export type useSessionStatusPollingQuery$data = {
   readonly nodes: ReadonlyArray<{
     readonly desiredState?: SessionDesiredState;
     readonly id?: string;
+    readonly result?: SessionResult;
     readonly state?: SessionState;
   } | null | undefined>;
 };
@@ -61,6 +63,13 @@ v4 = {
   "kind": "ScalarField",
   "name": "desiredState",
   "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "result",
+  "storageKey": null
 };
 return {
   "fragment": {
@@ -82,7 +91,8 @@ return {
             "selections": [
               (v2/*: any*/),
               (v3/*: any*/),
-              (v4/*: any*/)
+              (v4/*: any*/),
+              (v5/*: any*/)
             ],
             "type": "Session",
             "abstractKey": null
@@ -120,7 +130,8 @@ return {
             "kind": "InlineFragment",
             "selections": [
               (v3/*: any*/),
-              (v4/*: any*/)
+              (v4/*: any*/),
+              (v5/*: any*/)
             ],
             "type": "Session",
             "abstractKey": null
@@ -131,16 +142,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "599e8436e71857252492cb5e70168257",
+    "cacheID": "d90bfd557fdf7ac4a140710b64b75e66",
     "id": null,
     "metadata": {},
     "name": "useSessionStatusPollingQuery",
     "operationKind": "query",
-    "text": "query useSessionStatusPollingQuery(\n  $ids: [ID!]!\n) {\n  nodes(ids: $ids) {\n    __typename\n    ... on Session {\n      id\n      state\n      desiredState\n    }\n    id\n  }\n}\n"
+    "text": "query useSessionStatusPollingQuery(\n  $ids: [ID!]!\n) {\n  nodes(ids: $ids) {\n    __typename\n    ... on Session {\n      id\n      state\n      desiredState\n      result\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bb3f26de1bb504eb630b146249032771";
+(node as any).hash = "772b9a418f574948904fc9f41b3ccc6c";
 
 export default node;

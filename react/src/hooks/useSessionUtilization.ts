@@ -38,8 +38,27 @@ type SeriesList = ReadonlyArray<{
   readonly values: ReadonlyArray<{ readonly value: string }>;
 }>;
 
-/** Latest value of every series, averaged over the kernels of a session. */
-const toSessionPercents = (series: SeriesList) =>
+const CPU_METRIC_NAME = 'cpu_util';
+
+/**
+ * The CPU percent of a session out of its slots. `cpu_util` counts one core as
+ * 100, so a session of 4 cores that are all busy reads 400: divide the sum of
+ * the kernels by the CPU slots of the session and cap at 100.
+ */
+export const toCpuUtilizationPercent = (
+  coreSum: number,
+  cpuSlots: number,
+): number => (cpuSlots > 0 ? Math.min(coreSum / cpuSlots, 100) : 0);
+
+/**
+ * Latest value of every series per session: the mean over the kernels, except
+ * `cpu_util` (see `toCpuUtilizationPercent`), whose value is the sum over the
+ * kernels in units of one core.
+ */
+export const toSessionPercents = (
+  series: SeriesList,
+  metricName: string = '',
+) =>
   _.mapValues(
     _.groupBy(
       series.filter((item) => item.metric.some((l) => l.key === SESSION_LABEL)),
@@ -49,7 +68,8 @@ const toSessionPercents = (series: SeriesList) =>
       const values = items
         .map((item) => parseFloat(_.last(item.values)?.value ?? ''))
         .filter((value) => !_.isNaN(value));
-      return values.length > 0 ? _.mean(values) : undefined;
+      if (values.length === 0) return undefined;
+      return metricName === CPU_METRIC_NAME ? _.sum(values) : _.mean(values);
     },
   );
 
@@ -111,7 +131,7 @@ export const useSessionUtilization = (
     return () => {
       cancelled = true;
     };
-  }, [environment, isActive, presetId]);
+  }, [environment, isActive, presetId, tick]);
 
   useEffect(() => {
     if (!isActive || !presetId) return;
@@ -182,7 +202,7 @@ export const useSessionUtilization = (
                 { fetchPolicy: 'network-only' },
               ).toPromise()
             )?.adminMetricPresetResult.result ?? []);
-        return [metricName, toSessionPercents(series)] as const;
+        return [metricName, toSessionPercents(series, metricName)] as const;
       }),
     )
       .then((entries) => {

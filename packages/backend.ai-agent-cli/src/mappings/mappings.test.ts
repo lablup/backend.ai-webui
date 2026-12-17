@@ -1,7 +1,13 @@
 import { resolveRepoContext } from '../repo-context.js';
 import { clearMappingCache, defaultMappingsDir, loadMappings } from './load.js';
 import { resolveMappings } from './resolve.js';
-import { copyFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -50,10 +56,9 @@ describe('shipped mappings', () => {
 describe('schema.json validation', () => {
   it('rejects an unknown key', () => {
     const dir = fixtureDir({
-      'Session.yaml': [
-        'type: Session',
-        'meanng: typo in the key name',
-      ].join('\n'),
+      'Session.yaml': ['type: Session', 'meanng: typo in the key name'].join(
+        '\n',
+      ),
     });
     const set = loadMappings(dir);
     expect(set.files).toEqual([]);
@@ -62,10 +67,7 @@ describe('schema.json validation', () => {
 
   it('rejects a concept key that is not a terminology id shape', () => {
     const dir = fixtureDir({
-      'Session.yaml': [
-        'type: Session',
-        'concept: Compute Session',
-      ].join('\n'),
+      'Session.yaml': ['type: Session', 'concept: Compute Session'].join('\n'),
     });
     expect(loadMappings(dir).issues[0].message).toContain('/concept');
   });
@@ -83,7 +85,9 @@ describe('schema.json validation', () => {
       'Role.yml': 'type: Role\n',
     });
     const set = loadMappings(dir);
-    expect(set.files.map((entry) => entry.file)).toEqual(['mappings/Role.yaml']);
+    expect(set.files.map((entry) => entry.file)).toEqual([
+      'mappings/Role.yaml',
+    ]);
     expect(set.byType.get('Role')?.file).toBe('mappings/Role.yaml');
     expect(set.issues).toHaveLength(1);
     expect(set.issues[0].file).toBe('mappings/Role.yml');
@@ -144,10 +148,7 @@ describe('reference resolution', () => {
 
   it('flags a concept that is not in terminology.json', () => {
     const dir = fixtureDir({
-      'Session.yaml': [
-        'type: Session',
-        'concept: no-such-concept',
-      ].join('\n'),
+      'Session.yaml': ['type: Session', 'concept: no-such-concept'].join('\n'),
     });
     expect(failures(dir)[0]).toContain(
       'concept "no-such-concept" is not in terminology.json',
@@ -190,7 +191,18 @@ describe('reference resolution', () => {
       resolveMappings(context, dir).issues.find(
         (issue) => issue.ref === 'unmapped value vocabularies',
       )?.message;
+    // The shipped mappings of the other types curate their enums, so only
+    // `Role.source` is left for this test to find in the report.
+    const shipped = Object.fromEntries(
+      readdirSync(defaultMappingsDir())
+        .filter((name) => name.endsWith('.yaml') && name !== 'Role.yaml')
+        .map((name) => [
+          name,
+          readFileSync(join(defaultMappingsDir(), name), 'utf8'),
+        ]),
+    );
     const withoutValues = fixtureDir({
+      ...shipped,
       'Role.yaml': [
         'type: Role',
         'fields:',
@@ -201,6 +213,7 @@ describe('reference resolution', () => {
     expect(unmapped(withoutValues)).toContain('Role.source');
     clearMappingCache();
     const withValues = fixtureDir({
+      ...shipped,
       'Role.yaml': [
         'type: Role',
         'fields:',
