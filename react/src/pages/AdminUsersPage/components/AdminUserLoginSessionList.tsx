@@ -10,7 +10,7 @@ import {
 import { AdminUserLoginSessionListRevokeMutation } from '../../../__generated__/AdminUserLoginSessionListRevokeMutation.graphql';
 import { AdminUserLoginSessionListRevokeUserMutation } from '../../../__generated__/AdminUserLoginSessionListRevokeUserMutation.graphql';
 import { App } from '../../../app-shim';
-import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
@@ -26,13 +26,26 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LogOut, RotateCw, UsersRound } from 'lucide-react';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
 type StatusFilter = 'ACTIVE' | 'ENDED';
 
+const ACTIVE_FILTER: AdminLoginSessionFilter = {
+  status: { equals: 'ACTIVE' },
+};
+const ENDED_FILTER: AdminLoginSessionFilter = {
+  status: { in: ['INVALIDATED', 'REVOKED'] },
+};
+
 const DEFAULT_PAGE_SIZE = 20;
+
+const STATUS_LABEL_KEYS = {
+  ACTIVE: 'loginSession.StatusActive',
+  INVALIDATED: 'loginSession.StatusInvalidated',
+  REVOKED: 'loginSession.StatusRevoked',
+} as const;
 
 const statusTokenColor = (status: string) =>
   status === 'ACTIVE' ? 'green' : status === 'REVOKED' ? 'red' : 'default';
@@ -42,32 +55,31 @@ const AdminUserLoginSessionList: React.FC = () => {
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { logger } = useBAILogger();
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ACTIVE');
-
   const {
     variables,
     queryOptions,
     tablePaginationOption,
     setTablePaginationOption,
+    filter,
+    setFilter,
     order,
     setOrder,
     updateFetchKey,
-  } = useBAIOffsetPageState<AdminLoginSessionFilter, LoginSessionOrderBy>({
+  } = useBAIOffsetPageStateOnSearchParam<
+    AdminLoginSessionFilter,
+    LoginSessionOrderBy
+  >({
     pageSize: DEFAULT_PAGE_SIZE,
     order: '-createdAt',
     orderFields: ['createdAt'],
   });
 
-  const deferredPage = useDeferredValue(variables);
-  const isPending = deferredPage !== variables;
-  const deferredVariables = {
-    ...deferredPage,
-    filter: {
-      status:
-        statusFilter === 'ACTIVE'
-          ? { equals: 'ACTIVE' as const }
-          : { in: ['INVALIDATED' as const, 'REVOKED' as const] },
-    },
+  const statusFilter: StatusFilter = filter?.status?.in ? 'ENDED' : 'ACTIVE';
+  const deferredVariables = useDeferredValue(variables);
+  const isPending = deferredVariables !== variables;
+  const queryVariables = {
+    ...deferredVariables,
+    filter: deferredVariables.filter ?? ACTIVE_FILTER,
   };
 
   const { adminLoginSessions } =
@@ -105,7 +117,7 @@ const AdminUserLoginSessionList: React.FC = () => {
           }
         }
       `,
-      deferredVariables,
+      queryVariables,
       queryOptions,
     );
 
@@ -190,6 +202,11 @@ const AdminUserLoginSessionList: React.FC = () => {
     });
   };
 
+  const statusLabel = (status: string) =>
+    status in STATUS_LABEL_KEYS
+      ? t(STATUS_LABEL_KEYS[status as keyof typeof STATUS_LABEL_KEYS])
+      : status;
+
   const sessions = filterOutNullAndUndefined(adminLoginSessions.items);
   type LoginSessionRow = (typeof sessions)[number];
 
@@ -199,8 +216,7 @@ const AdminUserLoginSessionList: React.FC = () => {
         <BAISegmentedControl
           value={statusFilter}
           onChange={(value) => {
-            setStatusFilter(value as StatusFilter);
-            setTablePaginationOption({ current: 1 });
+            setFilter(value === 'ENDED' ? ENDED_FILTER : null);
           }}
         >
           <BAISegmentedControlItem value="ACTIVE" label={t('general.Active')} />
@@ -273,7 +289,7 @@ const AdminUserLoginSessionList: React.FC = () => {
             render: (_value, record) => (
               <Token
                 color={statusTokenColor(record.status)}
-                label={record.status}
+                label={statusLabel(record.status)}
               />
             ),
           },

@@ -2462,6 +2462,9 @@
     "RevokeUserSessions": "Revoke All Sessions of User",
     "RevokeUserSessionsConfirm": "Revoke every login session of {{email}}? The user has to sign in again.",
     "Status": "Status",
+    "StatusActive": "Active",
+    "StatusInvalidated": "Invalidated",
+    "StatusRevoked": "Revoked",
     "UserSessionsRevoked": "Revoked {{count}} login session(s)."
   },
   "logs": {

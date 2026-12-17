@@ -222,12 +222,6 @@
       "anchor": "users"
     },
     {
-      "path": "credential",
-      "tab": "credentials",
-      "docPage": "admin_menu.html",
-      "anchor": "manage-users-keypairs"
-    },
-    {
       "path": "statistics",
       "tab": "allocation-history",
       "docPage": "statistics.html",

@@ -675,7 +675,7 @@ const SUPERADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     detailLink: listLink(
       'users',
       { admin: 'webui.menu.Users' },
-      { tab: 'credentials' },
+      { tab: 'loginSessions' },
     ),
     defaultSize: size(2, 3),
     minSize: size(2, 3),

@@ -487,7 +487,7 @@ async function expectRowActions(
 }
 
 // #10310: the Users tab reads scopedUsersV2 (ADR 0012) and keeps the user and
-// keypair management actions for superadmins. Signs in as the e2e superadmin.
+// management actions for superadmins. Signs in as the e2e superadmin.
 test.describe(
   'User list - Superadmin',
   { tag: ['@regression', '@user', '@functional', '@requires-manager-v26.9'] },
@@ -611,25 +611,6 @@ test.describe(
       await userInfoModal.waitForVisible();
       await page.keyboard.press('Escape');
       await expect(userInfoModal.getModal()).toBeHidden();
-
-      // Credentials tab: Create Credential and the keypair row actions.
-      const credentialsTab = page
-        .getByRole('navigation', { name: 'Tabs' })
-        .getByRole('button', { name: 'Credentials' });
-      await credentialsTab.click();
-      await expect(credentialsTab).toHaveAttribute('aria-current', 'true');
-      const addCredentialButton = page.getByRole('button', {
-        name: 'Create Credential',
-        exact: true,
-      });
-      await expect(addCredentialButton).toBeVisible({ timeout: 20000 });
-      await expect(addCredentialButton).toBeEnabled();
-      const credentialTable = page.locator('table').filter({
-        has: page.getByRole('columnheader').filter({ hasText: 'Access Key' }),
-      });
-      const keypairRow = credentialTable.locator('tbody tr').first();
-      await expect(keypairRow).toBeVisible({ timeout: 20000 });
-      await expectRowActions(page, keypairRow, ['Info', 'Edit', 'Deactivate']);
     });
   },
 );
