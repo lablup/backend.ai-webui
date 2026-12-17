@@ -2,7 +2,7 @@
   "base": "v2-go-api",
   "head": "refactor/gh-11969-v2-integration-cleanup",
   "baseSha": "a0803463342807d6c4280c97cbd10d5b6cf868ad",
-  "headSha": "cea0c2d30d58de93710165fa95f7481e11e7930d",
+  "headSha": "ba6d4d1410cd6b6f0c7113abfab235c45005f094",
   "adrs": [
     {
       "id": "0052",
