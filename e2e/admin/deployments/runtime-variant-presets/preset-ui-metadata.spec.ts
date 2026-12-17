@@ -1,7 +1,6 @@
 // Covers FR-3476: Category / Display Name / UI Option (slider, number,
 // select, checkbox, text) on the Runtime Parameter admin create/update
-// modal. These fields require manager >= 26.9.0 — tests that depend on them
-// skip gracefully against an older manager instead of failing.
+// modal. These fields require manager >= 26.9.0.
 import { loginAsAdmin, webuiEndpoint } from '../../../utils/test-util';
 import { test, expect, Page } from '@playwright/test';
 
@@ -14,19 +13,6 @@ const PRESET_TAB_URL = `${webuiEndpoint}/admin/deployments?tab=runtime-variant-p
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
-
-async function supportsUIMetadata(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      (
-        window as unknown as {
-          backendaiclient?: {
-            isManagerVersionCompatibleWith: (v: string) => boolean;
-          };
-        }
-      ).backendaiclient?.isManagerVersionCompatibleWith('26.9.0') ?? false,
-  );
-}
 
 /**
  * Opens the Create Parameter modal, selects the first available runtime
@@ -129,7 +115,14 @@ async function deletePreset(page: Page, presetName: string): Promise<void> {
 
 test.describe(
   'Runtime Parameter - UI Metadata - Create',
-  { tag: ['@runtime-variant-preset', '@admin', '@crud'] },
+  {
+    tag: [
+      '@runtime-variant-preset',
+      '@admin',
+      '@crud',
+      '@requires-manager-v26.9',
+    ],
+  },
   () => {
     let presetName: string;
 
@@ -151,11 +144,6 @@ test.describe(
     test('Superadmin can create a preset with Category, Display Name, and a SELECT UI option', async ({
       page,
     }) => {
-      test.skip(
-        !(await supportsUIMetadata(page)),
-        'runtime-variant-preset-ui-metadata requires manager >= 26.9.0',
-      );
-
       presetName = `e2e-preset-select-${Date.now()}`;
       const modal = await openCreateModalWithRequiredFields(
         page,
@@ -212,11 +200,6 @@ test.describe(
     test('Superadmin can create a preset with a SLIDER UI option', async ({
       page,
     }) => {
-      test.skip(
-        !(await supportsUIMetadata(page)),
-        'runtime-variant-preset-ui-metadata requires manager >= 26.9.0',
-      );
-
       presetName = `e2e-preset-slider-${Date.now()}`;
       const modal = await openCreateModalWithRequiredFields(
         page,
@@ -268,11 +251,6 @@ test.describe(
     test('Superadmin cannot save a SLIDER UI option without Minimum/Maximum', async ({
       page,
     }) => {
-      test.skip(
-        !(await supportsUIMetadata(page)),
-        'runtime-variant-preset-ui-metadata requires manager >= 26.9.0',
-      );
-
       // Tracked in `presetName` (read by `afterEach`) even though this
       // preset is expected to fail validation and never be created: if a
       // regression makes the required rule silently pass, the mutation
@@ -306,11 +284,6 @@ test.describe(
     test('Superadmin cannot save a SLIDER UI option with a negative Step', async ({
       page,
     }) => {
-      test.skip(
-        !(await supportsUIMetadata(page)),
-        'runtime-variant-preset-ui-metadata requires manager >= 26.9.0',
-      );
-
       // Tracked in `presetName` for the same reason as the sibling
       // Minimum/Maximum-required test above: a regression in the
       // negative-step rule would otherwise leave an unswept preset.
@@ -350,7 +323,14 @@ test.describe(
 
 test.describe(
   'Runtime Parameter - UI Metadata - Edit',
-  { tag: ['@runtime-variant-preset', '@admin', '@crud'] },
+  {
+    tag: [
+      '@runtime-variant-preset',
+      '@admin',
+      '@crud',
+      '@requires-manager-v26.9',
+    ],
+  },
   () => {
     let presetName: string;
 
@@ -372,11 +352,6 @@ test.describe(
     test('Editing a SELECT preset re-populates category, display name, and every choice row', async ({
       page,
     }) => {
-      test.skip(
-        !(await supportsUIMetadata(page)),
-        'runtime-variant-preset-ui-metadata requires manager >= 26.9.0',
-      );
-
       presetName = `e2e-preset-edit-select-${Date.now()}`;
       const modal = await openCreateModalWithRequiredFields(
         page,

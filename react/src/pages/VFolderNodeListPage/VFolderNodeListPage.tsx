@@ -249,7 +249,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
             limit: $limit
             filter: $filter
             orderBy: $orderBy
-          ) @since(version: "26.9.0rc1") {
+          ) {
             edges @required(action: THROW) {
               node @required(action: THROW) {
                 id @required(action: THROW)
@@ -270,13 +270,13 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           active: scopedVFoldersV2(
             scope: $scope
             filter: $filterForActiveCount
-          ) @since(version: "26.9.0rc1") {
+          ) {
             count
           }
           deleted: scopedVFoldersV2(
             scope: $scope
             filter: $filterForDeletedCount
-          ) @since(version: "26.9.0rc1") {
+          ) {
             count
           }
         }

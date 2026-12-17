@@ -1435,7 +1435,6 @@
     "Rank": "Grado",
     "RankTooltip": "Ordine di visualizzazione tra i parametri dello stesso runtime. I valori inferiori vengono visualizzati prima.",
     "Required": "Obbligatorio",
-    "RuntimeVariantId": "ID Variante di Runtime",
     "RuntimeVariantWithID": "Variante di Runtime (ID)",
     "UIType": "Tipo di UI",
     "UITypeCheckbox": "Casella di Controllo",

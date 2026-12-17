@@ -19,7 +19,6 @@ import {
   handleRowSelectionChange,
 } from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
-import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import AdminModelCardSettingModal from './AdminModelCardSettingModal';
 import { Text } from '@lablup/ui-common/Text';
@@ -78,7 +77,7 @@ interface BulkDeleteFailure {
 const availableModelCardSorterKeys = [
   'name',
   'created_at',
-  // Opened by 26.9.0 (backend #14811); gated on that manager version.
+  // Opened by 26.9.0 (backend #14811).
   'title',
   'category',
   'task',
@@ -170,9 +169,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   const { logger } = useBAILogger();
   const { upsertNotification } = useSetBAINotification();
   const { generateFolderPath } = useFolderExplorerOpener();
-  const baiClient = useSuspendedBackendaiClient();
-  // 26.9.0 opened the metadata axes of the model card search (backend #14811).
-  const supportsSearchAxes = baiClient.isManagerVersionCompatibleWith('26.9.0');
 
   const [isSettingModalOpen, setIsSettingModalOpen] = useState(false);
   const [editingModelCardId, setEditingModelCardId] = useState<string | null>(
@@ -321,7 +317,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     {
       key: 'title',
       title: t('adminModelCard.Title'),
-      sorter: supportsSearchAxes,
+      sorter: true,
       render: (_, record) =>
         record.metadata?.title ? (
           <Text maxLines={1} style={{ maxWidth: 200 }}>
@@ -334,20 +330,20 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     {
       key: 'category',
       title: t('modelStore.Category'),
-      sorter: supportsSearchAxes,
+      sorter: true,
       render: (_, record) => record.metadata?.category || '-',
     },
     {
       key: 'task',
       title: t('modelStore.Task'),
-      sorter: supportsSearchAxes,
+      sorter: true,
       render: (_, record) => record.metadata?.task || '-',
     },
     {
       key: 'accessLevel',
       title: t('adminModelCard.AccessLevel'),
       dataIndex: 'accessLevel',
-      sorter: supportsSearchAxes,
+      sorter: true,
       render: (accessLevel) => (
         <Token
           color={tokenColorForTagColor(
@@ -366,7 +362,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       key: 'projectId',
       title: t('adminModelCard.Project'),
       dataIndex: 'projectId',
-      sorter: supportsSearchAxes,
+      sorter: true,
       // Fall back to the raw UUID when the project name does not resolve.
       render: (projectId, record) => {
         const projectName = record.project?.basicInfo?.name;
@@ -414,23 +410,23 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
           <BAIGraphQLPropertyFilter<ModelCardV2Filter>
-            filterProperties={filterOutEmpty([
+            filterProperties={[
               {
                 key: 'name',
                 propertyLabel: t('adminModelCard.Name'),
                 type: 'string',
               },
-              supportsSearchAxes && {
+              {
                 key: 'title',
                 propertyLabel: t('adminModelCard.Title'),
                 type: 'string',
               },
-              supportsSearchAxes && {
+              {
                 key: 'category',
                 propertyLabel: t('modelStore.Category'),
                 type: 'string',
               },
-              supportsSearchAxes && {
+              {
                 key: 'task',
                 propertyLabel: t('modelStore.Task'),
                 type: 'string',
@@ -487,7 +483,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   />
                 ),
               },
-              supportsSearchAxes && {
+              {
                 key: 'accessLevel',
                 propertyLabel: t('adminModelCard.AccessLevel'),
                 type: 'enum',
@@ -499,13 +495,13 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   { label: t('adminModelCard.Private'), value: 'internal' },
                 ],
               },
-              supportsSearchAxes && {
+              {
                 key: 'createdAt',
                 propertyLabel: t('general.CreatedAt'),
                 type: 'datetime',
                 defaultOperator: 'after',
               },
-            ])}
+            ]}
             value={filter}
             onChange={(value) => {
               onReload(

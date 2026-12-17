@@ -19,11 +19,7 @@ import DeploymentStatusCategoryControl, {
 } from '../../../components/DeploymentStatusCategoryControl';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
-import {
-  useSuspendedBackendaiClient,
-  useWebUINavigate,
-  useCurrentDomain,
-} from '../../../hooks';
+import { useWebUINavigate, useCurrentDomain } from '../../../hooks';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -39,7 +35,6 @@ import {
   BAIScopedUserSelect,
   availableDeploymentSorterKeys,
   DeploymentOrderValue,
-  filterOutEmpty,
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
   isValidUUID,
@@ -130,7 +125,6 @@ const AdminDeployment = ({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const baiClient = useSuspendedBackendaiClient();
   const webUINavigate = useWebUINavigate();
 
   const [editingDeploymentId, setEditingDeploymentId] = useState<string | null>(
@@ -143,9 +137,6 @@ const AdminDeployment = ({
   const [labelingDeployment, setLabelingDeployment] =
     useState<ModelDeploymentNodeInList | null>(null);
   const [drawerRevisionId, setDrawerRevisionId] = useState<string | null>(null);
-
-  const supportsReplicaNestedFilter =
-    baiClient.isManagerVersionCompatibleWith('26.8.0');
 
   const mergedFilter = queryRef.variables.filter as
     DeploymentFilter | undefined;
@@ -204,7 +195,7 @@ const AdminDeployment = ({
     validate: (value: string) => isValidUUID(value.toLowerCase()),
   };
 
-  const filterProperties: Array<BAIGraphQLFilterProperty> = filterOutEmpty([
+  const filterProperties: Array<BAIGraphQLFilterProperty> = [
     {
       key: 'name',
       propertyLabel: t('deployment.filter.Name'),
@@ -289,7 +280,7 @@ const AdminDeployment = ({
     },
     // `replicas.some.X` nests as ReplicaNestedFilter -> ReplicaFilter -> the
     // per-field filter, which is what `buildNestedFilter` emits from the key.
-    supportsReplicaNestedFilter && {
+    {
       key: 'replicas.some.status',
       propertyLabel: t('deployment.filter.ReplicaStatus'),
       type: 'enum' as const,
@@ -303,7 +294,7 @@ const AdminDeployment = ({
         { label: t('replicaStatus.FailedToStart'), value: 'FAILED_TO_START' },
       ],
     },
-    supportsReplicaNestedFilter && {
+    {
       key: 'replicas.some.healthStatus',
       propertyLabel: t('deployment.filter.ReplicaHealthStatus'),
       type: 'enum' as const,
@@ -316,7 +307,7 @@ const AdminDeployment = ({
         { label: t('replicaStatus.Degraded'), value: 'DEGRADED' },
       ],
     },
-    supportsReplicaNestedFilter && {
+    {
       key: 'replicas.some.trafficStatus',
       propertyLabel: t('deployment.filter.ReplicaTrafficStatus'),
       type: 'enum' as const,
@@ -341,7 +332,7 @@ const AdminDeployment = ({
           },
         ]
       : []),
-  ]);
+  ];
 
   return (
     <>

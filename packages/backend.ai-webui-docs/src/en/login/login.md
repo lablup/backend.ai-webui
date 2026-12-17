@@ -131,6 +131,39 @@ For more details about enabling or disabling 2FA from your account settings,
 refer to the [2FA Setup](#2fa-setup) section in Top Bar Features.
 :::
 
+<a id="unsupported-manager-version"></a>
+
+### Unsupported Backend.AI version
+
+Each WebUI version works only with Backend.AI managers of a certain release or
+later. When the WebUI connects to the endpoint and finds that the Backend.AI
+manager is older than that, it does not sign you in. This also applies when you
+return to the WebUI with a login that is still active, and that login is signed
+out. Instead, the `Unsupported Backend.AI version` dialog appears and cannot be
+closed. It shows the following information:
+
+- **WebUI version**: The version of the WebUI you are using.
+- **Minimum compatible Backend.AI version**: The oldest Backend.AI release line
+  this WebUI can sign in to (for example, `26.10`). Only the first two numbers
+  of a version are compared.
+- **Current Backend.AI manager version**: The version of the manager behind the
+  endpoint you connected to.
+
+To continue, do one of the following:
+
+- If the login dialog lets you enter the [API endpoint](#api-endpoint), click
+  `Change endpoint` and connect to an endpoint that runs a supported Backend.AI
+  version.
+- Otherwise, the dialog offers no action. Ask your administrator to upgrade
+  Backend.AI to the minimum compatible version or later, or to provide a WebUI
+  version that matches the current Backend.AI version.
+
+:::note
+If you sign in with a token link (for example, from an external portal), the
+same information appears on an error card that has no buttons, so you cannot
+retry. Contact your administrator in this case as well.
+:::
+
 <a id="concurrent-session-detection"></a>
 
 ### Concurrent session detection

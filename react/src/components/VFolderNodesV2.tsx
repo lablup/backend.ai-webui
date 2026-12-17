@@ -438,6 +438,7 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
 };
 
 const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
+  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
   <Suspense fallback={null}>
     <HostQuotaTriggerInner {...props} />
   </Suspense>
@@ -602,11 +603,11 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           permission
           ownershipType
         }
-        permissions @since(version: "26.9.0rc1")
+        permissions
         quota {
           maxFiles
           maxSize {
-            expr @since(version: "26.8.0")
+            expr
           }
         }
         ownership {

@@ -117,7 +117,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
             id
             entityId
             name
-            readsVfolderConfigFiles @since(version: "26.8.0")
+            readsVfolderConfigFiles
           }
         }
       `,
@@ -160,7 +160,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
                 id
                 entityId
                 name
-                readsVfolderConfigFiles @since(version: "26.8.0")
+                readsVfolderConfigFiles
               }
             }
           }
@@ -196,10 +196,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   // Notify parent of resolved variant metadata (name +
   // readsVfolderConfigFiles). We feed *both* the currently selected variant
   // (from the point lookup) and the visible page (from the paginated list), so
-  // callers get resolution as soon as either lands. `readsVfolderConfigFiles`
-  // is stripped on old managers (< 26.8.0) via @since → undefined; fall back to
-  // the legacy `name === 'custom'` heuristic (NEVER `?? false`, which would
-  // pre-empt the caller-side fallback and hide Service Configuration).
+  // callers get resolution as soon as either lands.
   const notifyResolvedVariants = useEffectEvent(() => {
     if (!onResolvedVariantsChange && !onResolvedNamesChange) return;
     const variantMap: Record<
@@ -209,17 +206,14 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
     if (selectedVariant?.entityId && selectedVariant.name) {
       variantMap[selectedVariant.entityId] = {
         name: selectedVariant.name,
-        readsVfolderConfigFiles:
-          selectedVariant.readsVfolderConfigFiles ??
-          selectedVariant.name === 'custom',
+        readsVfolderConfigFiles: selectedVariant.readsVfolderConfigFiles,
       };
     }
     for (const node of paginationData ?? []) {
       if (node?.entityId && node.name) {
         variantMap[node.entityId] = {
           name: node.name,
-          readsVfolderConfigFiles:
-            node.readsVfolderConfigFiles ?? node.name === 'custom',
+          readsVfolderConfigFiles: node.readsVfolderConfigFiles,
         };
       }
     }

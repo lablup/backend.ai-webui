@@ -90,7 +90,7 @@ Refer to the description below for the necessary inputs to configure custom mode
 
 ## Add or remove comparison chat cards
 
-To add new comparison chat cards, click the comparison icon button located in the top right corner.
+To add a new comparison chat card, click **Add comparison chat** in the chat card's header.
 
 ![](../images/add_cards.webp)
 
@@ -125,7 +125,7 @@ This functionality is beneficial for comparing the outputs of various models usi
 
 ## Parameter adjustment
 
-Click the parameter button in the top-right corner to adjust the parameters for each model. Users can set various values such as Max Tokens, Temperature, Top P, and Top K.
+Click **Parameters** in a chat card's header to adjust the parameters for that model. You can set values such as Max Tokens, Temperature, Top P, and Top K.
 Using the synchronize feature, users can apply different parameters to the same model and then compare the results.
 
 ![](../images/parameter_settings.webp)

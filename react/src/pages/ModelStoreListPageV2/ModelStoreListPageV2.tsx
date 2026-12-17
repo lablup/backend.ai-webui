@@ -9,7 +9,6 @@ import {
 import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardV2Fragment.graphql';
 import ModelBrandIcon from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
@@ -227,20 +226,12 @@ const ModelCardV2Grid: React.FC<{
   'use memo';
 
   const { t } = useTranslation();
-  const baiClient = useSuspendedBackendaiClient();
 
   // The store lists public cards only, whoever is looking; private ones live
-  // on the admin page. The manager never applies the access level itself, and
-  // the filter field exists from 26.9.0 (FR-4013 gate).
-  const effectiveFilter: ModelCardV2Filter | undefined =
-    baiClient.isManagerVersionCompatibleWith('26.9.0')
-      ? {
-          AND: [
-            { accessLevel: { equals: 'public' } },
-            ...(filter ? [filter] : []),
-          ],
-        }
-      : filter;
+  // on the admin page. The manager never applies the access level itself.
+  const effectiveFilter: ModelCardV2Filter = {
+    AND: [{ accessLevel: { equals: 'public' } }, ...(filter ? [filter] : [])],
+  };
 
   const result = useLazyLoadQuery<ModelStoreListPageV2Query>(
     graphql`

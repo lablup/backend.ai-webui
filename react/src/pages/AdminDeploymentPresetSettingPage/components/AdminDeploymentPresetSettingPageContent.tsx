@@ -22,8 +22,7 @@ import RuntimeParameterFormSection, {
 } from '../../../components/RuntimeParameterFormSection';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance } from '../../../form-engine';
-import { resolvesReadsVfolderConfigFiles } from '../../../helper/modelServiceCommand';
-import { useSuspendedBackendaiClient, useCurrentDomain } from '../../../hooks';
+import { useCurrentDomain } from '../../../hooks';
 import {
   buildRuntimeVariantPresetValues,
   collectTouchedRuntimePresetParams,
@@ -111,10 +110,7 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   runtimeVariants?: ReadonlyArray<{
     entityId: string;
     name: string;
-    // `readsVfolderConfigFiles` (26.8.0+) is stripped on older managers →
-    // undefined; call sites fall back to the legacy `name === 'custom'`
-    // heuristic — NEVER `?? false`.
-    readsVfolderConfigFiles?: boolean | null;
+    readsVfolderConfigFiles: boolean;
   }>;
   /** Resource slot type definitions for dynamic slot key selector. */
   resourceSlotTypes?: ReadonlyArray<ResourceSlotTypeInfo>;
@@ -153,6 +149,7 @@ const ImageSelectField: React.FC<{
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
   return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
     <Suspense
       fallback={
         <BAISelect
@@ -250,11 +247,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   const { t } = useTranslation();
   const { token } = useTheme();
   const screens = useBAIBreakpoint();
-  const baiClient = useSuspendedBackendaiClient();
-  // BA-7210 / FR-3481: newer managers resolve an omitted model name/modelPath,
-  // so the form can stop requiring them.
-  const supportsNullableModelDefinition =
-    baiClient.isManagerVersionCompatibleWith('26.9.0');
   const commonEnvVars = useCommonEnvVarConfigs();
 
   const preset = useFragment(
@@ -309,7 +301,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 action
                 args
               }
-              command @since(version: "26.7.0")
+              command
               startCommand
               shell
               port
@@ -386,9 +378,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 action
                 args
               }
-              command @since(version: "26.7.0")
+              command
               startCommand
-              shell @since(version: "26.7.0")
+              shell
               port
               healthCheck {
                 enable
@@ -415,7 +407,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           }
         }
         imageV2 {
-          entityId @since(version: "26.9.0")
+          entityId
         }
         deployment {
           metadata {
@@ -425,8 +417,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
             openToPublic
           }
           replicaState {
-            replicaCount @since(version: "26.10.0")
-            desiredReplicaCount
+            replicaCount
           }
         }
       }
@@ -587,52 +578,12 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     form,
   );
 
-  // Legacy managers (`PresetModelConfigInput.name`/`modelPath` are required,
-  // non-empty strings pre-BA-7210) cannot submit Service Configuration
-  // (Command/Port/etc.) independently of Model Definition — see
-  // `buildModelDefinitionInput` in AdminDeploymentPresetSettingPage.tsx.
-  // Used below to nest Service Configuration inside the Model Definition
-  // card for legacy managers, instead of showing it in Step 1 where it
-  // would silently be dropped on submit if the switch is off.
   const runtimeVariantIdWatched = Form.useWatch('runtimeVariantId', form);
   const selectedRuntimeVariantForServiceConfig = runtimeVariants.find(
     (rt) => rt.entityId === runtimeVariantIdWatched,
   );
-  const readsVfolderConfigFiles = resolvesReadsVfolderConfigFiles(
-    selectedRuntimeVariantForServiceConfig,
-  );
-
-  // Shared between the two render sites below (Step 1 for nullable-capable
-  // managers, nested in the Model Definition card for legacy managers).
-  // Health Check and Pre-Start Actions have the same constraint as Service
-  // Configuration — all three live inside `PresetModelServiceConfigInput`,
-  // nested inside `PresetModelConfigInput` which requires a real name/
-  // modelPath pre-BA-7210 — so all three move together.
-  const renderServiceConfigurationFormItems = () => (
-    <ServiceConfigurationFormItems
-      namePrefix={['modelDefinition', 'models', 0, 'service']}
-      placeholders={{
-        command: t('adminDeploymentPreset.modelDef.StartCommandPlaceholder'),
-        port: t('general.Example', { value: '8080' }),
-      }}
-      portTooltipExtra={
-        supportsNullableModelDefinition
-          ? t('adminDeploymentPreset.modelDef.PortInheritTooltip')
-          : undefined
-      }
-    />
-  );
-  const renderHealthCheckAndPreStartActionsFormItems = () => (
-    <>
-      <ModelServiceHealthCheckFormItems
-        namePrefix={['modelDefinition', 'models', 0, 'service']}
-        placeholders={{ initialDelay: 1800 }}
-      />
-      <PreStartActionsFormList
-        namePrefix={['modelDefinition', 'models', 0, 'service']}
-      />
-    </>
-  );
+  const readsVfolderConfigFiles =
+    selectedRuntimeVariantForServiceConfig?.readsVfolderConfigFiles ?? false;
 
   const initialValues: Partial<AdminDeploymentPresetFormValue> = useMemo(() => {
     if (mode === 'edit' && preset) {
@@ -930,12 +881,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
                 );
                 const variantName = variant?.name;
                 // Runtime-parameter presets apply only to variants that do NOT
-                // read the vfolder config files. `readsVfolderConfigFiles`
-                // (26.8.0+) is stripped on older managers → undefined; fall back
-                // to the legacy `name === 'custom'` heuristic — NEVER `?? false`.
-                const reads =
-                  variant?.readsVfolderConfigFiles ?? variantName === 'custom';
-                if (!variantName || reads) return null;
+                // read the vfolder config files.
+                if (!variantName || variant?.readsVfolderConfigFiles)
+                  return null;
                 return (
                   // Pull the section up under the Runtime selector (the
                   // selector's default Form.Item marginBottom leaves too large a
@@ -967,36 +915,39 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
 
             {/* Service Configuration (port, command, shell) — shown only when
                 the selected runtime variant reads vfolder config files
-                (custom) AND the manager supports submitting it independently
-                of Model Definition (manager 26.9.0+).
-                Legacy managers require a real name/modelPath alongside any
-                service data (`PresetModelConfigInput.name`/`modelPath` were
-                required, non-empty strings pre-BA-7210) — showing this here
-                would let a user "set" values that silently never get
-                submitted unless Model Definition is also on. For legacy
-                managers it's rendered nested inside the Model Definition
-                card instead (below). Matches the revision modal's Collapse
-                pattern (FR-3205). Reuses the `readsVfolderConfigFiles`
-                already watched above instead of re-deriving it here. */}
-            {readsVfolderConfigFiles && supportsNullableModelDefinition && (
+                (custom). Matches the revision modal's Collapse pattern
+                (FR-3205). */}
+            {readsVfolderConfigFiles && (
               <div
                 style={{
                   marginTop: `calc(-1 * ${token('--spacing-4')})`,
                   marginBottom: token('--spacing-6'),
                 }}
               >
-                {renderServiceConfigurationFormItems()}
+                <ServiceConfigurationFormItems
+                  namePrefix={['modelDefinition', 'models', 0, 'service']}
+                  placeholders={{
+                    command: t(
+                      'adminDeploymentPreset.modelDef.StartCommandPlaceholder',
+                    ),
+                    port: t('general.Example', { value: '8080' }),
+                  }}
+                  portTooltipExtra={t(
+                    'adminDeploymentPreset.modelDef.PortInheritTooltip',
+                  )}
+                />
               </div>
             )}
 
             {/* Health Check + Pre-Start Actions — regardless of runtime
-                variant, but (like Service Configuration above) only
-                independently of Model Definition on managers that can
-                submit them without a real name/modelPath (26.9.0+). Legacy
-                managers get these nested inside the Model Definition card
-                instead (below). */}
-            {supportsNullableModelDefinition &&
-              renderHealthCheckAndPreStartActionsFormItems()}
+                variant. */}
+            <ModelServiceHealthCheckFormItems
+              namePrefix={['modelDefinition', 'models', 0, 'service']}
+              placeholders={{ initialDelay: 1800 }}
+            />
+            <PreStartActionsFormList
+              namePrefix={['modelDefinition', 'models', 0, 'service']}
+            />
 
             <BAIFormItem
               name="imageId"
@@ -1292,11 +1243,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
               ...(modelDefinitionEnabled ? {} : { body: { padding: 0 } }),
             }}
           >
-            {modelDefinitionEnabled ? (
-              <ModelConfigItem
-                readsVfolderConfigFiles={readsVfolderConfigFiles}
-              />
-            ) : null}
+            {modelDefinitionEnabled ? <ModelConfigItem /> : null}
           </BAICard>
 
           {/* ----------------------------------------------------------------

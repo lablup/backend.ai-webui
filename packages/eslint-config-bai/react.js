@@ -1,4 +1,4 @@
-import reactPlugin from "eslint-plugin-react";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import importPlugin from "eslint-plugin-import";
 
@@ -9,6 +9,47 @@ export const bailinkEllipsisRestriction = {
     "JSXOpeningElement[name.name='BAILink']:matches(:not(:has(JSXAttribute[name.name='to'])), :has(JSXAttribute[name.name='type'][value.value='disabled'])) > JSXAttribute[name.name='style'] Property[key.name='textOverflow']",
   message:
     '`textOverflow` in a BAILink\'s `style` cannot ellipsize a link rendered as a button (no `to`, or `type="disabled"`) — its text lives in an inner element. Use the `ellipsis` prop instead (FR-3686).',
+};
+
+const suspenseRoot =
+  "JSXElement:matches([openingElement.name.name='Suspense'], [openingElement.name.property.name='Suspense'])";
+const fnExpr = ":matches(ArrowFunctionExpression, FunctionExpression)";
+const componentDeclarators = [
+  "Program > VariableDeclaration",
+  "Program > ExportNamedDeclaration > VariableDeclaration",
+].map((d) => `${d} > VariableDeclarator`);
+const componentExprs = [
+  ...componentDeclarators,
+  "Program > ExportDefaultDeclaration",
+].flatMap((parent) => [
+  `${parent} > ${fnExpr}`,
+  `${parent} > CallExpression > ${fnExpr}`,
+  `${parent} > CallExpression > CallExpression > ${fnExpr}`,
+]);
+const componentFunctions = [
+  ...componentExprs,
+  "Program > FunctionDeclaration",
+  "Program > ExportNamedDeclaration > FunctionDeclaration",
+  "Program > ExportDefaultDeclaration > FunctionDeclaration",
+];
+const controlFlow = ":matches(IfStatement, SwitchStatement, TryStatement)";
+const componentOutputs = [
+  ...componentExprs,
+  ...componentFunctions.flatMap((fn) => [
+    `${fn} > BlockStatement > ReturnStatement`,
+    `${fn} > BlockStatement > ${controlFlow} ReturnStatement:not(${fn} > BlockStatement > ${controlFlow} :function ReturnStatement)`,
+  ]),
+];
+export const suspenseRootRestriction = {
+  selector: [
+    ...componentOutputs.flatMap((output) => [
+      `${output} > ${suspenseRoot}`,
+      `${output} > :matches(ConditionalExpression, LogicalExpression) > ${suspenseRoot}`,
+    ]),
+    "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='Suspense'][local.name!='Suspense']",
+  ].join(", "),
+  message:
+    "A component must not wrap its own output in <Suspense>, in any return shape, through another component in its file, or under a renamed Suspense import. Export the component that suspends and let each caller place the boundary (ADR 0051).",
 };
 
 const nullFallbackMessage =
@@ -31,15 +72,51 @@ export const iconGlyphRestrictions = [
   `JSXText[value=/${fontlessGlyph}/u]`,
 ].map((selector) => ({ selector, message: fontlessGlyphMessage }));
 
-export const react = [
-  reactPlugin.configs.flat.recommended,
-  reactPlugin.configs.flat["jsx-runtime"],
-
+// A later block that sets `no-restricted-syntax` replaces this list, so it must spread it.
+export const reactRestrictedSyntax = [
   {
-    settings: {
-      react: {
-        version: "detect",
+    selector: "ImportDeclaration[source.value=/^src\\u002F.+/]",
+    message:
+      "Use a relative import path instead of 'src/...'. Mixing absolute and relative paths in the same file is inconsistent; prefer relative paths.",
+  },
+  {
+    selector: "JSXAttribute[name.name='style'] Property[key.name='all']",
+    message:
+      "Inline `all:` resets break Astryx anchor positioning on Chromium >= 151 — the anchor-name CSSOM getter returns the CSS-wide keyword, which poisons addAnchorName's list and detaches the layer to the viewport top-left (FR-3589). Use an explicit reset, or BAIIconWithTooltip for tooltip triggers.",
+  },
+  bailinkEllipsisRestriction,
+  ...nullFallbackErrorBoundaryRestrictions,
+];
+
+export const react = [
+  // eslint-plugin-react's recommended rules that have an @eslint-react counterpart (not all do).
+  {
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+    plugins: {
+      "@eslint-react": eslintReact,
+    },
+    languageOptions: {
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+        jsxPragma: null,
       },
+    },
+    rules: {
+      "@eslint-react/no-missing-component-display-name": "error",
+      "@eslint-react/no-missing-key": "error",
+      "@eslint-react/jsx-no-comment-textnodes": "error",
+      "@eslint-react/dom-no-unsafe-target-blank": "error",
+      "@eslint-react/jsx-no-children-prop": "error",
+      "@eslint-react/dom-no-dangerously-set-innerhtml-with-children": "error",
+      "@eslint-react/dom-no-render": "error",
+      "@eslint-react/dom-no-hydrate": "error",
+      "@eslint-react/no-component-will-mount": "error",
+      "@eslint-react/no-component-will-receive-props": "error",
+      "@eslint-react/no-component-will-update": "error",
+      "@eslint-react/no-direct-mutation-state": "error",
+      "@eslint-react/dom-no-find-dom-node": "error",
+      "@eslint-react/dom-no-render-return-value": "error",
+      "@eslint-react/dom-no-unknown-property": "error",
     },
   },
 
@@ -68,29 +145,7 @@ export const react = [
   {
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
-      "no-restricted-syntax": [
-        "warn",
-        {
-          selector: "ImportDeclaration[source.value=/^src\\u002F.+/]",
-          message:
-            "Use a relative import path instead of 'src/...'. Mixing absolute and relative paths in the same file is inconsistent; prefer relative paths.",
-        },
-        {
-          selector: "JSXAttribute[name.name='style'] Property[key.name='all']",
-          message:
-            "Inline `all:` resets break Astryx anchor positioning on Chromium >= 151 — the anchor-name CSSOM getter returns the CSS-wide keyword, which poisons addAnchorName's list and detaches the layer to the viewport top-left (FR-3589). Use an explicit reset, or BAIIconWithTooltip for tooltip triggers.",
-        },
-        bailinkEllipsisRestriction,
-        ...nullFallbackErrorBoundaryRestrictions,
-      ],
-    },
-  },
-
-  {
-    files: ["**/*.tsx", "**/*.jsx"],
-    rules: {
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off",
+      "no-restricted-syntax": ["warn", ...reactRestrictedSyntax],
     },
   },
 ];

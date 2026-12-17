@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d924a1185ebaef6195eab04e0bd86387>>
+ * @generated SignedSource<<9c82c2c3f252cdd6f6ab5267f69a5327>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -193,16 +193,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "198737970066d65d37b839e28ce6838f",
+    "cacheID": "c753ffd96d5cea2f18c28cf714bcd9f5",
     "id": null,
     "metadata": {},
     "name": "TensorParallelFgpuWarningPresetQuery",
     "operationKind": "query",
-    "text": "query TensorParallelFgpuWarningPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles @since(version: \"26.8.0\")\n      id\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n    presetValues {\n      presetId\n      value\n    }\n    id\n  }\n}\n"
+    "text": "query TensorParallelFgpuWarningPresetQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n    presetValues {\n      presetId\n      value\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1e3fced3eb700ce6102236531b1ed1de";
+(node as any).hash = "9f1a19f6c6b40c7928129edcba6f5bd3";
 
 export default node;

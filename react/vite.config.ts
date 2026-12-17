@@ -1,3 +1,4 @@
+import { barrelImports } from './vite-plugins/barrel-imports';
 import { chunkReport } from './vite-plugins/chunk-report';
 import { relay } from './vite-plugins/relay';
 import { findStalePrebundle } from './vite-plugins/stale-prebundle';
@@ -705,6 +706,7 @@ export default defineConfig(({ command, mode }) => {
   // `VITE_DEV_CSP` set in a `.env*` file is honoured (not only a shell var).
   // On by default (relaxed `enforce`); `{}` only when explicitly opted out.
   const devCspHeaders = buildDevCspHeaders();
+  const shouldRewriteBarrelImports = process.env.VITE_BARREL_IMPORTS !== 'off';
 
   // Only resolve the pnpm store when actually serving — `vite build` does not
   // use `server.fs.allow`, so the subprocess is wasted there. See the
@@ -1015,12 +1017,8 @@ export default defineConfig(({ command, mode }) => {
           // first render touches (useSuspendedBackendaiClient, useCurrentProject,
           // useBAISetting, etc. all re-export from here).
           './src/hooks/index.tsx',
-          // backend.ai-ui is excluded from `optimizeDeps` (see the long note
-          // above on i18n Context isolation), so its barrel is served as
-          // on-the-fly source modules every time. Warming the barrel — which
-          // is `export *` over components/helper/hooks/icons — primes the
-          // most-frequently-touched BUI surface during startup instead of on
-          // the browser's critical path.
+          // Crawls every BUI module at startup so the dep optimizer sees their
+          // dependencies; found later, each one costs a full page reload.
           '../packages/backend.ai-ui/src/index.ts',
         ],
       },
@@ -1032,6 +1030,7 @@ export default defineConfig(({ command, mode }) => {
       // Compression must come first so its res.write/res.end hooks wrap
       // every downstream middleware's writes (see comment on the plugin).
       devCompressionPlugin(),
+      ...(shouldRewriteBarrelImports ? [barrelImports('backend.ai-ui')] : []),
       devLinkedDepSourcemapPlugin(),
       umdWithoutAmd(),
       projectRootStaticPlugin(devCspHeaders),

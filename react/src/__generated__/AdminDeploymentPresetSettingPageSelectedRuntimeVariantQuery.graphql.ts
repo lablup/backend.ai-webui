@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<61f969690b217942ef7b4885a8a2f82d>>
+ * @generated SignedSource<<70718d904eedc760b6d2ec361c2cfb7b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -135,16 +135,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fefd4dd17283aa04d452bd8f07bd1ed3",
+    "cacheID": "0bc8fff557251da5109b9ac3bb625ddb",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    entityId\n    name\n    readsVfolderConfigFiles @since(version: \"26.8.0\")\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  runtimeVariant(id: $id) @skip(if: $skip) {\n    entityId\n    name\n    readsVfolderConfigFiles\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cbae4b2efbd76213d92f67dd4edbb09a";
+(node as any).hash = "430f36a20342c57f82b94ec4c7b12f74";
 
 export default node;

@@ -120,7 +120,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         host
         status
         unmanagedPath
-        permissions @since(version: "26.9.0rc1")
+        permissions
         entityLabels(limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
@@ -138,7 +138,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         quota {
           maxFiles
           maxSize {
-            expr @since(version: "26.8.0")
+            expr
           }
         }
         ownership {
