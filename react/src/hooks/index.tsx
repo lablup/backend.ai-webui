@@ -5,7 +5,7 @@
 import { getOS, preserveDotStartCase } from '../helper';
 import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import { useEventListener } from 'backend.ai-ui';
+import { useEventListener, useEventNotStable } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { SingleParserBuilder } from 'nuqs';
 import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
@@ -167,6 +167,22 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
     },
     [nuqsSearchParams],
   );
+};
+
+export const useEventWhileMounted = <Args extends unknown[]>(
+  handler: (...args: Args) => void,
+) => {
+  'use memo';
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  return useEventNotStable((...args: Args) => {
+    if (isMountedRef.current) handler(...args);
+  });
 };
 
 export const useLoadOnNavigation = (load: (search: string) => void) => {

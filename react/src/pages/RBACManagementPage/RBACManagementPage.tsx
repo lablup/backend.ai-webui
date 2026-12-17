@@ -19,7 +19,7 @@ import {
 import { App } from '../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
-import { useLoadOnNavigation } from '../../hooks';
+import { useEventWhileMounted, useLoadOnNavigation } from '../../hooks';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
 import RoleFormModal from './components/RoleFormModal';
 import RoleNodes, {
@@ -49,7 +49,6 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useBAILogger,
-  useEventNotStable,
   useMutationWithPromise,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -172,7 +171,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
-  const refreshList = useEventNotStable(() =>
+  const refreshList = useEventWhileMounted(() =>
     onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
 

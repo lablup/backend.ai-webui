@@ -9,6 +9,7 @@ import {
   convertUnitValue,
   toFixedFloorWithoutTrailingZeros,
 } from '../../../helper';
+import { useEventWhileMounted } from '../../../hooks';
 import StorageHostDetailDrawer from './StorageHostDetailDrawer';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
@@ -95,6 +96,9 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
   const variables = queryRef.variables;
   const deferredQueryRef = useDeferredValue(queryRef);
   const isPending = deferredQueryRef !== queryRef;
+  const refreshList = useEventWhileMounted(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
+  );
   const { storage_volume_list } = usePreloadedQuery<StorageProxyListQueryType>(
     StorageProxyListQuery,
     deferredQueryRef,
@@ -266,7 +270,7 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
             )?.storageVolumeFrgmt ?? null
           }
           onRefetchParentList={() => {
-            onReload(variables, { fetchPolicy: 'network-only' });
+            refreshList();
           }}
           onRequestClose={() => setDrawerStorageHostId(null)}
         />

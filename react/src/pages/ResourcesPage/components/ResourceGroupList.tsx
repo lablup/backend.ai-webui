@@ -12,7 +12,10 @@ import {
 import { ResourceGroupListUpdateMutation } from '../../../__generated__/ResourceGroupListUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
-import { useSuspendedBackendaiClient } from '../../../hooks';
+import {
+  useEventWhileMounted,
+  useSuspendedBackendaiClient,
+} from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useSFTPProxyResourceGroupsQuery } from '../../../hooks/useSFTPResourceGroups';
 import ResourceGroupDetailDrawer from './ResourceGroupDetailDrawer';
@@ -38,7 +41,6 @@ import {
   filterOutEmpty,
   filterOutNullAndUndefined,
   useToggle,
-  useEventNotStable,
   BAIEntityLabelBulkEditButton,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
@@ -178,7 +180,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   const sftpProxyMap = useSFTPProxyResourceGroupsQuery({
     enabled: baiClient.is_superadmin,
   });
-  const refetchList = useEventNotStable(() =>
+  const refetchList = useEventWhileMounted(() =>
     onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
   const refreshList = () => {
