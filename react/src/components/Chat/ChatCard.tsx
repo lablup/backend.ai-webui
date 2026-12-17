@@ -4,7 +4,6 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
-import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import type { ProjectContextOrNull } from '../../types/projectContext';
@@ -22,7 +21,7 @@ import {
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
-import type { DeploymentSearchScope } from './ScopedDeploymentSelect';
+import type { DeploymentScope } from './ScopedDeploymentSelect';
 import {
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
@@ -43,13 +42,10 @@ import {
 import {
   BAIFlex,
   BAILogger,
-  filterOutNullAndUndefined,
-  toGlobalId,
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
-import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -59,7 +55,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 // is hand-composed; callers pass only `style`.
 interface ChatCardProps {
   project: ProjectContextOrNull;
-  deploymentScope?: DeploymentSearchScope | null;
+  deploymentScope?: DeploymentScope | null;
   style?: React.CSSProperties;
   chat: ChatData;
   onUpdateChat?: (partialChat: DeepPartial<ChatData>) => void;
@@ -213,42 +209,20 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { message: appMessage } = App.useApp();
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
     graphql`
-      query ChatCardQuery($deploymentId: ID!, $tokenLimit: Int!) {
+      query ChatCardQuery($deploymentId: UUID!) {
         deployment(id: $deploymentId) @catch {
           id
           entityId
-          networkAccess {
-            endpointUrl
-          }
-          replicaState {
-            desiredReplicaCount
-          }
-          # Same list DeploymentTokenSelect offers; expiry is filtered client-side.
-          accessTokens(
-            orderBy: [{ field: CREATED_AT, direction: DESC }]
-            limit: $tokenLimit
-          ) @catch(to: NULL) {
-            edges {
-              node {
-                token
-                createdAt
-                expiresAt
-              }
-            }
-          }
+          url
+          desiredReplicaCount
           ...ChatHeader_Deployment
         }
       }
     `,
     {
-      // `chat.provider.deploymentId` holds the deployment's local UUID (it also
-      // travels through the `deploymentId` URL param), while the Strawberry
-      // `deployment(id:)` field takes the global Relay ID. The empty string
-      // keeps the store-only branch below from issuing a network request.
-      deploymentId: chat.provider.deploymentId
-        ? toGlobalId('ModelDeployment', chat.provider.deploymentId)
-        : '',
-      tokenLimit: CATALOG_FETCH_LIMIT,
+      // The empty string keeps the store-only branch below from issuing a
+      // network request.
+      deploymentId: chat.provider.deploymentId ?? '',
     },
     {
       fetchPolicy: chat.provider.deploymentId
@@ -259,8 +233,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const deployment = deploymentResult.deployment.ok
     ? deploymentResult.deployment.value
     : null;
-  const hasNoDesiredReplicas =
-    deployment?.replicaState.desiredReplicaCount === 0;
+  const hasNoDesiredReplicas = deployment?.desiredReplicaCount === 0;
   // Consumers below address the deployment by its local UUID, as the chat
   // provider and the `deploymentId` URL param do.
   const deploymentId = deployment?.entityId;
@@ -279,41 +252,26 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const agentEndpoint = agent ? getEndpointBinding(agent.id) : undefined;
   const agentEndpointUrl = agentEndpoint?.endpoint_url;
 
-  // A custom endpoint's key is per chat panel and memory-only; the persisted
-  // provider record carries the URL alone.
+  // The key of a custom endpoint or a deployment is per chat panel and
+  // memory-only; the persisted provider record carries the URL alone.
   const isCustomEndpoint =
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  // A stored key that is not one of the deployment's valid tokens (none,
-  // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
-  // refetches the same field, so a token created later joins this list.
-  const now = dayjs();
-  const validDeploymentTokens = deployment?.accessTokens
-    ? filterOutNullAndUndefined(
-        deployment.accessTokens.edges?.map((edge) => edge?.node),
-      ).filter(
-        (node) =>
-          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
-      )
-    : undefined;
-  const deploymentApiKey =
-    validDeploymentTokens &&
-    !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
-      ? // '' (not undefined) when none is valid: useModels falls back on
-        // `?? provider.apiKey` and would send the stale key.
-        (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
-      : chat.provider.apiKey;
+  // The token text of a deployment is shown once, when it is created, so the
+  // user pastes or creates it (CustomModelForm). '' (not undefined) when there
+  // is none: useModels falls back on `?? provider.apiKey` and would send a
+  // stale key.
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint ? customApiKey : deploymentApiKey);
+    (isCustomEndpoint ? customApiKey : (customApiKey ?? ''));
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
     : createBaseURL(
         logger,
         chat.provider.basePath,
-        agentEndpointUrl || deployment?.networkAccess.endpointUrl,
+        agentEndpointUrl || deployment?.url,
       );
   const { models, modelId, modelsError, modelsErrorStatus, isLoadingModels } =
     useModels(chat.provider, fetchKey, baseURL, effectiveApiKey);
@@ -685,24 +643,24 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         )}
         {showModelForm && (
           <CustomModelForm
-            deploymentUrl={
-              agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
-            }
+            deploymentUrl={agentEndpointUrl || deployment?.url || ''}
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
             deploymentId={deploymentId}
-            currentProjectId={project?.id}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
             onSubmit={(data) => {
               startUpdateTransition(() => {
+                setCustomEndpointApiKey(
+                  chat.id,
+                  data.token?.trim() || undefined,
+                );
                 updateFetchKey();
                 onUpdateChat?.({
                   ...chat,
                   provider: {
                     ...chat.provider,
                     basePath: data.basePath,
-                    apiKey: data.token,
                   },
                 });
               });

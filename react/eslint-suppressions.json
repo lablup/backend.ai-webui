@@ -4,21 +4,6 @@
       "count": 1
     }
   },
-  "src/components/Chat/ChatCard.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/Chat/DeploymentSelect.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/Chat/DeploymentTokenSelect.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/components/DashboardPanels/memberCards/DeploymentHealthTable.tsx": {
     "id-denylist": {
       "count": 1
@@ -50,16 +35,6 @@
     }
   },
   "src/components/SessionMonitor/SessionMonitorWatcher.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/WebUIAssistant/WebUIAssistantConnectModal.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/components/WebUIAssistant/WebUIAssistantKeyRestorer.tsx": {
     "id-denylist": {
       "count": 1
     }

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1618f379bde221ec4505b997572a3176>>
+ * @generated SignedSource<<6aa0b0e9ea998899096d6f54f090a613>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,9 @@ export type DeploymentAccessTokensCardDeleteMutation$variables = {
   id: string;
 };
 export type DeploymentAccessTokensCardDeleteMutation$data = {
-  readonly purgeAccessToken: {
+  readonly purgeDeploymentAccessToken: {
     readonly fieldId: string;
-    readonly purgedId: string;
+    readonly id: string;
   };
 };
 export type DeploymentAccessTokensCardDeleteMutation = {
@@ -41,16 +41,16 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "PurgeAccessTokenPayload",
+    "concreteType": "DeploymentAccessToken",
     "kind": "LinkedField",
-    "name": "purgeAccessToken",
+    "name": "purgeDeploymentAccessToken",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "purgedId",
+        "name": "id",
         "storageKey": null
       },
       {
@@ -82,16 +82,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "aa8098e331a7a0e5febc933a5456c0b8",
+    "cacheID": "d2c6290485da0fbbc5c3b3308882a903",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentAccessTokensCardDeleteMutation(\n  $id: UUID!\n) {\n  purgeAccessToken(id: $id) {\n    purgedId\n    fieldId\n  }\n}\n"
+    "text": "mutation DeploymentAccessTokensCardDeleteMutation(\n  $id: UUID!\n) {\n  purgeDeploymentAccessToken(id: $id) {\n    id\n    fieldId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4969e332ba8b941d77cd927bb8e7b9b4";
+(node as any).hash = "5c99fef154de95b647af74550fa72ad9";
 
 export default node;

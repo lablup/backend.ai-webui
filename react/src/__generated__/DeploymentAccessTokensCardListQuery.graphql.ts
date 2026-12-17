@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<08f0f19682a4e75dbbe2eeb1aff2fd70>>
+ * @generated SignedSource<<7f6bc8ba7477875a6ec409ccb65bcbdd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,32 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AccessTokenOrderField = "CREATED_AT" | "EXPIRES_AT" | "FIELD_ID" | "%future added value";
-export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type AccessTokenOrderBy = {
-  direction?: OrderDirection;
-  field: AccessTokenOrderField;
-};
 export type DeploymentAccessTokensCardListQuery$variables = {
   deploymentId: string;
   limit: number;
   offset: number;
-  orderBy?: ReadonlyArray<AccessTokenOrderBy> | null | undefined;
 };
 export type DeploymentAccessTokensCardListQuery$data = {
   readonly deployment: {
     readonly accessTokens: {
-      readonly count: number;
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly createdAt: string;
-          readonly expiresAt: string | null | undefined;
-          readonly fieldId: string;
-          readonly id: string;
-          readonly token: string;
-        };
+      readonly items: ReadonlyArray<{
+        readonly createdAt: string;
+        readonly expiresAt: string | null | undefined;
+        readonly fieldId: string;
+        readonly id: string;
       }>;
-    } | null | undefined;
+      readonly totalCount: number;
+    };
   } | null | undefined;
 };
 export type DeploymentAccessTokensCardListQuery = {
@@ -58,11 +48,6 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "offset"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "orderBy"
   }
 ],
 v1 = [
@@ -91,14 +76,9 @@ v3 = {
       "kind": "Variable",
       "name": "offset",
       "variableName": "offset"
-    },
-    {
-      "kind": "Variable",
-      "name": "orderBy",
-      "variableName": "orderBy"
     }
   ],
-  "concreteType": "AccessTokenConnection",
+  "concreteType": "DeploymentAccessTokenPage",
   "kind": "LinkedField",
   "name": "accessTokens",
   "plural": false,
@@ -107,55 +87,37 @@ v3 = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "count",
+      "name": "totalCount",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "AccessTokenEdge",
+      "concreteType": "DeploymentAccessToken",
       "kind": "LinkedField",
-      "name": "edges",
+      "name": "items",
       "plural": true,
       "selections": [
+        (v2/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "AccessToken",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v2/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "fieldId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "token",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "createdAt",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "expiresAt",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "fieldId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "createdAt",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "expiresAt",
           "storageKey": null
         }
       ],
@@ -174,7 +136,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -196,7 +158,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -209,16 +171,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8723756e1b855c36c96dc66cc1aeb61d",
+    "cacheID": "f6d992ca240e42a455dc2b62b5f1eef9",
     "id": null,
     "metadata": {},
     "name": "DeploymentAccessTokensCardListQuery",
     "operationKind": "query",
-    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [AccessTokenOrderBy!]\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(orderBy: $orderBy, limit: $limit, offset: $offset) {\n      count\n      edges {\n        node {\n          id\n          fieldId\n          token\n          createdAt\n          expiresAt\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAccessTokensCardListQuery(\n  $deploymentId: UUID!\n  $limit: Int!\n  $offset: Int!\n) {\n  deployment(id: $deploymentId) {\n    accessTokens(limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        fieldId\n        createdAt\n        expiresAt\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e5b02d62e34cea1e103a1dead799f1b8";
+(node as any).hash = "548d93b3f538acc9da0997c2d2f310e3";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7415265e63ed0f4b428efc598158ffda>>
+ * @generated SignedSource<<bbcf6b251c4b00255a356c773e254a91>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,10 +15,8 @@ export type DeploymentSelectValueQuery$variables = {
 export type DeploymentSelectValueQuery$data = {
   readonly deployment: {
     readonly id: string;
-    readonly metadata: {
-      readonly name: string;
-      readonly projectId: string;
-    };
+    readonly name: string;
+    readonly projectId: string;
   } | null | undefined;
 };
 export type DeploymentSelectValueQuery = {
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "deploymentId"
       }
     ],
-    "concreteType": "ModelDeployment",
+    "concreteType": "Deployment",
     "kind": "LinkedField",
     "name": "deployment",
     "plural": false,
@@ -59,26 +57,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelDeploymentMetadata",
-        "kind": "LinkedField",
-        "name": "metadata",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "projectId",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "projectId",
         "storageKey": null
       }
     ],
@@ -103,16 +90,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f415182fb24c31609541f930ddd52469",
+    "cacheID": "aec906ed6ce4de9610d867c38c8db6de",
     "id": null,
     "metadata": {},
     "name": "DeploymentSelectValueQuery",
     "operationKind": "query",
-    "text": "query DeploymentSelectValueQuery(\n  $deploymentId: ID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    metadata {\n      name\n      projectId\n    }\n  }\n}\n"
+    "text": "query DeploymentSelectValueQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    name\n    projectId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4d13a2a6ff2c883c23c460e502c53937";
+(node as any).hash = "4307cb6593a96474acc72a8d73af9a78";
 
 export default node;

@@ -35,24 +35,26 @@ vi.mock('react-i18next', async () => {
   };
 });
 
+const DEPLOYMENT_ID = '00000000-0000-4000-8000-000000000000';
+
 const Harness: React.FC<{
   isOwnedByCurrentUser?: boolean;
   isDeploymentDestroying?: boolean;
 }> = (props) => {
   const data = useLazyLoadQuery<any>(
     graphql`
-      query DeploymentAccessTokensCardTestQuery($deploymentId: ID!) {
+      query DeploymentAccessTokensCardTestQuery($deploymentId: UUID!) {
         deployment(id: $deploymentId) {
           ...DeploymentAccessTokensCard_deployment
         }
       }
     `,
-    { deploymentId: 'deployment-0000' },
+    { deploymentId: DEPLOYMENT_ID },
   );
   return (
     <DeploymentAccessTokensCard
       deploymentFrgmt={data.deployment}
-      deploymentId="deployment-0000"
+      deploymentId={DEPLOYMENT_ID}
       {...props}
     />
   );
@@ -69,11 +71,8 @@ beforeAll(() => {
 });
 
 const TOKEN_ROW = {
-  node: {
-    id: btoa('AccessToken:token-0000'),
-    fieldId: 'token-0000',
-    token: 'bai-token-0000',
-  },
+  id: btoa('DeploymentAccessToken:token-0000'),
+  fieldId: 'token-0000',
 };
 
 let lastEnvironment: RelayMockEnvironment;
@@ -83,21 +82,22 @@ let resolvePayload: (
 
 const renderCard = ({
   endpointUrl = 'https://endpoint.example',
-  tokenEdges = [] as Array<typeof TOKEN_ROW>,
+  tokenRows = [] as Array<typeof TOKEN_ROW>,
   ...props
 }: {
   endpointUrl?: string | null;
-  tokenEdges?: Array<typeof TOKEN_ROW>;
+  tokenRows?: Array<typeof TOKEN_ROW>;
   isOwnedByCurrentUser?: boolean;
   isDeploymentDestroying?: boolean;
 } = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolve = (operation: any) =>
     MockPayloadGenerator.generate(operation, {
-      ModelDeployment: () => ({
-        id: btoa('ModelDeployment:deployment-0000'),
-        networkAccess: { endpointUrl },
-        accessTokens: { count: tokenEdges.length, edges: tokenEdges },
+      Deployment: () => ({
+        id: btoa(`Deployment:${DEPLOYMENT_ID}`),
+        entityId: DEPLOYMENT_ID,
+        url: endpointUrl,
+        accessTokens: { totalCount: tokenRows.length, items: tokenRows },
       }),
     });
   environment.mock.queueOperationResolver(resolve);
@@ -190,7 +190,7 @@ describe('DeploymentAccessTokensCard — the row Delete action carries the same 
     screen.getByRole('button', { name: /deployment\.accessToken\.Delete/ });
 
   it('names the ownership reason on the row action and stays inert', async () => {
-    renderCard({ tokenEdges: [TOKEN_ROW], isOwnedByCurrentUser: false });
+    renderCard({ tokenRows: [TOKEN_ROW], isOwnedByCurrentUser: false });
 
     await flushPendingOperations();
     const button = await waitFor(deleteButton);
@@ -204,10 +204,24 @@ describe('DeploymentAccessTokensCard — the row Delete action carries the same 
   });
 
   it('leaves the row action enabled when the deployment is owned and live', async () => {
-    renderCard({ tokenEdges: [TOKEN_ROW] });
+    renderCard({ tokenRows: [TOKEN_ROW] });
     await flushPendingOperations();
 
     const button = await waitFor(deleteButton);
     expect(button).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('DeploymentAccessTokensCard — the list carries no token text', () => {
+  it('shows the token id and no token column', async () => {
+    renderCard({ tokenRows: [TOKEN_ROW] });
+    await flushPendingOperations();
+
+    expect(await screen.findByText('token-0000')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', {
+        name: 'deployment.accessToken.Token',
+      }),
+    ).not.toBeInTheDocument();
   });
 });

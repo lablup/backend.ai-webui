@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bc0ec230c23a2ff0a97c1b0c881b573c>>
+ * @generated SignedSource<<ebcd647e426afb3a995ae009aab7e02d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,27 +12,13 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs, Result } from "relay-runtime";
 export type ChatCardQuery$variables = {
   deploymentId: string;
-  tokenLimit: number;
 };
 export type ChatCardQuery$data = {
   readonly deployment: Result<{
-    readonly accessTokens: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly createdAt: string;
-          readonly expiresAt: string | null | undefined;
-          readonly token: string;
-        };
-      }>;
-    } | null | undefined;
+    readonly desiredReplicaCount: number | null | undefined;
     readonly entityId: string;
     readonly id: string;
-    readonly networkAccess: {
-      readonly endpointUrl: string | null | undefined;
-    };
-    readonly replicaState: {
-      readonly desiredReplicaCount: number;
-    };
+    readonly url: string | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"ChatHeader_Deployment">;
   } | null | undefined, unknown>;
 };
@@ -47,11 +33,6 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "deploymentId"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "tokenLimit"
   }
 ],
 v1 = [
@@ -78,75 +59,15 @@ v3 = {
 v4 = {
   "alias": null,
   "args": null,
-  "concreteType": "ModelDeploymentNetworkAccess",
-  "kind": "LinkedField",
-  "name": "networkAccess",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "endpointUrl",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "url",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
-  "concreteType": "ReplicaState",
-  "kind": "LinkedField",
-  "name": "replicaState",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "desiredReplicaCount",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v6 = [
-  {
-    "kind": "Variable",
-    "name": "limit",
-    "variableName": "tokenLimit"
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "DESC",
-        "field": "CREATED_AT"
-      }
-    ]
-  }
-],
-v7 = {
-  "alias": null,
-  "args": null,
   "kind": "ScalarField",
-  "name": "token",
-  "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "createdAt",
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "expiresAt",
+  "name": "desiredReplicaCount",
   "storageKey": null
 };
 return {
@@ -161,7 +82,7 @@ return {
         "field": {
           "alias": null,
           "args": (v1/*: any*/),
-          "concreteType": "ModelDeployment",
+          "concreteType": "Deployment",
           "kind": "LinkedField",
           "name": "deployment",
           "plural": false,
@@ -170,46 +91,6 @@ return {
             (v3/*: any*/),
             (v4/*: any*/),
             (v5/*: any*/),
-            {
-              "kind": "CatchField",
-              "field": {
-                "alias": null,
-                "args": (v6/*: any*/),
-                "concreteType": "AccessTokenConnection",
-                "kind": "LinkedField",
-                "name": "accessTokens",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "AccessTokenEdge",
-                    "kind": "LinkedField",
-                    "name": "edges",
-                    "plural": true,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "AccessToken",
-                        "kind": "LinkedField",
-                        "name": "node",
-                        "plural": false,
-                        "selections": [
-                          (v7/*: any*/),
-                          (v8/*: any*/),
-                          (v9/*: any*/)
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              "to": "NULL"
-            },
             {
               "args": null,
               "kind": "FragmentSpread",
@@ -233,7 +114,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ModelDeployment",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
         "name": "deployment",
         "plural": false,
@@ -244,57 +125,9 @@ return {
           (v5/*: any*/),
           {
             "alias": null,
-            "args": (v6/*: any*/),
-            "concreteType": "AccessTokenConnection",
-            "kind": "LinkedField",
-            "name": "accessTokens",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "AccessTokenEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "AccessToken",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v7/*: any*/),
-                      (v8/*: any*/),
-                      (v9/*: any*/),
-                      (v2/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
             "args": null,
-            "concreteType": "ModelDeploymentMetadata",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
@@ -303,16 +136,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1380eebb3b89734c551cb4429a11747d",
+    "cacheID": "3ce8d157da394906dc8b88e78f42d031",
     "id": null,
     "metadata": {},
     "name": "ChatCardQuery",
     "operationKind": "query",
-    "text": "query ChatCardQuery(\n  $deploymentId: ID!\n  $tokenLimit: Int!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    networkAccess {\n      endpointUrl\n    }\n    replicaState {\n      desiredReplicaCount\n    }\n    accessTokens(orderBy: [{field: CREATED_AT, direction: DESC}], limit: $tokenLimit) {\n      edges {\n        node {\n          token\n          createdAt\n          expiresAt\n          id\n        }\n      }\n    }\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n  }\n}\n"
+    "text": "query ChatCardQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    url\n    desiredReplicaCount\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on Deployment {\n  id\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fbaff9cabd30b7589ed39a0cb155eb13";
+(node as any).hash = "9b57201cc94451dfd030bba50363ac47";
 
 export default node;
