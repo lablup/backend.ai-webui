@@ -1,104 +1,128 @@
 /**
  * Mock response for ComputeSessionListPageQuery.
  *
- * By default returns a single RUNNING interactive session with all fields that
- * the Relay operation selects (including fragment spreads resolved to their
- * leaf fields); pass `createMockSessionNode(overrides)` nodes to vary it.
+ * By default returns a single RUNNING interactive session with every field the
+ * Relay operation selects (the fragment spreads resolved to their leaf
+ * fields); pass `createMockSessionNode(overrides)` nodes to vary it.
  */
 
-const MOCK_SESSION_UUID = 'mock-session-uuid-001';
-const MOCK_SESSION_GLOBAL_ID = btoa(`ComputeSessionNode:${MOCK_SESSION_UUID}`);
-const MOCK_KERNEL_UUID = 'mock-kernel-uuid-001';
-const MOCK_KERNEL_GLOBAL_ID = btoa(`KernelNode:${MOCK_KERNEL_UUID}`);
-const MOCK_IMAGE_GLOBAL_ID = btoa('ImageNode:mock-image-001');
-const MOCK_USER_GLOBAL_ID = btoa('UserNode:mock-user-001');
+const MOCK_SESSION_UUID = '11111111-1111-4111-8111-000000000001';
+const MOCK_KERNEL_UUID = '22222222-2222-4222-8222-000000000001';
+const MOCK_AGENT_UUID = '33333333-3333-4333-8333-000000000001';
+const MOCK_PROJECT_UUID = '44444444-4444-4444-8444-000000000001';
+const MOCK_USER_UUID = '55555555-5555-4555-8555-000000000001';
+const MOCK_IMAGE_UUID = '66666666-6666-4666-8666-000000000001';
+
+export const globalIdOf = (type: string, uuid: string) =>
+  btoa(`${type}:${uuid}`);
+
+export function createMockKernel(
+  overrides: Record<string, unknown> = {},
+  index = 0,
+) {
+  const uuid = `${MOCK_KERNEL_UUID.slice(0, -2)}${String(index + 1).padStart(2, '0')}`;
+  return {
+    __typename: 'Kernel',
+    id: globalIdOf('Kernel', uuid),
+    fieldId: uuid,
+    clusterHostname: index === 0 ? 'main' : `sub${index}`,
+    clusterIdx: index,
+    clusterRole: index === 0 ? 'main' : 'sub',
+    state: 'RUNNING',
+    containerId: 'mock-container-001',
+    agent: {
+      __typename: 'Agent',
+      id: globalIdOf('Agent', MOCK_AGENT_UUID),
+      entityId: MOCK_AGENT_UUID,
+      name: 'mock-agent-001',
+    },
+    ...overrides,
+  };
+}
 
 export function createMockSessionNode(overrides: Record<string, unknown> = {}) {
   return {
-    __typename: 'ComputeSessionNode',
-    id: MOCK_SESSION_GLOBAL_ID,
-    row_id: MOCK_SESSION_UUID,
+    __typename: 'Session',
+    id: globalIdOf('Session', MOCK_SESSION_UUID),
+    entityId: MOCK_SESSION_UUID,
     name: 'mock-session-for-scheduling-history',
-    status: 'RUNNING',
-    type: 'interactive',
-    agent_ids: ['mock-agent-001'],
-    status_info: null,
-    status_data: '{}',
-    queue_position: null,
-    created_at: '2025-06-01T10:00:00+00:00',
-    starts_at: null,
-    terminated_at: null,
-    occupied_slots: '{"cpu": 1, "mem": 1073741824}',
-    requested_slots: '{"cpu": 1, "mem": 1073741824}',
-    project_id: 'mock-project-id-001',
-    user_id: 'mock-user-id-001',
-    owner: {
-      __typename: 'UserNode',
-      email: 'admin@lablup.com',
-      id: MOCK_USER_GLOBAL_ID,
-    },
-    resource_opts: '{}',
-    vfolder_mounts: '[]',
-    vfolder_nodes: {
-      __typename: 'VirtualFolderConnection',
-      edges: [],
-      count: 0,
-    },
-    scaling_group: 'default',
-    idle_checks: null,
-    startup_command: null,
-    access_key: 'MOCK_ACCESS_KEY',
-    service_ports: '[]',
-    commit_status: null,
+    state: 'RUNNING',
+    desiredState: 'RUNNING',
+    result: 'UNDEFINED',
+    sessionType: 'INTERACTIVE',
+    tag: null,
+    tier: 0,
     priority: 0,
-    cluster_mode: 'SINGLE_NODE',
-    cluster_size: 1,
-    kernel_nodes: {
-      __typename: 'KernelConnection',
-      edges: [
+    clusterMode: 'SINGLE_NODE',
+    clusterSize: 1,
+    createdAt: '2025-06-01T10:00:00+00:00',
+    startedAt: '2025-06-01T10:00:30+00:00',
+    terminatedAt: null,
+    resourceAllocation: {
+      __typename: 'ResourceAllocation',
+      requested: [
+        { __typename: 'ResourceSlotQuantity', slotName: 'cpu', quantity: '1' },
         {
-          __typename: 'KernelEdge',
-          node: {
-            __typename: 'KernelNode',
-            id: MOCK_KERNEL_GLOBAL_ID,
-            row_id: MOCK_KERNEL_UUID,
-            live_stat: null,
-            cluster_role: 'main',
-            cluster_hostname: 'main',
-            cluster_idx: 0,
-            status: 'RUNNING',
-            status_info: null,
-            agent_id: 'mock-agent-001',
-            container_id: 'mock-container-001',
-            image: {
-              __typename: 'ImageNode',
-              id: MOCK_IMAGE_GLOBAL_ID,
-              base_image_name: 'python',
-              version: '3.11',
-              architecture: 'x86_64',
-              name: 'cr.backend.ai/stable/python',
-              tags: [
-                {
-                  __typename: 'KVPair',
-                  key: 'runtime',
-                  value: 'python',
-                },
-              ],
-              labels: [
-                {
-                  __typename: 'KVPair',
-                  key: 'ai.backend.runtime-type',
-                  value: 'python',
-                },
-              ],
-              registry: 'cr.backend.ai',
-              namespace: 'stable',
-              tag: '3.11-ubuntu22.04',
-            },
-          },
+          __typename: 'ResourceSlotQuantity',
+          slotName: 'mem',
+          quantity: '1073741824',
+        },
+      ],
+      used: [
+        { __typename: 'ResourceSlotQuantity', slotName: 'cpu', quantity: '1' },
+        {
+          __typename: 'ResourceSlotQuantity',
+          slotName: 'mem',
+          quantity: '1073741824',
         },
       ],
     },
+    mainKernelGroup: {
+      __typename: 'KernelGroup',
+      id: globalIdOf('KernelGroup', MOCK_KERNEL_UUID),
+      imageName: 'cr.backend.ai/stable/python:3.11-ubuntu22.04',
+      startupCommand: null,
+      image: {
+        __typename: 'Image',
+        id: globalIdOf('Image', MOCK_IMAGE_UUID),
+        name: 'cr.backend.ai/stable/python:3.11-ubuntu22.04',
+        tag: '3.11-ubuntu22.04',
+        architecture: 'x86_64',
+        labels: [
+          {
+            __typename: 'ImageLabel',
+            key: 'ai.backend.runtime-type',
+            value: 'python',
+          },
+        ],
+      },
+      vfolderMounts: { __typename: 'VFolderMountPage', items: [] },
+    },
+    domain: {
+      __typename: 'Domain',
+      id: globalIdOf('Domain', MOCK_PROJECT_UUID),
+      name: 'default',
+    },
+    project: {
+      __typename: 'Project',
+      id: globalIdOf('Project', MOCK_PROJECT_UUID),
+      entityId: MOCK_PROJECT_UUID,
+      name: 'default',
+    },
+    resourceGroup: {
+      __typename: 'ResourceGroup',
+      id: globalIdOf('ResourceGroup', MOCK_PROJECT_UUID),
+      name: 'default',
+    },
+    user: {
+      __typename: 'User',
+      id: globalIdOf('User', MOCK_USER_UUID),
+      entityId: MOCK_USER_UUID,
+      email: 'admin@lablup.com',
+    },
+    dependencies: [],
+    idleChecks: { __typename: 'SessionIdleCheckPage', items: [] },
+    kernels: { __typename: 'KernelPage', items: [createMockKernel()] },
     ...overrides,
   };
 }
@@ -109,21 +133,27 @@ export function sessionListMockResponse(
   ],
 ) {
   return {
-    computeSessionNodeResult: {
-      __typename: 'ComputeSessionConnection',
-      edges: sessionNodes.map((node) => ({
-        __typename: 'ComputeSessionEdge',
-        node,
-      })),
-      count: sessionNodes.length,
+    mySessions: {
+      __typename: 'SessionPage',
+      totalCount: sessionNodes.length,
+      items: sessionNodes,
     },
-    all: { __typename: 'ComputeSessionConnection', count: sessionNodes.length },
-    interactive: {
-      __typename: 'ComputeSessionConnection',
-      count: sessionNodes.length,
+    counts: {
+      __typename: 'SessionAggregate',
+      total: {
+        __typename: 'SessionAggregateValues',
+        count: sessionNodes.length,
+      },
+      groups: [
+        {
+          __typename: 'SessionAggregateGroup',
+          key: {
+            __typename: 'SessionAggregateKey',
+            sessionType: 'INTERACTIVE',
+          },
+          count: sessionNodes.length,
+        },
+      ],
     },
-    inference: { __typename: 'ComputeSessionConnection', count: 0 },
-    batch: { __typename: 'ComputeSessionConnection', count: 0 },
-    system: { __typename: 'ComputeSessionConnection', count: 0 },
   };
 }

@@ -33,7 +33,7 @@ const SessionLauncherStorageStep: React.FC<{
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
   const { personalProject } = useAccessibleProjects();
   const scope = mountableVFolderScope(baiClient.user_uuid, project.id);
-  const mountableHosts = useMountableStorageHosts(project.id);
+  const mountableHosts = useMountableStorageHosts();
   // Shares the query the input reads, so the input's refetch reaches this rule.
   const { autoMountedFolders } = useSuspendedAutoMountedVFolders({
     scope,

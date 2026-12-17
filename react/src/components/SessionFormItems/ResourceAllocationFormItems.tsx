@@ -47,6 +47,7 @@ import {
   RuleContext,
   RuleEvent,
 } from './resourceAllocationRules';
+import { Banner } from '@lablup/ui-common/Banner';
 // FRONTIER (ticket 17): the launcher's form-visual core. The Form ENGINE and
 // `Form.Item` are self-hosted since ticket 34 (live again since ticket 35),
 // and every control and every piece of chrome below is Astryx now.
@@ -512,6 +513,19 @@ const ResourceAllocationFormItems: React.FC<
       {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
           call site passes no `title`/`extra`/`tabList`, so nothing needs
           composing around it — only the bottom margin, which stays. */}
+      {resourceSlotsInRG && _.isEmpty(resourceSlotsInRG) && (
+        <BAIFlex
+          direction="column"
+          align="stretch"
+          style={{ marginBottom: token('--spacing-4') }}
+        >
+          <Banner
+            role="alert"
+            status="warning"
+            title={t('resourcePreset.NoResourceSlotsAvailable')}
+          />
+        </BAIFlex>
+      )}
       <Card style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>

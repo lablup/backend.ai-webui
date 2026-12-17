@@ -10,14 +10,6 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 
 const PRESETS_URL = `${webuiEndpoint}/admin/deployments?tab=deployment-presets`;
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function toRawUUID(id: string): string {
-  if (UUID_RE.test(id)) return id;
-  return Buffer.from(id, 'base64').toString('utf-8').split(':').pop() ?? '';
-}
-
 // Created in this order, so neither the default newest-first order nor name
 // order matches rank order.
 const PRESET_RANKS: Array<{ suffix: string; rank: number }> = [
@@ -35,18 +27,20 @@ async function createRankedPresets(
 ): Promise<void> {
   const rv = await gqlAdmin(
     api,
-    `query { runtimeVariants(limit: 100) { edges { node { id name } } } }`,
+    `query { adminRuntimeVariants(limit: 100) { items { entityId name } } }`,
   );
-  const variant = (rv.runtimeVariants?.edges ?? [])
-    .map((e: any) => e.node)
-    .find((n: any) => n.name === 'custom');
+  const variant = (rv.adminRuntimeVariants?.items ?? []).find(
+    (n: any) => n.name === 'custom',
+  );
   const img = await gqlAdmin(
     api,
-    `query { images(is_operation: false) { id name } }`,
+    `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) { items { entityId image } } }`,
   );
+  const images: Array<{ entityId: string; image: string }> =
+    img.adminImages?.items ?? [];
   const image =
-    (img.images ?? []).find((i: any) => i.name === 'bai/ngc-pytorch') ??
-    (img.images ?? []).find((i: any) => /python/i.test(i.name));
+    images.find((i) => i.image === 'bai/ngc-pytorch') ??
+    images.find((i) => /python/i.test(i.image));
   if (!variant || !image) {
     throw new Error(
       'The cluster has no "custom" runtime variant or python image to build presets from',
@@ -57,32 +51,31 @@ async function createRankedPresets(
     const created = await gqlAdmin(
       api,
       `mutation($input: CreateDeploymentRevisionPresetInput!) {
-        adminCreateDeploymentRevisionPreset(input: $input) { preset { id } }
+        adminCreateDeploymentRevisionPreset(input: $input) { entityId }
       }`,
       {
         input: {
           name: `${prefix}${suffix}`,
-          runtimeVariantId: toRawUUID(variant.id),
-          imageId: toRawUUID(image.id),
-          replicaCount: 1,
-          deploymentStrategy: { type: 'ROLLING' },
+          runtimeVariantId: variant.entityId,
+          imageId: image.entityId,
+          deploymentDefaults: { replicaCount: 1, strategy: 'ROLLING' },
           clusterMode: 'SINGLE_NODE',
           clusterSize: 1,
           resourceSlots: [
-            { resourceType: 'cpu', quantity: '1' },
-            { resourceType: 'mem', quantity: '1073741824' },
+            { slotName: 'cpu', quantity: '1' },
+            { slotName: 'mem', quantity: '1073741824' },
           ],
         },
       },
     );
-    const id = toRawUUID(created.adminCreateDeploymentRevisionPreset.preset.id);
+    const id = created.adminCreateDeploymentRevisionPreset.entityId;
     ids.push(id);
     await gqlAdmin(
       api,
-      `mutation($input: UpdateDeploymentRevisionPresetInput!) {
-        adminUpdateDeploymentRevisionPreset(input: $input) { preset { id rank } }
+      `mutation($id: UUID!, $input: UpdateDeploymentRevisionPresetInput!) {
+        updateDeploymentRevisionPreset(id: $id, input: $input) { entityId rank }
       }`,
-      { input: { id, rank } },
+      { id, input: { rank } },
     );
   }
 }
@@ -108,7 +101,7 @@ test.describe(
       for (const id of presetIds) {
         await gqlAdmin(
           api,
-          `mutation($id: UUID!) { adminDeleteDeploymentRevisionPreset(id: $id) { id } }`,
+          `mutation($id: UUID!) { purgeDeploymentRevisionPreset(id: $id) { entityId } }`,
           { id },
         ).catch((error) =>
           console.warn(`[rank-sort] could not delete preset ${id}:`, error),

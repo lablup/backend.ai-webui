@@ -55,7 +55,7 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
             registryName
             url
             type
-            namespaces(limit: $namespaceLimit) {
+            namespaces(orderBy: [{ namespace: ASC }], limit: $namespaceLimit) {
               totalCount
               items {
                 entityId

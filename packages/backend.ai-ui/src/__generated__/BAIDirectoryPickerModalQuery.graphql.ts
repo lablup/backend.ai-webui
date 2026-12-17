@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<21370f21b7c6a0ba6e7ad1b9440fc66e>>
+ * @generated SignedSource<<fd938afe6ff2f39432ee699ad454fb91>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,24 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type VFolderHostPermissionV2 = "CREATE_VFOLDER" | "DELETE_VFOLDER" | "DOWNLOAD_FILE" | "INVITE_OTHERS" | "MODIFY_VFOLDER" | "MOUNT_IN_SESSION" | "SET_USER_PERM" | "UPLOAD_FILE" | "%future added value";
+export type StorageVolumePermission = "CREATE" | "DELETE" | "DOWNLOAD_FILE" | "INVITE_OTHERS" | "MODIFY" | "MOUNT_IN_SESSION" | "SET_USER_PERM" | "UPLOAD_FILE" | "%future added value";
 export type BAIDirectoryPickerModalQuery$variables = {
   vfolderId: string;
 };
 export type BAIDirectoryPickerModalQuery$data = {
-  readonly myStorageHostPermissions: {
-    readonly items: ReadonlyArray<{
-      readonly host: string;
-      readonly permissions: ReadonlyArray<VFolderHostPermissionV2>;
-    }>;
-  } | null | undefined;
-  readonly vfolderV2: {
-    readonly host: string;
+  readonly myStorageVolumePermissions: ReadonlyArray<{
+    readonly permissions: ReadonlyArray<StorageVolumePermission>;
+    readonly storageVolumeId: string;
+  }>;
+  readonly vfolder: {
     readonly id: string;
-    readonly metadata: {
-      readonly name: string;
-    };
+    readonly name: string;
     readonly permissions: ReadonlyArray<PermissionBit>;
+    readonly storageVolumeId: string | null | undefined;
   } | null | undefined;
 };
 export type BAIDirectoryPickerModalQuery = {
@@ -47,7 +43,7 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "host",
+  "name": "storageVolumeId",
   "storageKey": null
 },
 v2 = {
@@ -63,13 +59,13 @@ v3 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "vfolderId",
+        "name": "id",
         "variableName": "vfolderId"
       }
     ],
     "concreteType": "VFolder",
     "kind": "LinkedField",
-    "name": "vfolderV2",
+    "name": "vfolder",
     "plural": false,
     "selections": [
       {
@@ -79,25 +75,14 @@ v3 = [
         "name": "id",
         "storageKey": null
       },
-      (v1/*: any*/),
       {
         "alias": null,
         "args": null,
-        "concreteType": "VFolderMetadataInfo",
-        "kind": "LinkedField",
-        "name": "metadata",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "name",
         "storageKey": null
       },
+      (v1/*: any*/),
       (v2/*: any*/)
     ],
     "storageKey": null
@@ -105,24 +90,13 @@ v3 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "MyStorageHostPermissionsPayload",
+    "concreteType": "MyStorageVolumePermission",
     "kind": "LinkedField",
-    "name": "myStorageHostPermissions",
-    "plural": false,
+    "name": "myStorageVolumePermissions",
+    "plural": true,
     "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "StorageHostPermission",
-        "kind": "LinkedField",
-        "name": "items",
-        "plural": true,
-        "selections": [
-          (v1/*: any*/),
-          (v2/*: any*/)
-        ],
-        "storageKey": null
-      }
+      (v1/*: any*/),
+      (v2/*: any*/)
     ],
     "storageKey": null
   }
@@ -145,16 +119,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "a6590ce7d46528dfa96c01fad70666d5",
+    "cacheID": "c9025226323787d44f9365d0e5bf5424",
     "id": null,
     "metadata": {},
     "name": "BAIDirectoryPickerModalQuery",
     "operationKind": "query",
-    "text": "query BAIDirectoryPickerModalQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    id\n    host\n    metadata {\n      name\n    }\n    permissions\n  }\n  myStorageHostPermissions {\n    items {\n      host\n      permissions\n    }\n  }\n}\n"
+    "text": "query BAIDirectoryPickerModalQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    name\n    storageVolumeId\n    permissions\n  }\n  myStorageVolumePermissions {\n    storageVolumeId\n    permissions\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7bcd7cc684ab59ac7235469ddebda379";
+(node as any).hash = "cb216a0c3342f6cac1e70b5abed345cf";
 
 export default node;

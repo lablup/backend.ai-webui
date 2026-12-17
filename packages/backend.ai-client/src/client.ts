@@ -71,6 +71,9 @@ const SENSITIVE_LOG_KEY_STEMS = [
 
 const REDACTED_PLACEHOLDER = '********';
 
+/** The path prefix of the login endpoints; `apiURL` sends them without a prefix. */
+const SERVER_PATH_PREFIX = '/server';
+
 /** The GraphQL path; `apiURL` serves it at `/api/admin/gql`. */
 const GRAPHQL_PATH = '/admin/gql';
 const PUBLIC_APP_CONFIG_PATH = '/app-configs/public/get';
@@ -596,19 +599,6 @@ export class Client {
   }
 
   /**
-   * Return the server-side API version.
-   *
-   * @param {AbortController.signal} signal - Request signal to abort fetch
-   *
-   */
-  getServerVersion(signal = null) {
-    // The manager answers `GET /` only to an authenticated caller (since
-    // lablup/backend.ai#16736), so call this after login.
-    let rqst = this.newSignedRequest('GET', '/', null, '');
-    return this._wrapWithPromise(rqst, false, signal);
-  }
-
-  /**
    * Check that the server answers, without authentication: the public app
    * config read is the one v2 path open before login. A problem+json 4xx is
    * an answer too; a network failure or a 5xx throws.
@@ -659,24 +649,11 @@ export class Client {
   }
 
   /**
-   * Get the server-side manager version.
-   *
-   * @param {AbortController.signal} signal - Request signal to abort fetch
+   * The manager version. The v2 manager has no version endpoint, so no
+   * request is sent and the version stays `null`, which
+   * `isSupportedManagerVersion` passes (ADR 0052).
    */
-  async get_manager_version(signal = null) {
-    if (this._managerVersion === null) {
-      let v = await this.getServerVersion(signal);
-      this._managerVersion = v.manager;
-      this._apiVersion = v.version;
-      this._config._apiVersion = this._apiVersion ?? this._config._apiVersion; // To upgrade API version with server version
-      this._apiVersionMajor = v.version?.substring(1, 3) ?? null;
-      if (this._apiVersionMajor !== null) {
-        this._config._apiVersionMajor = this._apiVersionMajor; // To upgrade API version with server version
-        if (Number(this._apiVersionMajor) > 4) {
-          this.kernelPrefix = '/session';
-        }
-      }
-    }
+  async get_manager_version(_signal: AbortSignal | null = null) {
     return this._managerVersion;
   }
 
@@ -742,19 +719,6 @@ export class Client {
         .join('.');
     }
     return (version ?? '') <= (apiVersion ?? '');
-  }
-
-  /**
-   * Return if manager supports OTP / 2FA.
-   */
-  async isManagerSupportingTOTP() {
-    let rqst = this.newSignedRequest('GET', `/totp`, null, null);
-    try {
-      await this._wrapWithPromise(rqst);
-      return Promise.resolve(true);
-    } catch (e) {
-      return Promise.resolve(false);
-    }
   }
 
   /**
@@ -1064,19 +1028,6 @@ export class Client {
       rqstUrl += `?${q}`;
     }
     let rqst = this.newSignedRequest('DELETE', rqstUrl, {}, null);
-    return this._wrapWithPromise(rqst);
-  }
-
-  /**
-   * Return the resource slots.
-   */
-  async get_resource_slots(): Promise<any> {
-    const rqst = this.newSignedRequest(
-      'GET',
-      '/config/resource-slots',
-      null,
-      '',
-    );
     return this._wrapWithPromise(rqst);
   }
 
@@ -1628,11 +1579,18 @@ export class Client {
   }
 
   /**
-   * The URL of a manager request: GraphQL is `POST /api/admin/gql`, every
-   * other path is REST below `/api/v2`.
+   * The URL of a manager request: GraphQL is `POST /api/admin/gql`, a
+   * `/server` path (the login endpoints) goes to the endpoint as it is, and
+   * every other path is REST below `/api/v2`.
    */
   apiURL(queryString: string): string {
-    const prefix = queryString === GRAPHQL_PATH ? '/api' : '/api/v2';
+    const prefix =
+      queryString === GRAPHQL_PATH
+        ? '/api'
+        : queryString === SERVER_PATH_PREFIX ||
+            queryString.startsWith(`${SERVER_PATH_PREFIX}/`)
+          ? ''
+          : '/api/v2';
     return this._config.endpoint + prefix + queryString;
   }
 

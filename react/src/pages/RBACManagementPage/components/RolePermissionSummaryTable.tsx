@@ -28,12 +28,6 @@ import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-/**
- * Upper bound of permission rows fetched for the role — far above one scope's
- * entity × bit grid, so the grid never misses a grant.
- */
-const PERMISSION_FETCH_LIMIT = 500;
-
 export interface RolePermissionSummaryTableProps {
   roleNodeFrgmt: RolePermissionSummaryTableFragment$key;
   /** The role's scope, resolved by the drawer content (it selects `scope`
@@ -73,12 +67,41 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery<RolePermissionSummaryTableQuery>(
     graphql`
-      query RolePermissionSummaryTableQuery(
-        $roleId: UUID!
-        $permissionLimit: Int
-      ) {
+      query RolePermissionSummaryTableQuery($roleId: UUID!) {
         role(id: $roleId) {
-          permissions(limit: $permissionLimit) {
+          page0: permissions(limit: 100, offset: 0) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page1: permissions(limit: 100, offset: 100) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page2: permissions(limit: 100, offset: 200) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page3: permissions(limit: 100, offset: 300) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page4: permissions(limit: 100, offset: 400) {
             items {
               id
               fieldId
@@ -89,7 +112,7 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
         }
       }
     `,
-    { roleId, permissionLimit: PERMISSION_FETCH_LIMIT },
+    { roleId },
     {
       fetchKey: deferredFetchKey,
       fetchPolicy:
@@ -135,11 +158,19 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
       }
     `);
 
-  const grants = (data.role?.permissions.items ?? []).map((node) => ({
-    id: node.fieldId,
-    entityType: node.entityType,
-    permission: node.permission,
-  }));
+  const grants = [
+    data.role?.page0,
+    data.role?.page1,
+    data.role?.page2,
+    data.role?.page3,
+    data.role?.page4,
+  ]
+    .flatMap((page) => page?.items ?? [])
+    .map((node) => ({
+      id: node.fieldId,
+      entityType: node.entityType,
+      permission: node.permission,
+    }));
 
   const save = async ({ toGrant, toRevoke }: RBACPermissionChanges) => {
     const failures: RBACPermissionSaveFailure[] = [];

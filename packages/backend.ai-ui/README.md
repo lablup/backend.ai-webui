@@ -351,8 +351,8 @@ that field is gone.
 Two catalogs, one language.
 
 - **BUI's own i18next instance** (`src/locale/index.ts`) holds BUI's strings.
-  It is deliberately separate from the host's instance — `useBAIi18n` and
-  `<BAITrans>` bind to it explicitly rather than through React context, so BUI
+  It is deliberately separate from the host's instance — `useBAIi18n` binds
+  to it explicitly rather than through React context, so BUI
   resolves its own keys no matter what i18n stack (or none) the host runs
   (FR-2986). Only `en.json` is bundled; every other `src/locale/<lang>.json`
   is a lazy chunk the instance loads when that language is requested.

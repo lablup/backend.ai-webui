@@ -286,8 +286,11 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           $limit: Int!
           $skip: Boolean!
         ) {
-          scopedContainerRegistryNamespaces(scope: $scope, limit: $limit)
-            @skip(if: $skip) {
+          scopedContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
+            scope: $scope
+            limit: $limit
+          ) @skip(if: $skip) {
             totalCount
             items {
               entityId

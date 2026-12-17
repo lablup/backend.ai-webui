@@ -34,6 +34,7 @@ import { toDonutRows } from './memberCards/memberCardData';
 import { readPrimary } from './panelPermission';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
+import { withTopLevelCreatedAt } from './timeRange';
 import {
   isTimeChartType,
   type PanelChart,
@@ -525,12 +526,17 @@ const useClusterRankedTypes = (
   fetchKey?: string,
 ): Array<string> => {
   'use memo';
+  const auditFilter = withTopLevelCreatedAt(
+    filter && typeof filter === 'object' ? filter : {},
+  );
+  // The aggregate needs a `createdAt` condition; a chart with no period has
+  // none, so it keeps the grouping's fixed groups.
+  const hasWindow = 'createdAt' in auditFilter;
   const variables = useDeferredValue({
-    filter: (filter && typeof filter === 'object'
-      ? filter
-      : {}) as ResourceChartPanelAuditLogTypesClusterQuery['variables']['filter'],
+    filter:
+      auditFilter as ResourceChartPanelAuditLogTypesClusterQuery['variables']['filter'],
     limit: MAX_ENTITY_TYPE_CANDIDATES,
-    on: isEnabled,
+    on: isEnabled && hasWindow,
   });
   const data = useLazyLoadQuery<ResourceChartPanelAuditLogTypesClusterQuery>(
     graphql`
@@ -555,7 +561,10 @@ const useClusterRankedTypes = (
       }
     `,
     variables,
-    { fetchPolicy: isEnabled ? 'store-and-network' : 'store-only', fetchKey },
+    {
+      fetchPolicy: isEnabled && hasWindow ? 'store-and-network' : 'store-only',
+      fetchKey,
+    },
   );
   return _.compact(
     (readPrimary(data.adminAuditLogAggregate)?.groups ?? []).map(

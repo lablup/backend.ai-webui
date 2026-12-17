@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f4f9733c21822cd9c1ca1ba669df4b6c>>
+ * @generated SignedSource<<08212d44e99cbac23e808f5b1e4a6d35>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -196,6 +196,15 @@ v3 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "limit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   }
 ],
 v4 = {
@@ -343,16 +352,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "40ae78bb0e96e694d8f91e1fc2ddad9a",
+    "cacheID": "b8c19128cdd906728b74ecbe683a3aa3",
     "id": null,
     "metadata": {},
     "name": "BAIAdminContainerRegistrySelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIAdminContainerRegistrySelectValueQuery(\n  $selectedFilter: AdminContainerRegistryNamespaceFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  adminContainerRegistryNamespaces(filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      namespace\n      registry {\n        registryName\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAdminContainerRegistrySelectValueQuery(\n  $selectedFilter: AdminContainerRegistryNamespaceFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  adminContainerRegistryNamespaces(orderBy: [{namespace: ASC}], filter: $selectedFilter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      namespace\n      registry {\n        registryName\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1a1bca07cd29e151ab66892d7130f789";
+(node as any).hash = "3739556e780276273ce70ca844e996cc";
 
 export default node;

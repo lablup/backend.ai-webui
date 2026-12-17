@@ -54,15 +54,12 @@ const FIXTURES_DIR = path.join(__dirname, '..', 'fixtures', 'serving');
 const RUNTIME_VARIANT_NAME = 'custom';
 const PREFERRED_IMAGE_NAME = 'bai/ngc-pytorch';
 const PRESET_RESOURCE_SLOTS = [
-  { resourceType: 'cpu', quantity: '2' },
-  { resourceType: 'mem', quantity: '2147483648' }, // 2 GiB
+  { slotName: 'cpu', quantity: '2' },
+  { slotName: 'mem', quantity: '2147483648' }, // 2 GiB
 ];
 
 /** How old an `e2e-dfx-*` preset must be before the stale sweep removes it. */
 const STALE_PRESET_AGE_MS = 2 * 60 * 60 * 1000; // 2 hours
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Shared deployment-shell helpers, used verbatim by both deployment specs
@@ -235,22 +232,6 @@ async function gqlViaClient(
 }
 
 /**
- * Strawberry Node ids are base64 `TypeName:<uuid>` global ids, but the
- * mutation inputs (`runtimeVariantId`, delete-by-id) take the raw UUID —
- * confirmed by live probing (`RuntimeVariant:7361e24b-…` decoded vs. the raw
- * `runtimeVariantId` echoed back by the create mutation).
- */
-function toRawUUID(id: string): string {
-  if (UUID_RE.test(id)) return id;
-  const decoded = Buffer.from(id, 'base64').toString('utf-8');
-  const raw = decoded.split(':').pop() ?? '';
-  if (!UUID_RE.test(raw)) {
-    throw new Error(`Cannot extract a raw UUID from id "${id}" ("${decoded}")`);
-  }
-  return raw;
-}
-
-/**
  * Best-effort sweep of `e2e-dfx-*` presets leaked by previously interrupted
  * runs. Presets are the one provisioned resource no existing safety net
  * covers (the global teardown sweeps `e2e-*` folders/services/users, but not
@@ -263,26 +244,25 @@ async function sweepStaleDeploymentPresets(page: Page): Promise<void> {
     const data = await gqlViaClient(
       page,
       `query {
-        deploymentRevisionPresets(
+        adminDeploymentRevisionPresets(
           filter: { name: { startsWith: "e2e-dfx-" } }
           limit: 50
         ) {
-          edges { node { id name createdAt } }
+          items { entityId name createdAt }
         }
       }`,
     );
-    const nodes: Array<{ id: string; name: string; createdAt: string }> = (
-      data.deploymentRevisionPresets?.edges ?? []
-    ).map((e: any) => e.node);
+    const nodes: Array<{ entityId: string; name: string; createdAt: string }> =
+      data.adminDeploymentRevisionPresets?.items ?? [];
     for (const node of nodes) {
       const ageMs = Date.now() - new Date(node.createdAt).getTime();
       if (!(ageMs > STALE_PRESET_AGE_MS)) continue;
       await gqlViaClient(
         page,
         `mutation($id: UUID!) {
-          adminDeleteDeploymentRevisionPreset(id: $id) { id }
+          purgeDeploymentRevisionPreset(id: $id) { entityId }
         }`,
-        { id: toRawUUID(node.id) },
+        { id: node.entityId },
       );
       console.log(
         `[deployment-fixtures] swept stale preset "${node.name}" (age ${Math.round(ageMs / 60000)}m)`,
@@ -428,13 +408,16 @@ async function findCompatiblePreset(
   const data = await gqlViaClient(
     page,
     `query {
-      deploymentRevisionPresets(limit: 100) {
-        edges { node {
+      adminDeploymentRevisionPresets(
+        orderBy: [{ rank: ASC }]
+        limit: 100
+      ) {
+        items {
           name rank
           runtimeVariant { name }
-          image { id }
+          image { entityId }
           resourceSlots { slotName }
-        } }
+        }
       }
     }`,
   );
@@ -442,9 +425,9 @@ async function findCompatiblePreset(
     name: string;
     rank: number;
     runtimeVariant: { name: string } | null;
-    image: { id: string } | null;
+    image: { entityId: string } | null;
     resourceSlots: Array<{ slotName: string }> | null;
-  }> = (data.deploymentRevisionPresets?.edges ?? []).map((e: any) => e.node);
+  }> = data.adminDeploymentRevisionPresets?.items ?? [];
 
   const allNames = presets.map((p) => p.name);
   const candidates = presets
@@ -497,11 +480,11 @@ export async function ensureDeploymentPreset(
   // Resolve the "custom" runtime variant's raw UUID (per-cluster value).
   const rvData = await gqlViaClient(
     page,
-    `query { runtimeVariants(limit: 100) { edges { node { id name } } } }`,
+    `query { adminRuntimeVariants(limit: 100) { items { entityId name } } }`,
   );
-  const variant = (rvData.runtimeVariants?.edges ?? [])
-    .map((e: any) => e.node)
-    .find((n: any) => n.name === RUNTIME_VARIANT_NAME);
+  const variant = (rvData.adminRuntimeVariants?.items ?? []).find(
+    (n: any) => n.name === RUNTIME_VARIANT_NAME,
+  );
   if (!variant) {
     throw new Error(
       `No "${RUNTIME_VARIANT_NAME}" runtime variant on this cluster — cannot provision a deployment preset`,
@@ -513,13 +496,13 @@ export async function ensureDeploymentPreset(
   // clusters with a different registry layout.
   const imgData = await gqlViaClient(
     page,
-    `query { images(is_operation: false) { id name tag } }`,
+    `query { adminImages(filter: { state: { equals: READY }, OR: [{ image: { equals: "bai/ngc-pytorch" } }, { image: { iContains: "python" } }] }, limit: 100) { items { entityId image tag } } }`,
   );
-  const images: Array<{ id: string; name: string; tag: string }> =
-    imgData.images ?? [];
+  const images: Array<{ entityId: string; image: string; tag: string }> =
+    imgData.adminImages?.items ?? [];
   const image =
-    images.find((i) => i.name === PREFERRED_IMAGE_NAME) ??
-    images.find((i) => /python/i.test(i.name));
+    images.find((i) => i.image === PREFERRED_IMAGE_NAME) ??
+    images.find((i) => /python/i.test(i.image));
   if (!image) {
     throw new Error(
       `No "${PREFERRED_IMAGE_NAME}" (or python) image on this cluster — cannot provision a deployment preset`,
@@ -533,17 +516,19 @@ export async function ensureDeploymentPreset(
     page,
     `mutation($input: CreateDeploymentRevisionPresetInput!) {
       adminCreateDeploymentRevisionPreset(input: $input) {
-        preset { id name }
+        entityId name
       }
     }`,
     {
       input: {
         name: presetName,
-        runtimeVariantId: toRawUUID(variant.id),
-        imageId: toRawUUID(image.id),
-        replicaCount: 1,
-        openToPublic: true,
-        deploymentStrategy: { type: 'ROLLING' },
+        runtimeVariantId: variant.entityId,
+        imageId: image.entityId,
+        deploymentDefaults: {
+          replicaCount: 1,
+          openToPublic: true,
+          strategy: 'ROLLING',
+        },
         clusterMode: 'SINGLE_NODE',
         clusterSize: 1,
         resourceSlots: PRESET_RESOURCE_SLOTS,
@@ -558,7 +543,7 @@ export async function ensureDeploymentPreset(
   );
   return {
     presetName,
-    presetId: toRawUUID(created.adminCreateDeploymentRevisionPreset.preset.id),
+    presetId: created.adminCreateDeploymentRevisionPreset.entityId,
   };
 }
 
@@ -631,7 +616,7 @@ export async function cleanupDeploymentFixtures(
       await gqlViaClient(
         page,
         `mutation($id: UUID!) {
-          adminDeleteDeploymentRevisionPreset(id: $id) { id }
+          purgeDeploymentRevisionPreset(id: $id) { entityId }
         }`,
         { id: fixtures.presetId },
       );

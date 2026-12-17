@@ -8,7 +8,7 @@ import type {
 } from '../__generated__/LoginSessionQuery.graphql';
 import type { LoginSessionRevokeMutation } from '../__generated__/LoginSessionRevokeMutation.graphql';
 import { App } from '../app-shim';
-import { convertToOrderBy } from '../helper';
+import { convertFirstV2OrderByToString, convertToV2OrderBy } from '../helper';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIFlex,
@@ -21,6 +21,7 @@ import {
   filterOutNullAndUndefined,
   useMutationWithPromise,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { LogOut } from 'lucide-react';
 import { useDeferredValue } from 'react';
@@ -34,22 +35,20 @@ import {
 
 export const LoginSessionQuery = graphql`
   query LoginSessionQuery(
-    $filter: LoginSessionFilter
+    $filter: ScopedLoginSessionFilter
     $orderBy: [LoginSessionOrderBy!]
     $limit: Int
     $offset: Int
   ) {
-    myLoginSessionsV2(
+    myLoginSessions(
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          ...BAILoginSessionTableFragment
-        }
+      totalCount
+      items {
+        ...BAILoginSessionTableFragment
       }
     }
   }
@@ -73,13 +72,13 @@ export interface LoginSessionProps extends Omit<
 }
 
 /**
- * LoginSession - Reads a preloaded `myLoginSessionsV2` query and renders it as a
+ * LoginSession - Reads a preloaded `myLoginSessions` query and renders it as a
  * `BAILoginSessionTable` with a filter bar and a refresh button. The consumer owns
  * `useQueryLoader` / `loadQuery`; this view reads the `queryRef` via
  * `usePreloadedQuery` and re-runs filter / sort / refresh through `onReload`.
  * Reading the *deferred* `queryRef` keeps the previous rows visible while the
  * next result loads (inline loading, no Suspense-fallback flash). Attaches the
- * per-row revoke action (`myRevokeLoginSession`) to the access key column via
+ * per-row revoke action (`revokeLoginSession`) to the user column via
  * `customizeColumns`. Render inside a `Suspense` (+ `BAIErrorBoundary`) boundary.
  */
 const LoginSession = ({
@@ -94,17 +93,14 @@ const LoginSession = ({
   const revokeSessionMutation =
     useMutationWithPromise<LoginSessionRevokeMutation>(graphql`
       mutation LoginSessionRevokeMutation($sessionId: UUID!) {
-        myRevokeLoginSession(sessionId: $sessionId) {
-          success
+        revokeLoginSession(id: $sessionId) {
+          id
         }
       }
     `);
 
   const filter = queryRef.variables.filter ?? undefined;
-  const orderBy = queryRef.variables.orderBy?.[0];
-  const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
-    : null;
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -122,7 +118,7 @@ const LoginSession = ({
       const res = await revokeSessionMutation({
         sessionId: record.fieldId,
       });
-      if (!res.myRevokeLoginSession?.success) {
+      if (!res.revokeLoginSession?.id) {
         message.error(t('loginSession.RevokeFailed'));
         return;
       }
@@ -150,12 +146,6 @@ const LoginSession = ({
           }}
           filterProperties={[
             {
-              key: 'accessKey',
-              propertyLabel: t('loginSession.AccessKey'),
-              type: 'string',
-              fixedOperator: 'contains',
-            },
-            {
               key: 'createdAt',
               propertyLabel: t('loginSession.CreatedAt'),
               type: 'datetime',
@@ -180,7 +170,7 @@ const LoginSession = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy<LoginSessionOrderBy>(nextOrder),
+              orderBy: convertToV2OrderBy<LoginSessionOrderBy>(nextOrder),
               offset: 0,
             },
             { fetchPolicy: 'network-only' },
@@ -189,7 +179,7 @@ const LoginSession = ({
         pagination={{
           pageSize,
           current,
-          total: data.myLoginSessionsV2?.count ?? 0,
+          total: data.myLoginSessions?.totalCount ?? 0,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -208,7 +198,7 @@ const LoginSession = ({
                   ...column,
                   render: (__: unknown, record: LoginSessionNodeInList) => (
                     <BAINameActionCell
-                      title={record.user?.basicInfo.email || '-'}
+                      title={record.user?.email || '-'}
                       showActions="always"
                       actions={filterOutEmpty([
                         {
@@ -218,7 +208,7 @@ const LoginSession = ({
                           type: 'danger' as const,
                           popConfirm: {
                             title: t('loginSession.RevokeSessionConfirm'),
-                            description: record.accessKey,
+                            description: dayjs(record.createdAt).format('lll'),
                             okText: t('button.Revoke'),
                             okButtonProps: { danger: true },
                             cancelText: t('button.Cancel'),
@@ -233,7 +223,7 @@ const LoginSession = ({
           )
         }
         loginSessionsFrgmt={filterOutNullAndUndefined(
-          _.map(data.myLoginSessionsV2?.edges, 'node'),
+          data.myLoginSessions?.items,
         )}
         {...tableProps}
       />

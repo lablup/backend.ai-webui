@@ -1,22 +1,2 @@
 {
-  "src/components/FolderExplorerModalV2.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/hooks/useVirtualFolderNodePath.ts": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
-  "src/pages/DeploymentDetailPage/components/SwitchToProjectButton.tsx": {
-    "id-denylist": {
-      "count": 2
-    }
-  },
-  "src/pages/EduAppLauncherPage/components/EduAppLauncher.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  }
 }

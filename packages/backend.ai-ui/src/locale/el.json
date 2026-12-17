@@ -14,10 +14,6 @@
     "Status": "Κατάσταση",
     "Version": "Έκδοση"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Επιτρέπεται",
-    "Permission": "Δικαίωμα"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Δραστηριοποιώ",
     "ActivateArtifacts": "Ενεργοποιήστε αντικείμενα",
@@ -1146,9 +1142,9 @@
     "Result": "Αποτέλεσμα"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Κλειδί πρόσβασης",
     "CreatedAt": "Δημιουργήθηκε στο",
     "LastAccessedAt": "Τελευταία πρόσβαση",
+    "LoginClientType": "Τύπος πελάτη",
     "User": "Χρήστης"
   },
   "comp:BAIModal": {

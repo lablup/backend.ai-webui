@@ -2,10 +2,7 @@
 import { scopedAuditLogMockResponse } from '../../mocks/session/audit-log-mock';
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import { schedulingHistoryMockResponse } from '../../mocks/session/scheduling-history-mock';
-import {
-  sessionDetailLegacyMockResponse,
-  sessionDetailMockResponse,
-} from '../../mocks/session/session-detail-mock';
+import { sessionDetailMockResponse } from '../../mocks/session/session-detail-mock';
 import { sessionListMockResponse } from '../../mocks/session/session-list-mock';
 import { skipUnlessWebUIVersion } from '../../utils/feature-gate-util';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
@@ -23,8 +20,6 @@ test.describe(
       // Set up GraphQL mocks BEFORE navigation triggers queries
       await setupGraphQLMocks(page, {
         ComputeSessionListPageQuery: () => sessionListMockResponse(),
-        SessionDetailContentLegacyQuery: (vars) =>
-          sessionDetailLegacyMockResponse(vars),
         SessionDetailContentQuery: (vars) => sessionDetailMockResponse(vars),
         SessionSchedulingHistoryModalQuery: () =>
           schedulingHistoryMockResponse(),
@@ -606,7 +601,8 @@ test.describe(
     // 8. Expandable Rows — Sub-Step Details
     // ─────────────────────────────────────────────────────────────────────────
 
-    test('Admin can expand a history row to view sub-step details when sub-steps exist', async ({
+    // A v2 transition history record has no sub-steps, so there is no row to expand.
+    test.skip('Admin can expand a history row to view sub-step details when sub-steps exist', async ({
       page,
     }) => {
       // 1. Open the Session Detail drawer and history modal
@@ -658,7 +654,8 @@ test.describe(
       await expect(firstSubStep).toBeVisible();
     });
 
-    test('Admin can collapse an expanded sub-step row by clicking the expand icon again', async ({
+    // A v2 transition history record has no sub-steps, so there is no row to expand.
+    test.skip('Admin can collapse an expanded sub-step row by clicking the expand icon again', async ({
       page,
     }) => {
       // 1. Open the Session Detail drawer and history modal
@@ -694,7 +691,8 @@ test.describe(
       await expect(firstSubStep).not.toBeVisible();
     });
 
-    test('Admin does not see expand icon for history rows with no sub-steps', async ({
+    // A v2 transition history record has no sub-steps, so there is no row to expand.
+    test.skip('Admin does not see expand icon for history rows with no sub-steps', async ({
       page,
     }) => {
       // 1. Open the Session Detail drawer and history modal
@@ -779,7 +777,7 @@ test.describe(
     // 10. Full End-to-End Workflow
     // ─────────────────────────────────────────────────────────────────────────
 
-    test('Admin can open, view records, expand sub-steps, refresh, and close the scheduling history modal', async ({
+    test('Admin can open, view records, refresh, and close the scheduling history modal', async ({
       page,
     }) => {
       // 1. Open the Session Detail drawer
@@ -798,27 +796,6 @@ test.describe(
         .getByRole('row')
         .filter({ hasText: 'schedule-sessions' });
       await expect(scheduleRow).toBeVisible();
-
-      // 5. Expand the schedule-sessions row to view sub-step details
-      await scheduleRow.getByLabel('Expand row').click();
-
-      // 6. Verify the sub-steps table appears with correct column headers
-      await expect(
-        modal.getByRole('columnheader', { name: 'Step' }),
-      ).toBeVisible();
-      await expect(
-        modal.getByRole('columnheader', { name: 'Duration' }),
-      ).toBeVisible();
-      await expect(
-        modal.getByRole('columnheader', { name: 'Time' }),
-      ).toBeVisible();
-
-      // 7. Verify sub-step data is displayed.
-      // Use .first() to avoid strict mode violation: both the expanded row container
-      // and the actual data row match /FIFOSequencer SUCCESS/.
-      await expect(
-        modal.getByRole('row', { name: /FIFOSequencer SUCCESS/ }).first(),
-      ).toBeVisible();
 
       // 8. Click the refresh button
       const refreshButton = modal.getByRole('button', {
@@ -854,8 +831,6 @@ test.describe(
 
       await setupGraphQLMocks(page, {
         ComputeSessionListPageQuery: () => sessionListMockResponse(),
-        SessionDetailContentLegacyQuery: (vars) =>
-          sessionDetailLegacyMockResponse(vars),
         SessionDetailContentQuery: (vars) => sessionDetailMockResponse(vars),
         ScopedAuditLogQuery: (vars) => scopedAuditLogMockResponse(vars),
       });

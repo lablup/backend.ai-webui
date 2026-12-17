@@ -20,9 +20,8 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
  * FR-3413). The modal is the sanctioned route-consulting exception: on
  * project-agnostic routes it feeds `project={null}` (+ tooltip) to the
  * header's FileBrowser/SFTP buttons and suppresses the ownership-mismatch
- * alert; permission calculation follows the folder's OWN ownership project
- * when the folder is project-owned. External behavior only: rendered output
- * and query variables (with an ambient decoy that must never leak through).
+ * alert. External behavior only: rendered output and query variables (with an
+ * ambient decoy that must never leak through).
  */
 
 vi.mock('react-i18next', async () => {
@@ -261,19 +260,21 @@ const withNullRootFields = (
   };
 };
 
-const ALL_FILE_HOST_PERMISSIONS = [
-  'download-file',
-  'upload-file',
-  'create-vfolder',
-  'delete-vfolder',
-  'modify-vfolder',
+const STORAGE_VOLUME_ID = '66666666-7777-4888-8999-000000000000';
+
+const ALL_VOLUME_PERMISSIONS = [
+  'DOWNLOAD_FILE',
+  'UPLOAD_FILE',
+  'CREATE',
+  'DELETE',
+  'MODIFY',
 ];
 
 const renderModal = ({
   ownershipProjectId,
   ownershipProjectType,
   permissionBits,
-  hostPermissions,
+  volumePermissions,
   nullResolvers,
   withFieldError,
   projectFieldError,
@@ -282,14 +283,14 @@ const renderModal = ({
   ownershipProjectType?: 'GENERAL' | 'PERSONAL';
   /** `VFolder.permissions` bits; defaults to read, write and delete. */
   permissionBits?: string[];
-  hostPermissions?: string[];
+  volumePermissions?: string[];
   /** Root fields the manager resolves to `null` for this folder. */
   nullResolvers?: Array<'vfolderNode'>;
   /** Report the null as a field error, the way a broken resolver does. */
   withFieldError?: boolean;
   /**
    * The folder reads but its owning project does not (a share recipient):
-   * `ownership.project` is null with a permission error at its path (#10647).
+   * `project` is null with a permission error at its path (#10647).
    */
   projectFieldError?: boolean;
 }) => {
@@ -303,7 +304,7 @@ const renderModal = ({
             {
               message:
                 'Insufficient permission to perform this operation. (The caller lacks the permission this run asks for on entity folder-project-id)',
-              path: ['vfolderNode', 'ownership', 'project'],
+              path: ['vfolderNode', 'project'],
               extensions: { code: 'permission_access_forbidden' },
             },
           ],
@@ -317,36 +318,27 @@ const renderModal = ({
         MockPayloadGenerator.generate(operation, {
           VFolder: () => ({
             id: btoa(`VFolder:${VFOLDER_UUID}`),
-            host: 'local:volume1',
+            entityId: VFOLDER_UUID,
+            name: 'test-folder',
+            storageVolumeId: STORAGE_VOLUME_ID,
             unmanagedPath: null,
-            status: 'ready',
-            metadata: { name: 'test-folder' },
             permissions: permissionBits ?? ['READ', 'UPDATE', 'SOFT_DELETE'],
-            ownership: {
-              userId: 'someone-else-uuid',
-              projectId: ownershipProjectId,
-              project:
-                ownershipProjectId && !projectFieldError
-                  ? { basicInfo: { name: 'folder-project-name' } }
-                  : null,
-            },
+            projectId: ownershipProjectId,
+            project:
+              ownershipProjectId && !projectFieldError
+                ? {
+                    name: 'folder-project-name',
+                    type: ownershipProjectType ?? 'GENERAL',
+                  }
+                : null,
           }),
-          // The owning project's type, read by the ownership banner through the
-          // legacy `group_node` (FR-3983).
-          GroupNode: () => ({
-            id: btoa(`GroupNode:${ownershipProjectId}`),
-            type: ownershipProjectType ?? 'GENERAL',
+          // The storage-volume axis. Every content-changing action is the AND
+          // of this and the matching folder permission bit, so both sides need
+          // a knob.
+          MyStorageVolumePermission: () => ({
+            storageVolumeId: STORAGE_VOLUME_ID,
+            permissions: volumePermissions ?? ALL_VOLUME_PERMISSIONS,
           }),
-          KeyPair: () => ({ resource_policy: 'default' }),
-          // The storage-host axis. Every content-changing action is the AND of
-          // this and the matching folder permission bit, so both sides need a knob.
-          Domain: () => ({
-            allowed_vfolder_hosts: JSON.stringify({
-              'local:volume1': hostPermissions ?? ALL_FILE_HOST_PERMISSIONS,
-            }),
-          }),
-          Group: () => ({ allowed_vfolder_hosts: '{}' }),
-          KeyPairResourcePolicy: () => ({ allowed_vfolder_hosts: '{}' }),
         }),
         nullResolvers ?? [],
         withFieldError,
@@ -386,22 +378,6 @@ const renderModal = ({
   const { rerender } = render(ui(true));
   return { seenOperations, setOpen: (open: boolean) => rerender(ui(open)) };
 };
-
-const findPermissionOperation = (
-  seenOperations: Array<{ name: string; variables: any }>,
-) =>
-  seenOperations.find(
-    (op) =>
-      op.name ===
-      'useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery',
-  );
-
-const findOwnershipProjectOperation = (
-  seenOperations: Array<{ name: string; variables: any }>,
-) =>
-  seenOperations.find(
-    (op) => op.name === 'FolderExplorerModalV2OwnershipProjectQuery',
-  );
 
 describe('FolderExplorerModalV2 open feedback', () => {
   beforeEach(() => {
@@ -471,9 +447,9 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
     mockListHosts.mockClear();
   });
 
-  it('on a project-agnostic route: buttons disabled with the admin-menu tooltip, no mismatch alert, permission keyed to the folder ownership project', async () => {
+  it('on a project-agnostic route: buttons disabled with the admin-menu tooltip, no mismatch alert', async () => {
     mockIsProjectAgnosticPage = true;
-    const { seenOperations } = renderModal({
+    renderModal({
       ownershipProjectId: 'folder-project-id',
     });
 
@@ -504,71 +480,27 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
     expect(
       screen.queryByText('data.BelongsToDifferentProject'),
     ).not.toBeInTheDocument();
-    // ...and the project-type lookup behind it is not issued either.
-    expect(findOwnershipProjectOperation(seenOperations)).toBeUndefined();
-
-    // Permission calculation follows the folder's OWN project — never the
-    // ambient decoy.
-    const permissionOperation = findPermissionOperation(seenOperations);
-    expect(permissionOperation?.variables.projectId).toBe('folder-project-id');
-    expect(permissionOperation?.variables.skipProjectScope).toBe(false);
   });
 
-  it('on a project-agnostic route with a user-owned folder: skips the group-scope permission lookup instead of falling back to the ambient project', async () => {
-    mockIsProjectAgnosticPage = true;
-    const { seenOperations } = renderModal({ ownershipProjectId: null });
-
-    await screen.findByTestId('mock-file-explorer');
-
-    const permissionOperation = findPermissionOperation(seenOperations);
-    expect(permissionOperation?.variables.skipProjectScope).toBe(true);
-    expect(permissionOperation?.variables.projectId).not.toBe(
-      'ambient-project-id',
-    );
-  });
-
-  it('on a general route: keeps the ownership-mismatch alert and keys permissions to the folder ownership project', async () => {
-    const { seenOperations } = renderModal({
+  it('on a general route: keeps the ownership-mismatch alert', async () => {
+    renderModal({
       ownershipProjectId: 'folder-project-id',
     });
 
     // The folder belongs to a different project than the (page-level,
     // narrowed-ambient) current project — the alert stays, as today.
     expect(await screen.findByText('data.NotInProject')).toBeInTheDocument();
-
-    // Permission calculation now follows the folder's own project (FR-3413
-    // acceptance criterion) instead of the header selection.
-    // The header's session buttons issue their own lookup for the page
-    // project, so match the explorer's by its variables, not by order.
-    expect(
-      seenOperations
-        .filter(
-          (op) =>
-            op.name ===
-            'useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery',
-        )
-        .map((op) => op.variables.projectId),
-    ).toContain('folder-project-id');
-
-    // The banner decided after looking the owning project up by its id.
-    expect(
-      findOwnershipProjectOperation(seenOperations)?.variables.projectId,
-    ).toBe(btoa('GroupNode:folder-project-id'));
   });
 
   it('on a general route with a folder in a PERSONAL project: hides the ownership-mismatch alert (FR-3983)', async () => {
-    const { seenOperations } = renderModal({
+    renderModal({
       ownershipProjectId: 'folder-project-id',
       ownershipProjectType: 'PERSONAL',
     });
 
     await screen.findByTestId('mock-file-explorer');
-    // The lookup ran and answered PERSONAL...
-    await waitFor(() =>
-      expect(findOwnershipProjectOperation(seenOperations)).toBeDefined(),
-    );
 
-    // ...so neither wording of the cross-project banner is rendered.
+    // The project is PERSONAL, so neither wording of the cross-project banner is rendered.
     expect(screen.queryByText('data.NotInProject')).not.toBeInTheDocument();
     expect(
       screen.queryByText('data.BelongsToDifferentProject'),
@@ -597,7 +529,7 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
 
   const ALL_CONTENT_BITS = ['READ', 'CREATE', 'UPDATE', 'SOFT_DELETE'];
 
-  it('CREATE, UPDATE and SOFT_DELETE plus every host permission enable every action', async () => {
+  it('CREATE, UPDATE and SOFT_DELETE plus every volume permission enable every action', async () => {
     renderModal({ ownershipProjectId: null, permissionBits: ALL_CONTENT_BITS });
 
     await screen.findByTestId('mock-file-explorer');
@@ -663,21 +595,18 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
   );
 
   it.each([
-    ['upload-file', ['upload', 'edit']],
-    ['create-vfolder', ['create']],
-    ['delete-vfolder', ['delete']],
-    ['modify-vfolder', ['rename', 'edit']],
-    ['download-file', ['download']],
+    ['UPLOAD_FILE', ['upload', 'edit']],
+    ['CREATE', ['create']],
+    ['DELETE', ['delete']],
+    ['MODIFY', ['rename', 'edit']],
+    ['DOWNLOAD_FILE', ['download']],
   ])(
-    'a host without %s disables only %j',
+    'a volume without %s disables only %j',
     async (missingPermission, disabledActions) => {
       renderModal({
         ownershipProjectId: null,
         permissionBits: ALL_CONTENT_BITS,
-        hostPermissions: _.without(
-          ALL_FILE_HOST_PERMISSIONS,
-          missingPermission,
-        ),
+        volumePermissions: _.without(ALL_VOLUME_PERMISSIONS, missingPermission),
       });
 
       await screen.findByTestId('mock-file-explorer');
@@ -702,7 +631,7 @@ describe('FolderExplorerModalV2 unreadable folder', () => {
     fileExplorerProps.length = 0;
   });
 
-  it('shows the hard error when vfolderV2 returns null', async () => {
+  it('shows the hard error when vfolder returns null', async () => {
     renderModal({
       ownershipProjectId: null,
       nullResolvers: ['vfolderNode'],
@@ -740,7 +669,7 @@ describe('FolderExplorerModalV2 unreadable folder', () => {
       projectFieldError: true,
     });
 
-    // The permission error on `ownership.project` is caught at that field,
+    // The permission error on `project` is caught at that field,
     // not at the node: the files and the description still show (the
     // description names the project "Unknown project" on its own).
     expect(await screen.findByTestId('mock-file-explorer')).toBeInTheDocument();

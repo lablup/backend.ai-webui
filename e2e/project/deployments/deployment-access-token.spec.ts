@@ -263,8 +263,9 @@ test.describe(
 // mocked onto a real deployment shell. The handler honours `limit`/`offset`
 // like the manager does, which is what the FR-4060 regression broke.
 const MOCK_TOKEN_TOTAL = 13;
+// The list shows each token by its id (the secret is not listed).
 const mockTokenValue = (index: number) =>
-  `e2e-mock-token-${String(index + 1).padStart(2, '0')}`;
+  `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
 
 test.describe(
   'Deployment Access Tokens - Pagination',
@@ -305,21 +306,20 @@ test.describe(
             offset: variables.offset,
           });
           const now = Date.now();
-          const edges = Array.from({ length: MOCK_TOKEN_TOTAL }, (_, i) => ({
-            node: {
-              id: Buffer.from(
-                `AccessToken:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-              ).toString('base64'),
-              fieldId: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-              token: mockTokenValue(i),
-              createdAt: new Date(now - i * 60_000).toISOString(),
-              expiresAt: new Date(now + 7 * 86_400_000).toISOString(),
-            },
+          const items = Array.from({ length: MOCK_TOKEN_TOTAL }, (_, i) => ({
+            id: Buffer.from(`AccessToken:${mockTokenValue(i)}`).toString(
+              'base64',
+            ),
+            fieldId: mockTokenValue(i),
+            createdAt: new Date(now - i * 60_000).toISOString(),
+            expiresAt: new Date(now + 7 * 86_400_000).toISOString(),
           })).slice(offset, offset + limit);
           return {
             deployment: {
-              id: variables.deploymentId,
-              accessTokens: { count: MOCK_TOKEN_TOTAL, edges },
+              id: Buffer.from(`Deployment:${variables.deploymentId}`).toString(
+                'base64',
+              ),
+              accessTokens: { totalCount: MOCK_TOKEN_TOTAL, items },
             },
           };
         },
@@ -336,7 +336,7 @@ test.describe(
       });
       const tokenRows = card
         .getByRole('row')
-        .filter({ hasText: /e2e-mock-token-\d{2}/ });
+        .filter({ hasText: /00000000-0000-4000-8000-\d{12}/ });
       const pagination = card.getByRole('navigation', { name: 'Pagination' });
 
       // Page 1: the first 10 tokens, with the total from the connection count.

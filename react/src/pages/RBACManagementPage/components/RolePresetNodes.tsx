@@ -32,12 +32,11 @@ export type RolePresetNodeInList = NonNullable<
   RolePresetNodesFragment$data[number]
 >;
 
-/** The `RolePresetOrderBy` fields the columns sort by. */
-export const rolePresetOrderFields = [
-  'name',
-  'createdAt',
-  'updatedAt',
-] as const;
+/**
+ * The `RolePresetOrderBy` fields the columns sort by. No index serves the
+ * order by name, so the name column does not sort.
+ */
+export const rolePresetOrderFields = ['createdAt', 'updatedAt'] as const;
 
 interface RolePresetNodesProps extends Omit<
   BAITableProps<RolePresetNodeInList>,
@@ -89,7 +88,6 @@ const RolePresetNodes: React.FC<RolePresetNodesProps> = ({
       key: 'name',
       title: t('rbac.PresetName'),
       dataIndex: 'name',
-      sorter: true,
       fixed: 'left' as const,
     },
     {

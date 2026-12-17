@@ -1,114 +1,40 @@
 /**
  * Mock response for SessionSchedulingHistoryModalQuery.
  *
- * Provides five scheduling history records covering the lifecycle:
+ * Provides five state transition records covering the lifecycle:
  *   enqueue → schedule-sessions → check → promote → start
- *
- * The "schedule-sessions" record includes sub-steps so that expand/collapse tests work.
- * The "enqueue" record has an empty subSteps array (no expand icon).
  */
 export function schedulingHistoryMockResponse() {
   const baseDateMs = new Date('2025-06-01T10:00:00Z').getTime();
 
-  const records = [
-    {
-      __typename: 'SessionSchedulingHistory' as const,
-      id: btoa('SessionSchedulingHistory:mock-history-001'),
-      sessionId: 'mock-session-uuid-001',
-      phase: 'enqueue',
-      result: 'SUCCESS',
-      fromStatus: null,
-      toStatus: 'PENDING',
-      attempts: 1,
-      message: null,
-      subSteps: [],
-      createdAt: new Date(baseDateMs).toISOString(),
-      updatedAt: new Date(baseDateMs + 1000).toISOString(),
-    },
-    {
-      __typename: 'SessionSchedulingHistory' as const,
-      id: btoa('SessionSchedulingHistory:mock-history-002'),
-      sessionId: 'mock-session-uuid-001',
-      phase: 'schedule-sessions',
-      result: 'SUCCESS',
-      fromStatus: 'PENDING',
-      toStatus: 'SCHEDULED',
-      attempts: 1,
-      message: null,
-      subSteps: [
-        {
-          __typename: 'SubStepResultGQL' as const,
-          step: 'FIFOSequencer',
-          result: 'SUCCESS',
-          errorCode: null,
-          message: null,
-          startedAt: new Date(baseDateMs + 60_000).toISOString(),
-          endedAt: new Date(baseDateMs + 61_000).toISOString(),
-        },
-      ],
-      createdAt: new Date(baseDateMs + 60_000).toISOString(),
-      updatedAt: new Date(baseDateMs + 62_000).toISOString(),
-    },
-    {
-      __typename: 'SessionSchedulingHistory' as const,
-      id: btoa('SessionSchedulingHistory:mock-history-003'),
-      sessionId: 'mock-session-uuid-001',
-      phase: 'check',
-      result: 'SUCCESS',
-      fromStatus: 'SCHEDULED',
-      toStatus: 'PREPARING',
-      attempts: 1,
-      message: null,
-      subSteps: [],
-      createdAt: new Date(baseDateMs + 120_000).toISOString(),
-      updatedAt: new Date(baseDateMs + 121_000).toISOString(),
-    },
-    {
-      __typename: 'SessionSchedulingHistory' as const,
-      id: btoa('SessionSchedulingHistory:mock-history-004'),
-      sessionId: 'mock-session-uuid-001',
-      phase: 'promote',
-      result: 'SUCCESS',
-      fromStatus: 'PREPARING',
-      toStatus: 'RUNNING',
-      attempts: 1,
-      message: null,
-      subSteps: [],
-      createdAt: new Date(baseDateMs + 180_000).toISOString(),
-      updatedAt: new Date(baseDateMs + 181_000).toISOString(),
-    },
-    {
-      __typename: 'SessionSchedulingHistory' as const,
-      id: btoa('SessionSchedulingHistory:mock-history-005'),
-      sessionId: 'mock-session-uuid-001',
-      phase: 'start',
-      result: 'SUCCESS',
-      fromStatus: 'RUNNING',
-      toStatus: 'RUNNING',
-      attempts: 1,
-      message: null,
-      subSteps: [],
-      createdAt: new Date(baseDateMs + 240_000).toISOString(),
-      updatedAt: new Date(baseDateMs + 241_000).toISOString(),
-    },
+  const phases = [
+    { phase: 'enqueue', fromState: null, toState: 'PENDING' },
+    { phase: 'schedule-sessions', fromState: 'PENDING', toState: 'RESERVED' },
+    { phase: 'check', fromState: 'RESERVED', toState: 'PREPARING' },
+    { phase: 'promote', fromState: 'PREPARING', toState: 'RUNNING' },
+    { phase: 'start', fromState: 'RUNNING', toState: 'RUNNING' },
   ];
+  const items = phases.map(({ phase, fromState, toState }, index) => ({
+    __typename: 'TransitionHistory' as const,
+    id: btoa(`TransitionHistory:mock-history-00${index + 1}`),
+    category: 'STATE',
+    phase,
+    fromState,
+    toState,
+    result: 'SUCCESS',
+    errorCode: null,
+    message: null,
+    attempts: 1,
+    createdAt: new Date(baseDateMs + index * 60_000).toISOString(),
+    updatedAt: new Date(baseDateMs + index * 60_000 + 1000).toISOString(),
+    actor: { __typename: 'TransitionHistorySystemActor', type: 'SYSTEM' },
+  }));
 
   return {
-    sessionScopedSchedulingHistories: {
-      __typename: 'SessionSchedulingHistoryConnection',
-      edges: records.map((node, idx) => ({
-        __typename: 'SessionSchedulingHistoryEdge',
-        cursor: btoa(`cursor:${idx}`),
-        node,
-      })),
-      pageInfo: {
-        __typename: 'PageInfo',
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startCursor: null,
-        endCursor: null,
-      },
-      count: records.length,
+    scopedTransitionHistories: {
+      __typename: 'TransitionHistoryPage',
+      totalCount: items.length,
+      items,
     },
   };
 }

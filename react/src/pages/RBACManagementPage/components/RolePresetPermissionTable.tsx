@@ -22,9 +22,6 @@ import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
-/** Without a limit the manager answers only the first 10 entries. */
-const PERMISSION_FETCH_LIMIT = 500;
-
 interface RolePresetPermissionTableProps {
   rolePresetFrgmt: RolePresetPermissionTableFragment$key;
 }
@@ -56,17 +53,46 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
   const deferredFetchKey = useDeferredValue(fetchKey);
   const data = useLazyLoadQuery<RolePresetPermissionTableQuery>(
     graphql`
-      query RolePresetPermissionTableQuery(
-        $rolePresetId: UUID!
-        $permissionLimit: Int
-      ) {
+      query RolePresetPermissionTableQuery($rolePresetId: UUID!) {
         rolePreset(id: $rolePresetId) {
           # The list row reads the unargumented field; refetching it here
           # keeps its Permissions count current after a save.
           permissionCount: permissionPresets {
             totalCount
           }
-          permissionPresets(limit: $permissionLimit) {
+          page0: permissionPresets(limit: 100, offset: 0) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page1: permissionPresets(limit: 100, offset: 100) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page2: permissionPresets(limit: 100, offset: 200) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page3: permissionPresets(limit: 100, offset: 300) {
+            items {
+              id
+              fieldId
+              entityType
+              permission
+            }
+          }
+          page4: permissionPresets(limit: 100, offset: 400) {
             items {
               id
               fieldId
@@ -77,7 +103,7 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
         }
       }
     `,
-    { rolePresetId, permissionLimit: PERMISSION_FETCH_LIMIT },
+    { rolePresetId },
     {
       fetchKey: deferredFetchKey,
       fetchPolicy:
@@ -121,13 +147,19 @@ const RolePresetPermissionTable: React.FC<RolePresetPermissionTableProps> = ({
       }
     `);
 
-  const grants = (data.rolePreset?.permissionPresets.items ?? []).map(
-    (node) => ({
+  const grants = [
+    data.rolePreset?.page0,
+    data.rolePreset?.page1,
+    data.rolePreset?.page2,
+    data.rolePreset?.page3,
+    data.rolePreset?.page4,
+  ]
+    .flatMap((page) => page?.items ?? [])
+    .map((node) => ({
       id: node.fieldId,
       entityType: node.entityType,
       permission: node.permission,
-    }),
-  );
+    }));
 
   const save = async ({ toGrant, toRevoke }: RBACPermissionChanges) => {
     const failures: RBACPermissionSaveFailure[] = [];

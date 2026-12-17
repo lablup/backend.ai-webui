@@ -44,6 +44,7 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
     graphql`
       query UsersPanelProjectQuery($projectId: UUID!) {
         active: scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: { projectIds: [$projectId] }
           filter: { isActive: true }
           limit: 1
@@ -51,6 +52,7 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
           totalCount
         }
         inactive: scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: { projectIds: [$projectId] }
           filter: { isActive: false }
           limit: 1
@@ -111,6 +113,7 @@ const DomainUsers: React.FC<{ domainId: string; fetchKey: string }> = ({
     graphql`
       query UsersPanelDomainQuery($domainId: UUID!) {
         active: scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: { domainIds: [$domainId] }
           filter: { isActive: true }
           limit: 1
@@ -118,6 +121,7 @@ const DomainUsers: React.FC<{ domainId: string; fetchKey: string }> = ({
           totalCount
         }
         inactive: scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: { domainIds: [$domainId] }
           filter: { isActive: false }
           limit: 1
@@ -125,6 +129,7 @@ const DomainUsers: React.FC<{ domainId: string; fetchKey: string }> = ({
           totalCount
         }
         admins: scopedUsers(
+          orderBy: [{ email: ASC }]
           scope: { domainIds: [$domainId] }
           filter: { isActive: true, role: { equals: ADMIN } }
           limit: 1

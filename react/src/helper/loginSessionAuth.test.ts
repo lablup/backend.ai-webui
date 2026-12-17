@@ -7,7 +7,6 @@ import myUserQueryNode from '../__generated__/loginSessionAuthMyUserQuery.graphq
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
-  type LoginBootstrap,
 } from './loginBootstrap';
 import { getDefaultLoginConfig } from './loginConfig';
 import {
@@ -61,18 +60,15 @@ const DOMAIN_UUID = '22222222-2222-4222-8222-222222222222';
 const PROJECT_A = '33333333-3333-4333-8333-333333333333';
 const PROJECT_B = '44444444-4444-4444-8444-444444444444';
 
-type Edges = Array<{
-  node: { id: string; entityId: string; basicInfo: { name: string } };
-}>;
+type Items = Array<{ id: string; entityId: string; name: string }>;
 
-const edges = (nodes: Array<[string, string]>): Edges =>
-  nodes.map(([uuid, name]) => ({
-    node: {
-      id: globalId('ProjectV2', uuid),
-      entityId: uuid,
-      basicInfo: { name },
-    },
-  }));
+const items = (nodes: Array<[string, string]>): { items: Items } => ({
+  items: nodes.map(([uuid, name]) => ({
+    id: globalId('Project', uuid),
+    entityId: uuid,
+    name,
+  })),
+});
 
 const meWith = (
   projects: {
@@ -82,32 +78,29 @@ const meWith = (
   } = {},
   overrides: Partial<{
     role: string | null;
-    domainName: string | null;
-    domain: { entityId: string; basicInfo: { name: string } } | null;
+    domain: { entityId: string; name: string } | null;
     domainConfig: Record<string, unknown>;
   }> = {},
 ) => ({
-  myUserV2: {
-    id: globalId('UserV2', USER_UUID),
+  myUser: {
+    id: globalId('User', USER_UUID),
     entityId: USER_UUID,
-    basicInfo: { email: 'me@example.com', fullName: 'Me' },
-    organization: {
-      domainName: 'domainName' in overrides ? overrides.domainName : 'default',
-      role: 'role' in overrides ? overrides.role : 'ADMIN',
-    },
+    email: 'me@example.com',
+    fullName: 'Me',
+    role: 'role' in overrides ? overrides.role : 'ADMIN',
     domain:
       'domain' in overrides
         ? overrides.domain
-        : { entityId: DOMAIN_UUID, basicInfo: { name: 'default' } },
-    recentProject: projects.recent ? { edges: edges(projects.recent) } : null,
-    defaultProject: { edges: edges(projects.default ?? []) },
-    fallbackProject: {
-      edges: edges(projects.fallback ?? projects.default ?? []),
-    },
+        : { entityId: DOMAIN_UUID, name: 'default' },
+    recentProject: projects.recent ? items(projects.recent) : null,
+    defaultProject: items(projects.default ?? []),
+    fallbackProject: items(projects.fallback ?? projects.default ?? []),
   },
-  myAppConfigs: overrides.domainConfig
-    ? [{ configName: 'domainConfig', config: overrides.domainConfig }]
-    : [],
+  myAppConfigs: {
+    items: overrides.domainConfig
+      ? [{ name: 'domainConfig', settings: overrides.domainConfig }]
+      : [],
+  },
 });
 
 // Queues one Relay payload per page and records the variables each was asked for.
@@ -175,7 +168,7 @@ describe('connectViaGQL', () => {
     });
   });
 
-  test('stores the user, the default project, and the domain name + uuid from one myUserV2 read', async () => {
+  test('stores the user, the default project, and the domain name + uuid from one myUser read', async () => {
     const variables = queueResponses([
       meWith({ default: [[PROJECT_A, 'alpha']] }),
     ]);
@@ -183,7 +176,7 @@ describe('connectViaGQL', () => {
     await connectViaGQL(makeClient(), cfg, []);
 
     expect(variables).toEqual([
-      { recentProjectName: '', hasRecentProject: false, needsAccessKey: false },
+      { recentProjectName: '', hasRecentProject: false },
     ]);
 
     expect(g.backendaiclient.email).toBe('me@example.com');
@@ -205,9 +198,7 @@ describe('connectViaGQL', () => {
     const text = (myUserQueryNode as any).params.text as string;
     expect(text.match(/type: \{equals: GENERAL\}/g)).toHaveLength(1);
     expect(text.match(/type: \{notEquals: MODEL_STORE\}/g)).toHaveLength(2);
-    expect(
-      text.match(/orderBy: \[\{field: NAME, direction: ASC\}\]/g),
-    ).toHaveLength(2);
+    expect(text.match(/orderBy: \[\{name: ASC\}\]/g)).toHaveLength(2);
   });
 
   test('selects the personal project when the user has no GENERAL project', async () => {
@@ -263,22 +254,8 @@ describe('connectViaGQL', () => {
     },
   );
 
-  test('falls back to the domain node name and an empty uuid when the organization has none', async () => {
-    queueResponses([
-      meWith(
-        {},
-        {
-          domainName: null,
-          domain: { entityId: DOMAIN_UUID, basicInfo: { name: 'from-node' } },
-        },
-      ),
-    ]);
-
-    await connectViaGQL(makeClient(), cfg, []);
-    expect(g.backendaiclient._config.domainName).toBe('from-node');
-    expect(g.backendaiclient._config.domainId).toBe(DOMAIN_UUID);
-
-    queueResponses([meWith({}, { domainName: null, domain: null })]);
+  test('leaves the domain name and uuid empty when the user has no domain', async () => {
+    queueResponses([meWith({}, { domain: null })]);
     await connectViaGQL(makeClient(), cfg, []);
     expect(g.backendaiclient._config.domainName).toBe('');
     expect(g.backendaiclient._config.domainId).toBe('');
@@ -299,7 +276,6 @@ describe('connectViaGQL', () => {
       {
         recentProjectName: 'zeta',
         hasRecentProject: true,
-        needsAccessKey: false,
       },
     ]);
     expect(g.backendaiclient.current_group).toBe('zeta');
@@ -336,8 +312,8 @@ describe('connectViaGQL', () => {
     environment.mock.queueOperationResolver(
       () =>
         ({
-          data: { myUserV2: null },
-          errors: [{ message: 'database is unavailable', path: ['myUserV2'] }],
+          data: { myUser: null },
+          errors: [{ message: 'database is unavailable', path: ['myUser'] }],
         }) as any,
     );
     const client = makeClient();
@@ -512,7 +488,7 @@ describe('probeLoginSessionForLogin (dev build)', () => {
   );
 });
 
-describe('connectViaGQL — myUserV2 query rejects (FR-3998)', () => {
+describe('connectViaGQL — myUser query rejects (FR-3998)', () => {
   const g = globalThis as any;
   const cfg = getDefaultLoginConfig();
 
@@ -697,9 +673,7 @@ describe('connectViaGQL — cancelled attempt', () => {
     const current = { ready: true };
     (globalThis as Record<string, unknown>).backendaiclient = current;
     const bootstrap = {
-      myKeypairs: { edges: [{ node: { accessKey: 'AKIA' } }] },
-      myUserV2: { basicInfo: { email: 'stale@example.test' } },
-      groups: [],
+      myUser: { email: 'stale@example.test' },
     } as unknown as Parameters<typeof connectViaGQL>[3];
 
     await expect(
@@ -759,65 +733,12 @@ describe('connectViaGQL — act-as tab (FR-4111)', () => {
   });
 
   it('never logs out the shared session when the user is missing', async () => {
-    queueResponses([{ myUserV2: null }]);
+    queueResponses([{ myUser: null }]);
     const client = actAsClient();
 
     await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
     expect(client.logout).not.toHaveBeenCalled();
-  });
-
-  it("adopts the target's access key over the webserver session's", async () => {
-    const variables = queueResponses([
-      {
-        ...meWith({ default: [[PROJECT_A, 'alpha']] }),
-        myKeypairs: {
-          edges: [
-            {
-              node: { id: globalId('KeyPairV2', 'k'), accessKey: 'TARGET_KEY' },
-            },
-          ],
-        },
-      },
-    ]);
-    const client = actAsClient();
-    (client._config as Record<string, unknown>)._accessKey = 'ADMIN_KEY';
-
-    await connectViaGQL(client, cfg, []);
-    expect(variables[0].needsAccessKey).toBe(true);
-    expect(client.query).not.toHaveBeenCalled();
-    expect((client._config as Record<string, unknown>)._accessKey).toBe(
-      'TARGET_KEY',
-    );
-  });
-
-  it("takes the target's access key from the probe's bootstrap without a keypair read", async () => {
-    const variables = queueResponses([
-      meWith({ default: [[PROJECT_A, 'alpha']] }),
-    ]);
-    const client = actAsClient();
-    (client._config as Record<string, unknown>)._accessKey = 'ADMIN_KEY';
-    const bootstrap = {
-      myKeypairs: { edges: [{ node: { accessKey: 'TARGET_KEY' } }] },
-    } as unknown as LoginBootstrap;
-
-    await connectViaGQL(client, cfg, [], bootstrap);
-    expect(variables[0].needsAccessKey).toBe(false);
-    expect(client.query).not.toHaveBeenCalled();
-    expect((client._config as Record<string, unknown>)._accessKey).toBe(
-      'TARGET_KEY',
-    );
-  });
-
-  it('keeps the session access key outside act-as', async () => {
-    const variables = queueResponses([
-      meWith({ default: [[PROJECT_A, 'alpha']] }),
-    ]);
-    const client = { ...makeClient(), query: vi.fn() };
-
-    await connectViaGQL(client, cfg, []);
-    expect(variables[0].needsAccessKey).toBe(false);
-    expect(client.query).not.toHaveBeenCalled();
   });
 });

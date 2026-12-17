@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d6a3286ada812fb12099127424a3eed1>>
+ * @generated SignedSource<<d1e4c35faac37d285b3690c394856f8a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -327,13 +327,11 @@ v13 = [
     "storageKey": null
   }
 ],
-v14 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 100
-  }
-],
+v14 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
+},
 v15 = {
   "alias": null,
   "args": null,
@@ -535,7 +533,18 @@ return {
               },
               {
                 "alias": null,
-                "args": (v14/*: any*/),
+                "args": [
+                  (v14/*: any*/),
+                  {
+                    "kind": "Literal",
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
+                  }
+                ],
                 "concreteType": "EntityLabelPage",
                 "kind": "LinkedField",
                 "name": "entityLabels",
@@ -569,7 +578,7 @@ return {
                     "storageKey": null
                   }
                 ],
-                "storageKey": "entityLabels(limit:100)"
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               },
               {
                 "alias": null,
@@ -594,7 +603,9 @@ return {
               },
               {
                 "alias": null,
-                "args": (v14/*: any*/),
+                "args": [
+                  (v14/*: any*/)
+                ],
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
                 "name": "kernels",
@@ -646,12 +657,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2f7824cfe269af1d2cb71d6ddecb459d",
+    "cacheID": "4980fab042bd580fd2fc0e973c73ac05",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSessionPageQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();

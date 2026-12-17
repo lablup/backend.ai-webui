@@ -206,6 +206,19 @@ afterEach(() => {
 // Tests
 // ---------------------------------------------------------------------------
 
+const bootstrapData = {
+  myUser: {
+    id: 'User:uuid-1',
+    entityId: 'uuid-1',
+    username: 'user',
+    email: 'user@example.com',
+    fullName: 'Test User',
+    role: 'USER' as const,
+    isActive: true,
+    domain: { name: 'default' },
+  },
+};
+
 describe('STokenLoginBoundary', () => {
   test('renders children after the login sequence succeeds', async () => {
     const onSuccess = vi.fn();
@@ -369,7 +382,7 @@ describe('STokenLoginBoundary', () => {
       client,
       clientConfig: {},
     }));
-    const bootstrap = { myKeypairs: null, myUserV2: null, groups: null };
+    const bootstrap = bootstrapData;
     mockedProbeLoginSession.mockResolvedValueOnce(bootstrap);
     const onSuccess = vi.fn();
     renderBoundary({ onSuccess });
@@ -471,11 +484,7 @@ describe('STokenLoginBoundary', () => {
       client,
       clientConfig: {},
     }));
-    mockedProbeLoginSession.mockResolvedValueOnce({
-      myKeypairs: null,
-      myUserV2: null,
-      groups: null,
-    });
+    mockedProbeLoginSession.mockResolvedValueOnce(bootstrapData);
     const incomplete = new LoginBootstrapIncompleteError('version read 502');
     mockedConnectViaGQL.mockRejectedValueOnce(incomplete);
     const onError = vi.fn();

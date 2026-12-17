@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<af2b824e9a9ed736db53632ccb9c3375>>
+ * @generated SignedSource<<35b9838040a54b3d63d11e6974d3ffdc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,76 +9,50 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserRoleV2 = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
+export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type loginSessionAuthMyUserQuery$variables = {
   hasRecentProject: boolean;
-  needsAccessKey: boolean;
   recentProjectName: string;
 };
 export type loginSessionAuthMyUserQuery$data = {
-  readonly myAppConfigs: ReadonlyArray<{
-    readonly config: any;
-    readonly configName: string;
-  }> | null | undefined;
-  readonly myKeypairs?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly accessKey: string;
-        readonly id: string;
-      };
+  readonly myAppConfigs: {
+    readonly items: ReadonlyArray<{
+      readonly name: string;
+      readonly settings: unknown;
     }>;
   } | null | undefined;
-  readonly myUserV2: {
-    readonly basicInfo: {
-      readonly email: string;
-      readonly fullName: string | null | undefined;
-    };
+  readonly myUser: {
     readonly defaultProject: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly basicInfo: {
-            readonly name: string;
-          };
-          readonly entityId: string;
-          readonly id: string;
-        };
-      }>;
-    } | null | undefined;
-    readonly domain: {
-      readonly basicInfo: {
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+        readonly id: string;
         readonly name: string;
-      };
+      }>;
+    };
+    readonly domain: {
       readonly entityId: string;
+      readonly name: string;
     } | null | undefined;
+    readonly email: string;
     readonly entityId: string;
     readonly fallbackProject: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly basicInfo: {
-            readonly name: string;
-          };
-          readonly entityId: string;
-          readonly id: string;
-        };
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+        readonly id: string;
+        readonly name: string;
       }>;
-    } | null | undefined;
-    readonly id: string;
-    readonly organization: {
-      readonly domainName: string | null | undefined;
-      readonly role: UserRoleV2 | null | undefined;
     };
+    readonly fullName: string | null | undefined;
+    readonly id: string;
     readonly recentProject?: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly basicInfo: {
-            readonly name: string;
-          };
-          readonly entityId: string;
-          readonly id: string;
-        };
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+        readonly id: string;
+        readonly name: string;
       }>;
-    } | null | undefined;
-  } | null | undefined;
+    };
+    readonly role: UserRole;
+  };
 };
 export type loginSessionAuthMyUserQuery = {
   response: loginSessionAuthMyUserQuery$data;
@@ -94,95 +68,52 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "needsAccessKey"
-},
-v2 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
   "name": "recentProjectName"
 },
-v3 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "email",
+  "storageKey": null
+},
 v5 = {
   "alias": null,
   "args": null,
-  "concreteType": "UserV2BasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "email",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "fullName",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "fullName",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
-  "concreteType": "UserV2OrganizationInfo",
-  "kind": "LinkedField",
-  "name": "organization",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "domainName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "role",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "role",
   "storageKey": null
 },
-v7 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  }
-],
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
-  "concreteType": "DomainBasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": (v7/*: any*/),
+  "kind": "ScalarField",
+  "name": "name",
   "storageKey": null
+},
+v8 = {
+  "equals": "READY"
 },
 v9 = {
   "notEquals": "MODEL_STORE"
@@ -196,34 +127,14 @@ v11 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "ProjectV2Edge",
+    "concreteType": "Project",
     "kind": "LinkedField",
-    "name": "edges",
+    "name": "items",
     "plural": true,
     "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ProjectV2",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v3/*: any*/),
-          (v4/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ProjectBasicInfo",
-            "kind": "LinkedField",
-            "name": "basicInfo",
-            "plural": false,
-            "selections": (v7/*: any*/),
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v7/*: any*/)
     ],
     "storageKey": null
   }
@@ -239,11 +150,6 @@ v12 = {
         {
           "fields": [
             {
-              "kind": "Literal",
-              "name": "isActive",
-              "value": true
-            },
-            {
               "fields": [
                 {
                   "kind": "Variable",
@@ -256,6 +162,11 @@ v12 = {
             },
             {
               "kind": "Literal",
+              "name": "state",
+              "value": (v8/*: any*/)
+            },
+            {
+              "kind": "Literal",
               "name": "type",
               "value": (v9/*: any*/)
             }
@@ -265,7 +176,7 @@ v12 = {
         },
         (v10/*: any*/)
       ],
-      "concreteType": "ProjectV2Connection",
+      "concreteType": "ProjectPage",
       "kind": "LinkedField",
       "name": "projects",
       "plural": false,
@@ -279,8 +190,7 @@ v13 = {
   "name": "orderBy",
   "value": [
     {
-      "direction": "ASC",
-      "field": "NAME"
+      "name": "ASC"
     }
   ]
 },
@@ -291,7 +201,7 @@ v14 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "isActive": true,
+        "state": (v8/*: any*/),
         "type": {
           "equals": "GENERAL"
         }
@@ -300,12 +210,12 @@ v14 = {
     (v10/*: any*/),
     (v13/*: any*/)
   ],
-  "concreteType": "ProjectV2Connection",
+  "concreteType": "ProjectPage",
   "kind": "LinkedField",
   "name": "projects",
   "plural": false,
   "selections": (v11/*: any*/),
-  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"equals\":\"GENERAL\"}},limit:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"NAME\"}])"
+  "storageKey": "projects(filter:{\"state\":{\"equals\":\"READY\"},\"type\":{\"equals\":\"GENERAL\"}},limit:1,orderBy:[{\"name\":\"ASC\"}])"
 },
 v15 = {
   "alias": "fallbackProject",
@@ -314,118 +224,67 @@ v15 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "isActive": true,
+        "state": (v8/*: any*/),
         "type": (v9/*: any*/)
       }
     },
     (v10/*: any*/),
     (v13/*: any*/)
   ],
-  "concreteType": "ProjectV2Connection",
+  "concreteType": "ProjectPage",
   "kind": "LinkedField",
   "name": "projects",
   "plural": false,
   "selections": (v11/*: any*/),
-  "storageKey": "projects(filter:{\"isActive\":true,\"type\":{\"notEquals\":\"MODEL_STORE\"}},limit:1,orderBy:[{\"direction\":\"ASC\",\"field\":\"NAME\"}])"
+  "storageKey": "projects(filter:{\"state\":{\"equals\":\"READY\"},\"type\":{\"notEquals\":\"MODEL_STORE\"}},limit:1,orderBy:[{\"name\":\"ASC\"}])"
 },
 v16 = {
-  "condition": "needsAccessKey",
-  "kind": "Condition",
-  "passingValue": true,
-  "selections": [
-    {
-      "alias": null,
-      "args": [
-        {
-          "kind": "Literal",
-          "name": "filter",
-          "value": {
-            "isDefault": true
-          }
-        },
-        (v10/*: any*/)
-      ],
-      "concreteType": "KeyPairConnection",
-      "kind": "LinkedField",
-      "name": "myKeypairs",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "KeyPairV2Edge",
-          "kind": "LinkedField",
-          "name": "edges",
-          "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "KeyPairV2",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                (v3/*: any*/),
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "accessKey",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": "myKeypairs(filter:{\"isDefault\":true},limit:1)"
-    }
-  ]
-},
-v17 = {
   "alias": null,
   "args": [
     {
       "kind": "Literal",
-      "name": "configNames",
-      "value": [
-        "publicConfigByDomain",
-        "domainConfig",
-        "userConfig"
-      ]
+      "name": "input",
+      "value": {
+        "names": [
+          "publicConfigByDomain",
+          "domainConfig",
+          "userConfig"
+        ]
+      }
     }
   ],
-  "concreteType": "AppConfig",
+  "concreteType": "AppConfigList",
   "kind": "LinkedField",
   "name": "myAppConfigs",
-  "plural": true,
+  "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "configName",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "config",
+      "concreteType": "AppConfig",
+      "kind": "LinkedField",
+      "name": "items",
+      "plural": true,
+      "selections": [
+        (v7/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "settings",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "storageKey": "myAppConfigs(configNames:[\"publicConfigByDomain\",\"domainConfig\",\"userConfig\"])"
+  "storageKey": "myAppConfigs(input:{\"names\":[\"publicConfigByDomain\",\"domainConfig\",\"userConfig\"]})"
 };
 return {
   "fragment": {
     "argumentDefinitions": [
       (v0/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/)
+      (v1/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -434,11 +293,12 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
           (v5/*: any*/),
@@ -446,13 +306,13 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "DomainV2",
+            "concreteType": "Domain",
             "kind": "LinkedField",
             "name": "domain",
             "plural": false,
             "selections": [
-              (v4/*: any*/),
-              (v8/*: any*/)
+              (v3/*: any*/),
+              (v7/*: any*/)
             ],
             "storageKey": null
           },
@@ -462,10 +322,9 @@ return {
         ],
         "storageKey": null
       },
-      (v16/*: any*/),
       {
         "kind": "CatchField",
-        "field": (v17/*: any*/),
+        "field": (v16/*: any*/),
         "to": "NULL"
       }
     ],
@@ -475,9 +334,8 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
-      (v0/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "loginSessionAuthMyUserQuery",
@@ -485,11 +343,12 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
           (v3/*: any*/),
           (v4/*: any*/),
           (v5/*: any*/),
@@ -497,14 +356,14 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "DomainV2",
+            "concreteType": "Domain",
             "kind": "LinkedField",
             "name": "domain",
             "plural": false,
             "selections": [
-              (v4/*: any*/),
-              (v8/*: any*/),
-              (v3/*: any*/)
+              (v3/*: any*/),
+              (v7/*: any*/),
+              (v2/*: any*/)
             ],
             "storageKey": null
           },
@@ -514,21 +373,20 @@ return {
         ],
         "storageKey": null
       },
-      (v16/*: any*/),
-      (v17/*: any*/)
+      (v16/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "733ed52170fd23c89437f1680eef5497",
+    "cacheID": "5d3302dbbc02c88a4f2a6ae0ff8bac79",
     "id": null,
     "metadata": {},
     "name": "loginSessionAuthMyUserQuery",
     "operationKind": "query",
-    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n  $needsAccessKey: Boolean!\n) {\n  myUserV2 {\n    id\n    entityId\n    basicInfo {\n      email\n      fullName\n    }\n    organization {\n      domainName\n      role\n    }\n    domain {\n      entityId\n      basicInfo {\n        name\n      }\n      id\n    }\n    recentProject: projects(filter: {isActive: true, type: {notEquals: MODEL_STORE}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    defaultProject: projects(filter: {isActive: true, type: {equals: GENERAL}}, orderBy: [{field: NAME, direction: ASC}], limit: 1) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n    fallbackProject: projects(filter: {isActive: true, type: {notEquals: MODEL_STORE}}, orderBy: [{field: NAME, direction: ASC}], limit: 1) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n          }\n        }\n      }\n    }\n  }\n  myKeypairs(filter: {isDefault: true}, limit: 1) @include(if: $needsAccessKey) {\n    edges {\n      node {\n        id\n        accessKey\n      }\n    }\n  }\n  myAppConfigs(configNames: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\"]) {\n    configName\n    config\n  }\n}\n"
+    "text": "query loginSessionAuthMyUserQuery(\n  $recentProjectName: String!\n  $hasRecentProject: Boolean!\n) {\n  myUser {\n    id\n    entityId\n    email\n    fullName\n    role\n    domain {\n      entityId\n      name\n      id\n    }\n    recentProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}, name: {equals: $recentProjectName}}, limit: 1) @include(if: $hasRecentProject) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    defaultProject: projects(filter: {state: {equals: READY}, type: {equals: GENERAL}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n    fallbackProject: projects(filter: {state: {equals: READY}, type: {notEquals: MODEL_STORE}}, orderBy: [{name: ASC}], limit: 1) {\n      items {\n        id\n        entityId\n        name\n      }\n    }\n  }\n  myAppConfigs(input: {names: [\"publicConfigByDomain\", \"domainConfig\", \"userConfig\"]}) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "148297acd5c4440b0ec59cf469ddf814";
+(node as any).hash = "8da2a66822cd86c674bfd281e6b1cf6f";
 
 export default node;

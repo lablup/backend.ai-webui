@@ -155,8 +155,12 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
         $limit: Int!
         $skipSelected: Boolean!
       ) {
-        scopedUsers(scope: $scope, filter: $selectedFilter, limit: $limit)
-          @skip(if: $skipSelected) {
+        scopedUsers(
+          orderBy: [{ email: ASC }]
+          scope: $scope
+          filter: $selectedFilter
+          limit: $limit
+        ) @skip(if: $skipSelected) {
           items {
             id
             entityId

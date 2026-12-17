@@ -401,7 +401,7 @@ const ExtraVFolderMountsFormItem: React.FC<{
   const baiClient = useSuspendedBackendaiClient();
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
   const scope = mountableVFolderScope(baiClient.user_uuid, project?.id);
-  const mountableHosts = useMountableStorageHosts(project?.id ?? null);
+  const mountableHosts = useMountableStorageHosts();
   // Shares the query the input reads, so the rule sees what the input lists.
   const { autoMountedFolders } = useSuspendedAutoMountedVFolders({
     scope,
@@ -1506,6 +1506,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   $projectIds: [UUID!]!
                 ) {
                   scopedContainerRegistryNamespaces(
+                    orderBy: [{ namespace: ASC }]
                     scope: { projectIds: $projectIds }
                     filter: { isGlobal: false }
                     limit: 100

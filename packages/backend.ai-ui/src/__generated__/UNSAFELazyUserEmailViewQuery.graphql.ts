@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dbdf1e5dbe2373887c41d6bbed452891>>
+ * @generated SignedSource<<c0a24d206d31ea8d0abec85c475b7c96>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -71,6 +71,15 @@ v1 = [
         "value": 1
       },
       {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "email": "ASC"
+          }
+        ]
+      },
+      {
         "kind": "Variable",
         "name": "scope",
         "variableName": "scope"
@@ -128,16 +137,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "b2d55a217448eacf5398ecd16ff34868",
+    "cacheID": "5974034174fd41836900f09f5a00e0c6",
     "id": null,
     "metadata": {},
     "name": "UNSAFELazyUserEmailViewQuery",
     "operationKind": "query",
-    "text": "query UNSAFELazyUserEmailViewQuery(\n  $scope: UserScope!\n  $uuid: UUID!\n) {\n  scopedUsers(scope: $scope, filter: {entityId: {equals: $uuid}}, limit: 1) {\n    items {\n      id\n      email\n    }\n  }\n}\n"
+    "text": "query UNSAFELazyUserEmailViewQuery(\n  $scope: UserScope!\n  $uuid: UUID!\n) {\n  scopedUsers(orderBy: [{email: ASC}], scope: $scope, filter: {entityId: {equals: $uuid}}, limit: 1) {\n    items {\n      id\n      email\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "44c5f0cf46e2e0611cf3c43e42a58928";
+(node as any).hash = "6802b2b38bd95bc0f172c0fd5c36f535";
 
 export default node;

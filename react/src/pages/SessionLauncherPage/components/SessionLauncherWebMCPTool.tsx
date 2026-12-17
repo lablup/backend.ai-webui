@@ -202,7 +202,7 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
-  const mountableHosts = useMountableStorageHosts(project.id);
+  const mountableHosts = useMountableStorageHosts();
   const relayEnvironment = useRelayEnvironment();
 
   const findFolders: PrepareSessionToolDeps['findFolders'] = async (names) => {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e8f260d0dbd9367839a436eee759c04a>>
+ * @generated SignedSource<<7700e20d0f25c1d6c47053e9141dcae9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -225,12 +225,17 @@ v2 = {
   "kind": "LocalArgument",
   "name": "offset"
 },
-v3 = {
-  "defaultValue": null,
+v3 = [
+  {
+    "namespace": "ASC"
+  }
+],
+v4 = {
+  "defaultValue": (v3/*: any*/),
   "kind": "LocalArgument",
   "name": "orderBy"
 },
-v4 = [
+v5 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -252,105 +257,115 @@ v4 = [
     "variableName": "orderBy"
   }
 ],
-v5 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "totalCount",
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "registryId",
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "namespace",
   "storageKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "isGlobal",
   "storageKey": null
 },
-v11 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "state",
   "storageKey": null
 },
-v12 = {
+v13 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "registryName",
   "storageKey": null
 },
-v13 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "url",
   "storageKey": null
 },
-v14 = {
+v15 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "type",
   "storageKey": null
 },
-v15 = [
+v16 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1
+},
+v17 = [
+  (v16/*: any*/),
   {
     "kind": "Literal",
-    "name": "limit",
-    "value": 1
+    "name": "orderBy",
+    "value": [
+      {
+        "name": "ASC"
+      }
+    ]
   }
 ],
-v16 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v17 = {
+v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "settings",
   "storageKey": null
 },
-v18 = {
+v20 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "secretFields",
   "storageKey": null
 },
-v19 = [
+v21 = [
   {
     "kind": "Literal",
     "name": "limit",
@@ -363,7 +378,7 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -371,13 +386,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
+        "args": (v5/*: any*/),
         "concreteType": "ContainerRegistryNamespacePage",
         "kind": "LinkedField",
         "name": "adminContainerRegistryNamespaces",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
+          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -386,12 +401,12 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v6/*: any*/),
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
               (v11/*: any*/),
+              (v12/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -400,14 +415,14 @@ return {
                 "name": "registry",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
                   (v7/*: any*/),
-                  (v12/*: any*/),
+                  (v8/*: any*/),
                   (v13/*: any*/),
                   (v14/*: any*/),
+                  (v15/*: any*/),
                   {
                     "alias": null,
-                    "args": (v15/*: any*/),
+                    "args": (v17/*: any*/),
                     "concreteType": "CredentialPage",
                     "kind": "LinkedField",
                     "name": "credentials",
@@ -421,11 +436,11 @@ return {
                         "name": "items",
                         "plural": true,
                         "selections": [
-                          (v6/*: any*/),
                           (v7/*: any*/),
-                          (v16/*: any*/),
-                          (v17/*: any*/),
+                          (v8/*: any*/),
                           (v18/*: any*/),
+                          (v19/*: any*/),
+                          (v20/*: any*/),
                           {
                             "args": null,
                             "kind": "FragmentSpread",
@@ -435,7 +450,7 @@ return {
                         "storageKey": null
                       }
                     ],
-                    "storageKey": "credentials(limit:1)"
+                    "storageKey": "credentials(limit:1,orderBy:[{\"name\":\"ASC\"}])"
                   },
                   {
                     "args": null,
@@ -447,13 +462,13 @@ return {
               },
               {
                 "alias": null,
-                "args": (v19/*: any*/),
+                "args": (v21/*: any*/),
                 "concreteType": "ProjectContainerRegistryPage",
                 "kind": "LinkedField",
                 "name": "projects",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/),
+                  (v6/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -462,7 +477,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v6/*: any*/),
+                      (v7/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -471,8 +486,8 @@ return {
                         "name": "project",
                         "plural": false,
                         "selections": [
-                          (v6/*: any*/),
-                          (v16/*: any*/)
+                          (v7/*: any*/),
+                          (v18/*: any*/)
                         ],
                         "storageKey": null
                       }
@@ -501,7 +516,7 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v0/*: any*/),
-      (v3/*: any*/),
+      (v4/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/)
     ],
@@ -510,13 +525,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v4/*: any*/),
+        "args": (v5/*: any*/),
         "concreteType": "ContainerRegistryNamespacePage",
         "kind": "LinkedField",
         "name": "adminContainerRegistryNamespaces",
         "plural": false,
         "selections": [
-          (v5/*: any*/),
+          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -525,12 +540,12 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v6/*: any*/),
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
               (v11/*: any*/),
+              (v12/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -539,14 +554,14 @@ return {
                 "name": "registry",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
                   (v7/*: any*/),
-                  (v12/*: any*/),
+                  (v8/*: any*/),
                   (v13/*: any*/),
                   (v14/*: any*/),
+                  (v15/*: any*/),
                   {
                     "alias": null,
-                    "args": (v15/*: any*/),
+                    "args": (v17/*: any*/),
                     "concreteType": "CredentialPage",
                     "kind": "LinkedField",
                     "name": "credentials",
@@ -560,17 +575,17 @@ return {
                         "name": "items",
                         "plural": true,
                         "selections": [
-                          (v6/*: any*/),
                           (v7/*: any*/),
-                          (v16/*: any*/),
-                          (v17/*: any*/),
+                          (v8/*: any*/),
                           (v18/*: any*/),
-                          (v14/*: any*/)
+                          (v19/*: any*/),
+                          (v20/*: any*/),
+                          (v15/*: any*/)
                         ],
                         "storageKey": null
                       }
                     ],
-                    "storageKey": "credentials(limit:1)"
+                    "storageKey": "credentials(limit:1,orderBy:[{\"name\":\"ASC\"}])"
                   },
                   {
                     "alias": null,
@@ -579,31 +594,38 @@ return {
                     "name": "sslVerify",
                     "storageKey": null
                   },
-                  (v17/*: any*/),
+                  (v19/*: any*/),
                   {
                     "alias": null,
-                    "args": (v15/*: any*/),
+                    "args": [
+                      (v16/*: any*/),
+                      {
+                        "kind": "Literal",
+                        "name": "orderBy",
+                        "value": (v3/*: any*/)
+                      }
+                    ],
                     "concreteType": "ContainerRegistryNamespacePage",
                     "kind": "LinkedField",
                     "name": "namespaces",
                     "plural": false,
                     "selections": [
-                      (v5/*: any*/)
+                      (v6/*: any*/)
                     ],
-                    "storageKey": "namespaces(limit:1)"
+                    "storageKey": "namespaces(limit:1,orderBy:[{\"namespace\":\"ASC\"}])"
                   }
                 ],
                 "storageKey": null
               },
               {
                 "alias": null,
-                "args": (v19/*: any*/),
+                "args": (v21/*: any*/),
                 "concreteType": "ProjectContainerRegistryPage",
                 "kind": "LinkedField",
                 "name": "projects",
                 "plural": false,
                 "selections": [
-                  (v5/*: any*/),
+                  (v6/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -612,7 +634,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v6/*: any*/),
+                      (v7/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -621,10 +643,10 @@ return {
                         "name": "project",
                         "plural": false,
                         "selections": [
-                          (v6/*: any*/),
-                          (v16/*: any*/),
-                          (v14/*: any*/),
-                          (v11/*: any*/)
+                          (v7/*: any*/),
+                          (v18/*: any*/),
+                          (v15/*: any*/),
+                          (v12/*: any*/)
                         ],
                         "storageKey": null
                       },
@@ -641,7 +663,7 @@ return {
                 ],
                 "storageKey": "projects(limit:100)"
               },
-              (v17/*: any*/)
+              (v19/*: any*/)
             ],
             "storageKey": null
           }
@@ -651,16 +673,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bc8590c81ab0da09406f568ac42aaae1",
+    "cacheID": "5daa78b9800cc885ebc29349b79c9c22",
     "id": null,
     "metadata": {},
     "name": "ContainerRegistryListQuery",
     "operationKind": "query",
-    "text": "query ContainerRegistryListQuery(\n  $filter: AdminContainerRegistryNamespaceFilter\n  $orderBy: [ContainerRegistryNamespaceOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminContainerRegistryNamespaces(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      registryId\n      namespace\n      isGlobal\n      state\n      registry {\n        id\n        entityId\n        registryName\n        url\n        type\n        credentials(limit: 1) {\n          items {\n            id\n            entityId\n            name\n            settings\n            secretFields\n            ...ContainerRegistryCredentialModalFragment\n          }\n        }\n        ...ContainerRegistryServerModalFragment\n      }\n      projects(limit: 100) {\n        totalCount\n        items {\n          id\n          project {\n            id\n            name\n          }\n        }\n      }\n      ...ContainerRegistryNamespaceModalFragment\n    }\n  }\n}\n\nfragment ContainerRegistryCredentialModalFragment on Credential {\n  entityId\n  name\n  type\n  settings\n  secretFields\n}\n\nfragment ContainerRegistryNamespaceModalFragment on ContainerRegistryNamespace {\n  entityId\n  registryId\n  namespace\n  settings\n  registry {\n    registryName\n    id\n  }\n  projects(limit: 100) {\n    items {\n      projectId\n      project {\n        type\n        state\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment ContainerRegistryServerModalFragment on ContainerRegistry {\n  entityId\n  registryName\n  url\n  type\n  sslVerify\n  settings\n  namespaces(limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query ContainerRegistryListQuery(\n  $filter: AdminContainerRegistryNamespaceFilter\n  $orderBy: [ContainerRegistryNamespaceOrderBy!] = [{namespace: ASC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminContainerRegistryNamespaces(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      registryId\n      namespace\n      isGlobal\n      state\n      registry {\n        id\n        entityId\n        registryName\n        url\n        type\n        credentials(orderBy: [{name: ASC}], limit: 1) {\n          items {\n            id\n            entityId\n            name\n            settings\n            secretFields\n            ...ContainerRegistryCredentialModalFragment\n          }\n        }\n        ...ContainerRegistryServerModalFragment\n      }\n      projects(limit: 100) {\n        totalCount\n        items {\n          id\n          project {\n            id\n            name\n          }\n        }\n      }\n      ...ContainerRegistryNamespaceModalFragment\n    }\n  }\n}\n\nfragment ContainerRegistryCredentialModalFragment on Credential {\n  entityId\n  name\n  type\n  settings\n  secretFields\n}\n\nfragment ContainerRegistryNamespaceModalFragment on ContainerRegistryNamespace {\n  entityId\n  registryId\n  namespace\n  settings\n  registry {\n    registryName\n    id\n  }\n  projects(limit: 100) {\n    items {\n      projectId\n      project {\n        type\n        state\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment ContainerRegistryServerModalFragment on ContainerRegistry {\n  entityId\n  registryName\n  url\n  type\n  sslVerify\n  settings\n  namespaces(orderBy: [{namespace: ASC}], limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1072ec92d49df2b00516945ebc795bf7";
+(node as any).hash = "cfe8d78eac024f27c21b5aa39d05e5f9";
 
 export default node;

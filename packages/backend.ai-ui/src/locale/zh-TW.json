@@ -14,10 +14,6 @@
     "Status": "狀態",
     "Version": "版本"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "允許",
-    "Permission": "權限"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "啟用設定",
     "ActivateArtifacts": "激活工件",
@@ -1146,9 +1142,9 @@
     "Result": "結果"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "存取密鑰",
     "CreatedAt": "創建於",
     "LastAccessedAt": "最後存取時間",
+    "LoginClientType": "用戶端類型",
     "User": "使用者"
   },
   "comp:BAIModal": {

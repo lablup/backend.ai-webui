@@ -78,7 +78,7 @@ async function failBootstrapWithNullIdentity(page: Page) {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        data: { keypair: null, user: null, groups: [] },
+        data: { myUser: null },
         errors: [{ message: 'e2e: mocked bootstrap resolver failure' }],
       }),
     });

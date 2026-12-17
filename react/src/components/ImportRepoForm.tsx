@@ -14,7 +14,7 @@ import {
   useStartSession,
 } from '../hooks/useStartSession';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import StorageSelect from './StorageSelect';
+import { StorageVolumeSelect } from './FolderCreateModal';
 import {
   BAIButton,
   useBAILogger,
@@ -31,13 +31,12 @@ import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
 const IMPORT_REPO_FORM_CREATE_VFOLDER_MUTATION = graphql`
-  mutation ImportRepoFormCreateVFolderMutation($input: CreateVFolderV2Input!) {
-    createVfolderV2(input: $input) {
-      vfolder {
-        id
-        entityId
-        ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
-      }
+  mutation ImportRepoFormCreateVFolderMutation($input: CreateVFolderInput!) {
+    createVFolder(input: $input) {
+      id
+      entityId
+      name
+      ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
     }
   }
 `;
@@ -235,25 +234,21 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
       repoInfo.repoName || 'imported-from-repo',
     );
 
-    // Create the virtual folder via the V2 mutation; its payload already
-    // includes the rich folder-card fragment, so the notification can be
-    // driven directly without a separate `vfolder_node` lookup.
     let vfolder:
-      | NonNullable<
-          ImportRepoFormCreateVFolderMutation$data['createVfolderV2']
-        >['vfolder']
+      | NonNullable<ImportRepoFormCreateVFolderMutation$data['createVFolder']>
       | undefined;
     try {
       vfolder = await commitCreateMutation({
         input: {
           name: folderName,
-          host: values.storageHost,
+          storageVolumeId: values.storageHost,
           cloneable: false,
-          usageMode: values.vfolder_usage_mode ?? 'general',
-          permission: 'rw',
+          usageMode:
+            values.vfolder_usage_mode === 'model' ? 'MODEL' : 'GENERAL',
+          defaultMountPermission: 'READ_ONLY',
           projectId: null,
         },
-      }).then((res) => res?.createVfolderV2?.vfolder);
+      }).then((res) => res?.createVFolder);
     } catch (error) {
       const errorDetail = Array.isArray(error)
         ? (error as Array<{ message: string }>).map((e) => e.message).join('\n')
@@ -295,6 +290,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
       key: `folder-create-success-${vfolderLocalId}`,
       icon: 'folder',
       node: vfolder.notificationFrgmt,
+      message: `${t('general.Folder')}: ${vfolder.name}`,
       description: t('data.folders.FolderCreated'),
       open: true,
       duration: 0,
@@ -400,7 +396,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
         label={t('import.StorageHost')}
         rules={[{ required: true }]}
       >
-        <StorageSelect showUsageStatus autoSelectType="usage" />
+        <StorageVolumeSelect />
       </Form.Item>
       <Form.Item
         label={t('import.VFolderUsageMode')}

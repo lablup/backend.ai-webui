@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<de4364f183fa90d59496f4afc1dba135>>
+ * @generated SignedSource<<c0a0dc82fceca0578f88df61229416a5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,12 +11,43 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type RolePermissionSummaryTableQuery$variables = {
-  permissionLimit?: number | null | undefined;
   roleId: string;
 };
 export type RolePermissionSummaryTableQuery$data = {
   readonly role: {
-    readonly permissions: {
+    readonly page0: {
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
+      }>;
+    };
+    readonly page1: {
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
+      }>;
+    };
+    readonly page2: {
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
+      }>;
+    };
+    readonly page3: {
+      readonly items: ReadonlyArray<{
+        readonly entityType: string;
+        readonly fieldId: string;
+        readonly id: string;
+        readonly permission: PermissionBit;
+      }>;
+    };
+    readonly page4: {
       readonly items: ReadonlyArray<{
         readonly entityType: string;
         readonly fieldId: string;
@@ -32,23 +63,25 @@ export type RolePermissionSummaryTableQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "permissionLimit"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "roleId"
-},
-v2 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "roleId"
+  }
+],
+v1 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "roleId"
   }
 ],
+v2 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
+},
 v3 = {
   "alias": null,
   "args": null,
@@ -56,75 +89,146 @@ v3 = {
   "name": "id",
   "storageKey": null
 },
-v4 = {
-  "alias": null,
+v4 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Permission",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v3/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "fieldId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityType",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "permission",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+],
+v5 = {
+  "alias": "page0",
   "args": [
+    (v2/*: any*/),
     {
-      "kind": "Variable",
-      "name": "limit",
-      "variableName": "permissionLimit"
+      "kind": "Literal",
+      "name": "offset",
+      "value": 0
     }
   ],
   "concreteType": "PermissionPage",
   "kind": "LinkedField",
   "name": "permissions",
   "plural": false,
-  "selections": [
+  "selections": (v4/*: any*/),
+  "storageKey": "permissions(limit:100,offset:0)"
+},
+v6 = {
+  "alias": "page1",
+  "args": [
+    (v2/*: any*/),
     {
-      "alias": null,
-      "args": null,
-      "concreteType": "Permission",
-      "kind": "LinkedField",
-      "name": "items",
-      "plural": true,
-      "selections": [
-        (v3/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "fieldId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "entityType",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "permission",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
+      "kind": "Literal",
+      "name": "offset",
+      "value": 100
     }
   ],
-  "storageKey": null
+  "concreteType": "PermissionPage",
+  "kind": "LinkedField",
+  "name": "permissions",
+  "plural": false,
+  "selections": (v4/*: any*/),
+  "storageKey": "permissions(limit:100,offset:100)"
+},
+v7 = {
+  "alias": "page2",
+  "args": [
+    (v2/*: any*/),
+    {
+      "kind": "Literal",
+      "name": "offset",
+      "value": 200
+    }
+  ],
+  "concreteType": "PermissionPage",
+  "kind": "LinkedField",
+  "name": "permissions",
+  "plural": false,
+  "selections": (v4/*: any*/),
+  "storageKey": "permissions(limit:100,offset:200)"
+},
+v8 = {
+  "alias": "page3",
+  "args": [
+    (v2/*: any*/),
+    {
+      "kind": "Literal",
+      "name": "offset",
+      "value": 300
+    }
+  ],
+  "concreteType": "PermissionPage",
+  "kind": "LinkedField",
+  "name": "permissions",
+  "plural": false,
+  "selections": (v4/*: any*/),
+  "storageKey": "permissions(limit:100,offset:300)"
+},
+v9 = {
+  "alias": "page4",
+  "args": [
+    (v2/*: any*/),
+    {
+      "kind": "Literal",
+      "name": "offset",
+      "value": 400
+    }
+  ],
+  "concreteType": "PermissionPage",
+  "kind": "LinkedField",
+  "name": "permissions",
+  "plural": false,
+  "selections": (v4/*: any*/),
+  "storageKey": "permissions(limit:100,offset:400)"
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "RolePermissionSummaryTableQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v2/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "Role",
         "kind": "LinkedField",
         "name": "role",
         "plural": false,
         "selections": [
-          (v4/*: any*/)
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/),
+          (v8/*: any*/),
+          (v9/*: any*/)
         ],
         "storageKey": null
       }
@@ -134,22 +238,23 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "RolePermissionSummaryTableQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v2/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "Role",
         "kind": "LinkedField",
         "name": "role",
         "plural": false,
         "selections": [
-          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
+          (v7/*: any*/),
+          (v8/*: any*/),
+          (v9/*: any*/),
           (v3/*: any*/)
         ],
         "storageKey": null
@@ -157,16 +262,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "73c2daff790f7de932dcade0f14bb49e",
+    "cacheID": "56ec26fd269749a8b383377fb6f2d6ad",
     "id": null,
     "metadata": {},
     "name": "RolePermissionSummaryTableQuery",
     "operationKind": "query",
-    "text": "query RolePermissionSummaryTableQuery(\n  $roleId: UUID!\n  $permissionLimit: Int\n) {\n  role(id: $roleId) {\n    permissions(limit: $permissionLimit) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query RolePermissionSummaryTableQuery(\n  $roleId: UUID!\n) {\n  role(id: $roleId) {\n    page0: permissions(limit: 100, offset: 0) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    page1: permissions(limit: 100, offset: 100) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    page2: permissions(limit: 100, offset: 200) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    page3: permissions(limit: 100, offset: 300) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    page4: permissions(limit: 100, offset: 400) {\n      items {\n        id\n        fieldId\n        entityType\n        permission\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "27bf9564554523d946bb693770ae27ed";
+(node as any).hash = "1c1d8193489ae112d5ccd2bac8f9b7b5";
 
 export default node;

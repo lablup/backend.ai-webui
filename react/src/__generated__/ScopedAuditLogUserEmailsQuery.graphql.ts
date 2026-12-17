@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2be2278ec4e549ea448683457fc5614c>>
+ * @generated SignedSource<<dbf26147e55bb0982d7b3e787317a151>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -120,6 +120,15 @@ v6 = [
 v7 = [
   (v1/*: any*/),
   (v2/*: any*/),
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "email": "ASC"
+      }
+    ]
+  },
   {
     "kind": "Variable",
     "name": "scope",
@@ -244,16 +253,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "16e12bd75762012ed7d5f8ac6d6bba2b",
+    "cacheID": "c63d1b0b8c0d2ec43b624efce3d38eb1",
     "id": null,
     "metadata": {},
     "name": "ScopedAuditLogUserEmailsQuery",
     "operationKind": "query",
-    "text": "query ScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $projectScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(scope: $projectScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
+    "text": "query ScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $projectScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(orderBy: [{email: ASC}], scope: $projectScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e537220c87c3f04f1db3c26f5447365b";
+(node as any).hash = "a3d4fa8719c778b6e5d591b5612a7edb";
 
 export default node;

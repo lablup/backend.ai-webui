@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<86906174e0e918dcc2752b46252e9ce9>>
+ * @generated SignedSource<<c4b2d0023d72032c063ced812585db80>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -158,11 +158,11 @@ export type AdminVFolderNodeListPageQuery$data = {
   };
   readonly adminVFolders: {
     readonly items: ReadonlyArray<{
-      readonly desiredState: VFolderDesiredState | null | undefined;
       readonly entityId: string;
       readonly id: string;
       readonly name: string;
-      readonly state: VFolderState;
+      readonly vfolderDesiredState: VFolderDesiredState | null | undefined;
+      readonly vfolderState: VFolderState;
       readonly " $fragmentSpreads": FragmentRefs<"DeleteForeverVFolderModalV2Fragment" | "DeleteVFolderModalV2Fragment" | "RestoreVFolderModalV2Fragment" | "VFolderNodesV2Fragment">;
     }>;
     readonly totalCount: number;
@@ -243,14 +243,14 @@ v8 = {
   "storageKey": null
 },
 v9 = {
-  "alias": null,
+  "alias": "vfolderState",
   "args": null,
   "kind": "ScalarField",
   "name": "state",
   "storageKey": null
 },
 v10 = {
-  "alias": null,
+  "alias": "vfolderDesiredState",
   "args": null,
   "kind": "ScalarField",
   "name": "desiredState",
@@ -264,6 +264,13 @@ v11 = {
   "storageKey": null
 },
 v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "state",
+  "storageKey": null
+},
+v13 = {
   "alias": null,
   "args": [
     {
@@ -300,7 +307,7 @@ v12 = {
           "name": "key",
           "plural": false,
           "selections": [
-            (v9/*: any*/)
+            (v12/*: any*/)
           ],
           "storageKey": null
         },
@@ -317,14 +324,14 @@ v12 = {
   ],
   "storageKey": null
 },
-v13 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "projectId",
   "storageKey": null
 },
-v14 = {
+v15 = {
   "alias": null,
   "args": null,
   "concreteType": "User",
@@ -343,11 +350,30 @@ v14 = {
   ],
   "storageKey": null
 },
-v15 = {
+v16 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 100
+},
+v17 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "fieldId",
+  "storageKey": null
+},
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountPermission",
+  "storageKey": null
+},
+v19 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "__typename",
   "storageKey": null
 };
 return {
@@ -415,7 +441,7 @@ return {
         ],
         "storageKey": null
       },
-      (v12/*: any*/)
+      (v13/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -474,7 +500,7 @@ return {
                 "name": "quotaScopeId",
                 "storageKey": null
               },
-              (v13/*: any*/),
+              (v14/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -532,7 +558,7 @@ return {
                     "name": "creatorId",
                     "storageKey": null
                   },
-                  (v14/*: any*/),
+                  (v15/*: any*/),
                   (v6/*: any*/)
                 ],
                 "storageKey": null
@@ -540,10 +566,15 @@ return {
               {
                 "alias": null,
                 "args": [
+                  (v16/*: any*/),
                   {
                     "kind": "Literal",
-                    "name": "limit",
-                    "value": 100
+                    "name": "orderBy",
+                    "value": [
+                      {
+                        "key": "ASC"
+                      }
+                    ]
                   }
                 ],
                 "concreteType": "EntityLabelPage",
@@ -574,18 +605,12 @@ return {
                         "storageKey": null
                       },
                       (v6/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fieldId",
-                        "storageKey": null
-                      }
+                      (v17/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
-                "storageKey": "entityLabels(limit:100)"
+                "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               },
               {
                 "alias": null,
@@ -611,7 +636,7 @@ return {
                     "selections": [
                       (v6/*: any*/),
                       (v7/*: any*/),
-                      (v13/*: any*/),
+                      (v14/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -633,21 +658,155 @@ return {
                         "name": "subpath",
                         "storageKey": null
                       },
-                      (v15/*: any*/)
+                      (v18/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
                 "storageKey": "autoMounts(limit:1)"
               },
-              (v14/*: any*/),
               (v15/*: any*/),
+              (v18/*: any*/),
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
                 "name": "defaultMountPermission",
                 "storageKey": null
+              },
+              {
+                "kind": "InlineFragment",
+                "selections": [
+                  {
+                    "kind": "InlineFragment",
+                    "selections": [
+                      (v19/*: any*/),
+                      (v12/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "desiredState",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "result",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "sessionType",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "User",
+                        "kind": "LinkedField",
+                        "name": "user",
+                        "plural": false,
+                        "selections": [
+                          (v7/*: any*/),
+                          (v6/*: any*/)
+                        ],
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": [
+                          (v16/*: any*/)
+                        ],
+                        "concreteType": "KernelPage",
+                        "kind": "LinkedField",
+                        "name": "kernels",
+                        "plural": false,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "Kernel",
+                            "kind": "LinkedField",
+                            "name": "items",
+                            "plural": true,
+                            "selections": [
+                              (v17/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "containerId",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "concreteType": "Agent",
+                                "kind": "LinkedField",
+                                "name": "agent",
+                                "plural": false,
+                                "selections": [
+                                  (v7/*: any*/),
+                                  (v8/*: any*/),
+                                  (v6/*: any*/)
+                                ],
+                                "storageKey": null
+                              },
+                              (v6/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "clusterIdx",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "clusterRole",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "clusterHostname",
+                                "storageKey": null
+                              },
+                              (v12/*: any*/)
+                            ],
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": "kernels(limit:100)"
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "clusterSize",
+                        "storageKey": null
+                      }
+                    ],
+                    "type": "Session",
+                    "abstractKey": null
+                  },
+                  {
+                    "kind": "InlineFragment",
+                    "selections": [
+                      (v19/*: any*/)
+                    ],
+                    "type": "VFolder",
+                    "abstractKey": null
+                  }
+                ],
+                "type": "Node",
+                "abstractKey": "__isNode"
               }
             ],
             "storageKey": null
@@ -656,20 +815,20 @@ return {
         ],
         "storageKey": null
       },
-      (v12/*: any*/)
+      (v13/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "01f85e04ee6eda643ac2624ec70abf91",
+    "cacheID": "4136e7f639aa728102ce0126e1a15d54",
     "id": null,
     "metadata": {},
     "name": "AdminVFolderNodeListPageQuery",
     "operationKind": "query",
-    "text": "query AdminVFolderNodeListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForCounts: AdminVFolderFilter\n) {\n  adminVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...VFolderNodesV2Fragment\n      ...DeleteVFolderModalV2Fragment\n      ...DeleteForeverVFolderModalV2Fragment\n      ...RestoreVFolderModalV2Fragment\n    }\n    totalCount\n  }\n  adminVFolderAggregate(filter: $filterForCounts, groupBy: {state: {}}) {\n    groups {\n      key {\n        state\n      }\n      count\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment SharedFolderPermissionInfoModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  quotaScopeId\n  project {\n    creator {\n      email\n      id\n    }\n    id\n  }\n  creator {\n    email\n    id\n  }\n  ...VFolderPermissionCellV2Fragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...SharedFolderPermissionInfoModalV2Fragment\n  ...InviteFolderSettingModalFragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n\nfragment VFolderPermissionCellV2Fragment on VFolder {\n  mountPermission\n}\n"
+    "text": "query AdminVFolderNodeListPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminVFolderFilter\n  $orderBy: [VFolderOrderBy!]\n  $filterForCounts: AdminVFolderFilter\n) {\n  adminVFolders(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      name\n      vfolderState: state\n      vfolderDesiredState: desiredState\n      ...VFolderNodesV2Fragment\n      ...DeleteVFolderModalV2Fragment\n      ...DeleteForeverVFolderModalV2Fragment\n      ...RestoreVFolderModalV2Fragment\n    }\n    totalCount\n  }\n  adminVFolderAggregate(filter: $filterForCounts, groupBy: {state: {}}) {\n    groups {\n      key {\n        state\n      }\n      count\n    }\n  }\n}\n\nfragment BAIComputeSessionNodeNotificationItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  desiredState\n  result\n  ...SessionActionButtonsFragment\n  ...SessionStatusBadgeFragment\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAINodeNotificationItemFragment on Node {\n  __isNode: __typename\n  ... on Session {\n    __typename\n    state\n    name\n    entityId\n    ...BAIComputeSessionNodeNotificationItemFragment\n  }\n  ... on VFolder {\n    __typename\n    ...BAIVirtualFolderNodeNotificationItemV2Fragment\n  }\n  id\n}\n\nfragment BAIVirtualFolderNodeNotificationItemV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment DeleteForeverVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment DeleteVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  permissions\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n\nfragment RestoreVFolderModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SharedFolderPermissionInfoModalV2Fragment on VFolder {\n  id\n  entityId\n  name\n  quotaScopeId\n  project {\n    creator {\n      email\n      id\n    }\n    id\n  }\n  creator {\n    email\n    id\n  }\n  ...VFolderPermissionCellV2Fragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n\nfragment VFolderNodesV2Fragment on VFolder {\n  id\n  entityId\n  name\n  vfolderState: state\n  vfolderDesiredState: desiredState\n  usageMode\n  cloneable\n  quotaScopeId\n  projectId\n  permissions\n  createdAt\n  updatedAt\n  storageVolume {\n    name\n    id\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...VFolderNodesV2AutoMountCellFragment\n  ...VFolderNodeIdenticonV2Fragment\n  ...SharedFolderPermissionInfoModalV2Fragment\n  ...InviteFolderSettingModalFragment\n  ...BAINodeNotificationItemFragment\n  ...DeleteForeverVFolderModalV2Fragment\n}\n\nfragment VFolderPermissionCellV2Fragment on VFolder {\n  mountPermission\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3d135afbb0dc605edc50a961fca47953";
+(node as any).hash = "0d33b668238a5c872f804c91179b814b";
 
 export default node;

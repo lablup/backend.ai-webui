@@ -25,7 +25,7 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
  *
  * FileBrowserButtonV2 is button tier: `project` is required; `null` renders
  * the button disabled with the caller-provided `noProjectTooltip`, a
- * non-null project keys the storage-host permission lookup and the created
+ * non-null project keys the created
  * session to exactly that project. These tests exercise external behavior
  * only: rendered output, query variables, and REST call payloads.
  */
@@ -49,40 +49,16 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-const { mockBaiClient, mockCreateIfNotExists, mockListHosts } = vi.hoisted(
-  () => {
-    const mockCreateIfNotExists = vi.fn().mockResolvedValue({
-      created: true,
-      status: 'PENDING',
-      sessionId: 'created-session-id',
-    });
-    const mockListHosts = vi.fn(() =>
-      Promise.resolve({
-        allowed: ['local:volume1'],
-        default: 'local:volume1',
-        volume_info: {
-          'local:volume1': {
-            backend: 'vfs',
-            capabilities: [],
-            sftp_scaling_groups: [],
-          },
-        },
-      }),
-    );
-    const mockBaiClient = {
-      _config: {
-        accessKey: 'test-access-key',
-        domainName: 'default',
-      },
-      isManagerVersionCompatibleWith: () => false,
-      createIfNotExists: mockCreateIfNotExists,
-      vfolder: {
-        list_hosts: mockListHosts,
-      },
-    };
-    return { mockBaiClient, mockCreateIfNotExists, mockListHosts };
-  },
-);
+const { mockBaiClient, mockStartSessionWithDefault } = vi.hoisted(() => {
+  const mockBaiClient = {
+    _config: { domainName: 'default' },
+    isManagerVersionCompatibleWith: () => false,
+  };
+  const mockStartSessionWithDefault = vi
+    .fn()
+    .mockResolvedValue({ fulfilled: [], rejected: [] });
+  return { mockBaiClient, mockStartSessionWithDefault };
+});
 
 vi.mock('../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../hooks')>();
@@ -118,6 +94,18 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
   };
 });
 
+vi.mock('../hooks/useStartSession', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../hooks/useStartSession')>();
+  return {
+    ...originalModule,
+    useStartSession: () => ({
+      startSessionWithDefault: mockStartSessionWithDefault,
+      upsertSessionNotification: vi.fn(),
+    }),
+  };
+});
+
 vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useBAINotification')>();
@@ -141,6 +129,7 @@ vi.mock('../hooks/useDefaultImagesWithFallback', () => ({
 }));
 
 const VFOLDER_GLOBAL_ID = btoa('VFolder:folder-0000');
+const STORAGE_VOLUME_ID = '11111111-1111-4111-8111-111111111111';
 
 const TestRenderer: React.FC<{
   project: ProjectContextOrNull;
@@ -151,17 +140,17 @@ const TestRenderer: React.FC<{
     graphql`
       query FileBrowserButtonV2TestQuery($vfolderId: UUID!)
       @relay_test_operation {
-        vfolderV2(vfolderId: $vfolderId) {
+        vfolder(id: $vfolderId) {
           ...FileBrowserButtonV2Fragment
         }
       }
     `,
     { vfolderId: '00000000-0000-0000-0000-000000000000' },
   );
-  if (!data.vfolderV2) return null;
+  if (!data.vfolder) return null;
   return (
     <FileBrowserButtonV2
-      vfolderNodeFrgmt={data.vfolderV2}
+      vfolderNodeFrgmt={data.vfolder}
       project={project}
       noProjectTooltip={noProjectTooltip}
     />
@@ -177,21 +166,13 @@ const renderButton = (
     MockPayloadGenerator.generate(operation, {
       VFolder: () => ({
         id: VFOLDER_GLOBAL_ID,
-        host: 'local:volume1',
+        entityId: 'folder-0000',
+        name: 'folder',
+        storageVolumeId: STORAGE_VOLUME_ID,
       }),
-      KeyPair: () => ({
-        resource_policy: 'default',
-      }),
-      Domain: () => ({
-        allowed_vfolder_hosts: JSON.stringify({
-          'local:volume1': ['mount-in-session'],
-        }),
-      }),
-      Group: () => ({
-        allowed_vfolder_hosts: '{}',
-      }),
-      KeyPairResourcePolicy: () => ({
-        allowed_vfolder_hosts: '{}',
+      MyStorageVolumePermission: () => ({
+        storageVolumeId: STORAGE_VOLUME_ID,
+        permissions: ['MOUNT_IN_SESSION'],
       }),
     });
   // Operations disappear from the pending list once a queued resolver
@@ -232,8 +213,7 @@ const renderButton = (
 
 describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
   beforeEach(() => {
-    mockCreateIfNotExists.mockClear();
-    mockListHosts.mockClear();
+    mockStartSessionWithDefault.mockClear();
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {
@@ -256,9 +236,9 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     ).toBeInTheDocument();
   });
 
-  it('creates the FileBrowser session in exactly the passed project and keys the permission lookup to it', async () => {
+  it('creates the FileBrowser session in exactly the passed project', async () => {
     const user = userEvent.setup();
-    const { seenOperations } = renderButton({
+    renderButton({
       id: 'passed-project-id',
       name: 'passed-project-name',
     });
@@ -270,21 +250,13 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
       expect(launchButton).not.toHaveAttribute('aria-disabled'),
     );
 
-    // The storage-host permission lookup is keyed to the passed project id,
-    // never the ambient decoy.
-    const permissionOperation = seenOperations.find(
-      (op) =>
-        op.name ===
-        'useMergedAllowedStorageHostPermission_AllowedVFolderHostsQuery',
-    );
-    expect(permissionOperation?.variables.projectId).toBe('passed-project-id');
-
     await user.click(launchButton);
 
-    await waitFor(() => expect(mockCreateIfNotExists).toHaveBeenCalled());
-    const resources = mockCreateIfNotExists.mock.calls[0][2];
+    await waitFor(() => expect(mockStartSessionWithDefault).toHaveBeenCalled());
     // The session is created in exactly the passed project.
-    expect(resources.project_id).toBe('passed-project-id');
-    expect(resources).not.toHaveProperty('group_name');
+    expect(mockStartSessionWithDefault.mock.calls[0][0]).toMatchObject({
+      projectId: 'passed-project-id',
+      projectName: 'passed-project-name',
+    });
   });
 });

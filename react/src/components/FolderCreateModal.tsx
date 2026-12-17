@@ -239,11 +239,11 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
           id
           entityId
           name
-          state
           usageMode
           cloneable
           projectId
           defaultMountPermission
+          ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
         }
       }
     `);
@@ -340,8 +340,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       upsertNotification({
         key: `folder-create-success-${vfolderResults.entityId}`,
         icon: 'folder',
-        // TODO(v2-notification): pass the folder as the notification node once
-        // the notification item reads the v2 types.
+        node: vfolderResults.notificationFrgmt,
         message: `${t('general.Folder')}: ${vfolderResults.name}`,
         ...(autoMountError !== undefined
           ? {
@@ -794,7 +793,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 };
 
 /** Lists the storage volumes the caller may create folders on. */
-const StorageVolumeSelect: React.FC<{
+export const StorageVolumeSelect: React.FC<{
   value?: string;
   onChange?: (value: string) => void;
 }> = ({ value, onChange }) => {

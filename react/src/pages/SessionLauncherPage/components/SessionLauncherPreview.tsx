@@ -120,7 +120,7 @@ const SessionLauncherPreview: React.FC<{
   const loginConfig = useEffectiveLoginConfig();
   const sessionType = Form.useWatch('sessionType', { form, preserve: true });
   const currentProject = useCurrentProjectValue();
-  const mountableHosts = useMountableStorageHosts(currentProjectId);
+  const mountableHosts = useMountableStorageHosts();
   // `allocationPreset` holds the preset's id; this resolves it to a name.
   const resourceGroup = form.getFieldValue('resourceGroup');
   const resourcePresets = useSessionResourcePresets({

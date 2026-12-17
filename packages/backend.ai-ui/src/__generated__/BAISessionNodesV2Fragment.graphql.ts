@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7e397bf3ce3fd1072d560698726faad8>>
+ * @generated SignedSource<<2a2f4ff078f26c968a03129a56b0ed98>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -228,6 +228,15 @@ return {
           "kind": "Literal",
           "name": "limit",
           "value": 100
+        },
+        {
+          "kind": "Literal",
+          "name": "orderBy",
+          "value": [
+            {
+              "key": "ASC"
+            }
+          ]
         }
       ],
       "concreteType": "EntityLabelPage",
@@ -246,7 +255,7 @@ return {
           "name": "BAIEntityLabelSettingModalFragment"
         }
       ],
-      "storageKey": "entityLabels(limit:100)"
+      "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
     },
     {
       "args": null,
@@ -264,6 +273,6 @@ return {
 };
 })();
 
-(node as any).hash = "a910d7e0a032519fb78cedf61c2e344a";
+(node as any).hash = "e87e4d91ef9093289e3c2f493e4f0853";
 
 export default node;

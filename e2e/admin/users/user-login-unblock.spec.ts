@@ -3,7 +3,7 @@
 // under --repeat-each and would mask these independent tests.
 import {
   createAdminApiContext,
-  gqlAdmin,
+  createUserWithProjectsViaApi,
   purgeUserViaApi,
 } from '../../utils/admin-api';
 import { getE2EDomainName } from '../../utils/e2e-scope';
@@ -137,25 +137,12 @@ test.describe(
       // The webserver signs users in to its configured domain, which is the
       // admin's domain on every cluster ('frontend' on lts, not 'default').
       const domainName = await getE2EDomainName(api);
-      const created = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string };
-      }>(
-        api,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg }
-        }`,
-        {
-          email,
-          props: {
-            username: `e2e-unblock-${runId}`,
-            password,
-            need_password_change: false,
-            domain_name: domainName,
-            group_ids: [],
-          },
-        },
-      );
-      expect(created.create_user.ok, created.create_user.msg).toBe(true);
+      await createUserWithProjectsViaApi(api, {
+        email,
+        password,
+        domainName,
+        username: `e2e-unblock-${runId}`,
+      });
     });
 
     test.afterEach(async () => {

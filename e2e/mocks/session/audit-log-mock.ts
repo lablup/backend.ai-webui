@@ -12,41 +12,40 @@ export function scopedAuditLogMockResponse(variables: Record<string, any>) {
   const records = [
     {
       actionName: 'create_from_params',
-      operation: 'create_from_params',
+      operation: 'CREATE',
       status: 'SUCCESS',
       description: '',
       offsetMs: 0,
     },
     {
       actionName: 'commit_session',
-      operation: 'commit_session',
+      operation: 'UPDATE',
       status: 'ERROR',
       description: 'Mock commit failure',
       offsetMs: 60_000,
     },
     {
       actionName: 'destroy_session',
-      operation: 'destroy_session',
+      operation: 'DELETE',
       status: 'SUCCESS',
       description: '',
       offsetMs: 120_000,
     },
   ].map((record, index) => ({
-    __typename: 'AuditLogV2' as const,
-    id: btoa(`AuditLogV2:mock-audit-log-00${index + 1}`),
+    __typename: 'AuditLog' as const,
+    id: `00000000-0000-4000-8000-00000000030${index + 1}`,
     createdAt: new Date(baseDateMs + record.offsetMs).toISOString(),
     actionName: record.actionName,
     operation: record.operation,
     status: record.status,
     description: record.description,
-    duration: '0:00:00.123456',
+    durationMs: 123.456,
     requestId: `00000000-0000-4000-8000-00000000010${index + 1}`,
     actionId: `00000000-0000-4000-8000-00000000020${index + 1}`,
     entityType: 'session',
-    targetEntityId: 'mock-session-uuid-001',
+    entityId: '00000000-0000-4000-8000-000000000001',
     triggeredBy: null,
     clientIp: '127.0.0.1',
-    user: null,
   }));
 
   const contains: string | undefined = variables?.filter?.actionName?.contains;
@@ -57,13 +56,10 @@ export function scopedAuditLogMockResponse(variables: Record<string, any>) {
     : records;
 
   return {
-    scopedAuditLogsV2: {
-      __typename: 'AuditLogV2Connection',
-      count: filtered.length,
-      edges: filtered.map((node) => ({
-        __typename: 'AuditLogV2Edge',
-        node,
-      })),
+    scopedAuditLogs: {
+      __typename: 'AuditLogPage',
+      totalCount: filtered.length,
+      items: filtered,
     },
   };
 }

@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ClientIPMaskingPolicyFilter } from '../../__generated__/AdminClientIpMaskingPolicyListQuery.graphql';
+import { AdminClientIPMaskingPolicyFilter } from '../../__generated__/AdminClientIpMaskingPolicyListQuery.graphql';
 import {
   AdminRetentionPolicyFilter,
   AdminRetentionPolicyQuery as AdminRetentionPolicyQueryType,
@@ -51,7 +51,7 @@ type RetentionPolicyVariables = AdminRetentionPolicyQueryType['variables'];
 
 // One `filter` search param, shared by the retention and client IP masking tabs.
 type MaintenanceFilter = AdminRetentionPolicyFilter &
-  ClientIPMaskingPolicyFilter;
+  AdminClientIPMaskingPolicyFilter;
 
 type TabSnapshot = {
   queryParams: {

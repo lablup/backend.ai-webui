@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<be021074be9dcde7eb2f2cf8943d73a8>>
+ * @generated SignedSource<<8274421d05f8e268b71a09192db04e26>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -255,7 +255,11 @@ v2 = {
   "name": "offset"
 },
 v3 = {
-  "defaultValue": null,
+  "defaultValue": [
+    {
+      "createdAt": "DESC"
+    }
+  ],
   "kind": "LocalArgument",
   "name": "orderBy"
 },
@@ -605,16 +609,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "720bb96bfd556b1d238c732253060709",
+    "cacheID": "c37bea6443ea3545f50d61588315f5aa",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminUsersPageQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminUsersPageQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAdminUserV2TableFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n}\n"
+    "text": "query ProjectAdminUsersPageQuery(\n  $scope: UserScope!\n  $filter: ScopedUserFilter\n  $orderBy: [UserOrderBy!] = [{createdAt: DESC}]\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedUsers(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      ...BAIAdminUserV2TableFragment\n    }\n  }\n}\n\nfragment BAIAdminUserV2TableFragment on User {\n  id\n  entityId\n  email\n  username\n  fullName\n  description\n  integrationName\n  role\n  isActive\n  state\n  desiredState\n  allowedClientIps\n  totp {\n    activated\n    activatedAt\n  }\n  password {\n    changeRequired\n  }\n  container {\n    uid\n    mainGid\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    entityId\n    name\n    allowSudo\n    id\n  }\n  storagePolicy {\n    entityId\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6903655cb1cccf0d7728d66f83b271cf";
+(node as any).hash = "50c0fd1e2ae1b09cc2f51e0c42b20683";
 
 export default node;

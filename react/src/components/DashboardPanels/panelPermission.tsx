@@ -54,8 +54,8 @@ export class PermissionDeniedError extends Error {
 
 /**
  * The permission code of a thrown error: a card's {@link PermissionDeniedError},
- * or a whole-request failure `RelayEnvironment` throws (`{ isError, error_code,
- * statusCode }`). A 401 is a lost session, never a denial.
+ * a whole-request failure `RelayEnvironment` throws (`{ isError, error_code,
+ * statusCode }`), or a Relay "No data returned" error whose `source.errors` hold the code. A 401 is a lost session, never a denial.
  */
 export const thrownPermissionDeniedCode = (error: unknown): string | null => {
   if (error instanceof PermissionDeniedError) return error.code;
@@ -67,7 +67,14 @@ export const thrownPermissionDeniedCode = (error: unknown): string | null => {
   };
   if (statusCode === 401 || name === 'AuthorizationError') return null;
   if (isDeniedCode(error_code)) return error_code;
-  return statusCode === 403 ? 'forbidden' : null;
+  if (statusCode === 403) return 'forbidden';
+  // A resolver error answers HTTP 200 with `errors[]` and null data; Relay
+  // throws "No data returned" and keeps the response errors on `source`.
+  const sourceErrors = (error as { source?: { errors?: unknown } }).source
+    ?.errors;
+  return permissionDeniedCode(
+    Array.isArray(sourceErrors) ? sourceErrors : undefined,
+  );
 };
 
 type Caught<T> = Result<T, unknown> | null | undefined;

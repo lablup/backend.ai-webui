@@ -141,7 +141,8 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
             }
           }
         }
-        entityLabels(limit: 100) @include(if: $withDetails) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100)
+          @include(if: $withDetails) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }

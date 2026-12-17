@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6b2f1a6771d0c2a94b298647c7a78705>>
+ * @generated SignedSource<<8689e5b9d5c1aab8e7ada1b9c0a67320>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -48,6 +48,15 @@ v3 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "limit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
   },
   {
     "fields": [
@@ -172,16 +181,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "00ba07371692ac8139a62b5e224c3e78",
+    "cacheID": "d890ff82772ae0f0d69fc584d34c1e53",
     "id": null,
     "metadata": {},
     "name": "CustomizedImageListNamespacesQuery",
     "operationKind": "query",
-    "text": "query CustomizedImageListNamespacesQuery(\n  $projectIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(scope: {projectIds: $projectIds}, limit: $limit) @skip(if: $skip) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query CustomizedImageListNamespacesQuery(\n  $projectIds: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: {projectIds: $projectIds}, limit: $limit) @skip(if: $skip) {\n    totalCount\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0c00d052b5d3c5579e0fa4ce3f98d2b8";
+(node as any).hash = "33cf992b5282d06a10bc125a9036492b";
 
 export default node;

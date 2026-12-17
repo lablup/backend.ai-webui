@@ -139,7 +139,7 @@ const ResourceGroupList: React.FC = () => {
             isPublic
             isDefault
             createdAt
-            entityLabels(limit: 100) {
+            entityLabels(orderBy: [{ key: ASC }], limit: 100) {
               ...BAIEntityLabelTokensFragment
               ...BAIEntityLabelSettingModalFragment
             }

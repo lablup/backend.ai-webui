@@ -18,7 +18,7 @@ import { readCounts } from '../countAliases';
 import { toDonutRows } from '../memberCards/memberCardData';
 import { readPrimary } from '../panelPermission';
 import { projectAuditScope } from '../projectAdminCards/projectCardData';
-import type { DateTimeWindow } from '../timeRange';
+import { withTopLevelCreatedAt, type DateTimeWindow } from '../timeRange';
 import {
   auditTargetVariables,
   type AuditLogFilter,
@@ -118,7 +118,10 @@ const ClusterEntityTypeCounts: React.FC<{
         }
       }
     `,
-    { filter: failuresWithin(timeRange), limit: AGGREGATE_GROUP_LIMIT },
+    {
+      filter: withTopLevelCreatedAt(failuresWithin(timeRange)),
+      limit: AGGREGATE_GROUP_LIMIT,
+    },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   const aggregate = readPrimary(data.adminAuditLogAggregate);

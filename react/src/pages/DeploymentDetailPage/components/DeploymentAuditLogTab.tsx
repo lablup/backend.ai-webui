@@ -45,15 +45,7 @@ const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
   const loadAuditLog = () => {
     loadAuditLogQuery(
       {
-        scope: {
-          entity: [
-            {
-              entityType: 'deployment',
-              entityId: deploymentId,
-            },
-          ],
-        },
-        orderBy: [{ field: 'CREATED_AT', direction: 'DESC' }],
+        target: { entity: { type: 'deployment', id: deploymentId } },
         limit: baiPaginationOption.limit,
         offset: baiPaginationOption.offset,
       },

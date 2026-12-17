@@ -14,10 +14,6 @@
     "Status": "Tila",
     "Version": "Versio"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Sallittu",
-    "Permission": "Oikeus"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Aktivoida",
     "ActivateArtifacts": "Aktivoida esineitä",
@@ -1146,9 +1142,9 @@
     "Result": "Tulos"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Pääsyavain",
     "CreatedAt": "Luotu klo",
     "LastAccessedAt": "Viimeisin käyttö",
+    "LoginClientType": "Asiakasohjelman tyyppi",
     "User": "Käyttäjä"
   },
   "comp:BAIModal": {

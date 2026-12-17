@@ -29,7 +29,11 @@ const MAX_CONSECUTIVE_READ_FAILURES = 5;
 
 const namespacesQuery = graphql`
   query MaintenanceSettingListNamespacesQuery($limit: Int!, $offset: Int!) {
-    adminContainerRegistryNamespaces(limit: $limit, offset: $offset) {
+    adminContainerRegistryNamespaces(
+      orderBy: [{ namespace: ASC }]
+      limit: $limit
+      offset: $offset
+    ) {
       totalCount
       items {
         id

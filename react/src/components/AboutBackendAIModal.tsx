@@ -84,7 +84,7 @@ const AboutBackendAIModal = ({
         })()}
       </Text>
       <Text as="p" display="block">
-        Backend.AI Cluster {baiClient.managerVersion}
+        Backend.AI Cluster {baiClient.managerVersion ?? '-'}
         <br />
         {isElectron ? 'App' : 'WebServer'} Build {buildNumber}
       </Text>

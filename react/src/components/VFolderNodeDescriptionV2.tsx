@@ -91,7 +91,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         storageVolume {
           name
         }
-        entityLabels(limit: 100) {
+        entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
           ...BAIEntityLabelSettingModalFragment
         }
@@ -129,7 +129,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         query VFolderNodeDescriptionV2LabelsRefreshQuery($vfolderId: UUID!) {
           vfolder(id: $vfolderId) {
             id
-            entityLabels(limit: 100) {
+            entityLabels(orderBy: [{ key: ASC }], limit: 100) {
               ...BAIEntityLabelTokensFragment
               ...BAIEntityLabelSettingModalFragment
             }

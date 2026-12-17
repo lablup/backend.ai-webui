@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6a4355b762d0a8b223da2781c8e4c777>>
+ * @generated SignedSource<<1c1344e190a15d170f61ef0302c1313b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,6 +44,15 @@ v1 = [
         "kind": "Variable",
         "name": "limit",
         "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
       }
     ],
     "concreteType": "SchedulingProfilePage",
@@ -119,16 +128,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "5fa8ecf0c53a4eb929b25b120dd3ece9",
+    "cacheID": "c2a03dba8857fd185cc1baff28e51797",
     "id": null,
     "metadata": {},
     "name": "SchedulerSettingModalQuery",
     "operationKind": "query",
-    "text": "query SchedulerSettingModalQuery(\n  $limit: Int!\n) {\n  adminSchedulingProfiles(limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      scheduler\n      schedulerSettings\n    }\n  }\n}\n"
+    "text": "query SchedulerSettingModalQuery(\n  $limit: Int!\n) {\n  adminSchedulingProfiles(orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      scheduler\n      schedulerSettings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e8e9d2757ae81a4fabfdbaa17042db2f";
+(node as any).hash = "3d87ef0a19faaee73693861be071b45f";
 
 export default node;

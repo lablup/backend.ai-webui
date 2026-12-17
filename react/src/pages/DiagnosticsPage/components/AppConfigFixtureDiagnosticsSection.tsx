@@ -340,7 +340,10 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
             </BAIText>
             {isPurgeModalOpen && (
               <Suspense fallback={null}>
-                <AppConfigFixturePurgeImpact plan={plan} />
+                <AppConfigFixturePurgeImpact
+                  plan={plan}
+                  definitionIdByName={definitionIdByName}
+                />
               </Suspense>
             )}
           </BAIFlex>
@@ -375,7 +378,8 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
 /** How many stored settings (fragments) the purge deletes with the entries it removes. */
 const AppConfigFixturePurgeImpact: React.FC<{
   plan: AppConfigFixtureRepairPlan;
-}> = ({ plan }) => {
+  definitionIdByName: Record<string, string>;
+}> = ({ plan, definitionIdByName }) => {
   'use memo';
   const { t } = useTranslation();
   const { adminAppConfigFragments } =
@@ -393,10 +397,10 @@ const AppConfigFixturePurgeImpact: React.FC<{
         filter: {
           OR: [
             ...plan.purgeDefinitions.map((d) => ({
-              definition: { some: { name: { equals: d.configName } } },
+              definitionId: { equals: d.entityId },
             })),
             ...plan.purgeAllowList.map((e) => ({
-              definition: { some: { name: { equals: e.configName } } },
+              definitionId: { equals: definitionIdByName[e.configName] },
               scopeType: {
                 equals: e.scopeType.toUpperCase() as AppConfigScopeType,
               },

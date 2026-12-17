@@ -504,14 +504,14 @@ export const withForeignWebUISettings = (
  */
 export const readDomainWebUISettings = (
   configs:
-    | ReadonlyArray<{ configName: string; config: unknown } | null>
+    | { items: ReadonlyArray<{ name: string; settings: unknown }> }
     | null
     | undefined,
 ): WebUISettingsDocument | undefined => {
   const doc = _.find(
-    configs,
-    (row) => row?.configName === 'domainConfig',
-  )?.config;
+    configs?.items,
+    (row) => row.name === 'domainConfig',
+  )?.settings;
   const settings: unknown = (doc as Record<string, unknown> | undefined)?.[
     WEBUI_SETTINGS_CONFIG_KEY
   ];

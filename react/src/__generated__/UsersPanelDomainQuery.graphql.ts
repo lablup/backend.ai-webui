@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1a90950077ef791bfacdc2c60651d42c>>
+ * @generated SignedSource<<0c2e32554062077bb2b69d5f6f83eaff>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -43,6 +43,15 @@ v1 = {
   "value": 1
 },
 v2 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "email": "ASC"
+    }
+  ]
+},
+v3 = {
   "fields": [
     {
       "items": [
@@ -59,7 +68,7 @@ v2 = {
   "kind": "ObjectValue",
   "name": "scope"
 },
-v3 = [
+v4 = [
   {
     "alias": null,
     "args": null,
@@ -68,7 +77,7 @@ v3 = [
     "storageKey": null
   }
 ],
-v4 = {
+v5 = {
   "alias": "active",
   "args": [
     {
@@ -79,16 +88,17 @@ v4 = {
       }
     },
     (v1/*: any*/),
-    (v2/*: any*/)
+    (v2/*: any*/),
+    (v3/*: any*/)
   ],
   "concreteType": "UserPage",
   "kind": "LinkedField",
   "name": "scopedUsers",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v4/*: any*/),
   "storageKey": null
 },
-v5 = {
+v6 = {
   "alias": "inactive",
   "args": [
     {
@@ -99,16 +109,17 @@ v5 = {
       }
     },
     (v1/*: any*/),
-    (v2/*: any*/)
+    (v2/*: any*/),
+    (v3/*: any*/)
   ],
   "concreteType": "UserPage",
   "kind": "LinkedField",
   "name": "scopedUsers",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v4/*: any*/),
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": "admins",
   "args": [
     {
@@ -122,13 +133,14 @@ v6 = {
       }
     },
     (v1/*: any*/),
-    (v2/*: any*/)
+    (v2/*: any*/),
+    (v3/*: any*/)
   ],
   "concreteType": "UserPage",
   "kind": "LinkedField",
   "name": "scopedUsers",
   "plural": false,
-  "selections": (v3/*: any*/),
+  "selections": (v4/*: any*/),
   "storageKey": null
 };
 return {
@@ -140,17 +152,17 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v4/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
         "field": (v5/*: any*/),
         "to": "RESULT"
       },
       {
         "kind": "CatchField",
         "field": (v6/*: any*/),
+        "to": "RESULT"
+      },
+      {
+        "kind": "CatchField",
+        "field": (v7/*: any*/),
         "to": "RESULT"
       }
     ],
@@ -163,22 +175,22 @@ return {
     "kind": "Operation",
     "name": "UsersPanelDomainQuery",
     "selections": [
-      (v4/*: any*/),
       (v5/*: any*/),
-      (v6/*: any*/)
+      (v6/*: any*/),
+      (v7/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "3e230403c2d8750960229f9f4851b563",
+    "cacheID": "f9c86558f3c255a30fcc09cb01e4e847",
     "id": null,
     "metadata": {},
     "name": "UsersPanelDomainQuery",
     "operationKind": "query",
-    "text": "query UsersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  active: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: true}, limit: 1) {\n    totalCount\n  }\n  inactive: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: false}, limit: 1) {\n    totalCount\n  }\n  admins: scopedUsers(scope: {domainIds: [$domainId]}, filter: {isActive: true, role: {equals: ADMIN}}, limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query UsersPanelDomainQuery(\n  $domainId: UUID!\n) {\n  active: scopedUsers(orderBy: [{email: ASC}], scope: {domainIds: [$domainId]}, filter: {isActive: true}, limit: 1) {\n    totalCount\n  }\n  inactive: scopedUsers(orderBy: [{email: ASC}], scope: {domainIds: [$domainId]}, filter: {isActive: false}, limit: 1) {\n    totalCount\n  }\n  admins: scopedUsers(orderBy: [{email: ASC}], scope: {domainIds: [$domainId]}, filter: {isActive: true, role: {equals: ADMIN}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6afb27f994fdd9d0001d50b66aa486d1";
+(node as any).hash = "96392867f20cd743457c6ce49b6bd365";
 
 export default node;

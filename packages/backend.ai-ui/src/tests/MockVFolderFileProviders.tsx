@@ -14,11 +14,11 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 const DEFAULT_PERMISSIONS = ['READ', 'UPDATE', 'SOFT_DELETE'];
-const MOCK_HOST = 'local:volume1';
-const MOCK_HOST_PERMISSIONS = [
-  'CREATE_VFOLDER',
-  'MODIFY_VFOLDER',
-  'DELETE_VFOLDER',
+const MOCK_VOLUME_ID = '66666666-7777-4888-8999-000000000000';
+const MOCK_VOLUME_PERMISSIONS = [
+  'CREATE',
+  'MODIFY',
+  'DELETE',
   'UPLOAD_FILE',
   'DOWNLOAD_FILE',
 ];
@@ -109,12 +109,12 @@ const matchesVFolderFilter = (
 /**
  * Everything a vfolder file-browsing story needs without a backend: a mock
  * Relay environment answering `scopedVFolders` and `scopedVFolderAutoMounts` from `folders` and
- * `vfolder_nodes` / the picker's `vfolderV2` from `vfolders`, and a mock
+ * `vfolder_nodes` / the picker's `vfolder` from `vfolders`, and a mock
  * `BAIClient` whose file APIs read and write `trees`.
  */
 const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
   folders,
-  // The path picker's `vfolderV2` is answered from the same rows by default.
+  // The path picker's `vfolder` is answered from the same rows by default.
   vfolders = (folders ?? []).map((folder): MockVFolder => ({
     name: folder.name,
     row_id: folder.id,
@@ -213,17 +213,20 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
               operation.request.variables,
             ),
             vfolder_nodes: { count: edges.length, edges },
-            vfolderV2: requested
+            vfolder: requested
               ? {
                   id: btoa(`VFolder:${requested.row_id}`),
-                  host: MOCK_HOST,
-                  metadata: { name: requested.name },
+                  name: requested.name,
+                  storageVolumeId: MOCK_VOLUME_ID,
                   permissions: requested.permissions ?? DEFAULT_PERMISSIONS,
                 }
               : undefined,
-            myStorageHostPermissions: {
-              items: [{ host: MOCK_HOST, permissions: MOCK_HOST_PERMISSIONS }],
-            },
+            myStorageVolumePermissions: [
+              {
+                storageVolumeId: MOCK_VOLUME_ID,
+                permissions: MOCK_VOLUME_PERMISSIONS,
+              },
+            ],
           }),
         });
       });

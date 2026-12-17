@@ -4,6 +4,8 @@
  */
 import { useSuspendedBackendaiClient } from '.';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
+import type { backendaiResourceSlotTypesQuery } from '../__generated__/backendaiResourceSlotTypesQuery.graphql';
+import { thrownPermissionDeniedCode } from '../components/DashboardPanels/panelPermission';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
 import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
@@ -13,12 +15,12 @@ import {
   ImageMetaData,
   ResourceSlotDetail,
   type ResourceSlotName,
-  useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
+import { fetchQuery } from 'relay-runtime';
 
 export {
   baseResourceSlotNames,
@@ -40,16 +42,65 @@ export interface QuotaScope {
   };
 }
 
+const PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE = 100;
+
+/**
+ * The enabled resource slot types any signed-in user can read
+ * (`publicResourceSlotTypes`). The v2 page holds at most 100 rows.
+ */
+const useResourceSlotTypesFetcher = () => {
+  const environment = useRelayEnvironment();
+  return async () => {
+    // A caller the public scope refuses (Forbidden) sees no slot type instead
+    // of a crash; any other failure (network, 5xx) is thrown.
+    const response = await fetchQuery<backendaiResourceSlotTypesQuery>(
+      environment,
+      graphql`
+        query backendaiResourceSlotTypesQuery($limit: Int!) {
+          publicResourceSlotTypes(
+            filter: { enabled: true }
+            orderBy: [{ rank: ASC }]
+            limit: $limit
+          ) {
+            items {
+              slotName
+              slotType
+              description
+              displayName
+              displayUnit
+              displayIcon
+              numberFormatBinary
+              numberFormatRoundLength
+            }
+          }
+        }
+      `,
+      { limit: PUBLIC_RESOURCE_SLOT_TYPES_PAGE_SIZE },
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .catch((error: unknown) => {
+        if (thrownPermissionDeniedCode(error)) return null;
+        throw error;
+      });
+    return response?.publicResourceSlotTypes.items ?? [];
+  };
+};
+
 export const useResourceSlots = () => {
   const [key, checkUpdate] = useUpdatableState('first');
-  const baiClient = useSuspendedBackendaiClient();
+  const fetchSlotTypes = useResourceSlotTypesFetcher();
   const { data: resourceSlots } = useSuspenseTanQuery<{
     [key in ResourceSlotName]?: string;
   }>({
     queryKey: ['useResourceSlots', key],
-    queryFn: () => {
-      return baiClient.get_resource_slots();
-    },
+    queryFn: async () =>
+      Object.fromEntries(
+        (await fetchSlotTypes()).map((slot) => [
+          slot.slotName,
+          slot.slotType.toLowerCase(),
+        ]),
+      ),
     staleTime: 0,
   });
   return [
@@ -96,24 +147,34 @@ export const useImageMetaData = () => {
  * This is the webui-side hook that performs actual API calls. BUI components
  * read the merged results from context (populated by BAIResourceSlotsProvider).
  */
+// TODO(needs-backend): `publicResourceSlotTypes` has no resource group scope, so
+// `resourceGroupName` only keys the cache and every group shows all enabled slots.
 export const useResourceSlotsDetails = (resourceGroupName?: string) => {
   'use memo';
   const [key, checkUpdate] = useUpdatableState('first');
-  const baiRequestWithPromise = useBAISignedRequestWithPromise();
+  const fetchSlotTypes = useResourceSlotTypesFetcher();
   const { data: deviceMetaData } = useDeviceMetaData();
   const { data: resourceSlotsInRG, isLoading } = useTanQuery<{
     [key: string]: ResourceSlotDetail | undefined;
   }>({
     queryKey: ['useResourceSlots', resourceGroupName, key],
-    queryFn: () => {
-      const search = new URLSearchParams();
-      resourceGroupName && search.set('sgroup', resourceGroupName);
-      const searchParamString = search.toString();
-      return baiRequestWithPromise({
-        method: 'GET',
-        url: `/config/resource-slots/details${searchParamString ? '?' + search.toString() : ''}`,
-      });
-    },
+    queryFn: async () =>
+      Object.fromEntries(
+        (await fetchSlotTypes()).map((slot) => [
+          slot.slotName,
+          {
+            slot_name: slot.slotName,
+            description: slot.description,
+            human_readable_name: slot.displayName,
+            display_unit: slot.displayUnit,
+            number_format: {
+              binary: slot.numberFormatBinary,
+              round_length: slot.numberFormatRoundLength,
+            },
+            display_icon: slot.displayIcon,
+          },
+        ]),
+      ),
     staleTime: 3000,
   });
 
@@ -169,40 +230,6 @@ export const useCurrentUserInfo = () => {
 export const useCurrentUserRole = () => {
   const { userRole } = useViewer();
   return (userRole ? roleFromV2[userRole] : null) as UserRole;
-};
-
-export const useTOTPSupported = () => {
-  const baiClient = useSuspendedBackendaiClient();
-  const { data: isManagerSupportingTOTP, isLoading } = useTanQuery<boolean>({
-    queryKey: ['isManagerSupportingTOTP'],
-    queryFn: () => {
-      return baiClient.isManagerSupportingTOTP();
-    },
-    staleTime: 1000,
-  });
-
-  return { isTOTPSupported: isManagerSupportingTOTP, isLoading };
-};
-
-/**
- * Suspending counterpart of `useTOTPSupported`, for callers that must not
- * render — or issue a query — while the capability is still `undefined`
- * (e.g. a page that builds `isNotSupportTotp` into preloaded query variables
- * once). Shares the same TanQuery key, so it resolves from the cache the app
- * shell has usually already filled.
- */
-export const useSuspendedTOTPSupported = () => {
-  'use memo';
-  const baiClient = useSuspendedBackendaiClient();
-  const { data: isTOTPSupported } = useSuspenseTanQuery<boolean>({
-    queryKey: ['isManagerSupportingTOTP'],
-    queryFn: () => {
-      return baiClient.isManagerSupportingTOTP();
-    },
-    staleTime: 1000,
-  });
-
-  return isTOTPSupported;
 };
 
 export interface InvitationItem {

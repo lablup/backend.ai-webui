@@ -1,10 +1,10 @@
 // FR-4067 (#9927), #10270: the session launcher lists the presets
-// `checkPresetAvailabilityV2` returns for the chosen resource group (that
+// `resourcePresetAvailabilities` returns for the chosen resource group (that
 // group's and the global ones), keys them by id, marks group-scoped ones with
 // a group token, and flags a chosen preset the new group does not offer.
 //
 // Presets are visible to every user, so the same-named presets are mocked
-// into the launcher's two preset queries instead of created on the server.
+// into the launcher's preset query instead of created on the server.
 import { loginAsUser, navigateTo } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -22,22 +22,23 @@ const MOCK_PRESETS = [
 // The launcher's default image needs fGPU, so the mocked presets carry the
 // slots of the server's allocatable `cuda01-small` in BASE_GROUP.
 const MOCK_SLOTS = [
-  { resourceType: 'cpu', quantity: '4' },
-  { resourceType: 'mem', quantity: '21474836480' },
-  { resourceType: 'cuda.shares', quantity: '0.5' },
+  { slotName: 'cpu', quantity: '4' },
+  { slotName: 'mem', quantity: '21474836480' },
+  { slotName: 'cuda.shares', quantity: '0.5' },
 ];
 
 const operationOf = (postData: string | null) =>
   postData?.match(/(?:query|mutation)\s+(\w+)/)?.[1];
 
-// `resource_presets` keeps listing every group's preset, as the server does;
-// `checkPresetAvailabilityV2` answers only for the requested group.
+// `resourcePresetAvailabilities` answers only for the requested group; the
+// group's name comes from the resource group lookup that precedes it.
 const mockScopedPresets = async (page: Page) => {
+  const groupNameById = new Map<string, string>();
   await page.route('**/admin/gql', async (route) => {
     const request = route.request();
     const operation = operationOf(request.postData());
     if (
-      operation !== 'ResourceAllocationFormItemsQuery' &&
+      operation !== 'useSessionResourcePresetsGroupQuery' &&
       operation !== 'useSessionResourcePresetsQuery'
     ) {
       await route.fallback();
@@ -45,25 +46,21 @@ const mockScopedPresets = async (page: Page) => {
     }
     const response = await route.fetch();
     const body = await response.json();
-    if (operation === 'ResourceAllocationFormItemsQuery') {
-      body.data?.resource_presets?.push(
-        ...MOCK_PRESETS.map(({ id, group }) => ({
-          id,
-          name: PRESET_NAME,
-          scaling_group_name: group,
-        })),
-      );
+    const variables = request.postDataJSON().variables ?? {};
+    if (operation === 'useSessionResourcePresetsGroupQuery') {
+      const entityId = body.data?.scopedResourceGroups?.items?.[0]?.entityId;
+      if (entityId) groupNameById.set(entityId, variables.name);
     } else {
-      const { resourceGroupName } = request.postDataJSON().variables ?? {};
-      body.data?.checkPresetAvailabilityV2?.presets?.push(
+      const resourceGroupName = groupNameById.get(variables.resourceGroupId);
+      body.data?.resourcePresetAvailabilities?.presets?.push(
         ...MOCK_PRESETS.filter(
           ({ group }) => group === null || group === resourceGroupName,
         ).map(({ id, group }) => ({
-          presetId: id,
+          id,
           name: PRESET_NAME,
           resourceSlots: MOCK_SLOTS,
-          sharedMemory: { expr: '1073741824' },
-          resourceGroupName: group,
+          sharedMemory: '1073741824',
+          resourceGroupId: group === null ? null : variables.resourceGroupId,
           available: true,
         })),
       );

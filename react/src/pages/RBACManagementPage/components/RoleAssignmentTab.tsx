@@ -5,9 +5,8 @@
 import { RoleAssignmentTabBulkRevokeMutation } from '../../../__generated__/RoleAssignmentTabBulkRevokeMutation.graphql';
 import { RoleAssignmentTabFragment$key } from '../../../__generated__/RoleAssignmentTabFragment.graphql';
 import {
-  AdminUserFilter,
+  AdminRoleUserFilter,
   RoleAssignmentTabQuery,
-  UserOrderBy,
 } from '../../../__generated__/RoleAssignmentTabQuery.graphql';
 import { App } from '../../../app-shim';
 import { reasonMessage } from '../../../helper/mutationError';
@@ -23,12 +22,10 @@ import {
   BAIDeleteConfirmModal,
   BAIFetchKeyButton,
   BAIFlex,
-  BAIGraphQLPropertyFilter,
   BAINameActionCell,
   BAISelectionLabel,
   BAITable,
   BAIUnmountAfterClose,
-  combineFilters,
   tokenColorForStatus,
   useBAILogger,
   useMutationWithPromise,
@@ -84,14 +81,11 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     queryOptions,
     tablePaginationOption,
     setTablePaginationOption,
-    order,
-    setOrder,
-    setFilter,
     fetchKey,
     updateFetchKey,
-  } = useBAIOffsetPageState<AdminUserFilter, UserOrderBy>({
+  } = useBAIOffsetPageState<AdminRoleUserFilter, never>({
     pageSize: 10,
-    orderFields: ['email', 'username'],
+    orderFields: [],
   });
 
   const data = useFragment(
@@ -136,66 +130,58 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
 
   const queryVariables = {
     ...variables,
-    filter:
-      combineFilters<AdminUserFilter>([
-        { roles: { some: { roleId: { equals: roleId } } } },
-        // Without a state condition only ready users are listed; a deleted
-        // user still holds the role and can be revoked.
-        { state: { in: ['READY', 'DELETED', 'PURGING'] } },
-        variables.filter,
-      ]) ?? undefined,
+    filter: { roleId: { equals: roleId } },
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  // RBAC management is superadmin-only, so this reads adminUsers on purpose
-  // instead of a scoped search (ADR 0011's system-management exception). The
-  // users that hold the role are the rows, and each row reads its own grant.
-  const { adminUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
+  // RBAC management is superadmin-only, so this reads adminRoleUsers on
+  // purpose instead of a scoped search (ADR 0011's system-management
+  // exception). The role-user filter has no user condition and no order is
+  // served for it, so the list is not searched or sorted by user.
+  const { adminRoleUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
     graphql`
       query RoleAssignmentTabQuery(
-        $filter: AdminUserFilter
-        $orderBy: [UserOrderBy!]
+        $filter: AdminRoleUserFilter
         $limit: Int!
         $offset: Int!
-        $roleId: UUID!
       ) {
-        adminUsers(
-          filter: $filter
-          orderBy: $orderBy
-          limit: $limit
-          offset: $offset
-        ) {
+        adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {
           items {
             id
-            entityId
-            email
-            fullName
-            state
-            roles(filter: { roleId: { equals: $roleId } }, limit: 1) {
-              items {
-                grantedAt
-              }
+            userId
+            grantedAt
+            user {
+              id
+              entityId
+              email
+              fullName
+              state
             }
           }
           totalCount
         }
       }
     `,
-    { ...deferredQueryVariables, roleId },
+    {
+      filter: deferredQueryVariables.filter,
+      limit: deferredQueryVariables.limit,
+      offset: deferredQueryVariables.offset,
+    },
     queryOptions,
   );
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||
     queryOptions.fetchKey !== fetchKey;
 
-  const assignments = adminUsers.items.map((user) => ({
-    userId: user.entityId,
-    email: user.email,
-    fullName: user.fullName,
-    state: user.state,
-    grantedAt: user.roles.items[0]?.grantedAt,
+  // A role user whose user the caller cannot read keeps its row, shown by the user id.
+  const assignments = adminRoleUsers.items.map((roleUser) => ({
+    userId: roleUser.user?.entityId ?? roleUser.userId,
+    email: roleUser.user?.email ?? roleUser.userId,
+    fullName: roleUser.user?.fullName ?? '',
+    state: roleUser.user?.state,
+    grantedAt: roleUser.grantedAt,
   }));
-  const totalCount = adminUsers.totalCount;
+  const totalCount = adminRoleUsers.totalCount;
 
   const handleBulkRevoke = (userIds: string[]) => {
     const targets = userIds.map((userId) => {
@@ -231,23 +217,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
           title={t('rbac.SystemRoleNoAssignments')}
         />
       )}
-      <BAIFlex justify="between" align="start" gap="sm" wrap="wrap">
-        <BAIGraphQLPropertyFilter<AdminUserFilter>
-          filterProperties={[
-            {
-              key: 'email',
-              propertyLabel: t('credential.UserID'),
-              type: 'string',
-            },
-            {
-              key: 'fullName',
-              propertyLabel: t('credential.FullName'),
-              type: 'string',
-            },
-          ]}
-          value={variables.filter}
-          onChange={(newFilter) => setFilter(newFilter ?? null)}
-        />
+      <BAIFlex justify="end" align="start" gap="sm" wrap="wrap">
         <BAIFlex gap="xs">
           {selectedRowKeys.length > 0 && (
             <BAIFlex gap="xs" align="center">
@@ -309,15 +279,12 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
                 getRowLabel: (record) => record.email ?? record.userId,
               }
         }
-        order={order}
-        onChangeOrder={(newOrder) => setOrder(newOrder)}
         columns={[
           {
             key: 'email',
             dataIndex: 'email',
             title: t('credential.UserID'),
             fixed: 'left',
-            sorter: true,
             render: (_, record) => (
               <BAINameActionCell
                 title={record.email || '-'}

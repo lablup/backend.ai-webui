@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<90c04d4e273960934d71336af54276c2>>
+ * @generated SignedSource<<73830e63a669ed89c0dd25c4bfa34c94>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -69,7 +69,16 @@ v4 = {
 },
 v5 = [
   (v3/*: any*/),
-  (v4/*: any*/)
+  (v4/*: any*/),
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "namespace": "ASC"
+      }
+    ]
+  }
 ],
 v6 = {
   "alias": null,
@@ -315,16 +324,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "01c41f10db91a2ee6a3f85a4f227ad78",
+    "cacheID": "9adbc06b56d839f962dd21514f866677",
     "id": null,
     "metadata": {},
     "name": "ImportImageModalRegistriesQuery",
     "operationKind": "query",
-    "text": "query ImportImageModalRegistriesQuery(\n  $limit: Int!\n  $offset: Int!\n  $domainId: UUID!\n) {\n  adminContainerRegistryNamespaces(limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      registryId\n      namespace\n      registry {\n        registryName\n        url\n        type\n        id\n      }\n    }\n  }\n  adminDomainContainerRegistries(filter: {domainId: {equals: $domainId}}, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      containerRegistryId\n      id\n    }\n  }\n}\n"
+    "text": "query ImportImageModalRegistriesQuery(\n  $limit: Int!\n  $offset: Int!\n  $domainId: UUID!\n) {\n  adminContainerRegistryNamespaces(orderBy: [{namespace: ASC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      registryId\n      namespace\n      registry {\n        registryName\n        url\n        type\n        id\n      }\n    }\n  }\n  adminDomainContainerRegistries(filter: {domainId: {equals: $domainId}}, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      containerRegistryId\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3ba8a4e89548449a2229eba7d90bf9d8";
+(node as any).hash = "0886d34b8807f6c3b0fdd89ccd6c266e";
 
 export default node;

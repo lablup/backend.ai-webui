@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<21fa9830ab489a11a347093f654564c8>>
+ * @generated SignedSource<<2d5b9232887642c2af97612bf3c13ce4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,9 @@ export type SwitchToProjectButtonQuery$variables = {
   projectId: string;
 };
 export type SwitchToProjectButtonQuery$data = {
-  readonly group_node: {
-    readonly id: string;
-    readonly name: string | null | undefined;
+  readonly project: {
+    readonly entityId: string;
+    readonly name: string;
   } | null | undefined;
 };
 export type SwitchToProjectButtonQuery = {
@@ -33,44 +33,46 @@ var v0 = [
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "projectId"
-      }
-    ],
-    "concreteType": "GroupNode",
-    "kind": "LinkedField",
-    "name": "group_node",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "name",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "projectId"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "SwitchToProjectButtonQuery",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "Project",
+        "kind": "LinkedField",
+        "name": "project",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Query",
     "abstractKey": null
   },
@@ -79,19 +81,40 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "SwitchToProjectButtonQuery",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "Project",
+        "kind": "LinkedField",
+        "name": "project",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "7a607b48620c9c6baa80d008eedb6147",
+    "cacheID": "118960439225738f5142c6e5c39affb2",
     "id": null,
     "metadata": {},
     "name": "SwitchToProjectButtonQuery",
     "operationKind": "query",
-    "text": "query SwitchToProjectButtonQuery(\n  $projectId: String!\n) {\n  group_node(id: $projectId) {\n    id\n    name\n  }\n}\n"
+    "text": "query SwitchToProjectButtonQuery(\n  $projectId: UUID!\n) {\n  project(id: $projectId) {\n    entityId\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cca58f1c222430cbc38fa4c733d52d71";
+(node as any).hash = "87812836c0786c80885136258244c2da";
 
 export default node;

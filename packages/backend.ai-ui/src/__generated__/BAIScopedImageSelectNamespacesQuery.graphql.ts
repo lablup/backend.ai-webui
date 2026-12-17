@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<edf2e3f5e9785183b18fc38338c8ffe2>>
+ * @generated SignedSource<<0765570eceb393677cc06e321bd6d919>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -56,6 +56,15 @@ v2 = [
         "kind": "Variable",
         "name": "limit",
         "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "namespace": "ASC"
+          }
+        ]
       },
       {
         "kind": "Variable",
@@ -121,16 +130,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "25c776c3bfe87212593da2451af41a37",
+    "cacheID": "01dd0db6c291e197526dd8119966dcaf",
     "id": null,
     "metadata": {},
     "name": "BAIScopedImageSelectNamespacesQuery",
     "operationKind": "query",
-    "text": "query BAIScopedImageSelectNamespacesQuery(\n  $scope: ContainerRegistryNamespaceScope!\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(scope: $scope, filter: {isGlobal: false}, limit: $limit) {\n    items {\n      id\n      entityId\n    }\n  }\n}\n"
+    "text": "query BAIScopedImageSelectNamespacesQuery(\n  $scope: ContainerRegistryNamespaceScope!\n  $limit: Int!\n) {\n  scopedContainerRegistryNamespaces(orderBy: [{namespace: ASC}], scope: $scope, filter: {isGlobal: false}, limit: $limit) {\n    items {\n      id\n      entityId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "63704873f14888934c9f1efc10f005ae";
+(node as any).hash = "b0fb1d6d9c21f0817285bf3c8ee9fb99";
 
 export default node;

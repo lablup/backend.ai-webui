@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3d91dd23a9a9a1eb6fd2b2ea54b90cba>>
+ * @generated SignedSource<<f36e4599f74866f8b33be440a66327ea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,10 @@ export type ProjectResourceGroupWarningIconQuery$variables = {
   resourceGroupId: string;
 };
 export type ProjectResourceGroupWarningIconQuery$data = {
-  readonly allowed: {
+  readonly viaDomain: {
+    readonly totalCount: number;
+  };
+  readonly viaProject: {
     readonly totalCount: number;
   };
 };
@@ -40,110 +43,90 @@ v2 = {
   "kind": "LocalArgument",
   "name": "resourceGroupId"
 },
-v3 = [
+v3 = {
+  "fields": [
+    {
+      "kind": "Variable",
+      "name": "equals",
+      "variableName": "resourceGroupId"
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "resourceGroupId"
+},
+v4 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1
+},
+v5 = [
   {
-    "alias": "allowed",
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "totalCount",
+    "storageKey": null
+  }
+],
+v6 = [
+  {
+    "alias": "viaProject",
     "args": [
       {
         "fields": [
-          {
-            "items": [
-              {
-                "fields": [
-                  {
-                    "fields": [
-                      {
-                        "fields": [
-                          {
-                            "fields": [
-                              {
-                                "kind": "Variable",
-                                "name": "equals",
-                                "variableName": "projectId"
-                              }
-                            ],
-                            "kind": "ObjectValue",
-                            "name": "projectId"
-                          }
-                        ],
-                        "kind": "ObjectValue",
-                        "name": "some"
-                      }
-                    ],
-                    "kind": "ObjectValue",
-                    "name": "projects"
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "OR.0"
-              },
-              {
-                "fields": [
-                  {
-                    "fields": [
-                      {
-                        "fields": [
-                          {
-                            "fields": [
-                              {
-                                "kind": "Variable",
-                                "name": "equals",
-                                "variableName": "domainId"
-                              }
-                            ],
-                            "kind": "ObjectValue",
-                            "name": "domainId"
-                          }
-                        ],
-                        "kind": "ObjectValue",
-                        "name": "some"
-                      }
-                    ],
-                    "kind": "ObjectValue",
-                    "name": "domains"
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "OR.1"
-              }
-            ],
-            "kind": "ListValue",
-            "name": "OR"
-          },
           {
             "fields": [
               {
                 "kind": "Variable",
                 "name": "equals",
-                "variableName": "resourceGroupId"
+                "variableName": "projectId"
               }
             ],
             "kind": "ObjectValue",
-            "name": "entityId"
-          }
+            "name": "projectId"
+          },
+          (v3/*: any*/)
         ],
         "kind": "ObjectValue",
         "name": "filter"
       },
-      {
-        "kind": "Literal",
-        "name": "limit",
-        "value": 1
-      }
+      (v4/*: any*/)
     ],
-    "concreteType": "ResourceGroupPage",
+    "concreteType": "ProjectResourceGroupPage",
     "kind": "LinkedField",
-    "name": "adminResourceGroups",
+    "name": "adminProjectResourceGroups",
     "plural": false,
-    "selections": [
+    "selections": (v5/*: any*/),
+    "storageKey": null
+  },
+  {
+    "alias": "viaDomain",
+    "args": [
       {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "totalCount",
-        "storageKey": null
-      }
+        "fields": [
+          {
+            "fields": [
+              {
+                "kind": "Variable",
+                "name": "equals",
+                "variableName": "domainId"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "domainId"
+          },
+          (v3/*: any*/)
+        ],
+        "kind": "ObjectValue",
+        "name": "filter"
+      },
+      (v4/*: any*/)
     ],
+    "concreteType": "DomainResourceGroupPage",
+    "kind": "LinkedField",
+    "name": "adminDomainResourceGroups",
+    "plural": false,
+    "selections": (v5/*: any*/),
     "storageKey": null
   }
 ];
@@ -157,7 +140,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "ProjectResourceGroupWarningIconQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v6/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -170,19 +153,19 @@ return {
     ],
     "kind": "Operation",
     "name": "ProjectResourceGroupWarningIconQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "2b7e9e29e1fd8ed0f86f777d7ae84464",
+    "cacheID": "de0e21052276ebad416f538be18d02f8",
     "id": null,
     "metadata": {},
     "name": "ProjectResourceGroupWarningIconQuery",
     "operationKind": "query",
-    "text": "query ProjectResourceGroupWarningIconQuery(\n  $resourceGroupId: UUID!\n  $projectId: UUID!\n  $domainId: UUID!\n) {\n  allowed: adminResourceGroups(filter: {entityId: {equals: $resourceGroupId}, OR: [{projects: {some: {projectId: {equals: $projectId}}}}, {domains: {some: {domainId: {equals: $domainId}}}}]}, limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query ProjectResourceGroupWarningIconQuery(\n  $resourceGroupId: UUID!\n  $projectId: UUID!\n  $domainId: UUID!\n) {\n  viaProject: adminProjectResourceGroups(filter: {resourceGroupId: {equals: $resourceGroupId}, projectId: {equals: $projectId}}, limit: 1) {\n    totalCount\n  }\n  viaDomain: adminDomainResourceGroups(filter: {resourceGroupId: {equals: $resourceGroupId}, domainId: {equals: $domainId}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2670bed870b174756ad3a0ebab5e8d4b";
+(node as any).hash = "20f48de8f9e1f0278c1d304dbe3ddc37";
 
 export default node;

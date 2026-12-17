@@ -1,16 +1,15 @@
 import { gqlAdmin } from './admin-api';
-import { waitForGraphQL } from './dashboard-util';
+import { APP_CONFIG_WRITE_OPERATIONS, waitForGraphQL } from './dashboard-util';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 type AccountSettings = Record<string, unknown>;
 
 // The `userConfig.settings` an upsert writes (ADR 0035), or undefined.
 const writtenSettings = (variables: any): AccountSettings | undefined => {
-  const item = variables?.input?.items?.find(
-    (entry: any) => entry?.configName === 'userConfig',
-  );
-  const config =
-    typeof item?.config === 'string' ? JSON.parse(item.config) : item?.config;
+  // The update sends the changed top-level keys (`set`) or the whole
+  // document (`settings`); the create sends the whole document.
+  const document = variables?.input?.set ?? variables?.input?.settings;
+  const config = typeof document === 'string' ? JSON.parse(document) : document;
   return config?.settings;
 };
 
@@ -25,7 +24,7 @@ export const waitForAccountSettingsWrite = (
 ) =>
   waitForGraphQL(
     page,
-    'useAppConfigMyUpsertMutation',
+    APP_CONFIG_WRITE_OPERATIONS,
     (variables) => {
       const settings = writtenSettings(variables);
       return !!settings && matches(settings);
@@ -54,25 +53,50 @@ export const waitForAccountSettingsSync = (page: Page) =>
   page.waitForFunction(() => (globalThis as any).__mainLayoutReady === true);
 
 // The signed-in account's own `userConfig` fragment, not the merged view.
-const readMyUserConfig = async (
+const readMyUserFragment = async (
   api: APIRequestContext,
-): Promise<Record<string, any>> => {
-  const data = await gqlAdmin<{
-    myAppConfigFragmentsByNames: Array<{ config: unknown } | null>;
+): Promise<{
+  userId: string;
+  fragmentId: string | null;
+  config: Record<string, any>;
+}> => {
+  const data = await gqlAdmin<{ myUser: { entityId: string } }>(
+    api,
+    `query { myUser { entityId } }`,
+  );
+  const userId = data.myUser.entityId;
+  const read = await gqlAdmin<{
+    scopedAppConfigFragments: {
+      items: Array<{ entityId: string; name: string; settings: unknown }>;
+    };
   }>(
     api,
-    `query { myAppConfigFragmentsByNames(configNames: ["userConfig"]) { config } }`,
+    `query($scope: AppConfigFragmentScope!) {
+      scopedAppConfigFragments(scope: $scope, limit: 100) {
+        items { entityId name settings }
+      }
+    }`,
+    { scope: { userId } },
   );
-  const config = data.myAppConfigFragmentsByNames?.[0]?.config;
-  const parsed = typeof config === 'string' ? JSON.parse(config) : config;
-  return parsed && typeof parsed === 'object' ? parsed : {};
+  const fragment = read.scopedAppConfigFragments.items.find(
+    (item) => item.name === 'userConfig',
+  );
+  const parsed =
+    typeof fragment?.settings === 'string'
+      ? JSON.parse(fragment.settings)
+      : fragment?.settings;
+  return {
+    userId,
+    fragmentId: fragment?.entityId ?? null,
+    config: parsed && typeof parsed === 'object' ? parsed : {},
+  };
 };
 
 /** The stored value of account setting `name`; `undefined` when unset. */
 export const readAccountSettingViaApi = async (
   api: APIRequestContext,
   name: string,
-): Promise<unknown> => (await readMyUserConfig(api)).settings?.[name];
+): Promise<unknown> => (await readMyUserFragment(api)).config.settings?.[name];
 
 /**
  * Stores `value` as account setting `name` of the `api` account, keeping its
@@ -84,19 +108,26 @@ export const writeAccountSettingViaApi = async (
   name: string,
   value: unknown,
 ): Promise<void> => {
-  const config = await readMyUserConfig(api);
+  const { userId, fragmentId, config } = await readMyUserFragment(api);
   const settings = { ...(config.settings ?? {}) };
   if (value === undefined) delete settings[name];
   else settings[name] = value;
+  const document = { ...config, settings };
+  if (fragmentId) {
+    await gqlAdmin(
+      api,
+      `mutation($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+        updateAppConfigFragment(id: $id, input: $input) { entityId }
+      }`,
+      { id: fragmentId, input: { settings: document } },
+    );
+    return;
+  }
   await gqlAdmin(
     api,
-    `mutation ($input: MyUpsertAppConfigFragmentsInput!) {
-      myAtomicBulkUpsertAppConfigFragments(input: $input) { items { id } }
+    `mutation($input: CreateAppConfigFragmentInput!) {
+      createAppConfigFragment(input: $input) { entityId }
     }`,
-    {
-      input: {
-        items: [{ configName: 'userConfig', config: { ...config, settings } }],
-      },
-    },
+    { input: { scope: { userId }, name: 'userConfig', settings: document } },
   );
 };

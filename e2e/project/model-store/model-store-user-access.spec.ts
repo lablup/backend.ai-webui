@@ -1,6 +1,6 @@
 // FR-4058: an ordinary user reads the MODEL_STORE project through
-// `scopedProjectsV2` instead of the domain-admin-only
-// `domainV2.projects`, so the Model Store page no longer falls back to the
+// `scopedProjects` instead of the domain-admin-only
+// `adminDomains.projects`, so the Model Store page no longer falls back to the
 // "Model Store project not found" banner.
 import { loginAsUser, navigateTo } from '../../utils/test-util';
 import { test, expect } from '@playwright/test';
@@ -38,7 +38,7 @@ test.describe(
       const projectQueryBody = await (await projectQueryResponse).json();
       expect(projectQueryBody.errors).toBeUndefined();
       expect(
-        projectQueryBody.data?.scopedProjectsV2?.edges?.length ?? 0,
+        projectQueryBody.data?.scopedProjects?.items?.length ?? 0,
       ).toBeGreaterThan(0);
 
       await expect(

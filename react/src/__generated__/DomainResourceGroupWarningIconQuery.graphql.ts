@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<99a3b97d87f74520adc52226a8e78bbd>>
+ * @generated SignedSource<<f41a3178ec8570e95a368511a21db3b2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -43,25 +43,13 @@ v2 = [
           {
             "fields": [
               {
-                "fields": [
-                  {
-                    "fields": [
-                      {
-                        "kind": "Variable",
-                        "name": "equals",
-                        "variableName": "domainId"
-                      }
-                    ],
-                    "kind": "ObjectValue",
-                    "name": "domainId"
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "some"
+                "kind": "Variable",
+                "name": "equals",
+                "variableName": "domainId"
               }
             ],
             "kind": "ObjectValue",
-            "name": "domains"
+            "name": "domainId"
           },
           {
             "fields": [
@@ -72,7 +60,7 @@ v2 = [
               }
             ],
             "kind": "ObjectValue",
-            "name": "entityId"
+            "name": "resourceGroupId"
           }
         ],
         "kind": "ObjectValue",
@@ -84,9 +72,9 @@ v2 = [
         "value": 1
       }
     ],
-    "concreteType": "ResourceGroupPage",
+    "concreteType": "DomainResourceGroupPage",
     "kind": "LinkedField",
-    "name": "adminResourceGroups",
+    "name": "adminDomainResourceGroups",
     "plural": false,
     "selections": [
       {
@@ -124,16 +112,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "c2e8d54839032c4fea61b57415a6646d",
+    "cacheID": "85d8bffd1a5ef69f7f08cd943fc591ae",
     "id": null,
     "metadata": {},
     "name": "DomainResourceGroupWarningIconQuery",
     "operationKind": "query",
-    "text": "query DomainResourceGroupWarningIconQuery(\n  $resourceGroupId: UUID!\n  $domainId: UUID!\n) {\n  allowed: adminResourceGroups(filter: {entityId: {equals: $resourceGroupId}, domains: {some: {domainId: {equals: $domainId}}}}, limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query DomainResourceGroupWarningIconQuery(\n  $resourceGroupId: UUID!\n  $domainId: UUID!\n) {\n  allowed: adminDomainResourceGroups(filter: {resourceGroupId: {equals: $resourceGroupId}, domainId: {equals: $domainId}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cd9ed572fb1a54e0cd440a32ec2d6f71";
+(node as any).hash = "7c9d33504fddd1f61ccacb0d5be04c21";
 
 export default node;

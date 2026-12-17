@@ -31,7 +31,7 @@ const InformationPage: React.FC<InformationPageProps> = () => {
           <BAIMetadataList title={t('information.Core')}>
             <MetadataListItem label={t('information.ManagerVersion')}>
               <BAIFlex direction="column" gap="xxs" align="start">
-                Backend.AI {baiClient.managerVersion}
+                Backend.AI {baiClient.managerVersion ?? '-'}
                 <BAIDoubleToken
                   values={[
                     t('information.Installation'),
@@ -41,7 +41,7 @@ const InformationPage: React.FC<InformationPageProps> = () => {
               </BAIFlex>
             </MetadataListItem>
             <MetadataListItem label={t('information.APIVersion')}>
-              {baiClient.apiVersion}
+              {baiClient.apiVersion ?? '-'}
             </MetadataListItem>
           </BAIMetadataList>
         </BAICard>

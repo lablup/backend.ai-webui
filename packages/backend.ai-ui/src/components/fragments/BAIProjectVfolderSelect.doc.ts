@@ -115,10 +115,10 @@ export const docs = {
   examples: [
     {
       label: 'Model folder field in a form',
-      code: `<BAIFormItem label={t('session.launcher.ModelStorageToMount')} name="vfolderId" required>
+      code: `<BAIFormItem label={t('session.launcher.ModelStorage')} name="vfolderId" required>
   <Suspense fallback={<BAISkeleton active />}>
     <BAIProjectVfolderSelect
-      label={t('session.launcher.ModelStorageToMount')}
+      label={t('session.launcher.ModelStorage')}
       isLabelHidden
       projectId={currentProject.projectId}
       excludeDeleted

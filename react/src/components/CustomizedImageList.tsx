@@ -130,6 +130,7 @@ const CustomizedImageList: React.FC = () => {
           $skip: Boolean!
         ) {
           scopedContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
             scope: { projectIds: $projectIds }
             limit: $limit
           ) @skip(if: $skip) {

@@ -4,7 +4,10 @@
 // any other field silently dropped the rest.
 import {
   createAdminApiContext,
+  createProjectViaApi,
+  createUserWithProjectsViaApi,
   gqlAdmin,
+  purgeProjectViaApi,
   purgeUserViaApi,
 } from '../../utils/admin-api';
 import { getE2EDomainName } from '../../utils/e2e-scope';
@@ -19,12 +22,22 @@ async function listUserProjectIds(
   api: APIRequestContext,
   email: string,
 ): Promise<string[]> {
-  const data = await gqlAdmin<{ user: { groups: Array<{ id: string }> } }>(
+  const data = await gqlAdmin<{
+    adminUsers: {
+      items: Array<{ projects: { items: Array<{ entityId: string }> } }>;
+    };
+  }>(
     api,
-    `query($email: String) { user(email: $email) { groups { id } } }`,
+    `query($email: String!) {
+      adminUsers(filter: { email: { equals: $email } }, limit: 1) {
+        items { projects(limit: 100) { items { entityId } } }
+      }
+    }`,
     { email },
   );
-  return (data.user?.groups ?? []).map((g) => g.id).sort();
+  return (data.adminUsers.items[0]?.projects.items ?? [])
+    .map((p) => p.entityId)
+    .sort();
 }
 
 async function openEditUserModal(page: Page, email: string) {
@@ -65,40 +78,21 @@ test.describe(
       // The admin's Users page lists only its own domain's users.
       const domainName = await getE2EDomainName(adminApi);
       for (let i = 0; i < EXTRA_PROJECT_COUNT; i++) {
-        const data = await gqlAdmin<{
-          create_group: { ok: boolean; msg: string; group: { id: string } };
-        }>(
-          adminApi,
-          `mutation($name: String!, $props: GroupInput!) {
-            create_group(name: $name, props: $props) { ok msg group { id } }
-          }`,
-          {
-            name: `e2e-mp-${runId}-${String(i).padStart(2, '0')}`,
-            props: { domain_name: domainName },
-          },
+        projectIds.push(
+          await createProjectViaApi(
+            adminApi,
+            `e2e-mp-${runId}-${String(i).padStart(2, '0')}`,
+            { domainName },
+          ),
         );
-        expect(data.create_group.ok, data.create_group.msg).toBe(true);
-        projectIds.push(data.create_group.group.id);
       }
-      const created = await gqlAdmin<{
-        create_user: { ok: boolean; msg: string };
-      }>(
-        adminApi,
-        `mutation($email: String!, $props: UserInput!) {
-          create_user(email: $email, props: $props) { ok msg }
-        }`,
-        {
-          email,
-          props: {
-            username: `e2e-many-proj-${runId}`,
-            password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
-            need_password_change: false,
-            domain_name: domainName,
-            group_ids: projectIds,
-          },
-        },
-      );
-      expect(created.create_user.ok, created.create_user.msg).toBe(true);
+      await createUserWithProjectsViaApi(adminApi, {
+        email,
+        password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+        domainName,
+        username: `e2e-many-proj-${runId}`,
+        projectIds,
+      });
     });
 
     test.afterEach(async () => {
@@ -109,27 +103,7 @@ test.describe(
         console.warn(`could not purge ${email}:`, error),
       );
       for (const gid of projectIds.splice(0)) {
-        try {
-          await gqlAdmin(
-            adminApi,
-            `mutation($gid: UUID!) { delete_group(gid: $gid) { ok } }`,
-            { gid },
-          );
-          const purged = await gqlAdmin<{
-            purge_group: { ok: boolean; msg: string };
-          }>(
-            adminApi,
-            `mutation($gid: UUID!) { purge_group(gid: $gid) { ok msg } }`,
-            { gid },
-          );
-          if (!purged.purge_group?.ok) {
-            console.warn(
-              `could not purge project ${gid}: ${purged.purge_group?.msg}`,
-            );
-          }
-        } catch (error) {
-          console.warn(`could not purge project ${gid}:`, error);
-        }
+        await purgeProjectViaApi(adminApi, gid);
       }
       await adminApi.dispose();
     });

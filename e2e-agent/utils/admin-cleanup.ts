@@ -111,7 +111,9 @@ function readJournalFile(): { entries: JournalEntry[]; invalid: number } {
     parsed = JSON.parse(fs.readFileSync(RESTORE_JOURNAL, "utf8"));
   } catch (e: any) {
     if (e?.code === "ENOENT") return { entries: [], invalid: 0 };
-    throw new Error(`cannot read ${RESTORE_JOURNAL}: ${e?.message ?? e}`);
+    throw new Error(`cannot read ${RESTORE_JOURNAL}: ${e?.message ?? e}`, {
+      cause: e,
+    });
   }
   const list = Array.isArray(parsed) ? parsed : [];
   const entries = list.filter(isJournalEntry);
@@ -181,6 +183,7 @@ async function withJournal<T>(
       if (Date.now() > deadline) {
         throw new Error(
           `${JOURNAL_LOCK} is held; remove it if no admin-part run is active`,
+          { cause: e },
         );
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -294,24 +297,29 @@ export function readAppConfig(
   return browser.evaluate(
     async (target) => {
       const client = (globalThis as any).backendaiclient;
-      const scope =
+      // A scope holds at most one fragment per definition, so one page reads them all.
+      const fields = "items { entityId name settings }";
+      const data =
         target.scopeType === "PUBLIC"
-          ? { scopeType: "PUBLIC" }
-          : { scopeType: target.scopeType, scopeId: target.scopeId };
-      const data = await client.query(
-        `query($scope: AppConfigScopeRef!, $names: [String!]!) {
-          scopedAppConfigFragmentsByNames(scope: $scope, configNames: $names) {
-            id entityId configName config
-          }
-        }`,
-        { scope, names: [target.configName] },
-      );
-      const rows = data?.scopedAppConfigFragmentsByNames;
+          ? await client.query(
+              `query { fragments: adminAppConfigFragments(filter: { scopeType: { equals: PUBLIC } }, limit: 100) { ${fields} } }`,
+              {},
+            )
+          : await client.query(
+              `query($scope: AppConfigFragmentScope!) { fragments: scopedAppConfigFragments(scope: $scope, limit: 100) { ${fields} } }`,
+              {
+                scope:
+                  target.scopeType === "DOMAIN"
+                    ? { domainId: target.scopeId }
+                    : { userId: target.scopeId },
+              },
+            );
+      const rows = data?.fragments?.items;
       if (!Array.isArray(rows)) {
         throw new Error(`${target.configName} could not be read`);
       }
-      const row = rows.find((r: any) => r?.configName === target.configName);
-      const raw = row?.config;
+      const row = rows.find((r: any) => r?.name === target.configName);
+      const raw = row?.settings;
       const config = typeof raw === "string" ? JSON.parse(raw) : raw;
       const isDoc =
         config !== null && typeof config === "object" && !Array.isArray(config);
@@ -333,36 +341,63 @@ export function readAppConfig(
 }
 
 /**
- * Replaces one app config document (the upsert writes it whole). Capture the
- * document with its snapshot fixture first; throws outside the admin part.
+ * Replaces one app config document: updates the fragment the scope holds, or
+ * creates it when none exists. Capture the document with its snapshot fixture
+ * first; throws outside the admin part.
  */
-export function writeAppConfig(
+export async function writeAppConfig(
   browser: Browser,
   state: AppConfigState,
   config: JsonObject,
 ): Promise<string> {
   assertAdminPart("writeAppConfig");
+  const current = await readAppConfig(browser, state);
   return browser.evaluate(
-    async ({ state, config }) => {
+    async ({ state, config, entityId }) => {
       const client = (globalThis as any).backendaiclient;
-      const scope =
+      if (entityId) {
+        const data = await client.query(
+          `mutation($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+            updateAppConfigFragment(id: $id, input: $input) { entityId }
+          }`,
+          { id: entityId, input: { settings: config } },
+        );
+        if (!data?.updateAppConfigFragment?.entityId) {
+          throw new Error(
+            `the ${state.configName} update returned no document`,
+          );
+        }
+        return "written";
+      }
+      const data =
         state.scopeType === "PUBLIC"
-          ? { scopeType: "PUBLIC" }
-          : { scopeType: state.scopeType, scopeId: state.scopeId };
-      const data = await client.query(
-        `mutation($input: ScopedUpsertAppConfigFragmentsInput!) {
-          scopedAtomicBulkUpsertAppConfigFragments(input: $input) {
-            items { id configName }
-          }
-        }`,
-        { input: { scope, items: [{ configName: state.configName, config }] } },
-      );
-      if (!data?.scopedAtomicBulkUpsertAppConfigFragments?.items?.length) {
-        throw new Error(`the ${state.configName} upsert returned no document`);
+          ? await client.query(
+              `mutation($input: AdminCreateAppConfigFragmentInput!) {
+                created: adminCreateAppConfigFragment(input: $input) { entityId }
+              }`,
+              { input: { name: state.configName, settings: config } },
+            )
+          : await client.query(
+              `mutation($input: CreateAppConfigFragmentInput!) {
+                created: createAppConfigFragment(input: $input) { entityId }
+              }`,
+              {
+                input: {
+                  scope:
+                    state.scopeType === "DOMAIN"
+                      ? { domainId: state.scopeId }
+                      : { userId: state.scopeId },
+                  name: state.configName,
+                  settings: config,
+                },
+              },
+            );
+      if (!data?.created?.entityId) {
+        throw new Error(`the ${state.configName} create returned no document`);
       }
       return "written";
     },
-    { state, config },
+    { state, config, entityId: current.entityId },
   );
 }
 
@@ -371,10 +406,10 @@ function purgeAppConfig(browser: Browser, entityId: string): Promise<string> {
   return browser.evaluate(async (id: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `mutation($id: UUID!) { purgeAppConfigFragment(id: $id) { purgedId } }`,
+      `mutation($id: UUID!) { purgeAppConfigFragment(id: $id) { entityId } }`,
       { id },
     );
-    if (!data?.purgeAppConfigFragment?.purgedId) {
+    if (!data?.purgeAppConfigFragment?.entityId) {
       throw new Error(`app config fragment ${id} was not purged`);
     }
     return "purged";
@@ -389,22 +424,22 @@ export function readImage(
   return browser.evaluate(async (imageId: string) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($id: GlobalIDField!) {
-        image_node(id: $id) {
-          resource_limits { key min max }
+      `query($id: UUID!) {
+        image(id: $id) {
+          resourceLimits { slotName min max }
           labels { key value }
         }
       }`,
-      { id: btoa(`ImageNode:${imageId}`) },
+      { id: imageId },
     );
-    const image = data?.image_node;
+    const image = data?.image;
     if (!image) return null;
     return {
       imageId,
-      resourceLimits: (image.resource_limits ?? [])
-        .filter((l: any) => l?.key)
+      resourceLimits: (image.resourceLimits ?? [])
+        .filter((l: any) => l?.slotName)
         .map((l: any) => ({
-          key: String(l.key),
+          key: String(l.slotName),
           min: l.min ?? null,
           max: l.max ?? null,
         }))
@@ -432,27 +467,27 @@ function writeImage(
       const client = (globalThis as any).backendaiclient;
       const input: Record<string, unknown> = {};
       if (fields.resourceLimits) {
-        const resourceLimits: Record<string, Record<string, string>> = {};
-        for (const { key, min, max } of fields.resourceLimits) {
-          const bounds: Record<string, string> = {};
-          if (min !== null && min !== "") bounds.min = min;
-          if (max !== null && max !== "") bounds.max = max;
-          if (Object.keys(bounds).length > 0) resourceLimits[key] = bounds;
-        }
-        input.resourceLimits = resourceLimits;
+        input.resourceLimits = fields.resourceLimits.map(
+          ({ key, min, max }) => ({
+            slotName: key,
+            min: min === "" ? null : min,
+            max: max === "" ? null : max,
+          }),
+        );
       }
       if (fields.labels) {
-        const labels: Record<string, string> = {};
-        for (const { key, value } of fields.labels) labels[key] = value ?? "";
-        input.labels = labels;
+        input.labelOverrides = fields.labels.map(({ key, value }) => ({
+          key,
+          value: value ?? "",
+        }));
       }
       const data = await client.query(
         `mutation($id: UUID!, $input: UpdateImageInput!) {
-          updateImage(id: $id, input: $input) { item { id } }
+          updateImage(id: $id, input: $input) { entityId }
         }`,
         { id: imageId, input },
       );
-      if (!data?.updateImage?.item) {
+      if (!data?.updateImage?.entityId) {
         throw new Error(`image ${imageId} was not updated`);
       }
       return "written";
@@ -462,8 +497,8 @@ function writeImage(
 }
 
 /**
- * Drops the domain relations of every registry the filter matches, then
- * purges it. One line per registry, `failed: …` on an error.
+ * Drops the domain links and the namespaces of every registry the filter
+ * matches, then purges it. One line per registry, `failed: …` on an error.
  */
 function purgeRegistries(
   browser: Browser,
@@ -472,48 +507,58 @@ function purgeRegistries(
   return browser.evaluate(async (match: JsonObject) => {
     const client = (globalThis as any).backendaiclient;
     const data = await client.query(
-      `query($filter: ContainerRegistryV2Filter) {
-        adminContainerRegistriesV2(filter: $filter, limit: 100, offset: 0) {
-          edges { node {
+      `query($filter: AdminContainerRegistryFilter) {
+        adminContainerRegistries(filter: $filter, limit: 100) {
+          items {
             entityId registryName
-            domains(limit: 100, offset: 0) { edges { node { entityId } } }
-          } }
+            namespaces(orderBy: [{ namespace: ASC }], limit: 100) { items { entityId } }
+          }
         }
       }`,
       { filter: { registryName: match } },
     );
-    const registries = (data?.adminContainerRegistriesV2?.edges ?? [])
-      .map((e: any) => e?.node)
-      .filter(Boolean);
+    const registries = data?.adminContainerRegistries?.items ?? [];
     if (registries.length === 0) return "already gone";
     const results: string[] = [];
     for (const registry of registries) {
       try {
-        const items = (registry.domains?.edges ?? [])
-          .map((e: any) => e?.node?.entityId)
-          .filter(Boolean)
-          .map((domainId: string) => ({
-            domainId,
-            containerRegistryId: registry.entityId,
-          }));
-        if (items.length > 0) {
+        const links = await client.query(
+          `query($filter: AdminDomainContainerRegistryFilter) {
+            adminDomainContainerRegistries(filter: $filter, limit: 100) {
+              items { domainId }
+            }
+          }`,
+          { filter: { containerRegistryId: { equals: registry.entityId } } },
+        );
+        for (const link of links?.adminDomainContainerRegistries?.items ?? []) {
           await client.query(
-            `mutation($input: PurgeDomainContainerRegistryRelationsInput!) {
-              purgeDomainContainerRegistryRelations(input: $input) {
-                items { domainId }
-              }
+            `mutation($input: DomainContainerRegistryPairInput!) {
+              unlinkDomainContainerRegistry(input: $input) { purgedId }
             }`,
-            { input: { items } },
+            {
+              input: {
+                domainId: link.domainId,
+                containerRegistryId: registry.entityId,
+              },
+            },
+          );
+        }
+        for (const namespace of registry.namespaces?.items ?? []) {
+          await client.query(
+            `mutation($id: UUID!) {
+              purgeContainerRegistryNamespace(id: $id) { entityId }
+            }`,
+            { id: namespace.entityId },
           );
         }
         const purged = await client.query(
           `mutation($id: UUID!) {
-            adminPurgeContainerRegistryV2(id: $id) { purgedId }
+            purgeContainerRegistry(id: $id) { entityId }
           }`,
           { id: registry.entityId },
         );
         results.push(
-          purged?.adminPurgeContainerRegistryV2?.purgedId
+          purged?.purgeContainerRegistry?.entityId
             ? `${registry.registryName}: purged`
             : `${registry.registryName}: failed: no purged id`,
         );

@@ -437,7 +437,7 @@ const GATEWAY_IP_REJECTION = {
     {
       message:
         'Unexpected empty "data" and "errors" fields in result: {"type": "https://api.backend.ai/probs/auth-failed"}',
-      path: ['myUserV2'],
+      path: ['myUser'],
       extensions: {
         response: {
           status: 401,
@@ -454,7 +454,7 @@ const GATEWAY_IP_REJECTION = {
       },
     },
   ],
-  data: { myUserV2: null },
+  data: { myUser: null },
 };
 
 test.describe(

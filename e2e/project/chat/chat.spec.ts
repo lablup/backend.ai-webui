@@ -11,7 +11,6 @@ import {
   chatCardQueryNullUrlMockResponse,
   deploymentSelectQueryMockResponse,
   deploymentSelectValueQueryMockResponse,
-  deploymentTokenSelectQueryMockResponse,
   makeSseResponse,
   modelsApiMockResponse,
   MOCK_MODEL_ID,
@@ -158,8 +157,6 @@ test.describe('Basic Chat Flow', { tag: ['@chat', '@functional'] }, () => {
       MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
       DeploymentSelectValueQuery: (vars) =>
         deploymentSelectValueQueryMockResponse(vars.deploymentId),
-      DeploymentTokenSelectQuery: (vars) =>
-        deploymentTokenSelectQueryMockResponse(vars.deploymentId),
     });
 
     await page.route('**/v1/models', async (route) => {
@@ -631,8 +628,6 @@ test.describe(
         MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
         DeploymentSelectValueQuery: (vars) =>
           deploymentSelectValueQueryMockResponse(vars.deploymentId),
-        DeploymentTokenSelectQuery: (vars) =>
-          deploymentTokenSelectQueryMockResponse(vars.deploymentId),
       });
 
       await page.route('**/v1/models', async (route) => {
@@ -682,21 +677,8 @@ test.describe(
         ChatCardQuery: (vars) =>
           chatCardQueryNullUrlMockResponse(vars.deploymentId),
         MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
-        // Same `deployment(id:)` record as ChatCardQuery: a valid URL here
-        // would overwrite the mocked null URL in the Relay store.
-        DeploymentSelectValueQuery: (vars) => {
-          const response = deploymentSelectValueQueryMockResponse(
-            vars.deploymentId,
-          );
-          return {
-            deployment: {
-              ...response.deployment,
-              networkAccess: { endpointUrl: null },
-            },
-          };
-        },
-        DeploymentTokenSelectQuery: (vars) =>
-          deploymentTokenSelectQueryMockResponse(vars.deploymentId),
+        DeploymentSelectValueQuery: (vars) =>
+          deploymentSelectValueQueryMockResponse(vars.deploymentId),
       });
 
       await page.route('**/v1/models', async (route) => {
@@ -742,8 +724,6 @@ test.describe(
         MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
         DeploymentSelectValueQuery: (vars) =>
           deploymentSelectValueQueryMockResponse(vars.deploymentId),
-        DeploymentTokenSelectQuery: (vars) =>
-          deploymentTokenSelectQueryMockResponse(vars.deploymentId),
       });
 
       // Models API returns HTTP 401 to trigger an error notification

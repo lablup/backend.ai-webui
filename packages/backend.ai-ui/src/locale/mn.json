@@ -14,10 +14,6 @@
     "Status": "Төлөв",
     "Version": "Хувилбар"
   },
-  "comp:AllowedVfolderHostsWithPermission": {
-    "Allowed": "Зөвшөөрсөн",
-    "Permission": "Зөвшөөрөл"
-  },
   "comp:BAIActivateArtifactsModal": {
     "Activate": "Идэвхжүүлэх",
     "ActivateArtifacts": "Олдворуудыг идэвхжүүлэх",
@@ -1146,9 +1142,9 @@
     "Result": "Үр дүн"
   },
   "comp:BAILoginSessionTable": {
-    "AccessKey": "Хандалтын түлхүүр",
     "CreatedAt": "Үүсгэсэн",
     "LastAccessedAt": "Сүүлд хандсан",
+    "LoginClientType": "Клиентийн төрөл",
     "User": "Хэрэглэгч"
   },
   "comp:BAIModal": {

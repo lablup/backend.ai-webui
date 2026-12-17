@@ -255,19 +255,33 @@ export function effectiveValuesOf(
 // App-config API
 // ---------------------------------------------------------------------------
 
-const FRAGMENTS_QUERY = `query ($scope: AppConfigScopeRef!, $names: [String!]!) {
-  scopedAppConfigFragmentsByNames(scope: $scope, configNames: $names) {
-    id
-    configName
-    config
+const FRAGMENT_FIELDS = 'items { entityId name settings }';
+
+// A scope holds at most one fragment per definition, so one page reads them all.
+const FRAGMENT_PAGE_LIMIT = 100;
+
+const PUBLIC_FRAGMENTS_QUERY = `query ($limit: Int!) {
+  fragments: adminAppConfigFragments(filter: { scopeType: { equals: PUBLIC } }, limit: $limit) {
+    ${FRAGMENT_FIELDS}
   }
 }`;
 
-const UPSERT_MUTATION = `mutation ($input: ScopedUpsertAppConfigFragmentsInput!) {
-  scopedUpsertAppConfigFragments(input: $input) {
-    items { id configName }
-    failed { configName message }
+const DOMAIN_FRAGMENTS_QUERY = `query ($scope: AppConfigFragmentScope!, $limit: Int!) {
+  fragments: scopedAppConfigFragments(scope: $scope, limit: $limit) {
+    ${FRAGMENT_FIELDS}
   }
+}`;
+
+const UPDATE_MUTATION = `mutation ($id: UUID!, $input: UpdateAppConfigFragmentInput!) {
+  updateAppConfigFragment(id: $id, input: $input) { entityId }
+}`;
+
+const CREATE_MUTATION = `mutation ($input: CreateAppConfigFragmentInput!) {
+  createAppConfigFragment(input: $input) { entityId }
+}`;
+
+const CREATE_PUBLIC_MUTATION = `mutation ($input: AdminCreateAppConfigFragmentInput!) {
+  adminCreateAppConfigFragment(input: $input) { entityId }
 }`;
 
 export interface SettingsSnapshot {
@@ -296,49 +310,60 @@ export class WebUISettingsApi {
     options: { domainName?: string } = {},
   ): Promise<WebUISettingsApi> {
     const api = await createAccountApiContext(userInfo.admin, 'Admin');
-    const user = await gqlAdmin<{
-      user: { domain_name: string; role: string } | null;
+    const me = await gqlAdmin<{
+      myUser: { role: string; domain: { name: string; entityId: string } };
+    }>(api, `query { myUser { role domain { name entityId } } }`);
+    if (me.myUser.role !== 'SUPERADMIN') {
+      throw new Error(
+        `${userInfo.admin.email} is "${me.myUser.role}", but the public settings need a superadmin`,
+      );
+    }
+    const domainName = options.domainName || me.myUser.domain.name;
+    if (domainName === me.myUser.domain.name) {
+      return new WebUISettingsApi(api, domainName, me.myUser.domain.entityId);
+    }
+    const domains = await gqlAdmin<{
+      adminDomains: { items: Array<{ entityId: string }> };
     }>(
       api,
-      `query ($email: String!) { user(email: $email) { domain_name role } }`,
-      {
-        email: userInfo.admin.email,
-      },
-    );
-    const domainName = options.domainName || user.user?.domain_name;
-    if (!domainName) {
-      throw new Error(
-        `Could not resolve the domain of ${userInfo.admin.email}`,
-      );
-    }
-    if (user.user?.role !== 'superadmin') {
-      throw new Error(
-        `${userInfo.admin.email} is "${user.user?.role}", but the public settings need a superadmin`,
-      );
-    }
-    const domain = await gqlAdmin<{ domainV2: { entityId: string } | null }>(
-      api,
-      `query ($name: String!) { domainV2(domainName: $name) { entityId } }`,
+      `query ($name: String!) { adminDomains(filter: { name: { equals: $name } }, limit: 1) { items { entityId } } }`,
       { name: domainName },
     );
-    if (!domain.domainV2?.entityId) {
-      throw new Error(`domainV2("${domainName}") returned no entityId`);
+    const domainId = domains.adminDomains.items[0]?.entityId;
+    if (!domainId) {
+      throw new Error(`adminDomains("${domainName}") returned no domain`);
     }
-    return new WebUISettingsApi(api, domainName, domain.domainV2.entityId);
+    return new WebUISettingsApi(api, domainName, domainId);
   }
 
   async dispose() {
     await this.api.dispose();
   }
 
-  private scopeRef(scope: WebUISettingScope) {
-    return scope === 'public'
-      ? { scopeType: 'PUBLIC' }
-      : { scopeType: 'DOMAIN', scopeId: this.domainId };
-  }
-
   private configName(scope: WebUISettingScope) {
     return scope === 'public' ? 'publicConfigByDomain' : 'domainConfig';
+  }
+
+  /** The fragment of `scope`'s document, or `undefined` when none is saved. */
+  private async readFragment(scope: WebUISettingScope) {
+    const data = await gqlAdmin<{
+      fragments: {
+        items: Array<{
+          entityId: string;
+          name: string;
+          settings: Record<string, any> | string;
+        }>;
+      };
+    }>(
+      this.api,
+      scope === 'public' ? PUBLIC_FRAGMENTS_QUERY : DOMAIN_FRAGMENTS_QUERY,
+      scope === 'public'
+        ? { limit: FRAGMENT_PAGE_LIMIT }
+        : { scope: { domainId: this.domainId }, limit: FRAGMENT_PAGE_LIMIT },
+    );
+    return data.fragments.items.find(
+      (item) => item.name === this.configName(scope),
+    );
   }
 
   /** Path of the `settings` sub-key inside the raw document of `scope`. */
@@ -352,15 +377,11 @@ export class WebUISettingsApi {
   async readRawDocument(
     scope: WebUISettingScope,
   ): Promise<Record<string, any>> {
-    const data = await gqlAdmin<{
-      scopedAppConfigFragmentsByNames: Array<{
-        config: Record<string, any>;
-      } | null>;
-    }>(this.api, FRAGMENTS_QUERY, {
-      scope: this.scopeRef(scope),
-      names: [this.configName(scope)],
-    });
-    return data.scopedAppConfigFragmentsByNames?.[0]?.config ?? {};
+    const fragment = await this.readFragment(scope);
+    const settings = fragment?.settings;
+    const document =
+      typeof settings === 'string' ? JSON.parse(settings) : settings;
+    return isPlainObject(document) ? document : {};
   }
 
   /**
@@ -399,23 +420,24 @@ export class WebUISettingsApi {
     const merged = { ...foreign, ...(settings ?? {}) };
     const next = Object.keys(merged).length > 0 ? merged : undefined;
     setPath(doc, this.settingsPath(scope), next);
-    const result = await gqlAdmin<{
-      scopedUpsertAppConfigFragments: {
-        failed: Array<{ configName: string; message: string }>;
-      };
-    }>(this.api, UPSERT_MUTATION, {
-      input: {
-        scope: this.scopeRef(scope),
-        items: [{ configName: this.configName(scope), config: doc }],
-      },
-    });
-    const failed = result.scopedUpsertAppConfigFragments.failed;
-    if (failed.length > 0) {
-      throw new Error(
-        `scopedUpsertAppConfigFragments failed: ${failed
-          .map((f) => `${f.configName}: ${f.message}`)
-          .join('; ')}`,
-      );
+    const fragment = await this.readFragment(scope);
+    if (fragment) {
+      await gqlAdmin(this.api, UPDATE_MUTATION, {
+        id: fragment.entityId,
+        input: { settings: doc },
+      });
+    } else if (scope === 'public') {
+      await gqlAdmin(this.api, CREATE_PUBLIC_MUTATION, {
+        input: { name: this.configName(scope), settings: doc },
+      });
+    } else {
+      await gqlAdmin(this.api, CREATE_MUTATION, {
+        input: {
+          scope: { domainId: this.domainId },
+          name: this.configName(scope),
+          settings: doc,
+        },
+      });
     }
   }
 

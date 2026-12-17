@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f0720fad80c7590aae3b778a69418f0f>>
+ * @generated SignedSource<<930ec76f9cc43840ee89bec26e98de8d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -53,6 +53,15 @@ v3 = [
     "kind": "Literal",
     "name": "limit",
     "value": 100
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "key": "ASC"
+      }
+    ]
   }
 ];
 return {
@@ -90,7 +99,7 @@ return {
                 "name": "BAIEntityLabelSettingModalFragment"
               }
             ],
-            "storageKey": "entityLabels(limit:100)"
+            "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
           }
         ],
         "storageKey": null
@@ -156,7 +165,7 @@ return {
                 "storageKey": null
               }
             ],
-            "storageKey": "entityLabels(limit:100)"
+            "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
           }
         ],
         "storageKey": null
@@ -164,16 +173,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b74d50150540c2e377f66bf1b3c8503c",
+    "cacheID": "ceff75c43bd205213610d2592aebcb39",
     "id": null,
     "metadata": {},
     "name": "VFolderNodeDescriptionV2LabelsRefreshQuery",
     "operationKind": "query",
-    "text": "query VFolderNodeDescriptionV2LabelsRefreshQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityLabels(limit: 100) {\n      ...BAIEntityLabelTokensFragment\n      ...BAIEntityLabelSettingModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
+    "text": "query VFolderNodeDescriptionV2LabelsRefreshQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityLabels(orderBy: [{key: ASC}], limit: 100) {\n      ...BAIEntityLabelTokensFragment\n      ...BAIEntityLabelSettingModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9f05ce5681c27d194a9acbb876b7c718";
+(node as any).hash = "1701d978e95ed81ed805998c934c3e0e";
 
 export default node;
