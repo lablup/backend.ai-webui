@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e6c8821233515738e831b87badb3dc2c>>
+ * @generated SignedSource<<2af01c640f61259c0784c30bbfc8b922>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,23 +9,50 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIProjectTableFragment$data = ReadonlyArray<{
-  readonly container_registry: string | null | undefined;
-  readonly created_at: string | null | undefined;
+  readonly containerRegistries: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly isDefault: boolean;
+      readonly namespace: {
+        readonly namespace: string;
+        readonly registry: {
+          readonly registryName: string;
+        } | null | undefined;
+      } | null | undefined;
+    }>;
+  };
+  readonly createdAt: string;
   readonly description: string | null | undefined;
-  readonly domain_name: string | null | undefined;
+  readonly domain: {
+    readonly name: string;
+  } | null | undefined;
+  readonly entityId: string;
   readonly id: string;
-  readonly integration_id: string | null | undefined;
-  readonly is_active: boolean | null | undefined;
-  readonly modified_at: string | null | undefined;
-  readonly name: string | null | undefined;
-  readonly resource_policy: string | null | undefined;
-  readonly row_id: string | null | undefined;
-  readonly scaling_groups: ReadonlyArray<string | null | undefined> | null | undefined;
-  readonly total_resource_slots: string | null | undefined;
-  readonly type: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"BAIAllowedVfolderHostsWithPermissionFromGroupFragment">;
+  readonly integrationName: string | null | undefined;
+  readonly name: string;
+  readonly resourceGroups: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly name: string;
+    }>;
+  };
+  readonly resourcePolicy: {
+    readonly name: string;
+    readonly totalResourceSlots: ReadonlyArray<{
+      readonly quantity: string | null | undefined;
+      readonly slotName: string;
+    }>;
+  } | null | undefined;
+  readonly state: ProjectState;
+  readonly storagePolicy: {
+    readonly name: string;
+  } | null | undefined;
+  readonly type: ProjectType;
+  readonly updatedAt: string;
   readonly " $fragmentType": "BAIProjectTableFragment";
 }>;
 export type BAIProjectTableFragment$key = ReadonlyArray<{
@@ -33,7 +60,39 @@ export type BAIProjectTableFragment$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"BAIProjectTableFragment">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v3 = [
+  (v2/*: any*/)
+],
+v4 = [
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 100
+  }
+];
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -41,34 +100,9 @@ const node: ReaderFragment = {
   },
   "name": "BAIProjectTableFragment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "row_id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "name",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "domain_name",
-      "storageKey": null
-    },
+    (v0/*: any*/),
+    (v1/*: any*/),
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -80,42 +114,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "is_active",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "created_at",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "modified_at",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "total_resource_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "integration_id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "resource_policy",
+      "name": "integrationName",
       "storageKey": null
     },
     {
@@ -129,26 +128,176 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "container_registry",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "scaling_groups",
+      "name": "createdAt",
       "storageKey": null
     },
     {
+      "alias": null,
       "args": null,
-      "kind": "FragmentSpread",
-      "name": "BAIAllowedVfolderHostsWithPermissionFromGroupFragment"
+      "kind": "ScalarField",
+      "name": "updatedAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Domain",
+      "kind": "LinkedField",
+      "name": "domain",
+      "plural": false,
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourcePolicy",
+      "kind": "LinkedField",
+      "name": "resourcePolicy",
+      "plural": false,
+      "selections": [
+        (v2/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceLimit",
+          "kind": "LinkedField",
+          "name": "totalResourceSlots",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "slotName",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "quantity",
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "StoragePolicy",
+      "kind": "LinkedField",
+      "name": "storagePolicy",
+      "plural": false,
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": (v4/*: any*/),
+      "concreteType": "ResourceGroupPage",
+      "kind": "LinkedField",
+      "name": "resourceGroups",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceGroup",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            (v1/*: any*/),
+            (v2/*: any*/)
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "resourceGroups(limit:100)"
+    },
+    {
+      "alias": null,
+      "args": (v4/*: any*/),
+      "concreteType": "ProjectContainerRegistryPage",
+      "kind": "LinkedField",
+      "name": "containerRegistries",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ProjectContainerRegistry",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            (v0/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "isDefault",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ContainerRegistryNamespace",
+              "kind": "LinkedField",
+              "name": "namespace",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "namespace",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "ContainerRegistry",
+                  "kind": "LinkedField",
+                  "name": "registry",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "registryName",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "containerRegistries(limit:100)"
     }
   ],
-  "type": "GroupNode",
+  "type": "Project",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "905358d20279571d7fd58d6db1a3cd38";
+(node as any).hash = "1239d100f26c28991b4e1fbbc52f925c";
 
 export default node;

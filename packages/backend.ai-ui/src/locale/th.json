@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "รีจิสทรีคอนเทนเนอร์สำหรับการคอมมิตอิมเมจ",
     "CreateProject": "สร้างโปรเจกต์",
     "Description": "คำอธิบาย",
+    "Domain": "โดเมน",
     "FailedToCreateProject": "ไม่สามารถสร้างโปรเจกต์ได้",
     "FailedToUpdateProject": "ไม่สามารถอัปเดตโปรเจ็กต์ได้",
     "IsActive": "ใช้งานอยู่หรือไม่?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "นโยบายทรัพยากร",
     "ProjectUpdated": "โปรเจกต์ได้รับการอัปเดตแล้ว.",
     "Registry": "รีจิสทรี",
+    "StoragePolicy": "นโยบายพื้นที่จัดเก็บ",
     "UpdateProject": "อัปเดตโปรเจกต์"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "ชื่อ",
     "Project": "โปรเจ็กต์",
     "ProjectID": "รหัสโครงการ",
+    "Purging": "กำลังลบถาวร",
     "Registry": "รีจิสทรี",
     "ResourcePolicy": "นโยบายทรัพยากร",
     "ScalingGroups": "กลุ่มทรัพยากร",
     "Status": "สถานะ",
     "StorageNodes": "โหนดจัดเก็บข้อมูล",
+    "StoragePolicy": "นโยบายพื้นที่จัดเก็บ",
     "TotalResourceSlots": "ช่องทรัพยากรทั้งหมด",
     "Type": "ประเภท"
   },

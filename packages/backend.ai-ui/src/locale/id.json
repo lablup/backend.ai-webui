@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "Registry Kontainer untuk Commit Image",
     "CreateProject": "Buat Proyek",
     "Description": "Deskripsi",
+    "Domain": "Domain",
     "FailedToCreateProject": "Gagal membuat proyek",
     "FailedToUpdateProject": "Gagal memperbarui proyek",
     "IsActive": "Aktif?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "Kebijakan Sumber Daya",
     "ProjectUpdated": "Proyek telah diperbarui.",
     "Registry": "Registri",
+    "StoragePolicy": "Kebijakan Penyimpanan",
     "UpdateProject": "Perbarui Proyek"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "Nama",
     "Project": "Proyek",
     "ProjectID": "ID Proyek",
+    "Purging": "Sedang dihapus permanen",
     "Registry": "Registri",
     "ResourcePolicy": "Kebijakan Sumber Daya",
     "ScalingGroups": "Grup Sumber Daya",
     "Status": "Status",
     "StorageNodes": "Node Penyimpanan",
+    "StoragePolicy": "Kebijakan Penyimpanan",
     "TotalResourceSlots": "Jumlah Slot Sumber Daya",
     "Type": "Tipe"
   },

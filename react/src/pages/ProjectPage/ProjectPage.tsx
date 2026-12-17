@@ -4,15 +4,16 @@
  */
 import { ProjectAdminSettingModalQuery } from '../../__generated__/ProjectAdminSettingModalQuery.graphql';
 import { ProjectPageDeactivateMutation } from '../../__generated__/ProjectPageDeactivateMutation.graphql';
-import { ProjectPageModifyMutation } from '../../__generated__/ProjectPageModifyMutation.graphql';
 import { ProjectPagePurgeMutation } from '../../__generated__/ProjectPagePurgeMutation.graphql';
 import {
+  AdminProjectFilter,
+  ProjectOrderBy,
   ProjectPageQuery,
   ProjectPageQuery$data,
-  ProjectPageQuery$variables,
 } from '../../__generated__/ProjectPageQuery.graphql';
+import { ProjectPageRestoreMutation } from '../../__generated__/ProjectPageRestoreMutation.graphql';
 import { App } from '../../app-shim';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
 import ProjectAdminSettingModal, {
@@ -27,23 +28,20 @@ import {
   BAIDeleteConfirmModal,
   BAIFetchKeyButton,
   BAIFlex,
+  BAIGraphQLPropertyFilter,
   BAINameActionCell,
   BAIProjectBulkEditModal,
   BAIProjectSettingModal,
   BAIProjectTable,
-  BAIPropertyFilter,
   BAISelectionLabel,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
-  availableProjectSorterValues,
-  filterOutEmpty,
+  combineFilters,
   isValidUUID,
-  mergeFilterValues,
   type ProjectInList,
   useBAILogger,
   useErrorMessageResolver,
+  useMutationWithPromise,
   useToggle,
-  useUpdatableState,
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
@@ -56,28 +54,33 @@ import {
   SquarePenIcon,
   UndoIcon,
 } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
   graphql,
   useLazyLoadQuery,
-  useMutation,
   useQueryLoader,
   useRelayEnvironment,
 } from 'react-relay';
 
-type ProjectNode = NonNullable<
-  NonNullable<
-    NonNullable<ProjectPageQuery$data['group_nodes']>['edges'][number]
-  >['node']
->;
+type ProjectNode = ProjectPageQuery$data['adminProjects']['items'][number];
 
 const PROJECT_TYPES = ['GENERAL', 'MODEL_STORE', 'PERSONAL'] as const;
-// Every user owns a PERSONAL project from manager 26.9.0 (BA-7659); the page
-// starts with them hidden behind this chip and the user removes it to see them.
-const DEFAULT_PROJECT_FILTER = 'type != "PERSONAL"';
+// Every user owns a PERSONAL project (BA-7659); the list hides them until the
+// filter names a `type`.
+const DEFAULT_TYPE_FILTER: AdminProjectFilter = {
+  type: { notEquals: 'PERSONAL' },
+};
+
+const hasTypeCondition = (filter: AdminProjectFilter | undefined): boolean =>
+  !!filter &&
+  (!!filter.type ||
+    _.some(
+      [...(filter.AND ?? []), ...(filter.OR ?? []), ...(filter.NOT ?? [])],
+      hasTypeCondition,
+    ));
 
 const ProjectPage = () => {
   'use memo';
@@ -104,20 +107,8 @@ const ProjectPage = () => {
   >(null);
   const [projectAdminQueryRef, loadProjectAdminQuery] =
     useQueryLoader<ProjectAdminSettingModalQuery>(ProjectAdminSettingQuery);
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
   const [queryParams, setQueryParams] = useQueryStates(
     {
-      order: parseAsStringLiteral(availableProjectSorterValues),
-      // No default: `null` (key absent) means the filter bar was never
-      // touched, while '' (`?filter=`) means every chip was removed.
-      filter: parseAsString,
       status: parseAsStringLiteral(['active', 'inactive']).withDefault(
         'active',
       ),
@@ -126,110 +117,113 @@ const ProjectPage = () => {
       history: 'replace',
     },
   );
+  const {
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    tablePaginationOption,
+    setTablePaginationOption,
+    fetchKey,
+    updateFetchKey,
+  } = useBAIOffsetPageStateOnSearchParam<AdminProjectFilter, ProjectOrderBy>({
+    pageSize: 10,
+    order: '-createdAt',
+    orderFields: ['name', 'createdAt', 'updatedAt'],
+  });
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.ProjectPage',
   );
-  const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
-  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredFetchKey = queryOptions.fetchKey;
 
   const { supportedFields, exportCSV } = useCSVExport('projects');
 
-  const statusFilter =
+  // Without a condition on `state` the server lists only READY projects.
+  const statusFilter: AdminProjectFilter =
     queryParams.status === 'active'
-      ? 'is_active == true'
-      : 'is_active == false';
-  const filterValue = queryParams.filter ?? DEFAULT_PROJECT_FILTER;
+      ? { state: { equals: 'READY' } }
+      : { state: { in: ['DELETED', 'PURGING'] } };
 
-  const queryVariables: ProjectPageQuery$variables = {
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.limit,
-    order: queryParams.order || '-created_at',
-    filter: mergeFilterValues([filterValue, statusFilter]) || null,
+  const queryVariables = {
+    ...variables,
+    filter: combineFilters<AdminProjectFilter>([
+      filter,
+      statusFilter,
+      hasTypeCondition(filter) ? null : DEFAULT_TYPE_FILTER,
+    ]),
   };
 
   const deferredValueQueryVariables = useDeferredValue(queryVariables);
 
-  const { group_nodes } = useLazyLoadQuery<ProjectPageQuery>(
+  const { adminProjects } = useLazyLoadQuery<ProjectPageQuery>(
     graphql`
       query ProjectPageQuery(
-        $filter: String
-        $order: String
-        $offset: Int
-        $first: Int
-        $before: String
-        $after: String
-        $last: Int
+        $limit: Int!
+        $offset: Int!
+        $filter: AdminProjectFilter
+        $orderBy: [ProjectOrderBy!]
       ) {
-        group_nodes(
-          filter: $filter
-          order: $order
+        adminProjects(
+          limit: $limit
           offset: $offset
-          first: $first
-          after: $after
-          before: $before
-          last: $last
+          filter: $filter
+          orderBy: $orderBy
         ) {
-          count
-          edges {
-            node {
-              id
-              ...BAIProjectSettingModalFragment
-              ...BAIProjectTableFragment
-              ...BAIProjectBulkEditModalFragment
-            }
+          items {
+            id
+            entityId
+            ...BAIProjectSettingModalFragment
+            ...BAIProjectTableFragment
+            ...BAIProjectBulkEditModalFragment
           }
+          totalCount
         }
       }
     `,
     deferredValueQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
 
-  const [commitDeactivateGroup] = useMutation<ProjectPageDeactivateMutation>(
+  const mutateDeactivateProject =
+    useMutationWithPromise<ProjectPageDeactivateMutation>(graphql`
+      mutation ProjectPageDeactivateMutation($id: UUID!) {
+        deleteProject(id: $id) {
+          id
+          state
+        }
+      }
+    `);
+
+  const mutateRestoreProject =
+    useMutationWithPromise<ProjectPageRestoreMutation>(graphql`
+      mutation ProjectPageRestoreMutation($id: UUID!) {
+        restoreProject(id: $id) {
+          id
+          state
+        }
+      }
+    `);
+
+  const mutatePurgeProject = useMutationWithPromise<ProjectPagePurgeMutation>(
     graphql`
-      mutation ProjectPageDeactivateMutation($gid: UUID!) {
-        delete_group(gid: $gid) {
-          msg
-          ok
+      mutation ProjectPagePurgeMutation($id: UUID!) {
+        purgeProject(id: $id) {
+          id
+          state
         }
       }
     `,
   );
-
-  const [commitModifyGroup] = useMutation<ProjectPageModifyMutation>(graphql`
-    mutation ProjectPageModifyMutation($gid: UUID!, $props: ModifyGroupInput!) {
-      modify_group(gid: $gid, props: $props) {
-        ok
-        msg
-      }
-    }
-  `);
-
-  const [commitPurgeGroup] = useMutation<ProjectPagePurgeMutation>(graphql`
-    mutation ProjectPagePurgeMutation($gid: UUID!) {
-      purge_group(gid: $gid) {
-        ok
-        msg
-      }
-    }
-  `);
 
   // Open the project admin setting modal with a preloaded query so the row
   // action button (not the modal) carries the initial loading state: the
   // click event awaits `fetchQuery` to warm the store, then `loadQuery`
   // resolves from it instantly.
   const openProjectAdminSettingModal = async (project: ProjectInList) => {
-    if (!project.row_id) {
-      return;
-    }
-    const variables: ProjectAdminSettingModalQuery['variables'] = {
-      filter: buildProjectAdminRoleFilter(project.row_id),
+    const roleVariables: ProjectAdminSettingModalQuery['variables'] = {
+      filter: buildProjectAdminRoleFilter(project.entityId),
       limit: 100,
       offset: 0,
     };
@@ -238,7 +232,7 @@ const ProjectPage = () => {
       roleData = await fetchQuery<ProjectAdminSettingModalQuery>(
         relayEnvironment,
         ProjectAdminSettingQuery,
-        variables,
+        roleVariables,
       ).toPromise();
     } catch (error) {
       logger.error(error);
@@ -253,13 +247,13 @@ const ProjectPage = () => {
     if (_.isEmpty(adminRoles)) {
       message.error(
         t('project.ProjectAdminRoleNotFound', {
-          project: project.name ?? project.row_id,
+          project: project.name,
         }),
       );
       return;
     }
-    loadProjectAdminQuery(variables, { fetchPolicy: 'store-or-network' });
-    setProjectAdminModalProjectId(project.row_id);
+    loadProjectAdminQuery(roleVariables, { fetchPolicy: 'store-or-network' });
+    setProjectAdminModalProjectId(project.entityId);
   };
 
   const removeFromSelection = (projectId: string) => {
@@ -268,125 +262,49 @@ const ProjectPage = () => {
     );
   };
 
-  const handleDeactivateProject = (project: ProjectInList) =>
-    new Promise<void>((resolve) => {
-      if (!project.row_id) {
-        resolve();
-        return;
-      }
-      commitDeactivateGroup({
-        variables: { gid: project.row_id },
-        onCompleted: (response, errors) => {
-          if (errors && errors.length > 0) {
-            errors.forEach((error) => {
-              message.error(
-                getErrorMessage(error, t('project.FailedToDeactivateProject')),
-              );
-            });
-            resolve();
-            return;
-          }
-          if (response.delete_group?.ok) {
-            message.success(t('project.ProjectDeactivated'));
-            removeFromSelection(project.id);
-            updateFetchKey();
-          } else {
-            message.error(
-              response.delete_group?.msg ||
-                t('project.FailedToDeactivateProject'),
-            );
-          }
-          resolve();
-        },
-        onError: (error) => {
-          message.error(
-            error?.message || t('project.FailedToDeactivateProject'),
-          );
-          logger.error(error);
-          resolve();
-        },
-      });
-    });
+  const handleDeactivateProject = async (project: ProjectInList) => {
+    try {
+      await mutateDeactivateProject({ id: project.entityId });
+      message.success(t('project.ProjectDeactivated'));
+      removeFromSelection(project.id);
+      updateFetchKey();
+    } catch (error) {
+      message.error(
+        getErrorMessage(error, t('project.FailedToDeactivateProject')),
+      );
+      logger.error(error);
+    }
+  };
 
-  const handleRestoreProject = (project: ProjectInList) =>
-    new Promise<void>((resolve) => {
-      if (!project.row_id) {
-        resolve();
-        return;
-      }
-      commitModifyGroup({
-        variables: {
-          gid: project.row_id,
-          props: { is_active: true },
-        },
-        onCompleted: (response, errors) => {
-          if (errors && errors.length > 0) {
-            errors.forEach((error) => {
-              message.error(
-                getErrorMessage(error, t('project.FailedToActivateProject')),
-              );
-            });
-            resolve();
-            return;
-          }
-          if (response.modify_group?.ok) {
-            message.success(t('project.ProjectActivated'));
-            removeFromSelection(project.id);
-            updateFetchKey();
-          } else {
-            message.error(
-              response.modify_group?.msg ||
-                t('project.FailedToActivateProject'),
-            );
-          }
-          resolve();
-        },
-        onError: (error) => {
-          message.error(error?.message || t('project.FailedToActivateProject'));
-          logger.error(error);
-          resolve();
-        },
-      });
-    });
+  const handleRestoreProject = async (project: ProjectInList) => {
+    try {
+      await mutateRestoreProject({ id: project.entityId });
+      message.success(t('project.ProjectActivated'));
+      removeFromSelection(project.id);
+      updateFetchKey();
+    } catch (error) {
+      message.error(
+        getErrorMessage(error, t('project.FailedToActivateProject')),
+      );
+      logger.error(error);
+    }
+  };
 
-  const handlePurgeProject = () =>
-    new Promise<void>((resolve) => {
-      if (!purgingProject?.row_id) {
-        resolve();
-        return;
-      }
-      const projectId = purgingProject.id;
-      commitPurgeGroup({
-        variables: { gid: purgingProject.row_id },
-        onCompleted: (response, errors) => {
-          if (errors && errors.length > 0) {
-            errors.forEach((error) => {
-              message.error(
-                getErrorMessage(error, t('project.FailedToPurgeProject')),
-              );
-            });
-            resolve();
-            return;
-          }
-          if (response.purge_group?.ok) {
-            message.success(t('project.ProjectPurged'));
-            removeFromSelection(projectId);
-            setPurgingProject(null);
-            updateFetchKey();
-          } else {
-            message.error(
-              response.purge_group?.msg || t('project.FailedToPurgeProject'),
-            );
-          }
-          resolve();
-        },
-        onError: (error) => {
-          message.error(error?.message || t('project.FailedToPurgeProject'));
-          logger.error(error);
-          resolve();
-        },
-      });
-    });
+  const handlePurgeProject = async () => {
+    if (!purgingProject) {
+      return;
+    }
+    try {
+      await mutatePurgeProject({ id: purgingProject.entityId });
+      message.success(t('project.ProjectPurged'));
+      removeFromSelection(purgingProject.id);
+      setPurgingProject(null);
+      updateFetchKey();
+    } catch (error) {
+      message.error(getErrorMessage(error, t('project.FailedToPurgeProject')));
+      logger.error(error);
+    }
+  };
 
   return (
     <BAICard
@@ -419,7 +337,7 @@ const ProjectPage = () => {
                 label={t('general.Inactive')}
               />
             </BAISegmentedControl>
-            <BAIPropertyFilter
+            <BAIGraphQLPropertyFilter
               filterProperties={[
                 {
                   key: 'name',
@@ -429,21 +347,16 @@ const ProjectPage = () => {
                 {
                   key: 'type',
                   propertyLabel: t('project.Type'),
-                  type: 'string',
+                  type: 'enum',
                   strictSelection: true,
-                  defaultOperator: '==',
+                  defaultOperator: 'equals',
                   options: PROJECT_TYPES.map((type) => ({
                     label: type,
                     value: type,
                   })),
                 },
                 {
-                  key: 'resource_policy',
-                  propertyLabel: t('project.ResourcePolicy'),
-                  type: 'string',
-                },
-                {
-                  key: 'id',
+                  key: 'entityId',
                   propertyLabel: t('project.ProjectID'),
                   type: 'uuid',
                   rule: {
@@ -452,19 +365,19 @@ const ProjectPage = () => {
                   },
                 },
                 {
-                  key: 'created_at',
+                  key: 'createdAt',
                   propertyLabel: t('general.CreatedAt'),
                   type: 'datetime',
                 },
                 {
-                  key: 'modified_at',
+                  key: 'updatedAt',
                   propertyLabel: t('general.ModifiedAt'),
                   type: 'datetime',
                 },
               ]}
-              value={filterValue}
-              onChange={(filter) => {
-                setQueryParams({ filter: filter || '' });
+              value={filter}
+              onChange={(nextFilter) => {
+                setFilter(nextFilter as AdminProjectFilter | undefined);
                 setSelectedProjectList([]);
               }}
             />
@@ -507,9 +420,7 @@ const ProjectPage = () => {
           </BAIFlex>
         </BAIFlex>
         <BAIProjectTable
-          projectFragment={filterOutEmpty(
-            group_nodes?.edges.map((e) => e?.node) ?? [],
-          )}
+          projectFragment={adminProjects.items}
           loading={
             deferredFetchKey !== fetchKey ||
             deferredValueQueryVariables !== queryVariables
@@ -517,7 +428,7 @@ const ProjectPage = () => {
           pagination={{
             pageSize: tablePaginationOption.pageSize,
             current: tablePaginationOption.current,
-            total: group_nodes?.count ?? 0,
+            total: adminProjects.totalCount,
             onChange: (current, pageSize) => {
               if (_.isNumber(pageSize) && _.isNumber(current)) {
                 setTablePaginationOption({ current, pageSize });
@@ -525,9 +436,9 @@ const ProjectPage = () => {
               }
             },
           }}
-          order={queryParams.order}
-          onChangeOrder={(order) => {
-            setQueryParams({ order });
+          order={order}
+          onChangeOrder={(nextOrder) => {
+            setOrder(nextOrder);
           }}
           tableSettings={{
             columnOverrides,
@@ -559,16 +470,16 @@ const ProjectPage = () => {
                               icon: <SquarePenIcon />,
                               disabled: isModelStore,
                               onClick: () => {
-                                const node = group_nodes?.edges.find(
-                                  (edge) => edge?.node?.id === record.id,
-                                )?.node;
+                                const node = _.find(adminProjects.items, {
+                                  id: record.id,
+                                });
                                 if (node) {
                                   setSelectedProject(node);
                                   toggleSettingModal();
                                 }
                               },
                             },
-                            ...(record.is_active
+                            ...(record.state === 'READY'
                               ? [
                                   {
                                     key: 'deactivate',
@@ -591,7 +502,9 @@ const ProjectPage = () => {
                                     key: 'activate',
                                     title: t('project.Activate'),
                                     icon: <UndoIcon />,
-                                    disabled: isModelStore,
+                                    disabled:
+                                      isModelStore ||
+                                      record.state === 'PURGING',
                                     popConfirm: {
                                       title: t('project.ActivateProject'),
                                       description: record.name,
@@ -605,7 +518,9 @@ const ProjectPage = () => {
                                     title: t('project.Purge'),
                                     icon: <Trash2 size="1em" />,
                                     type: 'danger' as const,
-                                    disabled: isModelStore,
+                                    disabled:
+                                      isModelStore ||
+                                      record.state === 'PURGING',
                                     onClick: () => {
                                       setPurgingProject(record);
                                     },
@@ -635,14 +550,8 @@ const ProjectPage = () => {
           rowSelection={{
             type: 'checkbox',
             onChange: (keys) => {
-              if (!group_nodes) {
-                return;
-              }
               setSelectedProjectList(
-                _.filter(
-                  _.compact(_.map(group_nodes.edges, (e) => e?.node)),
-                  (node) => keys.includes(node.id),
-                ),
+                _.filter(adminProjects.items, (node) => keys.includes(node.id)),
               );
             },
             selectedRowKeys: _.map(selectedProjectList, 'id'),

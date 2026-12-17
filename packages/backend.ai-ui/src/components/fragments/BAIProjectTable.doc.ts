@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      "The project list on the admin Projects page. It reads the plural `BAIProjectTableFragment` on `GroupNode`, so the caller spreads that fragment on every group node in its own query and passes the array as `projectFragment`. Fifteen columns are built internally — name, domain, description, created at, modified at, status dot, type token, total resource slots rendered as resource chips, resource policy, storage nodes (through the allowed-vfolder-hosts fragment the row already carries), scaling groups, container registry and registry project, copyable project ID, and integration ID. Modified at and status are `defaultHidden`, so they only appear once the caller passes `tableSettings` and the user turns them on. Sorting is enabled on name, domain, created at, modified at, status, resource policy and ID. The component holds no row actions of its own: the page composes edit / deactivate / activate / purge by overriding the `name` column's `render` through `customizeColumns`. Rows are keyed by node `id`, and everything except `dataSource`, `columns`, `rowKey` and `onChangeOrder` passes through to BAITable.",
+      "The project list on the admin Projects page. It reads the plural `BAIProjectTableFragment` on `Project`, so the caller spreads that fragment on every project in its own query and passes the array as `projectFragment`. Sixteen columns are built internally — name, domain, description, created at, updated at, state badge, type token, the total resource slots of the resource policy rendered as resource chips (read-only), resource policy name, storage policy name, resource groups, container registry and registry namespace, copyable project ID, and integration name. Updated at and state are `defaultHidden`, so they only appear once the caller passes `tableSettings` and the user turns them on. Sorting is enabled on name, created at and updated at. The component holds no row actions of its own: the page composes edit / deactivate / activate / purge by overriding the `name` column's `render` through `customizeColumns`. Rows are keyed by node `id`, and everything except `dataSource`, `columns`, `rowKey` and `onChangeOrder` passes through to BAITable.",
     bestPractices: [
       {
         guidance: true,
@@ -36,12 +36,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Expect a sort handle on every column; only name, domain, created at, modified at, status, resource policy and ID declare one.',
+          'Expect a sort handle on every column; only name, created at and updated at declare one.',
       },
       {
         guidance: false,
         description:
-          'Pass raw edges — unwrap and drop the empty entries first, because a null row would break the JSON-parsing cells.',
+          'Pass a connection or a page object — pass the `items` array of the `<X>Page`, since the fragment is plural.',
       },
     ],
   },
@@ -50,7 +50,7 @@ export const docs = {
       name: 'projectFragment',
       type: 'BAIProjectTableFragment$key',
       description:
-        'Plural fragment reference for the rows. Spread `BAIProjectTableFragment` on each `GroupNode` and pass the array.',
+        'Plural fragment reference for the rows. Spread `BAIProjectTableFragment` on each `Project` and pass the array.',
       required: true,
     },
     {
@@ -61,7 +61,7 @@ export const docs = {
     },
     {
       name: 'onChangeOrder',
-      type: "(order: 'name' | 'id' | 'domain_name' | 'created_at' | 'modified_at' | 'is_active' | 'resource_policy' | '-name' | '-id' | '-domain_name' | '-created_at' | '-modified_at' | '-is_active' | '-resource_policy' | null) => void",
+      type: "(order: 'name' | 'createdAt' | 'updatedAt' | '-name' | '-createdAt' | '-updatedAt' | null) => void",
       description:
         'Called with the new order string when the user sorts, or `null` when the sort is cleared. Only the columns that declare a sorter can produce a value.',
     },
@@ -70,7 +70,7 @@ export const docs = {
     {
       label: 'Project list with row actions on the name column',
       code: `<BAIProjectTable
-  projectFragment={filterOutEmpty(group_nodes?.edges.map((e) => e?.node) ?? [])}
+  projectFragment={adminProjects.items}
   loading={isPendingRefetch}
   order={queryParams.order}
   onChangeOrder={(order) => setQueryParams({ order })}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0117cff10a2dd3b40b209131d6db0f4d>>
+ * @generated SignedSource<<b9fee1e6fda201faf1f0e5e2961d956c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,17 +14,13 @@ export type useModelStoreProjectQuery$variables = {
   userId: string;
 };
 export type useModelStoreProjectQuery$data = {
-  readonly scopedProjectsV2: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly name: string;
-        };
-        readonly entityId: string;
-        readonly id: string;
-      };
+  readonly scopedProjects: Result<{
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type useModelStoreProjectQuery = {
   response: useModelStoreProjectQuery$data;
@@ -46,90 +42,66 @@ v1 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "isActive": true,
         "type": {
           "equals": "MODEL_STORE"
         }
       }
     },
     {
+      "kind": "Literal",
+      "name": "limit",
+      "value": 1
+    },
+    {
       "fields": [
         {
           "items": [
             {
-              "fields": [
-                {
-                  "kind": "Variable",
-                  "name": "value",
-                  "variableName": "userId"
-                }
-              ],
-              "kind": "ObjectValue",
-              "name": "user.0"
+              "kind": "Variable",
+              "name": "userIds.0",
+              "variableName": "userId"
             }
           ],
           "kind": "ListValue",
-          "name": "user"
+          "name": "userIds"
         }
       ],
       "kind": "ObjectValue",
       "name": "scope"
     }
   ],
-  "concreteType": "ProjectV2Connection",
+  "concreteType": "ProjectPage",
   "kind": "LinkedField",
-  "name": "scopedProjectsV2",
+  "name": "scopedProjects",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "ProjectV2Edge",
+      "concreteType": "Project",
       "kind": "LinkedField",
-      "name": "edges",
+      "name": "items",
       "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "ProjectV2",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "id",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "entityId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "id",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
           "storageKey": null
         }
       ],
@@ -164,16 +136,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c11a72be58714bb52679c9549d9d3b0a",
+    "cacheID": "a3e101e813670873e757cad0127a657e",
     "id": null,
     "metadata": {},
     "name": "useModelStoreProjectQuery",
     "operationKind": "query",
-    "text": "query useModelStoreProjectQuery(\n  $userId: UUID!\n) {\n  scopedProjectsV2(scope: {user: [{value: $userId}]}, filter: {type: {equals: MODEL_STORE}, isActive: true}) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query useModelStoreProjectQuery(\n  $userId: UUID!\n) {\n  scopedProjects(scope: {userIds: [$userId]}, filter: {type: {equals: MODEL_STORE}}, limit: 1) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "22dec10e8f35376f0ec491119aa4d62b";
+(node as any).hash = "5f6cfae7efcebaed0051c3ff7edab258";
 
 export default node;

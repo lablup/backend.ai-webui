@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9c4cac1a8c671d88b49273720dd124c6>>
+ * @generated SignedSource<<969bcbc27a1946ab117ae6ec7d36e3a8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,33 +9,47 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectTypeV2 = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 export type useAccessibleProjectsQuery$variables = {
-  domain_name?: string | null | undefined;
-  type?: ReadonlyArray<string | null | undefined> | null | undefined;
+  domainId: string;
+  domainName: string;
+  isDomainAdmin: boolean;
+  isSuperAdmin: boolean;
 };
 export type useAccessibleProjectsQuery$data = {
-  readonly groups: ReadonlyArray<{
-    readonly id: string | null | undefined;
-    readonly is_active: boolean | null | undefined;
-    readonly name: string | null | undefined;
-    readonly resource_policy: string | null | undefined;
-    readonly type: string | null | undefined;
-  } | null | undefined> | null | undefined;
-  readonly myUserV2: {
-    readonly projects: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly basicInfo: {
-            readonly name: string;
-            readonly type: ProjectTypeV2;
-          };
-          readonly entityId: string;
-          readonly id: string;
-        };
-      }>;
-    } | null | undefined;
-  } | null | undefined;
+  readonly adminProjects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly resourcePolicy: {
+        readonly name: string;
+      } | null | undefined;
+      readonly type: ProjectType;
+    }>;
+  };
+  readonly myProjects: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly resourcePolicy: {
+        readonly name: string;
+      } | null | undefined;
+      readonly type: ProjectType;
+    }>;
+  };
+  readonly scopedProjects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly resourcePolicy: {
+        readonly name: string;
+      } | null | undefined;
+      readonly type: ProjectType;
+    }>;
+  };
 };
 export type useAccessibleProjectsQuery = {
   response: useAccessibleProjectsQuery$data;
@@ -43,86 +57,28 @@ export type useAccessibleProjectsQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "domain_name"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "type"
-  }
-],
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "domainId"
+},
 v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "domainName"
 },
 v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "isDomainAdmin"
 },
 v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "type",
-  "storageKey": null
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "isSuperAdmin"
 },
 v4 = {
-  "alias": null,
-  "args": [
-    {
-      "kind": "Variable",
-      "name": "domain_name",
-      "variableName": "domain_name"
-    },
-    {
-      "kind": "Literal",
-      "name": "is_active",
-      "value": true
-    },
-    {
-      "kind": "Variable",
-      "name": "type",
-      "variableName": "type"
-    }
-  ],
-  "concreteType": "Group",
-  "kind": "LinkedField",
-  "name": "groups",
-  "plural": true,
-  "selections": [
-    (v1/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "is_active",
-      "storageKey": null
-    },
-    (v2/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "resource_policy",
-      "storageKey": null
-    },
-    (v3/*: any*/)
-  ],
-  "storageKey": null
-},
-v5 = {
-  "alias": null,
-  "args": [
+  "fields": [
     {
       "fields": [
         {
@@ -130,97 +86,225 @@ v5 = {
             {
               "kind": "Variable",
               "name": "equals",
-              "variableName": "domain_name"
+              "variableName": "domainName"
             }
           ],
           "kind": "ObjectValue",
-          "name": "domainName"
-        },
-        {
-          "kind": "Literal",
-          "name": "isActive",
-          "value": true
+          "name": "name"
         }
       ],
       "kind": "ObjectValue",
-      "name": "filter"
-    },
-    {
-      "kind": "Literal",
-      "name": "limit",
-      "value": 1000
+      "name": "some"
     }
   ],
-  "concreteType": "ProjectV2Connection",
-  "kind": "LinkedField",
-  "name": "projects",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ProjectV2Edge",
-      "kind": "LinkedField",
-      "name": "edges",
-      "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ProjectV2",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v1/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "entityId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                (v2/*: any*/),
-                (v3/*: any*/)
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    }
-  ],
+  "kind": "ObjectValue",
+  "name": "domain"
+},
+v5 = {
+  "kind": "Literal",
+  "name": "limit",
+  "value": 1000
+},
+v6 = [
+  {
+    "fields": [
+      (v4/*: any*/)
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
+  },
+  (v5/*: any*/)
+],
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
-};
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "type",
+  "storageKey": null
+},
+v11 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Project",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v7/*: any*/),
+      (v8/*: any*/),
+      (v9/*: any*/),
+      (v10/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ResourcePolicy",
+        "kind": "LinkedField",
+        "name": "resourcePolicy",
+        "plural": false,
+        "selections": [
+          (v9/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+],
+v12 = {
+  "in": [
+    "GENERAL",
+    "MODEL_STORE"
+  ]
+},
+v13 = [
+  {
+    "fields": [
+      (v4/*: any*/),
+      {
+        "kind": "Literal",
+        "name": "type",
+        "value": (v12/*: any*/)
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
+  },
+  (v5/*: any*/)
+],
+v14 = [
+  {
+    "kind": "Literal",
+    "name": "filter",
+    "value": {
+      "type": (v12/*: any*/)
+    }
+  },
+  (v5/*: any*/),
+  {
+    "fields": [
+      {
+        "items": [
+          {
+            "kind": "Variable",
+            "name": "domainIds.0",
+            "variableName": "domainId"
+          }
+        ],
+        "kind": "ListValue",
+        "name": "domainIds"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "scope"
+  }
+],
+v15 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Project",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v7/*: any*/),
+      (v8/*: any*/),
+      (v9/*: any*/),
+      (v10/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ResourcePolicy",
+        "kind": "LinkedField",
+        "name": "resourcePolicy",
+        "plural": false,
+        "selections": [
+          (v9/*: any*/),
+          (v7/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "useAccessibleProjectsQuery",
     "selections": [
-      (v4/*: any*/),
       {
         "alias": null,
-        "args": null,
-        "concreteType": "UserV2",
+        "args": (v6/*: any*/),
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myProjects",
         "plural": false,
-        "selections": [
-          (v5/*: any*/)
-        ],
+        "selections": (v11/*: any*/),
         "storageKey": null
+      },
+      {
+        "condition": "isSuperAdmin",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v13/*: any*/),
+            "concreteType": "ProjectPage",
+            "kind": "LinkedField",
+            "name": "adminProjects",
+            "plural": false,
+            "selections": (v11/*: any*/),
+            "storageKey": null
+          }
+        ]
+      },
+      {
+        "condition": "isDomainAdmin",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v14/*: any*/),
+            "concreteType": "ProjectPage",
+            "kind": "LinkedField",
+            "name": "scopedProjects",
+            "plural": false,
+            "selections": (v11/*: any*/),
+            "storageKey": null
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -228,37 +312,72 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v3/*: any*/),
+      (v2/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
     "name": "useAccessibleProjectsQuery",
     "selections": [
-      (v4/*: any*/),
       {
         "alias": null,
-        "args": null,
-        "concreteType": "UserV2",
+        "args": (v6/*: any*/),
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "myUserV2",
+        "name": "myProjects",
         "plural": false,
-        "selections": [
-          (v5/*: any*/),
-          (v1/*: any*/)
-        ],
+        "selections": (v15/*: any*/),
         "storageKey": null
+      },
+      {
+        "condition": "isSuperAdmin",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v13/*: any*/),
+            "concreteType": "ProjectPage",
+            "kind": "LinkedField",
+            "name": "adminProjects",
+            "plural": false,
+            "selections": (v15/*: any*/),
+            "storageKey": null
+          }
+        ]
+      },
+      {
+        "condition": "isDomainAdmin",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": (v14/*: any*/),
+            "concreteType": "ProjectPage",
+            "kind": "LinkedField",
+            "name": "scopedProjects",
+            "plural": false,
+            "selections": (v15/*: any*/),
+            "storageKey": null
+          }
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "706fd94a99fad6f0e28397fcab64dac4",
+    "cacheID": "260542412f3396b5deb2d12e62675de1",
     "id": null,
     "metadata": {},
     "name": "useAccessibleProjectsQuery",
     "operationKind": "query",
-    "text": "query useAccessibleProjectsQuery(\n  $domain_name: String\n  $type: [String]\n) {\n  groups(domain_name: $domain_name, is_active: true, type: $type) {\n    id\n    is_active\n    name\n    resource_policy\n    type\n  }\n  myUserV2 {\n    projects(filter: {isActive: true, domainName: {equals: $domain_name}}, limit: 1000) {\n      edges {\n        node {\n          id\n          entityId\n          basicInfo {\n            name\n            type\n          }\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query useAccessibleProjectsQuery(\n  $domainName: String!\n  $isSuperAdmin: Boolean!\n  $isDomainAdmin: Boolean!\n  $domainId: UUID!\n) {\n  myProjects(filter: {domain: {some: {name: {equals: $domainName}}}}, limit: 1000) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  adminProjects(filter: {domain: {some: {name: {equals: $domainName}}}, type: {in: [GENERAL, MODEL_STORE]}}, limit: 1000) @include(if: $isSuperAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n  scopedProjects(scope: {domainIds: [$domainId]}, filter: {type: {in: [GENERAL, MODEL_STORE]}}, limit: 1000) @include(if: $isDomainAdmin) {\n    items {\n      id\n      entityId\n      name\n      type\n      resourcePolicy {\n        name\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0a8f67856e31164ddeaf54cb475aa2c9";
+(node as any).hash = "ff8b8aae17539294c124ea77e7516423";
 
 export default node;

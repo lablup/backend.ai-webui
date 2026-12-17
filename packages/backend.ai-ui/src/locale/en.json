@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "Container Registry for Image Commit",
     "CreateProject": "Create Project",
     "Description": "Description",
+    "Domain": "Domain",
     "FailedToCreateProject": "Failed to create a project",
     "FailedToUpdateProject": "Failed to update a project",
     "IsActive": "Is Active?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "Resource Policy",
     "ProjectUpdated": "The project has been updated.",
     "Registry": "Registry",
+    "StoragePolicy": "Storage Policy",
     "UpdateProject": "Update Project"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "Name",
     "Project": "Project",
     "ProjectID": "Project ID",
+    "Purging": "Purging",
     "Registry": "Registry",
     "ResourcePolicy": "Resource Policy",
     "ScalingGroups": "Resource Groups",
     "Status": "Status",
     "StorageNodes": "Storage Nodes",
+    "StoragePolicy": "Storage Policy",
     "TotalResourceSlots": "Total Resource Slots",
     "Type": "Type"
   },

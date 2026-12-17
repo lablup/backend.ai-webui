@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "Имэйж commit хийхэд зориулсан контейнерийн регистр",
     "CreateProject": "Төсөл үүсгэх",
     "Description": "Тайлбар",
+    "Domain": "Домен",
     "FailedToCreateProject": "Төслийг үүсгэж чадсангүй.",
     "FailedToUpdateProject": "Төслийг шинэчлэхэд амжилтгүй боллоо.",
     "IsActive": "Идэвхтэй юу?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "Ресурсийн бодлого",
     "ProjectUpdated": "Төсөл шинэчлэгдлээ.",
     "Registry": "Регистри",
+    "StoragePolicy": "Хадгалалтын бодлого",
     "UpdateProject": "Төслийг шинэчлэх"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "Нэр",
     "Project": "Төсөл",
     "ProjectID": "Төслийн ID",
+    "Purging": "Бүр мөсөн устгаж байна",
     "Registry": "Регистри",
     "ResourcePolicy": "Ресурсын бодлого",
     "ScalingGroups": "Нөөцийн бүлгүүд",
     "Status": "Төлөв",
     "StorageNodes": "Хадгалах зангилаанууд",
+    "StoragePolicy": "Хадгалалтын бодлого",
     "TotalResourceSlots": "Нийт нөөцийн слотууд",
     "Type": "Төрөл"
   },

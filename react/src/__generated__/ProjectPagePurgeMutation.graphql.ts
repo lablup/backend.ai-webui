@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<37c0672a91a98e598a977a98eeeeb3d2>>
+ * @generated SignedSource<<dff937ec201280e76560e50972fd309f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
 export type ProjectPagePurgeMutation$variables = {
-  gid: string;
+  id: string;
 };
 export type ProjectPagePurgeMutation$data = {
-  readonly purge_group: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly purgeProject: {
+    readonly id: string;
+    readonly state: ProjectState;
+  };
 };
 export type ProjectPagePurgeMutation = {
   response: ProjectPagePurgeMutation$data;
@@ -28,7 +29,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "gid"
+    "name": "id"
   }
 ],
 v1 = [
@@ -37,27 +38,27 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "gid",
-        "variableName": "gid"
+        "name": "id",
+        "variableName": "id"
       }
     ],
-    "concreteType": "PurgeGroup",
+    "concreteType": "Project",
     "kind": "LinkedField",
-    "name": "purge_group",
+    "name": "purgeProject",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -82,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "2b7041be70850a44e664027677b56872",
+    "cacheID": "fd48cfdee9c7874b0144219858eaa9da",
     "id": null,
     "metadata": {},
     "name": "ProjectPagePurgeMutation",
     "operationKind": "mutation",
-    "text": "mutation ProjectPagePurgeMutation(\n  $gid: UUID!\n) {\n  purge_group(gid: $gid) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ProjectPagePurgeMutation(\n  $id: UUID!\n) {\n  purgeProject(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "76ab9c9d44f872f3b6928c61c5bdabb2";
+(node as any).hash = "ce86173b630a408741013ec6443af97d";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd8725485dbe3a4907ad2a48757ccd11>>
+ * @generated SignedSource<<a636482c3ca5f48b1479f1900fde6a4c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,29 +9,24 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type GroupInput = {
-  allowed_vfolder_hosts?: string | null | undefined;
-  container_registry?: string | null | undefined;
+export type CreateProjectInput = {
   description?: string | null | undefined;
-  domain_name: string;
-  integration_id?: string | null | undefined;
-  is_active?: boolean | null | undefined;
-  resource_policy?: string | null | undefined;
-  total_resource_slots?: string | null | undefined;
-  type?: string | null | undefined;
+  domainId: string;
+  integrationName?: string | null | undefined;
+  name: string;
+  resourcePolicyId?: string | null | undefined;
+  sessionProfileId?: string | null | undefined;
+  storagePolicyId?: string | null | undefined;
+  storageProfileId?: string | null | undefined;
 };
 export type BAIProjectSettingModalCreateMutation$variables = {
-  name: string;
-  props: GroupInput;
+  input: CreateProjectInput;
 };
 export type BAIProjectSettingModalCreateMutation$data = {
-  readonly create_group: {
-    readonly group: {
-      readonly id: string | null | undefined;
-    } | null | undefined;
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly createProject: {
+    readonly entityId: string;
+    readonly id: string;
+  };
 };
 export type BAIProjectSettingModalCreateMutation = {
   response: BAIProjectSettingModalCreateMutation$data;
@@ -43,12 +38,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "name"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "props"
+    "name": "input"
   }
 ],
 v1 = [
@@ -57,50 +47,27 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "name",
-        "variableName": "name"
-      },
-      {
-        "kind": "Variable",
-        "name": "props",
-        "variableName": "props"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "CreateGroup",
+    "concreteType": "Project",
     "kind": "LinkedField",
-    "name": "create_group",
+    "name": "createProject",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "Group",
-        "kind": "LinkedField",
-        "name": "group",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "name": "entityId",
         "storageKey": null
       }
     ],
@@ -125,16 +92,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "ac930a347b7e91f41c3e930775edceb6",
+    "cacheID": "b461c09f1a58f83064dc623ec996c500",
     "id": null,
     "metadata": {},
     "name": "BAIProjectSettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIProjectSettingModalCreateMutation(\n  $name: String!\n  $props: GroupInput!\n) {\n  create_group(name: $name, props: $props) {\n    ok\n    msg\n    group {\n      id\n    }\n  }\n}\n"
+    "text": "mutation BAIProjectSettingModalCreateMutation(\n  $input: CreateProjectInput!\n) {\n  createProject(input: $input) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e623ab300f600f8772d62eb07cf90da2";
+(node as any).hash = "13f78e1791105cce9472250c5c7f92de";
 
 export default node;

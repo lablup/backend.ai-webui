@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "Görüntü commit işlemi için konteyner kayıt defteri",
     "CreateProject": "Proje Oluştur",
     "Description": "Açıklama",
+    "Domain": "Etki Alanı",
     "FailedToCreateProject": "Proje oluşturulamadı",
     "FailedToUpdateProject": "Proje güncellenemedi",
     "IsActive": "Etkin mi?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "Kaynak Politikası",
     "ProjectUpdated": "Proje güncellendi.",
     "Registry": "Kayıt Deposu",
+    "StoragePolicy": "Depolama İlkesi",
     "UpdateProject": "Projeyi Güncelle"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "Ad",
     "Project": "Proje",
     "ProjectID": "Proje Kimliği",
+    "Purging": "Kalıcı olarak siliniyor",
     "Registry": "Kayıt Deposu",
     "ResourcePolicy": "Kaynak Politikası",
     "ScalingGroups": "Kaynak Grupları",
     "Status": "Durum",
     "StorageNodes": "Depolama Düğümleri",
+    "StoragePolicy": "Depolama İlkesi",
     "TotalResourceSlots": "Toplam Kaynak Slotları",
     "Type": "Tür"
   },

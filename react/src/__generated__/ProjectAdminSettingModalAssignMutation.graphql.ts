@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e7806cf965106e96df5d4230b47bf0cf>>
+ * @generated SignedSource<<575148c672368fb61a2b9cba68b44841>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,25 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkAssignRoleInput = {
-  projectId?: string | null | undefined;
+export type PartialBulkLinkRoleUserInput = {
+  items: ReadonlyArray<RoleUserPairInput>;
+};
+export type RoleUserPairInput = {
   roleId: string;
-  userIds: ReadonlyArray<string>;
+  userId: string;
 };
 export type ProjectAdminSettingModalAssignMutation$variables = {
-  input: BulkAssignRoleInput;
+  input: PartialBulkLinkRoleUserInput;
 };
 export type ProjectAdminSettingModalAssignMutation$data = {
-  readonly partialBulkAssignRoles: {
-    readonly assigned: ReadonlyArray<{
-      readonly id: string;
-      readonly userId: string;
-    }>;
+  readonly partialBulkLinkRoleUser: {
     readonly failed: ReadonlyArray<{
       readonly message: string;
+      readonly roleId: string;
+      readonly userId: string;
+    }>;
+    readonly successes: ReadonlyArray<{
+      readonly id: string;
       readonly userId: string;
     }>;
   };
@@ -59,17 +62,17 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkAssignRolePayload",
+    "concreteType": "PartialBulkLinkRoleUserPayload",
     "kind": "LinkedField",
-    "name": "partialBulkAssignRoles",
+    "name": "partialBulkLinkRoleUser",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "RoleAssignment",
+        "concreteType": "RoleUser",
         "kind": "LinkedField",
-        "name": "assigned",
+        "name": "successes",
         "plural": true,
         "selections": [
           {
@@ -86,11 +89,18 @@ v2 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "BulkAssignRoleError",
+        "concreteType": "RoleUserFailure",
         "kind": "LinkedField",
         "name": "failed",
         "plural": true,
         "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "roleId",
+            "storageKey": null
+          },
           (v1/*: any*/),
           {
             "alias": null,
@@ -124,16 +134,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "63305f4039b613b045622b9cd46a9f28",
+    "cacheID": "769e135d4a7a6a1af525cc81c6a2d4f6",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSettingModalAssignMutation",
     "operationKind": "mutation",
-    "text": "mutation ProjectAdminSettingModalAssignMutation(\n  $input: BulkAssignRoleInput!\n) {\n  partialBulkAssignRoles(input: $input) {\n    assigned {\n      id\n      userId\n    }\n    failed {\n      userId\n      message\n    }\n  }\n}\n"
+    "text": "mutation ProjectAdminSettingModalAssignMutation(\n  $input: PartialBulkLinkRoleUserInput!\n) {\n  partialBulkLinkRoleUser(input: $input) {\n    successes {\n      id\n      userId\n    }\n    failed {\n      roleId\n      userId\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "797835a3d0cf313943ba6733d75300c8";
+(node as any).hash = "8b1fe0778f614b8531a276318368ebfd";
 
 export default node;
