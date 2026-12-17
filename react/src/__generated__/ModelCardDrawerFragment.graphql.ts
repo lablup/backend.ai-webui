@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e27ba03f7da8fe3cc3e1a952d2399e02>>
+ * @generated SignedSource<<312961a0932fc0f116a0b8fa9499efc6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,34 +11,30 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ModelCardDrawerFragment$data = {
+  readonly architecture: string | null | undefined;
+  readonly author: string | null | undefined;
+  readonly category: string | null | undefined;
   readonly createdAt: string;
+  readonly description: string | null | undefined;
   readonly entityId: string;
+  readonly framework: ReadonlyArray<string>;
   readonly id: string;
-  readonly metadata: {
-    readonly architecture: string | null | undefined;
-    readonly author: string | null | undefined;
-    readonly category: string | null | undefined;
-    readonly description: string | null | undefined;
-    readonly framework: ReadonlyArray<string>;
-    readonly label: ReadonlyArray<string>;
-    readonly license: string | null | undefined;
-    readonly modelVersion: string | null | undefined;
-    readonly task: string | null | undefined;
-    readonly title: string | null | undefined;
-  };
-  readonly minResource: ReadonlyArray<{
-    readonly quantity: string;
-    readonly resourceType: string;
-  }> | null | undefined;
+  readonly label: ReadonlyArray<string>;
+  readonly license: string | null | undefined;
+  readonly modelVersion: string | null | undefined;
   readonly name: string;
   readonly readme: string | null | undefined;
-  readonly updatedAt: string | null | undefined;
+  readonly resourceRequirements: ReadonlyArray<{
+    readonly minQuantity: string;
+    readonly slotName: string;
+  }>;
+  readonly task: string | null | undefined;
+  readonly title: string | null | undefined;
+  readonly updatedAt: string;
   readonly vfolder: {
     readonly entityId: string;
     readonly id: string;
-    readonly metadata: {
-      readonly name: string;
-    };
+    readonly name: string;
     readonly " $fragmentSpreads": FragmentRefs<"VFolderNodeIdenticonV2Fragment">;
   } | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"ModelCardDeployModalFragment">;
@@ -83,104 +79,93 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelCardV2Metadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "title",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "author",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "description",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "task",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "category",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "architecture",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "framework",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "label",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "license",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "modelVersion",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "title",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelCardV2ResourceSlotEntry",
+      "kind": "ScalarField",
+      "name": "author",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "description",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "task",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "category",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "architecture",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "framework",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "label",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "license",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "modelVersion",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ModelCardResourceRequirement",
       "kind": "LinkedField",
-      "name": "minResource",
+      "name": "resourceRequirements",
       "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "resourceType",
+          "name": "slotName",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "quantity",
+          "name": "minQuantity",
           "storageKey": null
         }
       ],
@@ -217,18 +202,7 @@ return {
       "selections": [
         (v0/*: any*/),
         (v1/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "VFolderMetadataInfo",
-          "kind": "LinkedField",
-          "name": "metadata",
-          "plural": false,
-          "selections": [
-            (v2/*: any*/)
-          ],
-          "storageKey": null
-        },
+        (v2/*: any*/),
         {
           "args": null,
           "kind": "FragmentSpread",
@@ -243,11 +217,11 @@ return {
       "name": "ModelCardDeployModalFragment"
     }
   ],
-  "type": "ModelCardV2",
+  "type": "ModelCard",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "1cd5924e8a7a64641c13b994b5e6e785";
+(node as any).hash = "fc232f599af13881dabe56058dae9db5";
 
 export default node;

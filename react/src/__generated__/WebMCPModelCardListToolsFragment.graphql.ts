@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ed7ca3abfe9ba113b7ff72d29b753049>>
+ * @generated SignedSource<<98b71fae7a9e1d87688d005c83bf3b82>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,15 +11,13 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPModelCardListToolsFragment$data = ReadonlyArray<{
+  readonly author: string | null | undefined;
   readonly createdAt: string;
   readonly entityId: string;
-  readonly metadata: {
-    readonly author: string | null | undefined;
-    readonly task: string | null | undefined;
-    readonly title: string | null | undefined;
-  };
   readonly name: string;
-  readonly updatedAt: string | null | undefined;
+  readonly task: string | null | undefined;
+  readonly title: string | null | undefined;
+  readonly updatedAt: string;
   readonly " $fragmentType": "WebMCPModelCardListToolsFragment";
 }>;
 export type WebMCPModelCardListToolsFragment$key = ReadonlyArray<{
@@ -52,33 +50,22 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelCardV2Metadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "title",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "task",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "author",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "title",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "task",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "author",
       "storageKey": null
     },
     {
@@ -96,10 +83,10 @@ const node: ReaderFragment = {
       "storageKey": null
     }
   ],
-  "type": "ModelCardV2",
+  "type": "ModelCard",
   "abstractKey": null
 };
 
-(node as any).hash = "f16ee85db436a46757a6165e222fffc9";
+(node as any).hash = "ed49945534fac4604ef751db915cd360";
 
 export default node;

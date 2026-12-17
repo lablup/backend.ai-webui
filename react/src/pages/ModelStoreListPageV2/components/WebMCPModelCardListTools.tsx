@@ -44,15 +44,13 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
 
   const modelCards = useFragment(
     graphql`
-      fragment WebMCPModelCardListToolsFragment on ModelCardV2
+      fragment WebMCPModelCardListToolsFragment on ModelCard
       @relay(plural: true) {
         entityId
         name
-        metadata {
-          title
-          task
-          author
-        }
+        title
+        task
+        author
         createdAt
         updatedAt
       }
@@ -65,9 +63,9 @@ const ModelCardListToolsRegistrar: React.FC<WebMCPModelCardListToolsProps> = ({
     filterOutNullAndUndefined(modelCards),
     (card) => ({
       id: card.entityId,
-      title: card.metadata?.title || card.name || null,
-      task: card.metadata?.task ?? null,
-      author: card.metadata?.author ?? null,
+      title: card.title || card.name || null,
+      task: card.task ?? null,
+      author: card.author ?? null,
       updatedAt: card.updatedAt ?? card.createdAt ?? null,
     }),
   );

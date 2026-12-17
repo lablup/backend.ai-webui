@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5e84e5b1df0bbfd304c824c230e57ca8>>
+ * @generated SignedSource<<cb9cf805b5b6403a1b7b73b864b55271>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,15 +9,11 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DeleteModelCardV2Options = {
-  deleteAssociatedVfolder?: boolean;
-};
 export type AdminModelCardDeleteMutation$variables = {
   id: string;
-  options?: DeleteModelCardV2Options | null | undefined;
 };
 export type AdminModelCardDeleteMutation$data = {
-  readonly purgeModelCardV2: {
+  readonly purgeModelCard: {
     readonly entityId: string;
   };
 };
@@ -32,51 +28,42 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "id"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "options"
   }
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      },
-      {
-        "kind": "Variable",
-        "name": "options",
-        "variableName": "options"
-      }
-    ],
-    "concreteType": "PurgeModelCardPayload",
-    "kind": "LinkedField",
-    "name": "purgeModelCardV2",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "entityId",
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AdminModelCardDeleteMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ModelCard",
+        "kind": "LinkedField",
+        "name": "purgeModelCard",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -85,19 +72,39 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AdminModelCardDeleteMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ModelCard",
+        "kind": "LinkedField",
+        "name": "purgeModelCard",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "638b823d8968073122fcd0579386466f",
+    "cacheID": "1fafbc90645599eee64bc4cae566e67b",
     "id": null,
     "metadata": {},
     "name": "AdminModelCardDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminModelCardDeleteMutation(\n  $id: UUID!\n  $options: DeleteModelCardV2Options\n) {\n  purgeModelCardV2(id: $id, options: $options) {\n    entityId\n  }\n}\n"
+    "text": "mutation AdminModelCardDeleteMutation(\n  $id: UUID!\n) {\n  purgeModelCard(id: $id) {\n    entityId\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "77df40da86c8befbec0d28da77746c45";
+(node as any).hash = "b1e50bfe52b6452a9d32d5d1da8e9857";
 
 export default node;

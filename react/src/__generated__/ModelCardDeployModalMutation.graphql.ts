@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f2bcc1ad0ed133e4cf967f90d514a7c2>>
+ * @generated SignedSource<<9ca31cbee5a5f287b61c93a430553b89>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,43 +9,73 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DeploymentStrategyType = "BLUE_GREEN" | "ROLLING" | "%future added value";
-export type DeployModelCardV2Input = {
-  deploymentStrategy?: PresetDeploymentStrategyInput | null | undefined;
-  desiredReplicaCount?: number;
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
+export type CreateDeploymentInput = {
+  agentIds?: ReadonlyArray<string> | null | undefined;
+  initialRevision: InitialDeploymentRevisionInput;
+  name: string;
   openToPublic?: boolean | null | undefined;
   projectId: string;
   replicaCount?: number | null | undefined;
-  resourceGroup: string;
+  resourceGroupId: string;
   revisionHistoryLimit?: number | null | undefined;
-  revisionPresetId: string;
+  strategy?: string | null | undefined;
+  strategySettings?: unknown | null | undefined;
+  tags?: ReadonlyArray<string> | null | undefined;
 };
-export type PresetDeploymentStrategyInput = {
-  blueGreen?: BlueGreenConfigInput | null | undefined;
-  rollingUpdate?: RollingUpdateConfigInput | null | undefined;
-  type: DeploymentStrategyType;
+export type InitialDeploymentRevisionInput = {
+  bootstrapScript?: string | null | undefined;
+  callbackUrl?: string | null | undefined;
+  clusterMode?: ClusterMode | null | undefined;
+  clusterSize?: number | null | undefined;
+  environ?: unknown | null | undefined;
+  imageId?: string | null | undefined;
+  modelDefinition?: unknown | null | undefined;
+  modelMountConfig: ModelMountConfigInput;
+  mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
+  presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
+  resourceOpts?: unknown | null | undefined;
+  resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
+  revisionPresetId?: string | null | undefined;
+  runtimeVariantId?: string | null | undefined;
+  startupCommand?: string | null | undefined;
+  terminationGracePeriod?: number | null | undefined;
 };
-export type RollingUpdateConfigInput = {
-  maxSurge?: IntOrPercentInput | null | undefined;
-  maxUnavailable?: IntOrPercentInput | null | undefined;
+export type ResourceSlotQuantityInput = {
+  quantity: string;
+  slotName: string;
 };
-export type IntOrPercentInput = {
-  count?: number | null | undefined;
-  percent?: number | null | undefined;
+export type RuntimeVariantPresetValueInput = {
+  runtimeVariantPresetId: string;
+  value: string;
 };
-export type BlueGreenConfigInput = {
-  autoPromote?: boolean;
-  promoteDelaySeconds?: number;
+export type ModelMountConfigInput = {
+  definitionPath?: string | null | undefined;
+  mountDestination?: string | null | undefined;
+  permission?: VFolderMountPermission | null | undefined;
+  subpath?: string | null | undefined;
+  vfolderId: string;
+};
+export type DeploymentRevisionMountInput = {
+  mountDestination?: string | null | undefined;
+  mountPermission?: VFolderMountPermission | null | undefined;
+  subpath?: string | null | undefined;
+  vfolderId: string;
 };
 export type ModelCardDeployModalMutation$variables = {
-  cardId: string;
-  input: DeployModelCardV2Input;
+  input: CreateDeploymentInput;
 };
 export type ModelCardDeployModalMutation$data = {
-  readonly deployModelCardV2: {
-    readonly deploymentId: string;
-    readonly deploymentName: string;
-  } | null | undefined;
+  readonly createDeployment: {
+    readonly desiredState: DeploymentDesiredState;
+    readonly entityId: string;
+    readonly id: string;
+    readonly name: string;
+    readonly state: DeploymentState;
+  };
 };
 export type ModelCardDeployModalMutation = {
   response: ModelCardDeployModalMutation$data;
@@ -54,11 +84,6 @@ export type ModelCardDeployModalMutation = {
 
 const node: ConcreteRequest = (function(){
 var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "cardId"
-  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -71,32 +96,48 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "cardId",
-        "variableName": "cardId"
-      },
-      {
-        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "DeployModelCardV2Payload",
+    "concreteType": "Deployment",
     "kind": "LinkedField",
-    "name": "deployModelCardV2",
+    "name": "createDeployment",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "deploymentId",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "deploymentName",
+        "name": "entityId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "desiredState",
         "storageKey": null
       }
     ],
@@ -121,16 +162,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "5807cfb4af3880080d81abda33a359f1",
+    "cacheID": "9d89ec9c0d0ab77e00aad324015704de",
     "id": null,
     "metadata": {},
     "name": "ModelCardDeployModalMutation",
     "operationKind": "mutation",
-    "text": "mutation ModelCardDeployModalMutation(\n  $cardId: UUID!\n  $input: DeployModelCardV2Input!\n) {\n  deployModelCardV2(cardId: $cardId, input: $input) {\n    deploymentId\n    deploymentName\n  }\n}\n"
+    "text": "mutation ModelCardDeployModalMutation(\n  $input: CreateDeploymentInput!\n) {\n  createDeployment(input: $input) {\n    id\n    entityId\n    name\n    state\n    desiredState\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "31b787d375c6dbc2075347e8c4a5c5c0";
+(node as any).hash = "b3847807eeeece149977548eb0a8920f";
 
 export default node;

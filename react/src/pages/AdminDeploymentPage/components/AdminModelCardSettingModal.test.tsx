@@ -12,8 +12,7 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
 
 /**
  * The model-storage folder picker is project-scoped and emits the folder's
- * LOCAL id, while `CreateModelCardV2Input.vfolderId` is a `UUID!` — a
- * regression back to a global id would only surface against a live manager.
+ * UUID, which goes to `CreateModelCardInput.vfolderId` unchanged.
  */
 
 vi.mock('react-i18next', async () => {
@@ -33,13 +32,8 @@ const MODEL_STORE_PROJECT = {
   id: 'project-0000-1111-2222-333333333333',
   name: 'model-store',
 };
-// Undashed, as a Relay global id decodes to on some manager builds.
-const PICKED_VFOLDER_LOCAL_ID = '11111111111122223333444444444444';
 const PICKED_VFOLDER_UUID = '11111111-1111-2222-3333-444444444444';
 const CREATED_VFOLDER_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
-const CREATED_VFOLDER_GLOBAL_ID = btoa(
-  `VirtualFolderNode:${CREATED_VFOLDER_UUID}`,
-);
 
 // The folder picker fetches its own data; stub it and surface its project
 // scope and current value for assertions.
@@ -56,7 +50,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
           type: 'button',
           'data-project-id': props.projectId,
           'data-value': props.value ?? '',
-          onClick: () => props.onChange?.(PICKED_VFOLDER_LOCAL_ID),
+          onClick: () => props.onChange?.(PICKED_VFOLDER_UUID),
         },
         'select-vfolder',
       ),
@@ -77,7 +71,6 @@ vi.mock('../../../components/FolderCreateModal', async () => {
           'data-project-select-tooltip': props.projectSelectTooltip ?? '',
           onClick: () =>
             props.onRequestClose?.({
-              id: CREATED_VFOLDER_GLOBAL_ID,
               entityId: CREATED_VFOLDER_UUID,
             }),
         },
@@ -124,7 +117,7 @@ describe('AdminModelCardSettingModal model-storage folder picker', () => {
     );
   });
 
-  it('sends the picked folder as a dashed UUID to the create mutation', async () => {
+  it('sends the picked folder UUID to the create mutation', async () => {
     const user = userEvent.setup();
     const { environment } = renderModal();
 
@@ -143,7 +136,7 @@ describe('AdminModelCardSettingModal model-storage folder picker', () => {
     const { input } =
       environment.mock.getMostRecentOperation().request.variables;
     expect(input.vfolderId).toBe(PICKED_VFOLDER_UUID);
-    expect(input.modelStoreProjectId).toBe(MODEL_STORE_PROJECT.id);
+    expect(input.projectId).toBe(MODEL_STORE_PROJECT.id);
     // The backend derives the domain from the model-store project.
     expect(input).not.toHaveProperty('domainName');
   });

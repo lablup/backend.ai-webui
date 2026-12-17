@@ -20,7 +20,7 @@ import {
   type BAIModalProps,
   BAIProjectVfolderSelect,
   type BAIProjectVfolderSelectRef,
-  convertToUUID,
+  buildUpdateInput,
   useBAILogger,
   BAISelect,
   BAITagsInput,
@@ -75,32 +75,29 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
 
   const modelCard = useFragment(
     graphql`
-      fragment AdminModelCardSettingModalFragment on ModelCardV2 {
+      fragment AdminModelCardSettingModalFragment on ModelCard {
         id
         entityId
         name
         vfolderId
         vfolder {
-          metadata {
-            name
-          }
+          id
+          name
           ...VFolderNodeIdenticonV2Fragment
         }
         projectId
         readme
         accessLevel
-        metadata {
-          author
-          title
-          modelVersion
-          description
-          task
-          category
-          architecture
-          framework
-          label
-          license
-        }
+        author
+        title
+        modelVersion
+        description
+        task
+        category
+        architecture
+        framework
+        label
+        license
       }
     `,
     modelCardFrgmt,
@@ -116,12 +113,11 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
   const [commitCreateModelCard, isCreateInFlight] =
     useMutation<AdminModelCardSettingModalCreateMutation>(graphql`
       mutation AdminModelCardSettingModalCreateMutation(
-        $input: CreateModelCardV2Input!
+        $input: CreateModelCardInput!
       ) {
-        adminCreateModelCardV2(input: $input) {
-          modelCard {
-            id
-          }
+        createModelCard(input: $input) {
+          id
+          entityId
         }
       }
     `);
@@ -129,28 +125,25 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
   const [commitUpdateModelCard, isUpdateInFlight] =
     useMutation<AdminModelCardSettingModalUpdateMutation>(graphql`
       mutation AdminModelCardSettingModalUpdateMutation(
-        $input: UpdateModelCardV2Input!
+        $id: UUID!
+        $input: UpdateModelCardInput!
       ) {
-        updateModelCardV2(input: $input) {
-          modelCard {
-            id
-            name
-            accessLevel
-            metadata {
-              author
-              title
-              modelVersion
-              description
-              task
-              category
-              architecture
-              framework
-              label
-              license
-            }
-            readme
-            updatedAt
-          }
+        updateModelCard(id: $id, input: $input) {
+          id
+          name
+          accessLevel
+          author
+          title
+          modelVersion
+          description
+          task
+          category
+          architecture
+          framework
+          label
+          license
+          readme
+          updatedAt
         }
       }
     `);
@@ -159,22 +152,17 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
     ? {
         name: modelCard.name,
         vfolderId: modelCard.vfolderId,
-        author: modelCard.metadata?.author || undefined,
-        title: modelCard.metadata?.title || undefined,
-        modelVersion: modelCard.metadata?.modelVersion || undefined,
-        description: modelCard.metadata?.description || undefined,
-        task: modelCard.metadata?.task || undefined,
-        category: modelCard.metadata?.category || undefined,
-        architecture: modelCard.metadata?.architecture || undefined,
+        author: modelCard.author || undefined,
+        title: modelCard.title || undefined,
+        modelVersion: modelCard.modelVersion || undefined,
+        description: modelCard.description || undefined,
+        task: modelCard.task || undefined,
+        category: modelCard.category || undefined,
+        architecture: modelCard.architecture || undefined,
         framework:
-          modelCard.metadata?.framework?.length > 0
-            ? [...modelCard.metadata.framework]
-            : undefined,
-        label:
-          modelCard.metadata?.label?.length > 0
-            ? [...modelCard.metadata.label]
-            : undefined,
-        license: modelCard.metadata?.license || undefined,
+          modelCard.framework.length > 0 ? [...modelCard.framework] : undefined,
+        label: modelCard.label.length > 0 ? [...modelCard.label] : undefined,
+        license: modelCard.license || undefined,
         readme: modelCard.readme || undefined,
         accessLevel: modelCard.accessLevel,
       }
@@ -199,6 +187,14 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
     accessLevel: values.accessLevel as 'PUBLIC' | 'INTERNAL',
   });
 
+  // `null` clears a field and a field left out keeps its value, so only the
+  // fields the form changed are sent.
+  const buildChangedInput = (values: FormInputType) =>
+    buildUpdateInput(
+      buildMetadataInput(initialValues as FormInputType),
+      buildMetadataInput(values),
+    );
+
   const handleMutationError = (error: { message?: string }) => {
     logger.error(error);
     if (error?.message?.includes('unique')) {
@@ -217,10 +213,8 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
         if (isEditMode) {
           commitUpdateModelCard({
             variables: {
-              input: {
-                id: modelCard.entityId,
-                ...metadataInput,
-              },
+              id: modelCard.entityId,
+              input: buildChangedInput(values),
             },
             onCompleted: (_data, errors) => {
               if (errors && errors.length > 0) {
@@ -245,15 +239,10 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
           commitCreateModelCard({
             variables: {
               input: {
-                // `BAIProjectVfolderSelect` emits the folder's local id;
-                // `vfolderId` is a `UUID!`.
-                vfolderId: convertToUUID(values.vfolderId),
+                vfolderId: values.vfolderId,
                 // The model card must be created in the MODEL_STORE project —
                 // the same project that backs the VFolder selector above.
-                // TODO: model cards in the model-store project are slated to
-                // become global cards. Once a query that can look up cards across
-                // projects of multiple scopes is added, this will need to change.
-                modelStoreProjectId: modelStoreProjectContext.id,
+                projectId: modelStoreProjectContext.id,
                 ...metadataInput,
               },
             },
@@ -327,9 +316,7 @@ const AdminModelCardSettingModal: React.FC<AdminModelCardSettingModalProps> = ({
                   )}
                   <FolderLink
                     folderId={modelCard.vfolderId}
-                    folderName={
-                      modelCard.vfolder?.metadata?.name ?? modelCard.vfolderId
-                    }
+                    folderName={modelCard.vfolder?.name ?? modelCard.vfolderId}
                   />
                 </BAIFlex>
               </BAIFormItem>

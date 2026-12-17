@@ -13,8 +13,8 @@ import type {
 } from '../../__generated__/AdminDeploymentQuery.graphql';
 import type {
   AdminModelCardQuery as AdminModelCardQueryType,
-  ModelCardV2Filter,
-  ModelCardV2OrderBy,
+  ModelCardOrderBy,
+  ScopedModelCardFilter,
 } from '../../__generated__/AdminModelCardQuery.graphql';
 import type {
   AdminMetricPresetFilter,
@@ -40,7 +40,7 @@ import {
   convertToOrderBy,
   convertToV2OrderBy,
 } from '../../helper';
-import { useCurrentDomainValue } from '../../hooks';
+import { useCurrentDomain } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import AdminDeployment, {
@@ -52,6 +52,7 @@ import AdminDeploymentPreset, {
 } from './components/AdminDeploymentPreset';
 import AdminModelCard, {
   AdminModelCardQuery,
+  sanitizeModelCardOrder,
 } from './components/AdminModelCard';
 import AdminPrometheusPreset, {
   AdminPrometheusPresetQuery,
@@ -185,47 +186,29 @@ const AdminDeploymentPage: React.FC = () => {
   };
 
   // --- Model store management tab ---
-  const currentDomain = useCurrentDomainValue();
+  const { id: currentDomainId } = useCurrentDomain();
   const [modelCardQueryRef, loadModelCardQuery] =
     useQueryLoader<AdminModelCardQueryType>(AdminModelCardQuery);
   const [modelCardColumnOverrides, setModelCardColumnOverrides] =
     useBAISettingUserState('table_column_overrides.AdminModelCard');
 
-  // The URL holds only the user's conditions; the domain is added per load.
   const modelCardUserFilter =
-    (queryParams.filter as ModelCardV2Filter | null) ?? undefined;
+    (queryParams.filter as ScopedModelCardFilter | null) ?? undefined;
   const reloadModelCards = (
     variables: AdminModelCardQueryType['variables'],
     options?: UseQueryLoaderLoadQueryOptions,
   ) => {
-    // A reload that keeps the loaded (scoped) filter keeps the URL's one.
-    const userFilter =
-      variables.filter === modelCardQueryRef?.variables.filter
-        ? modelCardUserFilter
-        : variables.filter;
     const nextLimit = variables.limit ?? 10;
     const nextOffset = variables.offset ?? 0;
     setQueryParams({
-      filter: userFilter ?? null,
-      order: convertFirstOrderByToString(variables.orderBy),
+      filter: variables.filter ?? null,
+      order: convertFirstV2OrderByToString(variables.orderBy),
     });
     setTablePaginationOption({
       pageSize: nextLimit,
       current: nextOffset > 0 ? Math.floor(nextOffset / nextLimit) + 1 : 1,
     });
-    loadModelCardQuery(
-      {
-        ...variables,
-        // AND-nesting keeps a user OR/NOT from widening past the domain.
-        filter: currentDomain
-          ? {
-              domainName: { equals: currentDomain },
-              ...(userFilter ? { AND: [userFilter] } : {}),
-            }
-          : userFilter,
-      },
-      options,
-    );
+    loadModelCardQuery(variables, options);
   };
 
   // --- Prometheus preset tab ---
@@ -349,20 +332,17 @@ const AdminDeploymentPage: React.FC = () => {
       case 'model-store-management': {
         // No longer project-scoped, so loading once is enough.
         if (!modelCardQueryRef) {
-          const userFilter = params.filter as ModelCardV2Filter | null;
           loadModelCardQuery(
             {
-              filter: currentDomain
-                ? {
-                    domainName: { equals: currentDomain },
-                    ...(userFilter ? { AND: [userFilter] } : {}),
-                  }
-                : userFilter,
-              orderBy: convertToOrderBy<ModelCardV2OrderBy>(params.order),
+              filter:
+                (params.filter as ScopedModelCardFilter | null) ?? undefined,
+              orderBy: convertToV2OrderBy<ModelCardOrderBy>(
+                sanitizeModelCardOrder(params.order),
+              ),
               limit,
               offset,
               // Every domain has its own MODEL_STORE project.
-              domainName: currentDomain,
+              domainId: currentDomainId,
             },
             { fetchPolicy: 'store-and-network' },
           );

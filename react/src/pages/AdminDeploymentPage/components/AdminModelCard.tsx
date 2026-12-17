@@ -2,20 +2,24 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AdminModelCardBulkDeleteFolderMutation } from '../../../__generated__/AdminModelCardBulkDeleteFolderMutation.graphql';
 import type { AdminModelCardBulkDeleteMutation } from '../../../__generated__/AdminModelCardBulkDeleteMutation.graphql';
+import type { AdminModelCardBulkPurgeWithFolderMutation } from '../../../__generated__/AdminModelCardBulkPurgeWithFolderMutation.graphql';
+import type { AdminModelCardDeleteFolderMutation } from '../../../__generated__/AdminModelCardDeleteFolderMutation.graphql';
 import type { AdminModelCardDeleteMutation } from '../../../__generated__/AdminModelCardDeleteMutation.graphql';
+import type { AdminModelCardPurgeWithFolderMutation } from '../../../__generated__/AdminModelCardPurgeWithFolderMutation.graphql';
 import type {
   AdminModelCardQuery as AdminModelCardQueryType,
   AdminModelCardQuery$data,
-  ModelCardV2Filter,
-  ModelCardV2OrderBy,
+  ModelCardOrderBy,
+  ScopedModelCardFilter,
 } from '../../../__generated__/AdminModelCardQuery.graphql';
 import { App } from '../../../app-shim';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import VFolderNodeIdenticonV2 from '../../../components/VFolderNodeIdenticonV2';
 import {
-  convertFirstOrderByToString,
-  convertToOrderBy,
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
   handleRowSelectionChange,
 } from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
@@ -38,7 +42,6 @@ import {
   BAILink,
   BAINameActionCell,
   BAISelectionLabel,
-  BAIStorageHostSelect,
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
@@ -63,8 +66,8 @@ import {
   usePreloadedQuery,
 } from 'react-relay';
 
-type ModelCardNode = NonNullableNodeOnEdges<
-  AdminModelCardQuery$data['adminModelCardsV2']
+type ModelCardNode = NonNullable<
+  AdminModelCardQuery$data['scopedModelCards']['items'][number]
 >;
 
 /** One model card the bulk purge did not delete, for `BAIBulkErrorModal`. */
@@ -74,72 +77,76 @@ interface BulkDeleteFailure {
   message: string;
 }
 
+// The v2 order input offers these three keys.
 const availableModelCardSorterKeys = [
   'name',
-  'created_at',
-  // Opened by 26.9.0 (backend #14811).
-  'title',
-  'category',
-  'task',
-  'access_level',
-  'project_id',
+  'createdAt',
+  'updatedAt',
 ] as const;
 
-export const availableModelCardSorterValues = [
-  ...availableModelCardSorterKeys,
-  ...availableModelCardSorterKeys.map((key) => `-${key}` as const),
-] as const;
+/**
+ * `order` is `[-]<camelCaseKey>`; a key the table cannot sort by is dropped.
+ * Shared with `AdminDeploymentPage`, which sanitizes URL-supplied `order`
+ * before the tab's first query runs.
+ */
+export const sanitizeModelCardOrder = (
+  order: string | null | undefined,
+): string | null => {
+  if (!order) return null;
+  const key = order.startsWith('-') ? order.slice(1) : order;
+  return _.includes(availableModelCardSorterKeys, key) ? order : null;
+};
 
 export const AdminModelCardQuery = graphql`
   query AdminModelCardQuery(
-    $filter: ModelCardV2Filter
-    $orderBy: [ModelCardV2OrderBy!]
+    $filter: ScopedModelCardFilter
+    $orderBy: [ModelCardOrderBy!]
     $limit: Int
     $offset: Int
-    $domainName: String
+    $domainId: UUID!
   ) {
-    adminModelCardsV2(
+    scopedModelCards(
+      scope: { domainIds: [$domainId] }
       filter: $filter
       orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
+      totalCount
+      items {
+        id
+        entityId
+        name
+        vfolderId
+        vfolder {
           id
-          entityId
           name
-          vfolderId
-          vfolder {
-            id
-            metadata {
-              name
-            }
-            ...VFolderNodeIdenticonV2Fragment
-          }
-          projectId
-          project {
-            id
-            basicInfo {
-              name
-            }
-          }
-          accessLevel
-          createdAt
-          updatedAt
-          metadata {
-            title
-            category
-            task
-          }
-          ...AdminModelCardSettingModalFragment
+          ...VFolderNodeIdenticonV2Fragment
         }
+        projectId
+        project {
+          id
+          name
+        }
+        accessLevel
+        createdAt
+        updatedAt
+        title
+        category
+        task
+        ...AdminModelCardSettingModalFragment
       }
     }
-    groups(domain_name: $domainName, is_active: true, type: ["MODEL_STORE"]) {
-      id
-      name
+    scopedProjects(
+      scope: { domainIds: [$domainId] }
+      filter: { type: { equals: MODEL_STORE } }
+      limit: 1
+    ) {
+      items {
+        id
+        entityId
+        name
+      }
     }
   }
 `;
@@ -147,7 +154,7 @@ export const AdminModelCardQuery = graphql`
 export interface AdminModelCardProps {
   queryRef: PreloadedQuery<AdminModelCardQueryType>;
   /** The user's conditions, without the page's domain scoping. */
-  filter?: ModelCardV2Filter;
+  filter?: ScopedModelCardFilter;
   onReload: (
     variables: AdminModelCardQueryType['variables'],
     options?: UseQueryLoaderLoadQueryOptions,
@@ -186,7 +193,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     BulkDeleteFailure[]
   >([]);
 
-  const order = convertFirstOrderByToString(queryRef.variables.orderBy);
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -194,33 +201,59 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
 
-  const { adminModelCardsV2, groups } =
+  const { scopedModelCards, scopedProjects } =
     usePreloadedQuery<AdminModelCardQueryType>(
       AdminModelCardQuery,
       deferredQueryRef,
     );
+  const modelStoreProject = scopedProjects.items[0];
 
   const [commitDeleteModelCard] = useMutation<AdminModelCardDeleteMutation>(
     graphql`
-      mutation AdminModelCardDeleteMutation(
-        $id: UUID!
-        $options: DeleteModelCardV2Options
-      ) {
-        purgeModelCardV2(id: $id, options: $options) {
+      mutation AdminModelCardDeleteMutation($id: UUID!) {
+        purgeModelCard(id: $id) {
           entityId
         }
       }
     `,
   );
 
+  // With the folder: soft delete it, then purge it together with the cards
+  // that point to it.
+  const [commitDeleteFolder] = useMutation<AdminModelCardDeleteFolderMutation>(
+    graphql`
+      mutation AdminModelCardDeleteFolderMutation($vfolderId: UUID!) {
+        deleteVFolder(id: $vfolderId) {
+          entityId
+          state
+          desiredState
+        }
+      }
+    `,
+  );
+
+  const [commitPurgeWithFolder] =
+    useMutation<AdminModelCardPurgeWithFolderMutation>(graphql`
+      mutation AdminModelCardPurgeWithFolderMutation(
+        $vfolderId: UUID!
+        $input: PurgeVFolderInput
+      ) {
+        purgeVFolder(id: $vfolderId, input: $input) {
+          entityId
+          state
+          desiredState
+        }
+      }
+    `);
+
   const [commitBulkDeleteModelCards, isBulkDeleteInFlight] =
     useMutation<AdminModelCardBulkDeleteMutation>(graphql`
       mutation AdminModelCardBulkDeleteMutation(
-        $input: PartialBulkPurgeModelCardsInput!
+        $input: PartialBulkPurgeModelCardInput!
       ) {
-        partialBulkPurgeModelCardsV2(input: $input) {
+        partialBulkPurgeModelCard(input: $input) {
           successes {
-            id
+            entityId
           }
           failed {
             id
@@ -229,6 +262,106 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
         }
       }
     `);
+
+  const [commitBulkDeleteFolders, isBulkDeleteFoldersInFlight] =
+    useMutation<AdminModelCardBulkDeleteFolderMutation>(graphql`
+      mutation AdminModelCardBulkDeleteFolderMutation(
+        $input: PartialBulkDeleteVFolderInput!
+      ) {
+        partialBulkDeleteVFolder(input: $input) {
+          successes {
+            entityId
+            state
+            desiredState
+          }
+          failed {
+            id
+            message
+          }
+        }
+      }
+    `);
+
+  const [commitBulkPurgeWithFolders, isBulkPurgeWithFoldersInFlight] =
+    useMutation<AdminModelCardBulkPurgeWithFolderMutation>(graphql`
+      mutation AdminModelCardBulkPurgeWithFolderMutation(
+        $input: PartialBulkPurgeVFolderInput!
+      ) {
+        partialBulkPurgeVFolder(input: $input) {
+          successes {
+            entityId
+            state
+            desiredState
+          }
+          failed {
+            id
+            message
+          }
+        }
+      }
+    `);
+
+  const isBulkDeleteBusy =
+    isBulkDeleteInFlight ||
+    isBulkDeleteFoldersInFlight ||
+    isBulkPurgeWithFoldersInFlight;
+
+  // A response with GraphQL errors rejects with the first message.
+  const rejectOnErrors = (
+    errors: ReadonlyArray<{ message?: string }> | null | undefined,
+    reject: (reason: Error) => void,
+  ) => {
+    if (errors && errors.length > 0) {
+      reject(new Error(errors[0]?.message || t('general.ErrorOccurred')));
+      return true;
+    }
+    return false;
+  };
+
+  const deleteFolderAndPurge = (vfolderId: string) =>
+    new Promise<void>((resolve, reject) => {
+      commitDeleteFolder({
+        variables: { vfolderId },
+        onCompleted: (_data, errors) => {
+          if (rejectOnErrors(errors, reject)) return;
+          commitPurgeWithFolder({
+            variables: { vfolderId, input: { cascadeModelCard: true } },
+            onCompleted: (_purged, purgeErrors) => {
+              if (rejectOnErrors(purgeErrors, reject)) return;
+              resolve();
+            },
+            onError: reject,
+          });
+        },
+        onError: reject,
+      });
+    });
+
+  const bulkDeleteFolders = (vfolderIds: string[]) =>
+    new Promise<AdminModelCardBulkDeleteFolderMutation['response']>(
+      (resolve, reject) => {
+        commitBulkDeleteFolders({
+          variables: { input: { ids: vfolderIds } },
+          onCompleted: (data, errors) => {
+            if (!rejectOnErrors(errors, reject)) resolve(data);
+          },
+          onError: reject,
+        });
+      },
+    );
+
+  const bulkPurgeFolders = (vfolderIds: string[]) =>
+    new Promise<AdminModelCardBulkPurgeWithFolderMutation['response']>(
+      (resolve, reject) => {
+        commitBulkPurgeWithFolders({
+          variables: { input: { ids: vfolderIds, cascadeModelCard: true } },
+          onCompleted: (data, errors) => {
+            if (!rejectOnErrors(errors, reject)) resolve(data);
+          },
+          onError: reject,
+        });
+      },
+    );
 
   const handleDeleteModelCard = (modelCard: ModelCardNode) => {
     setDeletingModelCard(modelCard);
@@ -279,10 +412,10 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     setIsSettingModalOpen(true);
   };
 
-  const modelCards = adminModelCardsV2?.edges?.map((edge) => edge?.node) ?? [];
+  const modelCards = scopedModelCards.items;
 
   const editingModelCard = editingModelCardId
-    ? modelCards.find((mc) => mc?.id === editingModelCardId)
+    ? modelCards.find((mc) => mc.id === editingModelCardId)
     : null;
 
   const columns: BAIColumnType<ModelCardNode>[] = filterOutEmpty([
@@ -317,11 +450,10 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     {
       key: 'title',
       title: t('adminModelCard.Title'),
-      sorter: true,
       render: (_, record) =>
-        record.metadata?.title ? (
+        record.title ? (
           <Text maxLines={1} style={{ maxWidth: 200 }}>
-            {record.metadata.title}
+            {record.title}
           </Text>
         ) : (
           '-'
@@ -330,20 +462,17 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     {
       key: 'category',
       title: t('modelStore.Category'),
-      sorter: true,
-      render: (_, record) => record.metadata?.category || '-',
+      render: (_, record) => record.category || '-',
     },
     {
       key: 'task',
       title: t('modelStore.Task'),
-      sorter: true,
-      render: (_, record) => record.metadata?.task || '-',
+      render: (_, record) => record.task || '-',
     },
     {
       key: 'accessLevel',
       title: t('adminModelCard.AccessLevel'),
       dataIndex: 'accessLevel',
-      sorter: true,
       render: (accessLevel) => (
         <Token
           color={tokenColorForTagColor(
@@ -357,15 +486,13 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
         />
       ),
     },
-    // TODO(needs-backend): FR-2417 - Add minResource column when ModelCardV2Metadata includes minResource field
     {
       key: 'projectId',
       title: t('adminModelCard.Project'),
       dataIndex: 'projectId',
-      sorter: true,
       // Fall back to the raw UUID when the project name does not resolve.
       render: (projectId, record) => {
-        const projectName = record.project?.basicInfo?.name;
+        const projectName = record.project?.name;
         if (!projectName) {
           return (
             <BAIText
@@ -399,6 +526,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       key: 'updatedAt',
       title: t('general.ModifiedAt'),
       dataIndex: 'updatedAt',
+      sorter: true,
       defaultHidden: true,
       render: (updatedAt) =>
         updatedAt ? dayjs(updatedAt).format('YYYY-MM-DD HH:mm') : '-',
@@ -409,7 +537,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     <BAIFlex direction="column" align="stretch" gap={'sm'}>
       <BAIFlex justify="between" wrap="wrap" gap={'sm'}>
         <BAIFlex gap={'sm'} align="start" wrap="wrap" style={{ flexShrink: 1 }}>
-          <BAIGraphQLPropertyFilter<ModelCardV2Filter>
+          <BAIGraphQLPropertyFilter<ScopedModelCardFilter>
             filterProperties={[
               {
                 key: 'name',
@@ -443,8 +571,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   <BAIAdminProjectSelect
                     label={t('adminModelCard.Project')}
                     isLabelHidden
-                    // A model card belongs to a MODEL_STORE project (see the
-                    // `groups(type: ["MODEL_STORE"])` query above).
+                    // A model card belongs to a MODEL_STORE project.
                     filter={{ type: { equals: 'MODEL_STORE' } }}
                     value={value}
                     isDisabled={isDisabled}
@@ -459,40 +586,16 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   />
                 ),
               },
-              {
-                // Deprecated since 26.9.0 in favour of `usedBy.vfolder`, which
-                // a filter row cannot fill without an unbounded id fan-out.
-                // FR-4014 settles the replacement with CoreDev.
-                key: 'storageHost',
-                propertyLabel: t('import.StorageHost'),
-                type: 'string',
-                operators: ['equals', 'notEquals'],
-                defaultOperator: 'equals',
-                renderInput: ({ onAddCondition, value, isDisabled }) => (
-                  <BAIStorageHostSelect
-                    // The filter row already prints the property label.
-                    label={t('import.StorageHost')}
-                    isLabelHidden
-                    value={value}
-                    isDisabled={isDisabled}
-                    onChange={(value) =>
-                      // Single-select mode (no `multiple` prop) always emits a
-                      // single value.
-                      onAddCondition(value as string | undefined)
-                    }
-                  />
-                ),
-              },
+              // TODO(needs-backend): the model card filter has no storage
+              // volume key, so the storage host filter is gone.
               {
                 key: 'accessLevel',
                 propertyLabel: t('adminModelCard.AccessLevel'),
                 type: 'enum',
                 strictSelection: true,
-                // `accessLevel` is a StringFilter over the stored text, which is
-                // the lowercase enum value: 'public' / 'internal'.
                 options: [
-                  { label: t('adminModelCard.Public'), value: 'public' },
-                  { label: t('adminModelCard.Private'), value: 'internal' },
+                  { label: t('adminModelCard.Public'), value: 'PUBLIC' },
+                  { label: t('adminModelCard.Private'), value: 'INTERNAL' },
                 ],
               },
               {
@@ -530,7 +633,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                   />
                 }
                 onClick={handleBulkDelete}
-                loading={isBulkDeleteInFlight}
+                loading={isBulkDeleteBusy}
               />
             </>
           )}
@@ -572,7 +675,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy<ModelCardV2OrderBy>(order),
+              orderBy: convertToV2OrderBy<ModelCardOrderBy>(order),
               offset: 0,
             },
             { fetchPolicy: 'network-only' },
@@ -582,7 +685,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
         pagination={{
           pageSize,
           current,
-          total: adminModelCardsV2?.count ?? 0,
+          total: scopedModelCards.totalCount,
           onChange: (nextCurrent, nextPageSize) => {
             onReload(
               {
@@ -599,7 +702,11 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
         <AdminModelCardSettingModal
           open={isSettingModalOpen}
           modelCardFrgmt={editingModelCard ?? null}
-          modelStoreProject={groups?.[0] ?? null}
+          modelStoreProject={
+            modelStoreProject
+              ? { id: modelStoreProject.entityId, name: modelStoreProject.name }
+              : null
+          }
           onRequestClose={(success) => {
             setIsSettingModalOpen(false);
             setEditingModelCardId(null);
@@ -653,7 +760,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                     to={generateFolderPath(deletingModelCard.vfolderId)}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {deletingModelCard.vfolder.metadata.name}
+                    {deletingModelCard.vfolder.name}
                   </BAILink>
                   {')'}
                 </span>
@@ -671,66 +778,59 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             )}
           </BAIFlex>
         }
-        onOk={() => {
-          if (deletingModelCard) {
-            return new Promise<void>((resolve, reject) => {
-              const vfolderId = deletingModelCard.vfolderId;
-              const folderName = deletingModelCard.vfolder?.metadata.name;
-              const folderTrashSearch = new URLSearchParams({
-                statusCategory: 'deleted',
-                filter: folderName
-                  ? `name == "${folderName}"`
-                  : `id == "${vfolderId}"`,
-              }).toString();
+        onOk={async () => {
+          if (!deletingModelCard) return;
+          const vfolderId = deletingModelCard.vfolderId;
+          const folderName = deletingModelCard.vfolder?.name;
+          const folderTrashSearch = new URLSearchParams({
+            statusCategory: 'deleted',
+            filter: folderName
+              ? `name == "${folderName}"`
+              : `id == "${vfolderId}"`,
+          }).toString();
 
-              commitDeleteModelCard({
-                variables: {
-                  id: deletingModelCard.entityId,
-                  options: { deleteAssociatedVfolder: alsoDeleteFolder },
-                },
-                onCompleted: (_data, errors) => {
-                  if (errors && errors.length > 0) {
-                    logger.error(errors[0]);
-                    message.error(
-                      errors[0]?.message || t('general.ErrorOccurred'),
-                    );
-                    reject();
-                    return;
-                  }
-
-                  if (alsoDeleteFolder) {
-                    upsertNotification({
-                      type: 'success',
-                      message: t('adminModelCard.ModelCardAndFolderDeleted'),
-                      to: {
-                        pathname: buildPath('admin', 'data'),
-                        search: folderTrashSearch,
-                      },
-                      toText: t('adminModelCard.GoToTrash'),
-                      open: true,
-                      extraData: null,
-                    });
-                  } else {
-                    message.success(
-                      t('adminModelCard.ModelCardDeletedFolderKept'),
-                    );
-                  }
-
-                  setDeletingModelCard(null);
-                  setAlsoDeleteFolder(false);
-                  onReload(queryRef.variables, {
-                    fetchPolicy: 'network-only',
-                  });
-                  resolve();
-                },
-                onError: (error) => {
-                  logger.error(error);
-                  message.error(error?.message || t('general.ErrorOccurred'));
-                  reject();
-                },
+          try {
+            if (alsoDeleteFolder) {
+              await deleteFolderAndPurge(vfolderId);
+            } else {
+              await new Promise<void>((resolve, reject) => {
+                commitDeleteModelCard({
+                  variables: { id: deletingModelCard.entityId },
+                  onCompleted: (_data, errors) => {
+                    if (!rejectOnErrors(errors, reject)) resolve();
+                  },
+                  onError: reject,
+                });
               });
-            });
+            }
+          } catch (error) {
+            logger.error(error);
+            message.error(
+              (error as Error)?.message || t('general.ErrorOccurred'),
+            );
+            // Keeps the modal open for a retry.
+            throw error;
           }
+
+          if (alsoDeleteFolder) {
+            upsertNotification({
+              type: 'success',
+              message: t('adminModelCard.ModelCardAndFolderDeleted'),
+              to: {
+                pathname: buildPath('admin', 'data'),
+                search: folderTrashSearch,
+              },
+              toText: t('adminModelCard.GoToTrash'),
+              open: true,
+              extraData: null,
+            });
+          } else {
+            message.success(t('adminModelCard.ModelCardDeletedFolderKept'));
+          }
+
+          setDeletingModelCard(null);
+          setAlsoDeleteFolder(false);
+          onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         }}
         onCancel={() => {
           setDeletingModelCard(null);
@@ -739,7 +839,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       />
       <BAIDeleteConfirmModal
         open={isBulkDeleteOpen}
-        confirmLoading={isBulkDeleteInFlight}
+        confirmLoading={isBulkDeleteBusy}
         items={selectedModelCards.map((mc) => ({
           key: mc.id,
           label: mc.name,
@@ -774,83 +874,129 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             )}
           </BAIFlex>
         }
-        onOk={() => {
-          const ids = selectedModelCards.map((mc) => mc.entityId);
+        onOk={async () => {
           const closeBulkDelete = () => {
             setAlsoDeleteFoldersBulk(false);
             setIsBulkDeleteOpen(false);
           };
-          return new Promise<void>((resolve) => {
-            commitBulkDeleteModelCards({
-              variables: {
-                input: {
-                  ids,
-                  options: { deleteAssociatedVfolder: alsoDeleteFoldersBulk },
-                },
-              },
-              onCompleted: (data, errors) => {
-                if (errors && errors.length > 0) {
-                  logger.error(errors[0]);
-                  reportBulkDeleteRejected(errors[0]?.message);
-                  closeBulkDelete();
-                  resolve();
-                  return;
-                }
-                const { successes, failed } = data.partialBulkPurgeModelCardsV2;
-                if (failed.length > 0) {
-                  reportBulkDeleteFailures(
-                    failed.map((f) => ({
-                      key: f.id,
-                      name:
-                        selectedModelCards.find((mc) => mc.entityId === f.id)
-                          ?.name ?? f.id,
-                      message: f.message,
+          let successCount = 0;
+          let failures: BulkDeleteFailure[] = [];
+          try {
+            if (alsoDeleteFoldersBulk) {
+              // Soft delete the folders, then purge the ones that went through
+              // together with the cards that point to them. A folder may back
+              // several selected cards.
+              const cardsByFolder = _.groupBy(
+                selectedModelCards,
+                (mc) => mc.vfolderId,
+              );
+              const failuresOf = (
+                failed: ReadonlyArray<{ id: string; message: string }>,
+              ) =>
+                _.flatMap(failed, (f) =>
+                  (cardsByFolder[f.id] ?? []).map((mc) => ({
+                    key: mc.entityId,
+                    name: mc.name,
+                    message: f.message,
+                  })),
+                );
+              const deleted = await bulkDeleteFolders(_.keys(cardsByFolder));
+              failures = failuresOf(deleted.partialBulkDeleteVFolder.failed);
+              const deletedIds = deleted.partialBulkDeleteVFolder.successes.map(
+                (v) => v.entityId,
+              );
+              if (deletedIds.length > 0) {
+                const purged = await bulkPurgeFolders(deletedIds);
+                failures = [
+                  ...failures,
+                  ...failuresOf(purged.partialBulkPurgeVFolder.failed),
+                ];
+                successCount = _.sumBy(
+                  purged.partialBulkPurgeVFolder.successes,
+                  (v) => cardsByFolder[v.entityId]?.length ?? 0,
+                );
+              }
+            } else {
+              const purged = await new Promise<
+                AdminModelCardBulkDeleteMutation['response']
+              >((resolve, reject) => {
+                commitBulkDeleteModelCards({
+                  variables: {
+                    input: { ids: selectedModelCards.map((mc) => mc.entityId) },
+                  },
+                  onCompleted: (data, errors) => {
+                    if (!rejectOnErrors(errors, reject)) resolve(data);
+                  },
+                  onError: reject,
+                });
+              });
+              const { successes, failed } = purged.partialBulkPurgeModelCard;
+              successCount = successes.length;
+              failures = failed.map((f) => ({
+                key: f.id,
+                name:
+                  selectedModelCards.find((mc) => mc.entityId === f.id)?.name ??
+                  f.id,
+                message: f.message,
+              }));
+            }
+          } catch (error) {
+            logger.error(error);
+            // The cards the earlier step did not report stay with this error.
+            if (successCount === 0 && failures.length === 0) {
+              reportBulkDeleteRejected((error as Error)?.message);
+            } else {
+              const failedKeys = new Set(failures.map((f) => f.key));
+              reportBulkDeleteFailures(
+                [
+                  ...failures,
+                  ...selectedModelCards
+                    .filter((mc) => !failedKeys.has(mc.entityId))
+                    .map((mc) => ({
+                      key: mc.entityId,
+                      name: mc.name,
+                      message:
+                        (error as Error)?.message || t('general.ErrorOccurred'),
                     })),
-                    successes.length,
-                  );
-                } else if (alsoDeleteFoldersBulk) {
-                  upsertNotification({
-                    type: 'success',
-                    message: t(
-                      'adminModelCard.BulkDeleteModelCardsAndFoldersCompleted',
-                      { count: successes.length },
-                    ),
-                    to: {
-                      pathname: buildPath('admin', 'data'),
-                      search: new URLSearchParams({
-                        statusCategory: 'deleted',
-                      }).toString(),
-                    },
-                    toText: t('adminModelCard.GoToTrash'),
-                    open: true,
-                    extraData: null,
-                  });
-                  setSelectedModelCards([]);
-                } else {
-                  message.success(
-                    t('adminModelCard.BulkDeleteCompleted', {
-                      count: successes.length,
-                    }),
-                  );
-                  setSelectedModelCards([]);
-                }
-                closeBulkDelete();
-                // Only a deleted card changes the list.
-                if (successes.length > 0) {
-                  onReload(queryRef.variables, {
-                    fetchPolicy: 'network-only',
-                  });
-                }
-                resolve();
+                ],
+                0,
+              );
+            }
+            closeBulkDelete();
+            return;
+          }
+
+          if (failures.length > 0) {
+            reportBulkDeleteFailures(failures, successCount);
+          } else if (alsoDeleteFoldersBulk) {
+            upsertNotification({
+              type: 'success',
+              message: t(
+                'adminModelCard.BulkDeleteModelCardsAndFoldersCompleted',
+                { count: successCount },
+              ),
+              to: {
+                pathname: buildPath('admin', 'data'),
+                search: new URLSearchParams({
+                  statusCategory: 'deleted',
+                }).toString(),
               },
-              onError: (error) => {
-                logger.error(error);
-                reportBulkDeleteRejected(error?.message);
-                closeBulkDelete();
-                resolve();
-              },
+              toText: t('adminModelCard.GoToTrash'),
+              open: true,
+              extraData: null,
             });
-          });
+            setSelectedModelCards([]);
+          } else {
+            message.success(
+              t('adminModelCard.BulkDeleteCompleted', { count: successCount }),
+            );
+            setSelectedModelCards([]);
+          }
+          closeBulkDelete();
+          // Only a deleted card changes the list.
+          if (successCount > 0) {
+            onReload(queryRef.variables, { fetchPolicy: 'network-only' });
+          }
         }}
         onCancel={() => {
           setIsBulkDeleteOpen(false);
