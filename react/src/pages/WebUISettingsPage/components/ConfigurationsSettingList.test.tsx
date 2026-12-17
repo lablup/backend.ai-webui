@@ -5,7 +5,7 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -38,19 +38,14 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 }));
 
 const getResourceSlots = vi.fn();
-const getSetting = vi.fn();
-const setSetting = vi.fn();
 vi.mock('../../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks')>()),
   useSuspendedBackendaiClient: () => ({
     get_resource_slots: getResourceSlots,
-    setting: { get: getSetting, set: setSetting },
   }),
 }));
 
-vi.mock('./OverlayNetworkSettingModal', () => ({ default: () => null }));
 vi.mock('./SchedulerSettingModal', () => ({ default: () => null }));
-vi.mock('./OpenIDConnectSettingModal', () => ({ default: () => null }));
 
 // Mirrors the tab in WebUISettingsPage: Suspense outside an error boundary.
 const Tab = ({ children }: { children: ReactNode }) => (
@@ -80,9 +75,6 @@ const findCheckbox = (title: string) =>
 describe('ConfigurationsSettingList', () => {
   beforeEach(() => {
     getResourceSlots.mockReset();
-    getSetting.mockReset();
-    getSetting.mockResolvedValue({ result: 'tag' });
-    setSetting.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -122,32 +114,15 @@ describe('ConfigurationsSettingList', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  it('hands a failed image pull rule read to the tab boundary', async () => {
+  it('shows only the scheduler setting in the general group', async () => {
     getResourceSlots.mockResolvedValue({});
-    getSetting.mockRejectedValue(new Error('500'));
     renderTab();
 
-    expect(await screen.findByText('tab error')).toBeVisible();
-  });
-
-  it('shows a saved image pull rule without reading it again', async () => {
-    getResourceSlots.mockResolvedValue({});
-    setSetting.mockResolvedValue({ result: 'ok' });
-    renderTab();
-
-    const select = await screen.findByRole('combobox', {
-      name: 'settings.ImagePullBehavior',
-    });
-    expect(select).toHaveTextContent('settings.image.Tag');
-    fireEvent.click(select);
-    fireEvent.click(
-      await screen.findByRole('option', { name: 'settings.image.None' }),
-    );
-
-    expect(setSetting).toHaveBeenCalledWith('docker/image/auto_pull', 'none');
-    await vi.waitFor(() =>
-      expect(select).toHaveTextContent('settings.image.None'),
-    );
-    expect(getSetting).toHaveBeenCalledTimes(1);
+    await findCheckbox('ROCMGPUSupport');
+    const general = within(screen.getByTestId('settings-general'));
+    expect(general.getByText('settings.Scheduler')).toBeVisible();
+    expect(general.queryByText('settings.ImagePullBehavior')).toBeNull();
+    expect(general.queryByText('settings.OverlayNetwork')).toBeNull();
+    expect(screen.queryByTestId('settings-sso')).toBeNull();
   });
 });

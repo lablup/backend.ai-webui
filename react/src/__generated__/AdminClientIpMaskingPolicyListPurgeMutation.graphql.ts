@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04e4df18275bb03fc64d8feb31fd50d0>>
+ * @generated SignedSource<<a9adb7e0a8a7da3cb02c99fab1fb6234>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,7 @@ export type AdminClientIpMaskingPolicyListPurgeMutation$variables = {
 export type AdminClientIpMaskingPolicyListPurgeMutation$data = {
   readonly purgeClientIpMaskingPolicy: {
     readonly entityId: string;
-    readonly purgedId: string;
+    readonly id: string;
   };
 };
 export type AdminClientIpMaskingPolicyListPurgeMutation = {
@@ -41,7 +41,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "PurgeClientIPMaskingPolicyPayload",
+    "concreteType": "ClientIPMaskingPolicy",
     "kind": "LinkedField",
     "name": "purgeClientIpMaskingPolicy",
     "plural": false,
@@ -50,7 +50,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "purgedId",
+        "name": "id",
         "storageKey": null
       },
       {
@@ -82,16 +82,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "2e50b743b2947216873f6f322933151e",
+    "cacheID": "4f1147d1ec1092ef3139b12e37d1da1a",
     "id": null,
     "metadata": {},
     "name": "AdminClientIpMaskingPolicyListPurgeMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminClientIpMaskingPolicyListPurgeMutation(\n  $id: UUID!\n) {\n  purgeClientIpMaskingPolicy(id: $id) {\n    purgedId\n    entityId\n  }\n}\n"
+    "text": "mutation AdminClientIpMaskingPolicyListPurgeMutation(\n  $id: UUID!\n) {\n  purgeClientIpMaskingPolicy(id: $id) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d74c10c74729cf38aa77338f5156fb95";
+(node as any).hash = "79ef898bfbc7eab475b743508bcecf2c";
 
 export default node;

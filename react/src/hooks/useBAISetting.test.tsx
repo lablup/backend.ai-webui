@@ -28,17 +28,19 @@ describe('account tour flags', () => {
   });
 
   it('reads the stored value once the account document is loaded', () => {
-    setMyAppConfigs(jotaiStore, [
-      { configName: 'userConfig', config: { settings: {} } },
-    ]);
+    setMyAppConfigs(jotaiStore, {
+      items: [{ name: 'userConfig', settings: { settings: {} } }],
+    });
     expect(readTourFlag()).toBeNull();
 
-    setMyAppConfigs(jotaiStore, [
-      {
-        configName: 'userConfig',
-        config: { settings: { has_opened_tour_back_to_user_view: true } },
-      },
-    ]);
+    setMyAppConfigs(jotaiStore, {
+      items: [
+        {
+          name: 'userConfig',
+          settings: { settings: { has_opened_tour_back_to_user_view: true } },
+        },
+      ],
+    });
     expect(readTourFlag()).toBe(true);
   });
 });

@@ -45,10 +45,8 @@ import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAI_Z_INDEX,
   BAIModal,
-  type BAIModalProps,
   BAIFlex,
   useBAILogger,
-  BAIUnmountAfterClose,
   BAIPasswordInput,
   BAITextInput,
 } from 'backend.ai-ui';
@@ -181,14 +179,12 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
     title: string;
     content: string;
   } | null>(null);
-  const [showChangePasswordEmailModal, setShowChangePasswordEmailModal] =
-    useState(false);
 
   // Derive effective help panel visibility: hidden when modal is closed
   const effectiveHelpPanel = isOpen ? helpPanel : null;
 
-  const hasBottomLinks =
-    loginConfig.signup_support || loginConfig.allowAnonymousChangePassword;
+  // TODO(needs-backend): the forgot-password link is hidden; v2 has no password reset mail API.
+  const hasBottomLinks = loginConfig.signup_support;
 
   const modalWidth = 400;
   const helpPanelWidth = 280;
@@ -621,33 +617,6 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                     {t('login.SignUp')}
                   </Link>
                 )}
-                {/* `type="inherit"` is the Astryx spelling of legacy's
-                  `style={{ fontSize: 'inherit' }}` on these `Typography.Text`s:
-                  the row pins 13px and every child followed it. A plain `Text`
-                  imposes its own `--text-body-size` (14px) instead, which is
-                  1px off legacy right next to `Link`s that DO inherit. */}
-                {loginConfig.signup_support &&
-                  loginConfig.allowAnonymousChangePassword && (
-                    <Text type="inherit" color="secondary">
-                      |
-                    </Text>
-                  )}
-                {loginConfig.allowAnonymousChangePassword && (
-                  <>
-                    <Text type="inherit" color="secondary">
-                      {t('login.ForgotPassword')}
-                    </Text>
-                    <Link
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setShowChangePasswordEmailModal(true);
-                      }}
-                    >
-                      {t('login.ChangePassword')}
-                    </Link>
-                  </>
-                )}
               </BAIFlex>
             )}
           </Form>
@@ -733,15 +702,6 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
           />
         </Suspense>
       )}
-
-      {/* Change Password Email Modal */}
-      <BAIUnmountAfterClose>
-        <ChangePasswordEmailModal
-          open={showChangePasswordEmailModal}
-          apiEndpoint={apiEndpoint}
-          onClose={() => setShowChangePasswordEmailModal(false)}
-        />
-      </BAIUnmountAfterClose>
     </>
   );
 };
@@ -1037,94 +997,6 @@ const TOTPActivateInline: React.FC<{
           />
         </Suspense>
       )}
-    </BAIModal>
-  );
-};
-
-/**
- * Modal for sending a password change email (forgot password flow).
- */
-const ChangePasswordEmailModal: React.FC<
-  Pick<BAIModalProps, 'afterOpenChange' | 'afterClose'> & {
-    open: boolean;
-    apiEndpoint: string;
-    onClose: () => void;
-  }
-> = ({ open, apiEndpoint, onClose, afterOpenChange, afterClose }) => {
-  'use memo';
-  const { t } = useTranslation();
-  const { message } = App.useApp();
-  const { logger } = useBAILogger();
-  const form = useRef<FormInstance>(null);
-  const anonymousBaiClient = useAnonymousBackendaiClient({
-    api_endpoint: apiEndpoint,
-  });
-
-  const mutation = useTanMutation({
-    mutationFn: (email: string) => {
-      return anonymousBaiClient.cloud.send_password_change_email(email);
-    },
-  });
-
-  const handleSend = () => {
-    form.current
-      ?.validateFields()
-      .then((values) => {
-        mutation.mutate(values.email, {
-          onSuccess() {
-            message.success({
-              content: t('signUp.PasswordChangeEmailSent'),
-            });
-            onClose();
-          },
-          onError(error: any) {
-            message.error({
-              content:
-                error?.statusCode === 400
-                  ? t('signUp.EmailNotRegistered')
-                  : t('signUp.SendError'),
-            });
-          },
-        });
-      })
-      .catch((e) => {
-        logger.error('Validation failed for change password email form', e);
-      });
-  };
-
-  return (
-    <BAIModal
-      title={t('login.SendChangePasswordEmail')}
-      open={open}
-      onCancel={onClose}
-      afterOpenChange={afterOpenChange}
-      afterClose={afterClose}
-      onOk={handleSend}
-      confirmLoading={mutation.isPending}
-      okText={t('login.EmailSendButton')}
-    >
-      <Text as="p" display="block">
-        {t('login.DescChangePasswordEmail')}
-      </Text>
-      <Form ref={form} layout="vertical" disabled={mutation.isPending}>
-        <BAIFormItem
-          name="email"
-          label={t('signUp.E-mail')}
-          rules={[
-            { required: true, message: t('signUp.EmailInputRequired') },
-            {
-              pattern: /^[A-Z0-9a-z#\-_]+@.+\..+$/,
-              message: t('signUp.InvalidEmail'),
-            },
-          ]}
-        >
-          <BAITextInput
-            type="email"
-            aria-label={t('signUp.E-mail')}
-            hasAutoFocus
-          />
-        </BAIFormItem>
-      </Form>
     </BAIModal>
   );
 };

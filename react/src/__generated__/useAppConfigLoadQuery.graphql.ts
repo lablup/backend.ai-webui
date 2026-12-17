@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a10d1a16f2bea7b62753303ae97e6b1>>
+ * @generated SignedSource<<3664455122a56f695fd11fd59324a737>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type GetAppConfigsInput = {
+  names: ReadonlyArray<string>;
+};
 export type useAppConfigLoadQuery$variables = {
-  configNames: ReadonlyArray<string>;
+  input: GetAppConfigsInput;
 };
 export type useAppConfigLoadQuery$data = {
-  readonly myAppConfigs: ReadonlyArray<{
-    readonly config: any;
-    readonly configName: string;
-  }>;
+  readonly myAppConfigs: {
+    readonly items: ReadonlyArray<{
+      readonly name: string;
+      readonly settings: unknown;
+    }>;
+  };
 };
 export type useAppConfigLoadQuery = {
   response: useAppConfigLoadQuery$data;
@@ -28,7 +33,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "configNames"
+    "name": "input"
   }
 ],
 v1 = [
@@ -37,27 +42,38 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "configNames",
-        "variableName": "configNames"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "AppConfig",
+    "concreteType": "AppConfigList",
     "kind": "LinkedField",
     "name": "myAppConfigs",
-    "plural": true,
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "configName",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "config",
+        "concreteType": "AppConfig",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "settings",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -82,16 +98,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "bee7a22f2344b8ab788600367fc38335",
+    "cacheID": "16000cfa5133ae7511e8e10b49bd9f4d",
     "id": null,
     "metadata": {},
     "name": "useAppConfigLoadQuery",
     "operationKind": "query",
-    "text": "query useAppConfigLoadQuery(\n  $configNames: [String!]!\n) {\n  myAppConfigs(configNames: $configNames) {\n    configName\n    config\n  }\n}\n"
+    "text": "query useAppConfigLoadQuery(\n  $input: GetAppConfigsInput!\n) {\n  myAppConfigs(input: $input) {\n    items {\n      name\n      settings\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e1c183023143e99d9f5796edaded121d";
+(node as any).hash = "d78fb9368398f9ccd29d174fc3fe47cf";
 
 export default node;

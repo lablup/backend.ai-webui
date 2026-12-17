@@ -3,34 +3,27 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
-import { useApiEndpoint } from '../../hooks/useApiEndpoint';
-import React, { Suspense } from 'react';
-
-const EmailVerificationViewLazy = React.lazy(
-  () => import('./components/EmailVerificationView'),
-);
+import { Banner } from '@lablup/ui-common/Banner';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
- * Standalone page for email verification.
- * Renders outside MainLayout (no sidebar).
- * Gets apiEndpoint from localStorage or config.
+ * Renders outside MainLayout (no sidebar). The v2 server has no API behind
+ * this page, so it only says so.
  */
 const EmailVerificationPage: React.FC = () => {
+  'use memo';
+  const { t } = useTranslation();
   return (
     <>
       <CSSTokenVariables />
-      <Suspense fallback={null}>
-        <EmailVerificationPageContent />
-      </Suspense>
+      <Banner
+        role="status"
+        title={t('general.UnavailableOnServer')}
+        status="info"
+      />
     </>
   );
-};
-
-const EmailVerificationPageContent: React.FC = () => {
-  'use memo';
-  const apiEndpoint = useApiEndpoint();
-
-  return <EmailVerificationViewLazy apiEndpoint={apiEndpoint} active={true} />;
 };
 
 export default EmailVerificationPage;

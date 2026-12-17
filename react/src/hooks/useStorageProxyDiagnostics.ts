@@ -3,8 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { useStorageProxyDiagnosticsQuery } from '../__generated__/useStorageProxyDiagnosticsQuery.graphql';
+import { checkStorageVolumeState } from '../diagnostics/rules/storageProxyRules';
 import type { DiagnosticResult } from '../types/diagnostics';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+const VOLUMES_PER_STATE = 100;
 
 /**
  * Hook that checks the state and the storage backend of the storage volumes.
@@ -18,34 +21,53 @@ export function useStorageProxyDiagnostics(
 ): DiagnosticResult[] {
   'use memo';
 
-  const { adminStorageVolumes } =
-    useLazyLoadQuery<useStorageProxyDiagnosticsQuery>(
-      graphql`
-        query useStorageProxyDiagnosticsQuery {
-          adminStorageVolumes(
-            filter: { state: { in: [READY, DELETED] } }
-            limit: 100
-          ) {
-            items {
-              entityId
-              name
-              state
-              storageBackendId
-              storageBackend {
-                name
-              }
-            }
+  const { ready, deleted } = useLazyLoadQuery<useStorageProxyDiagnosticsQuery>(
+    graphql`
+      query useStorageProxyDiagnosticsQuery($limit: Int!) {
+        ready: adminStorageVolumes(
+          filter: { state: { equals: READY } }
+          limit: $limit
+        ) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            state
+            storageBackendId
           }
         }
-      `,
-      {},
-      { fetchPolicy: 'store-and-network', fetchKey },
-    );
+        deleted: adminStorageVolumes(
+          filter: { state: { equals: DELETED } }
+          limit: $limit
+        ) {
+          items {
+            id
+            entityId
+            name
+            state
+            storageBackendId
+          }
+        }
+      }
+    `,
+    { limit: VOLUMES_PER_STATE },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
 
   const results: DiagnosticResult[] = [];
-  const items = adminStorageVolumes?.items ?? [];
 
-  if (items.length === 0) {
+  for (const item of [...ready.items, ...deleted.items]) {
+    const issue = checkStorageVolumeState({
+      id: item.entityId,
+      name: item.name,
+      state: item.state,
+      storageBackendId: item.storageBackendId,
+    });
+    if (issue) results.push(issue);
+  }
+
+  if (ready.totalCount === 0) {
     results.push({
       id: 'storage-no-volumes',
       severity: 'passed',
@@ -53,45 +75,16 @@ export function useStorageProxyDiagnostics(
       titleKey: 'diagnostics.StorageNoVolumes',
       descriptionKey: 'diagnostics.StorageNoVolumesDesc',
     });
-    return results;
-  }
-
-  let healthIssueCount = 0;
-
-  for (const item of items) {
-    if (item.state === 'DELETED') {
-      results.push({
-        id: `storage-volume-deleted-${item.entityId}`,
-        severity: 'warning',
-        category: 'storage',
-        titleKey: 'diagnostics.StorageVolumeDeleted',
-        descriptionKey: 'diagnostics.StorageVolumeDeletedDesc',
-        remediationKey: 'diagnostics.StorageVolumeDeletedFix',
-        interpolationValues: { volumeName: item.name },
-      });
-      healthIssueCount++;
-    } else if (!item.storageBackendId) {
-      results.push({
-        id: `storage-volume-no-backend-${item.entityId}`,
-        severity: 'warning',
-        category: 'storage',
-        titleKey: 'diagnostics.StorageVolumeNoBackend',
-        descriptionKey: 'diagnostics.StorageVolumeNoBackendDesc',
-        remediationKey: 'diagnostics.StorageVolumeNoBackendFix',
-        interpolationValues: { volumeName: item.name },
-      });
-      healthIssueCount++;
-    }
-  }
-
-  if (healthIssueCount === 0) {
+  } else if (results.length === 0) {
     results.push({
       id: 'storage-health-passed',
       severity: 'passed',
       category: 'storage',
       titleKey: 'diagnostics.StorageStatePassed',
       descriptionKey: 'diagnostics.StorageStatePassedDesc',
-      interpolationValues: { count: String(items.length) },
+      interpolationValues: {
+        count: String(ready.items.length + deleted.items.length),
+      },
     });
   }
 

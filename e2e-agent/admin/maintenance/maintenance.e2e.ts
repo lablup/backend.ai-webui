@@ -27,95 +27,154 @@ async function openMaintenance({ app, agent, screen, browser }: Ctx) {
 
   await agent.act('Open "Maintenance" from the side menu');
   await expect(browser).toHaveURL(/\/admin\/maintenance/, { timeout: 30_000 });
-  await expect(screen.getByRole("button", "Recalculate Usage")).toBeVisible({
+  await expect(screen.getByRole("button", "Rescan Images")).toBeVisible({
     timeout: 30_000,
   });
 }
 
-// ported from: e2e/maintenance/maintenance.spec.ts › click the Recalculate Usage button
-// Recalculating usage re-derives the occupied-slot counters from the
-// database; it is idempotent, so it runs for real on the admin server.
+const NAMESPACE_COUNT = 3;
+const SCAN_TYPENAME = "ContainerRegistryNamespaceScan";
+
+type GqlBody = { query?: string; variables?: Record<string, any> };
+
+/**
+ * Answers the three operations of the Rescan Images flow: the namespace list,
+ * one scan request per namespace and the scan states. A scan whose id is in
+ * `failingScanIds` ends FAILED; the others end SUCCEEDED.
+ */
+async function mockRescan(browser: Browser, failingScanIds: Array<string>) {
+  const counts = { namespaces: 0, scans: 0, states: 0 };
+  await browser.route(/\/admin\/gql(\?|$)/, async (route) => {
+    const raw = route.request.postData ?? "";
+    let body: GqlBody = {};
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return route.fallback();
+    }
+    const query = body.query ?? "";
+    if (query.includes("MaintenanceSettingListNamespacesQuery")) {
+      counts.namespaces += 1;
+      return route.fulfill({
+        json: {
+          data: {
+            adminContainerRegistryNamespaces: {
+              totalCount: NAMESPACE_COUNT,
+              items: Array.from({ length: NAMESPACE_COUNT }, (_, index) => ({
+                id: `e2e-namespace-${index}`,
+                entityId: `00000000-0000-7000-8000-00000000000${index}`,
+              })),
+            },
+          },
+        },
+      });
+    }
+    if (query.includes("MaintenanceSettingListScanNamespaceMutation")) {
+      const index = Number(String(body.variables?.id).slice(-1));
+      counts.scans += 1;
+      return route.fulfill({
+        json: {
+          data: {
+            scanContainerRegistryNamespace: {
+              __typename: SCAN_TYPENAME,
+              id: `e2e-scan-${index}`,
+              fieldId: `e2e-scan-field-${index}`,
+              state: "PENDING",
+              scannedCount: 0,
+              failedCount: 0,
+            },
+          },
+        },
+      });
+    }
+    if (query.includes("MaintenanceSettingListScanStatesQuery")) {
+      counts.states += 1;
+      const ids: Array<string> = body.variables?.ids ?? [];
+      return route.fulfill({
+        json: {
+          data: {
+            nodes: ids.map((id) => ({
+              __typename: SCAN_TYPENAME,
+              id,
+              state: failingScanIds.includes(id) ? "FAILED" : "SUCCEEDED",
+              scannedCount: 1,
+              failedCount: failingScanIds.includes(id) ? 1 : 0,
+            })),
+          },
+        },
+      });
+    }
+    return route.fallback();
+  });
+  return counts;
+}
+
 test(
-  "click the Recalculate Usage button",
+  "open the Maintenance page",
   { session: "admin", timeout: 300_000, ...adminOnly() },
   async ({ app, agent, screen, browser }) => {
     await openMaintenance({ app, agent, screen, browser });
-
-    await agent.act('Press "Recalculate Usage"');
-    await expect(
-      screen.getByText("Recalculation finished").first(),
-    ).toBeVisible({ timeout: 60_000 });
-    await expect(screen.getByRole("button", "Recalculate Usage")).toBeEnabled({
+    await expect(screen.getByRole("button", "Rescan Images")).toBeEnabled({
       timeout: 15_000,
     });
   },
 );
 
-const MOCK_TASK_ID = "e2e-agent-mock-rescan-task";
-const ROUTE_PROBE = "e2e-agent-route-probe";
-
-// ported from: e2e/maintenance/maintenance.spec.ts › click the Rescan Images button
-// A real rescan of every registry is server-global and slow, so the page's
-// `rescan_images` mutation and its background task are answered here; the
-// test checks what the page does with them, not the manager's rescan.
 test(
   "click the Rescan Images button",
-  { session: "admin", timeout: 300_000 },
+  { session: "admin", timeout: 300_000, ...adminOnly() },
   async ({ app, agent, screen, browser }) => {
-    let rescanRequests = 0;
-    let taskStreams = 0;
-    await browser.route(/\/admin\/gql(\?|$)/, async (route) => {
-      const body = route.request.postData ?? "";
-      if (body.includes(ROUTE_PROBE)) {
-        return route.fulfill({ json: { data: { __typename: ROUTE_PROBE } } });
-      }
-      if (body.includes("rescan_images")) {
-        rescanRequests += 1;
-        return route.fulfill({
-          json: {
-            data: {
-              rescan_images: { ok: true, msg: "", task_id: MOCK_TASK_ID },
-            },
-          },
-        });
-      }
-      return route.fallback();
-    });
-    await browser.route(
-      new RegExp(`/events/background-task\\?task_id=${MOCK_TASK_ID}`),
-      async (route) => {
-        taskStreams += 1;
-        return route.fulfill({
-          status: 200,
-          contentType: "text/event-stream",
-          body: `event: bgtask_done\ndata: ${JSON.stringify({
-            task_id: MOCK_TASK_ID,
-            message: "",
-          })}\n\n`,
-        });
-      },
-    );
-
+    const counts = await mockRescan(browser, []);
     await openMaintenance({ app, agent, screen, browser });
-    // Proves the GraphQL route answers before the button can reach the manager.
-    const probe = await browser.evaluate(
-      (marker: string) =>
-        (globalThis as any).backendaiclient.query(
-          `query { __typename } # ${marker}`,
-          {},
-        ),
-      ROUTE_PROBE,
-    );
-    expect(probe).toMatchObject({ __typename: ROUTE_PROBE });
 
     await agent.act('Press "Rescan Images"');
-    await expect.poll(() => rescanRequests, { timeout: 15_000 }).toBe(1);
     await expect(
       screen.getByText("Rescanning image finished.").first(),
     ).toBeVisible({ timeout: 30_000 });
-    expect(taskStreams).toBeGreaterThan(0);
+    expect(counts.namespaces).toBeGreaterThan(0);
+    expect(counts.scans).toBe(NAMESPACE_COUNT);
+    expect(counts.states).toBeGreaterThan(0);
     await expect(screen.getByRole("button", "Rescan Images")).toBeEnabled({
       timeout: 15_000,
+    });
+  },
+);
+
+test(
+  "Rescan Images reports the namespaces that failed",
+  { session: "admin", timeout: 300_000, ...adminOnly() },
+  async ({ app, agent, screen, browser }) => {
+    await mockRescan(browser, ["e2e-scan-1"]);
+    await openMaintenance({ app, agent, screen, browser });
+
+    await agent.act('Press "Rescan Images"');
+    await expect(
+      screen
+        .getByText(
+          `Rescanning finished. 1 of ${NAMESPACE_COUNT} namespaces failed.`,
+        )
+        .first(),
+    ).toBeVisible({ timeout: 30_000 });
+  },
+);
+
+test(
+  "open the retention policy and client IP masking tabs",
+  { session: "admin", timeout: 300_000, ...adminOnly() },
+  async ({ app, agent, screen, browser }) => {
+    await openMaintenance({ app, agent, screen, browser });
+
+    await agent.act('Open the "Data Retention Policy" tab');
+    await expect(browser).toHaveURL(/tab=retention-policy/, {
+      timeout: 30_000,
+    });
+    await expect(screen.getByRole("button", "Create Policy")).toBeVisible({
+      timeout: 30_000,
+    });
+
+    await agent.act('Open the "Client IP Masking" tab');
+    await expect(browser).toHaveURL(/tab=client-ip-masking/, {
+      timeout: 30_000,
     });
   },
 );

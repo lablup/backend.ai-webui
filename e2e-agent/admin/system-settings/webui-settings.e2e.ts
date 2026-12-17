@@ -478,8 +478,10 @@ test(
     // answered with a GraphQL error. Only the app's own mutation matches, so
     // the fixture's restore still reaches the server.
     await browser.route("**/admin/gql**", async (route) => {
+      const body = route.request.postData ?? "";
       if (
-        (route.request.postData ?? "").includes("useAppConfigUpsertMutation")
+        body.includes("useAppConfigUpdateMutation") ||
+        body.includes("useAppConfigCreateMutation")
       ) {
         await route.fulfill({
           status: 200,
@@ -1146,54 +1148,5 @@ test(
       timeout: 30_000,
     });
     await expect(screen.getByTestId("items-theme-family")).toBeVisible();
-  },
-);
-
-test(
-  "storageWarningThreshold from the domain document turns the diagnostics warning on",
-  writer,
-  async ({
-    app,
-    agent,
-    screen,
-    browser,
-    domainConfigSnapshot,
-    publicConfigSnapshot,
-  }) => {
-    await openSystemSettings(
-      { app, screen, browser },
-      { domainConfigSnapshot, publicConfigSnapshot },
-      [["domain", "storageWarningThreshold"]],
-    );
-    const params = { value: "0" };
-
-    await agent.act(
-      'Lower "Storage usage warning threshold" to {value} and press Enter',
-      { params },
-    );
-    await expect
-      .poll(() => saved(browser, "domain", "storageWarningThreshold"), {
-        timeout: 15_000,
-      })
-      .toBe(0);
-
-    await reloadFromDocuments(app, screen, browser);
-
-    await agent.act(
-      'Open the "Diagnostics" page from the side menu. Only navigate: the page content is checked afterwards',
-    );
-    await expect(browser).toHaveURL(/\/admin\/diagnostics/, {
-      timeout: 30_000,
-    });
-    await expect(screen.getByRole("button", "Storage Proxy")).toBeVisible({
-      timeout: 60_000,
-    });
-
-    await agent.act(
-      'Read the checks in the "Storage Proxy" section. Only read: do not press anything',
-    );
-    await expect(
-      screen.getByText(/Storage Volume High Usage/).first(),
-    ).toBeVisible({ timeout: 60_000 });
   },
 );

@@ -2,11 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { SchedulerSettingModalQuery } from '../../../__generated__/SchedulerSettingModalQuery.graphql';
+import type { SchedulerSettingModalUpdateMutation } from '../../../__generated__/SchedulerSettingModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import { useSuspendedBackendaiClient } from '../../../hooks';
-import { SchedulerType } from './ConfigurationsSettingList';
 import { Text } from '@lablup/ui-common/Text';
 import {
   BAIQuestionIconWithTooltip,
@@ -17,25 +17,114 @@ import {
   BAINumberInput,
   BAISelect,
 } from 'backend.ai-ui';
-import { useRef, useState } from 'react';
+import * as _ from 'lodash-es';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+
+const NUM_RETRIES_TO_SKIP_KEY = 'num_retries_to_skip';
+// The profile list is one page; a deployment has a handful of profiles.
+const SCHEDULING_PROFILE_LIMIT = 50;
 
 interface SchedulerSettingModalProps extends BAIModalProps {
   onRequestClose: () => void;
 }
 
-const SchedulerSettingModal = ({
+interface SchedulerSettingFormValues {
+  profileId?: string;
+  num_retries_to_skip?: number | null;
+  num_retries_to_skip_checkbox?: boolean;
+}
+
+const SchedulerSettingModalContent = ({
   onRequestClose,
   open,
 }: SchedulerSettingModalProps) => {
+  'use memo';
   const { t } = useTranslation();
-  const [isFetchingSchedulerOptions, setIsFetchingSchedulerOptions] =
-    useState(false);
-  const [isUpdatingSchedulerOptions, setIsUpdatingSchedulerOptions] =
-    useState(false);
-  const formRef = useRef<FormInstance>(null);
-  const baiClient = useSuspendedBackendaiClient();
+  const formRef = useRef<FormInstance<SchedulerSettingFormValues>>(null);
   const { message } = App.useApp();
+
+  const { adminSchedulingProfiles } =
+    useLazyLoadQuery<SchedulerSettingModalQuery>(
+      graphql`
+        query SchedulerSettingModalQuery($limit: Int!) {
+          adminSchedulingProfiles(limit: $limit) {
+            items {
+              id
+              entityId
+              name
+              scheduler
+              schedulerSettings
+            }
+          }
+        }
+      `,
+      { limit: SCHEDULING_PROFILE_LIMIT },
+      { fetchPolicy: 'network-only' },
+    );
+  const profiles = adminSchedulingProfiles.items;
+
+  const [commitUpdate, isInFlightUpdate] =
+    useMutation<SchedulerSettingModalUpdateMutation>(graphql`
+      mutation SchedulerSettingModalUpdateMutation(
+        $id: UUID!
+        $input: UpdateSchedulingProfileInput!
+      ) {
+        updateSchedulingProfile(id: $id, input: $input) {
+          id
+          entityId
+          schedulerSettings
+          updatedAt
+        }
+      }
+    `);
+
+  const findProfile = (profileId: string | undefined) =>
+    _.find(profiles, { entityId: profileId });
+
+  const handleOk = () =>
+    formRef.current
+      ?.validateFields()
+      .then((values) => {
+        const profile = findProfile(values.profileId);
+        if (!profile) return;
+        const schedulerSettings = _.omit(
+          (profile.schedulerSettings ?? {}) as Record<string, unknown>,
+          NUM_RETRIES_TO_SKIP_KEY,
+        );
+        if (!values.num_retries_to_skip_checkbox) {
+          const numRetriesToSkip = values.num_retries_to_skip ?? 0;
+          if (
+            _.toLower(profile.scheduler) !== 'fifo' &&
+            numRetriesToSkip !== 0
+          ) {
+            message.error(t('settings.FifoOnly'));
+            return;
+          }
+          schedulerSettings[NUM_RETRIES_TO_SKIP_KEY] = numRetriesToSkip;
+        }
+        commitUpdate({
+          variables: {
+            id: profile.entityId,
+            input: { schedulerSettings },
+          },
+          onCompleted: (_response, errors) => {
+            if (errors && errors.length > 0) {
+              message.error(
+                errors[0]?.message || t('settings.FailedToSaveSettings'),
+              );
+              return;
+            }
+            message.success(t('notification.SuccessfullyUpdated'));
+            onRequestClose();
+          },
+          onError: (error) => {
+            message.error(error?.message || t('settings.FailedToSaveSettings'));
+          },
+        });
+      })
+      .catch(() => {});
 
   return (
     <BAIModal
@@ -47,56 +136,12 @@ const SchedulerSettingModal = ({
           />
         </BAIFlex>
       }
-      confirmLoading={isFetchingSchedulerOptions}
+      confirmLoading={isInFlightUpdate}
       open={open}
       centered
       width={'auto'}
       onCancel={onRequestClose}
-      onOk={() => {
-        if (formRef.current) {
-          formRef.current
-            .validateFields()
-            .then(async (values) => {
-              const schedulerType = values.schedulerType as SchedulerType;
-              const numRetriesToSkip = values.num_retries_to_skip;
-              try {
-                if (values.num_retries_to_skip_checkbox) {
-                  setIsFetchingSchedulerOptions(true);
-                  const { result } = await baiClient.setting.delete(
-                    `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
-                    true,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                } else {
-                  if (schedulerType !== 'fifo' && numRetriesToSkip !== '0') {
-                    throw new Error(t('settings.FifoOnly'));
-                  }
-                  setIsFetchingSchedulerOptions(true);
-                  const { result } = await baiClient.setting.set(
-                    `plugins/scheduler/${schedulerType}/num_retries_to_skip`,
-                    numRetriesToSkip,
-                  );
-                  if (result === 'ok') {
-                    message.success(t('notification.SuccessfullyUpdated'));
-                    onRequestClose();
-                  } else {
-                    throw new Error();
-                  }
-                }
-              } catch (e: any) {
-                message.error(e?.message ?? t('settings.FailedToSaveSettings'));
-              } finally {
-                setIsFetchingSchedulerOptions(false);
-              }
-            })
-            .catch(() => {});
-        }
-      }}
+      onOk={handleOk}
       cancelText={t('button.Cancel')}
       okText={t('button.Save')}
       okButtonProps={{
@@ -106,7 +151,7 @@ const SchedulerSettingModal = ({
       <Form ref={formRef} layout="vertical">
         <BAIFormItem
           label={t('settings.Scheduler')}
-          name="schedulerType"
+          name="profileId"
           required
           rules={[
             {
@@ -123,41 +168,22 @@ const SchedulerSettingModal = ({
           <BAISelect
             showSearch={false}
             aria-label={t('settings.Scheduler')}
-            loading={isUpdatingSchedulerOptions}
             onChange={(value) => {
-              if (value !== null) {
-                setIsUpdatingSchedulerOptions(true);
-                baiClient.setting
-                  .get(`plugins/scheduler/${value}/num_retries_to_skip`)
-                  .then((res) => {
-                    formRef.current?.setFieldsValue({
-                      num_retries_to_skip: res.result,
-                      num_retries_to_skip_checkbox: res.result === null,
-                    });
-                  })
-                  .finally(() => {
-                    setIsUpdatingSchedulerOptions(false);
-                  });
-              }
+              const numRetriesToSkip = _.get(
+                findProfile(value as string)?.schedulerSettings,
+                NUM_RETRIES_TO_SKIP_KEY,
+              );
+              formRef.current?.setFieldsValue({
+                num_retries_to_skip: _.isNumber(numRetriesToSkip)
+                  ? numRetriesToSkip
+                  : null,
+                num_retries_to_skip_checkbox: !_.isNumber(numRetriesToSkip),
+              });
             }}
-            options={[
-              {
-                label: 'FIFO',
-                value: 'fifo',
-              },
-              {
-                label: 'LIFO',
-                value: 'lifo',
-              },
-              {
-                label: 'DRF',
-                value: 'drf',
-              },
-              {
-                label: 'Fair Share',
-                value: 'fair-share',
-              },
-            ]}
+            options={_.map(profiles, (profile) => ({
+              label: `${profile.name} (${profile.scheduler})`,
+              value: profile.entityId,
+            }))}
           />
         </BAIFormItem>
         <BAIFlex direction="column" align="start" style={{ width: '100%' }}>
@@ -178,7 +204,7 @@ const SchedulerSettingModal = ({
             >
               <Form.Item
                 noStyle
-                dependencies={['schedulerType', 'num_retries_to_skip_checkbox']}
+                dependencies={['profileId', 'num_retries_to_skip_checkbox']}
               >
                 {() => {
                   return (
@@ -187,7 +213,7 @@ const SchedulerSettingModal = ({
                       name="num_retries_to_skip"
                       rules={[
                         {
-                          validator: (_, value) => {
+                          validator: (_rule, value) => {
                             if (
                               formRef.current?.getFieldValue(
                                 'num_retries_to_skip_checkbox',
@@ -206,9 +232,7 @@ const SchedulerSettingModal = ({
                       ]}
                     >
                       {/* No wrapper element: `Form.Item` clones its DIRECT
-                          child, so the former `<div style={{flex:1}}>`
-                          absorbed `value`/`onChange` and the field never
-                          bound. */}
+                          child, so a wrapper would absorb `value`/`onChange`. */}
                       <BAINumberInput
                         width="100%"
                         aria-label={t('settings.SessionCreationRetries')}
@@ -218,16 +242,15 @@ const SchedulerSettingModal = ({
                           formRef.current?.getFieldValue(
                             'num_retries_to_skip_checkbox',
                           ) === true ||
-                          formRef.current?.getFieldValue('schedulerType') ===
-                            undefined ||
-                          isUpdatingSchedulerOptions
+                          formRef.current?.getFieldValue('profileId') ===
+                            undefined
                         }
                       />
                     </Form.Item>
                   );
                 }}
               </Form.Item>
-              <Form.Item noStyle dependencies={['schedulerType']}>
+              <Form.Item noStyle dependencies={['profileId']}>
                 {() => (
                   <Form.Item
                     noStyle
@@ -236,8 +259,8 @@ const SchedulerSettingModal = ({
                   >
                     <BAICheckboxInput
                       disabled={
-                        formRef.current?.getFieldValue('schedulerType') ===
-                          undefined || isUpdatingSchedulerOptions
+                        formRef.current?.getFieldValue('profileId') ===
+                        undefined
                       }
                       onChange={(checked) => {
                         if (checked) {
@@ -260,4 +283,4 @@ const SchedulerSettingModal = ({
   );
 };
 
-export default SchedulerSettingModal;
+export default SchedulerSettingModalContent;
