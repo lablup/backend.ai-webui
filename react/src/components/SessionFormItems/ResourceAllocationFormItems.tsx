@@ -4,7 +4,6 @@
  */
 import { ResourceAllocationFormItemsQuery } from '../../__generated__/ResourceAllocationFormItemsQuery.graphql';
 import { Form, type NamePath, type Store } from '../../form-engine';
-import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
 import {
   getUnifiedSlotNameFromTag,
   isUnifiedAcceleratorSlot,
@@ -65,6 +64,8 @@ import {
   BAISelect,
   useUpdatableState,
   BAISegmentedControl,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCw } from 'lucide-react';

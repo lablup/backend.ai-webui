@@ -13,10 +13,9 @@
  spellings the adapter layer uses elsewhere.
 */
 import { KeypairResourcePolicySelectQuery } from '../../../__generated__/KeypairResourcePolicySelectQuery.graphql';
-import { localeCompare } from '../../../helper';
 import useControllableState_deprecated from '../../../hooks/useControllableState';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';
-import { BAISelect } from 'backend.ai-ui';
+import { BAISelect, localeCompare } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';

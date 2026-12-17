@@ -16,7 +16,6 @@ import {
   validateTextAgainstSchema,
   type SchemaIssue,
 } from '../helper/schemaValidator';
-import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import BAICodeEditor from './BAICodeEditor';
 import type { RcFile } from './FileUploadManager';
@@ -36,6 +35,8 @@ import {
   useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  useTanQuery,
+  useTanMutation,
 } from 'backend.ai-ui';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';

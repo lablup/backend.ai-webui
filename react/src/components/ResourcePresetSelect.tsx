@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { localeCompare } from '../helper';
 import {
   ResourceSlotName,
   useDeviceMetaData,
@@ -26,6 +25,7 @@ import {
   useUpdatableState,
   BAISelect,
   type BAISelectOption,
+  localeCompare,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 import * as _ from 'lodash-es';

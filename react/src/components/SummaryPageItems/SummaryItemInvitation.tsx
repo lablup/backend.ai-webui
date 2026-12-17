@@ -8,10 +8,6 @@ import {
   useBaiSignedRequestWithPromise,
 } from '../../helper';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-} from '../../hooks/reactQueryAlias';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -23,6 +19,8 @@ import {
   BAIMetadataList,
   useErrorMessageResolver,
   tokenColorForStatus,
+  useSuspenseTanQuery,
+  useTanMutation,
 } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 

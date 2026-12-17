@@ -6,7 +6,6 @@ import {
   GeneratedKeypairListModalFragment$data,
   GeneratedKeypairListModalFragment$key,
 } from '../../../__generated__/GeneratedKeypairListModalFragment.graphql';
-import { localeCompare } from '../../../helper';
 import {
   csvLiteral,
   exportCSVWithFormattingRules,
@@ -18,6 +17,7 @@ import {
   BAIModalProps,
   BAITable,
   BAIText,
+  localeCompare,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { DownloadIcon } from 'lucide-react';

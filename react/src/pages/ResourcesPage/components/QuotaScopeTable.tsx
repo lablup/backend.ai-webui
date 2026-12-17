@@ -5,7 +5,6 @@
 import { QuotaScopeTableQuery as QuotaScopeTableQueryType } from '../../../__generated__/QuotaScopeTableQuery.graphql';
 import { QuotaScopeTableUnsetMutation } from '../../../__generated__/QuotaScopeTableUnsetMutation.graphql';
 import { App } from '../../../app-shim';
-import { bytesToGB } from '../../../helper/index';
 import QuotaSettingModal from './QuotaSettingModal';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import {
@@ -13,6 +12,7 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
+  bytesToGB,
 } from 'backend.ai-ui';
 import { X, SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';

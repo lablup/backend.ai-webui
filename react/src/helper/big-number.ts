@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { generateDisplayValues, InputSizeUnit, SizeUnit } from '.';
+import { generateDisplayValues, InputSizeUnit, SizeUnit } from 'backend.ai-ui';
 import { Big, type BigSource } from 'big.js';
 
 // eslint-disable-next-line @typescript-eslint/no-namespace

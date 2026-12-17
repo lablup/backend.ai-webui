@@ -9,7 +9,6 @@ import { ResourceGroupSettingModalUpdateMutation } from '../../../__generated__/
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
-import { newLineToBrElement } from '../../../helper';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import {
   useCurrentDomainValue,
@@ -43,6 +42,7 @@ import {
   BAITextArea,
   BAITextInput,
   useErrorMessageResolver,
+  newLineToBrElement,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Suspense, useRef, useState } from 'react';

@@ -4,7 +4,6 @@
  */
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import BAICodeEditor from './BAICodeEditor';
 import BAIFormItem from './BAIFormItem';
 import { Button } from '@lablup/ui-common/Button';
@@ -21,6 +20,7 @@ import {
   useErrorMessageResolver,
   useBAILogger,
   BAISelect,
+  useTanMutation,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, ChevronDown } from 'lucide-react';

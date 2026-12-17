@@ -7,8 +7,7 @@ import {
   type ParsedModelDefinition,
 } from '../helper/parseModelDefinitionYaml';
 import { useSuspendedBackendaiClient } from './index';
-import { useTanQuery } from './reactQueryAlias';
-import { safeDecodeUuid } from 'backend.ai-ui';
+import { safeDecodeUuid, useTanQuery } from 'backend.ai-ui';
 
 // The model definition file lives at the model vfolder root by convention.
 const MODEL_DEFINITION_FILENAME = 'model-definition.yaml';

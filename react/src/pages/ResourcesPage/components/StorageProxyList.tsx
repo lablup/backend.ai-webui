@@ -4,11 +4,6 @@
  */
 import { StorageProxyListQuery } from '../../../__generated__/StorageProxyListQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
-import {
-  convertToDecimalUnit,
-  convertUnitValue,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import StorageHostDetailDrawer from './StorageHostDetailDrawer';
 import { Text } from '@lablup/ui-common/Text';
@@ -28,6 +23,9 @@ import {
   filterOutNullAndUndefined,
   tokenColorForStatus,
   useFetchKey,
+  convertToDecimalUnit,
+  convertUnitValue,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Server } from 'lucide-react';

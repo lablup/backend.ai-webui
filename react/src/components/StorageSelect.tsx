@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import useControllableState_deprecated from '../hooks/useControllableState';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
@@ -12,6 +11,7 @@ import {
   BAISelectProps,
   StorageUsageBadge,
   BAITextHighlighter,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useEffect } from 'react';

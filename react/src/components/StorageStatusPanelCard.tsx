@@ -4,7 +4,6 @@
  */
 import { StorageStatusPanelCardQuery } from '../__generated__/StorageStatusPanelCardQuery.graphql';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useVFolderInvitations } from '../hooks/useVFolderInvitations';
 import BAIPanelItem from './BAIPanelItem';
@@ -20,6 +19,7 @@ import {
   useUpdateEffect,
   cssLengthToPx,
   useIsInBAIBoardItem,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';

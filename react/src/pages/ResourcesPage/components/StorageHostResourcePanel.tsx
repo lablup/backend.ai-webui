@@ -3,13 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { StorageHostResourcePanelFragment$key } from '../../../__generated__/StorageHostResourcePanelFragment.graphql';
-import { convertToDecimalUnit } from '../../../helper/index';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { ProgressBar } from '@lablup/ui-common/ProgressBar';
 import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
-import { BAICard, BAIFlex, BAIMetadataList } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIMetadataList,
+  convertToDecimalUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';

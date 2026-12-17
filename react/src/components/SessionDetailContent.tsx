@@ -5,7 +5,6 @@
 import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { SessionDetailContentFragment$key } from '../__generated__/SessionDetailContentFragment.graphql';
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
-import { convertToBinaryUnit } from '../helper';
 import { getUnifiedSlotNameFromTag } from '../helper/unifiedAcceleratorSlot';
 import { useCurrentDomain } from '../hooks';
 import {
@@ -57,6 +56,7 @@ import {
   useMemoizedJSONParse,
   useToggle,
   useBAIBreakpoint,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { History, Info, CircleHelp, TriangleAlert } from 'lucide-react';

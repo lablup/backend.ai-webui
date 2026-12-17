@@ -3,12 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useBaiSignedRequestWithPromise } from '../helper';
-import { useTanQuery } from './reactQueryAlias';
 import {
   queryOptions,
   useQueryClient,
   type UseQueryResult,
 } from '@tanstack/react-query';
+import { useTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 type BaiSignedRequest = ReturnType<typeof useBaiSignedRequestWithPromise>;

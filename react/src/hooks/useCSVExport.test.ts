@@ -14,20 +14,17 @@ vi.mock('./backendai', () => ({
   useCurrentUserRole: () => currentUserRole,
 }));
 
-// The query function runs eagerly here so a route that must never touch the
-// superadmin-only report GET is observed either issuing it or not.
-vi.mock('./reactQueryAlias', () => ({
-  useSuspenseTanQuery: ({ queryFn }: { queryFn: () => unknown }) => {
-    const data = queryFn();
-    return { data: Array.isArray(data) ? data : [] };
-  },
-}));
-
 vi.mock('backend.ai-ui', () => ({
   useBAISignedRequestWithPromise: () => baiRequest,
   useErrorMessageResolver: () => ({
     getErrorMessage: (_err: unknown, fallback: string) => fallback,
   }),
+  // The query function runs eagerly here so a route that must never touch the
+  // superadmin-only report GET is observed either issuing it or not.
+  useSuspenseTanQuery: ({ queryFn }: { queryFn: () => unknown }) => {
+    const data = queryFn();
+    return { data: Array.isArray(data) ? data : [] };
+  },
 }));
 
 vi.mock('../helper/csv-util', () => ({
