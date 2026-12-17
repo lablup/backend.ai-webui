@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a350a721947e970f608ae9403fbdcf6c>>
+ * @generated SignedSource<<99a3b97d87f74520adc52226a8e78bbd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,13 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DomainResourceGroupWarningIconQuery$variables = {
-  domainName?: string | null | undefined;
+  domainId: string;
+  resourceGroupId: string;
 };
 export type DomainResourceGroupWarningIconQuery$data = {
-  readonly domain: {
-    readonly scaling_groups: ReadonlyArray<string | null | undefined> | null | undefined;
-  } | null | undefined;
+  readonly allowed: {
+    readonly totalCount: number;
+  };
 };
 export type DomainResourceGroupWarningIconQuery = {
   response: DomainResourceGroupWarningIconQuery$data;
@@ -23,33 +24,76 @@ export type DomainResourceGroupWarningIconQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "domainId"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "resourceGroupId"
+},
+v2 = [
   {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "domainName"
-  }
-],
-v1 = [
-  {
-    "alias": null,
+    "alias": "allowed",
     "args": [
       {
-        "kind": "Variable",
-        "name": "name",
-        "variableName": "domainName"
+        "fields": [
+          {
+            "fields": [
+              {
+                "fields": [
+                  {
+                    "fields": [
+                      {
+                        "kind": "Variable",
+                        "name": "equals",
+                        "variableName": "domainId"
+                      }
+                    ],
+                    "kind": "ObjectValue",
+                    "name": "domainId"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "some"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "domains"
+          },
+          {
+            "fields": [
+              {
+                "kind": "Variable",
+                "name": "equals",
+                "variableName": "resourceGroupId"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "entityId"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "filter"
+      },
+      {
+        "kind": "Literal",
+        "name": "limit",
+        "value": 1
       }
     ],
-    "concreteType": "Domain",
+    "concreteType": "ResourceGroupPage",
     "kind": "LinkedField",
-    "name": "domain",
+    "name": "adminResourceGroups",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "scaling_groups",
+        "name": "totalCount",
         "storageKey": null
       }
     ],
@@ -58,32 +102,38 @@ v1 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "DomainResourceGroupWarningIconQuery",
-    "selections": (v1/*: any*/),
+    "selections": (v2/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
     "name": "DomainResourceGroupWarningIconQuery",
-    "selections": (v1/*: any*/)
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "86ffe1e7372a5788a3fe6da38335581d",
+    "cacheID": "c2e8d54839032c4fea61b57415a6646d",
     "id": null,
     "metadata": {},
     "name": "DomainResourceGroupWarningIconQuery",
     "operationKind": "query",
-    "text": "query DomainResourceGroupWarningIconQuery(\n  $domainName: String\n) {\n  domain(name: $domainName) {\n    scaling_groups\n  }\n}\n"
+    "text": "query DomainResourceGroupWarningIconQuery(\n  $resourceGroupId: UUID!\n  $domainId: UUID!\n) {\n  allowed: adminResourceGroups(filter: {entityId: {equals: $resourceGroupId}, domains: {some: {domainId: {equals: $domainId}}}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1bb1f1f7fc2b25422095a260da8359ef";
+(node as any).hash = "cd9ed572fb1a54e0cd440a32ec2d6f71";
 
 export default node;

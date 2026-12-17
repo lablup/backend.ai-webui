@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bbb4679044e9b1c2bd908f5c04dcf101>>
+ * @generated SignedSource<<b8782296e969ea73006145ec80d4802f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,14 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ProjectResourceGroupWarningIconFragment$data = {
-  readonly domainName: string;
+  readonly project: {
+    readonly domainId: string;
+  } | null | undefined;
   readonly projectId: string;
-  readonly resourceGroupName: string;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
+  readonly resourceGroupId: string;
   readonly " $fragmentType": "ProjectResourceGroupWarningIconFragment";
 };
 export type ProjectResourceGroupWarningIconFragment$key = {
@@ -31,21 +36,50 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "resourceGroupId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "projectId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "domainName",
+      "concreteType": "Project",
+      "kind": "LinkedField",
+      "name": "project",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "domainId",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "resourceGroupName",
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
@@ -53,6 +87,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "1439ed47cfe440f97352d1780af96d65";
+(node as any).hash = "1d7500feadbd97cb2b32e0c357a0e5f4";
 
 export default node;

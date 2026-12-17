@@ -8,6 +8,7 @@ import { UsageBucketModal_UserFragment$key } from '../../../../__generated__/Usa
 import UsageBucketChartContent from './UsageBucketChartContent';
 import type { ISODateString } from '@lablup/ui-common/Calendar';
 import type { DateRange } from '@lablup/ui-common/DateRangeInput';
+import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
   BAISkeleton,
@@ -22,7 +23,9 @@ import {
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
+import { TriangleAlertIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -61,9 +64,7 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
       @relay(plural: true) {
         id
         domain {
-          basicInfo {
-            name
-          }
+          name
         }
         resourceGroup {
           name
@@ -82,13 +83,9 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
         resourceGroup {
           name
         }
-        domain {
-          basicInfo {
-            name
-          }
-        }
         project {
-          basicInfo {
+          name
+          domain {
             name
           }
         }
@@ -106,20 +103,14 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
         resourceGroup {
           name
         }
-        domain {
-          basicInfo {
-            name
-          }
-        }
         project {
-          basicInfo {
+          name
+          domain {
             name
           }
         }
         user {
-          basicInfo {
-            email
-          }
+          email
         }
         ...UsageBucketChartContent_UserFragment
       }
@@ -133,11 +124,10 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
     userFairShares?.[0]?.resourceGroup?.name ||
     '';
   const selectedDomainName =
-    projectFairShares?.[0]?.domain?.basicInfo?.name ||
-    userFairShares?.[0]?.domain?.basicInfo?.name ||
+    projectFairShares?.[0]?.project?.domain?.name ||
+    userFairShares?.[0]?.project?.domain?.name ||
     '';
-  const selectedProjectName =
-    userFairShares?.[0]?.project?.basicInfo?.name || '';
+  const selectedProjectName = userFairShares?.[0]?.project?.name || '';
 
   const entityType = !_.isEmpty(domainFairShares)
     ? 'domain'
@@ -245,44 +235,47 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
           {domainFairShares && domainFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Domain')}>
               <BAITokenList
-                items={_.map(
-                  domainFairShares,
-                  (d) => d.domain?.basicInfo?.name || '',
-                )}
+                items={_.map(domainFairShares, (d) => d.domain?.name || '')}
               />
             </MetadataListItem>
           ) : null}
           {projectFairShares && projectFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.Project')}>
               <BAITokenList
-                items={_.map(
-                  projectFairShares,
-                  (p) => p?.project?.basicInfo?.name || '',
-                )}
+                items={_.map(projectFairShares, (p) => p?.project?.name || '')}
               />
             </MetadataListItem>
           ) : null}
           {userFairShares && userFairShares.length > 0 ? (
             <MetadataListItem label={t('fairShare.User')}>
               <BAITokenList
-                items={_.map(
-                  userFairShares,
-                  (u) => u?.user?.basicInfo?.email || '',
-                )}
+                items={_.map(userFairShares, (u) => u?.user?.email || '')}
               />
             </MetadataListItem>
           ) : null}
         </BAIMetadataList>
 
-        <Suspense fallback={<BAISkeleton variant="paragraph" rows={8} />}>
-          <UsageBucketChartContent
-            domainFairShareFrgmt={domainFairShares}
-            projectFairShareFrgmt={projectFairShares}
-            userFairShareFrgmt={userFairShares}
-            dateRange={dateRange}
-            fetchKey={deferredFetchKey}
-          />
-        </Suspense>
+        {/* A failed usage read stays in the modal and keeps the fair share steps. */}
+        <ErrorBoundary
+          resetKeys={[deferredFetchKey, dateRange]}
+          fallbackRender={() => (
+            <EmptyState
+              icon={<TriangleAlertIcon size={40} />}
+              title={t('fairShare.UnknownErrorOccurred')}
+              description={t('fairShare.UnknownErrorDescription')}
+            />
+          )}
+        >
+          <Suspense fallback={<BAISkeleton variant="paragraph" rows={8} />}>
+            <UsageBucketChartContent
+              domainFairShareFrgmt={domainFairShares}
+              projectFairShareFrgmt={projectFairShares}
+              userFairShareFrgmt={userFairShares}
+              dateRange={dateRange}
+              fetchKey={deferredFetchKey}
+            />
+          </Suspense>
+        </ErrorBoundary>
       </BAIFlex>
     </BAIModal>
   );

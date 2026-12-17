@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { ResourceGroupOrderField } from '../../../../__generated__/ResourceGroupFairShareStepQuery.graphql';
 import {
   ResourceGroupFairShareTableFragment$data,
   ResourceGroupFairShareTableFragment$key,
@@ -27,7 +26,6 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -36,35 +34,19 @@ type ResourceGroup = NonNullable<
   ResourceGroupFairShareTableFragment$data[number]
 >;
 
-const availableResourceGroupSorterKeys = [
-  'name',
-  'isActive',
-  'createdAt',
-] as const;
-export const resourceGroupOrderFieldMap: Record<
-  (typeof availableResourceGroupSorterKeys)[number],
-  ResourceGroupOrderField
-> = {
-  name: 'NAME',
-  isActive: 'IS_ACTIVE',
-  createdAt: 'CREATED_AT',
-};
-export const availableResourceGroupSorterValues = [
-  ...availableResourceGroupSorterKeys,
-  ...availableResourceGroupSorterKeys.map((key) => `-${key}` as const),
-] as const;
+export const resourceGroupOrderFields = ['name', 'createdAt'] as const;
 const isEnableSorter = (key: string) => {
-  return _.includes(availableResourceGroupSorterKeys, key);
+  return _.includes(resourceGroupOrderFields, key);
 };
 
 interface ResourceGroupFairShareTableProps extends BAITableProps<ResourceGroup> {
   resourceGroupNodeFragment: ResourceGroupFairShareTableFragment$key | null;
-  onClickGroupName?: (resourceGroupName: string) => void;
+  onClickGroup?: (resourceGroupId: string) => void;
 }
 
 const ResourceGroupFairShareTable: React.FC<
   ResourceGroupFairShareTableProps
-> = ({ resourceGroupNodeFragment, onClickGroupName, ...tableProps }) => {
+> = ({ resourceGroupNodeFragment, onClickGroup, ...tableProps }) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -75,54 +57,38 @@ const ResourceGroupFairShareTable: React.FC<
   const [selectedResourceGroup, setSelectedResourceGroup] =
     useState<ResourceGroup | null>(null);
 
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      order: parseAsStringLiteral(availableResourceGroupSorterValues),
-      filter: parseAsString,
-    },
-    {
-      history: 'replace',
-    },
-  );
-
   const resourceGroups = useFragment(
     graphql`
       fragment ResourceGroupFairShareTableFragment on ResourceGroup
       @relay(plural: true) {
         id
+        entityId
         name
-        status {
-          isActive
-        }
-        metadata {
-          createdAt
-        }
-        fairShareSpec {
-          halfLifeDays
-          lookbackDays
-          decayUnitDays
-          defaultWeight
-          resourceWeights {
-            resourceType
-            weight
-            usesDefault
+        isActive
+        createdAt
+        schedulingProfile {
+          id
+          name
+          fairShare {
+            halfLifeDays
+            lookbackDays
+            defaultWeight
+            resourceWeights {
+              slotName
+              weight
+            }
           }
         }
         resourceInfo {
           capacity {
-            entries {
-              resourceType
-              quantity
-            }
+            slotName
+            quantity
           }
           used {
-            entries {
-              resourceType
-              quantity
-            }
+            slotName
+            quantity
           }
         }
-
         ...ResourceGroupFairShareSettingModalFragment
       }
     `,
@@ -139,7 +105,7 @@ const ResourceGroupFairShareTable: React.FC<
       render: (name, record) => (
         <BAINameActionCell
           title={name}
-          onTitleClick={() => onClickGroupName?.(name)}
+          onTitleClick={() => onClickGroup?.(record.entityId)}
           showActions="always"
           actions={[
             {
@@ -153,37 +119,46 @@ const ResourceGroupFairShareTable: React.FC<
       ),
     },
     {
+      title: t('fairShare.SchedulingProfile'),
+      key: 'schedulingProfile',
+      dataIndex: ['schedulingProfile', 'name'],
+      render: (name) => name || '-',
+    },
+    {
       title: t('fairShare.Allocations'),
       key: 'allocations',
       render: (_value, record) => {
-        const capacityEntries = record?.resourceInfo?.capacity?.entries;
-        const usedEntries = record?.resourceInfo?.used?.entries;
+        const capacityEntries = record?.resourceInfo?.capacity;
+        const usedEntries = record?.resourceInfo?.used;
         return _.isEmpty(capacityEntries) ? (
           '-'
         ) : (
           <BAIFlex>
-            {_.map(capacityEntries, ({ resourceType, quantity }, index) => {
+            {_.map(capacityEntries, ({ slotName, quantity }, index) => {
+              const used =
+                usedEntries?.find((e) => e.slotName === slotName)?.quantity ??
+                '0';
               return (
-                <React.Fragment key={resourceType}>
+                <React.Fragment key={slotName}>
                   <BAIFlex justify="between">
                     <BAIFlex gap="xxs">
                       <ResourceTypeIcon
-                        key={resourceType}
-                        type={resourceType}
+                        key={slotName}
+                        type={slotName}
                         tooltipProps={{
                           placement: 'left',
                         }}
                       />
                       <Text>
-                        {resourceType === 'mem'
-                          ? `${convertToBinaryUnit(usedEntries?.find((e) => e.resourceType === resourceType)?.quantity ?? 0, 'g', 0)?.numberFixed ?? 0} / ${convertToBinaryUnit(quantity, 'g', 0)?.numberFixed ?? 0}`
-                          : `${usedEntries?.find((e) => e.resourceType === resourceType)?.quantity ?? 0} / ${quantity}`}
+                        {slotName === 'mem'
+                          ? `${convertToBinaryUnit(used, 'g', 0)?.numberFixed ?? 0} / ${convertToBinaryUnit(quantity, 'g', 0)?.numberFixed ?? 0}`
+                          : `${used} / ${quantity}`}
                       </Text>
                       <Text
                         color="secondary"
                         style={{ fontSize: token('--spacing-2') }}
                       >
-                        {mergedResourceSlots?.[resourceType]?.display_unit}
+                        {mergedResourceSlots?.[slotName]?.display_unit}
                       </Text>
                     </BAIFlex>
                   </BAIFlex>
@@ -207,44 +182,42 @@ const ResourceGroupFairShareTable: React.FC<
         </BAIFlex>
       ),
       key: 'resourceWeights',
-      dataIndex: ['fairShareSpec', 'resourceWeights'],
-      render: (entries) => {
-        return _.isEmpty(entries) ? (
+      render: (_value, record) => {
+        const fairShare = record.schedulingProfile?.fairShare;
+        const weights = _.keyBy(fairShare?.resourceWeights, 'slotName');
+        // A slot with no weight uses the default weight of the profile.
+        const slotNames = _.uniq([
+          ..._.map(record.resourceInfo?.capacity, 'slotName'),
+          ..._.keys(weights),
+        ]);
+        return _.isEmpty(slotNames) ? (
           '-'
         ) : (
           <BAIFlex>
-            {_.map(
-              entries,
-              (
-                rw: {
-                  resourceType: string;
-                  weight: string;
-                  usesDefault: boolean;
-                },
-                index,
-              ) => (
-                <React.Fragment key={rw.resourceType}>
-                  <BAIFlex gap="xxs">
-                    <ResourceTypeIcon
-                      type={rw.resourceType}
-                      tooltipProps={{
-                        placement: 'left',
-                      }}
-                    />
-                    {rw.weight}
-                    <Text
-                      color="secondary"
-                      style={{ fontSize: token('--font-size-sm') }}
-                    >
-                      {rw.usesDefault ? `(${t('fairShare.UsingDefault')})` : ''}
-                    </Text>
-                  </BAIFlex>
-                  {index !== entries.length - 1 && (
-                    <Divider orientation="vertical" />
-                  )}
-                </React.Fragment>
-              ),
-            )}
+            {_.map(slotNames, (slotName, index) => (
+              <React.Fragment key={slotName}>
+                <BAIFlex gap="xxs">
+                  <ResourceTypeIcon
+                    type={slotName}
+                    tooltipProps={{
+                      placement: 'left',
+                    }}
+                  />
+                  {weights[slotName]?.weight ?? fairShare?.defaultWeight}
+                  <Text
+                    color="secondary"
+                    style={{ fontSize: token('--font-size-sm') }}
+                  >
+                    {weights[slotName]
+                      ? ''
+                      : `(${t('fairShare.UsingDefault')})`}
+                  </Text>
+                </BAIFlex>
+                {index !== slotNames.length - 1 && (
+                  <Divider orientation="vertical" />
+                )}
+              </React.Fragment>
+            ))}
           </BAIFlex>
         );
       },
@@ -259,20 +232,7 @@ const ResourceGroupFairShareTable: React.FC<
         </BAIFlex>
       ),
       key: 'defaultWeight',
-      dataIndex: ['fairShareSpec', 'defaultWeight'],
-    },
-    {
-      title: (
-        <BAIFlex gap="xxs">
-          {t('fairShare.DecayUnitDays')}
-          <BAIQuestionIconWithTooltip
-            title={t('fairShare.DecayUnitDaysDescription')}
-          />
-        </BAIFlex>
-      ),
-      key: 'decayUnitDays',
-      dataIndex: ['fairShareSpec', 'decayUnitDays'],
-      render: (value) => <BAIFlex>{t('general.Days', { num: value })}</BAIFlex>,
+      dataIndex: ['schedulingProfile', 'fairShare', 'defaultWeight'],
     },
     {
       title: (
@@ -284,7 +244,7 @@ const ResourceGroupFairShareTable: React.FC<
         </BAIFlex>
       ),
       key: 'halfLifeDays',
-      dataIndex: ['fairShareSpec', 'halfLifeDays'],
+      dataIndex: ['schedulingProfile', 'fairShare', 'halfLifeDays'],
       render: (value) => <BAIFlex>{t('general.Days', { num: value })}</BAIFlex>,
     },
     {
@@ -297,15 +257,13 @@ const ResourceGroupFairShareTable: React.FC<
         </BAIFlex>
       ),
       key: 'lookbackDays',
-      dataIndex: ['fairShareSpec', 'lookbackDays'],
+      dataIndex: ['schedulingProfile', 'fairShare', 'lookbackDays'],
       render: (value) => <BAIFlex>{t('general.Days', { num: value })}</BAIFlex>,
     },
     {
       title: t('general.Status'),
       key: 'isActive',
-      dataIndex: ['status', 'isActive'],
-      sortKey: 'isActive',
-      sorter: isEnableSorter('isActive'),
+      dataIndex: 'isActive',
       render: (isActive: boolean) => (
         <BAIBadge
           color={isActive ? 'success' : 'default'}
@@ -316,7 +274,7 @@ const ResourceGroupFairShareTable: React.FC<
     {
       title: t('general.CreatedAt'),
       key: 'createdAt',
-      dataIndex: ['metadata', 'createdAt'],
+      dataIndex: 'createdAt',
       sortKey: 'createdAt',
       sorter: isEnableSorter('createdAt'),
       render: (date) => (date ? dayjs(date).format('lll') : '-'),
@@ -331,16 +289,7 @@ const ResourceGroupFairShareTable: React.FC<
         {...tableProps}
         dataSource={resourceGroups || []}
         columns={columns}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({
-            order:
-              (order as (typeof availableResourceGroupSorterValues)[number]) ||
-              null,
-          });
-        }}
       />
-
       <BAIUnmountAfterClose>
         <ResourceGroupFairShareSettingModal
           resourceGroupNodeFrgmt={selectedResourceGroup}

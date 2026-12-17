@@ -44,6 +44,18 @@ interface FairShareWeightSettingModalProps extends BAIModalProps {
   onRequestClose?: (success: boolean) => void;
 }
 
+interface WeightFormValues {
+  targetName: string;
+  weight?: number | null;
+}
+
+// A weight is more than 0, and the input minimum cannot leave 0 out.
+const MIN_WEIGHT = 0.0001;
+
+/** `null` leaves the weight to the default weight of the scheduling profile. */
+const toDecimal = (weight: number | null | undefined) =>
+  _.isNil(weight) ? null : String(weight);
+
 const FairShareWeightSettingModal: React.FC<
   FairShareWeightSettingModalProps
 > = ({
@@ -64,10 +76,11 @@ const FairShareWeightSettingModal: React.FC<
   const resourceGroup = useFragment(
     graphql`
       fragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {
-        scheduler {
-          type
-        }
+        entityId
         name
+        schedulingProfile {
+          scheduler
+        }
       }
     `,
     resourceGroupFrgmt,
@@ -77,16 +90,10 @@ const FairShareWeightSettingModal: React.FC<
     graphql`
       fragment FairShareWeightSettingModal_DomainFragment on DomainFairShare
       @relay(plural: true) {
-        resourceGroup {
-          name
-        }
+        domainId
+        weight
         domain {
-          basicInfo {
-            name
-          }
-        }
-        spec {
-          weight
+          name
         }
         ...DomainResourceGroupAlertFragment
       }
@@ -97,22 +104,10 @@ const FairShareWeightSettingModal: React.FC<
     graphql`
       fragment FairShareWeightSettingModal_ProjectFragment on ProjectFairShare
       @relay(plural: true) {
-        resourceGroup {
-          name
-        }
-        domain {
-          basicInfo {
-            name
-          }
-        }
-        project {
-          basicInfo {
-            name
-          }
-        }
         projectId
-        spec {
-          weight
+        weight
+        project {
+          name
         }
         ...ProjectResourceGroupAlertFragment
       }
@@ -123,29 +118,14 @@ const FairShareWeightSettingModal: React.FC<
     graphql`
       fragment FairShareWeightSettingModal_UserFragment on UserFairShare
       @relay(plural: true) {
-        resourceGroup {
-          name
-        }
-        domain {
-          basicInfo {
-            name
-          }
+        userId
+        projectId
+        weight
+        user {
+          email
         }
         project {
-          basicInfo {
-            name
-          }
-        }
-        user {
-          basicInfo {
-            email
-          }
-        }
-        id
-        projectId
-        userUuid
-        spec {
-          weight
+          domainId
         }
       }
     `,
@@ -158,14 +138,10 @@ const FairShareWeightSettingModal: React.FC<
         $input: UpsertDomainFairShareWeightInput!
       ) {
         upsertDomainFairShareWeight(input: $input) {
-          domainFairShare {
-            id
-            spec {
-              weight
-              usesDefault
-            }
-            updatedAt
-          }
+          id
+          weight
+          effectiveWeight
+          updatedAt
         }
       }
     `);
@@ -174,10 +150,13 @@ const FairShareWeightSettingModal: React.FC<
     useMutation<FairShareWeightSettingModal_BulkModifyDomainWeightMutation>(
       graphql`
         mutation FairShareWeightSettingModal_BulkModifyDomainWeightMutation(
-          $input: BulkUpsertDomainFairShareWeightInput!
+          $input: AtomicBulkUpsertDomainFairShareWeightsInput!
         ) {
           atomicBulkUpsertDomainFairShareWeights(input: $input) {
-            upsertedCount
+            id
+            weight
+            effectiveWeight
+            updatedAt
           }
         }
       `,
@@ -190,14 +169,10 @@ const FairShareWeightSettingModal: React.FC<
           $input: UpsertProjectFairShareWeightInput!
         ) {
           upsertProjectFairShareWeight(input: $input) {
-            projectFairShare {
-              id
-              spec {
-                weight
-                usesDefault
-              }
-              updatedAt
-            }
+            id
+            weight
+            effectiveWeight
+            updatedAt
           }
         }
       `,
@@ -207,10 +182,13 @@ const FairShareWeightSettingModal: React.FC<
     useMutation<FairShareWeightSettingModal_BulkModifyProjectWeightMutation>(
       graphql`
         mutation FairShareWeightSettingModal_BulkModifyProjectWeightMutation(
-          $input: BulkUpsertProjectFairShareWeightInput!
+          $input: AtomicBulkUpsertProjectFairShareWeightsInput!
         ) {
           atomicBulkUpsertProjectFairShareWeights(input: $input) {
-            upsertedCount
+            id
+            weight
+            effectiveWeight
+            updatedAt
           }
         }
       `,
@@ -222,14 +200,10 @@ const FairShareWeightSettingModal: React.FC<
         $input: UpsertUserFairShareWeightInput!
       ) {
         upsertUserFairShareWeight(input: $input) {
-          userFairShare {
-            id
-            spec {
-              weight
-              usesDefault
-            }
-            updatedAt
-          }
+          id
+          weight
+          effectiveWeight
+          updatedAt
         }
       }
     `);
@@ -238,10 +212,13 @@ const FairShareWeightSettingModal: React.FC<
     useMutation<FairShareWeightSettingModal_BulkModifyUserWeightMutation>(
       graphql`
         mutation FairShareWeightSettingModal_BulkModifyUserWeightMutation(
-          $input: BulkUpsertUserFairShareWeightInput!
+          $input: AtomicBulkUpsertUserFairShareWeightsInput!
         ) {
           atomicBulkUpsertUserFairShareWeights(input: $input) {
-            upsertedCount
+            id
+            weight
+            effectiveWeight
+            updatedAt
           }
         }
       `,
@@ -260,248 +237,151 @@ const FairShareWeightSettingModal: React.FC<
         ? 'project'
         : 'user';
 
-  const INITIAL_FORM_VALUES = {
-    resourceGroupName:
-      domainsFairShares?.[0]?.resourceGroup?.name ||
-      projectFairShares?.[0]?.resourceGroup?.name ||
-      userFairShares?.[0]?.resourceGroup?.name ||
-      '',
-    domainName:
-      domainsFairShares?.[0]?.domain?.basicInfo?.name ||
-      projectFairShares?.[0]?.domain?.basicInfo?.name ||
-      userFairShares?.[0]?.domain?.basicInfo?.name ||
-      '',
-    projectId:
-      projectFairShares?.[0]?.projectId || userFairShares?.[0]?.projectId || '',
-    projectName: projectFairShares?.[0]?.project?.basicInfo?.name || '',
-    userId: userFairShares?.[0]?.userUuid || '',
-    userEmail: userFairShares?.[0]?.user?.basicInfo?.email || '',
-    weight: isBulkEdit
-      ? undefined
-      : (domainsFairShares?.[0]?.spec?.weight ??
-        projectFairShares?.[0]?.spec?.weight ??
-        userFairShares?.[0]?.spec?.weight ??
-        1),
+  const targetNames: Array<string> =
+    editTarget === 'domain'
+      ? _.map(domainsFairShares, (row) => row.domain?.name || '')
+      : editTarget === 'project'
+        ? _.map(projectFairShares, (row) => row.project?.name || '')
+        : _.map(userFairShares, (row) => row.user?.email || '');
+
+  const initialWeight =
+    domainsFairShares?.[0]?.weight ??
+    projectFairShares?.[0]?.weight ??
+    userFairShares?.[0]?.weight;
+
+  const INITIAL_FORM_VALUES: WeightFormValues = {
+    targetName: targetNames[0] ?? '',
+    // An empty weight uses the default weight.
+    weight:
+      isBulkEdit || _.isNil(initialWeight) ? undefined : Number(initialWeight),
   };
 
-  const formRef = useRef<FormInstance<typeof INITIAL_FORM_VALUES>>(null);
+  const resourceGroupId = resourceGroup?.entityId ?? '';
+
+  const positiveWeightRule = {
+    validator: (_rule: unknown, value: number | null | undefined) =>
+      _.isNil(value) || value > 0
+        ? Promise.resolve()
+        : Promise.reject(new Error(t('fairShare.WeightMustBePositive'))),
+  };
+
+  const formRef = useRef<FormInstance<WeightFormValues>>(null);
+
+  const handleCompleted =
+    (isSuccess: (res: unknown) => boolean) =>
+    (res: unknown, errors: ReadonlyArray<{ message: string }> | null) => {
+      if (errors && errors.length > 0) {
+        for (const error of errors) {
+          message.error(error.message);
+          logger.error(error.message);
+        }
+        return;
+      }
+      if (!isSuccess(res)) {
+        message.error(t('dialog.ErrorOccurred'));
+        return;
+      }
+      message.success(t('fairShare.FairShareSettingsSuccessfullyUpdated'));
+      onRequestClose?.(true);
+    };
+  const handleError = (error: Error) => {
+    message.error(error.message);
+    logger.error(error);
+  };
 
   const handleOk = () => {
     formRef.current
       ?.validateFields()
-      .then((response) => {
+      .then((values) => {
+        // In a bulk edit an untouched weight keeps the weight of each row.
+        const weightOf = (current: string | null | undefined) =>
+          _.isUndefined(values.weight)
+            ? (current ?? null)
+            : toDecimal(values.weight);
+        const common = {
+          onCompleted: handleCompleted((res) =>
+            _.some(_.values(res as object), (value) => !_.isNil(value)),
+          ),
+          onError: handleError,
+        };
         if (isBulkEdit) {
           editTarget === 'domain' &&
             commitBulkModifyDomainWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  inputs: _.map(domainsFairShares, (domain) => ({
-                    domainName: domain.domain?.basicInfo?.name || '',
-                    weight: _.isUndefined(response?.weight)
-                      ? domain?.spec?.weight
-                      : response?.weight,
+                  resourceGroupId,
+                  items: _.map(domainsFairShares, (row) => ({
+                    domainId: row.domainId,
+                    weight: weightOf(row.weight),
                   })),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                    logger.error(error);
-                  }
-                  return;
-                }
-                if (!res?.atomicBulkUpsertDomainFairShareWeights) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
           editTarget === 'project' &&
             commitBulkModifyProjectWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  inputs: _.map(projectFairShares, (project) => ({
-                    domainName: project.domain?.basicInfo?.name || '',
-                    projectId: project.projectId,
-                    weight: _.isUndefined(response?.weight)
-                      ? project?.spec?.weight
-                      : response?.weight,
+                  resourceGroupId,
+                  items: _.map(projectFairShares, (row) => ({
+                    projectId: row.projectId,
+                    weight: weightOf(row.weight),
                   })),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                    logger.error(error);
-                  }
-                  return;
-                }
-                if (!res?.atomicBulkUpsertProjectFairShareWeights) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
           editTarget === 'user' &&
             commitBulkModifyUserWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  inputs: _.map(userFairShares, (user) => {
-                    return {
-                      domainName: user.domain?.basicInfo?.name || '',
-                      projectId: user.projectId,
-                      userUuid: user.userUuid,
-                      weight: _.isUndefined(response?.weight)
-                        ? user?.spec?.weight
-                        : response?.weight,
-                    };
-                  }),
+                  resourceGroupId,
+                  items: _.map(userFairShares, (row) => ({
+                    userId: row.userId,
+                    projectId: row.projectId,
+                    weight: weightOf(row.weight),
+                  })),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                    logger.error(error);
-                  }
-                  return;
-                }
-                if (!res?.atomicBulkUpsertUserFairShareWeights) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
         } else {
           editTarget === 'domain' &&
+            domainsFairShares?.[0] &&
             commitModifyDomainWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  domainName: response?.domainName,
-                  weight: response?.weight,
+                  resourceGroupId,
+                  domainId: domainsFairShares[0].domainId,
+                  weight: toDecimal(values.weight),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                    logger.error(error);
-                  }
-                  return;
-                }
-                if (!res?.upsertDomainFairShareWeight) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
           editTarget === 'project' &&
+            projectFairShares?.[0] &&
             commitModifyProjectWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  domainName: response?.domainName,
-                  projectId: response?.projectId,
-                  weight: response?.weight,
+                  resourceGroupId,
+                  projectId: projectFairShares[0].projectId,
+                  weight: toDecimal(values.weight),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                    logger.error(error);
-                  }
-                  return;
-                }
-                if (!res?.upsertProjectFairShareWeight) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
           editTarget === 'user' &&
+            userFairShares?.[0] &&
             commitModifyUserWeight({
               variables: {
                 input: {
-                  resourceGroupName: response.resourceGroupName,
-                  domainName: response?.domainName,
-                  projectId: response?.projectId,
-                  userUuid: response?.userId,
-                  weight: response?.weight,
+                  resourceGroupId,
+                  userId: userFairShares[0].userId,
+                  projectId: userFairShares[0].projectId,
+                  weight: toDecimal(values.weight),
                 },
               },
-              onCompleted: (res, errors) => {
-                if (errors && errors?.length > 0) {
-                  const errorMsgList = _.map(errors, (error) => error.message);
-                  for (const error of errorMsgList) {
-                    message.error(error);
-                  }
-                  return;
-                }
-                if (!res?.upsertUserFairShareWeight) {
-                  message.error(t('dialog.ErrorOccurred'));
-                  return;
-                }
-                message.success(
-                  t('fairShare.FairShareSettingsSuccessfullyUpdated'),
-                );
-                onRequestClose?.(true);
-              },
-              onError: (error) => {
-                message.error(error.message);
-                logger.error(error);
-              },
+              ...common,
             });
         }
       })
@@ -509,6 +389,13 @@ const FairShareWeightSettingModal: React.FC<
         logger.error(error);
       });
   };
+
+  const targetLabel =
+    editTarget === 'domain'
+      ? t('fairShare.Domain')
+      : editTarget === 'project'
+        ? t('fairShare.Name')
+        : t('fairShare.Email');
 
   return (
     <BAIModal
@@ -534,16 +421,17 @@ const FairShareWeightSettingModal: React.FC<
       onOk={handleOk}
     >
       <Suspense fallback={<BAISkeleton />}>
-        {resourceGroup && resourceGroup?.scheduler?.type !== 'FAIR_SHARE' && (
-          <Banner
-            role="alert"
-            status="warning"
-            title={t('fairShare.SchedulerDoesNotAppliedToResourceGroup', {
-              resourceGroup: resourceGroup?.name || '',
-            })}
-            style={{ marginBottom: token('--spacing-5') }}
-          />
-        )}
+        {resourceGroup &&
+          resourceGroup.schedulingProfile?.scheduler !== 'fair-share' && (
+            <Banner
+              role="alert"
+              status="warning"
+              title={t('fairShare.SchedulerDoesNotAppliedToResourceGroup', {
+                resourceGroup: resourceGroup.name,
+              })}
+              style={{ marginBottom: token('--spacing-5') }}
+            />
+          )}
         {!isBulkEdit && domainsFairShares?.[0] && (
           <DomainResourceGroupAlert
             domainFairShareFrgmt={domainsFairShares[0]}
@@ -561,9 +449,9 @@ const FairShareWeightSettingModal: React.FC<
         {!isBulkEdit && userFairShares?.[0] && (
           <UserResourceGroupAlert
             isModalOpen={modalProps?.open ?? false}
-            resourceGroupName={INITIAL_FORM_VALUES.resourceGroupName}
-            domainName={INITIAL_FORM_VALUES.domainName}
-            projectId={INITIAL_FORM_VALUES.projectId}
+            resourceGroupId={resourceGroupId}
+            domainId={userFairShares[0].project?.domainId ?? ''}
+            projectId={userFairShares[0].projectId}
             style={{ marginBottom: token('--spacing-5') }}
           />
         )}
@@ -578,73 +466,11 @@ const FairShareWeightSettingModal: React.FC<
           layout="vertical"
           initialValues={INITIAL_FORM_VALUES}
         >
-          <Form.Item
-            label={t('fairShare.ResourceGroup')}
-            name="resourceGroupName"
-            required
-            hidden
-          >
-            <BAITextInput aria-label={t('fairShare.ResourceGroup')} disabled />
-          </Form.Item>
-          <Form.Item
-            label={t('fairShare.Domain')}
-            name="domainName"
-            required
-            hidden={editTarget !== 'domain'}
-          >
+          <Form.Item label={targetLabel} name="targetName">
             {isBulkEdit ? (
-              <BAITokenList
-                items={_.map(
-                  domainsFairShares,
-                  (domain) => domain.domain?.basicInfo?.name || '',
-                )}
-              />
+              <BAITokenList items={targetNames} />
             ) : (
-              <BAITextInput aria-label={t('fairShare.Domain')} disabled />
-            )}
-          </Form.Item>
-          <Form.Item label={t('fairShare.Project')} name="projectId" hidden>
-            <BAITextInput aria-label={t('fairShare.Project')} />
-          </Form.Item>
-          <Form.Item
-            label={t('fairShare.Name')}
-            name="projectName"
-            required
-            hidden={editTarget !== 'project'}
-          >
-            {isBulkEdit ? (
-              <BAITokenList
-                items={_.map(
-                  projectFairShares,
-                  (project) => project.project?.basicInfo?.name || '',
-                )}
-              />
-            ) : (
-              <BAITextInput aria-label={t('fairShare.Name')} disabled />
-            )}
-          </Form.Item>
-          <Form.Item
-            label={t('fairShare.User')}
-            name="userId"
-            required={editTarget === 'user'}
-            hidden
-          >
-            <BAITextInput aria-label={t('fairShare.User')} disabled />
-          </Form.Item>
-          <Form.Item
-            label={t('fairShare.Email')}
-            name="userEmail"
-            hidden={editTarget !== 'user'}
-          >
-            {isBulkEdit ? (
-              <BAITokenList
-                items={_.map(
-                  userFairShares,
-                  (user) => user.user?.basicInfo?.email || '',
-                )}
-              />
-            ) : (
-              <BAITextInput aria-label={t('fairShare.Email')} disabled />
+              <BAITextInput aria-label={targetLabel} disabled />
             )}
           </Form.Item>
           {isBulkEdit ? (
@@ -659,11 +485,12 @@ const FairShareWeightSettingModal: React.FC<
                 </BAIFlex>
               }
               name="weight"
+              rules={[positiveWeightRule]}
             >
               <BAINumberInput
                 width="100%"
                 aria-label={t('fairShare.Weight')}
-                min={0}
+                min={MIN_WEIGHT}
                 step={0.1}
               />
             </BAIBulkEditFormItem>
@@ -678,11 +505,12 @@ const FairShareWeightSettingModal: React.FC<
                 </BAIFlex>
               }
               name="weight"
+              rules={[positiveWeightRule]}
             >
               <BAINumberInput
                 width="100%"
                 aria-label={t('fairShare.Weight')}
-                min={0}
+                min={MIN_WEIGHT}
                 step={0.1}
               />
             </Form.Item>

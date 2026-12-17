@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b9d8b5576277f139343f0c32396c4d48>>
+ * @generated SignedSource<<73d096df082fe7f1323b47732e8b1aea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,24 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type BulkUpsertDomainFairShareWeightInput = {
-  inputs: ReadonlyArray<DomainWeightInputItem>;
-  resourceGroupName: string;
+export type AtomicBulkUpsertDomainFairShareWeightsInput = {
+  items: ReadonlyArray<DomainFairShareWeightItemInput>;
+  resourceGroupId: string;
 };
-export type DomainWeightInputItem = {
-  domainName: string;
-  weight?: any | null | undefined;
+export type DomainFairShareWeightItemInput = {
+  domainId: string;
+  weight?: string | null | undefined;
 };
 export type FairShareWeightSettingModal_BulkModifyDomainWeightMutation$variables = {
-  input: BulkUpsertDomainFairShareWeightInput;
+  input: AtomicBulkUpsertDomainFairShareWeightsInput;
 };
 export type FairShareWeightSettingModal_BulkModifyDomainWeightMutation$data = {
-  readonly atomicBulkUpsertDomainFairShareWeights: {
-    readonly upsertedCount: number;
-  } | null | undefined;
+  readonly atomicBulkUpsertDomainFairShareWeights: ReadonlyArray<{
+    readonly effectiveWeight: string;
+    readonly id: string;
+    readonly updatedAt: string | null | undefined;
+    readonly weight: string | null | undefined;
+  }>;
 };
 export type FairShareWeightSettingModal_BulkModifyDomainWeightMutation = {
   response: FairShareWeightSettingModal_BulkModifyDomainWeightMutation$data;
@@ -48,16 +51,37 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "BulkUpsertDomainFairShareWeightPayload",
+    "concreteType": "DomainFairShare",
     "kind": "LinkedField",
     "name": "atomicBulkUpsertDomainFairShareWeights",
-    "plural": false,
+    "plural": true,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "upsertedCount",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "weight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "effectiveWeight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -82,16 +106,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "6aefd1e61bc4d95bda984db87263d704",
+    "cacheID": "46c023d978e2acdc49aa2e86eae701e1",
     "id": null,
     "metadata": {},
     "name": "FairShareWeightSettingModal_BulkModifyDomainWeightMutation",
     "operationKind": "mutation",
-    "text": "mutation FairShareWeightSettingModal_BulkModifyDomainWeightMutation(\n  $input: BulkUpsertDomainFairShareWeightInput!\n) {\n  atomicBulkUpsertDomainFairShareWeights(input: $input) {\n    upsertedCount\n  }\n}\n"
+    "text": "mutation FairShareWeightSettingModal_BulkModifyDomainWeightMutation(\n  $input: AtomicBulkUpsertDomainFairShareWeightsInput!\n) {\n  atomicBulkUpsertDomainFairShareWeights(input: $input) {\n    id\n    weight\n    effectiveWeight\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "85c8486b8f14bdd876774c0f1b5ab476";
+(node as any).hash = "9d7dced80474210578814c86315742f6";
 
 export default node;

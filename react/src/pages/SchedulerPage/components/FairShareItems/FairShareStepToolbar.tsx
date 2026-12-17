@@ -18,9 +18,11 @@ import { ChartNoAxesCombined, SquarePenIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface FairShareStepToolbarProps {
-  filterProperties: BAIGraphQLPropertyFilterProps['filterProperties'];
-  filterValue: BAIGraphQLPropertyFilterProps['value'];
-  onChangeFilter: NonNullable<BAIGraphQLPropertyFilterProps['onChange']>;
+  // The v2 fair share searches have no condition on a name or a status, so
+  // only the resource group step passes a filter.
+  filterProperties?: BAIGraphQLPropertyFilterProps['filterProperties'];
+  filterValue?: BAIGraphQLPropertyFilterProps['value'];
+  onChangeFilter?: BAIGraphQLPropertyFilterProps['onChange'];
   fetchKeyLoading: boolean;
   onRefresh: () => void;
   // Selection actions are only rendered when `selection` is provided; the
@@ -48,11 +50,15 @@ const FairShareStepToolbar: React.FC<FairShareStepToolbarProps> = ({
 
   return (
     <BAIFlex justify="between" align="center" wrap="wrap" gap="sm">
-      <BAIGraphQLPropertyFilter
-        filterProperties={filterProperties}
-        value={filterValue}
-        onChange={onChangeFilter}
-      />
+      {filterProperties ? (
+        <BAIGraphQLPropertyFilter
+          filterProperties={filterProperties}
+          value={filterValue}
+          onChange={onChangeFilter}
+        />
+      ) : (
+        <span />
+      )}
       <BAIFlex gap="xs">
         {selection && selection.selectedCount > 0 && (
           <>

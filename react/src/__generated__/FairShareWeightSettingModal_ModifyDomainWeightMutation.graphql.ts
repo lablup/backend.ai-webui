@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<760b150e8226ab43e751e20e5c41e1bd>>
+ * @generated SignedSource<<bca6d2b059a115a87b153ebb8a3b1bf5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,24 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type UpsertDomainFairShareWeightInput = {
-  domainName: string;
-  resourceGroupName: string;
-  weight?: any | null | undefined;
+  domainId: string;
+  resourceGroupId: string;
+  weight?: string | null | undefined;
 };
 export type FairShareWeightSettingModal_ModifyDomainWeightMutation$variables = {
   input: UpsertDomainFairShareWeightInput;
 };
 export type FairShareWeightSettingModal_ModifyDomainWeightMutation$data = {
   readonly upsertDomainFairShareWeight: {
-    readonly domainFairShare: {
-      readonly id: string;
-      readonly spec: {
-        readonly usesDefault: boolean;
-        readonly weight: any;
-      };
-      readonly updatedAt: string;
-    };
-  } | null | undefined;
+    readonly effectiveWeight: string;
+    readonly id: string;
+    readonly updatedAt: string | null | undefined;
+    readonly weight: string | null | undefined;
+  };
 };
 export type FairShareWeightSettingModal_ModifyDomainWeightMutation = {
   response: FairShareWeightSettingModal_ModifyDomainWeightMutation$data;
@@ -52,7 +48,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "UpsertDomainFairShareWeightPayload",
+    "concreteType": "DomainFairShare",
     "kind": "LinkedField",
     "name": "upsertDomainFairShareWeight",
     "plural": false,
@@ -60,51 +56,29 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "DomainFairShare",
-        "kind": "LinkedField",
-        "name": "domainFairShare",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "FairShareSpec",
-            "kind": "LinkedField",
-            "name": "spec",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "weight",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "usesDefault",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "updatedAt",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "weight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "effectiveWeight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -129,16 +103,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c9cec21098f0941b326074737cbc7bb5",
+    "cacheID": "708296de01be0b75b2374aec35f1195e",
     "id": null,
     "metadata": {},
     "name": "FairShareWeightSettingModal_ModifyDomainWeightMutation",
     "operationKind": "mutation",
-    "text": "mutation FairShareWeightSettingModal_ModifyDomainWeightMutation(\n  $input: UpsertDomainFairShareWeightInput!\n) {\n  upsertDomainFairShareWeight(input: $input) {\n    domainFairShare {\n      id\n      spec {\n        weight\n        usesDefault\n      }\n      updatedAt\n    }\n  }\n}\n"
+    "text": "mutation FairShareWeightSettingModal_ModifyDomainWeightMutation(\n  $input: UpsertDomainFairShareWeightInput!\n) {\n  upsertDomainFairShareWeight(input: $input) {\n    id\n    weight\n    effectiveWeight\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "75a97c5a068cde1222f2ae782446243d";
+(node as any).hash = "c45ea19f6ec8e0a0b1424232ba657929";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5027e2e9a4ce66ef08fc2971058cabd3>>
+ * @generated SignedSource<<10f5abfcdda3b9d74d2132b73c1ffcfb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,35 +9,26 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type DomainState = "DELETED" | "PURGING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DomainFairShareTableFragment$data = ReadonlyArray<{
   readonly calculationSnapshot: {
-    readonly averageDailyDecayedUsage: {
-      readonly entries: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
-      }>;
-    } | null | undefined;
-    readonly fairShareFactor: any;
-    readonly normalizedUsage: any;
+    readonly averageDailyDecayedUsage: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly fairShareFactor: string;
   };
-  readonly createdAt: string;
+  readonly createdAt: string | null | undefined;
   readonly domain: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
-    readonly lifecycle: {
-      readonly isActive: boolean;
-    };
+    readonly name: string;
+    readonly state: DomainState;
   } | null | undefined;
-  readonly domainName: string;
+  readonly domainId: string;
+  readonly effectiveWeight: string;
   readonly id: string;
-  readonly resourceGroupName: string;
-  readonly spec: {
-    readonly usesDefault: boolean;
-    readonly weight: any;
-  };
-  readonly updatedAt: string;
+  readonly updatedAt: string | null | undefined;
+  readonly weight: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"DomainResourceGroupWarningIconFragment" | "FairShareWeightSettingModal_DomainFragment" | "UsageBucketModal_DomainFragment">;
   readonly " $fragmentType": "DomainFairShareTableFragment";
 }>;
@@ -57,53 +48,6 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainV2",
-      "kind": "LinkedField",
-      "name": "domain",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "DomainBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "name",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "DomainLifecycleInfo",
-          "kind": "LinkedField",
-          "name": "lifecycle",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "isActive",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "kind": "ScalarField",
       "name": "id",
       "storageKey": null
@@ -112,39 +56,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "resourceGroupName",
+      "name": "domainId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "domainName",
+      "name": "weight",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "FairShareSpec",
-      "kind": "LinkedField",
-      "name": "spec",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "weight",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "usesDefault",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "effectiveWeight",
       "storageKey": null
     },
     {
@@ -165,41 +91,23 @@ const node: ReaderFragment = {
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "normalizedUsage",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceSlot",
+          "concreteType": "ResourceSlotQuantity",
           "kind": "LinkedField",
           "name": "averageDailyDecayedUsage",
-          "plural": false,
+          "plural": true,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "ResourceSlotEntry",
-              "kind": "LinkedField",
-              "name": "entries",
-              "plural": true,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "resourceType",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "quantity",
-                  "storageKey": null
-                }
-              ],
+              "kind": "ScalarField",
+              "name": "slotName",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "quantity",
               "storageKey": null
             }
           ],
@@ -223,6 +131,31 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
+      "alias": null,
+      "args": null,
+      "concreteType": "Domain",
+      "kind": "LinkedField",
+      "name": "domain",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "state",
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    },
+    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "DomainResourceGroupWarningIconFragment"
@@ -242,6 +175,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "e758a295951cb73f5c10b1e045291ae1";
+(node as any).hash = "6a98109a71f05835cb682ec2d89fb5a6";
 
 export default node;

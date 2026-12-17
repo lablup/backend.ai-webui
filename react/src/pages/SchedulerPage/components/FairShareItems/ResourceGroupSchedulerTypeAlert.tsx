@@ -27,15 +27,18 @@ const ResourceGroupSchedulerTypeAlert: React.FC<
     graphql`
       fragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {
         name
-        scheduler {
-          type
+        schedulingProfile {
+          scheduler
         }
       }
     `,
     resourceGroupFrgmt,
   );
 
-  if (!resourceGroup || resourceGroup.scheduler?.type === 'FAIR_SHARE') {
+  if (
+    !resourceGroup ||
+    resourceGroup.schedulingProfile?.scheduler === 'fair-share'
+  ) {
     return null;
   }
 

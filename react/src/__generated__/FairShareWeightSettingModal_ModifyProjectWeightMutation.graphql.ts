@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a239d586e6d8029407da42809cf9dceb>>
+ * @generated SignedSource<<2fb13f9c2af1476f95e84e4bd0b8f39f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,25 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type UpsertProjectFairShareWeightInput = {
-  domainName: string;
   projectId: string;
-  resourceGroupName: string;
-  weight?: any | null | undefined;
+  resourceGroupId: string;
+  weight?: string | null | undefined;
 };
 export type FairShareWeightSettingModal_ModifyProjectWeightMutation$variables = {
   input: UpsertProjectFairShareWeightInput;
 };
 export type FairShareWeightSettingModal_ModifyProjectWeightMutation$data = {
   readonly upsertProjectFairShareWeight: {
-    readonly projectFairShare: {
-      readonly id: string;
-      readonly spec: {
-        readonly usesDefault: boolean;
-        readonly weight: any;
-      };
-      readonly updatedAt: string;
-    };
-  } | null | undefined;
+    readonly effectiveWeight: string;
+    readonly id: string;
+    readonly updatedAt: string | null | undefined;
+    readonly weight: string | null | undefined;
+  };
 };
 export type FairShareWeightSettingModal_ModifyProjectWeightMutation = {
   response: FairShareWeightSettingModal_ModifyProjectWeightMutation$data;
@@ -53,7 +48,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "UpsertProjectFairShareWeightPayload",
+    "concreteType": "ProjectFairShare",
     "kind": "LinkedField",
     "name": "upsertProjectFairShareWeight",
     "plural": false,
@@ -61,51 +56,29 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ProjectFairShare",
-        "kind": "LinkedField",
-        "name": "projectFairShare",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "FairShareSpec",
-            "kind": "LinkedField",
-            "name": "spec",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "weight",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "usesDefault",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "updatedAt",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "weight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "effectiveWeight",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -130,16 +103,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "1debe9512e9a04426cc4139439950e63",
+    "cacheID": "449f4fdb4bd97162bd4bb4fdbdf89cb0",
     "id": null,
     "metadata": {},
     "name": "FairShareWeightSettingModal_ModifyProjectWeightMutation",
     "operationKind": "mutation",
-    "text": "mutation FairShareWeightSettingModal_ModifyProjectWeightMutation(\n  $input: UpsertProjectFairShareWeightInput!\n) {\n  upsertProjectFairShareWeight(input: $input) {\n    projectFairShare {\n      id\n      spec {\n        weight\n        usesDefault\n      }\n      updatedAt\n    }\n  }\n}\n"
+    "text": "mutation FairShareWeightSettingModal_ModifyProjectWeightMutation(\n  $input: UpsertProjectFairShareWeightInput!\n) {\n  upsertProjectFairShareWeight(input: $input) {\n    id\n    weight\n    effectiveWeight\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5b455b539d1a816666762cc15b792879";
+(node as any).hash = "07944a5885359078560ebf1df9271679";
 
 export default node;

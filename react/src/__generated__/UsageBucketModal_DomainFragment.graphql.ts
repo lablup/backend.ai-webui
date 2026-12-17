@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<40461de443312edfdb3e82becad2148c>>
+ * @generated SignedSource<<7027b3e1de0aadd1fab606f468975847>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,9 +12,7 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type UsageBucketModal_DomainFragment$data = ReadonlyArray<{
   readonly domain: {
-    readonly basicInfo: {
-      readonly name: string;
-    };
+    readonly name: string;
   } | null | undefined;
   readonly id: string;
   readonly resourceGroup: {
@@ -56,22 +54,11 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "DomainV2",
+      "concreteType": "Domain",
       "kind": "LinkedField",
       "name": "domain",
       "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "DomainBasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": (v0/*: any*/),
-          "storageKey": null
-        }
-      ],
+      "selections": (v0/*: any*/),
       "storageKey": null
     },
     {
@@ -95,6 +82,6 @@ return {
 };
 })();
 
-(node as any).hash = "d6e2ac14e5ba7f72d73fac4ecbb44f2c";
+(node as any).hash = "f53691b8def9ecf643a9a3105feada79";
 
 export default node;

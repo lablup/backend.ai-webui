@@ -2,12 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { type ErrorWithGraphQL } from '../../components/BAIErrorBoundary';
 import FairShareList from './components/FairShareItems/FairShareList';
+import { isInvalidFairShareUrlError } from './components/FairShareItems/invalidUrl';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { TriangleAlertIcon } from 'lucide-react';
 import {
   parseAsString,
@@ -44,13 +43,7 @@ const SchedulerPage: React.FC<SchedulerPageProps> = () => {
         {currentTab === 'fair-share' && (
           <ErrorBoundary
             fallbackRender={({ error, resetErrorBoundary }) => {
-              const gqlError = error as ErrorWithGraphQL;
-              // FIXME: @required(action: THROW) can detect invalid URL params, but cannot distinguish other errors that cause null. Needs a better approach later.
-              // Check for invalid query parameters causing GraphQL errors
-              const isWrongParameterError =
-                _.includes(gqlError?.message, 'domainFairShares') ||
-                _.includes(gqlError?.message, 'projectFairShares') ||
-                _.includes(gqlError?.message, 'userFairShares');
+              const isWrongParameterError = isInvalidFairShareUrlError(error);
 
               return (
                 <FairShareErrorFallback
