@@ -17,8 +17,8 @@
 ```mermaid
 flowchart LR
     callSites["react/의 editor call site"] -->|"value, onChange, language"| wrapper["BAICodeEditor"]
-    wrapper -->|"value, tokenizer, isReadOnly"| editor["@lablup/ui-common/lab의 CodeEditor"]
-    wrapper -->|"language 이름"| languages["helper/codeLanguage.ts"]
+    wrapper -->|"value, language, isReadOnly, isWrapped"| editor["@lablup/ui-common/lab의 ui-common CodeEditor"]
+    callSites -->|"file 이름"| languages["backend.ai-ui helper/codeLanguage.ts의 detectCodeLanguage"]
     panel["devtools Panel.tsx"] -->|"value, tokenizer"| editor
     callSites -->|"입력이 멈췄을 때와 제출 시점의 text"| validator["helper/schemaValidator.ts"]
     validator -->|"SchemaIssue 목록"| callSites
@@ -28,19 +28,20 @@ flowchart LR
 
 ### 1. `BAICodeEditor`는 `react/`의 유일한 editor component다
 
-- **Wrapped component**: `react/src/components/BAICodeEditor.tsx`는 `CodeEditor`를 렌더링하고 `CodeEditorProps`를 확장한다. `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `tokenizer`, `maxHeight`, `ref`를 빼고, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`)로 바꿔 받는다. `lineWrapping`은 line number를 숨긴다.
+- **Where the editing lives**: `@lablup/ui-common/lab`은 Astryx lab의 것 대신 ui-common의 `CodeEditor`를 제공한다. props는 lab의 것에 `isWrapped`를 더한 것이다(lablup/ui-common#208). 아래의 undo history, final newline, key handling, language tokenizer는 이 component의 동작이다. `BAICodeEditor`는 BUI가 그 위에 두는 adapter다(`bui-component-home.md` 3번 rule).
+- **Adapter**: `packages/backend.ai-ui/src/components/BAICodeEditor.tsx`는 `CodeEditorProps`에서 `value`, `onChange`, `isReadOnly`, `hasLineNumbers`, `isWrapped`, `maxHeight`를 빼고 확장하며, call site가 이미 쓰던 prop 이름인 `editable`(기본값 `false`), `showLineNumbers`, `lineWrapping`, `height`(기본값 `200`, `style.height`로 넘긴다)로 바꿔 받는다. `value`는 uncontrolled로 둘 수 있다. `lineWrapping`은 line number를 숨긴다. `isLocked`(3절)를 더한다. 편집할 수 있는 editor를 잠시 읽기 전용으로 두고, `aria-busy`로 표시하고, 반투명 film으로 덮는다.
 - **Required label**: `CodeEditor`가 `label`을 text box의 accessible name으로 쓰기 때문에 `label`은 필수다.
-- **Undo history**: `BAICodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. `CodeEditor`는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. history의 한 단계는 문서 사본이 아니라 지워진 text와 들어간 text를 보관한다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
-- **Final newline**: browser는 text를 끝내는 newline에 별도의 line을 주지 않는다. 그래서 편집 가능한 `BAICodeEditor`는 `value`보다 newline 하나를 더 보여 준다. 이 newline은 표시용이다. `onChange`와 undo history에는 들어가지 않는다.
-- **Key handling**: `BAICodeEditor`는 key 네 가지를 `CodeEditor`보다 먼저 처리한다. Enter는 line을 나누고 그 line의 들여쓰기를 이어 가며, 닫는 bracket이나 quote를 입력하면 이미 있는 문자 위로 caret을 옮기며, IME 조합 중에 누른 key는 browser에 맡기고, 첫 Escape는 editor 안에 머물러서 Escape 다음 Tab으로 둘러싼 modal을 닫지 않고 editor를 벗어날 수 있다.
-- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다.
-- **Style overrides**: `BAICodeEditor.css`는 prop으로 표현할 수 없는 override 세 가지를 담는다. text box가 고정 높이를 채우는 것, `lineWrapping`이 긴 줄을 줄바꿈하는 것, `CodeEditor`가 표시용 newline에 붙이는 line number를 숨기는 것이다. compile된 StyleX가 layer 밖에 있으므로 이 rule들도 layer 밖에 둔다.
+- **Undo history**: `CodeEditor`는 undo와 redo history를 직접 보관하고 Cmd/Ctrl+Z를 직접 처리한다. lab의 editor는 Tab, Enter, bracket auto-close를 DOM에 직접 쓰는데, browser의 undo stack은 그 쓰기를 기록하지 않는다. history의 한 단계는 문서 사본이 아니라 지워진 text와 들어간 text를 보관한다. component가 만들지 않은 `value`가 들어오면 history를 새로 시작한다.
+- **Final newline**: browser는 text를 끝내는 newline에 별도의 line을 주지 않는다. 그래서 편집 가능한 `CodeEditor`는 `value`보다 newline 하나를 더 보여 준다. 이 newline은 표시용이다. `onChange`와 undo history에는 들어가지 않는다.
+- **Key handling**: `CodeEditor`는 key 네 가지를 lab의 editor보다 먼저 처리한다. Enter는 line을 나누고 그 line의 들여쓰기를 이어 가며, 닫는 bracket이나 quote를 입력하면 이미 있는 문자 위로 caret을 옮기며, IME 조합 중에 누른 key는 browser에 맡기고, 첫 Escape는 editor 안에 머물러서 Escape 다음 Tab으로 둘러싼 modal을 닫지 않고 editor를 벗어날 수 있다. 호출하는 쪽의 `onKeyDownCapture`와 `onKeyDown`이 먼저 실행되고, 호출하는 쪽이 `onKeyDownCapture`에서 막은 key는 거기서 멈춘다.
+- **Form control**: `Form.Item` 안에서 `BAICodeEditor`는 그 item의 control이고, `value`와 `onChange`를 item에서 받는다. item의 상태는 보여주지 않는다. issue는 3절의 alert에 나타난다. item의 `aria-describedby`와 `aria-invalid`는 `CodeEditor`의 root에서 text box로 옮겨, `CodeEditor`의 hint id 옆에 둔다.
+- **Layout**: `CodeEditor`의 text box는 호출하는 쪽이 editor에 준 높이를 채우고, `isWrapped`는 긴 줄을 줄바꿈하며, browser가 그리지 않는 line에 lab이 붙이는 line number는 숨긴다. `BAICodeEditor`의 stylesheet에는 `isLocked`의 film만 있다.
 
-### 2. language는 이름이고, `helper/codeLanguage.ts`가 해석한다
+### 2. language는 이름이다
 
 - **Built-in languages**: `json`, `yaml`, `markdown`, `sh`, `python` 같은 이름은 `CodeEditor`가 직접 해석한다.
-- **Language values**: `codeTokenizerFor`는 TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell의 tokenizer를 돌려준다. Astryx는 이 language들을 `@lablup/ui-common/CodeBlock/languages` 아래의 값으로 제공한다.
-- **File names**: `detectCodeLanguage`는 file 이름을 language 이름과 MIME type으로 바꾼다. `VFolderTextFileEditorModal`이 이것을 쓴다.
+- **Language values**: 호출하는 쪽이 tokenizer를 넘기지 않으면, `CodeEditor`는 Astryx가 `@lablup/ui-common/CodeBlock/languages` 아래의 값으로만 제공하는 language(TOML, GraphQL, Dockerfile, Java, Lua, Ruby, PowerShell, Objective-C, Thrift)의 tokenizer를 이름으로 찾는다.
+- **File names**: `packages/backend.ai-ui/src/helper/codeLanguage.ts`에 있고 `backend.ai-ui`가 export하는 `detectCodeLanguage`는 file 이름을 language 이름과 MIME type으로 바꾼다. `VFolderTextFileEditorModal`이 이것을 쓴다.
 
 ### 3. 검증은 Form rule이다: 입력이 멈췄을 때와 제출할 때 실행한다
 
@@ -66,7 +67,8 @@ flowchart LR
 ### 5. Monaco는 다시 추가하지 않는다
 
 - **Removed pieces**: `copymonaco` script, `monacoStaticPlugin`, `react/src/helper/` 아래의 `monaco*` helper는 삭제된다.
-- **New editor features**: `CodeEditor`에 없는 기능은 `lablup/ui-common`이나 upstream의 `CodeEditor`에 추가하거나, `BAICodeEditor`가 undo에 대해 하듯 그 둘레에 만든다. 두 번째 editor library를 들이려면 새 ADR이 필요하다.
+- **New editor features**: `CodeEditor`에 없는 기능은 ui-common의 `CodeEditor`나 upstream에 추가한다. prop을 바꿔 넘기는 `BAICodeEditor`에는 추가하지 않는다. 두 번째 editor library를 들이려면 새 ADR이 필요하다.
+- **Two behaviours wait in the adapter**: `isLocked`의 film과, `aria-describedby`와 `aria-invalid`를 text box에 두는 일은 ui-common의 `CodeEditor`가 맡을 때까지 `BAICodeEditor`에 있다. ui-common의 `main`은 `react/`가 아직 받지 않은 Astryx 0.7.26 위에 있어서, 이 둘을 담은 ui-common release는 그 upgrade 전에는 pin할 수 없다.
 
 ## 대안과 기각 사유
 
@@ -78,10 +80,10 @@ flowchart LR
 
 - **No embedded DOMPurify**: workspace에 있는 DOMPurify는 `dompurify` override가 고정한 것 하나뿐이다.
 - **Lost editing features**: schema 기반 completion, editor 안의 오류 표시, find and replace, multiple cursor, 공지 서식 toolbar가 없어진다. 공지 작성자는 markdown을 직접 쓴다.
-- **Highlighting limit**: `@astryxdesign/lab` 0.7.17에서 `CodeEditor`는 2,000자 이상인 text에 대해 `tokenizer` prop을 무시하므로, `codeTokenizerFor`가 다루는 language의 그 길이 text에는 `react/`와 devtools panel 모두에서 색이 입혀지지 않는다.
+- **Highlighting limit**: `@astryxdesign/lab` 0.7.17에서 `CodeEditor`는 2,000자 이상인 text에 대해 `tokenizer` prop을 무시하므로, `CodeEditor`가 이름으로 찾는 language(2절)의 그 길이 text에는 `react/`와 devtools panel 모두에서 색이 입혀지지 않는다.
 - **Large text**: `CodeEditor`는 text 전체를 렌더링한다. Chromium에서 1.16 MB JSON 문서에 키 하나를 입력하는 데 150~220 ms가 걸렸다(Playwright, #11858에서 측정).
 - **Validation while typing**: 검사는 key마다가 아니라 입력이 멈출 때마다 한 번, main thread에서 실행한다. 5,000줄인 100 KB YAML file에서 key 하나에 걸린 시간은 rule이 있을 때와 없을 때가 같았고(중앙값 30 ms와 34 ms), issue는 마지막 key로부터 580 ms 뒤에 나타났다(Chromium, Playwright, #11873에서 측정).
-- **Devtools undo**: devtools panel은 `BAICodeEditor`의 history 없이 `CodeEditor`를 쓰므로, Tab, Enter, auto-close된 bracket 뒤의 undo는 text를 일부만 되돌린다.
+- **Devtools editing**: devtools panel도 같은 `CodeEditor`를 import하므로, `BAICodeEditor`와 같은 undo history와 key handling을 갖는다.
 - **Validation under a strict policy**: `ajv`는 `new Function`으로 validator를 만들므로, `'unsafe-eval'`이 없는 `script-src`에서는 3절의 validator를 만들 수 없고 text는 검사 없이 저장되거나 적용된다(#11864).
 - **Content security policy**: app에서 `worker-src`의 `blob:`가 필요하다고 알려진 것이 더 이상 없다. `react/vite.config.ts`와 `CSP.md`의 policy에는 아직 들어 있고, 이를 지우는 일은 `CSP.md`의 smoke check를 거치는 별도의 변경이다.
 
@@ -89,5 +91,7 @@ flowchart LR
 
 - #11858, 2026-12-11에 결정했다. #11858은 Monaco upgrade 추적 issue인 #11846을 대신한다.
 - #11873(2026-12-14)이 3절을 바꿨다. 검증을 제출 handler에서 Form rule로 옮겼고, rule은 입력이 멈췄을 때에도 실행한다.
+- #11890(2026-12-15)이 1절과 2절을 바꿨다. 편집 동작과 language tokenizer를 `BAICodeEditor`에서 ui-common의 `CodeEditor`로 옮겼고(lablup/ui-common#208), `BAICodeEditor`는 `backend.ai-ui`의 adapter가 됐다.
 - #11920(2026-12-16)이 3절을 바꿨다. 제출을 검사하는 동안 editor는 읽기 전용이므로, 그때 입력한 text를 제출의 것으로 잘못 다루지 않는다.
+- #11884(2026-12-17)가 1절, 3절, 5절을 바꿨다. issue alert는 live region이 아니고 hook이 issue를 알린다. `isLocked`와 text box의 `aria-describedby`, `aria-invalid`는 ui-common의 `CodeEditor`가 맡을 때까지 `BAICodeEditor`에 있다.
 - 관련: [0009 — ui-common as the single entry point to Astryx](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md), [0030 — Dev-only tools as Vite plugin packages](0030-dev-only-tools-as-vite-plugin-packages.ko.md).
