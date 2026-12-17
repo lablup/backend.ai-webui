@@ -1186,7 +1186,7 @@
       "RenameAFolder": "เปลี่ยนชื่อโฟลเดอร์",
       "RetryingOperation": "ลองใหม่เพื่อสร้างเซสชัน ...",
       "RunSSH/SFTPserver": "เรียกใช้เซิร์ฟเวอร์ SFTP",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "ยังไม่รองรับเซสชัน SSH / SFTP",
       "SFTPSessionCreationFailed": "สร้างเซสชัน SFTP ไม่สำเร็จ",
       "SFTPSessionFailureHint": "หากเซสชันอัปโหลดหลายรายการยังทำงานอยู่ การปิดเซสชันที่ไม่ได้ใช้งานอาจช่วยเพิ่มทรัพยากรบน SFTP โฮสต์",
       "ShareFolder": "แชร์โฟลเดอร์",

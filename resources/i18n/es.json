@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Renombrar carpeta",
       "RetryingOperation": "Vuelva a intentar establecer sesión ...",
       "RunSSH/SFTPserver": "Ejecutar servidor SFTP",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "Las sesiones SSH / SFTP aún no son compatibles.",
       "SFTPSessionCreationFailed": "Error al crear la sesión SFTP",
       "SFTPSessionFailureHint": "Si aún hay muchas sesiones de carga en ejecución, cerrar las que no se usan puede liberar recursos en el host SFTP.",
       "ShareFolder": "Compartir carpeta",

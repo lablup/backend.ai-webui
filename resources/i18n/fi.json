@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Nimeä kansio uudelleen",
       "RetryingOperation": "Uudelleenjärjestelmä istunnon perustamiseksi ...",
       "RunSSH/SFTPserver": "Käynnistä SFTP-palvelin",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "SSH / SFTP -istuntoja ei vielä tueta.",
       "SFTPSessionCreationFailed": "SFTP-istunnon luominen epäonnistui",
       "SFTPSessionFailureHint": "Jos monia lataamisistuntoja on yhä käynnissä, käyttämättömien sulkeminen voi vapauttaa resursseja SFTP-palvelimella.",
       "ShareFolder": "Jaa kansio",

@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Dosyayı yeniden adlandır",
       "RetryingOperation": "Oturum kurmak için yeniden deneme ...",
       "RunSSH/SFTPserver": "SFTP sunucusunu çalıştırın",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "SSH / SFTP oturumları henüz desteklenmiyor.",
       "SFTPSessionCreationFailed": "SFTP oturumu oluşturulamadı",
       "SFTPSessionFailureHint": "Hâlâ çalışan çok sayıda yükleme oturumu varsa, kullanılmayan oturumları kapatmak SFTP ana bilgisayarındaki kaynakları serbest bırakabilir.",
       "ShareFolder": "Klasörü Paylaş",

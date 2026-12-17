@@ -1189,7 +1189,7 @@
       "RenameAFolder": "フォルダー名の変更",
       "RetryingOperation": "セッションを確立するために再試行...",
       "RunSSH/SFTPserver": "SFTPサーバーの使用",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "SSH / SFTPセッションはまだサポートされていません。",
       "SFTPSessionCreationFailed": "SFTPセッションの作成に失敗しました",
       "SFTPSessionFailureHint": "多くのアップロードセッションがまだ実行中の場合、使用していないセッションを閉じることでSFTPホストのリソースを解放できます。",
       "ShareFolder": "共有フォルダ",

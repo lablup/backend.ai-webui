@@ -619,6 +619,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           {
             key: 'host',
             title: t('data.Host'),
+            // TODO(needs-backend): the host quota modal and the usage badge are gone; the v2 API has no host quota or usage.
             // An unmanaged folder has no storage volume.
             render: (__, vfolder) =>
               vfolder.storageVolume?.name ? (

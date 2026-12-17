@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Ordner umbenennen",
       "RetryingOperation": "Wiederholung, um eine Sitzung festzulegen ...",
       "RunSSH/SFTPserver": "SFTP-Server starten",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "SSH-/SFTP-Sitzungen werden noch nicht unterstützt.",
       "SFTPSessionCreationFailed": "SFTP-Sitzung konnte nicht erstellt werden",
       "SFTPSessionFailureHint": "Wenn noch viele Upload-Sitzungen aktiv sind, können durch das Schließen nicht genutzter Sitzungen Ressourcen auf dem SFTP-Host freigegeben werden.",
       "ShareFolder": "Ordner teilen",

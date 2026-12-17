@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Rinomina cartella",
       "RetryingOperation": "Riprovare per stabilire la sessione ...",
       "RunSSH/SFTPserver": "Eseguire il server SFTP",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "Le sessioni SSH / SFTP non sono ancora supportate.",
       "SFTPSessionCreationFailed": "Impossibile creare la sessione SFTP",
       "SFTPSessionFailureHint": "Se sono ancora in esecuzione molte sessioni di caricamento, chiudere quelle inutilizzate può liberare risorse sull'host SFTP.",
       "ShareFolder": "Condividi cartella",

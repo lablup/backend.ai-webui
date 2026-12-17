@@ -1189,7 +1189,7 @@
       "RenameAFolder": "Μετονομασία φακέλου",
       "RetryingOperation": "Επανένταξη για την καθιέρωση της συνεδρίας ...",
       "RunSSH/SFTPserver": "Εκτέλεση διακομιστή SFTP",
-      "SFTPServerNotSupported": "SSH / SFTP sessions are not supported yet.",
+      "SFTPServerNotSupported": "Οι συνεδρίες SSH / SFTP δεν υποστηρίζονται ακόμη.",
       "SFTPSessionCreationFailed": "Αποτυχία δημιουργίας συνεδρίας SFTP",
       "SFTPSessionFailureHint": "Αν εκτελούνται ακόμα πολλές συνεδρίες μεταφόρτωσης, το κλείσιμο αχρησιμοποίητων μπορεί να ελευθερώσει πόρους στον κεντρικό υπολογιστή SFTP.",
       "ShareFolder": "Κοινόχρηστο φάκελο",
