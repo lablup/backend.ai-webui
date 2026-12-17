@@ -14,19 +14,17 @@ import SessionActionButtons, {
   PrimaryAppOption,
 } from './ComputeSessionNodeItems/SessionActionButtons';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
-import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAILink,
   BAINotificationItem,
   BAIText,
-  toLocalId,
   useUpdateEffect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useSubscription } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 interface BAINodeNotificationItemProps {
   notification: NotificationState;
@@ -42,16 +40,14 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
   const { closeNotification } = useSetBAINotification();
   const { t } = useTranslation();
   const navigate = useWebUINavigate();
-  const { token } = useTheme();
   const buildProjectPath = useProjectPath();
   const node = useFragment(
     graphql`
-      fragment BAIComputeSessionNodeNotificationItemFragment on ComputeSessionNode {
+      fragment BAIComputeSessionNodeNotificationItemFragment on Session {
         id
+        entityId
         name
-        status
-        status_info
-        status_data
+        state
         ...SessionActionButtonsFragment
         ...SessionStatusBadgeFragment
       }
@@ -59,29 +55,14 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
     sessionFrgmt,
   );
 
+  // TODO(needs-backend): no v2 session event subscription; state refreshes on refetch only.
   useUpdateEffect(() => {
-    if (node?.status === 'TERMINATED' || node?.status === 'CANCELLED') {
+    if (node?.state === 'TERMINATED' || node?.state === 'CANCELLED') {
       setTimeout(() => {
         closeNotification(notification.key);
       }, 3000);
     }
-  }, [node?.status]);
-
-  const errorDetail = (() => {
-    if (!node?.status_data) return null;
-    try {
-      const parsed = JSON.parse(node.status_data);
-      return (
-        parsed?.error?.repr ?? parsed?.error?.collection?.[0]?.repr ?? null
-      );
-    } catch {
-      return null;
-    }
-  })();
-
-  const hasError =
-    (node?.status === 'ERROR' || node?.status === 'CANCELLED') &&
-    (!!errorDetail || !!node?.status_info);
+  }, [node?.state]);
 
   return (
     node && (
@@ -98,7 +79,7 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                 title={node.name || ''}
                 onClick={() => {
                   navigate(
-                    `${buildProjectPath('session', { scope: 'project' })}${node.id ? `?${new URLSearchParams({ sessionDetail: toLocalId(node.id) }).toString()}` : ''}`,
+                    `${buildProjectPath('session', { scope: 'project' })}${node.entityId ? `?${new URLSearchParams({ sessionDetail: node.entityId }).toString()}` : ''}`,
                   );
                   closeNotification(notification.key);
                 }}
@@ -112,7 +93,6 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
               <BAIFlex justify="between" style={{ width: '100%' }}>
                 <SessionStatusBadge
                   sessionFrgmt={node || null}
-                  showQueuePosition={false}
                   showTooltip={false}
                 />
                 <SessionActionButtons
@@ -123,88 +103,15 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                   primaryAppOption={primaryAppOption}
                 />
               </BAIFlex>
-              {hasError && (
-                <BAIFlex direction="column" gap="xs" style={{ width: '100%' }}>
-                  <BAIText
-                    type="secondary"
-                    style={{
-                      fontSize: token('--font-size-sm'),
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {errorDetail ?? node.status_info}
-                  </BAIText>
-                </BAIFlex>
-              )}
             </BAIFlex>
           }
           footer={
             showDate ? dayjs(notification.created).format('lll') : undefined
           }
         />
-        {node.id ? (
-          <SessionStatusRefresherUsingSubscription
-            sessionRowId={toLocalId(node.id)}
-          />
-        ) : null}
       </>
     )
   );
 };
 
 export default BAIComputeSessionNodeNotificationItem;
-
-const SessionStatusRefresherUsingSubscription: React.FC<{
-  sessionRowId: string;
-}> = ({ sessionRowId }) => {
-  'use memo';
-  useSubscription({
-    subscription: graphql`
-      subscription BAIComputeSessionNodeNotificationItemSubscription(
-        $session_id: ID!
-      ) {
-        schedulingEventsBySession(sessionId: $session_id) {
-          reason
-          # Only the fields a scheduling event changes: Relay patches them onto the
-          # normalized session record, so every component reading them re-renders.
-          session {
-            status
-            status_info
-            status_data
-            result
-            service_ports
-            commit_status
-            agent_ids
-            occupied_slots
-            created_at
-            starts_at
-            terminated_at
-            queue_position
-            idle_checks
-            kernel_nodes {
-              edges {
-                node {
-                  status
-                  status_info
-                  agent_id
-                  container_id
-                  # An event can be the first time the store sees a kernel, so
-                  # carry what the list and detail rows render it by.
-                  row_id
-                  cluster_role
-                  cluster_idx
-                  cluster_hostname
-                  image {
-                    ...BAIImageNodeSimpleTagFragment
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    `,
-    variables: { session_id: sessionRowId },
-  });
-  return null;
-};

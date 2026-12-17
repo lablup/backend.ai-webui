@@ -35,7 +35,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
 type PendingSessionNode = NonNullable<
-  PendingSessionNodeListQuery$data['adminSessions']['items'][number]
+  NonNullable<
+    PendingSessionNodeListQuery$data['adminSessions']
+  >['items'][number]
 >;
 
 const PendingSessionNodeList: React.FC = () => {
@@ -88,6 +90,8 @@ const PendingSessionNodeList: React.FC = () => {
   });
 
   const queryVariables = {
+    // Without an active resource group the query is skipped.
+    skip: !deferredCurrentResourceGroup,
     resourceGroupId: deferredCurrentResourceGroup ?? '',
     limit: pageVariables.limit,
     offset: pageVariables.offset,
@@ -97,6 +101,7 @@ const PendingSessionNodeList: React.FC = () => {
   const { adminSessions } = useLazyLoadQuery<PendingSessionNodeListQuery>(
     graphql`
       query PendingSessionNodeListQuery(
+        $skip: Boolean!
         $resourceGroupId: UUID!
         $limit: Int
         $offset: Int
@@ -109,7 +114,7 @@ const PendingSessionNodeList: React.FC = () => {
           orderBy: [{ tier: DESC }, { createdAt: ASC }]
           limit: $limit
           offset: $offset
-        ) {
+        ) @skip(if: $skip) {
           totalCount
           items {
             id
@@ -123,7 +128,7 @@ const PendingSessionNodeList: React.FC = () => {
     deferredQueryVariables,
     queryOptions,
   );
-  const pendingSessions = filterOutNullAndUndefined(adminSessions.items);
+  const pendingSessions = filterOutNullAndUndefined(adminSessions?.items ?? []);
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -235,7 +240,7 @@ const PendingSessionNodeList: React.FC = () => {
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: adminSessions.totalCount,
+          total: adminSessions?.totalCount ?? 0,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });

@@ -431,6 +431,7 @@ const SessionDetailContent: React.FC<{
               )}
             </MetadataListItem>
             <MetadataListItem label={t('session.launcher.MountedFolders')}>
+              {/* TODO: link each mount with the v2 folder link once the folder list PR (#11989) is merged. */}
               <BAIFlex gap="xs" wrap="wrap">
                 {_.map(
                   session.mainKernelGroup?.vfolderMounts.items,

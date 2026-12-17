@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<01e11415aae5648c4d73a65bfc332e53>>
+ * @generated SignedSource<<d6a3286ada812fb12099127424a3eed1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -185,9 +185,11 @@ export type ProjectAdminSessionPageQuery$variables = {
 export type ProjectAdminSessionPageQuery$data = {
   readonly scopedSessions: {
     readonly items: ReadonlyArray<{
+      readonly desiredState: SessionDesiredState;
       readonly entityId: string;
       readonly id: string;
       readonly name: string;
+      readonly state: SessionState;
       readonly " $fragmentSpreads": FragmentRefs<"BAISessionNodesV2Fragment" | "TerminateSessionModalFragment">;
     }>;
     readonly totalCount: number;
@@ -291,11 +293,25 @@ v9 = {
   "name": "name",
   "storageKey": null
 },
-v10 = [
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "state",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "desiredState",
+  "storageKey": null
+},
+v12 = [
   (v7/*: any*/),
   (v9/*: any*/)
 ],
-v11 = [
+v13 = [
   {
     "alias": null,
     "args": null,
@@ -311,14 +327,14 @@ v11 = [
     "storageKey": null
   }
 ],
-v12 = [
+v14 = [
   {
     "kind": "Literal",
     "name": "limit",
     "value": 100
   }
 ],
-v13 = {
+v15 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -358,6 +374,8 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
+              (v11/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -410,13 +428,8 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "state",
-                "storageKey": null
-              },
+              (v10/*: any*/),
+              (v11/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -438,7 +451,7 @@ return {
                 "kind": "LinkedField",
                 "name": "project",
                 "plural": false,
-                "selections": (v10/*: any*/),
+                "selections": (v12/*: any*/),
                 "storageKey": null
               },
               {
@@ -448,7 +461,7 @@ return {
                 "kind": "LinkedField",
                 "name": "resourceGroup",
                 "plural": false,
-                "selections": (v10/*: any*/),
+                "selections": (v12/*: any*/),
                 "storageKey": null
               },
               {
@@ -466,7 +479,7 @@ return {
                     "kind": "LinkedField",
                     "name": "requested",
                     "plural": true,
-                    "selections": (v11/*: any*/),
+                    "selections": (v13/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -476,7 +489,7 @@ return {
                     "kind": "LinkedField",
                     "name": "used",
                     "plural": true,
-                    "selections": (v11/*: any*/),
+                    "selections": (v13/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -522,7 +535,7 @@ return {
               },
               {
                 "alias": null,
-                "args": (v12/*: any*/),
+                "args": (v14/*: any*/),
                 "concreteType": "EntityLabelPage",
                 "kind": "LinkedField",
                 "name": "entityLabels",
@@ -551,7 +564,7 @@ return {
                         "storageKey": null
                       },
                       (v7/*: any*/),
-                      (v13/*: any*/)
+                      (v15/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -581,7 +594,7 @@ return {
               },
               {
                 "alias": null,
-                "args": (v12/*: any*/),
+                "args": (v14/*: any*/),
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
                 "name": "kernels",
@@ -595,7 +608,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v13/*: any*/),
+                      (v15/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -633,16 +646,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9120e57e622d7a4fe5aefbb2c2533cb9",
+    "cacheID": "2f7824cfe269af1d2cb71d6ddecb459d",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSessionPageQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b427725f417ad5c94d412737b30ab2fa";
+(node as any).hash = "23790d57f7b8e0f9a3ccd7955ee33038";
 
 export default node;

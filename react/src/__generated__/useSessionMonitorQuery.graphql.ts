@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bb6def8130ca1f239b1a6914071d5ae9>>
+ * @generated SignedSource<<81b513d2dc3598874d9560c3527bd068>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -789,6 +789,13 @@ return {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
+                        "name": "desiredState",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
                         "name": "clusterSize",
                         "storageKey": null
                       },
@@ -842,12 +849,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "84e8229076cdeed7b62c6768c08407ba",
+    "cacheID": "394f3a6bd0f0f905177e6282ec6534f0",
     "id": null,
     "metadata": {},
     "name": "useSessionMonitorQuery",
     "operationKind": "query",
-    "text": "query useSessionMonitorQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter\n  $runningFilter: ScopedSessionFilter\n  $startingFilter: ScopedSessionFilter\n  $errorFilter: ScopedSessionFilter\n  $limit: Int\n  $withEntries: Boolean!\n  $withSlots: Boolean!\n  $withRows: Boolean!\n  $withBreakdown: Boolean!\n  $withStarting: Boolean!\n  $withErrors: Boolean!\n) {\n  matching: scopedSessions(scope: $scope, filter: $filter, limit: 1) {\n    totalCount\n  }\n  runningCount: scopedSessions(scope: $scope, filter: $runningFilter, limit: 1) @include(if: $withBreakdown) {\n    totalCount\n  }\n  startingCount: scopedSessions(scope: $scope, filter: $startingFilter, limit: 1) @include(if: $withStarting) {\n    totalCount\n  }\n  errorCount: scopedSessions(scope: $scope, filter: $errorFilter, limit: 1) @include(if: $withErrors) {\n    totalCount\n  }\n  sessions: scopedSessions(scope: $scope, filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit) @include(if: $withEntries) {\n    items {\n      id\n      entityId\n      name\n      state\n      createdAt\n      user {\n        entityId\n        id\n      }\n      idleChecks(limit: 20) {\n        items {\n          expireAt\n          idleChecker {\n            name\n            type\n            id\n          }\n        }\n      }\n      resourceAllocation @include(if: $withSlots) {\n        used {\n          slotName\n          quantity\n        }\n      }\n      ...SessionMonitorItemFragment @include(if: $withRows)\n    }\n  }\n}\n\nfragment SessionMonitorItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  ...SessionStatusBadgeFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
+    "text": "query useSessionMonitorQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter\n  $runningFilter: ScopedSessionFilter\n  $startingFilter: ScopedSessionFilter\n  $errorFilter: ScopedSessionFilter\n  $limit: Int\n  $withEntries: Boolean!\n  $withSlots: Boolean!\n  $withRows: Boolean!\n  $withBreakdown: Boolean!\n  $withStarting: Boolean!\n  $withErrors: Boolean!\n) {\n  matching: scopedSessions(scope: $scope, filter: $filter, limit: 1) {\n    totalCount\n  }\n  runningCount: scopedSessions(scope: $scope, filter: $runningFilter, limit: 1) @include(if: $withBreakdown) {\n    totalCount\n  }\n  startingCount: scopedSessions(scope: $scope, filter: $startingFilter, limit: 1) @include(if: $withStarting) {\n    totalCount\n  }\n  errorCount: scopedSessions(scope: $scope, filter: $errorFilter, limit: 1) @include(if: $withErrors) {\n    totalCount\n  }\n  sessions: scopedSessions(scope: $scope, filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit) @include(if: $withEntries) {\n    items {\n      id\n      entityId\n      name\n      state\n      createdAt\n      user {\n        entityId\n        id\n      }\n      idleChecks(limit: 20) {\n        items {\n          expireAt\n          idleChecker {\n            name\n            type\n            id\n          }\n        }\n      }\n      resourceAllocation @include(if: $withSlots) {\n        used {\n          slotName\n          quantity\n        }\n      }\n      ...SessionMonitorItemFragment @include(if: $withRows)\n    }\n  }\n}\n\nfragment SessionMonitorItemFragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  ...SessionStatusBadgeFragment\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
   }
 };
 })();

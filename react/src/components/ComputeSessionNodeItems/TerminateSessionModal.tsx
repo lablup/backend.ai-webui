@@ -28,6 +28,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
+// TODO: use the shared partial bulk limit once the folder list PR (#11989) exports it.
+const TERMINATE_ITEMS_PER_REQUEST = 100;
+
 interface TerminateFailure {
   key: string;
   name: string;
@@ -155,18 +158,6 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
     setFailureReport({ failures, total: sessions.length, terminatedCount });
   };
 
-  // A rejected request counts every requested session as failed.
-  const reportAllFailed = (reason: string) => {
-    reportFailures(
-      sessions.map((session) => ({
-        key: session.entityId,
-        name: session.name,
-        message: reason,
-      })),
-      0,
-    );
-  };
-
   const failureColumns: BAIColumnsType<TerminateFailure> = [
     { key: 'name', title: t('session.SessionName'), dataIndex: 'name' },
     { key: 'message', title: t('dialog.error.Error'), dataIndex: 'message' },
@@ -195,47 +186,68 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
             handleClose(false);
             return;
           }
-          commitTerminate({
-            variables: {
-              input: {
-                ids: sessions.map((session) => session.entityId),
-                force: isForce,
-              },
-            },
-            onCompleted: (response, errors) => {
-              if (errors && errors.length > 0) {
-                reportAllFailed(
-                  errors[0]?.message ?? t('general.ErrorOccurred'),
-                );
-                return;
-              }
-              const { successes, failed } =
-                response.partialBulkTerminateSession;
-              if (failed.length === 0) {
-                message.success(
-                  sessions.length === 1
-                    ? t('session.SessionTerminated')
-                    : t('session.SessionsTerminated'),
-                );
-                handleClose(true);
-                return;
-              }
-              const nameById = _.fromPairs(
-                sessions.map((session) => [session.entityId, session.name]),
+          const nameById = _.fromPairs(
+            sessions.map((session) => [session.entityId, session.name]),
+          );
+          const failures: TerminateFailure[] = [];
+          let terminatedCount = 0;
+          // The mutation takes at most TERMINATE_ITEMS_PER_REQUEST ids; a chunk
+          // that ends in a request error counts only its own sessions failed.
+          const chunks = _.chunk(
+            sessions.map((session) => session.entityId),
+            TERMINATE_ITEMS_PER_REQUEST,
+          );
+          const finish = () => {
+            if (failures.length === 0) {
+              message.success(
+                sessions.length === 1
+                  ? t('session.SessionTerminated')
+                  : t('session.SessionsTerminated'),
               );
-              reportFailures(
-                failed.map((failure) => ({
-                  key: failure.id,
-                  name: nameById[failure.id] ?? failure.id,
-                  message: failure.message,
+              handleClose(true);
+              return;
+            }
+            reportFailures(failures, terminatedCount);
+          };
+          const sendChunk = (index: number) => {
+            const ids = chunks[index];
+            if (!ids) {
+              finish();
+              return;
+            }
+            const failChunk = (reason: string) => {
+              failures.push(
+                ...ids.map((id) => ({
+                  key: id,
+                  name: nameById[id] ?? id,
+                  message: reason,
                 })),
-                successes.length,
               );
-            },
-            onError: (error) => {
-              reportAllFailed(error.message);
-            },
-          });
+              sendChunk(index + 1);
+            };
+            commitTerminate({
+              variables: { input: { ids, force: isForce } },
+              onCompleted: (response, errors) => {
+                if (errors && errors.length > 0) {
+                  failChunk(errors[0]?.message ?? t('general.ErrorOccurred'));
+                  return;
+                }
+                const { successes, failed } =
+                  response.partialBulkTerminateSession;
+                terminatedCount += successes.length;
+                failures.push(
+                  ...failed.map((failure) => ({
+                    key: failure.id,
+                    name: nameById[failure.id] ?? failure.id,
+                    message: failure.message,
+                  })),
+                );
+                sendChunk(index + 1);
+              },
+              onError: (error) => failChunk(error.message),
+            });
+          };
+          sendChunk(0);
         }}
         okText={isForce ? t('button.ForceTerminate') : t('session.Terminate')}
         okType="danger"

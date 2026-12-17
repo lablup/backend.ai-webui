@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9598190c076ae73ce6c02267c43b6f0b>>
+ * @generated SignedSource<<17423853f708b7641c7e01ba58444ff9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,10 +10,12 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type KernelState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARED" | "PREPARING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
 export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionStatusBadgeFragment$data = {
   readonly clusterSize: number;
+  readonly desiredState: SessionDesiredState;
   readonly entityId: string;
   readonly id: string;
   readonly kernels: {
@@ -63,6 +65,13 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "clusterSize",
       "storageKey": null
     },
@@ -108,6 +117,6 @@ return {
 };
 })();
 
-(node as any).hash = "8d5164e468651a275f210ec04305f098";
+(node as any).hash = "da6f36e2e14d1915fa333fceb5379199";
 
 export default node;

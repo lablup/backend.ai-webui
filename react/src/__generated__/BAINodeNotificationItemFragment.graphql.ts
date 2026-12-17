@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<659fd47ab50ff1dba9b58b3f401e331d>>
+ * @generated SignedSource<<5b7689d953fd26d91170d3ce7f7d7690>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,16 +9,17 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAINodeNotificationItemFragment$data = {
-  readonly __typename: "ComputeSessionNode";
+  readonly __typename: "Session";
+  readonly entityId?: string;
   readonly id: string;
-  readonly name?: string | null | undefined;
-  readonly row_id?: string | null | undefined;
+  readonly name?: string;
   readonly sessionFrgmt?: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIComputeSessionNodeNotificationItemFragment">;
   } | null | undefined;
-  readonly status?: string | null | undefined;
+  readonly state?: SessionState;
   readonly vfolderFrgmt?: {
     readonly " $fragmentSpreads": FragmentRefs<"BAIVirtualFolderNodeNotificationItemV2Fragment">;
   } | null | undefined;
@@ -65,7 +66,7 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "status",
+          "name": "state",
           "storageKey": null
         },
         {
@@ -79,7 +80,7 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "row_id",
+          "name": "entityId",
           "storageKey": null
         },
         {
@@ -92,14 +93,14 @@ return {
                 "name": "BAIComputeSessionNodeNotificationItemFragment"
               }
             ],
-            "type": "ComputeSessionNode",
+            "type": "Session",
             "abstractKey": null
           },
           "kind": "AliasedInlineFragmentSpread",
           "name": "sessionFrgmt"
         }
       ],
-      "type": "ComputeSessionNode",
+      "type": "Session",
       "abstractKey": null
     },
     {
@@ -139,6 +140,6 @@ return {
 };
 })();
 
-(node as any).hash = "c77dedc21132623a373532dd77e8fe57";
+(node as any).hash = "5223d4cf52ffe0b5116638e4ba80c25a";
 
 export default node;

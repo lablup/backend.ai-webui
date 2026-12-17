@@ -103,6 +103,24 @@ export const parseSessionMonitorCondition = (
   return SESSION_MONITOR_DEFAULT_FILTER;
 };
 
+/**
+ * Whether the stored condition can be used: empty (cleared) or a JSON object.
+ * A condition saved in the earlier query-string form is unreadable, so it
+ * counts as not stored.
+ */
+export const isReadableSessionMonitorCondition = (
+  condition: string | null | undefined,
+): boolean => {
+  if (condition == null) return false;
+  if (!condition.trim()) return true;
+  try {
+    const parsed: unknown = JSON.parse(condition);
+    return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed);
+  } catch {
+    return false;
+  }
+};
+
 export const sessionMonitorOwnerFilter = (
   userId: string,
 ): SessionMonitorFilter => ({ userId: { equals: userId } });

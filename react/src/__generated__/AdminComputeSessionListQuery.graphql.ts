@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<29e1aaa36b0776169d3416a581c620ce>>
+ * @generated SignedSource<<11cbbf0b0b4d99df45fb8e5dbcdf942e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -185,6 +185,7 @@ export type AdminComputeSessionListQuery$variables = {
 export type AdminComputeSessionListQuery$data = {
   readonly adminSessions: {
     readonly items: ReadonlyArray<{
+      readonly desiredState: SessionDesiredState;
       readonly entityId: string;
       readonly id: string;
       readonly name: string;
@@ -297,17 +298,24 @@ v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "desiredState",
   "storageKey": null
 },
 v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "sessionType",
+  "name": "count",
   "storageKey": null
 },
 v13 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "sessionType",
+  "storageKey": null
+},
+v14 = {
   "alias": "counts",
   "args": [
     {
@@ -336,7 +344,7 @@ v13 = {
       "name": "total",
       "plural": false,
       "selections": [
-        (v11/*: any*/)
+        (v12/*: any*/)
       ],
       "storageKey": null
     },
@@ -356,44 +364,44 @@ v13 = {
           "name": "key",
           "plural": false,
           "selections": [
-            (v12/*: any*/)
+            (v13/*: any*/)
           ],
           "storageKey": null
         },
-        (v11/*: any*/)
+        (v12/*: any*/)
       ],
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v14 = [
+v15 = [
   {
     "kind": "Literal",
     "name": "limit",
     "value": 100
   }
 ],
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "fieldId",
   "storageKey": null
 },
-v16 = [
+v17 = [
   (v8/*: any*/),
   (v9/*: any*/),
   (v7/*: any*/)
 ],
-v17 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "tag",
   "storageKey": null
 },
-v18 = [
+v19 = [
   {
     "alias": null,
     "args": null,
@@ -443,6 +451,7 @@ return {
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
+              (v11/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -464,7 +473,7 @@ return {
         ],
         "storageKey": null
       },
-      (v13/*: any*/)
+      (v14/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -502,6 +511,7 @@ return {
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
+              (v11/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -546,7 +556,7 @@ return {
               },
               {
                 "alias": null,
-                "args": (v14/*: any*/),
+                "args": (v15/*: any*/),
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
                 "name": "kernels",
@@ -560,7 +570,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v15/*: any*/),
+                      (v16/*: any*/),
                       (v10/*: any*/),
                       (v7/*: any*/),
                       {
@@ -598,7 +608,7 @@ return {
                         "kind": "LinkedField",
                         "name": "agent",
                         "plural": false,
-                        "selections": (v16/*: any*/),
+                        "selections": (v17/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -614,7 +624,7 @@ return {
                 "name": "startedAt",
                 "storageKey": null
               },
-              (v17/*: any*/),
+              (v18/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -630,7 +640,7 @@ return {
                     "kind": "LinkedField",
                     "name": "requested",
                     "plural": true,
-                    "selections": (v18/*: any*/),
+                    "selections": (v19/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -640,13 +650,13 @@ return {
                     "kind": "LinkedField",
                     "name": "used",
                     "plural": true,
-                    "selections": (v18/*: any*/),
+                    "selections": (v19/*: any*/),
                     "storageKey": null
                   }
                 ],
                 "storageKey": null
               },
-              (v12/*: any*/),
+              (v13/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -725,7 +735,7 @@ return {
                     "plural": false,
                     "selections": [
                       (v9/*: any*/),
-                      (v17/*: any*/),
+                      (v18/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -764,7 +774,7 @@ return {
                   },
                   {
                     "alias": null,
-                    "args": (v14/*: any*/),
+                    "args": (v15/*: any*/),
                     "concreteType": "KernelGroupVFolderMountPage",
                     "kind": "LinkedField",
                     "name": "vfolderMounts",
@@ -778,7 +788,7 @@ return {
                         "name": "items",
                         "plural": true,
                         "selections": [
-                          (v15/*: any*/),
+                          (v16/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -793,7 +803,7 @@ return {
                             "kind": "LinkedField",
                             "name": "vfolder",
                             "plural": false,
-                            "selections": (v16/*: any*/),
+                            "selections": (v17/*: any*/),
                             "storageKey": null
                           },
                           (v7/*: any*/)
@@ -876,14 +886,7 @@ return {
                 "kind": "LinkedField",
                 "name": "dependencies",
                 "plural": true,
-                "selections": (v16/*: any*/),
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "desiredState",
+                "selections": (v17/*: any*/),
                 "storageKey": null
               },
               {
@@ -912,20 +915,20 @@ return {
         ],
         "storageKey": null
       },
-      (v13/*: any*/)
+      (v14/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "13b52d008335073de68538d85cea94cf",
+    "cacheID": "da2d409ea30fb9fd193bf99e00b7ac9f",
     "id": null,
     "metadata": {},
     "name": "AdminComputeSessionListQuery",
     "operationKind": "query",
-    "text": "query AdminComputeSessionListQuery(\n  $limit: Int\n  $offset: Int\n  $filter: AdminSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $countFilter: AdminSessionFilter\n) {\n  adminSessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      ...SessionNodesFragment\n      ...TerminateSessionModalFragment\n      ...WebMCPSessionListToolsFragment\n    }\n  }\n  counts: adminSessionAggregate(filter: $countFilter, groupBy: {sessionType: {}}) {\n    total {\n      count\n    }\n    groups {\n      key {\n        sessionType\n      }\n      count\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditSessionPriorityModalFragment on Session {\n  id\n  entityId\n  name\n  tier\n  priority\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionDetailContentFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  tag\n  createdAt\n  terminatedAt\n  project {\n    entityId\n    id\n  }\n  user {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    vfolderMounts(limit: 100) {\n      items {\n        fieldId\n        mountDestination\n        vfolder {\n          entityId\n          name\n          id\n        }\n        id\n      }\n    }\n    id\n  }\n  kernels(limit: 100) {\n    items {\n      ...ConnectedKernelListFragment\n      id\n    }\n  }\n  idleChecks(limit: 20) {\n    items {\n      expireAt\n    }\n  }\n  dependencies {\n    entityId\n    name\n    id\n  }\n  ...SessionStatusBadgeFragment\n  ...SessionActionButtonsFragment\n  ...BAISessionTypeTokenFragment\n  ...EditableSessionNameFragment\n  ...SessionReservationFragment\n  ...ContainerLogModalFragment\n  ...SessionIdleChecksNodeFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment SessionDetailDrawerFragment on Session {\n  id\n  ...SessionDetailContentFragment\n}\n\nfragment SessionIdleChecksNodeFragment on Session {\n  id\n  idleChecks(limit: 20) {\n    items {\n      lastStatus\n      expireAt\n      idleChecker {\n        name\n        type\n        id\n      }\n    }\n  }\n}\n\nfragment SessionNodesFragment on Session {\n  id\n  entityId\n  name\n  state\n  result\n  tier\n  priority\n  createdAt\n  terminatedAt\n  ...SessionStatusBadgeFragment\n  ...SessionReservationFragment\n  ...SessionSlotCellFragment\n  ...SessionDetailDrawerFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...TerminateSessionModalFragment\n  ...EditSessionPriorityModalFragment\n  mainKernelGroup {\n    id\n    imageName\n  }\n  domain {\n    id\n    name\n  }\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  user {\n    id\n    email\n  }\n  dependencies {\n    id\n    entityId\n    name\n  }\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionSlotCellFragment on Session {\n  id\n  state\n  tag\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment WebMCPSessionListToolsFragment on Session {\n  entityId\n  name\n  state\n  tier\n  priority\n  result\n  sessionType\n  createdAt\n  terminatedAt\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    name\n    id\n  }\n  project {\n    name\n    id\n  }\n  kernels(limit: 100) {\n    items {\n      agent {\n        name\n        id\n      }\n      id\n    }\n  }\n  user {\n    email\n    id\n  }\n}\n"
+    "text": "query AdminComputeSessionListQuery(\n  $limit: Int\n  $offset: Int\n  $filter: AdminSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $countFilter: AdminSessionFilter\n) {\n  adminSessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...SessionNodesFragment\n      ...TerminateSessionModalFragment\n      ...WebMCPSessionListToolsFragment\n    }\n  }\n  counts: adminSessionAggregate(filter: $countFilter, groupBy: {sessionType: {}}) {\n    total {\n      count\n    }\n    groups {\n      key {\n        sessionType\n      }\n      count\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditSessionPriorityModalFragment on Session {\n  id\n  entityId\n  name\n  tier\n  priority\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionDetailContentFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  tag\n  createdAt\n  terminatedAt\n  project {\n    entityId\n    id\n  }\n  user {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    vfolderMounts(limit: 100) {\n      items {\n        fieldId\n        mountDestination\n        vfolder {\n          entityId\n          name\n          id\n        }\n        id\n      }\n    }\n    id\n  }\n  kernels(limit: 100) {\n    items {\n      ...ConnectedKernelListFragment\n      id\n    }\n  }\n  idleChecks(limit: 20) {\n    items {\n      expireAt\n    }\n  }\n  dependencies {\n    entityId\n    name\n    id\n  }\n  ...SessionStatusBadgeFragment\n  ...SessionActionButtonsFragment\n  ...BAISessionTypeTokenFragment\n  ...EditableSessionNameFragment\n  ...SessionReservationFragment\n  ...ContainerLogModalFragment\n  ...SessionIdleChecksNodeFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment SessionDetailDrawerFragment on Session {\n  id\n  ...SessionDetailContentFragment\n}\n\nfragment SessionIdleChecksNodeFragment on Session {\n  id\n  idleChecks(limit: 20) {\n    items {\n      lastStatus\n      expireAt\n      idleChecker {\n        name\n        type\n        id\n      }\n    }\n  }\n}\n\nfragment SessionNodesFragment on Session {\n  id\n  entityId\n  name\n  state\n  result\n  tier\n  priority\n  createdAt\n  terminatedAt\n  ...SessionStatusBadgeFragment\n  ...SessionReservationFragment\n  ...SessionSlotCellFragment\n  ...SessionDetailDrawerFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...TerminateSessionModalFragment\n  ...EditSessionPriorityModalFragment\n  mainKernelGroup {\n    id\n    imageName\n  }\n  domain {\n    id\n    name\n  }\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  user {\n    id\n    email\n  }\n  dependencies {\n    id\n    entityId\n    name\n  }\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionSlotCellFragment on Session {\n  id\n  state\n  tag\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment WebMCPSessionListToolsFragment on Session {\n  entityId\n  name\n  state\n  tier\n  priority\n  result\n  sessionType\n  createdAt\n  terminatedAt\n  resourceGroup {\n    name\n    id\n  }\n  domain {\n    name\n    id\n  }\n  project {\n    name\n    id\n  }\n  kernels(limit: 100) {\n    items {\n      agent {\n        name\n        id\n      }\n      id\n    }\n  }\n  user {\n    email\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "82b27a87b0f559dd47a61b613210e947";
+(node as any).hash = "d57328549e99855fa35f3e4bdbbcb2d4";
 
 export default node;

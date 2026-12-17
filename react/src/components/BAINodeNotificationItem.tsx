@@ -19,11 +19,11 @@ const BAIComputeSessionNodeNotificationItem = React.lazy(
 const nodeFragmentOperation = graphql`
   fragment BAINodeNotificationItemFragment on Node
   @refetchable(queryName: "BAINodeNotificationItemRefetchQuery") {
-    ... on ComputeSessionNode {
+    ... on Session {
       __typename
-      status
+      state
       name
-      row_id
+      entityId
       ...BAIComputeSessionNodeNotificationItemFragment
         @alias(as: "sessionFrgmt")
     }
@@ -44,7 +44,7 @@ const BAINodeNotificationItem: React.FC<{
   const { t } = useTranslation();
   const [node] = useRefetchableFragment(nodeFragmentOperation, nodeFrgmt);
 
-  if (node?.__typename === 'ComputeSessionNode') {
+  if (node?.__typename === 'Session') {
     return (
       // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
       <Suspense

@@ -2,6 +2,7 @@ import {
   buildSessionMonitorDefaultCondition,
   getNearestIdleCheck,
   isOwnerCondition,
+  isReadableSessionMonitorCondition,
   parseSessionMonitorCondition,
   pickDueAlerts,
   rankSessions,
@@ -170,6 +171,22 @@ describe('parseSessionMonitorCondition', () => {
 
   it('reads an empty condition as no filter', () => {
     expect(parseSessionMonitorCondition('')).toEqual({});
+  });
+});
+
+describe('isReadableSessionMonitorCondition', () => {
+  it('accepts a JSON filter and a cleared condition', () => {
+    expect(
+      isReadableSessionMonitorCondition('{"state":{"equals":"RUNNING"}}'),
+    ).toBe(true);
+    expect(isReadableSessionMonitorCondition('')).toBe(true);
+  });
+
+  it('rejects the earlier query-string form and a missing value', () => {
+    expect(isReadableSessionMonitorCondition('status == "RUNNING"')).toBe(
+      false,
+    );
+    expect(isReadableSessionMonitorCondition(null)).toBe(false);
   });
 });
 

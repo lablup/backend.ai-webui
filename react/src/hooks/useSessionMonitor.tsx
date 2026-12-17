@@ -7,6 +7,7 @@ import type { useSessionMonitorQuery } from '../__generated__/useSessionMonitorQ
 import {
   buildSessionMonitorDefaultCondition,
   isOwnerCondition,
+  isReadableSessionMonitorCondition,
   joinSessionMonitorFilters,
   parseSessionMonitorCondition,
   SESSION_MONITOR_ERROR_FILTER,
@@ -72,9 +73,10 @@ export const useSessionMonitorCondition = () => {
   const isDomainAdmin = isSuperAdmin;
   const userId = currentUser.uuid ?? '';
   return {
-    condition: hasStoredCondition
-      ? (condition ?? '')
-      : buildSessionMonitorDefaultCondition({ userId, isDomainAdmin }),
+    condition:
+      hasStoredCondition && isReadableSessionMonitorCondition(condition)
+        ? (condition ?? '')
+        : buildSessionMonitorDefaultCondition({ userId, isDomainAdmin }),
     isDomainAdmin,
     userId,
   };

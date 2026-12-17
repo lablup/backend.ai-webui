@@ -7,6 +7,7 @@ import { SessionStatusBadgeReasonQuery } from '../../__generated__/SessionStatus
 import {
   getSessionKernelBreakdown,
   getSessionKernelProgress,
+  getEffectiveSessionState,
   isTransitionalSessionStatus,
 } from '../../helper/sessionStatus';
 import { Badge } from '@lablup/ui-common/Badge';
@@ -86,6 +87,7 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
         id
         entityId
         state
+        desiredState
         clusterSize
         kernels(limit: 100) {
           items {
@@ -102,8 +104,12 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
     return null;
   }
 
+  const displayState =
+    getEffectiveSessionState(session.state, session.desiredState) ??
+    session.state;
+
   const progress = getSessionKernelProgress({
-    status: session.state,
+    status: displayState,
     cluster_size: session.clusterSize,
     kernel_nodes: {
       edges: session.kernels.items.map((kernel) => ({
@@ -115,12 +121,12 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
   // One icon for all three render paths below, so they cannot drift apart. The
   // ring is determinate only where `getSessionKernelProgress` can trust the
   // fraction; elsewhere it spins like the glyph it replaces.
-  const statusIcon = isTransitionalSessionStatus(session.state) ? (
+  const statusIcon = isTransitionalSessionStatus(displayState) ? (
     <BAIProgressRing
       percent={progress.percent}
       // Only the determinate ring is a `progressbar`, and a progressbar needs
       // a name; naming the indeterminate one would announce a decoration.
-      aria-label={progress.percent === undefined ? undefined : session.state}
+      aria-label={progress.percent === undefined ? undefined : displayState}
     />
   ) : undefined;
 
@@ -131,7 +137,7 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
   // opts the badge out of every overlay (the notification item relies on
   // that), so it opts out of the breakdown hover card too.
   const kernelBreakdown = getSessionKernelBreakdown({
-    status: session.state,
+    status: displayState,
     cluster_size: session.clusterSize,
     kernel_nodes: {
       edges: session.kernels.items.map((kernel) => ({
@@ -200,9 +206,9 @@ const SessionStatusBadge: React.FC<SessionStatusBadgeProps> = ({
 
   const statusBadge = (
     <Badge
-      variant={badgeVariantForStatus('session', session.state)}
+      variant={badgeVariantForStatus('session', displayState)}
       icon={statusIcon}
-      label={session.state || ' '}
+      label={displayState || ' '}
     />
   );
 

@@ -4,7 +4,7 @@
  */
 import type { SessionV2Status } from 'backend.ai-ui';
 
-/** Sessions still occupying (or about to occupy) agent resources. */
+/** Sessions that have not ended: waiting, starting, running, stopping or stopped. */
 const RUNNING_STATUSES: ReadonlyArray<SessionV2Status> = [
   'PENDING',
   'RESERVED',

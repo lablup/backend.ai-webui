@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8a90846679f819f664ac563737e5f857>>
+ * @generated SignedSource<<2494420ff728c5d2b5f484af5bf1e300>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -118,6 +118,13 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "clusterSize",
             "storageKey": null
           },
@@ -164,7 +171,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a7cc3504b0d1756a404987284c9e1eb9",
+    "cacheID": "359969dd690f0d1b10beb2674c5f34c7",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -179,6 +186,16 @@ return {
           "nullable": false,
           "plural": false,
           "type": "Int"
+        },
+        "session.desiredState": {
+          "enumValues": [
+            "RUNNING",
+            "STOPPED",
+            "TERMINATED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionDesiredState"
         },
         "session.entityId": (v4/*: any*/),
         "session.id": (v5/*: any*/),
@@ -232,7 +249,7 @@ return {
     },
     "name": "SessionStatusBadgeTestQuery",
     "operationKind": "query",
-    "text": "query SessionStatusBadgeTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionStatusBadgeFragment\n    id\n  }\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
+    "text": "query SessionStatusBadgeTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionStatusBadgeFragment\n    id\n  }\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n"
   }
 };
 })();

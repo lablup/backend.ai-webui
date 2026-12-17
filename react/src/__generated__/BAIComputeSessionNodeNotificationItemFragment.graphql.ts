@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5a6b40da83865189dcd34dc13a4f804f>>
+ * @generated SignedSource<<eb8d79af8de5d8c7246930610163f7bb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIComputeSessionNodeNotificationItemFragment$data = {
+  readonly entityId: string;
   readonly id: string;
-  readonly name: string | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_data: string | null | undefined;
-  readonly status_info: string | null | undefined;
+  readonly name: string;
+  readonly state: SessionState;
   readonly " $fragmentSpreads": FragmentRefs<"SessionActionButtonsFragment" | "SessionStatusBadgeFragment">;
   readonly " $fragmentType": "BAIComputeSessionNodeNotificationItemFragment";
 };
@@ -41,6 +41,13 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "name",
       "storageKey": null
     },
@@ -48,21 +55,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status_info",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status_data",
+      "name": "state",
       "storageKey": null
     },
     {
@@ -76,10 +69,10 @@ const node: ReaderFragment = {
       "name": "SessionStatusBadgeFragment"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "8d53c71903c9d2d640979e4ab2758dfe";
+(node as any).hash = "ba4568855534d3fb9ae7a04a98dca0ac";
 
 export default node;

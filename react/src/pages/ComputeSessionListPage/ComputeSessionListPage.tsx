@@ -27,6 +27,7 @@ import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import { useSessionStatusPolling } from '../../hooks/useSessionStatusPolling';
 import ConfigurableResourceCard from './components/ConfigurableResourceCard';
 import WebMCPSessionListTools from './components/WebMCPSessionListTools';
 import { Button } from '@lablup/ui-common/Button';
@@ -179,12 +180,8 @@ const ComputeSessionListPage = () => {
       in: SESSION_V2_STATUS_BUCKETS.running as readonly SessionState[],
     },
   };
-  const countFilter = (type?: Exclude<TypeFilterType, 'all'>) =>
-    combineFilters<ScopedSessionFilter>([
-      projectFilter,
-      unfinishedFilter,
-      type ? { sessionType: { equals: toSessionType(type) } } : null,
-    ]);
+  const countFilter = () =>
+    combineFilters<ScopedSessionFilter>([projectFilter, unfinishedFilter]);
 
   const queryVariables = {
     offset: pageVariables.offset,
@@ -204,11 +201,8 @@ const ComputeSessionListPage = () => {
         ? null
         : { sessionType: { equals: toSessionType(queryParams.type) } },
     ]),
-    allFilter: countFilter(),
-    interactiveFilter: countFilter('interactive'),
-    inferenceFilter: countFilter('inference'),
-    batchFilter: countFilter('batch'),
-    systemFilter: countFilter('system'),
+    userId: currentUser.uuid,
+    countFilter: countFilter(),
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
@@ -220,11 +214,8 @@ const ComputeSessionListPage = () => {
         $offset: Int
         $filter: ScopedSessionFilter
         $orderBy: [SessionOrderBy!]
-        $allFilter: ScopedSessionFilter
-        $interactiveFilter: ScopedSessionFilter
-        $inferenceFilter: ScopedSessionFilter
-        $batchFilter: ScopedSessionFilter
-        $systemFilter: ScopedSessionFilter
+        $userId: UUID!
+        $countFilter: ScopedSessionFilter
       ) {
         mySessions(
           filter: $filter
@@ -238,25 +229,26 @@ const ComputeSessionListPage = () => {
             entityId
             name
             state
+            desiredState
             ...SessionNodesFragment
             ...TerminateSessionModalFragment
             ...WebMCPSessionListToolsFragment
           }
         }
-        all: mySessions(filter: $allFilter, limit: 1) {
-          totalCount
-        }
-        interactive: mySessions(filter: $interactiveFilter, limit: 1) {
-          totalCount
-        }
-        inference: mySessions(filter: $inferenceFilter, limit: 1) {
-          totalCount
-        }
-        batch: mySessions(filter: $batchFilter, limit: 1) {
-          totalCount
-        }
-        system: mySessions(filter: $systemFilter, limit: 1) {
-          totalCount
+        counts: scopedSessionAggregates(
+          scope: [{ userId: $userId }]
+          filter: $countFilter
+          groupBy: { sessionType: {} }
+        ) {
+          total {
+            count
+          }
+          groups {
+            key {
+              sessionType
+            }
+            count
+          }
         }
       }
     `,
@@ -264,8 +256,22 @@ const ComputeSessionListPage = () => {
     queryOptions,
   );
 
-  const { mySessions, ...sessionCounts } = queryRef;
+  const { mySessions, counts } = queryRef;
   const sessionNodes = filterOutNullAndUndefined(mySessions.items);
+  useSessionStatusPolling(sessionNodes);
+  const countEntry = counts[0];
+  const sessionCounts: Record<TypeFilterType, number> = {
+    all: countEntry?.total?.count ?? 0,
+    interactive: 0,
+    batch: 0,
+    inference: 0,
+    system: 0,
+  };
+  countEntry?.groups.forEach((group) => {
+    const type = group.key.sessionType?.toLowerCase() as
+      TypeFilterType | undefined;
+    if (type && type in sessionCounts) sessionCounts[type] = group.count;
+  });
   // ADR 0020 R3: the action card is unmounted below `lg`. The asymmetric split
   // is a 24-column Grid whose spans come from the same booleans (R2, not R1).
   const { lg, xl } = useBAIBreakpoint();
@@ -393,8 +399,7 @@ const ComputeSessionListPage = () => {
               label,
               endContent: (
                 <BAITabCountBadge
-                  // @ts-ignore
-                  count={sessionCounts[key]?.totalCount}
+                  count={sessionCounts[key as TypeFilterType]}
                   selected={queryParams.type === key}
                 />
               ),
@@ -602,10 +607,16 @@ const ComputeSessionListPage = () => {
       <TerminateSessionModal
         open={isOpenTerminateModal}
         sessionFrgmts={selectedSessionList}
-        onRequestClose={(success) => {
+        onRequestClose={(success, failedSessionIds) => {
           setOpenTerminateModal(false);
           if (success) {
-            setSelectedSessionList([]);
+            // Keep the sessions that failed selected so the next terminate
+            // retries them.
+            setSelectedSessionList(
+              selectedSessionList.filter((session) =>
+                failedSessionIds?.includes(session.entityId),
+              ),
+            );
           }
         }}
       />

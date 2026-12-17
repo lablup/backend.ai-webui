@@ -58,8 +58,9 @@ interface OccupiedSlotViewProps {
   sessionFrgmt: SessionSlotCellFragment$key;
   type: 'cpu' | 'mem' | 'accelerator';
 }
-// TODO(needs-backend): `Session` has no live utilization, so the badges show
-// the allocation only.
+// TODO: `Session` has no live utilization field, so the badges show the
+// allocation only. The dashboard Story connects the utilization through a
+// metric preset (`scopedMetricPresetResult(scope: { sessionId })`).
 const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   type,
   sessionFrgmt,

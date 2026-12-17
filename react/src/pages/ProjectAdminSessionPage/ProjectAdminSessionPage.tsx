@@ -22,6 +22,7 @@ import { useWebUINavigate } from '../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import { useSessionStatusPolling } from '../../hooks/useSessionStatusPolling';
 import { toProjectContext } from '../../types/projectContext';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
@@ -156,6 +157,8 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             id
             entityId
             name
+            state
+            desiredState
             ...BAISessionNodesV2Fragment
             ...TerminateSessionModalFragment
           }
@@ -167,6 +170,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   );
 
   const sessionNodes = filterOutNullAndUndefined(data.scopedSessions.items);
+  useSessionStatusPolling(sessionNodes);
   const total = data.scopedSessions.totalCount;
 
   const openTerminateModal = (targets: Array<ProjectSessionNode>) => {

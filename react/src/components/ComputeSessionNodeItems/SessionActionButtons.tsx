@@ -10,6 +10,7 @@ import { SessionActionButtonsStartMutation } from '../../__generated__/SessionAc
 import { SessionActionButtonsStopMutation } from '../../__generated__/SessionActionButtonsStopMutation.graphql';
 import { App } from '../../app-shim';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
+import { isTerminationPending } from '../../helper/sessionStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
 import ContainerLogModal from './ContainerLogModalLazy';
@@ -71,6 +72,7 @@ const isActive = (session: SessionActionButtonsFragment$data) => {
   if (session.sessionType === 'SYSTEM') {
     return session.state === 'RUNNING';
   }
+  if (isTerminationPending(session.state, session.desiredState)) return false;
   return !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(session.state);
 };
 
@@ -190,8 +192,18 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const isAppDisabled = true;
   const isSftpDisabled = true;
   const isStopDisabled =
-    !session || session.state !== 'RUNNING' || !isOwner || isStopping;
-  const isStartDisabled = !session || !isOwner || isStarting;
+    !session ||
+    session.state !== 'RUNNING' ||
+    isTerminationPending(session.state, session.desiredState) ||
+    session.desiredState === 'STOPPED' ||
+    !isOwner ||
+    isStopping;
+  const isStartDisabled =
+    !session ||
+    !isOwner ||
+    isStarting ||
+    session.desiredState === 'RUNNING' ||
+    isTerminationPending(session.state, session.desiredState);
   const isTerminateDisabled = !session || !isActive(session);
   const isLogDisabled = !session || isNotYetAllocatedSession(session.state);
 

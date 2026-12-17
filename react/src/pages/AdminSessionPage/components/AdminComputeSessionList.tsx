@@ -24,6 +24,7 @@ import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
+import { useSessionStatusPolling } from '../../../hooks/useSessionStatusPolling';
 import WebMCPSessionListTools from '../../ComputeSessionListPage/components/WebMCPSessionListTools';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
@@ -194,6 +195,7 @@ const AdminComputeSessionList = () => {
             entityId
             name
             state
+            desiredState
             ...SessionNodesFragment
             ...TerminateSessionModalFragment
             ...WebMCPSessionListToolsFragment
@@ -221,6 +223,7 @@ const AdminComputeSessionList = () => {
 
   const { adminSessions, counts } = queryRef;
   const sessionNodes = filterOutNullAndUndefined(adminSessions.items);
+  useSessionStatusPolling(sessionNodes);
   const sessionCounts: Record<TypeFilterType, number> = {
     all: counts.total.count,
     interactive: 0,
@@ -509,10 +512,16 @@ const AdminComputeSessionList = () => {
       <TerminateSessionModal
         open={isOpenTerminateModal}
         sessionFrgmts={selectedSessionList}
-        onRequestClose={(success) => {
+        onRequestClose={(success, failedSessionIds) => {
           setOpenTerminateModal(false);
           if (success) {
-            setSelectedSessionList([]);
+            // Keep the sessions that failed selected so the next terminate
+            // retries them.
+            setSelectedSessionList(
+              selectedSessionList.filter((session) =>
+                failedSessionIds?.includes(session.entityId),
+              ),
+            );
           }
         }}
       />
