@@ -1,21 +1,18 @@
 import {
-  DeploymentHistoryFilter,
-  DeploymentHistoryOrderBy,
   DeploymentSchedulingHistoryModalQuery,
+  ScopedTransitionHistoryFilter,
 } from '../../../__generated__/DeploymentSchedulingHistoryModalQuery.graphql';
-import { convertToOrderBy } from '../../../helper';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import {
-  BAIDeploymentSchedulingHistoryTable,
   BAIFetchKeyButton,
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAIModal,
   BAIModalProps,
+  BAISchedulingHistoryNodes,
   useFetchKey,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -30,24 +27,20 @@ import {
 // differs to avoid clashing with the imported generated type.
 export const DeploymentSchedulingHistoryQuery = graphql`
   query DeploymentSchedulingHistoryModalQuery(
-    $scope: DeploymentScope!
-    $filter: DeploymentHistoryFilter
-    $orderBy: [DeploymentHistoryOrderBy!]
+    $deploymentId: UUID!
+    $filter: ScopedTransitionHistoryFilter
     $limit: Int
     $offset: Int
   ) {
-    deploymentScopedSchedulingHistories(
-      scope: $scope
+    scopedTransitionHistories(
+      target: { type: "deployment", id: $deploymentId }
       filter: $filter
-      orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
-          ...BAIDeploymentSchedulingHistoryTableFragment
-        }
+      totalCount
+      items {
+        ...BAISchedulingHistoryNodesFragment
       }
     }
   }
@@ -60,7 +53,7 @@ interface DeploymentSchedulingHistoryModalProps extends Omit<
   /** Preloaded query reference produced by the opener via `useQueryLoader`. */
   queryRef: PreloadedQuery<DeploymentSchedulingHistoryModalQuery>;
   /**
-   * Re-run the query when filter / order / refresh changes. Same signature as
+   * Re-run the query when filter / refresh changes. Same signature as
    * `useQueryLoader`'s `loadQuery`, so the opener can pass it directly.
    */
   onReload: (
@@ -79,20 +72,16 @@ const DeploymentSchedulingHistoryModal = ({
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const [filter, setFilter] = useState<DeploymentHistoryFilter>();
-  const [order, setOrder] = useState<string | null>('-updatedAt');
-  const [expandMode, setExpandMode] = useBAISettingUserState(
-    'schedulingHistoryExpandMode',
-  );
+  const [filter, setFilter] = useState<ScopedTransitionHistoryFilter>();
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DeploymentSchedulingHistory',
   );
   const { tablePaginationOption, setTablePaginationOption } =
     useBAIPaginationOptionState({ current: 1, pageSize: 10 });
 
-  // Re-fetches happen from event handlers (filter / order / refresh), never from
+  // Re-fetches happen from event handlers (filter / refresh), never from
   // render or an effect. We carry the existing variables forward via
-  // `...queryRef.variables` (scope/deploymentId already live there) and override
+  // `...queryRef.variables` (the target id already lives there) and override
   // only what changed, so no separate variable builder is needed.
 
   // Keep the previous result visible while the next one loads so re-fetches show
@@ -118,7 +107,7 @@ const DeploymentSchedulingHistoryModal = ({
     >
       <BAIFlex direction="column" align="stretch" gap="sm">
         <BAIFlex justify="between" wrap="wrap" gap="sm">
-          <BAIGraphQLPropertyFilter
+          <BAIGraphQLPropertyFilter<ScopedTransitionHistoryFilter>
             value={filter}
             onChange={(next) => {
               setFilter(next);
@@ -130,16 +119,15 @@ const DeploymentSchedulingHistoryModal = ({
             }}
             filterProperties={[
               {
-                key: 'id',
-                propertyLabel: t('deployment.ID'),
-                type: 'uuid',
-                fixedOperator: 'equals',
-              },
-              {
-                key: 'phase',
-                propertyLabel: t('deployment.Phase'),
-                type: 'string',
-                fixedOperator: 'contains',
+                key: 'category',
+                propertyLabel: t('deployment.Category'),
+                type: 'enum',
+                strictSelection: true,
+                options: [
+                  { label: 'DESIRED_STATE', value: 'DESIRED_STATE' },
+                  { label: 'STATE', value: 'STATE' },
+                  { label: 'OBSERVED_STATE', value: 'OBSERVED_STATE' },
+                ],
               },
               {
                 key: 'result',
@@ -149,46 +137,33 @@ const DeploymentSchedulingHistoryModal = ({
                 options: [
                   { label: 'SUCCESS', value: 'SUCCESS' },
                   { label: 'FAILURE', value: 'FAILURE' },
-                  { label: 'STALE', value: 'STALE' },
-                  { label: 'NEED_RETRY', value: 'NEED_RETRY' },
-                  { label: 'EXPIRED', value: 'EXPIRED' },
-                  { label: 'GIVE_UP', value: 'GIVE_UP' },
-                  { label: 'SKIPPED', value: 'SKIPPED' },
                 ],
               },
               {
-                key: 'fromStatus',
+                key: 'fromState',
                 propertyLabel: t('deployment.FromStatus'),
                 type: 'string',
-                valueMode: 'scalar',
+                fixedOperator: 'equals',
               },
               {
-                key: 'toStatus',
+                key: 'toState',
                 propertyLabel: t('deployment.ToStatus'),
                 type: 'string',
-                valueMode: 'scalar',
+                fixedOperator: 'equals',
               },
               {
-                key: 'errorCode',
-                propertyLabel: t('deployment.ErrorCode'),
-                type: 'string',
-                fixedOperator: 'contains',
-              },
-              {
-                key: 'message',
-                propertyLabel: t('deployment.Message'),
-                type: 'string',
-                fixedOperator: 'contains',
+                key: 'actorType',
+                propertyLabel: t('deployment.Actor'),
+                type: 'enum',
+                strictSelection: true,
+                options: [
+                  { label: 'USER', value: 'USER' },
+                  { label: 'WORKER', value: 'WORKER' },
+                ],
               },
               {
                 key: 'createdAt',
                 propertyLabel: t('deployment.CreatedAt'),
-                type: 'datetime',
-                defaultOperator: 'after',
-              },
-              {
-                key: 'updatedAt',
-                propertyLabel: t('deployment.UpdatedAt'),
                 type: 'datetime',
                 defaultOperator: 'after',
               },
@@ -206,32 +181,17 @@ const DeploymentSchedulingHistoryModal = ({
             />
           </BAIFlex>
         </BAIFlex>
-        <BAIDeploymentSchedulingHistoryTable
+        <BAISchedulingHistoryNodes
           resizable
           loading={isRefetchingInTransition}
-          expandMode={expandMode ?? undefined}
-          onExpandModeChange={setExpandMode}
           tableSettings={{
             columnOverrides,
             onColumnOverridesChange: setColumnOverrides,
           }}
-          order={order}
-          onChangeOrder={(nextOrder) => {
-            setOrder(nextOrder);
-            setTablePaginationOption({ current: 1 });
-            onReload(
-              {
-                ...queryRef.variables,
-                orderBy: convertToOrderBy<DeploymentHistoryOrderBy>(nextOrder),
-                offset: 0,
-              },
-              { fetchPolicy: 'network-only' },
-            );
-          }}
           pagination={{
             pageSize: tablePaginationOption.pageSize,
             current: tablePaginationOption.current,
-            total: data.deploymentScopedSchedulingHistories?.count ?? 0,
+            total: data.scopedTransitionHistories.totalCount,
             onChange: (current, pageSize) => {
               setTablePaginationOption({ current, pageSize });
               onReload(
@@ -244,10 +204,7 @@ const DeploymentSchedulingHistoryModal = ({
               );
             },
           }}
-          schedulingHistoryFrgmt={_.map(
-            data.deploymentScopedSchedulingHistories?.edges,
-            'node',
-          )}
+          schedulingHistoryFrgmt={data.scopedTransitionHistories.items}
         />
       </BAIFlex>
     </BAIModal>

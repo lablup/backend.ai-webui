@@ -3,12 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionDetail_revision$key } from '../../__generated__/DeploymentRevisionDetail_revision.graphql';
-import type { ProjectAdminDeploymentsPageDeleteMutation } from '../../__generated__/ProjectAdminDeploymentsPageDeleteMutation.graphql';
 import type {
-  DeploymentFilter,
   DeploymentOrderBy,
   ProjectAdminDeploymentsPageQuery,
+  ScopedDeploymentFilter,
 } from '../../__generated__/ProjectAdminDeploymentsPageQuery.graphql';
+import type { ProjectAdminDeploymentsPageTerminateMutation } from '../../__generated__/ProjectAdminDeploymentsPageTerminateMutation.graphql';
 import { App } from '../../app-shim';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
@@ -17,12 +17,15 @@ import DeploymentSettingModal from '../../components/DeploymentSettingModal';
 import DeploymentStatusCategoryControl, {
   DEPLOYMENT_STATUS_CATEGORIES,
   deploymentStatusCategoryFilter,
+  isDeploymentTerminationRequested,
+  sanitizeDeploymentFilter,
+  DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
-import { convertToOrderBy } from '../../helper';
 import { useWebUINavigate } from '../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
@@ -36,13 +39,11 @@ import {
   BAIModelDeploymentNodes,
   BAINameActionCell,
   BAIUnmountAfterClose,
-  DeploymentOrderValue,
-  INITIAL_FETCH_KEY,
-  availableDeploymentSorterValues,
+  availableDeploymentSorterKeys,
+  combineFilters,
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
   useBAILogger,
-  useFetchKey,
   BAIEntityLabelSettingModal,
   toEntityLabelFilter,
   useIsLabelableEntityType,
@@ -50,7 +51,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
@@ -81,49 +82,45 @@ const ProjectAdminDeploymentsContent: React.FC<
   const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
     useState<DeploymentRevisionDetail_revision$key | null>(null);
 
+  const [statusCategory, setStatusCategory] = useQueryState(
+    'statusCategory',
+    parseAsStringLiteral(DEPLOYMENT_STATUS_CATEGORIES).withDefault('serving'),
+  );
   const {
-    baiPaginationOption,
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter: rawFilter,
+    setFilter,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    fetchKey,
+    updateFetchKey,
+  } = useBAIOffsetPageStateOnSearchParam<
+    ScopedDeploymentFilter,
+    DeploymentOrderBy
+  >({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: availableDeploymentSorterKeys,
   });
-
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      filter: parseAsJson<DeploymentFilter>((value) =>
-        typeof value === 'object' && value !== null && !Array.isArray(value)
-          ? (value as DeploymentFilter)
-          : ({} as DeploymentFilter),
-      ),
-      order: parseAsStringLiteral(availableDeploymentSorterValues),
-      statusCategory: parseAsStringLiteral(
-        DEPLOYMENT_STATUS_CATEGORIES,
-      ).withDefault('serving'),
-    },
-    { history: 'replace' },
-  );
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.ProjectAdminDeploymentsPage',
   );
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
-
-  const statusCategoryFilter = deploymentStatusCategoryFilter(
-    queryParams.statusCategory,
-  );
-
+  const filter = sanitizeDeploymentFilter(rawFilter, DEPLOYMENT_FILTER_KEYS);
   const queryVariables = {
-    scope: { project: [{ value: projectId }] },
-    filter: {
-      ...(queryParams.filter ?? {}),
-      ...statusCategoryFilter,
-    },
-    orderBy: convertToOrderBy<DeploymentOrderBy>(queryParams.order),
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    scope: { projectIds: [projectId] },
+    filter:
+      combineFilters<ScopedDeploymentFilter>([
+        filter,
+        deploymentStatusCategoryFilter(statusCategory),
+      ]) ?? undefined,
+    orderBy: variables.orderBy,
+    limit: variables.limit,
+    offset: variables.offset,
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
@@ -132,8 +129,8 @@ const ProjectAdminDeploymentsContent: React.FC<
   const data = useLazyLoadQuery<ProjectAdminDeploymentsPageQuery>(
     graphql`
       query ProjectAdminDeploymentsPageQuery(
-        $scope: DeploymentSearchScope!
-        $filter: DeploymentFilter
+        $scope: DeploymentScope!
+        $filter: ScopedDeploymentFilter
         $orderBy: [DeploymentOrderBy!]
         $limit: Int
         $offset: Int
@@ -145,60 +142,55 @@ const ProjectAdminDeploymentsContent: React.FC<
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            state
+            desiredState
+            targetRevisionId
+            ...BAIModelDeploymentNodesFragment
+            ...DeploymentSettingModal_deployment
+            currentRevision {
               id
-              entityId
-              ...BAIModelDeploymentNodesFragment
-              ...DeploymentSettingModal_deployment
-              metadata {
-                name
-                status
-              }
-              currentRevision {
-                id
-                revisionNumber
-                ...DeploymentRevisionDetail_revision
-              }
+              revisionNumber
+              ...DeploymentRevisionDetail_revision
             }
           }
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
 
   const deploymentNodes = filterOutNullAndUndefined(
-    _.map(data.scopedDeployments?.edges, 'node'),
+    data.scopedDeployments.items,
   );
-  const total = data.scopedDeployments?.count ?? 0;
+  useDeploymentStatusPolling(deploymentNodes, updateFetchKey);
+  const total = data.scopedDeployments.totalCount;
   const editingDeployment =
     editingDeploymentId == null
       ? null
-      : (deploymentNodes.find((n) => n.id === editingDeploymentId) ?? null);
+      : (deploymentNodes.find((n) => n.entityId === editingDeploymentId) ??
+        null);
   const deletingDeployment =
     deletingDeploymentId == null
       ? null
-      : (deploymentNodes.find((n) => n.id === deletingDeploymentId) ?? null);
+      : (deploymentNodes.find((n) => n.entityId === deletingDeploymentId) ??
+        null);
 
   const isLoading =
     deferredQueryVariables !== queryVariables || deferredFetchKey !== fetchKey;
 
-  const [commitDeleteMutation, isInFlightDeleteMutation] =
-    useMutation<ProjectAdminDeploymentsPageDeleteMutation>(graphql`
-      mutation ProjectAdminDeploymentsPageDeleteMutation(
-        $input: DeleteDeploymentInput!
-      ) {
-        deleteModelDeployment(input: $input) {
+  const [commitTerminateMutation, isInFlightTerminateMutation] =
+    useMutation<ProjectAdminDeploymentsPageTerminateMutation>(graphql`
+      mutation ProjectAdminDeploymentsPageTerminateMutation($id: UUID!) {
+        terminateDeployment(id: $id) {
           id
+          state
+          desiredState
         }
       }
     `);
@@ -210,7 +202,7 @@ const ProjectAdminDeploymentsContent: React.FC<
       type: 'string',
     },
     {
-      key: 'endpointUrl',
+      key: 'url',
       propertyLabel: t('deployment.filter.EndpointUrl'),
       type: 'string',
     },
@@ -241,19 +233,16 @@ const ProjectAdminDeploymentsContent: React.FC<
         <BAIFlex justify="between" wrap="wrap" gap="sm">
           <BAIFlex gap="sm" align="start" wrap="wrap" style={{ flexShrink: 1 }}>
             <DeploymentStatusCategoryControl
-              value={queryParams.statusCategory}
-              onChange={(statusCategory) => {
-                setQueryParams({ statusCategory });
+              value={statusCategory}
+              onChange={(nextCategory) => {
+                setStatusCategory(nextCategory);
                 setTablePaginationOption({ current: 1 });
               }}
             />
-            <BAIGraphQLPropertyFilter<DeploymentFilter>
+            <BAIGraphQLPropertyFilter<ScopedDeploymentFilter>
               filterProperties={filterProperties}
-              value={queryParams.filter ?? undefined}
-              onChange={(value) => {
-                setQueryParams({ filter: value ?? null });
-                setTablePaginationOption({ current: 1 });
-              }}
+              value={filter}
+              onChange={(value) => setFilter(value)}
             />
           </BAIFlex>
           <AutoUpdateFetchKeyButton
@@ -267,16 +256,11 @@ const ProjectAdminDeploymentsContent: React.FC<
         <BAIModelDeploymentNodes
           onEditLabels={isLabelable ? setLabelingDeployment : undefined}
           showLabelsByDefault
-          onLabelClick={(label) => {
-            setQueryParams({ filter: toEntityLabelFilter(label) });
-            setTablePaginationOption({ current: 1 });
-          }}
+          onLabelClick={(label) => setFilter(toEntityLabelFilter(label))}
           deploymentsFrgmt={deploymentNodes}
           loading={isLoading}
-          order={queryParams.order}
-          onChangeOrder={(order) => {
-            setQueryParams({ order: (order as DeploymentOrderValue) ?? null });
-          }}
+          order={order}
+          onChangeOrder={(nextOrder) => setOrder(nextOrder)}
           pagination={{
             current: tablePaginationOption.current,
             pageSize: tablePaginationOption.pageSize,
@@ -329,12 +313,16 @@ const ProjectAdminDeploymentsContent: React.FC<
                   next = {
                     ...col,
                     render: (_value, record) => {
-                      const destroying = isDeploymentInStoppedCategory(
-                        record.metadata?.status,
-                      );
+                      const destroying =
+                        isDeploymentInStoppedCategory(record.state) ||
+                        isDeploymentTerminationRequested(
+                          deploymentNodes.find(
+                            (n) => n.entityId === record.entityId,
+                          ),
+                        );
                       return (
                         <BAINameActionCell
-                          title={record.metadata?.name ?? '-'}
+                          title={record.name}
                           onTitleClick={() =>
                             webUINavigate(
                               buildProjectPath(
@@ -350,7 +338,8 @@ const ProjectAdminDeploymentsContent: React.FC<
                               title: t('deployment.EditDeployment'),
                               icon: <SquarePenIcon />,
                               disabled: destroying,
-                              onClick: () => setEditingDeploymentId(record.id),
+                              onClick: () =>
+                                setEditingDeploymentId(record.entityId),
                             },
                             {
                               key: 'delete',
@@ -358,7 +347,8 @@ const ProjectAdminDeploymentsContent: React.FC<
                               icon: <Trash2 size="1em" />,
                               type: 'danger',
                               disabled: destroying,
-                              onClick: () => setDeletingDeploymentId(record.id),
+                              onClick: () =>
+                                setDeletingDeploymentId(record.entityId),
                             },
                           ]}
                         />
@@ -404,7 +394,7 @@ const ProjectAdminDeploymentsContent: React.FC<
             ? [
                 {
                   entityId: labelingDeployment.entityId,
-                  name: labelingDeployment.metadata?.name ?? undefined,
+                  name: labelingDeployment.name,
                 },
               ]
             : []
@@ -436,37 +426,33 @@ const ProjectAdminDeploymentsContent: React.FC<
             ? [
                 {
                   key: deletingDeployment.id,
-                  label: deletingDeployment.metadata?.name ?? '',
+                  label: deletingDeployment.name,
                 },
               ]
             : []
         }
-        confirmText={deletingDeployment?.metadata?.name ?? ''}
+        confirmText={deletingDeployment?.name ?? ''}
         requireConfirmInput
         inputProps={{
-          placeholder: deletingDeployment?.metadata?.name ?? '',
+          placeholder: deletingDeployment?.name ?? '',
         }}
-        okButtonProps={{ loading: isInFlightDeleteMutation }}
+        okButtonProps={{ loading: isInFlightTerminateMutation }}
         onOk={() => {
           if (!deletingDeployment) return;
-          commitDeleteMutation({
-            variables: {
-              input: {
-                id: deletingDeployment.entityId,
-              },
-            },
+          commitTerminateMutation({
+            variables: { id: deletingDeployment.entityId },
             onCompleted: (_response, errors) => {
               if (errors && errors.length > 0) {
-                logger.error('Failed to delete deployment', errors);
+                logger.error('Failed to terminate deployment', errors);
                 message.error(t('deployment.FailedToDeleteDeployment'));
                 return;
               }
-              message.success(t('deployment.DeploymentDeleted'));
+              message.success(t('deployment.DeploymentTerminating'));
               setDeletingDeploymentId(null);
               updateFetchKey();
             },
             onError: (error) => {
-              logger.error('Failed to delete deployment', error);
+              logger.error('Failed to terminate deployment', error);
               message.error(t('deployment.FailedToDeleteDeployment'));
             },
           });

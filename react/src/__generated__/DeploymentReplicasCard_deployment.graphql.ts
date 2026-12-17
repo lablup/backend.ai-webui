@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aba832d31e299f0f3a8d6a948569adfa>>
+ * @generated SignedSource<<49523d7b98c558675d10bfa423f09638>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentReplicasCard_deployment$data = {
-  readonly id: string;
+  readonly entityId: string;
   readonly " $fragmentType": "DeploymentReplicasCard_deployment";
 };
 export type DeploymentReplicasCard_deployment$key = {
@@ -29,14 +29,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "c535e4dd070869785c37a4074751984b";
+(node as any).hash = "d08dd0877f4bf78e0f9ee8077e575abe";
 
 export default node;

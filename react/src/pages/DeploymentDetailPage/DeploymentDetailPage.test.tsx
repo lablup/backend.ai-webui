@@ -6,7 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -176,41 +176,31 @@ vi.mock('./components/SwitchToProjectButton', async () => {
   };
 });
 
-const renderPage = (
-  deploymentOverrides: Record<string, any> = {},
-  locationState: unknown = null,
-) => {
+const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
-      ModelDeployment: () => ({
-        id: btoa('ModelDeployment:deployment-0000'),
-        metadata: {
-          name: 'test-deployment',
-          status: 'READY',
-          projectId: 'deployment-project-id',
-        },
-        networkAccess: {
-          openToPublic: true,
-          endpointUrl: 'https://endpoint.example',
-        },
-        replicaState: { desiredReplicaCount: 1 },
-        runningReplicas: { count: 1 },
-        accessTokens: { count: 1 },
-        currentRevision: { id: 'revision-1' },
-        deployingRevision: { id: 'revision-1' },
-        creator: { basicInfo: { email: 'me@backend.ai' } },
+      Deployment: () => ({
+        id: btoa('Deployment:deployment-0000'),
+        name: 'test-deployment',
+        state: 'READY',
+        projectId: 'deployment-project-id',
+        openToPublic: true,
+        url: 'https://endpoint.example',
+        replicaCount: 1,
+        desiredReplicaCount: 1,
+        runningReplicas: { totalCount: 1 },
+        accessTokens: { totalCount: 1 },
+        currentRevisionId: 'revision-1',
+        targetRevisionId: 'revision-1',
+        creator: { email: 'me@backend.ai' },
         ...deploymentOverrides,
       }),
     }),
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter
-        initialEntries={[
-          { pathname: '/deployments/deployment-0000', state: locationState },
-        ]}
-      >
+      <MemoryRouter initialEntries={['/deployments/deployment-0000']}>
         <>
           <Suspense fallback={null}>
             <Routes>
@@ -278,11 +268,9 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
 
 describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
   const PRIVATE_DEPLOYMENT_WITHOUT_TOKENS = {
-    networkAccess: {
-      openToPublic: false,
-      endpointUrl: 'https://endpoint.example',
-    },
-    accessTokens: { count: 0 },
+    openToPublic: false,
+    url: 'https://endpoint.example',
+    accessTokens: { totalCount: 0 },
   };
   const addAccessTokenButton = () =>
     screen.getByRole('button', { name: /deployment\.AddAccessToken/ });
@@ -294,7 +282,7 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
   it("names the ownership reason, matching the Access Tokens card's guard", async () => {
     renderPage({
       ...PRIVATE_DEPLOYMENT_WITHOUT_TOKENS,
-      creator: { basicInfo: { email: 'someone-else@backend.ai' } },
+      creator: { email: 'someone-else@backend.ai' },
     });
 
     const button = await waitFor(addAccessTokenButton);
@@ -312,47 +300,45 @@ describe('DeploymentDetailPage private-deployment banner (FR-3737)', () => {
   });
 });
 
-describe('DeploymentDetailPage first-revision prompt (#11499)', () => {
-  const NO_REVISION = { currentRevision: null, deployingRevision: null };
-  const JUST_CREATED = { offerFirstRevision: true };
+describe('DeploymentDetailPage no-revision banner', () => {
+  const NO_REVISION = { currentRevisionId: null, targetRevisionId: null };
 
   beforeEach(() => {
     mockIsProjectAgnosticPage = true;
   });
 
-  it('explains the revision right after creating a deployment, and closes on "Later"', async () => {
-    renderPage(NO_REVISION, JUST_CREATED);
+  it('offers adding a revision to a deployment that has none', async () => {
+    renderPage(NO_REVISION);
 
     expect(
-      await screen.findByText('deployment.FirstRevisionPromptTitle'),
+      await screen.findByText('deployment.NoCurrentRevisionDeployed'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('deployment.FirstRevisionPromptWhatIsRevision'),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'button.Later' }));
-    await waitFor(() =>
-      expect(
-        screen.queryByText('deployment.FirstRevisionPromptTitle'),
-      ).not.toBeInTheDocument(),
-    );
   });
 
-  it('stays closed when the page is opened without creating a deployment', async () => {
-    renderPage(NO_REVISION);
+  it('hides the banner while the first revision is being applied', async () => {
+    renderPage({ currentRevisionId: null, targetRevisionId: 'revision-1' });
 
     expect(await screen.findByText('test-deployment')).toBeInTheDocument();
     expect(
-      screen.queryByText('deployment.FirstRevisionPromptTitle'),
+      screen.queryByText('deployment.NoCurrentRevisionDeployed'),
     ).not.toBeInTheDocument();
   });
 
-  it('stays closed when the deployment already has a revision', async () => {
-    renderPage({}, JUST_CREATED);
+  it('hides the banner once a termination is requested, before the state moves', async () => {
+    renderPage({ ...NO_REVISION, state: 'READY', desiredState: 'TERMINATED' });
 
     expect(await screen.findByText('test-deployment')).toBeInTheDocument();
     expect(
-      screen.queryByText('deployment.FirstRevisionPromptTitle'),
+      screen.queryByText('deployment.NoCurrentRevisionDeployed'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides the banner once the deployment is terminating', async () => {
+    renderPage({ ...NO_REVISION, state: 'TERMINATING' });
+
+    expect(await screen.findByText('test-deployment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.NoCurrentRevisionDeployed'),
     ).not.toBeInTheDocument();
   });
 });

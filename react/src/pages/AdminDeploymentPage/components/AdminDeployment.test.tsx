@@ -5,16 +5,16 @@ describe('sanitizeDeploymentOrder', () => {
   it('keeps a known sorter, in either direction', () => {
     expect(sanitizeDeploymentOrder('name')).toBe('name');
     expect(sanitizeDeploymentOrder('-createdAt')).toBe('-createdAt');
-    expect(sanitizeDeploymentOrder('-project')).toBe('-project');
+    expect(sanitizeDeploymentOrder('state')).toBe('state');
   });
 
-  it('drops a domain sorter: the WebUI works in one domain', () => {
-    expect(sanitizeDeploymentOrder('domain')).toBeNull();
+  it('drops a sorter the v2 order input has no key for', () => {
+    expect(sanitizeDeploymentOrder('project')).toBeNull();
     expect(sanitizeDeploymentOrder('-domain')).toBeNull();
   });
 
   it('drops an order naming no sorter at all', () => {
-    expect(sanitizeDeploymentOrder('destroyedAt')).toBeNull();
+    expect(sanitizeDeploymentOrder('terminatedAt')).toBeNull();
     expect(sanitizeDeploymentOrder('nonsense')).toBeNull();
   });
 

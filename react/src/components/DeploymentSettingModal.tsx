@@ -7,7 +7,7 @@ import { DeploymentSettingModalUpdateMutation } from '../__generated__/Deploymen
 import { DeploymentSettingModal_deployment$key } from '../__generated__/DeploymentSettingModal_deployment.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
-import { useCurrentDomainValue, useWebUINavigate } from '../hooks';
+import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
@@ -20,10 +20,12 @@ import {
   BAITextInput,
   BAIModal,
   BAIModalProps,
-  BAIProjectResourceGroupSelect,
+  BAIScopedResourceGroupSelect,
   BAISkeleton,
+  buildUpdateInput,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -44,7 +46,7 @@ interface FormValues {
  *   inside one project, and creation is offered only from the project-scoped
  *   user menu — so `project` is required and non-null. There is no in-modal
  *   selector and no "missing project" error path; the create mutation's
- *   `metadata.projectId` is exactly this project's id and the resource-group
+ *   `projectId` is exactly this project's id and the resource-group
  *   options are scoped to it.
  * - **Edit** (`deploymentFrgmt` present): the deployment already belongs to a
  *   project, so `project` is not accepted at all.
@@ -64,8 +66,32 @@ type DeploymentSettingModalProjectProps =
       project: ProjectContext;
     };
 
+/** The first revision `createDeployment` takes with the deployment. */
+export type DeploymentInitialRevisionInput =
+  DeploymentSettingModalCreateMutation['variables']['input']['initialRevision'];
+
+export interface DeploymentFirstRevisionModalProps {
+  open: boolean;
+  project: ProjectContext;
+  /** UUID of the resource group the deployment is created in. */
+  resourceGroupId: string;
+  confirmLoading: boolean;
+  /** Called with the revision input once the user confirms it. */
+  onSubmit: (initialRevision: DeploymentInitialRevisionInput) => void;
+  /** Back to the deployment settings. */
+  onCancel: () => void;
+}
+
 export type DeploymentSettingModalProps = BAIModalProps & {
   onRequestClose: (success: boolean) => void;
+  /**
+   * The second step of a create: the revision modal in its first-revision
+   * mode, which collects `initialRevision` for `createDeployment`.
+   * TODO(needs-revision-story): `DeploymentAddRevisionModal` provides this
+   * step once the revision screens move to v2; without it a create cannot be
+   * submitted.
+   */
+  FirstRevisionModal?: React.ComponentType<DeploymentFirstRevisionModalProps>;
 } & DeploymentSettingModalProjectProps;
 
 // Route sessions are named `{deployment name}-{route UUID}` (+37 chars) and the
@@ -93,15 +119,11 @@ const PublicCheckbox: React.FC<{
   );
 };
 
-/** Router state the detail page reads right after a create. */
-export interface DeploymentCreatedLocationState {
-  offerFirstRevision?: boolean;
-}
-
 const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   deploymentFrgmt,
   project,
   onRequestClose,
+  FirstRevisionModal,
   ...baiModalProps
 }) => {
   'use memo';
@@ -111,42 +133,42 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const { message } = App.useApp();
-  const currentDomain = useCurrentDomainValue();
+  const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
+  // The values of the settings step while the first revision is collected.
+  const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
 
   const deployment = useFragment(
     graphql`
-      fragment DeploymentSettingModal_deployment on ModelDeployment {
+      fragment DeploymentSettingModal_deployment on Deployment {
         id
         entityId
-        metadata {
+        name
+        tags
+        openToPublic
+        replicaCount
+        desiredReplicaCount
+        resourceGroup {
+          id
           name
-          tags
-          resourceGroupName
-        }
-        networkAccess {
-          openToPublic
-        }
-        replicaState {
-          replicaCount
-          desiredReplicaCount
         }
       }
     `,
     deploymentFrgmt ?? null,
   );
 
-  const currentResourceGroup = deployment?.metadata.resourceGroupName ?? '';
+  const currentResourceGroup = deployment?.resourceGroup?.name ?? '';
 
   const [commitCreate, isCreating] =
     useMutation<DeploymentSettingModalCreateMutation>(graphql`
       mutation DeploymentSettingModalCreateMutation(
         $input: CreateDeploymentInput!
       ) {
-        createModelDeployment(input: $input) {
-          deployment {
-            id
-            entityId
-          }
+        createDeployment(input: $input) {
+          id
+          entityId
+          name
+          state
+          targetRevisionId
         }
       }
     `);
@@ -154,274 +176,307 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const [commitUpdate, isUpdating] =
     useMutation<DeploymentSettingModalUpdateMutation>(graphql`
       mutation DeploymentSettingModalUpdateMutation(
+        $id: UUID!
         $input: UpdateDeploymentInput!
       ) {
-        updateModelDeployment(input: $input) {
-          deployment {
-            id
-            metadata {
-              name
-              tags
-              resourceGroupName
-              updatedAt
-            }
-            networkAccess {
-              openToPublic
-            }
-            replicaState {
-              replicaCount
-              desiredReplicaCount
-            }
-          }
+        updateDeployment(id: $id, input: $input) {
+          id
+          name
+          tags
+          openToPublic
+          replicaCount
+          desiredReplicaCount
+          updatedAt
         }
       }
     `);
+
+  const initialValues: FormValues | undefined = deployment
+    ? {
+        name: deployment.name,
+        tags: deployment.tags.flatMap((tag) =>
+          tag
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean),
+        ),
+        openToPublic: deployment.openToPublic,
+        replicaCount: deployment.replicaCount,
+        resourceGroup: deployment.resourceGroup?.id ?? '',
+      }
+    : undefined;
+
+  const showFieldErrors = (err: unknown) =>
+    form.setFields(
+      getFormFieldErrors(err, {
+        mapPath: (path) =>
+          path[0] === 'resourceGroupId' ? ['resourceGroup'] : path,
+      }),
+    );
+
+  const handleUpdate = (values: FormValues) => {
+    if (!deployment) return;
+    const { resourceGroup: _resourceGroup, ...editable } = values;
+    const { resourceGroup: _initialResourceGroup, ...initialEditable } =
+      initialValues ?? ({} as FormValues);
+    commitUpdate({
+      variables: {
+        id: deployment.entityId,
+        input: buildUpdateInput(initialEditable, editable),
+      },
+      onCompleted: (_response, errors) => {
+        if (errors && errors.length > 0) {
+          message.error(
+            errors.map((e) => e.message).join('\n') ||
+              t('deployment.FailedToUpdateDeployment'),
+          );
+          return;
+        }
+        message.success(t('deployment.DeploymentUpdated'));
+        onRequestClose(true);
+      },
+      onError: (err) => {
+        showFieldErrors(err);
+        message.error(
+          getErrorMessage(err, t('deployment.FailedToUpdateDeployment')),
+        );
+      },
+    });
+  };
+
+  const handleCreate = (
+    values: FormValues,
+    initialRevision: DeploymentInitialRevisionInput,
+  ) => {
+    // No "missing project" branch: the only props member that permits a
+    // create (fragment absent) requires a non-null `project`, so this is
+    // unreachable-by-construction rather than guarded at runtime. The
+    // assertion is needed only because `deploymentFrgmt` is an opaque
+    // fragment key, not a unit type, so TypeScript cannot use it as a
+    // discriminant to narrow the union here.
+    commitCreate({
+      variables: {
+        input: {
+          projectId: project!.id,
+          resourceGroupId: values.resourceGroup,
+          name: values.name,
+          tags: values.tags?.length ? values.tags : null,
+          openToPublic: values.openToPublic,
+          replicaCount: values.replicaCount,
+          initialRevision,
+        },
+      },
+      onCompleted: (response, errors) => {
+        if (errors && errors.length > 0) {
+          message.error(
+            errors.map((e) => e.message).join('\n') ||
+              t('deployment.FailedToCreateDeployment'),
+          );
+          return;
+        }
+        const created = response.createDeployment;
+        if (!created) {
+          message.error(t('deployment.FailedToCreateDeployment'));
+          return;
+        }
+        message.success(t('deployment.DeploymentCreated'));
+        setPendingValues(null);
+        onRequestClose(true);
+        navigate(buildProjectPath(`deployments/${created.entityId}`));
+      },
+      onError: (err) => {
+        // Back to the settings, where the field errors are.
+        setPendingValues(null);
+        showFieldErrors(err);
+        message.error(
+          getErrorMessage(err, t('deployment.FailedToCreateDeployment')),
+        );
+      },
+    });
+  };
 
   const handleOk = () => {
     form
       .validateFields()
       .then((values) => {
         if (deployment) {
-          commitUpdate({
-            variables: {
-              input: {
-                id: deployment.entityId,
-                name: values.name,
-                tags: values.tags?.length ? values.tags : null,
-                openToPublic: values.openToPublic,
-                replicaCount: values.replicaCount,
-              },
-            },
-            onCompleted: (_response, errors) => {
-              if (errors && errors.length > 0) {
-                message.error(
-                  errors.map((e) => e.message).join('\n') ||
-                    t('deployment.FailedToUpdateDeployment'),
-                );
-                return;
-              }
-              message.success(t('deployment.DeploymentUpdated'));
-              onRequestClose(true);
-            },
-            onError: (err) => {
-              message.error(
-                err.message ?? t('deployment.FailedToUpdateDeployment'),
-              );
-            },
-          });
+          handleUpdate(values);
         } else {
-          // No "missing project" branch: the only props member that permits a
-          // create (fragment absent) requires a non-null `project`, so this is
-          // unreachable-by-construction rather than guarded at runtime. The
-          // assertion is needed only because `deploymentFrgmt` is an opaque
-          // fragment key, not a unit type, so TypeScript cannot use it as a
-          // discriminant to narrow the union here.
-          commitCreate({
-            variables: {
-              input: {
-                metadata: {
-                  projectId: project!.id,
-                  domainName: currentDomain,
-                  name: values.name,
-                  tags: values.tags?.length ? values.tags : null,
-                  resourceGroupName: values.resourceGroup,
-                },
-                networkAccess: {
-                  // TODO: expose preferredDomainName once backend business logic is in place
-                  preferredDomainName: null,
-                  openToPublic: values.openToPublic,
-                },
-                // TODO: expose strategy type selection once BLUE_GREEN is supported server-side
-                defaultDeploymentStrategy: { type: 'ROLLING' },
-                replicaCount: values.replicaCount,
-                initialRevision: null,
-              },
-            },
-            onCompleted: (response, errors) => {
-              if (errors && errors.length > 0) {
-                message.error(
-                  errors.map((e) => e.message).join('\n') ||
-                    t('deployment.FailedToCreateDeployment'),
-                );
-                return;
-              }
-              const createModelDeployment = response.createModelDeployment;
-              if (!createModelDeployment) {
-                message.error(t('deployment.FailedToCreateDeployment'));
-                return;
-              }
-              const newId = createModelDeployment.deployment.entityId;
-              message.success(t('deployment.DeploymentCreated'));
-              onRequestClose(true);
-              const state: DeploymentCreatedLocationState = {
-                offerFirstRevision: true,
-              };
-              navigate(buildProjectPath(`deployments/${newId}`), { state });
-            },
-            onError: (err) => {
-              message.error(
-                err.message ?? t('deployment.FailedToCreateDeployment'),
-              );
-            },
-          });
+          // The first revision is collected in the next step.
+          setPendingValues(values);
         }
       })
       .catch(() => {});
   };
 
+  const isFirstRevisionStep = !deployment && pendingValues != null;
+
   return (
-    <BAIModal
-      {...baiModalProps}
-      title={
-        deployment
-          ? t('deployment.EditDeployment')
-          : t('deployment.CreateDeployment')
-      }
-      onCancel={() => onRequestClose(false)}
-      width={520}
-      confirmLoading={isCreating || isUpdating}
-      okText={deployment ? t('button.Save') : t('button.Create')}
-      onOk={handleOk}
-    >
-      <Suspense fallback={<BAISkeleton />}>
-        <Form<FormValues>
-          form={form}
-          layout="vertical"
-          preserve={false}
-          initialValues={
-            deployment
-              ? {
-                  name: deployment.metadata.name ?? '',
-                  tags: (deployment.metadata.tags ?? []).flatMap((tag) =>
-                    tag
-                      .split(',')
-                      .map((t) => t.trim())
-                      .filter(Boolean),
-                  ),
-                  openToPublic: deployment.networkAccess.openToPublic ?? false,
-                  replicaCount: deployment.replicaState?.replicaCount ?? 1,
-                }
-              : { openToPublic: false, replicaCount: 1, tags: [] }
-          }
-          style={{ marginTop: token('--spacing-2') }}
-        >
-          <BAIFormItem
-            name="name"
-            label={t('deployment.DeploymentName')}
-            tooltip={t('deployment.DeploymentNameTooltip')}
-            rules={[
-              { required: true, message: t('deployment.NameRequired') },
-              {
-                // An existing over-long name stays saveable, so other fields can
-                // still be edited; only a new or changed name is capped.
-                validator: (_rule: unknown, value?: string) =>
-                  !value ||
-                  value === deployment?.metadata.name ||
-                  [...value].length <= DEPLOYMENT_NAME_MAX_LENGTH
-                    ? Promise.resolve()
-                    : Promise.reject(
-                        t('deployment.NameMaxLength', {
-                          max: DEPLOYMENT_NAME_MAX_LENGTH,
-                        }),
-                      ),
-              },
-            ]}
+    <>
+      <BAIModal
+        {...baiModalProps}
+        open={baiModalProps.open && !isFirstRevisionStep}
+        title={
+          deployment
+            ? t('deployment.EditDeployment')
+            : t('deployment.CreateDeployment')
+        }
+        onCancel={() => onRequestClose(false)}
+        width={520}
+        confirmLoading={isCreating || isUpdating}
+        okText={
+          deployment
+            ? t('button.Save')
+            : FirstRevisionModal
+              ? t('button.Next')
+              : t('button.Create')
+        }
+        okButtonProps={{ disabled: !deployment && !FirstRevisionModal }}
+        onOk={handleOk}
+      >
+        <Suspense fallback={<BAISkeleton />}>
+          <Form<FormValues>
+            form={form}
+            layout="vertical"
+            preserve={false}
+            initialValues={
+              initialValues ?? {
+                openToPublic: false,
+                replicaCount: 1,
+                tags: [],
+              }
+            }
+            style={{ marginTop: token('--spacing-2') }}
           >
-            <BAITextInput
-              aria-label={t('deployment.DeploymentName')}
-              placeholder={t('deployment.NamePlaceholder')}
-            />
-          </BAIFormItem>
-          {deployment ? (
             <BAIFormItem
-              label={t('modelStore.ResourceGroup')}
-              tooltip={t('modelStore.ResourceGroupTooltip')}
-              required
-              // PILOT-DECISION: the extra note used antd
-              // `Typography.Text type="warning"` — Astryx Text has no warning
-              // TextColor, and BAIFormItem's `extra` slot already renders in
-              // secondary color, so the warning tint is dropped and the plain
-              // string is passed (defaults-first; a Banner would over-signal a
-              // static informational note).
-              extra={t('deployment.ResourceGroupCannotBeChanged')}
+              name="name"
+              label={t('deployment.DeploymentName')}
+              tooltip={t('deployment.DeploymentNameTooltip')}
+              rules={[
+                { required: true, message: t('deployment.NameRequired') },
+                {
+                  // An existing over-long name stays saveable, so other fields can
+                  // still be edited; only a new or changed name is capped.
+                  validator: (_rule: unknown, value?: string) =>
+                    !value ||
+                    value === deployment?.name ||
+                    [...value].length <= DEPLOYMENT_NAME_MAX_LENGTH
+                      ? Promise.resolve()
+                      : Promise.reject(
+                          t('deployment.NameMaxLength', {
+                            max: DEPLOYMENT_NAME_MAX_LENGTH,
+                          }),
+                        ),
+                },
+              ]}
             >
-              {currentResourceGroup ? (
-                <Text>{currentResourceGroup}</Text>
-              ) : (
-                <Text color="secondary">—</Text>
-              )}
-            </BAIFormItem>
-          ) : (
-            <BAIFormItem
-              name="resourceGroup"
-              label={t('modelStore.ResourceGroup')}
-              tooltip={t('modelStore.ResourceGroupTooltip')}
-              rules={[{ required: true }]}
-              extra={t('deployment.ResourceGroupCannotBeChanged')}
-            >
-              <BAIProjectResourceGroupSelect
-                projectName={project?.name ?? ''}
-                projectId={project?.id}
-                autoSelectDefault
-                style={{ width: '100%' }}
+              <BAITextInput
+                aria-label={t('deployment.DeploymentName')}
+                placeholder={t('deployment.NamePlaceholder')}
               />
             </BAIFormItem>
-          )}
-          <BAIFormItem
-            name="replicaCount"
-            label={t('deployment.DesiredReplicas')}
-            tooltip={t('deployment.DesiredReplicasTooltip')}
-            rules={[
-              {
-                required: true,
-                message: t('deployment.DesiredReplicasRequired'),
-              },
-            ]}
-          >
-            <BAINumberInput
-              width="100%"
-              aria-label={t('deployment.DesiredReplicas')}
-              min={deployment ? 0 : 1}
-            />
-          </BAIFormItem>
-          <BAIFormItem
-            name="tags"
-            label={t('deployment.Tags')}
-            tooltip={t('deployment.TagsTooltip')}
-          >
-            {/* `tokenSeparators` is what the placeholder ("Enter tags,
+            {deployment ? (
+              <BAIFormItem
+                label={t('modelStore.ResourceGroup')}
+                tooltip={t('modelStore.ResourceGroupTooltip')}
+                required
+                // PILOT-DECISION: the extra note used antd
+                // `Typography.Text type="warning"` — Astryx Text has no warning
+                // TextColor, and BAIFormItem's `extra` slot already renders in
+                // secondary color, so the warning tint is dropped and the plain
+                // string is passed (defaults-first; a Banner would over-signal a
+                // static informational note).
+                extra={t('deployment.ResourceGroupCannotBeChanged')}
+              >
+                {currentResourceGroup ? (
+                  <Text>{currentResourceGroup}</Text>
+                ) : (
+                  <Text color="secondary">—</Text>
+                )}
+              </BAIFormItem>
+            ) : (
+              <BAIFormItem
+                name="resourceGroup"
+                label={t('modelStore.ResourceGroup')}
+                tooltip={t('modelStore.ResourceGroupTooltip')}
+                rules={[{ required: true }]}
+                extra={t('deployment.ResourceGroupCannotBeChanged')}
+              >
+                <BAIScopedResourceGroupSelect
+                  label={t('modelStore.ResourceGroup')}
+                  isLabelHidden
+                  scope={{ projectIds: project ? [project.id] : [] }}
+                />
+              </BAIFormItem>
+            )}
+            <BAIFormItem
+              name="replicaCount"
+              label={t('deployment.DesiredReplicas')}
+              tooltip={t('deployment.DesiredReplicasTooltip')}
+              rules={[
+                {
+                  required: true,
+                  message: t('deployment.DesiredReplicasRequired'),
+                },
+              ]}
+            >
+              <BAINumberInput
+                width="100%"
+                aria-label={t('deployment.DesiredReplicas')}
+                min={deployment ? 0 : 1}
+              />
+            </BAIFormItem>
+            <BAIFormItem
+              name="tags"
+              label={t('deployment.Tags')}
+              tooltip={t('deployment.TagsTooltip')}
+            >
+              {/* `tokenSeparators` is what the placeholder ("Enter tags,
                 separated by commas") promises. */}
-            <BAITagsInput
-              aria-label={t('deployment.Tags')}
-              placeholder={t('deployment.TagsPlaceholder')}
-              tokenSeparators={[',', ' ']}
-            />
-          </BAIFormItem>
-          {/* TODO(needs-backend): the manager currently rejects changes to
+              <BAITagsInput
+                aria-label={t('deployment.Tags')}
+                placeholder={t('deployment.TagsPlaceholder')}
+                tokenSeparators={[',', ' ']}
+              />
+            </BAIFormItem>
+            {/* TODO(needs-backend): the manager currently rejects changes to
               openToPublic after a deployment is created, so the field is
               forced read-only in edit mode. Drop the `disabled` prop and the
               `extra` note once the backend supports updating this setting. */}
-          <BAIFormItem
-            name="openToPublic"
-            valuePropName="checked"
-            label={t('deployment.OpenToPublic')}
-            tooltip={t('deployment.OpenToPublicTooltip')}
-            // The constraint is field-level metadata, not an explanation of a
-            // disabled control: it already holds while creating, when nothing
-            // is disabled yet. So it sits in the same `extra` slot as Resource
-            // Group's identical note above instead of CheckboxInput's
-            // `disabledMessage`, which only surfaces on hover of an
-            // already-disabled control and so never reached create mode.
-            extra={t('deployment.OpenToPublicCannotBeChanged')}
-          >
-            <PublicCheckbox
-              label={t('deployment.Public')}
-              disabled={!!deployment}
-            />
-          </BAIFormItem>
-        </Form>
-      </Suspense>
-    </BAIModal>
+            <BAIFormItem
+              name="openToPublic"
+              valuePropName="checked"
+              label={t('deployment.OpenToPublic')}
+              tooltip={t('deployment.OpenToPublicTooltip')}
+              // The constraint is field-level metadata, not an explanation of a
+              // disabled control: it already holds while creating, when nothing
+              // is disabled yet. So it sits in the same `extra` slot as Resource
+              // Group's identical note above instead of CheckboxInput's
+              // `disabledMessage`, which only surfaces on hover of an
+              // already-disabled control and so never reached create mode.
+              extra={t('deployment.OpenToPublicCannotBeChanged')}
+            >
+              <PublicCheckbox
+                label={t('deployment.Public')}
+                disabled={!!deployment}
+              />
+            </BAIFormItem>
+          </Form>
+        </Suspense>
+      </BAIModal>
+      {FirstRevisionModal && pendingValues && project && (
+        <FirstRevisionModal
+          open={!!baiModalProps.open}
+          project={project}
+          resourceGroupId={pendingValues.resourceGroup}
+          confirmLoading={isCreating}
+          onSubmit={(initialRevision) =>
+            handleCreate(pendingValues, initialRevision)
+          }
+          onCancel={() => setPendingValues(null)}
+        />
+      )}
+    </>
   );
 };
 

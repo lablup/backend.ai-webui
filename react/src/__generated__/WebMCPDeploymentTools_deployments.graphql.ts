@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<48e172f5efc5efe9965f89a8f8bc3e5a>>
+ * @generated SignedSource<<23bbafd2c776fdf276bc60d0084e7009>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,35 +9,32 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPDeploymentTools_deployments$data = ReadonlyArray<{
+  readonly createdAt: string;
   readonly currentRevision: {
     readonly modelMountConfig: {
       readonly vfolder: {
-        readonly name: string | null | undefined;
+        readonly name: string;
       } | null | undefined;
-    } | null | undefined;
+    };
     readonly revisionNumber: number;
   } | null | undefined;
-  readonly id: string;
-  readonly metadata: {
-    readonly createdAt: string;
+  readonly desiredReplicaCount: number | null | undefined;
+  readonly entityId: string;
+  readonly name: string;
+  readonly openToPublic: boolean;
+  readonly replicaCount: number;
+  readonly resourceGroup: {
     readonly name: string;
-    readonly resourceGroupName: string;
-    readonly status: DeploymentStatus;
-    readonly updatedAt: string;
-  };
-  readonly networkAccess: {
-    readonly endpointUrl: string | null | undefined;
-    readonly openToPublic: boolean;
-  };
-  readonly replicaState: {
-    readonly desiredReplicaCount: number;
-  };
-  readonly runningReplicas: {
-    readonly count: number;
   } | null | undefined;
+  readonly runningReplicas: {
+    readonly totalCount: number;
+  };
+  readonly state: DeploymentState;
+  readonly updatedAt: string;
+  readonly url: string | null | undefined;
   readonly " $fragmentType": "WebMCPDeploymentTools_deployments";
 }>;
 export type WebMCPDeploymentTools_deployments$key = ReadonlyArray<{
@@ -52,7 +49,10 @@ var v0 = {
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
-};
+},
+v1 = [
+  (v0/*: any*/)
+];
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -65,90 +65,67 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
+      "storageKey": null
+    },
+    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "status",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "updatedAt",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "resourceGroupName",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "createdAt",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentNetworkAccess",
-      "kind": "LinkedField",
-      "name": "networkAccess",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "endpointUrl",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "openToPublic",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "updatedAt",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ReplicaState",
+      "kind": "ScalarField",
+      "name": "url",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "openToPublic",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "replicaCount",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredReplicaCount",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
       "kind": "LinkedField",
-      "name": "replicaState",
+      "name": "resourceGroup",
       "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "desiredReplicaCount",
-          "storageKey": null
-        }
-      ],
+      "selections": (v1/*: any*/),
       "storageKey": null
     },
     {
@@ -158,13 +135,13 @@ return {
           "kind": "Literal",
           "name": "filter",
           "value": {
-            "status": {
+            "state": {
               "equals": "RUNNING"
             }
           }
         }
       ],
-      "concreteType": "ModelReplicaConnection",
+      "concreteType": "ReplicaPage",
       "kind": "LinkedField",
       "name": "replicas",
       "plural": false,
@@ -173,16 +150,16 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "count",
+          "name": "totalCount",
           "storageKey": null
         }
       ],
-      "storageKey": "replicas(filter:{\"status\":{\"equals\":\"RUNNING\"}})"
+      "storageKey": "replicas(filter:{\"state\":{\"equals\":\"RUNNING\"}})"
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelRevision",
+      "concreteType": "DeploymentRevision",
       "kind": "LinkedField",
       "name": "currentRevision",
       "plural": false,
@@ -205,13 +182,11 @@ return {
             {
               "alias": null,
               "args": null,
-              "concreteType": "VirtualFolderNode",
+              "concreteType": "VFolder",
               "kind": "LinkedField",
               "name": "vfolder",
               "plural": false,
-              "selections": [
-                (v0/*: any*/)
-              ],
+              "selections": (v1/*: any*/),
               "storageKey": null
             }
           ],
@@ -221,11 +196,11 @@ return {
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "bb05bbcd519f8ea60c24f2249f929259";
+(node as any).hash = "373e4a34ec0a2b4319eeceee975339c1";
 
 export default node;
