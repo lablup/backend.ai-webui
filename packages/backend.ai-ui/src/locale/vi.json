@@ -1211,6 +1211,7 @@
     "ContainerRegistryForImageCommit": "Container Registry cho việc commit image",
     "CreateProject": "Tạo dự án",
     "Description": "Mô tả",
+    "Domain": "Miền",
     "FailedToCreateProject": "Không thể tạo dự án",
     "FailedToUpdateProject": "Không thể cập nhật dự án",
     "IsActive": "Đang hoạt động?",
@@ -1223,6 +1224,7 @@
     "ProjectResourcePolicy": "Chính sách tài nguyên",
     "ProjectUpdated": "Dự án đã được cập nhật.",
     "Registry": "Kho lưu trữ",
+    "StoragePolicy": "Chính sách lưu trữ",
     "UpdateProject": "Cập nhật dự án"
   },
   "comp:BAIProjectTable": {
@@ -1238,11 +1240,13 @@
     "Name": "Tên",
     "Project": "Dự án",
     "ProjectID": "ID dự án",
+    "Purging": "Đang xóa vĩnh viễn",
     "Registry": "Kho chứa",
     "ResourcePolicy": "Chính sách tài nguyên",
     "ScalingGroups": "Nhóm tài nguyên",
     "Status": "Trạng thái",
     "StorageNodes": "Nút lưu trữ",
+    "StoragePolicy": "Chính sách lưu trữ",
     "TotalResourceSlots": "Tổng số khe tài nguyên",
     "Type": "Loại"
   },

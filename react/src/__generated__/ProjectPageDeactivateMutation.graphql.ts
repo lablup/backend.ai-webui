@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9144bdbeff0d19f1b6cbc286305e10ec>>
+ * @generated SignedSource<<0e71e2a9f2c218b55afe9ae78676f287>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ProjectState = "DELETED" | "PURGING" | "READY" | "%future added value";
 export type ProjectPageDeactivateMutation$variables = {
-  gid: string;
+  id: string;
 };
 export type ProjectPageDeactivateMutation$data = {
-  readonly delete_group: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly deleteProject: {
+    readonly id: string;
+    readonly state: ProjectState;
+  };
 };
 export type ProjectPageDeactivateMutation = {
   response: ProjectPageDeactivateMutation$data;
@@ -28,7 +29,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "gid"
+    "name": "id"
   }
 ],
 v1 = [
@@ -37,27 +38,27 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "gid",
-        "variableName": "gid"
+        "name": "id",
+        "variableName": "id"
       }
     ],
-    "concreteType": "DeleteGroup",
+    "concreteType": "Project",
     "kind": "LinkedField",
-    "name": "delete_group",
+    "name": "deleteProject",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -82,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "d6ed21e753502936b1809dd7ec534481",
+    "cacheID": "228cc1e4c012be3a29f88fa03990875d",
     "id": null,
     "metadata": {},
     "name": "ProjectPageDeactivateMutation",
     "operationKind": "mutation",
-    "text": "mutation ProjectPageDeactivateMutation(\n  $gid: UUID!\n) {\n  delete_group(gid: $gid) {\n    msg\n    ok\n  }\n}\n"
+    "text": "mutation ProjectPageDeactivateMutation(\n  $id: UUID!\n) {\n  deleteProject(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "efff8899d9363e384d85951b348bfe03";
+(node as any).hash = "f31f0e166fc2227d8cf8061bc916337a";
 
 export default node;

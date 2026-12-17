@@ -20,12 +20,12 @@ export interface CurrentUserProjectRolesResult {
   projectAdminIds: string[];
 }
 
-// `myAtomicBulkScopePermissions` refuses more than 100 targets.
+// Keep the asked targets within one request of `myHeldPermissions`.
 const MAX_PERMISSION_TARGETS = 100;
 
 /**
  * Hook that reports which projects the header's selector lists grant the
- * `scope_admin` permission, asked through `myAtomicBulkScopePermissions`.
+ * `scope_admin` permission, asked through `myHeldPermissions`.
  * A super-admin bypasses RBAC, so every listed project counts for them.
  * `@catch(to: RESULT)` keeps general pages rendering when the query fails.
  */
@@ -46,10 +46,11 @@ export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
 
   const data = useLazyLoadQuery<useCurrentUserProjectRolesQuery>(
     graphql`
-      query useCurrentUserProjectRolesQuery($targets: [PermissionTarget!]!) {
-        projectAdminPermissions: myAtomicBulkScopePermissions(
-          input: { targets: $targets }
-        ) @catch(to: RESULT) {
+      query useCurrentUserProjectRolesQuery(
+        $targets: [HeldPermissionQueryInput!]!
+      ) {
+        projectAdminPermissions: myHeldPermissions(input: { items: $targets })
+          @catch(to: RESULT) {
           items {
             scopeId
             permissions
@@ -75,7 +76,7 @@ export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
       ? _.uniq(
           _.map(
             _.filter(
-              data.projectAdminPermissions.value?.items,
+              data.projectAdminPermissions.value.items,
               (item) => item.permissions.length > 0,
             ),
             'scopeId',

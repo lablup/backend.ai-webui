@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2fa6214c01aa0b57764a48f48285c50a>>
+ * @generated SignedSource<<ed8c89a542c89742cb7003dddd1003a4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,8 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIProjectBulkEditModalFragment$data = ReadonlyArray<{
-  readonly name: string | null | undefined;
-  readonly row_id: string | null | undefined;
+  readonly entityId: string;
+  readonly name: string;
   readonly " $fragmentType": "BAIProjectBulkEditModalFragment";
 }>;
 export type BAIProjectBulkEditModalFragment$key = ReadonlyArray<{
@@ -32,21 +32,21 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "name",
+      "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "row_id",
+      "name": "name",
       "storageKey": null
     }
   ],
-  "type": "GroupNode",
+  "type": "Project",
   "abstractKey": null
 };
 
-(node as any).hash = "317d7350cbe767a8531fc765f9efe84b";
+(node as any).hash = "fb19e3e9582bbaa622eb9be69968fecf";
 
 export default node;

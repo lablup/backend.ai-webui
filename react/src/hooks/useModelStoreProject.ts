@@ -19,18 +19,15 @@ export const useModelStoreProject = () => {
   const data = useLazyLoadQuery<useModelStoreProjectQuery>(
     graphql`
       query useModelStoreProjectQuery($userId: UUID!) {
-        scopedProjectsV2(
-          scope: { user: [{ value: $userId }] }
-          filter: { type: { equals: MODEL_STORE }, isActive: true }
+        scopedProjects(
+          scope: { userIds: [$userId] }
+          filter: { type: { equals: MODEL_STORE } }
+          limit: 1
         ) @catch(to: RESULT) {
-          edges {
-            node {
-              id
-              entityId
-              basicInfo {
-                name
-              }
-            }
+          items {
+            id
+            entityId
+            name
           }
         }
       }
@@ -42,12 +39,12 @@ export const useModelStoreProject = () => {
   );
 
   const modelStoreProject =
-    (data.scopedProjectsV2?.ok === true
-      ? data.scopedProjectsV2.value?.edges?.[0]?.node
+    (data.scopedProjects?.ok === true
+      ? data.scopedProjects.value?.items?.[0]
       : null) ?? null;
 
   return {
     id: modelStoreProject?.entityId ?? null,
-    name: modelStoreProject?.basicInfo?.name ?? null,
+    name: modelStoreProject?.name ?? null,
   };
 };

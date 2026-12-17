@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
- * BAIProjectTable is a specialized table component for displaying Backend.AI project (group) information.
+ * BAIProjectTable is a specialized table component for displaying Backend.AI project information.
  *
  * Key features:
  * - GraphQL/Relay integration for project data
@@ -40,7 +40,7 @@ const meta: Meta<typeof BAIProjectTable> = {
     docs: {
       description: {
         component: `
-**BAIProjectTable** is a specialized table component for displaying Backend.AI project (group) information with Relay GraphQL integration.
+**BAIProjectTable** is a specialized table component for displaying Backend.AI project information with Relay GraphQL integration.
 
 ## BAI-Specific Props
 | Prop | Type | Default | Description |
@@ -51,18 +51,18 @@ const meta: Meta<typeof BAIProjectTable> = {
 
 ## Pre-configured Columns
 - **Name**: Project name (sortable) — override via \`customizeColumns\` to compose row actions
-- **Domain**: Domain name (sortable)
+- **Domain**: Domain name
 - **Description**: Project description
 - **Created At**: Creation timestamp (sortable)
-- **Is Active**: Active status with tag (sortable)
+- **Status**: Project state (ready, deleted or purging)
 - **Type**: Project type (GENERAL, MODEL_STORE)
-- **Total Resource Slots**: Resource allocation display
-- **Resource Policy**: Associated resource policy name (sortable)
-- **Storage Nodes**: Allowed vfolder hosts with permissions
-- **Scaling Groups**: Associated scaling groups
+- **Total Resource Slots**: Limits of the resource policy, read-only
+- **Resource Policy**: Associated resource policy name
+- **Storage Policy**: Storage policy name
+- **Resource Groups**: Associated resource groups
 - **Container Registry**: Registry and project details
-- **Project ID**: Global ID (sortable, copyable)
-- **Integration ID**: External integration ID
+- **Project ID**: Project UUID (copyable)
+- **Integration Name**: External group name
 
 For other props (loading, pagination, etc.), refer to [BAITable](?path=/docs/table-baitable--docs).
         `,
@@ -131,79 +131,84 @@ const QueryResolver: React.FC<QueryResolverProps> = ({
   loading,
   order,
 }) => {
-  const { group_nodes } = useLazyLoadQuery<BAIProjectTableStoriesQuery>(
+  const { adminProjects } = useLazyLoadQuery<BAIProjectTableStoriesQuery>(
     graphql`
       query BAIProjectTableStoriesQuery {
-        group_nodes(offset: 0, first: 100) {
-          edges {
-            node {
-              ...BAIProjectTableFragment
-            }
+        adminProjects(limit: 100) {
+          items {
+            id
+            ...BAIProjectTableFragment
           }
-          count
-        }
-        vfolder_host_permissions {
-          vfolder_host_permission_list
+          totalCount
         }
       }
     `,
     {},
   );
 
-  const projectNodes =
-    group_nodes?.edges
-      .map((e) => e?.node)
-      .filter((node): node is NonNullable<typeof node> => !!node) ?? [];
-
   return (
     <BAIProjectTable
-      projectFragment={projectNodes}
+      projectFragment={adminProjects?.items ?? []}
       customizeColumns={customizeColumns}
       onChangeOrder={onChangeOrder}
       loading={loading}
       order={order}
       pagination={{
-        total: group_nodes?.count ?? 0,
+        total: adminProjects?.totalCount ?? 0,
         pageSize: 10,
       }}
     />
   );
 };
 
-const mockVfolderHostPermissions = {
-  vfolder_host_permission_list: ['read', 'write', 'delete', 'mount_in_session'],
-};
+const policyWithSlots = (slots: Record<string, string>) => ({
+  name: 'default-policy',
+  totalResourceSlots: Object.entries(slots).map(([slotName, quantity]) => ({
+    slotName,
+    quantity,
+  })),
+});
 
 const generateMockProject = (id: number, overrides = {}) => ({
-  id: btoa(`GroupNode:group-${id}`),
-  row_id: `group-uuid-${id}`,
+  id: btoa(`Project:project-${id}`),
+  entityId: `00000000-0000-4000-8000-${String(id).padStart(12, '0')}`,
   name: `project-${id}`,
-  domain_name: id % 2 === 0 ? 'domain-a' : 'domain-b',
   description: `Description for project ${id}`,
-  is_active: id % 3 !== 0,
-  created_at: new Date(Date.now() - id * 7 * 24 * 60 * 60 * 1000).toISOString(),
-  total_resource_slots: JSON.stringify({
+  state: id % 3 !== 0 ? 'READY' : 'DELETED',
+  createdAt: new Date(Date.now() - id * 7 * 24 * 60 * 60 * 1000).toISOString(),
+  updatedAt: new Date(Date.now() - id * 24 * 60 * 60 * 1000).toISOString(),
+  integrationName: id % 2 === 0 ? `integration-${id}` : null,
+  type: id % 5 === 0 ? 'MODEL_STORE' : 'GENERAL',
+  domain: { name: id % 2 === 0 ? 'domain-a' : 'domain-b' },
+  resourcePolicy: policyWithSlots({
     cpu: `${(id + 1) * 4}`,
     mem: `${(id + 1) * 8}g`,
     'cuda.device': `${id % 3}`,
   }),
-  integration_id: id % 2 === 0 ? `integration-${id}` : null,
-  resource_policy: `user-policy-${id}`,
-  type: id % 5 === 0 ? 'MODEL_STORE' : 'GENERAL',
-  container_registry: JSON.stringify({
-    registry: id % 2 === 0 ? 'cr.backend.ai' : 'docker.io',
-    project: `project-${id}`,
-  }),
-  scaling_groups: id % 2 === 0 ? ['default', `sg-${id}`] : ['default'],
-  allowed_vfolder_hosts:
-    id % 2 === 0
-      ? JSON.stringify({
-          local: ['read', 'write', 'delete', 'mount_in_session'],
-          nfs: ['read', 'write'],
-        })
-      : JSON.stringify({
-          local: ['read', 'write'],
-        }),
+  storagePolicy: { name: `storage-policy-${id}` },
+  resourceGroups: {
+    items:
+      id % 2 === 0
+        ? [
+            { entityId: 'rg-1', name: 'default' },
+            { entityId: `rg-${id}`, name: `sg-${id}` },
+          ]
+        : [{ entityId: 'rg-1', name: 'default' }],
+  },
+  containerRegistries: {
+    items: [
+      {
+        id: btoa(`ProjectContainerRegistry:${id}`),
+        isDefault: true,
+        namespace: {
+          namespace: `project-${id}`,
+          registry: {
+            registryName: id % 2 === 0 ? 'cr.backend.ai' : 'docker.io',
+          },
+        },
+      },
+    ],
+  },
   ...overrides,
 });
 
@@ -226,41 +231,30 @@ export const Default: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [
-              {
-                node: generateMockProject(1, {
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(2, {
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(3, {
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(4, {
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(5, {
-                  type: 'MODEL_STORE',
-                  is_active: true,
-                }),
-              },
+          adminProjects: {
+            items: [
+              generateMockProject(1, {
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(2, {
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(3, {
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(4, {
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(5, {
+                type: 'MODEL_STORE',
+                state: 'READY',
+              }),
             ],
-            count: 5,
+            totalCount: 5,
           },
         }),
       }}
@@ -287,32 +281,25 @@ export const DifferentTypes: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [
-              {
-                node: generateMockProject(1, {
-                  name: 'general-project-1',
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(2, {
-                  name: 'general-project-2',
-                  type: 'GENERAL',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(3, {
-                  name: 'model-store-project',
-                  type: 'MODEL_STORE',
-                  is_active: true,
-                }),
-              },
+          adminProjects: {
+            items: [
+              generateMockProject(1, {
+                name: 'general-project-1',
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(2, {
+                name: 'general-project-2',
+                type: 'GENERAL',
+                state: 'READY',
+              }),
+              generateMockProject(3, {
+                name: 'model-store-project',
+                type: 'MODEL_STORE',
+                state: 'READY',
+              }),
             ],
-            count: 3,
+            totalCount: 3,
           },
         }),
       }}
@@ -339,35 +326,26 @@ export const ActiveInactiveStates: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [
-              {
-                node: generateMockProject(1, {
-                  name: 'active-project-1',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(2, {
-                  name: 'active-project-2',
-                  is_active: true,
-                }),
-              },
-              {
-                node: generateMockProject(3, {
-                  name: 'inactive-project-1',
-                  is_active: false,
-                }),
-              },
-              {
-                node: generateMockProject(4, {
-                  name: 'inactive-project-2',
-                  is_active: false,
-                }),
-              },
+          adminProjects: {
+            items: [
+              generateMockProject(1, {
+                name: 'active-project-1',
+                state: 'READY',
+              }),
+              generateMockProject(2, {
+                name: 'active-project-2',
+                state: 'READY',
+              }),
+              generateMockProject(3, {
+                name: 'inactive-project-1',
+                state: 'DELETED',
+              }),
+              generateMockProject(4, {
+                name: 'inactive-project-2',
+                state: 'DELETED',
+              }),
             ],
-            count: 4,
+            totalCount: 4,
           },
         }),
       }}
@@ -403,29 +381,22 @@ export const WithSorting: Story = {
         <RelayResolver
           mockResolvers={{
             Query: () => ({
-              vfolder_host_permissions: mockVfolderHostPermissions,
-              group_nodes: {
-                edges: [
-                  {
-                    node: generateMockProject(1, {
-                      name: 'alpha-project',
-                      created_at: new Date('2024-01-15').toISOString(),
-                    }),
-                  },
-                  {
-                    node: generateMockProject(2, {
-                      name: 'beta-project',
-                      created_at: new Date('2024-02-20').toISOString(),
-                    }),
-                  },
-                  {
-                    node: generateMockProject(3, {
-                      name: 'gamma-project',
-                      created_at: new Date('2024-03-10').toISOString(),
-                    }),
-                  },
+              adminProjects: {
+                items: [
+                  generateMockProject(1, {
+                    name: 'alpha-project',
+                    createdAt: new Date('2024-01-15').toISOString(),
+                  }),
+                  generateMockProject(2, {
+                    name: 'beta-project',
+                    createdAt: new Date('2024-02-20').toISOString(),
+                  }),
+                  generateMockProject(3, {
+                    name: 'gamma-project',
+                    createdAt: new Date('2024-03-10').toISOString(),
+                  }),
                 ],
-                count: 3,
+                totalCount: 3,
               },
             }),
           }}
@@ -457,13 +428,9 @@ export const Loading: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [
-              { node: generateMockProject(1) },
-              { node: generateMockProject(2) },
-            ],
-            count: 2,
+          adminProjects: {
+            items: [generateMockProject(1), generateMockProject(2)],
+            totalCount: 2,
           },
         }),
       }}
@@ -489,10 +456,9 @@ export const Empty: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [],
-            count: 0,
+          adminProjects: {
+            items: [],
+            totalCount: 0,
           },
         }),
       }}
@@ -519,46 +485,37 @@ export const VariousResourceAllocations: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          vfolder_host_permissions: mockVfolderHostPermissions,
-          group_nodes: {
-            edges: [
-              {
-                node: generateMockProject(1, {
-                  name: 'high-resource-project',
-                  total_resource_slots: JSON.stringify({
-                    cpu: '64',
-                    mem: '256g',
-                    'cuda.device': '8',
-                  }),
+          adminProjects: {
+            items: [
+              generateMockProject(1, {
+                name: 'high-resource-project',
+                resourcePolicy: policyWithSlots({
+                  cpu: '64',
+                  mem: '256g',
+                  'cuda.device': '8',
                 }),
-              },
-              {
-                node: generateMockProject(2, {
-                  name: 'medium-resource-project',
-                  total_resource_slots: JSON.stringify({
-                    cpu: '16',
-                    mem: '64g',
-                    'cuda.device': '2',
-                  }),
+              }),
+              generateMockProject(2, {
+                name: 'medium-resource-project',
+                resourcePolicy: policyWithSlots({
+                  cpu: '16',
+                  mem: '64g',
+                  'cuda.device': '2',
                 }),
-              },
-              {
-                node: generateMockProject(3, {
-                  name: 'low-resource-project',
-                  total_resource_slots: JSON.stringify({
-                    cpu: '4',
-                    mem: '16g',
-                  }),
+              }),
+              generateMockProject(3, {
+                name: 'low-resource-project',
+                resourcePolicy: policyWithSlots({
+                  cpu: '4',
+                  mem: '16g',
                 }),
-              },
-              {
-                node: generateMockProject(4, {
-                  name: 'no-resource-project',
-                  total_resource_slots: JSON.stringify({}),
-                }),
-              },
+              }),
+              generateMockProject(4, {
+                name: 'no-resource-project',
+                resourcePolicy: policyWithSlots({}),
+              }),
             ],
-            count: 4,
+            totalCount: 4,
           },
         }),
       }}
@@ -602,54 +559,45 @@ export const RealWorldExample: Story = {
         <RelayResolver
           mockResolvers={{
             Query: () => ({
-              vfolder_host_permissions: mockVfolderHostPermissions,
-              group_nodes: {
-                edges: [
-                  {
-                    node: generateMockProject(1, {
-                      name: 'ml-research-team',
-                      type: 'GENERAL',
-                      is_active: true,
-                      total_resource_slots: JSON.stringify({
-                        cpu: '32',
-                        mem: '128g',
-                        'cuda.device': '4',
-                      }),
+              adminProjects: {
+                items: [
+                  generateMockProject(1, {
+                    name: 'ml-research-team',
+                    type: 'GENERAL',
+                    state: 'READY',
+                    resourcePolicy: policyWithSlots({
+                      cpu: '32',
+                      mem: '128g',
+                      'cuda.device': '4',
                     }),
-                  },
-                  {
-                    node: generateMockProject(2, {
-                      name: 'data-analysis-team',
-                      type: 'GENERAL',
-                      is_active: true,
-                      total_resource_slots: JSON.stringify({
-                        cpu: '16',
-                        mem: '64g',
-                        'cuda.device': '2',
-                      }),
+                  }),
+                  generateMockProject(2, {
+                    name: 'data-analysis-team',
+                    type: 'GENERAL',
+                    state: 'READY',
+                    resourcePolicy: policyWithSlots({
+                      cpu: '16',
+                      mem: '64g',
+                      'cuda.device': '2',
                     }),
-                  },
-                  {
-                    node: generateMockProject(3, {
-                      name: 'legacy-project',
-                      type: 'GENERAL',
-                      is_active: false,
-                      total_resource_slots: JSON.stringify({
-                        cpu: '8',
-                        mem: '32g',
-                      }),
+                  }),
+                  generateMockProject(3, {
+                    name: 'legacy-project',
+                    type: 'GENERAL',
+                    state: 'DELETED',
+                    resourcePolicy: policyWithSlots({
+                      cpu: '8',
+                      mem: '32g',
                     }),
-                  },
-                  {
-                    node: generateMockProject(4, {
-                      name: 'model-repository',
-                      type: 'MODEL_STORE',
-                      is_active: true,
-                      total_resource_slots: JSON.stringify({}),
-                    }),
-                  },
+                  }),
+                  generateMockProject(4, {
+                    name: 'model-repository',
+                    type: 'MODEL_STORE',
+                    state: 'READY',
+                    resourcePolicy: policyWithSlots({}),
+                  }),
                 ],
-                count: 4,
+                totalCount: 4,
               },
             }),
           }}

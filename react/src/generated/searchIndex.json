@@ -2387,7 +2387,6 @@
         "project.ProjectPurged",
         "project.Purge",
         "project.PurgeProject",
-        "project.ResourcePolicy",
         "project.RevokeProjectAdmin",
         "project.SetProjectAdmin",
         "project.Type",

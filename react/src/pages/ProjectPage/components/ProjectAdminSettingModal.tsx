@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ProjectAdminSettingModalAssignMutation } from '../../../__generated__/ProjectAdminSettingModalAssignMutation.graphql';
+import { ProjectAdminSettingModalJoinMutation } from '../../../__generated__/ProjectAdminSettingModalJoinMutation.graphql';
 import { ProjectAdminSettingModalQuery } from '../../../__generated__/ProjectAdminSettingModalQuery.graphql';
 import { ProjectAdminSettingModalRevokeMutation } from '../../../__generated__/ProjectAdminSettingModalRevokeMutation.graphql';
 import { App } from '../../../app-shim';
@@ -22,7 +23,6 @@ import {
   BAISelect,
   BAITable,
   BAIScopedUserSelect,
-  filterOutNullAndUndefined,
   useBAILogger,
   useMutationWithPromise,
   type BAIColumnsType,
@@ -43,30 +43,24 @@ import {
 // each role's current assignments.
 export const ProjectAdminSettingQuery = graphql`
   query ProjectAdminSettingModalQuery(
-    $filter: RoleFilter
+    $filter: AdminRoleFilter
     $limit: Int
     $offset: Int
   ) {
-    adminRoles(filter: $filter, first: 50) {
-      count
-      edges {
-        node {
-          id
-          entityId
-          name
-          users(limit: $limit, offset: $offset) {
-            count
-            edges {
-              node {
-                id
-                userId
-                user {
-                  id
-                  basicInfo {
-                    email
-                  }
-                }
-              }
+    adminRoles(filter: $filter, limit: 50) {
+      totalCount
+      items {
+        id
+        entityId
+        name
+        users(limit: $limit, offset: $offset) {
+          totalCount
+          items {
+            id
+            userId
+            user {
+              id
+              email
             }
           }
         }
@@ -82,24 +76,18 @@ type ProjectAdminRoleFilter =
   ProjectAdminSettingModalQuery['variables']['filter'];
 
 type ProjectAdminRole = NonNullable<
-  NonNullable<
-    NonNullable<
-      ProjectAdminSettingModalQuery['response']['adminRoles']
-    >['edges'][number]
-  >['node']
->;
+  ProjectAdminSettingModalQuery['response']['adminRoles']
+>['items'][number];
 
 // Project admin is a `scope_admin` permission on any role in the scope;
-// `permissions.some` matches roles carrying at least one such entry (backend
-// BA-8077), and the scope type is answered in lowercase, hence `iEquals`.
+// `permissions.some` matches roles carrying at least one such entry, and the
+// scope type is answered in lowercase, hence `iEquals`. Without a condition
+// on `state` only the READY roles are listed.
 export const buildProjectAdminRoleFilter = (
   projectId: string,
 ): ProjectAdminRoleFilter => ({
-  status: { equals: 'ACTIVE' },
-  mappedScope: {
-    scopeType: { iEquals: 'project' },
-    scopeId: { equals: projectId },
-  },
+  scopeType: { iEquals: 'project' },
+  scopeId: { equals: projectId },
   permissions: {
     some: { entityType: { iEquals: SCOPE_ADMIN_ENTITY_TYPE } },
   },
@@ -109,9 +97,7 @@ export const selectProjectAdminRoles = (
   data: ProjectAdminSettingModalQuery['response'] | undefined,
 ): Array<ProjectAdminRole> =>
   _.sortBy(
-    filterOutNullAndUndefined(
-      _.map(data?.adminRoles?.edges, (edge) => edge?.node),
-    ),
+    data?.adminRoles?.items ?? [],
     // `adminRoles` is unordered, and the modal's RBAC shortcut opens roles[0].
     ['name', 'id'],
   );
@@ -133,15 +119,16 @@ export const groupProjectAdminAssignmentsByUser = (
   _.map(
     _.groupBy(
       roles.flatMap((role) =>
-        filterOutNullAndUndefined(
-          _.map(role.users?.edges, (edge) => edge?.node),
-        ).map((node) => ({ ...node, roleId: role.entityId })),
+        (role.users?.items ?? []).map((node) => ({
+          ...node,
+          roleId: role.entityId,
+        })),
       ),
       'userId',
     ),
     (group) => ({
       userId: group[0].userId,
-      email: group[0].user?.basicInfo?.email,
+      email: group[0].user?.email,
       roleIds: _.uniq(_.map(group, 'roleId')),
     }),
   );
@@ -195,8 +182,8 @@ export const classifyProjectAdminGrants = (
       requested.forEach((userId) => addFailure(userId, message));
       return;
     }
-    const { assigned, failed } = result.value.partialBulkAssignRoles;
-    hasAssigned ||= !_.isEmpty(assigned);
+    const { successes, failed } = result.value.partialBulkLinkRoleUser;
+    hasAssigned ||= !_.isEmpty(successes);
     failed.forEach((failure) => {
       if (isAlreadyAssignedFailure(failure)) {
         skipCountByUser.set(
@@ -255,7 +242,7 @@ const ProjectAdminSettingModal = ({
 }: ProjectAdminSettingModalProps) => {
   'use memo';
   const { id: currentDomainId } = useCurrentDomain();
-  const domainScope = { domain: [{ value: currentDomainId }] };
+  const domainScope = { domainIds: [currentDomainId] };
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -284,17 +271,30 @@ const ProjectAdminSettingModal = ({
   const roles = selectProjectAdminRoles(data);
   const assignments = groupProjectAdminAssignmentsByUser(roles);
 
+  const mutateJoinProject =
+    useMutationWithPromise<ProjectAdminSettingModalJoinMutation>(graphql`
+      mutation ProjectAdminSettingModalJoinMutation(
+        $id: UUID!
+        $input: JoinProjectUsersInput!
+      ) {
+        joinProjectUsers(id: $id, input: $input) {
+          changedUserIds
+        }
+      }
+    `);
+
   const mutateBulkAssignRole =
     useMutationWithPromise<ProjectAdminSettingModalAssignMutation>(graphql`
       mutation ProjectAdminSettingModalAssignMutation(
-        $input: BulkAssignRoleInput!
+        $input: PartialBulkLinkRoleUserInput!
       ) {
-        partialBulkAssignRoles(input: $input) {
-          assigned {
+        partialBulkLinkRoleUser(input: $input) {
+          successes {
             id
             userId
           }
           failed {
+            roleId
             userId
             message
           }
@@ -305,10 +305,17 @@ const ProjectAdminSettingModal = ({
   const mutateRevokeRole =
     useMutationWithPromise<ProjectAdminSettingModalRevokeMutation>(graphql`
       mutation ProjectAdminSettingModalRevokeMutation(
-        $input: RevokeRoleInput!
+        $input: PartialBulkUnlinkRoleUserInput!
       ) {
-        revokeRole(input: $input) {
-          id
+        partialBulkUnlinkRoleUser(input: $input) {
+          successes {
+            purgedId
+          }
+          failed {
+            roleId
+            userId
+            message
+          }
         }
       }
     `);
@@ -336,43 +343,42 @@ const ProjectAdminSettingModal = ({
     const grant = async (
       roleId: string,
       userIds: Array<string>,
-      withProject: boolean,
     ): Promise<ProjectAdminGrant> => ({
       userIds,
       result: (
         await Promise.allSettled([
           mutateBulkAssignRole({
             input: {
-              roleId,
-              userIds,
-              ...(withProject ? { projectId } : {}),
+              items: userIds.map((userId) => ({ roleId, userId })),
             },
           }),
         ])
       )[0],
     });
-    // Only the first role carries projectId, which adds the project to each
-    // user's allowed list; the other roles go to the users it did not refuse,
-    // so a refused join grants no admin role at all.
-    const [firstRole, ...otherRoles] = roles;
-    const first = await grant(firstRole.entityId, values.userIds, true);
-    const joinedUserIds =
-      first.result.status === 'fulfilled'
-        ? _.difference(
-            values.userIds,
-            first.result.value.partialBulkAssignRoles.failed
-              .filter((failure) => !isAlreadyAssignedFailure(failure))
-              .map((failure) => failure.userId),
-          )
-        : [];
+    // The join adds the project to each user's allowed list. A rejected join
+    // grants no admin role; otherwise every requested user gets the roles,
+    // since `changedUserIds` leaves out users that already belong.
+    const [join] = await Promise.allSettled([
+      mutateJoinProject({
+        id: projectId,
+        input: { userIds: values.userIds },
+      }),
+    ]);
+    const joinGrant: ProjectAdminGrant | null =
+      join.status === 'rejected'
+        ? { userIds: values.userIds, result: join }
+        : null;
     // Settle every grant before the refetch below.
-    const others = _.isEmpty(joinedUserIds)
+    const grants = joinGrant
       ? []
       : await Promise.all(
-          otherRoles.map((role) => grant(role.entityId, joinedUserIds, false)),
+          roles.map((role) => grant(role.entityId, values.userIds)),
         );
     const { hasAssigned, skippedUserIds, failures } =
-      classifyProjectAdminGrants([first, ...others], values.userIds);
+      classifyProjectAdminGrants(
+        joinGrant ? [joinGrant] : grants,
+        values.userIds,
+      );
     if (!_.isEmpty(skippedUserIds)) {
       const labels = skippedUserIds.map(userLabelOf);
       const shown = labels.slice(0, MAX_SKIPPED_NAMES).join(', ');
@@ -421,22 +427,22 @@ const ProjectAdminSettingModal = ({
     if (_.isEmpty(roleIds)) {
       return;
     }
-    // See `handleAssign`: a partial revoke leaves the user an admin through
-    // the roles that survived, so every call has to settle before reloading.
-    const settled = await Promise.allSettled(
-      roleIds.map((roleId) =>
-        mutateRevokeRole({
-          input: {
-            roleId,
-            userId,
-          },
-        }),
-      ),
-    );
-    const rejected = settled.filter((result) => result.status === 'rejected');
-    if (rejected.length > 0) {
-      _.forEach(rejected, (result) => logger.error(result.reason));
-      message.error(resolveErrorMessage(rejected[0].reason));
+    // A partial revoke leaves the user an admin through the roles that
+    // survived, so any failed pair is reported before reloading.
+    const [settled] = await Promise.allSettled([
+      mutateRevokeRole({
+        input: { items: roleIds.map((roleId) => ({ roleId, userId })) },
+      }),
+    ]);
+    const failedMessages =
+      settled.status === 'rejected'
+        ? [resolveErrorMessage(settled.reason)]
+        : _.map(settled.value.partialBulkUnlinkRoleUser.failed, 'message');
+    if (settled.status === 'rejected') {
+      logger.error(settled.reason);
+    }
+    if (failedMessages.length > 0) {
+      message.error(_.uniq(failedMessages).join('\n'));
     } else {
       message.success(t('rbac.UserRevoked'));
     }

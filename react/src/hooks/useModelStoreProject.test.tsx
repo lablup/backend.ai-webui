@@ -18,9 +18,9 @@ vi.mock('.', () => ({
 
 const MODEL_STORE_UUID = '8e32dd28-d319-4e3b-8851-ea37837699a5';
 const modelStoreNode = {
-  id: btoa(`ProjectV2:${MODEL_STORE_UUID}`),
+  id: btoa(`Project:${MODEL_STORE_UUID}`),
   entityId: MODEL_STORE_UUID,
-  basicInfo: { name: 'model-store' },
+  name: 'model-store',
 };
 
 const renderWithPayload = async (payload: GraphQLResponse) => {
@@ -43,7 +43,7 @@ const renderWithPayload = async (payload: GraphQLResponse) => {
 describe('useModelStoreProject (FR-4058)', () => {
   it('sends the caller id as the only variable', async () => {
     const { operation } = await renderWithPayload({
-      data: { scopedProjectsV2: { edges: [] } },
+      data: { scopedProjects: { items: [] } },
     });
     expect(operation?.request.variables).toEqual({
       userId: 'dfa9da54-4b28-432f-be29-c0d680c7a412',
@@ -52,7 +52,7 @@ describe('useModelStoreProject (FR-4058)', () => {
 
   it('reads the user-scoped model store project', async () => {
     const { result } = await renderWithPayload({
-      data: { scopedProjectsV2: { edges: [{ node: modelStoreNode }] } },
+      data: { scopedProjects: { items: [modelStoreNode] } },
     });
     expect(result.current).toEqual({
       id: MODEL_STORE_UUID,
@@ -62,7 +62,7 @@ describe('useModelStoreProject (FR-4058)', () => {
 
   it('returns nulls when the user has no model store project', async () => {
     const { result } = await renderWithPayload({
-      data: { scopedProjectsV2: { edges: [] } },
+      data: { scopedProjects: { items: [] } },
     });
     expect(result.current).toEqual({ id: null, name: null });
   });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eedd695b264cb1fc6173d71aceb6233f>>
+ * @generated SignedSource<<c1240c5b6357c618628ae6f8d9eb10b0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,34 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type RBACElementType = "AGENT" | "APP_CONFIG" | "APP_CONFIG_ALLOW_LIST" | "APP_CONFIG_DEFINITION" | "APP_CONFIG_FRAGMENT" | "ARTIFACT" | "ARTIFACT_REGISTRY" | "ARTIFACT_REVISION" | "AUDIT_LOG" | "CONTAINER_REGISTRY" | "DEPLOYMENT_POLICY" | "DEPLOYMENT_REVISION" | "DEPLOYMENT_TOKEN" | "DOMAIN" | "DOMAIN_ADMIN_PAGE" | "EVENT_LOG" | "IDLE_CHECKER_ASSIGNMENT" | "IMAGE" | "IMAGE_ALIAS" | "KERNEL" | "KERNEL_HISTORY" | "KEYPAIR" | "KEYPAIR_RESOURCE_POLICY" | "MODEL_CARD" | "MODEL_DEPLOYMENT" | "NETWORK" | "NOTIFICATION_CHANNEL" | "NOTIFICATION_RULE" | "PROJECT" | "PROJECT_ADMIN_PAGE" | "PROJECT_RESOURCE_POLICY" | "RESOURCE_GROUP" | "RESOURCE_PRESET" | "ROLE" | "ROLE_ASSIGNMENT" | "ROUTING" | "SESSION" | "SESSION_APP_SERVICE" | "SESSION_TEMPLATE" | "STORAGE_HOST" | "USER" | "USER_EMAIL" | "USER_RESOURCE_POLICY" | "VFOLDER" | "VFOLDER_DATA" | "%future added value";
+export type RolePresetState = "DELETED" | "READY" | "%future added value";
 export type RoleSource = "CUSTOM" | "SYSTEM" | "%future added value";
-export type RoleStatus = "ACTIVE" | "DELETED" | "INACTIVE" | "%future added value";
-export type RoleFilter = {
-  AND?: ReadonlyArray<RoleFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleFilter> | null | undefined;
-  assignedUser?: RoleUserNestedFilter | null | undefined;
+export type RoleState = "DELETED" | "READY" | "%future added value";
+export type AdminRoleFilter = {
+  AND?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminRoleFilter> | null | undefined;
+  autoAssign?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  mappedScope?: RoleMappedScopeNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
-  permissions?: RolePermissionNestedFilter | null | undefined;
-  source?: RoleSourceFilter | null | undefined;
-  status?: RoleStatusFilter | null | undefined;
+  permissions?: PermissionRelationFilter | null | undefined;
+  rolePreset?: RolePresetRelationFilter | null | undefined;
+  rolePresetId?: UUIDFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: StringFilter | null | undefined;
+  source?: RoleSourceEnumFilter | null | undefined;
+  state?: RoleStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  users?: RoleUserRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -48,60 +61,17 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type RoleSourceFilter = {
+export type RoleSourceEnumFilter = {
   equals?: RoleSource | null | undefined;
   in?: ReadonlyArray<RoleSource> | null | undefined;
   notEquals?: RoleSource | null | undefined;
   notIn?: ReadonlyArray<RoleSource> | null | undefined;
 };
-export type RoleStatusFilter = {
-  equals?: RoleStatus | null | undefined;
-  in?: ReadonlyArray<RoleStatus> | null | undefined;
-  notEquals?: RoleStatus | null | undefined;
-  notIn?: ReadonlyArray<RoleStatus> | null | undefined;
-};
-export type RoleUserNestedFilter = {
-  AND?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleUserNestedFilter> | null | undefined;
-  userId?: UUIDFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type RoleMappedScopeNestedFilter = {
-  AND?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  NOT?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  OR?: ReadonlyArray<RoleMappedScopeNestedFilter> | null | undefined;
-  scopeId?: UUIDFilter | null | undefined;
-  scopeType?: StringFilter | null | undefined;
-};
-export type RolePermissionNestedFilter = {
-  every?: PermissionFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: PermissionFilter | null | undefined;
-  some?: PermissionFilter | null | undefined;
-};
-export type PermissionFilter = {
-  AND?: ReadonlyArray<PermissionFilter> | null | undefined;
-  NOT?: ReadonlyArray<PermissionFilter> | null | undefined;
-  OR?: ReadonlyArray<PermissionFilter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  permission?: PermissionBitFilter | null | undefined;
-  roleId?: UUIDFilter | null | undefined;
-  scopeId?: StringFilter | null | undefined;
-  scopeType?: RBACElementTypeFilter | null | undefined;
-};
-export type PermissionBitFilter = {
-  equals?: PermissionBit | null | undefined;
-  in?: ReadonlyArray<PermissionBit> | null | undefined;
-  notEquals?: PermissionBit | null | undefined;
-  notIn?: ReadonlyArray<PermissionBit> | null | undefined;
+export type RoleStateEnumFilter = {
+  equals?: RoleState | null | undefined;
+  in?: ReadonlyArray<RoleState> | null | undefined;
+  notEquals?: RoleState | null | undefined;
+  notIn?: ReadonlyArray<RoleState> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -109,59 +79,101 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type RBACElementTypeFilter = {
-  equals?: RBACElementType | null | undefined;
-  in?: ReadonlyArray<RBACElementType> | null | undefined;
-  notEquals?: RBACElementType | null | undefined;
-  notIn?: ReadonlyArray<RBACElementType> | null | undefined;
+export type RoleUserRelationFilter = {
+  every?: RoleUserFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: RoleUserFilter | null | undefined;
+  some?: RoleUserFilter | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type RoleUserFilter = {
+  grantedAt?: DateTimeFilter | null | undefined;
+  grantedBy?: UUIDFilter | null | undefined;
+  roleId?: UUIDFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type PermissionRelationFilter = {
+  every?: PermissionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: PermissionFilter | null | undefined;
+  some?: PermissionFilter | null | undefined;
+};
+export type PermissionFilter = {
+  allFields?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  permission?: PermissionBitEnumFilter | null | undefined;
+  roleId?: UUIDFilter | null | undefined;
+};
+export type PermissionBitEnumFilter = {
+  equals?: PermissionBit | null | undefined;
+  in?: ReadonlyArray<PermissionBit> | null | undefined;
+  notEquals?: PermissionBit | null | undefined;
+  notIn?: ReadonlyArray<PermissionBit> | null | undefined;
+};
+export type RolePresetRelationFilter = {
+  every?: RolePresetFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: RolePresetFilter | null | undefined;
+  some?: RolePresetFilter | null | undefined;
+};
+export type RolePresetFilter = {
+  autoAssign?: boolean | null | undefined;
+  autoAssignToOwner?: boolean | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  scopeId?: UUIDFilter | null | undefined;
+  scopeType?: StringFilter | null | undefined;
+  state?: RolePresetStateEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type RolePresetStateEnumFilter = {
+  equals?: RolePresetState | null | undefined;
+  in?: ReadonlyArray<RolePresetState> | null | undefined;
+  notEquals?: RolePresetState | null | undefined;
+  notIn?: ReadonlyArray<RolePresetState> | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
 export type ProjectAdminSettingModalQuery$variables = {
-  filter?: RoleFilter | null | undefined;
+  filter?: AdminRoleFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
 };
 export type ProjectAdminSettingModalQuery$data = {
   readonly adminRoles: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-        readonly users: {
-          readonly count: number;
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly id: string;
-              readonly user: {
-                readonly basicInfo: {
-                  readonly email: string;
-                };
-                readonly id: string;
-              } | null | undefined;
-              readonly userId: string;
-            };
-          }>;
-        } | null | undefined;
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly users: {
+        readonly items: ReadonlyArray<{
+          readonly id: string;
+          readonly user: {
+            readonly email: string;
+            readonly id: string;
+          } | null | undefined;
+          readonly userId: string;
+        }>;
+        readonly totalCount: number;
       };
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type ProjectAdminSettingModalQuery = {
   response: ProjectAdminSettingModalQuery$data;
@@ -190,7 +202,7 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v2 = {
@@ -211,11 +223,11 @@ v3 = [
       },
       {
         "kind": "Literal",
-        "name": "first",
+        "name": "limit",
         "value": 50
       }
     ],
-    "concreteType": "RoleConnection",
+    "concreteType": "RolePage",
     "kind": "LinkedField",
     "name": "adminRoles",
     "plural": false,
@@ -224,109 +236,76 @@ v3 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "RoleEdge",
+        "concreteType": "Role",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "Role",
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": [
+              {
+                "kind": "Variable",
+                "name": "limit",
+                "variableName": "limit"
+              },
+              {
+                "kind": "Variable",
+                "name": "offset",
+                "variableName": "offset"
+              }
+            ],
+            "concreteType": "RoleUserPage",
             "kind": "LinkedField",
-            "name": "node",
+            "name": "users",
             "plural": false,
             "selections": [
-              (v2/*: any*/),
+              (v1/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": [
-                  {
-                    "kind": "Variable",
-                    "name": "limit",
-                    "variableName": "limit"
-                  },
-                  {
-                    "kind": "Variable",
-                    "name": "offset",
-                    "variableName": "offset"
-                  }
-                ],
-                "concreteType": "RoleAssignmentConnection",
+                "concreteType": "RoleUser",
                 "kind": "LinkedField",
-                "name": "users",
-                "plural": false,
+                "name": "items",
+                "plural": true,
                 "selections": [
-                  (v1/*: any*/),
+                  (v2/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "RoleAssignmentEdge",
+                    "kind": "ScalarField",
+                    "name": "userId",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "User",
                     "kind": "LinkedField",
-                    "name": "edges",
-                    "plural": true,
+                    "name": "user",
+                    "plural": false,
                     "selections": [
+                      (v2/*: any*/),
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "RoleAssignment",
-                        "kind": "LinkedField",
-                        "name": "node",
-                        "plural": false,
-                        "selections": [
-                          (v2/*: any*/),
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "userId",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "UserV2",
-                            "kind": "LinkedField",
-                            "name": "user",
-                            "plural": false,
-                            "selections": [
-                              (v2/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "UserV2BasicInfo",
-                                "kind": "LinkedField",
-                                "name": "basicInfo",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "email",
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
+                        "kind": "ScalarField",
+                        "name": "email",
                         "storageKey": null
                       }
                     ],
@@ -363,16 +342,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "32fe3425c92b04c9266bed60734e0575",
+    "cacheID": "3016744c841cf8947ab05e21c0ee638b",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSettingModalQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminSettingModalQuery(\n  $filter: RoleFilter\n  $limit: Int\n  $offset: Int\n) {\n  adminRoles(filter: $filter, first: 50) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        users(limit: $limit, offset: $offset) {\n          count\n          edges {\n            node {\n              id\n              userId\n              user {\n                id\n                basicInfo {\n                  email\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ProjectAdminSettingModalQuery(\n  $filter: AdminRoleFilter\n  $limit: Int\n  $offset: Int\n) {\n  adminRoles(filter: $filter, limit: 50) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      users(limit: $limit, offset: $offset) {\n        totalCount\n        items {\n          id\n          userId\n          user {\n            id\n            email\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "41eec1d1ac6fd4df5df139bf0bb1803d";
+(node as any).hash = "01cba673e7795dba66c38cbc2b8b172f";
 
 export default node;
