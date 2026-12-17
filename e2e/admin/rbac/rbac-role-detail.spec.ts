@@ -3,6 +3,7 @@
 // (Role detail drawer, user assignments, edge cases)
 import {
   createAdminApiContext,
+  createUserWithProjectsViaApi,
   gqlAdmin,
   purgeUserViaApi,
 } from '../../utils/admin-api';
@@ -963,8 +964,9 @@ test.describe(
   },
 );
 
-// Role Assignments list `adminRoleAssignments` rows since #10275, so each row
-// carries its grant time and the Granted At column sorts server-side.
+// Each Role Assignments row carries its grant time. The v2 list reads the
+// grant through the user's `roles`, which no order covers, so the Granted At
+// column no longer sorts.
 test.describe(
   'RBAC Role Assignments - Granted At',
   { tag: ['@rbac', '@regression', '@functional', '@requires-manager-v26.9'] },
@@ -982,24 +984,11 @@ test.describe(
       api = await createAdminApiContext();
       const domainName = await getE2EDomainName(api);
       for (const email of userEmails) {
-        const created = await gqlAdmin<{
-          create_user: { ok: boolean; msg: string };
-        }>(
-          api,
-          `mutation($email: String!, $props: UserInput!) {
-            create_user(email: $email, props: $props) { ok msg }
-          }`,
-          {
-            email,
-            props: {
-              username: email.split('@')[0],
-              password: `e2e-${randomUUID().slice(0, 12)}@Pw`,
-              need_password_change: false,
-              domain_name: domainName,
-            },
-          },
-        );
-        expect(created.create_user.ok, created.create_user.msg).toBe(true);
+        await createUserWithProjectsViaApi(api, {
+          email,
+          password: `e2e-${randomUUID().slice(0, 12)}@Pw`,
+          domainName,
+        });
       }
     });
 
@@ -1013,7 +1002,7 @@ test.describe(
       await api.dispose();
     });
 
-    test('Superadmin can sort role assignments by Granted At', async ({
+    test('Superadmin can see when each role assignment was granted', async ({
       page,
       request,
     }) => {
@@ -1032,18 +1021,18 @@ test.describe(
       await createTestRole(page, roleName);
 
       const { adminRoles } = await gqlAdmin<{
-        adminRoles: { edges: Array<{ node: { id: string } }> };
+        adminRoles: { items: Array<{ entityId: string }> };
       }>(
         adminApi,
         `query ($name: String!) {
           adminRoles(filter: { name: { equals: $name } }, limit: 1) {
-            edges { node { id } }
+            items { entityId }
           }
         }`,
         { name: roleName },
       );
-      expect(adminRoles.edges).toHaveLength(1);
-      const roleId = toLocalId(adminRoles.edges[0].node.id);
+      expect(adminRoles.items).toHaveLength(1);
+      const roleId = adminRoles.items[0].entityId;
       const { adminUsers } = await gqlAdmin<{
         adminUsers: { items: Array<{ entityId: string; email: string }> };
       }>(
@@ -1062,16 +1051,13 @@ test.describe(
       for (const [index, email] of userEmails.entries()) {
         // Keep the two grant times apart so the sort order is unambiguous.
         if (index > 0) await page.waitForTimeout(2000);
-        const { adminBulkAssignRole } = await gqlAdmin<{
-          adminBulkAssignRole: { failed: Array<{ message: string }> };
-        }>(
+        await gqlAdmin(
           adminApi,
-          `mutation ($input: BulkAssignRoleInput!) {
-            adminBulkAssignRole(input: $input) { failed { message } }
+          `mutation ($input: RoleUserPairInput!) {
+            linkRoleUser(input: $input) { roleId userId }
           }`,
-          { input: { roleId, userIds: [userIdByEmail[email]] } },
+          { input: { roleId, userId: userIdByEmail[email] } },
         );
-        expect(adminBulkAssignRole.failed).toEqual([]);
       }
 
       const drawer = await openRoleDrawer(page, roleName);
@@ -1088,32 +1074,6 @@ test.describe(
           /\d{4}-\d{2}-\d{2} \d{2}:\d{2}/,
         );
       }
-
-      const grantedAtHeader = drawer
-        .getByRole('columnheader')
-        .filter({ hasText: 'Granted At' });
-      const sortBy = async (direction: 'ASC' | 'DESC') => {
-        const response = page.waitForResponse((res) => {
-          const body = res.request().postData() ?? '';
-          return (
-            body.includes('RoleAssignmentTabQuery') &&
-            body.includes('GRANTED_AT') &&
-            body.includes(direction)
-          );
-        });
-        await grantedAtHeader.getByRole('button').click();
-        await response;
-      };
-
-      await sortBy('ASC');
-      await expect(grantedAtHeader).toHaveAttribute('aria-sort', 'ascending');
-      await expect(rows.first()).toContainText(userEmails[0]);
-      await expect(rows.last()).toContainText(userEmails[1]);
-
-      await sortBy('DESC');
-      await expect(grantedAtHeader).toHaveAttribute('aria-sort', 'descending');
-      await expect(rows.first()).toContainText(userEmails[1]);
-      await expect(rows.last()).toContainText(userEmails[0]);
     });
   },
 );

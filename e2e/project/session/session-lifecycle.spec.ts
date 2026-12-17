@@ -386,19 +386,13 @@ const readChipSessionCount = async (page: Page) => {
 const countOwnUnfinishedSessions = (page: Page) =>
   page.evaluate(async () => {
     const client = (globalThis as any).backendaiclient;
-    const { user } = await client.query('query { user { uuid } }', {});
     const result = await client.query(
-      `query ($scopeId: ScopeField, $filter: String) {
-        compute_session_nodes(scope_id: $scopeId, filter: $filter, first: 0) {
-          count
-        }
+      `query ($filter: ScopedSessionFilter) {
+        mySessions(filter: $filter, limit: 1) { totalCount }
       }`,
-      {
-        scopeId: `user:${user.uuid}`,
-        filter: 'status != "TERMINATED" & status != "CANCELLED"',
-      },
+      { filter: { state: { notIn: ['TERMINATED', 'CANCELLED'] } } },
     );
-    return result.compute_session_nodes.count as number;
+    return result.mySessions.totalCount as number;
   });
 
 test.describe(
