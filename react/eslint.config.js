@@ -18,11 +18,12 @@ const crossPackageRelativeImportBan = {
 // Shared base for `no-restricted-imports` so the per-file allowlist blocks
 // below can re-declare the rule (flat-config rule configs replace, not merge)
 // without duplicating these entries.
+// `locale` and `theme` are published subpath exports, not deep reaches into internals.
+const buiSubpathPattern = {
+  group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
+};
 const baseRestrictedImportPatterns = [
-  // `locale` and `theme` are published subpath exports, not deep reaches into internals.
-  {
-    group: ['backend.ai-ui/*', '!backend.ai-ui/locale', '!backend.ai-ui/theme'],
-  },
+  buiSubpathPattern,
   {
     group: ['backend.ai-client/*'],
     message:
@@ -218,6 +219,33 @@ export default [
       'no-restricted-syntax': ['error', ...restrictedSyntax],
       // URLs, select values and request variables use `entityId`; Relay `id` is a store key only.
       'id-denylist': ['error', 'toLocalId', 'toGlobalId'],
+    },
+  },
+
+  // Only the test setup may import `test-utils`, the source-only export of the
+  // Relay mock resolvers (ADR 0036); the app build would bundle it.
+  {
+    files: ['src/setupTests.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...restrictedImportPatterns.map((pattern) =>
+              pattern === buiSubpathPattern
+                ? {
+                    group: [
+                      ...buiSubpathPattern.group,
+                      '!backend.ai-ui/test-utils',
+                    ],
+                  }
+                : pattern,
+            ),
+            setCurrentProjectBan,
+          ],
+          paths: restrictedImportPaths,
+        },
+      ],
     },
   },
 

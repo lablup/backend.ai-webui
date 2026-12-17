@@ -131,6 +131,7 @@ export default defineConfig(({ mode }) => {
           'src/locale/*.json',
           '**/*.doc.ts',
           'src/astryx-docs/**',
+          'src/__test__/**',
         ],
         rollupTypes: false,
         insertTypesEntry: true,
