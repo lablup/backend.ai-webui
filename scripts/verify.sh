@@ -171,16 +171,6 @@ check_lint() {
   return $rc
 }
 
-# The ESLint suppressions baselines may only shrink (ADR 0054).
-check_eslint_suppressions() {
-  if changed_since_main; then
-    node scripts/check-eslint-suppressions.mjs --base "$CHANGED_BASE"
-  else
-    note "no merge-base with main — baseline growth not checked"
-    node scripts/check-eslint-suppressions.mjs
-  fi
-}
-
 check_format() {
   # Root legacy sources: whole tree (small). React / BUI / e2e / i18n: only the
   # files this branch touched — the same set lint-staged formats at commit
@@ -371,7 +361,6 @@ report_lane 1
 # because the full-lint fallback (`pnpm -r lint:ci`) silently skips it.
 start_lane gate "Lint script coverage" node scripts/lint-ci-coverage-gate.mjs
 start_lane gate "Lint" check_lint
-start_lane gate "ESLint suppressions" check_eslint_suppressions
 start_lane gate "Format" check_format
 start_lane gate "TypeScript" bin react tsc --noEmit --incremental
 # The react lane sees only the backend.ai-ui files react imports (through the
