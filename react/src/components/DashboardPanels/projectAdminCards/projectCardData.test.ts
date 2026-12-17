@@ -24,7 +24,8 @@ describe('adminProjectId', () => {
 describe('projectAuditScope', () => {
   it('scopes the audit log to the project entity', () => {
     expect(projectAuditScope('p1')).toEqual({
-      entity: [{ entityType: 'project', entityId: 'p1' }],
+      kind: 'target',
+      target: { entity: { type: 'project', id: 'p1' } },
     });
   });
 });

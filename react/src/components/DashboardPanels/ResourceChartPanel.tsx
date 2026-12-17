@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ResourceChartPanelAuditLogTypeCountsQuery } from '../../__generated__/ResourceChartPanelAuditLogTypeCountsQuery.graphql';
+import type { ResourceChartPanelAuditLogTypesClusterQuery } from '../../__generated__/ResourceChartPanelAuditLogTypesClusterQuery.graphql';
 import type { ResourceChartPanelAuditLogTypesQuery } from '../../__generated__/ResourceChartPanelAuditLogTypesQuery.graphql';
 import PanelFrame from './PanelFrame';
 import {
@@ -17,7 +18,6 @@ import {
   chartTableFilter,
   chartWindow,
   combineFilters,
-  entityTypesByFrequency,
   resolveChart,
   type ChartCount,
 } from './chartSources';
@@ -31,11 +31,13 @@ import {
   type CountAlias,
 } from './countAliases';
 import { toDonutRows } from './memberCards/memberCardData';
+import { readPrimary } from './panelPermission';
 import { resolvePanelTitle, resourceRegistry } from './resourceRegistry';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
 import {
   isTimeChartType,
   type PanelChart,
+  type AuditLogScope,
   type PanelDescriptor,
   type ResourceKey,
 } from './types';
@@ -67,276 +69,253 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { GraphQLTaggedNode } from 'relay-runtime';
 
 // One statically compiled query per source, each with a count alias per group or bucket.
+// One statically compiled query per source, each with a count alias per group or bucket.
 const CHART_QUERIES: Record<ResourceKey, GraphQLTaggedNode> = {
   session: graphql`
     query ResourceChartPanelSessionQuery(
-      $scopeId: ScopeField
-      $c0: String
+      $scope: SessionScope!
+      $c0: ScopedSessionFilter
       $c0On: Boolean!
-      $c1: String
+      $c1: ScopedSessionFilter
       $c1On: Boolean!
-      $c2: String
+      $c2: ScopedSessionFilter
       $c2On: Boolean!
-      $c3: String
+      $c3: ScopedSessionFilter
       $c3On: Boolean!
-      $c4: String
+      $c4: ScopedSessionFilter
       $c4On: Boolean!
-      $c5: String
+      $c5: ScopedSessionFilter
       $c5On: Boolean!
-      $c6: String
+      $c6: ScopedSessionFilter
       $c6On: Boolean!
-      $c7: String
+      $c7: ScopedSessionFilter
       $c7On: Boolean!
     ) {
-      c0: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c0
-      ) @include(if: $c0On) @catch(to: RESULT) {
-        count
+      c0: scopedSessions(scope: $scope, filter: $c0, limit: 1)
+        @include(if: $c0On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c1: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c1
-      ) @include(if: $c1On) @catch(to: RESULT) {
-        count
+      c1: scopedSessions(scope: $scope, filter: $c1, limit: 1)
+        @include(if: $c1On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c2: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c2
-      ) @include(if: $c2On) @catch(to: RESULT) {
-        count
+      c2: scopedSessions(scope: $scope, filter: $c2, limit: 1)
+        @include(if: $c2On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c3: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c3
-      ) @include(if: $c3On) @catch(to: RESULT) {
-        count
+      c3: scopedSessions(scope: $scope, filter: $c3, limit: 1)
+        @include(if: $c3On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c4: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c4
-      ) @include(if: $c4On) @catch(to: RESULT) {
-        count
+      c4: scopedSessions(scope: $scope, filter: $c4, limit: 1)
+        @include(if: $c4On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c5: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c5
-      ) @include(if: $c5On) @catch(to: RESULT) {
-        count
+      c5: scopedSessions(scope: $scope, filter: $c5, limit: 1)
+        @include(if: $c5On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c6: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c6
-      ) @include(if: $c6On) @catch(to: RESULT) {
-        count
+      c6: scopedSessions(scope: $scope, filter: $c6, limit: 1)
+        @include(if: $c6On)
+        @catch(to: RESULT) {
+        totalCount
       }
-      c7: compute_session_nodes(
-        scope_id: $scopeId
-        first: 1
-        offset: 0
-        filter: $c7
-      ) @include(if: $c7On) @catch(to: RESULT) {
-        count
+      c7: scopedSessions(scope: $scope, filter: $c7, limit: 1)
+        @include(if: $c7On)
+        @catch(to: RESULT) {
+        totalCount
       }
     }
   `,
   deployment: graphql`
     query ResourceChartPanelDeploymentQuery(
-      $scope: DeploymentSearchScope!
-      $c0: DeploymentFilter
+      $scope: DeploymentScope!
+      $c0: ScopedDeploymentFilter
       $c0On: Boolean!
-      $c1: DeploymentFilter
+      $c1: ScopedDeploymentFilter
       $c1On: Boolean!
-      $c2: DeploymentFilter
+      $c2: ScopedDeploymentFilter
       $c2On: Boolean!
-      $c3: DeploymentFilter
+      $c3: ScopedDeploymentFilter
       $c3On: Boolean!
-      $c4: DeploymentFilter
+      $c4: ScopedDeploymentFilter
       $c4On: Boolean!
-      $c5: DeploymentFilter
+      $c5: ScopedDeploymentFilter
       $c5On: Boolean!
-      $c6: DeploymentFilter
+      $c6: ScopedDeploymentFilter
       $c6On: Boolean!
-      $c7: DeploymentFilter
+      $c7: ScopedDeploymentFilter
       $c7On: Boolean!
     ) {
-      c0: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c0)
+      c0: scopedDeployments(scope: $scope, filter: $c0, limit: 1)
         @include(if: $c0On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c1: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c1)
+      c1: scopedDeployments(scope: $scope, filter: $c1, limit: 1)
         @include(if: $c1On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c2: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c2)
+      c2: scopedDeployments(scope: $scope, filter: $c2, limit: 1)
         @include(if: $c2On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c3: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c3)
+      c3: scopedDeployments(scope: $scope, filter: $c3, limit: 1)
         @include(if: $c3On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c4: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c4)
+      c4: scopedDeployments(scope: $scope, filter: $c4, limit: 1)
         @include(if: $c4On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c5: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c5)
+      c5: scopedDeployments(scope: $scope, filter: $c5, limit: 1)
         @include(if: $c5On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c6: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c6)
+      c6: scopedDeployments(scope: $scope, filter: $c6, limit: 1)
         @include(if: $c6On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c7: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c7)
+      c7: scopedDeployments(scope: $scope, filter: $c7, limit: 1)
         @include(if: $c7On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
     }
   `,
   vfolder: graphql`
     query ResourceChartPanelVfolderQuery(
       $scope: VFolderScope!
-      $c0: VFolderFilter
+      $c0: ScopedVFolderFilter
       $c0On: Boolean!
-      $c1: VFolderFilter
+      $c1: ScopedVFolderFilter
       $c1On: Boolean!
-      $c2: VFolderFilter
+      $c2: ScopedVFolderFilter
       $c2On: Boolean!
-      $c3: VFolderFilter
+      $c3: ScopedVFolderFilter
       $c3On: Boolean!
-      $c4: VFolderFilter
+      $c4: ScopedVFolderFilter
       $c4On: Boolean!
-      $c5: VFolderFilter
+      $c5: ScopedVFolderFilter
       $c5On: Boolean!
-      $c6: VFolderFilter
+      $c6: ScopedVFolderFilter
       $c6On: Boolean!
-      $c7: VFolderFilter
+      $c7: ScopedVFolderFilter
       $c7On: Boolean!
     ) {
-      c0: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c0)
+      c0: scopedVFolders(scope: $scope, filter: $c0, limit: 1)
         @include(if: $c0On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c1: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c1)
+      c1: scopedVFolders(scope: $scope, filter: $c1, limit: 1)
         @include(if: $c1On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c2: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c2)
+      c2: scopedVFolders(scope: $scope, filter: $c2, limit: 1)
         @include(if: $c2On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c3: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c3)
+      c3: scopedVFolders(scope: $scope, filter: $c3, limit: 1)
         @include(if: $c3On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c4: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c4)
+      c4: scopedVFolders(scope: $scope, filter: $c4, limit: 1)
         @include(if: $c4On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c5: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c5)
+      c5: scopedVFolders(scope: $scope, filter: $c5, limit: 1)
         @include(if: $c5On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c6: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c6)
+      c6: scopedVFolders(scope: $scope, filter: $c6, limit: 1)
         @include(if: $c6On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c7: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c7)
+      c7: scopedVFolders(scope: $scope, filter: $c7, limit: 1)
         @include(if: $c7On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
     }
   `,
   auditLog: graphql`
     query ResourceChartPanelAuditLogQuery(
-      $scope: AuditLogScope!
-      $c0: AuditLogFilter
+      $target: AuditLogTargetInput!
+      $c0: ScopedAuditLogFilter
       $c0On: Boolean!
-      $c1: AuditLogFilter
+      $c1: ScopedAuditLogFilter
       $c1On: Boolean!
-      $c2: AuditLogFilter
+      $c2: ScopedAuditLogFilter
       $c2On: Boolean!
-      $c3: AuditLogFilter
+      $c3: ScopedAuditLogFilter
       $c3On: Boolean!
-      $c4: AuditLogFilter
+      $c4: ScopedAuditLogFilter
       $c4On: Boolean!
-      $c5: AuditLogFilter
+      $c5: ScopedAuditLogFilter
       $c5On: Boolean!
-      $c6: AuditLogFilter
+      $c6: ScopedAuditLogFilter
       $c6On: Boolean!
-      $c7: AuditLogFilter
+      $c7: ScopedAuditLogFilter
       $c7On: Boolean!
     ) {
-      c0: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c0)
+      c0: scopedAuditLogs(target: $target, filter: $c0, limit: 1)
         @include(if: $c0On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c1: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c1)
+      c1: scopedAuditLogs(target: $target, filter: $c1, limit: 1)
         @include(if: $c1On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c2: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c2)
+      c2: scopedAuditLogs(target: $target, filter: $c2, limit: 1)
         @include(if: $c2On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c3: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c3)
+      c3: scopedAuditLogs(target: $target, filter: $c3, limit: 1)
         @include(if: $c3On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c4: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c4)
+      c4: scopedAuditLogs(target: $target, filter: $c4, limit: 1)
         @include(if: $c4On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c5: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c5)
+      c5: scopedAuditLogs(target: $target, filter: $c5, limit: 1)
         @include(if: $c5On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c6: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c6)
+      c6: scopedAuditLogs(target: $target, filter: $c6, limit: 1)
         @include(if: $c6On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
-      c7: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c7)
+      c7: scopedAuditLogs(target: $target, filter: $c7, limit: 1)
         @include(if: $c7On)
         @catch(to: RESULT) {
-        count
+        totalCount
       }
     }
   `,
@@ -475,423 +454,268 @@ const ResourceChartPanel: React.FC<ResourceTablePanelProps> = ({
 /** The audit log chart's counts on the superadmin page, which reads every record. */
 const AUDIT_LOG_CLUSTER_CHART_QUERY = graphql`
   query ResourceChartPanelAuditLogClusterQuery(
-    $c0: AuditLogFilter
+    $c0: AdminAuditLogFilter
     $c0On: Boolean!
-    $c1: AuditLogFilter
+    $c1: AdminAuditLogFilter
     $c1On: Boolean!
-    $c2: AuditLogFilter
+    $c2: AdminAuditLogFilter
     $c2On: Boolean!
-    $c3: AuditLogFilter
+    $c3: AdminAuditLogFilter
     $c3On: Boolean!
-    $c4: AuditLogFilter
+    $c4: AdminAuditLogFilter
     $c4On: Boolean!
-    $c5: AuditLogFilter
+    $c5: AdminAuditLogFilter
     $c5On: Boolean!
-    $c6: AuditLogFilter
+    $c6: AdminAuditLogFilter
     $c6On: Boolean!
-    $c7: AuditLogFilter
+    $c7: AdminAuditLogFilter
     $c7On: Boolean!
   ) {
-    c0: adminAuditLogsV2(limit: 1, offset: 0, filter: $c0)
+    c0: adminAuditLogs(filter: $c0, limit: 1)
       @include(if: $c0On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c1: adminAuditLogsV2(limit: 1, offset: 0, filter: $c1)
+    c1: adminAuditLogs(filter: $c1, limit: 1)
       @include(if: $c1On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c2: adminAuditLogsV2(limit: 1, offset: 0, filter: $c2)
+    c2: adminAuditLogs(filter: $c2, limit: 1)
       @include(if: $c2On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c3: adminAuditLogsV2(limit: 1, offset: 0, filter: $c3)
+    c3: adminAuditLogs(filter: $c3, limit: 1)
       @include(if: $c3On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c4: adminAuditLogsV2(limit: 1, offset: 0, filter: $c4)
+    c4: adminAuditLogs(filter: $c4, limit: 1)
       @include(if: $c4On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c5: adminAuditLogsV2(limit: 1, offset: 0, filter: $c5)
+    c5: adminAuditLogs(filter: $c5, limit: 1)
       @include(if: $c5On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c6: adminAuditLogsV2(limit: 1, offset: 0, filter: $c6)
+    c6: adminAuditLogs(filter: $c6, limit: 1)
       @include(if: $c6On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
-    c7: adminAuditLogsV2(limit: 1, offset: 0, filter: $c7)
+    c7: adminAuditLogs(filter: $c7, limit: 1)
       @include(if: $c7On)
       @catch(to: RESULT) {
-      count
+      totalCount
     }
   }
 `;
 
-/** The newest and the oldest audit log rows a chart reads for entity types the fixed list lacks. */
-const ENTITY_TYPE_SAMPLE_SIZE = 500;
 /** Entity types a chart counts to rank them; one count alias each. */
 const MAX_ENTITY_TYPE_CANDIDATES = 16;
 const CANDIDATE_KEYS = _.range(MAX_ENTITY_TYPE_CANDIDATES).map((i) => `k${i}`);
 
-/**
- * Entity types of an audit log chart grouped by entity type, ranked by the
- * manager's count; empty for any other chart. The candidates are the types in
- * the newest and the oldest rows plus the fixed list, so a type frequent at
- * either end of the range, or overall, gets its own slice.
- */
-const useRankedAuditEntityTypes = (
+/** The cluster's types ranked by one aggregate request. */
+const useClusterRankedTypes = (
   isEnabled: boolean,
-  scope: unknown,
+  filter: PanelDescriptor['filter'],
+  fetchKey?: string,
+): Array<string> => {
+  'use memo';
+  const variables = useDeferredValue({
+    filter: (filter && typeof filter === 'object'
+      ? filter
+      : {}) as ResourceChartPanelAuditLogTypesClusterQuery['variables']['filter'],
+    limit: MAX_ENTITY_TYPE_CANDIDATES,
+    on: isEnabled,
+  });
+  const data = useLazyLoadQuery<ResourceChartPanelAuditLogTypesClusterQuery>(
+    graphql`
+      query ResourceChartPanelAuditLogTypesClusterQuery(
+        $filter: AdminAuditLogFilter!
+        $limit: Int!
+        $on: Boolean!
+      ) {
+        adminAuditLogAggregate(
+          filter: $filter
+          groupBy: { entityType: { includeNull: false } }
+          orderBy: [{ count: DESC }]
+          limit: $limit
+        ) @include(if: $on) @catch(to: RESULT) {
+          groups {
+            key {
+              entityType
+            }
+            count
+          }
+        }
+      }
+    `,
+    variables,
+    { fetchPolicy: isEnabled ? 'store-and-network' : 'store-only', fetchKey },
+  );
+  return _.compact(
+    (readPrimary(data.adminAuditLogAggregate)?.groups ?? []).map(
+      (group) => group.key.entityType,
+    ),
+  );
+};
+
+/** The scoped types: the manager's list is the candidates, each counted by one alias. */
+const useScopedRankedTypes = (
+  isEnabled: boolean,
+  target: unknown,
   filter: PanelDescriptor['filter'],
   fetchKey?: string,
 ): Array<string> => {
   'use memo';
   const auditFilter = (
     filter && typeof filter === 'object' ? filter : null
-  ) as ResourceChartPanelAuditLogTypesQuery['variables']['filter'];
-  const auditScope = (scope ??
-    {}) as ResourceChartPanelAuditLogTypesQuery['variables']['scope'];
-  const sampleVariables = useDeferredValue({
-    scope: auditScope,
-    filter: auditFilter,
-    limit: ENTITY_TYPE_SAMPLE_SIZE,
-    on: isEnabled,
-  });
-  // Off, every field is skipped, so neither query sends anything.
+  ) as ResourceChartPanelAuditLogTypeCountsQuery['variables']['k0'];
   const fetchPolicy = isEnabled ? 'store-and-network' : 'store-only';
-  const sampleData = useLazyLoadQuery<ResourceChartPanelAuditLogTypesQuery>(
-    isClusterAuditScope(auditScope)
-      ? graphql`
-          query ResourceChartPanelAuditLogTypesClusterQuery(
-            $filter: AuditLogFilter
-            $limit: Int!
-            $on: Boolean!
-          ) {
-            newest: adminAuditLogsV2(
-              filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
-              limit: $limit
-            ) @include(if: $on) @catch(to: RESULT) {
-              edges {
-                node {
-                  entityType
-                }
-              }
-            }
-            oldest: adminAuditLogsV2(
-              filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: ASC }]
-              limit: $limit
-            ) @include(if: $on) @catch(to: RESULT) {
-              edges {
-                node {
-                  entityType
-                }
-              }
-            }
-            entityTypes @include(if: $on) @catch(to: NULL) {
-              name
-            }
-          }
-        `
-      : graphql`
-          query ResourceChartPanelAuditLogTypesQuery(
-            $scope: AuditLogScope!
-            $filter: AuditLogFilter
-            $limit: Int!
-            $on: Boolean!
-          ) {
-            newest: scopedAuditLogsV2(
-              scope: $scope
-              filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: DESC }]
-              limit: $limit
-            ) @include(if: $on) @catch(to: RESULT) {
-              edges {
-                node {
-                  entityType
-                }
-              }
-            }
-            oldest: scopedAuditLogsV2(
-              scope: $scope
-              filter: $filter
-              orderBy: [{ field: CREATED_AT, direction: ASC }]
-              limit: $limit
-            ) @include(if: $on) @catch(to: RESULT) {
-              edges {
-                node {
-                  entityType
-                }
-              }
-            }
-            entityTypes @include(if: $on) @catch(to: NULL) {
-              name
-            }
-          }
-        `,
-    sampleVariables,
-    { fetchPolicy, fetchKey },
+  const typesData = useLazyLoadQuery<ResourceChartPanelAuditLogTypesQuery>(
+    graphql`
+      query ResourceChartPanelAuditLogTypesQuery($on: Boolean!) {
+        entityTypes @include(if: $on) @catch(to: NULL) {
+          items
+        }
+      }
+    `,
+    { on: isEnabled },
+    { fetchPolicy: isEnabled ? 'store-or-network' : 'store-only' },
   );
-  const sampled = [sampleData.newest, sampleData.oldest].flatMap((result) =>
-    result?.ok ? _.compact(result.value?.edges.map((e) => e?.node)) : [],
-  );
-  // A type the manager does not list fails a count filtered by it (26.10.0a9), so only listed ones are counted.
-  const listed = new Set(
-    _.compact(sampleData.entityTypes?.map((type) => type?.name)),
-  );
+  // A type the manager does not list fails a count filtered by it, so only listed ones are counted.
+  const listed = typesData.entityTypes?.items ?? [];
   const candidates = isEnabled
-    ? _.uniq([...entityTypesByFrequency(sampled), ...AUDIT_ENTITY_TYPES])
-        .filter((type) => listed.size === 0 || listed.has(type))
+    ? _.uniq([...AUDIT_ENTITY_TYPES, ...listed])
+        .filter((type) => listed.length === 0 || listed.includes(type))
         .slice(0, MAX_ENTITY_TYPE_CANDIDATES)
     : [];
   const countData = useLazyLoadQuery<ResourceChartPanelAuditLogTypeCountsQuery>(
-    isClusterAuditScope(auditScope)
-      ? graphql`
-          query ResourceChartPanelAuditLogTypeCountsClusterQuery(
-            $k0: AuditLogFilter
-            $k0On: Boolean!
-            $k1: AuditLogFilter
-            $k1On: Boolean!
-            $k2: AuditLogFilter
-            $k2On: Boolean!
-            $k3: AuditLogFilter
-            $k3On: Boolean!
-            $k4: AuditLogFilter
-            $k4On: Boolean!
-            $k5: AuditLogFilter
-            $k5On: Boolean!
-            $k6: AuditLogFilter
-            $k6On: Boolean!
-            $k7: AuditLogFilter
-            $k7On: Boolean!
-            $k8: AuditLogFilter
-            $k8On: Boolean!
-            $k9: AuditLogFilter
-            $k9On: Boolean!
-            $k10: AuditLogFilter
-            $k10On: Boolean!
-            $k11: AuditLogFilter
-            $k11On: Boolean!
-            $k12: AuditLogFilter
-            $k12On: Boolean!
-            $k13: AuditLogFilter
-            $k13On: Boolean!
-            $k14: AuditLogFilter
-            $k14On: Boolean!
-            $k15: AuditLogFilter
-            $k15On: Boolean!
-          ) {
-            k0: adminAuditLogsV2(filter: $k0, limit: 1)
-              @include(if: $k0On)
-              @catch(to: RESULT) {
-              count
-            }
-            k1: adminAuditLogsV2(filter: $k1, limit: 1)
-              @include(if: $k1On)
-              @catch(to: RESULT) {
-              count
-            }
-            k2: adminAuditLogsV2(filter: $k2, limit: 1)
-              @include(if: $k2On)
-              @catch(to: RESULT) {
-              count
-            }
-            k3: adminAuditLogsV2(filter: $k3, limit: 1)
-              @include(if: $k3On)
-              @catch(to: RESULT) {
-              count
-            }
-            k4: adminAuditLogsV2(filter: $k4, limit: 1)
-              @include(if: $k4On)
-              @catch(to: RESULT) {
-              count
-            }
-            k5: adminAuditLogsV2(filter: $k5, limit: 1)
-              @include(if: $k5On)
-              @catch(to: RESULT) {
-              count
-            }
-            k6: adminAuditLogsV2(filter: $k6, limit: 1)
-              @include(if: $k6On)
-              @catch(to: RESULT) {
-              count
-            }
-            k7: adminAuditLogsV2(filter: $k7, limit: 1)
-              @include(if: $k7On)
-              @catch(to: RESULT) {
-              count
-            }
-            k8: adminAuditLogsV2(filter: $k8, limit: 1)
-              @include(if: $k8On)
-              @catch(to: RESULT) {
-              count
-            }
-            k9: adminAuditLogsV2(filter: $k9, limit: 1)
-              @include(if: $k9On)
-              @catch(to: RESULT) {
-              count
-            }
-            k10: adminAuditLogsV2(filter: $k10, limit: 1)
-              @include(if: $k10On)
-              @catch(to: RESULT) {
-              count
-            }
-            k11: adminAuditLogsV2(filter: $k11, limit: 1)
-              @include(if: $k11On)
-              @catch(to: RESULT) {
-              count
-            }
-            k12: adminAuditLogsV2(filter: $k12, limit: 1)
-              @include(if: $k12On)
-              @catch(to: RESULT) {
-              count
-            }
-            k13: adminAuditLogsV2(filter: $k13, limit: 1)
-              @include(if: $k13On)
-              @catch(to: RESULT) {
-              count
-            }
-            k14: adminAuditLogsV2(filter: $k14, limit: 1)
-              @include(if: $k14On)
-              @catch(to: RESULT) {
-              count
-            }
-            k15: adminAuditLogsV2(filter: $k15, limit: 1)
-              @include(if: $k15On)
-              @catch(to: RESULT) {
-              count
-            }
-          }
-        `
-      : graphql`
-          query ResourceChartPanelAuditLogTypeCountsQuery(
-            $scope: AuditLogScope!
-            $k0: AuditLogFilter
-            $k0On: Boolean!
-            $k1: AuditLogFilter
-            $k1On: Boolean!
-            $k2: AuditLogFilter
-            $k2On: Boolean!
-            $k3: AuditLogFilter
-            $k3On: Boolean!
-            $k4: AuditLogFilter
-            $k4On: Boolean!
-            $k5: AuditLogFilter
-            $k5On: Boolean!
-            $k6: AuditLogFilter
-            $k6On: Boolean!
-            $k7: AuditLogFilter
-            $k7On: Boolean!
-            $k8: AuditLogFilter
-            $k8On: Boolean!
-            $k9: AuditLogFilter
-            $k9On: Boolean!
-            $k10: AuditLogFilter
-            $k10On: Boolean!
-            $k11: AuditLogFilter
-            $k11On: Boolean!
-            $k12: AuditLogFilter
-            $k12On: Boolean!
-            $k13: AuditLogFilter
-            $k13On: Boolean!
-            $k14: AuditLogFilter
-            $k14On: Boolean!
-            $k15: AuditLogFilter
-            $k15On: Boolean!
-          ) {
-            k0: scopedAuditLogsV2(scope: $scope, filter: $k0, limit: 1)
-              @include(if: $k0On)
-              @catch(to: RESULT) {
-              count
-            }
-            k1: scopedAuditLogsV2(scope: $scope, filter: $k1, limit: 1)
-              @include(if: $k1On)
-              @catch(to: RESULT) {
-              count
-            }
-            k2: scopedAuditLogsV2(scope: $scope, filter: $k2, limit: 1)
-              @include(if: $k2On)
-              @catch(to: RESULT) {
-              count
-            }
-            k3: scopedAuditLogsV2(scope: $scope, filter: $k3, limit: 1)
-              @include(if: $k3On)
-              @catch(to: RESULT) {
-              count
-            }
-            k4: scopedAuditLogsV2(scope: $scope, filter: $k4, limit: 1)
-              @include(if: $k4On)
-              @catch(to: RESULT) {
-              count
-            }
-            k5: scopedAuditLogsV2(scope: $scope, filter: $k5, limit: 1)
-              @include(if: $k5On)
-              @catch(to: RESULT) {
-              count
-            }
-            k6: scopedAuditLogsV2(scope: $scope, filter: $k6, limit: 1)
-              @include(if: $k6On)
-              @catch(to: RESULT) {
-              count
-            }
-            k7: scopedAuditLogsV2(scope: $scope, filter: $k7, limit: 1)
-              @include(if: $k7On)
-              @catch(to: RESULT) {
-              count
-            }
-            k8: scopedAuditLogsV2(scope: $scope, filter: $k8, limit: 1)
-              @include(if: $k8On)
-              @catch(to: RESULT) {
-              count
-            }
-            k9: scopedAuditLogsV2(scope: $scope, filter: $k9, limit: 1)
-              @include(if: $k9On)
-              @catch(to: RESULT) {
-              count
-            }
-            k10: scopedAuditLogsV2(scope: $scope, filter: $k10, limit: 1)
-              @include(if: $k10On)
-              @catch(to: RESULT) {
-              count
-            }
-            k11: scopedAuditLogsV2(scope: $scope, filter: $k11, limit: 1)
-              @include(if: $k11On)
-              @catch(to: RESULT) {
-              count
-            }
-            k12: scopedAuditLogsV2(scope: $scope, filter: $k12, limit: 1)
-              @include(if: $k12On)
-              @catch(to: RESULT) {
-              count
-            }
-            k13: scopedAuditLogsV2(scope: $scope, filter: $k13, limit: 1)
-              @include(if: $k13On)
-              @catch(to: RESULT) {
-              count
-            }
-            k14: scopedAuditLogsV2(scope: $scope, filter: $k14, limit: 1)
-              @include(if: $k14On)
-              @catch(to: RESULT) {
-              count
-            }
-            k15: scopedAuditLogsV2(scope: $scope, filter: $k15, limit: 1)
-              @include(if: $k15On)
-              @catch(to: RESULT) {
-              count
-            }
-          }
-        `,
+    graphql`
+      query ResourceChartPanelAuditLogTypeCountsQuery(
+        $target: AuditLogTargetInput!
+        $k0: ScopedAuditLogFilter
+        $k0On: Boolean!
+        $k1: ScopedAuditLogFilter
+        $k1On: Boolean!
+        $k2: ScopedAuditLogFilter
+        $k2On: Boolean!
+        $k3: ScopedAuditLogFilter
+        $k3On: Boolean!
+        $k4: ScopedAuditLogFilter
+        $k4On: Boolean!
+        $k5: ScopedAuditLogFilter
+        $k5On: Boolean!
+        $k6: ScopedAuditLogFilter
+        $k6On: Boolean!
+        $k7: ScopedAuditLogFilter
+        $k7On: Boolean!
+        $k8: ScopedAuditLogFilter
+        $k8On: Boolean!
+        $k9: ScopedAuditLogFilter
+        $k9On: Boolean!
+        $k10: ScopedAuditLogFilter
+        $k10On: Boolean!
+        $k11: ScopedAuditLogFilter
+        $k11On: Boolean!
+        $k12: ScopedAuditLogFilter
+        $k12On: Boolean!
+        $k13: ScopedAuditLogFilter
+        $k13On: Boolean!
+        $k14: ScopedAuditLogFilter
+        $k14On: Boolean!
+        $k15: ScopedAuditLogFilter
+        $k15On: Boolean!
+      ) {
+        k0: scopedAuditLogs(target: $target, filter: $k0, limit: 1)
+          @include(if: $k0On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k1: scopedAuditLogs(target: $target, filter: $k1, limit: 1)
+          @include(if: $k1On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k2: scopedAuditLogs(target: $target, filter: $k2, limit: 1)
+          @include(if: $k2On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k3: scopedAuditLogs(target: $target, filter: $k3, limit: 1)
+          @include(if: $k3On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k4: scopedAuditLogs(target: $target, filter: $k4, limit: 1)
+          @include(if: $k4On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k5: scopedAuditLogs(target: $target, filter: $k5, limit: 1)
+          @include(if: $k5On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k6: scopedAuditLogs(target: $target, filter: $k6, limit: 1)
+          @include(if: $k6On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k7: scopedAuditLogs(target: $target, filter: $k7, limit: 1)
+          @include(if: $k7On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k8: scopedAuditLogs(target: $target, filter: $k8, limit: 1)
+          @include(if: $k8On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k9: scopedAuditLogs(target: $target, filter: $k9, limit: 1)
+          @include(if: $k9On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k10: scopedAuditLogs(target: $target, filter: $k10, limit: 1)
+          @include(if: $k10On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k11: scopedAuditLogs(target: $target, filter: $k11, limit: 1)
+          @include(if: $k11On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k12: scopedAuditLogs(target: $target, filter: $k12, limit: 1)
+          @include(if: $k12On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k13: scopedAuditLogs(target: $target, filter: $k13, limit: 1)
+          @include(if: $k13On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k14: scopedAuditLogs(target: $target, filter: $k14, limit: 1)
+          @include(if: $k14On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        k15: scopedAuditLogs(target: $target, filter: $k15, limit: 1)
+          @include(if: $k15On)
+          @catch(to: RESULT) {
+          totalCount
+        }
+      }
+    `,
     {
-      scope: auditScope,
+      target:
+        target as ResourceChartPanelAuditLogTypeCountsQuery['variables']['target'],
       ...Object.fromEntries(
         CANDIDATE_KEYS.flatMap((key, index) => {
           const type = candidates[index];
@@ -924,6 +748,24 @@ const useRankedAuditEntityTypes = (
   ).map(({ type }) => type);
 };
 
+/**
+ * Entity types of an audit log chart grouped by entity type, ranked by the
+ * manager's count; empty for any other chart.
+ */
+const useRankedAuditEntityTypes = (
+  isEnabled: boolean,
+  scope: AuditLogScope | null,
+  filter: PanelDescriptor['filter'],
+  fetchKey?: string,
+): Array<string> => {
+  'use memo';
+  return scope?.kind === 'cluster'
+    ? // eslint-disable-next-line react-hooks/rules-of-hooks -- the scope of a panel never changes while it is mounted
+      useClusterRankedTypes(isEnabled, filter, fetchKey)
+    : // eslint-disable-next-line react-hooks/rules-of-hooks -- the scope of a panel never changes while it is mounted
+      useScopedRankedTypes(isEnabled, scope?.target ?? {}, filter, fetchKey);
+};
+
 /** Suspending inner half: counts every group or bucket in one request and draws them; also the modal's preview. */
 export const ResourceChartContent: React.FC<{
   descriptor: PanelDescriptor;
@@ -948,7 +790,6 @@ export const ResourceChartContent: React.FC<{
     groupsByData,
     auditScope,
     chartTableFilter(
-      source,
       descriptor.filter,
       chartWindow(nextChart, descriptor.range, now),
     ),
@@ -973,7 +814,7 @@ export const ResourceChartContent: React.FC<{
       resourceGroups: descriptor.resourceGroups,
     });
   const nextVariables = {
-    ..._.pick(variablesOf(descriptor.filter), ['scopeId', 'scope']),
+    ..._.pick(variablesOf(descriptor.filter), ['scope', 'target']),
     ...countAliasVariables(
       'c',
       nextCounts.map(

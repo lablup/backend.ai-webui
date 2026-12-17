@@ -967,6 +967,7 @@
       "Share": "Osuus",
       "StartedBefore": "Aloitettu ennen {{time}}",
       "Starting": "Käynnistymässä",
+      "Stopped": "Pysäytetty",
       "Succeeded": "Onnistuneet",
       "Terminated": "Päättynyt",
       "Terminating": "Lopetetaan",
@@ -2423,6 +2424,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "Asiakkaan IP",
     "LoginTime": "Kirjautumisaika",
     "Result": "Tulos"
   },
@@ -3698,7 +3700,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "Ruudukkotila",
       "GridView": "Ruudukko",
-      "IOReadWrite": "I/O luku {{read}} · kirjoitus {{write}}",
       "Kernel": "Ydin",
       "Layout": "Asettelu",
       "LessThanPercent": "< {{value}}%",
@@ -3708,7 +3709,6 @@
       "NCores": "{{value}} ydintä",
       "NGiB": "{{value}} GiB",
       "NoData": "Ei tietoja",
-      "NoLiveData": "Ei reaaliaikaista dataa",
       "NoLiveMetrics": "Ei reaaliaikaisia metriikoita",
       "NoLiveMetricsForSessionsInView": "Yksikään nykyisen listan istunto ei raportoi reaaliaikaisia metriikoita.",
       "NoSessionsMatchingFilter": "Yksikään istunto ei vastaa nykyistä suodatinta.",
@@ -3719,8 +3719,6 @@
       "ResourceGridOfNSessions": "{{count}} istunnon resurssiruudukko",
       "Serpentine": "Serpentiini",
       "ShowingFirstNSessions": "Näytetään ensimmäiset {{count}} / {{total}} istunnosta nykyisessä suodattimessa.",
-      "SlotMemLabel": "{{label}} (muisti)",
-      "SlotUtilLabel": "{{label}} (käyttö)",
       "StartedElapsed": "Aloitettu {{startedAt}} · Kulunut {{elapsed}}",
       "TableView": "Taulukko",
       "UnknownImage": "Tuntematon kuva",
@@ -3972,8 +3970,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 päivä",
-    "1Week": "1 viikko",
     "CPUDesc": "Laskenta-istunnoille varattujen suorittimen ytimien määrä.",
     "GPUDesc": "Laskentasessioille varattujen GPU-yksiköiden määrä. Jos Fractional GPU -ominaisuus on käytössä, se ei välttämättä vastaa fysiikan GPU:ta.",
     "IOReadDesc": "Tämä laskenta-istunnosta luetun datan määrä. (Ulkoisesti asennetuista laitteista, kuten tietokansioista, luetun datan määrää ei lasketa mukaan.)",
@@ -3982,7 +3978,7 @@
     "SelectPeriod": "Ajanjakso",
     "SessionsDesc": "Luotujen laskenta-istuntojen määrä.",
     "UsageHistory": "Käyttöhistoria",
-    "UsageHistoryNote": "Tässä esitetty käyttöhistoria perustuu lopetettuihin laskentaistuntoihin.",
+    "UsageHistoryNote": "Käyttöhistoria näyttää päivittäin varatut keskimääräiset resurssit istuntojen suorituksen aikana havaittuna.",
     "description": {
       "CPUUtilization": "Edustaa istunnon käyttämän prosessorin määrää valitun ajanjakson aikana. \n\nYksi CPU -ydin vastaa enintään 100%.\n\nJos useita ytimiä allokoidaan, kokonaiskäyttö voi ylittää 100%, koska se lasketaan summaamalla enimmäiskäyttö (100%) jokaisesta ytimestä.",
       "NetworkRx": "Osoittaa verkonsiirtonopeuden.\n\nEdustaa nopeutta, jolla säilö vastaanottaa verkkotietoja.",

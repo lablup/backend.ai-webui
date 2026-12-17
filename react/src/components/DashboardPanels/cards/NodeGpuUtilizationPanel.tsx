@@ -5,14 +5,13 @@
 import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__/NodeGpuUtilizationPanelPresetsQuery.graphql';
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
-import PrometheusQueryPresetEditorModal from '../../PrometheusQueryPresetEditorModal';
+import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
 import { readPrimary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import {
-  GPU_UTIL_PRESET_PREFILL,
   GPU_UTIL_SOURCES,
   type GpuUtilSource,
   gpuUtilGroupOptions,
@@ -23,7 +22,6 @@ import {
   toNodeGpuSeries,
 } from './nodeGpuUtilizationData';
 import { ChartTooltipSurface } from '@lablup/ui-common';
-import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Icon } from '@lablup/ui-common/Icon';
 import {
@@ -33,14 +31,9 @@ import {
   ChartTooltip,
   useChartColors,
 } from '@lablup/ui-common/lab';
-import {
-  BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
-  useFetchKey,
-} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { Inbox, Plus } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import React, {
   useDeferredValue,
   useEffect,
@@ -57,17 +50,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const GPU_UTIL_PRESET_SOURCE = GPU_UTIL_SOURCES[0];
 
 /** The compact empty state a BAITable draws, so the card's empty states match the other cards. */
-const GpuUtilizationEmpty: React.FC<{
-  title: string;
-  actions?: React.ReactNode;
-}> = ({ title, actions }) => {
+const GpuUtilizationEmpty: React.FC<{ title: string }> = ({ title }) => {
   'use memo';
   return (
     <EmptyState
       isCompact
       icon={<Icon icon={Inbox} size="lg" color="secondary" />}
       title={title}
-      actions={actions}
     />
   );
 };
@@ -84,12 +73,21 @@ const readOrThrow = <T,>(
 
 const GpuUtilizationChart: React.FC<{
   presetId: string;
+  resourceGroupId: string;
   source: GpuUtilSource;
   allowedGroupLabels: ReadonlyArray<string>;
   timeRange: DateTimeWindow;
   label: string;
   fetchKey: string;
-}> = ({ presetId, source, allowedGroupLabels, timeRange, label, fetchKey }) => {
+}> = ({
+  presetId,
+  resourceGroupId,
+  source,
+  allowedGroupLabels,
+  timeRange,
+  label,
+  fetchKey,
+}) => {
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
@@ -100,25 +98,23 @@ const GpuUtilizationChart: React.FC<{
     fetchKey,
     variables: {
       id: presetId,
-      timeRange: { start, end, step },
-      timeWindow,
-      options: gpuUtilGroupOptions(allowedGroupLabels, source),
+      scope: { resourceGroupId },
+      input: {
+        timeRange: { start, end, step },
+        timeWindow,
+        ...gpuUtilGroupOptions(allowedGroupLabels, source),
+      },
     },
   });
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
     graphql`
       query NodeGpuUtilizationPanelResultQuery(
-        $id: ID!
-        $timeRange: QueryTimeRangeInput!
-        $options: ExecuteQueryDefinitionOptionsInput
-        $timeWindow: String
+        $id: UUID!
+        $scope: MetricPresetScope!
+        $input: ExecuteMetricPresetInput
       ) {
-        prometheusQueryPresetResult(
-          id: $id
-          timeRange: $timeRange
-          options: $options
-          timeWindow: $timeWindow
-        ) @catch(to: RESULT) {
+        scopedMetricPresetResult(id: $id, scope: $scope, input: $input)
+          @catch(to: RESULT) {
           status
           result {
             metric {
@@ -137,7 +133,7 @@ const GpuUtilizationChart: React.FC<{
     { fetchPolicy: 'store-and-network', fetchKey: deferred.fetchKey },
   );
   const result = readOrThrow(
-    data.prometheusQueryPresetResult,
+    data.scopedMetricPresetResult,
     'the GPU utilization preset result',
   );
   if (result && result.status !== 'success') {
@@ -153,8 +149,8 @@ const GpuUtilizationChart: React.FC<{
   const rows = toNodeGpuRows(series);
   const palette = colors.categorical(series.length);
   const colorOf = (index: number) => palette[index % palette.length];
-  const xStart = new Date(deferred.variables.timeRange.start).getTime();
-  const xEnd = new Date(deferred.variables.timeRange.end).getTime();
+  const xStart = new Date(deferred.variables.input.timeRange.start).getTime();
+  const xEnd = new Date(deferred.variables.input.timeRange.end).getTime();
   const spansDays = xEnd - xStart > DAY_MS;
   // A preset that sums per-GPU values can pass 100.
   const yMax = series.reduce(
@@ -229,83 +225,54 @@ const NodeGpuUtilization: React.FC<{
 }> = ({ timeRange, label, fetchKey, onSourceChange }) => {
   'use memo';
   const { t } = useTranslation();
-  const [isCreatingPreset, setIsCreatingPreset] = useState(false);
-  // A created preset is a new list member the store cannot know about, so the list refetches.
-  const [presetsFetchKey, updatePresetsFetchKey] = useFetchKey();
+  const resourceGroupId = useDashboardResourceGroups()?.defaultResourceGroup;
   const data = useLazyLoadQuery<NodeGpuUtilizationPanelPresetsQuery>(
     graphql`
       query NodeGpuUtilizationPanelPresetsQuery($limit: Int!) {
-        prometheusQueryPresets(limit: $limit) @catch(to: RESULT) {
-          edges {
-            node {
-              entityId
-              metricName
-              queryTemplate
-              rank
-              options {
-                groupLabels
-              }
-            }
+        publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit)
+          @catch(to: RESULT) {
+          items {
+            entityId
+            metricName
+            queryTemplate
+            rank
+            groupLabels
           }
         }
       }
     `,
     { limit: CATALOG_FETCH_LIMIT },
-    {
-      fetchPolicy: 'store-and-network',
-      fetchKey: `${fetchKey}-${presetsFetchKey}`,
-    },
+    { fetchPolicy: 'store-and-network', fetchKey },
   );
   const picked = pickGpuUtilPreset(
-    filterOutNullAndUndefined(
-      readOrThrow(
-        data.prometheusQueryPresets,
-        'the Prometheus query presets',
-      )?.edges.map((edge) => edge?.node),
-    ),
+    (
+      readOrThrow(data.publicMetricPresets, 'the metric presets')?.items ?? []
+    ).map((preset) => ({
+      ...preset,
+      options: { groupLabels: preset.groupLabels },
+    })),
   );
   const source = picked?.source ?? null;
   const reportSource = useEffectEvent(() => onSourceChange(source));
   useEffect(() => reportSource(), [source]);
   if (!picked) {
     return (
-      <>
-        <GpuUtilizationEmpty
-          title={t('dashboard.card.NoGpuUtilizationPreset', {
-            metric: GPU_UTIL_PRESET_SOURCE.label,
-          })}
-          actions={
-            <Button
-              size="sm"
-              icon={<Plus size="1em" />}
-              label={t('prometheusQueryPreset.CreatePreset')}
-              onClick={() => setIsCreatingPreset(true)}
-            />
-          }
-        />
-        <BAIUnmountAfterClose>
-          <PrometheusQueryPresetEditorModal
-            open={isCreatingPreset}
-            initialValues={{
-              ...GPU_UTIL_PRESET_PREFILL,
-              description: t('dashboard.card.GpuUtilizationPresetDescription', {
-                metric: GPU_UTIL_PRESET_SOURCE.label,
-              }),
-            }}
-            onRequestClose={(success) => {
-              setIsCreatingPreset(false);
-              if (success) updatePresetsFetchKey();
-            }}
-          />
-        </BAIUnmountAfterClose>
-      </>
+      <GpuUtilizationEmpty
+        title={t('dashboard.card.NoGpuUtilizationPreset', {
+          metric: GPU_UTIL_PRESET_SOURCE.label,
+        })}
+      />
     );
+  }
+  if (!resourceGroupId) {
+    return <GpuUtilizationEmpty title={t('dashboard.card.NoResourceGroup')} />;
   }
   return (
     <GpuUtilizationChart
       presetId={picked.preset.entityId}
+      resourceGroupId={resourceGroupId}
       source={picked.source}
-      allowedGroupLabels={picked.preset.options.groupLabels}
+      allowedGroupLabels={picked.preset.groupLabels}
       timeRange={timeRange}
       label={label}
       fetchKey={fetchKey}

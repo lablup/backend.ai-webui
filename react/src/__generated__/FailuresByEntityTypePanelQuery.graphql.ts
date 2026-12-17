@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<09dadf37db11449f15c55eda1835ad0e>>
+ * @generated SignedSource<<e074123ab0d8b07ef1ab6ce0d32eb0a5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,37 +10,32 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogScope = {
-  entity?: ReadonlyArray<EntityTypeScope> | null | undefined;
-  triggeredUser?: ReadonlyArray<UUIDScope> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AuditLogTargetInput = {
+  entity?: AuditLogEntityTargetInput | null | undefined;
+  triggeredByUserId?: string | null | undefined;
 };
-export type EntityTypeScope = {
-  entityId: string;
-  entityType: string;
+export type AuditLogEntityTargetInput = {
+  id: string;
+  type: string;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type ScopedAuditLogFilter = {
+  AND?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -70,7 +65,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -82,48 +89,42 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type FailuresByEntityTypePanelQuery$variables = {
-  artifactRegistry: AuditLogFilter;
-  deployment: AuditLogFilter;
-  other: AuditLogFilter;
-  project: AuditLogFilter;
-  resourceGroup: AuditLogFilter;
-  scope: AuditLogScope;
-  session: AuditLogFilter;
-  user: AuditLogFilter;
-  vfolder: AuditLogFilter;
+  artifactRegistry: ScopedAuditLogFilter;
+  deployment: ScopedAuditLogFilter;
+  other: ScopedAuditLogFilter;
+  project: ScopedAuditLogFilter;
+  resourceGroup: ScopedAuditLogFilter;
+  session: ScopedAuditLogFilter;
+  target: AuditLogTargetInput;
+  user: ScopedAuditLogFilter;
+  vfolder: ScopedAuditLogFilter;
 };
 export type FailuresByEntityTypePanelQuery$data = {
   readonly artifactRegistry: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly deployment: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly other: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly project: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly resourceGroup: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly session: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly user: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly vfolder: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type FailuresByEntityTypePanelQuery = {
   response: FailuresByEntityTypePanelQuery$data;
@@ -159,12 +160,12 @@ v4 = {
 v5 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "session"
 },
 v6 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "session"
+  "name": "target"
 },
 v7 = {
   "defaultValue": null,
@@ -183,15 +184,15 @@ v9 = {
 },
 v10 = {
   "kind": "Variable",
-  "name": "scope",
-  "variableName": "scope"
+  "name": "target",
+  "variableName": "target"
 },
 v11 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -206,9 +207,9 @@ v12 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -224,9 +225,9 @@ v13 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -242,9 +243,9 @@ v14 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -260,9 +261,9 @@ v15 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -278,9 +279,9 @@ v16 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -296,9 +297,9 @@ v17 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -314,9 +315,9 @@ v18 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -332,9 +333,9 @@ v19 = {
     (v9/*: any*/),
     (v10/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
   "selections": (v11/*: any*/),
   "storageKey": null
@@ -403,8 +404,8 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v5/*: any*/),
       (v6/*: any*/),
+      (v5/*: any*/),
       (v8/*: any*/),
       (v1/*: any*/),
       (v7/*: any*/),
@@ -427,16 +428,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a49ab7ea29976f4e22d50abe40a5456b",
+    "cacheID": "4516205f05ead5f0b3d162f307cbe490",
     "id": null,
     "metadata": {},
     "name": "FailuresByEntityTypePanelQuery",
     "operationKind": "query",
-    "text": "query FailuresByEntityTypePanelQuery(\n  $scope: AuditLogScope!\n  $session: AuditLogFilter!\n  $vfolder: AuditLogFilter!\n  $deployment: AuditLogFilter!\n  $user: AuditLogFilter!\n  $project: AuditLogFilter!\n  $resourceGroup: AuditLogFilter!\n  $artifactRegistry: AuditLogFilter!\n  $other: AuditLogFilter!\n) {\n  session: scopedAuditLogsV2(scope: $scope, filter: $session, limit: 1) {\n    count\n  }\n  vfolder: scopedAuditLogsV2(scope: $scope, filter: $vfolder, limit: 1) {\n    count\n  }\n  deployment: scopedAuditLogsV2(scope: $scope, filter: $deployment, limit: 1) {\n    count\n  }\n  user: scopedAuditLogsV2(scope: $scope, filter: $user, limit: 1) {\n    count\n  }\n  project: scopedAuditLogsV2(scope: $scope, filter: $project, limit: 1) {\n    count\n  }\n  resourceGroup: scopedAuditLogsV2(scope: $scope, filter: $resourceGroup, limit: 1) {\n    count\n  }\n  artifactRegistry: scopedAuditLogsV2(scope: $scope, filter: $artifactRegistry, limit: 1) {\n    count\n  }\n  other: scopedAuditLogsV2(scope: $scope, filter: $other, limit: 1) {\n    count\n  }\n}\n"
+    "text": "query FailuresByEntityTypePanelQuery(\n  $target: AuditLogTargetInput!\n  $session: ScopedAuditLogFilter!\n  $vfolder: ScopedAuditLogFilter!\n  $deployment: ScopedAuditLogFilter!\n  $user: ScopedAuditLogFilter!\n  $project: ScopedAuditLogFilter!\n  $resourceGroup: ScopedAuditLogFilter!\n  $artifactRegistry: ScopedAuditLogFilter!\n  $other: ScopedAuditLogFilter!\n) {\n  session: scopedAuditLogs(target: $target, filter: $session, limit: 1) {\n    totalCount\n  }\n  vfolder: scopedAuditLogs(target: $target, filter: $vfolder, limit: 1) {\n    totalCount\n  }\n  deployment: scopedAuditLogs(target: $target, filter: $deployment, limit: 1) {\n    totalCount\n  }\n  user: scopedAuditLogs(target: $target, filter: $user, limit: 1) {\n    totalCount\n  }\n  project: scopedAuditLogs(target: $target, filter: $project, limit: 1) {\n    totalCount\n  }\n  resourceGroup: scopedAuditLogs(target: $target, filter: $resourceGroup, limit: 1) {\n    totalCount\n  }\n  artifactRegistry: scopedAuditLogs(target: $target, filter: $artifactRegistry, limit: 1) {\n    totalCount\n  }\n  other: scopedAuditLogs(target: $target, filter: $other, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ffc4786e0967b5ddcc28246f0863862f";
+(node as any).hash = "eb27f1edc36191559c97a1c9abe03026";
 
 export default node;

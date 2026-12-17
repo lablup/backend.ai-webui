@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<50dd42cd0012fa6993dd38f753094cde>>
+ * @generated SignedSource<<8a780e4754e68c002c2931723f3df7f9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,30 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { Result } from "relay-runtime";
+export type AgentScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  resourceGroupIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
 export type MemberAgentStatsPanelQuery$variables = {
-  filter?: string | null | undefined;
+  hasScope: boolean;
   limit: number;
+  scope: AgentScope;
 };
 export type MemberAgentStatsPanelQuery$data = {
-  readonly agent_summary_list: {
+  readonly scopedAgents?: Result<{
     readonly items: ReadonlyArray<{
-      readonly available_slots: string | null | undefined;
-      readonly occupied_slots: string | null | undefined;
-      readonly schedulable: boolean | null | undefined;
-    } | null | undefined>;
-    readonly total_count: number;
-  } | null | undefined;
+      readonly resources: ReadonlyArray<{
+        readonly capacity: string;
+        readonly slotName: string;
+        readonly used: string;
+      }>;
+      readonly schedulable: boolean;
+    }>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type MemberAgentStatsPanelQuery = {
   response: MemberAgentStatsPanelQuery$data;
@@ -32,18 +43,27 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "filter"
+  "name": "hasScope"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
   "name": "limit"
 },
-v2 = [
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scope"
+},
+v3 = [
   {
-    "kind": "Variable",
+    "kind": "Literal",
     "name": "filter",
-    "variableName": "filter"
+    "value": {
+      "status": {
+        "equals": "ALIVE"
+      }
+    }
   },
   {
     "kind": "Variable",
@@ -51,79 +71,112 @@ v2 = [
     "variableName": "limit"
   },
   {
-    "kind": "Literal",
-    "name": "offset",
-    "value": 0
-  },
-  {
-    "kind": "Literal",
-    "name": "status",
-    "value": "ALIVE"
+    "kind": "Variable",
+    "name": "scope",
+    "variableName": "scope"
   }
 ],
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "schedulable",
-  "storageKey": null
-},
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "available_slots",
+  "name": "totalCount",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "occupied_slots",
+  "name": "schedulable",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "total_count",
+  "name": "slotName",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "capacity",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "used",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 };
 return {
   "fragment": {
     "argumentDefinitions": [
       (v0/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "MemberAgentStatsPanelQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v2/*: any*/),
-        "concreteType": "AgentSummaryList",
-        "kind": "LinkedField",
-        "name": "agent_summary_list",
-        "plural": false,
+        "condition": "hasScope",
+        "kind": "Condition",
+        "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": null,
-            "concreteType": "AgentSummary",
-            "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
-            "selections": [
-              (v3/*: any*/),
-              (v4/*: any*/),
-              (v5/*: any*/)
-            ],
-            "storageKey": null
-          },
-          (v6/*: any*/)
-        ],
-        "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v3/*: any*/),
+              "concreteType": "AgentPage",
+              "kind": "LinkedField",
+              "name": "scopedAgents",
+              "plural": false,
+              "selections": [
+                (v4/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "Agent",
+                  "kind": "LinkedField",
+                  "name": "items",
+                  "plural": true,
+                  "selections": [
+                    (v5/*: any*/),
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "AgentResource",
+                      "kind": "LinkedField",
+                      "name": "resources",
+                      "plural": true,
+                      "selections": [
+                        (v6/*: any*/),
+                        (v7/*: any*/),
+                        (v8/*: any*/)
+                      ],
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            },
+            "to": "RESULT"
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -132,6 +185,7 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v2/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/)
     ],
@@ -139,51 +193,65 @@ return {
     "name": "MemberAgentStatsPanelQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v2/*: any*/),
-        "concreteType": "AgentSummaryList",
-        "kind": "LinkedField",
-        "name": "agent_summary_list",
-        "plural": false,
+        "condition": "hasScope",
+        "kind": "Condition",
+        "passingValue": true,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "AgentSummary",
+            "args": (v3/*: any*/),
+            "concreteType": "AgentPage",
             "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
+            "name": "scopedAgents",
+            "plural": false,
             "selections": [
-              (v3/*: any*/),
               (v4/*: any*/),
-              (v5/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "id",
+                "concreteType": "Agent",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v5/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "AgentResource",
+                    "kind": "LinkedField",
+                    "name": "resources",
+                    "plural": true,
+                    "selections": [
+                      (v6/*: any*/),
+                      (v7/*: any*/),
+                      (v8/*: any*/),
+                      (v9/*: any*/)
+                    ],
+                    "storageKey": null
+                  },
+                  (v9/*: any*/)
+                ],
                 "storageKey": null
               }
             ],
             "storageKey": null
-          },
-          (v6/*: any*/)
-        ],
-        "storageKey": null
+          }
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "808cfc16de8863a9074c1bc0823b1b5b",
+    "cacheID": "a5c69f66662a808ee5a9111c82ee6742",
     "id": null,
     "metadata": {},
     "name": "MemberAgentStatsPanelQuery",
     "operationKind": "query",
-    "text": "query MemberAgentStatsPanelQuery(\n  $limit: Int!\n  $filter: String\n) {\n  agent_summary_list(limit: $limit, offset: 0, status: \"ALIVE\", filter: $filter) {\n    items {\n      schedulable\n      available_slots\n      occupied_slots\n      id\n    }\n    total_count\n  }\n}\n"
+    "text": "query MemberAgentStatsPanelQuery(\n  $scope: AgentScope!\n  $limit: Int!\n  $hasScope: Boolean!\n) {\n  scopedAgents(scope: $scope, filter: {status: {equals: ALIVE}}, limit: $limit) @include(if: $hasScope) {\n    totalCount\n    items {\n      schedulable\n      resources {\n        slotName\n        capacity\n        used\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "be3073611a10154565f2753e5fd9d6a6";
+(node as any).hash = "e2c5931041a53e7360cc88cfc78a40a8";
 
 export default node;

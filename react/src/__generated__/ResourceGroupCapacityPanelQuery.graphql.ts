@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<df587d9735503e440834274f428a2b83>>
+ * @generated SignedSource<<2ab455c6a43024f6c2a1f84caf0a45f8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,18 +11,18 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type ResourceGroupCapacityPanelQuery$variables = {
-  resourceGroupName: string;
+  id: string;
 };
 export type ResourceGroupCapacityPanelQuery$data = {
-  readonly resourceGroupResourceAllocationV2: Result<{
-    readonly resourceGroup: {
+  readonly resourceGroup: Result<{
+    readonly resourceInfo: {
       readonly capacity: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
+        readonly quantity: string;
+        readonly slotName: string;
       }>;
       readonly used: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
+        readonly quantity: string;
+        readonly slotName: string;
       }>;
     };
   } | null | undefined, unknown>;
@@ -37,15 +37,22 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "resourceGroupName"
+    "name": "id"
   }
 ],
 v1 = [
   {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
+  }
+],
+v2 = [
+  {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "resourceType",
+    "name": "slotName",
     "storageKey": null
   },
   {
@@ -56,49 +63,32 @@ v1 = [
     "storageKey": null
   }
 ],
-v2 = {
+v3 = {
   "alias": null,
-  "args": [
-    {
-      "kind": "Variable",
-      "name": "resourceGroupName",
-      "variableName": "resourceGroupName"
-    }
-  ],
-  "concreteType": "ResourceGroupResourceAllocationV2",
+  "args": null,
+  "concreteType": "ResourceInfo",
   "kind": "LinkedField",
-  "name": "resourceGroupResourceAllocationV2",
+  "name": "resourceInfo",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroupUsageV2",
+      "concreteType": "ResourceSlotQuantity",
       "kind": "LinkedField",
-      "name": "resourceGroup",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceSlotEntry",
-          "kind": "LinkedField",
-          "name": "capacity",
-          "plural": true,
-          "selections": (v1/*: any*/),
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceSlotEntry",
-          "kind": "LinkedField",
-          "name": "used",
-          "plural": true,
-          "selections": (v1/*: any*/),
-          "storageKey": null
-        }
-      ],
+      "name": "capacity",
+      "plural": true,
+      "selections": (v2/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceSlotQuantity",
+      "kind": "LinkedField",
+      "name": "used",
+      "plural": true,
+      "selections": (v2/*: any*/),
       "storageKey": null
     }
   ],
@@ -113,7 +103,18 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": (v2/*: any*/),
+        "field": {
+          "alias": null,
+          "args": (v1/*: any*/),
+          "concreteType": "ResourceGroup",
+          "kind": "LinkedField",
+          "name": "resourceGroup",
+          "plural": false,
+          "selections": [
+            (v3/*: any*/)
+          ],
+          "storageKey": null
+        },
         "to": "RESULT"
       }
     ],
@@ -126,20 +127,38 @@ return {
     "kind": "Operation",
     "name": "ResourceGroupCapacityPanelQuery",
     "selections": [
-      (v2/*: any*/)
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "resourceGroup",
+        "plural": false,
+        "selections": [
+          (v3/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
     ]
   },
   "params": {
-    "cacheID": "e921a8bf72f7ef1784075dd749081708",
+    "cacheID": "b78ce89056d368f53bdc136fcf7cb0b8",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupCapacityPanelQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupCapacityPanelQuery(\n  $resourceGroupName: String!\n) {\n  resourceGroupResourceAllocationV2(resourceGroupName: $resourceGroupName) {\n    resourceGroup {\n      capacity {\n        resourceType\n        quantity\n      }\n      used {\n        resourceType\n        quantity\n      }\n    }\n  }\n}\n"
+    "text": "query ResourceGroupCapacityPanelQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    resourceInfo {\n      capacity {\n        slotName\n        quantity\n      }\n      used {\n        slotName\n        quantity\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5590ee2aa10086a9da6aafbd0954d6c1";
+(node as any).hash = "c55d783c0df50310a25f32c4e6287be5";
 
 export default node;

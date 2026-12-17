@@ -8,7 +8,11 @@
  used to offer (FR-3654).
 */
 import { getSessionTypeLabel } from '../../helper/sessionTypeLabel';
-import { isValidUUID, type FilterProperty } from 'backend.ai-ui';
+import {
+  isValidUUID,
+  type BAIGraphQLFilterProperty,
+  type FilterProperty,
+} from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 
 /** Enum values are shown verbatim unless a `toLabel` is given. */
@@ -137,6 +141,85 @@ export const getSessionFilterProperties = (
   },
   {
     key: 'terminated_at',
+    propertyLabel: t('session.TerminatedAt'),
+    type: 'datetime',
+  },
+];
+
+/** `SessionState` of the v2 schema. */
+export const SESSION_STATES = [
+  'PENDING',
+  'RESERVED',
+  'PREPARING',
+  'CREATING',
+  'RUNNING',
+  'STOPPING',
+  'STOPPED',
+  'TERMINATING',
+  'TERMINATED',
+  'CANCELLED',
+] as const;
+
+const SESSION_TYPE_VALUES = [
+  'INTERACTIVE',
+  'BATCH',
+  'INFERENCE',
+  'SYSTEM',
+] as const;
+
+/**
+ * The `ScopedSessionFilter` fields a custom session panel can express.
+ * `projectId` and `userId` are absent because the panel query is already
+ * scoped to the current project, domain or viewer.
+ */
+export const getSessionGraphQLFilterProperties = (
+  t: TFunction,
+): Array<BAIGraphQLFilterProperty> => [
+  { key: 'name', propertyLabel: t('session.SessionName'), type: 'string' },
+  {
+    key: 'state',
+    propertyLabel: t('session.Status'),
+    type: 'enum',
+    strictSelection: true,
+    options: SESSION_STATES.map((value) => ({ label: value, value })),
+  },
+  {
+    key: 'sessionType',
+    propertyLabel: t('session.SessionType'),
+    type: 'enum',
+    strictSelection: true,
+    options: SESSION_TYPE_VALUES.map((value) => ({
+      label: getSessionTypeLabel(t, value.toLowerCase()),
+      value,
+    })),
+  },
+  { key: 'priority', propertyLabel: t('session.Priority'), type: 'number' },
+  {
+    key: 'clusterSize',
+    propertyLabel: t('session.launcher.ClusterSize'),
+    type: 'number',
+  },
+  {
+    key: 'entityId',
+    propertyLabel: t('session.SessionId'),
+    type: 'uuid',
+    rule: {
+      message: t('general.InvalidUUID'),
+      validate: (value: string) => isValidUUID(value.toLowerCase()),
+    },
+  },
+  {
+    key: 'createdAt',
+    propertyLabel: t('session.CreatedAt'),
+    type: 'datetime',
+  },
+  {
+    key: 'startedAt',
+    propertyLabel: t('session.StartsAt'),
+    type: 'datetime',
+  },
+  {
+    key: 'terminatedAt',
     propertyLabel: t('session.TerminatedAt'),
     type: 'datetime',
   },

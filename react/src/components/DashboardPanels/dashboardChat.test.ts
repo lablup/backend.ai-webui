@@ -38,16 +38,16 @@ const ctx: DashboardChatContext = {
       label: 'Sessions',
       panelTypes: ['resourceTable', 'resourceCount', 'resourceChart'],
       filter: {
-        kind: 'minilang',
+        kind: 'graphql',
         properties: [
           {
-            key: 'type',
+            key: 'sessionType',
             propertyLabel: 'Type',
-            type: 'string',
+            type: 'enum',
             strictSelection: true,
             options: [
-              { label: 'interactive', value: 'interactive' },
-              { label: 'batch', value: 'batch' },
+              { label: 'interactive', value: 'INTERACTIVE' },
+              { label: 'batch', value: 'BATCH' },
             ],
           },
         ],
@@ -71,7 +71,9 @@ describe('parseDashboardChatReply', () => {
             resourceType: 'session',
             panelType: 'resourceCount',
             title: 'Batch',
-            conditions: [{ property: 'type', operator: '==', value: 'batch' }],
+            conditions: [
+              { property: 'sessionType', operator: 'equals', value: 'BATCH' },
+            ],
           },
           { type: 'editPanel', id: 'Running', title: 'Interactive' },
           { type: 'explode' },
@@ -90,7 +92,7 @@ describe('parseDashboardChatReply', () => {
     expect(added.type === 'addPanel' && added.panel).toMatchObject({
       key: expect.any(String),
       title: 'Batch',
-      filter: 'type == "batch"',
+      filter: { sessionType: { equals: 'BATCH' } },
     });
     const edited = actions[3];
     // An omitted condition and order keep the panel's own.
@@ -161,19 +163,19 @@ describe('buildDashboardChatPrompt', () => {
 
 describe('parseDashboardChatReply with a small model reply', () => {
   // Qwen3-0.6B, verbatim: two objects in a row, a stray quote, no resourceType.
-  const reply = String.raw`{"reply":"Add a table of running interactive sessions","actions":[{"type":"addPanel","id":"sessionLaunches","title":"Running Interactive Sessions","conditions":[{"property":"status","operator":"==","value":"RUNNING"}"],"chartType":"resourceChart","groupBy":"status","range":{"now-1h":true,"now-24h":true,"now-7d":true}}]} {"reply":"Added a new resourceTable panel for running interactive sessions","actions":[{"type":"show","id":"sessionLaunches"}]}`;
+  const reply = String.raw`{"reply":"Add a table of running interactive sessions","actions":[{"type":"addPanel","id":"sessionLaunches","title":"Running Interactive Sessions","conditions":[{"property":"state","operator":"equals","value":"RUNNING"}"],"chartType":"resourceChart","groupBy":"status","range":{"now-1h":true,"now-24h":true,"now-7d":true}}]} {"reply":"Added a new resourceTable panel for running interactive sessions","actions":[{"type":"show","id":"sessionLaunches"}]}`;
   const withStatus: DashboardChatContext = {
     ...ctx,
     sources: [
       {
         ...ctx.sources[0],
         filter: {
-          kind: 'minilang',
+          kind: 'graphql',
           properties: [
             {
-              key: 'status',
+              key: 'state',
               propertyLabel: 'Status',
-              type: 'string',
+              type: 'enum',
               strictSelection: true,
               options: [{ label: 'RUNNING', value: 'RUNNING' }],
             },
@@ -189,7 +191,7 @@ describe('parseDashboardChatReply with a small model reply', () => {
     expect(actions).toHaveLength(1);
     expect(actions[0].type === 'addPanel' && actions[0].panel).toMatchObject({
       title: 'Running Interactive Sessions',
-      filter: 'status == "RUNNING"',
+      filter: { state: { equals: 'RUNNING' } },
       viz: 'table',
     });
   });
@@ -206,7 +208,9 @@ describe('parseDashboardChatReply with repeated actions', () => {
       resourceType: 'session',
       panelType: 'resourceTable',
       title: 'Batch',
-      conditions: [{ property: 'type', operator: '==', value: 'batch' }],
+      conditions: [
+        { property: 'sessionType', operator: 'equals', value: 'BATCH' },
+      ],
     };
     const { actions } = parseDashboardChatReply(
       `${JSON.stringify({ reply: 'a', actions: [add, { type: 'show', id: 'pendingSessions' }] })} ${JSON.stringify({ reply: 'b', actions: [add, { type: 'show', id: 'pendingSessions' }] })}`,
@@ -223,7 +227,7 @@ describe('buildDashboardChatPrompt examples', () => {
     expect(prompt).toContain('User: Hide the Agents card');
     expect(prompt).toContain('"type":"addPanel","resourceType":"session"');
     expect(prompt).toContain(
-      '"conditions":[{"property":"type","operator":"==","value":"interactive"}]',
+      '"conditions":[{"property":"sessionType","operator":"equals","value":"INTERACTIVE"}]',
     );
   });
 });

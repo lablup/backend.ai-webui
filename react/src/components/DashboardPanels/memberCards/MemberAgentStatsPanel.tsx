@@ -6,7 +6,7 @@ import type { MemberAgentStatsPanelQuery } from '../../../__generated__/MemberAg
 import { AgentStatsView, type AgentSlotTotals } from '../../AgentStats';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import { countText } from '../countAliases';
-import { PanelPermissionBoundary } from '../panelPermission';
+import { PanelPermissionBoundary, readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -14,37 +14,29 @@ import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// One page holds every agent a user can see; the list has no aggregate field for them.
-const AGENT_LIMIT = 1000;
+// One page holds every agent a user can see; the aggregates have no resource sums.
+export const AGENT_LIMIT = 1000;
 
-/** The same exclusion the Agent Summary page applies, so SFTP-only nodes stay out. */
-export const sftpExclusionFilter = (sftpGroups: ReadonlyArray<string>) =>
-  sftpGroups.length > 0
-    ? `!(scaling_group in [${sftpGroups.map((group) => JSON.stringify(group)).join(', ')}])`
-    : null;
+interface AgentSlots {
+  readonly resources: ReadonlyArray<{
+    readonly slotName: string;
+    readonly capacity: unknown;
+    readonly used: unknown;
+  }>;
+}
 
-const sumSlots = (
-  slots: ReadonlyArray<string | null | undefined>,
-): Record<string, number> => {
-  const totals: Record<string, number> = {};
-  for (const raw of slots) {
-    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    for (const [key, value] of Object.entries(parsed)) {
-      totals[key] = (totals[key] ?? 0) + (Number(value) || 0);
-    }
-  }
-  return totals;
-};
-
-/** Sums the alive agents' slots, as the Agent Summary page lists them. */
+/** Sums the agents' resources per slot; what is free is capacity less usage. */
 export const agentSlotTotals = (
-  items: ReadonlyArray<{
-    available_slots?: string | null;
-    occupied_slots?: string | null;
-  }>,
+  agents: ReadonlyArray<AgentSlots>,
 ): AgentSlotTotals => {
-  const capacity = sumSlots(items.map((item) => item.available_slots));
-  const used = sumSlots(items.map((item) => item.occupied_slots));
+  const capacity: Record<string, number> = {};
+  const used: Record<string, number> = {};
+  for (const resource of agents.flatMap((agent) => agent.resources)) {
+    capacity[resource.slotName] =
+      (capacity[resource.slotName] ?? 0) + (Number(resource.capacity) || 0);
+    used[resource.slotName] =
+      (used[resource.slotName] ?? 0) + (Number(resource.used) || 0);
+  }
   const free = _.mapValues(capacity, (total, key) =>
     Math.max(total - (used[key] ?? 0), 0),
   );
@@ -54,37 +46,46 @@ export const agentSlotTotals = (
 const MemberAgentStats: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   'use memo';
   const allowed = useDashboardResourceGroups();
-  const sftpGroups = allowed?.filter?.name?.notIn ?? [];
-  // TODO(needs-backend): #11077 agentsV2 is superadmin-only, and this card serves every role.
   const data = useLazyLoadQuery<MemberAgentStatsPanelQuery>(
     graphql`
-      query MemberAgentStatsPanelQuery($limit: Int!, $filter: String) {
-        agent_summary_list(
+      query MemberAgentStatsPanelQuery(
+        $scope: AgentScope!
+        $limit: Int!
+        $hasScope: Boolean!
+      ) {
+        scopedAgents(
+          scope: $scope
+          filter: { status: { equals: ALIVE } }
           limit: $limit
-          offset: 0
-          status: "ALIVE"
-          filter: $filter
-        ) {
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
           items {
             schedulable
-            available_slots
-            occupied_slots
+            resources {
+              slotName
+              capacity
+              used
+            }
           }
-          total_count
         }
       }
     `,
-    { limit: AGENT_LIMIT, filter: sftpExclusionFilter(sftpGroups) },
+    {
+      scope: { resourceGroupIds: allowed?.ids ?? [] },
+      limit: AGENT_LIMIT,
+      hasScope: (allowed?.ids.length ?? 0) > 0,
+    },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const items = _.compact(data.agent_summary_list?.items);
+  const page = readPrimary(data.scopedAgents);
+  const items = page?.items ?? [];
   return (
     <AgentStatsView
-      totalResource={data.agent_summary_list ? agentSlotTotals(items) : null}
+      totalResource={page ? agentSlotTotals(items) : null}
       schedulableText={countText(
         items.filter((item) => item.schedulable).length,
       )}
-      aliveText={countText(data.agent_summary_list?.total_count ?? null)}
+      aliveText={countText(page?.totalCount ?? null)}
     />
   );
 };

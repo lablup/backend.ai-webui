@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<505cd62070c709a2dc95955566335a02>>
+ * @generated SignedSource<<fd9d2e941e5a38dabad4701f5bd7c346>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,31 +10,40 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderAutoMountScopeType = "PROJECT" | "USER" | "%future added value";
-export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type VFolderAutoMountState = "DELETED" | "READY" | "%future added value";
+export type VFolderDesiredState = "PURGED" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 export type VFolderScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type VFolderFilter = {
-  AND?: ReadonlyArray<VFolderFilter> | null | undefined;
-  NOT?: ReadonlyArray<VFolderFilter> | null | undefined;
-  OR?: ReadonlyArray<VFolderFilter> | null | undefined;
-  autoMounts?: VFolderAutoMountNestedFilter | null | undefined;
+export type ScopedVFolderFilter = {
+  AND?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedVFolderFilter> | null | undefined;
+  autoMounts?: VFolderAutoMountRelationFilter | null | undefined;
   cloneable?: boolean | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  deletedAt?: DateTimeFilter | null | undefined;
+  desiredState?: VFolderDesiredStateEnumFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  host?: StringFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
-  status?: VFolderOperationStatusFilter | null | undefined;
-  usageMode?: VFolderUsageModeFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  state?: VFolderStateEnumFilter | null | undefined;
+  storageVolumeId?: UUIDFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  usageMode?: VFolderUsageModeEnumFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -58,17 +67,23 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type VFolderOperationStatusFilter = {
-  equals?: VFolderOperationStatus | null | undefined;
-  in?: ReadonlyArray<VFolderOperationStatus> | null | undefined;
-  notEquals?: VFolderOperationStatus | null | undefined;
-  notIn?: ReadonlyArray<VFolderOperationStatus> | null | undefined;
-};
-export type VFolderUsageModeFilter = {
+export type VFolderUsageModeEnumFilter = {
   equals?: VFolderUsageMode | null | undefined;
   in?: ReadonlyArray<VFolderUsageMode> | null | undefined;
   notEquals?: VFolderUsageMode | null | undefined;
   notIn?: ReadonlyArray<VFolderUsageMode> | null | undefined;
+};
+export type VFolderStateEnumFilter = {
+  equals?: VFolderState | null | undefined;
+  in?: ReadonlyArray<VFolderState> | null | undefined;
+  notEquals?: VFolderState | null | undefined;
+  notIn?: ReadonlyArray<VFolderState> | null | undefined;
+};
+export type VFolderDesiredStateEnumFilter = {
+  equals?: VFolderDesiredState | null | undefined;
+  in?: ReadonlyArray<VFolderDesiredState> | null | undefined;
+  notEquals?: VFolderDesiredState | null | undefined;
+  notIn?: ReadonlyArray<VFolderDesiredState> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -76,111 +91,95 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type VFolderAutoMountNestedFilter = {
+export type VFolderAutoMountRelationFilter = {
   every?: VFolderAutoMountFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: VFolderAutoMountFilter | null | undefined;
   some?: VFolderAutoMountFilter | null | undefined;
 };
 export type VFolderAutoMountFilter = {
-  AND?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
-  NOT?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
-  OR?: ReadonlyArray<VFolderAutoMountFilter> | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  deletedAt?: NullableDateTimeFilter | null | undefined;
+  deletedAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   mountDestination?: StringFilter | null | undefined;
-  mountPermission?: VFolderAutoMountPermissionFilter | null | undefined;
-  scopeId?: UUIDFilter | null | undefined;
-  scopeType?: VFolderAutoMountScopeTypeFilter | null | undefined;
+  mountPermission?: VFolderMountPermissionEnumFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  state?: VFolderAutoMountStateEnumFilter | null | undefined;
   updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
   vfolderId?: UUIDFilter | null | undefined;
 };
-export type VFolderAutoMountScopeTypeFilter = {
-  equals?: VFolderAutoMountScopeType | null | undefined;
-  in?: ReadonlyArray<VFolderAutoMountScopeType> | null | undefined;
-  notEquals?: VFolderAutoMountScopeType | null | undefined;
-  notIn?: ReadonlyArray<VFolderAutoMountScopeType> | null | undefined;
+export type VFolderMountPermissionEnumFilter = {
+  equals?: VFolderMountPermission | null | undefined;
+  in?: ReadonlyArray<VFolderMountPermission> | null | undefined;
+  notEquals?: VFolderMountPermission | null | undefined;
+  notIn?: ReadonlyArray<VFolderMountPermission> | null | undefined;
 };
-export type VFolderAutoMountPermissionFilter = {
-  equals?: MountPermission | null | undefined;
-  in?: ReadonlyArray<MountPermission> | null | undefined;
-  notEquals?: MountPermission | null | undefined;
-  notIn?: ReadonlyArray<MountPermission> | null | undefined;
+export type VFolderAutoMountStateEnumFilter = {
+  equals?: VFolderAutoMountState | null | undefined;
+  in?: ReadonlyArray<VFolderAutoMountState> | null | undefined;
+  notEquals?: VFolderAutoMountState | null | undefined;
+  notIn?: ReadonlyArray<VFolderAutoMountState> | null | undefined;
 };
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
 };
 export type ResourceChartPanelVfolderQuery$variables = {
-  c0?: VFolderFilter | null | undefined;
+  c0?: ScopedVFolderFilter | null | undefined;
   c0On: boolean;
-  c1?: VFolderFilter | null | undefined;
+  c1?: ScopedVFolderFilter | null | undefined;
   c1On: boolean;
-  c2?: VFolderFilter | null | undefined;
+  c2?: ScopedVFolderFilter | null | undefined;
   c2On: boolean;
-  c3?: VFolderFilter | null | undefined;
+  c3?: ScopedVFolderFilter | null | undefined;
   c3On: boolean;
-  c4?: VFolderFilter | null | undefined;
+  c4?: ScopedVFolderFilter | null | undefined;
   c4On: boolean;
-  c5?: VFolderFilter | null | undefined;
+  c5?: ScopedVFolderFilter | null | undefined;
   c5On: boolean;
-  c6?: VFolderFilter | null | undefined;
+  c6?: ScopedVFolderFilter | null | undefined;
   c6On: boolean;
-  c7?: VFolderFilter | null | undefined;
+  c7?: ScopedVFolderFilter | null | undefined;
   c7On: boolean;
   scope: VFolderScope;
 };
 export type ResourceChartPanelVfolderQuery$data = {
   readonly c0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type ResourceChartPanelVfolderQuery = {
   response: ResourceChartPanelVfolderQuery$data;
@@ -279,25 +278,20 @@ v17 = {
   "value": 1
 },
 v18 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v19 = {
   "kind": "Variable",
   "name": "scope",
   "variableName": "scope"
 },
-v20 = [
+v19 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v21 = {
+v20 = {
   "alias": "c0",
   "args": [
     {
@@ -306,17 +300,16 @@ v21 = {
       "variableName": "c0"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v22 = {
+v21 = {
   "alias": "c1",
   "args": [
     {
@@ -325,17 +318,16 @@ v22 = {
       "variableName": "c1"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v23 = {
+v22 = {
   "alias": "c2",
   "args": [
     {
@@ -344,17 +336,16 @@ v23 = {
       "variableName": "c2"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v24 = {
+v23 = {
   "alias": "c3",
   "args": [
     {
@@ -363,17 +354,16 @@ v24 = {
       "variableName": "c3"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v25 = {
+v24 = {
   "alias": "c4",
   "args": [
     {
@@ -382,17 +372,16 @@ v25 = {
       "variableName": "c4"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v26 = {
+v25 = {
   "alias": "c5",
   "args": [
     {
@@ -401,17 +390,16 @@ v26 = {
       "variableName": "c5"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v27 = {
+v26 = {
   "alias": "c6",
   "args": [
     {
@@ -420,17 +408,16 @@ v27 = {
       "variableName": "c6"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v28 = {
+v27 = {
   "alias": "c7",
   "args": [
     {
@@ -439,14 +426,13 @@ v28 = {
       "variableName": "c7"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "scopedVFoldersV2",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 };
 return {
@@ -481,7 +467,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v21/*: any*/),
+            "field": (v20/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -493,7 +479,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v22/*: any*/),
+            "field": (v21/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -505,7 +491,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v23/*: any*/),
+            "field": (v22/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -517,7 +503,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v24/*: any*/),
+            "field": (v23/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -529,7 +515,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v25/*: any*/),
+            "field": (v24/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -541,7 +527,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v26/*: any*/),
+            "field": (v25/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -553,7 +539,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v27/*: any*/),
+            "field": (v26/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -565,7 +551,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v28/*: any*/),
+            "field": (v27/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -603,7 +589,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v21/*: any*/)
+          (v20/*: any*/)
         ]
       },
       {
@@ -611,7 +597,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v22/*: any*/)
+          (v21/*: any*/)
         ]
       },
       {
@@ -619,7 +605,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v23/*: any*/)
+          (v22/*: any*/)
         ]
       },
       {
@@ -627,7 +613,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v24/*: any*/)
+          (v23/*: any*/)
         ]
       },
       {
@@ -635,7 +621,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v25/*: any*/)
+          (v24/*: any*/)
         ]
       },
       {
@@ -643,7 +629,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v26/*: any*/)
+          (v25/*: any*/)
         ]
       },
       {
@@ -651,7 +637,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v27/*: any*/)
+          (v26/*: any*/)
         ]
       },
       {
@@ -659,22 +645,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v28/*: any*/)
+          (v27/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "8e546c6c97b2abe81c548d335f50803e",
+    "cacheID": "ca53f9d9fe376d9bb7a111c34caf5813",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelVfolderQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelVfolderQuery(\n  $scope: VFolderScope!\n  $c0: VFolderFilter\n  $c0On: Boolean!\n  $c1: VFolderFilter\n  $c1On: Boolean!\n  $c2: VFolderFilter\n  $c2On: Boolean!\n  $c3: VFolderFilter\n  $c3On: Boolean!\n  $c4: VFolderFilter\n  $c4On: Boolean!\n  $c5: VFolderFilter\n  $c5On: Boolean!\n  $c6: VFolderFilter\n  $c6On: Boolean!\n  $c7: VFolderFilter\n  $c7On: Boolean!\n) {\n  c0: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c0) @include(if: $c0On) {\n    count\n  }\n  c1: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c1) @include(if: $c1On) {\n    count\n  }\n  c2: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c2) @include(if: $c2On) {\n    count\n  }\n  c3: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c3) @include(if: $c3On) {\n    count\n  }\n  c4: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c4) @include(if: $c4On) {\n    count\n  }\n  c5: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c5) @include(if: $c5On) {\n    count\n  }\n  c6: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c6) @include(if: $c6On) {\n    count\n  }\n  c7: scopedVFoldersV2(scope: $scope, limit: 1, offset: 0, filter: $c7) @include(if: $c7On) {\n    count\n  }\n}\n"
+    "text": "query ResourceChartPanelVfolderQuery(\n  $scope: VFolderScope!\n  $c0: ScopedVFolderFilter\n  $c0On: Boolean!\n  $c1: ScopedVFolderFilter\n  $c1On: Boolean!\n  $c2: ScopedVFolderFilter\n  $c2On: Boolean!\n  $c3: ScopedVFolderFilter\n  $c3On: Boolean!\n  $c4: ScopedVFolderFilter\n  $c4On: Boolean!\n  $c5: ScopedVFolderFilter\n  $c5On: Boolean!\n  $c6: ScopedVFolderFilter\n  $c6On: Boolean!\n  $c7: ScopedVFolderFilter\n  $c7On: Boolean!\n) {\n  c0: scopedVFolders(scope: $scope, filter: $c0, limit: 1) @include(if: $c0On) {\n    totalCount\n  }\n  c1: scopedVFolders(scope: $scope, filter: $c1, limit: 1) @include(if: $c1On) {\n    totalCount\n  }\n  c2: scopedVFolders(scope: $scope, filter: $c2, limit: 1) @include(if: $c2On) {\n    totalCount\n  }\n  c3: scopedVFolders(scope: $scope, filter: $c3, limit: 1) @include(if: $c3On) {\n    totalCount\n  }\n  c4: scopedVFolders(scope: $scope, filter: $c4, limit: 1) @include(if: $c4On) {\n    totalCount\n  }\n  c5: scopedVFolders(scope: $scope, filter: $c5, limit: 1) @include(if: $c5On) {\n    totalCount\n  }\n  c6: scopedVFolders(scope: $scope, filter: $c6, limit: 1) @include(if: $c6On) {\n    totalCount\n  }\n  c7: scopedVFolders(scope: $scope, filter: $c7, limit: 1) @include(if: $c7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1d58c81a48ce9a113dd24e627d11b575";
+(node as any).hash = "3fea75aa6f752893ffd53af2e9b881a1";
 
 export default node;

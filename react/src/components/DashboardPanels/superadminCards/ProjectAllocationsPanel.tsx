@@ -25,7 +25,6 @@ import {
   BAIFlex,
   BAISkeleton,
   BAITable,
-  filterOutNullAndUndefined,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -35,12 +34,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 type ProjectRow = NonNullable<
-  NonNullable<
-    NonNullable<
-      CaughtValue<ProjectAllocationsPanelQuery$data['projects']>
-    >['edges'][number]
-  >['node']
->;
+  CaughtValue<ProjectAllocationsPanelQuery$data['projects']>
+>['items'][number];
 
 const SLOT_ORDER = ['cpu', 'mem'];
 
@@ -54,9 +49,10 @@ const CellError: React.FC = () => {
 /** One slot of one project: used against the limit, and what is left. */
 const AllocationCell: React.FC<{
   projectId: string;
+  resourceGroupId: string;
   resourceType: string;
   fetchKey: string;
-}> = ({ projectId, resourceType, fetchKey }) => {
+}> = ({ projectId, resourceGroupId, resourceType, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
@@ -64,26 +60,32 @@ const AllocationCell: React.FC<{
   // Every cell of a row shares this request: same query, variables and fetchKey.
   const data = useLazyLoadQuery<ProjectAllocationsPanelAllocationQuery>(
     graphql`
-      query ProjectAllocationsPanelAllocationQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
+      query ProjectAllocationsPanelAllocationQuery(
+        $projectId: UUID!
+        $resourceGroupId: UUID!
+      ) {
+        effectiveResourceLimits(
+          input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+        ) @catch(to: RESULT) {
+          breakdown {
+            project {
+              limits {
+                slotName
+                quantity
+              }
+              used {
+                slotName
+                quantity
+              }
             }
           }
         }
       }
     `,
-    { projectId },
+    { projectId, resourceGroupId },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const result = data.projectResourceAllocationV2;
+  const result = data.effectiveResourceLimits;
   if (result && !result.ok) {
     return isPermissionDenied(result.errors) ? (
       <Text type="supporting">-</Text>
@@ -91,14 +93,11 @@ const AllocationCell: React.FC<{
       <CellError />
     );
   }
-  const usage = result?.value?.project;
+  const usage = result?.value?.breakdown.project;
   if (!usage) return <Text type="supporting">-</Text>;
   // `toLimitUsageRows` drops an idle zero limit; a slot with no limit entry is unlimited.
   const zeroLimit = usage.limits.some(
-    (entry) =>
-      entry.resourceType === resourceType &&
-      !entry.unlimited &&
-      entry.quantity != null,
+    (entry) => entry.slotName === resourceType && entry.quantity != null,
   );
   const row = toLimitUsageRows(usage).find(
     (entry) => entry.resourceType === resourceType,
@@ -145,10 +144,11 @@ const AllocationCell: React.FC<{
   );
 };
 
-const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
-  domainId,
-  fetchKey,
-}) => {
+const ProjectList: React.FC<{
+  domainId: string;
+  resourceGroupId: string | null;
+  fetchKey: string;
+}> = ({ domainId, resourceGroupId, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useBAIResourceSlots();
@@ -180,22 +180,17 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
         $limit: Int!
         $offset: Int!
       ) {
-        projects: scopedProjectsV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: { isActive: true }
-          orderBy: [{ field: NAME, direction: ASC }]
+        projects: scopedProjects(
+          scope: { domainIds: [$domainId] }
+          filter: { state: { equals: READY } }
+          orderBy: [{ name: ASC }]
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              basicInfo {
-                name
-              }
-            }
+          totalCount
+          items {
+            entityId
+            name
           }
         }
       }
@@ -207,33 +202,35 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
   return (
     <BAITable<ProjectRow>
       size="small"
-      rowKey="id"
-      dataSource={filterOutNullAndUndefined(
-        projects?.edges.map((edge) => edge?.node),
-      )}
+      rowKey="entityId"
+      dataSource={[...(projects?.items ?? [])]}
       loading={deferredVariables !== variables}
       scroll={{ x: 'max-content' }}
       columns={[
         {
           key: 'name',
           title: t('general.Project'),
-          render: (_value, row) => row.basicInfo.name,
+          render: (_value, row) => row.name,
         },
         ...slots.map((slot) => ({
           key: slot,
           title: mergedResourceSlots[slot]?.human_readable_name ?? slot,
           width: 180,
-          render: (_value: unknown, row: ProjectRow) => (
-            <ErrorBoundary fallback={<CellError />} resetKeys={[fetchKey]}>
-              <Suspense fallback={<BAISkeleton rows={1} hasTitle={false} />}>
-                <AllocationCell
-                  projectId={row.entityId}
-                  resourceType={slot}
-                  fetchKey={fetchKey}
-                />
-              </Suspense>
-            </ErrorBoundary>
-          ),
+          render: (_value: unknown, row: ProjectRow) =>
+            !resourceGroupId ? (
+              <Text type="supporting">-</Text>
+            ) : (
+              <ErrorBoundary fallback={<CellError />} resetKeys={[fetchKey]}>
+                <Suspense fallback={<BAISkeleton rows={1} hasTitle={false} />}>
+                  <AllocationCell
+                    projectId={row.entityId}
+                    resourceGroupId={resourceGroupId}
+                    resourceType={slot}
+                    fetchKey={fetchKey}
+                  />
+                </Suspense>
+              </ErrorBoundary>
+            ),
         })),
       ]}
       pagination={{
@@ -241,7 +238,7 @@ const ProjectList: React.FC<{ domainId: string; fetchKey: string }> = ({
         current: tablePaginationOption.current,
         // Each row is one allocation request per refresh, so pages stay small.
         pageSizeOptions: [5, 10],
-        total: projects?.count ?? 0,
+        total: projects?.totalCount ?? 0,
         onChange: (current, pageSize) =>
           setTablePaginationOption({ current, pageSize }),
       }}
@@ -256,6 +253,8 @@ const ProjectAllocationsPanel: React.FC<PanelComponentProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const resourceGroupId =
+    useDashboardResourceGroups()?.defaultResourceGroup ?? null;
   const heading = {
     title: t('dashboard.card.ResourceAllocationByProject'),
     tooltip: t('dashboard.card.ResourceAllocationByProjectTooltip'),
@@ -268,7 +267,11 @@ const ProjectAllocationsPanel: React.FC<PanelComponentProps> = ({
     >
       {(cardScope, key) =>
         cardScope.kind === 'domain' ? (
-          <ProjectList domainId={cardScope.domainId} fetchKey={key} />
+          <ProjectList
+            domainId={cardScope.domainId}
+            resourceGroupId={resourceGroupId}
+            fetchKey={key}
+          />
         ) : null
       }
     </ScopedCard>

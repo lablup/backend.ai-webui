@@ -22,20 +22,14 @@ import { RESOURCE_KEYS, type PanelDefinition, type PanelInput } from './types';
 const NOW = new Date('2026-11-09T12:34:00Z').getTime();
 
 describe('combineFilters', () => {
-  it('ANDs a session minilang condition with the group clause', () => {
-    expect(combineFilters('name ilike "%a%"', 'status == "ERROR"')).toBe(
-      '(name ilike "%a%") & (status == "ERROR")',
-    );
-    expect(combineFilters(null, 'status == "ERROR"')).toBe('status == "ERROR"');
-  });
-
-  it('ANDs a V2 filter with the group filter, skipping an empty one', () => {
+  it('ANDs a filter with the group filter, skipping an empty one', () => {
     const group = { status: { equals: 'READY' } };
     expect(combineFilters({ name: { contains: 'a' } }, group)).toEqual({
       AND: [{ name: { contains: 'a' } }, group],
     });
     expect(combineFilters({}, group)).toBe(group);
     expect(combineFilters(undefined, group)).toBe(group);
+    expect(combineFilters('name ilike "%a%"', group)).toBe(group);
   });
 });
 
@@ -100,7 +94,9 @@ describe('chartCounts', () => {
       'inference',
       'system',
     ]);
-    expect(counts[0].filter).toBe('type == "interactive"');
+    expect(counts[0].filter).toEqual({
+      sessionType: { equals: 'INTERACTIVE' },
+    });
   });
 
   it('narrows each group to the range with a period', () => {
@@ -112,7 +108,7 @@ describe('chartCounts', () => {
     );
     expect(counts[0].filter).toEqual({
       AND: [
-        { status: { equals: 'PENDING' } },
+        { state: { equals: 'PENDING' } },
         expect.objectContaining({ AND: expect.any(Array) }),
       ],
     });
@@ -127,9 +123,7 @@ describe('chartCounts', () => {
     );
     expect(session.length).toBeGreaterThan(1);
     expect(session.length).toBeLessThanOrEqual(MAX_BUCKETS);
-    expect(session[0].filter).toMatch(
-      /^created_at >= ".*" & created_at < ".*"$/,
-    );
+    expect(session[0].filter).toHaveProperty('AND');
     expect(session.at(-1)?.window?.before).toBe(new Date(NOW).toISOString());
 
     const vfolder = chartCounts(
@@ -155,55 +149,43 @@ describe('chartCounts', () => {
 });
 
 describe('session status groups', () => {
-  it('put every legacy session status in exactly one group', () => {
-    const statuses = [
+  it('put every session state in exactly one group', () => {
+    const states = [
       'PENDING',
-      'DEPRIORITIZING',
       'RESERVED',
-      'SCHEDULED',
       'PREPARING',
-      'PULLING',
-      'PREPARED',
       'CREATING',
       'RUNNING',
-      'RESTARTING',
-      'RUNNING_DEGRADED',
-      'PREEMPTED',
-      'RESCHEDULING',
+      'STOPPING',
+      'STOPPED',
       'TERMINATING',
       'TERMINATED',
-      'ERROR',
       'CANCELLED',
     ];
-    const filters = CHART_GROUPINGS.session
+    const groups = CHART_GROUPINGS.session
       .find(({ key }) => key === 'status')!
-      .groups.map(({ filter }) => String(filter));
-    for (const status of statuses) {
-      expect(
-        filters.filter((filter) => filter.includes(`"${status}"`)),
-      ).toHaveLength(1);
+      .groups.map(
+        ({ filter }) => (filter as { state: { in: Array<string> } }).state.in,
+      );
+    for (const state of states) {
+      expect(groups.filter((group) => group.includes(state))).toHaveLength(1);
     }
   });
 });
 
 describe('chartTableFilter', () => {
   it('lists the rows the chart counts', () => {
+    const filter = { name: { contains: 'a' } };
     const donut = resolveChart('session', { type: 'donut' });
-    expect(
-      chartTableFilter(
-        'session',
-        'name == "a"',
-        chartWindow(donut, 'now-1h', NOW),
-      ),
-    ).toBe('name == "a"');
+    expect(chartTableFilter(filter, chartWindow(donut, 'now-1h', NOW))).toBe(
+      filter,
+    );
     const withPeriod = resolveChart('session', { type: 'donut', period: true });
     expect(
-      chartTableFilter(
-        'session',
-        'name == "a"',
-        chartWindow(withPeriod, 'now-1h', NOW),
-      ),
-    ).toMatch(/^\(name == "a"\) & \(created_at >= /);
+      chartTableFilter(filter, chartWindow(withPeriod, 'now-1h', NOW)),
+    ).toEqual({
+      AND: [filter, expect.objectContaining({ AND: expect.any(Array) })],
+    });
   });
 });
 
@@ -257,8 +239,6 @@ describe('audit log chart groupings', () => {
       { status: { equals: 'SUCCESS' } },
       { status: { equals: 'ERROR' } },
       { status: { equals: 'DENIED' } },
-      { status: { equals: 'RUNNING' } },
-      { status: { equals: 'UNKNOWN' } },
     ]);
   });
 

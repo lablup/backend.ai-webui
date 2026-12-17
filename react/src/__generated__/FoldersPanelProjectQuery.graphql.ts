@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d295532bb5b455f4650d3f0b8804bf1a>>
+ * @generated SignedSource<<6ba92a2deb4920520d12944a2d309990>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,19 +11,20 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type FoldersPanelProjectQuery$variables = {
-  policyProjectId: string;
   projectId: string;
 };
 export type FoldersPanelProjectQuery$data = {
-  readonly policy: Result<{
-    readonly maxVfolderCount: number;
+  readonly project: Result<{
+    readonly storagePolicy: {
+      readonly maxVfolderCount: number | null | undefined;
+    } | null | undefined;
   } | null | undefined, unknown>;
   readonly ready: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly trash: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type FoldersPanelProjectQuery = {
   response: FoldersPanelProjectQuery$data;
@@ -31,108 +32,121 @@ export type FoldersPanelProjectQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "policyProjectId"
-},
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "projectId"
+  }
+],
 v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "projectId"
-},
-v2 = {
   "kind": "Literal",
   "name": "limit",
   "value": 1
 },
-v3 = {
-  "kind": "Variable",
-  "name": "projectId",
-  "variableName": "projectId"
+v2 = {
+  "fields": [
+    {
+      "items": [
+        {
+          "kind": "Variable",
+          "name": "projectIds.0",
+          "variableName": "projectId"
+        }
+      ],
+      "kind": "ListValue",
+      "name": "projectIds"
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "scope"
 },
-v4 = [
+v3 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v5 = {
+v4 = {
   "alias": "ready",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "notIn": [
-            "DELETE_PENDING",
-            "DELETE_ONGOING",
-            "DELETE_COMPLETE",
-            "DELETE_ERROR"
-          ]
+        "state": {
+          "equals": "READY"
         }
       }
     },
-    (v2/*: any*/),
-    (v3/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "projectVfolders",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v4/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v6 = {
+v5 = {
   "alias": "trash",
   "args": [
     {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "equals": "DELETE_PENDING"
+        "state": {
+          "equals": "DELETED"
         }
       }
     },
-    (v2/*: any*/),
-    (v3/*: any*/)
+    (v1/*: any*/),
+    (v2/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "projectVfolders",
+  "name": "scopedVFolders",
   "plural": false,
-  "selections": (v4/*: any*/),
+  "selections": (v3/*: any*/),
   "storageKey": null
 },
-v7 = [
+v6 = [
   {
     "kind": "Variable",
-    "name": "projectId",
-    "variableName": "policyProjectId"
+    "name": "id",
+    "variableName": "projectId"
   }
 ],
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "maxVfolderCount",
   "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "FoldersPanelProjectQuery",
     "selections": [
+      {
+        "kind": "CatchField",
+        "field": (v4/*: any*/),
+        "to": "RESULT"
+      },
       {
         "kind": "CatchField",
         "field": (v5/*: any*/),
@@ -140,20 +154,26 @@ return {
       },
       {
         "kind": "CatchField",
-        "field": (v6/*: any*/),
-        "to": "RESULT"
-      },
-      {
-        "kind": "CatchField",
         "field": {
-          "alias": "policy",
-          "args": (v7/*: any*/),
-          "concreteType": "ProjectResourcePolicyV2",
+          "alias": null,
+          "args": (v6/*: any*/),
+          "concreteType": "Project",
           "kind": "LinkedField",
-          "name": "scopedProjectResourcePolicyV2",
+          "name": "project",
           "plural": false,
           "selections": [
-            (v8/*: any*/)
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "StoragePolicy",
+              "kind": "LinkedField",
+              "name": "storagePolicy",
+              "plural": false,
+              "selections": [
+                (v7/*: any*/)
+              ],
+              "storageKey": null
+            }
           ],
           "storageKey": null
         },
@@ -165,47 +185,50 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "FoldersPanelProjectQuery",
     "selections": [
+      (v4/*: any*/),
       (v5/*: any*/),
-      (v6/*: any*/),
       {
-        "alias": "policy",
-        "args": (v7/*: any*/),
-        "concreteType": "ProjectResourcePolicyV2",
+        "alias": null,
+        "args": (v6/*: any*/),
+        "concreteType": "Project",
         "kind": "LinkedField",
-        "name": "scopedProjectResourcePolicyV2",
+        "name": "project",
         "plural": false,
         "selections": [
-          (v8/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
+            "concreteType": "StoragePolicy",
+            "kind": "LinkedField",
+            "name": "storagePolicy",
+            "plural": false,
+            "selections": [
+              (v7/*: any*/),
+              (v8/*: any*/)
+            ],
             "storageKey": null
-          }
+          },
+          (v8/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "0cccb944b11b34e9bf27cb8218d0fbf2",
+    "cacheID": "1cb25f9fffa609ab6925a1b5aabce675",
     "id": null,
     "metadata": {},
     "name": "FoldersPanelProjectQuery",
     "operationKind": "query",
-    "text": "query FoldersPanelProjectQuery(\n  $projectId: UUID!\n  $policyProjectId: ID!\n) {\n  ready: projectVfolders(projectId: $projectId, filter: {status: {notIn: [DELETE_PENDING, DELETE_ONGOING, DELETE_COMPLETE, DELETE_ERROR]}}, limit: 1) {\n    count\n  }\n  trash: projectVfolders(projectId: $projectId, filter: {status: {equals: DELETE_PENDING}}, limit: 1) {\n    count\n  }\n  policy: scopedProjectResourcePolicyV2(projectId: $policyProjectId) {\n    maxVfolderCount\n    id\n  }\n}\n"
+    "text": "query FoldersPanelProjectQuery(\n  $projectId: UUID!\n) {\n  ready: scopedVFolders(scope: {projectIds: [$projectId]}, filter: {state: {equals: READY}}, limit: 1) {\n    totalCount\n  }\n  trash: scopedVFolders(scope: {projectIds: [$projectId]}, filter: {state: {equals: DELETED}}, limit: 1) {\n    totalCount\n  }\n  project(id: $projectId) {\n    storagePolicy {\n      maxVfolderCount\n      id\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "df4c84a239afccc7473ace466768535e";
+(node as any).hash = "00b8743eaba052b94673a863e5beccdf";
 
 export default node;

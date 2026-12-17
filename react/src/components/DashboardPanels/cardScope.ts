@@ -44,16 +44,13 @@ export const resolveCardScope = (scope: DashboardScope): CardScope | null => {
   return projectId ? { kind: 'project', projectId } : null;
 };
 
-/** The legacy `scope_id` of the scope, for the graphene fields a card still reads. */
-export const legacyScopeId = (scope: CardScope): string => {
-  switch (scope.kind) {
-    case 'mine':
-    case 'project':
-      return `project:${scope.projectId}`;
-    case 'domain':
-      return `domain:${scope.domainName}`;
-  }
-};
+/** The `domainIds` or `projectIds` scope of the v2 searches and aggregates for a card's scope. */
+export const searchScopeIds = (
+  scope: CardScope,
+): { domainIds: Array<string> } | { projectIds: Array<string> } =>
+  scope.kind === 'domain'
+    ? { domainIds: [scope.domainId] }
+    : { projectIds: [scope.projectId] };
 
 /** The domain of the superadmin page; null on every other page. */
 export const domainOf = (

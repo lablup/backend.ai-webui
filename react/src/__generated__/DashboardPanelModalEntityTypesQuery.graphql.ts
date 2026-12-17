@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<274c8e7dac5871dab2d9882f268cd029>>
+ * @generated SignedSource<<20ff47ed37cd4e9588e0f480e3bd3be3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,9 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type DashboardPanelModalEntityTypesQuery$variables = Record<PropertyKey, never>;
 export type DashboardPanelModalEntityTypesQuery$data = {
-  readonly entityTypes: ReadonlyArray<{
-    readonly name: string;
-  }> | null | undefined;
+  readonly entityTypes: {
+    readonly items: ReadonlyArray<string>;
+  } | null | undefined;
 };
 export type DashboardPanelModalEntityTypesQuery = {
   response: DashboardPanelModalEntityTypesQuery$data;
@@ -24,8 +24,19 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "alias": null,
   "args": null,
-  "kind": "ScalarField",
-  "name": "name",
+  "concreteType": "EntityTypes",
+  "kind": "LinkedField",
+  "name": "entityTypes",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "items",
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
@@ -37,18 +48,7 @@ return {
     "selections": [
       {
         "kind": "CatchField",
-        "field": {
-          "alias": null,
-          "args": null,
-          "concreteType": "EntityType",
-          "kind": "LinkedField",
-          "name": "entityTypes",
-          "plural": true,
-          "selections": [
-            (v0/*: any*/)
-          ],
-          "storageKey": null
-        },
+        "field": (v0/*: any*/),
         "to": "NULL"
       }
     ],
@@ -61,38 +61,20 @@ return {
     "kind": "Operation",
     "name": "DashboardPanelModalEntityTypesQuery",
     "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "EntityType",
-        "kind": "LinkedField",
-        "name": "entityTypes",
-        "plural": true,
-        "selections": [
-          (v0/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
+      (v0/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "6e91badb3281a11f146bda276a143fbd",
+    "cacheID": "668b039cf2e1a142e0f7ea0b5bf30a4b",
     "id": null,
     "metadata": {},
     "name": "DashboardPanelModalEntityTypesQuery",
     "operationKind": "query",
-    "text": "query DashboardPanelModalEntityTypesQuery {\n  entityTypes {\n    name\n    id\n  }\n}\n"
+    "text": "query DashboardPanelModalEntityTypesQuery {\n  entityTypes {\n    items\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dd607cca218a8e8df923f414b8e10172";
+(node as any).hash = "b70e20a41fc986cd514abe051388333e";
 
 export default node;

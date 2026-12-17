@@ -967,6 +967,7 @@
       "Share": "Udział",
       "StartedBefore": "Uruchomiona przed {{time}}",
       "Starting": "Uruchamianie",
+      "Stopped": "Zatrzymany",
       "Succeeded": "Udane",
       "Terminated": "Zakończono",
       "Terminating": "Kończenie",
@@ -2424,6 +2425,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP klienta",
     "LoginTime": "Czas logowania",
     "Result": "Wynik"
   },
@@ -3701,7 +3703,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "Tryb siatki",
       "GridView": "Siatka",
-      "IOReadWrite": "I/O odczyt {{read}} · zapis {{write}}",
       "Kernel": "Jądro",
       "Layout": "Układ",
       "LessThanPercent": "< {{value}}%",
@@ -3711,7 +3712,6 @@
       "NCores": "{{value}} rdzenie",
       "NGiB": "{{value}} GiB",
       "NoData": "Brak danych",
-      "NoLiveData": "Brak danych na żywo",
       "NoLiveMetrics": "Brak metryk na żywo",
       "NoLiveMetricsForSessionsInView": "Żadna sesja na bieżącej liście nie raportuje metryk na żywo.",
       "NoSessionsMatchingFilter": "Żadna sesja nie pasuje do bieżącego filtra.",
@@ -3722,8 +3722,6 @@
       "ResourceGridOfNSessions": "Siatka zasobów {{count}} sesji",
       "Serpentine": "Serpentyna",
       "ShowingFirstNSessions": "Wyświetlanie pierwszych {{count}} z {{total}} sesji w bieżącym filtrze.",
-      "SlotMemLabel": "{{label}} (pamięć)",
-      "SlotUtilLabel": "{{label}} (wykorzystanie)",
       "StartedElapsed": "Rozpoczęto {{startedAt}} · Upłynęło {{elapsed}}",
       "TableView": "Tabela",
       "UnknownImage": "Nieznany obraz",
@@ -3975,8 +3973,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 dzień",
-    "1Week": "1 tydzień",
     "CPUDesc": "Liczba rdzeni procesora przydzielonych do sesji obliczeniowych.",
     "GPUDesc": "Liczba jednostek GPU przydzielonych do sesji obliczeniowych. Jeśli funkcja Fractional GPU jest włączona, może nie odpowiadać fizycznym jednostkom GPU.",
     "IOReadDesc": "Ta ilość danych odczytanych z sesji obliczeniowej. (Ilość danych odczytanych z urządzeń zamontowanych zewnętrznie, takich jak foldery danych, nie jest uwzględniana).",
@@ -3985,7 +3981,7 @@
     "SelectPeriod": "Okres",
     "SessionsDesc": "Liczba utworzonych sesji obliczeniowych.",
     "UsageHistory": "Historia użytkowania",
-    "UsageHistoryNote": "Pokazana tutaj historia użytkowania oparta jest na zakończonych sesjach obliczeniowych.",
+    "UsageHistoryNote": "Historia użycia pokazuje średnie zasoby przydzielone dziennie, zaobserwowane podczas działania sesji.",
     "description": {
       "CPUUtilization": "Reprezentuje ilość czasu procesora używanego przez sesję w wybranym okresie. \n\nPojedynczy rdzeń procesora odpowiada maksymalnie 100%.\n\nJeśli przydzielono wiele rdzeni, całkowite zużycie może przekraczać 100%, ponieważ jest obliczane przez podsumowanie maksymalnego użycia (100%) każdego rdzenia.",
       "NetworkRx": "Wskazuje szybkość transferu sieci.\n\nReprezentuje szybkość, z jaką kontener odbiera dane sieciowe.",

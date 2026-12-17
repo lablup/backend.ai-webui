@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2ca6146d94d873a6837faaf74103276c>>
+ * @generated SignedSource<<a9748a63a74ac25a4bdfa378104e0aed>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,25 +10,25 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type CheckPresetAvailabilityV2Input = {
+export type ResourcePresetAvailabilitiesInput = {
   projectId: string;
-  resourceGroupName: string;
+  resourceGroupId: string;
 };
 export type ResourcePresetsPanelQuery$variables = {
-  input: CheckPresetAvailabilityV2Input;
+  input: ResourcePresetAvailabilitiesInput;
 };
 export type ResourcePresetsPanelQuery$data = {
-  readonly checkPresetAvailabilityV2: Result<{
+  readonly resourcePresetAvailabilities: Result<{
     readonly presets: ReadonlyArray<{
       readonly available: boolean;
       readonly id: string;
       readonly name: string;
       readonly resourceSlots: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
+        readonly quantity: string;
+        readonly slotName: string;
       }>;
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type ResourcePresetsPanelQuery = {
   response: ResourcePresetsPanelQuery$data;
@@ -52,15 +52,15 @@ v1 = {
       "variableName": "input"
     }
   ],
-  "concreteType": "CheckPresetAvailabilityPayloadV2",
+  "concreteType": "ResourcePresetAvailabilitiesPayload",
   "kind": "LinkedField",
-  "name": "checkPresetAvailabilityV2",
+  "name": "resourcePresetAvailabilities",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "PresetAvailabilityV2",
+      "concreteType": "ResourcePresetAvailability",
       "kind": "LinkedField",
       "name": "presets",
       "plural": true,
@@ -89,7 +89,7 @@ v1 = {
         {
           "alias": null,
           "args": null,
-          "concreteType": "ResourceSlotEntry",
+          "concreteType": "ResourceSlotQuantity",
           "kind": "LinkedField",
           "name": "resourceSlots",
           "plural": true,
@@ -98,7 +98,7 @@ v1 = {
               "alias": null,
               "args": null,
               "kind": "ScalarField",
-              "name": "resourceType",
+              "name": "slotName",
               "storageKey": null
             },
             {
@@ -143,16 +143,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7d7d2e122fb0ea6e12c71f0121bdf18f",
+    "cacheID": "6ed3753c81641af196dd5771990e622e",
     "id": null,
     "metadata": {},
     "name": "ResourcePresetsPanelQuery",
     "operationKind": "query",
-    "text": "query ResourcePresetsPanelQuery(\n  $input: CheckPresetAvailabilityV2Input!\n) {\n  checkPresetAvailabilityV2(input: $input) {\n    presets {\n      id\n      name\n      available\n      resourceSlots {\n        resourceType\n        quantity\n      }\n    }\n  }\n}\n"
+    "text": "query ResourcePresetsPanelQuery(\n  $input: ResourcePresetAvailabilitiesInput!\n) {\n  resourcePresetAvailabilities(input: $input) {\n    presets {\n      id\n      name\n      available\n      resourceSlots {\n        slotName\n        quantity\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fb116b2d04398d49df94e967cddff22f";
+(node as any).hash = "ffd0a9caea1342f2cfcbd56458e7c3c4";
 
 export default node;

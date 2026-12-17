@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6b40e90e45da9770daa4f3ea28660d48>>
+ * @generated SignedSource<<a913ba703c752e17ece8f925d8f3288b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,37 +10,32 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogScope = {
-  entity?: ReadonlyArray<EntityTypeScope> | null | undefined;
-  triggeredUser?: ReadonlyArray<UUIDScope> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AuditLogTargetInput = {
+  entity?: AuditLogEntityTargetInput | null | undefined;
+  triggeredByUserId?: string | null | undefined;
 };
-export type EntityTypeScope = {
-  entityId: string;
-  entityType: string;
+export type AuditLogEntityTargetInput = {
+  id: string;
+  type: string;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type ScopedAuditLogFilter = {
+  AND?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -70,7 +65,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -82,56 +89,50 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type ResourceChartPanelAuditLogQuery$variables = {
-  c0?: AuditLogFilter | null | undefined;
+  c0?: ScopedAuditLogFilter | null | undefined;
   c0On: boolean;
-  c1?: AuditLogFilter | null | undefined;
+  c1?: ScopedAuditLogFilter | null | undefined;
   c1On: boolean;
-  c2?: AuditLogFilter | null | undefined;
+  c2?: ScopedAuditLogFilter | null | undefined;
   c2On: boolean;
-  c3?: AuditLogFilter | null | undefined;
+  c3?: ScopedAuditLogFilter | null | undefined;
   c3On: boolean;
-  c4?: AuditLogFilter | null | undefined;
+  c4?: ScopedAuditLogFilter | null | undefined;
   c4On: boolean;
-  c5?: AuditLogFilter | null | undefined;
+  c5?: ScopedAuditLogFilter | null | undefined;
   c5On: boolean;
-  c6?: AuditLogFilter | null | undefined;
+  c6?: ScopedAuditLogFilter | null | undefined;
   c6On: boolean;
-  c7?: AuditLogFilter | null | undefined;
+  c7?: ScopedAuditLogFilter | null | undefined;
   c7On: boolean;
-  scope: AuditLogScope;
+  target: AuditLogTargetInput;
 };
 export type ResourceChartPanelAuditLogQuery$data = {
   readonly c0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type ResourceChartPanelAuditLogQuery = {
   response: ResourceChartPanelAuditLogQuery$data;
@@ -222,7 +223,7 @@ v15 = {
 v16 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "target"
 },
 v17 = {
   "kind": "Literal",
@@ -230,25 +231,20 @@ v17 = {
   "value": 1
 },
 v18 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v19 = {
   "kind": "Variable",
-  "name": "scope",
-  "variableName": "scope"
+  "name": "target",
+  "variableName": "target"
 },
-v20 = [
+v19 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v21 = {
+v20 = {
   "alias": "c0",
   "args": [
     {
@@ -257,17 +253,16 @@ v21 = {
       "variableName": "c0"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v22 = {
+v21 = {
   "alias": "c1",
   "args": [
     {
@@ -276,17 +271,16 @@ v22 = {
       "variableName": "c1"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v23 = {
+v22 = {
   "alias": "c2",
   "args": [
     {
@@ -295,17 +289,16 @@ v23 = {
       "variableName": "c2"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v24 = {
+v23 = {
   "alias": "c3",
   "args": [
     {
@@ -314,17 +307,16 @@ v24 = {
       "variableName": "c3"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v25 = {
+v24 = {
   "alias": "c4",
   "args": [
     {
@@ -333,17 +325,16 @@ v25 = {
       "variableName": "c4"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v26 = {
+v25 = {
   "alias": "c5",
   "args": [
     {
@@ -352,17 +343,16 @@ v26 = {
       "variableName": "c5"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v27 = {
+v26 = {
   "alias": "c6",
   "args": [
     {
@@ -371,17 +361,16 @@ v27 = {
       "variableName": "c6"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v28 = {
+v27 = {
   "alias": "c7",
   "args": [
     {
@@ -390,14 +379,13 @@ v28 = {
       "variableName": "c7"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "scopedAuditLogsV2",
+  "name": "scopedAuditLogs",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 };
 return {
@@ -432,7 +420,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v21/*: any*/),
+            "field": (v20/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -444,7 +432,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v22/*: any*/),
+            "field": (v21/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -456,7 +444,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v23/*: any*/),
+            "field": (v22/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -468,7 +456,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v24/*: any*/),
+            "field": (v23/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -480,7 +468,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v25/*: any*/),
+            "field": (v24/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -492,7 +480,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v26/*: any*/),
+            "field": (v25/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -504,7 +492,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v27/*: any*/),
+            "field": (v26/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -516,7 +504,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v28/*: any*/),
+            "field": (v27/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -554,7 +542,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v21/*: any*/)
+          (v20/*: any*/)
         ]
       },
       {
@@ -562,7 +550,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v22/*: any*/)
+          (v21/*: any*/)
         ]
       },
       {
@@ -570,7 +558,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v23/*: any*/)
+          (v22/*: any*/)
         ]
       },
       {
@@ -578,7 +566,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v24/*: any*/)
+          (v23/*: any*/)
         ]
       },
       {
@@ -586,7 +574,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v25/*: any*/)
+          (v24/*: any*/)
         ]
       },
       {
@@ -594,7 +582,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v26/*: any*/)
+          (v25/*: any*/)
         ]
       },
       {
@@ -602,7 +590,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v27/*: any*/)
+          (v26/*: any*/)
         ]
       },
       {
@@ -610,22 +598,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v28/*: any*/)
+          (v27/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "9c59aee2c8585c504572ab1c02676ce8",
+    "cacheID": "4a8bbb9fc29da622dcefb86b2df62bfb",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelAuditLogQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelAuditLogQuery(\n  $scope: AuditLogScope!\n  $c0: AuditLogFilter\n  $c0On: Boolean!\n  $c1: AuditLogFilter\n  $c1On: Boolean!\n  $c2: AuditLogFilter\n  $c2On: Boolean!\n  $c3: AuditLogFilter\n  $c3On: Boolean!\n  $c4: AuditLogFilter\n  $c4On: Boolean!\n  $c5: AuditLogFilter\n  $c5On: Boolean!\n  $c6: AuditLogFilter\n  $c6On: Boolean!\n  $c7: AuditLogFilter\n  $c7On: Boolean!\n) {\n  c0: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c0) @include(if: $c0On) {\n    count\n  }\n  c1: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c1) @include(if: $c1On) {\n    count\n  }\n  c2: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c2) @include(if: $c2On) {\n    count\n  }\n  c3: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c3) @include(if: $c3On) {\n    count\n  }\n  c4: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c4) @include(if: $c4On) {\n    count\n  }\n  c5: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c5) @include(if: $c5On) {\n    count\n  }\n  c6: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c6) @include(if: $c6On) {\n    count\n  }\n  c7: scopedAuditLogsV2(scope: $scope, limit: 1, offset: 0, filter: $c7) @include(if: $c7On) {\n    count\n  }\n}\n"
+    "text": "query ResourceChartPanelAuditLogQuery(\n  $target: AuditLogTargetInput!\n  $c0: ScopedAuditLogFilter\n  $c0On: Boolean!\n  $c1: ScopedAuditLogFilter\n  $c1On: Boolean!\n  $c2: ScopedAuditLogFilter\n  $c2On: Boolean!\n  $c3: ScopedAuditLogFilter\n  $c3On: Boolean!\n  $c4: ScopedAuditLogFilter\n  $c4On: Boolean!\n  $c5: ScopedAuditLogFilter\n  $c5On: Boolean!\n  $c6: ScopedAuditLogFilter\n  $c6On: Boolean!\n  $c7: ScopedAuditLogFilter\n  $c7On: Boolean!\n) {\n  c0: scopedAuditLogs(target: $target, filter: $c0, limit: 1) @include(if: $c0On) {\n    totalCount\n  }\n  c1: scopedAuditLogs(target: $target, filter: $c1, limit: 1) @include(if: $c1On) {\n    totalCount\n  }\n  c2: scopedAuditLogs(target: $target, filter: $c2, limit: 1) @include(if: $c2On) {\n    totalCount\n  }\n  c3: scopedAuditLogs(target: $target, filter: $c3, limit: 1) @include(if: $c3On) {\n    totalCount\n  }\n  c4: scopedAuditLogs(target: $target, filter: $c4, limit: 1) @include(if: $c4On) {\n    totalCount\n  }\n  c5: scopedAuditLogs(target: $target, filter: $c5, limit: 1) @include(if: $c5On) {\n    totalCount\n  }\n  c6: scopedAuditLogs(target: $target, filter: $c6, limit: 1) @include(if: $c6On) {\n    totalCount\n  }\n  c7: scopedAuditLogs(target: $target, filter: $c7, limit: 1) @include(if: $c7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3c62e36d123e45c2d3b7c60357eaf942";
+(node as any).hash = "ae62361a76bbcc1bdfd3a52e62852b38";
 
 export default node;

@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AuditLogScope } from '../../__generated__/AuditLogPanelScopedListQuery.graphql';
 import type { SessionGridViewParams } from '../../helper/sessionResourceGridData';
 import type { UserRole } from '../../helper/userRole';
 import type { MenuKeys } from '../../hooks/useWebUIMenuItems';
@@ -11,12 +10,34 @@ import type {
   BAIColumnsType,
   BAIGraphQLFilterProperty,
   BAITableColumnOverrideRecord,
-  FilterProperty,
   GraphQLFilter,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
 import type React from 'react';
 import type { GraphQLTaggedNode, OperationType } from 'relay-runtime';
+
+/** What an audit log read covers: every record of the cluster, or the records of one target. */
+export type AuditLogScope =
+  | { kind: 'cluster' }
+  | {
+      kind: 'target';
+      target:
+        | { entity: { type: string; id: string } }
+        | { triggeredByUserId: string };
+    };
+
+/** The filter of an audit log read; the admin and the scoped inputs share one shape. */
+export type AuditLogFilter = GraphQLFilter;
+
+/** The `target` variable of a scoped audit log read; the cluster scope reads through a query without one. */
+export const auditTargetVariables = (
+  scope: AuditLogScope,
+): {
+  target: Extract<AuditLogScope, { kind: 'target' }>['target'];
+} =>
+  scope.kind === 'target'
+    ? { target: scope.target }
+    : { target: { triggeredByUserId: '' } };
 
 /** Data sources a custom panel can list. */
 export const RESOURCE_KEYS = [
@@ -72,7 +93,7 @@ export interface PanelDescriptor {
   resourceType: ResourceKey;
   /** Overrides the panel header; falls back to the resource label. */
   title?: string;
-  /** A `GraphQLFilter` for V2 resources, or the minilang string for `sessionNodes` ones. */
+  /** A `GraphQLFilter`; a session panel saved with a minilang string reads no condition. */
   filter?: GraphQLFilter | string | null;
   /** Sort order, e.g. `'-createdAt'`; falls back to the resource default. */
   order?: string | null;
@@ -345,7 +366,7 @@ export interface ResourceQueryArgs {
   order?: string | null;
   limit: number;
   offset: number;
-  /** Restricts the rows to these resource groups; absent or empty means all. */
+  /** Restricts the rows to these resource groups (UUIDs); absent or empty means all. */
   resourceGroups?: ReadonlyArray<string> | null;
   /** The page's project; `null` on the superadmin page, which reads the current domain. */
   projectId: string | null;
@@ -385,11 +406,12 @@ export interface ResourceConfig<
   kind?: 'sessionNodes' | 'deploymentNodes' | 'auditLogNodes';
   getFilterProperties?: (
     t: TFunction,
-    /** The entity types the manager lists, for an audit log source's picker. */
-    context?: { entityTypes?: ReadonlyArray<string> },
+    /** The entity types the manager lists, for an audit log source's picker, and the storage volumes, for a folder source's. */
+    context?: {
+      entityTypes?: ReadonlyArray<string>;
+      storageVolumes?: ReadonlyArray<{ entityId: string; name: string }>;
+    },
   ) => ReadonlyArray<BAIGraphQLFilterProperty>;
-  /** Properties for `BAIPropertyFilter` (string filter), `kind: 'sessionNodes'`. */
-  getStringFilterProperties?: (t: TFunction) => Array<FilterProperty>;
   /** Columns for the generic table (unused for `kind: 'sessionNodes'`); `disableNavigation` turns row links off, as in the modal preview. */
   getColumns?: (
     t: TFunction,

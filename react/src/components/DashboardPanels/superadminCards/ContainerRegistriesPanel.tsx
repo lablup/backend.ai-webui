@@ -11,18 +11,17 @@ import ScopedCard from '../cards/ScopedCard';
 import { readPrimary, type CaughtValue } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { Token } from '@lablup/ui-common/Token';
-import { BAITable, filterOutNullAndUndefined } from 'backend.ai-ui';
+import { BAIFlex, BAITable } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 type RegistryRow = NonNullable<
-  NonNullable<
-    NonNullable<
-      CaughtValue<ContainerRegistriesPanelQuery$data['registries']>
-    >['edges'][number]
-  >['node']
->;
+  CaughtValue<ContainerRegistriesPanelQuery$data['registries']>
+>['items'][number];
+
+/** The namespaces a registry row lists before "+N". */
+const NAMESPACES_SHOWN = 5;
 
 const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   'use memo';
@@ -35,24 +34,34 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   const variables = {
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
+    namespaceLimit: NAMESPACES_SHOWN,
   };
   const deferredVariables = useDeferredValue(variables);
   const data = useLazyLoadQuery<ContainerRegistriesPanelQuery>(
     graphql`
-      query ContainerRegistriesPanelQuery($limit: Int!, $offset: Int!) {
-        registries: adminContainerRegistriesV2(
-          orderBy: [{ field: REGISTRY_NAME, direction: ASC }]
+      query ContainerRegistriesPanelQuery(
+        $limit: Int!
+        $offset: Int!
+        $namespaceLimit: Int!
+      ) {
+        registries: adminContainerRegistries(
+          orderBy: [{ registryName: ASC }]
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
-              registryName
-              url
-              type
-              project
+          totalCount
+          items {
+            entityId
+            registryName
+            url
+            type
+            namespaces(limit: $namespaceLimit) {
+              totalCount
+              items {
+                entityId
+                namespace
+                isGlobal
+              }
             }
           }
         }
@@ -65,10 +74,8 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
   return (
     <BAITable<RegistryRow>
       size="small"
-      rowKey="id"
-      dataSource={filterOutNullAndUndefined(
-        registries?.edges.map((edge) => edge?.node),
-      )}
+      rowKey="entityId"
+      dataSource={[...(registries?.items ?? [])]}
       loading={deferredVariables !== variables}
       scroll={{ x: 'max-content' }}
       columns={[
@@ -88,16 +95,26 @@ const RegistryList: React.FC<{ fetchKey: string }> = ({ fetchKey }) => {
           render: (_value, row) => row.type,
         },
         {
-          key: 'project',
-          title: t('registry.Project'),
-          render: (_value, row) =>
-            row.project ? <Token label={row.project} /> : null,
+          key: 'namespaces',
+          title: t('environment.Namespace'),
+          render: (_value, row) => (
+            <BAIFlex gap="xxs" wrap="wrap">
+              {row.namespaces.items.map((namespace) => (
+                <Token key={namespace.entityId} label={namespace.namespace} />
+              ))}
+              {row.namespaces.totalCount > row.namespaces.items.length ? (
+                <Token
+                  label={`+${row.namespaces.totalCount - row.namespaces.items.length}`}
+                />
+              ) : null}
+            </BAIFlex>
+          ),
         },
       ]}
       pagination={{
         pageSize: tablePaginationOption.pageSize,
         current: tablePaginationOption.current,
-        total: registries?.count ?? 0,
+        total: registries?.totalCount ?? 0,
         onChange: (current, pageSize) =>
           setTablePaginationOption({ current, pageSize }),
       }}

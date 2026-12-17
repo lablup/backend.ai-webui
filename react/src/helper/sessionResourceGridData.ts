@@ -7,6 +7,7 @@
  Colors are passed in as resolved fill strings so this module stays
  theme-agnostic and unit-testable.
  */
+import { toCpuUtilizationPercent } from '../hooks/useSessionUtilization';
 import { SessionLiveStats } from './mergeKernelLiveStats';
 import { utilizationBinIndex } from './utilizationThresholds';
 import * as _ from 'lodash-es';
@@ -58,6 +59,7 @@ export const LIVE_SESSION_STATUSES = [
  */
 export const NOT_YET_ALLOCATED_SESSION_STATUSES = [
   'PENDING',
+  'RESERVED',
   'SCHEDULED',
   'PREPARING',
   'PREPARED',
@@ -70,30 +72,59 @@ export const isNotYetAllocatedSession = (status: string): boolean =>
 
 export type SlotMap = Record<string, string>;
 
-const parseJSONObject = (raw?: string | null): Record<string, any> => {
-  try {
-    const parsed = JSON.parse(raw || '{}');
-    return _.isPlainObject(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
-};
+/**
+ * The `container_metric_name` values to read for the slots the listed sessions hold: the
+ * utilization of each slot. An accelerator's memory is not read: the preset has no capacity for it.
+ */
+export const utilizationMetricNamesOf = (
+  slotMaps: ReadonlyArray<SlotMap>,
+): Array<string> =>
+  _.uniq(
+    slotMaps.flatMap((slots) =>
+      Object.entries(slots)
+        .filter(([, quantity]) => (parseFloat(quantity) || 0) > 0)
+        .map(([slot]) => utilKeyForSlot(slot)),
+    ),
+  );
 
 /**
- * Flat slot map of a session (`cpu`, `mem` in bytes, dynamic
- * `<family>.<unit>` accelerator keys). Falls back to `requested_slots`
- * while nothing is occupied yet (e.g. PENDING).
+ * The live stat of a session from its utilization percents (by `container_metric_name`):
+ * `cpu_util` arrives as the sum of the kernels in cores, so it is divided by the CPU slots.
  */
-export const parseSlotMap = (
-  occupiedSlots?: string | null,
-  requestedSlots?: string | null,
-): { slots: SlotMap; slotsAreRequested: boolean } => {
-  const occupied = parseJSONObject(occupiedSlots) as SlotMap;
-  const slotsAreRequested = _.isEmpty(occupied);
+export const liveStatOfUtilization = (
+  slots: SlotMap,
+  percents: Record<string, number> | undefined,
+): SessionLiveStats =>
+  Object.fromEntries(
+    Object.entries(percents ?? {}).map(([metric, percent]) => [
+      metric,
+      {
+        current: '',
+        capacity: '',
+        unit_hint: '',
+        pct: String(
+          metric === 'cpu_util'
+            ? toCpuUtilizationPercent(
+                percent,
+                parseFloat(slots.cpu ?? '0') || 0,
+              )
+            : percent,
+        ),
+      },
+    ]),
+  );
+
+/** The slot map of a v2 session: what is used, else what is requested. */
+export const slotMapOfAllocation = (allocation: {
+  readonly used: ReadonlyArray<{ slotName: string; quantity: string }>;
+  readonly requested: ReadonlyArray<{ slotName: string; quantity: string }>;
+}): { slots: SlotMap; slotsAreRequested: boolean } => {
+  const toMap = (list: ReadonlyArray<{ slotName: string; quantity: string }>) =>
+    Object.fromEntries(list.map((entry) => [entry.slotName, entry.quantity]));
+  const used = toMap(allocation.used);
+  const slotsAreRequested = _.isEmpty(used);
   return {
-    slots: slotsAreRequested
-      ? (parseJSONObject(requestedSlots) as SlotMap)
-      : occupied,
+    slots: slotsAreRequested ? toMap(allocation.requested) : used,
     slotsAreRequested,
   };
 };
@@ -107,31 +138,11 @@ export const utilKeyForSlot = (slot: string): string =>
       ? 'mem'
       : `${slot.split('.')[0].replace(/-/g, '_')}_util`;
 
-// `cuda.shares` → `cuda_mem` (accelerator memory-usage live_stat key)
-export const memKeyForSlot = (slot: string): string =>
-  `${slot.split('.')[0].replace(/-/g, '_')}_mem`;
-
-/**
- * A resource-mode selection: quantize by `slot`, color by that slot's
- * `util` or (accelerators only) `mem` live_stat. Encoded as `slot` for
- * util — the historical form, so existing URLs keep working — and
- * `slot:mem` for the memory dimension.
- */
-export const parseResourceValue = (
-  value: string,
-): { slot: string; dimension: 'util' | 'mem' } =>
-  // Only a TRAILING `:mem` is the dimension marker — slot keys themselves
-  // may contain `:` (MIG subtypes like `cuda.device:1g.20gb-mig`).
-  value.endsWith(':mem')
-    ? { slot: value.slice(0, -':mem'.length), dimension: 'mem' }
-    : { slot: value, dimension: 'util' };
-
 /** True when the session holds any amount of the selection's slot. */
 export const sessionHasResource = (
   slots: SlotMap,
   resourceValue: string,
-): boolean =>
-  (parseFloat(slots[parseResourceValue(resourceValue).slot] ?? '0') || 0) > 0;
+): boolean => (parseFloat(slots[resourceValue] ?? '0') || 0) > 0;
 
 const statPct = (liveStat: SessionLiveStats, key: string): number | null => {
   const stat = liveStat[key];
@@ -140,7 +151,7 @@ const statPct = (liveStat: SessionLiveStats, key: string): number | null => {
 };
 
 /**
- * Utilization percent for a resource-mode selection (`slot` or `slot:mem`),
+ * Utilization percent for a resource-mode selection (a slot),
  * or null when not live / no data.
  */
 export const sessionUtilizationPct = (
@@ -149,11 +160,7 @@ export const sessionUtilizationPct = (
   resourceValue: string,
 ): number | null => {
   if (!LIVE_SESSION_STATUSES.includes(status)) return null;
-  const { slot, dimension } = parseResourceValue(resourceValue);
-  return statPct(
-    liveStat,
-    dimension === 'mem' ? memKeyForSlot(slot) : utilKeyForSlot(slot),
-  );
+  return statPct(liveStat, utilKeyForSlot(resourceValue));
 };
 
 /** A kernel's percent for a raw live_stat metric key, or null. */
@@ -199,9 +206,8 @@ export interface SessionGridUnitsInput {
 export interface SessionGridUnitsOptions {
   mode: SessionGridMode;
   /**
-   * Resource mode: the selection to quantize and color by — a slot key
-   * (`cpu`, `mem`, `cuda.shares`, …) or `slot:mem` for an accelerator's
-   * memory dimension (see `parseResourceValue`).
+   * Resource mode: the slot to quantize and color by (`cpu`, `mem`,
+   * `cuda.shares`, …).
    */
   resource: string;
   /** Kernel mode: the live_stat metric key to color by. */
@@ -239,22 +245,8 @@ export const sessionGridUnits = (
     }));
     return cells.length > 0 ? cells : [{ color: fills.noData }];
   }
-  const { slot, dimension } = parseResourceValue(resource);
-  let units: number;
-  if (dimension === 'mem') {
-    // Accelerator memory: quantize the device-memory capacity (from the
-    // merged live_stat) per selected GiB, like the host memory slot.
-    const capacity = parseFloat(
-      session.liveStat[memKeyForSlot(slot)]?.capacity ?? '',
-    );
-    units =
-      Number.isFinite(capacity) && capacity > 0
-        ? capacity / (memUnitGiB * 2 ** 30)
-        : 0;
-  } else {
-    const raw = parseFloat(session.slots[slot] ?? '0') || 0;
-    units = slot === 'mem' ? raw / (memUnitGiB * 2 ** 30) : raw;
-  }
+  const raw = parseFloat(session.slots[resource] ?? '0') || 0;
+  const units = resource === 'mem' ? raw / (memUnitGiB * 2 ** 30) : raw;
   const full = Math.floor(units + 1e-9);
   const fraction = units - full;
   const color = utilizationFill(
@@ -288,20 +280,18 @@ export const availableResourceSlots = (
   ]);
 
 /**
- * Resource-mode selector values: every slot's util dimension, and — right
- * after each accelerator whose data carries a `<family>_mem` live_stat —
- * that accelerator's `slot:mem` memory dimension.
+ * Resource-mode selector values: the slots the sessions hold. An accelerator's `slot:mem` view
+ * is not offered (see `utilizationMetricNamesOf`).
  */
 export const availableResourceOptions = (
   sessions: ReadonlyArray<{ slots: SlotMap; liveStat: SessionLiveStats }>,
-): string[] =>
-  availableResourceSlots(sessions).flatMap((slot) =>
-    slot !== 'cpu' &&
-    slot !== 'mem' &&
-    sessions.some((s) => memKeyForSlot(slot) in s.liveStat)
-      ? [slot, `${slot}:mem`]
-      : [slot],
-  );
+): string[] => availableResourceSlots(sessions);
+
+/** The selected resource view when it is offered, else the default `cpu` (a saved `slot:mem` view). */
+export const resolveResourceOption = (
+  options: ReadonlyArray<string>,
+  selected: string,
+): string => (options.includes(selected) ? selected : 'cpu');
 
 export const availableLiveStatMetrics = (
   sessions: ReadonlyArray<{

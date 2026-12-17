@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d4fc38ef521aee574fd372b23278f991>>
+ * @generated SignedSource<<a0c330bf7e5d342ca27e7d3a0b2d6270>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
-export type AgentStatsPanelQuery$variables = Record<PropertyKey, never>;
+import { Result } from "relay-runtime";
+export type AgentStatsPanelQuery$variables = {
+  limit: number;
+};
 export type AgentStatsPanelQuery$data = {
-  readonly " $fragmentSpreads": FragmentRefs<"AgentStatsFragment">;
+  readonly alive: Result<{
+    readonly items: ReadonlyArray<{
+      readonly resources: ReadonlyArray<{
+        readonly capacity: string;
+        readonly slotName: string;
+        readonly used: string;
+      }>;
+      readonly schedulable: boolean;
+    }>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type AgentStatsPanelQuery = {
   response: AgentStatsPanelQuery$data;
@@ -20,34 +32,119 @@ export type AgentStatsPanelQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "equals": "ALIVE"
-},
-v1 = {
-  "kind": "Literal",
-  "name": "limit",
-  "value": 1
-},
-v2 = [
+var v0 = [
   {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "count",
-    "storageKey": null
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
   }
-];
+],
+v1 = [
+  {
+    "kind": "Literal",
+    "name": "filter",
+    "value": {
+      "status": {
+        "equals": "ALIVE"
+      }
+    }
+  },
+  {
+    "kind": "Variable",
+    "name": "limit",
+    "variableName": "limit"
+  }
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "schedulable",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "slotName",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "capacity",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "used",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "AgentStatsPanelQuery",
     "selections": [
       {
-        "args": null,
-        "kind": "FragmentSpread",
-        "name": "AgentStatsFragment"
+        "kind": "CatchField",
+        "field": {
+          "alias": "alive",
+          "args": (v1/*: any*/),
+          "concreteType": "AgentPage",
+          "kind": "LinkedField",
+          "name": "adminAgents",
+          "plural": false,
+          "selections": [
+            (v2/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "Agent",
+              "kind": "LinkedField",
+              "name": "items",
+              "plural": true,
+              "selections": [
+                (v3/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "AgentResource",
+                  "kind": "LinkedField",
+                  "name": "resources",
+                  "plural": true,
+                  "selections": [
+                    (v4/*: any*/),
+                    (v5/*: any*/),
+                    (v6/*: any*/)
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        },
+        "to": "RESULT"
       }
     ],
     "type": "Query",
@@ -55,105 +152,63 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "AgentStatsPanelQuery",
     "selections": [
       {
-        "alias": null,
-        "args": null,
-        "concreteType": "AgentStats",
+        "alias": "alive",
+        "args": (v1/*: any*/),
+        "concreteType": "AgentPage",
         "kind": "LinkedField",
-        "name": "agentStats",
+        "name": "adminAgents",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "AgentResource",
+            "concreteType": "Agent",
             "kind": "LinkedField",
-            "name": "totalResource",
-            "plural": false,
+            "name": "items",
+            "plural": true,
             "selections": [
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "free",
+                "concreteType": "AgentResource",
+                "kind": "LinkedField",
+                "name": "resources",
+                "plural": true,
+                "selections": [
+                  (v4/*: any*/),
+                  (v5/*: any*/),
+                  (v6/*: any*/),
+                  (v7/*: any*/)
+                ],
                 "storageKey": null
               },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "used",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "capacity",
-                "storageKey": null
-              }
+              (v7/*: any*/)
             ],
             "storageKey": null
           }
         ],
         "storageKey": null
-      },
-      {
-        "alias": "aliveAgents",
-        "args": [
-          {
-            "kind": "Literal",
-            "name": "filter",
-            "value": {
-              "status": (v0/*: any*/)
-            }
-          },
-          (v1/*: any*/)
-        ],
-        "concreteType": "AgentV2Connection",
-        "kind": "LinkedField",
-        "name": "agentsV2",
-        "plural": false,
-        "selections": (v2/*: any*/),
-        "storageKey": "agentsV2(filter:{\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
-      },
-      {
-        "alias": "schedulableAgents",
-        "args": [
-          {
-            "kind": "Literal",
-            "name": "filter",
-            "value": {
-              "schedulable": true,
-              "status": (v0/*: any*/)
-            }
-          },
-          (v1/*: any*/)
-        ],
-        "concreteType": "AgentV2Connection",
-        "kind": "LinkedField",
-        "name": "agentsV2",
-        "plural": false,
-        "selections": (v2/*: any*/),
-        "storageKey": "agentsV2(filter:{\"schedulable\":true,\"status\":{\"equals\":\"ALIVE\"}},limit:1)"
       }
     ]
   },
   "params": {
-    "cacheID": "198420e5649579308721010a90f45fbb",
+    "cacheID": "adc6bdce9fdcd81372e44ecf55251b6f",
     "id": null,
     "metadata": {},
     "name": "AgentStatsPanelQuery",
     "operationKind": "query",
-    "text": "query AgentStatsPanelQuery {\n  ...AgentStatsFragment\n}\n\nfragment AgentStatsFragment on Query {\n  agentStats {\n    totalResource {\n      free\n      used\n      capacity\n    }\n  }\n  aliveAgents: agentsV2(filter: {status: {equals: ALIVE}}, limit: 1) {\n    count\n  }\n  schedulableAgents: agentsV2(filter: {status: {equals: ALIVE}, schedulable: true}, limit: 1) {\n    count\n  }\n}\n"
+    "text": "query AgentStatsPanelQuery(\n  $limit: Int!\n) {\n  alive: adminAgents(filter: {status: {equals: ALIVE}}, limit: $limit) {\n    totalCount\n    items {\n      schedulable\n      resources {\n        slotName\n        capacity\n        used\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "34eaf98ee96ce760a2e26c8990b9cf5a";
+(node as any).hash = "0eddfbcbcc02470abac0e9659afbe5b5";
 
 export default node;

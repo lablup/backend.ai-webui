@@ -9,11 +9,12 @@ import {
   availableResourceSlots,
   isNotYetAllocatedSession,
   kernelMetricPct,
-  memKeyForSlot,
-  parseResourceValue,
+  resolveResourceOption,
+  liveStatOfUtilization,
+  slotMapOfAllocation,
+  utilizationMetricNamesOf,
   sessionHasResource,
   MAX_UNITS_PER_SESSION,
-  parseSlotMap,
   sessionGridUnits,
   sessionUtilizationPct,
   utilizationFill,
@@ -30,47 +31,6 @@ const fills: UtilizationFills = {
 
 const liveStatWithPct = (key: string, pct: string): SessionLiveStats => ({
   [key]: { current: '0', capacity: '0', pct, unit_hint: '' },
-});
-
-describe('parseSlotMap', () => {
-  it('parses occupied slots including dynamic accelerator keys', () => {
-    const { slots, slotsAreRequested } = parseSlotMap(
-      JSON.stringify({
-        cpu: '4',
-        mem: String(8 * GiB),
-        'cuda.shares': '2.5',
-        'hyperaccel-lpu.device': '1',
-      }),
-      '{}',
-    );
-    expect(slotsAreRequested).toBe(false);
-    expect(slots).toEqual({
-      cpu: '4',
-      mem: String(8 * GiB),
-      'cuda.shares': '2.5',
-      'hyperaccel-lpu.device': '1',
-    });
-  });
-
-  it('falls back to requested_slots while occupied is empty (PENDING)', () => {
-    const { slots, slotsAreRequested } = parseSlotMap(
-      '{}',
-      JSON.stringify({ cpu: '2', mem: String(GiB) }),
-    );
-    expect(slotsAreRequested).toBe(true);
-    expect(slots).toEqual({ cpu: '2', mem: String(GiB) });
-  });
-
-  it('treats null/invalid/non-object payloads as empty', () => {
-    expect(parseSlotMap(null, null)).toEqual({
-      slots: {},
-      slotsAreRequested: true,
-    });
-    expect(parseSlotMap('{broken', '[1]')).toEqual({
-      slots: {},
-      slotsAreRequested: true,
-    });
-  });
 });
 
 describe('utilKeyForSlot', () => {
@@ -273,7 +233,10 @@ describe('sessionGridUnits — resource mode', () => {
   });
 
   it('colors PENDING sessions (requested fallback, no live data) as no-data', () => {
-    const { slots } = parseSlotMap('{}', JSON.stringify({ cpu: '2' }));
+    const { slots } = slotMapOfAllocation({
+      used: [],
+      requested: [{ slotName: 'cpu', quantity: '2' }],
+    });
     const units = sessionGridUnits(
       { status: 'PENDING', slots, liveStat: {}, kernels: [] },
       baseOptions,
@@ -423,39 +386,8 @@ describe('isNotYetAllocatedSession', () => {
   });
 });
 
-describe('resource-mode util/mem dimensions', () => {
-  test('parseResourceValue decodes slot and dimension', () => {
-    expect(parseResourceValue('cpu')).toEqual({
-      slot: 'cpu',
-      dimension: 'util',
-    });
-    expect(parseResourceValue('cuda.shares')).toEqual({
-      slot: 'cuda.shares',
-      dimension: 'util',
-    });
-    expect(parseResourceValue('cuda.shares:mem')).toEqual({
-      slot: 'cuda.shares',
-      dimension: 'mem',
-    });
-  });
-
-  test('parseResourceValue keeps MIG subtype colons inside the slot', () => {
-    expect(parseResourceValue('cuda.device:1g.20gb-mig')).toEqual({
-      slot: 'cuda.device:1g.20gb-mig',
-      dimension: 'util',
-    });
-    expect(parseResourceValue('cuda.device:1g.20gb-mig:mem')).toEqual({
-      slot: 'cuda.device:1g.20gb-mig',
-      dimension: 'mem',
-    });
-  });
-
-  test('memKeyForSlot maps accelerator slots to their memory stat key', () => {
-    expect(memKeyForSlot('cuda.shares')).toBe('cuda_mem');
-    expect(memKeyForSlot('hyperaccel-lpu.device')).toBe('hyperaccel_lpu_mem');
-  });
-
-  test('availableResourceOptions splits accelerators that report a mem stat', () => {
+describe('resource-mode selection', () => {
+  test('availableResourceOptions offers no accelerator mem view', () => {
     const sessions = [
       {
         slots: { cpu: '2', mem: `${GiB}`, 'cuda.shares': '1' },
@@ -469,8 +401,13 @@ describe('resource-mode util/mem dimensions', () => {
       'cpu',
       'mem',
       'cuda.shares',
-      'cuda.shares:mem',
     ]);
+  });
+
+  test('a saved accelerator mem view falls back to cpu', () => {
+    const options = ['cpu', 'mem', 'cuda.shares'];
+    expect(resolveResourceOption(options, 'cuda.shares:mem')).toBe('cpu');
+    expect(resolveResourceOption(options, 'cuda.shares')).toBe('cuda.shares');
   });
 
   test('availableResourceOptions keeps a single entry without a mem stat', () => {
@@ -491,79 +428,46 @@ describe('resource-mode util/mem dimensions', () => {
     const slots = { cpu: '2', 'cuda.shares': '0.5' };
     expect(sessionHasResource(slots, 'cpu')).toBe(true);
     expect(sessionHasResource(slots, 'cuda.shares')).toBe(true);
-    expect(sessionHasResource(slots, 'cuda.shares:mem')).toBe(true);
     expect(sessionHasResource({ cpu: '2' }, 'cuda.shares')).toBe(false);
     expect(sessionHasResource({ 'cuda.shares': '0' }, 'cuda.shares')).toBe(
       false,
     );
   });
+});
 
-  test('sessionUtilizationPct reads the mem stat for a :mem selection', () => {
-    const liveStat = {
-      cuda_util: { pct: '10' },
-      cuda_mem: { pct: '85' },
-    } as SessionLiveStats;
-    expect(sessionUtilizationPct('RUNNING', liveStat, 'cuda.shares')).toBe(10);
-    expect(sessionUtilizationPct('RUNNING', liveStat, 'cuda.shares:mem')).toBe(
-      85,
+describe('v2 allocations', () => {
+  it('reads the used slots, else the requested ones', () => {
+    const requested = [{ slotName: 'cpu', quantity: '2' }];
+    expect(slotMapOfAllocation({ used: [], requested }).slots).toEqual({
+      cpu: '2',
+    });
+    expect(
+      slotMapOfAllocation({
+        used: [{ slotName: 'cpu', quantity: '1' }],
+        requested,
+      }),
+    ).toEqual({ slots: { cpu: '1' }, slotsAreRequested: false });
+  });
+});
+
+describe('utilization of the list hook', () => {
+  it('divides the cpu core sum by the cpu slots and caps it', () => {
+    const stat = liveStatOfUtilization(
+      { cpu: '4', mem: '1' },
+      { cpu_util: 200, mem: 30 },
     );
+    expect(stat.cpu_util?.pct).toBe('50');
+    expect(stat.mem?.pct).toBe('30');
+    expect(
+      liveStatOfUtilization({ cpu: '1' }, { cpu_util: 250 }).cpu_util?.pct,
+    ).toBe('100');
   });
 
-  test('sessionGridUnits sizes a :mem selection by device-memory GiB, colors by the mem stat', () => {
-    const fills: UtilizationFills = {
-      bins: ['b0', 'b1', 'b2', 'b3', 'b4'],
-      noData: 'nd',
-    };
-    const session = {
-      status: 'RUNNING',
-      slots: { 'cuda.shares': '2.5' },
-      liveStat: {
-        cuda_util: { pct: '10' },
-        cuda_mem: { pct: '85', capacity: `${5 * GiB}` },
-      } as SessionLiveStats,
-      kernels: [],
-    };
-    const oneGiB = sessionGridUnits(session, {
-      mode: 'resource',
-      resource: 'cuda.shares:mem',
-      metric: '',
-      memUnitGiB: 1,
-      fills,
-    });
-    // 5 GiB of device memory at 1 GiB/unit, colored by cuda_mem (85% → bin 4).
-    expect(oneGiB).toHaveLength(5);
-    expect(oneGiB.every((c) => c.color === 'b4')).toBe(true);
-    const twoGiB = sessionGridUnits(session, {
-      mode: 'resource',
-      resource: 'cuda.shares:mem',
-      metric: '',
-      memUnitGiB: 2,
-      fills,
-    });
-    expect(twoGiB).toHaveLength(3);
-    expect(twoGiB[2].fraction).toBeCloseTo(0.5);
-  });
-
-  test('sessionGridUnits falls back to one no-data cell without a device-memory capacity', () => {
-    const fills: UtilizationFills = {
-      bins: ['b0', 'b1', 'b2', 'b3', 'b4'],
-      noData: 'nd',
-    };
-    const cells = sessionGridUnits(
-      {
-        status: 'PENDING',
-        slots: { 'cuda.shares': '2' },
-        liveStat: {} as SessionLiveStats,
-        kernels: [],
-      },
-      {
-        mode: 'resource',
-        resource: 'cuda.shares:mem',
-        metric: '',
-        memUnitGiB: 1,
-        fills,
-      },
-    );
-    expect(cells).toEqual([{ color: 'nd' }]);
+  it('lists the metrics of the slots', () => {
+    expect(
+      utilizationMetricNamesOf([
+        { cpu: '1', 'cuda.device': '1', 'rocm.device': '0' },
+      ]),
+    ).toEqual(['cpu_util', 'cuda_util']);
   });
 });

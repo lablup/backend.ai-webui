@@ -27,7 +27,6 @@ import {
   BAISessionNodesV2,
   BAIUnmountAfterClose,
   availableSessionV2SorterValues,
-  mergeFilterValues,
   useFetchKey,
   BAISegmentedControl,
   BAISegmentedControlItem,
@@ -80,11 +79,6 @@ export const AgentSessionsQuery = graphql`
 `;
 
 interface AgentSessionsProps {
-  /**
-   * The agent name (e.g. `i-node01`), the value stored in `sessions.agent_ids`,
-   * used to scope the grid view's legacy query.
-   */
-  agentName: string;
   queryRef: PreloadedQuery<AgentSessionsQueryType>;
   onReload: (
     variables: AgentSessionsQueryType['variables'],
@@ -98,11 +92,7 @@ interface AgentSessionsProps {
  * stay visible while the next result loads. Render inside a `Suspense`
  * boundary.
  */
-const AgentSessions = ({
-  agentName,
-  queryRef,
-  onReload,
-}: AgentSessionsProps) => {
+const AgentSessions = ({ queryRef, onReload }: AgentSessionsProps) => {
   'use memo';
   const { t } = useTranslation();
   const [sessionDetailId, setSessionDetailId] = useState<string | null>(null);
@@ -134,18 +124,6 @@ const AgentSessions = ({
   )
     ? 'finished'
     : 'running';
-
-  // The grid reads the legacy `compute_session_list`, whose queryfilter maps
-  // `agent_ids` onto an array column — any kernel on this agent matches.
-  // Backslash before quote: the reverse order would re-escape what it just
-  // wrote, and a lone trailing backslash breaks the minilang lexer outright.
-  const quotedAgentId = agentName.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-  const gridFilter = mergeFilterValues([
-    `agent_ids == "${quotedAgentId}"`,
-    statusCategory === 'running'
-      ? 'status != "TERMINATED" & status != "CANCELLED"'
-      : 'status == "TERMINATED" | status == "CANCELLED"',
-  ]);
 
   const order = convertFirstV2OrderByToString(queryRef.variables.orderBy) as
     (typeof availableSessionV2SorterValues)[number] | null;
@@ -250,15 +228,14 @@ const AgentSessions = ({
         // and shows the skeleton immediately; the deferred fetch key keeps
         // poll refreshes from flashing it.
         <Suspense
-          key={gridFilter ?? ''}
+          key={statusCategory}
           fallback={<BAIResourceUnitGridSkeleton />}
         >
           <SessionResourceGrid
-            filter={gridFilter}
-            order="-created_at"
-            // An agent hosts sessions across arbitrary projects, and the grid's
-            // `projectId` is the query's `group_id` scope.
-            projectId={null}
+            // An agent hosts sessions across arbitrary projects, so the grid
+            // reads the agent's own session list instead of a scope.
+            agentId={queryRef.variables.id}
+            filter={agentSessionFilter(statusCategory)}
             fetchKey={deferredFetchKey}
             // Controlled: an uncontrolled grid keeps its settings in app-global
             // URL query-state, which a drawer instance would share with (and

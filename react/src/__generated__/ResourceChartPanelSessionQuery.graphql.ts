@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8cf50f4aaa1fc712abec2275b935ad4c>>
+ * @generated SignedSource<<094af6aec4f854f31679ca510f89ece8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,50 +10,208 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type SessionScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
+export type ScopedSessionFilter = {
+  AND?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  kernelGroupEnviron?: KernelGroupEnvironRelationFilter | null | undefined;
+  kernelGroupResourceSlots?: KernelGroupResourceSlotRelationFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type KernelGroupEnvironRelationFilter = {
+  every?: KernelGroupEnvironFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupEnvironFilter | null | undefined;
+  some?: KernelGroupEnvironFilter | null | undefined;
+};
+export type KernelGroupEnvironFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+};
+export type KernelGroupResourceSlotRelationFilter = {
+  every?: KernelGroupResourceSlotFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupResourceSlotFilter | null | undefined;
+  some?: KernelGroupResourceSlotFilter | null | undefined;
+};
+export type KernelGroupResourceSlotFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  quantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: string | null | undefined;
+  greaterThan?: string | null | undefined;
+  greaterThanOrEqual?: string | null | undefined;
+  lessThan?: string | null | undefined;
+  lessThanOrEqual?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
 export type ResourceChartPanelSessionQuery$variables = {
-  c0?: string | null | undefined;
+  c0?: ScopedSessionFilter | null | undefined;
   c0On: boolean;
-  c1?: string | null | undefined;
+  c1?: ScopedSessionFilter | null | undefined;
   c1On: boolean;
-  c2?: string | null | undefined;
+  c2?: ScopedSessionFilter | null | undefined;
   c2On: boolean;
-  c3?: string | null | undefined;
+  c3?: ScopedSessionFilter | null | undefined;
   c3On: boolean;
-  c4?: string | null | undefined;
+  c4?: ScopedSessionFilter | null | undefined;
   c4On: boolean;
-  c5?: string | null | undefined;
+  c5?: ScopedSessionFilter | null | undefined;
   c5On: boolean;
-  c6?: string | null | undefined;
+  c6?: ScopedSessionFilter | null | undefined;
   c6On: boolean;
-  c7?: string | null | undefined;
+  c7?: ScopedSessionFilter | null | undefined;
   c7On: boolean;
-  scopeId?: any | null | undefined;
+  scope: SessionScope;
 };
 export type ResourceChartPanelSessionQuery$data = {
   readonly c0?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c1?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c2?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c3?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c4?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c5?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c6?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c7?: Result<{
-    readonly count: number | null | undefined;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type ResourceChartPanelSessionQuery = {
   response: ResourceChartPanelSessionQuery$data;
@@ -144,33 +302,28 @@ v15 = {
 v16 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scopeId"
+  "name": "scope"
 },
 v17 = {
   "kind": "Literal",
-  "name": "first",
+  "name": "limit",
   "value": 1
 },
 v18 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v19 = {
   "kind": "Variable",
-  "name": "scope_id",
-  "variableName": "scopeId"
+  "name": "scope",
+  "variableName": "scope"
 },
-v20 = [
+v19 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v21 = {
+v20 = {
   "alias": "c0",
   "args": [
     {
@@ -179,17 +332,16 @@ v21 = {
       "variableName": "c0"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v22 = {
+v21 = {
   "alias": "c1",
   "args": [
     {
@@ -198,17 +350,16 @@ v22 = {
       "variableName": "c1"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v23 = {
+v22 = {
   "alias": "c2",
   "args": [
     {
@@ -217,17 +368,16 @@ v23 = {
       "variableName": "c2"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v24 = {
+v23 = {
   "alias": "c3",
   "args": [
     {
@@ -236,17 +386,16 @@ v24 = {
       "variableName": "c3"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v25 = {
+v24 = {
   "alias": "c4",
   "args": [
     {
@@ -255,17 +404,16 @@ v25 = {
       "variableName": "c4"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v26 = {
+v25 = {
   "alias": "c5",
   "args": [
     {
@@ -274,17 +422,16 @@ v26 = {
       "variableName": "c5"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v27 = {
+v26 = {
   "alias": "c6",
   "args": [
     {
@@ -293,17 +440,16 @@ v27 = {
       "variableName": "c6"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v28 = {
+v27 = {
   "alias": "c7",
   "args": [
     {
@@ -312,14 +458,13 @@ v28 = {
       "variableName": "c7"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ComputeSessionConnection",
+  "concreteType": "SessionPage",
   "kind": "LinkedField",
-  "name": "compute_session_nodes",
+  "name": "scopedSessions",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 };
 return {
@@ -354,7 +499,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v21/*: any*/),
+            "field": (v20/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -366,7 +511,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v22/*: any*/),
+            "field": (v21/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -378,7 +523,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v23/*: any*/),
+            "field": (v22/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -390,7 +535,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v24/*: any*/),
+            "field": (v23/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -402,7 +547,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v25/*: any*/),
+            "field": (v24/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -414,7 +559,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v26/*: any*/),
+            "field": (v25/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -426,7 +571,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v27/*: any*/),
+            "field": (v26/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -438,7 +583,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v28/*: any*/),
+            "field": (v27/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -476,7 +621,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v21/*: any*/)
+          (v20/*: any*/)
         ]
       },
       {
@@ -484,7 +629,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v22/*: any*/)
+          (v21/*: any*/)
         ]
       },
       {
@@ -492,7 +637,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v23/*: any*/)
+          (v22/*: any*/)
         ]
       },
       {
@@ -500,7 +645,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v24/*: any*/)
+          (v23/*: any*/)
         ]
       },
       {
@@ -508,7 +653,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v25/*: any*/)
+          (v24/*: any*/)
         ]
       },
       {
@@ -516,7 +661,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v26/*: any*/)
+          (v25/*: any*/)
         ]
       },
       {
@@ -524,7 +669,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v27/*: any*/)
+          (v26/*: any*/)
         ]
       },
       {
@@ -532,22 +677,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v28/*: any*/)
+          (v27/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "e614d06bee4ad1eed6fbf99886c6aa26",
+    "cacheID": "b2613747d3a73c7fd51c7e1e37b6bc18",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelSessionQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelSessionQuery(\n  $scopeId: ScopeField\n  $c0: String\n  $c0On: Boolean!\n  $c1: String\n  $c1On: Boolean!\n  $c2: String\n  $c2On: Boolean!\n  $c3: String\n  $c3On: Boolean!\n  $c4: String\n  $c4On: Boolean!\n  $c5: String\n  $c5On: Boolean!\n  $c6: String\n  $c6On: Boolean!\n  $c7: String\n  $c7On: Boolean!\n) {\n  c0: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c0) @include(if: $c0On) {\n    count\n  }\n  c1: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c1) @include(if: $c1On) {\n    count\n  }\n  c2: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c2) @include(if: $c2On) {\n    count\n  }\n  c3: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c3) @include(if: $c3On) {\n    count\n  }\n  c4: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c4) @include(if: $c4On) {\n    count\n  }\n  c5: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c5) @include(if: $c5On) {\n    count\n  }\n  c6: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c6) @include(if: $c6On) {\n    count\n  }\n  c7: compute_session_nodes(scope_id: $scopeId, first: 1, offset: 0, filter: $c7) @include(if: $c7On) {\n    count\n  }\n}\n"
+    "text": "query ResourceChartPanelSessionQuery(\n  $scope: SessionScope!\n  $c0: ScopedSessionFilter\n  $c0On: Boolean!\n  $c1: ScopedSessionFilter\n  $c1On: Boolean!\n  $c2: ScopedSessionFilter\n  $c2On: Boolean!\n  $c3: ScopedSessionFilter\n  $c3On: Boolean!\n  $c4: ScopedSessionFilter\n  $c4On: Boolean!\n  $c5: ScopedSessionFilter\n  $c5On: Boolean!\n  $c6: ScopedSessionFilter\n  $c6On: Boolean!\n  $c7: ScopedSessionFilter\n  $c7On: Boolean!\n) {\n  c0: scopedSessions(scope: $scope, filter: $c0, limit: 1) @include(if: $c0On) {\n    totalCount\n  }\n  c1: scopedSessions(scope: $scope, filter: $c1, limit: 1) @include(if: $c1On) {\n    totalCount\n  }\n  c2: scopedSessions(scope: $scope, filter: $c2, limit: 1) @include(if: $c2On) {\n    totalCount\n  }\n  c3: scopedSessions(scope: $scope, filter: $c3, limit: 1) @include(if: $c3On) {\n    totalCount\n  }\n  c4: scopedSessions(scope: $scope, filter: $c4, limit: 1) @include(if: $c4On) {\n    totalCount\n  }\n  c5: scopedSessions(scope: $scope, filter: $c5, limit: 1) @include(if: $c5On) {\n    totalCount\n  }\n  c6: scopedSessions(scope: $scope, filter: $c6, limit: 1) @include(if: $c6On) {\n    totalCount\n  }\n  c7: scopedSessions(scope: $scope, filter: $c7, limit: 1) @include(if: $c7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "24f41c74f164fd86636ed4051a77e49b";
+(node as any).hash = "6e8cdf67f2ed3f22a387c23b27d47065";
 
 export default node;

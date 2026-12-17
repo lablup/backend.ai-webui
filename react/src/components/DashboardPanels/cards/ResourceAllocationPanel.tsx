@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ResourceAllocationPanelDomainQuery } from '../../../__generated__/ResourceAllocationPanelDomainQuery.graphql';
-import type { ResourceAllocationPanelProjectQuery } from '../../../__generated__/ResourceAllocationPanelProjectQuery.graphql';
+import type { ResourceAllocationPanelQuery } from '../../../__generated__/ResourceAllocationPanelQuery.graphql';
+import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import type { CardScope } from '../cardScope';
 import ResourceUsageStatistics from '../memberCards/ResourceUsageStatistics';
@@ -15,6 +15,7 @@ import {
 import { readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
+import { Text } from '@lablup/ui-common/Text';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -24,7 +25,7 @@ const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
   'use memo';
   const slots = shownSlotsOf(
     useDashboardResourceGroups()?.offeredSlots,
-    rows.map((row) => ({ resourceType: row.resourceType, quantity: row.used })),
+    rows.map((row) => ({ slotName: row.resourceType, quantity: row.used })),
   );
   return (
     <ResourceUsageStatistics
@@ -33,25 +34,47 @@ const ScopeUsage: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({ rows }) => {
   );
 };
 
-const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
-  projectId,
-  fetchKey,
-}) => {
+/**
+ * The limits and the usage of the project or the domain, read through the effective limits of
+ * a project and a resource group (the limits of every scope come with it).
+ */
+const ScopeAllocation: React.FC<{
+  scope: Exclude<CardScope, { kind: 'mine' }>;
+  projectId: string;
+  resourceGroupId: string;
+  fetchKey: string;
+}> = ({ scope, projectId, resourceGroupId, fetchKey }) => {
   'use memo';
-  const variables = useDeferredValue({ projectId });
-  const data = useLazyLoadQuery<ResourceAllocationPanelProjectQuery>(
+  const variables = useDeferredValue({ projectId, resourceGroupId });
+  const data = useLazyLoadQuery<ResourceAllocationPanelQuery>(
     graphql`
-      query ResourceAllocationPanelProjectQuery($projectId: UUID!) {
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            limits {
-              resourceType
-              quantity
-              unlimited
+      query ResourceAllocationPanelQuery(
+        $projectId: UUID!
+        $resourceGroupId: UUID!
+      ) {
+        effectiveResourceLimits(
+          input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+        ) @catch(to: RESULT) {
+          breakdown {
+            project {
+              limits {
+                slotName
+                quantity
+              }
+              used {
+                slotName
+                quantity
+              }
             }
-            used {
-              resourceType
-              quantity
+            domain {
+              limits {
+                slotName
+                quantity
+              }
+              used {
+                slotName
+                quantity
+              }
             }
           }
         }
@@ -60,47 +83,11 @@ const ProjectAllocation: React.FC<{ projectId: string; fetchKey: string }> = ({
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  const breakdown = readPrimary(data.effectiveResourceLimits)?.breakdown;
   return (
     <ScopeUsage
       rows={toLimitUsageRows(
-        readPrimary(data.projectResourceAllocationV2)?.project,
-      )}
-    />
-  );
-};
-
-const DomainAllocation: React.FC<{ domainName: string; fetchKey: string }> = ({
-  domainName,
-  fetchKey,
-}) => {
-  'use memo';
-  const variables = useDeferredValue({ domainName });
-  const data = useLazyLoadQuery<ResourceAllocationPanelDomainQuery>(
-    graphql`
-      query ResourceAllocationPanelDomainQuery($domainName: String!) {
-        adminDomainResourceAllocationV2(domainName: $domainName)
-          @catch(to: RESULT) {
-          domain {
-            limits {
-              resourceType
-              quantity
-              unlimited
-            }
-            used {
-              resourceType
-              quantity
-            }
-          }
-        }
-      }
-    `,
-    variables,
-    { fetchPolicy: 'store-and-network', fetchKey },
-  );
-  return (
-    <ScopeUsage
-      rows={toLimitUsageRows(
-        readPrimary(data.adminDomainResourceAllocationV2)?.domain,
+        scope.kind === 'project' ? breakdown?.project : breakdown?.domain,
       )}
     />
   );
@@ -111,18 +98,24 @@ const Allocation: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   fetchKey,
 }) => {
   'use memo';
-  switch (scope.kind) {
-    case 'mine':
-      return null;
-    case 'project':
-      return (
-        <ProjectAllocation projectId={scope.projectId} fetchKey={fetchKey} />
-      );
-    case 'domain':
-      return (
-        <DomainAllocation domainName={scope.domainName} fetchKey={fetchKey} />
-      );
+  const { t } = useTranslation();
+  const resourceGroupId = useDashboardResourceGroups()?.defaultResourceGroup;
+  // The domain card has no project of its own: the header's project carries the domain's limits too.
+  const { projectId: headerProjectId } = useCurrentScope();
+  if (scope.kind === 'mine') return null;
+  const projectId =
+    scope.kind === 'project' ? scope.projectId : headerProjectId;
+  if (!projectId || !resourceGroupId) {
+    return <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>;
   }
+  return (
+    <ScopeAllocation
+      scope={scope}
+      projectId={projectId}
+      resourceGroupId={resourceGroupId}
+      fetchKey={fetchKey}
+    />
+  );
 };
 
 /** What the sessions in the page's scope use against that scope's own limit, per slot. */

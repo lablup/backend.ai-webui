@@ -9,7 +9,6 @@ import StatRow, { type StatRowItem } from '../charts/StatRow';
 import { countText, readCounts } from '../countAliases';
 import type { PanelComponentProps } from '../types';
 import ScopedCard from './ScopedCard';
-import { filterOutNullAndUndefined } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -44,35 +43,33 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
   const data = useLazyLoadQuery<UsersPanelProjectQuery>(
     graphql`
       query UsersPanelProjectQuery($projectId: UUID!) {
-        active: projectUsersV2(
-          scope: { projectId: $projectId }
-          filter: { status: { equals: ACTIVE } }
+        active: scopedUsers(
+          scope: { projectIds: [$projectId] }
+          filter: { isActive: true }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
-        inactive: projectUsersV2(
-          scope: { projectId: $projectId }
-          filter: { status: { equals: INACTIVE } }
+        inactive: scopedUsers(
+          scope: { projectIds: [$projectId] }
+          filter: { isActive: false }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
-        adminRoles: projectRoles(
-          projectId: $projectId
+        adminRoles: scopedRoles(
+          scope: { projectIds: [$projectId] }
           filter: {
-            status: { equals: ACTIVE }
+            state: { equals: READY }
             permissions: { some: { entityType: { iEquals: "scope_admin" } } }
           }
           limit: 5
         ) @catch(to: RESULT) {
-          edges {
-            node {
-              entityId
-              name
-              usersV2(limit: 1) {
-                count
-              }
+          items {
+            entityId
+            name
+            users(limit: 1) {
+              totalCount
             }
           }
         }
@@ -83,11 +80,7 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
   );
   const counts = readCounts(data, ['active', 'inactive']);
   const accountStats = useAccountStats(counts.active, counts.inactive);
-  const roles = data.adminRoles.ok
-    ? filterOutNullAndUndefined(
-        data.adminRoles.value?.edges.map((edge) => edge?.node),
-      )
-    : [];
+  const roles = data.adminRoles.ok ? (data.adminRoles.value?.items ?? []) : [];
   // One stat per admin role; the manager counts its members, nothing is summed here.
   return (
     <StatRow
@@ -97,9 +90,9 @@ const ProjectUsers: React.FC<{ projectId: string; fetchKey: string }> = ({
           key: role.entityId,
           label:
             roles.length > 1
-              ? `${t('dashboard.card.Admins')} · ${role.name}`
+              ? `${t('dashboard.card.Admins')} \u00b7 ${role.name}`
               : t('dashboard.card.Admins'),
-          value: String(role.usersV2?.count ?? 0),
+          value: String(role.users.totalCount),
         })),
       ]}
     />
@@ -117,26 +110,26 @@ const DomainUsers: React.FC<{ domainId: string; fetchKey: string }> = ({
   const data = useLazyLoadQuery<UsersPanelDomainQuery>(
     graphql`
       query UsersPanelDomainQuery($domainId: UUID!) {
-        active: scopedUsersV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: { status: { equals: ACTIVE } }
+        active: scopedUsers(
+          scope: { domainIds: [$domainId] }
+          filter: { isActive: true }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
-        inactive: scopedUsersV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: { status: { equals: INACTIVE } }
+        inactive: scopedUsers(
+          scope: { domainIds: [$domainId] }
+          filter: { isActive: false }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
-        admins: scopedUsersV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: { status: { equals: ACTIVE }, role: { equals: ADMIN } }
+        admins: scopedUsers(
+          scope: { domainIds: [$domainId] }
+          filter: { isActive: true, role: { equals: ADMIN } }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
       }
     `,

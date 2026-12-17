@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<90b4710602fa6c387833e3665b664bf7>>
+ * @generated SignedSource<<9552ed1463ecd390c678cb0269e7aef8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,26 +10,24 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type AuditLogActionKind = "BULK" | "GLOBAL" | "LOOKUP" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
-export type AuditLogStatus = "DENIED" | "ERROR" | "RUNNING" | "SUCCESS" | "UNKNOWN" | "%future added value";
-export type AuditLogFilter = {
-  AND?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  NOT?: ReadonlyArray<AuditLogFilter> | null | undefined;
-  OR?: ReadonlyArray<AuditLogFilter> | null | undefined;
+export type AuditLogActionKind = "BULK" | "GLOBAL" | "MEMBERSHIP" | "RELATION" | "SCOPE" | "SINGLE_ENTITY" | "%future added value";
+export type AuditLogOperation = "CREATE" | "DELETE" | "GET" | "PURGE" | "RESTORE" | "SEARCH" | "UPDATE" | "%future added value";
+export type AuditLogStatus = "DENIED" | "ERROR" | "SUCCESS" | "%future added value";
+export type AdminAuditLogFilter = {
+  AND?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminAuditLogFilter> | null | undefined;
   actedAs?: UUIDFilter | null | undefined;
   actionId?: UUIDFilter | null | undefined;
-  actionKind?: AuditLogActionKindFilter | null | undefined;
+  actionKind?: AuditLogActionKindEnumFilter | null | undefined;
   actionName?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  entityId?: StringFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  lookupKey?: StringFilter | null | undefined;
-  lookupKind?: StringFilter | null | undefined;
-  operation?: StringFilter | null | undefined;
-  status?: AuditLogStatusFilter | null | undefined;
-  targetEntityId?: UUIDFilter | null | undefined;
-  triggeredBy?: StringFilter | null | undefined;
+  operation?: AuditLogOperationEnumFilter | null | undefined;
+  requestId?: StringFilter | null | undefined;
+  status?: AuditLogStatusEnumFilter | null | undefined;
+  triggeredBy?: UUIDFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -59,7 +57,19 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type AuditLogStatusFilter = {
+export type AuditLogActionKindEnumFilter = {
+  equals?: AuditLogActionKind | null | undefined;
+  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+  notEquals?: AuditLogActionKind | null | undefined;
+  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
+};
+export type AuditLogOperationEnumFilter = {
+  equals?: AuditLogOperation | null | undefined;
+  in?: ReadonlyArray<AuditLogOperation> | null | undefined;
+  notEquals?: AuditLogOperation | null | undefined;
+  notIn?: ReadonlyArray<AuditLogOperation> | null | undefined;
+};
+export type AuditLogStatusEnumFilter = {
   equals?: AuditLogStatus | null | undefined;
   in?: ReadonlyArray<AuditLogStatus> | null | undefined;
   notEquals?: AuditLogStatus | null | undefined;
@@ -71,42 +81,36 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type AuditLogActionKindFilter = {
-  equals?: AuditLogActionKind | null | undefined;
-  in?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-  notEquals?: AuditLogActionKind | null | undefined;
-  notIn?: ReadonlyArray<AuditLogActionKind> | null | undefined;
-};
 export type AuditLogPanelClusterQuery$variables = {
   live0On: boolean;
   live1On: boolean;
-  liveF0?: AuditLogFilter | null | undefined;
-  liveF1?: AuditLogFilter | null | undefined;
-  liveS0?: AuditLogFilter | null | undefined;
-  liveS1?: AuditLogFilter | null | undefined;
-  previousFailure?: AuditLogFilter | null | undefined;
+  liveF0?: AdminAuditLogFilter | null | undefined;
+  liveF1?: AdminAuditLogFilter | null | undefined;
+  liveS0?: AdminAuditLogFilter | null | undefined;
+  liveS1?: AdminAuditLogFilter | null | undefined;
+  previousFailure?: AdminAuditLogFilter | null | undefined;
   previousOn: boolean;
-  previousSuccess?: AuditLogFilter | null | undefined;
+  previousSuccess?: AdminAuditLogFilter | null | undefined;
 };
 export type AuditLogPanelClusterQuery$data = {
   readonly liveF0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly liveF1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly liveS0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly liveS1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly previousFailure?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly previousSuccess?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type AuditLogPanelClusterQuery = {
   response: AuditLogPanelClusterQuery$data;
@@ -169,7 +173,7 @@ v10 = [
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -183,9 +187,9 @@ v11 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -200,9 +204,9 @@ v12 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -217,9 +221,9 @@ v13 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -234,9 +238,9 @@ v14 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -251,9 +255,9 @@ v15 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -268,9 +272,9 @@ v16 = {
     },
     (v9/*: any*/)
   ],
-  "concreteType": "AuditLogV2Connection",
+  "concreteType": "AuditLogPage",
   "kind": "LinkedField",
-  "name": "adminAuditLogsV2",
+  "name": "adminAuditLogs",
   "plural": false,
   "selections": (v10/*: any*/),
   "storageKey": null
@@ -393,16 +397,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "aec65196fa46068eff958f7d42dab552",
+    "cacheID": "39b8814ff913afa9a7282bbf372750b4",
     "id": null,
     "metadata": {},
     "name": "AuditLogPanelClusterQuery",
     "operationKind": "query",
-    "text": "query AuditLogPanelClusterQuery(\n  $previousSuccess: AuditLogFilter\n  $previousFailure: AuditLogFilter\n  $previousOn: Boolean!\n  $liveS0: AuditLogFilter\n  $liveF0: AuditLogFilter\n  $live0On: Boolean!\n  $liveS1: AuditLogFilter\n  $liveF1: AuditLogFilter\n  $live1On: Boolean!\n) {\n  previousSuccess: adminAuditLogsV2(filter: $previousSuccess, limit: 1) @include(if: $previousOn) {\n    count\n  }\n  previousFailure: adminAuditLogsV2(filter: $previousFailure, limit: 1) @include(if: $previousOn) {\n    count\n  }\n  liveS0: adminAuditLogsV2(filter: $liveS0, limit: 1) @include(if: $live0On) {\n    count\n  }\n  liveF0: adminAuditLogsV2(filter: $liveF0, limit: 1) @include(if: $live0On) {\n    count\n  }\n  liveS1: adminAuditLogsV2(filter: $liveS1, limit: 1) @include(if: $live1On) {\n    count\n  }\n  liveF1: adminAuditLogsV2(filter: $liveF1, limit: 1) @include(if: $live1On) {\n    count\n  }\n}\n"
+    "text": "query AuditLogPanelClusterQuery(\n  $previousSuccess: AdminAuditLogFilter\n  $previousFailure: AdminAuditLogFilter\n  $previousOn: Boolean!\n  $liveS0: AdminAuditLogFilter\n  $liveF0: AdminAuditLogFilter\n  $live0On: Boolean!\n  $liveS1: AdminAuditLogFilter\n  $liveF1: AdminAuditLogFilter\n  $live1On: Boolean!\n) {\n  previousSuccess: adminAuditLogs(filter: $previousSuccess, limit: 1) @include(if: $previousOn) {\n    totalCount\n  }\n  previousFailure: adminAuditLogs(filter: $previousFailure, limit: 1) @include(if: $previousOn) {\n    totalCount\n  }\n  liveS0: adminAuditLogs(filter: $liveS0, limit: 1) @include(if: $live0On) {\n    totalCount\n  }\n  liveF0: adminAuditLogs(filter: $liveF0, limit: 1) @include(if: $live0On) {\n    totalCount\n  }\n  liveS1: adminAuditLogs(filter: $liveS1, limit: 1) @include(if: $live1On) {\n    totalCount\n  }\n  liveF1: adminAuditLogs(filter: $liveF1, limit: 1) @include(if: $live1On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "82882767f2db48c52759c100f6db1211";
+(node as any).hash = "7621497df52ac935d69f9865f56bb0b5";
 
 export default node;

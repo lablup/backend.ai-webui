@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<773638d729a94aedaa7de744a6c9b2de>>
+ * @generated SignedSource<<f169a450706f9ae63d438e573efe4e97>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,15 +12,17 @@ import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
 export type FoldersPanelMineQuery$variables = Record<PropertyKey, never>;
 export type FoldersPanelMineQuery$data = {
-  readonly myUserResourcePolicyV2: Result<{
-    readonly maxVfolderCount: number;
-  } | null | undefined, unknown>;
+  readonly myUser: Result<{
+    readonly storagePolicy: {
+      readonly maxVfolderCount: number | null | undefined;
+    } | null | undefined;
+  }, unknown>;
   readonly ready: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly trash: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type FoldersPanelMineQuery = {
   response: FoldersPanelMineQuery$data;
@@ -38,7 +40,7 @@ v1 = [
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
@@ -49,24 +51,19 @@ v2 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "notIn": [
-            "DELETE_PENDING",
-            "DELETE_ONGOING",
-            "DELETE_COMPLETE",
-            "DELETE_ERROR"
-          ]
+        "state": {
+          "equals": "READY"
         }
       }
     },
     (v0/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "myVfolders",
+  "name": "myVFolders",
   "plural": false,
   "selections": (v1/*: any*/),
-  "storageKey": "myVfolders(filter:{\"status\":{\"notIn\":[\"DELETE_PENDING\",\"DELETE_ONGOING\",\"DELETE_COMPLETE\",\"DELETE_ERROR\"]}},limit:1)"
+  "storageKey": "myVFolders(filter:{\"state\":{\"equals\":\"READY\"}},limit:1)"
 },
 v3 = {
   "alias": "trash",
@@ -75,25 +72,32 @@ v3 = {
       "kind": "Literal",
       "name": "filter",
       "value": {
-        "status": {
-          "equals": "DELETE_PENDING"
+        "state": {
+          "equals": "DELETED"
         }
       }
     },
     (v0/*: any*/)
   ],
-  "concreteType": "VFolderConnection",
+  "concreteType": "VFolderPage",
   "kind": "LinkedField",
-  "name": "myVfolders",
+  "name": "myVFolders",
   "plural": false,
   "selections": (v1/*: any*/),
-  "storageKey": "myVfolders(filter:{\"status\":{\"equals\":\"DELETE_PENDING\"}},limit:1)"
+  "storageKey": "myVFolders(filter:{\"state\":{\"equals\":\"DELETED\"}},limit:1)"
 },
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "maxVfolderCount",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 };
 return {
@@ -118,12 +122,23 @@ return {
         "field": {
           "alias": null,
           "args": null,
-          "concreteType": "UserResourcePolicyV2",
+          "concreteType": "User",
           "kind": "LinkedField",
-          "name": "myUserResourcePolicyV2",
+          "name": "myUser",
           "plural": false,
           "selections": [
-            (v4/*: any*/)
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "StoragePolicy",
+              "kind": "LinkedField",
+              "name": "storagePolicy",
+              "plural": false,
+              "selections": [
+                (v4/*: any*/)
+              ],
+              "storageKey": null
+            }
           ],
           "storageKey": null
         },
@@ -144,35 +159,41 @@ return {
       {
         "alias": null,
         "args": null,
-        "concreteType": "UserResourcePolicyV2",
+        "concreteType": "User",
         "kind": "LinkedField",
-        "name": "myUserResourcePolicyV2",
+        "name": "myUser",
         "plural": false,
         "selections": [
-          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
+            "concreteType": "StoragePolicy",
+            "kind": "LinkedField",
+            "name": "storagePolicy",
+            "plural": false,
+            "selections": [
+              (v4/*: any*/),
+              (v5/*: any*/)
+            ],
             "storageKey": null
-          }
+          },
+          (v5/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "b9a1de08dbf6000e3357736882d467f9",
+    "cacheID": "8d4c3182965fc5c05db054016d34beb5",
     "id": null,
     "metadata": {},
     "name": "FoldersPanelMineQuery",
     "operationKind": "query",
-    "text": "query FoldersPanelMineQuery {\n  ready: myVfolders(filter: {status: {notIn: [DELETE_PENDING, DELETE_ONGOING, DELETE_COMPLETE, DELETE_ERROR]}}, limit: 1) {\n    count\n  }\n  trash: myVfolders(filter: {status: {equals: DELETE_PENDING}}, limit: 1) {\n    count\n  }\n  myUserResourcePolicyV2 {\n    maxVfolderCount\n    id\n  }\n}\n"
+    "text": "query FoldersPanelMineQuery {\n  ready: myVFolders(filter: {state: {equals: READY}}, limit: 1) {\n    totalCount\n  }\n  trash: myVFolders(filter: {state: {equals: DELETED}}, limit: 1) {\n    totalCount\n  }\n  myUser {\n    storagePolicy {\n      maxVfolderCount\n      id\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "229cccf1676d42be90ea6b9a446f1c0e";
+(node as any).hash = "b5457756fc8c70c32f870ff988ed2272";
 
 export default node;

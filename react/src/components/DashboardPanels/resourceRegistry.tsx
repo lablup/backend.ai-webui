@@ -6,12 +6,12 @@ import type { resourceRegistryAuditLogQuery } from '../../__generated__/resource
 import type { resourceRegistryDeploymentQuery } from '../../__generated__/resourceRegistryDeploymentQuery.graphql';
 import type { resourceRegistrySessionQuery } from '../../__generated__/resourceRegistrySessionQuery.graphql';
 import type { resourceRegistryVfolderQuery } from '../../__generated__/resourceRegistryVfolderQuery.graphql';
-import { convertToOrderBy } from '../../helper';
+import { convertToV2OrderBy } from '../../helper';
 import FolderLink from '../FolderLink';
 import { auditEntityTypeLabels } from './chartSources';
 import { AUDIT_LOG_STATUSES } from './memberCards/memberCardData';
 import { readPrimary, type CaughtValue } from './panelPermission';
-import { getSessionFilterProperties } from './sessionFilterProperties';
+import { getSessionGraphQLFilterProperties } from './sessionFilterProperties';
 import { AUDIT_ENTITY_TYPES } from './superadminCards/superadminCardData';
 import type {
   PanelDescriptor,
@@ -23,7 +23,8 @@ import type {
 import { Badge } from '@lablup/ui-common/Badge';
 import {
   badgeVariantForStatus,
-  filterOutNullAndUndefined,
+  toV2GraphQLFilter,
+  type GraphQLFilter,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
@@ -34,132 +35,106 @@ import type { OperationType } from 'relay-runtime';
 /**
  * One statically-compiled query per resource (Relay is compile-time). Adding a
  * resource = one entry here; the generic panel needs no per-resource code.
- * `session` intentionally uses the LEGACY `compute_session_nodes` graph +
- * `SessionNodesFragment` so the panel renders the sessions page's own table
- * component with identical behavior (any project member, ADR-0001 ambient
- * project); `vfolder` is V2 and superadmin-only via `minRole`.
+ * `session`, `deployment` and `auditLog` render the list pages' own table
+ * components over their fragments; `vfolder` is superadmin-only via `minRole`.
  *
  * This is the REGULAR-USER dashboard, so admin-shaped data sources (users, and
  * anything else scoped to operating the cluster) do not belong here — they are
  * for the separate admin dashboard.
- * V2 resources use offset pagination (`limit`+`offset`) per
- * .claude/rules/graphql-pagination.md; the legacy connection uses its
- * historical `first`+`offset` offset mode (as the sessions page does).
+ * Every resource uses offset pagination (`limit`+`offset`) per
+ * .claude/rules/graphql-pagination.md.
  */
 
 type SessionNode = NonNullable<
-  NonNullable<
-    NonNullable<
-      CaughtValue<
-        resourceRegistrySessionQuery['response']['compute_session_nodes']
-      >
-    >['edges'][number]
-  >['node']
->;
+  CaughtValue<resourceRegistrySessionQuery['response']['scopedSessions']>
+>['items'][number];
 type DeploymentNode = NonNullable<
   CaughtValue<resourceRegistryDeploymentQuery['response']['scopedDeployments']>
->['edges'][number]['node'];
+>['items'][number];
 type VfolderNode = NonNullable<
-  CaughtValue<resourceRegistryVfolderQuery['response']['scopedVFoldersV2']>
->['edges'][number]['node'];
+  CaughtValue<resourceRegistryVfolderQuery['response']['scopedVFolders']>
+>['items'][number];
+
+/** `AuditLogOperation` of the v2 schema. */
+const AUDIT_LOG_OPERATIONS = [
+  'CREATE',
+  'GET',
+  'SEARCH',
+  'UPDATE',
+  'DELETE',
+  'RESTORE',
+  'PURGE',
+] as const;
 
 const formatDate = (value?: string | null) =>
   value ? dayjs(value).format('lll') : '-';
 
 /** The `scoped*` scope of a card: the viewer's own rows, else the page's project, else the current domain. */
-const searchScopeOf = ({
+export const searchScopeOf = ({
   ownerId,
   projectId,
   domainId,
 }: Pick<ResourceQueryArgs, 'ownerId' | 'projectId' | 'domainId'>) =>
   ownerId
-    ? { user: [{ value: ownerId }] }
+    ? { userIds: [ownerId] }
     : projectId
-      ? { project: [{ value: projectId }] }
-      : { domain: [{ value: domainId }] };
+      ? { projectIds: [projectId] }
+      : { domainIds: [domainId] };
 
-// Offset-pagination variables shared by the scoped V2 connections.
+/** The panel's condition as a v2 filter; a string saved before the filters became objects reads none. */
+export const filterObjectOf = (
+  filter: ResourceQueryArgs['filter'],
+): GraphQLFilter | undefined =>
+  typeof filter === 'string' ? undefined : toV2GraphQLFilter(filter);
+
+// Offset-pagination variables shared by the scoped connections.
 const makeOffsetVariables =
   <Q extends OperationType>(): ResourceConfig<Q, unknown>['buildVariables'] =>
   (args: ResourceQueryArgs) =>
     ({
       scope: searchScopeOf(args),
-      // V2 filters are GraphQLFilter objects; a (session-style) string never
-      // reaches a V2 resource, but guard anyway.
-      filter:
-        typeof args.filter === 'string'
-          ? undefined
-          : (args.filter ?? undefined),
-      orderBy: convertToOrderBy(args.order ?? null),
+      filter: filterObjectOf(args.filter),
+      orderBy: convertToV2OrderBy(args.order ?? null),
       limit: args.limit,
       offset: args.offset,
     }) as Q['variables'];
 
-// Normalize a V2 offset connection ({ count, edges { node } }) to the panel's rows.
-const selectOffsetConnection = <T extends Record<string, any>>(
-  connection:
-    | { count: number; edges: ReadonlyArray<{ node: T } | null | undefined> }
-    | null
-    | undefined,
+// Normalize an offset page ({ totalCount, items }) to the panel's rows.
+const selectOffsetPage = <T extends Record<string, any>>(
+  page: { totalCount: number; items: ReadonlyArray<T> } | null | undefined,
 ): ResourceConnectionResult<T> | null =>
-  connection
-    ? {
-        count: connection.count,
-        nodes: filterOutNullAndUndefined(connection.edges.map((e) => e?.node)),
-      }
-    : null;
-
-/**
- * A session minilang filter narrowed to resource groups; undefined when
- * neither is set.
- */
-export const withResourceGroupClause = (
-  filter: string | null | undefined,
-  resourceGroups: ReadonlyArray<string> | null | undefined,
-): string | undefined => {
-  const clause = resourceGroups?.length
-    ? resourceGroups
-        .map((name) => `scaling_group == ${JSON.stringify(name)}`)
-        .join(' | ')
-    : '';
-  if (!clause) return filter || undefined;
-  return filter ? `(${filter}) & (${clause})` : clause;
-};
+  page ? { count: page.totalCount, nodes: page.items } : null;
 
 const sessionConfig: ResourceConfig<resourceRegistrySessionQuery, SessionNode> =
   {
     key: 'session',
     labelKey: 'webui.menu.Sessions',
-    defaultOrder: '-created_at',
+    defaultOrder: '-createdAt',
     kind: 'sessionNodes',
     query: graphql`
       query resourceRegistrySessionQuery(
-        $scopeId: ScopeField
-        $first: Int
+        $scope: SessionScope!
+        $filter: ScopedSessionFilter
+        $orderBy: [SessionOrderBy!]
+        $limit: Int
         $offset: Int
-        $filter: String
-        $order: String
       ) {
-        compute_session_nodes(
-          scope_id: $scopeId
-          first: $first
-          offset: $offset
+        scopedSessions(
+          scope: $scope
           filter: $filter
-          order: $order
+          orderBy: $orderBy
+          limit: $limit
+          offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
-              ...SessionNodesFragment
-            }
+          totalCount
+          items {
+            entityId
+            ...BAISessionNodesV2Fragment
           }
         }
       }
     `,
-    // Same condition language as the sessions page's filter, over every field
-    // the manager's queryfilter accepts.
-    getStringFilterProperties: getSessionFilterProperties,
+    getFilterProperties: getSessionGraphQLFilterProperties,
     supportsResourceGroup: true,
     buildVariables: ({
       filter,
@@ -168,29 +143,24 @@ const sessionConfig: ResourceConfig<resourceRegistrySessionQuery, SessionNode> =
       offset,
       projectId,
       resourceGroups,
-      domainName,
+      ownerId,
+      domainId,
     }) => ({
-      scopeId: projectId ? `project:${projectId}` : `domain:${domainName}`,
-      first: limit,
+      scope: searchScopeOf({ ownerId, projectId, domainId }),
+      filter: {
+        ...filterObjectOf(filter),
+        // The viewer's own sessions of the page's project.
+        ...(ownerId && projectId ? { projectId: { equals: projectId } } : {}),
+        ...(resourceGroups?.length
+          ? { resourceGroupId: { in: [...resourceGroups] } }
+          : {}),
+      },
+      orderBy: convertToV2OrderBy(order ?? '-createdAt'),
+      limit,
       offset,
-      filter: withResourceGroupClause(
-        typeof filter === 'string' ? filter : null,
-        resourceGroups,
-      ),
-      order: order ?? '-created_at',
     }),
-    // Legacy connection: count and nodes are individually nullable.
-    selectConnection: (data) => {
-      const connection = readPrimary(data.compute_session_nodes);
-      return connection
-        ? {
-            count: connection.count ?? 0,
-            nodes: filterOutNullAndUndefined(
-              connection.edges.map((e) => e?.node),
-            ),
-          }
-        : null;
-    },
+    selectConnection: (data) =>
+      selectOffsetPage(readPrimary(data.scopedSessions)),
   };
 
 const deploymentConfig: ResourceConfig<
@@ -205,8 +175,8 @@ const deploymentConfig: ResourceConfig<
   // user-facing DeploymentListPage does; admin pages read the project or domain.
   query: graphql`
     query resourceRegistryDeploymentQuery(
-      $scope: DeploymentSearchScope!
-      $filter: DeploymentFilter
+      $scope: DeploymentScope!
+      $filter: ScopedDeploymentFilter
       $orderBy: [DeploymentOrderBy!]
       $limit: Int
       $offset: Int
@@ -218,12 +188,10 @@ const deploymentConfig: ResourceConfig<
         limit: $limit
         offset: $offset
       ) @catch(to: RESULT) {
-        count
-        edges {
-          node {
-            id
-            ...BAIModelDeploymentNodesFragment
-          }
+        totalCount
+        items {
+          entityId
+          ...BAIModelDeploymentNodesFragment
         }
       }
     }
@@ -232,7 +200,7 @@ const deploymentConfig: ResourceConfig<
   getFilterProperties: (t) => [
     { key: 'name', propertyLabel: t('deployment.filter.Name'), type: 'string' },
     {
-      key: 'endpointUrl',
+      key: 'url',
       propertyLabel: t('deployment.filter.EndpointUrl'),
       type: 'string',
     },
@@ -255,18 +223,18 @@ const deploymentConfig: ResourceConfig<
   }) => ({
     scope: searchScopeOf({ ownerId, projectId, domainId }),
     filter: {
-      ...(typeof filter === 'string' ? {} : (filter ?? {})),
+      ...filterObjectOf(filter),
       ...(projectId ? { projectId: { equals: projectId } } : {}),
       ...(resourceGroups?.length
-        ? { resourceGroup: { in: [...resourceGroups] } }
+        ? { resourceGroupId: { in: [...resourceGroups] } }
         : {}),
     },
-    orderBy: convertToOrderBy(order ?? null),
+    orderBy: convertToV2OrderBy(order ?? null),
     limit,
     offset,
   }),
   selectConnection: (data) =>
-    selectOffsetConnection(readPrimary(data.scopedDeployments)),
+    selectOffsetPage(readPrimary(data.scopedDeployments)),
 };
 
 const vfolderConfig: ResourceConfig<resourceRegistryVfolderQuery, VfolderNode> =
@@ -278,41 +246,47 @@ const vfolderConfig: ResourceConfig<resourceRegistryVfolderQuery, VfolderNode> =
     query: graphql`
       query resourceRegistryVfolderQuery(
         $scope: VFolderScope!
-        $filter: VFolderFilter
+        $filter: ScopedVFolderFilter
         $orderBy: [VFolderOrderBy!]
         $limit: Int
         $offset: Int
       ) {
-        scopedVFoldersV2(
+        scopedVFolders(
           scope: $scope
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
+          totalCount
+          items {
+            id
+            entityId
+            name
+            usageMode
+            state
+            createdAt
+            storageVolumeId
+            storageVolume {
               entityId
-              host
-              status
-              metadata {
-                name
-                usageMode
-                createdAt
-              }
+              name
             }
           }
         }
       }
     `,
-    getFilterProperties: (t) => [
+    getFilterProperties: (t, context) => [
       { key: 'name', propertyLabel: t('data.folders.Name'), type: 'string' },
       {
-        key: 'host',
+        // Picked from the storage volumes, never typed: the filter sends the volume id.
+        key: 'storageVolumeId',
         propertyLabel: t('data.folders.Location'),
-        type: 'string',
+        type: 'enum',
+        strictSelection: true,
+        options: (context?.storageVolumes ?? []).map((volume) => ({
+          value: volume.entityId,
+          label: volume.name,
+        })),
       },
     ],
     getColumns: (t, options) => [
@@ -324,73 +298,67 @@ const vfolderConfig: ResourceConfig<resourceRegistryVfolderQuery, VfolderNode> =
         // The name opens the folder explorer, as on the Data page.
         render: (_value, record) =>
           options?.disableNavigation ? (
-            record.metadata?.name
+            record.name
           ) : (
-            <FolderLink
-              folderId={record.entityId}
-              folderName={record.metadata?.name ?? ''}
-            />
+            <FolderLink folderId={record.entityId} folderName={record.name} />
           ),
       },
       {
-        key: 'host',
-        dataIndex: 'host',
+        key: 'storageVolume',
+        dataIndex: 'storageVolume',
         title: t('data.folders.Location'),
-        sorter: true,
+        render: (_value, record) => record.storageVolume?.name ?? '-',
       },
       {
-        key: 'status',
-        dataIndex: 'status',
+        key: 'state',
+        dataIndex: 'state',
         title: t('general.Status'),
         sorter: true,
         minWidth: 140,
-        render: (_value, record) =>
-          record.status ? (
-            <Badge
-              label={record.status}
-              variant={badgeVariantForStatus('vfolder', record.status)}
-            />
-          ) : null,
+        render: (_value, record) => (
+          <Badge
+            label={record.state}
+            variant={badgeVariantForStatus('vfolder', record.state)}
+          />
+        ),
       },
       {
         key: 'createdAt',
         dataIndex: 'createdAt',
         title: t('general.CreatedAt'),
         sorter: true,
-        render: (_value, record) => formatDate(record.metadata?.createdAt),
+        render: (_value, record) => formatDate(record.createdAt),
       },
     ],
     buildVariables: makeOffsetVariables<resourceRegistryVfolderQuery>(),
     selectConnection: (data) =>
-      selectOffsetConnection(readPrimary(data.scopedVFoldersV2)),
+      selectOffsetPage(readPrimary(data.scopedVFolders)),
   };
 
 /** The audit log source's query on the superadmin page, which reads every record (`isClusterAuditScope`). */
 export const auditLogClusterQuery = graphql`
   query resourceRegistryAuditLogClusterQuery(
-    $filter: AuditLogFilter
-    $orderBy: [AuditLogOrderBy!]
+    $filter: AdminAuditLogFilter
     $limit: Int
     $offset: Int
   ) {
-    scopedAuditLogsV2: adminAuditLogsV2(
+    scopedAuditLogs: adminAuditLogs(
       filter: $filter
-      orderBy: $orderBy
       limit: $limit
       offset: $offset
     ) @catch(to: RESULT) {
-      count
-      edges {
-        node {
-          id
-          ...BAIAuditLogNodesFragment
-        }
+      totalCount
+      items {
+        id
+        triggeredBy
+        ...BAIAuditLogNodesFragment
       }
     }
   }
 `;
 
 // Rows render through BAIAuditLogNodes (`kind: 'auditLogNodes'`), so no columns here.
+// The audit log reads come newest first only: there is no `orderBy`.
 const auditLogConfig: ResourceConfig<resourceRegistryAuditLogQuery, unknown> = {
   key: 'auditLog',
   labelKey: 'auditLog.AuditLog',
@@ -398,25 +366,22 @@ const auditLogConfig: ResourceConfig<resourceRegistryAuditLogQuery, unknown> = {
   kind: 'auditLogNodes',
   query: graphql`
     query resourceRegistryAuditLogQuery(
-      $scope: AuditLogScope!
-      $filter: AuditLogFilter
-      $orderBy: [AuditLogOrderBy!]
+      $target: AuditLogTargetInput!
+      $filter: ScopedAuditLogFilter
       $limit: Int
       $offset: Int
     ) {
-      scopedAuditLogsV2(
-        scope: $scope
+      scopedAuditLogs(
+        target: $target
         filter: $filter
-        orderBy: $orderBy
         limit: $limit
         offset: $offset
       ) @catch(to: RESULT) {
-        count
-        edges {
-          node {
-            id
-            ...BAIAuditLogNodesFragment
-          }
+        totalCount
+        items {
+          id
+          triggeredBy
+          ...BAIAuditLogNodesFragment
         }
       }
     }
@@ -459,22 +424,27 @@ const auditLogConfig: ResourceConfig<resourceRegistryAuditLogQuery, unknown> = {
     {
       key: 'operation',
       propertyLabel: t('auditLog.Operation'),
-      type: 'string',
+      type: 'enum',
+      strictSelection: true,
+      options: AUDIT_LOG_OPERATIONS.map((operation) => ({
+        value: operation,
+        label: operation,
+      })),
     },
   ],
   // The scope comes from `useAuditLogQueryScope` only, so no caller can fall back to a narrower one.
-  buildVariables: ({ filter, order, limit, offset, auditScope }) => {
+  buildVariables: ({ filter, limit, offset, auditScope }) => {
     if (!auditScope) throw new Error('This page has no audit log scope yet');
     return {
-      scope: auditScope,
-      filter: typeof filter === 'string' ? undefined : (filter ?? undefined),
-      orderBy: convertToOrderBy(order ?? '-createdAt'),
+      // The cluster scope reads `auditLogClusterQuery`, which takes no target.
+      target: auditScope.kind === 'target' ? auditScope.target : {},
+      filter: filterObjectOf(filter),
       limit,
       offset,
     };
   },
   selectConnection: (data) =>
-    selectOffsetConnection(readPrimary(data.scopedAuditLogsV2)),
+    selectOffsetPage(readPrimary(data.scopedAuditLogs)),
 };
 
 export const resourceRegistry: {

@@ -20,9 +20,12 @@ describe('audit log source variables', () => {
   const build = resourceRegistry.auditLog.buildVariables;
 
   it('reads the scope the page resolved, as given', () => {
-    const auditScope = { triggeredUser: [{ value: 'u-1' }] };
-    expect(build({ ...base, ownerId: 'u-1', auditScope }).scope).toBe(
-      auditScope,
+    const auditScope = {
+      kind: 'target',
+      target: { triggeredByUserId: 'u-1' },
+    } as const;
+    expect(build({ ...base, ownerId: 'u-1', auditScope }).target).toBe(
+      auditScope.target,
     );
   });
 
@@ -31,30 +34,31 @@ describe('audit log source variables', () => {
     expect(() => build({ ...base, auditScope: null })).toThrow();
   });
 
-  it('passes a V2 filter through and orders newest first by default', () => {
+  it('passes a filter through without an order', () => {
     const filter = { status: { notIn: ['SUCCESS'] } };
     const variables = build({
       ...base,
       filter,
       auditScope: CLUSTER_AUDIT_SCOPE,
     });
-    expect(variables.filter).toBe(filter);
-    expect(variables.orderBy).toEqual([
-      { field: 'CREATED_AT', direction: 'DESC' },
-    ]);
+    expect(variables.filter).toEqual(filter);
+    expect(variables).not.toHaveProperty('orderBy');
   });
 });
 
 describe('isClusterAuditScope', () => {
-  it('marks only the empty scope as the cluster read', () => {
+  it('marks only the cluster scope as the cluster read', () => {
     expect(isClusterAuditScope(CLUSTER_AUDIT_SCOPE)).toBe(true);
-    expect(isClusterAuditScope({ entity: [], triggeredUser: [] })).toBe(true);
-    expect(isClusterAuditScope({ triggeredUser: [{ value: 'u-1' }] })).toBe(
-      false,
-    );
     expect(
       isClusterAuditScope({
-        entity: [{ entityType: 'project', entityId: 'p-1' }],
+        kind: 'target',
+        target: { triggeredByUserId: 'u-1' },
+      }),
+    ).toBe(false);
+    expect(
+      isClusterAuditScope({
+        kind: 'target',
+        target: { entity: { type: 'project', id: 'p-1' } },
       }),
     ).toBe(false);
     expect(isClusterAuditScope(null)).toBe(false);

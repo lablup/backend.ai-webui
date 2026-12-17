@@ -168,3 +168,26 @@ describe('sanitizePanelSettings presets-only card', () => {
     });
   });
 });
+
+describe('sanitizePanelSettings resource group', () => {
+  const definition = { settings: ['resourceGroup' as const] };
+  const id = '0192f3a4-5b6c-7d8e-9f01-23456789abcd';
+
+  it('keeps a UUID and drops a name saved by an older board', () => {
+    expect(sanitizePanelSettings({ resourceGroups: [id] }, definition)).toEqual(
+      {
+        resourceGroups: [id],
+      },
+    );
+    expect(
+      sanitizePanelSettings({ resourceGroups: ['default'] }, definition),
+    ).toBeUndefined();
+  });
+
+  it('describes the group by its name', () => {
+    const t = ((key: string) => key) as never;
+    expect(
+      describePanelSettings({ resourceGroups: [id] }, t, () => 'gpu-group'),
+    ).toBe('gpu-group');
+  });
+});

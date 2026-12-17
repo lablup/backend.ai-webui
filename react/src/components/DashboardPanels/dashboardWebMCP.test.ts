@@ -41,16 +41,16 @@ const ctx: DashboardChatContext = {
       label: 'Sessions',
       panelTypes: ['resourceTable', 'resourceCount', 'resourceChart'],
       filter: {
-        kind: 'minilang',
+        kind: 'graphql',
         properties: [
           {
-            key: 'type',
+            key: 'sessionType',
             propertyLabel: 'Type',
-            type: 'string',
+            type: 'enum',
             strictSelection: true,
             options: [
-              { label: 'interactive', value: 'interactive' },
-              { label: 'batch', value: 'batch' },
+              { label: 'interactive', value: 'INTERACTIVE' },
+              { label: 'batch', value: 'BATCH' },
             ],
           },
         ],
@@ -209,7 +209,7 @@ describe('bai_prepare_dashboard', () => {
       tool.execute({
         type: 'addPanel',
         resourceType: 'session',
-        conditions: 'type == gpu',
+        conditions: 'sessionType equals gpu',
       }),
     ).toMatchObject({ rejected: [{ field: 'conditions' }] });
     expect(
@@ -241,7 +241,7 @@ describe('bai_prepare_dashboard', () => {
       type: 'addPanel',
       resourceType: 'session',
       panelType: 'resourceCount',
-      conditions: 'type == batch',
+      conditions: 'sessionType equals BATCH',
     }) as Record<string, unknown>;
     expect(String(result.target)).toMatch(/^session-/);
     const [stored] = JSON.parse(
@@ -317,11 +317,14 @@ describe('bai_prepare_dashboard guards', () => {
     const result = createPrepareDashboardTool(deps).execute({
       type: 'addPanel',
       resourceType: 'session',
-      conditions: 'type == batch; type in a,b',
+      conditions: 'sessionType equals BATCH; sessionType in a,b',
     }) as Record<string, unknown>;
     expect(result.applied).toHaveLength(1);
     expect(result.rejected).toEqual([
-      { field: 'conditions', reason: expect.stringContaining('type in a,b') },
+      {
+        field: 'conditions',
+        reason: expect.stringContaining('sessionType in a,b'),
+      },
     ]);
   });
 
@@ -449,7 +452,7 @@ describe('bai_get_current_dashboard', () => {
         filter: 'status == "RUNNING"',
       },
     ]);
-    expect(String(result.sourcesHelp)).toContain('type (Type, string)');
+    expect(String(result.sourcesHelp)).toContain('sessionType (Type, enum)');
     expect(result.draft).toEqual(['hide']);
     expect(result.canCreateBoard).toBe(true);
     expect(
