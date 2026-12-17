@@ -784,7 +784,7 @@
 
 No e2e tests.
 
-**Coverage: 🔶 20/21 features**
+**Coverage: 🔶 17/21 features**
 
 ---
 
