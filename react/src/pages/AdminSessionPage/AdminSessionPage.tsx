@@ -5,11 +5,7 @@
 import { AdminComputeSessionListQuery as AdminComputeSessionListQueryType } from '../../__generated__/AdminComputeSessionListQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
-import {
-  useBrowserPopstateEffect,
-  useKeyedSnapshot,
-  useRouterPushEffect,
-} from '../../hooks';
+import { useKeyedSnapshot, useLoadOnNavigation } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import AdminComputeSessionList, {
   ADMIN_SESSION_LIST_DEFAULT_PAGE_SIZE,
@@ -21,8 +17,14 @@ import AdminComputeSessionList, {
 import PendingSessionNodeList from './components/PendingSessionNodeList';
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import {
+  createLoader,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   useQueryLoader,
@@ -33,6 +35,18 @@ const tabParser = parseAsStringLiteral([
   'compute-sessions',
   'pending-sessions',
 ]).withDefault('compute-sessions');
+
+const queryParsers = {
+  tab: tabParser,
+  ...adminSessionListParsers,
+  resourceGroup: parseAsString,
+  sessionDetail: parseAsString,
+};
+const loadSearch = createLoader({
+  ...queryParsers,
+  current: parseAsInteger,
+  pageSize: parseAsInteger,
+});
 
 type TabKey = typeof tabParser.defaultValue;
 type TabSnapshot = {
@@ -64,12 +78,7 @@ const AdminSessionPage: React.FC = () => {
 
   const { t } = useTranslation();
   const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    {
-      tab: tabParser,
-      ...adminSessionListParsers,
-      resourceGroup: parseAsString,
-      sessionDetail: parseAsString,
-    },
+    queryParsers,
     { history: 'replace' },
   );
   const { tablePaginationOption, setTablePaginationOption } =
@@ -112,25 +121,25 @@ const AdminSessionPage: React.FC = () => {
     setTablePaginationOption(listState.tablePaginationOption);
   };
 
-  const loadTabFromQueryParams = () => {
-    loadTabQuery(urlTab, currentSnapshot);
-  };
-
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
-  useEffect(() => {
-    loadTabOnMount();
-  }, []);
-  useBrowserPopstateEffect(loadTabFromQueryParams);
-  useRouterPushEffect(() => {
+  useLoadOnNavigation((search) => {
+    const { tab, current, pageSize, ...params } = loadSearch(search);
+    const snapshot: TabSnapshot = {
+      queryParams: params,
+      tablePaginationOption: {
+        current: current ?? defaultSnapshot.tablePaginationOption.current,
+        pageSize: pageSize ?? defaultSnapshot.tablePaginationOption.pageSize,
+      },
+    };
     if (
+      tab === currentTab &&
       _.isEqual(
         sessionsQueryRef?.variables,
-        adminComputeSessionListVariablesOf(currentSnapshot),
+        adminComputeSessionListVariablesOf(snapshot),
       )
     ) {
       return;
     }
-    loadTabFromQueryParams();
+    loadTabQuery(tab, snapshot);
   });
 
   return (

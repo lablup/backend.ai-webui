@@ -169,29 +169,19 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
   );
 };
 
-export const useRouterPushEffect = (onSettled: () => void) => {
+export const useLoadOnNavigation = (load: (search: string) => void) => {
   'use memo';
-  const handleSettled = useEffectEvent(onSettled);
-  const nuqsSearchParams = useOptimisticSearchParams();
-  const { key } = useWebUILocation();
+  const handleLoad = useEffectEvent(load);
+  const { key, search } = useWebUILocation();
   const navigationType = useNavigationType();
-  const handledKeyRef = useRef(key);
+  const handledKeyRef = useRef<string>(undefined);
 
-  useEffect(
-    function runOnceQueryStateCaughtUp() {
-      if (key === handledKeyRef.current) return;
-      if (
-        navigationType === 'PUSH' &&
-        normalizeSearch(nuqsSearchParams) !==
-          normalizeSearch(window.location.search)
-      ) {
-        return;
-      }
-      handledKeyRef.current = key;
-      if (navigationType === 'PUSH') handleSettled();
-    },
-    [key, navigationType, nuqsSearchParams],
-  );
+  useEffect(() => {
+    if (key === handledKeyRef.current) return;
+    const isMount = handledKeyRef.current === undefined;
+    handledKeyRef.current = key;
+    if (isMount || navigationType !== 'REPLACE') handleLoad(search);
+  }, [key, navigationType, search]);
 };
 
 export const useBackendAIConnectedState = () => {

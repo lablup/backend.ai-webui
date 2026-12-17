@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useRouterPushEffect, useWebUINavigate } from '.';
-import { act, renderHook } from '@testing-library/react';
+import { useLoadOnNavigation, useWebUINavigate } from '.';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import type { PropsWithChildren } from 'react';
@@ -17,47 +17,55 @@ const wrapper = ({ children }: PropsWithChildren) => (
 );
 
 const renderPage = () => {
-  const loaded = vi.fn();
+  const load = vi.fn();
   const { result } = renderHook(
     () => {
-      const [queryParams, setQueryParams] = useQueryStates({
+      const [, setQueryParams] = useQueryStates({
         tab: parseAsString,
         filter: parseAsString,
       });
-      useRouterPushEffect(() => loaded(queryParams));
+      useLoadOnNavigation(load);
       return { navigate: useWebUINavigate(), setQueryParams };
     },
     { wrapper },
   );
-  return { loaded, result };
+  return { load, result };
 };
 
-describe('useRouterPushEffect', () => {
+describe('useLoadOnNavigation', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/admin/agent?tab=storages');
   });
 
-  it('runs once after a link to the same path, with the query state of the link', async () => {
-    const { loaded, result } = renderPage();
+  it('loads on mount, after a link to the same path, and after a back, with the query string of each', async () => {
+    const { load, result } = renderPage();
+    expect(load.mock.calls).toEqual([['?tab=storages']]);
 
     await act(async () => {
       result.current.navigate('/admin/agent?tab=agents&filter=x');
     });
+    expect(load.mock.calls.slice(1)).toEqual([['?tab=agents&filter=x']]);
 
-    expect(loaded.mock.calls).toEqual([[{ tab: 'agents', filter: 'x' }]]);
+    await act(async () => {
+      result.current.navigate(-1);
+    });
+    await waitFor(() =>
+      expect(load.mock.calls.slice(2)).toEqual([['?tab=storages']]),
+    );
   });
 
   it.each(['push', 'replace'] as const)(
-    "stays silent for the page's own URL writes (%s)",
+    "does not load for the page's own URL writes (%s)",
     async (history) => {
-      const { loaded, result } = renderPage();
+      const { load, result } = renderPage();
+      load.mockClear();
 
       await act(async () => {
         await result.current.setQueryParams({ filter: 'x' }, { history });
       });
 
       expect(window.location.search).toContain('filter=x');
-      expect(loaded).not.toHaveBeenCalled();
+      expect(load).not.toHaveBeenCalled();
     },
   );
 });

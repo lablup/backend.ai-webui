@@ -12,11 +12,7 @@ import AgentList, {
   type AgentListState,
 } from '../../components/AgentList';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import {
-  useBrowserPopstateEffect,
-  useKeyedSnapshot,
-  useRouterPushEffect,
-} from '../../hooks';
+import { useKeyedSnapshot, useLoadOnNavigation } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import ResourceGroupList, {
   RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE,
@@ -28,8 +24,14 @@ import StorageProxyList, {
 } from './components/StorageProxyList';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import {
+  createLoader,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   useQueryLoader,
@@ -44,6 +46,17 @@ const tabParser = parseAsStringLiteral([
   'resourceGroup',
 ]).withDefault('agents');
 const statusParser = parseAsString.withDefault('ALIVE');
+const queryParsers = {
+  tab: tabParser,
+  status: statusParser,
+  filter: parseAsString,
+  order: parseAsString,
+};
+const loadSearch = createLoader({
+  ...queryParsers,
+  current: parseAsInteger,
+  pageSize: parseAsInteger,
+});
 
 type TabKey = typeof tabParser.defaultValue;
 type TabSnapshot = AgentListState;
@@ -70,12 +83,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
   'use memo';
   const { t } = useTranslation();
   const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    {
-      tab: tabParser,
-      status: statusParser,
-      filter: parseAsString,
-      order: parseAsString,
-    },
+    queryParsers,
     { history: 'replace' },
   );
   const { tablePaginationOption, setTablePaginationOption } =
@@ -159,16 +167,17 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     });
   };
 
-  const loadTabFromQueryParams = () => {
-    loadTabQuery(urlTab, currentSnapshot);
-  };
-
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
-  useEffect(() => {
-    loadTabOnMount();
-  }, []);
-  useBrowserPopstateEffect(loadTabFromQueryParams);
-  useRouterPushEffect(loadTabFromQueryParams);
+  useLoadOnNavigation((search) => {
+    const { tab, current, pageSize, ...params } = loadSearch(search);
+    const defaults = defaultSnapshotOf(tab);
+    loadTabQuery(tab, {
+      queryParams: params,
+      tablePaginationOption: {
+        current: current ?? defaults.tablePaginationOption.current,
+        pageSize: pageSize ?? defaults.tablePaginationOption.pageSize,
+      },
+    });
+  });
 
   return (
     <BAICard

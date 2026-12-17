@@ -18,9 +18,8 @@ import ImageList, {
 } from '../../components/ImageList';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import {
-  useBrowserPopstateEffect,
   useKeyedSnapshot,
-  useRouterPushEffect,
+  useLoadOnNavigation,
   useSuspendedBackendaiClient,
 } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
@@ -38,12 +37,14 @@ import ResourcePresetList, {
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
+  createLoader,
+  parseAsInteger,
   parseAsJson,
   parseAsString,
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import { Suspense, useEffect, useEffectEvent } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   useQueryLoader,
@@ -55,6 +56,17 @@ const tabParser = parseAsStringLiteral([
   'preset',
   'registry',
 ]).withDefault('image');
+const queryParsers = {
+  tab: tabParser,
+  project: parseAsString,
+  filter: parseAsString,
+  order: parseAsString,
+};
+const loadSearch = createLoader({
+  ...queryParsers,
+  current: parseAsInteger,
+  pageSize: parseAsInteger,
+});
 const registryFilterParser = parseAsJson<ContainerRegistryV2Filter>(
   (value) => value as ContainerRegistryV2Filter,
 );
@@ -99,12 +111,7 @@ const EnvironmentPage = () => {
   // project is a pure OPTIONAL FILTER — an absent param means "all projects of
   // the domain", never "nothing to show".
   const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    {
-      tab: tabParser,
-      project: parseAsString,
-      filter: parseAsString,
-      order: parseAsString,
-    },
+    queryParsers,
     { history: 'replace' },
   );
   const { tablePaginationOption, setTablePaginationOption } =
@@ -249,16 +256,17 @@ const EnvironmentPage = () => {
     });
   };
 
-  const loadTabFromQueryParams = () => {
-    loadTabQuery(urlTab, currentSnapshot);
-  };
-
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
-  useEffect(() => {
-    loadTabOnMount();
-  }, []);
-  useBrowserPopstateEffect(loadTabFromQueryParams);
-  useRouterPushEffect(loadTabFromQueryParams);
+  useLoadOnNavigation((search) => {
+    const { tab, current, pageSize, ...params } = loadSearch(search);
+    const defaults = defaultSnapshotOf(tab);
+    loadTabQuery(tab, {
+      queryParams: params,
+      tablePaginationOption: {
+        current: current ?? defaults.tablePaginationOption.current,
+        pageSize: pageSize ?? defaults.tablePaginationOption.pageSize,
+      },
+    });
+  });
 
   return (
     <BAICard

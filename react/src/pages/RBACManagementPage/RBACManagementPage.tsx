@@ -19,7 +19,7 @@ import {
 import { App } from '../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
-import { useBrowserPopstateEffect, useRouterPushEffect } from '../../hooks';
+import { useLoadOnNavigation } from '../../hooks';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
 import RoleFormModal from './components/RoleFormModal';
 import RoleNodes, {
@@ -60,19 +60,14 @@ import {
 import * as _ from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
 import {
+  createLoader,
   parseAsInteger,
   parseAsJson,
   parseAsString,
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import {
-  Suspense,
-  useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useState,
-} from 'react';
+import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   graphql,
@@ -599,6 +594,20 @@ const defaultListState: ListState = {
   pageSize: RBAC_LIST_DEFAULT_PAGE_SIZE,
 };
 
+const queryParsers = {
+  tab: parseAsStringLiteral(tabValues).withDefault('roles'),
+  status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE'),
+  order: parseAsString,
+  filter: parseAsJson<RoleFilter | RolePresetFilter>(
+    (value) => value as RoleFilter | RolePresetFilter,
+  ),
+  current: parseAsInteger.withDefault(defaultListState.current),
+  pageSize: parseAsInteger.withDefault(defaultListState.pageSize),
+  roleDetail: parseAsString,
+  presetDetail: parseAsString,
+};
+const loadSearch = createLoader(queryParsers);
+
 const paginationVariablesOf = ({ current, pageSize }: ListState) => ({
   limit: pageSize,
   offset: current > 1 ? (current - 1) * pageSize : 0,
@@ -608,21 +617,9 @@ const RBACManagementPage: React.FC = () => {
   'use memo';
 
   const { t } = useTranslation();
-  const [queryParams, setQueryParams] = useQueryStates(
-    {
-      tab: parseAsStringLiteral(tabValues).withDefault('roles'),
-      status: parseAsStringLiteral(statusFilterValues).withDefault('ACTIVE'),
-      order: parseAsString,
-      filter: parseAsJson<RoleFilter | RolePresetFilter>(
-        (value) => value as RoleFilter | RolePresetFilter,
-      ),
-      current: parseAsInteger.withDefault(defaultListState.current),
-      pageSize: parseAsInteger.withDefault(defaultListState.pageSize),
-      roleDetail: parseAsString,
-      presetDetail: parseAsString,
-    },
-    { history: 'replace' },
-  );
+  const [queryParams, setQueryParams] = useQueryStates(queryParsers, {
+    history: 'replace',
+  });
 
   const [rolesQueryRef, loadRolesQuery] =
     useQueryLoader<RBACManagementPageQueryType>(roleListQuery);
@@ -719,16 +716,10 @@ const RBACManagementPage: React.FC = () => {
     );
   };
 
-  const loadTabFromQueryParams = () => {
-    loadTabQuery(queryParams.tab, queryParams);
-  };
-
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
-  useEffect(() => {
-    loadTabOnMount();
-  }, []);
-  useBrowserPopstateEffect(loadTabFromQueryParams);
-  useRouterPushEffect(loadTabFromQueryParams);
+  useLoadOnNavigation((search) => {
+    const listState = loadSearch(search);
+    loadTabQuery(listState.tab, listState);
+  });
 
   return (
     <BAICard

@@ -109,8 +109,8 @@ flowchart TD
 - **Snapshot**: `useKeyedSnapshot<TabKey, TabSnapshot>(queryParams.tab, currentSnapshot)`은 `[currentTab, setCurrentTab, peekTabSnapshot]`을 돌려준다. 각 page는 `tab`이 빠진 `{ queryParams, tablePaginationOption }` 모양으로 자기 `TabSnapshot` type을 정의한다.
 - **Tab click**: handler는 `peekTabSnapshot(tab) ?? <defaults>`를 읽고, `setCurrentTab(tab)`을 부르고, `useQueryLoader`의 load 함수로 tab의 query를 시작하고, snapshot을 `history: 'push'`로 URL에 쓴다.
 - **Reload inside a tab**: child의 `onReload`는 query를 load하고 variables를 `history: 'replace'`로 URL에 다시 반영한다. 같은 variables로 하는 새로고침은 사용자가 tab을 떠난 뒤에 끝날 수 있으므로 URL에 아무것도 쓰지 않는다. 비동기 호출 뒤의 새로고침은 `useEventNotStable`로 최신 variables를 읽는다.
-- **Mount and back/forward**: 빈 deps effect에서 부르는 `useEffectEvent`가 mount 때 URL이 가리키는 tab을 load한다. `useBrowserPopstateEffect`는 뒤로 가기나 앞으로 가기 뒤, nuqs state가 주소창과 맞춰지면 그 tab을 다시 load한다.
-- **Router push**: `useRouterPushEffect`는 page 자신의 sidebar 항목처럼 page를 mount된 채 두는 link 뒤에 같은 일을 한다. 이 hook은 navigation type으로 link와 page 자신의 URL 쓰기를 구분한다. nuqs의 쓰기는 router에 `REPLACE`로, link는 `PUSH`로 닿는다. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage`, `StatisticsPage`가 이 hook을 부른다. 새 page도 부른다.
+- **Mount, back/forward and links**: `useLoadOnNavigation`은 mount 때, 뒤로 가기나 앞으로 가기 뒤, page 자신의 sidebar 항목처럼 page를 mount된 채 두는 link 뒤에 router의 query string으로 page를 부른다. page는 `useQueryStates`에 넘기는 parser를 nuqs `createLoader`에도 넘겨 이 문자열을 parse한다. 여기서 자기 nuqs state는 읽지 않는다. nuqs가 외부 URL 변경을 transition 안에서 적용하므로 state가 아직 이전 entry를 가리킬 수 있기 때문이다. hook은 page 자신의 URL 쓰기를 건너뛴다. nuqs는 이 쓰기를 router에 `REPLACE`로 보낸다. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage`, `StatisticsPage`가 이 hook을 부른다. 새 page도 부른다.
+- **Pages on the earlier hook**: `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`는 mount 때 effect에서 load하고, 뒤로 가기나 앞으로 가기 뒤에는 nuqs를 기다리는 `useBrowserPopstateEffect`로 load한다.
 - **Callers**: `AdminSessionPage`, `AdminUsersPage`, `EnvironmentPage`, `MaintenancePage`, `ResourcePolicyPage`, `ResourcesPage`.
 
 ### 5. 자기 목록을 바꾸는 component는 `queryMapRef`를 둔다
@@ -129,8 +129,8 @@ flowchart TD
 
 ### 7. 화면에 있는 page의 다른 tab으로 가는 link는 document를 다시 load한다
 
-- **Cause**: 현재 pathname으로 query만 바꿔 router navigation을 하면 page는 mount된 채 남고 `popstate`가 발생하지 않는다. 그래서 `useRouterPushEffect`가 없는 4절 page는 query를 시작하지 않는다. `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`가 그런 page이고, `AdminDeploymentPage`도 그렇다.
-- **Rule**: 그런 page가 화면에 있을 때 그 page를 향할 수 있는 앱 안의 caller는 `navigate` 대신 `location.assign(href)`를 부른다. `RBACManagementPage` role drawer의 View Presets처럼 `useRouterPushEffect`를 부르는 page 안의 link는 router link로 둔다. `GlobalSearchPalette`와 walkthrough client(`packages/backend.ai-review-overlay/client/guided.ts`)가 이렇게 한다.
+- **Cause**: 현재 pathname으로 query만 바꿔 router navigation을 하면 page는 mount된 채 남고 `popstate`가 발생하지 않는다. 그래서 `useLoadOnNavigation`가 없는 4절 page는 query를 시작하지 않는다. `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`가 그런 page이고, `AdminDeploymentPage`도 그렇다.
+- **Rule**: 그런 page가 화면에 있을 때 그 page를 향할 수 있는 앱 안의 caller는 `navigate` 대신 `location.assign(href)`를 부른다. `RBACManagementPage` role drawer의 View Presets처럼 `useLoadOnNavigation`를 부르는 page 안의 link는 router link로 둔다. `GlobalSearchPalette`와 walkthrough client(`packages/backend.ai-review-overlay/client/guided.ts`)가 이렇게 한다.
 - **Electron exception**: `GlobalSearchPalette`는 `globalThis.isElectron`이 false일 때만 `location.assign`을 부른다. Electron에서는 `file://` 창이 깊은 경로를 load할 수 없으므로 routing을 그대로 쓴다.
 
 ### 8. widget tab은 tab key만 URL에 둔다
@@ -157,7 +157,7 @@ flowchart TD
 - **Reload and deep links**: reload나 공유된 link는 활성 tab을 filter, order, page와 함께 그대로 재현한다.
 - **Tab history**: 3절이나 4절 page의 tab 전환은 브라우저 history entry를 하나 더한다. 그래서 뒤로 가기는 이전 tab으로 상태와 함께 돌아간다. `AdminDeploymentPage`를 포함한 5절 component는 `history: 'replace'`로 쓰므로, 뒤로 가기는 page를 떠난다.
 - **Snapshot lifetime**: snapshot은 page가 살아 있는 동안 메모리에 있다. reload 전에 방문한 tab은 마지막 상태가 아니라 기본값으로 돌아온다.
-- **Same-path links**: `useRouterPushEffect`가 없는 page에서는 화면에 있는 page의 다른 tab으로 가는 link가 document 전체 load를 치른다(7절).
+- **Same-path links**: `useLoadOnNavigation`가 없는 page에서는 화면에 있는 page의 다른 tab으로 가는 link가 document 전체 load를 치른다(7절).
 - **Wider page files**: 4절 page는 모든 tab의 URL key와 query variables를 안다.
 - **Shape changes**: page를 3절에서 4절 모양으로 옮기면 child가 바뀐다. child는 URL key를 잃고 대신 `queryRef`와 `onReload`를 받는다.
 
@@ -166,9 +166,9 @@ flowchart TD
 - GitHub: #8173 (FR-3267), PR #8251 (`useTabQuerySnapshot`과 page migration), 2026-07-22 결정.
 - GitHub: #8418 (FR-3387), PR #8588 (`AdminUsersPage`의 `useKeyedSnapshot`과 `useBrowserPopstateEffect`), 2026-08-19; #9197 (FR-3735), PR #9198 (`ResourcePolicyPage`), 2026-08-31; FR-4136, PR #10101 (`MaintenancePage` tab).
 - GitHub: #10265, PR #10336 (같은 경로 link가 document를 다시 load한다), 2026-10-20.
-- GitHub: #11906 (Relay 목록을 읽는 3절 page를 4절로 옮김, `useRouterPushEffect`), 2026-12-17.
+- GitHub: #11906 (Relay 목록을 읽는 3절 page를 4절로 옮김, `useLoadOnNavigation`), 2026-12-17.
 - GitHub: #10802 (이 ADR로 옮김, 2026-11-03). 이전 위치는 `.specs/FR-3267-tab-url-state/migration-targets.md`와 `.specs/FR-3482-astryx-migration/CONVERSION-IDIOMS.md` 1절의 규칙 5다(#10802에서 삭제, git history 참고).
-- 코드: `react/src/hooks/index.tsx` (`useTabQuerySnapshot`, `useKeyedSnapshot`, `useBrowserPopstateEffect`, `useRouterPushEffect`, `useWebUILocation`), `react/src/hooks/useKeyedSnapshot.test.tsx`, `react/src/hooks/useBrowserPopstateEffect.test.tsx`, `react/src/hooks/useRouterPushEffect.test.tsx`.
+- 코드: `react/src/hooks/index.tsx` (`useTabQuerySnapshot`, `useKeyedSnapshot`, `useBrowserPopstateEffect`, `useLoadOnNavigation`, `useWebUILocation`), `react/src/hooks/useKeyedSnapshot.test.tsx`, `react/src/hooks/useBrowserPopstateEffect.test.tsx`, `react/src/hooks/useLoadOnNavigation.test.tsx`.
 - 관련: [ADR 0004](0004-walkthrough-stops-in-the-v3-anchor.ko.md) (walkthrough stop)와 [ADR 0008](0008-host-agnostic-review-overlay-client.ko.md) (review-overlay client). 이 client가 같은 경로의 stop을 다시 load한다. [ADR 0018](0018-adrs-as-the-only-design-record.ko.md) (ADR이 유일한 설계 기록이다).
 
 ## 용어
