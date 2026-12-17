@@ -28,8 +28,6 @@ import {
   LIVE_SESSION_STATUSES,
   liveStatOfUtilization,
   MAX_UNITS_PER_SESSION,
-  memKeyForSlot,
-  parseResourceValue,
   SESSION_CAP,
   sessionGridLayoutValues,
   sessionGridMemUnitValues,
@@ -489,8 +487,6 @@ const SessionResourceGrid = ({
 
   const renderPopoverBody = (session: GridSession) => {
     const elapsed = elapsedRange(session);
-    const ioRead = parseFloat(session.liveStat.io_read?.current ?? '');
-    const ioWrite = parseFloat(session.liveStat.io_write?.current ?? '');
     return (
       <>
         <BAIFlex gap={6} align="center">
@@ -545,30 +541,6 @@ const SessionResourceGrid = ({
                 ),
               },
             ];
-            // Accelerators reporting a memory stat get a second row: device
-            // memory (capacity from the merged live_stat) + its own bar.
-            const memStat =
-              slot !== 'cpu' && slot !== 'mem'
-                ? session.liveStat[memKeyForSlot(slot)]
-                : undefined;
-            if (memStat) {
-              const capacity = parseFloat(memStat.capacity ?? '');
-              rows.push({
-                key: `${slot}:mem`,
-                label:
-                  t('session.resourceGrid.SlotMemLabel', {
-                    label: slotLabel(slot),
-                  }) +
-                  (Number.isFinite(capacity)
-                    ? ` · ${formatBytes(capacity)}`
-                    : ''),
-                pct: sessionUtilizationPct(
-                  session.status,
-                  session.liveStat,
-                  `${slot}:mem`,
-                ),
-              });
-            }
             return rows;
           })
           .map((row) => (
@@ -592,14 +564,6 @@ const SessionResourceGrid = ({
               </div>
             </BAIFlex>
           ))}
-        {Number.isFinite(ioRead) || Number.isFinite(ioWrite) ? (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.IOReadWrite', {
-              read: Number.isFinite(ioRead) ? formatBytes(ioRead) : '–',
-              write: Number.isFinite(ioWrite) ? formatBytes(ioWrite) : '–',
-            })}
-          </Text>
-        ) : null}
       </>
     );
   };
@@ -636,19 +600,8 @@ const SessionResourceGrid = ({
                 onChange={(value) => setGridParams({ gridResource: value })}
               >
                 {resourceOptions.map((value) => {
-                  const { slot, dimension } = parseResourceValue(value);
-                  // Accelerators with a memory live_stat split into two
-                  // entries: "<label> (util)" and "<label> (mem)".
-                  const label =
-                    dimension === 'mem'
-                      ? t('session.resourceGrid.SlotMemLabel', {
-                          label: slotLabel(slot),
-                        })
-                      : resourceOptions.includes(`${slot}:mem`)
-                        ? t('session.resourceGrid.SlotUtilLabel', {
-                            label: slotLabel(slot),
-                          })
-                        : slotLabel(slot);
+                  const slot = value;
+                  const label = slotLabel(slot);
                   if (slot === 'cpu' || slot === 'mem') {
                     return (
                       <BAISegmentedControlItem
@@ -665,8 +618,7 @@ const SessionResourceGrid = ({
                   );
                 })}
               </BAISegmentedControl>
-              {(resource === 'mem' ||
-                parseResourceValue(resource).dimension === 'mem') && (
+              {resource === 'mem' && (
                 <BAISegmentedControl
                   size="sm"
                   aria-label={t('session.resourceGrid.MemoryUnit')}
@@ -741,7 +693,7 @@ const SessionResourceGrid = ({
           status="info"
           title={t('session.resourceGrid.OmittedNoResource', {
             count: omittedCount,
-            label: slotLabel(parseResourceValue(resource).slot),
+            label: slotLabel(resource),
           })}
         />
       )}

@@ -138,31 +138,11 @@ export const utilKeyForSlot = (slot: string): string =>
       ? 'mem'
       : `${slot.split('.')[0].replace(/-/g, '_')}_util`;
 
-// `cuda.shares` → `cuda_mem` (accelerator memory-usage live_stat key)
-export const memKeyForSlot = (slot: string): string =>
-  `${slot.split('.')[0].replace(/-/g, '_')}_mem`;
-
-/**
- * A resource-mode selection: quantize by `slot`, color by that slot's
- * `util` or (accelerators only) `mem` live_stat. Encoded as `slot` for
- * util — the historical form, so existing URLs keep working — and
- * `slot:mem` for the memory dimension.
- */
-export const parseResourceValue = (
-  value: string,
-): { slot: string; dimension: 'util' | 'mem' } =>
-  // Only a TRAILING `:mem` is the dimension marker — slot keys themselves
-  // may contain `:` (MIG subtypes like `cuda.device:1g.20gb-mig`).
-  value.endsWith(':mem')
-    ? { slot: value.slice(0, -':mem'.length), dimension: 'mem' }
-    : { slot: value, dimension: 'util' };
-
 /** True when the session holds any amount of the selection's slot. */
 export const sessionHasResource = (
   slots: SlotMap,
   resourceValue: string,
-): boolean =>
-  (parseFloat(slots[parseResourceValue(resourceValue).slot] ?? '0') || 0) > 0;
+): boolean => (parseFloat(slots[resourceValue] ?? '0') || 0) > 0;
 
 const statPct = (liveStat: SessionLiveStats, key: string): number | null => {
   const stat = liveStat[key];
@@ -171,7 +151,7 @@ const statPct = (liveStat: SessionLiveStats, key: string): number | null => {
 };
 
 /**
- * Utilization percent for a resource-mode selection (`slot` or `slot:mem`),
+ * Utilization percent for a resource-mode selection (a slot),
  * or null when not live / no data.
  */
 export const sessionUtilizationPct = (
@@ -180,11 +160,7 @@ export const sessionUtilizationPct = (
   resourceValue: string,
 ): number | null => {
   if (!LIVE_SESSION_STATUSES.includes(status)) return null;
-  const { slot, dimension } = parseResourceValue(resourceValue);
-  return statPct(
-    liveStat,
-    dimension === 'mem' ? memKeyForSlot(slot) : utilKeyForSlot(slot),
-  );
+  return statPct(liveStat, utilKeyForSlot(resourceValue));
 };
 
 /** A kernel's percent for a raw live_stat metric key, or null. */
@@ -230,9 +206,8 @@ export interface SessionGridUnitsInput {
 export interface SessionGridUnitsOptions {
   mode: SessionGridMode;
   /**
-   * Resource mode: the selection to quantize and color by — a slot key
-   * (`cpu`, `mem`, `cuda.shares`, …) or `slot:mem` for an accelerator's
-   * memory dimension (see `parseResourceValue`).
+   * Resource mode: the slot to quantize and color by (`cpu`, `mem`,
+   * `cuda.shares`, …).
    */
   resource: string;
   /** Kernel mode: the live_stat metric key to color by. */
@@ -270,22 +245,8 @@ export const sessionGridUnits = (
     }));
     return cells.length > 0 ? cells : [{ color: fills.noData }];
   }
-  const { slot, dimension } = parseResourceValue(resource);
-  let units: number;
-  if (dimension === 'mem') {
-    // Accelerator memory: quantize the device-memory capacity (from the
-    // merged live_stat) per selected GiB, like the host memory slot.
-    const capacity = parseFloat(
-      session.liveStat[memKeyForSlot(slot)]?.capacity ?? '',
-    );
-    units =
-      Number.isFinite(capacity) && capacity > 0
-        ? capacity / (memUnitGiB * 2 ** 30)
-        : 0;
-  } else {
-    const raw = parseFloat(session.slots[slot] ?? '0') || 0;
-    units = slot === 'mem' ? raw / (memUnitGiB * 2 ** 30) : raw;
-  }
+  const raw = parseFloat(session.slots[resource] ?? '0') || 0;
+  const units = resource === 'mem' ? raw / (memUnitGiB * 2 ** 30) : raw;
   const full = Math.floor(units + 1e-9);
   const fraction = units - full;
   const color = utilizationFill(
