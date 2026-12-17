@@ -3,15 +3,23 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AdminPrometheusPresetDeleteMutation } from '../../../__generated__/AdminPrometheusPresetDeleteMutation.graphql';
-import { AdminPrometheusPresetQuery as AdminPrometheusPresetQueryType } from '../../../__generated__/AdminPrometheusPresetQuery.graphql';
+import {
+  AdminPrometheusPresetQuery as AdminPrometheusPresetQueryType,
+  AdminMetricPresetFilter,
+  MetricPresetOrderBy,
+} from '../../../__generated__/AdminPrometheusPresetQuery.graphql';
 import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton, {
   LONG_AUTO_UPDATE_DELAY_OPTIONS,
 } from '../../../components/AutoUpdateFetchKeyButton';
 import PrometheusCategorySelect from '../../../components/PrometheusCategorySelect';
 import PrometheusQueryPresetEditorModal from '../../../components/PrometheusQueryPresetEditorModal';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import PrometheusQueryPresetTable, {
+  availablePrometheusQueryPresetSorterKeys,
   PrometheusQueryPresetNodeInList,
 } from './PrometheusQueryPresetTable';
 import {
@@ -40,25 +48,41 @@ export const AdminPrometheusPresetQuery = graphql`
   query AdminPrometheusPresetQuery(
     $offset: Int
     $limit: Int
-    $filter: QueryDefinitionFilter
-    $orderBy: [QueryDefinitionOrderBy!]
+    $filter: AdminMetricPresetFilter
+    $orderBy: [MetricPresetOrderBy!]
   ) {
-    prometheusQueryPresets(
+    adminMetricPresets(
       offset: $offset
       limit: $limit
       filter: $filter
       orderBy: $orderBy
     ) {
-      count
-      edges {
-        node {
-          id
-          ...PrometheusQueryPresetTableFragment
-        }
+      totalCount
+      items {
+        id
+        ...PrometheusQueryPresetTableFragment
       }
     }
   }
 `;
+
+/** The condition keys the preset list offers. */
+export const PROMETHEUS_PRESET_FILTER_KEYS = ['name', 'categoryId'] as const;
+
+/**
+ * `order` is `[-]<camelCaseKey>`; a key the table cannot sort by is dropped.
+ * Shared with `AdminDeploymentPage`, which sanitizes URL-supplied `order`
+ * before the tab's first query runs.
+ */
+export const sanitizePrometheusPresetOrder = (
+  order: string | null | undefined,
+): string | null => {
+  if (!order) return null;
+  const key = order.startsWith('-') ? order.slice(1) : order;
+  return _.includes(availablePrometheusQueryPresetSorterKeys, key)
+    ? order
+    : null;
+};
 
 type DeletingPresetTarget = { entityId: string; name: string };
 
@@ -87,7 +111,7 @@ const AdminPrometheusPreset = ({
     useState<DeletingPresetTarget | null>(null);
 
   const filter = queryRef.variables.filter ?? undefined;
-  const order = convertFirstOrderByToString(queryRef.variables.orderBy);
+  const order = convertFirstV2OrderByToString(queryRef.variables.orderBy);
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
   const current = pageSize ? Math.floor(offset / pageSize) + 1 : 1;
@@ -95,7 +119,7 @@ const AdminPrometheusPreset = ({
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
 
-  const { prometheusQueryPresets } =
+  const { adminMetricPresets } =
     usePreloadedQuery<AdminPrometheusPresetQueryType>(
       AdminPrometheusPresetQuery,
       deferredQueryRef,
@@ -112,21 +136,18 @@ const AdminPrometheusPreset = ({
   const [commitDeleteMutation, isInflightDelete] =
     useMutation<AdminPrometheusPresetDeleteMutation>(graphql`
       mutation AdminPrometheusPresetDeleteMutation($id: UUID!) {
-        purgePrometheusQueryPreset(id: $id) {
-          entityId
+        purgeMetricPreset(id: $id) {
+          id
         }
       }
     `);
 
-  const presetNodes = _.compact(
-    _.map(prometheusQueryPresets?.edges, (edge) => edge?.node),
-  );
+  const presetNodes = adminMetricPresets.items;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIFlex direction="row" justify="between" wrap="wrap" gap="sm">
-        <BAIGraphQLPropertyFilter
-          combinationMode="AND"
+        <BAIGraphQLPropertyFilter<AdminMetricPresetFilter>
           value={filter}
           onChange={(value) => {
             onReload(
@@ -201,7 +222,7 @@ const AdminPrometheusPreset = ({
         pagination={{
           pageSize,
           current,
-          total: prometheusQueryPresets?.count,
+          total: adminMetricPresets.totalCount,
           onChange(nextCurrent, nextPageSize) {
             if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload(
@@ -221,7 +242,7 @@ const AdminPrometheusPreset = ({
           onReload(
             {
               ...queryRef.variables,
-              orderBy: convertToOrderBy(nextOrder ?? undefined),
+              orderBy: convertToV2OrderBy<MetricPresetOrderBy>(nextOrder),
               offset: 0,
             },
             { fetchPolicy: 'network-only' },

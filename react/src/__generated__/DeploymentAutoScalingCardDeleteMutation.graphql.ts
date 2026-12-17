@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cf91774407fe9b0dec826dca11070c50>>
+ * @generated SignedSource<<582f5007ec597d7de1aca210e5b2af1a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,8 @@ export type DeploymentAutoScalingCardDeleteMutation$variables = {
   id: string;
 };
 export type DeploymentAutoScalingCardDeleteMutation$data = {
-  readonly purgeAutoScalingRule: {
-    readonly fieldId: string;
-    readonly purgedId: string;
+  readonly purgeDeploymentAutoScalingRule: {
+    readonly id: string;
   };
 };
 export type DeploymentAutoScalingCardDeleteMutation = {
@@ -41,23 +40,16 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "PurgeAutoScalingRulePayload",
+    "concreteType": "DeploymentAutoScalingRule",
     "kind": "LinkedField",
-    "name": "purgeAutoScalingRule",
+    "name": "purgeDeploymentAutoScalingRule",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "purgedId",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "fieldId",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -82,16 +74,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "fcfb1491b322ef5d512320ef227505a3",
+    "cacheID": "eeacbbb24c6413308fa82c356da271ea",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentAutoScalingCardDeleteMutation(\n  $id: UUID!\n) {\n  purgeAutoScalingRule(id: $id) {\n    purgedId\n    fieldId\n  }\n}\n"
+    "text": "mutation DeploymentAutoScalingCardDeleteMutation(\n  $id: UUID!\n) {\n  purgeDeploymentAutoScalingRule(id: $id) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "acf7a61edccd823cc4e8ad41668a19ba";
+(node as any).hash = "bcf343fe80b39165fe4198fdfadabd01";
 
 export default node;

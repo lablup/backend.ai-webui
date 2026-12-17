@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0bbb707e5b753b622d878ef6a0860663>>
+ * @generated SignedSource<<85baf5cdc266be8ab884589e8b5d7e0a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,14 +11,24 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type QueryDefinitionOrderField = "CREATED_AT" | "NAME" | "UPDATED_AT" | "%future added value";
-export type QueryDefinitionFilter = {
-  AND?: ReadonlyArray<QueryDefinitionFilter> | null | undefined;
-  NOT?: ReadonlyArray<QueryDefinitionFilter> | null | undefined;
-  OR?: ReadonlyArray<QueryDefinitionFilter> | null | undefined;
+export type AdminMetricPresetFilter = {
+  AND?: ReadonlyArray<AdminMetricPresetFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminMetricPresetFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminMetricPresetFilter> | null | undefined;
+  category?: MetricPresetCategoryRelationFilter | null | undefined;
   categoryId?: UUIDFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  metricName?: StringFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -42,32 +52,59 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
   equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
 };
-export type QueryDefinitionOrderBy = {
-  direction?: OrderDirection;
-  field: QueryDefinitionOrderField;
+export type MetricPresetCategoryRelationFilter = {
+  every?: MetricPresetCategoryFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: MetricPresetCategoryFilter | null | undefined;
+  some?: MetricPresetCategoryFilter | null | undefined;
+};
+export type MetricPresetCategoryFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type MetricPresetOrderBy = {
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  rank?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type AdminPrometheusPresetQuery$variables = {
-  filter?: QueryDefinitionFilter | null | undefined;
+  filter?: AdminMetricPresetFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
-  orderBy?: ReadonlyArray<QueryDefinitionOrderBy> | null | undefined;
+  orderBy?: ReadonlyArray<MetricPresetOrderBy> | null | undefined;
 };
 export type AdminPrometheusPresetQuery$data = {
-  readonly prometheusQueryPresets: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"PrometheusQueryPresetTableFragment">;
-      };
+  readonly adminMetricPresets: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"PrometheusQueryPresetTableFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type AdminPrometheusPresetQuery = {
   response: AdminPrometheusPresetQuery$data;
@@ -121,7 +158,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v6 = {
@@ -132,6 +169,13 @@ v6 = {
   "storageKey": null
 },
 v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -153,36 +197,25 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "QueryDefinitionConnection",
+        "concreteType": "MetricPresetPage",
         "kind": "LinkedField",
-        "name": "prometheusQueryPresets",
+        "name": "adminMetricPresets",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinitionEdge",
+            "concreteType": "MetricPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "QueryDefinition",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "PrometheusQueryPresetTableFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "PrometheusQueryPresetTableFragment"
               }
             ],
             "storageKey": null
@@ -208,131 +241,111 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "QueryDefinitionConnection",
+        "concreteType": "MetricPresetPage",
         "kind": "LinkedField",
-        "name": "prometheusQueryPresets",
+        "name": "adminMetricPresets",
         "plural": false,
         "selections": [
           (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinitionEdge",
+            "concreteType": "MetricPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "QueryDefinition",
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "rank",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "categoryId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "metricName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "queryTemplate",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "timeWindow",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "targetType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "filterLabels",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "groupLabels",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "MetricPresetCategory",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "category",
                 "plural": false,
                 "selections": [
                   (v6/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
                   (v7/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "rank",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "categoryId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "metricName",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "queryTemplate",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "timeWindow",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "QueryDefinitionOptions",
-                    "kind": "LinkedField",
-                    "name": "options",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "filterLabels",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "groupLabels",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "QueryPresetCategory",
-                    "kind": "LinkedField",
-                    "name": "category",
-                    "plural": false,
-                    "selections": [
-                      (v6/*: any*/),
-                      (v7/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v8/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -345,16 +358,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "5bd68de7d416ef671b2cc8b8424059ca",
+    "cacheID": "c5abe7dfbfb5edb4d60e02b2d3ec84ed",
     "id": null,
     "metadata": {},
     "name": "AdminPrometheusPresetQuery",
     "operationKind": "query",
-    "text": "query AdminPrometheusPresetQuery(\n  $offset: Int\n  $limit: Int\n  $filter: QueryDefinitionFilter\n  $orderBy: [QueryDefinitionOrderBy!]\n) {\n  prometheusQueryPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    count\n    edges {\n      node {\n        id\n        ...PrometheusQueryPresetTableFragment\n      }\n    }\n  }\n}\n\nfragment PrometheusQueryPresetEditorModalFragment on QueryDefinition {\n  id\n  entityId\n  name\n  description\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  options {\n    filterLabels\n    groupLabels\n  }\n}\n\nfragment PrometheusQueryPresetTableFragment on QueryDefinition {\n  id\n  entityId\n  name\n  description\n  rank\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  options {\n    filterLabels\n    groupLabels\n  }\n  createdAt\n  updatedAt\n  category {\n    id\n    name\n  }\n  ...PrometheusQueryPresetEditorModalFragment\n}\n"
+    "text": "query AdminPrometheusPresetQuery(\n  $offset: Int\n  $limit: Int\n  $filter: AdminMetricPresetFilter\n  $orderBy: [MetricPresetOrderBy!]\n) {\n  adminMetricPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      ...PrometheusQueryPresetTableFragment\n    }\n  }\n}\n\nfragment PrometheusQueryPresetEditorModalFragment on MetricPreset {\n  id\n  entityId\n  name\n  description\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  filterLabels\n  groupLabels\n  targetType\n}\n\nfragment PrometheusQueryPresetTableFragment on MetricPreset {\n  id\n  entityId\n  name\n  description\n  rank\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  targetType\n  filterLabels\n  groupLabels\n  createdAt\n  updatedAt\n  category {\n    id\n    entityId\n    name\n  }\n  ...PrometheusQueryPresetEditorModalFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dbbe09b8911ab3c19ae83e9a91467c68";
+(node as any).hash = "dc5f28f54d35254eb5c153692092e20c";
 
 export default node;

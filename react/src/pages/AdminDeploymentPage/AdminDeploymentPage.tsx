@@ -17,8 +17,9 @@ import type {
   ModelCardV2OrderBy,
 } from '../../__generated__/AdminModelCardQuery.graphql';
 import type {
+  AdminMetricPresetFilter,
   AdminPrometheusPresetQuery as AdminPrometheusPresetQueryType,
-  QueryDefinitionOrderBy,
+  MetricPresetOrderBy,
 } from '../../__generated__/AdminPrometheusPresetQuery.graphql';
 import type {
   AdminRuntimeVariantPresetQuery as AdminRuntimeVariantPresetQueryType,
@@ -54,6 +55,8 @@ import AdminModelCard, {
 } from './components/AdminModelCard';
 import AdminPrometheusPreset, {
   AdminPrometheusPresetQuery,
+  PROMETHEUS_PRESET_FILTER_KEYS,
+  sanitizePrometheusPresetOrder,
 } from './components/AdminPrometheusPreset';
 import AdminRuntimeVariantPreset, {
   AdminRuntimeVariantPresetQuery,
@@ -239,7 +242,7 @@ const AdminDeploymentPage: React.FC = () => {
     const nextOffset = variables.offset ?? 0;
     setQueryParams({
       filter: variables.filter ?? null,
-      order: convertFirstOrderByToString(variables.orderBy),
+      order: convertFirstV2OrderByToString(variables.orderBy),
     });
     setTablePaginationOption({
       pageSize: nextLimit,
@@ -370,10 +373,14 @@ const AdminDeploymentPage: React.FC = () => {
         if (!prometheusQueryRef) {
           loadPrometheusQuery(
             {
-              filter:
-                (params.filter as AdminPrometheusPresetQueryType['variables']['filter']) ??
-                undefined,
-              orderBy: convertToOrderBy<QueryDefinitionOrderBy>(params.order),
+              // A link saved before v2 may hold keys the v2 filter lacks.
+              filter: sanitizeDeploymentFilter(
+                params.filter as AdminMetricPresetFilter | null,
+                PROMETHEUS_PRESET_FILTER_KEYS,
+              ),
+              orderBy: convertToV2OrderBy<MetricPresetOrderBy>(
+                sanitizePrometheusPresetOrder(params.order),
+              ),
               limit,
               offset,
             },

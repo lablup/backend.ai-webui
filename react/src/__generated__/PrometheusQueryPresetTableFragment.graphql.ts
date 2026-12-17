@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<611c1b5756f574a51e7e67996c9b85a5>>
+ * @generated SignedSource<<ff1ed0c8f100597262d2851d8ada4c67>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,9 +9,11 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type MetricPresetTargetType = "AGENT" | "SESSION" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type PrometheusQueryPresetTableFragment$data = ReadonlyArray<{
   readonly category: {
+    readonly entityId: string;
     readonly id: string;
     readonly name: string;
   } | null | undefined;
@@ -19,15 +21,14 @@ export type PrometheusQueryPresetTableFragment$data = ReadonlyArray<{
   readonly createdAt: string;
   readonly description: string | null | undefined;
   readonly entityId: string;
+  readonly filterLabels: ReadonlyArray<string>;
+  readonly groupLabels: ReadonlyArray<string>;
   readonly id: string;
   readonly metricName: string;
   readonly name: string;
-  readonly options: {
-    readonly filterLabels: ReadonlyArray<string>;
-    readonly groupLabels: ReadonlyArray<string>;
-  };
   readonly queryTemplate: string;
   readonly rank: number;
+  readonly targetType: MetricPresetTargetType | null | undefined;
   readonly timeWindow: string | null | undefined;
   readonly updatedAt: string;
   readonly " $fragmentSpreads": FragmentRefs<"PrometheusQueryPresetEditorModalFragment">;
@@ -50,6 +51,13 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 };
@@ -62,14 +70,8 @@ return {
   "name": "PrometheusQueryPresetTableFragment",
   "selections": [
     (v0/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
     (v1/*: any*/),
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -115,26 +117,22 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "QueryDefinitionOptions",
-      "kind": "LinkedField",
-      "name": "options",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "filterLabels",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "groupLabels",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "targetType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "filterLabels",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "groupLabels",
       "storageKey": null
     },
     {
@@ -154,13 +152,14 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "QueryPresetCategory",
+      "concreteType": "MetricPresetCategory",
       "kind": "LinkedField",
       "name": "category",
       "plural": false,
       "selections": [
         (v0/*: any*/),
-        (v1/*: any*/)
+        (v1/*: any*/),
+        (v2/*: any*/)
       ],
       "storageKey": null
     },
@@ -170,11 +169,11 @@ return {
       "name": "PrometheusQueryPresetEditorModalFragment"
     }
   ],
-  "type": "QueryDefinition",
+  "type": "MetricPreset",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "157ac9c8887a9077c67dd0dccffb05fa";
+(node as any).hash = "2fe3d13422a95a3cf873579df4b9626f";
 
 export default node;

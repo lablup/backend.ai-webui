@@ -7,7 +7,10 @@ import {
   PrometheusQueryPresetEditorModalFragment$data,
   PrometheusQueryPresetEditorModalFragment$key,
 } from '../__generated__/PrometheusQueryPresetEditorModalFragment.graphql';
-import { PrometheusQueryPresetEditorModalUpdateMutation } from '../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
+import {
+  PrometheusQueryPresetEditorModalUpdateMutation,
+  UpdateMetricPresetInput,
+} from '../__generated__/PrometheusQueryPresetEditorModalUpdateMutation.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { useCurrentUserRole } from '../hooks/backendai';
@@ -36,6 +39,7 @@ export type PrometheusQueryPresetFormValues = {
   timeWindow?: string | null;
   filterLabels?: Array<string>;
   groupLabels?: Array<string>;
+  targetType?: PrometheusQueryPresetEditorModalFragment$data['targetType'];
 };
 
 interface PrometheusQueryPresetEditorModalProps extends Omit<
@@ -50,7 +54,9 @@ interface PrometheusQueryPresetEditorModalProps extends Omit<
 
 /**
  * Build the form's initial values.
- * - Create mode: the caller's prefill over empty label lists.
+ * - Create mode: the caller's prefill over empty label lists. A preset
+ *   targets sessions unless the prefill says otherwise, since an auto scaling
+ *   rule takes only such a preset.
  * - Edit mode: hydrated from the row fragment.
  */
 const getInitialValues = (
@@ -65,17 +71,15 @@ const getInitialValues = (
       metricName: preset.metricName,
       queryTemplate: preset.queryTemplate,
       timeWindow: preset.timeWindow ?? undefined,
-      filterLabels: preset.options?.filterLabels
-        ? Array.from(preset.options.filterLabels)
-        : [],
-      groupLabels: preset.options?.groupLabels
-        ? Array.from(preset.options.groupLabels)
-        : [],
+      filterLabels: Array.from(preset.filterLabels),
+      groupLabels: Array.from(preset.groupLabels),
+      targetType: preset.targetType ?? undefined,
     };
   }
   return {
     filterLabels: [],
     groupLabels: [],
+    targetType: 'SESSION',
     ...prefill,
   };
 };
@@ -91,7 +95,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
 
   const preset = useFragment(
     graphql`
-      fragment PrometheusQueryPresetEditorModalFragment on QueryDefinition {
+      fragment PrometheusQueryPresetEditorModalFragment on MetricPreset {
         id
         entityId
         name
@@ -100,10 +104,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
         metricName
         queryTemplate
         timeWindow
-        options {
-          filterLabels
-          groupLabels
-        }
+        filterLabels
+        groupLabels
+        targetType
       }
     `,
     presetFrgmt ?? null,
@@ -118,23 +121,20 @@ const PrometheusQueryPresetEditorModal: React.FC<
   const [commitCreateMutation, isInflightCreate] =
     useMutation<PrometheusQueryPresetEditorModalCreateMutation>(graphql`
       mutation PrometheusQueryPresetEditorModalCreateMutation(
-        $input: CreateQueryDefinitionInput!
+        $input: CreateMetricPresetInput!
       ) {
-        adminCreatePrometheusQueryPreset(input: $input) {
-          preset {
-            id
-            name
-            description
-            rank
-            categoryId
-            metricName
-            queryTemplate
-            timeWindow
-            options {
-              filterLabels
-              groupLabels
-            }
-          }
+        adminCreateMetricPreset(input: $input) {
+          id
+          name
+          description
+          rank
+          categoryId
+          metricName
+          queryTemplate
+          timeWindow
+          filterLabels
+          groupLabels
+          targetType
         }
       }
     `);
@@ -143,27 +143,25 @@ const PrometheusQueryPresetEditorModal: React.FC<
     useMutation<PrometheusQueryPresetEditorModalUpdateMutation>(graphql`
       mutation PrometheusQueryPresetEditorModalUpdateMutation(
         $id: UUID!
-        $input: ModifyQueryDefinitionInput!
+        $input: UpdateMetricPresetInput!
       ) {
-        updatePrometheusQueryPreset(id: $id, input: $input) {
-          preset {
+        updateMetricPreset(id: $id, input: $input) {
+          id
+          name
+          description
+          rank
+          categoryId
+          metricName
+          queryTemplate
+          timeWindow
+          filterLabels
+          groupLabels
+          targetType
+          updatedAt
+          category {
             id
+            entityId
             name
-            description
-            rank
-            categoryId
-            metricName
-            queryTemplate
-            timeWindow
-            options {
-              filterLabels
-              groupLabels
-            }
-            updatedAt
-            category {
-              id
-              name
-            }
           }
         }
       }
@@ -178,7 +176,11 @@ const PrometheusQueryPresetEditorModal: React.FC<
           const initial = getInitialValues(preset);
 
           // Build partial input containing only fields that differ from initial.
-          const input: Record<string, unknown> = {};
+          const input: {
+            -readonly [
+              K in keyof UpdateMetricPresetInput
+            ]: UpdateMetricPresetInput[K];
+          } = {};
 
           if (values.name !== initial.name) {
             input.name = values.name;
@@ -204,18 +206,16 @@ const PrometheusQueryPresetEditorModal: React.FC<
           const currentFilterLabels = values.filterLabels ?? [];
           const initialFilterLabels = initial.filterLabels ?? [];
           if (!_.isEqual(currentFilterLabels, initialFilterLabels)) {
-            input.options = {
-              ...(input.options as object | undefined),
-              filterLabels: currentFilterLabels,
-            };
+            input.filterLabels = currentFilterLabels;
           }
           const currentGroupLabels = values.groupLabels ?? [];
           const initialGroupLabels = initial.groupLabels ?? [];
           if (!_.isEqual(currentGroupLabels, initialGroupLabels)) {
-            input.options = {
-              ...(input.options as object | undefined),
-              groupLabels: currentGroupLabels,
-            };
+            input.groupLabels = currentGroupLabels;
+          }
+          // A null `targetType` leaves the value as it is.
+          if (values.targetType && values.targetType !== initial.targetType) {
+            input.targetType = values.targetType;
           }
 
           commitUpdateMutation({
@@ -243,9 +243,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
           return;
         }
 
-        // CreateQueryDefinitionInput requires `options.filterLabels` and
-        // `options.groupLabels` as `[String!]!` — accept empty arrays when
-        // the user leaves the tags input untouched.
+        // CreateMetricPresetInput requires `filterLabels` and `groupLabels`
+        // as `[String!]!` — accept empty arrays when the user leaves the tags
+        // input untouched.
         commitCreateMutation({
           variables: {
             input: {
@@ -255,10 +255,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
               metricName: values.metricName,
               queryTemplate: values.queryTemplate,
               timeWindow: values.timeWindow ?? null,
-              options: {
-                filterLabels: values.filterLabels ?? [],
-                groupLabels: values.groupLabels ?? [],
-              },
+              filterLabels: values.filterLabels ?? [],
+              groupLabels: values.groupLabels ?? [],
+              targetType: values.targetType ?? null,
             },
           },
           onCompleted: (_res, errors) => {
@@ -397,6 +396,27 @@ const PrometheusQueryPresetEditorModal: React.FC<
           <BAITextInput
             aria-label={t('prometheusQueryPreset.TimeWindow')}
             placeholder="5m"
+          />
+        </Form.Item>
+
+        <Form.Item
+          label={t('prometheusQueryPreset.TargetType')}
+          name="targetType"
+          tooltip={t('prometheusQueryPreset.TargetTypeTooltip')}
+        >
+          <BAISelect
+            aria-label={t('prometheusQueryPreset.TargetType')}
+            allowClear={!preset}
+            options={[
+              {
+                label: t('prometheusQueryPreset.TargetTypeSession'),
+                value: 'SESSION',
+              },
+              {
+                label: t('prometheusQueryPreset.TargetTypeAgent'),
+                value: 'AGENT',
+              },
+            ]}
           />
         </Form.Item>
 

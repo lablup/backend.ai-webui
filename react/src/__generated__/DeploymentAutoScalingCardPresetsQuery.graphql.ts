@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6bd8b96af2774614e1a350f9d1d2a008>>
+ * @generated SignedSource<<a2c5b396a7b26f79f89c1fe3787e953d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,18 +10,18 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentAutoScalingCardPresetsQuery$variables = {
+  ids: ReadonlyArray<string>;
   limit: number;
+  skip: boolean;
 };
 export type DeploymentAutoScalingCardPresetsQuery$data = {
-  readonly prometheusQueryPresets: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-      };
+  readonly publicMetricPresets?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type DeploymentAutoScalingCardPresetsQuery = {
   response: DeploymentAutoScalingCardPresetsQuery$data;
@@ -33,39 +33,63 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
+    "name": "ids"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
     "name": "limit"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
   }
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "limit",
-        "variableName": "limit"
-      }
-    ],
-    "concreteType": "QueryDefinitionConnection",
-    "kind": "LinkedField",
-    "name": "prometheusQueryPresets",
-    "plural": false,
+    "condition": "skip",
+    "kind": "Condition",
+    "passingValue": false,
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "concreteType": "QueryDefinitionEdge",
+        "args": [
+          {
+            "fields": [
+              {
+                "fields": [
+                  {
+                    "kind": "Variable",
+                    "name": "in",
+                    "variableName": "ids"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "entityId"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "filter"
+          },
+          {
+            "kind": "Variable",
+            "name": "limit",
+            "variableName": "limit"
+          }
+        ],
+        "concreteType": "MetricPresetPage",
         "kind": "LinkedField",
-        "name": "edges",
-        "plural": true,
+        "name": "publicMetricPresets",
+        "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinition",
+            "concreteType": "MetricPreset",
             "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
+            "name": "items",
+            "plural": true,
             "selections": [
               {
                 "alias": null,
@@ -94,8 +118,7 @@ v1 = [
         ],
         "storageKey": null
       }
-    ],
-    "storageKey": null
+    ]
   }
 ];
 return {
@@ -116,16 +139,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "150c650f377915d314accbbe9aee0f1b",
+    "cacheID": "f771be30ed8289789306ebcd0dbeb61c",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardPresetsQuery",
     "operationKind": "query",
-    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        id\n        entityId\n        name\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "28c4f08508fd1af9e4a44377bdd418dc";
+(node as any).hash = "b28de74e4c38a206527e3d6ef3bbbff2";
 
 export default node;
