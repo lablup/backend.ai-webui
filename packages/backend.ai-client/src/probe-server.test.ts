@@ -1,86 +1,52 @@
 import { Client, ClientConfig } from './index';
 import { describe, expect, it, vi } from 'vitest';
 
-const makeClient = (mode: 'SESSION' | 'API') => {
-  const client = new Client(
-    new ClientConfig('AKTEST', 'SKTEST', 'https://example.com', mode),
+const makeClient = () =>
+  new Client(
+    new ClientConfig('AKTEST', 'SKTEST', 'https://example.com', 'SESSION'),
     'probe-server-test',
   );
-  return client;
-};
 
-const httpError = (statusCode: number) => ({ isError: true, statusCode });
+const httpError = (statusCode: number, error_code = '') => ({
+  isError: true,
+  statusCode,
+  error_code,
+});
 
 describe('probeServer', () => {
-  it('asks the anonymous health route through the webserver', async () => {
-    const client = makeClient('SESSION');
+  it('reads the public app config, the path open before login', async () => {
+    const client = makeClient();
     const wrap = vi
       .spyOn(client, '_wrapWithPromise')
-      .mockResolvedValue({ status: 'ok' });
+      .mockResolvedValue({ items: [] });
 
     await expect(client.probeServer()).resolves.toBeUndefined();
     expect(wrap).toHaveBeenCalledTimes(1);
-    expect(wrap.mock.calls[0][0].uri).toBe('https://example.com/func/health');
+    const [rqst] = wrap.mock.calls[0];
+    expect(rqst.method).toBe('POST');
+    expect(rqst.uri).toBe('https://example.com/api/v2/app-configs/public/get');
+    expect(JSON.parse(rqst.body as string)).toEqual({
+      names: ['publicConfigByDomain'],
+    });
   });
 
-  it.each([401, 404])(
-    'falls back to the legacy root when /health answers %i',
-    async (status) => {
-      const client = makeClient('SESSION');
-      const wrap = vi
-        .spyOn(client, '_wrapWithPromise')
-        .mockRejectedValueOnce(httpError(status))
-        .mockResolvedValueOnce({ version: 'v8.20240915', manager: '26.4.0' });
+  it('counts a problem+json 4xx as an answer', async () => {
+    const client = makeClient();
+    vi.spyOn(client, '_wrapWithPromise').mockRejectedValue(
+      httpError(400, 'request_validate_bad-request'),
+    );
 
-      await expect(client.probeServer()).resolves.toBeUndefined();
-      expect(wrap.mock.calls.map(([rqst]) => rqst.uri)).toEqual([
-        'https://example.com/func/health',
-        'https://example.com/func/',
-      ]);
-    },
-  );
-
-  it('throws the legacy root error when the fallback fails too', async () => {
-    const client = makeClient('SESSION');
-    const rootError = httpError(502);
-    vi.spyOn(client, '_wrapWithPromise')
-      .mockRejectedValueOnce(httpError(401))
-      .mockRejectedValueOnce(rootError);
-
-    await expect(client.probeServer()).rejects.toBe(rootError);
+    await expect(client.probeServer()).resolves.toBeUndefined();
   });
 
-  it('does not retry a server that did not answer', async () => {
-    const client = makeClient('SESSION');
-    const down = httpError(502);
-    const wrap = vi
-      .spyOn(client, '_wrapWithPromise')
-      .mockRejectedValueOnce(down);
+  it.each([
+    ['a 5xx', httpError(502, 'server_handle_internal')],
+    ['a 4xx without an error code', httpError(404)],
+    ['a timeout', httpError(408)],
+  ])('throws on %s', async (_label, error) => {
+    const client = makeClient();
+    vi.spyOn(client, '_wrapWithPromise').mockRejectedValue(error);
 
-    await expect(client.probeServer()).rejects.toBe(down);
-    expect(wrap).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks the manager directly in API mode', async () => {
-    const client = makeClient('API');
-    const wrap = vi
-      .spyOn(client, '_wrapWithPromise')
-      .mockResolvedValue({ status: 'ok' });
-
-    await client.probeServer();
-    expect(wrap.mock.calls[0][0].uri).toBe('https://example.com/health');
-  });
-});
-
-describe('get_manager_version', () => {
-  it('signs the request in API mode', async () => {
-    const client = makeClient('API');
-    const wrap = vi
-      .spyOn(client, '_wrapWithPromise')
-      .mockResolvedValue({ version: 'v9.20250722', manager: '26.9.0' });
-
-    await expect(client.get_manager_version()).resolves.toBe('26.9.0');
-    const headers = wrap.mock.calls[0][0].headers as Headers;
-    expect(headers.get('Authorization')).toMatch(/^BackendAI signMethod=/);
+    await expect(client.probeServer()).rejects.toBe(error);
   });
 });

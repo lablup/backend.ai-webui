@@ -115,6 +115,16 @@ export {
 export type { BAILabelableEntityType } from './useLabelableEntityTypes';
 export { useInterval, useIntervalValue } from './useIntervalValue';
 export {
+  useStatusPolling,
+  NODES_PER_REQUEST,
+  STABLE_POLL_INTERVAL_MS,
+  TRANSITION_POLL_INTERVAL_MS,
+} from './useStatusPolling';
+export type {
+  NodesPollQuery,
+  UseStatusPollingOptions,
+} from './useStatusPolling';
+export {
   default as useBAILogger,
   ContextualLogger,
   LogLevel,

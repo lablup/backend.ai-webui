@@ -660,7 +660,7 @@ const initialChunkGroups = [
   initialGroup('framework', nodeModules('react|react-dom|scheduler'), 30),
   initialGroup(
     'relay',
-    nodeModules('react-relay|relay-runtime|graphql|graphql-sse|fbjs|invariant'),
+    nodeModules('react-relay|relay-runtime|graphql|fbjs|invariant'),
     29,
   ),
   initialGroup('astryx', nodeModules('@astryxdesign|@stylexjs'), 27),
@@ -1044,10 +1044,6 @@ export default defineConfig(({ command, mode }) => {
       devReviewOverlayPlugin(),
       graphqlDevtools({
         schemaPath: resolve(projectRoot, 'data/schema.graphql'),
-        clientDirectivesPath: resolve(
-          projectRoot,
-          'data/client-directives.graphql',
-        ),
       }),
       // FR-3880: the same overlay inside a `vite build` artifact, for the
       // nightly Amplify deployment. Opt IN with VITE_REVIEW_OVERLAY_BUILD=1;

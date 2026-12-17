@@ -2,10 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { transformQueryWithClientDirectives } from './helper/graphqlClientDirectives';
 import type { BackendAIClient } from './hooks';
 import type { GraphQLFormattedError } from 'graphql';
-import type { Client as SSEClient } from 'graphql-sse';
 import {
   Environment,
   Network,
@@ -13,32 +11,10 @@ import {
   Store,
   FetchFunction,
   RelayFeatureFlags,
-  RequestParameters,
-  SubscribeFunction,
-  Variables,
-  Observable,
-  GraphQLSingularResponse,
 } from 'relay-runtime';
+import type { GetDataID } from 'relay-runtime/lib/store/RelayResponseNormalizer';
 
 RelayFeatureFlags.ENABLE_RELAY_RESOLVERS = true;
-
-/**
- * Check if the manager version is not compatible with the given version(s).
- * Used for client-side GraphQL directive handling.
- */
-const isNotCompatibleWith = (
-  client: BackendAIClient | null | undefined,
-  version: string | string[],
-): boolean => {
-  if (!client?.isManagerVersionCompatibleWith) return false;
-  if (Array.isArray(version)) {
-    return version.some((v) => !client.isManagerVersionCompatibleWith(v));
-  }
-  return !client.isManagerVersionCompatibleWith(version);
-};
-
-const isNotCompatibleWithVersion = (version: string | string[]): boolean =>
-  isNotCompatibleWith(globalThis.backendaiclient, version);
 
 const waitForBAIClient = async () => {
   //@ts-ignore
@@ -59,21 +35,12 @@ const waitForBAIClient = async () => {
   // @ts-ignore
   return globalThis.backendaiclient;
 };
-const getSubscriptionEndpoint = async (): Promise<string> => {
-  const baliClient = await waitForBAIClient();
-  let api_endpoint = baliClient?._config.endpoint;
-  if (api_endpoint) {
-    api_endpoint = api_endpoint.replace(/^"+|"+$/g, ''); // Remove leading and trailing quotes
-    api_endpoint += '/func/admin/gql';
-  }
-  return api_endpoint || '';
-};
 
 /**
- * The fetch behind every Relay operation: strip version-gated fields, sign
- * the request the way the rest of the client does, and hand Relay the whole
- * body (`errors` included). The app environment resolves the global client
- * once it connects; signing in resolves the client it is about to connect.
+ * The fetch behind every Relay operation: `POST /api/admin/gql` with the
+ * login session cookie, handing Relay the whole body (`errors` included). The
+ * app environment resolves the global client once it connects; signing in
+ * resolves the client it is about to connect.
  */
 export function createFetchFn(
   getClient: () => Promise<BackendAIClient | null | undefined>,
@@ -82,58 +49,28 @@ export function createFetchFn(
     const client = await getClient();
     if (!client) return {};
 
-    const transformedQuery = await transformQueryWithClientDirectives(
-      request.text || '',
-      variables,
-      (version) => isNotCompatibleWith(client, version),
-    );
     const reqInfo = client.newSignedRequest('POST', '/admin/gql', {
-      query: transformedQuery,
+      query: request.text || '',
       variables,
     });
 
     const result =
-      (await client
-        ._wrapWithPromise(reqInfo)
-        .then((res: any) => {
-          // A gateway reports an upstream HTTP failure as a 200 with all-null root
-          // fields; throw it so the `.catch` below handles it like a direct one.
-          const upstream = res?.errors?.find(
-            (e: any) => e?.extensions?.response?.status >= 400,
-          )?.extensions?.response;
-          if (
-            upstream &&
-            !Object.values(res.data ?? {}).some((v) => v != null)
-          ) {
-            const detail = upstream.body?.msg ?? res.errors[0]?.message;
-            throw {
-              isError: true,
-              ...upstream.body,
-              statusCode: upstream.status,
-              statusText: upstream.statusText,
-              message: detail,
-              description: detail,
-            };
-          }
-          return res;
-        })
-        .catch((err: any) => {
-          if (err.isError && err.statusCode === 401) {
-            // The manager's IP-block 401 has no distinct error code, only this msg.
-            const isIpBlocked = /is not allowed IP address/.test(
-              err.description,
-            );
-            throw Object.assign(new Error('GraphQL Authorization Error'), {
-              name: 'AuthorizationError',
-              description: isIpBlocked ? err.description : undefined,
-              cause: err,
-            });
-          }
-          throw err;
-        })) || {};
+      (await client._wrapWithPromise(reqInfo).catch((err: any) => {
+        if (err.isError && err.statusCode === 401) {
+          // The manager's IP-block 401 has no distinct error code, only this msg.
+          const isIpBlocked = /is not allowed IP address/.test(err.description);
+          throw Object.assign(new Error('GraphQL Authorization Error'), {
+            name: 'AuthorizationError',
+            description: isIpBlocked ? err.description : undefined,
+            cause: err,
+          });
+        }
+        throw err;
+      })) || {};
 
     if (result.errors) {
       // Relay >= 18.1 drops `message` from @catch errors; keep the original text.
+      // `extensions.code` (`{domain}_{operation}_{detail}`) passes through as is.
       result.errors.forEach((error: GraphQLFormattedError) => {
         if (error.extensions && error.message) {
           error.extensions.rawErrorMessage = error.message;
@@ -144,90 +81,31 @@ export function createFetchFn(
   };
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A `Node` id is a global id and keys the record as is. A type outside `Node`
+ * whose `id` is a bare UUID (`ResourcePresetAvailability`, `AuditLog`, ...) is
+ * keyed `<typename>:<uuid>`, so two types sharing a UUID stay two records.
+ */
+export const getDataID: GetDataID = (fieldValue, typeName) => {
+  const id = fieldValue.id;
+  return typeof id === 'string' && UUID_PATTERN.test(id)
+    ? `${typeName}:${id}`
+    : id;
+};
+
 const fetchFn = createFetchFn(waitForBAIClient);
 
-// Created on the first subscription; the login page never needs it.
-let subscriptionsClient: Promise<SSEClient> | undefined;
-const getSubscriptionsClient = () =>
-  (subscriptionsClient ??= import('graphql-sse')
-    .then(({ createClient }) =>
-      createClient({
-        url: getSubscriptionEndpoint,
-        headers: () => {
-          const sessionId: string | undefined =
-            // @ts-ignore
-            globalThis.backendaiclient?._loginSessionId;
-          const headers: Record<string, string> = {};
-          if (sessionId) {
-            headers['X-BackendAI-SessionID'] = sessionId;
-          }
-          return headers;
-        },
-        retryAttempts: 3,
-        retry: async () => {
-          // Wait and retry on connection failure
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        },
-      }),
-    )
-    .catch((error: unknown) => {
-      subscriptionsClient = undefined;
-      throw error;
-    }));
-
-function fetchForSubscribe(
-  operation: RequestParameters,
-  variables: Variables,
-): Observable<GraphQLSingularResponse> {
-  return Observable.create((sink) => {
-    if (!operation.text) {
-      return sink.error(new Error('Operation text cannot be empty'));
-    }
-    let isDisposed = false;
-    let unsubscribe: (() => void) | undefined;
-    Promise.all([
-      transformQueryWithClientDirectives(
-        operation.text,
-        variables,
-        isNotCompatibleWithVersion,
-      ),
-      getSubscriptionsClient(),
-    ]).then(
-      ([transformedOperation, client]) => {
-        if (isDisposed) return;
-        unsubscribe = client.subscribe(
-          {
-            operationName: operation.name,
-            query: transformedOperation,
-            variables,
-          },
-          sink as Parameters<SSEClient['subscribe']>[1],
-        );
-      },
-      (error: unknown) => {
-        if (!isDisposed) sink.error(error as Error);
-      },
-    );
-    return () => {
-      isDisposed = true;
-      unsubscribe?.();
-    };
-  });
-}
-
-export function createRelayEnvironment(
-  fetch: FetchFunction = fetchFn,
-  subscribe: SubscribeFunction | null = fetchForSubscribe,
-) {
+export function createRelayEnvironment(fetch: FetchFunction = fetchFn) {
   return new Environment({
-    network: Network.create(fetch, subscribe ?? undefined),
+    network: Network.create(fetch),
     store: new Store(new RecordSource(), {
       // FR-3430: retains step queries released during FairShare step navigation (default 10)
       gcReleaseBufferSize: 20,
     }),
-    // fetchFn strips version-gated fields (@since etc.); store them as null, not
-    // missing, so availability checks can serve the cache instead of refetching.
-    treatMissingFieldsAsNull: true,
+    getDataID,
   });
 }
 
