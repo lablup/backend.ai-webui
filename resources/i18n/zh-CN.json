@@ -370,7 +370,6 @@
     "NotAutoMounted": "此文件夹未设置自动挂载。",
     "NotConfigured": "未设置",
     "PleaseEnterMountDestination": "请输入挂载路径。",
-    "ReadWriteDelete": "读取、写入和删除",
     "RemoveAutoMount": "移除自动挂载",
     "RemoveAutoMountConfirm": "停止自动挂载此文件夹?",
     "ScopeProject": "在项目中设置",

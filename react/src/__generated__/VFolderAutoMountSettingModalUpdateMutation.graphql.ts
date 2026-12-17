@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d88e29f0002fd5c94273ab5887aea8b3>>
+ * @generated SignedSource<<aa9ad360c8ac9f74d7b80c2a2a0b3875>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,27 +10,25 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type MountPermission = "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type UpdateVFolderAutoMountInput = {
-  id: string;
   mountDestination?: string | null | undefined;
-  mountPermission?: MountPermission | null | undefined;
+  mountPermission?: VFolderMountPermission | null | undefined;
   subpath?: string | null | undefined;
 };
 export type VFolderAutoMountSettingModalUpdateMutation$variables = {
+  id: string;
   input: UpdateVFolderAutoMountInput;
 };
 export type VFolderAutoMountSettingModalUpdateMutation$data = {
-  readonly updateVfolderAutoMount: {
-    readonly vfolderAutoMount: {
+  readonly updateVFolderAutoMount: {
+    readonly id: string;
+    readonly vfolder: {
       readonly id: string;
-      readonly vfolder: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"VFolderNodesV2AutoMountCellFragment">;
-      } | null | undefined;
-      readonly " $fragmentSpreads": FragmentRefs<"VFolderAutoMountSettingModalFragment">;
-    };
-  } | null | undefined;
+      readonly " $fragmentSpreads": FragmentRefs<"VFolderNodesV2AutoMountCellFragment">;
+    } | null | undefined;
+    readonly " $fragmentSpreads": FragmentRefs<"VFolderAutoMountSettingModalFragment">;
+  };
 };
 export type VFolderAutoMountSettingModalUpdateMutation = {
   response: VFolderAutoMountSettingModalUpdateMutation$data;
@@ -42,10 +40,20 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
+    "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
     "name": "input"
   }
 ],
 v1 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
+  },
   {
     "kind": "Variable",
     "name": "input",
@@ -97,41 +105,30 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "UpdateVFolderAutoMountPayload",
+        "concreteType": "VFolderAutoMount",
         "kind": "LinkedField",
-        "name": "updateVfolderAutoMount",
+        "name": "updateVFolderAutoMount",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
+          {
+            "args": null,
+            "kind": "FragmentSpread",
+            "name": "VFolderAutoMountSettingModalFragment"
+          },
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderAutoMount",
+            "concreteType": "VFolder",
             "kind": "LinkedField",
-            "name": "vfolderAutoMount",
+            "name": "vfolder",
             "plural": false,
             "selections": [
               (v2/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
-                "name": "VFolderAutoMountSettingModalFragment"
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "VFolder",
-                "kind": "LinkedField",
-                "name": "vfolder",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "VFolderNodesV2AutoMountCellFragment"
-                  }
-                ],
-                "storageKey": null
+                "name": "VFolderNodesV2AutoMountCellFragment"
               }
             ],
             "storageKey": null
@@ -152,93 +149,71 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "UpdateVFolderAutoMountPayload",
+        "concreteType": "VFolderAutoMount",
         "kind": "LinkedField",
-        "name": "updateVfolderAutoMount",
+        "name": "updateVFolderAutoMount",
         "plural": false,
         "selections": [
+          (v2/*: any*/),
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
+          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "VFolderAutoMount",
+            "concreteType": "VFolder",
             "kind": "LinkedField",
-            "name": "vfolderAutoMount",
+            "name": "vfolder",
             "plural": false,
             "selections": [
               (v2/*: any*/),
-              (v3/*: any*/),
-              (v4/*: any*/),
-              (v5/*: any*/),
-              (v6/*: any*/),
               {
                 "alias": null,
-                "args": null,
-                "concreteType": "VFolder",
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 1
+                  }
+                ],
+                "concreteType": "VFolderAutoMountPage",
                 "kind": "LinkedField",
-                "name": "vfolder",
+                "name": "autoMounts",
                 "plural": false,
                 "selections": [
-                  (v2/*: any*/),
                   {
                     "alias": null,
-                    "args": [
-                      {
-                        "kind": "Literal",
-                        "name": "limit",
-                        "value": 1
-                      }
-                    ],
-                    "concreteType": "VFolderAutoMountConnection",
+                    "args": null,
+                    "concreteType": "VFolderAutoMount",
                     "kind": "LinkedField",
-                    "name": "vfolderAutoMounts",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
+                      (v2/*: any*/),
+                      (v3/*: any*/),
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "VFolderAutoMountEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "VFolderAutoMount",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v2/*: any*/),
-                              (v3/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "scopeType",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "scopeId",
-                                "storageKey": null
-                              },
-                              (v4/*: any*/),
-                              (v5/*: any*/),
-                              (v6/*: any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
+                        "kind": "ScalarField",
+                        "name": "projectId",
                         "storageKey": null
-                      }
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "userId",
+                        "storageKey": null
+                      },
+                      (v4/*: any*/),
+                      (v5/*: any*/),
+                      (v6/*: any*/)
                     ],
-                    "storageKey": "vfolderAutoMounts(limit:1)"
+                    "storageKey": null
                   }
                 ],
-                "storageKey": null
+                "storageKey": "autoMounts(limit:1)"
               }
             ],
             "storageKey": null
@@ -249,16 +224,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "77f37aca7146cbe21739ed667dcc5203",
+    "cacheID": "3d044a73f4801d1a8ccf939e5c16cc2b",
     "id": null,
     "metadata": {},
     "name": "VFolderAutoMountSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation VFolderAutoMountSettingModalUpdateMutation(\n  $input: UpdateVFolderAutoMountInput!\n) {\n  updateVfolderAutoMount(input: $input) {\n    vfolderAutoMount {\n      id\n      ...VFolderAutoMountSettingModalFragment\n      vfolder {\n        id\n        ...VFolderNodesV2AutoMountCellFragment\n      }\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  vfolderAutoMounts(limit: 1) {\n    edges {\n      node {\n        id\n        entityId\n        scopeType\n        scopeId\n        mountDestination\n        subpath\n        mountPermission\n        ...VFolderAutoMountSettingModalFragment\n      }\n    }\n  }\n}\n"
+    "text": "mutation VFolderAutoMountSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateVFolderAutoMountInput!\n) {\n  updateVFolderAutoMount(id: $id, input: $input) {\n    id\n    ...VFolderAutoMountSettingModalFragment\n    vfolder {\n      id\n      ...VFolderNodesV2AutoMountCellFragment\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n\nfragment VFolderNodesV2AutoMountCellFragment on VFolder {\n  autoMounts(limit: 1) {\n    items {\n      id\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6d9eb6d8e17550253255598337cd0c9c";
+(node as any).hash = "6a2a777036ec61136f7147b61e6a8187";
 
 export default node;

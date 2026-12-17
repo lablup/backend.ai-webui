@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b6e116ede23347fa91f05e1bdf9d8d57>>
+ * @generated SignedSource<<131a6b3f346c062a044218fca5bd02f0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,12 +12,13 @@ import { ConcreteRequest } from 'relay-runtime';
 export type EntityShareStatus = "ACCEPTED" | "CANCELED" | "PENDING" | "REJECTED" | "REVOKED" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type CreateEntityShareInput = {
-  permissions?: ReadonlyArray<PermissionBit>;
-  recipient: EntityShareRecipientInput;
+  expiresAt?: string | null | undefined;
+  permissions?: ReadonlyArray<PermissionBit> | null | undefined;
+  recipient: EntityShareRecipient;
   targetEntityId: string;
   targetEntityType: string;
 };
-export type EntityShareRecipientInput = {
+export type EntityShareRecipient = {
   email?: string | null | undefined;
   projectId?: string | null | undefined;
   userId?: string | null | undefined;
@@ -27,14 +28,12 @@ export type InviteFolderSettingModalCreateShareMutation$variables = {
 };
 export type InviteFolderSettingModalCreateShareMutation$data = {
   readonly createEntityShare: {
-    readonly share: {
-      readonly entityId: string;
-      readonly id: string;
-      readonly permissions: ReadonlyArray<PermissionBit>;
-      readonly recipientEmail: string | null | undefined;
-      readonly status: EntityShareStatus;
-    };
-  } | null | undefined;
+    readonly entityId: string;
+    readonly id: string;
+    readonly permissions: ReadonlyArray<PermissionBit>;
+    readonly recipientEmail: string | null | undefined;
+    readonly status: EntityShareStatus;
+  };
 };
 export type InviteFolderSettingModalCreateShareMutation = {
   response: InviteFolderSettingModalCreateShareMutation$data;
@@ -59,7 +58,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "EntitySharePayload",
+    "concreteType": "EntityShare",
     "kind": "LinkedField",
     "name": "createEntityShare",
     "plural": false,
@@ -67,47 +66,36 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "EntityShare",
-        "kind": "LinkedField",
-        "name": "share",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "recipientEmail",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "permissions",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "recipientEmail",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "status",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "permissions",
         "storageKey": null
       }
     ],
@@ -132,16 +120,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "932c04f71d5b8ded117909fc6e1ad5ff",
+    "cacheID": "998dd41cd121ecc891d3fc429f7108ff",
     "id": null,
     "metadata": {},
     "name": "InviteFolderSettingModalCreateShareMutation",
     "operationKind": "mutation",
-    "text": "mutation InviteFolderSettingModalCreateShareMutation(\n  $input: CreateEntityShareInput!\n) {\n  createEntityShare(input: $input) {\n    share {\n      id\n      entityId\n      recipientEmail\n      status\n      permissions\n    }\n  }\n}\n"
+    "text": "mutation InviteFolderSettingModalCreateShareMutation(\n  $input: CreateEntityShareInput!\n) {\n  createEntityShare(input: $input) {\n    id\n    entityId\n    recipientEmail\n    status\n    permissions\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a93bc72f9a89e3ee638de41690443996";
+(node as any).hash = "8e5195612b89b1ac791f6b611d554b28";
 
 export default node;

@@ -23,8 +23,8 @@ import { fetchQuery, graphql } from 'react-relay';
 
 const VFOLDER_ENTITY_TYPE = 'vfolder';
 const PROJECT_ENTITY_TYPE = 'project';
-// `myAtomicBulkScopePermissions` refuses more than 100 targets.
-const MAX_PERMISSION_TARGETS = 100;
+// The v2 share search takes at most 100 recipient projects.
+const MAX_RECIPIENT_PROJECTS = 100;
 
 /** A pending folder share offered to the current user or to the project the page is on. */
 export interface InvitationItem {
@@ -51,11 +51,9 @@ export interface RecipientShare {
   createdAt: string;
   recipientEntityType?: string | null;
   recipientEntityId?: string | null;
-  sharer?: { basicInfo: { email: string } } | null;
+  sharer?: { email: string } | null;
   targetEntity?:
-    | { __typename: 'VFolder'; metadata: { name: string } }
-    | { __typename: string }
-    | null;
+    { __typename: 'VFolder'; name: string } | { __typename: string } | null;
 }
 
 const isEntityType = (value: string | null | undefined, type: string) =>
@@ -85,10 +83,10 @@ export const toInvitationItems = (
         vfolderId: share.targetEntityId,
         vfolderName:
           share.targetEntity?.__typename === 'VFolder' &&
-          'metadata' in share.targetEntity
-            ? share.targetEntity.metadata.name
+          'name' in share.targetEntity
+            ? share.targetEntity.name
             : null,
-        sharerEmail: share.sharer?.basicInfo.email ?? null,
+        sharerEmail: share.sharer?.email ?? null,
         permissions: share.permissions,
         createdAt: share.createdAt,
         ...(projectNames &&
@@ -104,36 +102,29 @@ export const toInvitationItems = (
     'desc',
   );
 
-// `sharer` and `targetEntity` are null when the caller may not read them
-// (added in 26.10.0, lablup/backend.ai#15609).
+// `sharer` and `targetEntity` are null when the caller may not read them.
 const invitationsQuery = graphql`
   query useVFolderInvitationsQuery {
     myEntityShares(
       sides: [RECIPIENT]
       filter: { status: { equals: PENDING } }
-      orderBy: [{ field: CREATED_AT, direction: "DESC" }]
+      orderBy: [{ createdAt: DESC }]
       limit: 100
     ) {
-      edges {
-        node {
-          entityId
-          status
-          permissions
-          targetEntityType
-          targetEntityId
-          createdAt
-          sharer {
-            basicInfo {
-              email
-            }
-          }
-          targetEntity {
-            __typename
-            ... on VFolder {
-              metadata {
-                name
-              }
-            }
+      items {
+        entityId
+        status
+        permissions
+        targetEntityType
+        targetEntityId
+        createdAt
+        sharer {
+          email
+        }
+        targetEntity {
+          __typename
+          ... on VFolder {
+            name
           }
         }
       }
@@ -141,13 +132,13 @@ const invitationsQuery = graphql`
   }
 `;
 
-// Answering a project's share takes `update` on `entity_share` in that project
-// (lablup/backend.ai#17162); `myEntityShares` never lists project shares.
+// Answering a project's share takes `UPDATE` on `entity_share` in that project;
+// `myEntityShares` never lists project shares.
 const projectAnswerersQuery = graphql`
   query useVFolderInvitationsProjectAnswerersQuery(
-    $targets: [PermissionTarget!]!
+    $items: [HeldPermissionQueryInput!]!
   ) {
-    myAtomicBulkScopePermissions(input: { targets: $targets }) {
+    myHeldPermissions(input: { items: $items }) {
       items {
         scopeId
         permissions
@@ -157,35 +148,29 @@ const projectAnswerersQuery = graphql`
 `;
 
 const projectSharesQuery = graphql`
-  query useVFolderInvitationsProjectSharesQuery($projects: [UUIDScope!]!) {
-    entityShares(
-      scope: { recipientProject: $projects }
+  query useVFolderInvitationsProjectSharesQuery($projectIds: [UUID!]!) {
+    scopedEntityShares(
+      scope: { recipientProjectIds: $projectIds }
       filter: { status: { equals: PENDING } }
-      orderBy: [{ field: CREATED_AT, direction: "DESC" }]
+      orderBy: [{ createdAt: DESC }]
       limit: 100
     ) {
-      edges {
-        node {
-          entityId
-          status
-          permissions
-          targetEntityType
-          targetEntityId
-          createdAt
-          recipientEntityType
-          recipientEntityId
-          sharer {
-            basicInfo {
-              email
-            }
-          }
-          targetEntity {
-            __typename
-            ... on VFolder {
-              metadata {
-                name
-              }
-            }
+      items {
+        entityId
+        status
+        permissions
+        targetEntityType
+        targetEntityId
+        createdAt
+        recipientEntityType
+        recipientEntityId
+        sharer {
+          email
+        }
+        targetEntity {
+          __typename
+          ... on VFolder {
+            name
           }
         }
       }
@@ -195,16 +180,10 @@ const projectSharesQuery = graphql`
 
 const memberProjectsQuery = graphql`
   query useVFolderInvitationsMemberProjectsQuery {
-    myUserV2 {
-      projects(filter: { isActive: true }, limit: 100) {
-        edges {
-          node {
-            entityId
-            basicInfo {
-              name
-            }
-          }
-        }
+    myProjects(limit: 100) {
+      items {
+        entityId
+        name
       }
     }
   }
@@ -213,14 +192,14 @@ const memberProjectsQuery = graphql`
 /** The pending shares addressed to `projectIds`, those the caller may answer for only. */
 const loadProjectShares = async (
   projectIds: ReadonlyArray<string>,
-): Promise<RecipientShare[]> => {
+): Promise<ReadonlyArray<RecipientShare>> => {
   if (_.isEmpty(projectIds)) return [];
   const permissions =
     await fetchQuery<useVFolderInvitationsProjectAnswerersQuery>(
       RelayEnvironment,
       projectAnswerersQuery,
       {
-        targets: _.map(projectIds, (scopeId) => ({
+        items: _.map(projectIds, (scopeId) => ({
           scopeType: PROJECT_ENTITY_TYPE,
           scopeId,
           entityType: 'entity_share',
@@ -229,7 +208,7 @@ const loadProjectShares = async (
       { fetchPolicy: 'network-only' },
     ).toPromise();
   const answerableIds = _.map(
-    _.filter(permissions?.myAtomicBulkScopePermissions?.items, (item) =>
+    _.filter(permissions?.myHeldPermissions?.items, (item) =>
       _.includes(item.permissions, 'UPDATE'),
     ),
     'scopeId',
@@ -238,20 +217,20 @@ const loadProjectShares = async (
   const data = await fetchQuery<useVFolderInvitationsProjectSharesQuery>(
     RelayEnvironment,
     projectSharesQuery,
-    { projects: _.map(answerableIds, (value) => ({ value })) },
+    { projectIds: answerableIds },
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return _.map(data?.entityShares?.edges, (edge) => edge.node);
+  return data?.scopedEntityShares?.items ?? [];
 };
 
-const loadOwnShares = async (): Promise<RecipientShare[]> => {
+const loadOwnShares = async (): Promise<ReadonlyArray<RecipientShare>> => {
   const data = await fetchQuery<useVFolderInvitationsQuery>(
     RelayEnvironment,
     invitationsQuery,
     {},
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return _.map(data?.myEntityShares?.edges, (edge) => edge.node);
+  return data?.myEntityShares?.items ?? [];
 };
 
 /** The caller's own invitations and those of every project they are a member of and answer for. */
@@ -265,16 +244,14 @@ const loadAllInvitations = async (): Promise<InvitationItem[]> => {
       { fetchPolicy: 'network-only' },
     ).toPromise(),
   ]);
-  const projects = _.map(members?.myUserV2?.projects?.edges, 'node');
+  const projects = members?.myProjects?.items ?? [];
   // A project's shares are an addition: failing to read them keeps the caller's own.
   const projectShares = await loadProjectShares(
-    _.map(projects, 'entityId').slice(0, MAX_PERMISSION_TARGETS),
+    _.map(projects, 'entityId').slice(0, MAX_RECIPIENT_PROJECTS),
   ).catch(() => []);
   return toInvitationItems(
     [...own, ...projectShares],
-    _.fromPairs(
-      _.map(projects, (project) => [project.entityId, project.basicInfo.name]),
-    ),
+    _.fromPairs(_.map(projects, (project) => [project.entityId, project.name])),
   );
 };
 
@@ -332,10 +309,8 @@ export const useVFolderInvitations = (
     useMutationWithPromise<useVFolderInvitationsAcceptMutation>(graphql`
       mutation useVFolderInvitationsAcceptMutation($id: UUID!) {
         acceptEntityShare(id: $id) {
-          share {
-            id
-            status
-          }
+          id
+          status
         }
       }
     `);
@@ -343,10 +318,8 @@ export const useVFolderInvitations = (
     useMutationWithPromise<useVFolderInvitationsRejectMutation>(graphql`
       mutation useVFolderInvitationsRejectMutation($id: UUID!) {
         rejectEntityShare(id: $id) {
-          share {
-            id
-            status
-          }
+          id
+          status
         }
       }
     `);

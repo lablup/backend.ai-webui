@@ -25,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 export type VFolderAutoMountScopeType = 'PROJECT' | 'USER';
-type MountPermission = 'READ_ONLY' | 'READ_WRITE' | 'RW_DELETE';
+type MountPermission = 'READ_ONLY' | 'READ_WRITE';
 
 interface FormValues {
   mountDestination: string;
@@ -84,13 +84,11 @@ const VFolderAutoMountSettingModal: React.FC<
       mutation VFolderAutoMountSettingModalCreateMutation(
         $input: CreateVFolderAutoMountInput!
       ) {
-        createVfolderAutoMount(input: $input) {
-          vfolderAutoMount {
+        createVFolderAutoMount(input: $input) {
+          id
+          vfolder {
             id
-            vfolder {
-              id
-              ...VFolderNodesV2AutoMountCellFragment
-            }
+            ...VFolderNodesV2AutoMountCellFragment
           }
         }
       }
@@ -100,16 +98,15 @@ const VFolderAutoMountSettingModal: React.FC<
   const updateAutoMount =
     useMutationWithPromise<VFolderAutoMountSettingModalUpdateMutation>(graphql`
       mutation VFolderAutoMountSettingModalUpdateMutation(
+        $id: UUID!
         $input: UpdateVFolderAutoMountInput!
       ) {
-        updateVfolderAutoMount(input: $input) {
-          vfolderAutoMount {
+        updateVFolderAutoMount(id: $id, input: $input) {
+          id
+          ...VFolderAutoMountSettingModalFragment
+          vfolder {
             id
-            ...VFolderAutoMountSettingModalFragment
-            vfolder {
-              id
-              ...VFolderNodesV2AutoMountCellFragment
-            }
+            ...VFolderNodesV2AutoMountCellFragment
           }
         }
       }
@@ -127,8 +124,8 @@ const VFolderAutoMountSettingModal: React.FC<
     try {
       if (autoMount) {
         await updateAutoMount({
+          id: autoMount.entityId,
           input: {
-            id: autoMount.entityId,
             mountDestination: values.mountDestination.trim(),
             subpath,
             mountPermission: values.mountPermission,
@@ -138,7 +135,9 @@ const VFolderAutoMountSettingModal: React.FC<
       } else {
         await createAutoMount({
           input: {
-            scope: { scopeType, scopeId },
+            ...(scopeType === 'USER'
+              ? { userId: scopeId }
+              : { projectId: scopeId }),
             vfolderId: vfolder.id,
             mountDestination: values.mountDestination.trim(),
             subpath,
@@ -180,8 +179,10 @@ const VFolderAutoMountSettingModal: React.FC<
         initialValues={{
           mountDestination: autoMount?.mountDestination ?? '',
           subpath: autoMount?.subpath ?? '.',
-          mountPermission: (autoMount?.mountPermission ??
-            'READ_WRITE') as MountPermission,
+          mountPermission:
+            autoMount?.mountPermission === 'READ_ONLY'
+              ? 'READ_ONLY'
+              : 'READ_WRITE',
         }}
       >
         {/* Plain text, not a read-only input, so the fixed folder does not look editable. */}
@@ -226,7 +227,6 @@ const VFolderAutoMountSettingModal: React.FC<
             options={[
               { value: 'READ_ONLY', label: t('data.ReadOnly') },
               { value: 'READ_WRITE', label: t('data.ReadWrite') },
-              { value: 'RW_DELETE', label: t('autoMount.ReadWriteDelete') },
             ]}
           />
         </BAIFormItem>

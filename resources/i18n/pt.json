@@ -370,7 +370,6 @@
     "NotAutoMounted": "Esta pasta não é montada automaticamente.",
     "NotConfigured": "Não configurado",
     "PleaseEnterMountDestination": "Introduza o caminho de montagem.",
-    "ReadWriteDelete": "Leitura, escrita e eliminação",
     "RemoveAutoMount": "Remover montagem automática",
     "RemoveAutoMountConfirm": "Parar a montagem automática desta pasta?",
     "ScopeProject": "Definido no projeto",

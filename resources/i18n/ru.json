@@ -370,7 +370,6 @@
     "NotAutoMounted": "Эта папка не монтируется автоматически.",
     "NotConfigured": "Не настроено",
     "PleaseEnterMountDestination": "Введите путь монтирования.",
-    "ReadWriteDelete": "Чтение, запись и удаление",
     "RemoveAutoMount": "Удалить автомонтирование",
     "RemoveAutoMountConfirm": "Прекратить автомонтирование этой папки?",
     "ScopeProject": "Задано для проекта",

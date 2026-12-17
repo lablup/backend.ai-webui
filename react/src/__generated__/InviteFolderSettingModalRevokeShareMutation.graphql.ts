@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<765e16ea404a3aec7f489631fdf6e5cf>>
+ * @generated SignedSource<<b11a35276e41df5605ed642ec51059d5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,9 @@ export type InviteFolderSettingModalRevokeShareMutation$variables = {
 };
 export type InviteFolderSettingModalRevokeShareMutation$data = {
   readonly revokeEntityShare: {
-    readonly share: {
-      readonly id: string;
-      readonly status: EntityShareStatus;
-    };
-  } | null | undefined;
+    readonly id: string;
+    readonly status: EntityShareStatus;
+  };
 };
 export type InviteFolderSettingModalRevokeShareMutation = {
   response: InviteFolderSettingModalRevokeShareMutation$data;
@@ -44,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "EntitySharePayload",
+    "concreteType": "EntityShare",
     "kind": "LinkedField",
     "name": "revokeEntityShare",
     "plural": false,
@@ -52,26 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "EntityShare",
-        "kind": "LinkedField",
-        "name": "share",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "status",
         "storageKey": null
       }
     ],
@@ -96,16 +83,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "a5028967bec2ea3ace60641b3bd43238",
+    "cacheID": "2c5296ec8aa4c8e8b6d7519c34e4e7c8",
     "id": null,
     "metadata": {},
     "name": "InviteFolderSettingModalRevokeShareMutation",
     "operationKind": "mutation",
-    "text": "mutation InviteFolderSettingModalRevokeShareMutation(\n  $id: UUID!\n) {\n  revokeEntityShare(id: $id) {\n    share {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation InviteFolderSettingModalRevokeShareMutation(\n  $id: UUID!\n) {\n  revokeEntityShare(id: $id) {\n    id\n    status\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "459dd6b20006e5044ddd91b56c7665d6";
+(node as any).hash = "c829316b17e3fcac986f167316f31eb7";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<39d13484470c939538412603ddee7dea>>
+ * @generated SignedSource<<2e98319a28f221bdaf3a8bf347280cae>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,25 +9,19 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
-export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
+export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type InviteFolderSettingModalFragment$data = {
-  readonly accessControl: {
-    readonly ownershipType: VFolderOwnershipType;
-    readonly permission: VFolderMountPermission;
-  };
+  readonly defaultMountPermission: VFolderMountPermission;
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-    readonly usageMode: VFolderUsageMode;
-  };
-  readonly ownership: {
-    readonly projectId: string | null | undefined;
-    readonly userId: string | null | undefined;
-  };
+  readonly name: string;
+  readonly permissions: ReadonlyArray<PermissionBit>;
+  readonly projectId: string;
+  readonly quotaScopeId: string;
+  readonly usageMode: VFolderUsageMode;
   readonly " $fragmentType": "InviteFolderSettingModalFragment";
 };
 export type InviteFolderSettingModalFragment$key = {
@@ -58,76 +52,43 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "usageMode",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderAccessControlInfo",
-      "kind": "LinkedField",
-      "name": "accessControl",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "permission",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "ownershipType",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "usageMode",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderOwnershipInfo",
-      "kind": "LinkedField",
-      "name": "ownership",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "userId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "projectId",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "defaultMountPermission",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "projectId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "quotaScopeId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "permissions",
       "storageKey": null
     }
   ],
@@ -135,6 +96,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "583df6570d22cdf406def0550b274443";
+(node as any).hash = "21decc585a1a631a2aa9e086ad93a5c7";
 
 export default node;

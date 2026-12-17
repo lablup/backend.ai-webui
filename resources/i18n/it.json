@@ -370,7 +370,6 @@
     "NotAutoMounted": "Questa cartella non viene montata automaticamente.",
     "NotConfigured": "Non configurato",
     "PleaseEnterMountDestination": "Inserisci il percorso di montaggio.",
-    "ReadWriteDelete": "Lettura, scrittura ed eliminazione",
     "RemoveAutoMount": "Rimuovi montaggio automatico",
     "RemoveAutoMountConfirm": "Interrompere il montaggio automatico di questa cartella?",
     "ScopeProject": "Impostato sul progetto",

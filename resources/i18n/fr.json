@@ -370,7 +370,6 @@
     "NotAutoMounted": "Ce dossier n'est pas monté automatiquement.",
     "NotConfigured": "Non configuré",
     "PleaseEnterMountDestination": "Saisissez le chemin de montage.",
-    "ReadWriteDelete": "Lecture, écriture et suppression",
     "RemoveAutoMount": "Supprimer le montage automatique",
     "RemoveAutoMountConfirm": "Arrêter le montage automatique de ce dossier ?",
     "ScopeProject": "Défini sur le projet",

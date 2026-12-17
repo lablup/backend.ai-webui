@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8402d825a92607f083837060aa12aeb1>>
+ * @generated SignedSource<<7f9bbd702f7abce8d6e1560ad33e6a00>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,20 +10,20 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type PermissionTarget = {
+export type HeldPermissionQueryInput = {
   entityType: string;
   scopeId: string;
   scopeType: string;
 };
 export type SharedFolderPermissionInfoModalV2ProjectLeaversQuery$variables = {
-  projectScope: PermissionTarget;
+  projectScope: HeldPermissionQueryInput;
 };
 export type SharedFolderPermissionInfoModalV2ProjectLeaversQuery$data = {
-  readonly myScopePermissions: {
-    readonly item: {
+  readonly myHeldPermissions: {
+    readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
-    };
-  } | null | undefined;
+    }>;
+  };
 };
 export type SharedFolderPermissionInfoModalV2ProjectLeaversQuery = {
   response: SharedFolderPermissionInfoModalV2ProjectLeaversQuery$data;
@@ -45,27 +45,33 @@ v1 = [
       {
         "fields": [
           {
-            "kind": "Variable",
-            "name": "target",
-            "variableName": "projectScope"
+            "items": [
+              {
+                "kind": "Variable",
+                "name": "items.0",
+                "variableName": "projectScope"
+              }
+            ],
+            "kind": "ListValue",
+            "name": "items"
           }
         ],
         "kind": "ObjectValue",
         "name": "input"
       }
     ],
-    "concreteType": "MyScopePermissionsPayload",
+    "concreteType": "MyHeldPermissionsPayload",
     "kind": "LinkedField",
-    "name": "myScopePermissions",
+    "name": "myHeldPermissions",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ScopeEntityPermission",
+        "concreteType": "HeldPermission",
         "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
+        "name": "items",
+        "plural": true,
         "selections": [
           {
             "alias": null,
@@ -99,16 +105,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c3b664cda626c5358d544dcf7f985f82",
+    "cacheID": "ff3c72ab6d1df557b05744f99f481ef4",
     "id": null,
     "metadata": {},
     "name": "SharedFolderPermissionInfoModalV2ProjectLeaversQuery",
     "operationKind": "query",
-    "text": "query SharedFolderPermissionInfoModalV2ProjectLeaversQuery(\n  $projectScope: PermissionTarget!\n) {\n  myScopePermissions(input: {target: $projectScope}) {\n    item {\n      permissions\n    }\n  }\n}\n"
+    "text": "query SharedFolderPermissionInfoModalV2ProjectLeaversQuery(\n  $projectScope: HeldPermissionQueryInput!\n) {\n  myHeldPermissions(input: {items: [$projectScope]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "77776da3e8d40fdf550efb25ec818e7c";
+(node as any).hash = "829c2347ab1330be4de15ca4f5087a1e";
 
 export default node;

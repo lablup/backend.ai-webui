@@ -370,7 +370,6 @@
     "NotAutoMounted": "이 폴더는 자동 마운트되지 않습니다.",
     "NotConfigured": "미설정",
     "PleaseEnterMountDestination": "마운트 경로를 입력하세요.",
-    "ReadWriteDelete": "읽기, 쓰기 및 삭제",
     "RemoveAutoMount": "자동 마운트 제거",
     "RemoveAutoMountConfirm": "이 폴더의 자동 마운트를 중지할까요?",
     "ScopeProject": "프로젝트에 설정됨",

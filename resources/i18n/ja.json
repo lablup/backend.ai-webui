@@ -370,7 +370,6 @@
     "NotAutoMounted": "このフォルダは自動マウントされません。",
     "NotConfigured": "未設定",
     "PleaseEnterMountDestination": "マウントパスを入力してください。",
-    "ReadWriteDelete": "読み取り・書き込み・削除",
     "RemoveAutoMount": "自動マウントを削除",
     "RemoveAutoMountConfirm": "このフォルダの自動マウントを停止しますか?",
     "ScopeProject": "プロジェクトで設定",

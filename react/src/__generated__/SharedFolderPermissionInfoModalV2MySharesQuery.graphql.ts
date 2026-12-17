@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c850125dbfd9517a8403b455d00b5882>>
+ * @generated SignedSource<<6e734807c01e27e73d34248397f87df4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,29 +10,27 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type PermissionTarget = {
+export type HeldPermissionQueryInput = {
   entityType: string;
   scopeId: string;
   scopeType: string;
 };
 export type SharedFolderPermissionInfoModalV2MySharesQuery$variables = {
   folderId: string;
-  userScope: PermissionTarget;
+  userScope: HeldPermissionQueryInput;
 };
 export type SharedFolderPermissionInfoModalV2MySharesQuery$data = {
   readonly myEntityShares: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly targetEntityType: string;
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly targetEntityType: string;
     }>;
-  } | null | undefined;
-  readonly myScopePermissions: {
-    readonly item: {
+  };
+  readonly myHeldPermissions: {
+    readonly items: ReadonlyArray<{
       readonly permissions: ReadonlyArray<PermissionBit>;
-    };
-  } | null | undefined;
+    }>;
+  };
 };
 export type SharedFolderPermissionInfoModalV2MySharesQuery = {
   response: SharedFolderPermissionInfoModalV2MySharesQuery$data;
@@ -110,27 +108,33 @@ v4 = {
     {
       "fields": [
         {
-          "kind": "Variable",
-          "name": "target",
-          "variableName": "userScope"
+          "items": [
+            {
+              "kind": "Variable",
+              "name": "items.0",
+              "variableName": "userScope"
+            }
+          ],
+          "kind": "ListValue",
+          "name": "items"
         }
       ],
       "kind": "ObjectValue",
       "name": "input"
     }
   ],
-  "concreteType": "MyScopePermissionsPayload",
+  "concreteType": "MyHeldPermissionsPayload",
   "kind": "LinkedField",
-  "name": "myScopePermissions",
+  "name": "myHeldPermissions",
   "plural": false,
   "selections": [
     {
       "alias": null,
       "args": null,
-      "concreteType": "ScopeEntityPermission",
+      "concreteType": "HeldPermission",
       "kind": "LinkedField",
-      "name": "item",
-      "plural": false,
+      "name": "items",
+      "plural": true,
       "selections": [
         {
           "alias": null,
@@ -155,7 +159,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
         "name": "myEntityShares",
         "plural": false,
@@ -163,24 +167,13 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "EntityShare",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  (v3/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v2/*: any*/),
+              (v3/*: any*/)
             ],
             "storageKey": null
           }
@@ -201,7 +194,7 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "EntityShareConnection",
+        "concreteType": "EntitySharePage",
         "kind": "LinkedField",
         "name": "myEntityShares",
         "plural": false,
@@ -209,29 +202,18 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "EntityShareEdge",
+            "concreteType": "EntityShare",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "EntityShare",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
@@ -244,16 +226,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3b4e7bfce51abc4485c2782de2d7a283",
+    "cacheID": "fe627a39151d600b8f7d2944fc30601a",
     "id": null,
     "metadata": {},
     "name": "SharedFolderPermissionInfoModalV2MySharesQuery",
     "operationKind": "query",
-    "text": "query SharedFolderPermissionInfoModalV2MySharesQuery(\n  $folderId: UUID!\n  $userScope: PermissionTarget!\n) {\n  myEntityShares(sides: [RECIPIENT], filter: {targetEntityId: {equals: $folderId}, status: {equals: ACCEPTED}}, limit: 1) {\n    edges {\n      node {\n        entityId\n        targetEntityType\n        id\n      }\n    }\n  }\n  myScopePermissions(input: {target: $userScope}) {\n    item {\n      permissions\n    }\n  }\n}\n"
+    "text": "query SharedFolderPermissionInfoModalV2MySharesQuery(\n  $folderId: UUID!\n  $userScope: HeldPermissionQueryInput!\n) {\n  myEntityShares(sides: [RECIPIENT], filter: {targetEntityId: {equals: $folderId}, status: {equals: ACCEPTED}}, limit: 1) {\n    items {\n      entityId\n      targetEntityType\n      id\n    }\n  }\n  myHeldPermissions(input: {items: [$userScope]}) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eebb70dd1f5da06f26c9299787fb9668";
+(node as any).hash = "605a36bbc9a9e5293f7263fca6fb71c5";
 
 export default node;

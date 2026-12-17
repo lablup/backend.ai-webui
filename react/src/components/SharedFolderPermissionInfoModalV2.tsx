@@ -64,7 +64,7 @@ const requireField = <T,>(value: T | null | undefined, field: string): T => {
 /**
  * The accepted share of the folder the caller may leave: `recipientProject`'s,
  * or their own when it is null (`myEntityShares` never lists project shares).
- * Leaving takes `SOFT_DELETE` on `entity_share` in the scope the share is
+ * Leaving takes `UPDATE` on `entity_share` in the scope the share is
  * addressed to (lablup/backend.ai#17162); `null` when there is no such share.
  */
 const findLeavableShare = async (
@@ -80,7 +80,7 @@ const findLeavableShare = async (
         graphql`
           query SharedFolderPermissionInfoModalV2MySharesQuery(
             $folderId: UUID!
-            $userScope: PermissionTarget!
+            $userScope: HeldPermissionQueryInput!
           ) {
             myEntityShares(
               sides: [RECIPIENT]
@@ -90,15 +90,13 @@ const findLeavableShare = async (
               }
               limit: 1
             ) {
-              edges {
-                node {
-                  entityId
-                  targetEntityType
-                }
+              items {
+                entityId
+                targetEntityType
               }
             }
-            myScopePermissions(input: { target: $userScope }) {
-              item {
+            myHeldPermissions(input: { items: [$userScope] }) {
+              items {
                 permissions
               }
             }
@@ -114,13 +112,13 @@ const findLeavableShare = async (
         },
         { fetchPolicy: 'network-only' },
       ).toPromise();
-    const own = requireField(mine?.myEntityShares, 'myEntityShares').edges.find(
-      ({ node }) => isFolderShare(node),
-    )?.node;
+    const own = requireField(mine?.myEntityShares, 'myEntityShares').items.find(
+      isFolderShare,
+    );
     const canLeave = _.includes(
-      requireField(mine?.myScopePermissions, 'myScopePermissions').item
-        .permissions,
-      'SOFT_DELETE',
+      requireField(mine?.myHeldPermissions, 'myHeldPermissions').items[0]
+        ?.permissions,
+      'UPDATE',
     );
     return own && canLeave
       ? { shareId: own.entityId, isProjectShare: false }
@@ -132,10 +130,10 @@ const findLeavableShare = async (
       environment,
       graphql`
         query SharedFolderPermissionInfoModalV2ProjectLeaversQuery(
-          $projectScope: PermissionTarget!
+          $projectScope: HeldPermissionQueryInput!
         ) {
-          myScopePermissions(input: { target: $projectScope }) {
-            item {
+          myHeldPermissions(input: { items: [$projectScope] }) {
+            items {
               permissions
             }
           }
@@ -150,48 +148,43 @@ const findLeavableShare = async (
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-  // Finding the project's share takes `READ` next to the `SOFT_DELETE` leaving takes.
+  // Finding the project's share takes `READ` next to the `UPDATE` leaving takes.
   const projectBits = requireField(
-    permissions?.myScopePermissions,
-    'myScopePermissions',
-  ).item.permissions;
-  if (
-    !_.includes(projectBits, 'SOFT_DELETE') ||
-    !_.includes(projectBits, 'READ')
-  )
+    permissions?.myHeldPermissions,
+    'myHeldPermissions',
+  ).items[0]?.permissions;
+  if (!_.includes(projectBits, 'UPDATE') || !_.includes(projectBits, 'READ'))
     return null;
   const shares =
     await fetchQuery<SharedFolderPermissionInfoModalV2ProjectSharesQuery>(
       environment,
       graphql`
         query SharedFolderPermissionInfoModalV2ProjectSharesQuery(
-          $projects: [UUIDScope!]!
+          $projectIds: [UUID!]!
           $folderId: UUID!
         ) {
-          entityShares(
-            scope: { recipientProject: $projects }
+          scopedEntityShares(
+            scope: { recipientProjectIds: $projectIds }
             filter: {
               targetEntityId: { equals: $folderId }
               status: { equals: ACCEPTED }
             }
             limit: 1
           ) {
-            edges {
-              node {
-                entityId
-                targetEntityType
-              }
+            items {
+              entityId
+              targetEntityType
             }
           }
         }
       `,
-      { projects: [{ value: recipientProject.id }], folderId },
+      { projectIds: [recipientProject.id], folderId },
       { fetchPolicy: 'network-only' },
     ).toPromise();
   const projectShare = requireField(
-    shares?.entityShares,
-    'entityShares',
-  ).edges.find(({ node }) => isFolderShare(node))?.node;
+    shares?.scopedEntityShares,
+    'scopedEntityShares',
+  ).items.find(isFolderShare);
   if (!projectShare) return null;
   return {
     shareId: projectShare.entityId,
@@ -235,19 +228,16 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       fragment SharedFolderPermissionInfoModalV2Fragment on VFolder {
         id
         entityId
-        metadata {
-          name
-        }
-        accessControl {
-          ownershipType
-        }
-        ownership {
-          creatorEmail
-          user {
-            basicInfo {
-              email
-            }
+        name
+        quotaScopeId
+        # null where the caller may not read the owning project, as a share recipient may not.
+        project {
+          creator {
+            email
           }
+        }
+        creator {
+          email
         }
         ...VFolderPermissionCellV2Fragment
       }
@@ -260,16 +250,16 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       graphql`
         mutation SharedFolderPermissionInfoModalV2LeaveMutation($id: UUID!) {
           leaveEntityShare(id: $id) {
-            share {
-              id
-              status
-            }
+            id
+            status
           }
         }
       `,
     );
 
-  const isUserOwned = vfolder?.accessControl?.ownershipType === 'USER';
+  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`; the project is not
+  // readable by a share recipient.
+  const isUserOwned = !!vfolder?.quotaScopeId.startsWith('user:');
   const folderId = vfolder?.entityId;
   const userId = currentUser.uuid;
   // On the caller's personal project the folder is reached through their own
@@ -368,7 +358,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
           />
           <BAIMetadataList title={t('data.FolderInfo')} columns={2}>
             <MetadataListItem label={t('data.folders.Name')}>
-              <BAIText copyable>{vfolder?.metadata?.name ?? ''}</BAIText>
+              <BAIText copyable>{vfolder?.name ?? ''}</BAIText>
             </MetadataListItem>
             <MetadataListItem label={t('data.folders.Type')}>
               {isUserOwned ? (
@@ -384,8 +374,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
               )}
             </MetadataListItem>
             <MetadataListItem label={t('data.folders.Owner')}>
-              {vfolder?.ownership?.creatorEmail ||
-                vfolder?.ownership?.user?.basicInfo?.email}
+              {vfolder?.creator?.email || vfolder?.project?.creator?.email}
             </MetadataListItem>
           </BAIMetadataList>
 
@@ -426,7 +415,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                       {share && !share.isProjectShare ? (
                         <BAIPopconfirm
                           title={t('data.invitation.LeaveSharedFolderDesc', {
-                            folderName: vfolder?.metadata?.name,
+                            folderName: vfolder?.name,
                           })}
                           onConfirm={leave}
                         >
@@ -448,16 +437,16 @@ const SharedFolderPermissionInfoModalV2: React.FC<
           open={isProjectLeaveOpen}
           title={t('data.invitation.LeaveSharedFolder')}
           description={t('data.invitation.LeaveProjectSharedFolderDesc', {
-            folderName: vfolder?.metadata?.name,
+            folderName: vfolder?.name,
             projectName: share.projectName,
           })}
           items={[
             {
               key: share.shareId,
-              label: vfolder?.metadata?.name ?? '',
+              label: vfolder?.name ?? '',
             },
           ]}
-          confirmText={vfolder?.metadata?.name ?? ''}
+          confirmText={vfolder?.name ?? ''}
           requireConfirmInput
           confirmLoading={leaveFolder.isPending}
           okText={t('data.invitation.LeaveSharedFolder')}
