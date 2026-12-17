@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "Falha ao ativar {{count}} artefato(s)",
     "SuccessfullyActivated": "Artefatos ativados com sucesso."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Selecionar política de recursos keypair"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Selecionar serviço de modelo"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Token atualizado com sucesso."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "Selecionar Imagem"
   },
   "comp:BAIImportArtifactModal": {
@@ -1163,9 +1162,6 @@
     "Name": "Nome",
     "StorageNodes": "Nós de Armazenamento",
     "TotalResourceSlots": "Política de Recursos"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Selecionar par de chaves"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP do cliente",
@@ -1471,9 +1467,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Selecionar host de armazenamento"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Selecionar proxy de armazenamento"
   },
   "comp:BAITable": {
     "CollapseAll": "Recolher tudo",

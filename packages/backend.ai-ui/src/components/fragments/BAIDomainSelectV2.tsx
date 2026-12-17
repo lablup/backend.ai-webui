@@ -13,43 +13,41 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 export interface BAIDomainSelectV2Props extends Omit<
   BAISelectProps,
   'options'
-> {
-  activeOnly?: boolean;
-}
+> {}
 
-// `adminDomainsV2` returns 10 rows when no bound is given; domains are a
+// `adminDomains` returns 10 rows when no bound is given; domains are a
 // tenant-level catalog, so one bounded page lists them all.
 const DOMAIN_FETCH_LIMIT = 100;
 
 /**
- * Sibling of `BAIDomainSelect` on `adminDomainsV2`: shows the domain name but
- * its value is the domain uuid (BA-7234, managers >= 26.9.0). Superadmin only.
+ * Sibling of `BAIDomainSelect` on `adminDomains`: shows the domain name but
+ * its value is the domain `entityId` (UUID). Superadmin and monitor only.
+ * Only `READY` domains are listed.
  */
 const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
-  activeOnly = true,
   ...selectProps
 }) => {
   'use memo';
   const { t } = useBAIi18n();
   const [value, setValue] = useControllableValue(selectProps);
 
-  const { adminDomainsV2 } = useLazyLoadQuery<BAIDomainSelectV2Query>(
+  const { adminDomains } = useLazyLoadQuery<BAIDomainSelectV2Query>(
     graphql`
-      query BAIDomainSelectV2Query($isActive: Boolean, $limit: Int!) {
-        adminDomainsV2(filter: { isActive: $isActive }, limit: $limit) {
-          edges {
-            node {
-              id
-              entityId
-              basicInfo {
-                name
-              }
-            }
+      query BAIDomainSelectV2Query($limit: Int!) {
+        adminDomains(
+          filter: { state: { equals: READY } }
+          orderBy: [{ name: ASC }]
+          limit: $limit
+        ) {
+          items {
+            id
+            entityId
+            name
           }
         }
       }
     `,
-    { isActive: activeOnly ? true : null, limit: DOMAIN_FETCH_LIMIT },
+    { limit: DOMAIN_FETCH_LIMIT },
     {
       fetchPolicy: 'store-and-network',
     },
@@ -62,16 +60,10 @@ const BAIDomainSelectV2: React.FC<BAIDomainSelectV2Props> = ({
       onChange={(_value, option) => {
         setValue(_value, option);
       }}
-      options={_.compact(
-        _.map(adminDomainsV2?.edges, (edge) =>
-          edge?.node
-            ? {
-                label: edge.node.basicInfo?.name,
-                value: edge.node.entityId,
-              }
-            : null,
-        ),
-      )}
+      options={_.map(adminDomains?.items, (domain) => ({
+        label: domain.name,
+        value: domain.entityId,
+      }))}
     />
   );
 };

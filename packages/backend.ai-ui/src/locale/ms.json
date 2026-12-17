@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} artifak gagal diaktifkan",
     "SuccessfullyActivated": "Artifak yang berjaya diaktifkan."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Pilih Dasar Sumber Keypair"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Pilih Perkhidmatan Model"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Token berjaya dikemas kini."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "Pilih Imej"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Nama",
     "StorageNodes": "Nod Penyimpanan",
     "TotalResourceSlots": "Dasar Sumber"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Pilih Pasangan Kunci"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP Klien",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Pilih Hos Storan"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Pilih Proksi Storan"
   },
   "comp:BAITable": {
     "CollapseAll": "Runtuhkan semua",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<beeabdcead0db4ab02cf93678294958c>>
+ * @generated SignedSource<<ec544d88af67374514cb9ff861aaf9f7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,10 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "RW_DELETE" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type VFolderPermissionCellV2Fragment$data = {
-  readonly accessControl: {
-    readonly permission: VFolderMountPermission;
-  };
+  readonly mountPermission: VFolderMountPermission;
   readonly " $fragmentType": "VFolderPermissionCellV2Fragment";
 };
 export type VFolderPermissionCellV2Fragment$key = {
@@ -31,19 +29,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderAccessControlInfo",
-      "kind": "LinkedField",
-      "name": "accessControl",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "permission",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "mountPermission",
       "storageKey": null
     }
   ],
@@ -51,6 +38,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "a517ea6cc8c2fc65f02d29454cd0a8c8";
+(node as any).hash = "933ea956dcdbc06b5085384ff821fa50";
 
 export default node;

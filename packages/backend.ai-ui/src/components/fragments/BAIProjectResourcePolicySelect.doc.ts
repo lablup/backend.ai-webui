@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The project resource policy picker for project creation and settings forms. BAIProjectResourcePolicySelectQuery fetches every project_resource_policies row in one request, sorts them alphabetically by name, and turns each into an option whose label and value are both the policy name — so the selected value is the name the project mutation expects, not an id. The query is a useLazyLoadQuery call, so the control suspends on first render; put the Suspense boundary around the enclosing form item rather than the select, or the form loses its value/onChange binding. Everything else is BAISelect: value, onChange, placeholder, allowClear, disabled and the rest of BAISelectProps pass straight through, with options removed from the props type because the component always supplies it.',
+      'The resource policy picker for project creation and settings forms (a user, a project and a domain take the same resource policy). BAIProjectResourcePolicySelectQuery fetches up to 100 `adminResourcePolicies` rows (superadmin, monitor) in one request with `orderBy: [{ name: ASC }]`, and turns each into an option whose label is the policy name and whose value is the policy `entityId` (UUID). The query is a useLazyLoadQuery call, so the control suspends on first render; put the Suspense boundary around the enclosing form item rather than the select, or the form loses its value/onChange binding. Everything else is BAISelect: value, onChange, placeholder, allowClear, disabled and the rest of BAISelectProps pass straight through, with options removed from the props type because the component always supplies it.',
     bestPractices: [
       {
         guidance: true,
@@ -26,7 +26,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Let a Form.Item or BAIFormItem own the value, since the emitted policy name is exactly what the project mutation field takes.',
+          'Let a Form.Item or BAIFormItem own the value, since the emitted `entityId` is what the resource policy field of the mutation takes.',
       },
       {
         guidance: true,
@@ -36,12 +36,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Expect keypair or user resource policies here; this control lists project policies only.',
+          'Expect the list to page: only the first 100 policies ordered by name are fetched.',
       },
       {
         guidance: false,
         description:
-          'Sort or re-order the options at the call site — they arrive already sorted by policy name.',
+          'Sort or re-order the options at the call site — they arrive already ordered by policy name.',
       },
     ],
   },
@@ -60,7 +60,7 @@ export const docs = {
       code: `<Suspense fallback={<BAISkeleton variant="input" />}>
   <Form.Item
     label={t('comp:BAIProjectSettingModal.ProjectResourcePolicy')}
-    name="resource_policy"
+    name="resourcePolicyId"
   >
     <BAIProjectResourcePolicySelect />
   </Form.Item>
@@ -72,8 +72,8 @@ export const docs = {
   allowClear
   style={{ width: 300 }}
   placeholder={t('resourcePolicy.SelectPolicy')}
-  value={policyName}
-  onChange={setPolicyName}
+  value={policyId}
+  onChange={setPolicyId}
 />`,
     },
   ],

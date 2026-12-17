@@ -16,17 +16,16 @@ export const docs = {
     'relay',
     'project members',
     'domain users',
-    'ADR 0012',
-    'scopedUsersV2',
+    'scopedUsers',
   ],
   usage: {
     description:
-      'The user picker behind the keypair, credential, deployment, project-admin and storage-permission forms, and the reference consumer of BAIComplexSelect. It pages scopedUsersV2 (ADR 0012) with the required scope prop, typed as the query\'s UserScope input: an admin page passes the current domain from the host\'s useCurrentDomain() id, a project-admin page passes { project: [{ value: projectId }] }. The component does no scope lookup of its own, so it suspends only for the value query, and a caller that renders it lazily, such as a filter popover, wraps it in Suspense. RBAC management keeps BAIAdminUserV2Select over adminUsersV2, because its users are not bound to one domain (ADR 0012). The paginated document pages the scoped connection ten rows at a time with limit/offset, ordered by EMAIL ascending, and compiles the debounced search text into an email iContains predicate; the value document re-resolves the selected id(s) into emails through a uuid in filter. That second query is load-bearing rather than cosmetic — the trigger reads its text from the value, and a user chosen on page one is no longer in options once loadNext has paged past it — but it only runs under valuePropName="id", because with emails the key already is the label. The option list is fetched when the popup opens, and the trigger shows a loading state while that fetch is in flight, so nothing suspends on mount for it. With allowCustomSelect, an e-mail address typed in the search box that no listed user matches is offered as one more option, so an address outside the scope can still be picked: its value is that address and the option handed to onChange carries isCustom, while a listed user’s option carries its local userId. scopedUsersV2 exists on managers 26.9.0 and later; there is no fallback for older managers. The outer value stays a plain key — the email by default, or the local user UUID when valuePropName is "id" — and label-in-value stays inside the wrapper, except that onChange also hands back the matching label pair. The rest of BAIComplexSelectProps passes through, including the required label, isLabelHidden, width, isDisabled and status; options, value, onChange, searchValue, onSearch and total are owned here.',
+      'The user picker behind the keypair, credential, deployment, project-admin and storage-permission forms, and the reference consumer of BAIComplexSelect. It pages `scopedUsers` with the required `scope` prop, typed as the query\'s `UserScope` input (`{ domainIds, projectIds, roleIds }`): an admin page passes the current domain (`useCurrentScope().domain`), a project-admin page passes `useCurrentScope().project`. The component does no scope lookup of its own, so it suspends only for the value query, and a caller that renders it lazily, such as a filter popover, wraps it in Suspense. RBAC management keeps BAIAdminUserV2Select over `adminUsers`, because its users are not bound to one domain. The paginated document pages the scoped offset page ten rows at a time, `orderBy: [{ email: ASC }]`, and compiles the debounced search text into an `email: { iContains }` predicate; the value document re-resolves the selected id(s) into emails through an `entityId: { in }` filter. That second query is load-bearing rather than cosmetic — the trigger reads its text from the value, and a user chosen on page one is no longer in options once loadNext has paged past it — but it only runs under valuePropName="id", because with emails the key already is the label. The option list is fetched when the popup opens, and the trigger shows a loading state while that fetch is in flight, so nothing suspends on mount for it. With allowCustomSelect, an e-mail address typed in the search box that no listed user matches is offered as one more option, so an address outside the scope can still be picked: its value is that address and the option handed to onChange carries isCustom, while a listed user’s option carries its `entityId` as userId. The outer value stays a plain key — the email by default, or the user `entityId` (UUID) when valuePropName is "id" — and label-in-value stays inside the wrapper, except that onChange also hands back the matching label pair. The rest of BAIComplexSelectProps passes through, including the required label, isLabelHidden, width, isDisabled and status; options, value, onChange, searchValue, onSearch and total are owned here.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Pass { domain: [{ value: id }] } from useCurrentDomain() on an admin page, and { project: [{ value: projectId }] } on a project-admin page.',
+          'Pass `useCurrentScope().domain` (`{ domainIds }`) on an admin page, and `useCurrentScope().project` (`{ projectIds }`) on a project-admin page.',
       },
       {
         guidance: true,
@@ -51,7 +50,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Build filter as a UserV2Filter object (for example { role: { equals: "USER" } }); it is merged with the search and status predicates under AND.',
+          'Build filter as a `ScopedUserFilter` object (for example { role: { equals: "USER" } }); it is combined with the search and `isActive` predicates.',
       },
       {
         guidance: true,
@@ -80,7 +79,7 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected key, or keys when multiple is set. The key is an email, or a local user id when valuePropName is "id". Omit it and the component keeps the selection itself.',
+        'Selected key, or keys when multiple is set. The key is an email, or the user `entityId` when valuePropName is "id". Omit it and the component keeps the selection itself.',
     },
     {
       name: 'onChange',
@@ -93,7 +92,7 @@ export const docs = {
       type: 'UserScope',
       required: true,
       description:
-        'The users to list, as the scopedUsersV2 scope input: { domain: [{ value: domainUUID }] }, { project: [{ value: projectUUID }] }, or several, combined with OR.',
+        'The users to list, as the `scopedUsers` scope input: `{ domainIds }`, `{ projectIds }` or `{ roleIds }` (UUID arrays).',
     },
     {
       name: 'allowCustomSelect',
@@ -106,20 +105,20 @@ export const docs = {
       name: 'valuePropName',
       type: "'id' | 'email'",
       description:
-        'Which user field becomes the outer key. With "id" the Relay global id is converted to the local UUID and the value-resolution query runs with a uuid in filter; with "email" that query is skipped entirely.',
+        'Which user field becomes the outer key. With "id" the key is the user `entityId` and the value-resolution query runs with an `entityId: { in }` filter; with "email" that query is skipped entirely.',
       default: "'email'",
     },
     {
       name: 'filter',
       type: 'BAIScopedUserSelectFilter',
       description:
-        'Extra UserV2Filter input, combined under AND with the status and email predicates in both the paginated option query and the value-resolution query, so a value outside the filter stays unresolved and falls back to printing its key.',
+        'Extra `ScopedUserFilter` input, combined with the `isActive` and email predicates in both the paginated option query and the value-resolution query, so a value outside the filter stays unresolved and falls back to printing its key.',
     },
     {
       name: 'excludeInactive',
       type: 'boolean',
       description:
-        'Adds a status equals ACTIVE predicate to the same combined filter, hiding non-active accounts from the list and from label resolution.',
+        'Adds an `isActive: true` predicate to the same combined filter, hiding inactive accounts from the list and from label resolution.',
       default: 'false',
     },
     {
@@ -163,12 +162,11 @@ export const docs = {
   examples: [
     {
       label: 'User field in a credential form (current domain)',
-      code: `const { id } = useCurrentDomain();
-const domainScope = { domain: [{ value: id }] };
+      code: `const { domain } = useCurrentScope();
 
 <Form.Item name="user_id" label={t('general.User')}>
   <BAIScopedUserSelect
-    scope={domainScope}
+    scope={domain}
     label={t('general.User')}
     isLabelHidden
   />
@@ -178,7 +176,7 @@ const domainScope = { domain: [{ value: id }] };
       label: 'Owner filter on a project-admin page',
       code: `<Suspense fallback={<BAISkeleton variant="input" width={200} />}>
   <BAIScopedUserSelect
-  scope={{ project: [{ value: projectId }] }}
+  scope={{ projectIds: [projectId] }}
   valuePropName="id"
   label={t('session.Owner')}
   isLabelHidden
@@ -196,7 +194,7 @@ const domainScope = { domain: [{ value: id }] };
       label:
         'Invite field: a member of the caller’s projects, or any e-mail address',
       code: `<BAIScopedUserSelect
-  scope={{ project: _.map(memberProjectIds, (value) => ({ value })) }}
+  scope={{ projectIds: memberProjectIds }}
   allowCustomSelect
   allowClear
   label={t('general.E-Mail')}

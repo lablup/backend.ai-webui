@@ -29,11 +29,10 @@
 import { BAIAvailablePresetSelectCardScopedQuery } from '../../__generated__/BAIAvailablePresetSelectCardScopedQuery.graphql';
 import { BAIAvailablePresetSelectPaginatedQuery } from '../../__generated__/BAIAvailablePresetSelectPaginatedQuery.graphql';
 import { BAIAvailablePresetSelectValueQuery } from '../../__generated__/BAIAvailablePresetSelectValueQuery.graphql';
-import { convertToUUID } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -49,12 +48,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type AstryxDeploymentRevisionPresetNode = NonNullable<
-  NonNullable<
-    NonNullable<
-      BAIAvailablePresetSelectPaginatedQuery['response']['deploymentRevisionPresets']
-    >['edges'][number]
-  >['node']
->;
+  BAIAvailablePresetSelectPaginatedQuery['response']['publicDeploymentRevisionPresets']
+>['items'][number];
 
 export interface BAIAvailablePresetSelectRef {
   refetch: () => void;
@@ -64,16 +59,17 @@ export interface BAIAvailablePresetSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIAvailablePresetSelect` exposes. */
+  /** Deployment revision preset `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
+  /** Runtime variant `entityId` (UUID). */
   runtimeVariantId?: string;
   /**
    * When set, scope the options to the presets a specific model card is
-   * resource-compatible with, via the top-level `modelCardAvailablePresets`
-   * query (Added in 26.4.2) — the same server-filtered subset a model card
-   * deploys against. When omitted, the options are the project-wide
-   * `deploymentRevisionPresets` list. Pass a raw model-card UUID (local id).
+   * resource-compatible with, via `modelCard.availablePresets` — the same
+   * server-filtered subset a model card deploys against. When omitted, the
+   * options are the `publicDeploymentRevisionPresets` list. Pass the model
+   * card `entityId` (UUID).
    */
   modelCardId?: string;
   ref?: React.Ref<BAIAvailablePresetSelectRef>;
@@ -113,45 +109,38 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
 
-  // Resolved (typed) UUIDs of currently selected presets, for the `id.in` filter.
-  const selectedIds = _.compact(
-    _.castArray(deferredControllableValue ?? []).map((v) =>
-      v ? convertToUUID(_.toString(v)) : null,
-    ),
-  );
+  const selectedIds = _.compact(_.castArray(deferredControllableValue ?? []));
 
   /**
    * The selected-id -> label resolution query. Mandatory on Astryx (the
    * trigger reads its text from the VALUE, and a value chosen on page 1 is
    * not in `options` after `loadNext` has paged past it). Not paginated —
-   * `first` is sized exactly to the selection so all labels arrive together.
+   * `limit` is sized exactly to the selection so all labels arrive together.
    */
-  const { deploymentRevisionPresets: selectedPresets } =
+  const { publicDeploymentRevisionPresets: selectedPresets } =
     useLazyLoadQuery<BAIAvailablePresetSelectValueQuery>(
       graphql`
         query BAIAvailablePresetSelectValueQuery(
           $ids: [UUID!]
-          $first: Int!
+          $limit: Int!
           $skip: Boolean!
         ) {
-          deploymentRevisionPresets(
-            filter: { id: { in: $ids } }
-            first: $first
+          publicDeploymentRevisionPresets(
+            filter: { entityId: { in: $ids } }
+            limit: $limit
           ) @skip(if: $skip) {
-            edges {
-              node {
-                id
-                entityId
-                name
-                description
-              }
+            items {
+              id
+              entityId
+              name
+              description
             }
           }
         }
       `,
       {
         ids: selectedIds,
-        first: Math.max(selectedIds.length, 1),
+        limit: Math.max(selectedIds.length, 1),
         skip: selectedIds.length === 0,
       },
       {
@@ -169,7 +158,7 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
     runtimeVariantId || deferredSearchStr
       ? {
           ...(runtimeVariantId
-            ? { runtimeVariantId: { equals: convertToUUID(runtimeVariantId) } }
+            ? { runtimeVariantId: { equals: runtimeVariantId } }
             : {}),
           ...(deferredSearchStr
             ? { name: { iContains: deferredSearchStr } }
@@ -178,15 +167,15 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
       : null;
 
   // The preset list has two mutually-exclusive sources, each its own
-  // self-fetching paginated query: the project-wide `deploymentRevisionPresets`
+  // self-fetching paginated query: the `publicDeploymentRevisionPresets`
   // (default) and, when a model card is selected, its resource-compatible
-  // subset via `modelCardAvailablePresets`. Only the active source runs on the
+  // subset via `modelCard.availablePresets`. Only the active source runs on the
   // network; the other stays `store-only` so its query never fires — the same
   // gating `ModelCardSelect` uses to keep an unscoped `projectId` off the wire
   // (so no placeholder/sentinel UUID is needed).
   const isCardScoped = !!modelCardId;
 
-  const projectScopedPresets = useLazyPaginatedQuery<
+  const projectScopedPresets = useLazyOffsetPageQuery<
     BAIAvailablePresetSelectPaginatedQuery,
     AstryxDeploymentRevisionPresetNode
   >(
@@ -196,24 +185,22 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
         $limit: Int!
         $filter: DeploymentRevisionPresetFilter
       ) {
-        deploymentRevisionPresets(
+        publicDeploymentRevisionPresets(
           offset: $offset
           limit: $limit
           filter: $filter
-          orderBy: [{ field: RANK, direction: "ASC" }]
+          orderBy: [{ rank: ASC }]
         ) {
-          count
-          edges {
-            node {
-              id
-              entityId
+          totalCount
+          items {
+            id
+            entityId
+            name
+            description
+            rank
+            runtimeVariantId
+            runtimeVariant {
               name
-              description
-              rank
-              runtimeVariantId
-              runtimeVariant {
-                name
-              }
             }
           }
         }
@@ -229,15 +216,10 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
         !isCardScoped && deferredOpen ? 'network-only' : 'store-only',
       fetchKey: deferredFetchKey,
     },
-    {
-      getTotal: (r) => r.deploymentRevisionPresets?.count ?? undefined,
-      getItem: (r) =>
-        r.deploymentRevisionPresets?.edges?.map((edge) => edge?.node),
-      getId: (item) => item?.id,
-    },
+    { getPage: (r) => r.publicDeploymentRevisionPresets },
   );
 
-  const cardScopedPresets = useLazyPaginatedQuery<
+  const cardScopedPresets = useLazyOffsetPageQuery<
     BAIAvailablePresetSelectCardScopedQuery,
     AstryxDeploymentRevisionPresetNode
   >(
@@ -246,18 +228,19 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
         $offset: Int!
         $limit: Int!
         $filter: DeploymentRevisionPresetFilter
-        $scope: ModelCardAvailablePresetsScope!
+        $modelCardId: UUID!
+        $skipCard: Boolean!
       ) {
-        modelCardAvailablePresets(
-          scope: $scope
-          offset: $offset
-          limit: $limit
-          filter: $filter
-          orderBy: [{ field: RANK, direction: "ASC" }]
-        ) {
-          count
-          edges {
-            node {
+        modelCard(id: $modelCardId) @skip(if: $skipCard) {
+          id
+          availablePresets(
+            offset: $offset
+            limit: $limit
+            filter: $filter
+            orderBy: [{ rank: ASC }]
+          ) {
+            totalCount
+            items {
               id
               entityId
               name
@@ -278,26 +261,22 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
       // `modelCardId ?? ''` is only ever an empty string when this query is
       // `store-only` (no card selected), so the empty value never reaches the
       // server for coercion.
-      scope: { modelCardId: modelCardId ? convertToUUID(modelCardId) : '' },
+      modelCardId: modelCardId ?? '',
+      skipCard: !modelCardId,
     },
     {
       fetchPolicy: isCardScoped && deferredOpen ? 'network-only' : 'store-only',
       fetchKey: deferredFetchKey,
     },
-    {
-      getTotal: (r) => r.modelCardAvailablePresets?.count ?? undefined,
-      getItem: (r) =>
-        r.modelCardAvailablePresets?.edges?.map((edge) => edge?.node),
-      getId: (item) => item?.id,
-    },
+    { getPage: (r) => r.modelCard?.availablePresets },
   );
 
   const { paginationData, loadNext, isLoadingNext } = isCardScoped
     ? cardScopedPresets
     : projectScopedPresets;
   const activePresetConnection = isCardScoped
-    ? cardScopedPresets.result.modelCardAvailablePresets
-    : projectScopedPresets.result.deploymentRevisionPresets;
+    ? cardScopedPresets.result.modelCard?.availablePresets
+    : projectScopedPresets.result.publicDeploymentRevisionPresets;
 
   useImperativeHandle(
     ref,
@@ -337,12 +316,12 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
       _.castArray(deferredControllableValue ?? []),
     );
     const labeled: Array<BAILabeledValue> = _.map(selectedIdKeys, (key) => {
-      const edge = _.find(
-        selectedPresets?.edges,
-        (e) => keyOfNode(e?.node) === key,
+      const preset = _.find(
+        selectedPresets?.items,
+        (item) => keyOfNode(item) === key,
       );
       // Echoing the key as its own label is the antd fallback, made explicit.
-      return { label: edge?.node?.name ?? key, value: key };
+      return { label: preset?.name ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -360,7 +339,7 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={activePresetConnection?.count ?? undefined}
+      total={activePresetConnection?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

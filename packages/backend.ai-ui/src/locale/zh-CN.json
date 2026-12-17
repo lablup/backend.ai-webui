@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} 个制品激活失败",
     "SuccessfullyActivated": "成功激活的工件。"
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "选择密钥对资源策略"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "选择模型服务"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "令牌更新成功。"
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "选择镜像"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "名称",
     "StorageNodes": "存储节点",
     "TotalResourceSlots": "资源政策"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "选择密钥对"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "客户端 IP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "选择存储主机"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "选择存储代理"
   },
   "comp:BAITable": {
     "CollapseAll": "收起全部",

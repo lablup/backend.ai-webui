@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} 個製品啟用失敗",
     "SuccessfullyActivated": "成功激活的工件。"
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "選擇金鑰對資源政策"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "選擇模型服務"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "權杖更新成功。"
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "選擇映像"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "名稱",
     "StorageNodes": "存儲節點",
     "TotalResourceSlots": "資源政策"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "選擇金鑰對"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "用戶端 IP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "選擇儲存主機"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "選擇儲存代理"
   },
   "comp:BAITable": {
     "CollapseAll": "收合全部",

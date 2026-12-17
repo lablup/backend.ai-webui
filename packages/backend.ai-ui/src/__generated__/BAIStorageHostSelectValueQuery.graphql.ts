@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a990760ce1a09632b0611567027da369>>
+ * @generated SignedSource<<09f9dda6989855271859b5710ba4e08a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,89 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type StorageVolumeState = "DELETED" | "READY" | "%future added value";
+export type AdminStorageVolumeFilter = {
+  AND?: ReadonlyArray<AdminStorageVolumeFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminStorageVolumeFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminStorageVolumeFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deletedAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  state?: StorageVolumeStateEnumFilter | null | undefined;
+  storageBackendId?: UUIDFilter | null | undefined;
+  storageGroupId?: UUIDFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type StorageVolumeStateEnumFilter = {
+  equals?: StorageVolumeState | null | undefined;
+  in?: ReadonlyArray<StorageVolumeState> | null | undefined;
+  notEquals?: StorageVolumeState | null | undefined;
+  notIn?: ReadonlyArray<StorageVolumeState> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
 export type BAIStorageHostSelectValueQuery$variables = {
-  filter?: string | null | undefined;
+  filter?: AdminStorageVolumeFilter | null | undefined;
   limit: number;
-  offset: number;
   skipSelected: boolean;
 };
 export type BAIStorageHostSelectValueQuery$data = {
-  readonly storage_volume_list?: {
+  readonly adminStorageVolumes?: {
     readonly items: ReadonlyArray<{
-      readonly backend: string | null | undefined;
-      readonly id: string | null | undefined;
-      readonly path: string | null | undefined;
-      readonly proxy: string | null | undefined;
-    } | null | undefined>;
-    readonly total_count: number;
-  } | null | undefined;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type BAIStorageHostSelectValueQuery = {
   response: BAIStorageHostSelectValueQuery$data;
@@ -42,11 +109,6 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "limit"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "offset"
   },
   {
     "defaultValue": null,
@@ -72,16 +134,11 @@ v1 = [
             "kind": "Variable",
             "name": "limit",
             "variableName": "limit"
-          },
-          {
-            "kind": "Variable",
-            "name": "offset",
-            "variableName": "offset"
           }
         ],
-        "concreteType": "StorageVolumeList",
+        "concreteType": "StorageVolumePage",
         "kind": "LinkedField",
-        "name": "storage_volume_list",
+        "name": "adminStorageVolumes",
         "plural": false,
         "selections": [
           {
@@ -103,31 +160,17 @@ v1 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "backend",
+                "name": "entityId",
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "path",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "proxy",
+                "name": "name",
                 "storageKey": null
               }
             ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "total_count",
             "storageKey": null
           }
         ],
@@ -154,16 +197,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "52cde009974f0c6207a7ab76c95a3889",
+    "cacheID": "f9a58c6c8ffd8f98732dc6cf7499fb92",
     "id": null,
     "metadata": {},
     "name": "BAIStorageHostSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIStorageHostSelectValueQuery(\n  $filter: String\n  $limit: Int!\n  $offset: Int!\n  $skipSelected: Boolean!\n) {\n  storage_volume_list(filter: $filter, limit: $limit, offset: $offset) @skip(if: $skipSelected) {\n    items {\n      id\n      backend\n      path\n      proxy\n    }\n    total_count\n  }\n}\n"
+    "text": "query BAIStorageHostSelectValueQuery(\n  $filter: AdminStorageVolumeFilter\n  $limit: Int!\n  $skipSelected: Boolean!\n) {\n  adminStorageVolumes(filter: $filter, limit: $limit) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "462985640fa9c52cef6bf852f37a6a92";
+(node as any).hash = "2e1bd02775d38ad9f99d91343f819bb4";
 
 export default node;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5228c36bb9cf4d871fc6017973442d7a>>
+ * @generated SignedSource<<3808d21f299d7755814016e0d3ad7853>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type VFolderNodeIdenticonV2Fragment$data = {
-  readonly id: string;
+  readonly entityId: string;
   readonly " $fragmentType": "VFolderNodeIdenticonV2Fragment";
 };
 export type VFolderNodeIdenticonV2Fragment$key = {
@@ -29,7 +29,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     }
   ],
@@ -37,6 +37,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "eed0916f633b4f27f9770a3c1fa7fe86";
+(node as any).hash = "7b1a96e5600f3dd0ff86231c9f52fa8c";
 
 export default node;

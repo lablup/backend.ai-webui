@@ -2,47 +2,16 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIBucketSelect — ticket-27 Astryx sibling of the antd
- `BAIBucketSelect` (Relay-paginated, id-valued select, following pattern B
- of the recipe used across the Astryx migration).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIBucketSelect` is NOT touched by this file. It keeps serving every
- unmigrated call site until a later ticket moves them over. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) — labelInValue lives strictly between the
- wrapper and `BAIComplexSelect`. (Note: the antd original did not even wrap
- `value`/`onChange` itself — it forwarded the caller's own antd `Select`
- props straight through with no `labelInValue`. `BAIComplexSelect` always
- needs a labelInValue-shaped value, so this sibling adds the same
- `useControllableValue` plain-key wrapping every other Astryx sibling in this
- batch uses, for consistency and because it is now load-bearing.)
-
- PILOT-DECISIONs:
-  - The `ObjectStorage.namespaces` field (schema: data/schema.graphql) exposes only
-    pagination arguments (`before`/`after`/`first`/`last`/`limit`/`offset`) —
-    no `filter` input. Unlike every other wrapper in ticket 27, there is no
-    GraphQL shape that can resolve "give me the label for this one selected
-    namespace id" out of band, so the mandatory value-resolution query
-    (CONVERSION-BRIEF §2.A) cannot be built here. This wrapper instead
-    resolves the selected label from whichever page of `namespaces` is
-    already loaded (`paginationData`), falling back to echoing the raw id as
-    the label — the same "raw value in the trigger" fallback antd used when
-    no option matched, just sourced locally instead of from a dedicated
-    query.
-  - antd `autoSelectOption` (auto-picks the sole/first matching option) has
-    no `BAIComplexSelect` equivalent — dropped.
-  - The original's `selectRef.current?.scrollTo(0)` effect (scroll the
-    option list to the top whenever the debounced search settles) relied on
-    `BAISelect`'s imperative ref, which `BAIComplexSelect` does not expose
-    (see `BAIComplexSelect.tsx` prop table, "no imperative handle") — dropped.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped: the empty state is the shared "No results" text.
+ BAIBucketSelect: bucket (storage namespace) picker over
+ `adminStorageNamespaces` (superadmin, monitor) of one object storage, built
+ on `BAIComplexSelect`. `objectStorageId` is the artifact storage `entityId`
+ (UUID). The value is the storage namespace `entityId` (UUID); the label is
+ its namespace.
 */
 import { BAIBucketSelectQuery } from '../../__generated__/BAIBucketSelectQuery.graphql';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue } from '../../hooks';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -56,9 +25,10 @@ export interface BAIBucketSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
+  /** Artifact storage `entityId` (UUID). */
   objectStorageId: string;
   fetchKey?: string;
-  /** Plain key(s), as the antd `BAIBucketSelect` exposes. */
+  /** Storage namespace `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
 }
@@ -95,87 +65,68 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
 
   const {
     paginationData,
-    result: { objectStorage },
+    result: { adminStorageNamespaces },
     loadNext,
     isLoadingNext,
-  } = useLazyPaginatedQuery<
+  } = useLazyOffsetPageQuery<
     BAIBucketSelectQuery,
     NonNullable<
-      NonNullable<
-        BAIBucketSelectQuery['response']['objectStorage']
-      >['namespaces']
-    >['edges'][number]
+      BAIBucketSelectQuery['response']['adminStorageNamespaces']
+    >['items'][number]
   >(
     graphql`
       query BAIBucketSelectQuery(
         $offset: Int!
         $limit: Int!
-        $objectStorageId: ID!
-        $first: Int
-        $last: Int
-        $before: String
-        $after: String
+        $filter: AdminStorageNamespaceFilter
+        $orderBy: [StorageNamespaceOrderBy!]
       ) {
-        objectStorage(id: $objectStorageId) {
-          namespaces(
-            offset: $offset
-            limit: $limit
-            first: $first
-            last: $last
-            before: $before
-            after: $after
-          ) {
-            count
-            edges {
-              node {
-                id
-                namespace
-              }
-            }
+        adminStorageNamespaces(
+          offset: $offset
+          limit: $limit
+          filter: $filter
+          orderBy: $orderBy
+        ) {
+          totalCount
+          items {
+            id
+            entityId
+            namespace
           }
         }
       }
     `,
+    { limit: 10 },
     {
-      limit: 1,
-    },
-    {
-      objectStorageId,
-      first: null,
-      last: null,
-      before: null,
-      after: null,
+      filter: {
+        artifactStorageId: { equals: objectStorageId },
+        ...(debouncedDeferredValue
+          ? { namespace: { iContains: debouncedDeferredValue } }
+          : {}),
+      },
+      orderBy: [{ namespace: 'ASC' }],
     },
     {
       fetchKey,
       fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
     },
-    {
-      getTotal: (result) => result.objectStorage?.namespaces?.count,
-      getItem: (result) => result.objectStorage?.namespaces?.edges,
-      getId: (item) => item?.node.id,
-    },
+    { getPage: (r) => r.adminStorageNamespaces },
   );
 
-  // id-valued: the raw Relay node id, exactly as the antd original used it
-  // (never converted via `toLocalId`).
-  const options = _.compact(
-    _.map(paginationData, (item) => {
-      const key = item?.node?.id;
-      return key ? { value: key, label: item?.node?.namespace ?? key } : null;
-    }),
-  );
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: item.namespace,
+  }));
 
   /**
-   * Plain keys -> labelInValue. See header PILOT-DECISION: without a
-   * value-resolution query, this can only resolve labels for keys present in
-   * the already-loaded `paginationData` window; anything else echoes the raw
-   * key as its own label.
+   * Plain keys -> labelInValue. There is no value-resolution query, so only
+   * keys in the loaded window get their namespace as the label; any other key
+   * echoes itself.
    */
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const edge = _.find(paginationData, (item) => item?.node?.id === key);
-      return { label: edge?.node?.namespace ?? key, value: key };
+      const item = _.find(paginationData, { entityId: key });
+      return { label: item?.namespace ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -191,7 +142,7 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
         searchStr !== debouncedDeferredValue
       }
       isLoadingNext={isLoadingNext}
-      total={objectStorage?.namespaces?.count ?? undefined}
+      total={adminStorageNamespaces?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

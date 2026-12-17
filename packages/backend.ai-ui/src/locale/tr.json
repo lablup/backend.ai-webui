@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} yapıt etkinleştirilemedi",
     "SuccessfullyActivated": "Başarıyla etkinleştirilmiş eserler."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Keypair kaynak politikası seçin"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Model hizmeti seçin"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Jeton başarıyla güncellendi."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "Görüntü Seç"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "isim",
     "StorageNodes": "Depolama Düğümleri",
     "TotalResourceSlots": "Kaynak Politikası"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Anahtar Çifti Seçin"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "İstemci IP'si",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Depolama Sunucusu Seç"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Depolama Proxy'si Seç"
   },
   "comp:BAITable": {
     "CollapseAll": "Tümünü daralt",

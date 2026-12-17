@@ -25,9 +25,7 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
   const vfolderData = useFragment(
     graphql`
       fragment VFolderPermissionCellV2Fragment on VFolder {
-        accessControl {
-          permission
-        }
+        mountPermission
       }
     `,
     vfolderFrgmt ?? null,
@@ -44,12 +42,12 @@ const VFolderPermissionCellV2: React.FC<VFolderPermissionCellV2Props> = ({
         icon: 'RW',
       },
     };
-    // RW_DELETE folds into RW; NONE (no mount permission) renders `-`.
-    const permission = vfolderData?.accessControl?.permission;
+    // NONE (no mount permission) renders `-`.
+    const permission = vfolderData?.mountPermission;
     const perm =
       permission === 'READ_ONLY'
         ? 'ro'
-        : permission === 'READ_WRITE' || permission === 'RW_DELETE'
+        : permission === 'READ_WRITE'
           ? 'rw'
           : undefined;
     return {

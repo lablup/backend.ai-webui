@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<664e9380b67440a8d045799c57f1224d>>
+ * @generated SignedSource<<4addbcec191c01e0d2b29637780da502>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,11 +10,18 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type RuntimeVariantFilter = {
-  AND?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
-  NOT?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
-  OR?: ReadonlyArray<RuntimeVariantFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  readsVfolderConfigFiles?: boolean | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -38,11 +45,11 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
   equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
   notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type BAIRuntimeVariantSelectPaginatedQuery$variables = {
   filter?: RuntimeVariantFilter | null | undefined;
@@ -50,17 +57,15 @@ export type BAIRuntimeVariantSelectPaginatedQuery$variables = {
   offset: number;
 };
 export type BAIRuntimeVariantSelectPaginatedQuery$data = {
-  readonly runtimeVariants: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-        readonly readsVfolderConfigFiles: boolean;
-      };
+  readonly publicRuntimeVariants: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly readsVfolderConfigFiles: boolean;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type BAIRuntimeVariantSelectPaginatedQuery = {
   response: BAIRuntimeVariantSelectPaginatedQuery$data;
@@ -107,69 +112,57 @@ v3 = [
         "name": "orderBy",
         "value": [
           {
-            "direction": "ASC",
-            "field": "NAME"
+            "name": "ASC"
           }
         ]
       }
     ],
-    "concreteType": "RuntimeVariantConnection",
+    "concreteType": "RuntimeVariantPage",
     "kind": "LinkedField",
-    "name": "runtimeVariants",
+    "name": "publicRuntimeVariants",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "RuntimeVariantEdge",
+        "concreteType": "RuntimeVariant",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "RuntimeVariant",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "readsVfolderConfigFiles",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "readsVfolderConfigFiles",
             "storageKey": null
           }
         ],
@@ -205,16 +198,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "8bdeed8113062d51c31298d5ae7325a2",
+    "cacheID": "93827d51fbfe1b1efe04a90e8db9b76e",
     "id": null,
     "metadata": {},
     "name": "BAIRuntimeVariantSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  runtimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: NAME, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        readsVfolderConfigFiles\n      }\n    }\n  }\n}\n"
+    "text": "query BAIRuntimeVariantSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: RuntimeVariantFilter\n) {\n  publicRuntimeVariants(offset: $offset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      readsVfolderConfigFiles\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "30ea1094ab526b223103ac5b649a6b05";
+(node as any).hash = "d6046abb0bcb7a3bbe289902c778d848";
 
 export default node;

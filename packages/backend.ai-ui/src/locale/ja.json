@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} 件のアーティファクトを有効化できませんでした",
     "SuccessfullyActivated": "正常にアクティブ化されたアーティファクト。"
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "キーペアリソースポリシーを選択"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "モデルサービスを選択"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "トークンが正常に更新されました。"
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "イメージを選択"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "名前",
     "StorageNodes": "ストレージノード",
     "TotalResourceSlots": "リソースポリシー"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "キーペアを選択"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "クライアントIP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "ストレージホストを選択"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "ストレージプロキシを選択"
   },
   "comp:BAITable": {
     "CollapseAll": "すべて折りたたむ",

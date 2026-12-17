@@ -8,14 +8,6 @@ const sampleActiveDomains = [
   { name: 'production' },
 ];
 
-const sampleAllDomains = [
-  { name: 'default' },
-  { name: 'research' },
-  { name: 'production' },
-  { name: 'archived-domain' },
-  { name: 'inactive-domain' },
-];
-
 const sampleManyDomains = Array.from({ length: 15 }, (_, i) => ({
   name: `domain-${i + 1}`,
 }));
@@ -26,7 +18,6 @@ const sampleManyDomains = Array.from({ length: 15 }, (_, i) => ({
  *
  * Key features:
  * - Automatic data fetching via GraphQL query
- * - Filter active/inactive domains
  * - Built-in internationalization
  *
  * @see BAIDomainSelect.tsx for implementation details
@@ -42,23 +33,20 @@ const meta: Meta<typeof BAIDomainSelect> = {
         component: `
 **BAIDomainSelect** extends [Ant Design Select](https://ant.design/components/select) to fetch and display Backend.AI domains.
 
-## BAI-Specific Props
-
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| \`activeOnly\` | \`boolean\` | \`true\` | Filter to show only active domains |
-
 ## Features
 - Fetches domains from GraphQL query \`BAIDomainSelectQuery\`
-- Automatically filters active/inactive domains based on \`activeOnly\` prop
+- Lists the ready domains ordered by name; the value is the domain name
 - Built-in placeholder with i18n support
 - Uses \`fetchPolicy: 'store-and-network'\` for data freshness
 
 ## GraphQL Query
 \`\`\`graphql
-query BAIDomainSelectQuery($is_active: Boolean) {
-  domains(is_active: $is_active) {
-    name
+query BAIDomainSelectQuery($limit: Int!) {
+  adminDomains(filter: { state: { equals: READY } }, orderBy: [{ name: ASC }], limit: $limit) {
+    items {
+      id
+      name
+    }
   }
 }
 \`\`\`
@@ -66,7 +54,6 @@ query BAIDomainSelectQuery($is_active: Boolean) {
 ## Usage
 \`\`\`tsx
 <BAIDomainSelect
-  activeOnly={true}
   placeholder="Select a domain"
   onChange={(value) => console.log(value)}
 />
@@ -78,14 +65,6 @@ For all other props, refer to [Ant Design Select](https://ant.design/components/
     },
   },
   argTypes: {
-    activeOnly: {
-      control: { type: 'boolean' },
-      description: 'Filter to show only active domains',
-      table: {
-        type: { summary: 'boolean' },
-        defaultValue: { summary: 'true' },
-      },
-    },
     placeholder: {
       control: { type: 'text' },
       description: 'Placeholder text when no value is selected',
@@ -120,55 +99,22 @@ export default meta;
 type Story = StoryObj<typeof BAIDomainSelect>;
 
 /**
- * Basic usage showing only active domains (default behavior).
+ * Basic usage listing the ready domains.
  */
 export const Default: Story = {
   name: 'Basic',
   parameters: {
     docs: {
       description: {
-        story:
-          'Basic usage with activeOnly=true (default), showing 3 active domains.',
+        story: 'Basic usage, showing 3 domains.',
       },
     },
-  },
-  args: {
-    activeOnly: true,
   },
   render: (args) => (
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: sampleActiveDomains,
-        }),
-      }}
-    >
-      <BAIDomainSelect {...args} style={{ width: '300px' }} />
-    </RelayResolver>
-  ),
-};
-
-/**
- * Shows all domains including inactive ones.
- */
-export const AllDomains: Story = {
-  name: 'AllDomains',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'With activeOnly=false, displays all domains including inactive ones (5 total domains).',
-      },
-    },
-  },
-  args: {
-    activeOnly: false,
-  },
-  render: (args) => (
-    <RelayResolver
-      mockResolvers={{
-        Query: () => ({
-          domains: sampleAllDomains,
+          adminDomains: { items: sampleActiveDomains },
         }),
       }}
     >
@@ -193,7 +139,7 @@ export const Empty: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: [],
+          adminDomains: { items: [] },
         }),
       }}
     >
@@ -222,7 +168,7 @@ export const Disabled: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: sampleActiveDomains,
+          adminDomains: { items: sampleActiveDomains },
         }),
       }}
     >
@@ -251,7 +197,7 @@ export const WithClearButton: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: sampleActiveDomains,
+          adminDomains: { items: sampleActiveDomains },
         }),
       }}
     >
@@ -280,7 +226,7 @@ export const WithCustomPlaceholder: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: sampleActiveDomains,
+          adminDomains: { items: sampleActiveDomains },
         }),
       }}
     >
@@ -310,7 +256,7 @@ export const ManyDomains: Story = {
     <RelayResolver
       mockResolvers={{
         Query: () => ({
-          domains: sampleManyDomains,
+          adminDomains: { items: sampleManyDomains },
         }),
       }}
     >

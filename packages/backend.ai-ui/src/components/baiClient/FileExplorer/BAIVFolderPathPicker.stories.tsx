@@ -185,7 +185,7 @@ export const WithinForm: Story = {
             <BAIScopedVFolderSelect
               label="Folder"
               isLabelHidden
-              scope={{ user: [{ value: MOCK_USER_ID }] }}
+              scope={{ userIds: [MOCK_USER_ID] }}
               onChange={() => {
                 // A sub path belongs to the vfolder it was picked from.
                 form.setFieldValue('destination', undefined);

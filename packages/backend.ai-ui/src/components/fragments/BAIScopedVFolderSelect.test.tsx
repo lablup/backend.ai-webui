@@ -117,21 +117,18 @@ describe('BAIScopedVFolderSelect options', () => {
         operation,
         MockPayloadGenerator.generate(operation, {
           Query: () => ({
-            scopedVFoldersV2: {
-              count: 1,
-              edges: [
+            scopedVFolders: {
+              totalCount: 1,
+              items: [
                 {
-                  node: {
-                    entityId: folder.id,
-                    host: folder.host,
-                    metadata: {
-                      name: folder.name,
-                      usageMode: folder.usageMode,
-                      createdAt: folder.createdAt,
-                    },
-                    mountPermission: folder.permission,
-                    ownership: { creatorEmail: folder.creatorEmail },
-                  },
+                  id: `VFolder:${folder.id}`,
+                  entityId: folder.id,
+                  name: folder.name,
+                  usageMode: folder.usageMode,
+                  createdAt: folder.createdAt,
+                  mountPermission: folder.permission,
+                  storageVolume: { name: folder.host },
+                  creator: { email: folder.creatorEmail },
                 },
               ],
             },

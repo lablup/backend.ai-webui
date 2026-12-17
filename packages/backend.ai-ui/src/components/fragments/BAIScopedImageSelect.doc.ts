@@ -3,7 +3,7 @@ import type { ComponentDoc } from '@astryxdesign/cli/authoring';
 export const docs = {
   type: 'component',
   name: 'BAIScopedImageSelect',
-  displayName: 'BAI Admin Image Select',
+  displayName: 'BAI Scoped Image Select',
   category: 'Data Input',
   keywords: [
     'image',
@@ -11,12 +11,12 @@ export const docs = {
     'select',
     'dropdown',
     'picker',
-    'admin',
+    'scoped',
     'paginated',
   ],
   usage: {
     description:
-      'Picker for a container image within a scope, built on BAIComplexSelect and backed by `scopedImagesV2` (manager 26.9.0a4+): it lists the images the required `scope` reaches. It runs its own Relay queries: a page query (20 rows at a time, ordered by NAME, extended by `loadNext` when the popup scrolls to the bottom) and a lookup that resolves the labels of the selected ids, which keeps the trigger readable after paging has moved past the chosen row. Each option is labelled `"<canonicalName>@<architecture>"` so images of different CPU architectures stay distinguishable, and draws its popup row with `BAIImageNodeSimpleTagV2` in place of that label (`labelContent`), so the picker reads like the session launcher (ADR 0005) while the closed trigger and the filter chips keep the string label. The popup search box refetches server-side with a debounced `name contains` filter; surrounding whitespace and a trailing `@<architecture>` are dropped from the term, so a pasted `"<canonicalName>@<architecture>"` finds that name in every architecture. The emitted value is the image UUID (`ImageV2.entityId`), ready to hand straight to a mutation input typed `UUID!`. Both queries use `useLazyLoadQuery`, so render it inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
+      'Picker for a container image within a scope, built on BAIComplexSelect. It merges two lists: `publicImages` and `scopedImages`. The required `scope` (`ContainerRegistryNamespaceScope`, `{ domainIds, projectIds }`) is first resolved to the non-global container registry namespaces it reaches (`scopedContainerRegistryNamespaces`, `isGlobal: false`, up to 100), and the `scopedImages` of those namespaces are listed after the public ones. It runs its own Relay queries: a page query (20 rows at a time from each list, `orderBy: [{ name: ASC }]`, extended by `loadNext` when the popup scrolls to the bottom) and a lookup that resolves the labels of the selected ids, which keeps the trigger readable after paging has moved past the chosen row. Each option is labelled `"<name>@<architecture>"` so images of different CPU architectures stay distinguishable, carries a Public or Project label at its end (`extra`), and draws its popup row with `BAIImageNodeSimpleTagV2` in place of that label (`labelContent`), so the picker reads like the session launcher while the closed trigger and the filter chips keep the string label. The popup search box refetches server-side with a debounced `name: { contains }` filter; surrounding whitespace and a trailing `@<architecture>` are dropped from the term, so a pasted `"<name>@<architecture>"` finds that name in every architecture. The emitted value is the image `entityId` (UUID), ready to hand straight to a mutation input typed `UUID!`. Both queries use `useLazyLoadQuery`, so render it inside a Suspense boundary; `label` is required by BAIComplexSelect, and every prop not listed below is forwarded to it — except `options`, `value`, `onChange`, `searchValue`, `onSearch` and `total`, which this wrapper owns and omits from its props type.',
     bestPractices: [
       {
         guidance: true,
@@ -31,12 +31,12 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Pass the emitted value straight into `UUID!` mutation inputs — it is already the local UUID, not a Relay global id.',
+          'Pass the emitted value straight into `UUID!` mutation inputs — it is already the image `entityId`, not a Relay global id.',
       },
       {
         guidance: true,
         description:
-          'Narrow the list with the structured `filter` (an `ImageV2Filter`); it is spread into the page query filter alongside the search term.',
+          'Narrow the list with the structured `filter` (an `ImageFilter`); it narrows both the public and the scoped images and is spread into the page query filter alongside the search term.',
       },
       {
         guidance: false,
@@ -55,25 +55,25 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Controlled selection as the image UUID, or an array of UUIDs in `multiple` mode. It is read through a deferred value so a fresh pick does not immediately re-run the label query.',
+        'Controlled selection as the image `entityId`, or an array of UUIDs in `multiple` mode. It is read through a deferred value so a fresh pick does not immediately re-run the label query.',
     },
     {
       name: 'onChange',
       type: '(value: string | Array<string> | undefined, option?: BAILabeledValue | Array<BAILabeledValue>) => void',
       description:
-        'Fired with the chosen image UUID, or the array of UUIDs in `multiple` mode; the optional second argument carries the picked `{ label, value }` pair(s).',
+        'Fired with the chosen image `entityId`, or the array of UUIDs in `multiple` mode; the optional second argument carries the picked `{ label, value }` pair(s).',
     },
     {
       name: 'scope',
-      type: 'ImageSearchScope',
+      type: 'ContainerRegistryNamespaceScope',
       description:
-        'Required. The `scopedImagesV2` scope whose images are listed and resolved (ADR 0012), for example `{ ...domainScope, public: true }` for the current domain plus public registries, or `{ project: [{ value: projectId }], public: true }` for one project.',
+        'Required. The domains and projects whose registry namespaces are listed next to the public images, for example `{ domainIds: [domainId] }` or `{ domainIds: [domainId], projectIds: [projectId] }`.',
     },
     {
       name: 'filter',
-      type: 'ImageV2Filter',
+      type: 'ImageFilter',
       description:
-        'Extra GraphQL filter narrowing the listed images. It is spread into the page query filter, where a search term adds `name: { contains: … }` on top of it.',
+        'Extra filter object narrowing the listed public and scoped images. It is spread into the page query filter, where a search term adds `name: { contains: … }` on top of it.',
     },
     {
       name: 'multiple',
@@ -126,6 +126,7 @@ export const docs = {
   <BAIScopedImageSelect
     label={t('adminDeploymentPreset.Image')}
     isLabelHidden
+    scope={{ domainIds: [domainId], projectIds: [projectId] }}
     value={value}
     onChange={onChange}
   />

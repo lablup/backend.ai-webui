@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "{{count}} artefaktin aktivointi epäonnistui",
     "SuccessfullyActivated": "Onnistuneesti aktivoidut esineet."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Valitse avainparin resurssikäytäntö"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Valitse mallipalvelu"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Tunnus päivitettiin onnistuneesti."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "Valitse kuva"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Nimi",
     "StorageNodes": "Varastointisolmut",
     "TotalResourceSlots": "Resurssipolitiikka"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Valitse avainpari"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Asiakkaan IP",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Valitse tallennuspalvelin"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Valitse tallennusvälityspalvelin"
   },
   "comp:BAITable": {
     "CollapseAll": "Tiivistä kaikki",

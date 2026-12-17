@@ -23,7 +23,7 @@ import { BAIAdminModelServiceSelectValueQuery } from '../../__generated__/BAIAdm
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -39,10 +39,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type AstryxModelServiceNode = NonNullable<
-  NonNullable<
-    BAIAdminModelServiceSelectPaginatedQuery['response']['adminDeployments']
-  >['edges'][number]
->['node'];
+  BAIAdminModelServiceSelectPaginatedQuery['response']['adminDeployments']
+>['items'][number];
 
 export interface BAIAdminModelServiceSelectRef {
   refetch: () => void;
@@ -52,7 +50,7 @@ export interface BAIAdminModelServiceSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIAdminModelServiceSelect` exposes. */
+  /** Deployment `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
   open?: boolean;
@@ -97,24 +95,23 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
     useLazyLoadQuery<BAIAdminModelServiceSelectValueQuery>(
       graphql`
         query BAIAdminModelServiceSelectValueQuery(
-          $selectedFilter: DeploymentFilter
+          $selectedFilter: AdminDeploymentFilter
+          $limit: Int!
           $skipSelected: Boolean!
         ) {
-          adminDeployments(filter: $selectedFilter) @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
+          adminDeployments(filter: $selectedFilter, limit: $limit)
+            @skip(if: $skipSelected) {
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
       {
         selectedFilter: { entityId: { in: selectedKeys } },
+        limit: Math.max(selectedKeys.length, 1),
         skipSelected: selectedKeys.length === 0,
       },
       {
@@ -124,7 +121,7 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIAdminModelServiceSelectPaginatedQuery,
       AstryxModelServiceNode
     >(
@@ -132,18 +129,20 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
         query BAIAdminModelServiceSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: DeploymentFilter
+          $filter: AdminDeploymentFilter
+          $orderBy: [DeploymentOrderBy!]
         ) {
-          adminDeployments(offset: $offset, limit: $limit, filter: $filter) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
+          adminDeployments(
+            offset: $offset
+            limit: $limit
+            filter: $filter
+            orderBy: $orderBy
+          ) {
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
@@ -153,17 +152,13 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
         filter: debouncedDeferredValue
           ? { name: { contains: debouncedDeferredValue } }
           : null,
+        orderBy: [{ name: 'ASC' }],
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (result) => result.adminDeployments?.count ?? undefined,
-        getItem: (result) =>
-          result.adminDeployments?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.entityId,
-      },
+      { getPage: (r) => r.adminDeployments, getId: (item) => item?.entityId },
     );
 
   // Expose refetch function through ref
@@ -179,20 +174,18 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = _.compact(
-    _.map(paginationData, (item) => {
-      const key = item?.entityId;
-      return key ? { value: key, label: item?.metadata?.name ?? key } : null;
-    }),
-  );
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: item.name,
+  }));
 
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
       const selected = _.find(
-        selectedDeployments?.edges,
-        (edge) => edge?.node?.entityId === key,
-      )?.node;
-      return { label: selected?.metadata?.name ?? key, value: key };
+        selectedDeployments?.items,
+        (item) => item.entityId === key,
+      );
+      return { label: selected?.name ?? key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -214,7 +207,7 @@ const BAIAdminModelServiceSelect: React.FC<BAIAdminModelServiceSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.adminDeployments?.count ?? undefined}
+      total={result.adminDeployments?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

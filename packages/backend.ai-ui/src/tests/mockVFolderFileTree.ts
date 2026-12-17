@@ -30,10 +30,12 @@ export interface MockMountFolder {
   /** The vfolder UUID. */
   id: string;
   name: string;
+  /** Storage volume of the folder; its `entityId` and `name` in the mock. */
   host: string;
+  /** `VFolderState`: CREATING, READY, FAILED, DELETED or PURGING. */
   status: string;
   usageMode: string;
-  /** The caller's mount level: READ_ONLY, READ_WRITE, RW_DELETE or NONE. */
+  /** The caller's mount level: READ_ONLY, READ_WRITE or NONE. */
   permission: string;
   ownershipType: 'USER' | 'GROUP';
   projectId: string | null;
@@ -53,7 +55,7 @@ export const mockMountFolder = (
   host: 'local:volume1',
   status: 'READY',
   usageMode: 'GENERAL',
-  permission: 'RW_DELETE',
+  permission: 'READ_WRITE',
   ownershipType: 'USER',
   projectId: null,
   creatorEmail: 'user@lablup.com',
@@ -65,8 +67,8 @@ export const MOCK_PROJECT_ID = '99999999-9999-9999-9999-999999999999';
 
 /** The scope a session in MOCK_PROJECT_ID mounts from. */
 export const MOCK_MOUNT_SCOPE = {
-  user: [{ value: '77777777-7777-7777-7777-777777777777' }],
-  project: [{ value: MOCK_PROJECT_ID }],
+  userIds: ['77777777-7777-7777-7777-777777777777'],
+  projectIds: [MOCK_PROJECT_ID],
 };
 const MOCK_OTHER_PROJECT_ID = '88888888-8888-8888-8888-888888888888';
 

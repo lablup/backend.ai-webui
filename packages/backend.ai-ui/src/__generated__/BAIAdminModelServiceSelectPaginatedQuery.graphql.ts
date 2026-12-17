@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e4e2fdb37043735dba29309375f3f78f>>
+ * @generated SignedSource<<0894eb0e5e8fb007a2e898a38fc0d64f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,31 +9,44 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
-export type ReplicaHealthStatus = "DEGRADED" | "HEALTHY" | "NOT_CHECKED" | "UNHEALTHY" | "%future added value";
-export type ReplicaStatus = "FAILED_TO_START" | "PROVISIONING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
-export type ScalingState = "SCALING" | "STABLE" | "%future added value";
-export type TrafficStatus = "ACTIVE" | "INACTIVE" | "%future added value";
-export type DeploymentFilter = {
-  AND?: ReadonlyArray<DeploymentFilter> | null | undefined;
-  NOT?: ReadonlyArray<DeploymentFilter> | null | undefined;
-  OR?: ReadonlyArray<DeploymentFilter> | null | undefined;
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type ReplicaState = "CREATING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type ReplicaTraffic = "ACTIVE" | "INACTIVE" | "%future added value";
+export type AdminDeploymentFilter = {
+  AND?: ReadonlyArray<AdminDeploymentFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminDeploymentFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminDeploymentFilter> | null | undefined;
+  agents?: DeploymentAgentRelationFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  createdUserId?: UUIDFilter | null | undefined;
-  desiredReplicas?: IntFilter | null | undefined;
-  destroyedAt?: NullableDateTimeFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  endpointUrl?: StringFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  desiredReplicaCount?: IntFilter | null | undefined;
+  desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
   openToPublic?: boolean | null | undefined;
+  ownerId?: UUIDFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
-  replicas?: ReplicaNestedFilter | null | undefined;
-  resourceGroup?: StringFilter | null | undefined;
-  scalingState?: ScalingStateFilter | null | undefined;
-  status?: DeploymentStatusFilter | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
+  replicas?: ReplicaRelationFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  revisions?: DeploymentRevisionRelationFilter | null | undefined;
+  state?: DeploymentStateEnumFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
   tags?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  url?: StringFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -57,82 +70,17 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type DeploymentStatusFilter = {
-  equals?: DeploymentStatus | null | undefined;
-  in?: ReadonlyArray<DeploymentStatus> | null | undefined;
-  notEquals?: DeploymentStatus | null | undefined;
-  notIn?: ReadonlyArray<DeploymentStatus> | null | undefined;
+export type DeploymentDesiredStateEnumFilter = {
+  equals?: DeploymentDesiredState | null | undefined;
+  in?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+  notEquals?: DeploymentDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type DateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type ReplicaNestedFilter = {
-  every?: ReplicaFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: ReplicaFilter | null | undefined;
-  some?: ReplicaFilter | null | undefined;
-};
-export type ReplicaFilter = {
-  AND?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  NOT?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  OR?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  healthStatus?: ReplicaHealthStatusFilter | null | undefined;
-  revisionId?: UUIDFilter | null | undefined;
-  sessionId?: UUIDFilter | null | undefined;
-  status?: ReplicaStatusFilter | null | undefined;
-  trafficStatus?: TrafficStatusFilter | null | undefined;
-};
-export type ReplicaStatusFilter = {
-  equals?: ReplicaStatus | null | undefined;
-  in?: ReadonlyArray<ReplicaStatus> | null | undefined;
-  notEquals?: ReplicaStatus | null | undefined;
-  notIn?: ReadonlyArray<ReplicaStatus> | null | undefined;
-};
-export type ReplicaHealthStatusFilter = {
-  equals?: ReplicaHealthStatus | null | undefined;
-  in?: ReadonlyArray<ReplicaHealthStatus> | null | undefined;
-  notEquals?: ReplicaHealthStatus | null | undefined;
-  notIn?: ReadonlyArray<ReplicaHealthStatus> | null | undefined;
-};
-export type TrafficStatusFilter = {
-  equals?: TrafficStatus | null | undefined;
-  in?: ReadonlyArray<TrafficStatus> | null | undefined;
-  notEquals?: TrafficStatus | null | undefined;
-  notIn?: ReadonlyArray<TrafficStatus> | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
+export type DeploymentStateEnumFilter = {
+  equals?: DeploymentState | null | undefined;
+  in?: ReadonlyArray<DeploymentState> | null | undefined;
+  notEquals?: DeploymentState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentState> | null | undefined;
 };
 export type IntFilter = {
   equals?: number | null | undefined;
@@ -142,30 +90,114 @@ export type IntFilter = {
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
 };
-export type ScalingStateFilter = {
-  equals?: ScalingState | null | undefined;
-  in?: ReadonlyArray<ScalingState> | null | undefined;
-  notEquals?: ScalingState | null | undefined;
-  notIn?: ReadonlyArray<ScalingState> | null | undefined;
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type DeploymentRevisionRelationFilter = {
+  every?: DeploymentRevisionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentRevisionFilter | null | undefined;
+  some?: DeploymentRevisionFilter | null | undefined;
+};
+export type DeploymentRevisionFilter = {
+  clusterMode?: ClusterModeEnumFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  imageId?: UUIDFilter | null | undefined;
+  modelVfolderId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  revisionNumber?: IntFilter | null | undefined;
+  revisionPresetId?: UUIDFilter | null | undefined;
+  runtimeVariantId?: UUIDFilter | null | undefined;
+};
+export type ClusterModeEnumFilter = {
+  equals?: ClusterMode | null | undefined;
+  in?: ReadonlyArray<ClusterMode> | null | undefined;
+  notEquals?: ClusterMode | null | undefined;
+  notIn?: ReadonlyArray<ClusterMode> | null | undefined;
+};
+export type ReplicaRelationFilter = {
+  every?: ReplicaFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ReplicaFilter | null | undefined;
+  some?: ReplicaFilter | null | undefined;
+};
+export type ReplicaFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  healthState?: StringFilter | null | undefined;
+  replicaGroupId?: UUIDFilter | null | undefined;
+  revisionId?: UUIDFilter | null | undefined;
+  sessionId?: UUIDFilter | null | undefined;
+  state?: ReplicaStateEnumFilter | null | undefined;
+  traffic?: ReplicaTrafficEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type ReplicaStateEnumFilter = {
+  equals?: ReplicaState | null | undefined;
+  in?: ReadonlyArray<ReplicaState> | null | undefined;
+  notEquals?: ReplicaState | null | undefined;
+  notIn?: ReadonlyArray<ReplicaState> | null | undefined;
+};
+export type ReplicaTrafficEnumFilter = {
+  equals?: ReplicaTraffic | null | undefined;
+  in?: ReadonlyArray<ReplicaTraffic> | null | undefined;
+  notEquals?: ReplicaTraffic | null | undefined;
+  notIn?: ReadonlyArray<ReplicaTraffic> | null | undefined;
+};
+export type DeploymentAgentRelationFilter = {
+  every?: DeploymentAgentFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentAgentFilter | null | undefined;
+  some?: DeploymentAgentFilter | null | undefined;
+};
+export type DeploymentAgentFilter = {
+  agentId?: UUIDFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type DeploymentOrderBy = {
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  state?: OrderDirection | null | undefined;
+  terminatedAt?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type BAIAdminModelServiceSelectPaginatedQuery$variables = {
-  filter?: DeploymentFilter | null | undefined;
+  filter?: AdminDeploymentFilter | null | undefined;
   limit: number;
   offset: number;
+  orderBy?: ReadonlyArray<DeploymentOrderBy> | null | undefined;
 };
 export type BAIAdminModelServiceSelectPaginatedQuery$data = {
   readonly adminDeployments: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly metadata: {
-          readonly name: string;
-        };
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type BAIAdminModelServiceSelectPaginatedQuery = {
   response: BAIAdminModelServiceSelectPaginatedQuery$data;
@@ -188,7 +220,12 @@ v2 = {
   "kind": "LocalArgument",
   "name": "offset"
 },
-v3 = [
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "orderBy"
+},
+v4 = [
   {
     "alias": null,
     "args": [
@@ -206,9 +243,14 @@ v3 = [
         "kind": "Variable",
         "name": "offset",
         "variableName": "offset"
+      },
+      {
+        "kind": "Variable",
+        "name": "orderBy",
+        "variableName": "orderBy"
       }
     ],
-    "concreteType": "ModelDeploymentConnection",
+    "concreteType": "DeploymentPage",
     "kind": "LinkedField",
     "name": "adminDeployments",
     "plural": false,
@@ -217,58 +259,36 @@ v3 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelDeploymentEdge",
+        "concreteType": "Deployment",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelDeployment",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ModelDeploymentMetadata",
-                "kind": "LinkedField",
-                "name": "metadata",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
@@ -283,12 +303,13 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIAdminModelServiceSelectPaginatedQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v4/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -297,23 +318,24 @@ return {
     "argumentDefinitions": [
       (v2/*: any*/),
       (v1/*: any*/),
-      (v0/*: any*/)
+      (v0/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Operation",
     "name": "BAIAdminModelServiceSelectPaginatedQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "b2fde337a41947d3425835add6f7b107",
+    "cacheID": "7629aeab9f30a315b4145546a089a2e4",
     "id": null,
     "metadata": {},
     "name": "BAIAdminModelServiceSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIAdminModelServiceSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentFilter\n) {\n  adminDeployments(offset: $offset, limit: $limit, filter: $filter) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        metadata {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAdminModelServiceSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: AdminDeploymentFilter\n  $orderBy: [DeploymentOrderBy!]\n) {\n  adminDeployments(offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "693138ba5bbab731fc1d3e75483037ed";
+(node as any).hash = "b27ff115d9ccca652fdb9d2ac89a6a1f";
 
 export default node;

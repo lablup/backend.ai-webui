@@ -30,11 +30,11 @@
 */
 import { BAIProjectVfolderSelectPaginatedQuery } from '../../__generated__/BAIProjectVfolderSelectPaginatedQuery.graphql';
 import { BAIProjectVfolderSelectValueQuery } from '../../__generated__/BAIProjectVfolderSelectValueQuery.graphql';
-import { combineFilters, convertToUUID } from '../../helper';
+import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -49,10 +49,8 @@ import {
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type ProjectVfolderNode = NonNullable<
-  NonNullable<
-    BAIProjectVfolderSelectPaginatedQuery['response']['projectVfolders']
-  >['edges'][number]
->['node'];
+  BAIProjectVfolderSelectPaginatedQuery['response']['scopedVFolders']
+>['items'][number];
 
 export type BAIProjectVfolderSelectFilter = NonNullable<
   BAIProjectVfolderSelectPaginatedQuery['variables']['filter']
@@ -66,21 +64,17 @@ export interface BAIProjectVfolderSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key, as the antd `BAIProjectVfolderSelect` exposes. */
+  /** Folder `entityId` (UUID). */
   value?: string | null;
   onChange?: (value: string | undefined) => void;
+  /** Project `entityId` (UUID). */
   projectId: string;
   filter?: BAIProjectVfolderSelectFilter | null;
   excludeDeleted?: boolean;
   ref?: React.Ref<BAIProjectVfolderSelectRef>;
 }
 
-const EXCLUDED_DELETION_STATUSES = [
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_ERROR',
-  'DELETE_COMPLETE',
-] as const;
+const EXCLUDED_DELETION_STATES = ['DELETED', 'PURGING'] as const;
 
 const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
   projectId,
@@ -116,36 +110,32 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
 
   const deferredControllableValue = useDeferredValue(controllableValue);
 
-  // `VFolderFilter` allows each field at most once at the top level, so the
+  // `ScopedVFolderFilter` allows each field at most once at the top level, so the
   // caller's `filter` is composed with the search / `excludeDeleted`
   // shortcuts via the `AND` combinator (unchanged from the antd original).
   const mergedFilter = combineFilters<BAIProjectVfolderSelectFilter>([
     filter,
-    excludeDeleted ? { status: { notIn: EXCLUDED_DELETION_STATUSES } } : null,
+    excludeDeleted ? { state: { notIn: EXCLUDED_DELETION_STATES } } : null,
     debouncedDeferredValue
       ? { name: { iContains: debouncedDeferredValue } }
       : null,
   ]);
 
-  // Selected-value name lookup. `VFolderFilter` does not expose an id
-  // filter, so the single selected vfolder is resolved via the
-  // `vfolderV2(vfolderId:)` point lookup. `@skip` collapses the request when
-  // nothing is selected.
+  // Selected-value name lookup through the `vfolder(id:)` point lookup.
+  // `@skip` collapses the request when nothing is selected.
   const selectedUuid = deferredControllableValue
-    ? convertToUUID(_.toString(deferredControllableValue))
+    ? _.toString(deferredControllableValue)
     : '';
-  const { vfolderV2: selectedVfolder } =
+  const { vfolder: selectedVfolder } =
     useLazyLoadQuery<BAIProjectVfolderSelectValueQuery>(
       graphql`
         query BAIProjectVfolderSelectValueQuery(
           $vfolderId: UUID!
           $skip: Boolean!
         ) {
-          vfolderV2(vfolderId: $vfolderId) @skip(if: $skip) {
+          vfolder(id: $vfolderId) @skip(if: $skip) {
             id
-            metadata {
-              name
-            }
+            name
           }
         }
       `,
@@ -160,7 +150,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIProjectVfolderSelectPaginatedQuery,
       ProjectVfolderNode
     >(
@@ -168,43 +158,35 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
         query BAIProjectVfolderSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $projectId: UUID!
-          $filter: VFolderFilter
+          $projectIds: [UUID!]!
+          $filter: ScopedVFolderFilter
         ) {
-          projectVfolders(
-            projectId: $projectId
+          scopedVFolders(
+            scope: { projectIds: $projectIds }
             offset: $offset
             limit: $limit
             filter: $filter
-            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            orderBy: [{ createdAt: DESC }]
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                metadata {
-                  name
-                }
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
       { limit: 10 },
       {
-        projectId: convertToUUID(projectId),
+        projectIds: [projectId],
         filter: mergedFilter,
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.projectVfolders?.count ?? undefined,
-        getItem: (r) => r.projectVfolders?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.scopedVFolders },
     );
 
   useImperativeHandle(
@@ -226,7 +208,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
       return key
         ? {
             value: key,
-            label: item?.metadata?.name ?? key,
+            label: item?.name ?? key,
             description: key,
           }
         : null;
@@ -236,9 +218,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
   /** Plain key -> labelInValue, resolving the label where we can. */
   const labeledValue: BAIComplexSelectValue = deferredControllableValue
     ? {
-        label:
-          selectedVfolder?.metadata?.name ??
-          _.toString(deferredControllableValue),
+        label: selectedVfolder?.name ?? _.toString(deferredControllableValue),
         value: _.toString(deferredControllableValue),
       }
     : null;
@@ -254,7 +234,7 @@ const BAIProjectVfolderSelect: React.FC<BAIProjectVfolderSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.projectVfolders?.count ?? undefined}
+      total={result.scopedVFolders?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

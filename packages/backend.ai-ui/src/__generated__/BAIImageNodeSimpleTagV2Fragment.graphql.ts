@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f18711e7a9facbcbab4992c79101dad6>>
+ * @generated SignedSource<<1507d2a3796b2757ae12d40ed500893d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,20 +11,13 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIImageNodeSimpleTagV2Fragment$data = {
-  readonly identity: {
-    readonly architecture: string;
-    readonly canonicalName: string;
-  };
-  readonly metadata: {
-    readonly labels: ReadonlyArray<{
-      readonly key: string;
-      readonly value: string;
-    }>;
-    readonly tags: ReadonlyArray<{
-      readonly key: string;
-      readonly value: string;
-    }>;
-  };
+  readonly architecture: string;
+  readonly labels: ReadonlyArray<{
+    readonly key: string;
+    readonly value: string;
+  }>;
+  readonly name: string;
+  readonly tag: string | null | undefined;
   readonly " $fragmentType": "BAIImageNodeSimpleTagV2Fragment";
 };
 export type BAIImageNodeSimpleTagV2Fragment$key = {
@@ -32,24 +25,7 @@ export type BAIImageNodeSimpleTagV2Fragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "key",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "value",
-    "storageKey": null
-  }
-];
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -58,65 +34,54 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ImageV2IdentityInfo",
-      "kind": "LinkedField",
-      "name": "identity",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "canonicalName",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "architecture",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ImageV2MetadataInfo",
+      "kind": "ScalarField",
+      "name": "tag",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "architecture",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ImageLabel",
       "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
+      "name": "labels",
+      "plural": true,
       "selections": [
         {
           "alias": null,
           "args": null,
-          "concreteType": "ImageV2TagEntry",
-          "kind": "LinkedField",
-          "name": "tags",
-          "plural": true,
-          "selections": (v0/*: any*/),
+          "kind": "ScalarField",
+          "name": "key",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
-          "concreteType": "ImageV2LabelEntry",
-          "kind": "LinkedField",
-          "name": "labels",
-          "plural": true,
-          "selections": (v0/*: any*/),
+          "kind": "ScalarField",
+          "name": "value",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "ImageV2",
+  "type": "Image",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "e3dde7ee17d6aaa214fe4e4781e52629";
+(node as any).hash = "656df4fffa4dd1e1479b623cfd362de4";
 
 export default node;

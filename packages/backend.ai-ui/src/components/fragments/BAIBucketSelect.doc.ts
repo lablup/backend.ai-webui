@@ -16,12 +16,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'Picks a bucket (an object-storage namespace) from the `namespaces` connection of one object storage. It is self-fetching — no fragment reference or queryRef is passed in — but it issues its own Relay query, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary; `objectStorageId` is required and identifies the storage whose namespaces are listed. The list is paginated and extended as the popup is scrolled to the bottom. Unlike the other paginated selects here, `ObjectStorage.namespaces` accepts no filter argument, so there is no out-of-band label lookup: search narrows nothing on the server, and a selected id whose page has not been loaded shows its own raw id as the trigger label. The value is the Relay node id of the namespace, not a converted local id. Every prop not listed below is passed through to BAIComplexSelect, whose `label` prop is required.',
+      'Picks a bucket (a storage namespace) of one object storage from the `adminStorageNamespaces` offset page (superadmin, monitor). It is self-fetching — no fragment reference or queryRef is passed in — but it issues its own Relay query, so it must render under a RelayEnvironmentProvider and inside a Suspense boundary; `objectStorageId` is required and is the artifact storage `entityId` sent as `artifactStorageId: { equals }`. The list is 10 rows per page, ordered by `orderBy: [{ namespace: ASC }]`, extended as the popup is scrolled to the bottom, and typing in the search box refetches with a debounced `namespace: { iContains }` filter. There is no separate label-lookup query, so a selected value whose page has not been loaded shows its own `entityId` as the trigger label. The value is the storage namespace `entityId` (UUID); the label is its namespace. Every prop not listed below is passed through to BAIComplexSelect, whose `label` prop is required.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Render it only once an object storage has been chosen, and remount or clear the value when `objectStorageId` changes — a bucket id from another storage will not resolve.',
+          'Render it only once an object storage has been chosen, and remount or clear the value when `objectStorageId` changes — a bucket from another storage will not be listed.',
       },
       {
         guidance: true,
@@ -31,17 +31,17 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Keep the popup list short enough to reach the selected bucket by scrolling, because the trigger label of an unloaded selection falls back to the raw id.',
+          'Keep the popup list short enough to reach the selected bucket by scrolling, because the trigger label of an unloaded selection falls back to the `entityId`.',
       },
       {
         guidance: false,
         description:
-          'Expect typing in the search box to query the server; there is no filter argument on this connection, so it only affects the loading indicator.',
+          'Expect a selected bucket to show its namespace once the list has paged or been filtered past it: there is no label-lookup query, so the trigger falls back to the `entityId`.',
       },
       {
         guidance: false,
         description:
-          'Convert the emitted value with `toLocalId` before storing it — the key is already the id the option list and the trigger match on.',
+          'Convert the emitted value before storing it — it is already the namespace `entityId` UUID.',
       },
     ],
   },
@@ -50,7 +50,7 @@ export const docs = {
       name: 'objectStorageId',
       type: 'string',
       description:
-        'Relay id of the object storage whose namespaces are listed. Required; it is the `objectStorage(id:)` argument of the query.',
+        'Artifact storage `entityId` (UUID) whose namespaces are listed. Required; it is sent as `artifactStorageId: { equals }` in the filter.',
       required: true,
     },
     {
@@ -63,13 +63,13 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected namespace id(s). An array when `multiple` is set, a single string otherwise. Labels resolve only for ids present in the already-loaded pages; anything else echoes the id.',
+        'Selected storage namespace `entityId`(s). An array when `multiple` is set, a single string otherwise. Labels resolve only for rows present in the already-loaded pages; anything else echoes the `entityId`.',
     },
     {
       name: 'onChange',
       type: '(value: string | Array<string> | undefined) => void',
       description:
-        'Fired with the new selection — an array of ids in multiple mode, one id otherwise. No matching option object is passed.',
+        'Fired with the new selection — an array of `entityId`s in multiple mode, one `entityId` otherwise. No matching option object is passed.',
     },
     {
       name: 'multiple',

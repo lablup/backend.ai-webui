@@ -32,9 +32,6 @@
     "SomeArtifactsFailedToActivate": "Αποτυχία ενεργοποίησης {{count}} τεχνουργημάτων",
     "SuccessfullyActivated": "Επιτυχώς ενεργοποιημένα αντικείμενα."
   },
-  "comp:BAIAdminKeypairResourcePolicySelect": {
-    "SelectKeypairResourcePolicy": "Επιλέξτε πολιτική πόρων Keypair"
-  },
   "comp:BAIAdminModelServiceSelect": {
     "SelectModelService": "Επιλέξτε Υπηρεσία Μοντέλου"
   },
@@ -1109,6 +1106,8 @@
     "TokenUpdatedSuccessfully": "Το διακριτικό ενημερώθηκε επιτυχώς."
   },
   "comp:BAIImageSelect": {
+    "ProjectImages": "Project images",
+    "PublicImages": "Public images",
     "SelectImage": "Επιλογή Εικόνας"
   },
   "comp:BAIImportArtifactModal": {
@@ -1157,9 +1156,6 @@
     "Name": "Ονομα",
     "StorageNodes": "Κόμβοι αποθήκευσης",
     "TotalResourceSlots": "Πολιτική πόρων"
-  },
-  "comp:BAIKeypairSelect": {
-    "SelectKeypair": "Επιλέξτε ζεύγος κλειδιών"
   },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP πελάτη",
@@ -1465,9 +1461,6 @@
   },
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Επιλέξτε κεντρικό αποθηκευτικό χώρο"
-  },
-  "comp:BAIStorageProxySelect": {
-    "SelectStorageProxy": "Επιλέξτε proxy αποθήκευσης"
   },
   "comp:BAITable": {
     "CollapseAll": "Σύμπτυξη όλων",

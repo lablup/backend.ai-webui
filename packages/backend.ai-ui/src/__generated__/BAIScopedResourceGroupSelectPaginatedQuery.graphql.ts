@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cbbc27994c1bc4361e313f11521db351>>
+ * @generated SignedSource<<a3c11a1ce081e5fe60f1cd9a3a6187ec>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,27 +9,44 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type ResourceGroupOrderField = "CREATED_AT" | "IS_ACTIVE" | "NAME" | "%future added value";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 export type ResourceGroupScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type ResourceGroupFilter = {
-  AND?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  NOT?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
-  OR?: ReadonlyArray<ResourceGroupFilter> | null | undefined;
+export type ScopedResourceGroupFilter = {
+  AND?: ReadonlyArray<ScopedResourceGroupFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedResourceGroupFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedResourceGroupFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deployments?: DeploymentRelationFilter | null | undefined;
   description?: StringFilter | null | undefined;
+  domains?: DomainResourceGroupRelationFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  projects?: ProjectResourceGroupRelationFilter | null | undefined;
+  schedulingProfileId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  sessions?: SessionRelationFilter | null | undefined;
+  users?: UserResourceGroupRelationFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -53,34 +70,171 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
   every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
   none?: EntityLabelFilter | null | undefined;
   some?: EntityLabelFilter | null | undefined;
 };
 export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
   entityType?: StringFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+export type DomainResourceGroupRelationFilter = {
+  every?: DomainResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DomainResourceGroupFilter | null | undefined;
+  some?: DomainResourceGroupFilter | null | undefined;
+};
+export type DomainResourceGroupFilter = {
+  domainId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type ProjectResourceGroupRelationFilter = {
+  every?: ProjectResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ProjectResourceGroupFilter | null | undefined;
+  some?: ProjectResourceGroupFilter | null | undefined;
+};
+export type ProjectResourceGroupFilter = {
+  projectId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+};
+export type UserResourceGroupRelationFilter = {
+  every?: UserResourceGroupFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: UserResourceGroupFilter | null | undefined;
+  some?: UserResourceGroupFilter | null | undefined;
+};
+export type UserResourceGroupFilter = {
+  resourceGroupId?: UUIDFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionRelationFilter = {
+  every?: SessionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: SessionFilter | null | undefined;
+  some?: SessionFilter | null | undefined;
+};
+export type SessionFilter = {
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DeploymentRelationFilter = {
+  every?: DeploymentFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentFilter | null | undefined;
+  some?: DeploymentFilter | null | undefined;
+};
+export type DeploymentFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  desiredReplicaCount?: IntFilter | null | undefined;
+  desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  openToPublic?: boolean | null | undefined;
+  ownerId?: UUIDFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  state?: DeploymentStateEnumFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
+  tags?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  url?: StringFilter | null | undefined;
+};
+export type DeploymentDesiredStateEnumFilter = {
+  equals?: DeploymentDesiredState | null | undefined;
+  in?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+  notEquals?: DeploymentDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+};
+export type DeploymentStateEnumFilter = {
+  equals?: DeploymentState | null | undefined;
+  in?: ReadonlyArray<DeploymentState> | null | undefined;
+  notEquals?: DeploymentState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentState> | null | undefined;
 };
 export type ResourceGroupOrderBy = {
-  direction?: OrderDirection;
-  field: ResourceGroupOrderField;
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
 };
 export type BAIScopedResourceGroupSelectPaginatedQuery$variables = {
-  filter?: ResourceGroupFilter | null | undefined;
+  filter?: ScopedResourceGroupFilter | null | undefined;
   limit: number;
   offset: number;
   orderBy?: ReadonlyArray<ResourceGroupOrderBy> | null | undefined;
@@ -88,14 +242,13 @@ export type BAIScopedResourceGroupSelectPaginatedQuery$variables = {
 };
 export type BAIScopedResourceGroupSelectPaginatedQuery$data = {
   readonly scopedResourceGroups: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly name: string;
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type BAIScopedResourceGroupSelectPaginatedQuery = {
   response: BAIScopedResourceGroupSelectPaginatedQuery$data;
@@ -158,7 +311,7 @@ v5 = [
         "variableName": "scope"
       }
     ],
-    "concreteType": "ResourceGroupConnection",
+    "concreteType": "ResourceGroupPage",
     "kind": "LinkedField",
     "name": "scopedResourceGroups",
     "plural": false,
@@ -167,40 +320,36 @@ v5 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "count",
+        "name": "totalCount",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "ResourceGroupEdge",
+        "concreteType": "ResourceGroup",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroup",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              }
-            ],
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           }
         ],
@@ -240,16 +389,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "67957874f8c4545742f859189c9bde22",
+    "cacheID": "f8a12ad39b39957e352fb3da4114f95a",
     "id": null,
     "metadata": {},
     "name": "BAIScopedResourceGroupSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIScopedResourceGroupSelectPaginatedQuery(\n  $scope: ResourceGroupScope!\n  $offset: Int!\n  $limit: Int!\n  $filter: ResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  scopedResourceGroups(scope: $scope, offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    count\n    edges {\n      node {\n        id\n        name\n      }\n    }\n  }\n}\n"
+    "text": "query BAIScopedResourceGroupSelectPaginatedQuery(\n  $scope: ResourceGroupScope!\n  $offset: Int!\n  $limit: Int!\n  $filter: ScopedResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  scopedResourceGroups(scope: $scope, offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "358453560d65d0ed0582774b1b04246b";
+(node as any).hash = "c15188b8405eab0a59506c217157d006";
 
 export default node;

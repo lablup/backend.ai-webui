@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The storage-host picker for filter rows, RBAC scope forms and storage settings panels. It is a BAIComplexSelect wrapper that owns two Relay queries: BAIStorageHostSelectPaginatedQuery pages storage_volume_list ten rows at a time with a server-side id search, and BAIStorageHostSelectValueQuery re-resolves the currently selected id(s) so the trigger keeps a readable label after loadNext has paged past the chosen row. Both are useLazyLoadQuery calls, so the control suspends on first render and needs a Suspense boundary above it. The outer value contract is the plain storage host id — a string, or an array of strings under multiple — with the label-in-value pairing confined to the wrapper. The rest of BAIComplexSelectProps passes through unchanged, including the required label, isLabelHidden, width, status and isDisabled; only options, value, onChange, searchValue, onSearch and total are removed from the props type because this component supplies them.',
+      'The storage-host picker for filter rows, RBAC scope forms and storage settings panels. It is a BAIComplexSelect wrapper that owns two Relay queries: BAIStorageHostSelectPaginatedQuery pages `adminStorageVolumes` (superadmin, monitor) ten rows at a time, `orderBy: [{ name: ASC }]`, with a server-side `name: { iContains }` search, and BAIStorageHostSelectValueQuery re-resolves the currently selected `entityId`(s) through `entityId: { in }` so the trigger keeps a readable label after loadNext has paged past the chosen row. Both are useLazyLoadQuery calls, so the control suspends on first render and needs a Suspense boundary above it. The outer value contract is the storage volume `entityId` (UUID) — a string, or an array of strings under multiple; the label is the volume name — with the label-in-value pairing confined to the wrapper. The rest of BAIComplexSelectProps passes through unchanged, including the required label, isLabelHidden, width, status and isDisabled; only options, value, onChange, searchValue, onSearch and total are removed from the props type because this component supplies them.',
     bestPractices: [
       {
         guidance: true,
@@ -31,7 +31,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Narrow the list with filter written in the Backend.AI query-filter minilang; it is merged with the search predicate instead of replacing it.',
+          'Narrow the list with `filter`, an `AdminStorageVolumeFilter` object; it is combined with the search predicate instead of replacing it.',
       },
       {
         guidance: true,
@@ -41,12 +41,12 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Expect a monospace host label: BAIComplexSelect labels must be plain strings, so the trigger and every option row print the host id as ordinary text.',
+          'Expect a monospace host label: BAIComplexSelect labels must be plain strings, so the trigger and every option row print the volume name as ordinary text.',
       },
       {
         guidance: false,
         description:
-          'Read a second option argument in onChange — the callback carries the key alone, and only BAIUserSelect passes the label-in-value pair.',
+          'Read a second option argument in onChange — the callback carries the key alone, and only some selects, such as BAIAdminProjectSelect, pass the label-in-value pair.',
       },
     ],
   },
@@ -55,19 +55,19 @@ export const docs = {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected storage host id, or ids when multiple is set. Plain keys, so a form field stores exactly what the API expects. Omit it and the component keeps the selection itself.',
+        'Selected storage volume `entityId`, or `entityId`s when multiple is set. Plain keys, so a form field stores exactly what the API expects. Omit it and the component keeps the selection itself.',
     },
     {
       name: 'onChange',
       type: '(value: string | Array<string> | undefined) => void',
       description:
-        'Fired with the new host id, or the array of ids under multiple. It carries no second option argument.',
+        'Fired with the new volume `entityId`, or the array of `entityId`s under multiple. It carries no second option argument.',
     },
     {
       name: 'filter',
-      type: 'string',
+      type: 'AdminStorageVolumeFilter',
       description:
-        'Extra Backend.AI query-filter expression merged into the paginated option query alongside the search predicate. It does not narrow the value-resolution query, so an already-selected host outside the filter still resolves its label.',
+        'Extra filter object combined with the search predicate in the paginated option query. It does not narrow the value-resolution query, so an already-selected volume outside the filter still resolves its label.',
     },
     {
       name: 'multiple',

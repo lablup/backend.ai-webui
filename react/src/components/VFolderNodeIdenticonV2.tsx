@@ -19,13 +19,13 @@ const VFolderNodeIdenticonV2: React.FC<VFolderNodeIdenticonV2Props> = ({
   const vfolder = useFragment(
     graphql`
       fragment VFolderNodeIdenticonV2Fragment on VFolder {
-        id
+        entityId
       }
     `,
     vfolderNodeIdenticonFrgmt,
   );
 
-  return <BAIVFolderIdenticon seed={vfolder?.id} style={style} />;
+  return <BAIVFolderIdenticon seed={vfolder?.entityId} style={style} />;
 };
 
 export default VFolderNodeIdenticonV2;

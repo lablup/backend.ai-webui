@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<62ccce77117c71d9e0ef26ce81c2d1d3>>
+ * @generated SignedSource<<7e9017d693c08db9c96ddedccaee18fb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,21 +10,19 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type BAIAvailablePresetSelectValueQuery$variables = {
-  first: number;
   ids?: ReadonlyArray<string> | null | undefined;
+  limit: number;
   skip: boolean;
 };
 export type BAIAvailablePresetSelectValueQuery$data = {
-  readonly deploymentRevisionPresets?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly description: string | null | undefined;
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-      };
+  readonly publicDeploymentRevisionPresets?: {
+    readonly items: ReadonlyArray<{
+      readonly description: string | null | undefined;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIAvailablePresetSelectValueQuery = {
   response: BAIAvailablePresetSelectValueQuery$data;
@@ -32,22 +30,24 @@ export type BAIAvailablePresetSelectValueQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "first"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "ids"
-},
-v2 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "skip"
-},
-v3 = [
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "ids"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
+  }
+],
+v1 = [
   {
     "condition": "skip",
     "kind": "Condition",
@@ -67,7 +67,7 @@ v3 = [
                   }
                 ],
                 "kind": "ObjectValue",
-                "name": "id"
+                "name": "entityId"
               }
             ],
             "kind": "ObjectValue",
@@ -75,60 +75,49 @@ v3 = [
           },
           {
             "kind": "Variable",
-            "name": "first",
-            "variableName": "first"
+            "name": "limit",
+            "variableName": "limit"
           }
         ],
-        "concreteType": "DeploymentRevisionPresetConnection",
+        "concreteType": "DeploymentRevisionPresetPage",
         "kind": "LinkedField",
-        "name": "deploymentRevisionPresets",
+        "name": "publicDeploymentRevisionPresets",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "DeploymentRevisionPresetEdge",
+            "concreteType": "DeploymentRevisionPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DeploymentRevisionPreset",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "name",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
                 "storageKey": null
               }
             ],
@@ -142,40 +131,32 @@ v3 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIAvailablePresetSelectValueQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/),
-      (v2/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BAIAvailablePresetSelectValueQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "56cde47746c9f319bd08ebc2b8658f2e",
+    "cacheID": "b30b3ed3c94ad5c5bbef7b2f0c401b75",
     "id": null,
     "metadata": {},
     "name": "BAIAvailablePresetSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIAvailablePresetSelectValueQuery(\n  $ids: [UUID!]\n  $first: Int!\n  $skip: Boolean!\n) {\n  deploymentRevisionPresets(filter: {id: {in: $ids}}, first: $first) @skip(if: $skip) {\n    edges {\n      node {\n        id\n        entityId\n        name\n        description\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAvailablePresetSelectValueQuery(\n  $ids: [UUID!]\n  $limit: Int!\n  $skip: Boolean!\n) {\n  publicDeploymentRevisionPresets(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n      description\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2f1d2baa1fcc3dbf1f8ca36c74cb61e9";
+(node as any).hash = "cf49d0d6996d4613c919bc0df7623fd7";
 
 export default node;

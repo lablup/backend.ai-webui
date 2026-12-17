@@ -2,47 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIAdminContainerRegistrySelect — ticket-27 Astryx sibling of
- `BAIAdminContainerRegistrySelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 / CONVERSION-BRIEF §2.A): the antd
- `BAIAdminContainerRegistrySelect` is NOT touched by this file and keeps
- serving every unmigrated call site until ticket 27 moves them. This is the
- Astryx-native sibling; its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes today —
- `labelInValue` lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS: B (id-valued) when `valuePropName === 'id'` (default); A
- (name-valued, on the `row_id` field) when `valuePropName === 'row_id'`.
- Both branches echo the antd original's field selection verbatim, including
- its quirk of NOT `toLocalId`-normalizing the exposed `id`-mode value (only
- the filter-building step does that conversion) — preserved as-is per the
- "do not change which field is the key" rule.
-
- PILOT-DECISIONs:
-  - The antd original passed the raw rc-select `option` object as a second
-    `onChange` argument; `BAIComplexSelect.onChange` only emits the
-    labelInValue-derived value, so that second argument is dropped — no
-    consumer of this wrapper used it.
-  - `notFoundContent={<Skeleton.Input/>}` first-load placeholder dropped
-    (P26-7); the shared "No results" text is used instead.
-  - This wrapper never used `optionRender`/`labelRender`; the antd version
-    already composed a single formatted string label
-    (`"registry_name - project"`), which carries over unchanged.
+ BAIAdminContainerRegistrySelect: container registry namespace picker over
+ `adminContainerRegistryNamespaces` (superadmin, monitor). The value is the
+ namespace `entityId` (UUID); the label is "registry name - namespace".
 */
 import { BAIAdminContainerRegistrySelectPaginatedQuery } from '../../__generated__/BAIAdminContainerRegistrySelectPaginatedQuery.graphql';
 import { BAIAdminContainerRegistrySelectValueQuery } from '../../__generated__/BAIAdminContainerRegistrySelectValueQuery.graphql';
-import { toLocalId } from '../../helper';
+import { combineFilters } from '../../helper';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { mergeFilterValues } from '../BAIPropertyFilter';
 import * as _ from 'lodash-es';
 import {
   useDeferredValue,
@@ -52,11 +27,13 @@ import {
 } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+export type BAIAdminContainerRegistrySelectFilter = NonNullable<
+  BAIAdminContainerRegistrySelectPaginatedQuery['variables']['filter']
+>;
+
 export type AstryxContainerRegistryNode = NonNullable<
-  NonNullable<
-    BAIAdminContainerRegistrySelectPaginatedQuery['response']['container_registry_nodes']
-  >['edges'][number]
->['node'];
+  BAIAdminContainerRegistrySelectPaginatedQuery['response']['adminContainerRegistryNamespaces']
+>['items'][number];
 
 export interface BAIAdminContainerRegistrySelectRef {
   refetch: () => void;
@@ -66,11 +43,11 @@ export interface BAIAdminContainerRegistrySelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIAdminContainerRegistrySelect` exposes. */
+  /** Container registry namespace `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   onChange?: (value: string | Array<string> | undefined) => void;
-  filter?: string;
-  valuePropName?: 'id' | 'row_id';
+  /** The search term owns `namespace`. */
+  filter?: BAIAdminContainerRegistrySelectFilter;
   open?: boolean;
   defaultOpen?: boolean;
   ref?: React.Ref<BAIAdminContainerRegistrySelectRef>;
@@ -78,14 +55,7 @@ export interface BAIAdminContainerRegistrySelectProps extends Omit<
 
 const BAIAdminContainerRegistrySelect: React.FC<
   BAIAdminContainerRegistrySelectProps
-> = ({
-  filter,
-  valuePropName = 'id',
-  multiple = false,
-  isLoading,
-  ref,
-  ...selectProps
-}) => {
+> = ({ filter, multiple = false, isLoading, ref, ...selectProps }) => {
   'use memo';
   const { t } = useBAIi18n();
   const [controllableValue, setControllableValue] = useControllableValue<
@@ -121,48 +91,35 @@ const BAIAdminContainerRegistrySelect: React.FC<
    * and a value chosen on page 1 is not in `options` after `loadNext` has
    * paged past it.
    */
-  const { container_registry_nodes: selectedRegistryNodes } =
+  const { adminContainerRegistryNamespaces: selectedNamespaces } =
     useLazyLoadQuery<BAIAdminContainerRegistrySelectValueQuery>(
       graphql`
         query BAIAdminContainerRegistrySelectValueQuery(
-          $selectedFilter: String
-          $first: Int!
+          $selectedFilter: AdminContainerRegistryNamespaceFilter
+          $limit: Int!
           $skipSelected: Boolean!
         ) {
-          container_registry_nodes(filter: $selectedFilter, first: $first)
-            @skip(if: $skipSelected) {
-            edges {
-              node {
-                id
-                row_id
-                registry_name
-                project
+          adminContainerRegistryNamespaces(
+            filter: $selectedFilter
+            limit: $limit
+          ) @skip(if: $skipSelected) {
+            items {
+              id
+              entityId
+              namespace
+              registry {
+                registryName
               }
             }
           }
         }
       `,
       {
-        selectedFilter: mergeFilterValues(
-          [
-            selectedKeys.length
-              ? mergeFilterValues(
-                  _.map(selectedKeys, (value) => {
-                    // Convert Global ID to local UUID for filtering when valuePropName is 'id'
-                    const filterValue =
-                      valuePropName === 'id' ? toLocalId(value) : value;
-                    return valuePropName === 'id'
-                      ? `id == "${filterValue}"`
-                      : `row_id == "${filterValue}"`;
-                  }),
-                  '|',
-                )
-              : null,
-            filter,
-          ],
-          '&',
-        ),
-        first: Math.max(selectedKeys.length, 1),
+        selectedFilter: combineFilters<BAIAdminContainerRegistrySelectFilter>([
+          { entityId: { in: selectedKeys } },
+          filter,
+        ]),
+        limit: Math.max(selectedKeys.length, 1),
         skipSelected: selectedKeys.length === 0,
       },
       {
@@ -172,7 +129,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
     );
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIAdminContainerRegistrySelectPaginatedQuery,
       AstryxContainerRegistryNode
     >(
@@ -180,21 +137,22 @@ const BAIAdminContainerRegistrySelect: React.FC<
         query BAIAdminContainerRegistrySelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: String
+          $filter: AdminContainerRegistryNamespaceFilter
+          $orderBy: [ContainerRegistryNamespaceOrderBy!]
         ) {
-          container_registry_nodes(
+          adminContainerRegistryNamespaces(
             offset: $offset
-            first: $limit
+            limit: $limit
             filter: $filter
-            order: "registry_name"
+            orderBy: $orderBy
           ) {
-            count
-            edges {
-              node {
-                id
-                row_id
-                registry_name
-                project
+            totalCount
+            items {
+              id
+              entityId
+              namespace
+              registry {
+                registryName
               }
             }
           }
@@ -202,23 +160,19 @@ const BAIAdminContainerRegistrySelect: React.FC<
       `,
       { limit: 10 },
       {
-        filter: mergeFilterValues([
+        filter: combineFilters<BAIAdminContainerRegistrySelectFilter>([
           filter,
           debouncedDeferredValue
-            ? `registry_name ilike "%${debouncedDeferredValue}%"`
+            ? { namespace: { iContains: debouncedDeferredValue } }
             : null,
         ]),
+        orderBy: [{ namespace: 'ASC' }],
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      {
-        getTotal: (r) => r.container_registry_nodes?.count ?? undefined,
-        getItem: (r) =>
-          r.container_registry_nodes?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.[valuePropName],
-      },
+      { getPage: (r) => r.adminContainerRegistryNamespaces },
     );
 
   // Expose refetch function through ref
@@ -235,42 +189,28 @@ const BAIAdminContainerRegistrySelect: React.FC<
   );
 
   const formatLabel = (
-    registryName?: string | null,
-    project?: string | null,
-  ) => (project ? `${registryName} - ${project}` : (registryName ?? ''));
+    node:
+      | { namespace: string; registry?: { registryName: string } | null }
+      | null
+      | undefined,
+  ) =>
+    node?.registry
+      ? `${node.registry.registryName} - ${node.namespace}`
+      : (node?.namespace ?? '');
 
-  const keyOfNode = (
-    node: { id?: string | null; row_id?: string | null } | null | undefined,
-  ): string | undefined => {
-    if (!node) return undefined;
-    return (valuePropName === 'id' ? node.id : node.row_id) ?? undefined;
-  };
-
-  const options = _.compact(
-    _.map(paginationData, (item) => {
-      const key = keyOfNode(item);
-      return key
-        ? {
-            value: key,
-            label: formatLabel(item?.registry_name, item?.project),
-          }
-        : null;
-    }),
-  );
+  const options = _.map(paginationData, (item) => ({
+    value: item.entityId,
+    label: formatLabel(item),
+  }));
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
-      const edge = _.find(
-        selectedRegistryNodes?.edges,
-        (e) => keyOfNode(e?.node) === key,
+      const node = _.find(
+        selectedNamespaces?.items,
+        (item) => item.entityId === key,
       );
-      return {
-        label: edge?.node
-          ? formatLabel(edge.node.registry_name, edge.node.project)
-          : key,
-        value: key,
-      };
+      return { label: node ? formatLabel(node) : key, value: key };
     });
     if (multiple) return labeled;
     return labeled[0] ?? null;
@@ -294,7 +234,7 @@ const BAIAdminContainerRegistrySelect: React.FC<
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.container_registry_nodes?.count ?? undefined}
+      total={result.adminContainerRegistryNamespaces?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

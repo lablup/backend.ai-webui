@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7e6c7e4f3ff6d2d2fc97b483dafde5ce>>
+ * @generated SignedSource<<fec5286bb1d1b80b71611e3a3b769aa9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,14 +10,16 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentRevisionPresetFilter = {
-  AND?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
-  NOT?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
-  OR?: ReadonlyArray<DeploymentRevisionPresetFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  description?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  imageId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
+  openToPublic?: boolean | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
   runtimeVariantId?: UUIDFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -47,36 +49,31 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
 };
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
-export type ModelCardAvailablePresetsScope = {
-  modelCardId: string;
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type BAIAvailablePresetSelectCardScopedQuery$variables = {
   filter?: DeploymentRevisionPresetFilter | null | undefined;
   limit: number;
+  modelCardId: string;
   offset: number;
-  scope: ModelCardAvailablePresetsScope;
+  skipCard: boolean;
 };
 export type BAIAvailablePresetSelectCardScopedQuery$data = {
-  readonly modelCardAvailablePresets: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
+  readonly modelCard?: {
+    readonly availablePresets: {
+      readonly items: ReadonlyArray<{
         readonly description: string | null | undefined;
         readonly entityId: string;
         readonly id: string;
@@ -86,8 +83,10 @@ export type BAIAvailablePresetSelectCardScopedQuery$data = {
           readonly name: string;
         } | null | undefined;
         readonly runtimeVariantId: string;
-      };
-    }>;
+      }>;
+      readonly totalCount: number;
+    };
+    readonly id: string;
   } | null | undefined;
 };
 export type BAIAvailablePresetSelectCardScopedQuery = {
@@ -109,14 +108,33 @@ v1 = {
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "modelCardId"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "offset"
 },
-v4 = [
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipCard"
+},
+v5 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "modelCardId"
+  }
+],
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v7 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -137,60 +155,47 @@ v4 = [
     "name": "orderBy",
     "value": [
       {
-        "direction": "ASC",
-        "field": "RANK"
+        "rank": "ASC"
       }
     ]
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
   }
 ],
-v5 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
-v6 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "totalCount",
   "storageKey": null
 },
 v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "description",
+  "name": "entityId",
   "storageKey": null
 },
 v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "rank",
+  "name": "name",
   "storageKey": null
 },
 v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "description",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "rank",
+  "storageKey": null
+},
+v13 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -203,52 +208,62 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIAvailablePresetSelectCardScopedQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v4/*: any*/),
-        "concreteType": "DeploymentRevisionPresetConnection",
-        "kind": "LinkedField",
-        "name": "modelCardAvailablePresets",
-        "plural": false,
+        "condition": "skipCard",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "DeploymentRevisionPresetEdge",
+            "args": (v5/*: any*/),
+            "concreteType": "ModelCard",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "modelCard",
+            "plural": false,
             "selections": [
+              (v6/*: any*/),
               {
                 "alias": null,
-                "args": null,
-                "concreteType": "DeploymentRevisionPreset",
+                "args": (v7/*: any*/),
+                "concreteType": "DeploymentRevisionPresetPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "availablePresets",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
                   (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "RuntimeVariant",
+                    "concreteType": "DeploymentRevisionPreset",
                     "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
-                      (v8/*: any*/)
+                      (v6/*: any*/),
+                      (v9/*: any*/),
+                      (v10/*: any*/),
+                      (v11/*: any*/),
+                      (v12/*: any*/),
+                      (v13/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "RuntimeVariant",
+                        "kind": "LinkedField",
+                        "name": "runtimeVariant",
+                        "plural": false,
+                        "selections": [
+                          (v10/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
@@ -258,8 +273,7 @@ return {
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ],
     "type": "Query",
@@ -268,55 +282,65 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
+      (v3/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/),
-      (v3/*: any*/)
+      (v2/*: any*/),
+      (v4/*: any*/)
     ],
     "kind": "Operation",
     "name": "BAIAvailablePresetSelectCardScopedQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v4/*: any*/),
-        "concreteType": "DeploymentRevisionPresetConnection",
-        "kind": "LinkedField",
-        "name": "modelCardAvailablePresets",
-        "plural": false,
+        "condition": "skipCard",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v5/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "DeploymentRevisionPresetEdge",
+            "args": (v5/*: any*/),
+            "concreteType": "ModelCard",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "modelCard",
+            "plural": false,
             "selections": [
+              (v6/*: any*/),
               {
                 "alias": null,
-                "args": null,
-                "concreteType": "DeploymentRevisionPreset",
+                "args": (v7/*: any*/),
+                "concreteType": "DeploymentRevisionPresetPage",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "availablePresets",
                 "plural": false,
                 "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
                   (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
-                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "RuntimeVariant",
+                    "concreteType": "DeploymentRevisionPreset",
                     "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
-                      (v8/*: any*/),
-                      (v6/*: any*/)
+                      (v6/*: any*/),
+                      (v9/*: any*/),
+                      (v10/*: any*/),
+                      (v11/*: any*/),
+                      (v12/*: any*/),
+                      (v13/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "RuntimeVariant",
+                        "kind": "LinkedField",
+                        "name": "runtimeVariant",
+                        "plural": false,
+                        "selections": [
+                          (v10/*: any*/),
+                          (v6/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
@@ -326,22 +350,21 @@ return {
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "ba131a27216052d230443266c5b38152",
+    "cacheID": "78cb7466d9f4e786fb0b10129aea3eba",
     "id": null,
     "metadata": {},
     "name": "BAIAvailablePresetSelectCardScopedQuery",
     "operationKind": "query",
-    "text": "query BAIAvailablePresetSelectCardScopedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentRevisionPresetFilter\n  $scope: ModelCardAvailablePresetsScope!\n) {\n  modelCardAvailablePresets(scope: $scope, offset: $offset, limit: $limit, filter: $filter, orderBy: [{field: RANK, direction: \"ASC\"}]) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        description\n        rank\n        runtimeVariantId\n        runtimeVariant {\n          name\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAvailablePresetSelectCardScopedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: DeploymentRevisionPresetFilter\n  $modelCardId: UUID!\n  $skipCard: Boolean!\n) {\n  modelCard(id: $modelCardId) @skip(if: $skipCard) {\n    id\n    availablePresets(offset: $offset, limit: $limit, filter: $filter, orderBy: [{rank: ASC}]) {\n      totalCount\n      items {\n        id\n        entityId\n        name\n        description\n        rank\n        runtimeVariantId\n        runtimeVariant {\n          name\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1f79f628a2f17aa2e426c6dd964ddfa9";
+(node as any).hash = "c8b9872c6a12248eb4f1007cabfdc066";
 
 export default node;

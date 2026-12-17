@@ -12,17 +12,16 @@ export const docs = {
     'combobox',
     'paginated select',
     'relay',
-    'ADR 0012',
     'scopedResourceGroups',
   ],
   usage: {
     description:
-      'A resource group picker over scopedResourceGroups (ADR 0012), built on BAIComplexSelect. It pages the scoped connection twenty rows at a time with limit/offset, ordered by name, with a debounced name iContains search. A resource group’s name is both its key and its label, so the value is the name and no value query runs; nothing suspends on mount. The caller passes `scope`: the selected projects, or the current domain. The rest of BAIComplexSelectProps passes through.',
+      'A resource group picker over `scopedResourceGroups`, built on BAIComplexSelect. It pages the scoped offset page twenty rows at a time, `orderBy: [{ name: ASC }]`, with a debounced `name: { iContains }` search, and a second `scopedResourceGroups` query resolves the names of the selected values through `entityId: { in }`, so it must sit inside a Suspense boundary. The value is the resource group `entityId` (UUID) and the label is its name. The caller passes `scope`: the current domain, project or user. The rest of BAIComplexSelectProps passes through.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Scope it to the projects the page shows ({ project: [...] }), and to the current domain only when no project is chosen.',
+          'Scope it to the projects the page shows (`{ projectIds: [...] }`), and to the current domain only when no project is chosen.',
       },
       {
         guidance: false,
@@ -37,24 +36,24 @@ export const docs = {
       type: 'ResourceGroupScope',
       required: true,
       description:
-        'The resource groups to list: { project: [...] }, { domain: [...] } or { user: [...] }, combined with OR.',
+        'The resource groups to list: `{ domainIds }`, `{ projectIds }` or `{ userIds }` (UUID arrays), for example `useCurrentScope().domain`, `.project` or `.user`.',
     },
     {
       name: 'value',
       type: 'string | Array<string> | null',
       description:
-        'Selected resource group name, or names when multiple is set.',
+        'Selected resource group `entityId`, or `entityId`s when multiple is set.',
     },
     {
       name: 'onChange',
       type: '(value: string | Array<string> | undefined) => void',
-      description: 'Fired with the new name(s).',
+      description: 'Fired with the new `entityId`(s).',
     },
     {
       name: 'filter',
       type: 'BAIScopedResourceGroupSelectFilter',
       description:
-        'Extra ResourceGroupFilter input, combined under AND with the search predicate.',
+        'Extra `ScopedResourceGroupFilter` object, combined with the search predicate.',
     },
     {
       name: 'multiple',
@@ -62,12 +61,18 @@ export const docs = {
       description: 'Switches to multi-selection.',
       default: 'false',
     },
+    {
+      name: 'fetchKey',
+      type: 'string',
+      description:
+        'A new value makes the next open fetch again instead of reusing a failed result.',
+    },
   ],
   examples: [
     {
       label: 'Resource groups of the selected projects',
       code: `<BAIScopedResourceGroupSelect
-  scope={{ project: projectIds.map((value) => ({ value })) }}
+  scope={{ projectIds }}
   multiple
   label={t('general.ResourceGroup')}
   isLabelHidden

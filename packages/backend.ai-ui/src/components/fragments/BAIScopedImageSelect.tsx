@@ -2,21 +2,26 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
- BAIScopedImageSelect — Relay-paginated, id-valued image select over
- `scopedImagesV2` (ADR 0012). The value is the image UUID; options are
- labelled `"<canonicalName>@<architecture>"`, and a selected id missing from
- the loaded pages falls back to the UUID as its label.
+ BAIScopedImageSelect: image picker over `publicImages` and `scopedImages`,
+ merged into one list. The namespaces the `scope` (domain, project) reaches
+ are read first and their images are listed next to the public ones. The
+ value is the image `entityId` (UUID); options are labelled
+ `"<name>@<architecture>"`, and a selected id missing from the loaded pages
+ falls back to the UUID as its label.
 */
 import {
+  BAIScopedImageSelectNamespacesQuery,
+  ContainerRegistryNamespaceScope,
+} from '../../__generated__/BAIScopedImageSelectNamespacesQuery.graphql';
+import {
   BAIScopedImageSelectPaginatedQuery,
-  ImageSearchScope,
-  ImageV2Filter,
+  ImageFilter,
 } from '../../__generated__/BAIScopedImageSelectPaginatedQuery.graphql';
 import { BAIScopedImageSelectValueQuery } from '../../__generated__/BAIScopedImageSelectValueQuery.graphql';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyPaginatedQuery } from '../../hooks/usePaginatedQuery';
+import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -32,11 +37,14 @@ import {
 } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-export type AstryxImageV2Node = NonNullable<
-  NonNullable<
-    BAIScopedImageSelectPaginatedQuery['response']['scopedImagesV2']
-  >['edges'][number]
->['node'];
+type PublicImagePage = NonNullable<
+  BAIScopedImageSelectPaginatedQuery['response']['publicImages']
+>;
+
+export type AstryxImageV2Node = PublicImagePage['items'][number] & {
+  /** Read from `publicImages`, not from the project's namespaces. */
+  isPublic: boolean;
+};
 
 export interface BAIScopedImageSelectRef {
   refetch: () => void;
@@ -46,7 +54,7 @@ export interface BAIScopedImageSelectProps extends Omit<
   BAIComplexSelectProps,
   'options' | 'value' | 'onChange' | 'searchValue' | 'onSearch' | 'total'
 > {
-  /** Plain key(s), as the antd `BAIScopedImageSelect` exposes. */
+  /** Image `entityId` (UUID) or UUIDs. */
   value?: string | Array<string> | null;
   /** The second argument is the picked option, so a `renderInput` filter can
    * label its token with the image name while the UUID serializes. */
@@ -54,28 +62,29 @@ export interface BAIScopedImageSelectProps extends Omit<
     value: string | Array<string> | undefined,
     option?: BAILabeledValue | Array<BAILabeledValue>,
   ) => void;
-  /** Additional GraphQL filter to narrow the image list. */
-  filter?: ImageV2Filter;
+  /** Additional filter to narrow both the public and the scoped images. */
+  filter?: ImageFilter;
   open?: boolean;
   defaultOpen?: boolean;
-  /** The images this scope reaches are listed (ADR 0012). */
-  scope: ImageSearchScope;
+  /**
+   * The registry namespaces of these domains and projects are listed next to
+   * the public images: `{ ...useCurrentScope().domain, ...useCurrentScope().project }`.
+   */
+  scope: ContainerRegistryNamespaceScope;
   ref?: React.Ref<BAIScopedImageSelectRef>;
 }
 
 // The picker's labels and the copied image references read
-// `<canonicalName>@<architecture>`, but `name` holds the canonical name alone.
+// `<name>@<architecture>`, but `name` holds the canonical name alone.
 export const toImageNameSearch = (input: string): string =>
   input
     .trim()
     .replace(/@[^@/:]*$/, '')
     .trimEnd();
 
-/**
- * Paginated image selector backed by `scopedImagesV2` (ImageV2) over the required `scope`.
- * Stored value is the image UUID so callers can pass it directly to
- * mutation inputs that expect `UUID`.
- */
+const NAMESPACE_LIMIT = 100;
+const SELECTED_LIMIT = 100;
+
 const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   filter: filterFromProps,
   scope,
@@ -112,32 +121,77 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   const deferredControllableValue = useDeferredValue(controllableValue);
   const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
+  // The namespaces the scope reaches. The global ones are left out: their
+  // images are the public images.
+  const { scopedContainerRegistryNamespaces } =
+    useLazyLoadQuery<BAIScopedImageSelectNamespacesQuery>(
+      graphql`
+        query BAIScopedImageSelectNamespacesQuery(
+          $scope: ContainerRegistryNamespaceScope!
+          $limit: Int!
+        ) {
+          scopedContainerRegistryNamespaces(
+            scope: $scope
+            filter: { isGlobal: false }
+            limit: $limit
+          ) {
+            items {
+              id
+              entityId
+            }
+          }
+        }
+      `,
+      { scope, limit: NAMESPACE_LIMIT },
+      {
+        fetchPolicy: 'store-or-network',
+        fetchKey: deferredFetchKey,
+      },
+    );
+  const namespaceIds = _.map(
+    scopedContainerRegistryNamespaces?.items,
+    'entityId',
+  );
+  const skipScoped = namespaceIds.length === 0;
+
   const selectedImageData = useLazyLoadQuery<BAIScopedImageSelectValueQuery>(
     graphql`
       query BAIScopedImageSelectValueQuery(
         $ids: [UUID!]
-        $scope: ImageSearchScope!
+        $namespaceIds: [UUID!]!
+        $limit: Int!
         $skipSelected: Boolean!
+        $skipScoped: Boolean!
       ) {
-        scopedImagesV2(scope: $scope, filter: { id: { in: $ids } }, limit: 100)
+        publicImages(filter: { entityId: { in: $ids } }, limit: $limit)
           @skip(if: $skipSelected) {
-          edges {
-            node {
-              id
-              entityId
-              identity {
-                canonicalName
-                architecture
-              }
-            }
+          items {
+            id
+            entityId
+            name
+            architecture
+          }
+        }
+        scopedImages(
+          scope: { containerRegistryNamespaceIds: $namespaceIds }
+          filter: { entityId: { in: $ids } }
+          limit: $limit
+        ) @skip(if: $skipScoped) {
+          items {
+            id
+            entityId
+            name
+            architecture
           }
         }
       }
     `,
     {
       ids: selectedKeys,
-      scope,
+      namespaceIds,
+      limit: SELECTED_LIMIT,
       skipSelected: selectedKeys.length === 0,
+      skipScoped: selectedKeys.length === 0 || skipScoped,
     },
     {
       fetchPolicy: selectedKeys.length ? 'store-or-network' : 'store-only',
@@ -145,12 +199,20 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
     },
   );
   const selectedImageMap = _.keyBy(
-    _.compact(_.map(selectedImageData.scopedImagesV2?.edges, (e) => e?.node)),
+    [
+      ...(selectedImageData.publicImages?.items ?? []),
+      ...(selectedImageData.scopedImages?.items ?? []),
+    ],
     (node) => node.entityId,
   );
 
+  const imageFilter = {
+    ...(filterFromProps ?? {}),
+    ...(nameSearch ? { name: { contains: nameSearch } } : {}),
+  };
+
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<
+    useLazyOffsetPageQuery<
       BAIScopedImageSelectPaginatedQuery,
       AstryxImageV2Node
     >(
@@ -158,46 +220,75 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
         query BAIScopedImageSelectPaginatedQuery(
           $offset: Int!
           $limit: Int!
-          $filter: ImageV2Filter
-          $scope: ImageSearchScope!
+          $filter: ImageFilter
+          $scopedFilter: ScopedImageFilter
+          $namespaceIds: [UUID!]!
+          $skipScoped: Boolean!
         ) {
-          scopedImagesV2(
-            scope: $scope
+          publicImages(
             offset: $offset
             limit: $limit
             filter: $filter
-            orderBy: [{ field: NAME, direction: ASC }]
+            orderBy: [{ name: ASC }]
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                identity {
-                  canonicalName
-                  architecture
-                }
-                ...BAIImageNodeSimpleTagV2Fragment
-              }
+            totalCount
+            items {
+              id
+              entityId
+              name
+              architecture
+              ...BAIImageNodeSimpleTagV2Fragment
+            }
+          }
+          scopedImages(
+            scope: { containerRegistryNamespaceIds: $namespaceIds }
+            offset: $offset
+            limit: $limit
+            filter: $scopedFilter
+            orderBy: [{ name: ASC }]
+          ) @skip(if: $skipScoped) {
+            totalCount
+            items {
+              id
+              entityId
+              name
+              architecture
+              ...BAIImageNodeSimpleTagV2Fragment
             }
           }
         }
       `,
       { limit: 20 },
       {
-        scope,
-        filter: {
-          ...(filterFromProps ?? {}),
-          ...(nameSearch ? { name: { contains: nameSearch } } : {}),
-        },
+        filter: imageFilter,
+        scopedFilter: imageFilter,
+        namespaceIds,
+        skipScoped,
       },
       {
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
       {
-        getTotal: (r) => r.scopedImagesV2?.count ?? undefined,
-        getItem: (r) => r.scopedImagesV2?.edges?.map((e) => e?.node),
+        // The same `offset` and `limit` read both lists, so the next page is
+        // there while the longer of the two has more. Public images come
+        // first, then the project's, each ordered by name.
+        getPage: (r) => ({
+          items: [
+            ...(r.publicImages?.items ?? []).map((item) => ({
+              ...item,
+              isPublic: true,
+            })),
+            ...(r.scopedImages?.items ?? []).map((item) => ({
+              ...item,
+              isPublic: false,
+            })),
+          ],
+          totalCount: Math.max(
+            r.publicImages?.totalCount ?? 0,
+            r.scopedImages?.totalCount ?? 0,
+          ),
+        }),
         // The image UUID, so callers can pass the value straight to UUID! inputs.
         getId: (item) => item?.entityId,
       },
@@ -218,22 +309,26 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   // Compose the option label as "<canonicalName>@<architecture>" (Backend.AI's
   // canonical image reference format) so admins can distinguish images by CPU
   // architecture (e.g. aarch64 vs x86_64) when nodes of mixed architectures are present.
-  const getImageLabel = (identity?: {
-    canonicalName: string;
-    architecture: string;
-  }) => (identity ? `${identity.canonicalName}@${identity.architecture}` : '');
+  const getImageLabel = (image?: { name: string; architecture: string }) =>
+    image ? `${image.name}@${image.architecture}` : '';
 
-  // The option row is the project-wide image row (ADR 0005), so the picker
-  // reads like the session launcher. `label` stays the canonical reference —
+  // The option row is the project-wide image row, so the picker reads like
+  // the session launcher. `label` stays the canonical reference —
   // the trigger text, the accessible name and the filter chip's text — while
   // the popup draws the row in its place.
+  const orderedImages = _.sortBy(paginationData, (item) =>
+    item?.isPublic ? 0 : 1,
+  );
   const options = _.compact(
-    _.map(paginationData, (item) => {
+    _.map(orderedImages, (item) => {
       const key = item?.entityId;
       return key
         ? {
             value: key,
-            label: getImageLabel(item?.identity),
+            label: getImageLabel(item),
+            extra: item?.isPublic
+              ? t('comp:BAIImageSelect.PublicImages')
+              : t('comp:BAIImageSelect.ProjectImages'),
             labelContent: item ? (
               <BAIImageNodeSimpleTagV2 imageFrgmt={item} copyable={false} />
             ) : undefined,
@@ -247,7 +342,7 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
       const resolved = selectedImageMap[key];
       return {
-        label: resolved ? getImageLabel(resolved.identity) : key,
+        label: resolved ? getImageLabel(resolved) : key,
         value: key,
       };
     });
@@ -267,7 +362,10 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.scopedImagesV2?.count ?? undefined}
+      total={
+        (result.publicImages?.totalCount ?? 0) +
+        (result.scopedImages?.totalCount ?? 0)
+      }
       options={options}
       value={labeledValue}
       onChange={(next) => {

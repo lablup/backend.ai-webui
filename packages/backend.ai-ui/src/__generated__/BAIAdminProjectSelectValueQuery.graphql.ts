@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dbf19b5ec456d21fce8a6f61653620bc>>
+ * @generated SignedSource<<52ab1df04bae2242c07e2b5a5a7d635f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,17 +14,13 @@ export type BAIAdminProjectSelectValueQuery$variables = {
   skipSelected: boolean;
 };
 export type BAIAdminProjectSelectValueQuery$data = {
-  readonly adminProjectsV2?: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly basicInfo: {
-          readonly name: string;
-        };
-        readonly entityId: string;
-        readonly id: string;
-      };
+  readonly adminProjects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIAdminProjectSelectValueQuery = {
   response: BAIAdminProjectSelectValueQuery$data;
@@ -64,7 +60,7 @@ v1 = [
                   }
                 ],
                 "kind": "ObjectValue",
-                "name": "id"
+                "name": "entityId"
               }
             ],
             "kind": "ObjectValue",
@@ -76,60 +72,38 @@ v1 = [
             "value": 100
           }
         ],
-        "concreteType": "ProjectV2Connection",
+        "concreteType": "ProjectPage",
         "kind": "LinkedField",
-        "name": "adminProjectsV2",
+        "name": "adminProjects",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ProjectV2Edge",
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ProjectV2",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ProjectBasicInfo",
-                    "kind": "LinkedField",
-                    "name": "basicInfo",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "name",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
                 "storageKey": null
               }
             ],
@@ -159,16 +133,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "70891ecbabe030e69ff125083dbeb5fb",
+    "cacheID": "ecd0b6da83dfb49d3f288b3531b0aea5",
     "id": null,
     "metadata": {},
     "name": "BAIAdminProjectSelectValueQuery",
     "operationKind": "query",
-    "text": "query BAIAdminProjectSelectValueQuery(\n  $projectIds: [UUID!]!\n  $skipSelected: Boolean!\n) {\n  adminProjectsV2(filter: {id: {in: $projectIds}}, limit: 100) @skip(if: $skipSelected) {\n    edges {\n      node {\n        id\n        entityId\n        basicInfo {\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query BAIAdminProjectSelectValueQuery(\n  $projectIds: [UUID!]!\n  $skipSelected: Boolean!\n) {\n  adminProjects(filter: {entityId: {in: $projectIds}}, limit: 100) @skip(if: $skipSelected) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a8a20e02a8297224ff6315d1721dba57";
+(node as any).hash = "3f0c147003de93aecad94a0d6b7c2a50";
 
 export default node;

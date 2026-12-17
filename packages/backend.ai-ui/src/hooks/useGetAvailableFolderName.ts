@@ -12,20 +12,20 @@ export const useGetAvailableFolderName = () => {
       relayEnv,
       graphql`
         query useGetAvailableFolderNameQuery($name: String!) {
-          myVfolders(
+          myVFolders(
             filter: {
               name: { equals: $name }
-              status: { notEquals: DELETE_COMPLETE }
+              state: { in: [CREATING, READY, FAILED, DELETED, PURGING] }
             }
           ) {
-            count
+            totalCount
           }
         }
       `,
       { name: targetName },
     )
       .toPromise()
-      .then((data) => data?.myVfolders?.count)
+      .then((data) => data?.myVFolders?.totalCount)
       .catch(() => 0);
 
     const hash = generateRandomString(5);
