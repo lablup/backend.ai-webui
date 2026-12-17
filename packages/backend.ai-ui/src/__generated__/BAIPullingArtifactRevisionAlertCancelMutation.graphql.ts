@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f22e7c5de46aa65c57bca7782fde8916>>
+ * @generated SignedSource<<059e222b101685df43de766237878649>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,20 +9,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
-export type CancelArtifactInput = {
-  artifactRevisionId: string;
-};
+import { FragmentRefs } from "relay-runtime";
 export type BAIPullingArtifactRevisionAlertCancelMutation$variables = {
-  input: CancelArtifactInput;
+  id: string;
 };
 export type BAIPullingArtifactRevisionAlertCancelMutation$data = {
-  readonly cancelImportArtifact: {
-    readonly artifactRevision: {
-      readonly id: string;
-      readonly status: ArtifactStatus;
-    };
-  } | null | undefined;
+  readonly cancelArtifactRevisionImport: {
+    readonly id: string;
+    readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactStatusBadgeFragment">;
+  };
 };
 export type BAIPullingArtifactRevisionAlertCancelMutation = {
   response: BAIPullingArtifactRevisionAlertCancelMutation$data;
@@ -34,60 +29,48 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "input"
+    "name": "id"
   }
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
-      }
-    ],
-    "concreteType": "CancelImportArtifactPayload",
-    "kind": "LinkedField",
-    "name": "cancelImportArtifact",
-    "plural": false,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ArtifactRevision",
-        "kind": "LinkedField",
-        "name": "artifactRevision",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
   }
-];
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIPullingArtifactRevisionAlertCancelMutation",
-    "selections": (v1/*: any*/),
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ArtifactRevision",
+        "kind": "LinkedField",
+        "name": "cancelArtifactRevisionImport",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "args": null,
+            "kind": "FragmentSpread",
+            "name": "BAIArtifactStatusBadgeFragment"
+          }
+        ],
+        "storageKey": null
+      }
+    ],
     "type": "Mutation",
     "abstractKey": null
   },
@@ -96,19 +79,71 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "BAIPullingArtifactRevisionAlertCancelMutation",
-    "selections": (v1/*: any*/)
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ArtifactRevision",
+        "kind": "LinkedField",
+        "name": "cancelArtifactRevisionImport",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtifactImportProgress",
+            "kind": "LinkedField",
+            "name": "progress",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "totalBytes",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "downloadedBytes",
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ]
   },
   "params": {
-    "cacheID": "2b4debfb8df103ad97421b0869b31402",
+    "cacheID": "07b2c56b5a33ed3ba744a53fb7fc39b2",
     "id": null,
     "metadata": {},
     "name": "BAIPullingArtifactRevisionAlertCancelMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIPullingArtifactRevisionAlertCancelMutation(\n  $input: CancelArtifactInput!\n) {\n  cancelImportArtifact(input: $input) {\n    artifactRevision {\n      id\n      status\n    }\n  }\n}\n"
+    "text": "mutation BAIPullingArtifactRevisionAlertCancelMutation(\n  $id: UUID!\n) {\n  cancelArtifactRevisionImport(id: $id) {\n    id\n    ...BAIArtifactStatusBadgeFragment\n  }\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "18b2b20bc4ed731fcd89e1469e73b49c";
+(node as any).hash = "aa403f15df138d47e436c82d76bb3ae3";
 
 export default node;

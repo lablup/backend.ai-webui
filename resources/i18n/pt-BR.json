@@ -3044,6 +3044,7 @@
     "PullLatestVersion": "Puxe a versão mais recente ({{version}})",
     "PullSelectedVersions": "Puxe versões selecionadas",
     "PullThisVersion": "Fazer pull desta versão",
+    "PulledArtifactNeedsApproval": "O artefato {{name}}: {{version}} foi baixado e precisa de aprovação.",
     "PullingArtifact": "Puxando artefato {{name}}: {{version}}",
     "Registry": "Registro",
     "RemoveSelectedVersions": "Remova versões selecionadas",
@@ -3314,6 +3315,8 @@
     "ModelStoreFolderMountTooltip": "Salva o modelo Hugging Face na pasta selecionada. Disponível apenas para projetos exclusivos do Model Store com tipo de uso \"modelo\".",
     "Scan": "Digitalizar",
     "ScanFromHuggingFace": "Pesquisar no Hugging Face",
+    "ScannedModel": "Modelo {{modelId}} verificado",
+    "ScanningModel": "Verificando o modelo {{modelId}}",
     "SuccessfullyScannedModel": "Solicitação para verificar o modelo no Hugging Face enviada com sucesso.",
     "Version": "Versão"
   },

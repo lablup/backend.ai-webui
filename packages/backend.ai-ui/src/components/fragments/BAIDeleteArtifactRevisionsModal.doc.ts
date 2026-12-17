@@ -17,7 +17,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'Confirmation modal for removing pulled artifact revisions from storage, used on the Reservoir artifact detail page. It reads two fragments the caller must spread: `BAIDeleteArtifactRevisionsModalArtifactFragment` on the single `Artifact` (which also spreads `BAIArtifactDescriptionsFragment` to render the artifact summary above the table) and the plural `BAIDeleteArtifactRevisionsModalArtifactRevisionFragment` on the selected `ArtifactRevision` rows. Revisions whose status is `PULLING` or `SCANNED` cannot be cleaned up: they are filtered out of the `cleanupArtifactRevisions` input and, when any were dropped, a BAIAlert names how many were excluded — but the table still lists every selected revision with its version and human-readable size. The confirm button is danger-styled and stays disabled while the mutation is in flight or when nothing survives the filter. Remaining props are spread onto BAIModal last, so a caller-supplied `title` or `okText` wins; `onOk` and `onCancel` are owned by this component and are required.',
+      'Confirmation modal for removing pulled artifact revisions from storage, used on the Reservoir artifact detail page. It reads two fragments the caller must spread: `BAIDeleteArtifactRevisionsModalArtifactFragment` on the single `Artifact` (which also spreads `BAIArtifactDescriptionsFragment` to render the artifact summary above the table) and the plural `BAIDeleteArtifactRevisionsModalArtifactRevisionFragment` on the selected `ArtifactRevision` rows. Only revisions in state `NEEDS_APPROVAL`, `AVAILABLE`, `FAILED` or `REJECTED` can be cleaned up: the others are filtered out of the `partialBulkCleanupArtifactRevision` input and, when any were dropped, a BAIAlert names how many were excluded — but the table still lists every selected revision with its version and human-readable size. The confirm button is danger-styled and stays disabled while the mutation is in flight or when nothing survives the filter. Remaining props are spread onto BAIModal last, so a caller-supplied `title` or `okText` wins; `onOk` and `onCancel` are owned by this component and are required.',
     bestPractices: [
       {
         guidance: true,
@@ -32,7 +32,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Clear the selection in `onOk` and refresh the revision list; the mutation returns only the new `status` of the cleaned-up revisions.',
+          'Clear the selection in `onOk` and refresh the revision list; the mutation only requests the cleanup, so the revisions answer with a `desiredState` and reach `SCANNED` after the worker has run. A revision the server refused is reported as an error message.',
       },
       {
         guidance: false,
@@ -58,7 +58,7 @@ export const docs = {
       name: 'selectedArtifactRevisionFrgmt',
       type: 'BAIDeleteArtifactRevisionsModalArtifactRevisionFragment$key',
       description:
-        'Plural fragment reference for the selected revisions, selecting `id`, `version`, `size` and `status`. It populates the table in full, while only entries outside `PULLING` and `SCANNED` are sent to `cleanupArtifactRevisions`.',
+        'Plural fragment reference for the selected revisions, selecting `id`, `fieldId`, `version`, `sizeBytes` and `state`. It populates the table in full, while only the entries in a cleanable state are sent to `partialBulkCleanupArtifactRevision`.',
       required: true,
     },
     {

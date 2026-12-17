@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2aabbcebcc8a9616e85f706f98bf1522>>
+ * @generated SignedSource<<9383bdc31b5edaed262c910a955b6a2a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,31 +9,29 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ScanArtifactModelsInput = {
-  models: ReadonlyArray<ModelTarget>;
-  registryId?: string | null | undefined;
+export type ArtifactRegistryScanState = "FAILED" | "PENDING" | "RUNNING" | "SUCCEEDED" | "%future added value";
+export type ArtifactScanSortKey = "CREATED" | "DOWNLOADS" | "LIKES" | "MODIFIED" | "%future added value";
+export type ArtifactType = "IMAGE" | "MODEL" | "PACKAGE" | "%future added value";
+export type ScanArtifactRegistryInput = {
+  artifactType?: ArtifactType | null | undefined;
+  limit?: number | null | undefined;
+  models?: ReadonlyArray<ArtifactScanModelInput> | null | undefined;
+  search?: string | null | undefined;
+  sortKey?: ArtifactScanSortKey | null | undefined;
 };
-export type ModelTarget = {
+export type ArtifactScanModelInput = {
   modelId: string;
   revision?: string | null | undefined;
 };
 export type ScanArtifactModelsFromHuggingFaceModalMutation$variables = {
-  input: ScanArtifactModelsInput;
+  input: ScanArtifactRegistryInput;
+  registryId: string;
 };
 export type ScanArtifactModelsFromHuggingFaceModalMutation$data = {
-  readonly scanArtifactModels: {
-    readonly artifactRevision: {
-      readonly count: number;
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly artifact: {
-            readonly entityId: string;
-            readonly id: string;
-          } | null | undefined;
-        };
-      }>;
-    };
-  } | null | undefined;
+  readonly scanArtifactRegistry: {
+    readonly id: string;
+    readonly state: ArtifactRegistryScanState;
+  };
 };
 export type ScanArtifactModelsFromHuggingFaceModalMutation = {
   response: ScanArtifactModelsFromHuggingFaceModalMutation$data;
@@ -41,176 +39,88 @@ export type ScanArtifactModelsFromHuggingFaceModalMutation = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "input"
-  }
-],
-v1 = [
-  {
-    "kind": "Variable",
-    "name": "input",
-    "variableName": "input"
-  }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "input"
 },
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "registryId"
 },
-v4 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "Artifact",
-  "kind": "LinkedField",
-  "name": "artifact",
-  "plural": false,
-  "selections": [
-    (v3/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-};
-return {
-  "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Fragment",
-    "metadata": null,
-    "name": "ScanArtifactModelsFromHuggingFaceModalMutation",
+v2 = [
+  {
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "registryId"
+      },
+      {
+        "kind": "Variable",
+        "name": "input",
+        "variableName": "input"
+      }
+    ],
+    "concreteType": "ArtifactRegistryScan",
+    "kind": "LinkedField",
+    "name": "scanArtifactRegistry",
+    "plural": false,
     "selections": [
       {
         "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ScanArtifactModelsPayload",
-        "kind": "LinkedField",
-        "name": "scanArtifactModels",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ArtifactRevisionConnection",
-            "kind": "LinkedField",
-            "name": "artifactRevision",
-            "plural": false,
-            "selections": [
-              (v2/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ArtifactRevisionEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
         "storageKey": null
       }
     ],
+    "storageKey": null
+  }
+];
+return {
+  "fragment": {
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "ScanArtifactModelsFromHuggingFaceModalMutation",
+    "selections": (v2/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
     "name": "ScanArtifactModelsFromHuggingFaceModalMutation",
-    "selections": [
-      {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ScanArtifactModelsPayload",
-        "kind": "LinkedField",
-        "name": "scanArtifactModels",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ArtifactRevisionConnection",
-            "kind": "LinkedField",
-            "name": "artifactRevision",
-            "plural": false,
-            "selections": [
-              (v2/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ArtifactRevisionEdge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      (v3/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "372089733050a8031bd7b5acc93ab54c",
+    "cacheID": "8aacf8dc2a41e2f086dff5a8f1d0f7b2",
     "id": null,
     "metadata": {},
     "name": "ScanArtifactModelsFromHuggingFaceModalMutation",
     "operationKind": "mutation",
-    "text": "mutation ScanArtifactModelsFromHuggingFaceModalMutation(\n  $input: ScanArtifactModelsInput!\n) {\n  scanArtifactModels(input: $input) {\n    artifactRevision {\n      count\n      edges {\n        node {\n          artifact {\n            id\n            entityId\n          }\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "mutation ScanArtifactModelsFromHuggingFaceModalMutation(\n  $registryId: UUID!\n  $input: ScanArtifactRegistryInput!\n) {\n  scanArtifactRegistry(id: $registryId, input: $input) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "295e33ab1ce799e7aa6262992adb1366";
+(node as any).hash = "538b3d9e5b219ef35ab40ea201d1b99f";
 
 export default node;

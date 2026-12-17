@@ -5,20 +5,15 @@
 import {
   ReservoirPageQuery,
   ReservoirPageQuery$data,
-  ReservoirPageQuery$variables,
-  ArtifactType,
-  ArtifactFilter,
   ArtifactOrderBy,
-  ArtifactOrderField,
+  ArtifactType,
+  AdminArtifactFilter,
 } from '../../__generated__/ReservoirPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
-import { convertToOrderBy } from '../../helper';
-import { buildPath } from '../../helper/pathBuilder';
-import { useWebUINavigate } from '../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import { useSetBAINotification } from '../../hooks/useBAINotification';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import ScanArtifactModelsFromHuggingFaceModal from './components/ScanArtifactModelsFromHuggingFaceModal';
+import { useArtifactTaskNotifications } from './useArtifactTaskNotifications';
 import { Button } from '@lablup/ui-common/Button';
 import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
@@ -33,7 +28,6 @@ import {
   BAIActivateArtifactsModalArtifactsFragmentKey,
   BAIArtifactTable,
   BAICard,
-  availableArtifactSorterValues,
   type ArtifactSorterKey,
   BAIDeactivateArtifactsModal,
   BAIDeactivateArtifactsModalArtifactsFragmentKey,
@@ -43,51 +37,41 @@ import {
   BAIImportArtifactModalArtifactFragmentKey,
   BAIImportArtifactModalArtifactRevisionFragmentKey,
   BAISelectionLabel,
-  INITIAL_FETCH_KEY,
-  filterOutEmpty,
+  combineFilters,
+  isArtifactRevisionInTransition,
+  useStatusPolling,
   useToggle,
-  useUpdatableState,
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { BanIcon, Brain, UndoIcon } from 'lucide-react';
-import {
-  parseAsJson,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from 'nuqs';
-import React, { useMemo, useDeferredValue, useState } from 'react';
+import { parseAsString, useQueryState } from 'nuqs';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-const getStatusFilter = (status: string) => {
-  return { availability: [status] };
-};
+const getStateFilter = (mode: string): AdminArtifactFilter => ({
+  state: { equals: mode === 'DELETED' ? 'DELETED' : 'READY' },
+});
 
-const DEFAULT_ARTIFACT_ORDER: ReadonlyArray<ArtifactOrderBy> = [
-  { field: 'UPDATED_AT', direction: 'DESC' },
-];
-const artifactOrderFieldMap: Record<ArtifactSorterKey, ArtifactOrderField> = {
-  name: 'NAME',
-  type: 'TYPE',
-  scannedAt: 'SCANNED_AT',
-  updatedAt: 'UPDATED_AT',
-};
+const ARTIFACT_ORDER_FIELDS = [
+  'name',
+  'type',
+  'scannedAt',
+  'updatedAt',
+] as const satisfies ReadonlyArray<ArtifactSorterKey>;
 
 type ArtifactNode = NonNullable<
-  NonNullable<
-    NonNullable<ReservoirPageQuery$data['artifacts']>['edges']
-  >[number]
->['node'];
+  ReservoirPageQuery$data['adminArtifacts']
+>['items'][number];
 
 const ReservoirPage: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const navigate = useWebUINavigate();
-  const { upsertNotification } = useSetBAINotification();
+  const { notifyPullingRevisions, notifyModelScan } =
+    useArtifactTaskNotifications();
 
   const [selectedArtifactIdList, setSelectedArtifactIdList] = useState<
     {
@@ -116,119 +100,79 @@ const ReservoirPage: React.FC = () => {
   );
 
   const {
-    baiPaginationOption,
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    filter,
+    setFilter,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    fetchKey,
+    updateFetchKey,
+  } = useBAIOffsetPageStateOnSearchParam<AdminArtifactFilter, ArtifactOrderBy>({
     pageSize: 10,
+    order: '-updatedAt',
+    orderFields: ARTIFACT_ORDER_FIELDS,
   });
-
-  const [queryParams, setQuery] = useQueryStates(
-    {
-      filter: parseAsJson<ArtifactFilter>(
-        (value) => value as ArtifactFilter,
-      ).withDefault({}),
-      mode: parseAsString.withDefault('ALIVE'),
-      order: parseAsStringLiteral(availableArtifactSorterValues),
-    },
-    { history: 'replace' },
+  const [mode, setMode] = useQueryState(
+    'mode',
+    parseAsString.withDefault('ALIVE').withOptions({ history: 'replace' }),
   );
-  const jsonStringFilter = JSON.stringify(queryParams.filter);
 
-  const queryVariables: ReservoirPageQuery$variables = useMemo(
-    () => ({
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-      order:
-        convertToOrderBy<ArtifactOrderBy>(
-          queryParams.order,
-          artifactOrderFieldMap,
-        ) ?? DEFAULT_ARTIFACT_ORDER,
-      filter: _.merge(
-        {},
-        JSON.parse(jsonStringFilter || '{}'),
-        getStatusFilter(queryParams.mode),
-      ),
-    }),
-    [
-      baiPaginationOption.offset,
-      baiPaginationOption.limit,
-      jsonStringFilter,
-      queryParams.mode,
-      queryParams.order,
-    ],
-  );
+  const queryVariables = {
+    ...variables,
+    filter: combineFilters<AdminArtifactFilter>([
+      variables.filter,
+      getStateFilter(mode),
+    ]),
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
-  // const [rescanArtifacts, isInflightRescanArtifacts] =
-  //   useMutation<ReservoirPageRescanArtifactsMutation>(graphql`
-  //     mutation ReservoirPageRescanArtifactsMutation(
-  //       $input: ScanArtifactsInput!
-  //     ) {
-  //       scanArtifacts(input: $input) {
-  //         artifacts {
-  //           id
-  //         }
-  //       }
-  //     }
-  //   `);
-
-  // NOTE: huggingfaceRegistries is queried but unused until storage-proxy supports DB config via Redis
-  const { defaultArtifactRegistry, total, artifacts } =
+  const { huggingfaceRegistries, total, adminArtifacts } =
     useLazyLoadQuery<ReservoirPageQuery>(
       graphql`
         query ReservoirPageQuery(
-          $order: [ArtifactOrderBy!]
-          $limit: Int
-          $offset: Int
-          $filter: ArtifactFilter
+          $filter: AdminArtifactFilter
+          $orderBy: [ArtifactOrderBy!]
+          $limit: Int!
+          $offset: Int!
         ) {
-          defaultArtifactRegistry(artifactType: MODEL) {
-            name
-            type
-          }
-          huggingfaceRegistries {
-            edges {
-              node {
-                id
-                ...BAIHuggingFaceRegistrySettingModalFragment
-              }
+          huggingfaceRegistries: adminArtifactRegistries(
+            filter: { type: { equals: "huggingface" } }
+            orderBy: [{ name: ASC }]
+            limit: 100
+          ) {
+            items {
+              id
+              ...ScanArtifactModelsFromHuggingFaceModalRegistriesFragment
             }
           }
-          total: artifacts(filter: { availability: [ALIVE, DELETED] }) {
-            count
+          total: adminArtifacts(filter: { state: { in: [READY, DELETED] } }) {
+            totalCount
           }
-          artifacts(
-            orderBy: $order
+          adminArtifacts(
+            filter: $filter
+            orderBy: $orderBy
             limit: $limit
             offset: $offset
-            filter: $filter
           ) {
-            count
-            edges {
-              node {
-                id
-                ...BAIArtifactTableArtifactFragment
-                ...BAIImportArtifactModalArtifactFragment
-                ...BAIDeactivateArtifactsModalArtifactsFragment
-                ...BAIActivateArtifactsModalArtifactsFragment
-                revisions(
-                  limit: 1
-                  orderBy: [
-                    { field: VERSION, direction: DESC }
-                    { field: UPDATED_AT, direction: DESC }
-                  ]
-                ) {
-                  edges {
-                    node {
-                      id
-                      ...BAIImportArtifactModalArtifactRevisionFragment
-                    }
-                  }
+            totalCount
+            items {
+              id
+              ...BAIArtifactTableArtifactFragment
+              ...BAIImportArtifactModalArtifactFragment
+              ...BAIDeactivateArtifactsModalArtifactsFragment
+              ...BAIActivateArtifactsModalArtifactsFragment
+              revisions(
+                limit: 1
+                orderBy: [{ version: DESC }, { updatedAt: DESC }]
+              ) {
+                items {
+                  id
+                  state
+                  desiredState
+                  ...BAIImportArtifactModalArtifactRevisionFragment
                 }
               }
             }
@@ -236,19 +180,28 @@ const ReservoirPage: React.FC = () => {
         }
       `,
       deferredQueryVariables,
-      {
-        fetchKey:
-          deferredFetchKey === INITIAL_FETCH_KEY ? undefined : deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
+      queryOptions,
     );
 
-  const isAvailableUsingHuggingFace =
-    defaultArtifactRegistry?.type === 'HUGGINGFACE';
-  const mode = queryParams.mode;
+  // The latest revision of every row is read by `nodes(ids)` while it works,
+  // and the whole list is read again every 30 s.
+  useStatusPolling({
+    nodesQuery: graphql`
+      query ReservoirPageRevisionStatesQuery($ids: [ID!]!) {
+        nodes(ids: $ids) {
+          ...BAIArtifactStatusBadgeFragment @alias(as: "statusBadge")
+        }
+      }
+    `,
+    transitionIds: adminArtifacts.items.flatMap((artifact) =>
+      artifact.revisions.items
+        .filter(isArtifactRevisionInTransition)
+        .map((revision) => revision.id),
+    ),
+    onStableTick: updateFetchKey,
+  });
+
+  const isAvailableUsingHuggingFace = huggingfaceRegistries.items.length > 0;
 
   // TODO: implement when reservoir supports other types
   // const typeFilterGenerator = (type: 'IMAGE' | 'PACKAGE' | 'MODEL') => {
@@ -284,7 +237,7 @@ const ReservoirPage: React.FC = () => {
             value={
               <HStack gap={1} align="center">
                 <Brain size={16} />
-                {total?.count}
+                {total.totalCount}
               </HStack>
             }
           />
@@ -315,9 +268,9 @@ const ReservoirPage: React.FC = () => {
               wrap="wrap"
             >
               <BAISegmentedControl
-                value={queryParams.mode}
+                value={mode}
                 onChange={(value) => {
-                  setQuery({ mode: value });
+                  setMode(value);
                   setTablePaginationOption({ current: 1 });
                   setSelectedArtifactIdList([]);
                   setSelectedArtifacts([]);
@@ -333,12 +286,12 @@ const ReservoirPage: React.FC = () => {
                   label={t('reservoirPage.Inactive')}
                 />
               </BAISegmentedControl>
-              <BAIGraphQLPropertyFilter
+              <BAIGraphQLPropertyFilter<AdminArtifactFilter>
                 combinationMode="AND"
                 onChange={(value) => {
-                  setQuery({ filter: value ?? {} });
+                  setFilter(value);
                 }}
-                value={queryParams.filter}
+                value={filter}
                 filterProperties={[
                   {
                     fixedOperator: 'contains',
@@ -348,13 +301,13 @@ const ReservoirPage: React.FC = () => {
                   },
                   {
                     fixedOperator: 'contains',
-                    key: 'source',
+                    key: 'sourceRegistryType',
                     propertyLabel: t('reservoirPage.Source'),
                     type: 'string',
                   },
                   {
                     fixedOperator: 'contains',
-                    key: 'registry',
+                    key: 'registry.some.name',
                     propertyLabel: t('reservoirPage.Registry'),
                     type: 'string',
                   },
@@ -428,7 +381,7 @@ const ReservoirPage: React.FC = () => {
               <AutoUpdateFetchKeyButton
                 settingId="reservoir"
                 value={fetchKey}
-                loading={deferredFetchKey !== fetchKey}
+                loading={queryOptions.fetchKey !== fetchKey}
                 onChange={() => {
                   updateFetchKey();
                   // rescanArtifacts({
@@ -469,60 +422,47 @@ const ReservoirPage: React.FC = () => {
             </BAIFlex>
           </BAIFlex>
           <BAIArtifactTable
-            order={queryParams.order}
-            onChangeOrder={(order) => {
-              setQuery({ order: order ?? null });
-              setTablePaginationOption({ current: 1 });
-            }}
-            artifactFragment={filterOutEmpty(
-              artifacts?.edges.map((e) => e?.node) ?? [],
-            )}
+            order={order}
+            onChangeOrder={(nextOrder) => setOrder(nextOrder)}
+            artifactFragment={adminArtifacts.items}
             onClickPull={(artifactId: string, revisionId: string) => {
-              artifacts?.edges.forEach((artifact) => {
-                if (artifact.node.id === artifactId) {
-                  setSelectedArtifact(artifact.node);
-                  artifact.node.revisions?.edges.forEach((revision) => {
-                    if (revision.node.id === revisionId) {
-                      setSelectedRevision([revision.node]);
-                      return;
-                    }
-                  });
-                  return;
-                }
-              });
+              const artifact = adminArtifacts.items.find(
+                (item) => item.id === artifactId,
+              );
+              if (!artifact) return;
+              const revision = artifact.revisions.items.find(
+                (item) => item.id === revisionId,
+              );
+              if (!revision) return;
+              setSelectedArtifact(artifact);
+              setSelectedRevision([revision]);
             }}
             onClickDelete={(artifactId: string) => {
-              artifacts?.edges.forEach((edge) => {
-                if (edge.node.id === artifactId) {
-                  setSelectedArtifacts([edge.node]);
-                  return;
-                }
-              });
+              const artifact = adminArtifacts.items.find(
+                (item) => item.id === artifactId,
+              );
+              if (artifact) setSelectedArtifacts([artifact]);
             }}
             onClickRestore={(artifactId: string) => {
-              artifacts?.edges.forEach((edge) => {
-                if (edge.node.id === artifactId) {
-                  setSelectedRestoreArtifacts([edge.node]);
-                  return;
-                }
-              });
+              const artifact = adminArtifacts.items.find(
+                (item) => item.id === artifactId,
+              );
+              if (artifact) setSelectedRestoreArtifacts([artifact]);
             }}
             rowSelection={{
               type: 'checkbox',
               onChange: (keys) => {
-                const artifactIdList =
-                  artifacts?.edges.map((e) => e.node.id) ?? [];
+                const artifactIdList = adminArtifacts.items.map((e) => e.id);
                 setSelectedArtifactIdList((prev) => {
                   const _filtered = prev.filter(
                     (v) => !artifactIdList.includes(v.id),
                   );
-                  const _selected =
-                    artifacts?.edges
-                      .filter((e) => keys.includes(e.node.id))
-                      .map((arr) => ({
-                        id: arr.node.id,
-                        data: arr.node,
-                      })) ?? [];
+                  const _selected = adminArtifacts.items
+                    .filter((e) => keys.includes(e.id))
+                    .map((arr) => ({
+                      id: arr.id,
+                      data: arr,
+                    }));
                   return _filtered.concat(_selected);
                 });
               },
@@ -532,7 +472,7 @@ const ReservoirPage: React.FC = () => {
             pagination={{
               pageSize: tablePaginationOption.pageSize,
               current: tablePaginationOption.current,
-              total: artifacts?.count,
+              total: adminArtifacts.totalCount,
               onChange: (current, pageSize) => {
                 if (_.isNumber(current) && _.isNumber(pageSize)) {
                   setTablePaginationOption({ current, pageSize });
@@ -553,42 +493,7 @@ const ReservoirPage: React.FC = () => {
         onOk={(_e, tasks) => {
           setSelectedArtifact(null);
           setSelectedRevision([]);
-          tasks.forEach((task) => {
-            upsertNotification({
-              message: t('reservoirPage.PullingArtifact', {
-                name: task.artifact.name,
-                version: task.version,
-              }),
-              type: 'info',
-              open: true,
-              duration: 0,
-              backgroundTask: {
-                status: 'pending',
-                taskId: task.taskId,
-                promise: null,
-                percent: 0,
-                onChange: {
-                  resolved: (_data, _notification) => {
-                    return {
-                      type: 'success',
-                      message: t('reservoirPage.SuccessFullyPulledArtifact', {
-                        name: task.artifact.name,
-                        version: task.version,
-                      }),
-                      toText: t('reservoirPage.GoToArtifact'),
-                      to: buildPath('admin', `reservoir/${task.artifact.id}`),
-                    };
-                  },
-                  rejected: (_data, _notification) => {
-                    return t('reservoirPage.FailedToPullArtifact', {
-                      name: task.artifact.name,
-                      version: task.version,
-                    });
-                  },
-                },
-              },
-            });
-          });
+          notifyPullingRevisions(tasks);
         }}
         onCancel={() => {
           setSelectedArtifact(null);
@@ -597,9 +502,10 @@ const ReservoirPage: React.FC = () => {
       />
       <ScanArtifactModelsFromHuggingFaceModal
         open={deferredOpenHuggingFaceModal}
-        onRequestClose={(_e, artifactId) => {
+        registriesFrgmt={huggingfaceRegistries.items}
+        onRequestClose={(_e, scan) => {
           toggleOpenHuggingFaceModal();
-          navigate(buildPath('admin', `reservoir/${artifactId}`));
+          notifyModelScan(scan, updateFetchKey);
         }}
         onCancel={toggleOpenHuggingFaceModal}
       />
@@ -634,11 +540,13 @@ const ReservoirPage: React.FC = () => {
         }}
       />
       {/* TODO(needs-backend): HuggingFace registry setting modal is hidden
-         until storage-proxy applies DB config via Redis stateful state sharing. */}
+         until storage-proxy applies DB config via Redis stateful state sharing.
+         When it is shown again, spread `...BAIHuggingFaceRegistrySettingModalFragment`
+         on the registry items of `huggingfaceRegistries` in the page query. */}
       {/* <BAIHuggingFaceRegistrySettingModal
         open={openHuggingFaceSettingModal}
         huggingFaceRegistryFrgmt={
-          huggingfaceRegistries?.edges?.[0]?.node ?? null
+          huggingfaceRegistries.items[0] ?? null
         }
         onOk={() => toggleHuggingFaceSettingModal()}
         onCancel={() => toggleHuggingFaceSettingModal()}

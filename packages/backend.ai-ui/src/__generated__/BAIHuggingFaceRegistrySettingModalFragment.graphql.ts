@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7c3f4b99080358d1f8bac3c148321ed7>>
+ * @generated SignedSource<<e20e77995b8e9bbc197cbe6cbbae857a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,14 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIHuggingFaceRegistrySettingModalFragment$data = {
+  readonly credential: {
+    readonly entityId: string;
+    readonly id: string;
+    readonly secretFields: ReadonlyArray<string>;
+  } | null | undefined;
   readonly entityId: string;
   readonly id: string;
-  readonly token: string | null | undefined;
+  readonly name: string;
   readonly " $fragmentType": "BAIHuggingFaceRegistrySettingModalFragment";
 };
 export type BAIHuggingFaceRegistrySettingModalFragment$key = {
@@ -21,38 +26,62 @@ export type BAIHuggingFaceRegistrySettingModalFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"BAIHuggingFaceRegistrySettingModalFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "BAIHuggingFaceRegistrySettingModalFragment",
   "selections": [
+    (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "name",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "token",
+      "concreteType": "Credential",
+      "kind": "LinkedField",
+      "name": "credential",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/),
+        (v1/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "secretFields",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "HuggingFaceRegistry",
+  "type": "ArtifactRegistry",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "d9f47483bd0c374fa0a6ce0f8684c8fc";
+(node as any).hash = "968048e4ae8133f703be71b5cc24ac53";
 
 export default node;

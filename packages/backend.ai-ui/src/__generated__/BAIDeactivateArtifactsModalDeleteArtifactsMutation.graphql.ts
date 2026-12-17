@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3f8ae5726f0d9bae690e6142b8d44e19>>
+ * @generated SignedSource<<9903bcb8c2328e3e3b77e63e34115241>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ArtifactAvailability = "ALIVE" | "DELETED" | "%future added value";
-export type PartialBulkDeleteArtifactsInput = {
+export type ArtifactState = "DELETED" | "READY" | "%future added value";
+export type PartialBulkDeleteArtifactInput = {
   ids: ReadonlyArray<string>;
 };
 export type BAIDeactivateArtifactsModalDeleteArtifactsMutation$variables = {
-  input: PartialBulkDeleteArtifactsInput;
+  input: PartialBulkDeleteArtifactInput;
 };
 export type BAIDeactivateArtifactsModalDeleteArtifactsMutation$data = {
-  readonly partialBulkDeleteArtifacts: {
+  readonly partialBulkDeleteArtifact: {
     readonly failed: ReadonlyArray<{
       readonly id: string;
       readonly message: string;
     }>;
     readonly successes: ReadonlyArray<{
-      readonly availability: ArtifactAvailability;
       readonly id: string;
+      readonly state: ArtifactState;
     }>;
   };
 };
@@ -58,9 +58,9 @@ v2 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "PartialBulkArtifactsPayload",
+    "concreteType": "PartialBulkArtifactPayload",
     "kind": "LinkedField",
-    "name": "partialBulkDeleteArtifacts",
+    "name": "partialBulkDeleteArtifact",
     "plural": false,
     "selections": [
       {
@@ -76,7 +76,7 @@ v2 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "availability",
+            "name": "state",
             "storageKey": null
           }
         ],
@@ -123,16 +123,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "6c07b526af3f353eaa93e3b6dfd88147",
+    "cacheID": "d66a07370602e5f71a7d0d44734b0dde",
     "id": null,
     "metadata": {},
     "name": "BAIDeactivateArtifactsModalDeleteArtifactsMutation",
     "operationKind": "mutation",
-    "text": "mutation BAIDeactivateArtifactsModalDeleteArtifactsMutation(\n  $input: PartialBulkDeleteArtifactsInput!\n) {\n  partialBulkDeleteArtifacts(input: $input) {\n    successes {\n      id\n      availability\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
+    "text": "mutation BAIDeactivateArtifactsModalDeleteArtifactsMutation(\n  $input: PartialBulkDeleteArtifactInput!\n) {\n  partialBulkDeleteArtifact(input: $input) {\n    successes {\n      id\n      state\n    }\n    failed {\n      id\n      message\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ce674ac703257f81a2cdc6cc92108cc6";
+(node as any).hash = "e843aa8f422be2d5f0a1ff00b64b0c08";
 
 export default node;

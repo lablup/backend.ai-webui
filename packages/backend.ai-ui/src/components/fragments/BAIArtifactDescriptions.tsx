@@ -19,6 +19,7 @@ import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAILink from '../BAILink';
 import BAIMetadataList from '../BAIMetadataList';
 import BAIArtifactTypeToken from './BAIArtifactTypeToken';
+import { getArtifactSource } from './artifactHelpers';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import dayjs from 'dayjs';
@@ -40,8 +41,9 @@ const BAIArtifactDescriptions = ({
       fragment BAIArtifactDescriptionsFragment on Artifact {
         name
         description
-        source {
-          name
+        sourceRegistryType
+        registry {
+          type
           url
         }
         ...BAIArtifactTypeTokenFragment
@@ -49,6 +51,8 @@ const BAIArtifactDescriptions = ({
     `,
     artifactFrgmt,
   );
+
+  const source = getArtifactSource(artifact);
 
   return (
     <BAIMetadataList columns="multi">
@@ -59,9 +63,13 @@ const BAIArtifactDescriptions = ({
         <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />
       </MetadataListItem>
       <MetadataListItem label={t('comp:BAIArtifactDescriptions.Source')}>
-        <BAILink to={artifact.source.url ?? ''} target="_blank">
-          {artifact.source.name}
-        </BAILink>
+        {source.name && source.url ? (
+          <BAILink to={source.url} target="_blank">
+            {source.name}
+          </BAILink>
+        ) : (
+          (source.name ?? 'N/A')
+        )}
       </MetadataListItem>
       <MetadataListItem label={t('comp:BAIArtifactDescriptions.Description')}>
         {artifact.description ? (

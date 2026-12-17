@@ -991,7 +991,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}}バージョンは除外されます。",
     "FailedToRemoveVersions": "バージョンの削除に失敗しました。",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "引っ張ったりスキャンしたりしないバージョンのみを削除できます。",
+    "OnlyCleanableVersionsCanBeRemoved": "NEEDS_APPROVAL、AVAILABLE、FAILED、REJECTED の状態のバージョンのみ削除できます。",
     "RemoveVersions": "バージョンを削除します",
     "Size": "サイズ",
     "SuccessFullyRemoved": "{{count}}バージョンを正常に削除しました。",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e34c678758c25098ceac5a79a31a83db>>
+ * @generated SignedSource<<2ded6e7113c91854b3059af0aef7c787>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,12 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type ArtifactStatus = "AVAILABLE" | "FAILED" | "NEEDS_APPROVAL" | "PULLED" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
+export type ArtifactRevisionDesiredState = "AVAILABLE" | "SCANNED" | "%future added value";
+export type ArtifactRevisionState = "AVAILABLE" | "CLEANING" | "FAILED" | "NEEDS_APPROVAL" | "PULLING" | "REJECTED" | "SCANNED" | "VERIFYING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type BAIArtifactRevisionDeleteButtonFragment$data = ReadonlyArray<{
-  readonly status: ArtifactStatus;
+  readonly desiredState: ArtifactRevisionDesiredState | null | undefined;
+  readonly state: ArtifactRevisionState;
   readonly " $fragmentType": "BAIArtifactRevisionDeleteButtonFragment";
 }>;
 export type BAIArtifactRevisionDeleteButtonFragment$key = ReadonlyArray<{
@@ -32,7 +34,14 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
       "storageKey": null
     }
   ],
@@ -40,6 +49,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "de15aa32192b0f0d63e3bd7f5f90d2b6";
+(node as any).hash = "9d53035fa58d3db5021b42044b45fdb4";
 
 export default node;

@@ -39,7 +39,7 @@ const meta: Meta<typeof BAIActivateArtifactsModal> = {
 
 ## Features
 - **Confirmation Message**: Shows different messages for single artifact ("artifact name") vs multiple artifacts ("N artifacts")
-- **Mutation Integration**: Uses \`partialBulkRestoreArtifacts\` mutation to activate selected artifacts
+- **Mutation Integration**: Uses \`partialBulkRestoreArtifact\` mutation to activate selected artifacts
 - **Success/Error Handling**: Displays success/error messages via Ant Design message component
 - **Loading State**: OK button shows loading state during mutation execution
 
@@ -105,22 +105,21 @@ interface QueryResolverProps {
 const QueryResolver = ({ defaultOpen = false }: QueryResolverProps) => {
   const [open, setOpen] = useState(defaultOpen);
 
-  const { artifacts } = useLazyLoadQuery<BAIActivateArtifactsModalStoriesQuery>(
-    graphql`
-      query BAIActivateArtifactsModalStoriesQuery {
-        artifacts(offset: 0, first: 10) {
-          edges {
-            node {
+  const { adminArtifacts } =
+    useLazyLoadQuery<BAIActivateArtifactsModalStoriesQuery>(
+      graphql`
+        query BAIActivateArtifactsModalStoriesQuery {
+          adminArtifacts(offset: 0, limit: 10) {
+            items {
               ...BAIActivateArtifactsModalArtifactsFragment
             }
           }
         }
-      }
-    `,
-    {},
-  );
+      `,
+      {},
+    );
 
-  const artifactNodes = artifacts?.edges?.map((edge: any) => edge.node);
+  const artifactNodes = adminArtifacts?.items;
 
   return (
     artifactNodes &&
@@ -154,23 +153,22 @@ export const Default: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        ArtifactConnection: () => ({
-          edges: [
+        ArtifactPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
-                name: 'my-model-v1.0',
-              },
+              id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
+              name: 'my-model-v1.0',
             },
           ],
         }),
-        RestoreArtifactsPayload: () => ({
-          artifacts: [
+        PartialBulkArtifactPayload: () => ({
+          successes: [
             {
               id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
-              availability: 'AVAILABLE',
+              state: 'READY',
             },
           ],
+          failed: [],
         }),
       }}
     >

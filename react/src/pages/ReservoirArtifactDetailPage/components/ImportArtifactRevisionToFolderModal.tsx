@@ -48,7 +48,8 @@ export interface ImportArtifactRevisionToFolderModalProps extends Omit<
   onOk?: (
     e: React.MouseEvent<HTMLElement>,
     tasks: {
-      taskId: string;
+      /** Relay `id` of the revision. */
+      revisionId: string;
       version: string;
       artifact: {
         id: string;
@@ -88,6 +89,7 @@ const ImportArtifactRevisionToFolderModal = ({
       @relay(plural: true) {
         id @required(action: THROW)
         fieldId
+        version
       }
     `,
     selectedArtifactRevisionFrgmt,
@@ -95,22 +97,19 @@ const ImportArtifactRevisionToFolderModal = ({
 
   const modelStoreProjects = useFragment(
     graphql`
-      fragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Group
+      fragment ImportArtifactRevisionToFolderModalModelStoreProjectsFragment on Project
       @relay(plural: true) {
-        id
+        entityId
         name
       }
     `,
     modelStoreProjectsFrgmt,
   );
 
-  const modelStoreProjectOptions = _.map(
-    _.filter(modelStoreProjects, (project) => !!project?.id),
-    (project) => ({
-      label: project.name,
-      value: project.id as string,
-    }),
-  );
+  const modelStoreProjectOptions = _.map(modelStoreProjects, (project) => ({
+    label: project.name,
+    value: project.entityId,
+  }));
 
   // ADR-0001: the destination project comes exclusively from the model-store
   // projects the page passed in. `undefined` falls back to the first one, so a
@@ -118,38 +117,35 @@ const ImportArtifactRevisionToFolderModal = ({
   // the choice stays visible on screen.
   const [pickedProjectId, setPickedProjectId] = useState<string | undefined>();
   const destinationProject =
-    _.find(modelStoreProjects, (project) => project?.id === pickedProjectId) ??
-    modelStoreProjects?.[0];
+    _.find(
+      modelStoreProjects,
+      (project) => project.entityId === pickedProjectId,
+    ) ?? modelStoreProjects?.[0];
 
-  const [importArtifacts, isInflightImportArtifacts] =
+  const [importRevisions, isInflightImportArtifacts] =
     useMutation<ImportArtifactRevisionToFolderModalMutation>(graphql`
       mutation ImportArtifactRevisionToFolderModalMutation(
-        $input: ImportArtifactsInput!
+        $input: PartialBulkImportArtifactRevisionInput!
       ) {
-        importArtifacts(input: $input) {
-          artifactRevisions {
-            count
-          }
-          tasks {
-            taskId
-            artifactRevision {
+        partialBulkImportArtifactRevision(input: $input) {
+          successes {
+            id
+            fieldId
+            version
+            ...BAIArtifactStatusBadgeFragment
+            artifact {
               id
-              version
-              artifact {
-                id
-                entityId
-                name
-              }
+              entityId
+              name
             }
+          }
+          failed {
+            id
+            message
           }
         }
       }
     `);
-
-  const selectedArtifactRevisionIds = _.map(
-    selectedArtifactRevisions,
-    (revision) => revision.fieldId,
-  );
 
   return (
     <>
@@ -174,14 +170,16 @@ const ImportArtifactRevisionToFolderModal = ({
                 return;
               }
 
-              importArtifacts({
+              importRevisions({
                 variables: {
                   input: {
-                    artifactRevisionIds: selectedArtifactRevisionIds,
-                    vfolderId: values.vfolderId || null,
-                    options: {
-                      force: true,
-                    },
+                    items: selectedArtifactRevisions.map((revision) => ({
+                      id: revision.fieldId,
+                      input: {
+                        targetVfolderId: values.vfolderId || null,
+                        force: true,
+                      },
+                    })),
                   },
                 },
                 onCompleted: (res, errors) => {
@@ -196,41 +194,39 @@ const ImportArtifactRevisionToFolderModal = ({
                     );
                     return;
                   }
-                  const importArtifacts = res.importArtifacts;
-                  if (!importArtifacts) {
+                  const { successes, failed } =
+                    res.partialBulkImportArtifactRevision;
+                  failed.forEach((failure) =>
                     message.error(
-                      t('importArtifactRevisionToFolderModal.FailedToImport'),
-                    );
+                      `${
+                        selectedArtifactRevisions.find(
+                          (revision) => revision.fieldId === failure.id,
+                        )?.version ?? failure.id
+                      }: ${failure.message}`,
+                    ),
+                  );
+                  if (successes.length === 0) {
+                    if (failed.length === 0) {
+                      message.error(
+                        t('importArtifactRevisionToFolderModal.FailedToImport'),
+                      );
+                    }
                     return;
                   }
-
-                  if (importArtifacts.artifactRevisions?.count > 0) {
-                    message.success(
-                      t(
-                        'importArtifactRevisionToFolderModal.SuccessfullyImported',
-                      ),
-                    );
-
-                    const tasks = importArtifacts.tasks
-                      .filter((task) => task.taskId != null)
-                      .map((task) => {
-                        const artifact = task.artifactRevision.artifact!;
-                        return {
-                          taskId: task.taskId!,
-                          version: task.artifactRevision.version,
-                          artifact: {
-                            id: artifact.entityId,
-                            name: artifact.name ?? '',
-                          },
-                        };
-                      });
-
-                    onOk?.(e, tasks, values.vfolderId);
-                  } else {
-                    message.error(
-                      t('importArtifactRevisionToFolderModal.FailedToImport'),
-                    );
-                  }
+                  message.success(
+                    t(
+                      'importArtifactRevisionToFolderModal.SuccessfullyImported',
+                    ),
+                  );
+                  const tasks = successes.map((revision) => ({
+                    revisionId: revision.id,
+                    version: revision.version,
+                    artifact: {
+                      id: revision.artifact?.entityId ?? '',
+                      name: revision.artifact?.name ?? '',
+                    },
+                  }));
+                  onOk?.(e, tasks, values.vfolderId);
                 },
                 onError: (error) => {
                   message.error(
@@ -272,7 +268,7 @@ const ImportArtifactRevisionToFolderModal = ({
             >
               <BAISelect
                 data-testid="import-artifact-model-store-project-select"
-                value={destinationProject?.id ?? undefined}
+                value={destinationProject?.entityId ?? undefined}
                 options={modelStoreProjectOptions}
                 disabled={_.isEmpty(modelStoreProjectOptions)}
                 status={
@@ -318,10 +314,10 @@ const ImportArtifactRevisionToFolderModal = ({
                     // there is no scope to read, so the picker stays disabled.
                     // TODO(needs-backend): #11103 VFolderFilter has no ownership
                     // condition, so folders shared into the project also list.
-                    isDisabled={!destinationProject?.id}
+                    isDisabled={!destinationProject?.entityId}
                     scope={{
-                      project: destinationProject?.id
-                        ? [{ value: destinationProject.id }]
+                      projectIds: destinationProject
+                        ? [destinationProject.entityId]
                         : [],
                     }}
                   />
@@ -330,12 +326,12 @@ const ImportArtifactRevisionToFolderModal = ({
                   content={t(
                     'importArtifactRevisionToFolderModal.FailedToRetrieveModelStoreProject',
                   )}
-                  isEnabled={!destinationProject?.id}
+                  isEnabled={!destinationProject?.entityId}
                 >
                   <BAIButton
                     icon={<PlusIcon />}
                     data-testid="import-artifact-create-folder-button"
-                    disabled={!destinationProject?.id}
+                    disabled={!destinationProject?.entityId}
                     onClick={() => {
                       toggleIsOpenCreateModal();
                     }}
@@ -350,7 +346,10 @@ const ImportArtifactRevisionToFolderModal = ({
         open={isOpenCreateModal}
         // ADR-0001: the new folder lands in the model-store project the user
         // picked above — the same project the folder list is filtered by.
-        project={toProjectContext(destinationProject ?? {})}
+        project={toProjectContext({
+          id: destinationProject?.entityId,
+          name: destinationProject?.name,
+        })}
         initialValidate={true}
         folderType="model_project"
         onRequestClose={(result) => {

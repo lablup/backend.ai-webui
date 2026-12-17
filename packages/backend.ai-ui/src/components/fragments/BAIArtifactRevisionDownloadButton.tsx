@@ -1,5 +1,6 @@
 import { BAIArtifactRevisionDownloadButtonFragment$key } from '../../__generated__/BAIArtifactRevisionDownloadButtonFragment.graphql';
 import BAIButton, { BAIButtonProps } from '../BAIButton';
+import { isArtifactRevisionImportable } from './artifactHelpers';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
@@ -22,14 +23,15 @@ const BAIArtifactRevisionDownloadButton = ({
     graphql`
       fragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision
       @relay(plural: true) {
-        status
+        state
+        desiredState
       }
     `,
     revisionsFrgmt,
   );
 
-  const isDownloadable = revisions.some(
-    (revision) => revision.status === 'SCANNED',
+  const isDownloadable = revisions.some((revision) =>
+    isArtifactRevisionImportable(revision),
   );
 
   const isDisabled =

@@ -1,5 +1,7 @@
+import { BAIHuggingFaceRegistrySettingModalAttachCredentialMutation } from '../../__generated__/BAIHuggingFaceRegistrySettingModalAttachCredentialMutation.graphql';
+import { BAIHuggingFaceRegistrySettingModalCreateCredentialMutation } from '../../__generated__/BAIHuggingFaceRegistrySettingModalCreateCredentialMutation.graphql';
 import { BAIHuggingFaceRegistrySettingModalFragment$key } from '../../__generated__/BAIHuggingFaceRegistrySettingModalFragment.graphql';
-import { BAIHuggingFaceRegistrySettingModalMutation } from '../../__generated__/BAIHuggingFaceRegistrySettingModalMutation.graphql';
+import { BAIHuggingFaceRegistrySettingModalUpdateCredentialMutation } from '../../__generated__/BAIHuggingFaceRegistrySettingModalUpdateCredentialMutation.graphql';
 import { App } from '../../app-shim';
 import { Form, FormInstance } from '../../form-engine';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
@@ -32,55 +34,126 @@ const BAIHuggingFaceRegistrySettingModal: React.FC<
 
   const huggingFaceRegistry = useFragment(
     graphql`
-      fragment BAIHuggingFaceRegistrySettingModalFragment on HuggingFaceRegistry {
+      fragment BAIHuggingFaceRegistrySettingModalFragment on ArtifactRegistry {
         id
         entityId
-        token
+        name
+        credential {
+          id
+          entityId
+          secretFields
+        }
       }
     `,
     huggingFaceRegistryFrgmt,
   );
 
-  const [commitUpdateRegistry, isInflightUpdate] =
-    useMutation<BAIHuggingFaceRegistrySettingModalMutation>(graphql`
-      mutation BAIHuggingFaceRegistrySettingModalMutation(
-        $input: UpdateHuggingFaceRegistryInput!
-      ) {
-        updateHuggingfaceRegistry(input: $input) {
-          huggingfaceRegistry {
+  const [commitCreateCredential, isInflightCreate] =
+    useMutation<BAIHuggingFaceRegistrySettingModalCreateCredentialMutation>(
+      graphql`
+        mutation BAIHuggingFaceRegistrySettingModalCreateCredentialMutation(
+          $input: CreateCredentialInput!
+        ) {
+          createCredential(input: $input) {
             id
-            token
+            entityId
+            secretFields
           }
         }
-      }
-    `);
+      `,
+    );
 
-  const hasExistingToken = !!huggingFaceRegistry?.token;
+  const [commitUpdateCredential, isInflightUpdate] =
+    useMutation<BAIHuggingFaceRegistrySettingModalUpdateCredentialMutation>(
+      graphql`
+        mutation BAIHuggingFaceRegistrySettingModalUpdateCredentialMutation(
+          $id: UUID!
+          $input: UpdateCredentialInput!
+        ) {
+          updateCredential(id: $id, input: $input) {
+            id
+            secretFields
+          }
+        }
+      `,
+    );
+
+  const [commitAttachCredential, isInflightAttach] =
+    useMutation<BAIHuggingFaceRegistrySettingModalAttachCredentialMutation>(
+      graphql`
+        mutation BAIHuggingFaceRegistrySettingModalAttachCredentialMutation(
+          $id: UUID!
+          $input: UpdateArtifactRegistryInput!
+        ) {
+          updateArtifactRegistry(id: $id, input: $input) {
+            id
+            credentialId
+            credential {
+              id
+              entityId
+              secretFields
+            }
+          }
+        }
+      `,
+    );
+
+  // The server never returns a secret, only the names of the secret fields it holds.
+  const hasExistingToken =
+    !!huggingFaceRegistry?.credential?.secretFields.includes('token');
+
+  const handleSuccess = (e: React.MouseEvent<HTMLButtonElement>) => {
+    message.success(
+      t('comp:BAIHuggingFaceRegistrySettingModal.TokenUpdatedSuccessfully'),
+    );
+    setIsEditing(false);
+    onOk?.(e);
+  };
 
   const handleOk = (e: React.MouseEvent<HTMLButtonElement>) => {
     formRef.current
       ?.validateFields()
       .then((values) => {
         if (!huggingFaceRegistry) return;
-        commitUpdateRegistry({
+        const credential = huggingFaceRegistry.credential;
+        if (!values.token) {
+          // A stored secret is only replaced, never read or cleared here.
+          if (hasExistingToken) onOk?.(e);
+          return;
+        }
+        const onError = (error: Error) => {
+          message.error(error.message);
+        };
+        if (credential) {
+          commitUpdateCredential({
+            variables: {
+              id: credential.entityId,
+              input: { secret: { token: values.token } },
+            },
+            onCompleted: () => handleSuccess(e),
+            onError,
+          });
+          return;
+        }
+        commitCreateCredential({
           variables: {
             input: {
-              id: huggingFaceRegistry.entityId,
-              token: values.token || null,
+              name: `${huggingFaceRegistry.name} token`,
+              type: 'token',
+              secret: { token: values.token },
             },
           },
-          onCompleted: () => {
-            message.success(
-              t(
-                'comp:BAIHuggingFaceRegistrySettingModal.TokenUpdatedSuccessfully',
-              ),
-            );
-            setIsEditing(false);
-            onOk?.(e);
+          onCompleted: (res) => {
+            commitAttachCredential({
+              variables: {
+                id: huggingFaceRegistry.entityId,
+                input: { credentialId: res.createCredential.entityId },
+              },
+              onCompleted: () => handleSuccess(e),
+              onError,
+            });
           },
-          onError: (error) => {
-            message.error(error.message);
-          },
+          onError,
         });
       })
       .catch(() => {
@@ -91,7 +164,7 @@ const BAIHuggingFaceRegistrySettingModal: React.FC<
   return (
     <BAIModal
       title={t('comp:BAIHuggingFaceRegistrySettingModal.HuggingFaceSettings')}
-      confirmLoading={isInflightUpdate}
+      confirmLoading={isInflightCreate || isInflightUpdate || isInflightAttach}
       onOk={handleOk}
       afterClose={() => {
         formRef.current?.resetFields();

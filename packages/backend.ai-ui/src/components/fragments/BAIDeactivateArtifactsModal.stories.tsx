@@ -100,15 +100,13 @@ type Story = StoryObj<typeof BAIDeactivateArtifactsModal>;
 const QueryResolver = () => {
   const [open, setOpen] = useState(false);
 
-  const { artifacts } =
+  const { adminArtifacts } =
     useLazyLoadQuery<BAIDeactivateArtifactsModalStoriesQuery>(
       graphql`
         query BAIDeactivateArtifactsModalStoriesQuery {
-          artifacts(offset: 0, first: 10) {
-            edges {
-              node {
-                ...BAIDeactivateArtifactsModalArtifactsFragment
-              }
+          adminArtifacts(offset: 0, limit: 10) {
+            items {
+              ...BAIDeactivateArtifactsModalArtifactsFragment
             }
           }
         }
@@ -116,7 +114,7 @@ const QueryResolver = () => {
       {},
     );
 
-  const artifactNodes = artifacts?.edges?.map((edge: any) => edge.node);
+  const artifactNodes = adminArtifacts?.items;
 
   return (
     artifactNodes &&
@@ -150,23 +148,22 @@ export const Default: Story = {
   render: () => (
     <RelayResolver
       mockResolvers={{
-        ArtifactConnection: () => ({
-          edges: [
+        ArtifactPage: () => ({
+          items: [
             {
-              node: {
-                id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
-                name: 'my-model-v1.0',
-              },
+              id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
+              name: 'my-model-v1.0',
             },
           ],
         }),
-        DeleteArtifactsPayload: () => ({
-          artifacts: [
+        PartialBulkArtifactPayload: () => ({
+          successes: [
             {
               id: 'QXJ0aWZhY3Q6YXJ0aWZhY3QtMQ==',
-              availability: 'ARCHIVED',
+              state: 'DELETED',
             },
           ],
+          failed: [],
         }),
       }}
     >

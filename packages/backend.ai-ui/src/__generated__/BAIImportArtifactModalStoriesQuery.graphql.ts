@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<df978a48b3121afa9a3f919ce035590d>>
+ * @generated SignedSource<<e84d31d8490e84a5d92eacdc0eceef72>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,20 +12,16 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIImportArtifactModalStoriesQuery$variables = Record<PropertyKey, never>;
 export type BAIImportArtifactModalStoriesQuery$data = {
-  readonly artifactRevisions: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIImportArtifactModalArtifactRevisionFragment">;
-      };
+  readonly adminArtifactRevisions: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAIImportArtifactModalArtifactRevisionFragment">;
     }>;
-  } | null | undefined;
-  readonly artifacts: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIImportArtifactModalArtifactFragment">;
-      };
+  };
+  readonly adminArtifacts: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAIImportArtifactModalArtifactFragment">;
     }>;
-  } | null | undefined;
+  };
 };
 export type BAIImportArtifactModalStoriesQuery = {
   response: BAIImportArtifactModalStoriesQuery$data;
@@ -41,7 +37,7 @@ var v0 = {
 v1 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 1
   },
   (v0/*: any*/)
@@ -49,7 +45,7 @@ v1 = [
 v2 = [
   {
     "kind": "Literal",
-    "name": "first",
+    "name": "limit",
     "value": 10
   },
   (v0/*: any*/)
@@ -65,7 +61,7 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "type",
   "storageKey": null
 };
 return {
@@ -78,78 +74,56 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ArtifactConnection",
+        "concreteType": "ArtifactPage",
         "kind": "LinkedField",
-        "name": "artifacts",
+        "name": "adminArtifacts",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactEdge",
+            "concreteType": "Artifact",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "Artifact",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIImportArtifactModalArtifactFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIImportArtifactModalArtifactFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifacts(first:1,offset:0)"
+        "storageKey": "adminArtifacts(limit:1,offset:0)"
       },
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIImportArtifactModalArtifactRevisionFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAIImportArtifactModalArtifactRevisionFragment"
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ],
     "type": "Query",
@@ -164,153 +138,146 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "ArtifactConnection",
+        "concreteType": "ArtifactPage",
         "kind": "LinkedField",
-        "name": "artifacts",
+        "name": "adminArtifacts",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactEdge",
+            "concreteType": "Artifact",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "Artifact",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sourceRegistryType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ArtifactRegistry",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "registry",
                 "plural": false,
                 "selections": [
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "entityId",
-                    "storageKey": null
-                  },
                   (v4/*: any*/),
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "description",
+                    "name": "url",
                     "storageKey": null
                   },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "SourceInfo",
-                    "kind": "LinkedField",
-                    "name": "source",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "url",
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "type",
-                    "storageKey": null
-                  }
+                  (v3/*: any*/)
                 ],
                 "storageKey": null
-              }
+              },
+              (v4/*: any*/)
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifacts(first:1,offset:0)"
+        "storageKey": "adminArtifacts(limit:1,offset:0)"
       },
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "ArtifactRevisionConnection",
+        "concreteType": "ArtifactRevisionPage",
         "kind": "LinkedField",
-        "name": "artifactRevisions",
+        "name": "adminArtifactRevisions",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ArtifactRevisionEdge",
+            "concreteType": "ArtifactRevision",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevision",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v3/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "fieldId",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "version",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "size",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "fieldId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "version",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sizeBytes",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredState",
                 "storageKey": null
               }
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "artifactRevisions(first:10,offset:0)"
+        "storageKey": "adminArtifactRevisions(limit:10,offset:0)"
       }
     ]
   },
   "params": {
-    "cacheID": "e2b3f70afea0f5dae44f15a93d48db98",
+    "cacheID": "ceb9e24081bbf7a4c09c94889fe197c4",
     "id": null,
     "metadata": {},
     "name": "BAIImportArtifactModalStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIImportArtifactModalStoriesQuery {\n  artifacts(offset: 0, first: 1) {\n    edges {\n      node {\n        ...BAIImportArtifactModalArtifactFragment\n        id\n      }\n    }\n  }\n  artifactRevisions(offset: 0, first: 10) {\n    edges {\n      node {\n        ...BAIImportArtifactModalArtifactRevisionFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  source {\n    name\n    url\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  size\n  status\n}\n"
+    "text": "query BAIImportArtifactModalStoriesQuery {\n  adminArtifacts(offset: 0, limit: 1) {\n    items {\n      ...BAIImportArtifactModalArtifactFragment\n      id\n    }\n  }\n  adminArtifactRevisions(offset: 0, limit: 10) {\n    items {\n      ...BAIImportArtifactModalArtifactRevisionFragment\n      id\n    }\n  }\n}\n\nfragment BAIArtifactDescriptionsFragment on Artifact {\n  name\n  description\n  sourceRegistryType\n  registry {\n    type\n    url\n    id\n  }\n  ...BAIArtifactTypeTokenFragment\n}\n\nfragment BAIArtifactTypeTokenFragment on Artifact {\n  type\n}\n\nfragment BAIImportArtifactModalArtifactFragment on Artifact {\n  id\n  entityId\n  name\n  ...BAIArtifactDescriptionsFragment\n}\n\nfragment BAIImportArtifactModalArtifactRevisionFragment on ArtifactRevision {\n  id\n  fieldId\n  version\n  sizeBytes\n  state\n  desiredState\n}\n"
   }
 };
 })();
 
-(node as any).hash = "394fcfbbf5961a2e6360c1529efe1be7";
+(node as any).hash = "1b0f6d721e06fc3217966f17a9ba9b55";
 
 export default node;

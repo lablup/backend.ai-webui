@@ -8,7 +8,7 @@ export const docs = {
   keywords: ['artifact', 'revision', 'delete', 'remove', 'trash', 'button'],
   usage: {
     description:
-      'Icon-only danger button that opens the removal flow for one or more artifact revisions. It reads the plural fragment `BAIArtifactRevisionDeleteButtonFragment` on `ArtifactRevision` — only the `status` field — so the caller spreads that fragment on each revision node and passes an ARRAY, even for a single row (`revisionsFrgmt={[record]}`). It enables only when at least one of those revisions has a status other than `SCANNED` and `PULLING`, since a revision that was never pulled or is still pulling has nothing to remove; otherwise it renders in the muted disabled colours instead of the error-tinted enabled ones. The button performs no mutation and shows no confirmation of its own — `onClick` should open BAIDeleteArtifactRevisionsModal. `icon` is fixed to the lucide Trash2 glyph and omitted from the props type; every other BAIButton prop — `onClick`, `title`, `size`, `type`, `style` — passes through.',
+      'Icon-only danger button that opens the removal flow for one or more artifact revisions. It reads the plural fragment `BAIArtifactRevisionDeleteButtonFragment` on `ArtifactRevision` — the `state` and `desiredState` fields — so the caller spreads that fragment on each revision node and passes an ARRAY, even for a single row (`revisionsFrgmt={[record]}`). It enables only when at least one of those revisions is in state `NEEDS_APPROVAL`, `AVAILABLE`, `FAILED` or `REJECTED` with no `desiredState` pending, since a revision that was never pulled or is still working has nothing to remove; otherwise it renders in the muted disabled colours instead of the error-tinted enabled ones. The button performs no mutation and shows no confirmation of its own — `onClick` should open BAIDeleteArtifactRevisionsModal. `icon` is fixed to the lucide Trash2 glyph and omitted from the props type; every other BAIButton prop — `onClick`, `title`, `size`, `type`, `style` — passes through.',
     bestPractices: [
       {
         guidance: true,
@@ -55,7 +55,7 @@ export const docs = {
       name: 'disabled',
       type: 'boolean',
       description:
-        'Disables the button regardless of revision status, for callers that gate removal on their own condition such as a missing permission.',
+        'Disables the button regardless of revision state, for callers that gate removal on their own condition such as a missing permission.',
     },
     {
       name: 'style',

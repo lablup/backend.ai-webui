@@ -6,16 +6,12 @@ import { ImportArtifactRevisionToFolderModalArtifactRevisionFragment$key } from 
 import {
   ArtifactRevisionFilter,
   ArtifactRevisionOrderBy,
-  ArtifactStatus,
   ReservoirArtifactDetailPageQuery,
   ReservoirArtifactDetailPageQuery$data,
-  ReservoirArtifactDetailPageQuery$variables,
 } from '../../__generated__/ReservoirArtifactDetailPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
-import { convertToOrderBy } from '../../helper';
-import { buildPath } from '../../helper/pathBuilder';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import { useSetBAINotification } from '../../hooks/useBAINotification';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useArtifactTaskNotifications } from '../ReservoirPage/useArtifactTaskNotifications';
 import ImportArtifactRevisionToFolderButton from './components/ImportArtifactRevisionToFolderButton';
 import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevisionToFolderModal';
 import { Button } from '@lablup/ui-common/Button';
@@ -26,7 +22,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   ArtifactRevision,
-  availableArtifactRevisionSorterValues,
+  ARTIFACT_REVISION_STATES,
   BAIArtifactRevisionDeleteButton,
   BAIArtifactRevisionDownloadButton,
   BAIArtifactRevisionTable,
@@ -43,17 +39,17 @@ import {
   BAIMetadataList,
   BAIPullingArtifactRevisionAlert,
   BAIText,
-  INITIAL_FETCH_KEY,
   convertToDecimalUnit,
-  filterOutNullAndUndefined,
+  getArtifactSource,
+  isArtifactRevisionImportable,
+  isArtifactRevisionInTransition,
   useIsLabelableEntityType,
-  useUpdatableState,
+  useStatusPolling,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -61,25 +57,27 @@ import { useParams } from 'react-router-dom';
 
 dayjs.extend(relativeTime);
 
-const DEFAULT_REVISION_ORDER_BY: ReadonlyArray<ArtifactRevisionOrderBy> = [
-  { field: 'VERSION', direction: 'DESC' },
-  { field: 'UPDATED_AT', direction: 'DESC' },
-];
+const REVISION_ORDER_FIELDS = [
+  'version',
+  'state',
+  'sizeBytes',
+  'updatedAt',
+] as const;
 
 type RevisionNode = NonNullable<
-  NonNullable<ReservoirArtifactDetailPageQuery$data['artifact']>['revisions']
->['edges'][number]['node'];
+  ReservoirArtifactDetailPageQuery$data['artifact']
+>['revisions']['items'][number];
 
 const ReservoirArtifactDetailPage = () => {
   'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('artifact');
-  const { upsertNotification } = useSetBAINotification();
+  const { notifyPullingRevisions, notifyImportingRevisionsToFolder } =
+    useArtifactTaskNotifications();
 
   const { artifactId } = useParams<{ artifactId: string }>();
 
-  const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
   const [selectedRevisionIdList, setSelectedRevisionIdList] = useState<
     {
       id: string;
@@ -94,47 +92,40 @@ const ReservoirArtifactDetailPage = () => {
     useState<ImportArtifactRevisionToFolderModalArtifactRevisionFragment$key>(
       [],
     );
-  const [queryParams, setQuery] = useQueryStates(
-    {
-      filter: parseAsJson<ArtifactRevisionFilter>(
-        (value) => value as ArtifactRevisionFilter,
-      ).withDefault({}),
-      order: parseAsStringLiteral(availableArtifactRevisionSorterValues),
-    },
-    { history: 'replace' },
-  );
-  const jsonStringFilter = JSON.stringify(queryParams.filter);
   const {
-    baiPaginationOption,
+    variables,
+    queryOptions,
+    order,
+    setOrder,
+    setFilter,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    fetchKey,
+    updateFetchKey,
+  } = useBAIOffsetPageStateOnSearchParam<
+    ArtifactRevisionFilter,
+    ArtifactRevisionOrderBy
+  >({
     pageSize: 10,
+    order: '-version',
+    orderFields: REVISION_ORDER_FIELDS,
   });
 
-  const queryVariables: ReservoirArtifactDetailPageQuery$variables = {
+  const queryVariables = {
     id: artifactId ?? '',
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
-    filter: JSON.parse(jsonStringFilter || '{}'),
-    orderBy:
-      convertToOrderBy<ArtifactRevisionOrderBy>(queryParams.order) ??
-      DEFAULT_REVISION_ORDER_BY,
+    ...variables,
   };
-
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { artifact, groups } =
+  const { artifact, modelStoreProjects } =
     useLazyLoadQuery<ReservoirArtifactDetailPageQuery>(
       graphql`
         query ReservoirArtifactDetailPageQuery(
-          $id: ID!
+          $id: UUID!
           $offset: Int!
           $limit: Int!
-          $filter: ArtifactRevisionFilter!
-          $orderBy: [ArtifactRevisionOrderBy!]!
+          $filter: ArtifactRevisionFilter
+          $orderBy: [ArtifactRevisionOrderBy!]
         ) {
           artifact(id: $id) {
             id
@@ -142,53 +133,38 @@ const ReservoirArtifactDetailPage = () => {
             name
             ...BAIArtifactTypeTokenFragment
             description
+            sourceRegistryType
             registry {
               name
-              url
-            }
-            source {
-              name
+              type
               url
             }
             updatedAt
-            pullingArtifactRevisions: revisions(
-              first: null
-              last: null
-              filter: { status: { equals: PULLING } }
-              orderBy: [
-                { field: VERSION, direction: DESC }
-                { field: UPDATED_AT, direction: DESC }
-              ]
-            )
-              @connection(
-                key: "ReservoirArtifactDetailPage_pullingArtifactRevisions"
-              ) {
-              __id
-              count
-              edges {
-                node {
-                  id
-                  status
-                  ...BAIPullingArtifactRevisionAlertFragment
-                }
+            pullingRevisions: revisions(
+              filter: { state: { equals: PULLING } }
+              orderBy: [{ version: DESC }, { updatedAt: DESC }]
+              limit: 50
+            ) {
+              totalCount
+              items {
+                id
+                state
+                desiredState
+                ...BAIPullingArtifactRevisionAlertFragment
               }
             }
             latestVersion: revisions(
               limit: 1
-              orderBy: [
-                { field: VERSION, direction: DESC }
-                { field: UPDATED_AT, direction: DESC }
-              ]
+              orderBy: [{ version: DESC }, { updatedAt: DESC }]
             ) {
-              edges {
-                node {
-                  id
-                  size
-                  version
-                  status
-                  ...BAIImportArtifactModalArtifactRevisionFragment
-                  ...BAIArtifactRevisionTableLatestRevisionFragment
-                }
+              items {
+                id
+                sizeBytes
+                version
+                state
+                desiredState
+                ...BAIImportArtifactModalArtifactRevisionFragment
+                ...BAIArtifactRevisionTableLatestRevisionFragment
               }
             }
             revisions(
@@ -197,44 +173,65 @@ const ReservoirArtifactDetailPage = () => {
               orderBy: $orderBy
               filter: $filter
             ) {
-              count
-              edges {
-                node {
-                  id
-                  status
-                  ...BAIArtifactRevisionTableArtifactRevisionFragment
-                  ...BAIImportArtifactModalArtifactRevisionFragment
-                  ...BAIDeleteArtifactRevisionsModalArtifactRevisionFragment
-                  ...BAIArtifactRevisionDeleteButtonFragment
-                  ...BAIArtifactRevisionDownloadButtonFragment
-                  ...ImportArtifactRevisionToFolderButtonFragment
-                  ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment
-                }
+              totalCount
+              items {
+                id
+                state
+                desiredState
+                ...BAIArtifactRevisionTableArtifactRevisionFragment
+                ...BAIImportArtifactModalArtifactRevisionFragment
+                ...BAIDeleteArtifactRevisionsModalArtifactRevisionFragment
+                ...BAIArtifactRevisionDeleteButtonFragment
+                ...BAIArtifactRevisionDownloadButtonFragment
+                ...ImportArtifactRevisionToFolderButtonFragment
+                ...ImportArtifactRevisionToFolderModalArtifactRevisionFragment
               }
             }
             ...BAIImportArtifactModalArtifactFragment
             ...BAIDeleteArtifactRevisionsModalArtifactFragment
           }
-          groups(is_active: true, type: ["MODEL_STORE"]) {
-            ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment
+          modelStoreProjects: adminProjects(
+            filter: { type: { equals: MODEL_STORE } }
+            limit: 100
+          ) {
+            items {
+              ...ImportArtifactRevisionToFolderModalModelStoreProjectsFragment
+            }
           }
         }
       `,
       deferredQueryVariables,
-      {
-        fetchKey:
-          deferredFetchKey === INITIAL_FETCH_KEY ? undefined : deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
+      queryOptions,
     );
 
-  const latestArtifact = artifact?.latestVersion?.edges[0]?.node;
-  const pullingArtifacts = filterOutNullAndUndefined(
-    artifact?.pullingArtifactRevisions?.edges.map((e) => e?.node),
-  );
+  // The revisions that are working are read by `nodes(ids)`, and the whole
+  // page again every 30 s.
+  const transitionIds = [
+    ...(artifact?.revisions.items ?? []),
+    ...(artifact?.latestVersion.items ?? []),
+    ...(artifact?.pullingRevisions.items ?? []),
+  ]
+    .filter(isArtifactRevisionInTransition)
+    .map((revision) => revision.id);
+  useStatusPolling({
+    nodesQuery: graphql`
+      query ReservoirArtifactDetailPageRevisionStatesQuery($ids: [ID!]!) {
+        nodes(ids: $ids) {
+          ...BAIArtifactStatusBadgeFragment @alias(as: "statusBadge")
+          ...BAIPullingArtifactRevisionAlertFragment @alias(as: "pullingAlert")
+        }
+      }
+    `,
+    transitionIds: Array.from(new Set(transitionIds)),
+    onStableTick: updateFetchKey,
+  });
+
+  const latestArtifact = artifact?.latestVersion.items[0];
+  const pullingArtifacts = artifact?.pullingRevisions.items ?? [];
+  const source = getArtifactSource({
+    sourceRegistryType: artifact?.sourceRegistryType,
+    registry: artifact?.registry,
+  });
 
   // Custom column for artifact revision table
   const controlColumn: BAIColumnType<ArtifactRevision> = {
@@ -243,7 +240,7 @@ const ReservoirArtifactDetailPage = () => {
     fixed: true,
     required: true,
     render: (__, record) => {
-      const status = record.status;
+      const state = record.state;
 
       return (
         // The three antd `Tooltip` wrappers are gone: all three buttons are
@@ -255,31 +252,26 @@ const ReservoirArtifactDetailPage = () => {
             size="small"
             title={t('reservoirPage.PullThisVersion')}
             revisionsFrgmt={[record]}
-            loading={status === 'PULLING' || status === 'VERIFYING'}
+            loading={state === 'PULLING' || state === 'VERIFYING'}
             onClick={() => {
-              artifact?.revisions?.edges?.forEach((edge) => {
-                if (edge.node.id === record.id) {
-                  setSelectedRevisions([edge.node]);
-                }
-              });
+              const revision = artifact?.revisions.items.find(
+                (item) => item.id === record.id,
+              );
+              if (revision) setSelectedRevisions([revision]);
             }}
           />
           <ImportArtifactRevisionToFolderButton
             size="small"
             title={t('importArtifactRevisionToFolderModal.ImportToFolder')}
-            revisionsFrgmt={_.map(
-              _.filter(
-                artifact?.revisions?.edges,
-                (edge) => edge.node.id === record.id,
-              ),
-              'node',
+            revisionsFrgmt={_.filter(
+              artifact?.revisions.items,
+              (item) => item.id === record.id,
             )}
             onClick={() => {
-              artifact?.revisions?.edges?.forEach((edge) => {
-                if (edge.node.id === record.id) {
-                  setSelectedImportRevisions([edge.node]);
-                }
-              });
+              const revision = artifact?.revisions.items.find(
+                (item) => item.id === record.id,
+              );
+              if (revision) setSelectedImportRevisions([revision]);
             }}
           />
           <BAIArtifactRevisionDeleteButton
@@ -287,11 +279,10 @@ const ReservoirArtifactDetailPage = () => {
             title={t('reservoirPage.RemoveThisVersion')}
             revisionsFrgmt={[record]}
             onClick={() => {
-              artifact?.revisions?.edges?.forEach((edge) => {
-                if (edge.node.id === record.id) {
-                  setSelectedDeleteRevisions([edge.node]);
-                }
-              });
+              const revision = artifact?.revisions.items.find(
+                (item) => item.id === record.id,
+              );
+              if (revision) setSelectedDeleteRevisions([revision]);
             }}
           />
         </BAIFlex>
@@ -315,7 +306,7 @@ const ReservoirArtifactDetailPage = () => {
         <AutoUpdateFetchKeyButton
           settingId="reservoir-artifact-detail"
           value={fetchKey}
-          loading={deferredFetchKey !== fetchKey}
+          loading={queryOptions.fetchKey !== fetchKey}
           onChange={() => {
             updateFetchKey();
           }}
@@ -352,7 +343,9 @@ const ReservoirArtifactDetailPage = () => {
               if (!latestArtifact) return;
               setSelectedRevisions([latestArtifact]);
             }}
-            isDisabled={!latestArtifact || latestArtifact.status !== 'SCANNED'}
+            isDisabled={
+              !latestArtifact || !isArtifactRevisionImportable(latestArtifact)
+            }
             label={
               latestArtifact
                 ? t('reservoirPage.PullLatestVersion', {
@@ -381,21 +374,25 @@ const ReservoirArtifactDetailPage = () => {
           </MetadataListItem>
           <MetadataListItem label={t('reservoirPage.Size')}>
             <BAIText monospace>
-              {latestArtifact?.size
-                ? convertToDecimalUnit(latestArtifact.size, 'auto')
+              {latestArtifact?.sizeBytes
+                ? convertToDecimalUnit(latestArtifact.sizeBytes, 'auto')
                     ?.displayValue
                 : 'N/A'}
             </BAIText>
           </MetadataListItem>
           <MetadataListItem label={t('reservoirPage.Source')}>
-            {artifact?.source ? (
+            {source.name ? (
               // `Typography.Link` with an href -> Astryx `Link` (MAPPING §3.5
               // routes the href-carrying branch there). The explicit
               // `rel="noopener noreferrer"` goes: Astryx merges both tokens
               // automatically for `target="_blank"`.
-              <Link href={artifact.source.url ?? ''} target="_blank">
-                {artifact.source.name || 'N/A'}
-              </Link>
+              source.url ? (
+                <Link href={source.url} target="_blank">
+                  {source.name}
+                </Link>
+              ) : (
+                <Text>{source.name}</Text>
+              )
             ) : (
               'N/A'
             )}
@@ -448,33 +445,19 @@ const ReservoirArtifactDetailPage = () => {
       >
         <BAIFlex direction="column" gap={'sm'} align="stretch">
           <BAIFlex align="stretch" justify="between">
-            <BAIGraphQLPropertyFilter
-              combinationMode="AND"
-              onChange={(value) => {
-                setQuery({ filter: value ?? {} });
-              }}
+            <BAIGraphQLPropertyFilter<ArtifactRevisionFilter>
+              maxConditions={1}
+              onChange={(value) => setFilter(value)}
               filterProperties={[
                 {
                   fixedOperator: 'equals',
                   propertyLabel: t('reservoirPage.Status'),
-                  key: 'status',
+                  key: 'state',
                   type: 'enum',
-                  options: _.map(
-                    [
-                      'SCANNED',
-                      'PULLING',
-                      'PULLED',
-                      'VERIFYING',
-                      'NEEDS_APPROVAL',
-                      'FAILED',
-                      'AVAILABLE',
-                      'REJECTED',
-                    ] satisfies ArtifactStatus[],
-                    (v) => ({
-                      label: v,
-                      value: v,
-                    }),
-                  ),
+                  options: ARTIFACT_REVISION_STATES.map((v) => ({
+                    label: v,
+                    value: v,
+                  })),
                 },
                 {
                   fixedOperator: 'contains',
@@ -484,14 +467,14 @@ const ReservoirArtifactDetailPage = () => {
                 },
                 {
                   propertyLabel: t('reservoirPage.Size'),
-                  key: 'size',
+                  key: 'sizeBytes',
                   type: 'number',
                   operators: [
                     'equals',
                     'greaterThan',
-                    'greaterOrEqual',
+                    'greaterThanOrEqual',
                     'lessThan',
-                    'lessOrEqual',
+                    'lessThanOrEqual',
                   ],
                 },
               ]}
@@ -548,20 +531,15 @@ const ReservoirArtifactDetailPage = () => {
             ) : null}
           </BAIFlex>
           <BAIArtifactRevisionTable
-            artifactRevisionFrgmt={filterOutNullAndUndefined(
-              artifact?.revisions?.edges?.map((e) => e.node),
-            )}
-            latestRevisionFrgmt={artifact?.latestVersion?.edges[0]?.node}
+            artifactRevisionFrgmt={artifact?.revisions.items ?? []}
+            latestRevisionFrgmt={latestArtifact}
             loading={deferredQueryVariables !== queryVariables}
-            order={queryParams.order}
-            onChangeOrder={(order) => {
-              setQuery({ order: order ?? null });
-              setTablePaginationOption({ current: 1 });
-            }}
+            order={order}
+            onChangeOrder={(nextOrder) => setOrder(nextOrder)}
             pagination={{
               current: tablePaginationOption.current,
               pageSize: tablePaginationOption.pageSize,
-              total: artifact?.revisions?.count ?? 0,
+              total: artifact?.revisions.totalCount ?? 0,
               onChange: (page, pageSize) => {
                 if (_.isNumber(page) && _.isNumber(pageSize)) {
                   setTablePaginationOption({
@@ -581,9 +559,9 @@ const ReservoirArtifactDetailPage = () => {
                 }
                 if (!artifact) return;
 
-                const selectedNode = artifact.revisions?.edges.find(
-                  (e) => e.node.id === record.id,
-                )?.node;
+                const selectedNode = artifact.revisions.items.find(
+                  (item) => item.id === record.id,
+                );
 
                 if (!selectedNode) return;
 
@@ -600,20 +578,20 @@ const ReservoirArtifactDetailPage = () => {
             rowSelection={{
               type: 'checkbox',
               onChange: (keys) => {
-                if (!artifact?.revisions) return;
+                if (!artifact) return;
 
                 const revisions = artifact.revisions;
-                const revisionsIds = revisions.edges.map((e) => e.node.id);
+                const revisionsIds = revisions.items.map((e) => e.id);
 
                 setSelectedRevisionIdList((prev) => {
                   const _filtered = prev.filter(
                     (v) => !revisionsIds.includes(v.id),
                   );
-                  const _selected = revisions.edges
-                    .filter((e) => keys.includes(e.node.id))
+                  const _selected = revisions.items
+                    .filter((e) => keys.includes(e.id))
                     .map((arr) => ({
-                      id: arr.node.id,
-                      data: arr.node,
+                      id: arr.id,
+                      data: arr,
                     }));
                   return _filtered.concat(_selected);
                 });
@@ -657,50 +635,10 @@ const ReservoirArtifactDetailPage = () => {
         selectedArtifactFrgmt={artifact ?? null}
         selectedArtifactRevisionFrgmt={selectedRevisions}
         open={!!artifact && !_.isEmpty(selectedRevisions)}
-        connectionIds={
-          artifact?.pullingArtifactRevisions
-            ? [artifact.pullingArtifactRevisions.__id]
-            : undefined
-        }
         onOk={(_e, tasks) => {
           setSelectedRevisions([]);
-          tasks.forEach((task) => {
-            upsertNotification({
-              message: t('reservoirPage.PullingArtifact', {
-                name: task.artifact.name,
-                version: task.version,
-              }),
-              type: 'info',
-              open: true,
-              duration: 0,
-              backgroundTask: {
-                status: 'pending',
-                taskId: task.taskId,
-                promise: null,
-                percent: 0,
-                onChange: {
-                  resolved: (_data, _notification) => {
-                    return {
-                      type: 'success',
-                      message: t('reservoirPage.SuccessFullyPulledArtifact', {
-                        name: task.artifact.name,
-                        version: task.version,
-                      }),
-                      showIcon: true,
-                      toText: t('reservoirPage.GoToArtifact'),
-                      to: buildPath('admin', `reservoir/${task.artifact.id}`),
-                    };
-                  },
-                  rejected: (_data, _notification) => {
-                    return t('reservoirPage.FailedToPullArtifact', {
-                      name: task.artifact.name,
-                      version: task.version,
-                    });
-                  },
-                },
-              },
-            });
-          });
+          updateFetchKey();
+          notifyPullingRevisions(tasks);
         }}
         onCancel={() => {
           setSelectedRevisions([]);
@@ -723,64 +661,11 @@ const ReservoirArtifactDetailPage = () => {
         // modal so it can pick the destination in-modal. It used to read the
         // ambient project — and offer a confirmation that WROTE the global
         // selection — which an admin surface must never do.
-        modelStoreProjectsFrgmt={filterOutNullAndUndefined(groups ?? [])}
+        modelStoreProjectsFrgmt={modelStoreProjects.items}
         onOk={(_e, tasks, vfolderId) => {
           setSelectedImportRevisions([]);
           updateFetchKey();
-          tasks.forEach((task) => {
-            upsertNotification({
-              message: t(
-                'importArtifactRevisionToFolderModal.ImportingArtifact',
-                {
-                  name: task.artifact.name,
-                  version: task.version,
-                },
-              ),
-              type: 'info',
-              open: true,
-              duration: 0,
-              backgroundTask: {
-                status: 'pending',
-                taskId: task.taskId,
-                promise: null,
-                percent: 0,
-                onChange: {
-                  resolved: (_data, _notification) => {
-                    return {
-                      type: 'success',
-                      message: t(
-                        'importArtifactRevisionToFolderModal.SuccessfullyImportedArtifact',
-                        {
-                          name: task.artifact.name,
-                          version: task.version,
-                        },
-                      ),
-                      showIcon: true,
-                      toText: vfolderId
-                        ? t('data.folders.OpenAFolder')
-                        : t('reservoirPage.GoToArtifact'),
-                      to: vfolderId
-                        ? {
-                            search: new URLSearchParams({
-                              folder: vfolderId,
-                            }).toString(),
-                          }
-                        : `/reservoir/${task.artifact.id}`,
-                    };
-                  },
-                  rejected: (_data, _notification) => {
-                    return t(
-                      'importArtifactRevisionToFolderModal.FailedToImportArtifact',
-                      {
-                        name: task.artifact.name,
-                        version: task.version,
-                      },
-                    );
-                  },
-                },
-              },
-            });
-          });
+          notifyImportingRevisionsToFolder(tasks, vfolderId);
         }}
         onCancel={() => {
           setSelectedImportRevisions([]);

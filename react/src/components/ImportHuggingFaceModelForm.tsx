@@ -145,13 +145,14 @@ const createHuggingFaceDownloadScript = (
   ].join('\n');
 };
 
-// Covers the folders one user can write into; the legacy connection may cap pages at 100.
+// Covers the folders one user can write into.
 const WRITABLE_FOLDER_LIMIT = 100;
 
 /**
- * Model folders in the current project the user can mount read-write. The list
- * and labels come from `scopedVFoldersV2`; the read-write set from the legacy
- * `vfolder_nodes`, because V2 only reports a folder's default mount level.
+ * Model folders in the user's own scope and the current project's the user can mount read-write. The list
+ * and labels come from `scopedVFolders`; the read-write set is the folders
+ * whose `mountPermission` is `READ_WRITE`, because the filter has no
+ * condition on the caller's mount level.
  */
 const WritableModelFolderSelect: React.FC<
   Omit<BAIScopedVFolderSelectProps, 'scope' | 'filter'> & { projectId?: string }
@@ -170,44 +171,44 @@ const WritableModelFolderSelect: React.FC<
       selectRef.current?.refetch();
     },
   }));
+  const scope = mountableVFolderScope(baiClient.user_uuid, projectId);
   // TODO(needs-backend): #11103 V2 cannot filter by the caller's own mount level.
-  const { vfolder_nodes } =
+  const { scopedVFolders } =
     useLazyLoadQuery<ImportHuggingFaceModelFormWritableFoldersQuery>(
       graphql`
         query ImportHuggingFaceModelFormWritableFoldersQuery(
-          $scopeId: ScopeField
-          $filter: String
-          $first: Int!
+          $scope: VFolderScope!
+          $filter: ScopedVFolderFilter
+          $limit: Int!
         ) {
-          vfolder_nodes(
-            scope_id: $scopeId
-            permission: "mount_rw"
+          scopedVFolders(
+            scope: $scope
             filter: $filter
-            first: $first
+            limit: $limit
+            offset: 0
           ) {
-            edges {
-              node {
-                row_id
-              }
+            items {
+              entityId
+              mountPermission
             }
           }
         }
       `,
       {
-        scopeId: projectId ? `project:${projectId}` : undefined,
-        // `mount_rw` is checked after scoping and still returns a folder
-        // whose own row permission is read-only, so exclude that too.
-        filter: 'usage_mode == "model" & permission != "ro"',
-        first: WRITABLE_FOLDER_LIMIT,
+        scope,
+        filter: {
+          AND: [notDeletedVFolderFilter, { usageMode: { equals: 'MODEL' } }],
+        },
+        limit: WRITABLE_FOLDER_LIMIT,
       },
       {
         fetchKey,
         fetchPolicy: shouldRead ? 'store-and-network' : 'store-only',
       },
     );
-  const writableIds = _.compact(
-    _.map(vfolder_nodes?.edges, (edge) => edge?.node?.row_id),
-  );
+  const writableIds = scopedVFolders.items
+    .filter((folder) => folder.mountPermission === 'READ_WRITE')
+    .map((folder) => folder.entityId);
   return (
     <BAIScopedVFolderSelect
       ref={selectRef}
@@ -216,7 +217,7 @@ const WritableModelFolderSelect: React.FC<
         setIsOpen(open);
         onOpenChange?.(open);
       }}
-      scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+      scope={scope}
       filter={{
         AND: [
           notDeletedVFolderFilter,

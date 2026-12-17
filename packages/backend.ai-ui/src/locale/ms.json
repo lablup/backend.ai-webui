@@ -991,7 +991,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} versi dikecualikan.",
     "FailedToRemoveVersions": "Gagal mengeluarkan versi.",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "Hanya versi yang tidak menarik atau diimbas boleh dikeluarkan.",
+    "OnlyCleanableVersionsCanBeRemoved": "Hanya versi dalam keadaan NEEDS_APPROVAL, AVAILABLE, FAILED atau REJECTED boleh dipadam.",
     "RemoveVersions": "Keluarkan versi",
     "Size": "Saiz",
     "SuccessFullyRemoved": "Berjaya dikeluarkan {{count}} versi.",

@@ -16,17 +16,17 @@ export const docs = {
   ],
   usage: {
     description:
-      'Info banner announcing that one artifact revision is currently being pulled, with a Cancel action in its action slot. It reads `BAIPullingArtifactRevisionAlertFragment` on `ArtifactRevision` (`id`, `fieldId`, `status`, `version`) and prints the version in the message. Cancel opens a confirmation modal that warns the pull will restart from the beginning, and on confirm runs the `cancelImportArtifact` mutation with the revision `fieldId`; success and failure are reported through the app-shim message API. The component renders one banner per revision and does no filtering of its own — the caller queries the revisions whose status is `PULLING` and maps over them.',
+      'Info banner announcing that one artifact revision is currently being pulled, with a Cancel action in its action slot. It reads `BAIPullingArtifactRevisionAlertFragment` on `ArtifactRevision` (`id`, `fieldId`, `version`, `progress`) and prints the version in the message, with the downloaded percent when the server reports a size. Cancel opens a confirmation modal that warns the pull will restart from the beginning, and on confirm runs the `cancelArtifactRevisionImport` mutation with the revision `fieldId`; success and failure are reported through the app-shim message API. The component renders one banner per revision and does no filtering of its own — the caller queries the revisions whose state is `PULLING` and maps over them.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Filter to `status: { equals: PULLING }` in the parent query and map the resulting edges, so a revision that finishes disappears on the next fetch.',
+          'Filter to `state: { equals: PULLING }` in the parent query and map the resulting items, so a revision that finishes disappears on the next fetch.',
       },
       {
         guidance: true,
         description:
-          'Refresh the surrounding query from `onOk`, since a successful cancel changes the revision status and the banner should stop rendering.',
+          'Refresh the surrounding query from `onOk`, since a successful cancel changes the revision state and the banner should stop rendering.',
       },
       {
         guidance: true,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<05b54c02ef205677cfbf82b24f5ca94d>>
+ * @generated SignedSource<<711a080f134e3e1a3d8c18ad5ac1d00a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,19 +14,15 @@ export type BAIArtifactRevisionTableStoriesQuery$variables = Record<PropertyKey,
 export type BAIArtifactRevisionTableStoriesQuery$data = {
   readonly artifact: {
     readonly latestVersion: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableLatestRevisionFragment">;
-        };
+      readonly items: ReadonlyArray<{
+        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableLatestRevisionFragment">;
       }>;
-    } | null | undefined;
+    };
     readonly revisions: {
-      readonly edges: ReadonlyArray<{
-        readonly node: {
-          readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableArtifactRevisionFragment">;
-        };
+      readonly items: ReadonlyArray<{
+        readonly " $fragmentSpreads": FragmentRefs<"BAIArtifactRevisionTableArtifactRevisionFragment">;
       }>;
-    } | null | undefined;
+    };
   } | null | undefined;
 };
 export type BAIArtifactRevisionTableStoriesQuery = {
@@ -39,7 +35,7 @@ var v0 = [
   {
     "kind": "Literal",
     "name": "id",
-    "value": "artifact-1"
+    "value": "00000000-0000-4000-8000-000000000001"
   }
 ],
 v1 = [
@@ -65,12 +61,10 @@ v2 = [
     "name": "orderBy",
     "value": [
       {
-        "direction": "DESC",
-        "field": "VERSION"
+        "version": "DESC"
       },
       {
-        "direction": "DESC",
-        "field": "UPDATED_AT"
+        "updatedAt": "DESC"
       }
     ]
   }
@@ -100,7 +94,7 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -108,26 +102,15 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
                   {
-                    "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionTableArtifactRevisionFragment"
-                      }
-                    ],
-                    "storageKey": null
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionTableArtifactRevisionFragment"
                   }
                 ],
                 "storageKey": null
@@ -138,7 +121,7 @@ return {
           {
             "alias": "latestVersion",
             "args": (v2/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -146,35 +129,24 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
                   {
-                    "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "args": null,
-                        "kind": "FragmentSpread",
-                        "name": "BAIArtifactRevisionTableLatestRevisionFragment"
-                      }
-                    ],
-                    "storageKey": null
+                    "kind": "FragmentSpread",
+                    "name": "BAIArtifactRevisionTableLatestRevisionFragment"
                   }
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": "revisions(limit:1,orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
+            "storageKey": "revisions(limit:1,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
           }
         ],
-        "storageKey": "artifact(id:\"artifact-1\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ],
     "type": "Query",
@@ -197,7 +169,7 @@ return {
           {
             "alias": null,
             "args": (v1/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -205,46 +177,67 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
+                  (v3/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "ArtifactRevision",
+                    "kind": "ScalarField",
+                    "name": "version",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sizeBytes",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "state",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "updatedAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "desiredState",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ArtifactImportProgress",
                     "kind": "LinkedField",
-                    "name": "node",
+                    "name": "progress",
                     "plural": false,
                     "selections": [
-                      (v3/*: any*/),
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "version",
+                        "name": "totalBytes",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "size",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "status",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "updatedAt",
+                        "name": "downloadedBytes",
                         "storageKey": null
                       }
                     ],
@@ -259,7 +252,7 @@ return {
           {
             "alias": "latestVersion",
             "args": (v2/*: any*/),
-            "concreteType": "ArtifactRevisionConnection",
+            "concreteType": "ArtifactRevisionPage",
             "kind": "LinkedField",
             "name": "revisions",
             "plural": false,
@@ -267,46 +260,35 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ArtifactRevisionEdge",
+                "concreteType": "ArtifactRevision",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ArtifactRevision",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v3/*: any*/)
-                    ],
-                    "storageKey": null
-                  }
+                  (v3/*: any*/)
                 ],
                 "storageKey": null
               }
             ],
-            "storageKey": "revisions(limit:1,orderBy:[{\"direction\":\"DESC\",\"field\":\"VERSION\"},{\"direction\":\"DESC\",\"field\":\"UPDATED_AT\"}])"
+            "storageKey": "revisions(limit:1,orderBy:[{\"version\":\"DESC\"},{\"updatedAt\":\"DESC\"}])"
           },
           (v3/*: any*/)
         ],
-        "storageKey": "artifact(id:\"artifact-1\")"
+        "storageKey": "artifact(id:\"00000000-0000-4000-8000-000000000001\")"
       }
     ]
   },
   "params": {
-    "cacheID": "71987b8f9a83a0e6c2c99b50af2f685f",
+    "cacheID": "bd58156a0a95a52e0b81e7b2f37a3f90",
     "id": null,
     "metadata": {},
     "name": "BAIArtifactRevisionTableStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIArtifactRevisionTableStoriesQuery {\n  artifact(id: \"artifact-1\") {\n    revisions(limit: 100, offset: 0) {\n      edges {\n        node {\n          ...BAIArtifactRevisionTableArtifactRevisionFragment\n          id\n        }\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{field: VERSION, direction: DESC}, {field: UPDATED_AT, direction: DESC}]) {\n      edges {\n        node {\n          ...BAIArtifactRevisionTableLatestRevisionFragment\n          id\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  status\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  status\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  size\n  status\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  status\n}\n"
+    "text": "query BAIArtifactRevisionTableStoriesQuery {\n  artifact(id: \"00000000-0000-4000-8000-000000000001\") {\n    revisions(limit: 100, offset: 0) {\n      items {\n        ...BAIArtifactRevisionTableArtifactRevisionFragment\n        id\n      }\n    }\n    latestVersion: revisions(limit: 1, orderBy: [{version: DESC}, {updatedAt: DESC}]) {\n      items {\n        ...BAIArtifactRevisionTableLatestRevisionFragment\n        id\n      }\n    }\n    id\n  }\n}\n\nfragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactRevisionDownloadButtonFragment on ArtifactRevision {\n  state\n  desiredState\n}\n\nfragment BAIArtifactRevisionTableArtifactRevisionFragment on ArtifactRevision {\n  id\n  version\n  sizeBytes\n  state\n  updatedAt\n  ...BAIArtifactStatusBadgeFragment\n  ...BAIArtifactRevisionDownloadButtonFragment\n  ...BAIArtifactRevisionDeleteButtonFragment\n}\n\nfragment BAIArtifactRevisionTableLatestRevisionFragment on ArtifactRevision {\n  id\n}\n\nfragment BAIArtifactStatusBadgeFragment on ArtifactRevision {\n  id\n  state\n  desiredState\n  progress {\n    totalBytes\n    downloadedBytes\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c76ddd2bc0d0edc5ec72cca26edf6ad9";
+(node as any).hash = "73aeb9f8144aa9593dfa0b9c7ae66b8d";
 
 export default node;

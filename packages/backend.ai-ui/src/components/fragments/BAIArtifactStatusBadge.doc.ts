@@ -16,12 +16,12 @@ export const docs = {
   ],
   usage: {
     description:
-      'Renders the status of a single artifact revision as a neutral Astryx Badge — the status moves on its own as an import pipeline runs, so it is a Badge rather than a Token. It reads `BAIArtifactStatusBadgeFragment` on `ArtifactRevision`, which selects only `status`, so the caller spreads that fragment on whichever revision node the cell shows. The raw enum value is printed as-is — `SCANNED`, `PULLING`, `PULLED`, `AVAILABLE`, `VERIFYING`, `NEEDS_APPROVAL`, `REJECTED`, `FAILED` — and the badge uses the `neutral` variant for every one of them, so status is conveyed by the word rather than by hue. It is the status cell of both BAIArtifactTable (on the latest revision) and BAIArtifactRevisionTable.',
+      'Renders the status of a single artifact revision as a neutral Astryx Badge — the status moves on its own as an import pipeline runs, so it is a Badge rather than a Token. It reads `BAIArtifactStatusBadgeFragment` on `ArtifactRevision`, which selects `state`, `desiredState` and `progress`, so the caller spreads that fragment on whichever revision node the cell shows. The `state` enum value is printed as-is — `SCANNED`, `PULLING`, `VERIFYING`, `NEEDS_APPROVAL`, `AVAILABLE`, `FAILED`, `REJECTED`, `CLEANING` — followed by the downloaded percent while `PULLING` and by `→ <desiredState>` while a request (`desiredState`) is not carried out yet — and the badge uses the `neutral` variant for every one of them, so status is conveyed by the word rather than by hue. It is the status cell of both BAIArtifactTable (on the latest revision) and BAIArtifactRevisionTable.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Spread `BAIArtifactStatusBadgeFragment` on the same revision node the row renders, so the badge re-renders from the store when a pull changes the status.',
+          'Spread `BAIArtifactStatusBadgeFragment` on the same revision node the row renders, so the badge re-renders from the store when a poll changes the state.',
       },
       {
         guidance: true,
@@ -45,7 +45,7 @@ export const docs = {
       name: 'artifactRevisionFrgmt',
       type: 'BAIArtifactStatusBadgeFragment$key',
       description:
-        'Fragment reference for the artifact revision whose `status` is displayed. The fragment selects nothing else, so it can be spread on any revision node cheaply.',
+        'Fragment reference for the artifact revision whose `state`, `desiredState` and `progress` are displayed. It is also the state fragment a `nodes(ids)` poll reads.',
       required: true,
     },
   ],

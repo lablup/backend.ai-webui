@@ -1,5 +1,6 @@
 import { BAIArtifactRevisionDeleteButtonFragment$key } from '../../__generated__/BAIArtifactRevisionDeleteButtonFragment.graphql';
 import BAIButton, { BAIButtonProps } from '../BAIButton';
+import { isArtifactRevisionCleanable } from './artifactHelpers';
 import { useTheme } from '@lablup/ui-common/theme';
 import * as _ from 'lodash-es';
 import { Trash2 } from 'lucide-react';
@@ -23,15 +24,15 @@ const BAIArtifactRevisionDeleteButton = ({
     graphql`
       fragment BAIArtifactRevisionDeleteButtonFragment on ArtifactRevision
       @relay(plural: true) {
-        status
+        state
+        desiredState
       }
     `,
     revisionsFrgmt,
   );
 
-  const isDeletable = revisions.some(
-    (revision) =>
-      revision.status !== 'SCANNED' && revision.status !== 'PULLING',
+  const isDeletable = revisions.some((revision) =>
+    isArtifactRevisionCleanable(revision),
   );
 
   const isDisabled =

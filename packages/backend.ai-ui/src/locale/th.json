@@ -991,7 +991,7 @@
   "comp:BAIDeleteArtifactModal": {
     "ExcludedVersions": "{{count}} ไม่รวมรุ่น",
     "FailedToRemoveVersions": "ไม่สามารถลบเวอร์ชันได้",
-    "OnlyVersionsNotInPULLINGOrSCANNED": "เฉพาะเวอร์ชันที่ไม่ได้อยู่ในการดึงหรือสแกนเท่านั้น",
+    "OnlyCleanableVersionsCanBeRemoved": "ลบได้เฉพาะเวอร์ชันที่อยู่ในสถานะ NEEDS_APPROVAL, AVAILABLE, FAILED หรือ REJECTED เท่านั้น",
     "RemoveVersions": "ลบเวอร์ชัน",
     "Size": "ขนาด",
     "SuccessFullyRemoved": "ลบเวอร์ชัน {{count}} สำเร็จ",
