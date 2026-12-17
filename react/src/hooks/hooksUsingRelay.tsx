@@ -17,9 +17,10 @@ interface FetchOptions {
 /**
  * The resource policy limits of the current user and how many more sessions
  * the user may start. The remaining count is the `maxConcurrentSessions` of the
- * user's resource policy minus the sessions of the user that are not over.
- * The server rejects a session above the limit, so a difference in what the
- * server counts only changes this hint.
+ * user's resource policy minus the sessions of the user in a state the limit
+ * holds (the backend `HoldingStates()`). The server keeps a session over the
+ * limit pending, so a difference in what the server counts only changes this
+ * hint.
  */
 export const useCurrentResourcePolicyLazyLoadQuery = (
   options: FetchOptions = {
@@ -42,7 +43,18 @@ export const useCurrentResourcePolicyLazyLoadQuery = (
             }
           }
           mySessions(
-            filter: { state: { notIn: [STOPPED, TERMINATED, CANCELLED] } }
+            filter: {
+              state: {
+                in: [
+                  RESERVED
+                  PREPARING
+                  CREATING
+                  RUNNING
+                  STOPPING
+                  TERMINATING
+                ]
+              }
+            }
             limit: 1
           ) {
             totalCount

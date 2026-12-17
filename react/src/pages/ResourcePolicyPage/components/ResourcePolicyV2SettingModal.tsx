@@ -317,12 +317,15 @@ const ResourcePolicyV2SettingModal: React.FC<
               total_resource_slots: normalizeSlots(values.total_resource_slots),
             },
           );
+          // A slot the list does not name follows `defaultForUnspecified`, so
+          // a new default changes those slots. Send the list with it, to keep
+          // each slot at the value the form showed.
+          const isDefaultChanged = _.has(changed, 'default_for_unspecified');
           const input: UpdateResourcePolicyInput = _.pickBy(
             commonInput,
-            (__, key) => {
-              const formKey = UPDATE_INPUT_FORM_KEYS[key];
-              return _.has(changed, formKey);
-            },
+            (__, key) =>
+              _.has(changed, UPDATE_INPUT_FORM_KEYS[key]) ||
+              (isDefaultChanged && key === 'totalResourceSlots'),
           );
           if (_.isEmpty(input)) {
             onCancel();

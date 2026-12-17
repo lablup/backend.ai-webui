@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4483da7de023c32ad674f053d227df2d>>
+ * @generated SignedSource<<e36f142a9b6ab792fa3e9c9596ba2db6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -66,10 +66,13 @@ v4 = {
       "name": "filter",
       "value": {
         "state": {
-          "notIn": [
-            "STOPPED",
-            "TERMINATED",
-            "CANCELLED"
+          "in": [
+            "RESERVED",
+            "PREPARING",
+            "CREATING",
+            "RUNNING",
+            "STOPPING",
+            "TERMINATING"
           ]
         }
       }
@@ -93,7 +96,7 @@ v4 = {
       "storageKey": null
     }
   ],
-  "storageKey": "mySessions(filter:{\"state\":{\"notIn\":[\"STOPPED\",\"TERMINATED\",\"CANCELLED\"]}},limit:1)"
+  "storageKey": "mySessions(filter:{\"state\":{\"in\":[\"RESERVED\",\"PREPARING\",\"CREATING\",\"RUNNING\",\"STOPPING\",\"TERMINATING\"]}},limit:1)"
 },
 v5 = {
   "alias": null,
@@ -180,16 +183,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "40dbf51d3064bc9f0004a015fc7e5a42",
+    "cacheID": "9ef81a412c3921d645c9dbc711b26e89",
     "id": null,
     "metadata": {},
     "name": "hooksUsingRelay_ResourcePolicyQuery",
     "operationKind": "query",
-    "text": "query hooksUsingRelay_ResourcePolicyQuery {\n  myUser {\n    entityId\n    resourcePolicy {\n      entityId\n      name\n      maxConcurrentSessions\n      maxContainersPerSession\n      id\n    }\n    id\n  }\n  mySessions(filter: {state: {notIn: [STOPPED, TERMINATED, CANCELLED]}}, limit: 1) {\n    totalCount\n  }\n}\n"
+    "text": "query hooksUsingRelay_ResourcePolicyQuery {\n  myUser {\n    entityId\n    resourcePolicy {\n      entityId\n      name\n      maxConcurrentSessions\n      maxContainersPerSession\n      id\n    }\n    id\n  }\n  mySessions(filter: {state: {in: [RESERVED, PREPARING, CREATING, RUNNING, STOPPING, TERMINATING]}}, limit: 1) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3666c1b5a19ed0297ddb0ae2ff0dcc9c";
+(node as any).hash = "d9f5e1f27c4e2f1e7702480b27cb8f97";
 
 export default node;
