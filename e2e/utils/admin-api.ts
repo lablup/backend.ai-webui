@@ -135,31 +135,49 @@ export async function gqlAdmin<T = any>(
   return json.data as T;
 }
 
+const ADMIN_PAGE_SIZE = 100;
+
 /**
- * Lists every user whose email matches `pattern`, across all statuses
- * (`is_active: null` returns active + inactive). Pagination-immune.
+ * Lists every user whose email matches `pattern`, active and inactive
+ * (`adminUsers` without a state condition returns the `READY` users).
+ * Reads every page, so the match is pagination-immune.
  */
 export async function listUsersByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-): Promise<Array<{ email: string }>> {
-  const data = await gqlAdmin<{ users: Array<{ email: string }> }>(
-    api,
-    `query { users(is_active: null) { email } }`,
-  );
-  return (data.users ?? []).filter((u) => pattern.test(u.email));
+): Promise<Array<{ email: string; entityId: string; createdAt: string }>> {
+  const found: Array<{ email: string; entityId: string; createdAt: string }> =
+    [];
+  for (let offset = 0; ; offset += ADMIN_PAGE_SIZE) {
+    const data = await gqlAdmin<{
+      adminUsers: {
+        items: Array<{ email: string; entityId: string; createdAt: string }>;
+      };
+    }>(
+      api,
+      `query($limit: Int!, $offset: Int!) {
+        adminUsers(
+          orderBy: [{ createdAt: ASC }]
+          limit: $limit
+          offset: $offset
+        ) { items { email entityId createdAt } }
+      }`,
+      { limit: ADMIN_PAGE_SIZE, offset },
+    );
+    const items = data.adminUsers?.items ?? [];
+    found.push(...items.filter((u) => pattern.test(u.email)));
+    if (items.length < ADMIN_PAGE_SIZE) return found;
+  }
 }
 
 /**
- * Permanently removes a single user by email: deactivate, then purge (with
- * shared vfolders). Deactivating first keeps purge well-defined regardless of
- * the user's current status. Defensive — a missing/already-gone user does not
- * throw, so teardown never masks the real test result. See FR-3138.
+ * Permanently removes a single user by email: soft delete, then purge. A
+ * missing/already-gone user does not throw, so teardown never masks the real
+ * test result. See FR-3138.
  *
- * @returns `true` if the purge mutation reported `ok`, `false` if the user did
- * not exist or the server rejected the purge (`ok: false`). A rejected purge is
- * surfaced via `console.warn` rather than thrown, so teardown never masks the
- * real test result while still making a silent cleanup failure visible.
+ * @returns `true` if the purge mutation returned the user, `false` if the
+ * user did not exist or the server rejected the purge. A rejected purge is
+ * surfaced via `console.warn` rather than thrown.
  */
 export async function purgeUserViaApi(
   api: APIRequestContext,
@@ -170,39 +188,27 @@ export async function purgeUserViaApi(
     new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
   );
   if (existing.length === 0) return false;
+  const { entityId } = existing[0];
 
-  // Deactivate first so purge is well-defined irrespective of current status.
   await gqlAdmin(
     api,
-    `mutation($email: String!, $props: ModifyUserInput!) {
-      modify_user(email: $email, props: $props) { ok msg }
-    }`,
-    { email, props: { status: 'inactive' } },
+    `mutation($id: UUID!) { deleteUser(id: $id) { entityId } }`,
+    { id: entityId },
   ).catch(() => {
-    /* already inactive or transient — purge below still applies */
+    /* already deleted or transient — purge below still applies */
   });
 
-  const result = await gqlAdmin<{
-    purge_user?: { ok?: boolean; msg?: string };
-  }>(
-    api,
-    `mutation($email: String!, $props: PurgeUserInput!) {
-      purge_user(email: $email, props: $props) { ok msg }
-    }`,
-    { email, props: { purge_shared_vfolders: true } },
-  );
-
-  // The mutation can return HTTP 200 with `ok: false` (permission/validation
-  // failure). Treat that as an unsuccessful purge instead of reporting success.
-  const ok = result?.purge_user?.ok === true;
-  if (!ok) {
-    console.warn(
-      `purge_user did not succeed for ${email}: ${
-        result?.purge_user?.msg ?? 'unknown reason'
-      }`,
+  try {
+    const result = await gqlAdmin<{ purgeUser?: { entityId?: string } }>(
+      api,
+      `mutation($id: UUID!) { purgeUser(id: $id) { entityId } }`,
+      { id: entityId },
     );
+    return Boolean(result?.purgeUser?.entityId);
+  } catch (error) {
+    console.warn(`purgeUser did not succeed for ${email}:`, error);
+    return false;
   }
-  return ok;
 }
 
 /**
@@ -210,10 +216,6 @@ export async function purgeUserViaApi(
  * `pattern`. Used both as a `beforeAll` catch-all (so a previous hard-killed
  * run cannot leak its `e2e-profile-<id>@lablup.com` account) and as an
  * `afterAll` belt-and-suspenders. Returns the number of accounts purged.
- *
- * Because the admin `users` query is not paginated, this finds *every* match
- * on the deployment regardless of how many users exist — the UI-pagination
- * blind spot that motivated FR-3138 cannot occur here.
  */
 export async function sweepProfileTestUsersViaApi(
   api: APIRequestContext,
@@ -233,41 +235,58 @@ export async function sweepProfileTestUsersViaApi(
 }
 
 /**
- * Creates a keypair resource policy capped at `totalResourceSlots` (e.g.
- * `{ cpu: '0', mem: '0' }`). Pair it with `deleteKeypairResourcePolicyViaApi`.
+ * Creates a resource policy capped at `totalResourceSlots` (e.g.
+ * `{ cpu: '0', mem: '0' }`) and returns its id. Pair it with
+ * `deleteKeypairResourcePolicyViaApi`.
  */
 export async function createKeypairResourcePolicyViaApi(
   api: APIRequestContext,
   name: string,
   totalResourceSlots: Record<string, string>,
-): Promise<void> {
+): Promise<string> {
   const data = await gqlAdmin<{
-    create_keypair_resource_policy: { ok: boolean; msg: string } | null;
+    adminCreateResourcePolicy: { entityId: string } | null;
   }>(
     api,
-    `mutation($name: String!, $props: CreateKeyPairResourcePolicyInput!) {
-      create_keypair_resource_policy(name: $name, props: $props) { ok msg }
+    `mutation($input: CreateResourcePolicyInput!) {
+      adminCreateResourcePolicy(input: $input) { entityId }
     }`,
     {
-      name,
-      props: {
-        default_for_unspecified: 'UNLIMITED',
-        total_resource_slots: JSON.stringify(totalResourceSlots),
-        max_concurrent_sessions: 1,
-        max_containers_per_session: 1,
-        idle_timeout: 3600,
+      input: {
+        name,
+        defaultForUnspecified: 'UNLIMITED',
+        totalResourceSlots: Object.entries(totalResourceSlots).map(
+          ([slotName, quantity]) => ({ slotName, quantity }),
+        ),
+        maxConcurrentSessions: 1,
+        maxContainersPerSession: 1,
       },
     },
   );
-  if (!data.create_keypair_resource_policy?.ok) {
-    throw new Error(
-      `create_keypair_resource_policy failed: ${data.create_keypair_resource_policy?.msg}`,
-    );
-  }
+  const id = data.adminCreateResourcePolicy?.entityId;
+  if (!id) throw new Error(`adminCreateResourcePolicy failed for ${name}`);
+  return id;
+}
+
+/** The id of the resource policy named `name`, or null. */
+async function findResourcePolicyId(
+  api: APIRequestContext,
+  name: string,
+): Promise<string | null> {
+  const data = await gqlAdmin<{
+    adminResourcePolicies: { items: Array<{ entityId: string; name: string }> };
+  }>(
+    api,
+    `query { adminResourcePolicies(limit: 1000) { items { entityId name } } }`,
+  );
+  return (
+    data.adminResourcePolicies.items.find((p) => p.name === name)?.entityId ??
+    null
+  );
 }
 
 /**
- * Deletes a keypair resource policy. Returns `false` instead of throwing so
+ * Deletes a resource policy by name. Returns `false` instead of throwing so
  * teardown never masks the test result.
  */
 export async function deleteKeypairResourcePolicyViaApi(
@@ -275,25 +294,25 @@ export async function deleteKeypairResourcePolicyViaApi(
   name: string,
 ): Promise<boolean> {
   try {
+    const id = await findResourcePolicyId(api, name);
+    if (!id) return false;
     const data = await gqlAdmin<{
-      delete_keypair_resource_policy: { ok: boolean; msg: string } | null;
+      purgeResourcePolicy: { entityId: string } | null;
     }>(
       api,
-      `mutation($name: String!) {
-        delete_keypair_resource_policy(name: $name) { ok msg }
-      }`,
-      { name },
+      `mutation($id: UUID!) { purgeResourcePolicy(id: $id) { entityId } }`,
+      { id },
     );
-    if (!data.delete_keypair_resource_policy?.ok) {
+    if (!data.purgeResourcePolicy?.entityId) {
       console.warn(
-        `[admin-api] delete_keypair_resource_policy did not succeed for ${name}: ${data.delete_keypair_resource_policy?.msg}`,
+        `[admin-api] purgeResourcePolicy did not succeed for ${name}`,
       );
       return false;
     }
     return true;
   } catch (error) {
     console.warn(
-      `[admin-api] could not delete keypair resource policy ${name}:`,
+      `[admin-api] could not delete resource policy ${name}:`,
       error,
     );
     return false;
@@ -301,9 +320,9 @@ export async function deleteKeypairResourcePolicyViaApi(
 }
 
 /**
- * Deletes keypair resource policies matching `pattern` that are older than
+ * Deletes resource policies matching `pattern` that are older than
  * `minAgeMs`, so a hard-killed run cannot leak them. Stale users matching the
- * same pattern are purged first, since their keypairs block the delete.
+ * same pattern are purged first, since a policy in use cannot be purged.
  */
 export async function sweepStaleKeypairResourcePoliciesViaApi(
   api: APIRequestContext,
@@ -311,13 +330,15 @@ export async function sweepStaleKeypairResourcePoliciesViaApi(
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
   const data = await gqlAdmin<{
-    keypair_resource_policies: Array<{
-      name: string;
-      created_at: string;
-    }> | null;
-  }>(api, `query { keypair_resource_policies { name created_at } }`);
-  const stale = (data.keypair_resource_policies ?? []).filter((p) => {
-    const createdAt = new Date(p.created_at).getTime();
+    adminResourcePolicies: {
+      items: Array<{ name: string; createdAt: string }>;
+    };
+  }>(
+    api,
+    `query { adminResourcePolicies(limit: 1000) { items { name createdAt } } }`,
+  );
+  const stale = data.adminResourcePolicies.items.filter((p) => {
+    const createdAt = new Date(p.createdAt).getTime();
     return (
       pattern.test(p.name) &&
       Number.isFinite(createdAt) &&
@@ -325,16 +346,9 @@ export async function sweepStaleKeypairResourcePoliciesViaApi(
     );
   });
   if (stale.length === 0) return 0;
-  const { users } = await gqlAdmin<{
-    users: Array<{ email: string; created_at: string }> | null;
-  }>(api, `query { users(is_active: null) { email created_at } }`);
-  for (const { email, created_at } of users ?? []) {
-    const createdAt = new Date(created_at).getTime();
-    if (
-      pattern.test(email) &&
-      Number.isFinite(createdAt) &&
-      Date.now() - createdAt > minAgeMs
-    ) {
+  for (const { email, createdAt } of await listUsersByPattern(api, pattern)) {
+    const created = new Date(createdAt).getTime();
+    if (Number.isFinite(created) && Date.now() - created > minAgeMs) {
       await purgeUserViaApi(api, email);
     }
   }
@@ -345,10 +359,97 @@ export async function sweepStaleKeypairResourcePoliciesViaApi(
   return deleted;
 }
 
+/** The id of the domain named `name`. Throws when there is none. */
+export async function findDomainIdViaApi(
+  api: APIRequestContext,
+  name: string,
+): Promise<string> {
+  const data = await gqlAdmin<{
+    adminDomains: { items: Array<{ entityId: string }> };
+  }>(
+    api,
+    `query($name: String!) {
+      adminDomains(filter: { name: { equals: $name } }, limit: 1) {
+        items { entityId }
+      }
+    }`,
+    { name },
+  );
+  const id = data.adminDomains.items[0]?.entityId;
+  if (!id) throw new Error(`Domain ${name} not found`);
+  return id;
+}
+
+/** The id of the project `projectName` of the domain `domainId`. */
+export async function findProjectIdViaApi(
+  api: APIRequestContext,
+  domainId: string,
+  projectName: string,
+): Promise<string> {
+  const data = await gqlAdmin<{
+    adminProjects: { items: Array<{ entityId: string }> };
+  }>(
+    api,
+    `query($domainId: UUID!, $name: String!) {
+      adminProjects(
+        filter: { domainId: { equals: $domainId }, name: { equals: $name } }
+        limit: 1
+      ) { items { entityId } }
+    }`,
+    { domainId, name: projectName },
+  );
+  const id = data.adminProjects.items[0]?.entityId;
+  if (!id) throw new Error(`Project ${projectName} not found`);
+  return id;
+}
+
+/**
+ * Creates an active user in `domainName` that belongs to the projects
+ * `projectIds` (raw UUIDs, possibly none) and returns its id. A `resourcePolicyId`
+ * puts the user under that policy. Pair it with `purgeUserViaApi`.
+ */
+export async function createUserWithProjectsViaApi(
+  api: APIRequestContext,
+  user: {
+    email: string;
+    password: string;
+    domainName: string;
+    username?: string;
+    projectIds?: string[];
+    resourcePolicyId?: string | null;
+    isActive?: boolean;
+  },
+): Promise<string> {
+  const domainId = await findDomainIdViaApi(api, user.domainName);
+  const created = await gqlAdmin<{ createUser: { entityId: string } | null }>(
+    api,
+    `mutation($input: CreateUserInput!) {
+      createUser(input: $input) { entityId }
+    }`,
+    {
+      input: {
+        email: user.email,
+        username: user.username ?? user.email.split('@')[0],
+        password: user.password,
+        needPasswordChange: false,
+        domainId,
+        projectIds: user.projectIds ?? [],
+        ...(user.isActive === undefined ? {} : { isActive: user.isActive }),
+        ...(user.resourcePolicyId
+          ? { resourcePolicyId: user.resourcePolicyId }
+          : {}),
+      },
+    },
+  );
+  const id = created.createUser?.entityId;
+  if (!id) throw new Error(`createUser failed for ${user.email}`);
+  return id;
+}
+
 /**
  * Creates an active user in `domainName` and `projectName`. With
- * `keypairResourcePolicy`, the user's own keypairs are moved onto that policy.
- * Pair it with `purgeUserViaApi`.
+ * `keypairResourcePolicy` (the name of a resource policy), the user is
+ * created under that policy. Pair it with `purgeUserViaApi`.
  */
 export async function createUserViaApi(
   api: APIRequestContext,
@@ -360,70 +461,36 @@ export async function createUserViaApi(
     keypairResourcePolicy?: string;
   },
 ): Promise<void> {
-  const { groups } = await gqlAdmin<{
-    groups: Array<{ id: string; name: string }>;
-  }>(
-    api,
-    `query($domain: String) {
-      groups(domain_name: $domain, is_active: true) { id name }
-    }`,
-    { domain: user.domainName },
-  );
-  const projectId = groups?.find((g) => g.name === user.projectName)?.id;
-  if (!projectId) throw new Error(`Project ${user.projectName} not found`);
-  const created = await gqlAdmin<{
-    create_user: { ok: boolean; msg: string } | null;
-  }>(
-    api,
-    `mutation($email: String!, $props: UserInput!) {
-      create_user(email: $email, props: $props) { ok msg }
-    }`,
-    {
-      email: user.email,
-      props: {
-        username: user.email.split('@')[0],
-        password: user.password,
-        need_password_change: false,
-        domain_name: user.domainName,
-        group_ids: [projectId],
-      },
-    },
-  );
-  if (!created.create_user?.ok) {
-    throw new Error(`create_user failed: ${created.create_user?.msg}`);
-  }
-  if (!user.keypairResourcePolicy) return;
-  const { keypairs } = await gqlAdmin<{
-    keypairs: Array<{ access_key: string }> | null;
-  }>(api, `query($email: String) { keypairs(email: $email) { access_key } }`, {
-    email: user.email,
-  });
-  if (!keypairs?.length) throw new Error(`No keypair for ${user.email}`);
-  for (const { access_key } of keypairs) {
-    const modified = await gqlAdmin<{
-      modify_keypair: { ok: boolean; msg: string } | null;
-    }>(
+  const domainId = await findDomainIdViaApi(api, user.domainName);
+  const projectId = await findProjectIdViaApi(api, domainId, user.projectName);
+  let resourcePolicyId: string | null = null;
+  if (user.keypairResourcePolicy) {
+    resourcePolicyId = await findResourcePolicyId(
       api,
-      `mutation($access_key: String!, $props: ModifyKeyPairInput!) {
-        modify_keypair(access_key: $access_key, props: $props) { ok msg }
-      }`,
-      { access_key, props: { resource_policy: user.keypairResourcePolicy } },
+      user.keypairResourcePolicy,
     );
-    if (!modified.modify_keypair?.ok) {
-      throw new Error(`modify_keypair failed: ${modified.modify_keypair?.msg}`);
+    if (!resourcePolicyId) {
+      throw new Error(
+        `Resource policy ${user.keypairResourcePolicy} not found`,
+      );
     }
   }
+  await createUserWithProjectsViaApi(api, {
+    email: user.email,
+    password: user.password,
+    domainName: user.domainName,
+    projectIds: [projectId],
+    resourcePolicyId,
+  });
 }
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Strawberry Node ids are base64 `TypeName:<uuid>` global ids, but
- * `deleteModelDeployment`'s input takes the raw UUID (the same decode
- * documented on `toRawUUID` in deployment-fixtures.ts — duplicated here
- * rather than imported so this foundational, dependency-free module doesn't
- * take on a dependency on a higher-level fixture module).
+ * Node ids are base64 `TypeName:<uuid>` global ids, but the mutations take the
+ * raw UUID. Duplicated here rather than imported from deployment-fixtures.ts
+ * so this foundational module does not depend on a higher-level fixture module.
  */
 function toRawUUID(id: string): string {
   if (UUID_RE.test(id)) return id;
@@ -436,29 +503,22 @@ function toRawUUID(id: string): string {
 }
 
 /**
- * Deployment statuses that mean the deployment is already gone or going away.
- * `deleteModelDeployment` is a soft-delete (the row stays, as STOPPING then
- * STOPPED), so sweeps and per-test cleanup skip these instead of re-deleting
- * them and over-counting. DESTROYING/DESTROYED are not in the current
- * `DeploymentStatus` enum; they are listed only for the client-side check so
- * an older or newer manager that reports them is handled the same way.
+ * Deployment states that mean the deployment is already gone or going away.
+ * `terminateDeployment` is a soft delete (the row stays, as TERMINATING then
+ * TERMINATED), so sweeps and per-test cleanup skip these instead of
+ * re-terminating them and over-counting.
  */
-const TERMINAL_DEPLOYMENT_STATUSES = new Set([
-  'STOPPING',
-  'STOPPED',
-  'DESTROYING',
-  'DESTROYED',
-]);
+const TERMINAL_DEPLOYMENT_STATES = new Set(['TERMINATING', 'TERMINATED']);
 
-/** Server-side filter that leaves soft-deleted deployments out of a listing. */
-const LIVE_DEPLOYMENT_STATUS_FILTER = { notIn: ['STOPPING', 'STOPPED'] };
+/** Server-side filter that leaves terminated deployments out of a listing. */
+const LIVE_DEPLOYMENT_STATE_FILTER = { notIn: ['TERMINATING', 'TERMINATED'] };
 
 /**
- * Lists every deployment whose display name matches `pattern`. `limit: 300`
+ * Lists every deployment whose name matches `pattern`. `limit: 300`
  * comfortably covers realistic leak volumes without needing offset
- * pagination. With `liveOnly`, soft-deleted (STOPPING/STOPPED) deployments are
- * filtered out server-side, so the accumulated stopped rows of earlier runs
- * cannot fill the 300-row window and hide a live leak.
+ * pagination. With `liveOnly`, terminated deployments are filtered out
+ * server-side, so the accumulated terminated rows of earlier runs cannot fill
+ * the 300-row window and hide a live leak.
  */
 export async function listDeploymentsByPattern(
   api: APIRequestContext,
@@ -469,46 +529,43 @@ export async function listDeploymentsByPattern(
 > {
   const data = await gqlAdmin<{
     adminDeployments: {
-      edges: Array<{
-        node: {
-          id: string;
-          metadata: { name: string; status: string; createdAt: string };
-        };
+      items: Array<{
+        entityId: string;
+        name: string;
+        state: string;
+        createdAt: string;
       }>;
     };
   }>(
     api,
-    `query($filter: DeploymentFilter) {
+    `query($filter: AdminDeploymentFilter) {
       adminDeployments(filter: $filter, limit: 300) {
-        edges { node { id metadata { name status createdAt } } }
+        items { entityId name state createdAt }
       }
     }`,
     {
-      filter: options.liveOnly
-        ? { status: LIVE_DEPLOYMENT_STATUS_FILTER }
-        : null,
+      filter: options.liveOnly ? { state: LIVE_DEPLOYMENT_STATE_FILTER } : null,
     },
   );
-  return (data.adminDeployments?.edges ?? [])
-    .map((e) => ({
-      id: e.node.id,
-      name: e.node.metadata.name,
-      status: e.node.metadata.status,
-      createdAt: e.node.metadata.createdAt,
+  return (data.adminDeployments?.items ?? [])
+    .map((d) => ({
+      id: d.entityId,
+      name: d.name,
+      status: d.state,
+      createdAt: d.createdAt,
     }))
     .filter((d) => pattern.test(d.name))
     .filter(
-      (d) => !options.liveOnly || !TERMINAL_DEPLOYMENT_STATUSES.has(d.status),
+      (d) => !options.liveOnly || !TERMINAL_DEPLOYMENT_STATES.has(d.status),
     );
 }
 
 /**
- * Deletes a single deployment by its (possibly base64 global) id via
- * `deleteModelDeployment`. This is a soft-delete on the manager side (status
- * transitions to STOPPED), so it is safe to call even on an
- * already-terminated deployment. Defensive: swallows a GraphQL error and
- * returns `false` rather than throwing, so one bad id never blocks the rest
- * of a sweep.
+ * Terminates a single deployment by id via `terminateDeployment`. This is a
+ * soft delete on the manager side (state goes to TERMINATING, then
+ * TERMINATED), so it is safe to call even on an already-terminated
+ * deployment. Defensive: swallows a GraphQL error and returns `false` rather
+ * than throwing, so one bad id never blocks the rest of a sweep.
  */
 export async function deleteDeploymentViaApi(
   api: APIRequestContext,
@@ -517,7 +574,7 @@ export async function deleteDeploymentViaApi(
   try {
     await gqlAdmin(
       api,
-      `mutation($id: ID!) { deleteModelDeployment(input: { id: $id }) { id } }`,
+      `mutation($id: UUID!) { terminateDeployment(id: $id) { entityId } }`,
       { id: toRawUUID(id) },
     );
     return true;
@@ -533,23 +590,21 @@ export async function findDeploymentByName(
   name: string,
 ): Promise<{ id: string; status: string } | null> {
   const data = await gqlAdmin<{
-    adminDeployments: {
-      edges: Array<{ node: { id: string; metadata: { status: string } } }>;
-    };
+    adminDeployments: { items: Array<{ entityId: string; state: string }> };
   }>(
     api,
     `query($name: String!) {
-      adminDeployments(filter: { name: { equals: $name } }) {
-        edges { node { id metadata { status } } }
+      adminDeployments(filter: { name: { equals: $name } }, limit: 1) {
+        items { entityId state }
       }
     }`,
     { name },
   );
-  const node = data.adminDeployments?.edges?.[0]?.node;
-  return node ? { id: node.id, status: node.metadata.status } : null;
+  const node = data.adminDeployments?.items?.[0];
+  return node ? { id: node.entityId, status: node.state } : null;
 }
 
-/** Replaces a deployment's tags via `updateModelDeployment`. */
+/** Replaces a deployment's tags via `updateDeployment`. */
 export async function setDeploymentTagsViaApi(
   api: APIRequestContext,
   id: string,
@@ -557,49 +612,47 @@ export async function setDeploymentTagsViaApi(
 ): Promise<void> {
   await gqlAdmin(
     api,
-    `mutation($input: UpdateDeploymentInput!) {
-      updateModelDeployment(input: $input) { deployment { id } }
+    `mutation($id: UUID!, $input: UpdateDeploymentInput!) {
+      updateDeployment(id: $id, input: $input) { entityId }
     }`,
-    { input: { id: toRawUUID(id), tags } },
+    { id: toRawUUID(id), input: { tags } },
   );
 }
 
 /**
- * Deletes every live (not yet STOPPING/STOPPED) deployment named exactly
- * `name`. Used by `createTestResources().cleanup()`. Returns how many live
- * deployments it found and how many of those it deleted; `found: 0` means the
- * deployment was already gone (not an error), and `deleted < found` means a
- * delete failed. Throws only when the lookup itself fails; a failed delete is
- * reported through `deleteDeploymentViaApi`'s warning.
+ * Terminates every live (not yet TERMINATING/TERMINATED) deployment named
+ * exactly `name`. Used by `createTestResources().cleanup()`. Returns how many
+ * live deployments it found and how many of those it terminated; `found: 0`
+ * means the deployment was already gone (not an error), and `deleted < found`
+ * means a terminate failed. Throws only when the lookup itself fails; a failed
+ * terminate is reported through `deleteDeploymentViaApi`'s warning.
  */
 export async function deleteDeploymentsByNameViaApi(
   api: APIRequestContext,
   name: string,
 ): Promise<{ found: number; deleted: number }> {
   const data = await gqlAdmin<{
-    adminDeployments: {
-      edges: Array<{ node: { id: string; metadata: { status: string } } }>;
-    };
+    adminDeployments: { items: Array<{ entityId: string; state: string }> };
   }>(
     api,
-    `query($filter: DeploymentFilter) {
+    `query($filter: AdminDeploymentFilter) {
       adminDeployments(filter: $filter, limit: 50) {
-        edges { node { id metadata { status } } }
+        items { entityId state }
       }
     }`,
     {
       filter: {
         name: { equals: name },
-        status: LIVE_DEPLOYMENT_STATUS_FILTER,
+        state: LIVE_DEPLOYMENT_STATE_FILTER,
       },
     },
   );
-  const live = (data.adminDeployments?.edges ?? [])
-    .map((e) => e.node)
-    .filter((n) => !TERMINAL_DEPLOYMENT_STATUSES.has(n.metadata.status));
+  const live = (data.adminDeployments?.items ?? []).filter(
+    (n) => !TERMINAL_DEPLOYMENT_STATES.has(n.state),
+  );
   let deleted = 0;
-  for (const { id } of live) {
-    if (await deleteDeploymentViaApi(api, id)) deleted++;
+  for (const { entityId } of live) {
+    if (await deleteDeploymentViaApi(api, entityId)) deleted++;
   }
   return { found: live.length, deleted };
 }
@@ -621,7 +674,7 @@ export const E2E_DEPLOYMENT_PATTERN = /^e2e-(plan|token|fr\d+|gh\d+)-/i;
  * `/e2e-mod-/` patterns in global-cleanup.teardown.ts, and a per-test
  * UI-delete flow (same fragility as the test body it backstops) can itself
  * fail when a test already failed mid-modal — leaking a PENDING deployment.
- * Already soft-deleted (STOPPING/STOPPED) deployments are skipped, so the
+ * Already terminated (TERMINATING/TERMINATED) deployments are skipped, so the
  * returned count is the number of deployments this sweep actually deleted.
  * API-based and pagination-immune for the same reason
  * `sweepProfileTestUsersViaApi` is.
@@ -649,24 +702,71 @@ export async function sweepLeftoverDeploymentsViaApi(
 }
 
 /**
- * Creates an empty `model` folder owned by the signed-in account and returns
- * its id. Delete it with `purgeVFoldersByNameViaApi`.
+ * Creates an empty folder owned by the signed-in account on `storageVolumeId`
+ * and returns its id. Delete it with `purgeVFolderByIdViaApi` or
+ * `purgeVFoldersByNameViaApi`.
  */
-export async function createModelVFolderViaApi(
+export async function createVFolderViaApi(
   api: APIRequestContext,
   name: string,
-  host: string,
+  storageVolumeId: string,
+  usageMode: 'GENERAL' | 'MODEL' | 'DATA' = 'GENERAL',
 ): Promise<string> {
-  const res = await api.post('/func/folders', {
-    data: { name, host, usage_mode: 'model', permission: 'rw' },
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok() || !body?.id) {
-    throw new Error(
-      `Could not create model folder "${name}" (${res.status()}): ${JSON.stringify(body).slice(0, 300)}`,
+  const data = await gqlAdmin<{ createVFolder: { entityId: string } | null }>(
+    api,
+    `mutation($input: CreateVFolderInput!) {
+      createVFolder(input: $input) { entityId }
+    }`,
+    { input: { name, storageVolumeId, usageMode } },
+  );
+  const id = data.createVFolder?.entityId;
+  if (!id) throw new Error(`Could not create folder "${name}"`);
+  return id;
+}
+
+/** Creates an empty `model` folder; see `createVFolderViaApi`. */
+export const createModelVFolderViaApi = (
+  api: APIRequestContext,
+  name: string,
+  storageVolumeId: string,
+) => createVFolderViaApi(api, name, storageVolumeId, 'MODEL');
+
+/**
+ * Best-effort: soft-deletes the folder `id` of the signed-in account, then
+ * purges it, so nothing is left on the shared server. Never throws.
+ */
+export async function purgeVFolderByIdViaApi(
+  api: APIRequestContext,
+  id: string,
+): Promise<void> {
+  for (const mutation of ['deleteVFolder', 'purgeVFolder']) {
+    await gqlAdmin(
+      api,
+      `mutation($id: UUID!) { ${mutation}(id: $id) { entityId } }`,
+      { id },
+    ).catch((error) =>
+      console.warn(`[admin-api] ${mutation} of folder ${id} failed:`, error),
     );
   }
-  return body.id;
+}
+
+/** The id of the signed-in account's folder named `name`, or undefined. */
+export async function findMyVFolderIdByName(
+  api: APIRequestContext,
+  name: string,
+): Promise<string | undefined> {
+  const data = await gqlAdmin<{
+    myVFolders: { items: Array<{ entityId: string }> };
+  }>(
+    api,
+    `query($name: String!) {
+      myVFolders(filter: { name: { equals: $name } }, limit: 1) {
+        items { entityId }
+      }
+    }`,
+    { name },
+  );
+  return data.myVFolders.items[0]?.entityId;
 }
 
 export interface DeploymentWithRevision {
@@ -851,34 +951,36 @@ export async function createDeploymentWithRevisionViaApi(
   }
 }
 
-// Past the trash: the manager is deleting it or already has, so nothing is left to do.
-const PURGED_VFOLDER_STATUSES = new Set([
-  'delete-ongoing',
-  'delete-complete',
-  'delete-error',
-]);
-
-// The manager leaves these on its own; no delete can succeed until it does.
-const TRANSITIONAL_VFOLDER_STATUSES = new Set(['cloning']);
+// The worker is making the folder; no delete can succeed until it is done.
+const TRANSITIONAL_VFOLDER_STATES = new Set(['CREATING']);
+// The folder is gone or being purged by the worker, so nothing is left to do.
+const PURGING_VFOLDER_STATE = 'PURGING';
 const VFOLDER_PURGE_DEADLINE_MS = 15_000;
 const VFOLDER_PURGE_POLL_MS = 500;
 
 async function listVFoldersByName(
   api: APIRequestContext,
   name: string,
-): Promise<Array<{ id: string; status: string }>> {
+): Promise<Array<{ id: string; state: string }>> {
   const data = await gqlAdmin<{
-    vfolder_list: { items: Array<{ id: string; status: string }> };
+    adminVFolders: { items: Array<{ entityId: string; state: string }> };
   }>(
     api,
-    `query($filter: String) {
-      vfolder_list(limit: 100, offset: 0, filter: $filter) {
-        items { id status }
-      }
+    `query($name: String!) {
+      adminVFolders(
+        filter: {
+          name: { equals: $name }
+          state: { in: [CREATING, READY, FAILED, DELETED] }
+        }
+        limit: 100
+      ) { items { entityId state } }
     }`,
-    { filter: `name == ${JSON.stringify(name)}` },
+    { name },
   );
-  return data.vfolder_list.items;
+  return data.adminVFolders.items.map(({ entityId, state }) => ({
+    id: entityId,
+    state,
+  }));
 }
 
 async function purgeVFolderViaApi(
@@ -887,34 +989,40 @@ async function purgeVFolderViaApi(
 ): Promise<void> {
   const listRemaining = async () =>
     (await listVFoldersByName(api, name)).filter(
-      ({ status }) => !PURGED_VFOLDER_STATUSES.has(status),
+      ({ state }) => state !== PURGING_VFOLDER_STATE,
     );
   const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
   let lastFailure = '';
   for (;;) {
     const remaining = await listRemaining();
     if (remaining.length === 0) return;
-    for (const { id, status } of remaining) {
-      if (TRANSITIONAL_VFOLDER_STATUSES.has(status)) continue;
-      const step = status === 'delete-pending' ? 'purge' : 'trash';
-      const res =
-        step === 'trash'
-          ? await api.delete('/func/folders', { data: { vfolder_id: id } })
-          : await api.post('/func/folders/delete-from-trash-bin', {
-              data: { vfolder_id: id },
-            });
-      if (res.ok()) continue;
-      lastFailure = `${step} of folder "${name}" (${id}) failed: ${res.status()} ${(await res.text()).slice(0, 300)}`;
-      // Only a folder the manager moved on meanwhile is worth another look.
+    for (const { id, state } of remaining) {
+      if (TRANSITIONAL_VFOLDER_STATES.has(state)) continue;
+      const step = state === 'DELETED' ? 'purge' : 'delete';
+      try {
+        await gqlAdmin(
+          api,
+          step === 'delete'
+            ? `mutation($id: UUID!) { deleteVFolder(id: $id) { entityId } }`
+            : `mutation($id: UUID!) { purgeVFolder(id: $id) { entityId } }`,
+          { id },
+        );
+        continue;
+      } catch (error) {
+        lastFailure = `${step} of folder "${name}" (${id}) failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`;
+      }
+      // Only a folder the worker moved on meanwhile is worth another look.
       const current = (await listVFoldersByName(api, name)).find(
         (folder) => folder.id === id,
       );
-      if (current?.status === status) throw new Error(lastFailure);
+      if (current?.state === state) throw new Error(lastFailure);
     }
     if (Date.now() >= deadline) {
       const left = await listRemaining();
       if (left.length === 0) return;
-      const states = left.map((f) => `${f.id}: ${f.status}`).join(', ');
+      const states = left.map((f) => `${f.id}: ${f.state}`).join(', ');
       throw new Error(
         `folder "${name}" not deleted after ${VFOLDER_PURGE_DEADLINE_MS}ms (${states}) ${lastFailure}`.trim(),
       );
@@ -961,36 +1069,34 @@ interface PrometheusQueryPresetRow {
 }
 
 /**
- * Lists Prometheus query presets (auto-scaling rule presets) matching a
- * server-side `QueryDefinitionFilter`, paging with limit/offset in creation
- * order, before anything is purged.
+ * Lists metric presets (auto-scaling rule presets) matching a server-side
+ * name filter, paging with limit/offset in creation order, before anything is
+ * purged.
  */
 async function listPrometheusQueryPresets(
   api: APIRequestContext,
-  filter: Record<string, unknown>,
+  name: { equals: string } | { startsWith: string },
 ): Promise<PrometheusQueryPresetRow[]> {
   const pageSize = 100;
   const rows: PrometheusQueryPresetRow[] = [];
   for (let offset = 0; offset < 10_000; offset += pageSize) {
     const data = await gqlAdmin<{
-      prometheusQueryPresets: {
-        edges: Array<{ node: PrometheusQueryPresetRow }>;
-      } | null;
+      adminMetricPresets: { items: PrometheusQueryPresetRow[] } | null;
     }>(
       api,
-      `query($filter: QueryDefinitionFilter, $limit: Int, $offset: Int) {
-        prometheusQueryPresets(
+      `query($filter: AdminMetricPresetFilter, $limit: Int, $offset: Int) {
+        adminMetricPresets(
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: ASC }]
+          orderBy: [{ createdAt: ASC }]
           limit: $limit
           offset: $offset
         ) {
-          edges { node { entityId name createdAt } }
+          items { entityId name createdAt }
         }
       }`,
-      { filter, limit: pageSize, offset },
+      { filter: { name }, limit: pageSize, offset },
     );
-    const page = (data.prometheusQueryPresets?.edges ?? []).map((e) => e.node);
+    const page = data.adminMetricPresets?.items ?? [];
     rows.push(...page);
     if (page.length < pageSize) break;
   }
@@ -998,9 +1104,9 @@ async function listPrometheusQueryPresets(
 }
 
 /**
- * Purges one Prometheus query preset by its raw UUID with
- * `purgePrometheusQueryPreset` (what the preset list's Delete action uses).
- * Defensive: returns `false` and warns instead of throwing.
+ * Purges one metric preset by its raw UUID with `purgeMetricPreset` (what the
+ * preset list's Delete action uses). Defensive: returns `false` and warns
+ * instead of throwing.
  */
 export async function purgePrometheusQueryPresetViaApi(
   api: APIRequestContext,
@@ -1008,16 +1114,16 @@ export async function purgePrometheusQueryPresetViaApi(
 ): Promise<boolean> {
   try {
     const data = await gqlAdmin<{
-      purgePrometheusQueryPreset: { entityId: string } | null;
+      purgeMetricPreset: { entityId: string } | null;
     }>(
       api,
-      `mutation($id: UUID!) { purgePrometheusQueryPreset(id: $id) { entityId } }`,
+      `mutation($id: UUID!) { purgeMetricPreset(id: $id) { entityId } }`,
       { id: entityId },
     );
-    return !!data.purgePrometheusQueryPreset?.entityId;
+    return !!data.purgeMetricPreset?.entityId;
   } catch (error) {
     console.warn(
-      `[admin-api] could not purge Prometheus query preset ${entityId}:`,
+      `[admin-api] could not purge metric preset ${entityId}:`,
       error,
     );
     return false;
@@ -1025,16 +1131,14 @@ export async function purgePrometheusQueryPresetViaApi(
 }
 
 /**
- * Purges every Prometheus query preset named exactly `name`. `found: 0` means
- * it was already gone (not an error). Throws only when the lookup fails.
+ * Purges every metric preset named exactly `name`. `found: 0` means it was
+ * already gone (not an error). Throws only when the lookup fails.
  */
 export async function purgePrometheusQueryPresetsByNameViaApi(
   api: APIRequestContext,
   name: string,
 ): Promise<{ found: number; deleted: number }> {
-  const matches = await listPrometheusQueryPresets(api, {
-    name: { equals: name },
-  });
+  const matches = await listPrometheusQueryPresets(api, { equals: name });
   let deleted = 0;
   for (const { entityId } of matches) {
     if (await purgePrometheusQueryPresetViaApi(api, entityId)) deleted++;
@@ -1043,19 +1147,17 @@ export async function purgePrometheusQueryPresetsByNameViaApi(
 }
 
 /**
- * Purges Prometheus query presets whose name starts with `prefix` and that are
- * older than `minAgeMs` — the global-cleanup backstop for `e2e-preset-*`
- * presets a hard-killed run left behind. The age gate leaves a concurrent
- * run's fresh presets alone. Returns the number purged.
+ * Purges metric presets whose name starts with `prefix` and that are older
+ * than `minAgeMs` — the global-cleanup backstop for `e2e-preset-*` presets a
+ * hard-killed run left behind. The age gate leaves a concurrent run's fresh
+ * presets alone. Returns the number purged.
  */
 export async function sweepStalePrometheusQueryPresetsViaApi(
   api: APIRequestContext,
   prefix = 'e2e-preset-',
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
-  const rows = await listPrometheusQueryPresets(api, {
-    name: { startsWith: prefix },
-  });
+  const rows = await listPrometheusQueryPresets(api, { startsWith: prefix });
   const stale = rows.filter((row) => {
     const createdAt = new Date(row.createdAt).getTime();
     return (
@@ -1070,7 +1172,7 @@ export async function sweepStalePrometheusQueryPresetsViaApi(
   }
   if (purged > 0) {
     console.log(
-      `Swept ${purged} stale Prometheus query preset(s) starting with "${prefix}"`,
+      `Swept ${purged} stale metric preset(s) starting with "${prefix}"`,
     );
   }
   return purged;
@@ -1086,9 +1188,8 @@ export interface RoleRow {
 
 /**
  * Custom roles only: sweeps and by-name cleanup must never reach a system role.
- * Every status is requested explicitly, so a soft-deleted role left behind by a
- * killed run is found whatever the manager's default listing returns. `id`, not
- * `entityId`, because `entityId` needs manager 26.9.0.
+ * Every state is requested explicitly, so a soft-deleted role left behind by a
+ * killed run is found whatever the default listing returns.
  */
 export async function listCustomRolesViaApi(
   api: APIRequestContext,
@@ -1098,30 +1199,44 @@ export async function listCustomRolesViaApi(
   const rows: RoleRow[] = [];
   for (let offset = 0; offset < 10_000; offset += pageSize) {
     const data = await gqlAdmin<{
-      adminRoles: { edges: Array<{ node: RoleRow }> } | null;
+      adminRoles: {
+        items: Array<{
+          entityId: string;
+          name: string;
+          source: string;
+          state: string;
+          createdAt: string;
+        }>;
+      } | null;
     }>(
       api,
-      `query($filter: RoleFilter, $limit: Int, $offset: Int) {
+      `query($filter: AdminRoleFilter, $limit: Int, $offset: Int) {
         adminRoles(
           filter: $filter
-          orderBy: [{ field: CREATED_AT, direction: ASC }]
+          orderBy: [{ createdAt: ASC }]
           limit: $limit
           offset: $offset
         ) {
-          edges { node { id name source status createdAt } }
+          items { entityId name source state createdAt }
         }
       }`,
       {
         filter: {
           name,
           source: { equals: 'CUSTOM' },
-          status: { in: ['ACTIVE', 'INACTIVE', 'DELETED'] },
+          state: { in: ['READY', 'DELETED'] },
         },
         limit: pageSize,
         offset,
       },
     );
-    const page = (data.adminRoles?.edges ?? []).map((e) => e.node);
+    const page = (data.adminRoles?.items ?? []).map((role) => ({
+      id: role.entityId,
+      name: role.name,
+      source: role.source,
+      status: role.state,
+      createdAt: role.createdAt,
+    }));
     rows.push(...page);
     if (page.length < pageSize) break;
   }
@@ -1132,10 +1247,6 @@ export async function listCustomRolesViaApi(
  * Soft-deletes a role unless it already is, then purges it. Assignments and
  * permissions go with it by FK cascade, so they cannot block the purge.
  *
- * Uses `adminDeleteRole` / `adminPurgeRole`, deprecated since 26.10.0, because
- * `deleteRole` / `purgeRole` do not exist on the LTS manager (26.4) and the
- * RBAC page itself still calls the admin mutations.
- *
  * Defensive: returns `false` and warns instead of throwing.
  */
 export async function purgeRoleViaApi(
@@ -1143,20 +1254,20 @@ export async function purgeRoleViaApi(
   role: Pick<RoleRow, 'id' | 'status'>,
 ): Promise<boolean> {
   try {
-    const input = { id: toRawUUID(role.id) };
+    const id = toRawUUID(role.id);
     if (role.status !== 'DELETED') {
       await gqlAdmin(
         api,
-        `mutation($input: DeleteRoleInput!) { adminDeleteRole(input: $input) { id } }`,
-        { input },
+        `mutation($id: UUID!) { deleteRole(id: $id) { entityId } }`,
+        { id },
       );
     }
-    const data = await gqlAdmin<{ adminPurgeRole: { id: string } | null }>(
+    const data = await gqlAdmin<{ purgeRole: { entityId: string } | null }>(
       api,
-      `mutation($input: PurgeRoleInput!) { adminPurgeRole(input: $input) { id } }`,
-      { input },
+      `mutation($id: UUID!) { purgeRole(id: $id) { entityId } }`,
+      { id },
     );
-    return !!data.adminPurgeRole?.id;
+    return !!data.purgeRole?.entityId;
   } catch (error) {
     console.warn(`[admin-api] could not purge role ${role.id}:`, error);
     return false;
@@ -1220,7 +1331,8 @@ export async function sweepStaleRolesViaApi(
 /**
  * Creates a GENERAL project in `domainName` (default: the first member's
  * domain; one of the two is required) and adds `memberEmails` to it. Returns
- * the project's raw UUID for `purgeProjectViaApi`.
+ * the project's raw UUID for `purgeProjectViaApi`. `isActive: false` is not
+ * supported: a v2 project has no inactive state, so the option is ignored.
  */
 export async function createProjectViaApi(
   api: APIRequestContext,
@@ -1234,19 +1346,24 @@ export async function createProjectViaApi(
   const members = await Promise.all(
     (options.memberEmails ?? []).map(async (email) => {
       const data = await gqlAdmin<{
-        user: { id: string; domain_name: string } | null;
+        adminUsers: {
+          items: Array<{ entityId: string; domain: { name: string } | null }>;
+        };
       }>(
         api,
-        `query($email: String) { user(email: $email) { id domain_name } }`,
-        {
-          email,
-        },
+        `query($email: String!) {
+          adminUsers(filter: { email: { equals: $email } }, limit: 1) {
+            items { entityId domain { name } }
+          }
+        }`,
+        { email },
       );
-      if (!data.user) throw new Error(`User ${email} not found`);
-      return data.user;
+      const user = data.adminUsers.items[0];
+      if (!user) throw new Error(`User ${email} not found`);
+      return user;
     }),
   );
-  const domainName = options.domainName ?? members[0]?.domain_name;
+  const domainName = options.domainName ?? members[0]?.domain?.name;
   if (!domainName) {
     // No literal fallback: the e2e accounts are not in `default` everywhere.
     // Pass `getE2EDomainName()` (e2e-scope.ts) for a project without members.
@@ -1254,41 +1371,30 @@ export async function createProjectViaApi(
       `createProjectViaApi("${name}") needs domainName or memberEmails`,
     );
   }
+  const domainId = await findDomainIdViaApi(api, domainName);
   const created = await gqlAdmin<{
-    create_group: { ok: boolean; msg: string; group: { id: string } | null };
+    createProject: { entityId: string } | null;
   }>(
     api,
-    `mutation($name: String!, $props: GroupInput!) {
-      create_group(name: $name, props: $props) { ok msg group { id } }
+    `mutation($input: CreateProjectInput!) {
+      createProject(input: $input) { entityId }
     }`,
-    {
-      name,
-      props: { domain_name: domainName, is_active: options.isActive ?? true },
-    },
+    { input: { domainId, name } },
   );
-  const gid = created.create_group?.group?.id;
-  if (!created.create_group?.ok || !gid) {
-    throw new Error(`create_group failed: ${created.create_group?.msg}`);
-  }
+  const gid = created.createProject?.entityId;
+  if (!gid) throw new Error(`createProject failed for ${name}`);
   if (members.length > 0) {
-    const modified = await gqlAdmin<{
-      modify_group: { ok: boolean; msg: string };
-    }>(
-      api,
-      `mutation($gid: UUID!, $props: ModifyGroupInput!) {
-        modify_group(gid: $gid, props: $props) { ok msg }
-      }`,
-      {
-        gid,
-        props: {
-          user_update_mode: 'add',
-          user_uuids: members.map((m) => m.id),
-        },
-      },
-    );
-    if (!modified.modify_group?.ok) {
+    try {
+      await gqlAdmin(
+        api,
+        `mutation($id: UUID!, $input: JoinProjectUsersInput!) {
+          joinProjectUsers(id: $id, input: $input) { changedUserIds }
+        }`,
+        { id: gid, input: { userIds: members.map((m) => m.entityId) } },
+      );
+    } catch (error) {
       await purgeProjectViaApi(api, gid);
-      throw new Error(`modify_group failed: ${modified.modify_group?.msg}`);
+      throw error;
     }
   }
   return gid;
@@ -1304,44 +1410,65 @@ export async function purgeProjectViaApi(
 ): Promise<boolean> {
   await gqlAdmin(
     api,
-    `mutation($gid: UUID!) { delete_group(gid: $gid) { ok msg } }`,
-    { gid },
+    `mutation($id: UUID!) { deleteProject(id: $id) { entityId } }`,
+    { id: gid },
   ).catch(() => {
-    /* already inactive — purge below still applies */
+    /* already deleted — purge below still applies */
   });
   try {
     const result = await gqlAdmin<{
-      purge_group: { ok: boolean; msg: string };
-    }>(api, `mutation($gid: UUID!) { purge_group(gid: $gid) { ok msg } }`, {
-      gid,
+      purgeProject: { entityId: string } | null;
+    }>(api, `mutation($id: UUID!) { purgeProject(id: $id) { entityId } }`, {
+      id: gid,
     });
-    if (!result.purge_group?.ok) {
-      console.warn(
-        `purge_group did not succeed for ${gid}: ${result.purge_group?.msg}`,
-      );
-    }
-    return result.purge_group?.ok === true;
+    return !!result.purgeProject?.entityId;
   } catch (error) {
     console.warn(`[admin-api] could not purge project ${gid}:`, error);
     return false;
   }
 }
 
+/** Every project, in any state but being purged. */
+async function listProjectsViaApi(
+  api: APIRequestContext,
+): Promise<Array<{ entityId: string; name: string; createdAt: string }>> {
+  const rows: Array<{ entityId: string; name: string; createdAt: string }> = [];
+  for (let offset = 0; ; offset += ADMIN_PAGE_SIZE) {
+    const data = await gqlAdmin<{
+      adminProjects: {
+        items: Array<{ entityId: string; name: string; createdAt: string }>;
+      };
+    }>(
+      api,
+      `query($limit: Int!, $offset: Int!) {
+        adminProjects(
+          filter: { state: { in: [READY, DELETED] } }
+          orderBy: [{ createdAt: ASC }]
+          limit: $limit
+          offset: $offset
+        ) { items { entityId name createdAt } }
+      }`,
+      { limit: ADMIN_PAGE_SIZE, offset },
+    );
+    rows.push(...data.adminProjects.items);
+    if (data.adminProjects.items.length < ADMIN_PAGE_SIZE) return rows;
+  }
+}
+
 /**
- * Purges every project (any status) named exactly `name`. `found: 0` means it
+ * Purges every project (any state) named exactly `name`. `found: 0` means it
  * was already gone (not an error). Throws only when the lookup fails.
  */
 export async function purgeProjectsByNameViaApi(
   api: APIRequestContext,
   name: string,
 ): Promise<{ found: number; deleted: number }> {
-  const data = await gqlAdmin<{
-    groups: Array<{ id: string; name: string }>;
-  }>(api, `query { groups(is_active: null) { id name } }`);
-  const matches = (data.groups ?? []).filter((g) => g.name === name);
+  const matches = (await listProjectsViaApi(api)).filter(
+    (g) => g.name === name,
+  );
   let deleted = 0;
-  for (const { id } of matches) {
-    if (await purgeProjectViaApi(api, id)) deleted++;
+  for (const { entityId } of matches) {
+    if (await purgeProjectViaApi(api, entityId)) deleted++;
   }
   return { found: matches.length, deleted };
 }
@@ -1356,11 +1483,8 @@ export async function sweepStaleProjectsViaApi(
   pattern: RegExp,
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
-  const data = await gqlAdmin<{
-    groups: Array<{ id: string; name: string; created_at: string }>;
-  }>(api, `query { groups(is_active: null) { id name created_at } }`);
-  const stale = (data.groups ?? []).filter((g) => {
-    const createdAt = new Date(g.created_at).getTime();
+  const stale = (await listProjectsViaApi(api)).filter((g) => {
+    const createdAt = new Date(g.createdAt).getTime();
     return (
       pattern.test(g.name) &&
       Number.isFinite(createdAt) &&
@@ -1368,8 +1492,8 @@ export async function sweepStaleProjectsViaApi(
     );
   });
   let purged = 0;
-  for (const { id } of stale) {
-    if (await purgeProjectViaApi(api, id)) purged++;
+  for (const { entityId } of stale) {
+    if (await purgeProjectViaApi(api, entityId)) purged++;
   }
   return purged;
 }
@@ -1384,36 +1508,40 @@ export async function createResourceGroupViaApi(
   description = 'e2e',
 ): Promise<void> {
   const data = await gqlAdmin<{
-    create_scaling_group: { ok: boolean; msg: string };
+    adminCreateResourceGroup: { entityId: string } | null;
   }>(
     api,
-    `mutation($name: String!, $props: CreateScalingGroupInput!) {
-      create_scaling_group(name: $name, props: $props) { ok msg }
+    `mutation($input: CreateResourceGroupInput!) {
+      adminCreateResourceGroup(input: $input) { entityId }
     }`,
-    {
-      name,
-      props: {
-        description,
-        is_active: true,
-        is_public: true,
-        driver: 'static',
-        driver_opts: '{}',
-        scheduler: 'fifo',
-        scheduler_opts: '{}',
-        wsproxy_addr: '',
-        use_host_network: false,
-      },
-    },
+    { input: { name, description, isActive: true, isPublic: true } },
   );
-  if (!data.create_scaling_group?.ok) {
-    throw new Error(
-      `create_scaling_group failed: ${data.create_scaling_group?.msg}`,
-    );
+  if (!data.adminCreateResourceGroup?.entityId) {
+    throw new Error(`adminCreateResourceGroup failed for ${name}`);
   }
 }
 
+/** The id of the resource group named `name`, or null. */
+async function findResourceGroupId(
+  api: APIRequestContext,
+  name: string,
+): Promise<string | null> {
+  const data = await gqlAdmin<{
+    adminResourceGroups: { items: Array<{ entityId: string }> };
+  }>(
+    api,
+    `query($name: String!) {
+      adminResourceGroups(filter: { name: { equals: $name } }, limit: 1) {
+        items { entityId }
+      }
+    }`,
+    { name },
+  );
+  return data.adminResourceGroups.items[0]?.entityId ?? null;
+}
+
 /**
- * Deletes a resource group. Returns `false` instead of throwing so teardown
+ * Purges a resource group. Returns `false` instead of throwing so teardown
  * never masks the test result.
  */
 export async function deleteResourceGroupViaApi(
@@ -1421,14 +1549,16 @@ export async function deleteResourceGroupViaApi(
   name: string,
 ): Promise<boolean> {
   try {
+    const id = await findResourceGroupId(api, name);
+    if (!id) return false;
     const data = await gqlAdmin<{
-      delete_scaling_group: { ok: boolean; msg: string };
+      purgeResourceGroup: { entityId: string } | null;
     }>(
       api,
-      `mutation($name: String!) { delete_scaling_group(name: $name) { ok msg } }`,
-      { name },
+      `mutation($id: UUID!) { purgeResourceGroup(id: $id) { entityId } }`,
+      { id },
     );
-    return data.delete_scaling_group?.ok === true;
+    return !!data.purgeResourceGroup?.entityId;
   } catch (error) {
     console.warn(`[admin-api] could not delete resource group ${name}:`, error);
     return false;
@@ -1445,10 +1575,15 @@ export async function sweepStaleResourceGroupsViaApi(
   minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
   const data = await gqlAdmin<{
-    scaling_groups: Array<{ name: string; created_at: string }>;
-  }>(api, `query { scaling_groups(is_active: null) { name created_at } }`);
-  const stale = (data.scaling_groups ?? []).filter((g) => {
-    const createdAt = new Date(g.created_at).getTime();
+    adminResourceGroups: {
+      items: Array<{ name: string; createdAt: string }>;
+    };
+  }>(
+    api,
+    `query { adminResourceGroups(limit: 1000) { items { name createdAt } } }`,
+  );
+  const stale = data.adminResourceGroups.items.filter((g) => {
+    const createdAt = new Date(g.createdAt).getTime();
     return (
       pattern.test(g.name) &&
       Number.isFinite(createdAt) &&

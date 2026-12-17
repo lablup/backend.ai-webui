@@ -8,11 +8,11 @@ export type DeploymentInfo = {
   hasRevision: boolean;
 };
 
-// Soft-deleted deployments stay listed as STOPPING, then STOPPED.
-const GONE = ["STOPPING", "STOPPED"];
+// A terminated deployment stays listed as TERMINATING, then TERMINATED.
+const GONE = ["TERMINATING", "TERMINATED"];
 
 // Finds the signed-in user's live deployment named `name` and, with `remove`,
-// deletes it. `deleteModelDeployment` takes the raw UUID, not the global id.
+// terminates it.
 function deploymentOp(browser: Browser, name: string, remove: boolean) {
   return browser.evaluate(
     async ({
@@ -29,44 +29,43 @@ function deploymentOp(browser: Browser, name: string, remove: boolean) {
         return { info: undefined, result: "not ready" };
       }
       const data = await client.query(
-        `query($filter: DeploymentFilter) {
+        `query($filter: ScopedDeploymentFilter) {
           myDeployments(filter: $filter, limit: 50) {
-            edges { node {
-              id
-              metadata { name status }
-              replicaState { desiredReplicaCount }
-              currentRevision { id }
-              deployingRevision { id }
-            } }
+            items {
+              entityId
+              name
+              state
+              desiredReplicaCount
+              currentRevisionId
+              targetRevisionId
+            }
           }
         }`,
         { filter: { name: { equals: deploymentName } } },
       );
-      const nodes = (data?.myDeployments?.edges ?? [])
-        .map((edge: any) => edge?.node)
-        .filter(
-          (node: any) =>
-            node?.metadata?.name === deploymentName &&
-            !gone.includes(node?.metadata?.status),
-        );
+      const nodes = (data?.myDeployments?.items ?? []).filter(
+        (node: any) =>
+          node?.name === deploymentName && !gone.includes(node?.state),
+      );
       if (nodes.length === 0) return { info: null, result: "already gone" };
       const node = nodes[0];
       const info = {
-        id: node.id as string,
-        status: node.metadata.status as string,
-        desiredReplicaCount: (node.replicaState?.desiredReplicaCount ??
-          null) as number | null,
+        id: node.entityId as string,
+        status: node.state as string,
+        desiredReplicaCount: (node.desiredReplicaCount ?? null) as
+          number | null,
         hasRevision:
-          node.currentRevision != null || node.deployingRevision != null,
+          node.currentRevisionId != null || node.targetRevisionId != null,
       };
       if (!remove) return { info, result: "found" };
       const results: string[] = [];
       for (const n of nodes) {
-        const raw = atob(n.id).split(":").pop();
         try {
           await client.query(
-            `mutation($id: ID!) { deleteModelDeployment(input: { id: $id }) { id } }`,
-            { id: raw },
+            `mutation($id: UUID!) {
+              terminateDeployment(id: $id, input: { force: true }) { entityId }
+            }`,
+            { id: n.entityId },
           );
           results.push("deleted");
         } catch (e: any) {
@@ -100,23 +99,34 @@ export function deleteDeployment(browser: Browser, name: string) {
 }
 
 /**
- * Creates a model-type folder owned by the signed-in user on the default
- * host. A revision needs a model folder; an empty one is enough to submit.
+ * Creates a model-type folder owned by the signed-in user on the first
+ * storage volume it may create folders on. A revision needs a model folder;
+ * an empty one is enough to submit. Returns the volume name.
  */
 export function createModelFolder(browser: Browser, name: string) {
   return browser.evaluate(async (folderName: string) => {
     const client = (globalThis as any).backendaiclient;
-    const host = (await client.vfolder.list_hosts())?.default;
-    await client.vfolder.create(
-      folderName,
-      host,
-      "",
-      "model",
-      "rw",
-      false,
-      false,
+    const data = await client.query(
+      `query { myStorageVolumePermissions { storageVolumeId name permissions } }`,
+      {},
     );
-    return host as string;
+    const volume = (data?.myStorageVolumePermissions ?? []).find((v: any) =>
+      v.permissions.includes("CREATE"),
+    );
+    if (!volume) throw new Error("no storage volume allows creating folders");
+    await client.query(
+      `mutation($input: CreateVFolderInput!) {
+        createVFolder(input: $input) { entityId }
+      }`,
+      {
+        input: {
+          name: folderName,
+          storageVolumeId: volume.storageVolumeId,
+          usageMode: "MODEL",
+        },
+      },
+    );
+    return volume.name as string;
   }, name);
 }
 
@@ -129,14 +139,13 @@ export function availablePresetName(browser: Browser) {
     .evaluate(async () => {
       const client = (globalThis as any).backendaiclient;
       const data = await client.query(
-        `query { deploymentRevisionPresets(limit: 100) {
-          edges { node { name rank } }
+        `query { publicDeploymentRevisionPresets(limit: 100) {
+          items { name rank }
         } }`,
         {},
       );
-      const names: Array<{ name: string; rank: number }> = (
-        data?.deploymentRevisionPresets?.edges ?? []
-      ).map((edge: any) => edge.node);
+      const names: Array<{ name: string; rank: number }> =
+        data?.publicDeploymentRevisionPresets?.items ?? [];
       const all = names.map((n) => n.name);
       const unique = names
         .filter(
@@ -180,27 +189,6 @@ export async function patchDeploymentDetail(
       patch: DeploymentPatch;
       revisionUuid: string;
     }) => {
-      const fakeRevision = {
-        id: btoa(`ModelRevision:${revisionUuid}`),
-        fieldId: revisionUuid,
-        revisionNumber: 1,
-        createdAt: "2026-01-01T00:00:00+00:00",
-        revisionPresetId: null,
-        clusterConfig: { mode: "SINGLE_NODE", size: 1 },
-        resourceConfig: { resourceOpts: null },
-        resourceSlots: [],
-        modelRuntimeConfig: {
-          runtimeVariantId: "00000000-0000-0000-0000-0000000000a2",
-          runtimeVariant: null,
-          inferenceRuntimeConfig: null,
-          environ: null,
-          runtimeVariantPresetValues: [],
-        },
-        modelMountConfig: null,
-        modelDefinition: null,
-        extraMounts: [],
-        image: null,
-      };
       const originalFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => {
         const response = await originalFetch(input, init);
@@ -218,17 +206,16 @@ export async function patchDeploymentDetail(
           return response;
         }
         const deployment = json?.data?.deployment;
-        if (deployment?.metadata?.name !== name) return response;
-        if (patch.status) deployment.metadata.status = patch.status;
-        if (patch.withRevision) deployment.currentRevision = fakeRevision;
+        if (deployment?.name !== name) return response;
+        if (patch.status) deployment.state = patch.status;
+        if (patch.withRevision) deployment.currentRevisionId = revisionUuid;
         if (patch.desiredReplicaCount !== undefined) {
-          deployment.replicaState = {
-            ...deployment.replicaState,
-            desiredReplicaCount: patch.desiredReplicaCount,
-          };
+          deployment.desiredReplicaCount = patch.desiredReplicaCount;
         }
         if (patch.runningReplicaCount !== undefined) {
-          deployment.runningReplicas = { count: patch.runningReplicaCount };
+          deployment.runningReplicas = {
+            totalCount: patch.runningReplicaCount,
+          };
         }
         return new Response(JSON.stringify(json), {
           status: response.status,
@@ -270,7 +257,7 @@ export async function reportDeploymentReadyInList(
       const markReady = (value: unknown): void => {
         if (!value || typeof value !== "object") return;
         const node = value as Record<string, any>;
-        if (node.metadata?.name === name) node.metadata.status = "READY";
+        if (node.name === name && "state" in node) node.state = "READY";
         Object.values(node).forEach(markReady);
       };
       markReady(json);

@@ -1,4 +1,8 @@
-import { createAccountApiContext, gqlAdmin } from './admin-api';
+import {
+  createAccountApiContext,
+  findDomainIdViaApi,
+  gqlAdmin,
+} from './admin-api';
 import { userInfo } from './test-util';
 import type { APIRequestContext } from '@playwright/test';
 
@@ -68,12 +72,12 @@ export function getE2EDomainName(api?: APIRequestContext): Promise<string> {
     () =>
       withAdminApi(api, async (adminApi) => {
         const data = await gqlAdmin<{
-          user: { domain_name?: string | null } | null;
-        }>(adminApi, `query { user { domain_name } }`);
-        const domainName = data.user?.domain_name;
+          myUser: { domain: { name: string } | null } | null;
+        }>(adminApi, `query { myUser { domain { name } } }`);
+        const domainName = data.myUser?.domain?.name;
         if (!domainName) {
           throw new Error(
-            `Could not resolve the e2e domain: the admin ${userInfo.admin.email} has no domain_name. Set E2E_DOMAIN_NAME to override.`,
+            `Could not resolve the e2e domain: the admin ${userInfo.admin.email} has no domain. Set E2E_DOMAIN_NAME to override.`,
           );
         }
         return domainName;
@@ -97,34 +101,52 @@ export function getE2EProjectName(api?: APIRequestContext): Promise<string> {
         const domainName = await getE2EDomainName(adminApi);
         const memberships = async (email: string) => {
           const data = await gqlAdmin<{
-            user: { groups: Array<{ id: string }> | null } | null;
+            adminUsers: {
+              items: Array<{
+                projects: { items: Array<{ entityId: string }> };
+              }>;
+            };
           }>(
             adminApi,
-            `query($email: String) { user(email: $email) { groups { id } } }`,
+            `query($email: String!) {
+              adminUsers(filter: { email: { equals: $email } }, limit: 1) {
+                items { projects(limit: 1000) { items { entityId } } }
+              }
+            }`,
             { email },
           );
-          return new Set((data.user?.groups ?? []).map((g) => g.id));
+          return new Set(
+            (data.adminUsers.items[0]?.projects.items ?? []).map(
+              (p) => p.entityId,
+            ),
+          );
         };
         const [adminGroups, userGroups, projects] = await Promise.all([
           memberships(userInfo.admin.email),
           memberships(userInfo.user.email),
           gqlAdmin<{
-            groups: Array<{ id: string; name: string; domain_name: string }>;
+            adminProjects: {
+              items: Array<{ entityId: string; name: string }>;
+            };
           }>(
             adminApi,
-            `query($domain: String) {
-              groups(domain_name: $domain, is_active: true, type: ["GENERAL"]) {
-                id name domain_name
-              }
+            `query($domainId: UUID!) {
+              adminProjects(
+                filter: {
+                  type: { equals: GENERAL }
+                  domainId: { equals: $domainId }
+                }
+                limit: 1000
+              ) { items { entityId name } }
             }`,
-            { domain: domainName },
-          ).then((data) => data.groups ?? []),
+            { domainId: await findDomainIdViaApi(adminApi, domainName) },
+          ).then((data) => data.adminProjects.items),
         ]);
         const candidates = projects
-          .filter((p) => p.domain_name === domainName && adminGroups.has(p.id))
+          .filter((p) => adminGroups.has(p.entityId))
           .sort((a, b) => a.name.localeCompare(b.name));
         const project =
-          candidates.find((p) => userGroups.has(p.id)) ?? candidates[0];
+          candidates.find((p) => userGroups.has(p.entityId)) ?? candidates[0];
         if (!project) {
           throw new Error(
             `Could not resolve the e2e project: the admin ${userInfo.admin.email} belongs to no active GENERAL project in domain "${domainName}". Set E2E_PROJECT_NAME to override.`,
@@ -136,10 +158,37 @@ export function getE2EProjectName(api?: APIRequestContext): Promise<string> {
 }
 
 /**
- * A storage host `account` may create folders on, read from its own
- * `/folders/_/hosts`. Prefers an allowed host other than the account's default
- * host, so a test that picks a location really changes the selection; falls
- * back to the default host when it is the only one.
+ * The storage volumes `account` may create folders on, read from its own
+ * `myStorageVolumePermissions`.
+ */
+async function createableStorageVolumes(account: {
+  email: string;
+  password: string;
+}): Promise<Array<{ storageVolumeId: string; name: string }>> {
+  const api = await createAccountApiContext(account);
+  try {
+    const data = await gqlAdmin<{
+      myStorageVolumePermissions: Array<{
+        storageVolumeId: string;
+        name: string;
+        permissions: string[];
+      }>;
+    }>(
+      api,
+      `query { myStorageVolumePermissions { storageVolumeId name permissions } }`,
+    );
+    return data.myStorageVolumePermissions
+      .filter((volume) => volume.permissions.includes('CREATE'))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  } finally {
+    await api.dispose();
+  }
+}
+
+/**
+ * A storage volume `account` may create folders on: its name, which the
+ * folder form lists. Prefers the second volume by name so a test that picks a
+ * location really changes the selection; falls back to the only one.
  */
 export function getE2EVFolderHost(
   account: { email: string; password: string } = userInfo.user,
@@ -151,30 +200,26 @@ export function getE2EVFolderHost(
         ? vfolderHostPromises.set(account.email, value)
         : vfolderHostPromises.delete(account.email),
     async () => {
-      const api = await createAccountApiContext(account);
-      try {
-        const res = await api.get('/func/folders/_/hosts');
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok()) {
-          throw new Error(`GET /folders/_/hosts failed (${res.status()})`);
-        }
-        const allowed: string[] = Array.isArray(body?.allowed)
-          ? body.allowed
-          : [];
-        const defaultHost: string | undefined = allowed.includes(body?.default)
-          ? body.default
-          : undefined;
-        const host =
-          [...allowed].sort().find((h) => h !== defaultHost) ?? defaultHost;
-        if (!host) {
-          throw new Error(
-            `Could not resolve a storage host: ${account.email} is allowed none.`,
-          );
-        }
-        return host;
-      } finally {
-        await api.dispose();
+      const volumes = await createableStorageVolumes(account);
+      const volume = volumes[1] ?? volumes[0];
+      if (!volume) {
+        throw new Error(
+          `Could not resolve a storage volume: ${account.email} may create folders on none.`,
+        );
       }
+      return volume.name;
     },
   );
+}
+
+/** The id of the storage volume `getE2EVFolderHost` names. */
+export async function getE2EStorageVolumeId(
+  account: { email: string; password: string } = userInfo.user,
+): Promise<string> {
+  const name = await getE2EVFolderHost(account);
+  const volume = (await createableStorageVolumes(account)).find(
+    (v) => v.name === name,
+  );
+  if (!volume) throw new Error(`Storage volume ${name} is gone.`);
+  return volume.storageVolumeId;
 }

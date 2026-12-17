@@ -19,7 +19,7 @@ import {
 import {
   getE2EDomainName,
   getE2EProjectName,
-  getE2EVFolderHost,
+  getE2EStorageVolumeId,
 } from '../../utils/e2e-scope';
 import {
   createVFolderAndVerify,
@@ -121,7 +121,7 @@ test.describe(
         const modelFolderId = await createModelVFolderViaApi(
           api,
           folderName,
-          await getE2EVFolderHost(userInfo.admin),
+          await getE2EStorageVolumeId(userInfo.admin),
         );
         deployment = await createDeploymentWithRevisionViaApi(api, {
           name: `e2e-gh11213-manual-image-${suffix}`,
