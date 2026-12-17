@@ -395,8 +395,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   // Preset-selection deploy modal (FR-2599). The query reference is loaded in
   // the Deploy click handler (render-as-you-fetch); it and the target folder id
   // are deliberately kept alive after close — only `isDeployModalOpen` toggles,
-  // so the modal's data and its auto-deploy/selection decision stay stable
-  // through the close animation.
+  // so the modal's data stays stable through the close animation.
   const [deployQueryRef, loadDeployQuery] =
     useQueryLoader<VFolderDeployModalQuery>(VFolderDeployQuery);
   const [deployVfolderId, setDeployVfolderId] = useState<string | null>(null);
@@ -595,7 +594,12 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                   }}
                   onStartServiceFallback={(id) => {
                     // Render-as-you-fetch: start the request in the open event.
-                    loadDeployQuery({}, { fetchPolicy: 'store-and-network' });
+                    // The modal needs a project; without one it never mounts.
+                    if (!project) return;
+                    loadDeployQuery(
+                      { vfolderId: id, projectId: project.id },
+                      { fetchPolicy: 'store-and-network' },
+                    );
                     setDeployVfolderId(id);
                     setIsDeployModalOpen(true);
                   }}
@@ -783,9 +787,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
           (`BAINameActionCell`), which only protects the render that state
           update causes — the preloaded presets query. The modal also holds
           suspending sources that start *after* it commits and therefore
-          outside any transition: `useProjectResourceGroups`
-          (`useSuspenseTanQuery`), `BAIProjectResourceGroupSelect` (same
-          hook), and `BAIAvailablePresetSelect`, whose value query re-runs
+          outside any transition: `BAIScopedResourceGroupSelect` and
+          `BAIAvailablePresetSelect`, whose value query re-runs
           with `skip: false` as soon as the modal preselects the first
           preset. Without this boundary those escape to the page-level
           fallback and blank the folder list. Keeping it mounted (rather

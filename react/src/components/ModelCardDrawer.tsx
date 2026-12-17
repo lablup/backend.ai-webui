@@ -67,7 +67,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   const drawerData = useLazyLoadQuery<ModelCardDrawerQuery>(
     graphql`
       query ModelCardDrawerQuery($id: UUID!) {
-        modelCardV2(id: $id) {
+        modelCard(id: $id) {
           ...ModelCardDrawerFragment
         }
       }
@@ -86,29 +86,27 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
   );
 
   const modelCardDrawerFrgmt: ModelCardDrawerFragment$key | null =
-    drawerData.modelCardV2 ?? null;
+    drawerData.modelCard ?? null;
 
   const modelCard = useFragment(
     graphql`
-      fragment ModelCardDrawerFragment on ModelCardV2 {
+      fragment ModelCardDrawerFragment on ModelCard {
         id
         entityId
         name
-        metadata {
-          title
-          author
-          description
-          task
-          category
-          architecture
-          framework
-          label
-          license
-          modelVersion
-        }
-        minResource {
-          resourceType
-          quantity
+        title
+        author
+        description
+        task
+        category
+        architecture
+        framework
+        label
+        license
+        modelVersion
+        resourceRequirements {
+          slotName
+          minQuantity
         }
         readme
         createdAt
@@ -116,9 +114,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
         vfolder {
           id
           entityId
-          metadata {
-            name
-          }
+          name
           ...VFolderNodeIdenticonV2Fragment
         }
         ...ModelCardDeployModalFragment
@@ -127,7 +123,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
     modelCardDrawerFrgmt,
   );
 
-  const heading = modelCard?.metadata?.title || modelCard?.name || '';
+  const heading = modelCard?.title || modelCard?.name || '';
   const isLoadingCard = deferredOpen !== open;
 
   return (
@@ -176,27 +172,23 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
           ) : (
             modelCard && (
               <BAIFlex direction="column" align="stretch" gap="sm">
-                {modelCard.metadata?.description && (
+                {modelCard.description && (
                   <Text as="p" style={{ marginBottom: 0 }} color="secondary">
-                    {modelCard.metadata.description}
+                    {modelCard.description}
                   </Text>
                 )}
 
                 <BAIFlex direction="row" wrap="wrap" gap="xs">
-                  {modelCard.metadata?.task && (
-                    <Token label={modelCard.metadata.task} />
-                  )}
-                  {modelCard.metadata?.category && (
-                    <Token label={modelCard.metadata.category} />
-                  )}
-                  {modelCard.metadata?.label &&
-                    _.map(modelCard.metadata.label, (label) => (
+                  {modelCard.task && <Token label={modelCard.task} />}
+                  {modelCard.category && <Token label={modelCard.category} />}
+                  {modelCard.label &&
+                    _.map(modelCard.label, (label) => (
                       <Token key={label} label={label} />
                     ))}
-                  {modelCard.metadata?.license && (
+                  {modelCard.license && (
                     <Token
                       icon={<Landmark size="1em" />}
-                      label={modelCard.metadata.license}
+                      label={modelCard.license}
                     />
                   )}
                 </BAIFlex>
@@ -206,23 +198,20 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     `size="small"` have no destination — dropped. */}
                 <BAICard>
                   <BAIMetadataList columns="single">
-                    {modelCard.metadata?.author && (
+                    {modelCard.author && (
                       <MetadataListItem label={t('modelStore.Author')}>
-                        {modelCard.metadata.author}
+                        {modelCard.author}
                       </MetadataListItem>
                     )}
-                    {modelCard.metadata?.architecture && (
+                    {modelCard.architecture && (
                       <MetadataListItem label={t('modelStore.Architecture')}>
-                        {modelCard.metadata.architecture}
+                        {modelCard.architecture}
                       </MetadataListItem>
                     )}
                     <MetadataListItem label={t('modelStore.Framework')}>
                       <BAIFlex direction="row" gap="xs">
                         {_.map(
-                          _.filter(
-                            modelCard.metadata?.framework,
-                            (v) => !_.isEmpty(v),
-                          ),
+                          _.filter(modelCard.framework, (v) => !_.isEmpty(v)),
                           (framework, index) => {
                             const targetImageKey = framework?.replace(
                               /\s*\d+\s*$/,
@@ -249,9 +238,9 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                         )}
                       </BAIFlex>
                     </MetadataListItem>
-                    {modelCard.metadata?.modelVersion && (
+                    {modelCard.modelVersion && (
                       <MetadataListItem label={t('modelStore.Version')}>
-                        {modelCard.metadata.modelVersion}
+                        {modelCard.modelVersion}
                       </MetadataListItem>
                     )}
                     {modelCard.createdAt && (
@@ -285,7 +274,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                                 <VFolderNodeIdenticonV2
                                   vfolderNodeIdenticonFrgmt={modelCard.vfolder}
                                 />
-                                {modelCard.vfolder.metadata?.name}
+                                {modelCard.vfolder.name}
                               </BAIFlex>
                             </BAILink>
                           </Suspense>
@@ -294,20 +283,19 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                         '-'
                       )}
                     </MetadataListItem>
-                    {modelCard.minResource &&
-                      modelCard.minResource.length > 0 && (
-                        <MetadataListItem label={t('modelStore.MinResource')}>
-                          <BAIFlex gap="sm" wrap="wrap">
-                            {_.map(modelCard.minResource, (entry) => (
-                              <BAIResourceNumberWithIcon
-                                key={entry.resourceType}
-                                type={entry.resourceType}
-                                value={entry.quantity}
-                              />
-                            ))}
-                          </BAIFlex>
-                        </MetadataListItem>
-                      )}
+                    {modelCard.resourceRequirements.length > 0 && (
+                      <MetadataListItem label={t('modelStore.MinResource')}>
+                        <BAIFlex gap="sm" wrap="wrap">
+                          {_.map(modelCard.resourceRequirements, (entry) => (
+                            <BAIResourceNumberWithIcon
+                              key={entry.slotName}
+                              type={entry.slotName}
+                              value={entry.minQuantity}
+                            />
+                          ))}
+                        </BAIFlex>
+                      </MetadataListItem>
+                    )}
                     {isLabelable && (
                       <MetadataListItem label={t('entityLabel.Labels')}>
                         <BAIEntityLabelTargetCell

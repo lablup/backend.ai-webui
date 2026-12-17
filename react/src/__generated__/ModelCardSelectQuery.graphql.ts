@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ad768f8a5de090fade8f9686c1cf2c00>>
+ * @generated SignedSource<<cdcddc8ab62447b8830b416496931834>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,30 +9,28 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectModelCardV2Scope = {
-  projectId: string;
-};
-export type ModelCardV2Filter = {
-  AND?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
-  OR?: ReadonlyArray<ModelCardV2Filter> | null | undefined;
-  accessLevel?: StringFilter | null | undefined;
+export type ModelCardAccessLevel = "INTERNAL" | "PUBLIC" | "%future added value";
+export type ScopedModelCardFilter = {
+  AND?: ReadonlyArray<ScopedModelCardFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedModelCardFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedModelCardFilter> | null | undefined;
+  accessLevel?: ModelCardAccessLevelEnumFilter | null | undefined;
   architecture?: StringFilter | null | undefined;
   author?: StringFilter | null | undefined;
   category?: StringFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   creatorId?: UUIDFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  framework?: StringFilter | null | undefined;
+  label?: StringFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   license?: StringFilter | null | undefined;
-  minResource?: ModelCardV2ResourceRequirementNestedFilter | null | undefined;
   modelVersion?: StringFilter | null | undefined;
   name?: StringFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
-  storageHost?: StringFilter | null | undefined;
   task?: StringFilter | null | undefined;
   title?: StringFilter | null | undefined;
-  updatedAt?: NullableDateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
   vfolderId?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
@@ -63,61 +61,53 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
+export type ModelCardAccessLevelEnumFilter = {
+  equals?: ModelCardAccessLevel | null | undefined;
+  in?: ReadonlyArray<ModelCardAccessLevel> | null | undefined;
+  notEquals?: ModelCardAccessLevel | null | undefined;
+  notIn?: ReadonlyArray<ModelCardAccessLevel> | null | undefined;
+};
 export type DateTimeFilter = {
   after?: string | null | undefined;
   before?: string | null | undefined;
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type ModelCardV2ResourceRequirementNestedFilter = {
-  every?: ModelCardV2ResourceRequirementFilter | null | undefined;
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
   exists?: boolean | null | undefined;
-  none?: ModelCardV2ResourceRequirementFilter | null | undefined;
-  some?: ModelCardV2ResourceRequirementFilter | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
 };
-export type ModelCardV2ResourceRequirementFilter = {
-  minQuantity?: DecimalFilter | null | undefined;
-  slotName?: StringFilter | null | undefined;
-};
-export type DecimalFilter = {
-  equals?: any | null | undefined;
-  greaterThan?: any | null | undefined;
-  greaterThanOrEqual?: any | null | undefined;
-  lessThan?: any | null | undefined;
-  lessThanOrEqual?: any | null | undefined;
-  notEquals?: any | null | undefined;
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
 };
 export type ModelCardSelectQuery$variables = {
-  filter?: ModelCardV2Filter | null | undefined;
+  filter?: ScopedModelCardFilter | null | undefined;
   limit: number;
   offset: number;
-  scope: ProjectModelCardV2Scope;
+  projectId: string;
 };
 export type ModelCardSelectQuery$data = {
-  readonly projectModelCardsV2: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly availablePresets: {
-          readonly count: number;
-        } | null | undefined;
-        readonly entityId: string;
-        readonly id: string;
-        readonly metadata: {
-          readonly title: string | null | undefined;
-        };
-        readonly name: string;
-        readonly vfolderId: string;
+  readonly scopedModelCards: {
+    readonly items: ReadonlyArray<{
+      readonly availablePresets: {
+        readonly totalCount: number;
       };
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly title: string | null | undefined;
+      readonly vfolderId: string;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type ModelCardSelectQuery = {
   response: ModelCardSelectQuery$data;
@@ -143,13 +133,13 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "projectId"
 },
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v5 = [
@@ -176,110 +166,103 @@ v5 = [
         "name": "orderBy",
         "value": [
           {
-            "direction": "DESC",
-            "field": "CREATED_AT"
+            "createdAt": "DESC"
           }
         ]
       },
       {
-        "kind": "Variable",
-        "name": "scope",
-        "variableName": "scope"
+        "fields": [
+          {
+            "items": [
+              {
+                "kind": "Variable",
+                "name": "projectIds.0",
+                "variableName": "projectId"
+              }
+            ],
+            "kind": "ListValue",
+            "name": "projectIds"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "scope"
       }
     ],
-    "concreteType": "ModelCardV2Connection",
+    "concreteType": "ModelCardPage",
     "kind": "LinkedField",
-    "name": "projectModelCardsV2",
+    "name": "scopedModelCards",
     "plural": false,
     "selections": [
       (v4/*: any*/),
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelCardV2Edge",
+        "concreteType": "ModelCard",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "ModelCardV2",
-            "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
-            "selections": [
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "vfolderId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "title",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": [
               {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
+                "kind": "Literal",
+                "name": "limit",
+                "value": 1
               },
               {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "name",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "vfolderId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ModelCardV2Metadata",
-                "kind": "LinkedField",
-                "name": "metadata",
-                "plural": false,
-                "selections": [
+                "kind": "Literal",
+                "name": "orderBy",
+                "value": [
                   {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "title",
-                    "storageKey": null
+                    "rank": "ASC"
                   }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": [
-                  {
-                    "kind": "Literal",
-                    "name": "orderBy",
-                    "value": [
-                      {
-                        "direction": "ASC",
-                        "field": "RANK"
-                      }
-                    ]
-                  }
-                ],
-                "concreteType": "DeploymentRevisionPresetConnection",
-                "kind": "LinkedField",
-                "name": "availablePresets",
-                "plural": false,
-                "selections": [
-                  (v4/*: any*/)
-                ],
-                "storageKey": "availablePresets(orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+                ]
               }
             ],
-            "storageKey": null
+            "concreteType": "DeploymentRevisionPresetPage",
+            "kind": "LinkedField",
+            "name": "availablePresets",
+            "plural": false,
+            "selections": [
+              (v4/*: any*/)
+            ],
+            "storageKey": "availablePresets(limit:1,orderBy:[{\"rank\":\"ASC\"}])"
           }
         ],
         "storageKey": null
@@ -316,16 +299,16 @@ return {
     "selections": (v5/*: any*/)
   },
   "params": {
-    "cacheID": "802c9dc845276b5887091d34225408bd",
+    "cacheID": "8a5c64700bec13cb43d67d5639159834",
     "id": null,
     "metadata": {},
     "name": "ModelCardSelectQuery",
     "operationKind": "query",
-    "text": "query ModelCardSelectQuery(\n  $scope: ProjectModelCardV2Scope!\n  $filter: ModelCardV2Filter\n  $limit: Int!\n  $offset: Int!\n) {\n  projectModelCardsV2(scope: $scope, filter: $filter, orderBy: [{field: CREATED_AT, direction: \"DESC\"}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        name\n        vfolderId\n        metadata {\n          title\n        }\n        availablePresets(orderBy: [{field: RANK, direction: \"ASC\"}]) {\n          count\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ModelCardSelectQuery(\n  $projectId: UUID!\n  $filter: ScopedModelCardFilter\n  $limit: Int!\n  $offset: Int!\n) {\n  scopedModelCards(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      vfolderId\n      title\n      availablePresets(orderBy: [{rank: ASC}], limit: 1) {\n        totalCount\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1ea154428b1816494216e61dbc85be84";
+(node as any).hash = "0574275583da1ee5ce48ef5ed8c21f53";
 
 export default node;

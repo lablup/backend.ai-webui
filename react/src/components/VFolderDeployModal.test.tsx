@@ -63,36 +63,33 @@ vi.mock('./DeploymentPresetDetailModal', () => ({
   default: () => null,
 }));
 
-// Stub the REST-backed pieces from backend.ai-ui: the preset select and the
-// resource-group select/hook fetch their own data internally. Two resource
-// groups keep the auto-deploy scenario (single preset + single group) off so
-// the selection UI is always rendered.
+// Stub the self-fetching selects from backend.ai-ui: the preset select and the
+// resource-group select fetch their own data internally.
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
-    useProjectResourceGroups: (projectName: string) => ({
-      resourceGroups: projectName ? [{ name: 'rg-a' }, { name: 'rg-b' }] : [],
-    }),
     BAIAvailablePresetSelect: () => null,
-    BAIProjectResourceGroupSelect: (props: any) =>
+    BAIScopedResourceGroupSelect: (props: any) =>
       React.createElement(
         'button',
         {
           'data-testid': 'mock-resource-group-select',
           type: 'button',
-          disabled: props.disabled,
+          disabled: props.isDisabled,
           // Surfaced so a test can assert which project scopes the options.
-          'data-project-name': props.projectName,
-          onClick: () => props.onChange?.('rg-a'),
+          'data-project-ids': JSON.stringify(props.scope?.projectIds),
+          onClick: () => props.onChange?.(RESOURCE_GROUP_ID),
         },
         'select-resource-group',
       ),
   };
 });
 
-const PRESET_GLOBAL_ID = btoa('DeploymentRevisionPreset:preset-0000');
+const RESOURCE_GROUP_ID = 'rg-a-0000';
+const PRESET_ID = 'preset-0000';
+const FOLDER_NAME = 'my-model-folder';
 
 const PAGE_PROJECT = {
   id: 'page-project-id',
@@ -107,7 +104,7 @@ const renderModal = () => {
   const queryRef = loadQuery<VFolderDeployModalQuery>(
     environment,
     VFolderDeployQuery,
-    {},
+    { vfolderId: 'vf-0000', projectId: PAGE_PROJECT.id },
     { fetchPolicy: 'store-and-network' },
   );
   // `loadQuery` hits the mock network before the operation is registered as
@@ -115,9 +112,20 @@ const renderModal = () => {
   // already-started request explicitly instead.
   environment.mock.resolveMostRecentOperation((operation) =>
     MockPayloadGenerator.generate(operation, {
+      VFolder: () => ({
+        id: 'vf-global',
+        entityId: 'vf-0000',
+        name: FOLDER_NAME,
+      }),
       DeploymentRevisionPreset: () => ({
-        id: PRESET_GLOBAL_ID,
+        id: 'preset-global',
+        entityId: PRESET_ID,
         name: 'mock-preset',
+      }),
+      ResourceGroup: () => ({
+        entityId: RESOURCE_GROUP_ID,
+        name: 'rg-a',
+        isDefault: true,
       }),
     }),
   );
@@ -161,13 +169,19 @@ describe('VFolderDeployModal project prop contract (ADR-0001)', () => {
       'mock-resource-group-select',
     );
     expect(resourceGroupSelect).toHaveAttribute(
-      'data-project-name',
-      PAGE_PROJECT.name,
+      'data-project-ids',
+      JSON.stringify([PAGE_PROJECT.id]),
     );
     expect(resourceGroupSelect).toBeEnabled();
   });
 
-  it('targets exactly the passed project in the deploy mutation', async () => {
+  it('starts the deployment name as the folder name', async () => {
+    renderModal();
+
+    expect(await screen.findByDisplayValue(FOLDER_NAME)).toBeInTheDocument();
+  });
+
+  it('creates the deployment in the passed project with the folder mounted', async () => {
     const user = userEvent.setup();
     const { environment } = renderModal();
 
@@ -180,11 +194,16 @@ describe('VFolderDeployModal project prop contract (ADR-0001)', () => {
         'VFolderDeployModalMutation',
       );
     });
-    const operation = environment.mock.getMostRecentOperation();
+    const { input } =
+      environment.mock.getMostRecentOperation().request.variables;
     // The mutation carries exactly the project the page passed in — never an
     // ambient one, and never one derived from the folder's ownership.
-    expect(operation.request.variables.input.projectId).toBe(PAGE_PROJECT.id);
-    expect(operation.request.variables.vfolderId).toBe('vf-0000');
-    expect(operation.request.variables.input.resourceGroup).toBe('rg-a');
+    expect(input.projectId).toBe(PAGE_PROJECT.id);
+    expect(input.resourceGroupId).toBe(RESOURCE_GROUP_ID);
+    expect(input.name).toBe(FOLDER_NAME);
+    expect(input.initialRevision).toEqual({
+      revisionPresetId: PRESET_ID,
+      modelMountConfig: { vfolderId: 'vf-0000' },
+    });
   });
 });

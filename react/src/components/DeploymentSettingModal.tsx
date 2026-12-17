@@ -7,6 +7,7 @@ import { DeploymentSettingModalUpdateMutation } from '../__generated__/Deploymen
 import { DeploymentSettingModal_deployment$key } from '../__generated__/DeploymentSettingModal_deployment.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
+import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -91,10 +92,6 @@ export type DeploymentSettingModalProps = BAIModalProps & {
    */
   FirstRevisionModal?: React.ComponentType<DeploymentFirstRevisionModalProps>;
 } & DeploymentSettingModalProjectProps;
-
-// Route sessions are named `{deployment name}-{route UUID}` (+37 chars) and the
-// manager stores session names in VARCHAR(128): 128 - 37 = 91.
-const DEPLOYMENT_NAME_MAX_LENGTH = 91;
 
 // Bridge for `BAIFormItem name="openToPublic" valuePropName="checked"`: the
 // form engine injects `checked` + `onChange`, Astryx CheckboxInput wants

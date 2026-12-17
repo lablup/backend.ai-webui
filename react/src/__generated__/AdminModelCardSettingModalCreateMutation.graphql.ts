@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<25b08541e9f77fb5bd8d88e2d688d975>>
+ * @generated SignedSource<<9efac68f6de221b07984a2af37169be4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,34 +9,37 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModelCardV2AccessLevel = "INTERNAL" | "PUBLIC" | "%future added value";
-export type CreateModelCardV2Input = {
-  accessLevel?: ModelCardV2AccessLevel;
+export type ModelCardAccessLevel = "INTERNAL" | "PUBLIC" | "%future added value";
+export type CreateModelCardInput = {
+  accessLevel?: ModelCardAccessLevel | null | undefined;
   architecture?: string | null | undefined;
   author?: string | null | undefined;
   category?: string | null | undefined;
   description?: string | null | undefined;
-  domainName?: string | null | undefined;
   framework?: ReadonlyArray<string> | null | undefined;
   label?: ReadonlyArray<string> | null | undefined;
   license?: string | null | undefined;
-  modelStoreProjectId: string;
   modelVersion?: string | null | undefined;
   name: string;
+  projectId: string;
   readme?: string | null | undefined;
+  resourceRequirements?: ReadonlyArray<ModelCardResourceRequirementInput> | null | undefined;
   task?: string | null | undefined;
   title?: string | null | undefined;
   vfolderId: string;
 };
+export type ModelCardResourceRequirementInput = {
+  minQuantity: string;
+  slotName: string;
+};
 export type AdminModelCardSettingModalCreateMutation$variables = {
-  input: CreateModelCardV2Input;
+  input: CreateModelCardInput;
 };
 export type AdminModelCardSettingModalCreateMutation$data = {
-  readonly adminCreateModelCardV2: {
-    readonly modelCard: {
-      readonly id: string;
-    };
-  } | null | undefined;
+  readonly createModelCard: {
+    readonly entityId: string;
+    readonly id: string;
+  };
 };
 export type AdminModelCardSettingModalCreateMutation = {
   response: AdminModelCardSettingModalCreateMutation$data;
@@ -61,27 +64,23 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateModelCardPayload",
+    "concreteType": "ModelCard",
     "kind": "LinkedField",
-    "name": "adminCreateModelCardV2",
+    "name": "createModelCard",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelCardV2",
-        "kind": "LinkedField",
-        "name": "modelCard",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
         "storageKey": null
       }
     ],
@@ -106,16 +105,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "09005d505556ef6bee2c7ffe92657e47",
+    "cacheID": "d39ca3b35e5bb07e7a98f41bc2188dd7",
     "id": null,
     "metadata": {},
     "name": "AdminModelCardSettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminModelCardSettingModalCreateMutation(\n  $input: CreateModelCardV2Input!\n) {\n  adminCreateModelCardV2(input: $input) {\n    modelCard {\n      id\n    }\n  }\n}\n"
+    "text": "mutation AdminModelCardSettingModalCreateMutation(\n  $input: CreateModelCardInput!\n) {\n  createModelCard(input: $input) {\n    id\n    entityId\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1f49685881136e9a0d15ede6818a62cc";
+(node as any).hash = "6991a4ae0599f55f6b2943ad4546f473";
 
 export default node;

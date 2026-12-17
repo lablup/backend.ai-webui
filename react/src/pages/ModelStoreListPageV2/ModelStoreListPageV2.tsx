@@ -3,12 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  ModelCardV2Filter,
   ModelStoreListPageV2Query,
+  ScopedModelCardFilter,
 } from '../../__generated__/ModelStoreListPageV2Query.graphql';
-import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardV2Fragment.graphql';
+import { ModelStoreListPageV2_ModelCardFragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardFragment.graphql';
 import ModelBrandIcon from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
+import {
+  MODEL_STORE_FILTER_KEYS,
+  sanitizeModelCardFilter,
+} from '../../helper/modelCardFilter';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
@@ -26,14 +30,11 @@ import {
   BAIFlex,
   BAIGraphQLPropertyFilter,
   BAISelect,
-  BAIStorageHostSelect,
-  filterOutNullAndUndefined,
   isValidUUID,
   useUpdatableState,
   BAITextHighlighter,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import * as _ from 'lodash-es';
 import {
   parseAsJson,
   parseAsString,
@@ -72,7 +73,7 @@ const NAME_KEYWORD_OPERATORS = [
 ] as const;
 
 const extractFirstNameKeyword = (
-  filter: ModelCardV2Filter | undefined,
+  filter: ScopedModelCardFilter | undefined,
 ): string => {
   if (!filter) return '';
   const name = filter.name;
@@ -95,10 +96,10 @@ const extractFirstNameKeyword = (
 };
 
 const ModelCardV2Card: React.FC<{
-  modelCardV2Frgmt: ModelStoreListPageV2_ModelCardV2Fragment$key;
+  modelCardFrgmt: ModelStoreListPageV2_ModelCardFragment$key;
   searchKeyword?: string;
   onClick?: () => void;
-}> = ({ modelCardV2Frgmt, searchKeyword, onClick }) => {
+}> = ({ modelCardFrgmt, searchKeyword, onClick }) => {
   'use memo';
 
   const { t } = useTranslation();
@@ -106,24 +107,22 @@ const ModelCardV2Card: React.FC<{
 
   const modelCard = useFragment(
     graphql`
-      fragment ModelStoreListPageV2_ModelCardV2Fragment on ModelCardV2 {
+      fragment ModelStoreListPageV2_ModelCardFragment on ModelCard {
         name
-        metadata {
-          title
-          task
-          author
-        }
+        title
+        task
+        author
         updatedAt
         createdAt
-        availablePresets(orderBy: [{ field: RANK, direction: "ASC" }]) {
-          count
+        availablePresets(orderBy: [{ rank: ASC }], limit: 1) {
+          totalCount
         }
       }
     `,
-    modelCardV2Frgmt,
+    modelCardFrgmt,
   );
 
-  const hasNoPresets = modelCard.availablePresets?.count === 0;
+  const hasNoPresets = modelCard.availablePresets.totalCount === 0;
 
   return (
     // PILOT-DECISION: antd `Card hoverable` (shadow-on-hover affordance) has
@@ -144,15 +143,13 @@ const ModelCardV2Card: React.FC<{
           <ModelBrandIcon modelName={modelCard.name} />
           <Text weight="semibold" maxLines={1} style={{ flex: 1 }}>
             <BAITextHighlighter keyword={searchKeyword}>
-              {modelCard.metadata?.title || modelCard.name}
+              {modelCard.title || modelCard.name}
             </BAITextHighlighter>
           </Text>
         </BAIFlex>
         <BAIFlex direction="row" justify="between" wrap="wrap" gap="xs">
           <BAIFlex direction="row" wrap="wrap" gap="xs">
-            {modelCard.metadata?.task && (
-              <Token label={modelCard.metadata.task} />
-            )}
+            {modelCard.task && <Token label={modelCard.task} />}
             {(modelCard.updatedAt || modelCard.createdAt) && (
               <Text
                 color="secondary"
@@ -166,7 +163,7 @@ const ModelCardV2Card: React.FC<{
               </Text>
             )}
           </BAIFlex>
-          {modelCard.metadata.author && (
+          {modelCard.author && (
             <Text
               color="secondary"
               style={{
@@ -177,10 +174,10 @@ const ModelCardV2Card: React.FC<{
               }}
             >
               <AuthorIcon
-                author={modelCard.metadata.author}
+                author={modelCard.author}
                 size={token('--font-size-sm')}
               />
-              {modelCard.metadata.author}
+              {modelCard.author}
             </Text>
           )}
         </BAIFlex>
@@ -191,7 +188,7 @@ const ModelCardV2Card: React.FC<{
 
 const ModelCardV2Grid: React.FC<{
   projectId: string;
-  filter?: ModelCardV2Filter;
+  filter?: ScopedModelCardFilter;
   sortField: SortField;
   sortDirection: SortDirection;
   fetchKey: string;
@@ -229,42 +226,44 @@ const ModelCardV2Grid: React.FC<{
 
   // The store lists public cards only, whoever is looking; private ones live
   // on the admin page. The manager never applies the access level itself.
-  const effectiveFilter: ModelCardV2Filter = {
-    AND: [{ accessLevel: { equals: 'public' } }, ...(filter ? [filter] : [])],
+  const effectiveFilter: ScopedModelCardFilter = {
+    AND: [{ accessLevel: { equals: 'PUBLIC' } }, ...(filter ? [filter] : [])],
   };
 
   const result = useLazyLoadQuery<ModelStoreListPageV2Query>(
     graphql`
       query ModelStoreListPageV2Query(
-        $scope: ProjectModelCardV2Scope!
-        $filter: ModelCardV2Filter
-        $orderBy: [ModelCardV2OrderBy!]
+        $projectId: UUID!
+        $filter: ScopedModelCardFilter
+        $orderBy: [ModelCardOrderBy!]
         $limit: Int!
         $offset: Int!
       ) {
-        projectModelCardsV2(
-          scope: $scope
+        scopedModelCards(
+          scope: { projectIds: [$projectId] }
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              ...ModelStoreListPageV2_ModelCardV2Fragment
-              ...WebMCPModelCardListToolsFragment
-            }
+          totalCount
+          items {
+            id
+            entityId
+            ...ModelStoreListPageV2_ModelCardFragment
+            ...WebMCPModelCardListToolsFragment
           }
         }
       }
     `,
     {
-      scope: { projectId },
+      projectId,
       filter: effectiveFilter,
-      orderBy: [{ field: sortField, direction: sortDirection }],
+      orderBy: [
+        sortField === 'NAME'
+          ? { name: sortDirection }
+          : { createdAt: sortDirection },
+      ],
       limit: pageSize,
       offset,
     },
@@ -274,8 +273,8 @@ const ModelCardV2Grid: React.FC<{
     },
   );
 
-  const items = result.projectModelCardsV2?.edges ?? [];
-  const total = result.projectModelCardsV2?.count ?? 0;
+  const items = result.scopedModelCards.items;
+  const total = result.scopedModelCards.totalCount;
 
   const onTotalChanged = useEffectEvent(() => {
     onTotalChange(total);
@@ -287,7 +286,7 @@ const ModelCardV2Grid: React.FC<{
 
   const webMCPTools = (
     <WebMCPModelCardListTools
-      modelCardsFrgmt={filterOutNullAndUndefined(_.map(items, 'node'))}
+      modelCardsFrgmt={items}
       page={pageSize > 0 ? Math.floor(offset / pageSize) + 1 : 1}
       pageSize={pageSize}
       total={total}
@@ -312,18 +311,14 @@ const ModelCardV2Grid: React.FC<{
     <>
       {webMCPTools}
       <Grid columns={{ minWidth: 496, max: 4 }} gap={4}>
-        {items.map((edge) => {
-          const item = edge?.node;
-          if (!item) return null;
-          return (
-            <ModelCardV2Card
-              key={item.id}
-              modelCardV2Frgmt={item}
-              searchKeyword={searchKeyword}
-              onClick={() => onCardClick?.(item.entityId)}
-            />
-          );
-        })}
+        {items.map((item) => (
+          <ModelCardV2Card
+            key={item.id}
+            modelCardFrgmt={item}
+            searchKeyword={searchKeyword}
+            onClick={() => onCardClick?.(item.entityId)}
+          />
+        ))}
       </Grid>
     </>
   );
@@ -342,8 +337,8 @@ const ModelStoreListPageV2: React.FC = () => {
     {
       sort: parseAsStringLiteral(SORT_VALUES).withDefault('CREATED_AT_DESC'),
       modelCard: parseAsString,
-      filter: parseAsJson<ModelCardV2Filter>(
-        (value) => value as ModelCardV2Filter,
+      filter: parseAsJson<ScopedModelCardFilter>(
+        (value) => value as ScopedModelCardFilter,
       ),
     },
     { history: 'replace' },
@@ -353,7 +348,11 @@ const ModelStoreListPageV2: React.FC = () => {
     queryParams.sort,
   );
 
-  const filter: ModelCardV2Filter | undefined = queryParams.filter ?? undefined;
+  // The URL may hold keys or values this screen no longer offers.
+  const filter = React.useMemo(
+    () => sanitizeModelCardFilter(queryParams.filter, MODEL_STORE_FILTER_KEYS),
+    [queryParams.filter],
+  );
   const deferredFilter = useDeferredValue(filter);
   const deferredSortField = useDeferredValue(sortField);
   const deferredSortDirection = useDeferredValue(sortDirection);
@@ -431,7 +430,7 @@ const ModelStoreListPageV2: React.FC = () => {
     <BAIFlex direction="column" align="stretch" justify="center" gap="lg">
       <BAIFlex justify="between" wrap="wrap" gap="sm">
         <BAIFlex gap="sm" align="start" style={{ flexShrink: 1 }} wrap="wrap">
-          <BAIGraphQLPropertyFilter<ModelCardV2Filter>
+          <BAIGraphQLPropertyFilter<ScopedModelCardFilter>
             combinationMode="AND"
             value={filter}
             onChange={(value) => {
@@ -449,27 +448,8 @@ const ModelStoreListPageV2: React.FC = () => {
               // the current domain's MODEL_STORE project via `scope.projectId`,
               // so it only ever shows cards available in that project — a
               // user-facing domain (or project) filter is redundant here.
-              {
-                key: 'storageHost',
-                propertyLabel: t('import.StorageHost'),
-                type: 'string',
-                operators: ['equals', 'notEquals'],
-                defaultOperator: 'equals',
-                renderInput: ({ onAddCondition, value, isDisabled }) => (
-                  <BAIStorageHostSelect
-                    // The filter row already prints the property label.
-                    label={t('import.StorageHost')}
-                    isLabelHidden
-                    value={value}
-                    isDisabled={isDisabled}
-                    onChange={(value) =>
-                      // Single-select mode (no `multiple` prop) always emits a
-                      // single value.
-                      onAddCondition(value as string | undefined)
-                    }
-                  />
-                ),
-              },
+              // TODO(needs-backend): the model card filter has no storage
+              // volume key, so the storage host filter is gone.
             ]}
           />
           <BAISelect
