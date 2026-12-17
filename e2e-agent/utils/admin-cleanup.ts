@@ -111,7 +111,9 @@ function readJournalFile(): { entries: JournalEntry[]; invalid: number } {
     parsed = JSON.parse(fs.readFileSync(RESTORE_JOURNAL, "utf8"));
   } catch (e: any) {
     if (e?.code === "ENOENT") return { entries: [], invalid: 0 };
-    throw new Error(`cannot read ${RESTORE_JOURNAL}: ${e?.message ?? e}`);
+    throw new Error(`cannot read ${RESTORE_JOURNAL}: ${e?.message ?? e}`, {
+      cause: e,
+    });
   }
   const list = Array.isArray(parsed) ? parsed : [];
   const entries = list.filter(isJournalEntry);
@@ -181,6 +183,7 @@ async function withJournal<T>(
       if (Date.now() > deadline) {
         throw new Error(
           `${JOURNAL_LOCK} is held; remove it if no admin-part run is active`,
+          { cause: e },
         );
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
