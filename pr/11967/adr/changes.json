@@ -2,7 +2,7 @@
   "base": "main",
   "head": "refactor/gh-11906-tab-preloaded-query",
   "baseSha": "20ae6bff1d23ef09021e1e9927c6395819ec07b7",
-  "headSha": "36c8ef2638e8a73b8ad571324309607a7997fdae",
+  "headSha": "343e59a90e68f77fe934632c2b6882885085b759",
   "adrs": [
     {
       "id": "0021",
