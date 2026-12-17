@@ -25,19 +25,15 @@ const toSubPath = (explorerPath: string) =>
 // name only differs to avoid clashing with the imported generated type.
 export const BAIDirectoryPickerQuery = graphql`
   query BAIDirectoryPickerModalQuery($vfolderId: UUID!) {
-    vfolderV2(vfolderId: $vfolderId) {
+    vfolder(id: $vfolderId) {
       id
-      host
-      metadata {
-        name
-      }
+      name
+      storageVolumeId
       permissions
     }
-    myStorageHostPermissions {
-      items {
-        host
-        permissions
-      }
+    myStorageVolumePermissions {
+      storageVolumeId
+      permissions
     }
   }
 `;
@@ -65,7 +61,7 @@ export interface BAIDirectoryPickerModalProps extends Omit<
  * mode: browse the vfolder (files visible but disabled, folder CRUD
  * available) and confirm the current location with the footer button.
  *
- * Suspends until the preloaded `vfolderV2` query (and the BAIClient
+ * Suspends until the preloaded `vfolder` query (and the BAIClient
  * promise consumed inside `BAIFileExplorer`) resolves, so it mounts fully
  * ready — folder name in the title, permissions applied. Openers must
  * therefore mount it inside a transition (`loadQuery` + open-state update
@@ -88,21 +84,21 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
   );
 
   // Folder CRUD needs the folder's `UPDATE` bit plus the matching storage host
-  // permission. `myStorageHostPermissions` is the union across the user's
+  // permission. `myStorageVolumePermissions` is the union across the user's
   // projects; the manager still checks the folder's own scope.
-  const { vfolderV2, myStorageHostPermissions } =
+  const { vfolder, myStorageVolumePermissions } =
     usePreloadedQuery<BAIDirectoryPickerModalQuery>(
       BAIDirectoryPickerQuery,
       queryRef,
     );
-  const canUpdateContent = _.includes(vfolderV2?.permissions, 'UPDATE');
-  const hostPermissions = _.find(myStorageHostPermissions?.items, {
-    host: vfolderV2?.host,
-  })?.permissions;
-  const hasHostPermission = (
-    permission: 'CREATE_VFOLDER' | 'MODIFY_VFOLDER' | 'DELETE_VFOLDER',
-  ) => canUpdateContent && _.includes(hostPermissions, permission);
-  const folderName = vfolderV2?.metadata?.name;
+  const canUpdateContent = _.includes(vfolder?.permissions, 'UPDATE');
+  const volumePermissions = _.find(
+    myStorageVolumePermissions,
+    (volume) => volume.storageVolumeId === vfolder?.storageVolumeId,
+  )?.permissions;
+  const hasVolumePermission = (permission: 'CREATE' | 'MODIFY' | 'DELETE') =>
+    canUpdateContent && _.includes(volumePermissions, permission);
+  const folderName = vfolder?.name;
 
   return (
     <BAIModal
@@ -137,9 +133,9 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
         targetVFolderName={folderName ?? undefined}
         defaultPath={toExplorerPath(defaultPath ?? '')}
         onChangeCurrentPath={setCurrentPath}
-        enableCreate={hasHostPermission('CREATE_VFOLDER')}
-        enableRename={hasHostPermission('MODIFY_VFOLDER')}
-        enableDelete={hasHostPermission('DELETE_VFOLDER')}
+        enableCreate={hasVolumePermission('CREATE')}
+        enableRename={hasVolumePermission('MODIFY')}
+        enableDelete={hasVolumePermission('DELETE')}
       />
     </BAIModal>
   );

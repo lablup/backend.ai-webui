@@ -794,7 +794,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 };
 
 /** Lists the storage volumes the caller may create folders on. */
-const StorageVolumeSelect: React.FC<{
+export const StorageVolumeSelect: React.FC<{
   value?: string;
   onChange?: (value: string) => void;
 }> = ({ value, onChange }) => {
