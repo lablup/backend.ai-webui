@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d117dc7726ec7d663c18a19dce5d6121>>
+ * @generated SignedSource<<220e8887e7f0a90b081af3d4f1f0c58b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,37 +9,30 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type AutoScalingMetricSource = "INFERENCE_FRAMEWORK" | "KERNEL" | "PROMETHEUS" | "%future added value";
-export type CreateAutoScalingRuleInput = {
+export type CreateDeploymentAutoScalingRuleInput = {
+  cooldownSeconds: number;
   maxReplicas?: number | null | undefined;
-  maxThreshold?: any | null | undefined;
-  metricName: string;
-  metricSource: AutoScalingMetricSource;
+  maxThreshold?: string | null | undefined;
+  metricPresetId: string;
   minReplicas?: number | null | undefined;
-  minThreshold?: any | null | undefined;
-  modelDeploymentId: string;
-  prometheusQueryPresetId?: string | null | undefined;
+  minThreshold?: string | null | undefined;
   stepSize: number;
-  timeWindow: number;
 };
 export type AutoScalingRuleEditorModalCreateMutation$variables = {
-  input: CreateAutoScalingRuleInput;
+  deploymentId: string;
+  input: CreateDeploymentAutoScalingRuleInput;
 };
 export type AutoScalingRuleEditorModalCreateMutation$data = {
-  readonly createAutoScalingRule: {
-    readonly rule: {
-      readonly id: string;
-      readonly maxReplicas: number | null | undefined;
-      readonly maxThreshold: any | null | undefined;
-      readonly metricName: string;
-      readonly metricSource: AutoScalingMetricSource;
-      readonly minReplicas: number | null | undefined;
-      readonly minThreshold: any | null | undefined;
-      readonly prometheusQueryPresetId: string | null | undefined;
-      readonly stepSize: number;
-      readonly timeWindow: number;
-    };
-  } | null | undefined;
+  readonly createDeploymentAutoScalingRule: {
+    readonly cooldownSeconds: number;
+    readonly id: string;
+    readonly maxReplicas: number | null | undefined;
+    readonly maxThreshold: string | null | undefined;
+    readonly metricPresetId: string;
+    readonly minReplicas: number | null | undefined;
+    readonly minThreshold: string | null | undefined;
+    readonly stepSize: number;
+  };
 };
 export type AutoScalingRuleEditorModalCreateMutation = {
   response: AutoScalingRuleEditorModalCreateMutation$data;
@@ -48,6 +41,11 @@ export type AutoScalingRuleEditorModalCreateMutation = {
 
 const node: ConcreteRequest = (function(){
 var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "deploymentId"
+  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -60,94 +58,74 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "deploymentId",
+        "variableName": "deploymentId"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateAutoScalingRulePayload",
+    "concreteType": "DeploymentAutoScalingRule",
     "kind": "LinkedField",
-    "name": "createAutoScalingRule",
+    "name": "createDeploymentAutoScalingRule",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "AutoScalingRule",
-        "kind": "LinkedField",
-        "name": "rule",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "metricSource",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "metricName",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "minThreshold",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "maxThreshold",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "stepSize",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "timeWindow",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "minReplicas",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "maxReplicas",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "prometheusQueryPresetId",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "metricPresetId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "minThreshold",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "maxThreshold",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "stepSize",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "cooldownSeconds",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "minReplicas",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "maxReplicas",
         "storageKey": null
       }
     ],
@@ -172,16 +150,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c7c250dabfc49b66cf1aebbff6414d44",
+    "cacheID": "c637b9247f0f5bc8da5fe419ff8e455c",
     "id": null,
     "metadata": {},
     "name": "AutoScalingRuleEditorModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation AutoScalingRuleEditorModalCreateMutation(\n  $input: CreateAutoScalingRuleInput!\n) {\n  createAutoScalingRule(input: $input) {\n    rule {\n      id\n      metricSource\n      metricName\n      minThreshold\n      maxThreshold\n      stepSize\n      timeWindow\n      minReplicas\n      maxReplicas\n      prometheusQueryPresetId\n    }\n  }\n}\n"
+    "text": "mutation AutoScalingRuleEditorModalCreateMutation(\n  $deploymentId: UUID!\n  $input: CreateDeploymentAutoScalingRuleInput!\n) {\n  createDeploymentAutoScalingRule(deploymentId: $deploymentId, input: $input) {\n    id\n    metricPresetId\n    minThreshold\n    maxThreshold\n    stepSize\n    cooldownSeconds\n    minReplicas\n    maxReplicas\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7afa475334295923b7754d0563a8b919";
+(node as any).hash = "18ed6765b253e9acd0743e3663461437";
 
 export default node;

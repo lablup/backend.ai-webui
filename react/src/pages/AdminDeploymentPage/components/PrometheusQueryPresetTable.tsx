@@ -27,8 +27,9 @@ export type PrometheusQueryPresetNodeInList = NonNullable<
   PrometheusQueryPresetTableFragment$data[number]
 >;
 
-const availablePrometheusQueryPresetSorterKeys = [
+export const availablePrometheusQueryPresetSorterKeys = [
   'name',
+  'rank',
   'createdAt',
   'updatedAt',
 ] as const;
@@ -70,7 +71,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
 
   const presets = useFragment(
     graphql`
-      fragment PrometheusQueryPresetTableFragment on QueryDefinition
+      fragment PrometheusQueryPresetTableFragment on MetricPreset
       @relay(plural: true) {
         id
         entityId
@@ -81,14 +82,14 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
         metricName
         queryTemplate
         timeWindow
-        options {
-          filterLabels
-          groupLabels
-        }
+        targetType
+        filterLabels
+        groupLabels
         createdAt
         updatedAt
         category {
           id
+          entityId
           name
         }
         ...PrometheusQueryPresetEditorModalFragment
@@ -132,7 +133,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       dataIndex: 'id',
       key: 'id',
       defaultHidden: true,
-      sorter: isEnableSorter('id'),
       onCell: () => ({ style: { maxWidth: 120 } }),
       render: (_id: string, row) => (
         <BAIText copyable ellipsis={{ tooltip: true }} monospace>
@@ -144,14 +144,12 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       title: t('prometheusQueryPreset.MetricName'),
       dataIndex: 'metricName',
       key: 'metricName',
-      sorter: isEnableSorter('metricName'),
       render: (metricName: string) => metricName ?? '-',
     },
     {
       title: t('prometheusQueryPreset.QueryTemplate'),
       dataIndex: 'queryTemplate',
       key: 'queryTemplate',
-      sorter: isEnableSorter('queryTemplate'),
       onCell: () => ({ style: { maxWidth: 320 } }),
       render: (queryTemplate: string) =>
         queryTemplate ? (
@@ -170,19 +168,28 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       title: t('prometheusQueryPreset.TimeWindow'),
       dataIndex: 'timeWindow',
       key: 'timeWindow',
-      sorter: isEnableSorter('timeWindow'),
       render: (timeWindow: string | null | undefined) => timeWindow ?? '-',
     },
     {
+      title: t('prometheusQueryPreset.TargetType'),
+      dataIndex: 'targetType',
+      key: 'targetType',
+      render: (targetType: PrometheusQueryPresetNodeInList['targetType']) =>
+        targetType === 'SESSION'
+          ? t('prometheusQueryPreset.TargetTypeSession')
+          : targetType === 'AGENT'
+            ? t('prometheusQueryPreset.TargetTypeAgent')
+            : '-',
+    },
+    {
       title: t('prometheusQueryPreset.CategoryId'),
-      dataIndex: ['category', 'id'],
+      dataIndex: ['category', 'entityId'],
       key: 'categoryId',
       defaultHidden: true,
-      sorter: isEnableSorter('categoryId'),
       onCell: () => ({ style: { maxWidth: 120 } }),
       render: (_value: unknown, row) => (
         <BAIText ellipsis={{ tooltip: true }} copyable monospace>
-          {row.category?.id ?? '-'}
+          {row.category?.entityId ?? '-'}
         </BAIText>
       ),
     },
@@ -190,17 +197,15 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       title: t('prometheusQueryPreset.CategoryName'),
       dataIndex: ['category', 'name'],
       key: 'categoryName',
-      sorter: isEnableSorter('categoryName'),
       render: (_value: unknown, row) => row.category?.name ?? '-',
     },
     {
       title: t('prometheusQueryPreset.FilterLabels'),
-      dataIndex: ['options', 'filterLabels'],
+      dataIndex: 'filterLabels',
       key: 'filterLabels',
-      sorter: isEnableSorter('filterLabels'),
       width: 200,
       render: (_value: unknown, row) => {
-        const labels = row.options?.filterLabels;
+        const labels = row.filterLabels;
         if (!labels || labels.length === 0) return '-';
         return (
           <BAIFlex wrap="wrap" gap="xxs">
@@ -213,12 +218,11 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
     },
     {
       title: t('prometheusQueryPreset.GroupLabels'),
-      dataIndex: ['options', 'groupLabels'],
+      dataIndex: 'groupLabels',
       key: 'groupLabels',
-      sorter: isEnableSorter('groupLabels'),
       width: 200,
       render: (_value: unknown, row) => {
-        const labels = row.options?.groupLabels;
+        const labels = row.groupLabels;
         if (!labels || labels.length === 0) return '-';
         return (
           <BAIFlex wrap="wrap" gap="xxs">
@@ -243,7 +247,6 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       dataIndex: 'description',
       key: 'description',
       defaultHidden: true,
-      sorter: isEnableSorter('description'),
       onCell: () => ({ style: { maxWidth: 320 } }),
       render: (description: string | null | undefined) =>
         description ? (

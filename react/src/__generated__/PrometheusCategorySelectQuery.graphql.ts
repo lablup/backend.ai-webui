@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f8c4a92f4c53fefe3a60aefecff6ee25>>
+ * @generated SignedSource<<4b7883695301d12144758a9e71135244>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,12 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type PrometheusCategorySelectQuery$variables = Record<PropertyKey, never>;
+export type PrometheusCategorySelectQuery$variables = {
+  limit?: number | null | undefined;
+};
 export type PrometheusCategorySelectQuery$data = {
-  readonly prometheusQueryPresetCategories: ReadonlyArray<{
-    readonly id: string;
-    readonly name: string;
-  }> | null | undefined;
+  readonly adminMetricPresetCategories: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+  };
 };
 export type PrometheusCategorySelectQuery = {
   response: PrometheusCategorySelectQuery$data;
@@ -24,25 +29,65 @@ export type PrometheusCategorySelectQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "limit"
+  }
+],
+v1 = [
+  {
     "alias": null,
-    "args": null,
-    "concreteType": "QueryPresetCategory",
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "limit",
+        "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "name": "ASC"
+          }
+        ]
+      }
+    ],
+    "concreteType": "MetricPresetCategoryPage",
     "kind": "LinkedField",
-    "name": "prometheusQueryPresetCategories",
-    "plural": true,
+    "name": "adminMetricPresetCategories",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "name",
+        "concreteType": "MetricPresetCategory",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
     ],
@@ -51,32 +96,32 @@ var v0 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "PrometheusCategorySelectQuery",
-    "selections": (v0/*: any*/),
+    "selections": (v1/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "PrometheusCategorySelectQuery",
-    "selections": (v0/*: any*/)
+    "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "e817765b1c8f0f8bdcd0bc42497d8b22",
+    "cacheID": "11eb3f71fc06d805d7427e5ab92298c7",
     "id": null,
     "metadata": {},
     "name": "PrometheusCategorySelectQuery",
     "operationKind": "query",
-    "text": "query PrometheusCategorySelectQuery {\n  prometheusQueryPresetCategories {\n    id\n    name\n  }\n}\n"
+    "text": "query PrometheusCategorySelectQuery(\n  $limit: Int\n) {\n  adminMetricPresetCategories(orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "22d271feb4bf2c935814101761d7b03e";
+(node as any).hash = "b67be5d913cfbf1e78f7bd2cc92a698d";
 
 export default node;

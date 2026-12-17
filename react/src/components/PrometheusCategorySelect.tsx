@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { PrometheusCategorySelectQuery } from '../__generated__/PrometheusCategorySelectQuery.graphql';
+import { CATALOG_FETCH_LIMIT } from '../helper/const-vars';
 import { BAISelect, BAISelectProps } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
@@ -21,25 +22,27 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const PrometheusCategorySelect: React.FC<BAISelectProps> = (props) => {
   'use memo';
   const { t } = useTranslation();
-  const { prometheusQueryPresetCategories } =
+  const { adminMetricPresetCategories } =
     useLazyLoadQuery<PrometheusCategorySelectQuery>(
       graphql`
-        query PrometheusCategorySelectQuery {
-          prometheusQueryPresetCategories {
-            id
-            name
+        query PrometheusCategorySelectQuery($limit: Int) {
+          adminMetricPresetCategories(orderBy: [{ name: ASC }], limit: $limit) {
+            items {
+              id
+              entityId
+              name
+            }
           }
         }
       `,
-      {},
+      { limit: CATALOG_FETCH_LIMIT },
     );
 
-  // The list query may legitimately return an empty array in dev environments
-  // where no categories are seeded; the form must still submit fine with
-  // categoryId left null.
-  const options = _.map(prometheusQueryPresetCategories ?? [], (category) => ({
+  // The list may be empty where no categories are seeded; the form must still
+  // submit fine with categoryId left null.
+  const options = _.map(adminMetricPresetCategories.items, (category) => ({
     label: category.name,
-    value: category.id,
+    value: category.entityId,
   }));
 
   return (

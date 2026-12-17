@@ -30,22 +30,24 @@ export type AutoScalingRuleNode = NonNullable<
 /**
  * Renders the condition column showing when scaling triggers.
  * Comparator is always `<` — orientation of the metric tag indicates the direction.
- * - maxThreshold only → `[maxThreshold] < [metric_name]` (scale out)
- * - minThreshold only → `[metric_name] < [minThreshold]` (scale in)
+ * - maxThreshold only → `[maxThreshold] < [preset]` (scale out)
+ * - minThreshold only → `[preset] < [minThreshold]` (scale in)
  * - Both set → stacked rows, one for scale in and one for scale out
  *
- * For PROMETHEUS rules, the tag shows the preset name (from presetMap) instead of
- * the raw metricName, since users select a preset — not the metric directly.
+ * The tag shows the metric preset name (from presetMap), or the preset UUID
+ * when the preset is not in the map.
  */
+const getPresetLabel = (
+  rule: AutoScalingRuleNode,
+  presetMap: Map<string, string>,
+) => presetMap.get(rule.metricPresetId) ?? rule.metricPresetId;
+
 const renderCondition = (
   rule: AutoScalingRuleNode,
   t: (key: string) => string,
-  presetMap?: Map<string, string>,
+  presetMap: Map<string, string>,
 ) => {
-  const tagLabel =
-    rule.metricSource === 'PROMETHEUS' && rule.prometheusQueryPresetId
-      ? (presetMap?.get(rule.prometheusQueryPresetId) ?? rule.metricName)
-      : rule.metricName;
+  const tagLabel = getPresetLabel(rule, presetMap);
   const minThreshold = rule.minThreshold;
   const maxThreshold = rule.maxThreshold;
 
@@ -102,12 +104,12 @@ interface AutoScalingRuleListNodesProps extends Omit<
   isEndpointDestroying: boolean;
   isOwnedByCurrentUser: boolean;
   onEditRule: (id: string) => void;
-  onDeleteRule: (id: string, metricName: string) => void;
+  onDeleteRule: (id: string, label: string) => void;
 }
 
 /**
  * Presentational auto-scaling rules table. Reads the rule nodes from a plural
- * fragment and renders them; the Prometheus preset names are resolved by the
+ * fragment and renders them; the metric preset names are resolved by the
  * parent card and passed down via `presetMap`, so this component owns no data
  * fetching of its own.
  */
@@ -126,18 +128,16 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
   const autoScalingRules = filterOutNullAndUndefined(
     useFragment(
       graphql`
-        fragment AutoScalingRuleListNodesFragment on AutoScalingRule
+        fragment AutoScalingRuleListNodesFragment on DeploymentAutoScalingRule
         @relay(plural: true) {
           id @required(action: NONE)
-          metricSource
-          metricName
+          metricPresetId
           minThreshold
           maxThreshold
           stepSize
-          timeWindow
+          cooldownSeconds
           minReplicas
           maxReplicas
-          prometheusQueryPresetId
           createdAt
           lastTriggeredAt
           ...AutoScalingRuleEditorModalFragment
@@ -152,19 +152,6 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
       scroll={{ x: 'max-content' }}
       rowKey="id"
       columns={[
-        {
-          key: 'metricSource',
-          title: (
-            <BAIFlex gap="xxs" align="center">
-              {t('autoScalingRule.MetricSource')}
-              <BAIQuestionIconWithTooltip
-                title={t('autoScalingRule.MetricSourceTooltip')}
-              />
-            </BAIFlex>
-          ),
-          dataIndex: 'metricSource',
-          fixed: 'left',
-        },
         {
           key: 'condition',
           title: (
@@ -196,7 +183,8 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
                     icon: <Trash2 size="1em" />,
                     type: 'danger',
                     disabled: isEndpointDestroying || !isOwnedByCurrentUser,
-                    onClick: () => onDeleteRule(row.id, row.metricName ?? ''),
+                    onClick: () =>
+                      onDeleteRule(row.id, getPresetLabel(row, presetMap)),
                   },
                 ]}
               />
@@ -204,7 +192,7 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
           },
         },
         {
-          key: 'timeWindow',
+          key: 'cooldownSeconds',
           title: (
             <BAIFlex gap="xxs" align="center">
               {t('autoScalingRule.CoolDownSeconds')}
@@ -213,7 +201,7 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
               />
             </BAIFlex>
           ),
-          dataIndex: 'timeWindow',
+          dataIndex: 'cooldownSeconds',
           render: (value: number) =>
             value != null
               ? t('autoScalingRule.CoolDownSecondsValue', { value })
@@ -293,7 +281,6 @@ const AutoScalingRuleListNodes: React.FC<AutoScalingRuleListNodesProps> = ({
           key: 'createdAt',
           title: t('autoScalingRule.CreatedAt'),
           dataIndex: 'createdAt',
-          sorter: true,
           render: (_text, row) => (
             <span>
               {row?.createdAt ? dayjs(row.createdAt).format('ll LT') : '-'}
