@@ -967,6 +967,7 @@
       "Share": "Proporção",
       "StartedBefore": "Iniciada antes de {{time}}",
       "Starting": "Iniciando",
+      "Stopped": "Parado",
       "Succeeded": "Com sucesso",
       "Terminated": "Encerrado",
       "Terminating": "Encerrando",
@@ -2423,6 +2424,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP do cliente",
     "LoginTime": "Hora do login",
     "Result": "Resultado"
   },
@@ -3698,7 +3700,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "Modo grade",
       "GridView": "Grade",
-      "IOReadWrite": "I/O leitura {{read}} · escrita {{write}}",
       "Kernel": "Kernel",
       "Layout": "Layout",
       "LessThanPercent": "< {{value}}%",
@@ -3708,7 +3709,6 @@
       "NCores": "{{value}} núcleos",
       "NGiB": "{{value}} GiB",
       "NoData": "Sem dados",
-      "NoLiveData": "Sem dados ao vivo",
       "NoLiveMetrics": "Sem métricas ao vivo",
       "NoLiveMetricsForSessionsInView": "Nenhuma sessão na lista atual reporta métricas ao vivo.",
       "NoSessionsMatchingFilter": "Nenhuma sessão corresponde ao filtro atual.",
@@ -3719,8 +3719,6 @@
       "ResourceGridOfNSessions": "Grade de recursos de {{count}} sessões",
       "Serpentine": "Serpentina",
       "ShowingFirstNSessions": "Mostrando as primeiras {{count}} de {{total}} sessões no filtro atual.",
-      "SlotMemLabel": "{{label}} (memória)",
-      "SlotUtilLabel": "{{label}} (utilização)",
       "StartedElapsed": "Iniciado {{startedAt}} · Decorrido {{elapsed}}",
       "TableView": "Tabela",
       "UnknownImage": "Imagem desconhecida",
@@ -3972,8 +3970,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 dia",
-    "1Week": "1 semana",
     "CPUDesc": "O número de núcleos de CPU atribuídos às sessões de computação.",
     "GPUDesc": "O número de unidades de GPU atribuídas às sessões de computação. Se a funcionalidade GPU fraccionada estiver activada, pode não corresponder à GPU física.",
     "IOReadDesc": "Esta quantidade de dados lidos da sessão de computação. (A quantidade de dados lidos de dispositivos montados externamente, como pastas de dados, não está incluída).",
@@ -3982,7 +3978,7 @@
     "SelectPeriod": "Período",
     "SessionsDesc": "O número de sessões de computação criadas.",
     "UsageHistory": "Histórico de utilização",
-    "UsageHistoryNote": "O histórico de uso mostrado aqui é baseado em sessões de computação encerradas.",
+    "UsageHistoryNote": "O histórico de uso mostra a média diária de recursos alocados, observada enquanto as sessões estavam em execução.",
     "description": {
       "CPUUtilization": "Representa a quantidade de tempo de CPU usado pela sessão durante o período selecionado. \n\nUm único núcleo de CPU corresponde a um máximo de 100%.\n\nSe vários núcleos forem alocados, o uso total poderá exceder 100%, pois é calculado resumindo o uso máximo (100%) de cada núcleo.",
       "NetworkRx": "Indica a taxa de transferência de rede. \n\nRepresenta a taxa na qual o contêiner está recebendo dados de rede.",

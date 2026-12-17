@@ -5,14 +5,18 @@
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { ResourceTableBody } from './ResourceTablePanel';
 import { combineFilters } from './chartSources';
-import { BAIModal, BAIUnmountAfterClose } from 'backend.ai-ui';
+import {
+  BAIModal,
+  BAIUnmountAfterClose,
+  type GraphQLFilter,
+} from 'backend.ai-ui';
 import React from 'react';
 
 export interface SessionListSelection {
   /** The modal title. */
   title: string;
-  /** A session minilang condition, e.g. `status in ["RUNNING"]`. */
-  filter: string;
+  /** A session filter, e.g. `{ state: { in: ['RUNNING'] } }`. */
+  filter: GraphQLFilter;
 }
 
 /**
@@ -30,10 +34,9 @@ const SessionListModal: React.FC<{
   const [userInfo] = useCurrentUserInfo();
   const filter =
     selection && isMine
-      ? combineFilters(
-          `user_email == ${JSON.stringify(userInfo.email)}`,
-          selection.filter,
-        )
+      ? combineFilters(selection.filter, {
+          userId: { equals: userInfo.uuid },
+        })
       : selection?.filter;
   return (
     <BAIUnmountAfterClose>
@@ -54,14 +57,5 @@ const SessionListModal: React.FC<{
     </BAIUnmountAfterClose>
   );
 };
-
-/** `field in [...]` (or `==` for one value) in the session minilang. */
-export const sessionMinilangIn = (
-  field: string,
-  values: ReadonlyArray<string>,
-): string =>
-  values.length === 1
-    ? `${field} == ${JSON.stringify(values[0])}`
-    : `${field} in [${values.map((value) => JSON.stringify(value)).join(',')}]`;
 
 export default SessionListModal;

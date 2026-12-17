@@ -29,9 +29,9 @@ const BASE_COLUMNS = [
   'cpu',
   'mem',
 ];
-const FILTER = { status: { in: ['RUNNING' as const] } };
+const FILTER = { state: { equals: 'RUNNING' as const } };
 // Oldest first, so the sessions past the threshold are a prefix of the list.
-const ORDER_BY = [{ field: 'CREATED_AT' as const, direction: 'ASC' as const }];
+const ORDER_BY = [{ createdAt: 'ASC' as const }];
 
 const LongRunningSessionTable: React.FC<{
   scope: CardScope;
@@ -64,8 +64,7 @@ const LongRunningSessionTable: React.FC<{
             sessionsFrgmt={_.takeWhile(
               rows,
               (row) =>
-                !!row.lifecycle.createdAt &&
-                dayjs(row.lifecycle.createdAt).isBefore(threshold),
+                !!row.createdAt && dayjs(row.createdAt).isBefore(threshold),
             )}
             disableSorter
             customizeColumns={(columns) =>
@@ -88,10 +87,10 @@ const LongRunningSessionTable: React.FC<{
                                 openSessionDetail(session.entityId)
                               }
                             >
-                              {session.metadata?.name ?? '-'}
+                              {session.name}
                             </BAILink>
                           ) : (
-                            (session.metadata?.name ?? '-')
+                            session.name
                           ),
                       }
                     : { ...column, defaultHidden: false },

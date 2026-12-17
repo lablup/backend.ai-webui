@@ -43,7 +43,7 @@ const useFolderStats = (
   ];
 };
 
-/** `myVfolders` is the viewer's own folders only; invitations are the page project's. */
+/** `myVFolders` is the viewer's own folders only; invitations are the page project's. */
 const MineFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   projectId,
   fetchKey,
@@ -64,29 +64,18 @@ const MineFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   const data = useLazyLoadQuery<FoldersPanelMineQuery>(
     graphql`
       query FoldersPanelMineQuery {
-        ready: myVfolders(
-          filter: {
-            status: {
-              notIn: [
-                DELETE_PENDING
-                DELETE_ONGOING
-                DELETE_COMPLETE
-                DELETE_ERROR
-              ]
-            }
+        ready: myVFolders(filter: { state: { equals: READY } }, limit: 1)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        trash: myVFolders(filter: { state: { equals: DELETED } }, limit: 1)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        myUser @catch(to: RESULT) {
+          storagePolicy {
+            maxVfolderCount
           }
-          limit: 1
-        ) @catch(to: RESULT) {
-          count
-        }
-        trash: myVfolders(
-          filter: { status: { equals: DELETE_PENDING } }
-          limit: 1
-        ) @catch(to: RESULT) {
-          count
-        }
-        myUserResourcePolicyV2 @catch(to: RESULT) {
-          maxVfolderCount
         }
       }
     `,
@@ -98,7 +87,7 @@ const MineFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   const folderStats = useFolderStats(
     counts.ready,
     counts.trash,
-    readSecondary(data.myUserResourcePolicyV2).value?.maxVfolderCount,
+    readSecondary(data.myUser).value?.storagePolicy?.maxVfolderCount,
   );
   return (
     <StatRow
@@ -128,40 +117,28 @@ const ProjectFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   fetchKey,
 }) => {
   'use memo';
-  // The policy field takes `ID!`, the folder field `UUID!`: the same id twice.
-  const variables = useDeferredValue({
-    projectId,
-    policyProjectId: projectId,
-  });
+  const variables = useDeferredValue({ projectId });
   const data = useLazyLoadQuery<FoldersPanelProjectQuery>(
     graphql`
-      query FoldersPanelProjectQuery($projectId: UUID!, $policyProjectId: ID!) {
-        ready: projectVfolders(
-          projectId: $projectId
-          filter: {
-            status: {
-              notIn: [
-                DELETE_PENDING
-                DELETE_ONGOING
-                DELETE_COMPLETE
-                DELETE_ERROR
-              ]
-            }
+      query FoldersPanelProjectQuery($projectId: UUID!) {
+        ready: scopedVFolders(
+          scope: { projectIds: [$projectId] }
+          filter: { state: { equals: READY } }
+          limit: 1
+        ) @catch(to: RESULT) {
+          totalCount
+        }
+        trash: scopedVFolders(
+          scope: { projectIds: [$projectId] }
+          filter: { state: { equals: DELETED } }
+          limit: 1
+        ) @catch(to: RESULT) {
+          totalCount
+        }
+        project(id: $projectId) @catch(to: RESULT) {
+          storagePolicy {
+            maxVfolderCount
           }
-          limit: 1
-        ) @catch(to: RESULT) {
-          count
-        }
-        trash: projectVfolders(
-          projectId: $projectId
-          filter: { status: { equals: DELETE_PENDING } }
-          limit: 1
-        ) @catch(to: RESULT) {
-          count
-        }
-        policy: scopedProjectResourcePolicyV2(projectId: $policyProjectId)
-          @catch(to: RESULT) {
-          maxVfolderCount
         }
       }
     `,
@@ -172,7 +149,7 @@ const ProjectFolders: React.FC<{ projectId: string; fetchKey: string }> = ({
   const items = useFolderStats(
     counts.ready,
     counts.trash,
-    readSecondary(data.policy).value?.maxVfolderCount,
+    readSecondary(data.project).value?.storagePolicy?.maxVfolderCount,
   );
   return <StatRow items={items} />;
 };
@@ -187,28 +164,19 @@ const DomainFolders: React.FC<{ domainId: string; fetchKey: string }> = ({
   const data = useLazyLoadQuery<FoldersPanelDomainQuery>(
     graphql`
       query FoldersPanelDomainQuery($domainId: UUID!) {
-        ready: scopedVFoldersV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: {
-            status: {
-              notIn: [
-                DELETE_PENDING
-                DELETE_ONGOING
-                DELETE_COMPLETE
-                DELETE_ERROR
-              ]
-            }
-          }
+        ready: scopedVFolders(
+          scope: { domainIds: [$domainId] }
+          filter: { state: { equals: READY } }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
-        trash: scopedVFoldersV2(
-          scope: { domain: [{ value: $domainId }] }
-          filter: { status: { equals: DELETE_PENDING } }
+        trash: scopedVFolders(
+          scope: { domainIds: [$domainId] }
+          filter: { state: { equals: DELETED } }
           limit: 1
         ) @catch(to: RESULT) {
-          count
+          totalCount
         }
       }
     `,

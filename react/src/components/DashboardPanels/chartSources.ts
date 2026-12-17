@@ -31,7 +31,7 @@ export interface ChartCount {
   key: string;
   label: (t: TFunction) => string;
   /** Narrows the panel's own condition to this count. */
-  filter: GraphQLFilter | string;
+  filter: GraphQLFilter;
   /** The bucket a time chart point counts. */
   window?: DateTimeWindow;
 }
@@ -42,70 +42,56 @@ export interface ChartGrouping {
   groups: ReadonlyArray<ChartCount>;
 }
 
-const minilangIn = (field: string, values: ReadonlyArray<string>) =>
-  values.length === 1
-    ? `${field} == ${JSON.stringify(values[0])}`
-    : `${field} in [${values.map((value) => JSON.stringify(value)).join(',')}]`;
-
 const labelOf = (key: string) => (t: TFunction) => t(key);
 const rawLabel = (value: string) => () => value;
 
-// The legacy session statuses, every one in exactly one group.
-const SESSION_STATUS_GROUPS = [
+// Every session state is in exactly one group.
+const SESSION_STATE_GROUPS = [
   {
     key: 'pending',
     labelKey: 'dashboard.card.Pending',
-    statuses: ['PENDING', 'PREEMPTED', 'RESCHEDULING'],
+    states: ['PENDING'],
   },
   {
     key: 'starting',
     labelKey: 'dashboard.card.Starting',
-    statuses: [
-      'RESERVED',
-      'SCHEDULED',
-      'PREPARING',
-      'PULLING',
-      'PREPARED',
-      'CREATING',
-    ],
+    states: ['RESERVED', 'PREPARING', 'CREATING'],
   },
   {
     key: 'running',
     labelKey: 'dashboard.card.Running',
-    statuses: ['RUNNING', 'RESTARTING', 'RUNNING_DEGRADED', 'DEPRIORITIZING'],
+    states: ['RUNNING'],
   },
   {
     key: 'terminating',
     labelKey: 'dashboard.card.Terminating',
-    statuses: ['TERMINATING'],
+    states: ['STOPPING', 'TERMINATING'],
+  },
+  // A stopped session can be started again.
+  {
+    key: 'stopped',
+    labelKey: 'dashboard.card.Stopped',
+    states: ['STOPPED'],
   },
   {
     key: 'terminated',
     labelKey: 'dashboard.card.Terminated',
-    statuses: ['TERMINATED', 'CANCELLED'],
+    states: ['TERMINATED', 'CANCELLED'],
   },
-  { key: 'error', labelKey: 'dashboard.card.Error', statuses: ['ERROR'] },
 ];
 
-const SESSION_TYPES = ['interactive', 'batch', 'inference', 'system'];
+const SESSION_TYPES = ['INTERACTIVE', 'BATCH', 'INFERENCE', 'SYSTEM'];
 
-const DEPLOYMENT_STATUSES = [
-  ['PENDING', 'deployment.status.Pending'],
-  ['SCALING', 'deployment.status.Scaling'],
-  ['DEPLOYING', 'deployment.status.Deploying'],
-  ['READY', 'deployment.status.Ready'],
-  ['STOPPING', 'deployment.status.Stopping'],
-  ['STOPPED', 'deployment.status.Stopped'],
+const DEPLOYMENT_STATES = [
+  ['PENDING', labelOf('deployment.status.Pending')],
+  ['DEPLOYING', labelOf('deployment.status.Deploying')],
+  ['ROLLING_BACK', rawLabel('ROLLING_BACK')],
+  ['READY', labelOf('deployment.status.Ready')],
+  ['TERMINATING', labelOf('dashboard.card.Terminating')],
+  ['TERMINATED', labelOf('deployment.status.Terminated')],
 ] as const;
 
-const VFOLDER_STATUSES = [
-  'READY',
-  'CLONING',
-  'DELETE_PENDING',
-  'DELETE_ONGOING',
-  'DELETE_COMPLETE',
-  'DELETE_ERROR',
-];
+const VFOLDER_STATES = ['CREATING', 'READY', 'FAILED', 'DELETED', 'PURGING'];
 
 const VFOLDER_USAGE_MODES = [
   ['GENERAL', 'data.General'],
@@ -122,19 +108,19 @@ export const CHART_GROUPINGS: Record<
     {
       key: 'status',
       labelKey: 'general.Status',
-      groups: SESSION_STATUS_GROUPS.map(({ key, labelKey, statuses }) => ({
+      groups: SESSION_STATE_GROUPS.map(({ key, labelKey, states }) => ({
         key,
         label: labelOf(labelKey),
-        filter: minilangIn('status', statuses),
+        filter: { state: { in: states } },
       })),
     },
     {
       key: 'type',
       labelKey: 'session.SessionType',
       groups: SESSION_TYPES.map((type) => ({
-        key: type,
-        label: (t: TFunction) => getSessionTypeLabel(t, type),
-        filter: minilangIn('type', [type]),
+        key: type.toLowerCase(),
+        label: (t: TFunction) => getSessionTypeLabel(t, type.toLowerCase()),
+        filter: { sessionType: { equals: type } },
       })),
     },
   ],
@@ -142,10 +128,10 @@ export const CHART_GROUPINGS: Record<
     {
       key: 'status',
       labelKey: 'general.Status',
-      groups: DEPLOYMENT_STATUSES.map(([status, labelKey]) => ({
-        key: status,
-        label: labelOf(labelKey),
-        filter: { status: { equals: status } },
+      groups: DEPLOYMENT_STATES.map(([state, label]) => ({
+        key: state,
+        label,
+        filter: { state: { equals: state } },
       })),
     },
     {
@@ -169,10 +155,10 @@ export const CHART_GROUPINGS: Record<
     {
       key: 'status',
       labelKey: 'general.Status',
-      groups: VFOLDER_STATUSES.map((status) => ({
-        key: status,
-        label: rawLabel(status),
-        filter: { status: { equals: status } },
+      groups: VFOLDER_STATES.map((state) => ({
+        key: state,
+        label: rawLabel(state),
+        filter: { state: { equals: state } },
       })),
     },
     {
@@ -214,29 +200,22 @@ export const CHART_GROUPINGS: Record<
   ],
 };
 
-/** `filter` narrowed by `extra`: ANDed minilang for sessions, an `AND` list for V2 sources. */
+/**
+ * `filter` narrowed by `extra`: an `AND` list, or `extra` alone when the panel
+ * has no condition. A string condition saved before the session filter became
+ * a `GraphQLFilter` is dropped.
+ */
 export const combineFilters = (
   filter: PanelDescriptor['filter'],
-  extra: GraphQLFilter | string,
-): GraphQLFilter | string => {
-  if (typeof extra === 'string') {
-    return typeof filter === 'string' && filter
-      ? `(${filter}) & (${extra})`
-      : extra;
-  }
-  return filter && typeof filter === 'object' && !_.isEmpty(filter)
+  extra: GraphQLFilter,
+): GraphQLFilter =>
+  filter && typeof filter === 'object' && !_.isEmpty(filter)
     ? { AND: [filter, extra] }
     : extra;
-};
 
-/** Rows of `source` created within `window`. */
-const createdWithin = (
-  source: ResourceKey,
-  window: DateTimeWindow,
-): GraphQLFilter | string =>
-  source === 'session'
-    ? `created_at >= ${JSON.stringify(window.after)} & created_at < ${JSON.stringify(window.before)}`
-    : withinWindow('createdAt', window);
+/** Rows created within `window`. */
+const createdWithin = (window: DateTimeWindow): GraphQLFilter =>
+  withinWindow('createdAt', window);
 
 /** A radar needs three axes, so it is offered only for groupings of three or more groups. */
 export const chartTypesFor = (
@@ -288,11 +267,10 @@ export const chartWindow = (
 
 /** The panel's condition narrowed to the chart's window, so its table lists the rows the chart counts. */
 export const chartTableFilter = (
-  source: ResourceKey,
   filter: PanelDescriptor['filter'],
   window: DateTimeWindow | null,
 ): PanelDescriptor['filter'] =>
-  window ? combineFilters(filter, createdWithin(source, window)) : filter;
+  window ? combineFilters(filter, createdWithin(window)) : filter;
 
 /**
  * The counts a chart draws: one per bucket of the card's range for a time chart,
@@ -313,7 +291,7 @@ export const chartCounts = (
       .map((window, index) => ({
         key: String(index),
         label: () => window.after,
-        filter: createdWithin(source, window),
+        filter: createdWithin(window),
         window,
       }));
   }
@@ -327,7 +305,7 @@ export const chartCounts = (
       window
         ? {
             ...group,
-            filter: combineFilters(group.filter, createdWithin(source, window)),
+            filter: combineFilters(group.filter, createdWithin(window)),
           }
         : group,
     );

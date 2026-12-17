@@ -967,6 +967,7 @@
       "Share": "Pay",
       "StartedBefore": "{{time}} öncesinde başladı",
       "Starting": "Başlatılıyor",
+      "Stopped": "Durduruldu",
       "Succeeded": "Başarılı",
       "Terminated": "Sonlandırıldı",
       "Terminating": "Sonlandırılıyor",
@@ -2423,6 +2424,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "İstemci IP'si",
     "LoginTime": "Oturum Açma Zamanı",
     "Result": "Sonuç"
   },
@@ -3698,7 +3700,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "Izgara modu",
       "GridView": "Izgara",
-      "IOReadWrite": "I/O okuma {{read}} · yazma {{write}}",
       "Kernel": "Çekirdek",
       "Layout": "Düzen",
       "LessThanPercent": "< {{value}}%",
@@ -3708,7 +3709,6 @@
       "NCores": "{{value}} çekirdek",
       "NGiB": "{{value}} GiB",
       "NoData": "Veri yok",
-      "NoLiveData": "Canlı veri yok",
       "NoLiveMetrics": "Canlı metrik yok",
       "NoLiveMetricsForSessionsInView": "Geçerli listedeki hiçbir oturum canlı metrik bildirmiyor.",
       "NoSessionsMatchingFilter": "Geçerli filtreyle eşleşen oturum yok.",
@@ -3719,8 +3719,6 @@
       "ResourceGridOfNSessions": "{{count}} oturumun kaynak ızgarası",
       "Serpentine": "Yılankavi",
       "ShowingFirstNSessions": "Geçerli filtredeki {{total}} oturumdan ilk {{count}} tanesi gösteriliyor.",
-      "SlotMemLabel": "{{label}} (bellek)",
-      "SlotUtilLabel": "{{label}} (kullanım)",
       "StartedElapsed": "Başlangıç {{startedAt}} · Geçen süre {{elapsed}}",
       "TableView": "Tablo",
       "UnknownImage": "Bilinmeyen imaj",
@@ -3972,8 +3970,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 gün",
-    "1Week": "1 hafta",
     "CPUDesc": "Hesaplama oturumlarına tahsis edilen CPU çekirdeği sayısı.",
     "GPUDesc": "Hesaplama oturumlarına tahsis edilen GPU birimlerinin sayısı. Kesirli GPU özelliği etkinleştirilmişse, fizik GPU'su ile eşleşmeyebilir.",
     "IOReadDesc": "Bu miktar, hesaplama oturumundan okunan veri miktarıdır. (Veri klasörleri gibi harici olarak bağlanan aygıtlardan okunan veri miktarı dahil değildir).",
@@ -3982,7 +3978,7 @@
     "SelectPeriod": "Dönem",
     "SessionsDesc": "Oluşturulan hesaplama oturumlarının sayısı.",
     "UsageHistory": "Kullanım Geçmişi",
-    "UsageHistoryNote": "Burada gösterilen kullanım geçmişi, sonlandırılmış hesaplama oturumlarına dayanmaktadır.",
+    "UsageHistoryNote": "Kullanım geçmişi, oturumlar çalışırken gözlemlenen günlük ortalama ayrılan kaynakları gösterir.",
     "description": {
       "CPUUtilization": "Seçilen dönemde oturum tarafından kullanılan CPU süresinin miktarını temsil eder. \n\nTek bir CPU çekirdeği maksimum%100'e karşılık gelir.\n\nBirden fazla çekirdek tahsis edilirse, toplam kullanım%1000'i aşabilir, çünkü her bir çekirdeğin maksimum kullanımını (%100) özetleyerek hesaplanır.",
       "NetworkRx": "Ağ aktarım hızını gösterir. \n\nKapsayıcının ağ verilerini alma oranını temsil eder.",

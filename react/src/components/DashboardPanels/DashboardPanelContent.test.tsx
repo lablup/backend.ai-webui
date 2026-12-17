@@ -95,14 +95,18 @@ describe('a denied card in DashboardPanelContent', () => {
   });
 });
 
+const CUDA_ENT = '11111111-1111-4111-8111-111111111111';
+const DEFAULT_GROUP = '22222222-2222-4222-8222-222222222222';
+const HEADER_GROUP = '33333333-3333-4333-8333-333333333333';
+
 describe("a card's resource group in DashboardPanelContent", () => {
   const allowed = {
-    names: ['cuda-ent', 'default'],
+    ids: [CUDA_ENT, DEFAULT_GROUP],
     isComplete: true,
-    defaultResourceGroup: 'cuda-ent',
+    defaultResourceGroup: CUDA_ENT,
+    defaultResourceGroupName: 'cuda-ent',
     offeredSlots: null,
-    scope: { project: [{ value: 'p-url' }] },
-    filter: undefined,
+    scope: { projectIds: ['p-url'] },
   };
 
   const resourceGroupOf = (settings: PersistedPanelV2['settings']) => {
@@ -124,23 +128,26 @@ describe("a card's resource group in DashboardPanelContent", () => {
   };
 
   it("reads the page project's first allowed group without a setting, not the header's", () => {
-    expect(resourceGroupOf(undefined)).toBe('cuda-ent');
+    expect(resourceGroupOf(undefined)).toBe(CUDA_ENT);
   });
 
   it('reads a saved or picked group the project may use', () => {
-    expect(resourceGroupOf({ resourceGroups: ['default'] })).toBe('default');
+    expect(resourceGroupOf({ resourceGroups: [DEFAULT_GROUP] })).toBe(
+      DEFAULT_GROUP,
+    );
     expect(
       resourceGroupOf(
         effectivePanelSettings(
-          { resourceGroups: ['cuda-ent'] },
-          { resourceGroups: ['default'] },
+          { resourceGroups: [CUDA_ENT] },
+          { resourceGroups: [DEFAULT_GROUP] },
           definition,
         ),
       ),
-    ).toBe('default');
+    ).toBe(DEFAULT_GROUP);
   });
 
   it('falls back to the default for a group the project can no longer use', () => {
-    expect(resourceGroupOf({ resourceGroups: ['header-rg'] })).toBe('cuda-ent');
+    expect(resourceGroupOf({ resourceGroups: [HEADER_GROUP] })).toBe(CUDA_ENT);
+    expect(resourceGroupOf({ resourceGroups: ['default'] })).toBe(CUDA_ENT);
   });
 });

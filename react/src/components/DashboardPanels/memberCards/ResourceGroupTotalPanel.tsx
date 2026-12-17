@@ -3,10 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ResourceGroupTotalPanelQuery } from '../../../__generated__/ResourceGroupTotalPanelQuery.graphql';
-import { useCurrentUserRole } from '../../../hooks/backendai';
-import TotalResourceWithinResourceGroup from '../../TotalResourceWithinResourceGroup';
+import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import PanelSettingsHeaderControls from '../PanelSettingsHeaderControls';
-import { PanelPermissionBoundary } from '../panelPermission';
+import { PanelPermissionBoundary, readPrimary } from '../panelPermission';
 import type { PanelComponentProps } from '../types';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';
@@ -19,48 +18,124 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISkeleton,
+  ResourceStatistics,
+  convertToNumber,
+  processMemoryValue,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
+type SlotQuantities = ReadonlyArray<{
+  readonly slotName: string;
+  readonly quantity: unknown;
+}>;
+
+const bySlot = (entries: SlotQuantities): Record<string, number> =>
+  Object.fromEntries(
+    entries.map((entry) => [entry.slotName, Number(entry.quantity) || 0]),
+  );
+
 const ResourceGroupTotal: React.FC<{
-  resourceGroup: string;
+  resourceGroupId: string;
   fetchKey: string;
-  isRefetching: boolean;
   displayType: 'used' | 'free';
-}> = ({ resourceGroup, fetchKey, isRefetching, displayType }) => {
+}> = ({ resourceGroupId, fetchKey, displayType }) => {
   'use memo';
-  const isSuperAdmin = useCurrentUserRole() === 'superadmin';
-  const variables = {
-    resourceGroup,
-    isSuperAdmin,
-  };
+  const variables = { id: resourceGroupId };
   const deferredVariables = useDeferredValue(variables);
-  const queryRef = useLazyLoadQuery<ResourceGroupTotalPanelQuery>(
+  const data = useLazyLoadQuery<ResourceGroupTotalPanelQuery>(
     graphql`
-      query ResourceGroupTotalPanelQuery(
-        $resourceGroup: String
-        $isSuperAdmin: Boolean!
-      ) {
-        ...TotalResourceWithinResourceGroupFragment
-          @arguments(resourceGroup: $resourceGroup, isSuperAdmin: $isSuperAdmin)
+      query ResourceGroupTotalPanelQuery($id: UUID!) {
+        resourceGroup(id: $id) @catch(to: RESULT) {
+          resourceInfo {
+            capacity {
+              slotName
+              quantity
+            }
+            used {
+              slotName
+              quantity
+            }
+            free {
+              slotName
+              quantity
+            }
+          }
+        }
       }
     `,
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
+  const resourceSlotsDetails = useResourceSlotsDetails();
+  const info = readPrimary(data.resourceGroup)?.resourceInfo;
+  const capacity = bySlot(info?.capacity ?? []);
+  const used = bySlot(info?.used ?? []);
+  const free = bySlot(info?.free ?? []);
+  const slots = resourceSlotsDetails?.resourceSlotsInRG;
+  const entryOf = (key: string, convert: (value: number) => number) => ({
+    used: {
+      current: convert(used[key] ?? 0),
+      total: convert(capacity[key] ?? 0),
+    },
+    free: {
+      current: convert(free[key] ?? 0),
+      total: convert(capacity[key] ?? 0),
+    },
+  });
+  const cpuSlot = slots?.['cpu'];
+  const memSlot = slots?.['mem'];
+  const resourceData = {
+    cpu: cpuSlot
+      ? {
+          ...entryOf('cpu', convertToNumber),
+          metadata: {
+            title: cpuSlot.human_readable_name,
+            displayUnit: cpuSlot.display_unit,
+          },
+        }
+      : null,
+    memory: memSlot
+      ? {
+          ...entryOf('mem', (value) =>
+            processMemoryValue(value, memSlot.display_unit),
+          ),
+          metadata: {
+            title: memSlot.human_readable_name,
+            displayUnit: memSlot.display_unit,
+          },
+        }
+      : null,
+    accelerators: _.filter(
+      _.compact(
+        _.map(_.omit(slots, ['cpu', 'mem']), (slot, key) =>
+          slot
+            ? {
+                key,
+                ...entryOf(key, convertToNumber),
+                metadata: {
+                  title: slot.human_readable_name,
+                  displayUnit: slot.display_unit,
+                },
+              }
+            : null,
+        ),
+      ),
+      (item) => !!(item.used.current || item.used.total),
+    ),
+  };
   return (
-    <TotalResourceWithinResourceGroup
-      queryRef={queryRef}
-      resourceGroup={deferredVariables.resourceGroup}
-      refetching={isRefetching || deferredVariables !== variables}
-      hideRefreshButton
-      asSection
-      displayType={displayType}
-    />
+    <BAIFlex direction="column" align="stretch" justify="center">
+      <ResourceStatistics
+        resourceData={resourceData}
+        displayType={displayType}
+        progressMode="normal"
+      />
+    </BAIFlex>
   );
 };
 
@@ -68,7 +143,6 @@ const ResourceGroupTotal: React.FC<{
 const ResourceGroupTotalPanel: React.FC<PanelComponentProps> = ({
   vars,
   fetchKey,
-  isRefetching,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -139,9 +213,8 @@ const ResourceGroupTotalPanel: React.FC<PanelComponentProps> = ({
           <PanelPermissionBoundary resetKeys={[fetchKey, resourceGroup]}>
             <Suspense fallback={<BAISkeleton />}>
               <ResourceGroupTotal
-                resourceGroup={resourceGroup}
+                resourceGroupId={resourceGroup}
                 fetchKey={fetchKey}
-                isRefetching={isRefetching}
                 displayType={displayType}
               />
             </Suspense>

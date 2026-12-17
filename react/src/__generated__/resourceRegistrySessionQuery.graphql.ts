@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bdff3bab038069a3b37f94cae468a8f1>>
+ * @generated SignedSource<<2e1584b24199958c2eaba29ed660e780>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,23 +10,191 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs, Result } from "relay-runtime";
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type SessionScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
+export type ScopedSessionFilter = {
+  AND?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedSessionFilter> | null | undefined;
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  kernelGroupEnviron?: KernelGroupEnvironRelationFilter | null | undefined;
+  kernelGroupResourceSlots?: KernelGroupResourceSlotRelationFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
+};
+export type IntFilter = {
+  equals?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqual?: number | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqual?: number | null | undefined;
+  notEquals?: number | null | undefined;
+};
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type KernelGroupEnvironRelationFilter = {
+  every?: KernelGroupEnvironFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupEnvironFilter | null | undefined;
+  some?: KernelGroupEnvironFilter | null | undefined;
+};
+export type KernelGroupEnvironFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+};
+export type KernelGroupResourceSlotRelationFilter = {
+  every?: KernelGroupResourceSlotFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: KernelGroupResourceSlotFilter | null | undefined;
+  some?: KernelGroupResourceSlotFilter | null | undefined;
+};
+export type KernelGroupResourceSlotFilter = {
+  fieldId?: UUIDFilter | null | undefined;
+  quantity?: DecimalFilter | null | undefined;
+  slotName?: StringFilter | null | undefined;
+};
+export type DecimalFilter = {
+  equals?: string | null | undefined;
+  greaterThan?: string | null | undefined;
+  greaterThanOrEqual?: string | null | undefined;
+  lessThan?: string | null | undefined;
+  lessThanOrEqual?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type SessionOrderBy = {
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  priority?: OrderDirection | null | undefined;
+  requestedStartsAt?: OrderDirection | null | undefined;
+  startedAt?: OrderDirection | null | undefined;
+  state?: OrderDirection | null | undefined;
+  terminatedAt?: OrderDirection | null | undefined;
+  tier?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
+};
 export type resourceRegistrySessionQuery$variables = {
-  filter?: string | null | undefined;
-  first?: number | null | undefined;
+  filter?: ScopedSessionFilter | null | undefined;
+  limit?: number | null | undefined;
   offset?: number | null | undefined;
-  order?: string | null | undefined;
-  scopeId?: any | null | undefined;
+  orderBy?: ReadonlyArray<SessionOrderBy> | null | undefined;
+  scope: SessionScope;
 };
 export type resourceRegistrySessionQuery$data = {
-  readonly compute_session_nodes: Result<{
-    readonly count: number | null | undefined;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"SessionNodesFragment">;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined, unknown>;
+  readonly scopedSessions: Result<{
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAISessionNodesV2Fragment">;
+    }>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type resourceRegistrySessionQuery = {
   response: resourceRegistrySessionQuery$data;
@@ -42,7 +210,7 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "limit"
 },
 v2 = {
   "defaultValue": null,
@@ -52,12 +220,12 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "order"
+  "name": "orderBy"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scopeId"
+  "name": "scope"
 },
 v5 = [
   {
@@ -67,8 +235,8 @@ v5 = [
   },
   {
     "kind": "Variable",
-    "name": "first",
-    "variableName": "first"
+    "name": "limit",
+    "variableName": "limit"
   },
   {
     "kind": "Variable",
@@ -77,34 +245,34 @@ v5 = [
   },
   {
     "kind": "Variable",
-    "name": "order",
-    "variableName": "order"
+    "name": "orderBy",
+    "variableName": "orderBy"
   },
   {
     "kind": "Variable",
-    "name": "scope_id",
-    "variableName": "scopeId"
+    "name": "scope",
+    "variableName": "scope"
   }
 ],
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "entityId",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "row_id",
+  "name": "id",
   "storageKey": null
 },
 v9 = {
@@ -114,71 +282,25 @@ v9 = {
   "name": "name",
   "storageKey": null
 },
-v10 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "status",
-  "storageKey": null
-},
-v11 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "status_info",
-  "storageKey": null
-},
-v12 = [
+v10 = [
+  (v8/*: any*/),
+  (v9/*: any*/)
+],
+v11 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "key",
+    "name": "slotName",
     "storageKey": null
   },
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "value",
+    "name": "quantity",
     "storageKey": null
   }
-],
-v13 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "tag",
-  "storageKey": null
-},
-v14 = [
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ComputeSessionEdge",
-    "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ComputeSessionNode",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v7/*: any*/),
-          (v8/*: any*/),
-          (v9/*: any*/),
-          (v10/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  },
-  (v6/*: any*/)
 ];
 return {
   "fragment": {
@@ -198,36 +320,25 @@ return {
         "field": {
           "alias": null,
           "args": (v5/*: any*/),
-          "concreteType": "ComputeSessionConnection",
+          "concreteType": "SessionPage",
           "kind": "LinkedField",
-          "name": "compute_session_nodes",
+          "name": "scopedSessions",
           "plural": false,
           "selections": [
             (v6/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "ComputeSessionEdge",
+              "concreteType": "Session",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
+                (v7/*: any*/),
                 {
-                  "alias": null,
                   "args": null,
-                  "concreteType": "ComputeSessionNode",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v7/*: any*/),
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "SessionNodesFragment"
-                    }
-                  ],
-                  "storageKey": null
+                  "kind": "FragmentSpread",
+                  "name": "BAISessionNodesV2Fragment"
                 }
               ],
               "storageKey": null
@@ -245,10 +356,10 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v4/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/),
       (v0/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Operation",
     "name": "resourceRegistrySessionQuery",
@@ -256,419 +367,202 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "ComputeSessionConnection",
+        "concreteType": "SessionPage",
         "kind": "LinkedField",
-        "name": "compute_session_nodes",
+        "name": "scopedSessions",
         "plural": false,
         "selections": [
           (v6/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ComputeSessionEdge",
+            "concreteType": "Session",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ComputeSessionNode",
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "terminatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Project",
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "project",
+                "plural": false,
+                "selections": (v10/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceGroup",
+                "kind": "LinkedField",
+                "name": "resourceGroup",
+                "plural": false,
+                "selections": (v10/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "SessionResourceAllocation",
+                "kind": "LinkedField",
+                "name": "resourceAllocation",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
+                    "kind": "LinkedField",
+                    "name": "requested",
+                    "plural": true,
+                    "selections": (v11/*: any*/),
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceSlotQuantity",
+                    "kind": "LinkedField",
+                    "name": "used",
+                    "plural": true,
+                    "selections": (v11/*: any*/),
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "KernelGroup",
+                "kind": "LinkedField",
+                "name": "mainKernelGroup",
+                "plural": false,
+                "selections": [
                   (v8/*: any*/),
-                  (v9/*: any*/),
-                  (v10/*: any*/),
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "type",
+                    "name": "imageName",
                     "storageKey": null
-                  },
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "User",
+                "kind": "LinkedField",
+                "name": "user",
+                "plural": false,
+                "selections": [
+                  (v8/*: any*/),
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "service_ports",
+                    "name": "email",
                     "storageKey": null
-                  },
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 100
+                  }
+                ],
+                "concreteType": "EntityLabelPage",
+                "kind": "LinkedField",
+                "name": "entityLabels",
+                "plural": false,
+                "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "kind": "ScalarField",
-                    "name": "user_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "agent_ids",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "priority",
-                    "storageKey": null
-                  },
-                  (v11/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "queue_position",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "cluster_size",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "KernelConnection",
+                    "concreteType": "EntityLabel",
                     "kind": "LinkedField",
-                    "name": "kernel_nodes",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "KernelEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "KernelNode",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v7/*: any*/),
-                              (v10/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "live_stat",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "cluster_role",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "ImageNode",
-                                "kind": "LinkedField",
-                                "name": "image",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "base_image_name",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "version",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "architecture",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "KVPair",
-                                    "kind": "LinkedField",
-                                    "name": "tags",
-                                    "plural": true,
-                                    "selections": (v12/*: any*/),
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "KVPair",
-                                    "kind": "LinkedField",
-                                    "name": "labels",
-                                    "plural": true,
-                                    "selections": (v12/*: any*/),
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "registry",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "namespace",
-                                    "storageKey": null
-                                  },
-                                  (v13/*: any*/),
-                                  (v7/*: any*/)
-                                ],
-                                "storageKey": null
-                              },
-                              (v8/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "cluster_hostname",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "cluster_idx",
-                                "storageKey": null
-                              },
-                              (v11/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "agent_id",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "container_id",
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "created_at",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "starts_at",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "terminated_at",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "occupied_slots",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "requested_slots",
-                    "storageKey": null
-                  },
-                  (v13/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "idle_checks",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "project_id",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "UserNode",
-                    "kind": "LinkedField",
-                    "name": "owner",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "email",
+                        "name": "key",
                         "storageKey": null
                       },
-                      (v7/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "resource_opts",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "vfolder_mounts",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "VirtualFolderConnection",
-                    "kind": "LinkedField",
-                    "name": "vfolder_nodes",
-                    "plural": false,
-                    "selections": [
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "VirtualFolderEdge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "VirtualFolderNode",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v8/*: any*/),
-                              (v9/*: any*/),
-                              (v7/*: any*/)
-                            ],
-                            "storageKey": null
-                          }
-                        ],
+                        "kind": "ScalarField",
+                        "name": "value",
                         "storageKey": null
                       },
-                      (v6/*: any*/)
+                      (v8/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "fieldId",
+                        "storageKey": null
+                      }
                     ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scaling_group",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "startup_command",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ComputeSessionConnection",
-                    "kind": "LinkedField",
-                    "name": "dependees",
-                    "plural": false,
-                    "selections": (v14/*: any*/),
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ComputeSessionConnection",
-                    "kind": "LinkedField",
-                    "name": "dependents",
-                    "plural": false,
-                    "selections": (v14/*: any*/),
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "access_key",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "commit_status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "cluster_mode",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "result",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "domain_name",
                     "storageKey": null
                   }
                 ],
+                "storageKey": "entityLabels(limit:100)"
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sessionType",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterMode",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterSize",
                 "storageKey": null
               }
             ],
@@ -680,16 +574,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bfaaba072b8893d044378458f8e55896",
+    "cacheID": "85fef958067f0f0432823b7da1a04841",
     "id": null,
     "metadata": {},
     "name": "resourceRegistrySessionQuery",
     "operationKind": "query",
-    "text": "query resourceRegistrySessionQuery(\n  $scopeId: ScopeField\n  $first: Int\n  $offset: Int\n  $filter: String\n  $order: String\n) {\n  compute_session_nodes(scope_id: $scopeId, first: $first, offset: $offset, filter: $filter, order: $order) {\n    count\n    edges {\n      node {\n        id\n        ...SessionNodesFragment\n      }\n    }\n  }\n}\n\nfragment AppLaunchConfirmationModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  ...useBackendAIAppLauncherFragment\n}\n\nfragment AppLauncherModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  service_ports\n  access_key\n  ...useBackendAIAppLauncherFragment\n  ...SFTPConnectionInfoModalFragment\n  ...TensorboardPathModalFragment\n  ...AppLaunchConfirmationModalFragment\n}\n\nfragment BAIImageNodeSimpleTagFragment on ImageNode {\n  base_image_name\n  version\n  architecture\n  tags {\n    key\n    value\n  }\n  labels {\n    key\n    value\n  }\n  registry\n  namespace\n  tag\n}\n\nfragment BAISessionAgentIdsFragment on ComputeSessionNode {\n  agent_ids\n}\n\nfragment BAISessionClusterModeFragment on ComputeSessionNode {\n  cluster_mode\n  cluster_size\n}\n\nfragment BAISessionTypeTokenFragment on ComputeSessionNode {\n  type\n}\n\nfragment ConnectedKernelListFragment on KernelNode {\n  id\n  row_id\n  cluster_hostname\n  cluster_idx\n  cluster_role\n  status\n  status_info\n  agent_id\n  container_id\n}\n\nfragment ContainerCommitModalFragment on ComputeSessionNode {\n  id\n  name\n  row_id\n}\n\nfragment ContainerLogModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  status\n  access_key\n  kernel_nodes {\n    edges {\n      node {\n        id\n        row_id\n        container_id\n        cluster_idx\n        cluster_role\n        cluster_hostname\n      }\n    }\n  }\n}\n\nfragment EditSessionPriorityModalFragment on ComputeSessionNode {\n  id\n  name\n  priority\n}\n\nfragment EditableSessionNameFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  priority\n  user_id\n  status\n  project_id\n}\n\nfragment FolderLink_vfolderNode on VirtualFolderNode {\n  row_id\n  name\n  ...VFolderNodeIdenticonFragment\n}\n\nfragment MountedVFolderLinksFragment on ComputeSessionNode {\n  vfolder_nodes {\n    edges {\n      node {\n        ...FolderLink_vfolderNode\n        id\n      }\n    }\n  }\n}\n\nfragment SFTPConnectionInfoModalFragment on ComputeSessionNode {\n  row_id\n  vfolder_nodes {\n    edges {\n      node {\n        name\n        id\n      }\n    }\n  }\n}\n\nfragment SessionAccessKeyFragment on ComputeSessionNode {\n  access_key\n  user_id\n}\n\nfragment SessionActionButtonsFragment on ComputeSessionNode {\n  id\n  name\n  row_id\n  type\n  status\n  access_key\n  service_ports\n  commit_status\n  user_id\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n  ...ContainerCommitModalFragment\n  ...AppLauncherModalFragment\n  ...SFTPConnectionInfoModalFragment\n  ...useBackendAIAppLauncherFragment\n}\n\nfragment SessionDetailContentFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  project_id\n  user_id\n  owner {\n    email\n    id\n  }\n  resource_opts\n  status\n  vfolder_mounts\n  vfolder_nodes {\n    edges {\n      node {\n        ...FolderLink_vfolderNode\n        id\n      }\n    }\n    count\n  }\n  created_at\n  terminated_at\n  scaling_group\n  agent_ids\n  requested_slots\n  occupied_slots\n  tag\n  idle_checks\n  type\n  startup_command\n  kernel_nodes {\n    edges {\n      node {\n        image {\n          ...BAIImageNodeSimpleTagFragment\n          id\n        }\n        ...ConnectedKernelListFragment\n        id\n      }\n    }\n  }\n  dependees {\n    edges {\n      node {\n        id\n        row_id\n        name\n        status\n      }\n    }\n    count\n  }\n  dependents {\n    edges {\n      node {\n        id\n        row_id\n        name\n        status\n      }\n    }\n    count\n  }\n  ...SessionStatusBadgeFragment\n  ...SessionActionButtonsFragment\n  ...BAISessionTypeTokenFragment\n  ...EditableSessionNameFragment\n  ...SessionReservationFragment\n  ...ContainerLogModalFragment\n  ...SessionUsageMonitorFragment\n  ...ContainerCommitModalFragment\n  ...SessionIdleChecksNodeFragment\n  ...AppLauncherModalFragment\n  ...MountedVFolderLinksFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionClusterModeFragment\n  ...SessionAccessKeyFragment\n}\n\nfragment SessionDetailDrawerFragment on ComputeSessionNode {\n  id\n  project_id\n  ...SessionDetailContentFragment\n}\n\nfragment SessionIdleChecksNodeFragment on ComputeSessionNode {\n  id\n  idle_checks\n  ...SessionReclamationStatusCellFragment\n}\n\nfragment SessionNodesFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  status\n  type\n  service_ports\n  user_id\n  agent_ids\n  priority\n  ...SessionStatusBadgeFragment\n  ...SessionReservationFragment\n  ...SessionSlotCellFragment\n  ...SessionReclamationStatusCellFragment\n  ...SessionUsageMonitorFragment\n  ...SessionDetailDrawerFragment\n  ...BAISessionAgentIdsFragment\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...AppLauncherModalFragment\n  ...TerminateSessionModalFragment\n  ...EditSessionPriorityModalFragment\n  ...SessionAccessKeyFragment\n  kernel_nodes {\n    edges {\n      node {\n        image {\n          ...BAIImageNodeSimpleTagFragment\n          id\n        }\n        id\n      }\n    }\n  }\n  created_at\n  terminated_at\n  status_info\n  result\n  domain_name\n  scaling_group\n  project_id\n  owner {\n    email\n    id\n  }\n  dependees {\n    edges {\n      node {\n        row_id\n        name\n        id\n      }\n    }\n    count\n  }\n  dependents {\n    edges {\n      node {\n        row_id\n        name\n        id\n      }\n    }\n    count\n  }\n}\n\nfragment SessionReclamationStatusCellFragment on ComputeSessionNode {\n  id\n  idle_checks\n  ...SessionReclamationStatusPopoverFragment\n}\n\nfragment SessionReclamationStatusPopoverFragment on ComputeSessionNode {\n  id\n  idle_checks\n}\n\nfragment SessionReservationFragment on ComputeSessionNode {\n  id\n  created_at\n  starts_at\n  terminated_at\n}\n\nfragment SessionSlotCellFragment on ComputeSessionNode {\n  id\n  status\n  occupied_slots\n  requested_slots\n  tag\n  ...useSessionNodeLiveStatSessionFragment\n}\n\nfragment SessionStatusBadgeFragment on ComputeSessionNode {\n  id\n  status\n  status_info\n  queue_position\n  cluster_size\n  kernel_nodes {\n    edges {\n      node {\n        id\n        status\n      }\n    }\n  }\n}\n\nfragment SessionUsageMonitorFragment on ComputeSessionNode {\n  occupied_slots\n  ...useSessionNodeLiveStatSessionFragment\n}\n\nfragment TensorboardPathModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  ...useBackendAIAppLauncherFragment\n}\n\nfragment TerminateSessionModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  scaling_group\n  access_key\n  project_id\n  kernel_nodes {\n    edges {\n      node {\n        container_id\n        agent_id\n        id\n      }\n    }\n  }\n}\n\nfragment VFolderNodeIdenticonFragment on VirtualFolderNode {\n  id\n}\n\nfragment useBackendAIAppLauncherFragment on ComputeSessionNode {\n  name\n  row_id\n  vfolder_mounts\n  scaling_group\n  project_id\n  service_ports\n}\n\nfragment useSessionNodeLiveStatSessionFragment on ComputeSessionNode {\n  id\n  kernel_nodes {\n    edges {\n      node {\n        live_stat\n        cluster_role\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query resourceRegistrySessionQuery(\n  $scope: SessionScope!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      entityId\n      ...BAISessionNodesV2Fragment\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();
 
-(node as any).hash = "709f099cca01a266595fd04dfb3a54a0";
+(node as any).hash = "15189354c7a6527ed888bfdaba6c60ff";
 
 export default node;

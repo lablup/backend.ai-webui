@@ -51,7 +51,7 @@ const PanelSettingsHeaderControls: React.FC = () => {
   const resourceGroup = validPick(effective?.resourceGroups);
   const defaultResourceGroupLabel = isPreset
     ? t('dashboard.settings.AllResourceGroups')
-    : (allowed?.defaultResourceGroup ?? undefined);
+    : (allowed?.defaultResourceGroupName ?? undefined);
 
   return (
     // The row shrinks with the card and wraps its controls onto their own lines; each control keeps its own width.
@@ -75,8 +75,7 @@ const PanelSettingsHeaderControls: React.FC = () => {
               variant={overridden.resourceGroup ? 'secondary' : 'ghost'}
               label={t('general.ResourceGroup')}
               isLabelHidden
-              scope={allowed?.scope ?? { project: [] }}
-              filter={allowed?.filter}
+              scope={allowed?.scope ?? { projectIds: [] }}
               value={resourceGroup}
               placeholder={defaultResourceGroupLabel}
               allowClear={!!resourceGroup}

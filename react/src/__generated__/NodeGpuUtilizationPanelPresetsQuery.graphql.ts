@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5597b7ecfa2298867010bfb006fd60e4>>
+ * @generated SignedSource<<7f2456dfb74c7536026875d96329f41f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,19 +14,15 @@ export type NodeGpuUtilizationPanelPresetsQuery$variables = {
   limit: number;
 };
 export type NodeGpuUtilizationPanelPresetsQuery$data = {
-  readonly prometheusQueryPresets: Result<{
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly metricName: string;
-        readonly options: {
-          readonly groupLabels: ReadonlyArray<string>;
-        };
-        readonly queryTemplate: string;
-        readonly rank: number;
-      };
+  readonly publicMetricPresets: Result<{
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly groupLabels: ReadonlyArray<string>;
+      readonly metricName: string;
+      readonly queryTemplate: string;
+      readonly rank: number;
     }>;
-  } | null | undefined, unknown>;
+  }, unknown>;
 };
 export type NodeGpuUtilizationPanelPresetsQuery = {
   response: NodeGpuUtilizationPanelPresetsQuery$data;
@@ -46,6 +42,15 @@ v1 = [
     "kind": "Variable",
     "name": "limit",
     "variableName": "limit"
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "rank": "ASC"
+      }
+    ]
   }
 ],
 v2 = {
@@ -79,19 +84,8 @@ v5 = {
 v6 = {
   "alias": null,
   "args": null,
-  "concreteType": "QueryDefinitionOptions",
-  "kind": "LinkedField",
-  "name": "options",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "groupLabels",
-      "storageKey": null
-    }
-  ],
+  "kind": "ScalarField",
+  "name": "groupLabels",
   "storageKey": null
 };
 return {
@@ -106,35 +100,24 @@ return {
         "field": {
           "alias": null,
           "args": (v1/*: any*/),
-          "concreteType": "QueryDefinitionConnection",
+          "concreteType": "MetricPresetPage",
           "kind": "LinkedField",
-          "name": "prometheusQueryPresets",
+          "name": "publicMetricPresets",
           "plural": false,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "QueryDefinitionEdge",
+              "concreteType": "MetricPreset",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "QueryDefinition",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v2/*: any*/),
-                    (v3/*: any*/),
-                    (v4/*: any*/),
-                    (v5/*: any*/),
-                    (v6/*: any*/)
-                  ],
-                  "storageKey": null
-                }
+                (v2/*: any*/),
+                (v3/*: any*/),
+                (v4/*: any*/),
+                (v5/*: any*/),
+                (v6/*: any*/)
               ],
               "storageKey": null
             }
@@ -156,40 +139,29 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "QueryDefinitionConnection",
+        "concreteType": "MetricPresetPage",
         "kind": "LinkedField",
-        "name": "prometheusQueryPresets",
+        "name": "publicMetricPresets",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinitionEdge",
+            "concreteType": "MetricPreset",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v2/*: any*/),
+              (v3/*: any*/),
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "QueryDefinition",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v2/*: any*/),
-                  (v3/*: any*/),
-                  (v4/*: any*/),
-                  (v5/*: any*/),
-                  (v6/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "id",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "id",
                 "storageKey": null
               }
             ],
@@ -201,16 +173,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "319f6b035a5f128c2529d7e379c49c2d",
+    "cacheID": "b1c322aa632cdc16aca57e1c63ce5805",
     "id": null,
     "metadata": {},
     "name": "NodeGpuUtilizationPanelPresetsQuery",
     "operationKind": "query",
-    "text": "query NodeGpuUtilizationPanelPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        entityId\n        metricName\n        queryTemplate\n        rank\n        options {\n          groupLabels\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query NodeGpuUtilizationPanelPresetsQuery(\n  $limit: Int!\n) {\n  publicMetricPresets(orderBy: [{rank: ASC}], limit: $limit) {\n    items {\n      entityId\n      metricName\n      queryTemplate\n      rank\n      groupLabels\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c402fe8cd9d7d318e2aec3f9045bf198";
+(node as any).hash = "50f4e0da969d6b23cffbc0d1dd1df4e5";
 
 export default node;

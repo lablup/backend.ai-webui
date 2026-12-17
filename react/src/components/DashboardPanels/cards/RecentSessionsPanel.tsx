@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 // Rows that fit, with the header and the pager, in the card's default three board rows (96px each).
 const PAGE_SIZE = 4;
-const ORDER_BY = [{ field: 'CREATED_AT' as const, direction: 'DESC' as const }];
+const ORDER_BY = [{ createdAt: 'DESC' as const }];
 
 const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
   scope,
@@ -70,10 +70,10 @@ const RecentSessionsTable: React.FC<{ scope: CardScope; fetchKey: string }> = ({
                           type="hover"
                           onClick={() => openSessionDetail(session.entityId)}
                         >
-                          {session.metadata?.name ?? '-'}
+                          {session.name}
                         </BAILink>
                       ) : (
-                        (session.metadata?.name ?? '-')
+                        session.name
                       ),
                   }
                 : column,

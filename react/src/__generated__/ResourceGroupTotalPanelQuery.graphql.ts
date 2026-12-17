@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e9698f1a473eb8e2e4b5366a93b36a8a>>
+ * @generated SignedSource<<38b2a3854e1a6909894f39055ddc606a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,27 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs } from "relay-runtime";
+import { Result } from "relay-runtime";
 export type ResourceGroupTotalPanelQuery$variables = {
-  isSuperAdmin: boolean;
-  resourceGroup?: string | null | undefined;
+  id: string;
 };
 export type ResourceGroupTotalPanelQuery$data = {
-  readonly " $fragmentSpreads": FragmentRefs<"TotalResourceWithinResourceGroupFragment">;
+  readonly resourceGroup: Result<{
+    readonly resourceInfo: {
+      readonly capacity: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+      readonly free: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+      readonly used: ReadonlyArray<{
+        readonly quantity: string;
+        readonly slotName: string;
+      }>;
+    };
+  } | null | undefined, unknown>;
 };
 export type ResourceGroupTotalPanelQuery = {
   response: ResourceGroupTotalPanelQuery$data;
@@ -23,58 +37,99 @@ export type ResourceGroupTotalPanelQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "isSuperAdmin"
-},
-v1 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "resourceGroup"
-},
-v2 = {
-  "kind": "Literal",
-  "name": "limit",
-  "value": 100
-},
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  }
+],
+v1 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
+  }
+],
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+],
 v3 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v4 = {
   "alias": null,
   "args": null,
-  "kind": "ScalarField",
-  "name": "id",
+  "concreteType": "ResourceInfo",
+  "kind": "LinkedField",
+  "name": "resourceInfo",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceSlotQuantity",
+      "kind": "LinkedField",
+      "name": "capacity",
+      "plural": true,
+      "selections": (v2/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceSlotQuantity",
+      "kind": "LinkedField",
+      "name": "used",
+      "plural": true,
+      "selections": (v2/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceSlotQuantity",
+      "kind": "LinkedField",
+      "name": "free",
+      "plural": true,
+      "selections": (v2/*: any*/),
+      "storageKey": null
+    }
+  ],
   "storageKey": null
 };
 return {
   "fragment": {
-    "argumentDefinitions": [
-      (v0/*: any*/),
-      (v1/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "ResourceGroupTotalPanelQuery",
     "selections": [
       {
-        "args": [
-          {
-            "kind": "Variable",
-            "name": "isSuperAdmin",
-            "variableName": "isSuperAdmin"
-          },
-          {
-            "kind": "Variable",
-            "name": "resourceGroup",
-            "variableName": "resourceGroup"
-          }
-        ],
-        "kind": "FragmentSpread",
-        "name": "TotalResourceWithinResourceGroupFragment"
+        "kind": "CatchField",
+        "field": {
+          "alias": null,
+          "args": (v1/*: any*/),
+          "concreteType": "ResourceGroup",
+          "kind": "LinkedField",
+          "name": "resourceGroup",
+          "plural": false,
+          "selections": [
+            (v3/*: any*/)
+          ],
+          "storageKey": null
+        },
+        "to": "RESULT"
       }
     ],
     "type": "Query",
@@ -82,223 +137,42 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [
-      (v1/*: any*/),
-      (v0/*: any*/)
-    ],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "ResourceGroupTotalPanelQuery",
     "selections": [
       {
-        "condition": "isSuperAdmin",
-        "kind": "Condition",
-        "passingValue": false,
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "ResourceGroup",
+        "kind": "LinkedField",
+        "name": "resourceGroup",
+        "plural": false,
         "selections": [
+          (v3/*: any*/),
           {
             "alias": null,
-            "args": [
-              {
-                "kind": "Literal",
-                "name": "filter",
-                "value": "schedulable == true"
-              },
-              (v2/*: any*/),
-              (v3/*: any*/),
-              {
-                "kind": "Variable",
-                "name": "scaling_group",
-                "variableName": "resourceGroup"
-              },
-              {
-                "kind": "Literal",
-                "name": "status",
-                "value": "ALIVE"
-              }
-            ],
-            "concreteType": "AgentSummaryList",
-            "kind": "LinkedField",
-            "name": "agent_summary_list",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "AgentSummary",
-                "kind": "LinkedField",
-                "name": "items",
-                "plural": true,
-                "selections": [
-                  (v4/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "status",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "available_slots",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "occupied_slots",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "scaling_group",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "total_count",
-                "storageKey": null
-              }
-            ],
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
             "storageKey": null
           }
-        ]
-      },
-      {
-        "condition": "isSuperAdmin",
-        "kind": "Condition",
-        "passingValue": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": [
-              {
-                "fields": [
-                  {
-                    "fields": [
-                      {
-                        "kind": "Variable",
-                        "name": "equals",
-                        "variableName": "resourceGroup"
-                      }
-                    ],
-                    "kind": "ObjectValue",
-                    "name": "scalingGroup"
-                  },
-                  {
-                    "kind": "Literal",
-                    "name": "schedulable",
-                    "value": true
-                  },
-                  {
-                    "kind": "Literal",
-                    "name": "status",
-                    "value": {
-                      "equals": "ALIVE"
-                    }
-                  }
-                ],
-                "kind": "ObjectValue",
-                "name": "filter"
-              },
-              (v2/*: any*/),
-              (v3/*: any*/),
-              {
-                "kind": "Literal",
-                "name": "orderBy",
-                "value": [
-                  {
-                    "field": "ID"
-                  }
-                ]
-              }
-            ],
-            "concreteType": "AgentV2Connection",
-            "kind": "LinkedField",
-            "name": "agentsV2",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "AgentV2Edge",
-                "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "AgentV2",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      (v4/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "AgentResource",
-                        "kind": "LinkedField",
-                        "name": "resourceInfo",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "capacity",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "used",
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "count",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ]
+        ],
+        "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "6720b437bd156e4115ee552c69eb960f",
+    "cacheID": "c4f5446ca5195ddae0ee86a84bf2c4c0",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupTotalPanelQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupTotalPanelQuery(\n  $resourceGroup: String\n  $isSuperAdmin: Boolean!\n) {\n  ...TotalResourceWithinResourceGroupFragment_48CZqz\n}\n\nfragment TotalResourceWithinResourceGroupFragment_48CZqz on Query {\n  agent_summary_list(limit: 100, offset: 0, status: \"ALIVE\", scaling_group: $resourceGroup, filter: \"schedulable == true\") @skip(if: $isSuperAdmin) {\n    items {\n      id\n      status\n      available_slots\n      occupied_slots\n      scaling_group\n    }\n    total_count\n  }\n  agentsV2(filter: {status: {equals: ALIVE}, schedulable: true, scalingGroup: {equals: $resourceGroup}}, orderBy: [{field: ID}], limit: 100, offset: 0) @include(if: $isSuperAdmin) {\n    edges {\n      node {\n        id\n        resourceInfo {\n          capacity\n          used\n        }\n      }\n    }\n    count\n  }\n}\n"
+    "text": "query ResourceGroupTotalPanelQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    resourceInfo {\n      capacity {\n        slotName\n        quantity\n      }\n      used {\n        slotName\n        quantity\n      }\n      free {\n        slotName\n        quantity\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "32c19517d467f26fedf40cd71cd7d53e";
+(node as any).hash = "ca1dd2c551cb6c37715a3aac4b4ab92c";
 
 export default node;

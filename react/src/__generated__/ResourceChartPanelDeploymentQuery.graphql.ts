@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aeefb97aec78b0d559ceb493ebef47ce>>
+ * @generated SignedSource<<8ed51a3d763e4df4c32b795547ab2372>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,39 +10,48 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
-export type ReplicaHealthStatus = "DEGRADED" | "HEALTHY" | "NOT_CHECKED" | "UNHEALTHY" | "%future added value";
-export type ReplicaStatus = "FAILED_TO_START" | "PROVISIONING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
-export type ScalingState = "SCALING" | "STABLE" | "%future added value";
-export type TrafficStatus = "ACTIVE" | "INACTIVE" | "%future added value";
-export type DeploymentSearchScope = {
-  domain?: ReadonlyArray<UUIDScope> | null | undefined;
-  project?: ReadonlyArray<UUIDScope> | null | undefined;
-  user?: ReadonlyArray<UUIDScope> | null | undefined;
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type ReplicaState = "CREATING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type ReplicaTraffic = "ACTIVE" | "INACTIVE" | "%future added value";
+export type DeploymentScope = {
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  projectIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
 };
-export type UUIDScope = {
-  value: string;
-};
-export type DeploymentFilter = {
-  AND?: ReadonlyArray<DeploymentFilter> | null | undefined;
-  NOT?: ReadonlyArray<DeploymentFilter> | null | undefined;
-  OR?: ReadonlyArray<DeploymentFilter> | null | undefined;
+export type ScopedDeploymentFilter = {
+  AND?: ReadonlyArray<ScopedDeploymentFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedDeploymentFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedDeploymentFilter> | null | undefined;
+  agents?: DeploymentAgentRelationFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  createdUserId?: UUIDFilter | null | undefined;
-  desiredReplicas?: IntFilter | null | undefined;
-  destroyedAt?: NullableDateTimeFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  endpointUrl?: StringFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  desiredReplicaCount?: IntFilter | null | undefined;
+  desiredState?: DeploymentDesiredStateEnumFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
   openToPublic?: boolean | null | undefined;
+  ownerId?: UUIDFilter | null | undefined;
   projectId?: UUIDFilter | null | undefined;
-  replicas?: ReplicaNestedFilter | null | undefined;
-  resourceGroup?: StringFilter | null | undefined;
-  scalingState?: ScalingStateFilter | null | undefined;
-  status?: DeploymentStatusFilter | null | undefined;
+  replicaCount?: IntFilter | null | undefined;
+  replicas?: ReplicaRelationFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  revisions?: DeploymentRevisionRelationFilter | null | undefined;
+  state?: DeploymentStateEnumFilter | null | undefined;
+  strategy?: StringFilter | null | undefined;
   tags?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  url?: StringFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -66,82 +75,17 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type DeploymentStatusFilter = {
-  equals?: DeploymentStatus | null | undefined;
-  in?: ReadonlyArray<DeploymentStatus> | null | undefined;
-  notEquals?: DeploymentStatus | null | undefined;
-  notIn?: ReadonlyArray<DeploymentStatus> | null | undefined;
+export type DeploymentDesiredStateEnumFilter = {
+  equals?: DeploymentDesiredState | null | undefined;
+  in?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
+  notEquals?: DeploymentDesiredState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentDesiredState> | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type DateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type NullableDateTimeFilter = {
-  after?: string | null | undefined;
-  before?: string | null | undefined;
-  equals?: string | null | undefined;
-  isNull?: boolean | null | undefined;
-  notEquals?: string | null | undefined;
-};
-export type ReplicaNestedFilter = {
-  every?: ReplicaFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: ReplicaFilter | null | undefined;
-  some?: ReplicaFilter | null | undefined;
-};
-export type ReplicaFilter = {
-  AND?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  NOT?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  OR?: ReadonlyArray<ReplicaFilter> | null | undefined;
-  createdAt?: DateTimeFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  healthStatus?: ReplicaHealthStatusFilter | null | undefined;
-  revisionId?: UUIDFilter | null | undefined;
-  sessionId?: UUIDFilter | null | undefined;
-  status?: ReplicaStatusFilter | null | undefined;
-  trafficStatus?: TrafficStatusFilter | null | undefined;
-};
-export type ReplicaStatusFilter = {
-  equals?: ReplicaStatus | null | undefined;
-  in?: ReadonlyArray<ReplicaStatus> | null | undefined;
-  notEquals?: ReplicaStatus | null | undefined;
-  notIn?: ReadonlyArray<ReplicaStatus> | null | undefined;
-};
-export type ReplicaHealthStatusFilter = {
-  equals?: ReplicaHealthStatus | null | undefined;
-  in?: ReadonlyArray<ReplicaHealthStatus> | null | undefined;
-  notEquals?: ReplicaHealthStatus | null | undefined;
-  notIn?: ReadonlyArray<ReplicaHealthStatus> | null | undefined;
-};
-export type TrafficStatusFilter = {
-  equals?: TrafficStatus | null | undefined;
-  in?: ReadonlyArray<TrafficStatus> | null | undefined;
-  notEquals?: TrafficStatus | null | undefined;
-  notIn?: ReadonlyArray<TrafficStatus> | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
+export type DeploymentStateEnumFilter = {
+  equals?: DeploymentState | null | undefined;
+  in?: ReadonlyArray<DeploymentState> | null | undefined;
+  notEquals?: DeploymentState | null | undefined;
+  notIn?: ReadonlyArray<DeploymentState> | null | undefined;
 };
 export type IntFilter = {
   equals?: number | null | undefined;
@@ -151,56 +95,136 @@ export type IntFilter = {
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
 };
-export type ScalingStateFilter = {
-  equals?: ScalingState | null | undefined;
-  in?: ReadonlyArray<ScalingState> | null | undefined;
-  notEquals?: ScalingState | null | undefined;
-  notIn?: ReadonlyArray<ScalingState> | null | undefined;
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type DeploymentRevisionRelationFilter = {
+  every?: DeploymentRevisionFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentRevisionFilter | null | undefined;
+  some?: DeploymentRevisionFilter | null | undefined;
+};
+export type DeploymentRevisionFilter = {
+  clusterMode?: ClusterModeEnumFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  imageId?: UUIDFilter | null | undefined;
+  modelVfolderId?: UUIDFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  revisionNumber?: IntFilter | null | undefined;
+  revisionPresetId?: UUIDFilter | null | undefined;
+  runtimeVariantId?: UUIDFilter | null | undefined;
+};
+export type ClusterModeEnumFilter = {
+  equals?: ClusterMode | null | undefined;
+  in?: ReadonlyArray<ClusterMode> | null | undefined;
+  notEquals?: ClusterMode | null | undefined;
+  notIn?: ReadonlyArray<ClusterMode> | null | undefined;
+};
+export type ReplicaRelationFilter = {
+  every?: ReplicaFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: ReplicaFilter | null | undefined;
+  some?: ReplicaFilter | null | undefined;
+};
+export type ReplicaFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  healthState?: StringFilter | null | undefined;
+  replicaGroupId?: UUIDFilter | null | undefined;
+  revisionId?: UUIDFilter | null | undefined;
+  sessionId?: UUIDFilter | null | undefined;
+  state?: ReplicaStateEnumFilter | null | undefined;
+  traffic?: ReplicaTrafficEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+};
+export type ReplicaStateEnumFilter = {
+  equals?: ReplicaState | null | undefined;
+  in?: ReadonlyArray<ReplicaState> | null | undefined;
+  notEquals?: ReplicaState | null | undefined;
+  notIn?: ReadonlyArray<ReplicaState> | null | undefined;
+};
+export type ReplicaTrafficEnumFilter = {
+  equals?: ReplicaTraffic | null | undefined;
+  in?: ReadonlyArray<ReplicaTraffic> | null | undefined;
+  notEquals?: ReplicaTraffic | null | undefined;
+  notIn?: ReadonlyArray<ReplicaTraffic> | null | undefined;
+};
+export type DeploymentAgentRelationFilter = {
+  every?: DeploymentAgentFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: DeploymentAgentFilter | null | undefined;
+  some?: DeploymentAgentFilter | null | undefined;
+};
+export type DeploymentAgentFilter = {
+  agentId?: UUIDFilter | null | undefined;
+  deploymentId?: UUIDFilter | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
 };
 export type ResourceChartPanelDeploymentQuery$variables = {
-  c0?: DeploymentFilter | null | undefined;
+  c0?: ScopedDeploymentFilter | null | undefined;
   c0On: boolean;
-  c1?: DeploymentFilter | null | undefined;
+  c1?: ScopedDeploymentFilter | null | undefined;
   c1On: boolean;
-  c2?: DeploymentFilter | null | undefined;
+  c2?: ScopedDeploymentFilter | null | undefined;
   c2On: boolean;
-  c3?: DeploymentFilter | null | undefined;
+  c3?: ScopedDeploymentFilter | null | undefined;
   c3On: boolean;
-  c4?: DeploymentFilter | null | undefined;
+  c4?: ScopedDeploymentFilter | null | undefined;
   c4On: boolean;
-  c5?: DeploymentFilter | null | undefined;
+  c5?: ScopedDeploymentFilter | null | undefined;
   c5On: boolean;
-  c6?: DeploymentFilter | null | undefined;
+  c6?: ScopedDeploymentFilter | null | undefined;
   c6On: boolean;
-  c7?: DeploymentFilter | null | undefined;
+  c7?: ScopedDeploymentFilter | null | undefined;
   c7On: boolean;
-  scope: DeploymentSearchScope;
+  scope: DeploymentScope;
 };
 export type ResourceChartPanelDeploymentQuery$data = {
   readonly c0?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c1?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c2?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c3?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c4?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c5?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c6?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
   readonly c7?: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type ResourceChartPanelDeploymentQuery = {
   response: ResourceChartPanelDeploymentQuery$data;
@@ -299,25 +323,20 @@ v17 = {
   "value": 1
 },
 v18 = {
-  "kind": "Literal",
-  "name": "offset",
-  "value": 0
-},
-v19 = {
   "kind": "Variable",
   "name": "scope",
   "variableName": "scope"
 },
-v20 = [
+v19 = [
   {
     "alias": null,
     "args": null,
     "kind": "ScalarField",
-    "name": "count",
+    "name": "totalCount",
     "storageKey": null
   }
 ],
-v21 = {
+v20 = {
   "alias": "c0",
   "args": [
     {
@@ -326,17 +345,16 @@ v21 = {
       "variableName": "c0"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v22 = {
+v21 = {
   "alias": "c1",
   "args": [
     {
@@ -345,17 +363,16 @@ v22 = {
       "variableName": "c1"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v23 = {
+v22 = {
   "alias": "c2",
   "args": [
     {
@@ -364,17 +381,16 @@ v23 = {
       "variableName": "c2"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v24 = {
+v23 = {
   "alias": "c3",
   "args": [
     {
@@ -383,17 +399,16 @@ v24 = {
       "variableName": "c3"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v25 = {
+v24 = {
   "alias": "c4",
   "args": [
     {
@@ -402,17 +417,16 @@ v25 = {
       "variableName": "c4"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v26 = {
+v25 = {
   "alias": "c5",
   "args": [
     {
@@ -421,17 +435,16 @@ v26 = {
       "variableName": "c5"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v27 = {
+v26 = {
   "alias": "c6",
   "args": [
     {
@@ -440,17 +453,16 @@ v27 = {
       "variableName": "c6"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 },
-v28 = {
+v27 = {
   "alias": "c7",
   "args": [
     {
@@ -459,14 +471,13 @@ v28 = {
       "variableName": "c7"
     },
     (v17/*: any*/),
-    (v18/*: any*/),
-    (v19/*: any*/)
+    (v18/*: any*/)
   ],
-  "concreteType": "ModelDeploymentConnection",
+  "concreteType": "DeploymentPage",
   "kind": "LinkedField",
   "name": "scopedDeployments",
   "plural": false,
-  "selections": (v20/*: any*/),
+  "selections": (v19/*: any*/),
   "storageKey": null
 };
 return {
@@ -501,7 +512,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v21/*: any*/),
+            "field": (v20/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -513,7 +524,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v22/*: any*/),
+            "field": (v21/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -525,7 +536,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v23/*: any*/),
+            "field": (v22/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -537,7 +548,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v24/*: any*/),
+            "field": (v23/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -549,7 +560,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v25/*: any*/),
+            "field": (v24/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -561,7 +572,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v26/*: any*/),
+            "field": (v25/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -573,7 +584,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v27/*: any*/),
+            "field": (v26/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -585,7 +596,7 @@ return {
         "selections": [
           {
             "kind": "CatchField",
-            "field": (v28/*: any*/),
+            "field": (v27/*: any*/),
             "to": "RESULT"
           }
         ]
@@ -623,7 +634,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v21/*: any*/)
+          (v20/*: any*/)
         ]
       },
       {
@@ -631,7 +642,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v22/*: any*/)
+          (v21/*: any*/)
         ]
       },
       {
@@ -639,7 +650,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v23/*: any*/)
+          (v22/*: any*/)
         ]
       },
       {
@@ -647,7 +658,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v24/*: any*/)
+          (v23/*: any*/)
         ]
       },
       {
@@ -655,7 +666,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v25/*: any*/)
+          (v24/*: any*/)
         ]
       },
       {
@@ -663,7 +674,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v26/*: any*/)
+          (v25/*: any*/)
         ]
       },
       {
@@ -671,7 +682,7 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v27/*: any*/)
+          (v26/*: any*/)
         ]
       },
       {
@@ -679,22 +690,22 @@ return {
         "kind": "Condition",
         "passingValue": true,
         "selections": [
-          (v28/*: any*/)
+          (v27/*: any*/)
         ]
       }
     ]
   },
   "params": {
-    "cacheID": "9b1de070f60ae43afdc48e2abed0f693",
+    "cacheID": "9cffa88ceab9e38491b5f0339eebb3ab",
     "id": null,
     "metadata": {},
     "name": "ResourceChartPanelDeploymentQuery",
     "operationKind": "query",
-    "text": "query ResourceChartPanelDeploymentQuery(\n  $scope: DeploymentSearchScope!\n  $c0: DeploymentFilter\n  $c0On: Boolean!\n  $c1: DeploymentFilter\n  $c1On: Boolean!\n  $c2: DeploymentFilter\n  $c2On: Boolean!\n  $c3: DeploymentFilter\n  $c3On: Boolean!\n  $c4: DeploymentFilter\n  $c4On: Boolean!\n  $c5: DeploymentFilter\n  $c5On: Boolean!\n  $c6: DeploymentFilter\n  $c6On: Boolean!\n  $c7: DeploymentFilter\n  $c7On: Boolean!\n) {\n  c0: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c0) @include(if: $c0On) {\n    count\n  }\n  c1: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c1) @include(if: $c1On) {\n    count\n  }\n  c2: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c2) @include(if: $c2On) {\n    count\n  }\n  c3: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c3) @include(if: $c3On) {\n    count\n  }\n  c4: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c4) @include(if: $c4On) {\n    count\n  }\n  c5: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c5) @include(if: $c5On) {\n    count\n  }\n  c6: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c6) @include(if: $c6On) {\n    count\n  }\n  c7: scopedDeployments(scope: $scope, limit: 1, offset: 0, filter: $c7) @include(if: $c7On) {\n    count\n  }\n}\n"
+    "text": "query ResourceChartPanelDeploymentQuery(\n  $scope: DeploymentScope!\n  $c0: ScopedDeploymentFilter\n  $c0On: Boolean!\n  $c1: ScopedDeploymentFilter\n  $c1On: Boolean!\n  $c2: ScopedDeploymentFilter\n  $c2On: Boolean!\n  $c3: ScopedDeploymentFilter\n  $c3On: Boolean!\n  $c4: ScopedDeploymentFilter\n  $c4On: Boolean!\n  $c5: ScopedDeploymentFilter\n  $c5On: Boolean!\n  $c6: ScopedDeploymentFilter\n  $c6On: Boolean!\n  $c7: ScopedDeploymentFilter\n  $c7On: Boolean!\n) {\n  c0: scopedDeployments(scope: $scope, filter: $c0, limit: 1) @include(if: $c0On) {\n    totalCount\n  }\n  c1: scopedDeployments(scope: $scope, filter: $c1, limit: 1) @include(if: $c1On) {\n    totalCount\n  }\n  c2: scopedDeployments(scope: $scope, filter: $c2, limit: 1) @include(if: $c2On) {\n    totalCount\n  }\n  c3: scopedDeployments(scope: $scope, filter: $c3, limit: 1) @include(if: $c3On) {\n    totalCount\n  }\n  c4: scopedDeployments(scope: $scope, filter: $c4, limit: 1) @include(if: $c4On) {\n    totalCount\n  }\n  c5: scopedDeployments(scope: $scope, filter: $c5, limit: 1) @include(if: $c5On) {\n    totalCount\n  }\n  c6: scopedDeployments(scope: $scope, filter: $c6, limit: 1) @include(if: $c6On) {\n    totalCount\n  }\n  c7: scopedDeployments(scope: $scope, filter: $c7, limit: 1) @include(if: $c7On) {\n    totalCount\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "937884599dbbde9a523506485cd23a1b";
+(node as any).hash = "7c65460038afa3bed643a2ac21c7ad53";
 
 export default node;

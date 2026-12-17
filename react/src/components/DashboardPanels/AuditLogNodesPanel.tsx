@@ -11,9 +11,10 @@ import { readPrimary } from './panelPermission';
 import { auditLogClusterQuery, resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useAuditLogQueryScope } from './useAuditLogQueryScope';
+import { useAuditLogUserEmails } from './useAuditLogUserEmails';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
-import { BAIAuditLogNodes, filterOutNullAndUndefined } from 'backend.ai-ui';
+import { BAIAuditLogNodes } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLazyLoadQuery } from 'react-relay';
@@ -31,8 +32,7 @@ const PANEL_COLUMN_KEYS = [
 export const AuditLogNodesPanelContent: React.FC<{
   descriptor: PanelDescriptor;
   fetchKey?: string;
-  onChangeOrder?: (nextOrder?: string) => void;
-}> = ({ descriptor, fetchKey, onChangeOrder }) => {
+}> = ({ descriptor, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const queryScope = useDashboardQueryScope();
@@ -50,12 +50,8 @@ export const AuditLogNodesPanelContent: React.FC<{
 
   const variables = config.buildVariables({
     filter:
-      chartTableFilter(
-        descriptor.resourceType,
-        descriptor.filter,
-        descriptor.tableWindow ?? null,
-      ) ?? undefined,
-    order: descriptor.order ?? config.defaultOrder,
+      chartTableFilter(descriptor.filter, descriptor.tableWindow ?? null) ??
+      undefined,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
     ...queryScope,
@@ -68,18 +64,18 @@ export const AuditLogNodesPanelContent: React.FC<{
     deferredVariables,
     { fetchPolicy: 'store-and-network', fetchKey: deferredFetchKey },
   );
-  const connection = readPrimary(data.scopedAuditLogsV2);
-  const logs = filterOutNullAndUndefined(connection?.edges.map((e) => e?.node));
+  const connection = readPrimary(data.scopedAuditLogs);
+  const logs = connection?.items ?? [];
+  const userEmails = useAuditLogUserEmails(
+    logs.flatMap((log) => (log.triggeredBy ? [log.triggeredBy] : [])),
+  );
 
   return (
     <BAIAuditLogNodes
       auditLogFrgmt={logs}
+      userEmails={userEmails}
       size="small"
-      order={descriptor.order ?? undefined}
-      disableSorter={!onChangeOrder}
-      onChangeOrder={
-        onChangeOrder ? (next) => onChangeOrder(next ?? undefined) : undefined
-      }
+      // The audit log reads come newest first only.
       loading={deferredVariables !== variables || deferredFetchKey !== fetchKey}
       // Entity types read as the built-in audit log card shows them.
       customizeColumns={(base) =>
@@ -104,7 +100,7 @@ export const AuditLogNodesPanelContent: React.FC<{
       pagination={{
         pageSize: tablePaginationOption.pageSize,
         current: tablePaginationOption.current,
-        total: connection?.count ?? 0,
+        total: connection?.totalCount ?? 0,
         onChange: (current: number, pageSize: number) => {
           setTablePaginationOption({ current, pageSize });
         },

@@ -2,22 +2,25 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { AllocationHistoryStatisticsQuery } from '../../../__generated__/AllocationHistoryStatisticsQuery.graphql';
+import type { AllocationHistoryStatisticsSessionsQuery } from '../../../__generated__/AllocationHistoryStatisticsSessionsQuery.graphql';
+import { withinWindow } from '../../../components/DashboardPanels/timeRange';
+import { SizeUnit, convertToBinaryUnit } from '../../../helper';
 import {
-  SizeUnit,
-  convertToBinaryUnit,
-  convertToDecimalUnit,
-} from '../../../helper';
-import { UserStatsData, UserStatsDataKey } from '../../../hooks';
+  useCurrentScope,
+  useResourceGroupsForCurrentProject,
+} from '../../../hooks/useCurrentProject';
 import { useThemeMode } from '../../../hooks/useThemeMode';
-import useUserUsageStats from '../../../hooks/useUserUsageStats';
-import { Period } from './AllocationHistory';
 import './AllocationHistoryStatistics.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAICard, BAIFlex, BAIQuestionIconWithTooltip } from 'backend.ai-ui';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 import {
   Bar,
   BarChart,
@@ -29,10 +32,66 @@ import {
 } from 'recharts';
 
 type ByteUnit = 'B' | 'KiB' | 'MiB' | 'GiB' | 'TiB' | 'PiB' | 'EiB';
-type DecimalUnit = 'B' | 'KB' | 'MB' | 'GB' | 'TB' | 'PB' | 'EB';
 
-const DAY_LENGTH = 4 * 24;
-const WEEK_LENGTH = DAY_LENGTH * 7;
+/** The days the graphs show: one week of daily buckets. */
+const HISTORY_DAYS = 7;
+/** A bucket per day and resource group; a week of up to 14 groups fits. */
+const BUCKET_LIMIT = 100;
+const DAY_FORMAT = 'YYYY-MM-DD';
+
+export interface DailyUsage {
+  /** Day start, epoch ms. */
+  date: number;
+  /** Sessions created that day. */
+  sessions: number;
+  cpu: number;
+  mem: number;
+  gpu: number;
+}
+
+type DailyUsageKey = 'sessions' | 'cpu' | 'mem' | 'gpu';
+
+type Bucket = NonNullable<
+  AllocationHistoryStatisticsQuery['response']['scopedUserUsageBuckets']
+>['items'][number];
+
+/** The server reports a day's usage as quantity times seconds. */
+dayjs.extend(utc);
+
+const SECONDS_PER_DAY = 24 * 60 * 60;
+
+/** Sums the average allocation of every resource group per day (quantity x seconds / 86400); memory is in bytes, the accelerators together. */
+export const toDailyUsage = (
+  buckets: ReadonlyArray<
+    Pick<Bucket, 'periodStart'> & {
+      readonly averageDailyUsage: ReadonlyArray<{
+        readonly slotName: string;
+        readonly quantity: unknown;
+      }>;
+    }
+  >,
+): Array<DailyUsage> =>
+  _.sortBy(
+    Object.entries(_.groupBy(buckets, (bucket) => bucket.periodStart)).map(
+      ([day, dayBuckets]) => {
+        const slots = dayBuckets.flatMap((bucket) => bucket.averageDailyUsage);
+        const sumOf = (pick: (slot: string) => boolean) =>
+          _.sumBy(slots, (slot) =>
+            pick(slot.slotName)
+              ? (Number(slot.quantity) || 0) / SECONDS_PER_DAY
+              : 0,
+          );
+        return {
+          date: dayjs.utc(day).valueOf(),
+          sessions: 0,
+          cpu: sumOf((slot) => slot === 'cpu'),
+          mem: sumOf((slot) => slot === 'mem'),
+          gpu: sumOf((slot) => slot !== 'cpu' && slot !== 'mem'),
+        };
+      },
+    ),
+    'date',
+  );
 
 interface GraphCardProps {
   title: string;
@@ -58,62 +117,33 @@ export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
 );
 
 interface UsageBarChartProps {
-  data: UserStatsData[];
-  dataKey: UserStatsDataKey;
-  period: Period;
-  targetUnit: SizeUnit | 'count';
-  displayUnit: ByteUnit | DecimalUnit | 'count';
-  unitType: 'byte' | 'decimal' | 'count';
+  data: DailyUsage[];
+  dataKey: DailyUsageKey;
+  targetUnit?: SizeUnit;
+  displayUnit: ByteUnit | 'count';
   height?: number;
 }
 
 const UsageBarChart: React.FC<UsageBarChartProps> = ({
   data,
   dataKey,
-  period,
   targetUnit,
   displayUnit,
-  unitType,
   height = 200,
 }) => {
   'use memo';
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
 
-  const formatValue = (value: number) => {
-    if (unitType === 'count') {
-      return value;
-    }
-    if (unitType === 'byte') {
-      return convertToBinaryUnit(value, targetUnit as SizeUnit)?.number ?? 0;
-    }
-    if (unitType === 'decimal') {
-      return convertToDecimalUnit(value, targetUnit as SizeUnit)?.number ?? 0;
-    }
-    return value;
-  };
+  const formatValue = (value: number) =>
+    targetUnit ? (convertToBinaryUnit(value, targetUnit)?.number ?? 0) : value;
 
-  const windowLength = period === '1D' ? DAY_LENGTH : WEEK_LENGTH;
-  // 1D: tick every 3 hours (12 * 15min) labeled as "HH:mm".
-  // 1W: tick every 24 hours (96 * 15min) labeled as "MMM DD".
-  const tickStep = period === '1D' ? 12 : 96;
-  const tickFormat = period === '1D' ? 'HH:mm' : 'MMM DD';
-
-  const chartData = data
-    .filter((_, i) => data.length - windowLength <= i)
-    .map((d, i) => {
-      const m = dayjs(d.date * 1000);
-      return {
-        index: i,
-        axisLabel: m.format(tickFormat),
-        tooltipLabel: m.format('MMM DD HH:mm'),
-        value: formatValue(d[dataKey].value),
-      };
-    });
-
-  const tickValues = chartData
-    .filter((d) => d.index % tickStep === 0)
-    .map((d) => d.index);
+  const chartData = data.map((d, i) => ({
+    index: i,
+    axisLabel: dayjs.utc(d.date).format('MMM DD'),
+    tooltipLabel: dayjs.utc(d.date).format('MMM DD'),
+    value: formatValue(d[dataKey]),
+  }));
 
   return (
     <ResponsiveContainer
@@ -129,8 +159,8 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
         <XAxis
           dataKey="index"
           type="number"
-          domain={['dataMin', 'dataMax']}
-          ticks={tickValues}
+          domain={['dataMin - 0.5', 'dataMax + 0.5']}
+          ticks={chartData.map((d) => d.index)}
           interval={0}
           tickFormatter={(i: number) => chartData[i]?.axisLabel ?? ''}
         />
@@ -168,62 +198,227 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
 };
 
 interface AllocationHistoryStatisticsProps {
-  period: Period;
   fetchKey?: string;
 }
 
+/** Reads the buckets page by page until a page is not full, then renders with all of them. */
+const BucketPages: React.FC<{
+  resourceGroupIds: ReadonlyArray<string>;
+  userId: string;
+  fetchKey?: string;
+  offset: number;
+  previous: ReadonlyArray<Bucket>;
+  children: (buckets: ReadonlyArray<Bucket>) => React.ReactNode;
+}> = ({ resourceGroupIds, userId, fetchKey, offset, previous, children }) => {
+  'use memo';
+  const data = useLazyLoadQuery<AllocationHistoryStatisticsQuery>(
+    graphql`
+      query AllocationHistoryStatisticsQuery(
+        $scope: UserUsageBucketScope!
+        $filter: ScopedUserUsageBucketFilter!
+        $limit: Int!
+        $offset: Int!
+        $hasScope: Boolean!
+      ) {
+        scopedUserUsageBuckets(
+          scope: $scope
+          filter: $filter
+          orderBy: [{ periodStart: ASC }]
+          limit: $limit
+          offset: $offset
+        ) @include(if: $hasScope) {
+          items {
+            periodStart
+            averageDailyUsage {
+              slotName
+              quantity
+            }
+          }
+        }
+      }
+    `,
+    {
+      scope: { resourceGroupIds: [...resourceGroupIds] },
+      filter: {
+        userId: { equals: userId },
+        periodStart: {
+          after: dayjs.utc().subtract(HISTORY_DAYS, 'day').format(DAY_FORMAT),
+        },
+      },
+      limit: BUCKET_LIMIT,
+      offset,
+      hasScope: resourceGroupIds.length > 0,
+    },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  const items = data.scopedUserUsageBuckets?.items ?? [];
+  const buckets = [...previous, ...items];
+  return items.length < BUCKET_LIMIT ? (
+    <>{children(buckets)}</>
+  ) : (
+    <BucketPages
+      resourceGroupIds={resourceGroupIds}
+      userId={userId}
+      fetchKey={fetchKey}
+      offset={offset + BUCKET_LIMIT}
+      previous={buckets}
+    >
+      {children}
+    </BucketPages>
+  );
+};
+
+/** The sessions created on each of the last days, one count each. */
+const useDailySessionCounts = (
+  userId: string,
+  resourceGroupIds: ReadonlyArray<string>,
+  fetchKey?: string,
+): Array<number> => {
+  'use memo';
+  const today = dayjs.utc().startOf('day');
+  const windows = _.range(HISTORY_DAYS).map((index) => {
+    const start = today.subtract(HISTORY_DAYS - 1 - index, 'day');
+    return {
+      ...withinWindow('createdAt', {
+        after: start.toISOString(),
+        before: start.add(1, 'day').toISOString(),
+      }),
+      // The resource groups the usage buckets are read from.
+      resourceGroupId: { in: [...resourceGroupIds] },
+    };
+  });
+  const data = useLazyLoadQuery<AllocationHistoryStatisticsSessionsQuery>(
+    graphql`
+      query AllocationHistoryStatisticsSessionsQuery(
+        $scope: SessionScope!
+        $hasScope: Boolean!
+        $d0: ScopedSessionFilter
+        $d1: ScopedSessionFilter
+        $d2: ScopedSessionFilter
+        $d3: ScopedSessionFilter
+        $d4: ScopedSessionFilter
+        $d5: ScopedSessionFilter
+        $d6: ScopedSessionFilter
+      ) {
+        c0: scopedSessions(scope: $scope, filter: $d0, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c1: scopedSessions(scope: $scope, filter: $d1, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c2: scopedSessions(scope: $scope, filter: $d2, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c3: scopedSessions(scope: $scope, filter: $d3, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c4: scopedSessions(scope: $scope, filter: $d4, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c5: scopedSessions(scope: $scope, filter: $d5, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+        c6: scopedSessions(scope: $scope, filter: $d6, limit: 1)
+          @include(if: $hasScope) {
+          totalCount
+        }
+      }
+    `,
+    {
+      scope: { userIds: [userId] },
+      hasScope: resourceGroupIds.length > 0,
+      d0: windows[0],
+      d1: windows[1],
+      d2: windows[2],
+      d3: windows[3],
+      d4: windows[4],
+      d5: windows[5],
+      d6: windows[6],
+    },
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  return [data.c0, data.c1, data.c2, data.c3, data.c4, data.c5, data.c6].map(
+    (page) => page?.totalCount ?? 0,
+  );
+};
+
 const AllocationHistoryStatistics: React.FC<
   AllocationHistoryStatisticsProps
-> = ({ period, fetchKey }) => {
+> = ({ fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const { data } = useUserUsageStats({
+  const { userId } = useCurrentScope();
+  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
+  const resourceGroupIds = (nonSftpResourceGroups ?? []).map(
+    (group) => group.id,
+  );
+  const sessionCounts = useDailySessionCounts(
+    userId,
+    resourceGroupIds,
     fetchKey,
-  });
+  );
 
   return (
-    <BAIFlex direction="column" align="start" gap="md">
-      <GraphCard title="Sessions" tooltipText={t('statistics.SessionsDesc')}>
-        <UsageBarChart
-          data={data}
-          dataKey="num_sessions"
-          period={period}
-          targetUnit="count"
-          displayUnit="count"
-          unitType="count"
-        />
-      </GraphCard>
-      <GraphCard title="CPU" tooltipText={t('statistics.CPUDesc')}>
-        <UsageBarChart
-          data={data}
-          dataKey="cpu_allocated"
-          period={period}
-          targetUnit="count"
-          displayUnit="count"
-          unitType="count"
-        />
-      </GraphCard>
-      <GraphCard title="Memory" tooltipText={t('statistics.MemoryDesc')}>
-        <UsageBarChart
-          data={data}
-          dataKey="mem_allocated"
-          period={period}
-          targetUnit="g"
-          displayUnit="GiB"
-          unitType="byte"
-        />
-      </GraphCard>
-      <GraphCard title="GPU" tooltipText={t('statistics.GPUDesc')}>
-        <UsageBarChart
-          data={data}
-          dataKey="gpu_allocated"
-          period={period}
-          targetUnit="count"
-          displayUnit="count"
-          unitType="count"
-        />
-      </GraphCard>
-    </BAIFlex>
+    <BucketPages
+      resourceGroupIds={resourceGroupIds}
+      userId={userId}
+      fetchKey={fetchKey}
+      offset={0}
+      previous={[]}
+    >
+      {(buckets) => {
+        const today = dayjs.utc().startOf('day');
+        // Every day of the week gets a bar, also one without a bucket.
+        const byDay = _.keyBy(toDailyUsage(buckets), (day) =>
+          dayjs.utc(day.date).format(DAY_FORMAT),
+        );
+        const daily = sessionCounts.map((sessions, index) => {
+          const date = today.subtract(HISTORY_DAYS - 1 - index, 'day');
+          const usage = byDay[date.format(DAY_FORMAT)];
+          return {
+            date: date.valueOf(),
+            sessions,
+            cpu: usage?.cpu ?? 0,
+            mem: usage?.mem ?? 0,
+            gpu: usage?.gpu ?? 0,
+          };
+        });
+        return (
+          <BAIFlex direction="column" align="start" gap="md">
+            <GraphCard
+              title="Sessions"
+              tooltipText={t('statistics.SessionsDesc')}
+            >
+              <UsageBarChart
+                data={daily}
+                dataKey="sessions"
+                displayUnit="count"
+              />
+            </GraphCard>
+            <GraphCard title="CPU" tooltipText={t('statistics.CPUDesc')}>
+              <UsageBarChart data={daily} dataKey="cpu" displayUnit="count" />
+            </GraphCard>
+            <GraphCard title="Memory" tooltipText={t('statistics.MemoryDesc')}>
+              <UsageBarChart
+                data={daily}
+                dataKey="mem"
+                targetUnit="g"
+                displayUnit="GiB"
+              />
+            </GraphCard>
+            <GraphCard title="GPU" tooltipText={t('statistics.GPUDesc')}>
+              <UsageBarChart data={daily} dataKey="gpu" displayUnit="count" />
+            </GraphCard>
+          </BAIFlex>
+        );
+      }}
+    </BucketPages>
   );
 };
 

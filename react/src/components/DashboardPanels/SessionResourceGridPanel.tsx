@@ -2,12 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { convertToV2OrderBy } from '../../helper';
 import { DEFAULT_SESSION_GRID_VIEW } from '../../helper/sessionResourceGridData';
 import { useWebUINavigate } from '../../hooks';
 import SessionResourceGrid from '../SessionResourceGrid';
 import PanelFrame from './PanelFrame';
 import type { PanelKindProps } from './panelRegistry';
-import { resolvePanelTitle, withResourceGroupClause } from './resourceRegistry';
+import {
+  filterObjectOf,
+  resolvePanelTitle,
+  searchScopeOf,
+} from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { BAISkeleton } from 'backend.ai-ui';
@@ -59,24 +64,22 @@ export const SessionResourceGridContent: React.FC<{
   disableSessionDetail?: boolean;
 }> = ({ descriptor, fetchKey, onChangeViewParams, disableSessionDetail }) => {
   'use memo';
-  const { projectId, domainName } = useDashboardQueryScope();
+  const { projectId, domainId, ownerId } = useDashboardQueryScope();
   const webUINavigate = useWebUINavigate();
   const location = useLocation();
 
   return (
     <SessionResourceGrid
-      // The session resource's condition is the sessions page's own minilang
-      // filter string, which is exactly what this grid takes.
-      filter={
-        withResourceGroupClause(
-          typeof descriptor.filter === 'string' ? descriptor.filter : null,
-          descriptor.resourceGroups,
-        ) ?? null
-      }
-      order={descriptor.order ?? null}
-      projectId={projectId}
-      // Without a project (the superadmin page) the grid reads the current domain, like the table.
-      domainName={projectId ? null : domainName}
+      scope={searchScopeOf({ ownerId, projectId, domainId })}
+      filter={{
+        ...filterObjectOf(descriptor.filter ?? undefined),
+        // The viewer's own sessions of the page's project.
+        ...(ownerId && projectId ? { projectId: { equals: projectId } } : {}),
+        ...(descriptor.resourceGroups?.length
+          ? { resourceGroupId: { in: [...descriptor.resourceGroups] } }
+          : {}),
+      }}
+      orderBy={convertToV2OrderBy(descriptor.order ?? '-createdAt')}
       fetchKey={fetchKey ?? ''}
       viewParams={descriptor.gridView ?? DEFAULT_SESSION_GRID_VIEW}
       onChangeViewParams={onChangeViewParams}

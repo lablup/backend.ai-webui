@@ -14,24 +14,22 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const ResourceGroupCapacity: React.FC<{
-  resourceGroupName: string;
+  resourceGroupId: string;
   fetchKey: string;
-}> = ({ resourceGroupName, fetchKey }) => {
+}> = ({ resourceGroupId, fetchKey }) => {
   'use memo';
-  const variables = useDeferredValue({ resourceGroupName });
+  const variables = useDeferredValue({ id: resourceGroupId });
   const data = useLazyLoadQuery<ResourceGroupCapacityPanelQuery>(
     graphql`
-      query ResourceGroupCapacityPanelQuery($resourceGroupName: String!) {
-        resourceGroupResourceAllocationV2(
-          resourceGroupName: $resourceGroupName
-        ) @catch(to: RESULT) {
-          resourceGroup {
+      query ResourceGroupCapacityPanelQuery($id: UUID!) {
+        resourceGroup(id: $id) @catch(to: RESULT) {
+          resourceInfo {
             capacity {
-              resourceType
+              slotName
               quantity
             }
             used {
-              resourceType
+              slotName
               quantity
             }
           }
@@ -41,18 +39,13 @@ const ResourceGroupCapacity: React.FC<{
     variables,
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const usage = readPrimary(
-    data.resourceGroupResourceAllocationV2,
-  )?.resourceGroup;
+  const usage = readPrimary(data.resourceGroup)?.resourceInfo;
   return (
     <ResourceUsageBars
       rows={toLimitUsageRows(
         usage && {
           used: usage.used,
-          limits: usage.capacity.map((entry) => ({
-            ...entry,
-            unlimited: false,
-          })),
+          limits: usage.capacity,
         },
       )}
     />
@@ -77,7 +70,7 @@ const ResourceGroupCapacityPanel: React.FC<PanelComponentProps> = ({
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
           <ResourceGroupCapacity
-            resourceGroupName={vars.resourceGroup}
+            resourceGroupId={vars.resourceGroup}
             fetchKey={key}
           />
         )

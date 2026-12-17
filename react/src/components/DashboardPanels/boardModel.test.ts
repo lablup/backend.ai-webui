@@ -280,14 +280,24 @@ describe('sanitizeBoard', () => {
             key: 'rg',
             columnSpan: 2,
             rowSpan: 2,
-            settings: { resourceGroups: ['g1', 'g1', 'g2'], range: 'now-1h' },
+            settings: {
+              resourceGroups: [
+                '0192f3a4-5b6c-7d8e-9f01-23456789abc1',
+                '0192f3a4-5b6c-7d8e-9f01-23456789abc1',
+                '0192f3a4-5b6c-7d8e-9f01-23456789abc2',
+              ],
+              range: 'now-1h',
+            },
           },
           {
             id: 'range',
             key: 'range',
             columnSpan: 2,
             rowSpan: 2,
-            settings: { range: 'now-3y', resourceGroups: ['g1'] },
+            settings: {
+              range: 'now-3y',
+              resourceGroups: ['0192f3a4-5b6c-7d8e-9f01-23456789abc1'],
+            },
           },
           {
             id: 'plain',
@@ -307,7 +317,7 @@ describe('sanitizeBoard', () => {
         key: 'rg',
         columnSpan: 2,
         rowSpan: 2,
-        settings: { resourceGroups: ['g1'] },
+        settings: { resourceGroups: ['0192f3a4-5b6c-7d8e-9f01-23456789abc1'] },
       },
       { id: 'range', key: 'range', columnSpan: 2, rowSpan: 2 },
       { id: 'plain', key: 'plain', columnSpan: 2, rowSpan: 2 },

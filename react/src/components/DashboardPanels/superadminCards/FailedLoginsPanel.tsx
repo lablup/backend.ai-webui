@@ -2,10 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  FailedLoginsPanelQuery,
-  LoginHistoryFilter,
-} from '../../../__generated__/FailedLoginsPanelQuery.graphql';
+import type { FailedLoginsPanelQuery } from '../../../__generated__/FailedLoginsPanelQuery.graphql';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
@@ -14,31 +11,34 @@ import { withinWindow, type DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import { useResetPageOn } from '../useResetPageOn';
 import { LOGIN_FAILURE_RESULTS } from './superadminCardData';
+import { Token } from '@lablup/ui-common/Token';
 import {
   BAIFlex,
-  BAILoginHistoryTable,
-  filterOutNullAndUndefined,
+  BAITable,
+  tokenColorForStatus,
+  type GraphQLFilter,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const failedLoginFilter = (
-  domainName: string,
+  domainId: string,
   window: DateTimeWindow,
-): LoginHistoryFilter => ({
+): GraphQLFilter => ({
   ...withinWindow('createdAt', window),
-  domainName: { equals: domainName },
+  domainId: { equals: domainId },
   result: { in: [...LOGIN_FAILURE_RESULTS] },
 });
 
 const FailedLogins: React.FC<{
-  domainName: string;
+  domainId: string;
   /** The range setting; a new one starts the list on page 1. */
   range: string;
   timeRange: DateTimeWindow;
   fetchKey: string;
-}> = ({ domainName, range, timeRange, fetchKey }) => {
+}> = ({ domainId, range, timeRange, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
   const {
@@ -46,9 +46,9 @@ const FailedLogins: React.FC<{
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 5 });
-  useResetPageOn([domainName, range], setTablePaginationOption);
+  useResetPageOn([domainId, range], setTablePaginationOption);
   const variables: FailedLoginsPanelQuery['variables'] = {
-    failed: failedLoginFilter(domainName, timeRange),
+    failed: failedLoginFilter(domainId, timeRange),
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
   };
@@ -56,26 +56,24 @@ const FailedLogins: React.FC<{
   const data = useLazyLoadQuery<FailedLoginsPanelQuery>(
     graphql`
       query FailedLoginsPanelQuery(
-        $failed: LoginHistoryFilter!
+        $failed: AdminLoginHistoryFilter!
         $limit: Int!
         $offset: Int!
       ) {
-        failedLogins: adminLoginHistoryV2(
+        failedLogins: adminLoginHistories(
           filter: $failed
-          orderBy: [{ field: CREATED_AT, direction: DESC }]
+          orderBy: [{ createdAt: DESC }]
           limit: $limit
           offset: $offset
         ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              id
-              user {
-                basicInfo {
-                  email
-                }
-              }
-              ...BAILoginHistoryTableFragment
+          totalCount
+          items {
+            id
+            result
+            clientIp
+            createdAt
+            user {
+              email
             }
           }
         }
@@ -85,13 +83,7 @@ const FailedLogins: React.FC<{
     { fetchPolicy: 'store-and-network', fetchKey },
   );
   const failedLogins = readPrimary(data.failedLogins);
-  const failed = failedLogins?.count ?? 0;
-  const logins = filterOutNullAndUndefined(
-    failedLogins?.edges.map((edge) => edge?.node),
-  );
-  const emails = new Map(
-    logins.map((login) => [login.id, login.user?.basicInfo.email]),
-  );
+  const failed = failedLogins?.totalCount ?? 0;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -104,29 +96,41 @@ const FailedLogins: React.FC<{
           },
         ]}
       />
-      <BAILoginHistoryTable
-        loginHistoryFrgmt={logins}
-        disableSorter
+      <BAITable
+        size="small"
+        rowKey="id"
         resizable={false}
+        scroll={{ x: 'max-content' }}
+        dataSource={[...(failedLogins?.items ?? [])]}
         loading={deferredVariables !== variables}
-        customizeColumns={(columns) => {
-          // `result` is pinned left on the login history page; here it sits mid-row.
-          const pick = (key: string) => {
-            const column = columns.find((c) => c.key === key);
-            return column && { ...column, fixed: undefined };
-          };
-          return filterOutNullAndUndefined([
-            pick('createdAt'),
-            {
-              key: 'user',
-              title: t('credential.UserID'),
-              render: (_value: unknown, login: { id: string }) =>
-                emails.get(login.id) ?? '-',
-            },
-            pick('result'),
-            pick('clientIp'),
-          ]);
-        }}
+        columns={[
+          {
+            key: 'createdAt',
+            title: t('loginHistory.LoginTime'),
+            render: (_value, login) =>
+              login.createdAt ? dayjs(login.createdAt).format('ll LTS') : '-',
+          },
+          {
+            key: 'user',
+            title: t('credential.UserID'),
+            render: (_value, login) => login.user?.email ?? '-',
+          },
+          {
+            key: 'result',
+            title: t('loginHistory.Result'),
+            render: (_value, login) => (
+              <Token
+                color={tokenColorForStatus('loginHistory', login.result)}
+                label={login.result}
+              />
+            ),
+          },
+          {
+            key: 'clientIp',
+            title: t('loginHistory.ClientIp'),
+            render: (_value, login) => login.clientIp || '-',
+          },
+        ]}
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
@@ -160,7 +164,7 @@ const FailedLoginsPanel: React.FC<PanelComponentProps> = ({
       {(cardScope, key) =>
         cardScope.kind === 'domain' ? (
           <FailedLogins
-            domainName={cardScope.domainName}
+            domainId={cardScope.domainId}
             range={vars.range}
             timeRange={vars.timeRange}
             fetchKey={key}

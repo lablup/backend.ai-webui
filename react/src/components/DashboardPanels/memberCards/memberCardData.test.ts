@@ -46,23 +46,23 @@ describe('toDonutRows', () => {
 
 describe('toUsageRows', () => {
   const effectiveAssignable = [
-    { resourceType: 'mem', quantity: '34359738368', unlimited: false },
-    { resourceType: 'cuda.shares', quantity: '0.5', unlimited: false },
-    { resourceType: 'cpu', quantity: '10', unlimited: false },
-    { resourceType: 'cuda.device', quantity: '0', unlimited: false },
-    { resourceType: 'tpu.device', quantity: null, unlimited: true },
+    { slotName: 'mem', quantity: '34359738368', unlimited: false },
+    { slotName: 'cuda.shares', quantity: '0.5', unlimited: false },
+    { slotName: 'cpu', quantity: '10', unlimited: false },
+    { slotName: 'cuda.device', quantity: '0', unlimited: false },
+    { slotName: 'tpu.device', quantity: null, unlimited: true },
   ];
   const user = {
     used: [
-      { resourceType: 'cpu', quantity: '9' },
-      { resourceType: 'mem', quantity: '25769803776' },
-      { resourceType: 'cuda.shares', quantity: '1.5' },
+      { slotName: 'cpu', quantity: '9' },
+      { slotName: 'mem', quantity: '25769803776' },
+      { slotName: 'cuda.shares', quantity: '1.5' },
     ],
     assignable: [
-      { resourceType: 'cpu', quantity: '7', unlimited: false },
-      { resourceType: 'mem', quantity: '68719476736', unlimited: false },
-      { resourceType: 'cuda.shares', quantity: null, unlimited: true },
-      { resourceType: 'tpu.device', quantity: null, unlimited: true },
+      { slotName: 'cpu', quantity: '7', unlimited: false },
+      { slotName: 'mem', quantity: '68719476736', unlimited: false },
+      { slotName: 'cuda.shares', quantity: null, unlimited: true },
+      { slotName: 'tpu.device', quantity: null, unlimited: true },
     ],
   };
 
@@ -83,15 +83,15 @@ describe('toUsageRows', () => {
   it('keeps a slot unlimited only when no list limits it', () => {
     expect(
       toUsageRows(
-        [{ resourceType: 'cpu', quantity: '3' }],
+        [{ slotName: 'cpu', quantity: '3' }],
         [
           [
-            { resourceType: 'cpu', quantity: null, unlimited: true },
-            { resourceType: 'mem', quantity: null, unlimited: true },
+            { slotName: 'cpu', quantity: null, unlimited: true },
+            { slotName: 'mem', quantity: null, unlimited: true },
           ],
           [
-            { resourceType: 'cpu', quantity: '5', unlimited: false },
-            { resourceType: 'mem', quantity: null, unlimited: true },
+            { slotName: 'cpu', quantity: '5', unlimited: false },
+            { slotName: 'mem', quantity: null, unlimited: true },
           ],
         ],
       ),
@@ -110,9 +110,9 @@ describe('toUsageRows', () => {
   });
 
   it('counts a used slot without an assignable entry as unlimited', () => {
-    expect(
-      toUsageRows([{ resourceType: 'cpu', quantity: 2 }], [[], []]),
-    ).toEqual([{ resourceType: 'cpu', used: 2, limit: null }]);
+    expect(toUsageRows([{ slotName: 'cpu', quantity: 2 }], [[], []])).toEqual([
+      { resourceType: 'cpu', used: 2, limit: null },
+    ]);
   });
 
   it('keeps only the given slots', () => {
@@ -128,10 +128,10 @@ describe('offeredSlotsOf', () => {
   it('keeps cpu and mem and the slots the group has capacity of', () => {
     expect(
       offeredSlotsOf([
-        { resourceType: 'cpu', quantity: '14' },
-        { resourceType: 'mem', quantity: '132707778560' },
-        { resourceType: 'cuda.device', quantity: '0' },
-        { resourceType: 'cuda.shares', quantity: '2' },
+        { slotName: 'cpu', quantity: '14' },
+        { slotName: 'mem', quantity: '132707778560' },
+        { slotName: 'cuda.device', quantity: '0' },
+        { slotName: 'cuda.shares', quantity: '2' },
       ]),
     ).toEqual(new Set(['cpu', 'mem', 'cuda.shares']));
   });
@@ -153,8 +153,8 @@ describe('shownSlotsOf', () => {
   it('adds a slot in use that no group offers, and skips an idle one', () => {
     expect(
       shownSlotsOf(new Set(['cpu', 'mem', 'cuda.device']), [
-        { resourceType: 'atom.device', quantity: '1' },
-        { resourceType: 'rngd.device', quantity: '0' },
+        { slotName: 'atom.device', quantity: '1' },
+        { slotName: 'rngd.device', quantity: '0' },
       ]),
     ).toEqual(new Set(['cpu', 'mem', 'cuda.device', 'atom.device']));
   });
@@ -164,10 +164,10 @@ describe('freeAsLimits', () => {
   it('limits each slot by what is free in the group', () => {
     expect(
       toUsageRows(
-        [{ resourceType: 'cpu', quantity: '1' }],
+        [{ slotName: 'cpu', quantity: '1' }],
         [
-          [{ resourceType: 'cpu', quantity: null, unlimited: true }],
-          freeAsLimits([{ resourceType: 'cpu', quantity: '7' }]),
+          [{ slotName: 'cpu', quantity: null, unlimited: true }],
+          freeAsLimits([{ slotName: 'cpu', quantity: '7' }]),
         ],
       ),
     ).toEqual([{ resourceType: 'cpu', used: 1, limit: 8 }]);
@@ -179,14 +179,14 @@ describe('toLimitUsageRows', () => {
     expect(
       toLimitUsageRows({
         limits: [
-          { resourceType: 'mem', quantity: null, unlimited: true },
-          { resourceType: 'cuda.device', quantity: '4', unlimited: false },
-          { resourceType: 'cpu', quantity: '16', unlimited: false },
-          { resourceType: 'tpu', quantity: '0', unlimited: false },
+          { slotName: 'mem', quantity: null, unlimited: true },
+          { slotName: 'cuda.device', quantity: '4', unlimited: false },
+          { slotName: 'cpu', quantity: '16', unlimited: false },
+          { slotName: 'tpu', quantity: '0', unlimited: false },
         ],
         used: [
-          { resourceType: 'cpu', quantity: '11.000000' },
-          { resourceType: 'mem', quantity: '2048' },
+          { slotName: 'cpu', quantity: '11.000000' },
+          { slotName: 'mem', quantity: '2048' },
         ],
       }),
     ).toEqual([
@@ -208,9 +208,9 @@ describe('toPresetRows', () => {
             name: 'gpu-1',
             available: false,
             resourceSlots: [
-              { resourceType: 'cpu', quantity: '8' },
-              { resourceType: 'mem', quantity: '34359738368' },
-              { resourceType: 'cuda.device', quantity: '0' },
+              { slotName: 'cpu', quantity: '8' },
+              { slotName: 'mem', quantity: '34359738368' },
+              { slotName: 'cuda.device', quantity: '0' },
             ],
           },
         ],

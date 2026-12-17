@@ -48,34 +48,45 @@ describe('resolveDashboardScope', () => {
   });
 });
 
+const CUDA = '11111111-1111-4111-8111-111111111111';
+const DEFAULT = '22222222-2222-4222-8222-222222222222';
+const BEYOND = '33333333-3333-4333-8333-333333333333';
+
 describe('cardResourceGroup', () => {
-  const allowed = { names: ['cuda-ent', 'default'], isComplete: true };
+  const allowed = { ids: [CUDA, DEFAULT], isComplete: true };
 
   it('uses the card setting while the project may use it', () => {
-    expect(cardResourceGroup(['default'], allowed)).toBe('default');
-    expect(cardResourceGroup(['default', 'cuda-ent'], allowed)).toBe('default');
+    expect(cardResourceGroup([DEFAULT], allowed)).toBe(DEFAULT);
+    expect(cardResourceGroup([DEFAULT, CUDA], allowed)).toBe(DEFAULT);
   });
 
   it('defaults to the first allowed group without a setting', () => {
-    expect(cardResourceGroup(undefined, allowed)).toBe('cuda-ent');
-    expect(cardResourceGroup([], allowed)).toBe('cuda-ent');
+    expect(cardResourceGroup(undefined, allowed)).toBe(CUDA);
+    expect(cardResourceGroup([], allowed)).toBe(CUDA);
   });
 
   it('falls back to the default when the project may no longer use the setting', () => {
-    expect(cardResourceGroup(['removed'], allowed)).toBe('cuda-ent');
+    expect(cardResourceGroup([BEYOND], allowed)).toBe(CUDA);
+  });
+
+  it('falls back to the default for a setting saved as a name', () => {
+    expect(cardResourceGroup(['default'], allowed)).toBe(CUDA);
+    expect(
+      cardResourceGroup(['default'], { ...allowed, isComplete: false }),
+    ).toBe(CUDA);
   });
 
   it('keeps a setting it cannot check against a truncated list', () => {
-    expect(
-      cardResourceGroup(['beyond-page'], { ...allowed, isComplete: false }),
-    ).toBe('beyond-page');
+    expect(cardResourceGroup([BEYOND], { ...allowed, isComplete: false })).toBe(
+      BEYOND,
+    );
   });
 
   it('reads no group when the project may use none', () => {
     expect(
-      cardResourceGroup(undefined, { names: [], isComplete: true }),
+      cardResourceGroup(undefined, { ids: [], isComplete: true }),
     ).toBeNull();
-    expect(cardResourceGroup(['gone'], { names: [], isComplete: true })).toBe(
+    expect(cardResourceGroup([BEYOND], { ids: [], isComplete: true })).toBe(
       null,
     );
   });
@@ -84,16 +95,16 @@ describe('cardResourceGroup', () => {
 describe('defaultResourceGroupOf', () => {
   it('is the first allowed group, in the order given', () => {
     expect(
-      defaultResourceGroupOf({ names: ['b', 'a'], isComplete: true }),
-    ).toBe('b');
-    expect(defaultResourceGroupOf({ names: [], isComplete: true })).toBeNull();
+      defaultResourceGroupOf({ ids: [DEFAULT, CUDA], isComplete: true }),
+    ).toBe(DEFAULT);
+    expect(defaultResourceGroupOf({ ids: [], isComplete: true })).toBeNull();
   });
 });
 
 describe('resourceGroupScopeOf', () => {
   it('lists only the page project groups, without its domain', () => {
     expect(resourceGroupScopeOf({ kind: 'mine', projectId: 'p-url' })).toEqual({
-      project: [{ value: 'p-url' }],
+      projectIds: ['p-url'],
     });
     expect(
       resourceGroupScopeOf({
@@ -101,9 +112,9 @@ describe('resourceGroupScopeOf', () => {
         projectIds: ['p-url'],
         domain: DOMAIN,
       }),
-    ).toEqual({ project: [{ value: 'p-url' }] });
+    ).toEqual({ projectIds: ['p-url'] });
     expect(resourceGroupScopeOf({ kind: 'mine', projectId: null })).toEqual({
-      project: [],
+      projectIds: [],
     });
   });
 
@@ -114,6 +125,6 @@ describe('resourceGroupScopeOf', () => {
         projectIds: 'all',
         domain: DOMAIN,
       }),
-    ).toEqual({ domain: [{ value: DOMAIN.id }] });
+    ).toEqual({ domainIds: [DOMAIN.id] });
   });
 });

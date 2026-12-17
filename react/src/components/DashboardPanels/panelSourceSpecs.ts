@@ -20,16 +20,10 @@ export const panelSourceSpecs = (
       key,
       label: t(source.labelKey),
       panelTypes: availablePanelTypes(key, { gridEnabled }),
-      filter:
-        source.kind === 'sessionNodes'
-          ? {
-              kind: 'minilang',
-              properties: source.getStringFilterProperties?.(t) ?? [],
-            }
-          : {
-              kind: 'graphql',
-              properties: source.getFilterProperties?.(t) ?? [],
-            },
+      filter: {
+        kind: 'graphql',
+        properties: source.getFilterProperties?.(t) ?? [],
+      },
       groupings: CHART_GROUPINGS[key].map((grouping) => ({
         key: grouping.key,
         label: t(grouping.labelKey),

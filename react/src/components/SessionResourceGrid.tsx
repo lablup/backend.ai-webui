@@ -3,26 +3,31 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
  Session resource grid (FR-3570): the user session list's grid view.
- Sessions from the legacy `compute_session_list` are quantized into unit
+ Sessions from `scopedSessions` are quantized into unit
  cells (resource or kernel mode) and rendered by <BAIResourceUnitGrid>;
  this wrapper owns the query, the controls, the semantic utilization
  colors, and the popover content.
  */
-import { SessionResourceGridQuery } from '../__generated__/SessionResourceGridQuery.graphql';
+import { SessionResourceGridFragment$key } from '../__generated__/SessionResourceGridFragment.graphql';
+import {
+  ScopedSessionFilter,
+  SessionFilter,
+  SessionOrderBy,
+  SessionResourceGridQuery,
+  SessionScope,
+} from '../__generated__/SessionResourceGridQuery.graphql';
 import { formatDuration } from '../helper';
 import {
   mergeKernelLiveStats,
-  parseLiveStat,
   SessionLiveStats,
 } from '../helper/mergeKernelLiveStats';
 import {
   availableLiveStatMetrics,
   availableResourceOptions,
   isNotYetAllocatedSession,
+  LIVE_SESSION_STATUSES,
+  liveStatOfUtilization,
   MAX_UNITS_PER_SESSION,
-  memKeyForSlot,
-  parseResourceValue,
-  parseSlotMap,
   SESSION_CAP,
   sessionGridLayoutValues,
   sessionGridMemUnitValues,
@@ -31,8 +36,11 @@ import {
   type SessionGridViewParams,
   sessionHasResource,
   sessionUtilizationPct,
+  slotMapOfAllocation,
   SlotMap,
   utilizationFill,
+  resolveResourceOption,
+  utilizationMetricNamesOf,
   UtilizationFills,
 } from '../helper/sessionResourceGridData';
 import { getSessionTypeLabel } from '../helper/sessionTypeLabel';
@@ -42,6 +50,10 @@ import {
 } from '../helper/utilizationThresholds';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import {
+  useSessionUtilization,
+  type SessionUtilizationScope,
+} from '../hooks/useSessionUtilization';
 import './SessionResourceGrid.css';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -53,7 +65,6 @@ import {
   BAIResourceUnitGrid,
   BAIUnitGridGroup,
   badgeVariantForStatus,
-  filterOutNullAndUndefined,
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISelect,
@@ -62,7 +73,10 @@ import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+
+/** The placeholder of the agent id while the grid reads by scope. */
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 
 /** Persisted palette overrides kept to the most recent N sessions. */
 const MAX_HUE_OVERRIDES = 200;
@@ -129,12 +143,29 @@ const elapsedRange = (
   return { begin, duration: dayjs.duration(end.diff(begin)) };
 };
 
+/** The metric scope of the grid's sessions; the agent drawer reads the agent's. */
+const utilizationScopeOf = (
+  scope: SessionScope | undefined,
+  agentId: string | undefined,
+): SessionUtilizationScope =>
+  agentId
+    ? { agentId }
+    : scope?.userIds?.[0]
+      ? { userId: scope.userIds[0] }
+      : scope?.projectIds?.[0]
+        ? { projectId: scope.projectIds[0] }
+        : scope?.domainIds?.[0]
+          ? { domainId: scope.domainIds[0] }
+          : null;
+
 interface SessionResourceGridProps {
-  filter?: string | null;
-  order?: string | null;
-  projectId?: string | null;
-  /** Narrows the list to a domain, for a caller without a project. */
-  domainName?: string | null;
+  /** The sessions the grid reads: the viewer's, a project's or a domain's. Omit with `agentId`. */
+  scope?: SessionScope;
+  /** Reads the sessions with a kernel on this agent instead of a scope. */
+  agentId?: string;
+  /** A condition on the sessions; with `agentId` it is a `SessionFilter`. */
+  filter?: ScopedSessionFilter | SessionFilter | null;
+  orderBy?: ReadonlyArray<SessionOrderBy>;
   fetchKey: string;
   onClickSession?: (sessionId: string) => void;
   /**
@@ -150,10 +181,10 @@ interface SessionResourceGridProps {
 }
 
 const SessionResourceGrid = ({
+  scope,
+  agentId,
   filter,
-  order,
-  projectId,
-  domainName,
+  orderBy,
   fetchKey,
   onClickSession,
   viewParams,
@@ -233,64 +264,155 @@ const SessionResourceGrid = ({
   const queryData = useLazyLoadQuery<SessionResourceGridQuery>(
     graphql`
       query SessionResourceGridQuery(
+        $scope: SessionScope!
+        $hasScope: Boolean!
+        $filter: ScopedSessionFilter
+        $agentId: UUID!
+        $hasAgent: Boolean!
+        $agentFilter: SessionFilter
+        $orderBy: [SessionOrderBy!]
         $limit: Int!
         $offset: Int!
-        $filter: String
-        $order: String
-        $group_id: String
-        $domain_name: String
       ) {
-        compute_session_list(
+        scopedSessions(
+          scope: $scope
+          filter: $filter
+          orderBy: $orderBy
           limit: $limit
           offset: $offset
-          filter: $filter
-          order: $order
-          group_id: $group_id
-          domain_name: $domain_name
-        ) @catch(to: RESULT) {
-          total_count
+        ) @include(if: $hasScope) @catch(to: RESULT) {
+          totalCount
           items {
-            id
-            session_id
-            name
-            type
-            status
-            image
-            created_at
-            starts_at
-            terminated_at
-            cluster_mode
-            cluster_size
-            scaling_group
-            occupied_slots
-            requested_slots
-            containers {
-              id
-              cluster_role
-              cluster_hostname
-              status
-              agent
-              live_stat
+            ...SessionResourceGridFragment
+          }
+        }
+        agent(id: $agentId) @include(if: $hasAgent) @catch(to: RESULT) {
+          sessions(
+            filter: $agentFilter
+            orderBy: $orderBy
+            limit: $limit
+            offset: $offset
+          ) {
+            totalCount
+            items {
+              ...SessionResourceGridFragment
             }
           }
         }
       }
     `,
     {
+      scope: scope ?? {},
+      hasScope: !!scope,
+      filter: scope ? (filter as ScopedSessionFilter | null | undefined) : null,
+      agentId: agentId ?? NIL_UUID,
+      hasAgent: !!agentId,
+      agentFilter: agentId
+        ? (filter as SessionFilter | null | undefined)
+        : null,
+      orderBy: orderBy ?? [{ createdAt: 'DESC' }],
       limit: SESSION_CAP,
       offset: 0,
-      filter,
-      order: order || '-created_at',
-      group_id: projectId,
-      domain_name: domainName,
     },
     { fetchPolicy: 'network-only', fetchKey },
   );
 
-  // Degrade a rejected query (e.g. a filter/order key the legacy list does
-  // not know) to a banner instead of escalating to the app-shell boundary.
-  const listResult = queryData.compute_session_list;
-  if (!listResult.ok) {
+  // Degrade a rejected query (e.g. a filter/order the server rejects) to a
+  // banner instead of escalating to the app-shell boundary.
+  const listResult = queryData.scopedSessions;
+  const agentResult = queryData.agent;
+  const page = listResult?.ok
+    ? listResult.value
+    : agentResult?.ok
+      ? agentResult.value?.sessions
+      : undefined;
+  const totalCount = page?.totalCount ?? 0;
+  const sessionRefs: SessionResourceGridFragment$key = page?.items ?? [];
+  const sessionNodes = useFragment(
+    graphql`
+      fragment SessionResourceGridFragment on Session @relay(plural: true) {
+        entityId
+        name
+        sessionType
+        state
+        createdAt
+        startedAt
+        terminatedAt
+        clusterMode
+        clusterSize
+        resourceGroup {
+          name
+        }
+        mainKernelGroup {
+          imageName
+        }
+        resourceAllocation {
+          requested {
+            slotName
+            quantity
+          }
+          used {
+            slotName
+            quantity
+          }
+        }
+        # A session has fewer kernels and slots than the limit.
+        kernels(limit: 64) {
+          items {
+            fieldId
+            clusterRole
+            clusterHostname
+            state
+          }
+        }
+      }
+    `,
+    sessionRefs,
+  );
+  const failed =
+    (!!listResult && !listResult.ok) || (!!agentResult && !agentResult.ok);
+  const baseSessions: GridSession[] = sessionNodes.map((item) => {
+    const { slots } = slotMapOfAllocation(item.resourceAllocation);
+    const kernels: GridKernel[] = item.kernels.items.map((kernel) => ({
+      id: kernel.fieldId,
+      role: kernel.clusterRole,
+      hostname: kernel.clusterHostname,
+      status: kernel.state,
+      // The utilization reads per session, not per kernel.
+      liveStat: {},
+    }));
+    return {
+      id: item.entityId,
+      name: item.name || t('session.resourceGrid.Unnamed'),
+      status: item.state,
+      type: item.sessionType,
+      image: item.mainKernelGroup?.imageName ?? '',
+      createdAt: item.createdAt,
+      startsAt: item.startedAt ?? null,
+      terminatedAt: item.terminatedAt ?? null,
+      clusterMode: item.clusterMode,
+      clusterSize: item.clusterSize,
+      scalingGroup: item.resourceGroup?.name ?? '',
+      slots,
+      notYetAllocated: isNotYetAllocatedSession(item.state),
+      liveStat: mergeKernelLiveStats(kernels.map((k) => k.liveStat)),
+      kernels,
+    };
+  });
+  const liveSessions = baseSessions.filter((session) =>
+    LIVE_SESSION_STATUSES.includes(session.status),
+  );
+  const utilization = useSessionUtilization(
+    utilizationScopeOf(scope, agentId),
+    utilizationMetricNamesOf(liveSessions.map((session) => session.slots)),
+    liveSessions.length > 0,
+  );
+  const sessions: GridSession[] = baseSessions.map((session) => ({
+    ...session,
+    liveStat: liveStatOfUtilization(session.slots, utilization[session.id]),
+  }));
+
+  if (failed) {
     return (
       <Banner
         role="alert"
@@ -299,44 +421,13 @@ const SessionResourceGrid = ({
       />
     );
   }
-  const totalCount = listResult.value?.total_count ?? 0;
-  const sessions: GridSession[] = filterOutNullAndUndefined(
-    listResult.value?.items,
-  ).map((item) => {
-    const { slots } = parseSlotMap(item.occupied_slots, item.requested_slots);
-    const kernels: GridKernel[] = filterOutNullAndUndefined(
-      item.containers,
-    ).map((c) => ({
-      id: c.id ?? '',
-      role: c.cluster_role ?? '',
-      hostname: c.cluster_hostname ?? '',
-      status: c.status ?? '',
-      liveStat: parseLiveStat(c.live_stat),
-    }));
-    return {
-      id: String(item.session_id ?? item.id ?? ''),
-      name: item.name || t('session.resourceGrid.Unnamed'),
-      status: item.status ?? '',
-      type: item.type ?? '',
-      image: item.image ?? '',
-      createdAt: item.created_at ?? '',
-      startsAt: item.starts_at ?? null,
-      terminatedAt: item.terminated_at ?? null,
-      clusterMode: item.cluster_mode ?? '',
-      clusterSize: item.cluster_size ?? 0,
-      scalingGroup: item.scaling_group ?? '',
-      slots,
-      notYetAllocated: isNotYetAllocatedSession(item.status ?? ''),
-      liveStat: mergeKernelLiveStats(kernels.map((k) => k.liveStat)),
-      kernels,
-    };
-  });
 
   const resourceOptions = availableResourceOptions(sessions);
   const metricOptions = availableLiveStatMetrics(sessions);
-  const resource = resourceOptions.includes(gridParams.gridResource)
-    ? gridParams.gridResource
-    : 'cpu';
+  const resource = resolveResourceOption(
+    resourceOptions,
+    gridParams.gridResource,
+  );
   const metric =
     metricOptions.length === 0 || metricOptions.includes(gridParams.gridMetric)
       ? gridParams.gridMetric
@@ -396,8 +487,6 @@ const SessionResourceGrid = ({
 
   const renderPopoverBody = (session: GridSession) => {
     const elapsed = elapsedRange(session);
-    const ioRead = parseFloat(session.liveStat.io_read?.current ?? '');
-    const ioWrite = parseFloat(session.liveStat.io_write?.current ?? '');
     return (
       <>
         <BAIFlex gap={6} align="center">
@@ -452,30 +541,6 @@ const SessionResourceGrid = ({
                 ),
               },
             ];
-            // Accelerators reporting a memory stat get a second row: device
-            // memory (capacity from the merged live_stat) + its own bar.
-            const memStat =
-              slot !== 'cpu' && slot !== 'mem'
-                ? session.liveStat[memKeyForSlot(slot)]
-                : undefined;
-            if (memStat) {
-              const capacity = parseFloat(memStat.capacity ?? '');
-              rows.push({
-                key: `${slot}:mem`,
-                label:
-                  t('session.resourceGrid.SlotMemLabel', {
-                    label: slotLabel(slot),
-                  }) +
-                  (Number.isFinite(capacity)
-                    ? ` · ${formatBytes(capacity)}`
-                    : ''),
-                pct: sessionUtilizationPct(
-                  session.status,
-                  session.liveStat,
-                  `${slot}:mem`,
-                ),
-              });
-            }
             return rows;
           })
           .map((row) => (
@@ -499,18 +564,6 @@ const SessionResourceGrid = ({
               </div>
             </BAIFlex>
           ))}
-        {Number.isFinite(ioRead) || Number.isFinite(ioWrite) ? (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.IOReadWrite', {
-              read: Number.isFinite(ioRead) ? formatBytes(ioRead) : '–',
-              write: Number.isFinite(ioWrite) ? formatBytes(ioWrite) : '–',
-            })}
-          </Text>
-        ) : (
-          <Text size="sm" color="secondary">
-            {t('session.resourceGrid.NoLiveData')}
-          </Text>
-        )}
       </>
     );
   };
@@ -547,19 +600,8 @@ const SessionResourceGrid = ({
                 onChange={(value) => setGridParams({ gridResource: value })}
               >
                 {resourceOptions.map((value) => {
-                  const { slot, dimension } = parseResourceValue(value);
-                  // Accelerators with a memory live_stat split into two
-                  // entries: "<label> (util)" and "<label> (mem)".
-                  const label =
-                    dimension === 'mem'
-                      ? t('session.resourceGrid.SlotMemLabel', {
-                          label: slotLabel(slot),
-                        })
-                      : resourceOptions.includes(`${slot}:mem`)
-                        ? t('session.resourceGrid.SlotUtilLabel', {
-                            label: slotLabel(slot),
-                          })
-                        : slotLabel(slot);
+                  const slot = value;
+                  const label = slotLabel(slot);
                   if (slot === 'cpu' || slot === 'mem') {
                     return (
                       <BAISegmentedControlItem
@@ -576,8 +618,7 @@ const SessionResourceGrid = ({
                   );
                 })}
               </BAISegmentedControl>
-              {(resource === 'mem' ||
-                parseResourceValue(resource).dimension === 'mem') && (
+              {resource === 'mem' && (
                 <BAISegmentedControl
                   size="sm"
                   aria-label={t('session.resourceGrid.MemoryUnit')}
@@ -652,7 +693,7 @@ const SessionResourceGrid = ({
           status="info"
           title={t('session.resourceGrid.OmittedNoResource', {
             count: omittedCount,
-            label: slotLabel(parseResourceValue(resource).slot),
+            label: slotLabel(resource),
           })}
         />
       )}

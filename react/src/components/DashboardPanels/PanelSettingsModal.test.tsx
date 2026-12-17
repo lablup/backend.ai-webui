@@ -26,18 +26,13 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
     BAIScopedResourceGroupSelect: ({
       value,
       onChange,
-      filter,
     }: {
       value?: string | null;
       onChange?: (value: string | undefined) => void;
-      filter?: unknown;
     }) => (
       <>
         <output data-testid="resource-group-value">
           {JSON.stringify(value ?? null)}
-        </output>
-        <output data-testid="resource-group-filter">
-          {JSON.stringify(filter ?? null)}
         </output>
         <button type="button" onClick={() => onChange?.('g2')}>
           pick g2
@@ -50,20 +45,17 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
 const renderModal = (
   settings: PanelSettings | undefined,
   onSubmit: (settings: PanelSettings | undefined) => boolean,
-  excludedResourceGroups?: Array<string>,
   onRequestClose: () => void = () => {},
 ) =>
   render(
     <DashboardResourceGroupsContext
       value={{
-        names: ['g0', 'g1', 'g2', 'g3'],
+        ids: ['g0', 'g1', 'g2', 'g3'],
         isComplete: true,
         defaultResourceGroup: 'g0',
+        defaultResourceGroupName: 'group-0',
         offeredSlots: null,
-        scope: { project: [{ value: 'p-url' }] },
-        filter: excludedResourceGroups
-          ? { name: { notIn: excludedResourceGroups } }
-          : undefined,
+        scope: { projectIds: ['p-url'] },
       }}
     >
       <PanelSettingsModal
@@ -110,24 +102,11 @@ describe('PanelSettingsModal', () => {
     );
   });
 
-  it('leaves the SFTP-only resource groups out of the select', async () => {
-    renderModal(undefined, vi.fn(), ['sftp-1']);
-
-    expect(
-      await screen.findByTestId('resource-group-filter'),
-    ).toHaveTextContent(JSON.stringify({ name: { notIn: ['sftp-1'] } }));
-  });
-
   it('stays open when the save is refused', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn(() => false);
     const onRequestClose = vi.fn();
-    renderModal(
-      { resourceGroups: ['g1'] },
-      onSubmit,
-      undefined,
-      onRequestClose,
-    );
+    renderModal({ resourceGroups: ['g1'] }, onSubmit, onRequestClose);
 
     await user.click(await screen.findByRole('button', { name: 'pick g2' }));
     await user.click(screen.getByRole('button', { name: 'button.Save' }));
@@ -145,7 +124,6 @@ describe('PanelSettingsModal', () => {
     renderModal(
       { resourceGroups: ['g1'] },
       vi.fn(() => true),
-      undefined,
       onRequestClose,
     );
 

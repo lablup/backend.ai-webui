@@ -3,27 +3,29 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { resourceRegistrySessionQuery } from '../../__generated__/resourceRegistrySessionQuery.graphql';
-import { useWebUINavigate } from '../../hooks';
 import { useBAIPaginationOptionState } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import SessionNodes from '../SessionNodes';
 import { chartTableFilter } from './chartSources';
 import { readPrimary } from './panelPermission';
 import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
+import { useOpenSessionDetail } from './useOpenSessionDetail';
 import { useResetPageOn } from './useResetPageOn';
-import { filterOutNullAndUndefined } from 'backend.ai-ui';
+import {
+  BAILink,
+  BAISessionNodesV2,
+  type SessionV2InList,
+} from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useLazyLoadQuery } from 'react-relay';
-import { useLocation } from 'react-router-dom';
 
 /**
- * Session panel content = the sessions page's own {@link SessionNodes} table
- * over the same legacy connection, so name click (detail drawer via the shared
- * `sessionDetail` query param), badges, column settings, and pagination behave
- * exactly like the page. Column settings persist across all session panels
- * under one `table_column_overrides` key.
+ * Session panel content = the sessions page's own {@link BAISessionNodesV2}
+ * table over the same fragment, so badges, column settings and pagination
+ * behave like the page. The name opens the shared `sessionDetail` drawer.
+ * Column settings persist across all session panels under one
+ * `table_column_overrides` key.
  */
 export const SessionNodesPanelContent: React.FC<{
   descriptor: PanelDescriptor;
@@ -34,8 +36,7 @@ export const SessionNodesPanelContent: React.FC<{
 }> = ({ descriptor, fetchKey, onChangeOrder, disableSessionDetail }) => {
   'use memo';
   const queryScope = useDashboardQueryScope();
-  const webUINavigate = useWebUINavigate();
-  const location = useLocation();
+  const openSessionDetail = useOpenSessionDetail();
   const config = resourceRegistry.session;
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DashboardSessionPanel',
@@ -60,11 +61,8 @@ export const SessionNodesPanelContent: React.FC<{
   const order = descriptor.order ?? config.defaultOrder;
   const variables = config.buildVariables({
     filter:
-      chartTableFilter(
-        descriptor.resourceType,
-        descriptor.filter,
-        descriptor.tableWindow ?? null,
-      ) ?? undefined,
+      chartTableFilter(descriptor.filter, descriptor.tableWindow ?? null) ??
+      undefined,
     order,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
@@ -81,13 +79,11 @@ export const SessionNodesPanelContent: React.FC<{
       fetchKey: deferredFetchKey,
     },
   );
-  const connection = readPrimary(data.compute_session_nodes);
-  const sessions = filterOutNullAndUndefined(
-    connection?.edges.map((e) => e?.node),
-  );
+  const connection = readPrimary(data.scopedSessions);
+  const sessions = connection?.items ?? [];
 
   return (
-    <SessionNodes
+    <BAISessionNodesV2
       sessionsFrgmt={sessions}
       order={descriptor.order ?? undefined}
       disableSorter={!onChangeOrder}
@@ -95,34 +91,27 @@ export const SessionNodesPanelContent: React.FC<{
         onChangeOrder ? (next) => onChangeOrder(next ?? undefined) : undefined
       }
       loading={deferredVariables !== variables || deferredFetchKey !== fetchKey}
-      onClickSessionName={
-        disableSessionDetail
-          ? undefined
-          : (session) => {
-              // Same mechanism as the sessions page: the shared `sessionDetail`
-              // query param opens the dashboard's session-detail drawer, and
-              // the fragment rides along in history state to avoid a refetch.
-              const newSearchParams = new URLSearchParams(location.search);
-              newSearchParams.set('sessionDetail', session.row_id);
-              webUINavigate(
-                {
-                  pathname: location.pathname,
-                  hash: location.hash,
-                  search: newSearchParams.toString(),
-                },
-                {
-                  state: {
-                    sessionDetailDrawerFrgmt: session,
-                    createdAt: new Date().toISOString(),
-                  },
-                },
-              );
-            }
+      customizeColumns={(columns) =>
+        columns.map((column) =>
+          column.key === 'name' && openSessionDetail && !disableSessionDetail
+            ? {
+                ...column,
+                render: (_value: unknown, session: SessionV2InList) => (
+                  <BAILink
+                    type="hover"
+                    onClick={() => openSessionDetail(session.entityId)}
+                  >
+                    {session.name}
+                  </BAILink>
+                ),
+              }
+            : column,
+        )
       }
       pagination={{
         pageSize: tablePaginationOption.pageSize,
         current: tablePaginationOption.current,
-        total: connection?.count ?? 0,
+        total: connection?.totalCount ?? 0,
         onChange: (current, pageSize) => {
           setTablePaginationOption({ current, pageSize });
         },

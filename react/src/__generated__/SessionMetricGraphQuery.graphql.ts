@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3d95e3279a7eebcedba46ed93b21a4c9>>
+ * @generated SignedSource<<85b6c47bdbf6a3ec27b1e0596f9d690f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,45 +9,48 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type UserUtilizationMetricQueryInput = {
+export type MetricPresetScope = {
+  agentId?: string | null | undefined;
+  deploymentId?: string | null | undefined;
+  domainId?: string | null | undefined;
+  projectId?: string | null | undefined;
+  resourceGroupId?: string | null | undefined;
+  sessionId?: string | null | undefined;
+  userId?: string | null | undefined;
+};
+export type ExecuteMetricPresetInput = {
+  filterLabels?: ReadonlyArray<MetricPresetLabelInput> | null | undefined;
+  groupLabels?: ReadonlyArray<string> | null | undefined;
+  timeRange?: MetricPresetTimeRangeInput | null | undefined;
+  timeWindow?: string | null | undefined;
+};
+export type MetricPresetTimeRangeInput = {
   end: string;
-  metric_name: string;
   start: string;
   step: string;
-  value_type?: string | null | undefined;
+};
+export type MetricPresetLabelInput = {
+  key: string;
+  value: string;
 };
 export type SessionMetricGraphQuery$variables = {
-  capacityProps: UserUtilizationMetricQueryInput;
-  currentProps: UserUtilizationMetricQueryInput;
-  user_id: string;
+  id: string;
+  input?: ExecuteMetricPresetInput | null | undefined;
+  scope: MetricPresetScope;
 };
 export type SessionMetricGraphQuery$data = {
-  readonly capacity_metric: {
-    readonly metrics: ReadonlyArray<{
-      readonly avg_value: string | null | undefined;
-      readonly max_value: string | null | undefined;
-      readonly metric_name: string | null | undefined;
-      readonly value_type: string | null | undefined;
+  readonly scopedMetricPresetResult: {
+    readonly result: ReadonlyArray<{
+      readonly metric: ReadonlyArray<{
+        readonly key: string;
+        readonly value: string;
+      }>;
       readonly values: ReadonlyArray<{
-        readonly timestamp: number | null | undefined;
-        readonly value: string | null | undefined;
-      } | null | undefined> | null | undefined;
-    } | null | undefined> | null | undefined;
-    readonly user_id: string | null | undefined;
-  } | null | undefined;
-  readonly current_metric: {
-    readonly metrics: ReadonlyArray<{
-      readonly avg_value: string | null | undefined;
-      readonly max_value: string | null | undefined;
-      readonly metric_name: string | null | undefined;
-      readonly value_type: string | null | undefined;
-      readonly values: ReadonlyArray<{
-        readonly timestamp: number | null | undefined;
-        readonly value: string | null | undefined;
-      } | null | undefined> | null | undefined;
-    } | null | undefined> | null | undefined;
-    readonly user_id: string | null | undefined;
-  } | null | undefined;
+        readonly timestamp: number;
+        readonly value: string;
+      }>;
+    }>;
+  };
 };
 export type SessionMetricGraphQuery = {
   response: SessionMetricGraphQuery$data;
@@ -58,129 +61,100 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "capacityProps"
+  "name": "id"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "currentProps"
+  "name": "input"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "user_id"
+  "name": "scope"
 },
 v3 = {
-  "kind": "Variable",
-  "name": "user_id",
-  "variableName": "user_id"
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "value",
+  "storageKey": null
 },
 v4 = [
   {
     "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "user_id",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ContainerUtilizationMetric",
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
+      {
+        "kind": "Variable",
+        "name": "input",
+        "variableName": "input"
+      },
+      {
+        "kind": "Variable",
+        "name": "scope",
+        "variableName": "scope"
+      }
+    ],
+    "concreteType": "MetricPresetResult",
     "kind": "LinkedField",
-    "name": "metrics",
-    "plural": true,
+    "name": "scopedMetricPresetResult",
+    "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "kind": "ScalarField",
-        "name": "metric_name",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "value_type",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "MetricResultValue",
+        "concreteType": "MetricPresetSeries",
         "kind": "LinkedField",
-        "name": "values",
+        "name": "result",
         "plural": true,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "timestamp",
+            "concreteType": "MetricPresetLabel",
+            "kind": "LinkedField",
+            "name": "metric",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "key",
+                "storageKey": null
+              },
+              (v3/*: any*/)
+            ],
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "value",
+            "concreteType": "MetricPresetValue",
+            "kind": "LinkedField",
+            "name": "values",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "timestamp",
+                "storageKey": null
+              },
+              (v3/*: any*/)
+            ],
             "storageKey": null
           }
         ],
         "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "max_value",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "avg_value",
-        "storageKey": null
       }
     ],
-    "storageKey": null
-  }
-],
-v5 = [
-  {
-    "alias": "capacity_metric",
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "props",
-        "variableName": "capacityProps"
-      },
-      (v3/*: any*/)
-    ],
-    "concreteType": "UserUtilizationMetric",
-    "kind": "LinkedField",
-    "name": "user_utilization_metric",
-    "plural": false,
-    "selections": (v4/*: any*/),
-    "storageKey": null
-  },
-  {
-    "alias": "current_metric",
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "props",
-        "variableName": "currentProps"
-      },
-      (v3/*: any*/)
-    ],
-    "concreteType": "UserUtilizationMetric",
-    "kind": "LinkedField",
-    "name": "user_utilization_metric",
-    "plural": false,
-    "selections": (v4/*: any*/),
     "storageKey": null
   }
 ];
@@ -194,32 +168,32 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "SessionMetricGraphQuery",
-    "selections": (v5/*: any*/),
+    "selections": (v4/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
       (v0/*: any*/),
+      (v2/*: any*/),
       (v1/*: any*/)
     ],
     "kind": "Operation",
     "name": "SessionMetricGraphQuery",
-    "selections": (v5/*: any*/)
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "aa2a1000ef4410eaa2da853eabbdf0d6",
+    "cacheID": "8fd1a507c1920cbe48e686639877dab8",
     "id": null,
     "metadata": {},
     "name": "SessionMetricGraphQuery",
     "operationKind": "query",
-    "text": "query SessionMetricGraphQuery(\n  $user_id: UUID!\n  $capacityProps: UserUtilizationMetricQueryInput!\n  $currentProps: UserUtilizationMetricQueryInput!\n) {\n  capacity_metric: user_utilization_metric(user_id: $user_id, props: $capacityProps) {\n    user_id\n    metrics {\n      metric_name\n      value_type\n      values {\n        timestamp\n        value\n      }\n      max_value\n      avg_value\n    }\n  }\n  current_metric: user_utilization_metric(user_id: $user_id, props: $currentProps) {\n    user_id\n    metrics {\n      metric_name\n      value_type\n      values {\n        timestamp\n        value\n      }\n      max_value\n      avg_value\n    }\n  }\n}\n"
+    "text": "query SessionMetricGraphQuery(\n  $id: UUID!\n  $scope: MetricPresetScope!\n  $input: ExecuteMetricPresetInput\n) {\n  scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "88c8725f744a307e05f63cff149489f0";
+(node as any).hash = "2b294d52621fa08a438cc39dc493b292";
 
 export default node;

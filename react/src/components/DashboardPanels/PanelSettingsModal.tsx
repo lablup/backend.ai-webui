@@ -58,7 +58,7 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
   const resourceGroupDefault =
     definition.kind === 'preset'
       ? t('dashboard.settings.AllResourceGroups')
-      : (resourceGroups?.defaultResourceGroup ?? undefined);
+      : (resourceGroups?.defaultResourceGroupName ?? undefined);
   const resourceGroupsExtra = resourceGroupDefault
     ? t('dashboard.settings.ResourceGroupsDescription', {
         default: resourceGroupDefault,
@@ -120,7 +120,6 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
                   label={t('dashboard.settings.DefaultResourceGroup')}
                   placeholder={resourceGroupDefault}
                   scope={resourceGroups.scope}
-                  filter={resourceGroups.filter}
                   fetchKey={resourceGroupFetchKey}
                   allowClear
                 />

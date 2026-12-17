@@ -4,6 +4,7 @@
  */
 import {
   useCurrentProjectValue,
+  useCurrentResourceGroup,
   useCurrentResourceGroupValue,
 } from '../hooks/useCurrentProject';
 import { MyResourcesInResourceGroup } from './DashboardPanels/memberCards/MyResourcesPanel';
@@ -143,7 +144,7 @@ const MyResourceWithinResourceGroupStatistics: React.FC<{
 }> = ({ fetchKey }) => {
   'use memo';
   const currentProject = useCurrentProjectValue();
-  const currentResourceGroup = useCurrentResourceGroupValue();
+  const currentResourceGroup = useCurrentResourceGroup();
   if (!currentProject.id) {
     throw new Error('Project id is required for MyResourceWithinResourceGroup');
   }
@@ -160,7 +161,7 @@ const MyResourceWithinResourceGroupStatistics: React.FC<{
   return (
     <MyResourcesInResourceGroup
       projectId={currentProject.id}
-      resourceGroupName={currentResourceGroup}
+      resourceGroupId={currentResourceGroup.id}
       fetchKey={fetchKey}
     />
   );

@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { PrometheusQueryPresetFormValues } from '../../PrometheusQueryPresetEditorModal';
 import type { DateTimeWindow } from '../timeRange';
 import * as _ from 'lodash-es';
 
@@ -34,19 +33,6 @@ export const GPU_UTIL_SOURCES: ReadonlyArray<GpuUtilSource> = [
     selectsGpuUtil: () => true,
   },
 ];
-
-const [AGENT_SOURCE] = GPU_UTIL_SOURCES;
-
-/** A working preset over the agent metric, per node, for the create modal to prefill; `${{ }}` needs the latest manager. */
-export const GPU_UTIL_PRESET_PREFILL = {
-  name: 'backendai-gpu-utilization-by-node',
-  metricName: AGENT_SOURCE.metricName,
-  // `${{labels}}` renders empty or as matchers; PromQL accepts the comma left before `}`.
-  // `${{window}}` is the request's `timeWindow`, one step, so each point averages its step.
-  queryTemplate: `avg by (\${{group_by}})(avg_over_time(${AGENT_SOURCE.metricName}{device_metric_name="cuda_util",value_type="current",\${{labels}}}[\${{window}}]))`,
-  filterLabels: [AGENT_SOURCE.nodeLabel],
-  groupLabels: [AGENT_SOURCE.nodeLabel],
-} satisfies PrometheusQueryPresetFormValues;
 
 /** Prometheus scrapes these metrics every 20 to 30 seconds, so a finer step repeats samples. */
 const MIN_GPU_UTIL_STEP_SECONDS = 30;

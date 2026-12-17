@@ -967,6 +967,7 @@
       "Share": "Porsi",
       "StartedBefore": "Dimulai sebelum {{time}}",
       "Starting": "Memulai",
+      "Stopped": "Dihentikan",
       "Succeeded": "Berhasil",
       "Terminated": "Dihentikan",
       "Terminating": "Menghentikan",
@@ -2426,6 +2427,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "IP Klien",
     "LoginTime": "Waktu Login",
     "Result": "Hasil"
   },
@@ -3702,7 +3704,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "Mode grid",
       "GridView": "Kisi",
-      "IOReadWrite": "I/O baca {{read}} · tulis {{write}}",
       "Kernel": "Inti",
       "Layout": "Tata letak",
       "LessThanPercent": "< {{value}}%",
@@ -3712,7 +3713,6 @@
       "NCores": "{{value}} inti",
       "NGiB": "{{value}} GiB",
       "NoData": "Tidak ada data",
-      "NoLiveData": "Tidak ada data langsung",
       "NoLiveMetrics": "Tidak ada metrik langsung",
       "NoLiveMetricsForSessionsInView": "Tidak ada sesi dalam daftar saat ini yang melaporkan metrik langsung.",
       "NoSessionsMatchingFilter": "Tidak ada sesi yang cocok dengan filter saat ini.",
@@ -3723,8 +3723,6 @@
       "ResourceGridOfNSessions": "Grid sumber daya dari {{count}} sesi",
       "Serpentine": "Zigzag",
       "ShowingFirstNSessions": "Menampilkan {{count}} pertama dari {{total}} sesi dalam filter saat ini.",
-      "SlotMemLabel": "{{label}} (memori)",
-      "SlotUtilLabel": "{{label}} (penggunaan)",
       "StartedElapsed": "Dimulai {{startedAt}} · Berlalu {{elapsed}}",
       "TableView": "Tabel",
       "UnknownImage": "Image tidak dikenal",
@@ -3976,8 +3974,6 @@
     }
   },
   "statistics": {
-    "1Day": "1 Hari",
-    "1Week": "1 Minggu",
     "CPUDesc": "Jumlah inti CPU yang dialokasikan untuk sesi komputasi.",
     "GPUDesc": "Jumlah unit GPU yang dialokasikan untuk sesi komputasi. Jika fitur GPU Pecahan diaktifkan, fitur ini mungkin tidak cocok dengan GPU fisika.",
     "IOReadDesc": "Jumlah data yang dibaca dari sesi komputasi. (Jumlah data yang dibaca dari perangkat yang dipasang secara eksternal seperti folder data tidak disertakan).",
@@ -3986,7 +3982,7 @@
     "SelectPeriod": "Periode",
     "SessionsDesc": "Jumlah sesi komputasi yang dibuat.",
     "UsageHistory": "Riwayat Penggunaan",
-    "UsageHistoryNote": "Riwayat penggunaan yang ditampilkan di sini didasarkan pada sesi komputasi yang diakhiri.",
+    "UsageHistoryNote": "Riwayat penggunaan menampilkan rata-rata sumber daya yang dialokasikan per hari, yang diamati selama sesi berjalan.",
     "description": {
       "CPUUtilization": "Mewakili jumlah waktu CPU yang digunakan oleh sesi selama periode yang dipilih. \n\nInti CPU tunggal sesuai dengan maksimum 100%.\n\nJika beberapa core dialokasikan, total penggunaan dapat melebihi 100%, karena dihitung dengan meringkas penggunaan maksimum (100%) dari setiap inti.",
       "NetworkRx": "Menunjukkan laju transfer jaringan.\n\nMewakili tingkat di mana wadah menerima data jaringan.",

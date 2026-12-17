@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c70e394b44386606150cf47b595b1899>>
+ * @generated SignedSource<<79cc1ae3d82b3c15c5386983934c6f24>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,28 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs, Result } from "relay-runtime";
-export type SchedulingResult = "EXPIRED" | "FAILURE" | "GIVE_UP" | "NEED_RETRY" | "SKIPPED" | "STALE" | "SUCCESS" | "%future added value";
-export type SessionSchedulingHistoryFilter = {
-  AND?: ReadonlyArray<SessionSchedulingHistoryFilter> | null | undefined;
-  NOT?: ReadonlyArray<SessionSchedulingHistoryFilter> | null | undefined;
-  OR?: ReadonlyArray<SessionSchedulingHistoryFilter> | null | undefined;
+export type TransitionHistoryActorType = "USER" | "WORKER" | "%future added value";
+export type TransitionHistoryCategory = "DESIRED_STATE" | "OBSERVED_STATE" | "STATE" | "%future added value";
+export type TransitionHistoryResult = "FAILURE" | "SUCCESS" | "%future added value";
+export type AdminTransitionHistoryFilter = {
+  AND?: ReadonlyArray<AdminTransitionHistoryFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminTransitionHistoryFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminTransitionHistoryFilter> | null | undefined;
+  actorId?: UUIDFilter | null | undefined;
+  actorType?: TransitionHistoryActorTypeEnumFilter | null | undefined;
+  category?: TransitionHistoryCategoryEnumFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  errorCode?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  fromStatus?: ReadonlyArray<string> | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  message?: StringFilter | null | undefined;
-  phase?: StringFilter | null | undefined;
-  result?: SchedulingResultFilter | null | undefined;
-  sessionId?: UUIDFilter | null | undefined;
-  toStatus?: ReadonlyArray<string> | null | undefined;
-  updatedAt?: DateTimeFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+  fromState?: StringFilter | null | undefined;
+  result?: TransitionHistoryResultEnumFilter | null | undefined;
+  targetId?: UUIDFilter | null | undefined;
+  targetType?: StringFilter | null | undefined;
+  toState?: StringFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -55,11 +49,29 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type SchedulingResultFilter = {
-  equals?: SchedulingResult | null | undefined;
-  in?: ReadonlyArray<SchedulingResult> | null | undefined;
-  notEquals?: SchedulingResult | null | undefined;
-  notIn?: ReadonlyArray<SchedulingResult> | null | undefined;
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type TransitionHistoryCategoryEnumFilter = {
+  equals?: TransitionHistoryCategory | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryCategory> | null | undefined;
+  notEquals?: TransitionHistoryCategory | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryCategory> | null | undefined;
+};
+export type TransitionHistoryActorTypeEnumFilter = {
+  equals?: TransitionHistoryActorType | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryActorType> | null | undefined;
+  notEquals?: TransitionHistoryActorType | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryActorType> | null | undefined;
+};
+export type TransitionHistoryResultEnumFilter = {
+  equals?: TransitionHistoryResult | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryResult> | null | undefined;
+  notEquals?: TransitionHistoryResult | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryResult> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -68,50 +80,38 @@ export type DateTimeFilter = {
   notEquals?: string | null | undefined;
 };
 export type SchedulingFailuresPanelQuery$variables = {
-  expired: SessionSchedulingHistoryFilter;
-  failure: SessionSchedulingHistoryFilter;
-  filter: SessionSchedulingHistoryFilter;
-  giveUp: SessionSchedulingHistoryFilter;
+  creating: AdminTransitionHistoryFilter;
+  filter: AdminTransitionHistoryFilter;
   limit: number;
-  needRetry: SessionSchedulingHistoryFilter;
   offset: number;
+  other: AdminTransitionHistoryFilter;
+  pending: AdminTransitionHistoryFilter;
+  preparing: AdminTransitionHistoryFilter;
 };
 export type SchedulingFailuresPanelQuery$data = {
-  readonly expired: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
-  readonly failure: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
-  readonly giveUp: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+  readonly creating: Result<{
+    readonly totalCount: number;
+  }, unknown>;
   readonly histories: Result<{
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly errorCode: string | null | undefined;
-        readonly id: string;
-        readonly message: string | null | undefined;
-        readonly phase: string;
-        readonly session: {
-          readonly entityId: string;
-          readonly metadata: {
-            readonly name: string;
-          };
-          readonly project: {
-            readonly basicInfo: {
-              readonly name: string;
-            };
-          } | null | undefined;
-        } | null | undefined;
-        readonly " $fragmentSpreads": FragmentRefs<"BAISchedulingHistoryNodesFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly errorCode: string | null | undefined;
+      readonly id: string;
+      readonly message: string | null | undefined;
+      readonly phase: string | null | undefined;
+      readonly targetId: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAISchedulingHistoryNodesFragment">;
     }>;
-  } | null | undefined, unknown>;
-  readonly needRetry: Result<{
-    readonly count: number;
-  } | null | undefined, unknown>;
+    readonly totalCount: number;
+  }, unknown>;
+  readonly other: Result<{
+    readonly totalCount: number;
+  }, unknown>;
+  readonly pending: Result<{
+    readonly totalCount: number;
+  }, unknown>;
+  readonly preparing: Result<{
+    readonly totalCount: number;
+  }, unknown>;
 };
 export type SchedulingFailuresPanelQuery = {
   response: SchedulingFailuresPanelQuery$data;
@@ -122,37 +122,37 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "expired"
+  "name": "creating"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "failure"
+  "name": "filter"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "filter"
+  "name": "limit"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "giveUp"
+  "name": "offset"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "other"
 },
 v5 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "needRetry"
+  "name": "pending"
 },
 v6 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "preparing"
 },
 v7 = {
   "kind": "Literal",
@@ -163,76 +163,76 @@ v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v9 = [
   (v8/*: any*/)
 ],
 v10 = {
-  "alias": "failure",
+  "alias": "pending",
   "args": [
     {
       "kind": "Variable",
       "name": "filter",
-      "variableName": "failure"
+      "variableName": "pending"
     },
     (v7/*: any*/)
   ],
-  "concreteType": "SessionSchedulingHistoryConnection",
+  "concreteType": "TransitionHistoryPage",
   "kind": "LinkedField",
-  "name": "adminSessionSchedulingHistories",
+  "name": "adminTransitionHistories",
   "plural": false,
   "selections": (v9/*: any*/),
   "storageKey": null
 },
 v11 = {
-  "alias": "giveUp",
+  "alias": "preparing",
   "args": [
     {
       "kind": "Variable",
       "name": "filter",
-      "variableName": "giveUp"
+      "variableName": "preparing"
     },
     (v7/*: any*/)
   ],
-  "concreteType": "SessionSchedulingHistoryConnection",
+  "concreteType": "TransitionHistoryPage",
   "kind": "LinkedField",
-  "name": "adminSessionSchedulingHistories",
+  "name": "adminTransitionHistories",
   "plural": false,
   "selections": (v9/*: any*/),
   "storageKey": null
 },
 v12 = {
-  "alias": "expired",
+  "alias": "creating",
   "args": [
     {
       "kind": "Variable",
       "name": "filter",
-      "variableName": "expired"
+      "variableName": "creating"
     },
     (v7/*: any*/)
   ],
-  "concreteType": "SessionSchedulingHistoryConnection",
+  "concreteType": "TransitionHistoryPage",
   "kind": "LinkedField",
-  "name": "adminSessionSchedulingHistories",
+  "name": "adminTransitionHistories",
   "plural": false,
   "selections": (v9/*: any*/),
   "storageKey": null
 },
 v13 = {
-  "alias": "needRetry",
+  "alias": "other",
   "args": [
     {
       "kind": "Variable",
       "name": "filter",
-      "variableName": "needRetry"
+      "variableName": "other"
     },
     (v7/*: any*/)
   ],
-  "concreteType": "SessionSchedulingHistoryConnection",
+  "concreteType": "TransitionHistoryPage",
   "kind": "LinkedField",
-  "name": "adminSessionSchedulingHistories",
+  "name": "adminTransitionHistories",
   "plural": false,
   "selections": (v9/*: any*/),
   "storageKey": null
@@ -252,16 +252,6 @@ v14 = [
     "kind": "Variable",
     "name": "offset",
     "variableName": "offset"
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "DESC",
-        "field": "CREATED_AT"
-      }
-    ]
   }
 ],
 v15 = {
@@ -275,57 +265,28 @@ v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "phase",
+  "name": "targetId",
   "storageKey": null
 },
 v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "errorCode",
+  "name": "phase",
   "storageKey": null
 },
 v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "message",
+  "name": "errorCode",
   "storageKey": null
 },
 v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
-v20 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  }
-],
-v21 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "SessionV2MetadataInfo",
-  "kind": "LinkedField",
-  "name": "metadata",
-  "plural": false,
-  "selections": (v20/*: any*/),
-  "storageKey": null
-},
-v22 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "ProjectBasicInfo",
-  "kind": "LinkedField",
-  "name": "basicInfo",
-  "plural": false,
-  "selections": (v20/*: any*/),
+  "name": "message",
   "storageKey": null
 };
 return {
@@ -368,64 +329,29 @@ return {
         "field": {
           "alias": "histories",
           "args": (v14/*: any*/),
-          "concreteType": "SessionSchedulingHistoryConnection",
+          "concreteType": "TransitionHistoryPage",
           "kind": "LinkedField",
-          "name": "adminSessionSchedulingHistories",
+          "name": "adminTransitionHistories",
           "plural": false,
           "selections": [
             (v8/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "SessionSchedulingHistoryEdge",
+              "concreteType": "TransitionHistory",
               "kind": "LinkedField",
-              "name": "edges",
+              "name": "items",
               "plural": true,
               "selections": [
+                (v15/*: any*/),
+                (v16/*: any*/),
+                (v17/*: any*/),
+                (v18/*: any*/),
+                (v19/*: any*/),
                 {
-                  "alias": null,
                   "args": null,
-                  "concreteType": "SessionSchedulingHistory",
-                  "kind": "LinkedField",
-                  "name": "node",
-                  "plural": false,
-                  "selections": [
-                    (v15/*: any*/),
-                    (v16/*: any*/),
-                    (v17/*: any*/),
-                    (v18/*: any*/),
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "BAISchedulingHistoryNodesFragment"
-                    },
-                    {
-                      "alias": null,
-                      "args": null,
-                      "concreteType": "SessionV2",
-                      "kind": "LinkedField",
-                      "name": "session",
-                      "plural": false,
-                      "selections": [
-                        (v19/*: any*/),
-                        (v21/*: any*/),
-                        {
-                          "alias": null,
-                          "args": null,
-                          "concreteType": "ProjectV2",
-                          "kind": "LinkedField",
-                          "name": "project",
-                          "plural": false,
-                          "selections": [
-                            (v22/*: any*/)
-                          ],
-                          "storageKey": null
-                        }
-                      ],
-                      "storageKey": null
-                    }
-                  ],
-                  "storageKey": null
+                  "kind": "FragmentSpread",
+                  "name": "BAISchedulingHistoryNodesFragment"
                 }
               ],
               "storageKey": null
@@ -442,13 +368,13 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v2/*: any*/),
       (v1/*: any*/),
-      (v3/*: any*/),
-      (v0/*: any*/),
       (v5/*: any*/),
+      (v6/*: any*/),
+      (v0/*: any*/),
       (v4/*: any*/),
-      (v6/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Operation",
     "name": "SchedulingFailuresPanelQuery",
@@ -460,100 +386,109 @@ return {
       {
         "alias": "histories",
         "args": (v14/*: any*/),
-        "concreteType": "SessionSchedulingHistoryConnection",
+        "concreteType": "TransitionHistoryPage",
         "kind": "LinkedField",
-        "name": "adminSessionSchedulingHistories",
+        "name": "adminTransitionHistories",
         "plural": false,
         "selections": [
           (v8/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "SessionSchedulingHistoryEdge",
+            "concreteType": "TransitionHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v15/*: any*/),
+              (v16/*: any*/),
+              (v17/*: any*/),
+              (v18/*: any*/),
+              (v19/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "SessionSchedulingHistory",
+                "kind": "ScalarField",
+                "name": "category",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "fromState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "toState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "result",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "attempts",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": null,
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "actor",
                 "plural": false,
                 "selections": [
-                  (v15/*: any*/),
-                  (v16/*: any*/),
-                  (v17/*: any*/),
-                  (v18/*: any*/),
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "attempts",
+                    "name": "__typename",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "createdAt",
+                    "name": "type",
                     "storageKey": null
                   },
                   {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "fromStatus",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "toStatus",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "result",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "SessionV2",
-                    "kind": "LinkedField",
-                    "name": "session",
-                    "plural": false,
+                    "kind": "InlineFragment",
                     "selections": [
-                      (v19/*: any*/),
-                      (v21/*: any*/),
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "ProjectV2",
-                        "kind": "LinkedField",
-                        "name": "project",
-                        "plural": false,
-                        "selections": [
-                          (v22/*: any*/),
-                          (v15/*: any*/)
-                        ],
+                        "kind": "ScalarField",
+                        "name": "userId",
                         "storageKey": null
-                      },
-                      (v15/*: any*/)
+                      }
                     ],
-                    "storageKey": null
+                    "type": "TransitionHistoryUserActor",
+                    "abstractKey": null
                   }
                 ],
                 "storageKey": null
@@ -567,16 +502,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6bd64a2e48366e3e2e3b778d192a52a6",
+    "cacheID": "3587fc271be2d7267fbb6873fc77a668",
     "id": null,
     "metadata": {},
     "name": "SchedulingFailuresPanelQuery",
     "operationKind": "query",
-    "text": "query SchedulingFailuresPanelQuery(\n  $filter: SessionSchedulingHistoryFilter!\n  $failure: SessionSchedulingHistoryFilter!\n  $giveUp: SessionSchedulingHistoryFilter!\n  $expired: SessionSchedulingHistoryFilter!\n  $needRetry: SessionSchedulingHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  failure: adminSessionSchedulingHistories(filter: $failure, limit: 1) {\n    count\n  }\n  giveUp: adminSessionSchedulingHistories(filter: $giveUp, limit: 1) {\n    count\n  }\n  expired: adminSessionSchedulingHistories(filter: $expired, limit: 1) {\n    count\n  }\n  needRetry: adminSessionSchedulingHistories(filter: $needRetry, limit: 1) {\n    count\n  }\n  histories: adminSessionSchedulingHistories(filter: $filter, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        phase\n        errorCode\n        message\n        ...BAISchedulingHistoryNodesFragment\n        session {\n          entityId\n          metadata {\n            name\n          }\n          project {\n            basicInfo {\n              name\n            }\n            id\n          }\n          id\n        }\n      }\n    }\n  }\n}\n\nfragment BAISchedulingHistoryNodesFragment on SessionSchedulingHistory {\n  id\n  attempts\n  createdAt\n  updatedAt\n  fromStatus\n  toStatus\n  message\n  phase\n  result\n}\n"
+    "text": "query SchedulingFailuresPanelQuery(\n  $filter: AdminTransitionHistoryFilter!\n  $pending: AdminTransitionHistoryFilter!\n  $preparing: AdminTransitionHistoryFilter!\n  $creating: AdminTransitionHistoryFilter!\n  $other: AdminTransitionHistoryFilter!\n  $limit: Int!\n  $offset: Int!\n) {\n  pending: adminTransitionHistories(filter: $pending, limit: 1) {\n    totalCount\n  }\n  preparing: adminTransitionHistories(filter: $preparing, limit: 1) {\n    totalCount\n  }\n  creating: adminTransitionHistories(filter: $creating, limit: 1) {\n    totalCount\n  }\n  other: adminTransitionHistories(filter: $other, limit: 1) {\n    totalCount\n  }\n  histories: adminTransitionHistories(filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      targetId\n      phase\n      errorCode\n      message\n      ...BAISchedulingHistoryNodesFragment\n    }\n  }\n}\n\nfragment BAISchedulingHistoryNodesFragment on TransitionHistory {\n  id\n  category\n  phase\n  fromState\n  toState\n  result\n  errorCode\n  message\n  attempts\n  createdAt\n  updatedAt\n  actor {\n    __typename\n    type\n    ... on TransitionHistoryUserActor {\n      userId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "39df4fa43fbd32e95f15459ac28644d8";
+(node as any).hash = "09bbf1562b58d702e90748f8a0ab012b";
 
 export default node;

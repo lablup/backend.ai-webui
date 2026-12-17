@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  GPU_UTIL_PRESET_PREFILL,
   GPU_UTIL_SOURCES,
   gpuUtilGroupOptions,
   gpuUtilRange,
@@ -19,29 +18,6 @@ const AGENT_CUDA_TEMPLATE =
 const PER_NODE = { options: { groupLabels: [] } };
 const DCGM_TEMPLATE =
   'avg by (${{group_by}})(DCGM_FI_DEV_GPU_UTIL{${{labels}}})';
-
-describe('GPU_UTIL_PRESET_PREFILL', () => {
-  it('averages the agent cuda_util metric per agent and is the preset the card picks', () => {
-    expect(GPU_UTIL_PRESET_PREFILL).toEqual({
-      name: 'backendai-gpu-utilization-by-node',
-      metricName: 'backendai_device_utilization',
-      queryTemplate: AGENT_CUDA_TEMPLATE,
-      filterLabels: ['agent_id'],
-      groupLabels: ['agent_id'],
-    });
-    const picked = pickGpuUtilPreset([
-      {
-        ...GPU_UTIL_PRESET_PREFILL,
-        rank: 0,
-        options: { groupLabels: GPU_UTIL_PRESET_PREFILL.groupLabels },
-      },
-    ]);
-    expect(picked?.source.metricName).toBe('backendai_device_utilization');
-    expect(
-      gpuUtilGroupOptions(GPU_UTIL_PRESET_PREFILL.groupLabels, picked!.source),
-    ).toEqual({ filterLabels: [], groupLabels: ['agent_id'] });
-  });
-});
 
 describe('pickGpuUtilPreset', () => {
   it('picks an agent preset that selects cuda_util', () => {

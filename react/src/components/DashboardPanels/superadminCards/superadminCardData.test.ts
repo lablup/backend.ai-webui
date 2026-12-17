@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { SESSION_STATUSES } from '../sessionFilterProperties';
+import { SESSION_STATES } from '../sessionFilterProperties';
 import { withinWindow } from '../timeRange';
 import {
   AUDIT_ENTITY_TYPES,
@@ -45,15 +45,16 @@ describe('launchOutcomeFilter', () => {
   };
 
   it('narrows the window to the outcome statuses', () => {
-    expect(launchOutcomeFilter(window, 'pending')).toBe(
-      'created_at >= "2026-10-26T00:00:00.000Z" & created_at < "2026-10-27T00:00:00.000Z" & status in ["PENDING","PREEMPTED","RESCHEDULING","RESERVED"]',
-    );
+    expect(launchOutcomeFilter(window, 'pending')).toEqual({
+      ...withinWindow('createdAt', window),
+      state: { in: ['PENDING', 'RESERVED'] },
+    });
   });
 
-  it('puts every legacy session status in exactly one outcome', () => {
+  it('puts every session state in exactly one outcome', () => {
     const all = Object.values(LAUNCH_OUTCOME_STATUSES).flat();
     expect(new Set(all).size).toBe(all.length);
-    expect([...all].sort()).toEqual([...SESSION_STATUSES].sort());
+    expect([...all].sort()).toEqual([...SESSION_STATES].sort());
   });
 });
 
@@ -64,11 +65,11 @@ describe('queueWaitStats', () => {
   it('averages and takes the median of the scheduled sessions only', () => {
     expect(
       queueWaitStats([
-        { created_at: at(0), scheduled_at: at(10) },
-        { created_at: at(0), scheduled_at: at(20) },
-        { created_at: at(0), scheduled_at: at(60) },
-        { created_at: at(0), scheduled_at: at(70) },
-        { created_at: at(0), scheduled_at: null },
+        { createdAt: at(0), reservedAt: at(10) },
+        { createdAt: at(0), reservedAt: at(20) },
+        { createdAt: at(0), reservedAt: at(60) },
+        { createdAt: at(0), reservedAt: at(70) },
+        { createdAt: at(0), reservedAt: null },
       ]),
     ).toEqual({ sampled: 4, meanMs: 40_000, medianMs: 40_000 });
   });
@@ -76,17 +77,15 @@ describe('queueWaitStats', () => {
   it('takes the middle wait of an odd sample', () => {
     expect(
       queueWaitStats([
-        { created_at: at(0), scheduled_at: at(5) },
-        { created_at: at(0), scheduled_at: at(1) },
-        { created_at: at(0), scheduled_at: at(90) },
+        { createdAt: at(0), reservedAt: at(5) },
+        { createdAt: at(0), reservedAt: at(1) },
+        { createdAt: at(0), reservedAt: at(90) },
       ])?.medianMs,
     ).toBe(5_000);
   });
 
   it('is null when no session was scheduled', () => {
-    expect(queueWaitStats([{ created_at: at(0), scheduled_at: null }])).toBe(
-      null,
-    );
+    expect(queueWaitStats([{ createdAt: at(0), reservedAt: null }])).toBe(null);
   });
 });
 

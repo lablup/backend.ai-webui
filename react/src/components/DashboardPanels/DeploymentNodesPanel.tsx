@@ -13,10 +13,7 @@ import { resourceRegistry } from './resourceRegistry';
 import type { PanelDescriptor } from './types';
 import { useDashboardQueryScope } from './useDashboardFilters';
 import { useResetPageOn } from './useResetPageOn';
-import {
-  BAIModelDeploymentNodes,
-  filterOutNullAndUndefined,
-} from 'backend.ai-ui';
+import { BAIModelDeploymentNodes } from 'backend.ai-ui';
 import React, { useDeferredValue } from 'react';
 import { useLazyLoadQuery } from 'react-relay';
 
@@ -70,11 +67,8 @@ export const DeploymentNodesPanelContent: React.FC<{
   const order = descriptor.order ?? config.defaultOrder;
   const variables = config.buildVariables({
     filter:
-      chartTableFilter(
-        descriptor.resourceType,
-        descriptor.filter,
-        descriptor.tableWindow ?? null,
-      ) ?? undefined,
+      chartTableFilter(descriptor.filter, descriptor.tableWindow ?? null) ??
+      undefined,
     order,
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
@@ -89,9 +83,7 @@ export const DeploymentNodesPanelContent: React.FC<{
     { fetchPolicy: 'store-and-network', fetchKey: deferredFetchKey },
   );
   const connection = readPrimary(data.scopedDeployments);
-  const deployments = filterOutNullAndUndefined(
-    connection?.edges.map((e) => e?.node),
-  );
+  const deployments = connection?.items ?? [];
 
   return (
     <BAIModelDeploymentNodes
@@ -121,7 +113,7 @@ export const DeploymentNodesPanelContent: React.FC<{
       pagination={{
         pageSize: tablePaginationOption.pageSize,
         current: tablePaginationOption.current,
-        total: connection?.count ?? 0,
+        total: connection?.totalCount ?? 0,
         onChange: (current: number, pageSize: number) => {
           setTablePaginationOption({ current, pageSize });
         },

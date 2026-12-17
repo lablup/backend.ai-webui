@@ -967,6 +967,7 @@
       "Share": "占比",
       "StartedBefore": "{{time}} 之前啟動",
       "Starting": "啟動中",
+      "Stopped": "已停止",
       "Succeeded": "成功",
       "Terminated": "已終止",
       "Terminating": "終止中",
@@ -2426,6 +2427,7 @@
     }
   },
   "loginHistory": {
+    "ClientIp": "用戶端 IP",
     "LoginTime": "登入時間",
     "Result": "結果"
   },
@@ -3702,7 +3704,6 @@
       "AtLeastPercent": "≥ {{value}}%",
       "GridMode": "網格模式",
       "GridView": "網格",
-      "IOReadWrite": "I/O 讀取 {{read}} · 寫入 {{write}}",
       "Kernel": "內核",
       "Layout": "版面配置",
       "LessThanPercent": "< {{value}}%",
@@ -3712,7 +3713,6 @@
       "NCores": "{{value}} 核",
       "NGiB": "{{value}} GiB",
       "NoData": "無資料",
-      "NoLiveData": "無即時資料",
       "NoLiveMetrics": "無即時指標",
       "NoLiveMetricsForSessionsInView": "目前清單中沒有會話回報即時指標。",
       "NoSessionsMatchingFilter": "沒有符合目前篩選條件的會話。",
@@ -3723,8 +3723,6 @@
       "ResourceGridOfNSessions": "{{count}} 個會話的資源網格",
       "Serpentine": "蛇形",
       "ShowingFirstNSessions": "顯示目前篩選條件中 {{total}} 個會話裡的前 {{count}} 個。",
-      "SlotMemLabel": "{{label}}（記憶體）",
-      "SlotUtilLabel": "{{label}}（使用率）",
       "StartedElapsed": "已開始 {{startedAt}} · 已耗時 {{elapsed}}",
       "TableView": "表格",
       "UnknownImage": "未知映像檔",
@@ -3976,8 +3974,6 @@
     }
   },
   "statistics": {
-    "1Day": "1天",
-    "1Week": "1週",
     "CPUDesc": "分配给计算会话的 CPU 内核数。",
     "GPUDesc": "分配给计算会话的 GPU 单元数量。如果启用了分数 GPU 功能，则可能与物理 GPU 不匹配。",
     "IOReadDesc": "从计算会话读取的数据量。(不包括从外部安装的设备（如数据文件夹）读取的数据量）。",
@@ -3986,7 +3982,7 @@
     "SelectPeriod": "時期",
     "SessionsDesc": "创建的计算会话数。",
     "UsageHistory": "使用历史",
-    "UsageHistoryNote": "此處顯示的用法歷史記錄基於終止的計算會議。",
+    "UsageHistoryNote": "使用紀錄顯示工作階段執行期間觀測到的每日平均配置資源。",
     "description": {
       "CPUUtilization": "表示會話在選定期間使用的CPU時間數量。 \n\n單個CPU核心對應於最大100％。\n\n如果分配了多個核心，則總使用情況可能超過100％，因為它是通過總結每個核心的最大使用（100％）來計算的。",
       "NetworkRx": "指示網絡傳輸速率。\n\n>表示容器接收網絡數據的速率。",

@@ -17,33 +17,24 @@ const session: PanelSourceSpec = {
   label: 'Sessions',
   panelTypes: ['resourceTable', 'resourceCount', 'resourceChart'],
   filter: {
-    kind: 'minilang',
+    kind: 'graphql',
     properties: [
       { key: 'name', propertyLabel: 'Name', type: 'string' },
       {
-        key: 'status',
+        key: 'state',
         propertyLabel: 'Status',
-        type: 'string',
-        defaultOperator: '==',
+        type: 'enum',
         strictSelection: true,
         options: [
           { label: 'RUNNING', value: 'RUNNING' },
           { label: 'PENDING', value: 'PENDING' },
         ],
       },
-      { key: 'occupied_slots', propertyLabel: 'Slots', type: 'number' },
-      {
-        key: 'id',
-        propertyLabel: 'Session ID',
-        type: 'uuid',
-        rule: {
-          message: 'Invalid UUID',
-          validate: (value: string) => /^[0-9a-f-]{36}$/.test(value),
-        },
-      },
+      { key: 'clusterSize', propertyLabel: 'Cluster size', type: 'number' },
+      { key: 'entityId', propertyLabel: 'Session ID', type: 'uuid' },
     ],
   },
-  groupings: [{ key: 'status', label: 'Status' }],
+  groupings: [{ key: 'state', label: 'Status' }],
 };
 
 const vfolder: PanelSourceSpec = {
@@ -74,36 +65,36 @@ describe('sanitizeConditions', () => {
     expect(
       sanitizeConditions(
         [
-          { property: 'status', operator: '==', value: 'RUNNING' },
-          { property: 'status', operator: '==', value: 'ACTIVE' },
-          { property: 'status', operator: 'ilike', value: 'RUN' },
-          { property: 'unknown', operator: '==', value: 'x' },
-          { property: 'name', operator: 'ilike', value: 'train' },
-          { property: 'occupied_slots', operator: '>', value: 2 },
-          { property: 'id', operator: '==', value: '<uuid>' },
-          { property: 'id', operator: '==', value: 'abc' },
-          { property: 'name', operator: 'ilike', value: '<name>' },
-          'name ilike x',
+          { property: 'state', operator: 'equals', value: 'RUNNING' },
+          { property: 'state', operator: 'equals', value: 'ACTIVE' },
+          { property: 'state', operator: 'iContains', value: 'RUN' },
+          { property: 'unknown', operator: 'equals', value: 'x' },
+          { property: 'name', operator: 'iContains', value: 'train' },
+          { property: 'clusterSize', operator: 'greaterThan', value: 2 },
+          { property: 'entityId', operator: 'equals', value: '<uuid>' },
+          { property: 'name', operator: 'iContains', value: '<name>' },
+          'name iContains x',
         ],
         session,
       ),
     ).toEqual([
-      { property: 'status', operator: '==', value: 'RUNNING' },
-      { property: 'name', operator: 'ilike', value: 'train' },
-      { property: 'occupied_slots', operator: '>', value: '2' },
+      { property: 'state', operator: 'equals', value: 'RUNNING' },
+      { property: 'name', operator: 'iContains', value: 'train' },
+      { property: 'clusterSize', operator: 'greaterThan', value: '2' },
     ]);
   });
 });
 
 describe('filterOfConditions', () => {
-  it('writes the session minilang', () => {
+  it('builds a GraphQL filter for the session source', () => {
     expect(
       filterOfConditions(session, [
-        { property: 'status', operator: '==', value: 'RUNNING' },
-        { property: 'name', operator: 'ilike', value: 'train' },
-        { property: 'occupied_slots', operator: '>', value: '2' },
+        { property: 'state', operator: 'equals', value: 'RUNNING' },
+        { property: 'name', operator: 'iContains', value: 'train' },
       ]),
-    ).toBe('status == "RUNNING" & name ilike "%train%" & occupied_slots > 2');
+    ).toEqual({
+      AND: [{ state: { equals: 'RUNNING' } }, { name: { iContains: 'train' } }],
+    });
   });
 
   it('builds a GraphQL filter', () => {
@@ -112,20 +103,6 @@ describe('filterOfConditions', () => {
         { property: 'usageMode', operator: 'equals', value: 'MODEL' },
       ]),
     ).toEqual({ usageMode: { equals: 'MODEL' } });
-  });
-
-  it('leaves out a minilang value with a quote or backslash, which BAIPropertyFilter cannot read back', () => {
-    expect(
-      filterOfConditions(session, [
-        { property: 'name', operator: '==', value: String.raw`a\"b\\` },
-      ]),
-    ).toBeUndefined();
-    expect(
-      filterOfConditions(session, [
-        { property: 'name', operator: '==', value: 'a"b' },
-        { property: 'name', operator: '==', value: 'plain' },
-      ]),
-    ).toBe('name == "plain"');
   });
 
   it('is undefined without conditions', () => {
@@ -142,14 +119,14 @@ describe('reading a panel from a reply', () => {
   it('reads the panel a reply describes', () => {
     expect(
       parsePanelReply(
-        '```json\n{"resourceType":"session","panelType":"resourceTable","title":"Running","conditions":[{"property":"status","operator":"==","value":"RUNNING"}]}\n```',
+        '```json\n{"resourceType":"session","panelType":"resourceTable","title":"Running","conditions":[{"property":"state","operator":"equals","value":"RUNNING"}]}\n```',
         [session, vfolder],
       ),
     ).toEqual({
       resourceType: 'session',
       panelType: 'resourceTable',
       title: 'Running',
-      filter: 'status == "RUNNING"',
+      filter: { state: { equals: 'RUNNING' } },
     });
   });
 
@@ -183,7 +160,7 @@ describe('describePanelSources', () => {
   it('lists properties with their operators and values', () => {
     const text = describePanelSources([session, vfolder]);
     expect(text).toContain(
-      '- status (Status, string); operators: == !=; values: RUNNING PENDING',
+      '- state (Status, enum); operators: equals notEquals in notIn; values: RUNNING PENDING',
     );
     expect(text).toContain('- session (Sessions); panel types:');
   });

@@ -2,10 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  SessionMetricGraphQuery,
-  SessionMetricGraphQuery$data,
-} from '../../../__generated__/SessionMetricGraphQuery.graphql';
+import type { SessionMetricGraphQuery } from '../../../__generated__/SessionMetricGraphQuery.graphql';
 import {
   convertToBinaryUnit,
   convertToDecimalUnit,
@@ -39,14 +36,11 @@ import {
   YAxis,
 } from 'recharts';
 
-type MetricData = NonNullable<
-  NonNullable<SessionMetricGraphQuery$data['current_metric']>['metrics']
->;
-
 interface PrometheusMetricGraphProps {
   queryProps: {
     startDate: string;
     endDate: string;
+    presetId: string;
     metricName: string;
     userId: string;
     dayDiff: number;
@@ -114,71 +108,50 @@ const SessionMetricGraph: React.FC<PrometheusMetricGraphProps> = (props) => {
   );
 };
 
+const stepOf = (dayDiff: number) =>
+  dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d';
+
 const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
-  queryProps: { startDate, endDate, metricName, userId, dayDiff },
+  queryProps: { startDate, endDate, presetId, metricName, userId, dayDiff },
   fetchKey,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
+  const step = stepOf(dayDiff);
 
-  const { capacity_metric, current_metric } =
+  const { scopedMetricPresetResult } =
     useLazyLoadQuery<SessionMetricGraphQuery>(
       graphql`
         query SessionMetricGraphQuery(
-          $user_id: UUID!
-          $capacityProps: UserUtilizationMetricQueryInput!
-          $currentProps: UserUtilizationMetricQueryInput!
+          $id: UUID!
+          $scope: MetricPresetScope!
+          $input: ExecuteMetricPresetInput
         ) {
-          capacity_metric: user_utilization_metric(
-            user_id: $user_id
-            props: $capacityProps
-          ) {
-            user_id
-            metrics {
-              metric_name
-              value_type
+          scopedMetricPresetResult(id: $id, scope: $scope, input: $input) {
+            result {
+              metric {
+                key
+                value
+              }
               values {
                 timestamp
                 value
               }
-              max_value
-              avg_value
-            }
-          }
-          current_metric: user_utilization_metric(
-            user_id: $user_id
-            props: $currentProps
-          ) {
-            user_id
-            metrics {
-              metric_name
-              value_type
-              values {
-                timestamp
-                value
-              }
-              max_value
-              avg_value
             }
           }
         }
       `,
       {
-        user_id: userId,
-        capacityProps: {
-          metric_name: metricName,
-          start: startDate,
-          end: endDate,
-          step: dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d',
-          value_type: 'capacity',
-        },
-        currentProps: {
-          metric_name: metricName,
-          start: startDate,
-          end: endDate,
-          step: dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d',
-          value_type: 'current',
+        id: presetId,
+        scope: { userId },
+        input: {
+          filterLabels: metricFilterLabels(metricName),
+          timeRange: {
+            start: dayjs.unix(Number(startDate)).toISOString(),
+            end: dayjs.unix(Number(endDate)).toISOString(),
+            step,
+          },
         },
       },
       {
@@ -194,20 +167,26 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     cpu_util: (value: string) => _.toNumber(value) / 10,
   };
 
+  const values = scopedMetricPresetResult.result[0]?.values ?? [];
   const metricData = getMetricData(
-    capacity_metric?.metrics ?? [],
-    current_metric?.metrics ?? [],
+    values,
     startDate,
     endDate,
-    dayDiff < 7 ? '5m' : dayDiff < 30 ? '1h' : '1d',
+    step,
+    metricName,
     convertMetricFunction[metricName] ?? undefined,
   );
+  // The server returns the series only; the average is taken here.
+  const usedNumbers = _.filter(
+    metricData.map((point) => point.used),
+    (value): value is number => value !== undefined,
+  );
+  const avgUsed = usedNumbers.length > 0 ? _.mean(usedNumbers) : undefined;
   const metricUnit = convertMetricUnit(undefined, metricName).numberUnit;
 
   return (
     <>
-      {_.isEmpty(capacity_metric?.metrics) &&
-      _.isEmpty(current_metric?.metrics) ? (
+      {_.isEmpty(values) ? (
         <EmptyState isCompact title={t('autoScalingRule.NoDataAvailable')} />
       ) : (
         // Fills the body below the title; the right margin keeps the last tick label inside the SVG.
@@ -243,23 +222,11 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
               />
               <Legend />
               <ReferenceLine
-                y={
-                  convertMetricUnit(
-                    current_metric?.metrics?.[0]?.avg_value,
-                    current_metric?.metrics?.[0]?.metric_name,
-                  ).number
-                }
+                y={avgUsed}
                 label="Avg Used"
                 stroke={'#f5222d'}
                 strokeWidth={0.6}
                 strokeDasharray="6 6"
-              />
-              <Line
-                type="monotone"
-                dataKey="capacity"
-                stroke={token('--color-success')}
-                dot={{ r: 0 }}
-                strokeWidth={2}
               />
               <Line
                 type="monotone"
@@ -278,51 +245,40 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
 
 export default SessionMetricGraph;
 
+/**
+ * The labels that pick one metric out of the container utilization preset; `current` is the raw
+ * value the `cpu_util` `/ 10` conversion below expects.
+ */
+export const metricFilterLabels = (metricName: string) => [
+  { key: 'container_metric_name', value: metricName },
+  { key: 'value_type', value: 'current' },
+];
+
 const getMetricData = (
-  capacityMetric: MetricData,
-  currentMetric: MetricData,
+  values: ReadonlyArray<{ readonly timestamp: number; readonly value: string }>,
   start: string,
   end: string,
   step: string,
+  metricName: string,
   convertValueFunction?: (value: string) => number | string,
 ) => {
-  // orders by capacity, current
-  const transformedData = _.zip(
-    capacityMetric[0]?.values ||
-      Array(currentMetric[0]?.values?.length).fill(0),
-    currentMetric[0]?.values,
-  ).map(([capacity, current]) => {
-    return {
-      timestamp: current?.timestamp,
-      capacity: convertValueFunction
-        ? convertValueFunction(capacity?.value)
-        : capacity?.value,
-      used: convertValueFunction
-        ? convertValueFunction(current?.value)
-        : current?.value,
-    };
-  });
-
   const timeUnits = { s: 1, m: 60, h: 3600, d: 86400 };
   const stepUnit = step.slice(-1) as keyof typeof timeUnits;
   const stepValue = parseInt(step.slice(0, -1), 10);
   const stepSeconds = stepValue * timeUnits[stepUnit];
+  const byTimestamp = _.keyBy(values, (value) => value.timestamp);
 
   const filledData = [];
   for (let i = Number(start); i < Number(end); i += stepSeconds) {
-    const timestamp = i;
-    const existData = _.find(
-      transformedData,
-      (data) => data.timestamp === timestamp,
-    );
+    const existData = byTimestamp[i];
+    const raw = existData
+      ? convertValueFunction
+        ? convertValueFunction(existData.value)
+        : existData.value
+      : undefined;
     filledData.push({
-      timestamp: dayjs(timestamp * 1000).format('lll'),
-      capacity: convertMetricUnit(
-        existData?.capacity,
-        currentMetric[0]?.metric_name,
-      ).number,
-      used: convertMetricUnit(existData?.used, currentMetric[0]?.metric_name)
-        .number,
+      timestamp: dayjs(i * 1000).format('lll'),
+      used: convertMetricUnit(raw as string | undefined, metricName).number,
     });
   }
 

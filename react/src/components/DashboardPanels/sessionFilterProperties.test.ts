@@ -5,7 +5,11 @@
  Pins the picker to the manager's queryfilter fieldspec: dropping a field (or
  mistyping one so it serializes wrong) is what FR-3654 was filed about.
 */
-import { getSessionFilterProperties } from './sessionFilterProperties';
+import {
+  SESSION_STATES,
+  getSessionFilterProperties,
+  getSessionGraphQLFilterProperties,
+} from './sessionFilterProperties';
 import type { TFunction } from 'i18next';
 
 const t = ((key: string) => key) as unknown as TFunction;
@@ -106,5 +110,41 @@ describe('getSessionFilterProperties', () => {
         property.rule?.validate('3F2A1B7C-0D5E-4F6A-8B9C-0D1E2F3A4B5C'),
       ).toBe(true);
     });
+  });
+});
+
+describe('getSessionGraphQLFilterProperties', () => {
+  const properties = getSessionGraphQLFilterProperties(t);
+
+  it('keys every property by a ScopedSessionFilter field, scope fields left out', () => {
+    const keys = properties.map((property) => property.key);
+    expect(keys).toEqual([
+      'name',
+      'state',
+      'sessionType',
+      'priority',
+      'clusterSize',
+      'entityId',
+      'createdAt',
+      'startedAt',
+      'terminatedAt',
+    ]);
+    expect(keys).not.toContain('projectId');
+    expect(keys).not.toContain('userId');
+  });
+
+  it('offers the states and types as strict enum selections', () => {
+    const state = properties.find((property) => property.key === 'state');
+    expect(state?.strictSelection).toBe(true);
+    expect(state?.options?.map((option) => option.value)).toEqual([
+      ...SESSION_STATES,
+    ]);
+    const type = properties.find((property) => property.key === 'sessionType');
+    expect(type?.options?.map((option) => option.value)).toEqual([
+      'INTERACTIVE',
+      'BATCH',
+      'INFERENCE',
+      'SYSTEM',
+    ]);
   });
 });

@@ -3,11 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionLaunchesPanelQuery } from '../../../__generated__/SessionLaunchesPanelQuery.graphql';
-import { legacyScopeId } from '../cardScope';
+import type { SessionLaunchesPanelWaitQuery } from '../../../__generated__/SessionLaunchesPanelWaitQuery.graphql';
+import { searchScopeIds, type CardScope } from '../cardScope';
 import ScopedCard from '../cards/ScopedCard';
 import StatRow from '../charts/StatRow';
 import { countText, readCounts } from '../countAliases';
-import { readPrimary } from '../panelPermission';
+import { readPrimary, readSecondary } from '../panelPermission';
 import type { DateTimeWindow } from '../timeRange';
 import type { PanelComponentProps } from '../types';
 import {
@@ -16,11 +17,8 @@ import {
   queueWaitStats,
 } from './superadminCardData';
 import { Text } from '@lablup/ui-common/Text';
-import {
-  BAIFlex,
-  filterOutNullAndUndefined,
-  formatCompactDuration,
-} from 'backend.ai-ui';
+import { BAIFlex, formatCompactDuration } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -28,98 +26,59 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 /** The newest started sessions the queue wait is computed over. */
 const WAIT_SAMPLE_SIZE = 100;
 
-// TODO(needs-backend): #11284 - a server-side queue wait aggregate would replace the sample.
-const SessionLaunches: React.FC<{
-  scopeId: string;
-  timeRange: DateTimeWindow;
+const SESSION_TARGET_TYPE = 'session';
+const RESERVED_STATE = 'reserved';
+
+/** The reservation time of each sampled session, from its transition history. */
+const QueueWait: React.FC<{
+  sessions: ReadonlyArray<{ entityId: string; createdAt: string }>;
+  started: number;
   fetchKey: string;
-}> = ({ scopeId, timeRange, fetchKey }) => {
+}> = ({ sessions, started, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const variables = useDeferredValue({
-    scopeId,
-    started: launchOutcomeFilter(timeRange, 'started'),
-    cancelled: launchOutcomeFilter(timeRange, 'cancelled'),
-    error: launchOutcomeFilter(timeRange, 'error'),
-    pending: launchOutcomeFilter(timeRange, 'pending'),
-    sampleSize: WAIT_SAMPLE_SIZE,
-  });
-  const data = useLazyLoadQuery<SessionLaunchesPanelQuery>(
+  const data = useLazyLoadQuery<SessionLaunchesPanelWaitQuery>(
     graphql`
-      query SessionLaunchesPanelQuery(
-        $scopeId: ScopeField
-        $started: String!
-        $cancelled: String!
-        $error: String!
-        $pending: String!
-        $sampleSize: Int!
+      query SessionLaunchesPanelWaitQuery(
+        $filter: AdminTransitionHistoryFilter!
+        $limit: Int!
       ) {
-        started: compute_session_nodes(
-          scope_id: $scopeId
-          first: $sampleSize
-          offset: 0
-          filter: $started
-          order: "-created_at"
-        ) @catch(to: RESULT) {
-          count
-          edges {
-            node {
-              created_at
-              scheduled_at
-            }
+        adminTransitionHistories(filter: $filter, limit: $limit)
+          @catch(to: RESULT) {
+          items {
+            targetId
+            createdAt
           }
-        }
-        cancelled: compute_session_nodes(
-          scope_id: $scopeId
-          first: 1
-          offset: 0
-          filter: $cancelled
-        ) @catch(to: RESULT) {
-          count
-        }
-        error: compute_session_nodes(
-          scope_id: $scopeId
-          first: 1
-          offset: 0
-          filter: $error
-        ) @catch(to: RESULT) {
-          count
-        }
-        pending: compute_session_nodes(
-          scope_id: $scopeId
-          first: 1
-          offset: 0
-          filter: $pending
-        ) @catch(to: RESULT) {
-          count
         }
       }
     `,
-    variables,
+    {
+      filter: {
+        targetType: { equals: SESSION_TARGET_TYPE },
+        targetId: { in: sessions.map((session) => session.entityId) },
+        category: { equals: 'STATE' },
+        toState: { equals: RESERVED_STATE },
+        result: { equals: 'SUCCESS' },
+      },
+      limit: sessions.length,
+    },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  const counts = readCounts(data, LAUNCH_OUTCOMES);
-  const sampled = filterOutNullAndUndefined(
-    readPrimary(data.started)?.edges.map((edge) => edge?.node),
+  const reservedAt = _.mapValues(
+    _.keyBy(
+      readSecondary(data.adminTransitionHistories).value?.items,
+      'targetId',
+    ),
+    'createdAt',
   );
-  const wait = queueWaitStats(sampled);
-  const labels = {
-    started: t('dashboard.card.LaunchStarted'),
-    cancelled: t('dashboard.card.LaunchCancelled'),
-    error: t('dashboard.card.Error'),
-    pending: t('dashboard.card.Pending'),
-  };
+  const wait = queueWaitStats(
+    sessions.map((session) => ({
+      createdAt: session.createdAt,
+      reservedAt: reservedAt[session.entityId],
+    })),
+  );
   return (
-    <BAIFlex direction="column" align="stretch" gap="md">
-      <StatRow
-        compact
-        items={LAUNCH_OUTCOMES.map((outcome) => ({
-          key: outcome,
-          label: labels[outcome],
-          value: countText(counts[outcome]),
-          size: 'sm',
-        }))}
-      />
+    <>
       <StatRow
         items={[
           {
@@ -136,19 +95,96 @@ const SessionLaunches: React.FC<{
           },
         ]}
       />
-      {wait && (counts.started ?? 0) > sampled.length ? (
+      {wait && started > sessions.length ? (
         <Text type="supporting" size="sm">
           {t('dashboard.card.QueueWaitSampled', {
-            sampled: sampled.length,
-            total: counts.started,
+            sampled: sessions.length,
+            total: started,
           })}
         </Text>
+      ) : null}
+    </>
+  );
+};
+
+const SessionLaunches: React.FC<{
+  scope: CardScope;
+  timeRange: DateTimeWindow;
+  fetchKey: string;
+}> = ({ scope, timeRange, fetchKey }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const variables = useDeferredValue({
+    scope: searchScopeIds(scope),
+    started: launchOutcomeFilter(timeRange, 'started'),
+    cancelled: launchOutcomeFilter(timeRange, 'cancelled'),
+    pending: launchOutcomeFilter(timeRange, 'pending'),
+    sampleSize: WAIT_SAMPLE_SIZE,
+  });
+  const data = useLazyLoadQuery<SessionLaunchesPanelQuery>(
+    graphql`
+      query SessionLaunchesPanelQuery(
+        $scope: SessionScope!
+        $started: ScopedSessionFilter!
+        $cancelled: ScopedSessionFilter!
+        $pending: ScopedSessionFilter!
+        $sampleSize: Int!
+      ) {
+        started: scopedSessions(
+          scope: $scope
+          filter: $started
+          orderBy: [{ createdAt: DESC }]
+          limit: $sampleSize
+        ) @catch(to: RESULT) {
+          totalCount
+          items {
+            entityId
+            createdAt
+          }
+        }
+        cancelled: scopedSessions(scope: $scope, filter: $cancelled, limit: 1)
+          @catch(to: RESULT) {
+          totalCount
+        }
+        pending: scopedSessions(scope: $scope, filter: $pending, limit: 1)
+          @catch(to: RESULT) {
+          totalCount
+        }
+      }
+    `,
+    variables,
+    { fetchPolicy: 'store-and-network', fetchKey },
+  );
+  const counts = readCounts(data, LAUNCH_OUTCOMES);
+  const sampled = readPrimary(data.started)?.items ?? [];
+  const labels = {
+    started: t('dashboard.card.LaunchStarted'),
+    cancelled: t('dashboard.card.LaunchCancelled'),
+    pending: t('dashboard.card.Pending'),
+  };
+  return (
+    <BAIFlex direction="column" align="stretch" gap="md">
+      <StatRow
+        compact
+        items={LAUNCH_OUTCOMES.map((outcome) => ({
+          key: outcome,
+          label: labels[outcome],
+          value: countText(counts[outcome]),
+          size: 'sm',
+        }))}
+      />
+      {sampled.length > 0 ? (
+        <QueueWait
+          sessions={sampled}
+          started={counts.started ?? 0}
+          fetchKey={fetchKey}
+        />
       ) : null}
     </BAIFlex>
   );
 };
 
-/** Sessions created in the card's range by how their launch went, and how long they queued before being scheduled. */
+/** Sessions created in the card's range by how their launch went, and how long they queued before being reserved. */
 const SessionLaunchesPanel: React.FC<PanelComponentProps> = ({
   scope,
   vars,
@@ -168,7 +204,7 @@ const SessionLaunchesPanel: React.FC<PanelComponentProps> = ({
     >
       {(cardScope, key) => (
         <SessionLaunches
-          scopeId={legacyScopeId(cardScope)}
+          scope={cardScope}
           timeRange={vars.timeRange}
           fetchKey={key}
         />

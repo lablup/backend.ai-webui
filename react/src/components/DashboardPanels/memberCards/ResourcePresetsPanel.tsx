@@ -19,23 +19,25 @@ interface PresetTableRow extends PresetRow, Record<string, unknown> {}
 
 const PresetAvailabilityTable: React.FC<{
   projectId: string;
-  resourceGroupName: string;
+  resourceGroupId: string;
   fetchKey: string;
-}> = ({ projectId, resourceGroupName, fetchKey }) => {
+}> = ({ projectId, resourceGroupId, fetchKey }) => {
   'use memo';
   const { t } = useTranslation();
-  const variables = { input: { projectId, resourceGroupName } };
+  const variables = { input: { projectId, resourceGroupId } };
   const deferredVariables = useDeferredValue(variables);
   const data = useLazyLoadQuery<ResourcePresetsPanelQuery>(
     graphql`
-      query ResourcePresetsPanelQuery($input: CheckPresetAvailabilityV2Input!) {
-        checkPresetAvailabilityV2(input: $input) @catch(to: RESULT) {
+      query ResourcePresetsPanelQuery(
+        $input: ResourcePresetAvailabilitiesInput!
+      ) {
+        resourcePresetAvailabilities(input: $input) @catch(to: RESULT) {
           presets {
             id
             name
             available
             resourceSlots {
-              resourceType
+              slotName
               quantity
             }
           }
@@ -43,7 +45,9 @@ const PresetAvailabilityTable: React.FC<{
       }
     `,
     deferredVariables,
-    { fetchPolicy: 'store-and-network', fetchKey },
+    // A preset's availability differs per (project, resource group) but the store keys it by the
+    // preset id, so a cached value of another group must not show.
+    { fetchPolicy: 'network-only', fetchKey },
   );
 
   const columns: Array<TableColumn<PresetTableRow>> = [
@@ -83,7 +87,7 @@ const PresetAvailabilityTable: React.FC<{
     <Table<PresetTableRow>
       data={
         toPresetRows(
-          readPrimary(data.checkPresetAvailabilityV2),
+          readPrimary(data.resourcePresetAvailabilities),
         ) as Array<PresetTableRow>
       }
       columns={columns}
@@ -102,23 +106,23 @@ const ResourcePresetsPanel: React.FC<PanelComponentProps> = ({
   'use memo';
   const { t } = useTranslation();
   const projectId = mineProjectId(scope);
-  const resourceGroupName = vars.resourceGroup;
+  const resourceGroupId = vars.resourceGroup;
   return (
     <MemberCard
       title={t('dashboard.card.ResourcePresets')}
       tooltip={t('dashboard.card.ResourcePresetsTooltip')}
       fetchKey={fetchKey}
-      resetKeys={[projectId, resourceGroupName]}
+      resetKeys={[projectId, resourceGroupId]}
     >
       {(key) =>
         !projectId ? (
           <NoProjectText />
-        ) : !resourceGroupName ? (
+        ) : !resourceGroupId ? (
           <Text type="supporting">{t('dashboard.card.NoResourceGroup')}</Text>
         ) : (
           <PresetAvailabilityTable
             projectId={projectId}
-            resourceGroupName={resourceGroupName}
+            resourceGroupId={resourceGroupId}
             fetchKey={key}
           />
         )
