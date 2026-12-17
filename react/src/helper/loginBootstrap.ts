@@ -226,7 +226,7 @@ function createLoginEnvironment(client: BackendAIClient) {
     }
     return result;
   };
-  return createRelayEnvironment(loginFetch, null);
+  return createRelayEnvironment(loginFetch);
 }
 
 export async function fetchLoginBootstrap(

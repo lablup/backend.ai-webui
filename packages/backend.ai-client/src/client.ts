@@ -71,6 +71,11 @@ const SENSITIVE_LOG_KEY_STEMS = [
 
 const REDACTED_PLACEHOLDER = '********';
 
+/** The GraphQL path; `apiURL` serves it at `/api/admin/gql`. */
+const GRAPHQL_PATH = '/admin/gql';
+const PUBLIC_APP_CONFIG_PATH = '/app-configs/public/get';
+const PROBE_APP_CONFIG_NAME = 'publicConfigByDomain';
+
 /**
  * Recursively replaces the values of sensitive keys with a placeholder.
  * Accepts a parsed object/array and returns a redacted deep copy; primitives
@@ -313,11 +318,9 @@ export class Client {
       if (rqst.method === 'GET') {
         rqst.body = undefined;
       }
-      if (this._config.connectionMode === 'SESSION') {
-        // Force request to use Public when session mode is enabled
-        rqst.credentials = 'include';
-        rqst.mode = 'cors';
-      }
+      // The login session is an HttpOnly cookie, sent on every request.
+      rqst.credentials = 'include';
+      rqst.mode = 'cors';
       if (signal !== null) {
         rqst.signal = signal;
       } else {
@@ -368,7 +371,9 @@ export class Client {
         body = await resp.json(); // Formatted error message from manager
         errorType = body.type;
         errorTitle = body.title;
-        errorCode = body?.error_code;
+        // REST answers problem+json `error_code`; GraphQL `errors[].extensions.code`.
+        errorCode =
+          body?.error_code ?? body?.errors?.[0]?.extensions?.code ?? '';
         traceback = body?.traceback;
       } else if (!rawFile && contentType?.startsWith('text/')) {
         body = await resp.text();
@@ -418,6 +423,12 @@ export class Client {
         msg?: string;
       };
       const bodyAccess = body as Record<string, string> | undefined;
+      // A 4xx carries the reason in problem+json `msg` or in the GraphQL
+      // `errors[].message`; a 5xx only in `title`.
+      const reason: string | undefined =
+        body !== null && typeof body === 'object'
+          ? (body.msg ?? body.errors?.[0]?.message)
+          : undefined;
       switch (errorType) {
         case Client.ERR_REQUEST:
           errorType = 'https://api.backend.ai/probs/client-request-error';
@@ -441,11 +452,11 @@ export class Client {
           errorType = 'https://api.backend.ai/probs/server-error';
           errorTitle = `${respOverlay.status} ${respOverlay.statusText} - ${bodyAccess?.title}`;
           errorMsg = 'server responded failure: ';
-          if (bodyAccess?.msg) {
+          if (reason) {
             errorMsg =
               errorMsg +
-              `${respOverlay.status} ${respOverlay.statusText} - ${bodyAccess.msg}`;
-            errorDesc = bodyAccess.msg;
+              `${respOverlay.status} ${respOverlay.statusText} - ${reason}`;
+            errorDesc = reason;
           } else {
             errorMsg =
               errorMsg +
@@ -498,8 +509,7 @@ export class Client {
         statusCode: respOverlay.status,
         statusText: respOverlay.statusText,
         title: errorTitle,
-        // `msg` field was introduced in v24.09.0
-        msg: respOverlay.msg,
+        msg: reason,
         // `message` is deprecated, but it is kept for backward compatibility.
         // use `msg` field instead.
         message: errorMsg,
@@ -599,28 +609,33 @@ export class Client {
   }
 
   /**
-   * Check that the server answers, without authentication and without
-   * learning its version: `GET /health` (`/func/health` via the webserver).
-   * Older webservers lack that anonymous route and refuse it (401) or do not
-   * know it (404), so those statuses retry the legacy anonymous `GET /`.
+   * Check that the server answers, without authentication: the public app
+   * config read is the one v2 path open before login. A problem+json 4xx is
+   * an answer too; a network failure or a 5xx throws.
    *
    * @param {AbortController.signal} signal - Request signal to abort fetch
    */
   async probeServer(signal: AbortSignal | null = null): Promise<void> {
     try {
       await this._wrapWithPromise(
-        this.newPublicRequest('GET', '/health', null, ''),
+        this.newPublicRequest('POST', PUBLIC_APP_CONFIG_PATH, {
+          names: [PROBE_APP_CONFIG_NAME],
+        }),
         false,
         signal,
       );
     } catch (err) {
-      const statusCode = (err as { statusCode?: unknown } | null)?.statusCode;
-      if (![401, 403, 404, 405].includes(statusCode as number)) throw err;
-      await this._wrapWithPromise(
-        this.newPublicRequest('GET', '/', null, ''),
-        false,
-        signal,
-      );
+      const { statusCode, error_code } = (err ?? {}) as {
+        statusCode?: unknown;
+        error_code?: unknown;
+      };
+      const answered =
+        typeof statusCode === 'number' &&
+        statusCode >= 400 &&
+        statusCode < 500 &&
+        typeof error_code === 'string' &&
+        error_code !== '';
+      if (!answered) throw err;
     }
   }
 
@@ -1584,7 +1599,7 @@ export class Client {
       query: q,
       variables: v,
     };
-    let rqst = this.newSignedRequest('POST', `/admin/gql`, query, null, secure);
+    let rqst = this.newSignedRequest('POST', GRAPHQL_PATH, query, null, secure);
     const result = await this._wrapWithPromise(
       rqst,
       false,
@@ -1592,21 +1607,20 @@ export class Client {
       timeout,
       retry,
     );
-    // A gateway reports an upstream HTTP failure as a 200 with `errors` and
-    // null data; throw it the way `_wrapWithPromise` throws an HTTP error.
+    // Root field errors with no data: throw them the way `_wrapWithPromise`
+    // throws a REST problem, with `extensions.code` as `error_code`.
     const hasData = Object.values(result?.data ?? {}).some((v) => v != null);
     if (result?.errors?.length && !hasData) {
-      const upstream = result.errors.find(
-        (e: { extensions?: { response?: unknown } }) => e?.extensions?.response,
-      )?.extensions?.response;
-      const detail = upstream?.body?.msg ?? result.errors[0]?.message;
+      const [first] = result.errors as Array<{
+        message?: string;
+        extensions?: { code?: string };
+      }>;
       throw {
         isError: true,
-        ...upstream?.body,
-        statusCode: upstream?.status,
-        statusText: upstream?.statusText,
-        message: detail,
-        description: detail,
+        msg: first?.message,
+        message: first?.message,
+        description: first?.message,
+        error_code: first?.extensions?.code ?? '',
         response: result,
       };
     }
@@ -1614,8 +1628,17 @@ export class Client {
   }
 
   /**
-   * Generate a RequestInfo object that can be passed to fetch() API,
-   * which includes a properly signed header with the configured auth information.
+   * The URL of a manager request: GraphQL is `POST /api/admin/gql`, every
+   * other path is REST below `/api/v2`.
+   */
+  apiURL(queryString: string): string {
+    const prefix = queryString === GRAPHQL_PATH ? '/api' : '/api/v2';
+    return this._config.endpoint + prefix + queryString;
+  }
+
+  /**
+   * Generate a RequestInfo object that can be passed to fetch() API. The
+   * request carries no signature: the login session cookie authenticates it.
    *
    * @param {string} method - the HTTP method
    * @param {string} queryString - the URI path and GET parameters
@@ -1633,7 +1656,6 @@ export class Client {
     let content_type = 'application/json';
     let requestBody: string | FormData;
     let authBody: string;
-    let d = new Date();
     if (body === null || body === undefined) {
       requestBody = '';
       authBody = requestBody;
@@ -1650,56 +1672,11 @@ export class Client {
       requestBody = JSON.stringify(body);
       authBody = requestBody;
     }
-    //queryString = '/' + this._config.apiVersionMajor + queryString;
-    let aStr;
-    let hdrs;
-    let uri: string;
-    if (this._config.connectionMode === 'SESSION') {
-      // Force request to use Public when session mode is enabled
-      hdrs = new Headers({
-        'User-Agent': `Backend.AI Client for Javascript ${this.mangleUserAgentSignature()}`,
-        'X-BackendAI-Version': this._config.apiVersion,
-        'X-BackendAI-Date': d.toISOString(),
-      });
-      if (queryString.startsWith('/server') === true) {
-        // Force request to use Public when session mode is enabled
-        uri = this._config.endpoint + queryString;
-      } else {
-        // Force request to use Public when session mode is enabled
-        uri = this._config.endpoint + '/func' + queryString;
-      }
-    } else {
-      // `_apiVersion` is shaped like `v8.20240915`; index [1] reads the
-      // numeric major version (still a single-char string). Coerce so
-      // strict TS accepts the inequality without changing the JS semantics
-      // it had before this typing pass.
-      if (Number(this._config._apiVersion[1]) < 4) {
-        aStr = this.getAuthenticationString(
-          method,
-          queryString,
-          d.toISOString(),
-          authBody,
-          content_type,
-        );
-      } else {
-        aStr = this.getAuthenticationString(
-          method,
-          queryString,
-          d.toISOString(),
-          '',
-          content_type,
-        );
-      }
-      let signKey = this.getSignKey(this._config.secretKey, d);
-      let rqstSig = this.sign(signKey, 'binary', aStr, 'hex');
-      hdrs = new Headers({
-        'User-Agent': `Backend.AI Client for Javascript ${this.mangleUserAgentSignature()}`,
-        'X-BackendAI-Version': this._config.apiVersion,
-        'X-BackendAI-Date': d.toISOString(),
-        Authorization: `BackendAI signMethod=HMAC-SHA256, credential=${this._config.accessKey}:${rqstSig}`,
-      });
-      uri = this._config.endpoint + queryString;
-    }
+    // The login session cookie is the credential; `_wrapWithPromise` sends it.
+    let hdrs = new Headers({
+      'User-Agent': `Backend.AI Client for Javascript ${this.mangleUserAgentSignature()}`,
+    });
+    let uri = this.apiURL(queryString);
 
     if (serviceName === 'pipeline') {
       uri = this._config.endpoint + `/${serviceName}` + queryString;
@@ -1751,10 +1728,6 @@ export class Client {
         requestBody = this.getEncodedPayload(requestBody);
       }
     }
-    // Add session id header for non-cookie environment.
-    if (this._loginSessionId !== '' && this._loginSessionId !== null) {
-      hdrs.set('X-BackendAI-SessionID', this._loginSessionId);
-    }
     if (this.actAsUserId && serviceName !== 'pipeline') {
       hdrs.set('X-BackendAI-Act-As', this.actAsUserId);
     }
@@ -1800,37 +1773,19 @@ export class Client {
     body: RequestBody,
     urlPrefix: string = '',
   ) {
-    let d = new Date();
     let hdrs = new Headers({
       'Content-Type': 'application/json',
       'User-Agent': `Backend.AI Client for Javascript ${this.mangleUserAgentSignature()}`,
-      'X-BackendAI-Version': this._config.apiVersion,
-      'X-BackendAI-Date': d.toISOString(),
-      credentials: 'include',
-      mode: 'cors',
     });
-    //queryString = '/' + urlPrefix + queryString;
-    let requestInfo = {
+    const requestInfo: requestInfo = {
       method: method,
-      headers: hdrs as Headers,
-      mode: 'cors' as RequestMode,
-      cache: 'default' as RequestCache,
-      uri: '',
+      headers: hdrs,
+      mode: 'cors',
+      cache: 'default',
+      uri: this.apiURL(queryString),
     };
-    if (
-      this._config.connectionMode === 'SESSION' &&
-      queryString.startsWith('/server')
-    ) {
-      // Force request to use Public when session mode is enabled
-      requestInfo.uri = this._config.endpoint + queryString;
-    } else if (
-      this._config.connectionMode === 'SESSION' &&
-      !queryString.startsWith('/server')
-    ) {
-      // Force request to use Public when session mode is enabled
-      requestInfo.uri = this._config.endpoint + '/func' + queryString;
-    } else {
-      requestInfo.uri = this._config.endpoint + queryString;
+    if (body !== null && body !== undefined) {
+      requestInfo.body = JSON.stringify(body);
     }
     return requestInfo;
   }
