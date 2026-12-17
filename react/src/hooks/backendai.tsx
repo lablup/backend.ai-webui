@@ -3,13 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
+import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-  useTanQuery,
-} from './reactQueryAlias';
+import { useSuspenseTanQuery, useTanQuery } from './reactQueryAlias';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
@@ -21,7 +18,7 @@ import {
   useViewer,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useEffect, useState } from 'react';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export {
   baseResourceSlotNames,
@@ -129,123 +126,42 @@ export const useResourceSlotsDetails = (resourceGroupName?: string) => {
   };
 };
 
-interface UserInfo {
-  full_name: string;
-  email: string;
-  uuid: string;
-}
-
 export type mutationOptions<T> = {
   onSuccess?: (value: T) => void;
   onError?: (error: any) => void;
 };
 
+export const currentUserInfoQuery = graphql`
+  query backendaiCurrentUserInfoQuery {
+    myUser {
+      id
+      entityId
+      email
+      fullName
+      domainId
+      role
+    }
+  }
+`;
+
 export const useCurrentUserInfo = () => {
   'use memo';
-  const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
-
-  const [userInfo, _setUserInfo] = useState<UserInfo>({
-    full_name: baiClient.full_name,
-    email: baiClient.email,
-    uuid: baiClient.user_uuid,
-  });
-
-  const getUsername = () => {
-    const name: string =
-      _.trim(userInfo.full_name).length > 0
-        ? userInfo.full_name
-        : userInfo.email;
-    return loginConfig.maskUserInfo ? maskUserIdentity(name) : name;
-  };
-
-  useEffect(() => {
-    const handler = (e: any) => {
-      const input = e.detail;
-      _setUserInfo((v) => ({
-        ...v,
-        full_name: input,
-      }));
-    };
-    document.addEventListener('current-user-info-changed', handler);
-    return () => {
-      document.removeEventListener('current-user-info-changed', handler);
-    };
-  }, [baiClient]);
-
-  const mutationToUpdateUserFullName = useTanMutation({
-    mutationFn: (values: { email: string; full_name: string }) => {
-      return baiClient.update_full_name(values.email, values.full_name);
-    },
-  });
-  const mutationToUpdateUserPassword = useTanMutation({
-    mutationFn: (values: {
-      old_password: string;
-      new_password: string;
-      new_password2: string;
-    }) => {
-      return baiClient.update_password(
-        values.old_password,
-        values.new_password,
-        values.new_password2,
-      );
-    },
-  });
+  const { myUser } = useLazyLoadQuery<backendaiCurrentUserInfoQuery>(
+    currentUserInfoQuery,
+    {},
+    { fetchPolicy: 'store-or-network' },
+  );
+  const fullName = myUser.fullName ?? '';
+  const name = _.trim(fullName).length > 0 ? fullName : myUser.email;
 
   return [
     {
-      ...userInfo,
-      username: getUsername(),
-      isPendingMutation:
-        mutationToUpdateUserFullName.isPending ||
-        mutationToUpdateUserPassword.isPending,
-    },
-    {
-      updateFullName: (
-        newFullName: string,
-        options?: mutationOptions<string>,
-      ) => {
-        mutationToUpdateUserFullName.mutate(
-          {
-            full_name: newFullName,
-            email: baiClient.email,
-          },
-          {
-            onSuccess: () => {
-              options?.onSuccess && options.onSuccess(newFullName);
-              document.dispatchEvent(
-                new CustomEvent('current-user-info-changed', {
-                  detail: newFullName,
-                }),
-              );
-              _setUserInfo((v) => ({
-                ...v,
-                full_name: newFullName,
-              }));
-            },
-            onError: (error: any) => {
-              options?.onError && options.onError(error);
-            },
-          },
-        );
-      },
-      updatePassword: (
-        params: {
-          old_password: string;
-          new_password: string;
-          new_password2: string;
-        },
-        options?: mutationOptions<undefined>,
-      ) => {
-        mutationToUpdateUserPassword.mutate(params, {
-          onSuccess: () => {
-            options?.onSuccess && options.onSuccess(undefined);
-          },
-          onError: (error: any) => {
-            options?.onError && options.onError(error);
-          },
-        });
-      },
+      full_name: fullName,
+      email: myUser.email,
+      uuid: myUser.entityId,
+      domainId: myUser.domainId,
+      username: loginConfig.maskUserInfo ? maskUserIdentity(name) : name,
     },
   ] as const;
 };
