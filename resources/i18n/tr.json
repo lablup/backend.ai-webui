@@ -3853,6 +3853,7 @@
     "DescNotFound": "Üzgünüz, aradığınız sayfa bulunamadı.",
     "NetworkSoftTimeout": "Sunucunun yanıt vermesi uzun sürüyor. Lütfen biraz bekleyin",
     "NotFound": "Hata! <br/> Sayfa Bulunamadı...",
+    "ServerLogoutFailed": "Bu cihazda oturum kapatıldı, ancak sunucu bunu doğrulayamadı. Sunucu oturumunuz hâlâ etkin olabilir.",
     "UnauthorizedAccess": "Yetkisiz Erişim",
     "YouAreOffline": "Çevrimdışı: Herhangi bir ağa bağlı değil.",
     "YouAreOnline": "artık çevrimiçisin",

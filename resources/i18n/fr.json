@@ -3856,6 +3856,7 @@
     "DescNotFound": "Désolé, la page que vous recherchez est introuvable.",
     "NetworkSoftTimeout": "Le serveur prend plus de temps pour répondre. Veuillez patienter un moment",
     "NotFound": "Oups ! <br/> Page non trouvée...",
+    "ServerLogoutFailed": "Déconnecté sur cet appareil, mais le serveur n'a pas pu le confirmer. Votre session sur le serveur est peut-être encore active.",
     "UnauthorizedAccess": "L'accès est non autorisé",
     "YouAreOffline": "Hors ligne : N'est connecté à aucun réseau.",
     "YouAreOnline": "Vous êtes maintenant en ligne",

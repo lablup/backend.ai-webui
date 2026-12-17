@@ -3855,6 +3855,7 @@
     "DescNotFound": "Xin lỗi, không thể tìm thấy trang bạn đang tìm.",
     "NetworkSoftTimeout": "Máy chủ mất nhiều thời gian hơn để phản hồi. \nVui lòng đợi một lát",
     "NotFound": "Rất tiếc! <br/> Không tìm thấy trang ...",
+    "ServerLogoutFailed": "Đã đăng xuất trên thiết bị này, nhưng máy chủ không thể xác nhận. Phiên trên máy chủ của bạn có thể vẫn còn hoạt động.",
     "UnauthorizedAccess": "Truy cập trái phép",
     "YouAreOffline": "Ngoại tuyến: Không kết nối với bất kỳ mạng nào.",
     "YouAreOnline": "Bạn hiện đang trực tuyến",
