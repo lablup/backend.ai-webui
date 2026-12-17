@@ -158,7 +158,7 @@ check_lint() {
     return
   fi
   if printf '%s\n' "$CHANGED_FILES" \
-    | grep -qE '(^|/)(eslint\.config\.[cm]?js|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
+    | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
     note "lint config or dependencies changed — full lint"
     pnpm -r --stream lint:ci
     return
