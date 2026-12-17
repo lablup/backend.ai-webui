@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4b9bc39d55d0a4c601f6d6b39be833ba>>
+ * @generated SignedSource<<3d79d6c394c686c616f172ff5f21bc3c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,18 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type BAIProjectSettingModalFragment$data = {
+  readonly containerRegistries: {
+    readonly items: ReadonlyArray<{
+      readonly isDefault: boolean;
+      readonly namespace: {
+        readonly namespace: string;
+        readonly registry: {
+          readonly registryName: string;
+        } | null | undefined;
+      } | null | undefined;
+      readonly namespaceId: string;
+    }>;
+  };
   readonly description: string | null | undefined;
   readonly entityId: string;
   readonly id: string;
@@ -43,6 +55,13 @@ var v0 = {
 },
 v1 = [
   (v0/*: any*/)
+],
+v2 = [
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 100
+  }
 ];
 return {
   "argumentDefinitions": [],
@@ -94,13 +113,7 @@ return {
     },
     {
       "alias": null,
-      "args": [
-        {
-          "kind": "Literal",
-          "name": "limit",
-          "value": 100
-        }
-      ],
+      "args": (v2/*: any*/),
       "concreteType": "ResourceGroupPage",
       "kind": "LinkedField",
       "name": "resourceGroups",
@@ -118,6 +131,78 @@ return {
         }
       ],
       "storageKey": "resourceGroups(limit:100)"
+    },
+    {
+      "alias": null,
+      "args": (v2/*: any*/),
+      "concreteType": "ProjectContainerRegistryPage",
+      "kind": "LinkedField",
+      "name": "containerRegistries",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ProjectContainerRegistry",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "namespaceId",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "isDefault",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "ContainerRegistryNamespace",
+              "kind": "LinkedField",
+              "name": "namespace",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "namespace",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "ContainerRegistry",
+                  "kind": "LinkedField",
+                  "name": "registry",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "registryName",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "containerRegistries(limit:100)"
     }
   ],
   "type": "Project",
@@ -125,6 +210,6 @@ return {
 };
 })();
 
-(node as any).hash = "ce6345765ca554ebe652ff5be1a7f035";
+(node as any).hash = "b2a92c73c6d20a7e8fa3ab4ea8be150d";
 
 export default node;

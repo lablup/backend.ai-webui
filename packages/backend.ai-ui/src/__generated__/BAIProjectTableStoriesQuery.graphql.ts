@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cdf9efbd916afc08c7abbb43d5a37d8d>>
+ * @generated SignedSource<<a07a2b2481ae9fb6311eb7625264510d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -275,6 +275,13 @@ return {
                       {
                         "alias": null,
                         "args": null,
+                        "kind": "ScalarField",
+                        "name": "isDefault",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
                         "concreteType": "ContainerRegistryNamespace",
                         "kind": "LinkedField",
                         "name": "namespace",
@@ -326,12 +333,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ece27e483cbd6f1dc5aec2859bf44e12",
+    "cacheID": "c4738b7795a61b2dc5db44078a0410c5",
     "id": null,
     "metadata": {},
     "name": "BAIProjectTableStoriesQuery",
     "operationKind": "query",
-    "text": "query BAIProjectTableStoriesQuery {\n  adminProjects(limit: 100) {\n    items {\n      id\n      ...BAIProjectTableFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query BAIProjectTableStoriesQuery {\n  adminProjects(limit: 100) {\n    items {\n      id\n      ...BAIProjectTableFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();

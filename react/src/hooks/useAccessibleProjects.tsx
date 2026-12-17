@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentDomainValue } from '.';
+import { useCurrentDomain } from '.';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
 import { useCurrentUserRole } from './backendai';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
@@ -46,20 +46,27 @@ export const useAccessibleProjects = (
 ) => {
   'use memo';
   const loginConfig = useEffectiveLoginConfig();
-  const currentDomainName = useCurrentDomainValue();
+  const { name: currentDomainName, id: currentDomainId } = useCurrentDomain();
   const userRole = useCurrentUserRole();
   const blockList = loginConfig.blockList ?? null;
 
   const domainName = options?.domain ?? currentDomainName;
   const isSuperAdmin = userRole === 'superadmin';
-  // `myProjects` is the membership. A superadmin also lists every project of
-  // the domain through `adminProjects`; any other user reads the membership.
-  const { myProjects, adminProjects } =
+  // A domain admin lists the projects of the own domain through its UUID; the
+  // `domain` option is a name, and only the current domain has a known UUID.
+  const isDomainAdmin =
+    userRole === 'admin' && domainName === currentDomainName;
+  // `myProjects` is the membership. A superadmin lists every project of the
+  // domain through `adminProjects`, a domain admin through `scopedProjects`;
+  // any other user reads the membership.
+  const { myProjects, adminProjects, scopedProjects } =
     useLazyLoadQuery<useAccessibleProjectsQuery>(
       graphql`
         query useAccessibleProjectsQuery(
           $domainName: String!
           $isSuperAdmin: Boolean!
+          $isDomainAdmin: Boolean!
+          $domainId: UUID!
         ) {
           myProjects(
             filter: { domain: { some: { name: { equals: $domainName } } } }
@@ -92,9 +99,24 @@ export const useAccessibleProjects = (
               }
             }
           }
+          scopedProjects(
+            scope: { domainIds: [$domainId] }
+            filter: { type: { in: [GENERAL, MODEL_STORE] } }
+            limit: 1000
+          ) @include(if: $isDomainAdmin) {
+            items {
+              id
+              entityId
+              name
+              type
+              resourcePolicy {
+                name
+              }
+            }
+          }
         }
       `,
-      { domainName, isSuperAdmin },
+      { domainName, isSuperAdmin, isDomainAdmin, domainId: currentDomainId },
       {
         fetchPolicy: options?.fetchPolicy ?? 'store-or-network',
       },
@@ -124,8 +146,9 @@ export const useAccessibleProjects = (
   const accessibleProjects = _.reject(memberProjects, (project) =>
     _.includes(hiddenTypes, project.type),
   );
-  const groups = adminProjects
-    ? _.reject(_.map(adminProjects.items, toAccessibleProject), (project) =>
+  const domainProjects = adminProjects ?? scopedProjects;
+  const groups = domainProjects
+    ? _.reject(_.map(domainProjects.items, toAccessibleProject), (project) =>
         _.includes(hiddenTypes, project.type),
       )
     : accessibleProjects;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0749097bdcc70068698b2fb3670a9587>>
+ * @generated SignedSource<<2af01c640f61259c0784c30bbfc8b922>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,7 @@ export type BAIProjectTableFragment$data = ReadonlyArray<{
   readonly containerRegistries: {
     readonly items: ReadonlyArray<{
       readonly id: string;
+      readonly isDefault: boolean;
       readonly namespace: {
         readonly namespace: string;
         readonly registry: {
@@ -245,6 +246,13 @@ return {
             {
               "alias": null,
               "args": null,
+              "kind": "ScalarField",
+              "name": "isDefault",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
               "concreteType": "ContainerRegistryNamespace",
               "kind": "LinkedField",
               "name": "namespace",
@@ -290,6 +298,6 @@ return {
 };
 })();
 
-(node as any).hash = "5fbf3229dd06ed857bfc445b2b22a455";
+(node as any).hash = "1239d100f26c28991b4e1fbbc52f925c";
 
 export default node;

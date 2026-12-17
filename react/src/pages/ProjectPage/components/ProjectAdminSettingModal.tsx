@@ -355,8 +355,9 @@ const ProjectAdminSettingModal = ({
         ])
       )[0],
     });
-    // The join adds the project to each user's allowed list; the roles go to
-    // the users it did not refuse, so a refused join grants no admin role.
+    // The join adds the project to each user's allowed list. A rejected join
+    // grants no admin role; otherwise every requested user gets the roles,
+    // since `changedUserIds` leaves out users that already belong.
     const [join] = await Promise.allSettled([
       mutateJoinProject({
         id: projectId,

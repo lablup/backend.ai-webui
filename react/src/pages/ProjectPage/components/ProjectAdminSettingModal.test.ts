@@ -117,7 +117,7 @@ describe('classifyProjectAdminGrants', () => {
   });
   const already = (userId: string) => ({
     userId,
-    message: `Role is already assigned to user ${userId}`,
+    message: `the role is granted to the user already`,
   });
 
   it('reports a clean grant as assigned with nothing skipped or failed', () => {

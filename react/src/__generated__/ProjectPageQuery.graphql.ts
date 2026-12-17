@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fa0a04a4dcaa26f56a9e6bd8581376d1>>
+ * @generated SignedSource<<43a782c37923f9fba54afb1382978c8e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -479,6 +479,81 @@ return {
               },
               {
                 "alias": null,
+                "args": (v10/*: any*/),
+                "concreteType": "ProjectContainerRegistryPage",
+                "kind": "LinkedField",
+                "name": "containerRegistries",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ProjectContainerRegistry",
+                    "kind": "LinkedField",
+                    "name": "items",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "namespaceId",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "isDefault",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ContainerRegistryNamespace",
+                        "kind": "LinkedField",
+                        "name": "namespace",
+                        "plural": false,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "namespace",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ContainerRegistry",
+                            "kind": "LinkedField",
+                            "name": "registry",
+                            "plural": false,
+                            "selections": [
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "registryName",
+                                "storageKey": null
+                              },
+                              (v5/*: any*/)
+                            ],
+                            "storageKey": null
+                          },
+                          (v5/*: any*/)
+                        ],
+                        "storageKey": null
+                      },
+                      (v5/*: any*/)
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "containerRegistries(limit:100)"
+              },
+              {
+                "alias": null,
                 "args": null,
                 "kind": "ScalarField",
                 "name": "integrationName",
@@ -524,67 +599,6 @@ return {
                   (v5/*: any*/)
                 ],
                 "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": (v10/*: any*/),
-                "concreteType": "ProjectContainerRegistryPage",
-                "kind": "LinkedField",
-                "name": "containerRegistries",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "ProjectContainerRegistry",
-                    "kind": "LinkedField",
-                    "name": "items",
-                    "plural": true,
-                    "selections": [
-                      (v5/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ContainerRegistryNamespace",
-                        "kind": "LinkedField",
-                        "name": "namespace",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "kind": "ScalarField",
-                            "name": "namespace",
-                            "storageKey": null
-                          },
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "ContainerRegistry",
-                            "kind": "LinkedField",
-                            "name": "registry",
-                            "plural": false,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "registryName",
-                                "storageKey": null
-                              },
-                              (v5/*: any*/)
-                            ],
-                            "storageKey": null
-                          },
-                          (v5/*: any*/)
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": "containerRegistries(limit:100)"
               }
             ],
             "storageKey": null
@@ -596,12 +610,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "980a437e262d6a81b4f9e2f8ccb24ec4",
+    "cacheID": "2f4870d593153c7a8c3ad45a38267509",
     "id": null,
     "metadata": {},
     "name": "ProjectPageQuery",
     "operationKind": "query",
-    "text": "query ProjectPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminProjectFilter\n  $orderBy: [ProjectOrderBy!]\n) {\n  adminProjects(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      ...BAIProjectSettingModalFragment\n      ...BAIProjectTableFragment\n      ...BAIProjectBulkEditModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on Project {\n  entityId\n  name\n}\n\nfragment BAIProjectSettingModalFragment on Project {\n  id\n  entityId\n  name\n  description\n  resourcePolicy {\n    entityId\n    id\n  }\n  storagePolicy {\n    entityId\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query ProjectPageQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminProjectFilter\n  $orderBy: [ProjectOrderBy!]\n) {\n  adminProjects(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    items {\n      id\n      entityId\n      ...BAIProjectSettingModalFragment\n      ...BAIProjectTableFragment\n      ...BAIProjectBulkEditModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment BAIProjectBulkEditModalFragment on Project {\n  entityId\n  name\n}\n\nfragment BAIProjectSettingModalFragment on Project {\n  id\n  entityId\n  name\n  description\n  resourcePolicy {\n    entityId\n    id\n  }\n  storagePolicy {\n    entityId\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      namespaceId\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAIProjectTableFragment on Project {\n  id\n  entityId\n  name\n  description\n  integrationName\n  type\n  state\n  createdAt\n  updatedAt\n  domain {\n    name\n    id\n  }\n  resourcePolicy {\n    name\n    totalResourceSlots {\n      slotName\n      quantity\n    }\n    id\n  }\n  storagePolicy {\n    name\n    id\n  }\n  resourceGroups(limit: 100) {\n    items {\n      entityId\n      name\n      id\n    }\n  }\n  containerRegistries(limit: 100) {\n    items {\n      id\n      isDefault\n      namespace {\n        namespace\n        registry {\n          registryName\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();

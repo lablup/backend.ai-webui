@@ -24,6 +24,14 @@ export const availableProjectSorterValues = [
   ...availableProjectSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 
+// The default namespace of the project; all of them when none is the default.
+const defaultRegistries = <T extends { isDefault: boolean }>(
+  items: ReadonlyArray<T> | undefined,
+): ReadonlyArray<T> => {
+  const defaults = _.filter(items, 'isDefault');
+  return _.isEmpty(defaults) ? (items ?? []) : defaults;
+};
+
 const isEnableSorter = (key: string) => {
   return _.includes(availableProjectSorterKeys, key);
 };
@@ -96,6 +104,7 @@ const BAIProjectTable = ({
         containerRegistries(limit: 100) {
           items {
             id
+            isDefault
             namespace {
               namespace
               registry {
@@ -228,7 +237,7 @@ const BAIProjectTable = ({
           _.uniq(
             _.compact(
               _.map(
-                row.containerRegistries?.items,
+                defaultRegistries(row.containerRegistries?.items),
                 (item) => item.namespace?.registry?.registryName,
               ),
             ),
@@ -243,7 +252,7 @@ const BAIProjectTable = ({
         _.join(
           _.compact(
             _.map(
-              row.containerRegistries?.items,
+              defaultRegistries(row.containerRegistries?.items),
               (item) => item.namespace?.namespace,
             ),
           ),

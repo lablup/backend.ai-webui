@@ -1,5 +1,6 @@
 import { BAIProjectResourcePolicySelect, BAIResourceGroupSelect } from '.';
 import { BAIProjectSettingModalCreateMutation } from '../../__generated__/BAIProjectSettingModalCreateMutation.graphql';
+import { BAIProjectSettingModalDefaultRegistryMutation } from '../../__generated__/BAIProjectSettingModalDefaultRegistryMutation.graphql';
 import { BAIProjectSettingModalFragment$key } from '../../__generated__/BAIProjectSettingModalFragment.graphql';
 import { BAIProjectSettingModalLinkMutation } from '../../__generated__/BAIProjectSettingModalLinkMutation.graphql';
 import { BAIProjectSettingModalQuery } from '../../__generated__/BAIProjectSettingModalQuery.graphql';
@@ -40,6 +41,7 @@ interface FormValues {
   resourcePolicyId?: string;
   storagePolicyId?: string;
   resourceGroupIds?: string[];
+  defaultNamespaceId?: string;
 }
 
 export type BAIProjectSettingModalFragmentKey =
@@ -75,6 +77,18 @@ const BAIProjectSettingModal = ({
         resourceGroups(limit: 100) {
           items {
             entityId
+          }
+        }
+        containerRegistries(limit: 100) {
+          items {
+            namespaceId
+            isDefault
+            namespace {
+              namespace
+              registry {
+                registryName
+              }
+            }
           }
         }
       }
@@ -167,6 +181,25 @@ const BAIProjectSettingModal = ({
       }
     `);
 
+  const mutateDefaultRegistry =
+    useMutationWithPromise<BAIProjectSettingModalDefaultRegistryMutation>(
+      graphql`
+        mutation BAIProjectSettingModalDefaultRegistryMutation(
+          $input: UpdateProjectContainerRegistryInput!
+        ) {
+          updateProjectContainerRegistry(input: $input) {
+            id
+            isDefault
+          }
+        }
+      `,
+    );
+
+  const initialDefaultNamespaceId = _.find(
+    project?.containerRegistries?.items,
+    'isDefault',
+  )?.namespaceId;
+
   const initialResourceGroupIds = _.map(
     project?.resourceGroups?.items,
     'entityId',
@@ -177,6 +210,7 @@ const BAIProjectSettingModal = ({
     resourcePolicyId: project?.resourcePolicy?.entityId,
     storagePolicyId: project?.storagePolicy?.entityId,
     resourceGroupIds: initialResourceGroupIds,
+    defaultNamespaceId: initialDefaultNamespaceId,
   };
 
   const selectedPolicyLimits = _.filter(
@@ -257,8 +291,16 @@ const BAIProjectSettingModal = ({
         modalProps.onOk?.(e);
       } else if (project) {
         const input = buildUpdateInput(
-          _.omit(initialValues, ['domainId', 'resourceGroupIds']),
-          _.omit(values, ['domainId', 'resourceGroupIds']),
+          _.omit(initialValues, [
+            'domainId',
+            'resourceGroupIds',
+            'defaultNamespaceId',
+          ]),
+          _.omit(values, [
+            'domainId',
+            'resourceGroupIds',
+            'defaultNamespaceId',
+          ]),
         );
         if (!_.isEmpty(input)) {
           await mutateUpdateProject({ id: project.entityId, input });
@@ -268,6 +310,19 @@ const BAIProjectSettingModal = ({
           initialResourceGroupIds,
           resourceGroupIds,
         );
+        // Picking a namespace makes it the default and clears the earlier
+        // one; clearing the field clears the default.
+        const nextDefaultId = values.defaultNamespaceId ?? undefined;
+        if (nextDefaultId !== initialDefaultNamespaceId) {
+          await mutateDefaultRegistry({
+            input: {
+              projectId: project.entityId,
+              namespaceId: (nextDefaultId ??
+                initialDefaultNamespaceId) as string,
+              isDefault: !!nextDefaultId,
+            },
+          });
+        }
         if (!_.isEmpty(failedMessages)) {
           message.error(
             _.uniq(failedMessages).join('\n') ||
@@ -387,6 +442,29 @@ const BAIProjectSettingModal = ({
             }))}
           />
         </Form.Item>
+        {projectFragment && !_.isEmpty(project?.containerRegistries?.items) && (
+          <Form.Item
+            label={t(
+              'comp:BAIProjectSettingModal.ContainerRegistryForImageCommit',
+            )}
+            name="defaultNamespaceId"
+          >
+            <BAISelect
+              allowClear
+              showSearch
+              options={_.map(project?.containerRegistries?.items, (item) => ({
+                label: _.join(
+                  _.compact([
+                    item.namespace?.registry?.registryName,
+                    item.namespace?.namespace,
+                  ]),
+                  ' / ',
+                ),
+                value: item.namespaceId,
+              }))}
+            />
+          </Form.Item>
+        )}
         <Form.Item
           label={t('comp:BAIProjectSettingModal.AllowedResourceGroups')}
           name="resourceGroupIds"
