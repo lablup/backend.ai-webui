@@ -1670,6 +1670,7 @@
     "SelectedPath": "Sélectionné"
   },
   "error": {
+    "InvalidInputValue": "Cette valeur n'est pas valide ({{rule}}).",
     "UnknownError": "Une erreur inconnue s'est produite. \nVeuillez réessayer."
   },
   "general": {

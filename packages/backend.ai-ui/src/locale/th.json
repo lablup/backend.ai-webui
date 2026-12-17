@@ -1670,6 +1670,7 @@
     "SelectedPath": "เลือกแล้ว"
   },
   "error": {
+    "InvalidInputValue": "ค่านี้ไม่ถูกต้อง ({{rule}})",
     "UnknownError": "เกิดข้อผิดพลาดที่ไม่รู้จัก \nโปรดลองอีกครั้ง"
   },
   "general": {

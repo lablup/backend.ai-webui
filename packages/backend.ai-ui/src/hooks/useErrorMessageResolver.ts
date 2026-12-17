@@ -1,3 +1,9 @@
+import {
+  type FormFieldError,
+  type InputFieldPath,
+  getInputValidationErrors,
+  parseInputFieldPath,
+} from '../helper/inputValidationError';
 import { useBAIi18n } from './useBAIi18n';
 import * as _ from 'lodash-es';
 
@@ -68,6 +74,14 @@ export type GetErrorMessageOptions = {
    * clean copy.
    */
   verbosity?: 'normal' | 'detail';
+};
+
+export type GetFormFieldErrorsOptions = {
+  /**
+   * Maps the input path of a field to its form field name; `null` drops the
+   * error. Defaults to the input path itself.
+   */
+  mapPath?: (path: InputFieldPath) => InputFieldPath | null;
 };
 
 const useErrorMessageResolver = () => {
@@ -157,8 +171,32 @@ const useErrorMessageResolver = () => {
     return errorMsg;
   };
 
+  /**
+   * Turns the `extensions.errors` of a v2 input validation failure into the
+   * field errors `form.setFields` takes, one message per broken rule.
+   */
+  const getFormFieldErrors = (
+    error: unknown,
+    { mapPath = (path) => path }: GetFormFieldErrorsOptions = {},
+  ): FormFieldError[] => {
+    const byName = new Map<string, FormFieldError>();
+    getInputValidationErrors(error).forEach(({ field, rule, param }) => {
+      const name = mapPath(parseInputFieldPath(field));
+      if (!name) return;
+      const message = t('error.InvalidInputValue', {
+        rule: param ? `${rule}=${param}` : rule,
+      });
+      const key = JSON.stringify(name);
+      const entry = byName.get(key) ?? { name, errors: [] };
+      entry.errors.push(message);
+      byName.set(key, entry);
+    });
+    return [...byName.values()];
+  };
+
   return {
     getErrorMessage,
+    getFormFieldErrors,
   };
 };
 
