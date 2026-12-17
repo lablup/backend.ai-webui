@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0aec2fa6d023cc551c92031fd361fc49>>
+ * @generated SignedSource<<a75900607b5a49f2a95df9f9acce6f55>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,47 +9,49 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModelCardV2AccessLevel = "INTERNAL" | "PUBLIC" | "%future added value";
-export type UpdateModelCardV2Input = {
-  accessLevel?: ModelCardV2AccessLevel | null | undefined;
+export type ModelCardAccessLevel = "INTERNAL" | "PUBLIC" | "%future added value";
+export type UpdateModelCardInput = {
+  accessLevel?: ModelCardAccessLevel | null | undefined;
   architecture?: string | null | undefined;
   author?: string | null | undefined;
   category?: string | null | undefined;
   description?: string | null | undefined;
   framework?: ReadonlyArray<string> | null | undefined;
-  id: string;
   label?: ReadonlyArray<string> | null | undefined;
   license?: string | null | undefined;
   modelVersion?: string | null | undefined;
   name?: string | null | undefined;
   readme?: string | null | undefined;
+  resourceRequirements?: ReadonlyArray<ModelCardResourceRequirementInput> | null | undefined;
   task?: string | null | undefined;
   title?: string | null | undefined;
+  vfolderId?: string | null | undefined;
+};
+export type ModelCardResourceRequirementInput = {
+  minQuantity: string;
+  slotName: string;
 };
 export type AdminModelCardSettingModalUpdateMutation$variables = {
-  input: UpdateModelCardV2Input;
+  id: string;
+  input: UpdateModelCardInput;
 };
 export type AdminModelCardSettingModalUpdateMutation$data = {
-  readonly updateModelCardV2: {
-    readonly modelCard: {
-      readonly accessLevel: ModelCardV2AccessLevel;
-      readonly id: string;
-      readonly metadata: {
-        readonly architecture: string | null | undefined;
-        readonly author: string | null | undefined;
-        readonly category: string | null | undefined;
-        readonly description: string | null | undefined;
-        readonly framework: ReadonlyArray<string>;
-        readonly label: ReadonlyArray<string>;
-        readonly license: string | null | undefined;
-        readonly modelVersion: string | null | undefined;
-        readonly task: string | null | undefined;
-        readonly title: string | null | undefined;
-      };
-      readonly name: string;
-      readonly readme: string | null | undefined;
-      readonly updatedAt: string | null | undefined;
-    };
+  readonly updateModelCard: {
+    readonly accessLevel: ModelCardAccessLevel;
+    readonly architecture: string | null | undefined;
+    readonly author: string | null | undefined;
+    readonly category: string | null | undefined;
+    readonly description: string | null | undefined;
+    readonly framework: ReadonlyArray<string>;
+    readonly id: string;
+    readonly label: ReadonlyArray<string>;
+    readonly license: string | null | undefined;
+    readonly modelVersion: string | null | undefined;
+    readonly name: string;
+    readonly readme: string | null | undefined;
+    readonly task: string | null | undefined;
+    readonly title: string | null | undefined;
+    readonly updatedAt: string;
   };
 };
 export type AdminModelCardSettingModalUpdateMutation = {
@@ -62,6 +64,11 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
+    "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
     "name": "input"
   }
 ],
@@ -71,140 +78,123 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "UpdateModelCardPayload",
+    "concreteType": "ModelCard",
     "kind": "LinkedField",
-    "name": "updateModelCardV2",
+    "name": "updateModelCard",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ModelCardV2",
-        "kind": "LinkedField",
-        "name": "modelCard",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "accessLevel",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "ModelCardV2Metadata",
-            "kind": "LinkedField",
-            "name": "metadata",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "author",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "title",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "modelVersion",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "description",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "task",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "category",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "architecture",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "framework",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "label",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "license",
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "readme",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "updatedAt",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "accessLevel",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "author",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "title",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "modelVersion",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "description",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "task",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "category",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "architecture",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "framework",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "label",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "license",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "readme",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "updatedAt",
         "storageKey": null
       }
     ],
@@ -229,16 +219,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "6f139b84e31992990123250463fb6e75",
+    "cacheID": "71c986d57e39a222b09c6493858e3d03",
     "id": null,
     "metadata": {},
     "name": "AdminModelCardSettingModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminModelCardSettingModalUpdateMutation(\n  $input: UpdateModelCardV2Input!\n) {\n  updateModelCardV2(input: $input) {\n    modelCard {\n      id\n      name\n      accessLevel\n      metadata {\n        author\n        title\n        modelVersion\n        description\n        task\n        category\n        architecture\n        framework\n        label\n        license\n      }\n      readme\n      updatedAt\n    }\n  }\n}\n"
+    "text": "mutation AdminModelCardSettingModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateModelCardInput!\n) {\n  updateModelCard(id: $id, input: $input) {\n    id\n    name\n    accessLevel\n    author\n    title\n    modelVersion\n    description\n    task\n    category\n    architecture\n    framework\n    label\n    license\n    readme\n    updatedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "22cdc69044e9c812f5d97c345236ac6f";
+(node as any).hash = "e4e9ae2a13f2870832da3223bd09ff39";
 
 export default node;

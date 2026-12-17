@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
 
  ModelCardSelect — a Relay-paginated, id-valued single select over the model
- store's `projectModelCardsV2`, built on `BAIComplexSelect` (the same recipe as
+ store's `scopedModelCards`, built on `BAIComplexSelect` (the same recipe as
  `BAIAvailablePresetSelect` / `AgentSelect`). The OUTER value contract is
  a plain card local id (`string`); labelInValue lives strictly between this
  wrapper and `BAIComplexSelect`.
@@ -21,7 +21,7 @@ import {
   type BAIComplexSelectOption,
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
-  useLazyPaginatedQuery,
+  useLazyOffsetPageQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
@@ -29,12 +29,8 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type ModelCardItem = NonNullable<
-  NonNullable<
-    NonNullable<
-      ModelCardSelectQuery$data['projectModelCardsV2']
-    >['edges'][number]
-  >['node']
->;
+  ModelCardSelectQuery$data['scopedModelCards']
+>['items'][number];
 
 /** Minimal shape surfaced to the caller when a card is selected. */
 export interface SelectedModelCard {
@@ -108,17 +104,15 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
 
   // Resolve the label of the currently selected card so the closed select
   // shows its title even before the option list has loaded that page.
-  const { modelCardV2: selectedCard } =
+  const { modelCard: selectedCard } =
     useLazyLoadQuery<ModelCardSelectValueQuery>(
       graphql`
         query ModelCardSelectValueQuery($id: UUID!) {
-          modelCardV2(id: $id) {
+          modelCard(id: $id) {
             id
             name
             vfolderId
-            metadata {
-              title
-            }
+            title
           }
         }
       `,
@@ -133,34 +127,30 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
     : null;
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyPaginatedQuery<ModelCardSelectQuery, ModelCardItem>(
+    useLazyOffsetPageQuery<ModelCardSelectQuery, ModelCardItem>(
       graphql`
         query ModelCardSelectQuery(
-          $scope: ProjectModelCardV2Scope!
-          $filter: ModelCardV2Filter
+          $projectId: UUID!
+          $filter: ScopedModelCardFilter
           $limit: Int!
           $offset: Int!
         ) {
-          projectModelCardsV2(
-            scope: $scope
+          scopedModelCards(
+            scope: { projectIds: [$projectId] }
             filter: $filter
-            orderBy: [{ field: CREATED_AT, direction: "DESC" }]
+            orderBy: [{ createdAt: DESC }]
             limit: $limit
             offset: $offset
           ) {
-            count
-            edges {
-              node {
-                id
-                entityId
-                name
-                vfolderId
-                metadata {
-                  title
-                }
-                availablePresets(orderBy: [{ field: RANK, direction: "ASC" }]) {
-                  count
-                }
+            totalCount
+            items {
+              id
+              entityId
+              name
+              vfolderId
+              title
+              availablePresets(orderBy: [{ rank: ASC }], limit: 1) {
+                totalCount
               }
             }
           }
@@ -168,7 +158,7 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
       `,
       { limit: 10 },
       {
-        scope: { projectId: modelStoreProjectId ?? '' },
+        projectId: modelStoreProjectId ?? '',
         filter: nameFilter,
       },
       {
@@ -176,11 +166,7 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
         fetchPolicy:
           modelStoreProjectId && deferredOpen ? 'network-only' : 'store-only',
       },
-      {
-        getTotal: (r) => r.projectModelCardsV2?.count ?? undefined,
-        getItem: (r) => r.projectModelCardsV2?.edges?.map((edge) => edge?.node),
-        getId: (item) => item?.id,
-      },
+      { getPage: (r) => r.scopedModelCards },
     );
 
   // id-valued: the raw UUID (`entityId`), never the Relay global id. The card
@@ -192,11 +178,11 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
       const key = item.entityId;
       cardByKey[key] = item;
       // Cards with no compatible preset cannot be deployed, as on the Model Store list page.
-      const hasNoPresets = item.availablePresets?.count === 0;
+      const hasNoPresets = item.availablePresets.totalCount === 0;
       return {
         // P26-3: `label` must be a string (trigger text + accessible name);
         // the brand icon rides in the `extra` slot.
-        label: item.metadata?.title || item.name || key,
+        label: item.title || item.name || key,
         value: key,
         disabled: hasNoPresets
           ? { reason: t('modelStore.NoCompatiblePreset') }
@@ -219,7 +205,7 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
     ? {
         label:
           optimisticLabels[controllableValue] ??
-          selectedCard?.metadata?.title ??
+          selectedCard?.title ??
           selectedCard?.name ??
           controllableValue,
         value: controllableValue,
@@ -234,7 +220,7 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
       isDisabled={isDisabled || !modelStoreProjectId}
       isLoading={isLoading || searchStr !== deferredSearchStr}
       isLoadingNext={isLoadingNext}
-      total={result.projectModelCardsV2?.count ?? undefined}
+      total={result.scopedModelCards?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

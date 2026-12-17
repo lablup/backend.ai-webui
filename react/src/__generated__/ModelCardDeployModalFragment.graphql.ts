@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4abac1dd7d57656cd6a962c4336e9fec>>
+ * @generated SignedSource<<c68812871670bf99576cf9e1e769f6fc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,18 +12,18 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ModelCardDeployModalFragment$data = {
   readonly availablePresets: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-        readonly runtimeVariantId: string;
-        readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly runtimeVariantId: string;
+      readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
     }>;
-  } | null | undefined;
+  };
   readonly entityId: string;
   readonly id: string;
+  readonly name: string;
+  readonly vfolderId: string;
   readonly " $fragmentType": "ModelCardDeployModalFragment";
 };
 export type ModelCardDeployModalFragment$key = {
@@ -45,6 +45,13 @@ v1 = {
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
 };
 return {
   "argumentDefinitions": [],
@@ -54,6 +61,14 @@ return {
   "selections": [
     (v0/*: any*/),
     (v1/*: any*/),
+    (v2/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "vfolderId",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": [
@@ -67,13 +82,12 @@ return {
           "name": "orderBy",
           "value": [
             {
-              "direction": "ASC",
-              "field": "RANK"
+              "rank": "ASC"
             }
           ]
         }
       ],
-      "concreteType": "DeploymentRevisionPresetConnection",
+      "concreteType": "DeploymentRevisionPresetPage",
       "kind": "LinkedField",
       "name": "availablePresets",
       "plural": false,
@@ -81,55 +95,38 @@ return {
         {
           "alias": null,
           "args": null,
-          "concreteType": "DeploymentRevisionPresetEdge",
+          "concreteType": "DeploymentRevisionPreset",
           "kind": "LinkedField",
-          "name": "edges",
+          "name": "items",
           "plural": true,
           "selections": [
+            (v0/*: any*/),
+            (v1/*: any*/),
+            (v2/*: any*/),
             {
               "alias": null,
               "args": null,
-              "concreteType": "DeploymentRevisionPreset",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                (v0/*: any*/),
-                (v1/*: any*/),
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "runtimeVariantId",
-                  "storageKey": null
-                },
-                {
-                  "args": null,
-                  "kind": "FragmentSpread",
-                  "name": "DeploymentPresetDetailModalFragment"
-                }
-              ],
+              "kind": "ScalarField",
+              "name": "runtimeVariantId",
               "storageKey": null
+            },
+            {
+              "args": null,
+              "kind": "FragmentSpread",
+              "name": "DeploymentPresetDetailModalFragment"
             }
           ],
           "storageKey": null
         }
       ],
-      "storageKey": "availablePresets(limit:100,orderBy:[{\"direction\":\"ASC\",\"field\":\"RANK\"}])"
+      "storageKey": "availablePresets(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
     }
   ],
-  "type": "ModelCardV2",
+  "type": "ModelCard",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "437b87751889b219c884a0b4428ddc96";
+(node as any).hash = "cf74cb1f3ec7c385ace0b545a9e001e6";
 
 export default node;

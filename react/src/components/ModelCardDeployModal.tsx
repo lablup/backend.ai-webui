@@ -4,8 +4,13 @@
  */
 import type { ModelCardDeployModalFragment$key } from '../__generated__/ModelCardDeployModalFragment.graphql';
 import { ModelCardDeployModalMutation } from '../__generated__/ModelCardDeployModalMutation.graphql';
+import { ModelCardDeployModalResourceGroupsQuery } from '../__generated__/ModelCardDeployModalResourceGroupsQuery.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
+import {
+  DEPLOYMENT_NAME_MAX_LENGTH,
+  buildDeploymentNameWithSuffix,
+} from '../helper/deploymentName';
 import { useWebUINavigate } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -18,9 +23,9 @@ import {
   BAIFlex,
   BAILink,
   BAIModal,
-  BAIProjectResourceGroupSelect,
+  BAIScopedResourceGroupSelect,
+  BAITextInput,
   useErrorMessageResolver,
-  useProjectResourceGroups,
   type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
@@ -32,7 +37,12 @@ import React, {
   useState,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useMutation,
+} from 'react-relay';
 
 interface ModelCardDeployModalProps extends Omit<
   BAIModalProps,
@@ -70,31 +80,22 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const { token } = useTheme();
-  const { id: projectId, name: projectName } = useCurrentProjectValue();
+  const { id: projectId } = useCurrentProjectValue();
 
-  // TODO(needs-backend): `availablePresets` here is the server-filtered list
-  // scoped to this specific model card. `BAIAvailablePresetSelect` below
-  // fetches from the project-wide `deploymentRevisionPresets` because
-  // `DeploymentRevisionPresetFilter` has no model-card-scoped filter yet.
-  // Once that filter exists, plumb it through the select so the dropdown
-  // matches this card's compatible-presets list.
   const modelCard = useFragment(
     graphql`
-      fragment ModelCardDeployModalFragment on ModelCardV2 {
+      fragment ModelCardDeployModalFragment on ModelCard {
         id
         entityId
-        availablePresets(
-          orderBy: [{ field: RANK, direction: "ASC" }]
-          limit: 100
-        ) {
-          edges {
-            node {
-              id
-              entityId
-              name
-              runtimeVariantId
-              ...DeploymentPresetDetailModalFragment
-            }
+        name
+        vfolderId
+        availablePresets(orderBy: [{ rank: ASC }], limit: 100) {
+          items {
+            id
+            entityId
+            name
+            runtimeVariantId
+            ...DeploymentPresetDetailModalFragment
           }
         }
       }
@@ -102,28 +103,50 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     modelCardFrgmt ?? null,
   );
   const modelCardRowId = modelCard?.entityId;
-  const availablePresets =
-    modelCard?.availablePresets?.edges
-      ?.map((edge) => edge?.node)
-      .filter((node): node is NonNullable<typeof node> => node != null) ?? [];
+  const availablePresets = modelCard?.availablePresets.items ?? [];
 
-  // Fetch resource groups accessible to the current project. Uses the same
-  // React Query cache as BAIProjectResourceGroupSelect below, so no duplicate
-  // network request is made — we only need the count here to decide whether
-  // to render the selection UI or auto-deploy.
-  const { resourceGroups } = useProjectResourceGroups(projectName ?? '', {
-    projectId,
-  });
+  // The resource groups of the current project decide whether to render the
+  // selection UI or to deploy at once.
+  const { scopedResourceGroups } =
+    useLazyLoadQuery<ModelCardDeployModalResourceGroupsQuery>(
+      graphql`
+        query ModelCardDeployModalResourceGroupsQuery($projectId: UUID!) {
+          scopedResourceGroups(
+            scope: { projectIds: [$projectId] }
+            filter: { isActive: true }
+            limit: 100
+          ) {
+            items {
+              entityId
+              name
+              isDefault
+            }
+          }
+        }
+      `,
+      { projectId: projectId ?? '' },
+      { fetchPolicy: projectId ? 'store-or-network' : 'store-only' },
+    );
+  const resourceGroups = scopedResourceGroups?.items ?? [];
+  const defaultResourceGroupId = (
+    resourceGroups.find((rg) => rg.isDefault) ?? resourceGroups[0]
+  )?.entityId;
+
+  // The deployment name starts as `<card name>-<short random text>`; the user
+  // may change it in the selection UI.
+  const [defaultName] = useState(() =>
+    buildDeploymentNameWithSuffix(modelCard?.name ?? ''),
+  );
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<ModelCardDeployModalMutation>(graphql`
-      mutation ModelCardDeployModalMutation(
-        $cardId: UUID!
-        $input: DeployModelCardV2Input!
-      ) {
-        deployModelCardV2(cardId: $cardId, input: $input) {
-          deploymentId
-          deploymentName
+      mutation ModelCardDeployModalMutation($input: CreateDeploymentInput!) {
+        createDeployment(input: $input) {
+          id
+          entityId
+          name
+          state
+          desiredState
         }
       }
     `);
@@ -141,35 +164,43 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const effectivePresetId =
     userSelectedPresetId ?? availablePresets[0]?.entityId;
 
-  // The resource-group selection is held in an antd Form. `Form.useWatch`
-  // subscribes to changes on the `resourceGroup` field so the Deploy button's
-  // `disabled` prop reflects the current selection, and `form.getFieldValue`
-  // reads it at submit time. `BAIProjectResourceGroupSelect` auto-fills the
-  // "default" (or first available) group via its `autoSelectDefault` prop.
-  const [form] = Form.useForm<{ resourceGroup?: string }>();
-  const selectedResourceGroup = Form.useWatch('resourceGroup', form);
+  // The name and the resource group are held in an antd Form. `Form.useWatch`
+  // subscribes to changes on them so the Deploy button's `disabled` prop
+  // reflects the current values, and `form.getFieldsValue` reads them at
+  // submit time. The resource group starts as the default (or first) one.
+  const [form] = Form.useForm<{ name?: string; resourceGroupId?: string }>();
+  const selectedName = Form.useWatch('name', form);
+  const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
   const handleDeploy = (): Promise<void> => {
-    if (!modelCardRowId || !projectId) return Promise.resolve();
+    if (!modelCardRowId || !modelCard?.vfolderId || !projectId) {
+      return Promise.resolve();
+    }
 
     const presetId = isAutoDeployScenario
       ? availablePresets[0]?.entityId
       : effectivePresetId;
-    const resourceGroup = isAutoDeployScenario
-      ? resourceGroups[0]?.name
-      : form.getFieldValue('resourceGroup');
+    const resourceGroupId = isAutoDeployScenario
+      ? resourceGroups[0]?.entityId
+      : form.getFieldValue('resourceGroupId');
+    const name = isAutoDeployScenario
+      ? defaultName
+      : form.getFieldValue('name');
 
-    if (!presetId || !resourceGroup) return Promise.resolve();
+    if (!presetId || !resourceGroupId || !name) return Promise.resolve();
 
     return new Promise<void>((resolve, reject) => {
       commitDeploy({
         variables: {
-          cardId: modelCardRowId,
           input: {
             projectId,
-            revisionPresetId: presetId,
-            resourceGroup,
-            desiredReplicaCount: 1,
+            resourceGroupId,
+            name,
+            replicaCount: 1,
+            initialRevision: {
+              revisionPresetId: presetId,
+              modelMountConfig: { vfolderId: modelCard.vfolderId },
+            },
           },
         },
         onCompleted: (response, errors) => {
@@ -184,7 +215,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             reject(new Error(errorMessage));
             return;
           }
-          const payload = response.deployModelCardV2;
+          const payload = response.createDeployment;
           if (!payload) {
             const error = new Error(t('modelStore.DeployFailed'));
             message.error(error.message);
@@ -192,10 +223,8 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             return;
           }
           message.success(t('modelStore.DeploySuccess'));
-          onDeployed(payload.deploymentId);
-          webuiNavigate(
-            buildProjectPath(`deployments/${payload.deploymentId}`),
-          );
+          onDeployed(payload.entityId);
+          webuiNavigate(buildProjectPath(`deployments/${payload.entityId}`));
           resolve();
         },
         onError: (error) => {
@@ -269,6 +298,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           !modelCardRowId ||
           !projectId ||
           !effectivePresetId ||
+          !selectedName ||
           !selectedResourceGroup ||
           noAvailablePresets,
       }}
@@ -302,7 +332,37 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           style={{ marginBottom: token('--spacing-5') }}
         />
       )}
-      <Form form={form} layout="vertical">
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{
+          name: defaultName,
+          resourceGroupId: defaultResourceGroupId,
+        }}
+      >
+        <Form.Item
+          name="name"
+          label={t('deployment.DeploymentName')}
+          tooltip={t('deployment.DeploymentNameTooltip')}
+          rules={[
+            { required: true, message: t('deployment.NameRequired') },
+            {
+              validator: (_rule: unknown, value?: string) =>
+                !value || [...value].length <= DEPLOYMENT_NAME_MAX_LENGTH
+                  ? Promise.resolve()
+                  : Promise.reject(
+                      t('deployment.NameMaxLength', {
+                        max: DEPLOYMENT_NAME_MAX_LENGTH,
+                      }),
+                    ),
+            },
+          ]}
+        >
+          <BAITextInput
+            aria-label={t('deployment.DeploymentName')}
+            placeholder={t('deployment.NamePlaceholder')}
+          />
+        </Form.Item>
         <Form.Item
           label={t('modelStore.Preset')}
           tooltip={t('modelStore.PresetTooltip')}
@@ -312,6 +372,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             <BAIAvailablePresetSelect
               label={t('modelStore.Preset')}
               isLabelHidden
+              modelCardId={modelCardRowId}
               value={effectivePresetId}
               onChange={(value) =>
                 setUserSelectedPresetId(value as string | undefined)
@@ -337,17 +398,17 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           </BAIFlex>
         </Form.Item>
         <Form.Item
-          name="resourceGroup"
+          name="resourceGroupId"
           label={t('modelStore.ResourceGroup')}
           tooltip={t('modelStore.ResourceGroupTooltip')}
           rules={[{ required: true }]}
         >
-          <BAIProjectResourceGroupSelect
-            projectName={projectName ?? ''}
-            projectId={projectId}
-            autoSelectDefault
-            style={{ width: '100%' }}
-            disabled={noAvailablePresets}
+          <BAIScopedResourceGroupSelect
+            label={t('modelStore.ResourceGroup')}
+            isLabelHidden
+            scope={{ projectIds: projectId ? [projectId] : [] }}
+            filter={{ isActive: true }}
+            isDisabled={noAvailablePresets}
           />
         </Form.Item>
       </Form>

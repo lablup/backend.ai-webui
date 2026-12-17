@@ -6,6 +6,7 @@ import { VFolderDeployModalMutation } from '../__generated__/VFolderDeployModalM
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
+import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -18,19 +19,13 @@ import {
   BAIFlex,
   BAILink,
   BAIModal,
-  BAIProjectResourceGroupSelect,
+  BAIScopedResourceGroupSelect,
+  BAITextInput,
   useErrorMessageResolver,
-  useProjectResourceGroups,
   type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
-import React, {
-  Suspense,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import React, { Suspense, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   PreloadedQuery,
@@ -39,11 +34,11 @@ import {
   usePreloadedQuery,
 } from 'react-relay';
 
-// TODO(needs-backend): FR-2599 — `deploymentRevisionPresets` currently has
-// no per-vfolder scope (`DeploymentRevisionPresetFilter` only supports
-// `name` and `runtimeVariantId`). The list below is project-wide. Once a
+// TODO(needs-backend): FR-2599 — the preset list has no per-vfolder scope
+// (`DeploymentRevisionPresetFilter` only supports `name` and
+// `runtimeVariantId`). The list below is project-wide. Once a
 // vfolder-compatibility scope is exposed (e.g. similar to
-// `modelCardAvailablePresets`), wire it in here.
+// `ModelCard.availablePresets`), wire it in here.
 // ADR-0001 (FR-3410): this modal never reads the ambient current project — the
 // deploy target is exactly the `project` prop the page passes in.
 //
@@ -51,19 +46,30 @@ import {
 // fetch). Operation name must match the generated artifact; the const name only
 // differs to avoid clashing with the imported generated type.
 export const VFolderDeployQuery = graphql`
-  query VFolderDeployModalQuery {
-    deploymentRevisionPresets(
-      orderBy: [{ field: RANK, direction: "ASC" }]
+  query VFolderDeployModalQuery($vfolderId: UUID!, $projectId: UUID!) {
+    vfolder(id: $vfolderId) {
+      id
+      entityId
+      name
+    }
+    publicDeploymentRevisionPresets(orderBy: [{ rank: ASC }], limit: 100) {
+      items {
+        id
+        entityId
+        name
+        runtimeVariantId
+        ...DeploymentPresetDetailModalFragment
+      }
+    }
+    scopedResourceGroups(
+      scope: { projectIds: [$projectId] }
+      filter: { isActive: true }
       limit: 100
     ) {
-      edges {
-        node {
-          id
-          entityId
-          name
-          runtimeVariantId
-          ...DeploymentPresetDetailModalFragment
-        }
+      items {
+        entityId
+        name
+        isDefault
       }
     }
   }
@@ -87,7 +93,7 @@ export interface VFolderDeployModalProps extends Omit<
    * concern (a future non-blocking alert), not a targeting one.
    */
   project: ProjectContext;
-  /** Local UUID of the VFolder to deploy. */
+  /** UUID of the VFolder to deploy. */
   vfolderId: string;
   /** Preloaded query reference produced by the opener via `useQueryLoader`. */
   queryRef: PreloadedQuery<VFolderDeployModalQuery>;
@@ -100,13 +106,6 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   vfolderId,
   queryRef,
   onDeployed,
-  // `open` and `afterClose` come in via `BAIModalProps` (the latter is
-  // typically injected by `BAIUnmountAfterClose`'s `cloneElement`). We
-  // destructure them here so the auto-deploy effect can read `open` for
-  // its true→false edge check and fire `afterClose` imperatively on the
-  // null-return path where no `<BAIModal>` is rendered.
-  open,
-  afterClose,
   ...modalProps
 }) => {
   'use memo';
@@ -121,43 +120,35 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   // Render-as-you-fetch: the request was already started by the opener's
   // `loadQuery` in the click event, so there is no `open`-derived fetch policy
   // here and no render-time variable derivation.
-  const { deploymentRevisionPresets } =
+  const { vfolder, publicDeploymentRevisionPresets, scopedResourceGroups } =
     usePreloadedQuery<VFolderDeployModalQuery>(VFolderDeployQuery, queryRef);
 
-  const availablePresets =
-    deploymentRevisionPresets?.edges
-      ?.map((edge) => edge?.node)
-      .filter((node): node is NonNullable<typeof node> => node != null) ?? [];
-
-  // Fetch resource groups accessible to the target project. Uses the same
-  // React Query cache as BAIProjectResourceGroupSelect below, so no duplicate
-  // network request is made — we only need the count here to decide whether
-  // to render the selection UI or auto-deploy.
-  const { resourceGroups } = useProjectResourceGroups(project.name, {
-    projectId: project.id,
-  });
+  const availablePresets = publicDeploymentRevisionPresets?.items ?? [];
+  const resourceGroups = scopedResourceGroups?.items ?? [];
+  // The resource group starts as the default (or first) one; the name starts
+  // as the folder name.
+  const defaultResourceGroupId = (
+    resourceGroups.find((rg) => rg.isDefault) ?? resourceGroups[0]
+  )?.entityId;
+  const defaultName = [...(vfolder?.name ?? '')]
+    .slice(0, DEPLOYMENT_NAME_MAX_LENGTH)
+    .join('');
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<VFolderDeployModalMutation>(graphql`
-      mutation VFolderDeployModalMutation(
-        $vfolderId: UUID!
-        $input: DeployVFolderV2Input!
-      ) {
-        deployVfolderV2(vfolderId: $vfolderId, input: $input) {
-          deploymentId
-          deploymentName
+      mutation VFolderDeployModalMutation($input: CreateDeploymentInput!) {
+        createDeployment(input: $input) {
+          id
+          entityId
+          name
+          state
+          desiredState
         }
       }
     `);
 
-  // Determine scenario: auto-deploy (scenario 2) vs selection (scenario 3).
-  // The target project is always known (required prop), so the only inputs
-  // are how many presets and resource groups are available.
-  const isAutoDeployScenario =
-    availablePresets.length === 1 && resourceGroups.length === 1;
-
-  // Track user-initiated selections separately from computed defaults.
-  // Effective values fall back to computed defaults when user hasn't selected yet.
+  // Track the user-initiated preset selection separately from the computed
+  // default: the effective value falls back to the first preset.
   const [userSelectedPresetId, setUserSelectedPresetId] = useState<
     string | undefined
   >(undefined);
@@ -165,39 +156,36 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const effectivePresetId =
     userSelectedPresetId ?? availablePresets[0]?.entityId;
 
-  // The resource-group selection is held in an antd Form. `Form.useWatch`
-  // subscribes to changes on the `resourceGroup` field so the Deploy button's
-  // `disabled` prop reflects the current selection, and `form.getFieldValue`
-  // reads it at submit time. `BAIProjectResourceGroupSelect` auto-fills the
-  // "default" (or first available) group via its `autoSelectDefault` prop.
-  const [form] = Form.useForm<{ resourceGroup?: string }>();
-  const selectedResourceGroup = Form.useWatch('resourceGroup', form);
+  // The name and the resource group are held in an antd Form. `Form.useWatch`
+  // subscribes to changes on them so the Deploy button's `disabled` prop
+  // reflects the current values, and `form.getFieldValue` reads them at
+  // submit time.
+  const [form] = Form.useForm<{ name?: string; resourceGroupId?: string }>();
+  const selectedName = Form.useWatch('name', form);
+  const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
   const handleDeploy = (): Promise<void> => {
     if (!vfolderId) return Promise.resolve();
 
-    const presetId = isAutoDeployScenario
-      ? availablePresets[0]?.entityId
-      : effectivePresetId;
-    // In `isAutoDeployScenario`, `BAIProjectResourceGroupSelect` is never
-    // mounted (the component returns `null` before reaching the form), so
-    // its `autoSelectDefault` cannot populate the form value. Fall back to
-    // the sole resource group here — same pattern as `ModelCardDeployModal`.
-    const resourceGroup = isAutoDeployScenario
-      ? resourceGroups[0]?.name
-      : form.getFieldValue('resourceGroup');
+    const resourceGroupId = form.getFieldValue('resourceGroupId');
+    const name = form.getFieldValue('name');
 
-    if (!presetId || !resourceGroup) return Promise.resolve();
+    if (!effectivePresetId || !resourceGroupId || !name) {
+      return Promise.resolve();
+    }
 
     return new Promise<void>((resolve, reject) => {
       commitDeploy({
         variables: {
-          vfolderId,
           input: {
             projectId: project.id,
-            revisionPresetId: presetId,
-            resourceGroup,
-            desiredReplicaCount: 1,
+            resourceGroupId,
+            name,
+            replicaCount: 1,
+            initialRevision: {
+              revisionPresetId: effectivePresetId,
+              modelMountConfig: { vfolderId },
+            },
           },
         },
         onCompleted: (response, errors) => {
@@ -212,7 +200,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             reject(new Error(errorMessage));
             return;
           }
-          const payload = response.deployVfolderV2;
+          const payload = response.createDeployment;
           if (!payload) {
             const error = new Error(t('modelStore.DeployFailed'));
             message.error(error.message);
@@ -220,10 +208,8 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             return;
           }
           message.success(t('modelStore.DeploySuccess'));
-          onDeployed?.(payload.deploymentId);
-          webuiNavigate(
-            buildProjectPath(`deployments/${payload.deploymentId}`),
-          );
+          onDeployed?.(payload.entityId);
+          webuiNavigate(buildProjectPath(`deployments/${payload.entityId}`));
           resolve();
         },
         onError: (error) => {
@@ -234,59 +220,8 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     });
   };
 
-  // Scenario 2: auto-deploy on mount when single preset + single resource group.
-  // The ref guard keeps the mutation idempotent across StrictMode's double-
-  // invocation of effects in dev — otherwise `handleDeploy` would fire twice
-  // and the success toast would be shown twice.
-  const didAutoDeployRef = useRef(false);
-  const onAutoDeployed = useEffectEvent(() => {
-    if (didAutoDeployRef.current) return;
-    didAutoDeployRef.current = true;
-    handleDeploy().catch(() => {
-      // On failure there is no modal chrome the user can close, so close
-      // imperatively: `onClose()` clears the parent state, flipping `open`
-      // to false, which fires the mirrored `afterClose` below and lets
-      // `BAIUnmountAfterClose` unmount us — the next Deploy click mounts a
-      // fresh instance. The ref reset is a safety net in case this
-      // instance survives.
-      didAutoDeployRef.current = false;
-      onClose();
-    });
-  });
-
-  useEffect(() => {
-    if (isAutoDeployScenario) {
-      onAutoDeployed();
-    }
-  }, [isAutoDeployScenario]);
-
-  // Auto-deploy renders no `<BAIModal>` (returns `null` further below), so
-  // antd never fires `afterClose` when the parent flips `open` to false.
-  // Without this, `BAIUnmountAfterClose` would keep us mounted forever —
-  // `didAutoDeployRef` would stay `true` and the next click on the same
-  // VFolder would silently no-op. Mirror the close edge manually here.
-  const wasOpenRef = useRef(open);
-  const fireAfterCloseForAutoDeploy = useEffectEvent(() => {
-    afterClose?.();
-  });
-  useEffect(() => {
-    if (wasOpenRef.current && !open && isAutoDeployScenario) {
-      fireAfterCloseForAutoDeploy();
-    }
-    wasOpenRef.current = open;
-  }, [open, isAutoDeployScenario]);
-
-  // Scenario 2: don't render a modal at all — the effect above will trigger
-  // the mutation and navigation. Returning null here means the parent never
-  // mounts any modal chrome, avoiding a flash of an empty modal before the
-  // serving detail navigation kicks in.
-  if (isAutoDeployScenario) {
-    return null;
-  }
-
   const noAvailablePresets = availablePresets.length === 0;
 
-  // Selection UI — the user picks a preset and a resource group.
   return (
     <BAIModal
       title={t('modelService.CreateNewDeploymentWithPreset')}
@@ -296,13 +231,12 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
         disabled:
           !vfolderId ||
           !effectivePresetId ||
+          !selectedName ||
           !selectedResourceGroup ||
           noAvailablePresets,
       }}
       confirmLoading={isInFlightDeploy}
       {...modalProps}
-      open={open}
-      afterClose={afterClose}
       onOk={handleDeploy}
       onCancel={onClose}
     >
@@ -330,7 +264,37 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           style={{ marginBottom: token('--spacing-5') }}
         />
       )}
-      <Form form={form} layout="vertical">
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{
+          name: defaultName,
+          resourceGroupId: defaultResourceGroupId,
+        }}
+      >
+        <Form.Item
+          name="name"
+          label={t('deployment.DeploymentName')}
+          tooltip={t('deployment.DeploymentNameTooltip')}
+          rules={[
+            { required: true, message: t('deployment.NameRequired') },
+            {
+              validator: (_rule: unknown, value?: string) =>
+                !value || [...value].length <= DEPLOYMENT_NAME_MAX_LENGTH
+                  ? Promise.resolve()
+                  : Promise.reject(
+                      t('deployment.NameMaxLength', {
+                        max: DEPLOYMENT_NAME_MAX_LENGTH,
+                      }),
+                    ),
+            },
+          ]}
+        >
+          <BAITextInput
+            aria-label={t('deployment.DeploymentName')}
+            placeholder={t('deployment.NamePlaceholder')}
+          />
+        </Form.Item>
         <Form.Item
           label={t('modelStore.Preset')}
           tooltip={t('modelStore.PresetTooltip')}
@@ -363,17 +327,17 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           </BAIFlex>
         </Form.Item>
         <Form.Item
-          name="resourceGroup"
+          name="resourceGroupId"
           label={t('modelStore.ResourceGroup')}
           tooltip={t('modelStore.ResourceGroupTooltip')}
           rules={[{ required: true }]}
         >
-          <BAIProjectResourceGroupSelect
-            projectName={project.name}
-            projectId={project.id}
-            autoSelectDefault
-            style={{ width: '100%' }}
-            disabled={noAvailablePresets}
+          <BAIScopedResourceGroupSelect
+            label={t('modelStore.ResourceGroup')}
+            isLabelHidden
+            scope={{ projectIds: [project.id] }}
+            filter={{ isActive: true }}
+            isDisabled={noAvailablePresets}
           />
         </Form.Item>
       </Form>
