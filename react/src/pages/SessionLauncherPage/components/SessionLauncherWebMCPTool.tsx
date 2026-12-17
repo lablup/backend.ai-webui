@@ -212,24 +212,20 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
       graphql`
         query SessionLauncherWebMCPToolFoldersQuery(
           $scope: VFolderScope!
-          $filter: VFolderFilter
+          $filter: ScopedVFolderFilter
           $orderBy: [VFolderOrderBy!]
           $limit: Int!
         ) {
-          scopedVFoldersV2(
+          scopedVFolders(
             scope: $scope
             filter: $filter
             orderBy: $orderBy
             limit: $limit
           ) {
-            edges {
-              node {
-                entityId
-                mountPermission
-                metadata {
-                  name
-                }
-              }
+            items {
+              entityId
+              mountPermission
+              name
             }
           }
         }
@@ -240,26 +236,23 @@ const SessionLauncherWebMCPTool: React.FC<SessionLauncherWebMCPToolProps> = ({
           AND: [
             mountableVFolderFilter(mountableHosts),
             notAutoMountedVFolderFilter(scope),
-            {
-              status: { equals: 'READY' },
-              OR: names.map((name) => ({ name: { equals: name } })),
-            },
+            { OR: names.map((name) => ({ name: { equals: name } })) },
           ],
         },
-        orderBy: [{ field: 'NAME', direction: 'ASC' }],
+        orderBy: [{ name: 'ASC' }],
         limit: FOLDER_LOOKUP_LIMIT,
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-    const edges = result?.scopedVFoldersV2?.edges ?? [];
+    const items = result?.scopedVFolders?.items ?? [];
     return {
       // One name can match several rows, so a full page can hide a second match.
-      truncated: edges.length >= FOLDER_LOOKUP_LIMIT,
+      truncated: items.length >= FOLDER_LOOKUP_LIMIT,
       folders: _.compact(
-        _.map(edges, ({ node }) =>
+        _.map(items, (node) =>
           !node.mountPermission || node.mountPermission === 'NONE'
             ? null
-            : { vfolderId: node.entityId, name: node.metadata.name },
+            : { vfolderId: node.entityId, name: node.name },
         ),
       ),
     };

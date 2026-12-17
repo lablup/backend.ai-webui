@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: () => ({ id: 'project-0000', name: 'default' }),
-  useCurrentResourceGroupValue: () => 'default',
+  useCurrentResourceGroup: () => ({ id: 'group-0000', name: 'default' }),
 }));
 
 // Only the statistics the card hands over matter here.
@@ -49,109 +49,102 @@ const renderCard = () => {
 const readResourceData = async () =>
   JSON.parse((await screen.findByTestId('resource-data')).textContent ?? '');
 
+const limits = ({
+  used = [{ slotName: 'cpu', quantity: '3' }],
+  assignable = [{ slotName: 'cpu', quantity: '4' }],
+  resourceGroup = {
+    capacity: [
+      { slotName: 'cpu', quantity: '8' },
+      { slotName: 'mem', quantity: '16' },
+    ],
+  },
+}: {
+  used?: Array<{ slotName: string; quantity: string | null }>;
+  assignable?: Array<{ slotName: string; quantity: string | null }>;
+  resourceGroup?: {
+    capacity: Array<{ slotName: string; quantity: string }>;
+  } | null;
+} = {}) => ({
+  data: {
+    effectiveResourceLimits: {
+      assignable,
+      breakdown: { user: { used }, resourceGroup },
+    },
+  },
+});
+
+const resolveWith = (
+  environment: ReturnType<typeof renderCard>,
+  payload: ReturnType<typeof limits>,
+) =>
+  environment.mock.resolve(environment.mock.getMostRecentOperation(), payload);
+
 describe('MyResource', () => {
-  it('shows the usage across all resource groups against the smaller of the user and project remainders', async () => {
+  it('reads the limits of the current resource group and shows the used against the remaining', async () => {
     const environment = renderCard();
     const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.variables).toEqual({ projectId: 'project-0000' });
-    environment.mock.resolve(operation, {
-      data: {
-        myUserResourceAllocationV2: {
-          user: {
-            used: [{ resourceType: 'cpu', quantity: '3' }],
-            assignable: [
-              { resourceType: 'cpu', quantity: '4', unlimited: false },
-            ],
-          },
-        },
-        projectResourceAllocationV2: {
-          project: {
-            assignable: [
-              { resourceType: 'cpu', quantity: '6', unlimited: false },
-            ],
-          },
-        },
-        scopedResourceGroups: {
-          edges: [
-            {
-              node: {
-                resourceInfo: {
-                  capacity: {
-                    entries: [
-                      { resourceType: 'cpu', quantity: '8' },
-                      { resourceType: 'mem', quantity: '16' },
-                    ],
-                  },
-                },
-              },
-            },
-          ],
-        },
-      },
+    expect(operation.request.variables).toEqual({
+      projectId: 'project-0000',
+      resourceGroupId: 'group-0000',
+      skip: false,
     });
+    environment.mock.resolve(operation, limits());
 
     const data = await readResourceData();
     expect(data.cpu.used).toEqual({ current: 3, total: 7 });
     expect(data.cpu.free).toEqual({ current: 4, total: 7 });
   });
 
-  // An unlimited accelerator the manager knows but no group serves.
-  const resolveWithGroups = (
-    environment: ReturnType<typeof renderCard>,
-    scopedResourceGroups: unknown,
-    used: Array<{ resourceType: string; quantity: string }> = [
-      { resourceType: 'cpu', quantity: '3' },
-    ],
-  ) =>
-    environment.mock.resolve(environment.mock.getMostRecentOperation(), {
-      data: {
-        myUserResourceAllocationV2: {
-          user: {
-            used,
-            assignable: [
-              { resourceType: 'cpu', quantity: '4', unlimited: false },
-              { resourceType: 'atom.device', quantity: null, unlimited: true },
-            ],
-          },
+  it('keeps CPU and memory only when the group reports no capacity', async () => {
+    resolveWith(
+      renderCard(),
+      limits({
+        resourceGroup: null,
+        assignable: [
+          { slotName: 'cpu', quantity: '4' },
+          { slotName: 'atom.device', quantity: null },
+        ],
+      }),
+    );
+
+    const data = await readResourceData();
+    expect(data.cpu.used).toEqual({ current: 3, total: 7 });
+    expect(data.accelerators).toEqual([]);
+  });
+
+  it('shows an accelerator the group has capacity of', async () => {
+    resolveWith(
+      renderCard(),
+      limits({
+        resourceGroup: {
+          capacity: [
+            { slotName: 'cpu', quantity: '8' },
+            { slotName: 'atom.device', quantity: '2' },
+          ],
         },
-        projectResourceAllocationV2: {
-          project: { assignable: [] },
-        },
-        scopedResourceGroups,
-      },
-    });
-
-  it('keeps CPU and memory only when no resource group reaches the project', async () => {
-    resolveWithGroups(renderCard(), { edges: [] });
+        assignable: [
+          { slotName: 'cpu', quantity: '4' },
+          { slotName: 'atom.device', quantity: null },
+        ],
+      }),
+    );
 
     const data = await readResourceData();
-    expect(data.cpu.used).toEqual({ current: 3, total: 7 });
-    expect(data.accelerators).toEqual([]);
-  });
-
-  it('keeps CPU and memory only when no group reports capacity', async () => {
-    resolveWithGroups(renderCard(), {
-      edges: [{ node: { resourceInfo: null } }],
-    });
-
-    const data = await readResourceData();
-    expect(data.cpu.used).toEqual({ current: 3, total: 7 });
-    expect(data.accelerators).toEqual([]);
-  });
-
-  it('keeps CPU and memory only when the group read comes back null', async () => {
-    resolveWithGroups(renderCard(), null);
-
-    const data = await readResourceData();
-    expect(data.cpu.used).toEqual({ current: 3, total: 7 });
-    expect(data.accelerators).toEqual([]);
-  });
-
-  it('keeps an accelerator in use even when no group of the project offers it', async () => {
-    resolveWithGroups(renderCard(), { edges: [] }, [
-      { resourceType: 'cpu', quantity: '3' },
-      { resourceType: 'atom.device', quantity: '1' },
+    expect(data.accelerators.map((row: { key: string }) => row.key)).toEqual([
+      'atom.device',
     ]);
+  });
+
+  it('keeps an accelerator in use even when the group has no capacity of it', async () => {
+    resolveWith(
+      renderCard(),
+      limits({
+        used: [
+          { slotName: 'cpu', quantity: '3' },
+          { slotName: 'atom.device', quantity: '1' },
+        ],
+      }),
+    );
 
     const data = await readResourceData();
     expect(data.accelerators.map((row: { key: string }) => row.key)).toEqual([
@@ -162,7 +155,7 @@ describe('MyResource', () => {
   it('keeps a rejected query inside the card', async () => {
     const environment = renderCard();
     environment.mock.rejectMostRecentOperation(
-      new Error('Cannot query field "myUserResourceAllocationV2"'),
+      new Error('Cannot query field "effectiveResourceLimits"'),
     );
 
     expect(await readResourceData()).toEqual({

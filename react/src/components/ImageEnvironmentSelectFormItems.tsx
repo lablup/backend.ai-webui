@@ -2,10 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  ImageEnvironmentSelectFormItemsQuery,
-  ImageEnvironmentSelectFormItemsQuery$data,
-} from '../__generated__/ImageEnvironmentSelectFormItemsQuery.graphql';
 import { Form } from '../form-engine';
 import {
   compareImageVersions,
@@ -15,7 +11,12 @@ import {
   parseImageString,
   removeArchitectureFromImageFullName,
 } from '../helper';
-import { useBackendAIImageMetaData } from '../hooks';
+import {
+  launcherImagesQueryOptions,
+  type Image,
+} from '../helper/launcherImages';
+import { useBackendAIImageMetaData, useCurrentDomain } from '../hooks';
+import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
@@ -45,11 +46,9 @@ import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useRelayEnvironment } from 'react-relay';
 
-export type Image = NonNullable<
-  NonNullable<ImageEnvironmentSelectFormItemsQuery$data>['images']
->[0];
+export type { Image };
 
 type ImageGroup = {
   groupName: string;
@@ -89,13 +88,15 @@ export type ImageEnvironmentFormInput = {
 };
 
 interface ImageEnvironmentSelectFormItemsProps {
+  /** The project whose registry namespaces list the images. */
+  projectId?: string;
   filter?: (image: Image) => boolean;
   showPrivate?: boolean;
 }
 
 const ImageEnvironmentSelectFormItems: React.FC<
   ImageEnvironmentSelectFormItemsProps
-> = ({ filter, showPrivate }) => {
+> = ({ projectId, filter, showPrivate }) => {
   'use memo';
   const form = Form.useFormInstance<ImageEnvironmentFormInput>();
   const environments = Form.useWatch('environments', { form, preserve: true });
@@ -111,45 +112,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
   // On until the user explicitly turns it off.
   const showDedicatedFirst = showDedicatedFirstSetting ?? true;
 
-  const imageEnvironmentSelectFormItemsVariables =
-    loginConfig.showNonInstalledImages ? {} : { installed: true };
-  // TODO(needs-backend): #10300 `ImageV2Filter` has no installed-on-an-agent filter and ImageV2 has
-  // no registry, tag, version or installed field, so the launcher stays on `images`.
-  const { images } = useLazyLoadQuery<ImageEnvironmentSelectFormItemsQuery>(
-    graphql`
-      query ImageEnvironmentSelectFormItemsQuery($installed: Boolean) {
-        images(is_installed: $installed) {
-          id
-          humanized_name
-          tag
-          registry
-          architecture
-          digest
-          installed
-          resource_limits {
-            key
-            min
-            max
-          }
-          labels {
-            key
-            value
-          }
-          namespace
-          base_image_name
-          tags {
-            key
-            value
-          }
-          version
-          supported_accelerators
-        }
-      }
-    `,
-    imageEnvironmentSelectFormItemsVariables,
-    {
-      fetchPolicy: 'store-and-network',
-    },
+  const relayEnv = useRelayEnvironment();
+  const { id: domainId } = useCurrentDomain();
+  const { data: images } = useSuspenseTanQuery(
+    launcherImagesQueryOptions(relayEnv, domainId, projectId),
   );
 
   const imageGroups: ImageGroup[] = _.sortBy(

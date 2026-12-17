@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<02ab89c32df5d7a1d37e475dcb061173>>
+ * @generated SignedSource<<48829fd8ac624acfaafc493023eeb944>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,25 +11,23 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type useSessionResourcePresetsQuery$variables = {
   projectId: string;
-  resourceGroupName: string;
+  resourceGroupId: string;
   skip: boolean;
 };
 export type useSessionResourcePresetsQuery$data = {
-  readonly checkPresetAvailabilityV2?: {
+  readonly resourcePresetAvailabilities?: {
     readonly presets: ReadonlyArray<{
       readonly available: boolean;
       readonly name: string;
       readonly presetId: string;
-      readonly resourceGroupName: string | null | undefined;
+      readonly resourceGroupId: string | null | undefined;
       readonly resourceSlots: ReadonlyArray<{
-        readonly quantity: any;
-        readonly resourceType: string;
+        readonly quantity: string;
+        readonly slotName: string;
       }>;
-      readonly sharedMemory: {
-        readonly expr: string;
-      } | null | undefined;
+      readonly sharedMemory: number | null | undefined;
     }>;
-  } | null | undefined;
+  };
 };
 export type useSessionResourcePresetsQuery = {
   response: useSessionResourcePresetsQuery$data;
@@ -46,7 +44,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "resourceGroupName"
+    "name": "resourceGroupId"
   },
   {
     "defaultValue": null,
@@ -72,23 +70,23 @@ v1 = [
               },
               {
                 "kind": "Variable",
-                "name": "resourceGroupName",
-                "variableName": "resourceGroupName"
+                "name": "resourceGroupId",
+                "variableName": "resourceGroupId"
               }
             ],
             "kind": "ObjectValue",
             "name": "input"
           }
         ],
-        "concreteType": "CheckPresetAvailabilityPayloadV2",
+        "concreteType": "ResourcePresetAvailabilitiesPayload",
         "kind": "LinkedField",
-        "name": "checkPresetAvailabilityV2",
+        "name": "resourcePresetAvailabilities",
         "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "PresetAvailabilityV2",
+            "concreteType": "ResourcePresetAvailability",
             "kind": "LinkedField",
             "name": "presets",
             "plural": true,
@@ -110,7 +108,7 @@ v1 = [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "ResourceSlotEntry",
+                "concreteType": "ResourceSlotQuantity",
                 "kind": "LinkedField",
                 "name": "resourceSlots",
                 "plural": true,
@@ -119,7 +117,7 @@ v1 = [
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "resourceType",
+                    "name": "slotName",
                     "storageKey": null
                   },
                   {
@@ -135,26 +133,15 @@ v1 = [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "BinarySizeInfo",
-                "kind": "LinkedField",
+                "kind": "ScalarField",
                 "name": "sharedMemory",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "expr",
-                    "storageKey": null
-                  }
-                ],
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "resourceGroupName",
+                "name": "resourceGroupId",
                 "storageKey": null
               },
               {
@@ -191,16 +178,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "c93af58091f1c0eb62b81edcd926023f",
+    "cacheID": "99925415594505a61f3db8b3608eaa13",
     "id": null,
     "metadata": {},
     "name": "useSessionResourcePresetsQuery",
     "operationKind": "query",
-    "text": "query useSessionResourcePresetsQuery(\n  $projectId: UUID!\n  $resourceGroupName: String!\n  $skip: Boolean!\n) {\n  checkPresetAvailabilityV2(input: {projectId: $projectId, resourceGroupName: $resourceGroupName}) @skip(if: $skip) {\n    presets {\n      presetId: id\n      name\n      resourceSlots {\n        resourceType\n        quantity\n      }\n      sharedMemory {\n        expr\n      }\n      resourceGroupName\n      available\n    }\n  }\n}\n"
+    "text": "query useSessionResourcePresetsQuery(\n  $projectId: UUID!\n  $resourceGroupId: UUID!\n  $skip: Boolean!\n) {\n  resourcePresetAvailabilities(input: {projectId: $projectId, resourceGroupId: $resourceGroupId}) @skip(if: $skip) {\n    presets {\n      presetId: id\n      name\n      resourceSlots {\n        slotName\n        quantity\n      }\n      sharedMemory\n      resourceGroupId\n      available\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0de3821996bc94a1d20f03b806fe0139";
+(node as any).hash = "c8b35e2d9d7ce5b008ae793b57970b0c";
 
 export default node;

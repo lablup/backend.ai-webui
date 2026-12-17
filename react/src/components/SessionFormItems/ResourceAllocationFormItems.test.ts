@@ -116,18 +116,16 @@ describe('getAllocatablePresetIds', () => {
   const image_has_cuda_shares_min1_max1: Image = {
     id: 'id1',
     namespace: 'image1',
-    digest: 'digest1',
     architecture: 'arm64',
-    humanized_name: 'Image 1',
-    installed: true,
+    name: 'registry/image:tag',
     labels: [],
     registry: 'registry1',
     tag: 'tag1',
     resource_limits: [{ key: 'cuda.shares', min: '1', max: '1' }],
-    base_image_name: undefined,
-    tags: undefined,
-    version: undefined,
-    supported_accelerators: undefined,
+    base_image_name: 'image',
+    tags: [],
+    version: 'tag',
+    supported_accelerators: [],
   };
 
   it('should return presets when currentImage has accelerator limits', () => {

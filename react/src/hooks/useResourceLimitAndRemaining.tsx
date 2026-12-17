@@ -2,18 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspendedBackendaiClient } from '.';
-import { useResourceLimitAndRemainingFragment$key } from '../__generated__/useResourceLimitAndRemainingFragment.graphql';
+import type { useResourceLimitAndRemainingQuery } from '../__generated__/useResourceLimitAndRemainingQuery.graphql';
 import { Image } from '../components/ImageEnvironmentSelectFormItems';
 import { AUTOMATIC_DEFAULT_SHMEM } from '../components/SessionFormItems/ResourceAllocationFormItems';
 import { addNumberWithUnits, convertToBinaryUnit } from '../helper';
-import { ResourceSlotName, useResourceSlots } from '../hooks/backendai';
-import { useSuspenseTanQuery } from './reactQueryAlias';
-import { useResourceGroupsForCurrentProject } from './useCurrentProject';
+import { useResourceSlots } from '../hooks/backendai';
+import { useResourceGroupIdByName } from './useSessionResourcePresets';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import * as _ from 'lodash-es';
-import { useMemo } from 'react';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const maxPerContainerRegex = /^max([A-Za-z0-9]+)PerContainer$/;
 
@@ -66,16 +63,6 @@ export interface MergedResourceLimits {
   };
 }
 
-type ResourceLimits = {
-  [key in ResourceSlotName]?: string | 'Infinity' | 'NaN';
-};
-type ResourceUsing = ResourceLimits;
-type ResourceRemaining = ResourceLimits;
-type ScalingGroup = {
-  using: ResourceUsing;
-  remaining: ResourceRemaining;
-};
-
 export type ResourceSlots = {
   cpu: string;
   mem: string;
@@ -98,194 +85,251 @@ export type ResourcePreset = {
   allocatable: boolean;
 };
 
-export type ResourceAllocation = {
-  keypair_limits: ResourceLimits;
-  keypair_using: ResourceUsing;
-  keypair_remaining: ResourceRemaining;
-  scaling_group_remaining: ResourceRemaining;
-  scaling_groups: {
-    [key: string]: ScalingGroup;
+/** Slot name to quantity; a slot with no limit is `undefined`. */
+export type SlotQuantities = Record<string, number | undefined>;
+
+export interface ScopeSlotQuantities {
+  limits: SlotQuantities;
+  used: SlotQuantities;
+  assignable: SlotQuantities;
+}
+
+/** `effectiveResourceLimits` of the project and the resource group, by slot. */
+export interface ResourceLimitInfo {
+  /** Assignable resources, the minimum across the scopes. */
+  assignable: SlotQuantities;
+  user: ScopeSlotQuantities;
+  /** `undefined` while the project resources are not visible. */
+  project?: ScopeSlotQuantities;
+  domain: ScopeSlotQuantities;
+  /** `undefined` while the agents are hidden. */
+  resourceGroup?: {
+    capacity: SlotQuantities;
+    used: SlotQuantities;
+    free: SlotQuantities;
+    maxPerNode: SlotQuantities;
   };
-  presets: ResourcePreset[];
-  group_limits: ResourceLimits;
-  group_using: ResourceUsing;
-  group_remaining: ResourceRemaining;
-};
+}
 
 interface Props {
-  currentProjectName: string;
-  /** Id of `currentProjectName`; sent instead of the name when given. */
-  currentProjectId?: string | null;
+  currentProjectId: string;
   currentImage?: Image;
+  /** Resource group name, as the launcher form keeps it. */
   currentResourceGroup?: string;
-  currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
   ignorePerContainerConfig?: boolean;
   fetchKey?: string;
-  /**
-   * Resource-group names known to be valid for the project identified by
-   * `currentProjectName`. When provided, the guard that decides whether
-   * `currentResourceGroup` may be sent as the preset check's
-   * `scaling_group` param uses this list instead of the ambient current
-   * project's derived resource-group atom. Callers that scope to an
-   * explicit project (ADR-0001, e.g. `ResourceAllocationFormItems`) must
-   * pass it so the check never depends on the ambient header selection.
-   */
-  accessibleResourceGroupNames?: string[];
 }
+
+type QuantityEntry = {
+  readonly slotName: string;
+  readonly quantity?: string | null;
+};
+
+/** A `null` quantity is no limit. */
+const toSlotQuantities = (
+  entries: ReadonlyArray<QuantityEntry> | null | undefined,
+): SlotQuantities =>
+  _.fromPairs(
+    _.map(entries ?? [], (entry) => [
+      entry.slotName,
+      _.isNil(entry.quantity) ? undefined : _.toNumber(entry.quantity),
+    ]),
+  );
+
+/** The smallest value of the slot over the scopes that limit it. */
+const minOfSlot = (
+  slot: string,
+  scopes: ReadonlyArray<SlotQuantities | undefined>,
+): number | undefined =>
+  _.min(
+    _.filter(
+      _.map(scopes, (scope) => scope?.[slot]),
+      (value): value is number => _.isFinite(value),
+    ),
+  );
+
+const toScope = (
+  scope:
+    | {
+        readonly limits: ReadonlyArray<QuantityEntry>;
+        readonly used: ReadonlyArray<QuantityEntry>;
+        readonly assignable: ReadonlyArray<QuantityEntry>;
+      }
+    | null
+    | undefined,
+): ScopeSlotQuantities | undefined =>
+  scope
+    ? {
+        limits: toSlotQuantities(scope.limits),
+        used: toSlotQuantities(scope.used),
+        assignable: toSlotQuantities(scope.assignable),
+      }
+    : undefined;
+
+const EMPTY_SCOPE: ScopeSlotQuantities = {
+  limits: {},
+  used: {},
+  assignable: {},
+};
+
+const toGiB = (bytes: number | undefined) =>
+  bytes === undefined
+    ? undefined
+    : convertToBinaryUnit(bytes + '', 'g')?.number;
 
 // determine resource limits and remaining for current resource group and current image in current project
 export const useResourceLimitAndRemaining = ({
   currentImage,
   currentResourceGroup = '',
-  currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
-  currentProjectName,
   currentProjectId,
   ignorePerContainerConfig = false,
   fetchKey,
-  accessibleResourceGroupNames,
 }: Props) => {
-  const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();
   const acceleratorSlots = _.omit(resourceSlots, ['cpu', 'mem', 'shmem']);
-  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
 
-  const currentResourceGroupForLimit = useFragment(
-    graphql`
-      fragment useResourceLimitAndRemainingFragment on ScalingGroup {
-        name
-        resource_allocation_limit_for_sessions
-      }
-    `,
-    currentResourceGroupFrgmt,
-  );
-
-  const currentResourceGroupSlotLimits = useMemo(() => {
-    return JSON.parse(
-      currentResourceGroupForLimit?.resource_allocation_limit_for_sessions ||
-        '{}',
-    ) as ResourceSlots;
-  }, [currentResourceGroupForLimit]);
-
-  const {
-    data: checkPresetInfo,
-    refetch,
-    isRefetching,
-  } = useSuspenseTanQuery<ResourceAllocation | null>({
-    queryKey: [
-      'check-presets',
-      currentProjectName,
-      currentProjectId,
-      currentResourceGroup,
-      fetchKey,
-    ],
-    queryFn: () => {
-      // The manager refuses a request that names the project both ways.
-      const params: {
-        group?: string;
-        project_id?: string;
-        scaling_group?: string;
-      } = currentProjectId
-        ? { project_id: currentProjectId }
-        : { group: currentProjectName };
-
-      const validResourceGroupNames =
-        accessibleResourceGroupNames ?? _.map(nonSftpResourceGroups, 'name');
-      if (
-        currentResourceGroup &&
-        _.includes(validResourceGroupNames, currentResourceGroup)
-      ) {
-        params.scaling_group = currentResourceGroup;
-      }
-
-      return baiClient.resourcePreset.check(params).catch(() => null);
-    },
-    staleTime: 1000,
+  const resourceGroupId = useResourceGroupIdByName({
+    projectId: currentProjectId,
+    resourceGroupName: currentResourceGroup,
   });
+
+  const { effectiveResourceLimits } =
+    useLazyLoadQuery<useResourceLimitAndRemainingQuery>(
+      graphql`
+        query useResourceLimitAndRemainingQuery(
+          $projectId: UUID!
+          $resourceGroupId: UUID!
+          $skip: Boolean!
+        ) {
+          effectiveResourceLimits(
+            input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+          ) @skip(if: $skip) @catch(to: NULL) {
+            assignable {
+              slotName
+              quantity
+            }
+            breakdown {
+              user {
+                limits {
+                  slotName
+                  quantity
+                }
+                used {
+                  slotName
+                  quantity
+                }
+                assignable {
+                  slotName
+                  quantity
+                }
+              }
+              project {
+                limits {
+                  slotName
+                  quantity
+                }
+                used {
+                  slotName
+                  quantity
+                }
+                assignable {
+                  slotName
+                  quantity
+                }
+              }
+              domain {
+                limits {
+                  slotName
+                  quantity
+                }
+                used {
+                  slotName
+                  quantity
+                }
+                assignable {
+                  slotName
+                  quantity
+                }
+              }
+              resourceGroup {
+                capacity {
+                  slotName
+                  quantity
+                }
+                used {
+                  slotName
+                  quantity
+                }
+                free {
+                  slotName
+                  quantity
+                }
+                maxPerNode {
+                  slotName
+                  quantity
+                }
+              }
+            }
+          }
+        }
+      `,
+      {
+        projectId: currentProjectId,
+        resourceGroupId: resourceGroupId ?? '',
+        skip: !resourceGroupId,
+      },
+      { fetchPolicy: 'store-and-network', fetchKey },
+    );
+
+  const limitInfo: ResourceLimitInfo | null = effectiveResourceLimits
+    ? {
+        assignable: toSlotQuantities(effectiveResourceLimits.assignable),
+        user: toScope(effectiveResourceLimits.breakdown.user) ?? EMPTY_SCOPE,
+        project: toScope(effectiveResourceLimits.breakdown.project),
+        domain:
+          toScope(effectiveResourceLimits.breakdown.domain) ?? EMPTY_SCOPE,
+        resourceGroup: effectiveResourceLimits.breakdown.resourceGroup
+          ? {
+              capacity: toSlotQuantities(
+                effectiveResourceLimits.breakdown.resourceGroup.capacity,
+              ),
+              used: toSlotQuantities(
+                effectiveResourceLimits.breakdown.resourceGroup.used,
+              ),
+              free: toSlotQuantities(
+                effectiveResourceLimits.breakdown.resourceGroup.free,
+              ),
+              maxPerNode: toSlotQuantities(
+                effectiveResourceLimits.breakdown.resourceGroup.maxPerNode,
+              ),
+            }
+          : undefined,
+      }
+    : null;
 
   const currentImageMinM =
     _.find(currentImage?.resource_limits, (i) => i?.key === 'mem')?.min || '0g';
 
-  const resourceGroupResourceSize: {
-    cpu?: number;
-    mem?: string;
-    accelerators: {
-      [key: string]: number | undefined;
-    };
-  } = {
-    // scaling group all cpu (using + remaining), string type
-    cpu:
-      !_.isEmpty(
-        checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.cpu,
-      ) &&
-      !_.isEmpty(
-        checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.cpu,
-      )
-        ? _.toNumber(
-            checkPresetInfo?.scaling_groups[currentResourceGroup]?.using.cpu,
-          ) +
-          _.toNumber(
-            checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining
-              .cpu,
-          )
-        : undefined,
-    mem:
-      !_.isEmpty(
-        checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.mem,
-      ) &&
-      !_.isEmpty(
-        checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.mem,
-      )
-        ? convertToBinaryUnit(
-            _.toNumber(
-              checkPresetInfo?.scaling_groups[currentResourceGroup]?.using.mem,
-            ) +
-              _.toNumber(
-                checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining
-                  .mem,
-              ),
-            'g',
-            2,
-          )?.numberFixed + 'g'
-        : undefined,
-    accelerators: _.reduce(
-      acceleratorSlots,
-      (result, _value, key) => {
-        result[key] =
-          !_.isEmpty(
-            // @ts-ignore
-            checkPresetInfo?.scaling_groups[currentResourceGroup]?.using?.[key],
-          ) &&
-          !_.isEmpty(
-            // @ts-ignore
-            checkPresetInfo?.scaling_groups[currentResourceGroup]?.remaining?.[
-              key
-            ],
-          )
-            ? _.toNumber(
-                // @ts-ignore
-                checkPresetInfo?.scaling_groups[currentResourceGroup]?.using[
-                  key
-                ],
-              ) +
-              _.toNumber(
-                // @ts-ignore
-                checkPresetInfo?.scaling_groups[currentResourceGroup]
-                  ?.remaining[key],
-              )
-            : undefined;
-        return result;
-      },
-      {} as {
-        [key: string]: number | undefined;
-      },
-    ),
-  };
   const perContainerConfigs = _.omitBy(loginConfig, (_value, key) => {
     return !maxPerContainerRegex.test(key);
   }) as {
     [key: string]: number;
   };
+
+  // The ceiling of a slot of one session, as the server's preset check reads it:
+  // what the scopes still assign, and, with the resource group, the most one
+  // agent offers.
+  const limitOf = (
+    slot: string,
+    includeResourceGroupLimits: boolean,
+  ): number | undefined =>
+    minOfSlot(slot, [
+      limitInfo?.assignable,
+      includeResourceGroupLimits
+        ? limitInfo?.resourceGroup?.maxPerNode
+        : undefined,
+    ]);
 
   // Helper function to create resource limits with optional resource group limits
   const createResourceLimits = (
@@ -305,12 +349,7 @@ export const useResourceLimitAndRemaining = ({
               ignorePerContainerConfig
                 ? undefined
                 : loginConfig.maxCPUCoresPerContainer,
-              limitParser(checkPresetInfo?.keypair_limits.cpu),
-              limitParser(checkPresetInfo?.group_limits.cpu),
-              includeResourceGroupLimits
-                ? limitParser(currentResourceGroupSlotLimits.cpu)
-                : undefined,
-              // resourceGroupResourceSize?.cpu,
+              limitOf('cpu', includeResourceGroupLimits),
             ]),
           },
     mem:
@@ -335,26 +374,7 @@ export const useResourceLimitAndRemaining = ({
                 ignorePerContainerConfig
                   ? undefined
                   : loginConfig.maxMemoryPerContainer,
-                limitParser(checkPresetInfo?.keypair_limits.mem) &&
-                  convertToBinaryUnit(
-                    limitParser(checkPresetInfo?.keypair_limits.mem) + '',
-                    'g',
-                  )?.number,
-                limitParser(checkPresetInfo?.group_limits.mem) &&
-                  convertToBinaryUnit(
-                    limitParser(checkPresetInfo?.group_limits.mem) + '',
-                    'g',
-                  )?.number,
-                includeResourceGroupLimits
-                  ? limitParser(currentResourceGroupSlotLimits.mem) &&
-                    convertToBinaryUnit(
-                      limitParser(currentResourceGroupSlotLimits.mem) + '',
-                      'g',
-                    )?.number
-                  : undefined,
-                // scaling group all mem (using + remaining), string type
-                // resourceGroupResourceSize?.mem &&
-                //   iSizeToSize(resourceGroupResourceSize?.mem + '', 'g')?.number,
+                toGiB(limitOf('mem', includeResourceGroupLimits)),
               ]);
               return minValue !== undefined ? minValue + 'g' : undefined;
             })(),
@@ -378,17 +398,7 @@ export const useResourceLimitAndRemaining = ({
           ),
           max: _.min([
             ignorePerContainerConfig ? undefined : perContainerLimit || 8,
-            limitParser(
-              checkPresetInfo?.keypair_limits[key as ResourceSlotName],
-            ),
-            limitParser(checkPresetInfo?.group_limits[key as ResourceSlotName]),
-            includeResourceGroupLimits
-              ? limitParser(
-                  currentResourceGroupSlotLimits[key as ResourceSlotName],
-                )
-              : undefined,
-            // scaling group all cpu (using + remaining), string type
-            // resourceGroupResourceSize.accelerators[key],
+            limitOf(key, includeResourceGroupLimits),
           ]),
         };
         return result;
@@ -411,75 +421,39 @@ export const useResourceLimitAndRemaining = ({
 
   const resourceLimitsWithoutResourceGroup = createResourceLimits(false);
 
-  // Helper function to create remaining slots with optional scaling group remaining
-  const createRemainingSlots = (
-    includeScalingGroupRemaining: boolean,
-  ): RemainingSlots => ({
+  // What is left to assign: the least of every scope's assignable amount and,
+  // with the resource group, the free amount of the group.
+  const remainingOf = (slot: string): number | undefined =>
+    minOfSlot(slot, [
+      limitInfo?.user.assignable,
+      limitInfo?.project?.assignable,
+      limitInfo?.domain.assignable,
+      limitInfo?.assignable,
+      limitInfo?.resourceGroup?.free,
+    ]);
+
+  const createRemainingSlots = (): RemainingSlots => ({
     accelerators: _.reduce(
       acceleratorSlots,
       (result, _value, key) => {
-        result[key] = _.min([
-          _.toNumber(
-            checkPresetInfo?.keypair_remaining[key as ResourceSlotName],
-          ),
-          _.toNumber(checkPresetInfo?.group_remaining[key as ResourceSlotName]),
-          includeScalingGroupRemaining
-            ? _.toNumber(
-                checkPresetInfo?.scaling_group_remaining[
-                  key as ResourceSlotName
-                ],
-              )
-            : undefined,
-        ]);
+        result[key] = remainingOf(key);
         return result;
       },
       {} as RemainingSlots['accelerators'],
     ),
-    cpu: _.min([
-      limitParser(checkPresetInfo?.keypair_remaining.cpu),
-      limitParser(checkPresetInfo?.group_remaining.cpu),
-      includeScalingGroupRemaining
-        ? limitParser(checkPresetInfo?.scaling_group_remaining.cpu)
-        : undefined,
-    ]),
-    mem: _.min([
-      limitParser(checkPresetInfo?.keypair_remaining.mem),
-      limitParser(checkPresetInfo?.group_remaining.mem),
-      includeScalingGroupRemaining
-        ? limitParser(checkPresetInfo?.scaling_group_remaining.mem)
-        : undefined,
-    ]),
+    cpu: remainingOf('cpu'),
+    mem: remainingOf('mem'),
   });
 
-  const remaining = createRemainingSlots(true);
-
-  const remainingWithoutResourceGroup = createRemainingSlots(false);
+  const remaining = createRemainingSlots();
 
   return [
     {
-      resourceGroupResourceSize,
       resourceLimits,
       resourceLimitsWithoutResourceGroup,
       remaining,
-      remainingWithoutResourceGroup,
       currentImageMinM,
-      isRefetching,
-      checkPresetInfo,
-    },
-    {
-      refetch,
+      limitInfo,
     },
   ] as const;
-};
-
-const limitParser = (limit: string | undefined) => {
-  if (limit === undefined) {
-    return undefined;
-  } else if (limit === 'Infinity') {
-    return undefined;
-  } else if (limit === 'NaN') {
-    return undefined;
-  } else {
-    return _.toNumber(limit);
-  }
 };

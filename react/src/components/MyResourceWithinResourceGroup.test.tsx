@@ -19,6 +19,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: () => ({ id: 'project-0000', name: 'default' }),
+  useCurrentResourceGroup: () => ({ id: 'group-0000', name: 'default' }),
   useCurrentResourceGroupValue: () => 'default',
 }));
 
@@ -60,30 +61,17 @@ describe('MyResourceWithinResourceGroup', () => {
     const operation = environment.mock.getMostRecentOperation();
     expect(operation.request.variables).toEqual({
       projectId: 'project-0000',
-      scope: {
-        domain: [{ value: 'domain-0000' }],
-        project: [{ value: 'project-0000' }],
-      },
-      resourceGroupFilter: { name: { equals: 'default' } },
+      resourceGroupId: 'group-0000',
     });
     environment.mock.resolve(operation, {
       data: {
-        myUserResourceAllocationV2: {
-          user: {
-            used: [{ resourceType: 'cpu', quantity: '3' }],
-            assignable: [
-              { resourceType: 'cpu', quantity: '4', unlimited: false },
-            ],
+        effectiveResourceLimits: {
+          assignable: [{ slotName: 'cpu', quantity: '4' }],
+          breakdown: {
+            user: { used: [{ slotName: 'cpu', quantity: '3' }] },
+            resourceGroup: null,
           },
         },
-        projectResourceAllocationV2: {
-          project: {
-            assignable: [
-              { resourceType: 'cpu', quantity: '6', unlimited: false },
-            ],
-          },
-        },
-        scopedResourceGroups: { edges: [] },
       },
     });
 
@@ -95,7 +83,7 @@ describe('MyResourceWithinResourceGroup', () => {
   it('keeps a rejected query inside the card', async () => {
     const environment = renderCard();
     environment.mock.rejectMostRecentOperation(
-      new Error('Cannot query field "myUserResourceAllocationV2"'),
+      new Error('Cannot query field "effectiveResourceLimits"'),
     );
 
     expect(await readResourceData()).toEqual({

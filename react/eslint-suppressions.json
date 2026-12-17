@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/hooks/useStartSession.tsx": {
-    "id-denylist": {
-      "count": 1
-    }
-  },
   "src/hooks/useVirtualFolderNodePath.ts": {
     "id-denylist": {
       "count": 1

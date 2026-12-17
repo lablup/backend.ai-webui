@@ -84,7 +84,7 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 type ImageRow = ImageListRowsFragment$data[number];
 
 /**
- * The flat shape `ImageInstallModal` and the image name helpers still type against: the
+ * The flat shape the image name helpers still type against: the
  * registry host, the namespace (`image`) and the tag of the canonical name,
  * with the install state, the labels and the resource limits.
  */
@@ -822,7 +822,7 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
                 image onto an agent. Searched `install`, `pull` and `preload`
                 in the Mutation type; only `scanImage` and `purgeAgentImages`
                 touch images and agents. The button stays off until v2 has one,
-                and `ImageInstallModal` (REST install session) is not opened. */}
+                and no install session is opened. */}
             <Tooltip content={t('environment.InstallImageNotAvailable')}>
               <span>
                 <Button

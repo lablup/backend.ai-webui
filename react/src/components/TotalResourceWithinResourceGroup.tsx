@@ -2,14 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { TotalResourceWithinResourceGroupFragment$key } from '../__generated__/TotalResourceWithinResourceGroupFragment.graphql';
-import { TotalResourceWithinResourceGroupRemainingAgentsQuery } from '../__generated__/TotalResourceWithinResourceGroupRemainingAgentsQuery.graphql';
+import { TotalResourceWithinResourceGroupQuery } from '../__generated__/TotalResourceWithinResourceGroupQuery.graphql';
 import {
   useCurrentUserRole,
   useResourceSlotsDetails,
 } from '../hooks/backendai';
-import { useCurrentResourceGroupValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useCurrentResourceGroup,
+} from '../hooks/useCurrentProject';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
+import { readPrimary } from './DashboardPanels/panelPermission';
 import SharedResourceGroupSelectForCurrentProject from './SharedResourceGroupSelectForCurrentProject';
 import { Heading } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -20,186 +23,29 @@ import {
   BAIFlexProps,
   BAIIconWithTooltip,
   ResourceStatistics,
-  addNumberWithUnits,
   convertToNumber,
-  filterOutNullAndUndefined,
   processMemoryValue,
-  subNumberWithUnits,
   useControllableValue,
+  useFetchKey,
   BAISegmentedControl,
   BAISegmentedControlItem,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
-import {
-  ReactNode,
-  useDeferredValue,
-  useEffect,
-  useEffectEvent,
-  useState,
-  useTransition,
-} from 'react';
+import { ReactNode, useDeferredValue, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  fetchQuery,
-  graphql,
-  useRefetchableFragment,
-  useRelayEnvironment,
-} from 'react-relay';
-
-// One page of agents per request; the statistic below sums EVERY agent in the
-// resource group, so pages after the first are fetched until `count` is met.
-const AGENT_PAGE_SIZE = 100;
-
-interface AgentSlots {
-  capacity: unknown;
-  used: unknown;
-}
-
-const parseSlots = (slots: unknown): Record<string, unknown> =>
-  (typeof slots === 'string' ? JSON.parse(slots || '{}') : slots) ?? {};
-
-type AgentPage = Pick<
-  TotalResourceWithinResourceGroupRemainingAgentsQuery['response'],
-  'agentsV2' | 'agent_summary_list'
->;
-
-const toAgentSlots = (page: AgentPage | null | undefined): Array<AgentSlots> =>
-  page?.agentsV2
-    ? page.agentsV2.edges.map(({ node }) => ({
-        capacity: node.resourceInfo.capacity,
-        used: node.resourceInfo.used,
-      }))
-    : filterOutNullAndUndefined(page?.agent_summary_list?.items ?? []).map(
-        (item) => ({
-          capacity: item.available_slots,
-          used: item.occupied_slots,
-        }),
-      );
-
-// Offset paging: keep these filters and orderBy identical to the fragment's first page.
-const remainingAgentsQuery = graphql`
-  query TotalResourceWithinResourceGroupRemainingAgentsQuery(
-    $resourceGroup: String
-    $isSuperAdmin: Boolean!
-    $limit: Int!
-    $offset: Int!
-  ) {
-    agent_summary_list(
-      limit: $limit
-      offset: $offset
-      status: "ALIVE"
-      scaling_group: $resourceGroup
-      filter: "schedulable == true"
-    ) @skip(if: $isSuperAdmin) {
-      items {
-        id
-        available_slots
-        occupied_slots
-      }
-    }
-    agentsV2(
-      filter: {
-        status: { equals: ALIVE }
-        schedulable: true
-        scalingGroup: { equals: $resourceGroup }
-      }
-      orderBy: [{ field: ID }]
-      limit: $limit
-      offset: $offset
-    ) @include(if: $isSuperAdmin) {
-      edges {
-        node {
-          id
-          resourceInfo {
-            capacity
-            used
-          }
-        }
-      }
-    }
-  }
-`;
-
-/**
- * Agents past the fragment's first page. Keyed on the first page's identity so
- * a refetch (resource group change, refresh) invalidates the tail with it.
- */
-const useRemainingAgents = ({
-  firstPageKey,
-  loadedCount,
-  totalCount,
-  variables,
-}: {
-  firstPageKey: object | null | undefined;
-  loadedCount: number;
-  totalCount: number | null | undefined;
-  variables: Omit<
-    TotalResourceWithinResourceGroupRemainingAgentsQuery['variables'],
-    'limit' | 'offset'
-  >;
-}) => {
-  'use memo';
-  const relayEnv = useRelayEnvironment();
-  const [remaining, setRemaining] = useState<{
-    key: object | null | undefined;
-    agents: Array<AgentSlots>;
-  }>({ key: undefined, agents: [] });
-
-  const needsMore =
-    !!firstPageKey && _.isNumber(totalCount) && totalCount > loadedCount;
-
-  const fetchRemaining = useEffectEvent(async (isCancelled: () => boolean) => {
-    const agents: Array<AgentSlots> = [];
-    for (
-      let offset = loadedCount;
-      offset < (totalCount as number);
-      offset += AGENT_PAGE_SIZE
-    ) {
-      const page =
-        await fetchQuery<TotalResourceWithinResourceGroupRemainingAgentsQuery>(
-          relayEnv,
-          remainingAgentsQuery,
-          { ...variables, limit: AGENT_PAGE_SIZE, offset },
-        ).toPromise();
-      if (isCancelled()) return agents;
-      const items = toAgentSlots(page);
-      if (_.isEmpty(items)) break;
-      agents.push(...items);
-    }
-    return agents;
-  });
-
-  useEffect(() => {
-    if (!needsMore) return;
-    let cancelled = false;
-    const requestKey = firstPageKey;
-    fetchRemaining(() => cancelled).then((agents) => {
-      if (!cancelled) setRemaining({ key: requestKey, agents });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [firstPageKey, needsMore]);
-
-  const isCurrent = remaining.key === firstPageKey;
-  return {
-    remainingAgents: isCurrent ? remaining.agents : [],
-    isLoadingRemaining: needsMore && !isCurrent,
-  };
-};
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface TotalResourceWithinResourceGroupProps extends BAIFlexProps {
-  queryRef: TotalResourceWithinResourceGroupFragment$key;
   refetching?: boolean;
   /** Hides the card's own refresh button, for hosts that refresh it themselves. */
   hideRefreshButton?: boolean;
   displayType?: 'used' | 'free';
   onDisplayTypeChange?: (type: 'used' | 'free') => void;
   extra?: ReactNode;
-  /** Fixes the resource group (the parent query's); without it the header's group and a picker are used. */
-  resourceGroup?: string;
+  /** Fixes the resource group; without it the app's current group and a picker are used. */
+  resourceGroupId?: string;
   /** Drops the title row, for a host that owns the card header and its resource group picker. */
   asSection?: boolean;
 }
@@ -209,83 +55,67 @@ export const useIsAvailableTotalResourceWithinResourceGroup = () => {
   const userRole = useCurrentUserRole();
   const isHiddenAgents = !!loginConfig.hideAgents;
 
-  // Superadmins read `agentsV2` even when hideAgents is true; others need `agent_summary_list`.
+  // `resourceGroup` of the limits is `null` while the agents are hidden, which only a superadmin may still read.
   return userRole === 'superadmin' || !isHiddenAgents;
 };
 
 const TotalResourceWithinResourceGroup: React.FC<
   TotalResourceWithinResourceGroupProps
 > = ({
-  queryRef,
   refetching,
   hideRefreshButton,
   extra,
-  resourceGroup,
+  resourceGroupId,
   asSection,
   ...props
 }) => {
   'use memo';
   const { t } = useTranslation();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  const headerResourceGroup = useCurrentResourceGroupValue();
-  const currentResourceGroup = resourceGroup ?? headerResourceGroup;
-  const deferredSelectedResourceGroup = useDeferredValue(currentResourceGroup);
-  const userRole = useCurrentUserRole();
+  const currentProject = useCurrentProjectValue();
+  const headerResourceGroup = useCurrentResourceGroup();
+  const currentResourceGroupId = resourceGroupId ?? headerResourceGroup?.id;
+  const deferredResourceGroupId = useDeferredValue(currentResourceGroupId);
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
+  const [fetchKey, updateFetchKey] = useFetchKey();
 
-  // TODO(needs-backend): #11077 agentsV2 is superadmin-only, so other roles stay on agent_summary_list.
-  const [data, refetch] = useRefetchableFragment(
+  // The resource group's capacity and use are the sums over its agents, which
+  // the API reads for the caller; they are `null` while the agents are hidden.
+  const data = useLazyLoadQuery<TotalResourceWithinResourceGroupQuery>(
     graphql`
-      fragment TotalResourceWithinResourceGroupFragment on Query
-      @argumentDefinitions(
-        resourceGroup: { type: "String" }
-        isSuperAdmin: { type: "Boolean!" }
-      )
-      @refetchable(
-        queryName: "TotalResourceWithinResourceGroupFragmentRefetchQuery"
+      query TotalResourceWithinResourceGroupQuery(
+        $projectId: UUID!
+        $resourceGroupId: UUID!
+        $skip: Boolean!
       ) {
-        agent_summary_list(
-          limit: 100
-          offset: 0
-          status: "ALIVE"
-          scaling_group: $resourceGroup
-          filter: "schedulable == true"
-        ) @skip(if: $isSuperAdmin) {
-          items {
-            id
-            status
-            available_slots
-            occupied_slots
-            scaling_group
-          }
-          total_count
-        }
-        agentsV2(
-          filter: {
-            status: { equals: ALIVE }
-            schedulable: true
-            scalingGroup: { equals: $resourceGroup }
-          }
-          orderBy: [{ field: ID }]
-          limit: 100
-          offset: 0
-        ) @include(if: $isSuperAdmin) {
-          edges {
-            node {
-              id
-              resourceInfo {
-                capacity
-                used
+        effectiveResourceLimits(
+          input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+        ) @skip(if: $skip) @catch(to: RESULT) {
+          breakdown {
+            resourceGroup {
+              capacity {
+                slotName
+                quantity
+              }
+              used {
+                slotName
+                quantity
               }
             }
           }
-          count
         }
       }
     `,
-    queryRef,
+    {
+      projectId: currentProject.id ?? '',
+      resourceGroupId: deferredResourceGroupId ?? '',
+      skip: !currentProject.id || !deferredResourceGroupId,
+    },
+    { fetchPolicy: 'network-only', fetchKey },
   );
+  const resourceGroupUsage = readPrimary(data.effectiveResourceLimits)
+    ?.breakdown.resourceGroup;
 
   const resourceSlotsDetails = useResourceSlotsDetails();
   const [displayType, setDisplayType] = useControllableValue<
@@ -297,67 +127,21 @@ const TotalResourceWithinResourceGroup: React.FC<
     defaultValuePropName: 'defaultDisplayType',
   });
 
-  useEffect(() => {
-    if (deferredSelectedResourceGroup && !resourceGroup) {
-      refetch({
-        resourceGroup: deferredSelectedResourceGroup,
-        isSuperAdmin: userRole === 'superadmin',
-      });
-    }
-  }, [deferredSelectedResourceGroup, refetch, userRole, resourceGroup]);
-
-  const firstPageAgents = toAgentSlots(data);
-  const { remainingAgents, isLoadingRemaining } = useRemainingAgents({
-    firstPageKey: data.agentsV2 ?? data.agent_summary_list,
-    loadedCount: firstPageAgents.length,
-    totalCount: data.agentsV2
-      ? data.agentsV2.count
-      : data.agent_summary_list?.total_count,
-    variables: {
-      resourceGroup: deferredSelectedResourceGroup,
-      isSuperAdmin: userRole === 'superadmin',
-    },
-  });
-
   const resourceData = (() => {
-    const agents = [...firstPageAgents, ...remainingAgents];
-
-    const totalOccupiedSlots: Record<string, number> = {};
-    const totalAvailableSlots: Record<string, number> = {};
-
-    _.forEach(agents, (agent) => {
-      let occupiedSlots;
-      let availableSlots;
-
-      try {
-        occupiedSlots = parseSlots(agent.used);
-        availableSlots = parseSlots(agent.capacity);
-      } catch {
-        return;
-      }
-
-      if (_.isError(occupiedSlots) || _.isError(availableSlots)) return;
-
-      _.forEach(occupiedSlots, (value, key) => {
-        totalOccupiedSlots[key] = _.toNumber(
-          addNumberWithUnits(
-            _.toString(_.get(totalOccupiedSlots, key, 0)),
-            _.toString(value),
-            '',
-          ),
-        );
-      });
-
-      _.forEach(availableSlots, (value, key) => {
-        totalAvailableSlots[key] = _.toNumber(
-          addNumberWithUnits(
-            _.toString(_.get(totalAvailableSlots, key, 0)),
-            _.toString(value),
-            '',
-          ),
-        );
-      });
-    });
+    const totalOccupiedSlots: Record<string, number> = _.fromPairs(
+      _.map(resourceGroupUsage?.used, (entry) => [
+        entry.slotName,
+        _.toNumber(entry.quantity),
+      ]),
+    );
+    const totalAvailableSlots: Record<string, number> = _.fromPairs(
+      _.map(resourceGroupUsage?.capacity, (entry) => [
+        entry.slotName,
+        _.toNumber(entry.quantity),
+      ]),
+    );
+    const freeOf = (key: string) =>
+      (totalAvailableSlots[key] || 0) - (totalOccupiedSlots[key] || 0);
 
     const cpuSlot = resourceSlotsDetails?.resourceSlotsInRG?.['cpu'];
     const memSlot = resourceSlotsDetails?.resourceSlotsInRG?.['mem'];
@@ -369,13 +153,7 @@ const TotalResourceWithinResourceGroup: React.FC<
             total: convertToNumber(totalAvailableSlots['cpu'] || 0),
           },
           free: {
-            current: convertToNumber(
-              subNumberWithUnits(
-                _.toString(totalAvailableSlots['cpu'] || 0),
-                _.toString(totalOccupiedSlots['cpu'] || 0),
-                '',
-              ),
-            ),
+            current: convertToNumber(freeOf('cpu')),
             total: convertToNumber(totalAvailableSlots['cpu'] || 0),
           },
           metadata: {
@@ -398,14 +176,7 @@ const TotalResourceWithinResourceGroup: React.FC<
             ),
           },
           free: {
-            current: processMemoryValue(
-              subNumberWithUnits(
-                _.toString(totalAvailableSlots['mem'] || 0),
-                _.toString(totalOccupiedSlots['mem'] || 0),
-                '',
-              ),
-              memSlot.display_unit,
-            ),
+            current: processMemoryValue(freeOf('mem'), memSlot.display_unit),
             total: processMemoryValue(
               totalAvailableSlots['mem'] || 0,
               memSlot.display_unit,
@@ -425,27 +196,18 @@ const TotalResourceWithinResourceGroup: React.FC<
           (resourceSlot, key) => {
             if (!resourceSlot) return null;
 
-            const processAcceleratorValue = (value: any): number => {
-              return convertToNumber(value);
-            };
-
             const occupied = totalOccupiedSlots[key] || 0;
             const available = totalAvailableSlots[key] || 0;
-            const remaining = subNumberWithUnits(
-              _.toString(available),
-              _.toString(occupied),
-              '',
-            );
 
             return {
               key,
               used: {
-                current: processAcceleratorValue(occupied),
-                total: processAcceleratorValue(available),
+                current: convertToNumber(occupied),
+                total: convertToNumber(available),
               },
               free: {
-                current: processAcceleratorValue(remaining),
-                total: processAcceleratorValue(available),
+                current: convertToNumber(freeOf(key)),
+                total: convertToNumber(available),
               },
               metadata: {
                 title: resourceSlot.human_readable_name,
@@ -499,13 +261,9 @@ const TotalResourceWithinResourceGroup: React.FC<
                   'webui.menu.TotalResourcesInResourceGroupDescription',
                 )}
               />
-              {resourceGroup ? (
-                <Heading level={5}>{resourceGroup}</Heading>
-              ) : (
+              {resourceGroupId ? null : (
                 <SharedResourceGroupSelectForCurrentProject
-                  isLoading={
-                    currentResourceGroup !== deferredSelectedResourceGroup
-                  }
+                  isLoading={currentResourceGroupId !== deferredResourceGroupId}
                 />
               )}
             </BAIFlex>
@@ -539,20 +297,12 @@ const TotalResourceWithinResourceGroup: React.FC<
               <BAIFetchKeyButton
                 hidden={hideRefreshButton}
                 size="small"
-                loading={isPendingRefetch || refetching || isLoadingRemaining}
+                loading={isPendingRefetch || refetching}
                 value=""
                 onChange={() => {
                   // Handle local refetching
                   startRefetchTransition(() => {
-                    refetch(
-                      {
-                        resourceGroup: deferredSelectedResourceGroup,
-                        isSuperAdmin: _.isEqual(userRole, 'superadmin'),
-                      },
-                      {
-                        fetchPolicy: 'network-only',
-                      },
-                    );
+                    updateFetchKey();
                   });
                 }}
                 variant="link"

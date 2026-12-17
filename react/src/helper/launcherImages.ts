@@ -1,0 +1,220 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { launcherImagesImageFragment$key } from '../__generated__/launcherImagesImageFragment.graphql';
+import type { launcherImagesNamespacesQuery } from '../__generated__/launcherImagesNamespacesQuery.graphql';
+import type { launcherImagesPublicQuery } from '../__generated__/launcherImagesPublicQuery.graphql';
+import type { launcherImagesScopedQuery } from '../__generated__/launcherImagesScopedQuery.graphql';
+import { parseImageTag } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
+import { fetchQuery, graphql, readInlineData } from 'react-relay';
+import type { Environment } from 'relay-runtime';
+
+/** An image of the launcher's environment select, in the shape the launcher's rules read. */
+export type Image = {
+  /** The image `entityId`. */
+  id: string;
+  /** The canonical name, `registry/namespace:tag`. */
+  name: string;
+  registry: string;
+  namespace: string;
+  tag: string;
+  architecture: string;
+  /** The image name without its registry and project, `python` of `cr.backend.ai/stable/python`. */
+  base_image_name: string;
+  /** The part of the tag before the first `-`. */
+  version: string;
+  /** The tokens after the version of the tag. */
+  tags: Array<{ key: string; value: string | null }>;
+  labels: Array<{ key: string; value: string }>;
+  resource_limits: Array<{
+    key: string;
+    min?: string | null;
+    max?: string | null;
+  }>;
+  supported_accelerators: Array<string>;
+};
+
+const IMAGE_PAGE_LIMIT = 100;
+const NAMESPACE_LIMIT = 100;
+
+const toLauncherImage = (
+  imageFrgmt: launcherImagesImageFragment$key,
+): Image => {
+  const image = readInlineData(
+    graphql`
+      fragment launcherImagesImageFragment on Image @inline {
+        entityId
+        name
+        registryHost
+        image
+        tag
+        architecture
+        accelerators
+        labels {
+          key
+          value
+        }
+        resourceLimits {
+          slotName
+          min
+          max
+        }
+      }
+    `,
+    imageFrgmt,
+  );
+  const { version, tags } = parseImageTag(image.tag);
+  return {
+    id: image.entityId,
+    name: image.name,
+    registry: image.registryHost,
+    namespace: image.image,
+    tag: image.tag ?? '',
+    architecture: image.architecture,
+    base_image_name: _.last(image.image.split('/')) ?? image.image,
+    version,
+    tags,
+    labels: _.map(image.labels, ({ key, value }) => ({ key, value })),
+    resource_limits: _.map(image.resourceLimits, (limit) => ({
+      key: limit.slotName,
+      min: limit.min,
+      max: limit.max,
+    })),
+    supported_accelerators: [...image.accelerators],
+  };
+};
+
+/**
+ * The images the user can pick for a session: the public ones and those of the
+ * registry namespaces of the domain and the project, every page.
+ */
+// TODO(needs-backend): the image filters have no "installed on an agent" condition, so
+// `showNonInstalledImages` has no effect and every image is listed.
+export const fetchLauncherImages = async (
+  env: Environment,
+  domainId: string,
+  projectId: string | undefined,
+): Promise<Image[]> => {
+  const images: Image[] = [];
+  for (let offset = 0; ; offset += IMAGE_PAGE_LIMIT) {
+    const page = await fetchQuery<launcherImagesPublicQuery>(
+      env,
+      graphql`
+        query launcherImagesPublicQuery($offset: Int!, $limit: Int!) {
+          publicImages(
+            orderBy: [{ name: ASC }]
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              ...launcherImagesImageFragment
+            }
+          }
+        }
+      `,
+      { offset, limit: IMAGE_PAGE_LIMIT },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    images.push(
+      ..._.map(page?.publicImages.items, (item) => toLauncherImage(item)),
+    );
+    if (offset + IMAGE_PAGE_LIMIT >= (page?.publicImages.totalCount ?? 0)) {
+      break;
+    }
+  }
+
+  const namespaceIds: string[] = [];
+  for (let offset = 0; ; offset += NAMESPACE_LIMIT) {
+    const page = await fetchQuery<launcherImagesNamespacesQuery>(
+      env,
+      graphql`
+        query launcherImagesNamespacesQuery(
+          $domainIds: [UUID!]
+          $projectIds: [UUID!]
+          $offset: Int!
+          $limit: Int!
+        ) {
+          scopedContainerRegistryNamespaces(
+            scope: { domainIds: $domainIds, projectIds: $projectIds }
+            filter: { isGlobal: false }
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              entityId
+            }
+          }
+        }
+      `,
+      {
+        domainIds: [domainId],
+        projectIds: projectId ? [projectId] : null,
+        offset,
+        limit: NAMESPACE_LIMIT,
+      },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    namespaceIds.push(
+      ..._.map(
+        page?.scopedContainerRegistryNamespaces.items,
+        (item) => item.entityId,
+      ),
+    );
+    if (
+      offset + NAMESPACE_LIMIT >=
+      (page?.scopedContainerRegistryNamespaces.totalCount ?? 0)
+    ) {
+      break;
+    }
+  }
+  for (let offset = 0; !_.isEmpty(namespaceIds); offset += IMAGE_PAGE_LIMIT) {
+    const page = await fetchQuery<launcherImagesScopedQuery>(
+      env,
+      graphql`
+        query launcherImagesScopedQuery(
+          $namespaceIds: [UUID!]!
+          $offset: Int!
+          $limit: Int!
+        ) {
+          scopedImages(
+            scope: { containerRegistryNamespaceIds: $namespaceIds }
+            orderBy: [{ name: ASC }]
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              ...launcherImagesImageFragment
+            }
+          }
+        }
+      `,
+      { namespaceIds, offset, limit: IMAGE_PAGE_LIMIT },
+      { fetchPolicy: 'network-only' },
+    ).toPromise();
+    images.push(
+      ..._.map(page?.scopedImages.items, (item) => toLauncherImage(item)),
+    );
+    if (offset + IMAGE_PAGE_LIMIT >= (page?.scopedImages.totalCount ?? 0)) {
+      break;
+    }
+  }
+  return _.uniqBy(images, 'id');
+};
+
+const LAUNCHER_IMAGES_STALE_TIME_MS = 5 * 60 * 1000;
+
+/** The TanStack query that caches the launcher's image list per domain and project. */
+export const launcherImagesQueryOptions = (
+  env: Environment,
+  domainId: string,
+  projectId: string | undefined,
+) => ({
+  queryKey: ['launcherImages', domainId, projectId ?? null],
+  queryFn: () => fetchLauncherImages(env, domainId, projectId),
+  staleTime: LAUNCHER_IMAGES_STALE_TIME_MS,
+});

@@ -2,9 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { CommittedImage } from '../components/CustomizedImageList';
-import { Image } from '../components/ImageEnvironmentSelectFormItems';
-import { EnvironmentImage } from '../components/ImageList';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import Big from 'big.js';
@@ -406,9 +403,19 @@ export const isOutsideRangeWithUnits = (
   return false;
 };
 
-export const getImageFullName = (
-  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
-) => {
+/** The fields of an image, from any of the image shapes, that name it. */
+export type PartialImageRef = {
+  id?: string | null;
+  registry?: string | null;
+  namespace?: string | null;
+  tag?: string | null;
+  architecture?: string | null;
+  labels?: ReadonlyArray<
+    { key?: string | null; value?: string | null } | null | undefined
+  > | null;
+} & Record<string, unknown>;
+
+export const getImageFullName = (image: PartialImageRef | null | undefined) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}@${image.architecture}`
     : undefined;
@@ -420,7 +427,7 @@ export const getImageFullName = (
  * `ImageNode.name` is NOT this — it resolves to `row.image`, the namespace.
  */
 export const getImageCanonical = (
-  image: DeepPartial<Image | CommittedImage | EnvironmentImage>,
+  image: PartialImageRef | null | undefined,
 ) => {
   return image
     ? `${image.registry}/${image.namespace}:${image.tag}`
@@ -540,10 +547,6 @@ export const compareImageVersions = (
 
   return 0;
 };
-
-type PartialImageRef = NonNullable<
-  DeepPartial<Image | CommittedImage | EnvironmentImage>
->;
 
 /**
  * Whether an image is marked private via the `ai.backend.features` label.

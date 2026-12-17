@@ -3,15 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { MyResourceQuery } from '../__generated__/MyResourceQuery.graphql';
-import { MyResourceV2StatisticsFragment$key } from '../__generated__/MyResourceV2StatisticsFragment.graphql';
-import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useCurrentResourceGroup,
+} from '../hooks/useCurrentProject';
 import ResourceUsageStatistics from './DashboardPanels/memberCards/ResourceUsageStatistics';
 import {
   offeredSlotsOf,
   shownSlotsOf,
   toUsageRows,
 } from './DashboardPanels/memberCards/memberCardData';
-import { readPrimary, readSecondary } from './DashboardPanels/panelPermission';
+import { readPrimary } from './DashboardPanels/panelPermission';
 import { Heading } from '@lablup/ui-common/Heading';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -30,7 +32,7 @@ import { CircleHelp } from 'lucide-react';
 import { ReactNode, Suspense, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
-import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface MyResourceProps extends BAIFlexProps {
   fetchKey?: string;
@@ -52,6 +54,7 @@ const MyResource: React.FC<MyResourceProps> = ({
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();
   const currentProject = useCurrentProjectValue();
+  const currentResourceGroup = useCurrentResourceGroup();
 
   const [internalFetchKey, updateInternalFetchKey] = useFetchKey();
   const [isPending, startTransition] = useTransition();
@@ -83,6 +86,9 @@ const MyResource: React.FC<MyResourceProps> = ({
               icon={<CircleHelp size="1em" />}
               content={<Trans i18nKey="webui.menu.MyResourcesDescription" />}
             />
+            {currentResourceGroup ? (
+              <Heading level={5}>{currentResourceGroup.name}</Heading>
+            ) : null}
           </BAIFlex>
         }
         extra={
@@ -113,7 +119,12 @@ const MyResource: React.FC<MyResourceProps> = ({
       >
         {/* A transport failure escapes @catch; keep the title and let refresh retry. */}
         <ErrorBoundary
-          resetKeys={[fetchKey, internalFetchKey, currentProject.id]}
+          resetKeys={[
+            fetchKey,
+            internalFetchKey,
+            currentProject.id,
+            currentResourceGroup?.id,
+          ]}
           fallbackRender={() => (
             <ResourceStatistics
               resourceData={NO_RESOURCE_DATA}
@@ -123,9 +134,10 @@ const MyResource: React.FC<MyResourceProps> = ({
           )}
         >
           <Suspense fallback={<BAISkeleton />}>
-            {currentProject.id ? (
+            {currentProject.id && currentResourceGroup ? (
               <MyTotalResourceStatistics
                 projectId={currentProject.id}
+                resourceGroupId={currentResourceGroup.id}
                 fetchKey={`${fetchKey}${internalFetchKey}`}
               />
             ) : (
@@ -145,112 +157,69 @@ const MyResource: React.FC<MyResourceProps> = ({
 const NO_RESOURCE_DATA = { cpu: null, memory: null, accelerators: [] };
 
 /**
- * The viewer's used-vs-limit per slot across all resource groups, for one
- * project; the session page card and the dashboard card both render it.
+ * The viewer's used-vs-limit per slot in one resource group of a project; the
+ * session page card and the dashboard card both render it. Without
+ * `resourceGroupId` it reads the app's current resource group.
  */
 export const MyTotalResourceStatistics: React.FC<{
   projectId: string;
+  resourceGroupId?: string;
   fetchKey: string;
   /** A line under a slot's statistic, keyed by its resource type. */
   notesOf?: (resourceType: string) => React.ReactNode;
-}> = ({ projectId, fetchKey, notesOf }) => {
+}> = ({ projectId, resourceGroupId, fetchKey, notesOf }) => {
   'use memo';
-  const queryRef = useLazyLoadQuery<MyResourceQuery>(
+  const currentResourceGroup = useCurrentResourceGroup();
+  const groupId = resourceGroupId ?? currentResourceGroup?.id;
+  const data = useLazyLoadQuery<MyResourceQuery>(
     graphql`
-      query MyResourceQuery($projectId: UUID!) {
-        ...MyResourceV2StatisticsFragment @arguments(projectId: $projectId)
-      }
-    `,
-    { projectId },
-    { fetchPolicy: 'network-only', fetchKey },
-  );
-
-  return (
-    <MyTotalResourceStatisticsContent queryRef={queryRef} notesOf={notesOf} />
-  );
-};
-
-const MyTotalResourceStatisticsContent: React.FC<{
-  queryRef: MyResourceV2StatisticsFragment$key;
-  notesOf?: (resourceType: string) => React.ReactNode;
-}> = ({ queryRef, notesOf }) => {
-  'use memo';
-  // Fields a plain project member can read; the user's figures count every keypair.
-  const data = useFragment(
-    graphql`
-      fragment MyResourceV2StatisticsFragment on Query
-      @argumentDefinitions(projectId: { type: "UUID!" }) {
-        myUserResourceAllocationV2 @catch(to: RESULT) {
-          user {
-            used {
-              resourceType
-              quantity
-            }
-            assignable {
-              resourceType
-              quantity
-              unlimited
-            }
+      query MyResourceQuery(
+        $projectId: UUID!
+        $resourceGroupId: UUID!
+        $skip: Boolean!
+      ) {
+        effectiveResourceLimits(
+          input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+        ) @skip(if: $skip) @catch(to: RESULT) {
+          assignable {
+            slotName
+            quantity
           }
-        }
-        projectResourceAllocationV2(projectId: $projectId) @catch(to: RESULT) {
-          project {
-            assignable {
-              resourceType
-              quantity
-              unlimited
+          breakdown {
+            user {
+              used {
+                slotName
+                quantity
+              }
             }
-          }
-        }
-        scopedResourceGroups(
-          scope: { project: [{ value: $projectId }] }
-          limit: 100
-        ) @catch(to: RESULT) {
-          edges {
-            node {
-              resourceInfo {
-                capacity {
-                  entries {
-                    resourceType
-                    quantity
-                  }
-                }
+            resourceGroup {
+              capacity {
+                slotName
+                quantity
               }
             }
           }
         }
       }
     `,
-    queryRef,
+    { projectId, resourceGroupId: groupId ?? '', skip: !groupId },
+    { fetchPolicy: 'network-only', fetchKey },
   );
-  const user = readPrimary(data.myUserResourceAllocationV2)?.user;
-  const project = readSecondary(data.projectResourceAllocationV2).value
-    ?.project;
-  // The allocation lists every slot the manager knows; keep the offered ones and those in use.
-  const groupSlots = _.compact(
-    _.map(readSecondary(data.scopedResourceGroups).value?.edges, (edge) =>
-      offeredSlotsOf(edge?.node?.resourceInfo?.capacity.entries),
-    ),
-  );
+  const limits = readPrimary(data.effectiveResourceLimits);
+  const used = limits?.breakdown.user.used ?? [];
+  // Cpu and mem stay when the capacity is unknown; a slot in use is always shown.
   const slots = shownSlotsOf(
-    groupSlots.length
-      ? new Set(groupSlots.flatMap((offered) => [...offered]))
-      : null,
-    user?.used ?? [],
+    offeredSlotsOf(limits?.breakdown.resourceGroup?.capacity),
+    used,
   );
 
   return (
     <ResourceUsageStatistics
       notesOf={notesOf}
       rows={
-        user
-          ? toUsageRows(
-              user.used,
-              [user.assignable, project?.assignable ?? []],
-              {
-                slots,
-              },
-            )
+        limits
+          ? // The server's remaining quantity over every scope; a null quantity is unlimited.
+            toUsageRows(used, [limits.assignable], { slots })
           : []
       }
     />
