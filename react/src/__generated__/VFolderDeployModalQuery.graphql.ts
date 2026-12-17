@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<701370f79b7a3cf07f60e0ccb8c48f98>>
+ * @generated SignedSource<<332ed3662c161dcced1ea0a3b32eb048>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -151,7 +151,11 @@ v10 = {
   "kind": "ScalarField",
   "name": "isDefault",
   "storageKey": null
-};
+},
+v11 = [
+  (v2/*: any*/),
+  (v4/*: any*/)
+];
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -252,7 +256,126 @@ return {
               (v2/*: any*/),
               (v3/*: any*/),
               (v4/*: any*/),
-              (v8/*: any*/)
+              (v8/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "description",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
+                "kind": "LinkedField",
+                "name": "runtimeVariant",
+                "plural": false,
+                "selections": (v11/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterMode",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "clusterSize",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Image",
+                "kind": "LinkedField",
+                "name": "image",
+                "plural": false,
+                "selections": (v11/*: any*/),
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourceOpts",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceSlotQuantity",
+                "kind": "LinkedField",
+                "name": "resourceSlots",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "slotName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "quantity",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "PresetDeploymentDefaults",
+                "kind": "LinkedField",
+                "name": "deploymentDefaults",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "openToPublic",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "replicaCount",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "revisionHistoryLimit",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "strategy",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "modelDefinition",
+                "storageKey": null
+              }
             ],
             "storageKey": null
           }
@@ -288,12 +411,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "671abeb610e703b490b98c8dcc66496c",
+    "cacheID": "0f3a62f1cc200a67def80ac638dc40ad",
     "id": null,
     "metadata": {},
     "name": "VFolderDeployModalQuery",
     "operationKind": "query",
-    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n}\n"
+    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n"
   }
 };
 })();

@@ -35,9 +35,7 @@ import {
   ADMIN_DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
 import {
-  convertFirstOrderByToString,
   convertFirstV2OrderByToString,
-  convertToOrderBy,
   convertToV2OrderBy,
 } from '../../helper';
 import {
