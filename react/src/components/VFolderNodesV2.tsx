@@ -579,9 +579,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [isHostQuotaModalOpen, setIsHostQuotaModalOpen] = useState(false);
 
   // `vfolderStatus: status` aliases the V2 `VFolder.status`
-  // (`VFolderOperationStatus!`) so it doesn't collide with V1
-  // `VirtualFolderNode.status` (`String`) and `ComputeSessionNode.status`
-  // (`String`) — both reachable from here via `BAINodeNotificationItemFragment`.
+  // (`VFolderOperationStatus!`) so it doesn't collide with
+  // `ComputeSessionNode.status` (`String`), reachable from here via
+  // `BAINodeNotificationItemFragment`.
   // The Status column key + V2 OrderField sort value stay `status`.
   const vfolders = useFragment(
     graphql`

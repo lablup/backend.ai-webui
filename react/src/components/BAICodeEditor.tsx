@@ -3,9 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { codeTokenizerFor } from '../helper/codeLanguage';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import './BAICodeEditor.css';
 import { CodeEditor, type CodeEditorProps } from '@lablup/ui-common/lab';
+import { useControllableValue } from 'backend.ai-ui';
 import React, {
   useEffect,
   useEffectEvent,
@@ -162,11 +162,12 @@ const BAICodeEditor: React.FC<BAICodeEditorProps> = ({
 }) => {
   'use memo';
 
-  const [text, setText] = useControllableState_deprecated<string>({
-    defaultValue: '',
-    value,
-    onChange,
-  });
+  // An undefined `value` leaves the editor uncontrolled.
+  const [text, setText] = useControllableValue<string>(
+    value === undefined
+      ? { defaultValue: '', onChange }
+      : { defaultValue: '', value, onChange },
+  );
   const currentText = text ?? '';
   // The browser gives a final newline no line of its own, so the text shown
   // ends with one more newline than the value: its last, empty line.
