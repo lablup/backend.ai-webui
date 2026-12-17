@@ -878,9 +878,9 @@ test.describe(
         if (!response.request().postData()?.includes('RBACManagementPageQuery'))
           return;
         const body = await response.json().catch(() => null);
-        for (const edge of body?.data?.adminRoles?.edges ?? []) {
-          if (edge?.node?.name && edge.node.rolePresetId) {
-            rolePresetIdByRoleName.set(edge.node.name, edge.node.rolePresetId);
+        for (const role of body?.data?.adminRoles?.items ?? []) {
+          if (role?.name && role.rolePresetId) {
+            rolePresetIdByRoleName.set(role.name, role.rolePresetId);
           }
         }
       });
@@ -937,7 +937,7 @@ test.describe(
       await expect(page).toHaveURL(/[?&]tab=presets(&|$)/);
       expect(
         JSON.parse(new URL(page.url()).searchParams.get('filter') ?? '{}'),
-      ).toEqual({ id: { equals: expectedPresetId } });
+      ).toEqual({ entityId: { equals: expectedPresetId } });
 
       // The id condition shows as a removable chip in the Presets filter.
       const searchFilters = page.getByRole('group', { name: 'Search filters' });
@@ -949,13 +949,11 @@ test.describe(
       ).toBeVisible();
 
       // Exactly one preset is listed, and it is the role's own preset.
-      const presetEdges =
+      const presetItems =
         (await (await presetListResponse).json())?.data?.adminRolePresets
-          ?.edges ?? [];
+          ?.items ?? [];
       expect(
-        presetEdges.map((edge: { node: { id: string } }) =>
-          toLocalId(edge.node.id),
-        ),
+        presetItems.map((preset: { id: string }) => toLocalId(preset.id)),
       ).toEqual([expectedPresetId]);
       await expect(dataRows(page)).toHaveCount(1, {
         timeout: SLOW_PAGE_TIMEOUT,

@@ -4,8 +4,8 @@ import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import test, { expect, type Page } from '@playwright/test';
 
 const MOCK_INACTIVE_AGENTS = [
-  { rowId: 'e2e-lost-agent', status: 'LOST' },
-  { rowId: 'e2e-restarting-agent', status: 'RESTARTING' },
+  { rowId: 'e2e-lost-agent', status: 'LOST', index: 1 },
+  { rowId: 'e2e-restarting-agent', status: 'RESTARTING', index: 2 },
 ];
 
 // Serves the Inactive tab's AgentListQuery from a real ALIVE agent re-labelled
@@ -25,9 +25,10 @@ async function mockInactiveAgentList(
       await route.continue();
       return;
     }
-    const filter: string = body.variables?.filter ?? '';
-    state.filters.push(filter);
-    if (!filter.includes('status != "ALIVE"')) {
+    const filter = body.variables?.filter ?? {};
+    state.filters.push(JSON.stringify(filter));
+    const inactive = JSON.stringify(filter).includes('"notEquals":"ALIVE"');
+    if (!inactive) {
       await route.continue();
       return;
     }
@@ -36,25 +37,23 @@ async function mockInactiveAgentList(
         ...body,
         variables: {
           ...body.variables,
-          filter: filter.replace('status != "ALIVE"', 'status == "ALIVE"'),
+          filter: { status: { equals: 'ALIVE' } },
         },
       }),
     });
     const json = await response.json();
-    const template = json?.data?.agent_nodes?.edges?.[0]?.node;
+    const template = json?.data?.adminAgents?.items?.[0];
     if (!template) {
       state.templateMissing = true;
       await route.fulfill({ response, json });
       return;
     }
-    const edges = MOCK_INACTIVE_AGENTS.map(({ rowId, status }) => ({
-      ...json.data.agent_nodes.edges[0],
-      node: {
-        ...template,
-        id: Buffer.from(`AgentNode:${rowId}`).toString('base64'),
-        row_id: rowId,
-        status,
-      },
+    const items = MOCK_INACTIVE_AGENTS.map(({ rowId, status, index }) => ({
+      ...template,
+      id: Buffer.from(`Agent:${rowId}`).toString('base64'),
+      entityId: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      name: rowId,
+      status,
     }));
     await route.fulfill({
       response,
@@ -62,7 +61,11 @@ async function mockInactiveAgentList(
         ...json,
         data: {
           ...json.data,
-          agent_nodes: { ...json.data.agent_nodes, edges, count: edges.length },
+          adminAgents: {
+            ...json.data.adminAgents,
+            items,
+            totalCount: items.length,
+          },
         },
       },
     });
@@ -108,7 +111,7 @@ test.describe(
 
       await expect
         .poll(() =>
-          mockState.filters.some((f) => f.includes('status != "ALIVE"')),
+          mockState.filters.some((f) => f.includes('"notEquals":"ALIVE"')),
         )
         .toBe(true);
       expect(
