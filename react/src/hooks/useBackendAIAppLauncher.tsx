@@ -51,6 +51,7 @@ export const useBackendAIAppLauncher = (
         scaling_group
         project_id
         service_ports
+        commit_status
       }
     `,
     sessionFrgmt,
@@ -278,6 +279,16 @@ export const useBackendAIAppLauncher = (
       if (isSessionNotFoundError(err)) {
         throw new AppLaunchError(
           t('session.appLauncher.SessionNotAccessible'),
+          'configuring',
+          err,
+        );
+      }
+      const nonJsonStatus = getNonJsonServerFailureStatus(err);
+      if (nonJsonStatus !== undefined) {
+        throw new AppLaunchError(
+          t('session.appLauncher.ServerDidNotRespond', {
+            status: nonJsonStatus,
+          }),
           'configuring',
           err,
         );
@@ -522,6 +533,19 @@ export const useBackendAIAppLauncher = (
       status:
         response && typeof response === 'object' ? response.status : undefined,
     });
+
+    if (isSendRequestErrorResponse(response)) {
+      const nonJsonStatus = getNonJsonServerFailureStatus(response);
+      throw new AppLaunchError(
+        nonJsonStatus !== undefined
+          ? t('session.appLauncher.ServerDidNotRespond', {
+              status: nonJsonStatus,
+            })
+          : getAppProxyErrorMessage(response, 'Failed to configure proxy'),
+        'connecting',
+        response,
+      );
+    }
 
     if (!response || typeof response === 'boolean') {
       logger.error(
@@ -815,7 +839,13 @@ export const useBackendAIAppLauncher = (
           },
           rejected: (error: any) => {
             return {
-              description: getErrorMessage(error),
+              // Only the commit lock's symptoms are replaced; any other
+              // failure keeps its own text.
+              description:
+                session?.commit_status === COMMIT_STATUS_ONGOING &&
+                isServerUnresponsiveFailure(error?.originalError)
+                  ? t('session.appLauncher.LaunchFailedDuringCommit')
+                  : getErrorMessage(error),
               extraDescription: buildAppLaunchFailureExtraDescription(error),
               duration: 0, // Persistent error notification
             };
@@ -926,12 +956,23 @@ export const useBackendAIAppLauncher = (
     // a bogus `127.0.0.1` connection dialog instead of the error. Surface the
     // backend message instead. (FR-3027)
     if (isSendRequestErrorResponse(response)) {
+      const nonJsonStatus = getNonJsonServerFailureStatus(response);
+      if (nonJsonStatus !== undefined) {
+        throw new AppLaunchError(
+          t('session.appLauncher.ServerDidNotRespond', {
+            status: nonJsonStatus,
+          }),
+          'connecting',
+          response,
+        );
+      }
       throw new AppLaunchError(
         getAppProxyErrorMessage(
           response,
           'Failed to allocate an app proxy worker.',
         ),
         'connecting',
+        response,
       );
     }
 
@@ -1232,6 +1273,50 @@ export function isSendRequestErrorResponse(
   );
 }
 
+/** `commit_status` of a session whose image commit is running. */
+export const COMMIT_STATUS_ONGOING = 'ongoing';
+
+/**
+ * The HTTP status of a 5xx failure whose body is not a JSON object (e.g. a
+ * gateway's 504 page, HTML or plain text), or `undefined` for any other failure.
+ * Takes either the Backend.AI client's rejection (`statusCode`, `response`)
+ * or a {@link sendRequest} error response (`status`, `body`).
+ */
+export function getNonJsonServerFailureStatus(
+  failure: unknown,
+): number | undefined {
+  if (!failure || typeof failure !== 'object' || failure instanceof Error) {
+    return undefined;
+  }
+  const f = failure as {
+    statusCode?: unknown;
+    response?: unknown;
+    status?: unknown;
+    body?: unknown;
+  };
+  const isClientRejection = 'statusCode' in f;
+  const status = isClientRejection ? f.statusCode : f.status;
+  const body = isClientRejection ? f.response : f.body;
+  if (typeof status !== 'number' || status < 500) return undefined;
+  return _.isPlainObject(body) ? undefined : status;
+}
+
+/**
+ * Whether a launch failure is one a server under an image commit produces:
+ * a 5xx without a JSON body, a {@link sendRequest} timeout, or the client's
+ * own timeout (408).
+ */
+export function isServerUnresponsiveFailure(failure: unknown): boolean {
+  if (failure instanceof Error) {
+    return failure.name === PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+  }
+  if (getNonJsonServerFailureStatus(failure) !== undefined) return true;
+  return (
+    _.isPlainObject(failure) &&
+    (failure as { statusCode?: unknown }).statusCode === 408
+  );
+}
+
 /**
  * Extract a human-readable message from a {@link sendRequest} error response.
  *
@@ -1256,7 +1341,8 @@ export function getAppProxyErrorMessage(
       return candidate;
     }
   }
-  if (typeof body === 'string' && body.length > 0) {
+  // A gateway's HTML error page is not a message.
+  if (typeof body === 'string' && body.length > 0 && !/^\s*</.test(body)) {
     return body;
   }
   if (response.statusText && response.statusText.length > 0) {
@@ -1271,6 +1357,7 @@ export function getAppProxyErrorMessage(
 // stuck on "Adding kernel to socket queue..." forever. Bound every proxy
 // request so a dead target fails visibly instead.
 const PROXY_REQUEST_TIMEOUT_MS = 30000;
+const PROXY_REQUEST_TIMEOUT_ERROR_NAME = 'ProxyRequestTimeoutError';
 
 /**
  * Send a request and return the response body.
@@ -1321,10 +1408,12 @@ export async function sendRequest(request: SendRequestConfig) {
     return body;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
-      throw new Error(
+      const timeoutError = new Error(
         `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
         { cause: e },
       );
+      timeoutError.name = PROXY_REQUEST_TIMEOUT_ERROR_NAME;
+      throw timeoutError;
     }
     // Network errors or other exceptions
     throw new Error(

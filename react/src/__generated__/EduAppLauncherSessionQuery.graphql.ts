@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8bcd1f9e58f4b773cda1d6fcad9d2722>>
+ * @generated SignedSource<<4eed9e0774e9d14997cda3438ed2cbb4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -125,6 +125,13 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "commit_status",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "id",
             "storageKey": null
           }
@@ -134,12 +141,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "680a6c5ac0eb98543af7a03eaf17ad2f",
+    "cacheID": "67a6664609d207e6b59c14419dc318f6",
     "id": null,
     "metadata": {},
     "name": "EduAppLauncherSessionQuery",
     "operationKind": "query",
-    "text": "query EduAppLauncherSessionQuery(\n  $id: GlobalIDField!\n) {\n  compute_session_node(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on ComputeSessionNode {\n  name\n  row_id\n  vfolder_mounts\n  scaling_group\n  project_id\n  service_ports\n}\n"
+    "text": "query EduAppLauncherSessionQuery(\n  $id: GlobalIDField!\n) {\n  compute_session_node(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on ComputeSessionNode {\n  name\n  row_id\n  vfolder_mounts\n  scaling_group\n  project_id\n  service_ports\n  commit_status\n}\n"
   }
 };
 })();

@@ -3501,11 +3501,13 @@
       "ConfirmAndRun": "Шалгасан тул эхлүүлж болно",
       "ConnectUrlIsNotValid": "Холбох URL буруу байна.",
       "FailedToStartAppService": "Апп үйлчилгээг эхлүүлж чадсангүй.",
+      "LaunchFailedDuringCommit": "Энэ сешний image commit хийгдэж байна. Commit дууссаны дараа дахин оролдоно уу.",
       "LaunchingApp": "{{appName}} апп эхлүүлж байна.",
       "NoExistingConnectionExample": "Хуулбарлах холболтын жишээ байхгүй.",
       "OpenVSCodeRemote": "Орон нутгийн Visual Studio кодыг нээнэ үү",
       "Prepared": "Бэлтгэсэн",
       "SSHConnectionExampleClipboardCopy": "SSH холболтын жишээг санах ой руу хуулсан.",
+      "ServerDidNotRespond": "Сервер хариу өгсөнгүй (HTTP {{status}}). Энэ сешний image commit хийгдэж байгаа бол дууссаны дараа дахин оролдоно уу.",
       "SessionNotAccessible": "Одоогийн access key-гээр энэ сесст хандах боломжгүй байна. Энэ сесс дуусгавар болсон эсвэл өөр access key-гээр үүсгэгдсэн байж магадгүй. Тухайн сессыг эзэмшдэг access key руу шилжих эсвэл шинэ сесс үүсгэнэ үү.",
       "TCPConnection": "TCP холболт"
     },

@@ -3502,11 +3502,13 @@
       "ConfirmAndRun": "Tôi đã kiểm tra và tôi sẽ bắt đầu",
       "ConnectUrlIsNotValid": "URL kết nối không hợp lệ.",
       "FailedToStartAppService": "Không thể khởi động dịch vụ ứng dụng.",
+      "LaunchFailedDuringCommit": "Đang commit image cho phiên này. Hãy thử lại sau khi commit hoàn tất.",
       "LaunchingApp": "Đang khởi chạy ứng dụng {{appName}}.",
       "NoExistingConnectionExample": "Không có ví dụ kết nối nào được sao chép.",
       "OpenVSCodeRemote": "Mở mã Visual Studio cục bộ",
       "Prepared": "Chuẩn bị",
       "SSHConnectionExampleClipboardCopy": "Ví dụ về kết nối SSH đã được sao chép vào bảng nhớ tạm.",
+      "ServerDidNotRespond": "Máy chủ không phản hồi (HTTP {{status}}). Nếu đang commit image cho phiên này, hãy thử lại sau khi hoàn tất.",
       "SessionNotAccessible": "Không thể truy cập phiên này bằng access key hiện tại. Phiên có thể đã bị kết thúc hoặc được tạo bằng access key khác. Hãy chuyển sang access key sở hữu phiên này, hoặc tạo một phiên mới.",
       "TCPConnection": "Kết nối TCP"
     },

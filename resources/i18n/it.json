@@ -3500,11 +3500,13 @@
       "ConfirmAndRun": "Ho controllato e comincio",
       "ConnectUrlIsNotValid": "L'URL di connessione non è valido.",
       "FailedToStartAppService": "Avvio del servizio app non riuscito.",
+      "LaunchFailedDuringCommit": "È in corso un commit dell'immagine per questa sessione. Riprova al termine del commit.",
       "LaunchingApp": "Avvio dell'app {{appName}} in corso.",
       "NoExistingConnectionExample": "Nessun esempio di connessione da copiare.",
       "OpenVSCodeRemote": "Aprire il codice locale di Visual Studio",
       "Prepared": "Preparato",
       "SSHConnectionExampleClipboardCopy": "L'esempio di connessione SSH è stato copiato negli appunti.",
+      "ServerDidNotRespond": "Il server non ha risposto (HTTP {{status}}). Se è in corso un commit dell'immagine per questa sessione, riprova al termine.",
       "SessionNotAccessible": "Questa sessione non è accessibile con la chiave di accesso corrente. Potrebbe essere stata terminata o creata con una chiave di accesso diversa. Passa alla chiave di accesso che possiede la sessione o crea una nuova sessione.",
       "TCPConnection": "Connessione TCP"
     },

@@ -437,22 +437,22 @@ export class Client {
           errorMsg = `reading response has failed: ${errorTitle}`;
           errorDesc = errorTitle;
           break;
-        case Client.ERR_SERVER:
+        case Client.ERR_SERVER: {
           errorType = 'https://api.backend.ai/probs/server-error';
-          errorTitle = `${respOverlay.status} ${respOverlay.statusText} - ${bodyAccess?.title}`;
-          errorMsg = 'server responded failure: ';
-          if (bodyAccess?.msg) {
-            errorMsg =
-              errorMsg +
-              `${respOverlay.status} ${respOverlay.statusText} - ${bodyAccess.msg}`;
-            errorDesc = bodyAccess.msg;
-          } else {
-            errorMsg =
-              errorMsg +
-              `${respOverlay.status} ${respOverlay.statusText} - ${bodyAccess?.title}`;
-            errorDesc = bodyAccess?.title ?? '';
-          }
+          // A gateway error page (e.g. a 504 in text/html) is a string body
+          // with no title or msg; leave the detail off instead of "- undefined".
+          const statusLine = `${respOverlay.status} ${respOverlay.statusText}`;
+          const bodyTitle =
+            typeof bodyAccess?.title === 'string' ? bodyAccess.title : '';
+          const bodyMsg =
+            typeof bodyAccess?.msg === 'string' ? bodyAccess.msg : '';
+          errorDesc = bodyMsg || bodyTitle;
+          errorTitle = bodyTitle ? `${statusLine} - ${bodyTitle}` : statusLine;
+          errorMsg =
+            'server responded failure: ' +
+            (errorDesc ? `${statusLine} - ${errorDesc}` : statusLine);
           break;
+        }
         case Client.ERR_ABORT:
           errorType = 'https://api.backend.ai/probs/request-abort-error';
           errorTitle = `Request aborted`;

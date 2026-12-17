@@ -3487,11 +3487,13 @@
       "ConfirmAndRun": "ฉันได้ตรวจสอบแล้วและจะเริ่มต้น",
       "ConnectUrlIsNotValid": "URL การเชื่อมต่อไม่ถูกต้อง",
       "FailedToStartAppService": "ไม่สามารถเริ่มต้นบริการแอปได้",
+      "LaunchFailedDuringCommit": "กำลังคอมมิตอิมเมจของเซสชันนี้ โปรดลองอีกครั้งหลังจากคอมมิตเสร็จสิ้น",
       "LaunchingApp": "กำลังเรียกใช้แอป {{appName}}.",
       "NoExistingConnectionExample": "ไม่มีตัวอย่างการเชื่อมต่อที่จะคัดลอก",
       "OpenVSCodeRemote": "เปิด Visual Studio Code ในเครื่อง",
       "Prepared": "เตรียมพร้อมแล้ว",
       "SSHConnectionExampleClipboardCopy": "คัดลอกตัวอย่างการเชื่อมต่อ SSH ไปยังคลิปบอร์ดแล้ว",
+      "ServerDidNotRespond": "เซิร์ฟเวอร์ไม่ตอบสนอง (HTTP {{status}}) หากกำลังคอมมิตอิมเมจของเซสชันนี้ โปรดลองอีกครั้งหลังจากเสร็จสิ้น",
       "SessionNotAccessible": "ไม่สามารถเข้าถึงเซสชันนี้ด้วย access key ปัจจุบันได้ เซสชันอาจถูกยุติไปแล้ว หรืออาจถูกสร้างด้วย access key อื่น กรุณาสลับไปยัง access key ที่เป็นเจ้าของเซสชันนี้ หรือสร้างเซสชันใหม่",
       "TCPConnection": "การเชื่อมต่อ TCP"
     },

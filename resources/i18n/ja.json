@@ -3502,11 +3502,13 @@
       "ConfirmAndRun": "確認して始めます",
       "ConnectUrlIsNotValid": "接続 URL が無効です。",
       "FailedToStartAppService": "アプリサービスを起動できませんでした。",
+      "LaunchFailedDuringCommit": "このセッションのイメージコミットが進行中です。コミットが完了してから再度お試しください。",
       "LaunchingApp": "{{appName}} アプリを起動しています。",
       "NoExistingConnectionExample": "コピーする接続例がありません。",
       "OpenVSCodeRemote": "ローカルVisual Studio Codeを開く",
       "Prepared": "準備",
       "SSHConnectionExampleClipboardCopy": "SSH接続例がクリップボードにコピーされました。",
+      "ServerDidNotRespond": "サーバーが応答しませんでした (HTTP {{status}})。このセッションのイメージコミットが進行中の場合は、完了してから再度お試しください。",
       "SessionNotAccessible": "現在のアクセスキーではこのセッションにアクセスできません。セッションが終了したか、別のアクセスキーで作成された可能性があります。セッションを所有するアクセスキーに切り替えるか、新しいセッションを作成してください。",
       "TCPConnection": "TCP接続"
     },

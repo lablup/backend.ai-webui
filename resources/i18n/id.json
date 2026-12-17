@@ -3503,11 +3503,13 @@
       "ConfirmAndRun": "Saya sudah memeriksa dan saya akan mulai",
       "ConnectUrlIsNotValid": "URL koneksi tidak valid.",
       "FailedToStartAppService": "Gagal memulai layanan aplikasi.",
+      "LaunchFailedDuringCommit": "Commit image untuk sesi ini sedang berlangsung. Coba lagi setelah commit selesai.",
       "LaunchingApp": "Menjalankan aplikasi {{appName}}.",
       "NoExistingConnectionExample": "Tidak Ada Koneksi Contoh untuk disalin.",
       "OpenVSCodeRemote": "Buka kode Visual Studio lokal",
       "Prepared": "Siap",
       "SSHConnectionExampleClipboardCopy": "Contoh Koneksi SSH telah disalin ke clipboard.",
+      "ServerDidNotRespond": "Server tidak merespons (HTTP {{status}}). Jika commit image untuk sesi ini sedang berlangsung, coba lagi setelah selesai.",
       "SessionNotAccessible": "Sesi ini tidak dapat diakses dengan access key saat ini. Sesi mungkin telah dihentikan atau dibuat dengan access key yang berbeda. Beralihlah ke access key yang memiliki sesi tersebut, atau buat sesi baru.",
       "TCPConnection": "Koneksi TCP"
     },
