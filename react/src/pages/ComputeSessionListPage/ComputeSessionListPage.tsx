@@ -496,6 +496,7 @@ const ComputeSessionListPage = () => {
               <SessionNodes
                 order={order as (typeof availableSessionSorterValues)[number]}
                 enableTierColumns
+                utilizationScope={{ userId: currentUser.uuid ?? '' }}
                 onClickSessionName={(session) => {
                   // Set sessionDetailDrawerFrgmt in location state via webUINavigate
                   // instead of directly setting sessionDetailId query param

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { BAIComputeSessionNodeNotificationItemFailureQuery } from '../__generated__/BAIComputeSessionNodeNotificationItemFailureQuery.graphql';
 import { BAIComputeSessionNodeNotificationItemFragment$key } from '../__generated__/BAIComputeSessionNodeNotificationItemFragment.graphql';
 import { useWebUINavigate } from '../hooks';
 import {
@@ -9,11 +10,13 @@ import {
   useSetBAINotification,
 } from '../hooks/useBAINotification';
 import { useProjectPath } from '../hooks/useRouteScope';
+import { useSessionStatusPolling } from '../hooks/useSessionStatusPolling';
 import './BAINodeNotificationItem.css';
 import SessionActionButtons, {
   PrimaryAppOption,
 } from './ComputeSessionNodeItems/SessionActionButtons';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
+import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAILink,
@@ -22,9 +25,9 @@ import {
   useUpdateEffect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
 interface BAINodeNotificationItemProps {
   notification: NotificationState;
@@ -48,6 +51,8 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
         entityId
         name
         state
+        desiredState
+        result
         ...SessionActionButtonsFragment
         ...SessionStatusBadgeFragment
       }
@@ -55,7 +60,13 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
     sessionFrgmt,
   );
 
-  // TODO(needs-backend): no v2 session event subscription; state refreshes on refetch only.
+  // The sessions in transition are refreshed through `nodes(ids)`.
+  useSessionStatusPolling(
+    node
+      ? [{ id: node.id, state: node.state, desiredState: node.desiredState }]
+      : [],
+  );
+
   useUpdateEffect(() => {
     if (node?.state === 'TERMINATED' || node?.state === 'CANCELLED') {
       setTimeout(() => {
@@ -103,6 +114,11 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                   primaryAppOption={primaryAppOption}
                 />
               </BAIFlex>
+              {node.result === 'FAILURE' || node.state === 'CANCELLED' ? (
+                <Suspense fallback={null}>
+                  <SessionFailureReason sessionId={node.entityId} />
+                </Suspense>
+              ) : null}
             </BAIFlex>
           }
           footer={
@@ -115,3 +131,42 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
 };
 
 export default BAIComputeSessionNodeNotificationItem;
+
+/** The latest FAILURE transition of the session: its message, or its error code. */
+const SessionFailureReason: React.FC<{ sessionId: string }> = ({
+  sessionId,
+}) => {
+  'use memo';
+  const { token } = useTheme();
+  const { scopedTransitionHistories } =
+    useLazyLoadQuery<BAIComputeSessionNodeNotificationItemFailureQuery>(
+      graphql`
+        query BAIComputeSessionNodeNotificationItemFailureQuery($id: UUID!) {
+          scopedTransitionHistories(
+            target: { type: "session", id: $id }
+            filter: { result: { equals: FAILURE } }
+            limit: 1
+          ) {
+            items {
+              id
+              message
+              errorCode
+            }
+          }
+        }
+      `,
+      { id: sessionId },
+      { fetchPolicy: 'network-only' },
+    );
+  const latest = scopedTransitionHistories.items[0];
+  const reason = latest?.message || latest?.errorCode;
+  if (!reason) return null;
+  return (
+    <BAIText
+      type="secondary"
+      style={{ fontSize: token('--font-size-sm'), wordBreak: 'break-word' }}
+    >
+      {reason}
+    </BAIText>
+  );
+};

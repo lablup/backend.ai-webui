@@ -14,6 +14,10 @@ import {
   ResourceSlotName,
   useResourceSlotsDetails,
 } from '../../hooks/backendai';
+import {
+  getUtilizationMetricName,
+  SessionUtilizationContext,
+} from '../../hooks/useSessionUtilization';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -21,7 +25,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
 import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { useContext } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 const styles = stylex.create({
@@ -58,9 +62,8 @@ interface OccupiedSlotViewProps {
   sessionFrgmt: SessionSlotCellFragment$key;
   type: 'cpu' | 'mem' | 'accelerator';
 }
-// TODO: `Session` has no live utilization field, so the badges show the
-// allocation only. The dashboard Story connects the utilization through a
-// metric preset (`scopedMetricPresetResult(scope: { sessionId })`).
+// The utilization badge reads the container metric preset of the session
+// (`useSessionUtilization`, provided by `SessionNodes`) while the session is RUNNING.
 const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   type,
   sessionFrgmt,
@@ -71,6 +74,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
     graphql`
       fragment SessionSlotCellFragment on Session {
         id
+        entityId
         state
         tag
         resourceAllocation {
@@ -94,10 +98,20 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
     session.resourceAllocation.requested,
   );
 
+  const sessionUtilization = useContext(SessionUtilizationContext)[
+    session.entityId
+  ];
+  // Only a RUNNING session has a utilization to show.
+  const utilization: Record<string, number> =
+    session.state === 'RUNNING' ? (sessionUtilization ?? {}) : {};
+
   if (type === 'cpu') {
     const CPUOccupiedSlot = parseFloat(occupiedSlots.cpu ?? '1');
     return occupiedSlots.cpu ? (
-      <UsageBadge percent={0} text={CPUOccupiedSlot} />
+      <UsageBadge
+        percent={utilization[getUtilizationMetricName('cpu')] ?? 0}
+        text={CPUOccupiedSlot}
+      />
     ) : (
       '-'
     );
@@ -107,7 +121,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
       mem
     ) : (
       <UsageBadge
-        percent={0}
+        percent={utilization[getUtilizationMetricName('mem')] ?? 0}
         text={convertToBinaryUnit(mem, 'g', 3)?.displayValue}
       />
     );
@@ -149,7 +163,10 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
               align="center"
               style={{ minWidth: 100 }}
             >
-              <UsageBadge percent={0} text={formattedValue} />
+              <UsageBadge
+                percent={utilization[getUtilizationMetricName(key)] ?? 0}
+                text={formattedValue}
+              />
               <Divider orientation="vertical" />
               <Text>{mergedResourceSlots?.[key]?.display_unit}</Text>
             </BAIFlex>

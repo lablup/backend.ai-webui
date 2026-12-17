@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { isTransitionalSessionStatus } from '../helper/sessionStatus';
 import { useStatusPolling } from 'backend.ai-ui';
 import { graphql } from 'react-relay';
 
@@ -20,15 +21,6 @@ const isSessionInTransition = (session: PolledSession) => {
   if (session.desiredState === 'RUNNING') return session.state !== 'RUNNING';
   return false;
 };
-
-const TRANSITION_STATES: ReadonlyArray<string> = [
-  'PENDING',
-  'RESERVED',
-  'PREPARING',
-  'CREATING',
-  'STOPPING',
-  'TERMINATING',
-];
 
 const noop = () => {};
 
@@ -55,7 +47,7 @@ export const useSessionStatusPolling = (
     transitionIds: sessions
       .filter(
         (session) =>
-          TRANSITION_STATES.includes(session.state) ||
+          isTransitionalSessionStatus(session.state) ||
           isSessionInTransition(session),
       )
       .map((session) => session.id),

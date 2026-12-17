@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3a4f071a41ecdbfc1e7a76ab9bd7e9a3>>
+ * @generated SignedSource<<e2ae9bc0c07e2b4e13fe8401c4c29cbc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -35,6 +35,16 @@ export type SessionNodesFragment$data = ReadonlyArray<{
     readonly id: string;
     readonly name: string;
   } | null | undefined;
+  readonly resourceAllocation: {
+    readonly requested: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly used: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+  };
   readonly resourceGroup: {
     readonly id: string;
     readonly name: string;
@@ -78,6 +88,22 @@ v2 = {
   "storageKey": null
 },
 v3 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
+    "storageKey": null
+  }
+],
+v4 = [
   (v0/*: any*/),
   (v2/*: any*/)
 ];
@@ -112,6 +138,37 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "result",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "SessionResourceAllocation",
+      "kind": "LinkedField",
+      "name": "resourceAllocation",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceSlotQuantity",
+          "kind": "LinkedField",
+          "name": "used",
+          "plural": true,
+          "selections": (v3/*: any*/),
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "ResourceSlotQuantity",
+          "kind": "LinkedField",
+          "name": "requested",
+          "plural": true,
+          "selections": (v3/*: any*/),
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
@@ -213,7 +270,7 @@ return {
       "kind": "LinkedField",
       "name": "domain",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": null
     },
     {
@@ -223,7 +280,7 @@ return {
       "kind": "LinkedField",
       "name": "project",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": null
     },
     {
@@ -233,7 +290,7 @@ return {
       "kind": "LinkedField",
       "name": "resourceGroup",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": null
     },
     {
@@ -275,6 +332,6 @@ return {
 };
 })();
 
-(node as any).hash = "9bb1ceeb38a5726dbca001b6c52653ee";
+(node as any).hash = "fcb5a89b4663624d60d6d7a84b939874";
 
 export default node;

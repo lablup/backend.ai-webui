@@ -5,6 +5,7 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import type { SessionSlotCellTestQuery } from '../../__generated__/SessionSlotCellTestQuery.graphql';
+import { getUtilizationMetricName } from '../../hooks/useSessionUtilization';
 import SessionSlotCell from './SessionSlotCell';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
@@ -116,5 +117,13 @@ describe('SessionSlotCell transitional slot source (FR-3922)', () => {
     renderCell('RUNNING', 'accelerator');
     expect(await screen.findByText('8')).toBeInTheDocument();
     expect(screen.queryByText('960')).not.toBeInTheDocument();
+  });
+});
+
+describe('getUtilizationMetricName', () => {
+  it('maps a slot name to its utilization gauge name', () => {
+    expect(getUtilizationMetricName('cpu')).toBe('cpu_util');
+    expect(getUtilizationMetricName('mem')).toBe('mem');
+    expect(getUtilizationMetricName('cuda.device')).toBe('cuda_util');
   });
 });

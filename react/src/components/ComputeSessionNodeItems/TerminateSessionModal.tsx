@@ -16,6 +16,7 @@ import * as stylex from '@stylexjs/stylex';
 import {
   filterOutNullAndUndefined,
   BAIBulkErrorModal,
+  PARTIAL_BULK_ITEM_LIMIT,
   type BAIColumnsType,
   BAIFlex,
   BAIModal,
@@ -27,9 +28,6 @@ import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
-
-// TODO: use the shared partial bulk limit once the folder list PR (#11989) exports it.
-const TERMINATE_ITEMS_PER_REQUEST = 100;
 
 interface TerminateFailure {
   key: string;
@@ -191,11 +189,11 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
           );
           const failures: TerminateFailure[] = [];
           let terminatedCount = 0;
-          // The mutation takes at most TERMINATE_ITEMS_PER_REQUEST ids; a chunk
+          // The mutation takes at most PARTIAL_BULK_ITEM_LIMIT ids; a chunk
           // that ends in a request error counts only its own sessions failed.
           const chunks = _.chunk(
             sessions.map((session) => session.entityId),
-            TERMINATE_ITEMS_PER_REQUEST,
+            PARTIAL_BULK_ITEM_LIMIT,
           );
           const finish = () => {
             if (failures.length === 0) {

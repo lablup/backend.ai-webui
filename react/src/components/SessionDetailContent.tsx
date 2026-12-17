@@ -23,6 +23,7 @@ import SessionIdleChecks, {
 } from './ComputeSessionNodeItems/SessionIdleChecks';
 import SessionReservation from './ComputeSessionNodeItems/SessionReservation';
 import SessionStatusBadge from './ComputeSessionNodeItems/SessionStatusBadge';
+import FolderLink from './FolderLink';
 import IdleCheckDescriptionModal from './IdleCheckDescriptionModal';
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
@@ -431,15 +432,16 @@ const SessionDetailContent: React.FC<{
               )}
             </MetadataListItem>
             <MetadataListItem label={t('session.launcher.MountedFolders')}>
-              {/* TODO: link each mount with the v2 folder link once the folder list PR (#11989) is merged. */}
               <BAIFlex gap="xs" wrap="wrap">
-                {_.map(
-                  session.mainKernelGroup?.vfolderMounts.items,
-                  (mount) => (
-                    <Token
+                {_.map(session.mainKernelGroup?.vfolderMounts.items, (mount) =>
+                  mount.vfolder ? (
+                    <FolderLink
                       key={mount.fieldId}
-                      label={mount.vfolder?.name ?? mount.mountDestination}
+                      folderId={mount.vfolder.entityId}
+                      folderName={mount.vfolder.name}
                     />
+                  ) : (
+                    <Token key={mount.fieldId} label={mount.mountDestination} />
                   ),
                 )}
               </BAIFlex>

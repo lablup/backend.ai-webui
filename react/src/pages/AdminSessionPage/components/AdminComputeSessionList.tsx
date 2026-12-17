@@ -415,6 +415,7 @@ const AdminComputeSessionList = () => {
             <SessionNodes
               order={order as (typeof availableSessionSorterValues)[number]}
               enableTierColumns
+              utilizationScope={null}
               onClickSessionName={(session) => {
                 const newSearchParams = new URLSearchParams(location.search);
                 newSearchParams.set('sessionDetail', session.entityId);

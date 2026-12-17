@@ -2411,11 +2411,7 @@
         "scanArtifactModelsFromHuggingFaceModal.ScannedModel",
         "scanArtifactModelsFromHuggingFaceModal.ScanningModel",
         "scanArtifactModelsFromHuggingFaceModal.SuccessfullyScannedModel",
-        "scanArtifactModelsFromHuggingFaceModal.Version",
-        "session.FailToStartSession",
-        "session.FailToStopSession",
-        "session.StartSession",
-        "session.StopSession"
+        "scanArtifactModelsFromHuggingFaceModal.Version"
       ]
     },
     {

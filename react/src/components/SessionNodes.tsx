@@ -7,6 +7,12 @@ import {
   SessionNodesFragment$key,
 } from '../__generated__/SessionNodesFragment.graphql';
 import { useCurrentUserRole } from '../hooks/backendai';
+import {
+  getUtilizationMetricName,
+  SessionUtilizationContext,
+  useSessionUtilization,
+  type SessionUtilizationScope,
+} from '../hooks/useSessionUtilization';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import EditSessionPriorityModal from './ComputeSessionNodeItems/EditSessionPriorityModal';
 import SessionReservation from './ComputeSessionNodeItems/SessionReservation';
@@ -64,6 +70,12 @@ interface SessionNodesProps extends Omit<
   sessionsFrgmt: SessionNodesFragment$key;
   onClickSessionName?: (session: SessionNodeInList) => void;
   disableSorter?: boolean;
+  /**
+   * The scope that lists the sessions, to read their utilization in one
+   * request per metric. `null` reads every session (admin list); leave it out
+   * to skip the utilization.
+   */
+  utilizationScope?: SessionUtilizationScope;
   /** Shows the tier and priority columns and the tier edit action. */
   enableTierColumns?: boolean;
   onChangeOrder?: (
@@ -76,6 +88,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   onClickSessionName,
   disableSorter,
   enableTierColumns,
+  utilizationScope,
   onChangeOrder,
   ...tableProps
 }) => {
@@ -96,6 +109,16 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         name
         state
         result
+        resourceAllocation {
+          used {
+            slotName
+            quantity
+          }
+          requested {
+            slotName
+            quantity
+          }
+        }
         tier
         priority
         createdAt
@@ -140,6 +163,24 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   );
 
   const filteredSessions = filterOutNullAndUndefined(sessions);
+
+  const runningSessions = filteredSessions.filter(
+    (session) => session.state === 'RUNNING',
+  );
+  const utilization = useSessionUtilization(
+    utilizationScope ?? null,
+    _.uniq(
+      runningSessions.flatMap((session) =>
+        [
+          ...session.resourceAllocation.used,
+          ...session.resourceAllocation.requested,
+        ]
+          .filter((slot) => _.toNumber(slot.quantity) > 0)
+          .map((slot) => getUtilizationMetricName(slot.slotName)),
+      ),
+    ),
+    utilizationScope !== undefined && runningSessions.length > 0,
+  );
 
   const columns = _.map(
     filterOutEmpty<BAIColumnType<SessionNodeInList>>([
@@ -369,7 +410,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   );
 
   return (
-    <>
+    <SessionUtilizationContext.Provider value={utilization}>
       <BAITable
         scroll={{ x: 'max-content' }}
         resizable
@@ -396,7 +437,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
           onRequestClose={() => setEditTierTarget(null)}
         />
       </BAIUnmountAfterClose>
-    </>
+    </SessionUtilizationContext.Provider>
   );
 };
 

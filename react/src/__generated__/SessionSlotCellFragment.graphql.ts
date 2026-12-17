@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7f103a4895615ba0d01a8eed32ff0768>>
+ * @generated SignedSource<<0c962a53307d94caaf0b860ec43be488>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ReaderFragment } from 'relay-runtime';
 export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionSlotCellFragment$data = {
+  readonly entityId: string;
   readonly id: string;
   readonly resourceAllocation: {
     readonly requested: ReadonlyArray<{
@@ -66,6 +67,13 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "state",
       "storageKey": null
     },
@@ -113,6 +121,6 @@ return {
 };
 })();
 
-(node as any).hash = "29bd82d7962a7189b70ff6d09e7b88bc";
+(node as any).hash = "ecab60ac3470ed07b038a1bd8a3ead8b";
 
 export default node;

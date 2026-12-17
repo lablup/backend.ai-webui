@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c235609dfd179a503d6f81ed9eefcfa1>>
+ * @generated SignedSource<<db0c53750d9bb6ad28846e2c3faa7a1c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -124,6 +124,13 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "state",
             "storageKey": null
           },
@@ -171,7 +178,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "418f1a3549acab8093e568a630d27578",
+    "cacheID": "6f8d7b57ea4839658bd2cc6a71783d3c",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -180,6 +187,12 @@ return {
           "nullable": true,
           "plural": false,
           "type": "Session"
+        },
+        "session.entityId": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "UUID"
         },
         "session.id": {
           "enumValues": null,
@@ -226,7 +239,7 @@ return {
     },
     "name": "SessionSlotCellTestQuery",
     "operationKind": "query",
-    "text": "query SessionSlotCellTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionSlotCellFragment\n    id\n  }\n}\n\nfragment SessionSlotCellFragment on Session {\n  id\n  state\n  tag\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n"
+    "text": "query SessionSlotCellTestQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...SessionSlotCellFragment\n    id\n  }\n}\n\nfragment SessionSlotCellFragment on Session {\n  id\n  entityId\n  state\n  tag\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();
