@@ -396,7 +396,7 @@ const DeploymentAccessTokensTable: React.FC<
         columns={[
           {
             key: 'id',
-            title: t('deployment.accessToken.Id'),
+            title: t('general.ID'),
             dataIndex: 'fieldId',
             render: (_text, row) => {
               if (!row) return '-';

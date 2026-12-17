@@ -214,6 +214,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           id
           entityId
           url
+          replicaCount
           desiredReplicaCount
           ...ChatHeader_Deployment
         }
@@ -233,7 +234,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const deployment = deploymentResult.deployment.ok
     ? deploymentResult.deployment.value
     : null;
-  const hasNoDesiredReplicas = deployment?.desiredReplicaCount === 0;
+  const hasNoDesiredReplicas =
+    !!deployment &&
+    (deployment.desiredReplicaCount ?? deployment.replicaCount) === 0;
   // Consumers below address the deployment by its local UUID, as the chat
   // provider and the `deploymentId` URL param do.
   const deploymentId = deployment?.entityId;

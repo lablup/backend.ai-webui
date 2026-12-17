@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ebcd647e426afb3a995ae009aab7e02d>>
+ * @generated SignedSource<<4c2693b2da6e958e5248948c8c398924>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,7 @@ export type ChatCardQuery$data = {
     readonly desiredReplicaCount: number | null | undefined;
     readonly entityId: string;
     readonly id: string;
+    readonly replicaCount: number;
     readonly url: string | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"ChatHeader_Deployment">;
   } | null | undefined, unknown>;
@@ -67,6 +68,13 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "replicaCount",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "desiredReplicaCount",
   "storageKey": null
 };
@@ -91,6 +99,7 @@ return {
             (v3/*: any*/),
             (v4/*: any*/),
             (v5/*: any*/),
+            (v6/*: any*/),
             {
               "args": null,
               "kind": "FragmentSpread",
@@ -123,6 +132,7 @@ return {
           (v3/*: any*/),
           (v4/*: any*/),
           (v5/*: any*/),
+          (v6/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -136,16 +146,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3ce8d157da394906dc8b88e78f42d031",
+    "cacheID": "609d959890ac3ac9c2b50aa8cd605802",
     "id": null,
     "metadata": {},
     "name": "ChatCardQuery",
     "operationKind": "query",
-    "text": "query ChatCardQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    url\n    desiredReplicaCount\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on Deployment {\n  id\n  entityId\n  name\n}\n"
+    "text": "query ChatCardQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    url\n    replicaCount\n    desiredReplicaCount\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on Deployment {\n  id\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9b57201cc94451dfd030bba50363ac47";
+(node as any).hash = "4a67a70bcef2278c1ceedd97cd9c4647";
 
 export default node;

@@ -100,11 +100,13 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             loading={loading}
             disabled={loading}
             deploymentId={deploymentId}
-            style={
-              deploymentId
-                ? { width: 'fit-content' }
-                : { width: shrinkControlSize ? '100%' : '200px' }
-            }
+            style={{ width: shrinkControlSize ? '100%' : '320px' }}
+            onTokenCreated={(createdToken) => {
+              onSubmit?.({
+                basePath: formRef.current?.getFieldValue('basePath') ?? '',
+                token: createdToken,
+              });
+            }}
           />
         </BAIFormItem>
         <Button

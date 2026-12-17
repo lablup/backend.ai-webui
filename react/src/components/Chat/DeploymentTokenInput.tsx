@@ -24,6 +24,8 @@ interface DeploymentTokenInputProps {
   deploymentId?: string | null;
   value?: string;
   onChange?: (value: string) => void;
+  /** Called with the token text right after the create button made one. */
+  onTokenCreated?: (token: string) => void;
   style?: CSSProperties;
   disabled?: boolean;
   loading?: boolean;
@@ -37,6 +39,7 @@ const DeploymentTokenInput: React.FC<DeploymentTokenInputProps> = ({
   deploymentId,
   style,
   loading,
+  onTokenCreated,
   ...props
 }) => {
   'use memo';
@@ -78,7 +81,9 @@ const DeploymentTokenInput: React.FC<DeploymentTokenInputProps> = ({
           message.error(errors[0]?.message ?? t('dialog.ErrorOccurred'));
           return;
         }
-        setControllableValue(response.createDeploymentAccessToken.token);
+        const created = response.createDeploymentAccessToken.token;
+        setControllableValue(created);
+        onTokenCreated?.(created);
       },
       onError: (error) => {
         logger.error(error);

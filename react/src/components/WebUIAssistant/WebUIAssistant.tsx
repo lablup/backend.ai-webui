@@ -115,7 +115,7 @@ const WebUIAssistantDrawer: React.FC = () => {
 
   const apiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
   const customBaseURLThisLoad = useCustomConnectionThisLoad();
-  // A deployment reconnects after a reload; a custom endpoint is connected again each time.
+  // A deployment without a token reconnects after a reload; one with a token (shown once when created) and a custom endpoint ask for it again.
   const isConnected =
     !!connection?.baseURL &&
     (connection.deploymentId

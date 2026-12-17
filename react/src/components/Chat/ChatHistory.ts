@@ -37,10 +37,22 @@ export function generateChatId(): string {
   });
 }
 
-export function createLocalStorageCache<T>(cacheName: string) {
-  const cache = new Map<string, T>(
-    JSON.parse(localStorage.getItem(cacheName) ?? '[]'),
+export function createLocalStorageCache<T>(
+  cacheName: string,
+  sanitize?: (value: T) => T,
+) {
+  const stored: Array<[string, T]> = JSON.parse(
+    localStorage.getItem(cacheName) ?? '[]',
   );
+  const cache = new Map<string, T>(
+    sanitize ? stored.map(([key, value]) => [key, sanitize(value)]) : stored,
+  );
+  if (sanitize && stored.length > 0) {
+    localStorage.setItem(
+      cacheName,
+      JSON.stringify(Array.from(cache.entries())),
+    );
+  }
 
   return {
     cache,
@@ -87,8 +99,17 @@ export interface ChatHistoryData {
   updatedAt: string;
 }
 
+// Earlier versions saved the API key of a chat provider; it is memory-only now,
+// so a saved one is dropped when the history is read.
 const chatHistoryCache = createLocalStorageCache<ChatHistoryData>(
   'backendaiwebui.cache.chat_history',
+  (data) => ({
+    ...data,
+    chats: data.chats.map(({ provider, ...chat }) => ({
+      ...chat,
+      provider: { ...provider, apiKey: undefined },
+    })),
+  }),
 );
 
 export function useHistory(id: string, provider: ChatProviderData) {

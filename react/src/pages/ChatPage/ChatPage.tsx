@@ -81,11 +81,10 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
 export function useChatProviderData(
   defaultDeploymentId?: string,
 ): ChatProviderData {
-  const [{ deploymentId, modelId, agentId, apiKey, baseURL }] = useQueryStates({
+  const [{ deploymentId, modelId, agentId, baseURL }] = useQueryStates({
     deploymentId: parseAsString,
     agentId: parseAsString,
     modelId: parseAsString,
-    apiKey: parseAsString,
     baseURL: parseAsString,
   });
   // `?baseURL=` opens a custom endpoint; the key is never taken from the URL.
@@ -101,7 +100,6 @@ export function useChatProviderData(
       : (deploymentId ?? defaultDeploymentId ?? undefined),
     agentId: agentId ?? undefined,
     modelId: modelId ?? undefined,
-    apiKey: apiKey ?? undefined,
   };
 }
 
