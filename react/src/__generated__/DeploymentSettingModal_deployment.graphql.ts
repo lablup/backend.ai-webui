@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<62ff9050dd16210606418146dfaa330f>>
+ * @generated SignedSource<<bf4f143b734215a2f1dd014fc8d59944>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,20 +11,17 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentSettingModal_deployment$data = {
+  readonly desiredReplicaCount: number | null | undefined;
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
+  readonly name: string;
+  readonly openToPublic: boolean;
+  readonly replicaCount: number;
+  readonly resourceGroup: {
+    readonly id: string;
     readonly name: string;
-    readonly resourceGroupName: string;
-    readonly tags: ReadonlyArray<string>;
-  };
-  readonly networkAccess: {
-    readonly openToPublic: boolean;
-  };
-  readonly replicaState: {
-    readonly desiredReplicaCount: number;
-    readonly replicaCount: number;
-  };
+  } | null | undefined;
+  readonly tags: ReadonlyArray<string>;
   readonly " $fragmentType": "DeploymentSettingModal_deployment";
 };
 export type DeploymentSettingModal_deployment$key = {
@@ -32,19 +29,28 @@ export type DeploymentSettingModal_deployment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"DeploymentSettingModal_deployment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "DeploymentSettingModal_deployment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -52,86 +58,54 @@ const node: ReaderFragment = {
       "name": "entityId",
       "storageKey": null
     },
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "tags",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "resourceGroupName",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "tags",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentNetworkAccess",
-      "kind": "LinkedField",
-      "name": "networkAccess",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "openToPublic",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "openToPublic",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ReplicaState",
+      "kind": "ScalarField",
+      "name": "replicaCount",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredReplicaCount",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
       "kind": "LinkedField",
-      "name": "replicaState",
+      "name": "resourceGroup",
       "plural": false,
       "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "replicaCount",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "desiredReplicaCount",
-          "storageKey": null
-        }
+        (v0/*: any*/),
+        (v1/*: any*/)
       ],
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "a3f99682153765330fcecce302611463";
+(node as any).hash = "dcc296376b9f5f65c5bb32d10964bded";
 
 export default node;

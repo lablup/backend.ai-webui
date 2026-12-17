@@ -13,7 +13,7 @@ import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButt
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import SessionDetailDrawer from '../../../components/SessionDetailDrawer';
-import { convertToOrderBy } from '../../../helper';
+import { convertToV2OrderBy } from '../../../helper';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import ReplicaStatusBadge, { ReplicaStatus } from './ReplicaStatusBadge';
@@ -62,19 +62,19 @@ import {
 
 type ReplicaStatusCategory = 'running' | 'terminated';
 
-const TERMINATED_STATUSES = ['TERMINATED', 'FAILED_TO_START'] as const;
-
+// A replica that failed to start is TERMINATED too; its failure is the
+// history record of the replica.
 const buildStatusFilter = (category: ReplicaStatusCategory) =>
   category === 'terminated'
-    ? { status: { in: [...TERMINATED_STATUSES] } }
-    : { status: { notIn: [...TERMINATED_STATUSES] } };
+    ? { state: { equals: 'TERMINATED' as const } }
+    : { state: { notIn: ['TERMINATED' as const] } };
 
 const mergeWithStatusFilter = (
   userFilter: Record<string, unknown> | null,
   category: ReplicaStatusCategory,
 ) => ({ ...userFilter, ...buildStatusFilter(category) });
 
-const availableReplicaSorterKeys = ['createdAt', 'id'] as const;
+const availableReplicaSorterKeys = ['createdAt'] as const;
 const availableReplicaSorterValues = [
   ...availableReplicaSorterKeys,
   ...availableReplicaSorterKeys.map((key) => `-${key}` as const),
@@ -82,14 +82,18 @@ const availableReplicaSorterValues = [
 const isEnableSorter = (key: string) =>
   _.includes(availableReplicaSorterKeys, key);
 
-// The schema enums are strict subsets of `ReplicaStatus`; a missing value
-// falls back to NOT_CHECKED.
-const toReplicaStatus = (value?: string | null): ReplicaStatus =>
-  (value as ReplicaStatus) ?? 'NOT_CHECKED';
+// A replica being created is PROVISIONING to the badge.
+const toReplicaLifecycle = (value?: string | null): ReplicaStatus =>
+  value === 'CREATING'
+    ? 'PROVISIONING'
+    : ((value as ReplicaStatus) ?? 'NOT_CHECKED');
+
+// A replica with no health check yet has no health state.
+const toReplicaHealth = (value?: string | null): ReplicaStatus =>
+  (value?.toUpperCase() as ReplicaStatus | undefined) ?? 'NOT_CHECKED';
 
 interface DeploymentReplicasCardProps {
   deploymentFrgmt: DeploymentReplicasCard_deployment$key;
-  deploymentId: string;
   // External fetch key (e.g. bumped by the page when a new revision is added
   // and replicas are spawned) — combined with the local manual-refresh key so
   // either event re-issues the list query.
@@ -110,7 +114,6 @@ interface DeploymentReplicasCardProps {
  */
 const DeploymentReplicasCard: React.FC<DeploymentReplicasCardProps> = ({
   deploymentFrgmt,
-  deploymentId,
   replicaFetchKey,
   project,
 }) => {
@@ -133,7 +136,6 @@ const DeploymentReplicasCard: React.FC<DeploymentReplicasCardProps> = ({
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentReplicasCardContent
             deploymentFrgmt={deploymentFrgmt}
-            deploymentId={deploymentId}
             replicaFetchKey={replicaFetchKey}
             project={project}
           />
@@ -145,7 +147,6 @@ const DeploymentReplicasCard: React.FC<DeploymentReplicasCardProps> = ({
 
 const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
   deploymentFrgmt,
-  deploymentId,
   replicaFetchKey,
   project,
 }) => {
@@ -182,10 +183,10 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
     },
   );
 
-  useFragment(
+  const { entityId: deploymentId } = useFragment(
     graphql`
-      fragment DeploymentReplicasCard_deployment on ModelDeployment {
-        id
+      fragment DeploymentReplicasCard_deployment on Deployment {
+        entityId
       }
     `,
     deploymentFrgmt,
@@ -215,7 +216,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       queryParams.rFilter ? parseReplicaFilter(queryParams.rFilter) : null,
       queryParams.rStatusCategory,
     ),
-    orderBy: convertToOrderBy<ReplicaOrderBy>(
+    orderBy: convertToV2OrderBy<ReplicaOrderBy>(
       queryParams.order || '-createdAt',
     ),
     limit: queryParams.pageSize,
@@ -248,7 +249,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
     useLazyLoadQuery<DeploymentReplicasCardListQuery>(
       graphql`
         query DeploymentReplicasCardListQuery(
-          $deploymentId: ID!
+          $deploymentId: UUID!
           $filter: ReplicaFilter
           $orderBy: [ReplicaOrderBy!]
           $limit: Int
@@ -261,30 +262,26 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
               limit: $limit
               offset: $offset
             ) {
-              count
-              edges {
-                node {
+              totalCount
+              items {
+                id
+                fieldId
+                sessionId
+                revisionId
+                state
+                traffic
+                healthState
+                createdAt
+                revision {
                   id
                   fieldId
-                  sessionId
-                  revisionId
-                  status
-                  trafficStatus
-                  healthStatus
-                  createdAt
-                  revision {
-                    id
-                    fieldId
-                    revisionNumber
-                    ...DeploymentRevisionDetail_revision
-                  }
-                  sessionV2 {
-                    id
-                    entityId
-                    metadata {
-                      name
-                    }
-                  }
+                  revisionNumber
+                  ...DeploymentRevisionDetail_revision
+                }
+                session {
+                  id
+                  entityId
+                  name
                 }
               }
             }
@@ -298,16 +295,13 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       },
     );
 
-  const replicas =
-    listData?.replicas?.edges
-      ?.map((edge) => edge?.node)
-      ?.filter((n): n is NonNullable<typeof n> => Boolean(n)) ?? [];
+  const replicas = listData?.replicas.items ?? [];
 
   type ReplicaNode = (typeof replicas)[number];
 
   const doRefetch = (overrides?: {
     filter?: ReturnType<typeof parseReplicaFilter>;
-    orderBy?: ReturnType<typeof convertToOrderBy<ReplicaOrderBy>>;
+    orderBy?: ReturnType<typeof convertToV2OrderBy<ReplicaOrderBy>>;
     limit?: number;
     offset?: number;
   }) => {
@@ -323,7 +317,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
 
   const filterProperties = [
     {
-      key: 'trafficStatus',
+      key: 'traffic',
       propertyLabel: t('deployment.TrafficStatus'),
       type: 'enum' as const,
       options: trafficStatusOptions,
@@ -341,7 +335,6 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       title: t('deployment.ReplicaId'),
       dataIndex: 'id',
       fixed: 'left',
-      sorter: isEnableSorter('id'),
       render: (_id: string, record) => <BAIId uuid={record.fieldId} copyable />,
     },
     {
@@ -360,10 +353,10 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           />
         </BAIFlex>
       ),
-      dataIndex: 'status',
+      dataIndex: 'state',
       render: (value: string | null | undefined, record: ReplicaNode) => (
         <BAIFlex align="center" gap="xs">
-          <ReplicaStatusBadge status={toReplicaStatus(value)} />
+          <ReplicaStatusBadge status={toReplicaLifecycle(value)} />
           <IconButton
             className="bai-action-accent"
             variant="ghost"
@@ -375,8 +368,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
               // Render-as-you-fetch: start the request in the open event.
               loadRouteHistoryQuery(
                 {
-                  scope: { routeId: record.fieldId },
-                  orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
+                  replicaId: record.fieldId,
                   limit: 10,
                   offset: 0,
                 },
@@ -391,7 +383,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       ),
     },
     {
-      key: 'healthStatus',
+      key: 'healthState',
       title: (
         <BAIFlex gap="xxs" align="center">
           {t('deployment.HealthStatus')}
@@ -400,23 +392,22 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           />
         </BAIFlex>
       ),
-      dataIndex: 'healthStatus',
+      dataIndex: 'healthState',
       render: (value: string | null | undefined, record: ReplicaNode) => (
-        // TODO(needs-backend): FR-2787 — expose failure reason / error message
-        // from the replica once the backend adds a `failureReason` field to
-        // `ModelReplica` so unhealthy replicas surface actionable error info.
+        // The failure of a replica is a record of its scheduling history, so
+        // the history button of the Lifecycle column shows why it failed.
         //
-        // A terminated replica reports healthStatus NOT_CHECKED, whose
-        // "awaiting the first health check" tooltip is misleading once the
-        // replica is gone — suppress the tooltip in that case (keep the badge).
+        // A terminated replica reports no health state, whose "awaiting the
+        // first health check" tooltip is misleading once the replica is gone
+        // — suppress the tooltip in that case (keep the badge).
         <ReplicaStatusBadge
-          status={toReplicaStatus(value)}
-          showTooltip={toReplicaStatus(record.status) !== 'TERMINATED'}
+          status={toReplicaHealth(value)}
+          showTooltip={record.state !== 'TERMINATED'}
         />
       ),
     },
     {
-      key: 'trafficStatus',
+      key: 'traffic',
       title: (
         <BAIFlex gap="xxs" align="center">
           {t('deployment.TrafficStatus')}
@@ -425,7 +416,7 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           />
         </BAIFlex>
       ),
-      dataIndex: 'trafficStatus',
+      dataIndex: 'traffic',
       render: (value: string | null | undefined) => (
         <Badge
           variant={value === 'ACTIVE' ? 'success' : 'neutral'}
@@ -438,18 +429,15 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
       ),
     },
     {
-      // Session column resolves through `sessionV2` so we get the real compute
-      // session — `ModelReplica.sessionId` returns the replica's own route_id
-      // (BA-5838) and is unusable as a session ref.
       key: 'session',
       title: t('general.Session'),
       onCell: () => ({ style: { maxWidth: 240 } }),
       render: (_: unknown, record: ReplicaNode) => {
-        const session = record.sessionV2;
+        const session = record.session;
         if (!session?.id) {
           return <Text color="secondary">—</Text>;
         }
-        const name = session.metadata?.name;
+        const name = session.name;
         if (!name) {
           return <BAIId uuid={session.entityId} />;
         }
@@ -593,13 +581,15 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
               null,
           });
           doRefetch({
-            orderBy: convertToOrderBy<ReplicaOrderBy>(newOrder || '-createdAt'),
+            orderBy: convertToV2OrderBy<ReplicaOrderBy>(
+              newOrder || '-createdAt',
+            ),
           });
         }}
         pagination={{
           pageSize: queryParams.pageSize,
           current: queryParams.current,
-          total: listData?.replicas?.count ?? 0,
+          total: listData?.replicas.totalCount ?? 0,
           onChange: (current, pageSize) => {
             setQueryParams({ current, pageSize });
             const newOffset = current > 1 ? (current - 1) * pageSize : 0;

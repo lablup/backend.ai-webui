@@ -2,12 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AdminDeploymentDeleteMutation } from '../../../__generated__/AdminDeploymentDeleteMutation.graphql';
 import type {
+  AdminDeploymentFilter,
   AdminDeploymentQuery as AdminDeploymentQueryType,
-  DeploymentFilter,
   DeploymentOrderBy,
 } from '../../../__generated__/AdminDeploymentQuery.graphql';
+import type { AdminDeploymentTerminateMutation } from '../../../__generated__/AdminDeploymentTerminateMutation.graphql';
 import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
@@ -15,15 +15,23 @@ import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
 import DeploymentStatusCategoryControl, {
   type DeploymentStatusCategory,
   deploymentStatusCategoryFilter,
-  deploymentStatusCategoryOf,
+  isDeploymentTerminationRequested,
+  splitDeploymentFilter,
+  ADMIN_DEPLOYMENT_FILTER_KEYS,
 } from '../../../components/DeploymentStatusCategoryControl';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../../helper';
 import { buildPath } from '../../../helper/pathBuilder';
-import { useWebUINavigate, useCurrentDomain } from '../../../hooks';
+import { useWebUINavigate } from '../../../hooks';
+import { useCurrentScope } from '../../../hooks/useCurrentProject';
+import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {
   BAIAdminProjectSelect,
+  BAIAdminResourceGroupSelect,
   BAIDeleteConfirmModal,
   BAIFlex,
   BAIGraphQLFilterProperty,
@@ -59,7 +67,7 @@ import {
 
 export const AdminDeploymentQuery = graphql`
   query AdminDeploymentQuery(
-    $filter: DeploymentFilter
+    $filter: AdminDeploymentFilter
     $orderBy: [DeploymentOrderBy!]
     $limit: Int
     $offset: Int
@@ -70,22 +78,20 @@ export const AdminDeploymentQuery = graphql`
       limit: $limit
       offset: $offset
     ) {
-      count
-      edges {
-        node {
+      totalCount
+      items {
+        id
+        entityId
+        name
+        state
+        desiredState
+        targetRevisionId
+        ...BAIModelDeploymentNodesFragment
+        ...DeploymentSettingModal_deployment
+        currentRevision {
           id
-          entityId
-          ...BAIModelDeploymentNodesFragment
-          ...DeploymentSettingModal_deployment
-          metadata {
-            name
-            status
-          }
-          currentRevision {
-            id
-            revisionNumber
-            ...DeploymentRevisionDetail_revision
-          }
+          revisionNumber
+          ...DeploymentRevisionDetail_revision
         }
       }
     }
@@ -120,8 +126,7 @@ const AdminDeployment = ({
   tableSettings,
 }: AdminDeploymentProps) => {
   'use memo';
-  const { id: currentDomainId } = useCurrentDomain();
-  const domainScope = { domain: [{ value: currentDomainId }] };
+  const { domain: domainScope } = useCurrentScope();
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -138,16 +143,14 @@ const AdminDeployment = ({
     useState<ModelDeploymentNodeInList | null>(null);
   const [drawerRevisionId, setDrawerRevisionId] = useState<string | null>(null);
 
-  const mergedFilter = queryRef.variables.filter as
-    DeploymentFilter | undefined;
-  const statusCategory = deploymentStatusCategoryOf(mergedFilter);
-  const userFilter = _.omit(mergedFilter, [
-    'status',
-    'desiredReplicas',
-  ]) as DeploymentFilter;
+  // The tab scope sits beside the user's conditions at the top level.
+  const { statusCategory, userFilter } = splitDeploymentFilter(
+    queryRef.variables.filter,
+    ADMIN_DEPLOYMENT_FILTER_KEYS,
+  );
 
   const order =
-    (convertFirstOrderByToString(
+    (convertFirstV2OrderByToString(
       queryRef.variables.orderBy,
     ) as DeploymentOrderValue | null) ?? undefined;
 
@@ -163,29 +166,34 @@ const AdminDeployment = ({
     deferredQueryRef,
   );
 
-  const deploymentNodes = filterOutNullAndUndefined(
-    _.map(adminDeployments?.edges, 'node'),
+  const deploymentNodes = filterOutNullAndUndefined(adminDeployments.items);
+  useDeploymentStatusPolling(deploymentNodes, () =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
   );
-  const total = adminDeployments?.count ?? 0;
+  const total = adminDeployments.totalCount;
   const editingDeployment =
     editingDeploymentId == null
       ? null
-      : (deploymentNodes.find((n) => n.id === editingDeploymentId) ?? null);
+      : (deploymentNodes.find((n) => n.entityId === editingDeploymentId) ??
+        null);
   const deletingDeployment =
     deletingDeploymentId == null
       ? null
-      : (deploymentNodes.find((n) => n.id === deletingDeploymentId) ?? null);
+      : (deploymentNodes.find((n) => n.entityId === deletingDeploymentId) ??
+        null);
   const drawerRevision =
     drawerRevisionId == null
       ? null
       : (deploymentNodes.find((n) => n.id === drawerRevisionId)
           ?.currentRevision ?? null);
 
-  const [commitDeleteMutation, isInFlightDeleteMutation] =
-    useMutation<AdminDeploymentDeleteMutation>(graphql`
-      mutation AdminDeploymentDeleteMutation($input: DeleteDeploymentInput!) {
-        deleteModelDeployment(input: $input) {
+  const [commitTerminateMutation, isInFlightTerminateMutation] =
+    useMutation<AdminDeploymentTerminateMutation>(graphql`
+      mutation AdminDeploymentTerminateMutation($id: UUID!) {
+        terminateDeployment(id: $id) {
           id
+          state
+          desiredState
         }
       }
     `);
@@ -202,7 +210,7 @@ const AdminDeployment = ({
       type: 'string',
     },
     {
-      key: 'endpointUrl',
+      key: 'url',
       propertyLabel: t('deployment.filter.EndpointUrl'),
       type: 'string',
     },
@@ -212,9 +220,26 @@ const AdminDeployment = ({
       type: 'boolean',
     },
     {
-      key: 'resourceGroup',
+      key: 'resourceGroupId',
       propertyLabel: t('deployment.filter.ResourceGroup'),
-      type: 'string' as const,
+      type: 'uuid' as const,
+      fixedOperator: 'equals' as const,
+      rule: uuidRule,
+      renderInput: ({ onAddCondition, value, isDisabled }) => (
+        <BAIAdminResourceGroupSelect
+          label={t('deployment.filter.ResourceGroup')}
+          isLabelHidden
+          value={value}
+          isDisabled={isDisabled}
+          onChange={(next) =>
+            onAddCondition(
+              next as string | undefined,
+              // The picker emits the UUID; no label is handed back.
+              undefined,
+            )
+          }
+        />
+      ),
     },
     {
       key: 'projectId',
@@ -245,14 +270,14 @@ const AdminDeployment = ({
       defaultOperator: 'after' as const,
     },
     {
-      key: 'destroyedAt',
+      key: 'terminatedAt',
       propertyLabel: t('deployment.filter.DestroyedAt'),
       type: 'datetime' as const,
       operators: ['after' as const, 'before' as const],
       defaultOperator: 'after' as const,
     },
     {
-      key: 'createdUserId',
+      key: 'creatorId',
       propertyLabel: t('deployment.Owner'),
       type: 'uuid' as const,
       fixedOperator: 'equals' as const,
@@ -278,37 +303,25 @@ const AdminDeployment = ({
         </Suspense>
       ),
     },
-    // `replicas.some.X` nests as ReplicaNestedFilter -> ReplicaFilter -> the
+    // `replicas.some.X` nests as ReplicaRelationFilter -> ReplicaFilter -> the
     // per-field filter, which is what `buildNestedFilter` emits from the key.
     {
-      key: 'replicas.some.status',
+      key: 'replicas.some.state',
       propertyLabel: t('deployment.filter.ReplicaStatus'),
       type: 'enum' as const,
       fixedOperator: 'equals' as const,
       strictSelection: true,
       options: [
-        { label: t('replicaStatus.Provisioning'), value: 'PROVISIONING' },
+        { label: t('replicaStatus.Provisioning'), value: 'CREATING' },
         { label: t('replicaStatus.Running'), value: 'RUNNING' },
         { label: t('replicaStatus.Terminating'), value: 'TERMINATING' },
         { label: t('replicaStatus.Terminated'), value: 'TERMINATED' },
-        { label: t('replicaStatus.FailedToStart'), value: 'FAILED_TO_START' },
       ],
     },
+    // TODO(needs-backend): `Replica.healthState` is free text with no
+    // documented values, so the health filter is hidden.
     {
-      key: 'replicas.some.healthStatus',
-      propertyLabel: t('deployment.filter.ReplicaHealthStatus'),
-      type: 'enum' as const,
-      fixedOperator: 'equals' as const,
-      strictSelection: true,
-      options: [
-        { label: t('replicaStatus.NotChecked'), value: 'NOT_CHECKED' },
-        { label: t('replicaStatus.Healthy'), value: 'HEALTHY' },
-        { label: t('replicaStatus.Unhealthy'), value: 'UNHEALTHY' },
-        { label: t('replicaStatus.Degraded'), value: 'DEGRADED' },
-      ],
-    },
-    {
-      key: 'replicas.some.trafficStatus',
+      key: 'replicas.some.traffic',
       propertyLabel: t('deployment.filter.ReplicaTrafficStatus'),
       type: 'enum' as const,
       fixedOperator: 'equals' as const,
@@ -355,7 +368,7 @@ const AdminDeployment = ({
                 );
               }}
             />
-            <BAIGraphQLPropertyFilter<DeploymentFilter>
+            <BAIGraphQLPropertyFilter<AdminDeploymentFilter>
               filterProperties={filterProperties}
               value={userFilter ?? undefined}
               onChange={(value) => {
@@ -405,7 +418,7 @@ const AdminDeployment = ({
             onReload(
               {
                 ...queryRef.variables,
-                orderBy: convertToOrderBy<DeploymentOrderBy>(
+                orderBy: convertToV2OrderBy<DeploymentOrderBy>(
                   nextOrder ?? undefined,
                 ),
                 offset: 0,
@@ -468,12 +481,16 @@ const AdminDeployment = ({
                   return {
                     ...col,
                     render: (_value, record) => {
-                      const destroying = isDeploymentInStoppedCategory(
-                        record.metadata?.status,
-                      );
+                      const destroying =
+                        isDeploymentInStoppedCategory(record.state) ||
+                        isDeploymentTerminationRequested(
+                          deploymentNodes.find(
+                            (n) => n.entityId === record.entityId,
+                          ),
+                        );
                       return (
                         <BAINameActionCell
-                          title={record.metadata?.name ?? '-'}
+                          title={record.name}
                           onTitleClick={() =>
                             webUINavigate(
                               buildPath(
@@ -490,7 +507,8 @@ const AdminDeployment = ({
                               title: t('deployment.EditDeployment'),
                               icon: <SquarePenIcon />,
                               disabled: destroying,
-                              onClick: () => setEditingDeploymentId(record.id),
+                              onClick: () =>
+                                setEditingDeploymentId(record.entityId),
                             },
                             {
                               key: 'delete',
@@ -498,7 +516,8 @@ const AdminDeployment = ({
                               icon: <Trash2 size="1em" />,
                               type: 'danger',
                               disabled: destroying,
-                              onClick: () => setDeletingDeploymentId(record.id),
+                              onClick: () =>
+                                setDeletingDeploymentId(record.entityId),
                             },
                           ]}
                         />
@@ -541,7 +560,7 @@ const AdminDeployment = ({
             ? [
                 {
                   entityId: labelingDeployment.entityId,
-                  name: labelingDeployment.metadata?.name ?? undefined,
+                  name: labelingDeployment.name,
                 },
               ]
             : []
@@ -574,37 +593,33 @@ const AdminDeployment = ({
             ? [
                 {
                   key: deletingDeployment.id,
-                  label: deletingDeployment.metadata?.name ?? '',
+                  label: deletingDeployment.name,
                 },
               ]
             : []
         }
-        confirmText={deletingDeployment?.metadata?.name ?? ''}
+        confirmText={deletingDeployment?.name ?? ''}
         requireConfirmInput
         inputProps={{
-          placeholder: deletingDeployment?.metadata?.name ?? '',
+          placeholder: deletingDeployment?.name ?? '',
         }}
-        okButtonProps={{ loading: isInFlightDeleteMutation }}
+        okButtonProps={{ loading: isInFlightTerminateMutation }}
         onOk={() => {
           if (!deletingDeployment) return;
-          commitDeleteMutation({
-            variables: {
-              input: {
-                id: deletingDeployment.entityId,
-              },
-            },
+          commitTerminateMutation({
+            variables: { id: deletingDeployment.entityId },
             onCompleted: (_response, errors) => {
               if (errors && errors.length > 0) {
-                logger.error('Failed to delete deployment', errors);
+                logger.error('Failed to terminate deployment', errors);
                 message.error(t('deployment.FailedToDeleteDeployment'));
                 return;
               }
-              message.success(t('deployment.DeploymentDeleted'));
+              message.success(t('deployment.DeploymentTerminating'));
               setDeletingDeploymentId(null);
               onReload(queryRef.variables, { fetchPolicy: 'network-only' });
             },
             onError: (error) => {
-              logger.error('Failed to delete deployment', error);
+              logger.error('Failed to terminate deployment', error);
               message.error(t('deployment.FailedToDeleteDeployment'));
             },
           });

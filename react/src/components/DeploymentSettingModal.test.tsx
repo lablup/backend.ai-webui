@@ -2,7 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import DeploymentSettingModal from './DeploymentSettingModal';
+import DeploymentSettingModal, {
+  type DeploymentFirstRevisionModalProps,
+} from './DeploymentSettingModal';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -63,7 +65,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
-    BAIProjectResourceGroupSelect: (props: any) =>
+    BAIScopedResourceGroupSelect: (props: any) =>
       React.createElement(
         'button',
         {
@@ -71,17 +73,39 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
           type: 'button',
           disabled: props.disabled,
           // Surfaced so a test can assert which project scopes the options.
-          'data-project-name': props.projectName,
-          onClick: () => props.onChange?.('mock-resource-group'),
+          'data-project-ids': JSON.stringify(props.scope?.projectIds),
+          onClick: () => props.onChange?.('mock-resource-group-id'),
         },
         'select-resource-group',
       ),
   };
 });
 
+// The second step of a create: a stub that confirms a fixed revision.
+const FirstRevisionModalStub = ({
+  resourceGroupId,
+  onSubmit,
+}: DeploymentFirstRevisionModalProps) => (
+  <button
+    type="button"
+    data-testid="mock-first-revision"
+    data-resource-group-id={resourceGroupId}
+    onClick={() =>
+      onSubmit({
+        modelMountConfig: {
+          vfolderId: 'model-folder-id',
+          mountDestination: '/models',
+        },
+      } as never)
+    }
+  >
+    submit-first-revision
+  </button>
+);
+
 const renderModal = (
   project: { id: string; name: string },
-  onRequestClose = vi.fn(),
+  { onRequestClose = vi.fn(), withFirstRevision = true } = {},
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   render(
@@ -90,6 +114,9 @@ const renderModal = (
         <DeploymentSettingModal
           open
           project={project}
+          FirstRevisionModal={
+            withFirstRevision ? FirstRevisionModalStub : undefined
+          }
           onRequestClose={onRequestClose}
         />
       </>
@@ -106,7 +133,8 @@ const fillRequiredFieldsAndSubmit = async (
     'contract-deployment',
   );
   await user.click(screen.getByTestId('mock-resource-group-select'));
-  await user.click(screen.getByRole('button', { name: 'button.Create' }));
+  await user.click(screen.getByRole('button', { name: 'button.Next' }));
+  await user.click(await screen.findByTestId('mock-first-revision'));
 };
 
 describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
@@ -130,15 +158,30 @@ describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
       'DeploymentSettingModalCreateMutation',
     );
     // The mutation carries exactly the project passed by the page.
-    expect(operation.request.variables.input.metadata.projectId).toBe(
+    expect(operation.request.variables.input.projectId).toBe(
       'fixed-project-id',
     );
-    expect(operation.request.variables.input.metadata.name).toBe(
-      'contract-deployment',
+    expect(operation.request.variables.input.name).toBe('contract-deployment');
+    expect(operation.request.variables.input.resourceGroupId).toBe(
+      'mock-resource-group-id',
     );
-    expect(operation.request.variables.input.metadata.resourceGroupName).toBe(
-      'mock-resource-group',
+    // The first revision of the second step goes in the same request.
+    expect(operation.request.variables.input.initialRevision).toEqual({
+      modelMountConfig: {
+        vfolderId: 'model-folder-id',
+        mountDestination: '/models',
+      },
+    });
+  });
+
+  it('cannot submit a create without the first revision step', async () => {
+    renderModal(
+      { id: 'fixed-project-id', name: 'fixed-project-name' },
+      { withFirstRevision: false },
     );
+    expect(
+      screen.getByRole('button', { name: 'button.Create' }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('scopes the resource-group options to the given project', async () => {
@@ -148,8 +191,8 @@ describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
     });
 
     expect(screen.getByTestId('mock-resource-group-select')).toHaveAttribute(
-      'data-project-name',
-      'fixed-project-name',
+      'data-project-ids',
+      JSON.stringify(['fixed-project-id']),
     );
   });
 });
@@ -169,7 +212,7 @@ describe('DeploymentSettingModal deployment name length', () => {
     expect(input).toHaveValue('a'.repeat(92));
 
     await user.click(screen.getByTestId('mock-resource-group-select'));
-    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    await user.click(screen.getByRole('button', { name: 'button.Next' }));
 
     expect(
       await screen.findByText('deployment.NameMaxLength'),
@@ -187,14 +230,14 @@ describe('DeploymentSettingModal deployment name length', () => {
     await user.click(screen.getByPlaceholderText('deployment.NamePlaceholder'));
     await user.paste('a'.repeat(91));
     await user.click(screen.getByTestId('mock-resource-group-select'));
-    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    await user.click(screen.getByRole('button', { name: 'button.Next' }));
+    await user.click(await screen.findByTestId('mock-first-revision'));
 
     await waitFor(() => {
       expect(environment.mock.getAllOperations()).toHaveLength(1);
     });
     expect(
-      environment.mock.getMostRecentOperation().request.variables.input.metadata
-        .name,
+      environment.mock.getMostRecentOperation().request.variables.input.name,
     ).toBe('a'.repeat(91));
   });
 });

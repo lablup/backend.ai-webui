@@ -15,7 +15,6 @@ import {
 } from '../../../helper/webmcpPageTools';
 import {
   filterOutNullAndUndefined,
-  toLocalId,
   useBAIWebMCPActive,
   useWebMCPTool,
   type BAITableColumnOverrideRecord,
@@ -59,7 +58,7 @@ export interface WebMCPDeploymentListToolsProps {
   pending?: boolean;
   /** The list's URL params (`statusCategory`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
-  /** Global id of the deployment whose settings modal is open. */
+  /** UUID of the deployment whose settings modal is open. */
   editingDeploymentId?: string | null;
 }
 
@@ -80,25 +79,22 @@ const DeploymentListToolsRegistrar: React.FC<
 
   const deployments = useFragment(
     graphql`
-      fragment WebMCPDeploymentTools_deployments on ModelDeployment
+      fragment WebMCPDeploymentTools_deployments on Deployment
       @relay(plural: true) {
-        id
-        metadata {
+        entityId
+        name
+        state
+        createdAt
+        updatedAt
+        url
+        openToPublic
+        replicaCount
+        desiredReplicaCount
+        resourceGroup {
           name
-          status
-          createdAt
-          updatedAt
-          resourceGroupName
         }
-        networkAccess {
-          endpointUrl
-          openToPublic
-        }
-        replicaState {
-          desiredReplicaCount
-        }
-        runningReplicas: replicas(filter: { status: { equals: RUNNING } }) {
-          count
+        runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
+          totalCount
         }
         currentRevision {
           revisionNumber
@@ -116,19 +112,20 @@ const DeploymentListToolsRegistrar: React.FC<
   const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(deployments),
     (deployment) => ({
-      id: toLocalId(deployment.id) ?? deployment.id,
-      name: deployment.metadata?.name ?? null,
+      id: deployment.entityId,
+      name: deployment.name,
       revisionNumber: deployment.currentRevision?.revisionNumber ?? null,
-      status: deployment.metadata?.status ?? null,
-      runningReplicas: deployment.runningReplicas?.count ?? 0,
-      desiredReplicas: deployment.replicaState?.desiredReplicaCount ?? 0,
+      status: deployment.state,
+      runningReplicas: deployment.runningReplicas.totalCount,
+      desiredReplicas:
+        deployment.desiredReplicaCount ?? deployment.replicaCount,
       modelFolder:
         deployment.currentRevision?.modelMountConfig?.vfolder?.name ?? null,
-      createdAt: deployment.metadata?.createdAt ?? null,
-      endpointUrl: deployment.networkAccess?.endpointUrl ?? null,
-      updatedAt: deployment.metadata?.updatedAt ?? null,
-      openToPublic: deployment.networkAccess?.openToPublic ?? null,
-      resourceGroup: deployment.metadata?.resourceGroupName ?? null,
+      createdAt: deployment.createdAt,
+      endpointUrl: deployment.url ?? null,
+      updatedAt: deployment.updatedAt,
+      openToPublic: deployment.openToPublic,
+      resourceGroup: deployment.resourceGroup?.name ?? null,
     }),
   );
   const list = visibleRowsResult({
@@ -140,9 +137,7 @@ const DeploymentListToolsRegistrar: React.FC<
     total,
     pending,
   });
-  const openedId = editingDeploymentId
-    ? (toLocalId(editingDeploymentId) ?? editingDeploymentId)
-    : null;
+  const openedId = editingDeploymentId ?? null;
 
   usePageReadTools({
     noun: 'deployment',

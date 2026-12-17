@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c1a72d275003e6cdfdff5f6f56a3239c>>
+ * @generated SignedSource<<264bea3692e13f069ef3f82c76914039>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,34 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type RouteHistoryOrderField = "CREATED_AT" | "UPDATED_AT" | "%future added value";
-export type SchedulingResult = "EXPIRED" | "FAILURE" | "GIVE_UP" | "NEED_RETRY" | "SKIPPED" | "STALE" | "SUCCESS" | "%future added value";
-export type RouteScope = {
-  routeId: string;
-};
-export type RouteHistoryFilter = {
-  AND?: ReadonlyArray<RouteHistoryFilter> | null | undefined;
-  NOT?: ReadonlyArray<RouteHistoryFilter> | null | undefined;
-  OR?: ReadonlyArray<RouteHistoryFilter> | null | undefined;
+export type TransitionHistoryActorType = "USER" | "WORKER" | "%future added value";
+export type TransitionHistoryCategory = "DESIRED_STATE" | "OBSERVED_STATE" | "STATE" | "%future added value";
+export type TransitionHistoryResult = "FAILURE" | "SUCCESS" | "%future added value";
+export type ScopedTransitionHistoryFilter = {
+  AND?: ReadonlyArray<ScopedTransitionHistoryFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedTransitionHistoryFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedTransitionHistoryFilter> | null | undefined;
+  actorId?: UUIDFilter | null | undefined;
+  actorType?: TransitionHistoryActorTypeEnumFilter | null | undefined;
+  category?: TransitionHistoryCategoryEnumFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
-  deploymentId?: UUIDFilter | null | undefined;
-  errorCode?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  fromStatus?: ReadonlyArray<string> | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  message?: StringFilter | null | undefined;
-  phase?: StringFilter | null | undefined;
-  result?: SchedulingResultFilter | null | undefined;
-  routeId?: UUIDFilter | null | undefined;
-  toStatus?: ReadonlyArray<string> | null | undefined;
-  updatedAt?: DateTimeFilter | null | undefined;
-};
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
+  fromState?: StringFilter | null | undefined;
+  result?: TransitionHistoryResultEnumFilter | null | undefined;
+  targetId?: UUIDFilter | null | undefined;
+  targetType?: StringFilter | null | undefined;
+  toState?: StringFilter | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -61,11 +49,29 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type SchedulingResultFilter = {
-  equals?: SchedulingResult | null | undefined;
-  in?: ReadonlyArray<SchedulingResult> | null | undefined;
-  notEquals?: SchedulingResult | null | undefined;
-  notIn?: ReadonlyArray<SchedulingResult> | null | undefined;
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+};
+export type TransitionHistoryCategoryEnumFilter = {
+  equals?: TransitionHistoryCategory | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryCategory> | null | undefined;
+  notEquals?: TransitionHistoryCategory | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryCategory> | null | undefined;
+};
+export type TransitionHistoryActorTypeEnumFilter = {
+  equals?: TransitionHistoryActorType | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryActorType> | null | undefined;
+  notEquals?: TransitionHistoryActorType | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryActorType> | null | undefined;
+};
+export type TransitionHistoryResultEnumFilter = {
+  equals?: TransitionHistoryResult | null | undefined;
+  in?: ReadonlyArray<TransitionHistoryResult> | null | undefined;
+  notEquals?: TransitionHistoryResult | null | undefined;
+  notIn?: ReadonlyArray<TransitionHistoryResult> | null | undefined;
 };
 export type DateTimeFilter = {
   after?: string | null | undefined;
@@ -73,26 +79,19 @@ export type DateTimeFilter = {
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type RouteHistoryOrderBy = {
-  direction?: OrderDirection;
-  field: RouteHistoryOrderField;
-};
 export type RouteSchedulingHistoryModalQuery$variables = {
-  filter?: RouteHistoryFilter | null | undefined;
+  filter?: ScopedTransitionHistoryFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
-  orderBy?: ReadonlyArray<RouteHistoryOrderBy> | null | undefined;
-  scope: RouteScope;
+  replicaId: string;
 };
 export type RouteSchedulingHistoryModalQuery$data = {
-  readonly routeScopedSchedulingHistories: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly " $fragmentSpreads": FragmentRefs<"BAIRouteSchedulingHistoryTableFragment">;
-      };
+  readonly scopedTransitionHistories: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"BAISchedulingHistoryNodesFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type RouteSchedulingHistoryModalQuery = {
   response: RouteSchedulingHistoryModalQuery$data;
@@ -118,14 +117,9 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "orderBy"
+  "name": "replicaId"
 },
-v4 = {
-  "defaultValue": null,
-  "kind": "LocalArgument",
-  "name": "scope"
-},
-v5 = [
+v4 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -142,42 +136,27 @@ v5 = [
     "variableName": "offset"
   },
   {
-    "kind": "Variable",
-    "name": "orderBy",
-    "variableName": "orderBy"
-  },
-  {
-    "kind": "Variable",
-    "name": "scope",
-    "variableName": "scope"
+    "fields": [
+      {
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "replicaId"
+      },
+      {
+        "kind": "Literal",
+        "name": "type",
+        "value": "replica"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "target"
   }
 ],
-v6 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "result",
-  "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "errorCode",
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "message",
+  "name": "totalCount",
   "storageKey": null
 };
 return {
@@ -186,8 +165,7 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/),
-      (v4/*: any*/)
+      (v3/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -195,36 +173,25 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "RouteHistoryConnection",
+        "args": (v4/*: any*/),
+        "concreteType": "TransitionHistoryPage",
         "kind": "LinkedField",
-        "name": "routeScopedSchedulingHistories",
+        "name": "scopedTransitionHistories",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RouteHistoryEdge",
+            "concreteType": "TransitionHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "RouteHistory",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIRouteSchedulingHistoryTableFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "BAISchedulingHistoryNodesFragment"
               }
             ],
             "storageKey": null
@@ -239,9 +206,8 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v4/*: any*/),
-      (v0/*: any*/),
       (v3/*: any*/),
+      (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/)
     ],
@@ -250,122 +216,133 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
-        "concreteType": "RouteHistoryConnection",
+        "args": (v4/*: any*/),
+        "concreteType": "TransitionHistoryPage",
         "kind": "LinkedField",
-        "name": "routeScopedSchedulingHistories",
+        "name": "scopedTransitionHistories",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "RouteHistoryEdge",
+            "concreteType": "TransitionHistory",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RouteHistory",
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "category",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "phase",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "fromState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "toState",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "result",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "errorCode",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "message",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "attempts",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": null,
                 "kind": "LinkedField",
-                "name": "node",
+                "name": "actor",
                 "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "id",
+                    "name": "__typename",
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "phase",
+                    "name": "type",
                     "storageKey": null
                   },
-                  (v7/*: any*/),
                   {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "SubStepResultGQL",
-                    "kind": "LinkedField",
-                    "name": "subSteps",
-                    "plural": true,
+                    "kind": "InlineFragment",
                     "selections": [
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "step",
-                        "storageKey": null
-                      },
-                      (v7/*: any*/),
-                      (v8/*: any*/),
-                      (v9/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "startedAt",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "endedAt",
+                        "name": "userId",
                         "storageKey": null
                       }
                     ],
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "category",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "fromStatus",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "toStatus",
-                    "storageKey": null
-                  },
-                  (v8/*: any*/),
-                  (v9/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "attempts",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
+                    "type": "TransitionHistoryUserActor",
+                    "abstractKey": null
                   }
                 ],
                 "storageKey": null
@@ -379,16 +356,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7d1ce704ec9696f74145fcd31903a9fd",
+    "cacheID": "317d0fae866dd1c9bf259a9a0dd4e4c6",
     "id": null,
     "metadata": {},
     "name": "RouteSchedulingHistoryModalQuery",
     "operationKind": "query",
-    "text": "query RouteSchedulingHistoryModalQuery(\n  $scope: RouteScope!\n  $filter: RouteHistoryFilter\n  $orderBy: [RouteHistoryOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  routeScopedSchedulingHistories(scope: $scope, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        ...BAIRouteSchedulingHistoryTableFragment\n        id\n      }\n    }\n  }\n}\n\nfragment BAIRouteSchedulingHistoryNodeTableFragment on RouteHistory {\n  id\n  category\n  phase\n  fromStatus\n  toStatus\n  result\n  errorCode\n  message\n  attempts\n  createdAt\n  updatedAt\n}\n\nfragment BAIRouteSchedulingHistoryTableFragment on RouteHistory {\n  id\n  phase\n  result\n  subSteps {\n    step\n    ...BAISubStepNodesFragment\n  }\n  ...BAIRouteSchedulingHistoryNodeTableFragment\n}\n\nfragment BAISubStepNodesFragment on SubStepResultGQL {\n  step\n  result\n  errorCode\n  message\n  startedAt\n  endedAt\n}\n"
+    "text": "query RouteSchedulingHistoryModalQuery(\n  $replicaId: UUID!\n  $filter: ScopedTransitionHistoryFilter\n  $limit: Int\n  $offset: Int\n) {\n  scopedTransitionHistories(target: {type: \"replica\", id: $replicaId}, filter: $filter, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAISchedulingHistoryNodesFragment\n    }\n  }\n}\n\nfragment BAISchedulingHistoryNodesFragment on TransitionHistory {\n  id\n  category\n  phase\n  fromState\n  toState\n  result\n  errorCode\n  message\n  attempts\n  createdAt\n  updatedAt\n  actor {\n    __typename\n    type\n    ... on TransitionHistoryUserActor {\n      userId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e770c8de50ced262d1f75ecd5be88c57";
+(node as any).hash = "04a8df4dbb3232b6219f8f9386a2b4c5";
 
 export default node;
