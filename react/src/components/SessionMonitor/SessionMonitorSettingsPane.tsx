@@ -3,84 +3,55 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
+  parseSessionMonitorCondition,
   SESSION_MONITOR_CHIP_ITEMS,
   SESSION_MONITOR_ROW_OPTIONS,
   SESSION_MONITOR_VISIBLE_LIMIT,
   type SessionMonitorChipItem,
   type SessionMonitorSort,
 } from '../../helper/sessionMonitor';
-import { useCurrentDomain } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentUserProjectRoles } from '../../hooks/useCurrentUserProjectRoles';
 import { useSessionMonitorCondition } from '../../hooks/useSessionMonitor';
 import { SETTING_ARRIVAL_PARAM } from '../../hooks/useSettingArrival';
-import { getSessionFilterProperties } from '../DashboardPanels/sessionFilterProperties';
+import { getSessionFilterProperties } from '../ComputeSessionNodeItems/sessionFilterProperties';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAlert,
   BAIFlex,
+  BAIGraphQLPropertyFilter,
   BAILink,
-  BAIPropertyFilter,
-  BAIScopedUserSelect,
   BAISelect,
-  type FilterProperty,
+  type BAIGraphQLFilterProperty as FilterProperty,
   BAICheckboxInput,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 /**
- * The dashboard's session condition fields, plus the project. `user_id` is the
- * session's owner: a superadmin picks any user, everyone else only "Me".
+ * The session condition fields. `userId` is the session's owner: a superadmin
+ * types any user id, everyone else only picks "Me".
  */
 const getSessionMonitorFilterProperties = (
   t: TFunction,
   userId: string,
   isSuperAdmin: boolean,
-  domainId: string,
-): Array<FilterProperty> => [
-  { key: 'group_name', propertyLabel: t('general.Project'), type: 'string' },
-  ...getSessionFilterProperties(t).map((property): FilterProperty => {
-    if (property.key === 'user_email') {
-      return {
-        ...property,
-        propertyLabel: t('sessionMonitor.settings.OwnerEmail'),
-      };
-    }
-    if (property.key !== 'user_id') return property;
-    const owner = {
-      ...property,
-      propertyLabel: t('session.Owner'),
-      options: [{ label: t('sessionMonitor.settings.Me'), value: userId }],
-    };
+): Array<FilterProperty> =>
+  getSessionFilterProperties(t).map((property): FilterProperty => {
+    if (property.key !== 'userId') return property;
+    const owner = { ...property, propertyLabel: t('session.Owner') };
     return isSuperAdmin
-      ? {
-          ...owner,
-          renderInput: ({ onAddCondition, value, isDisabled }) => (
-            <Suspense fallback={<BAISelect disabled loading />}>
-              <BAIScopedUserSelect
-                scope={{ domain: [{ value: domainId }] }}
-                label={t('session.Owner')}
-                isLabelHidden
-                valuePropName="id"
-                value={value}
-                isDisabled={isDisabled}
-                onChange={(next, option) =>
-                  onAddCondition(
-                    next as string | undefined,
-                    _.castArray(option ?? [])[0]?.label as string | undefined,
-                  )
-                }
-              />
-            </Suspense>
-          ),
-        }
-      : { ...owner, strictSelection: true };
-  }),
-];
+      ? owner
+      : {
+          key: 'userId',
+          propertyLabel: t('session.Owner'),
+          type: 'enum',
+          strictSelection: true,
+          options: [{ label: t('sessionMonitor.settings.Me'), value: userId }],
+        };
+  });
 
 const CHIP_ITEM_LABEL_KEYS: Record<SessionMonitorChipItem, string> = {
   starting: 'sessionMonitor.settings.ChipStarting',
@@ -101,7 +72,6 @@ const SessionMonitorSettingsPane: React.FC<{
   const [, setCondition] = useBAISettingUserState('session_monitor_condition');
   const { condition, userId } = useSessionMonitorCondition();
   const { isSuperAdmin } = useCurrentUserProjectRoles();
-  const { id: domainId } = useCurrentDomain();
   const [chipItems, setChipItems] = useBAISettingUserState(
     'session_monitor_chip_items',
   );
@@ -126,18 +96,17 @@ const SessionMonitorSettingsPane: React.FC<{
       <Text type="label" weight="semibold">
         {t('sessionMonitor.settings.Condition')}
       </Text>
-      <BAIPropertyFilter
+      <BAIGraphQLPropertyFilter
         filterProperties={getSessionMonitorFilterProperties(
           t,
           userId,
           isSuperAdmin,
-          domainId,
         )}
         placeholder={t('sessionMonitor.settings.FilterPlaceholder')}
-        value={condition}
+        value={parseSessionMonitorCondition(condition)}
         // Clearing yields undefined, which the store would persist as the
         // string "undefined"; '' keeps "no condition" apart from "never set".
-        onChange={(value) => setCondition(value ?? '')}
+        onChange={(value) => setCondition(value ? JSON.stringify(value) : '')}
       />
       <Text type="label" weight="semibold">
         {t('sessionMonitor.settings.ShowInHeader')}

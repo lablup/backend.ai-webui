@@ -54,9 +54,8 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
 
   const session = useFragment(
     graphql`
-      fragment SessionDetailDrawerFragment on ComputeSessionNode {
+      fragment SessionDetailDrawerFragment on Session {
         id
-        project_id
         ...SessionDetailContentFragment
       }
     `,

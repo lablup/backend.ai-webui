@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<12b456f1f7cfbb3ad67401ef1a334acb>>
+ * @generated SignedSource<<71a43144a67c39e571ad13dfe367ad1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,22 +9,21 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModifyComputeSessionInput = {
-  clientMutationId?: string | null | undefined;
-  id: any;
+export type UpdateSessionInput = {
   name?: string | null | undefined;
-  priority?: number | null | undefined;
+  tag?: string | null | undefined;
+  tier?: number | null | undefined;
 };
 export type EditSessionPriorityModalMutation$variables = {
-  input: ModifyComputeSessionInput;
+  id: string;
+  input: UpdateSessionInput;
 };
 export type EditSessionPriorityModalMutation$data = {
-  readonly modify_compute_session: {
-    readonly item: {
-      readonly id: string;
-      readonly priority: number | null | undefined;
-    } | null | undefined;
-  } | null | undefined;
+  readonly updateSession: {
+    readonly id: string;
+    readonly priority: number;
+    readonly tier: number;
+  };
 };
 export type EditSessionPriorityModalMutation = {
   response: EditSessionPriorityModalMutation$data;
@@ -33,6 +32,11 @@ export type EditSessionPriorityModalMutation = {
 
 const node: ConcreteRequest = (function(){
 var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "id"
+  },
   {
     "defaultValue": null,
     "kind": "LocalArgument",
@@ -45,38 +49,39 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
+        "name": "id",
+        "variableName": "id"
+      },
+      {
+        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "ModifyComputeSessionPayload",
+    "concreteType": "Session",
     "kind": "LinkedField",
-    "name": "modify_compute_session",
+    "name": "updateSession",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ComputeSessionNode",
-        "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "priority",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "tier",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "priority",
         "storageKey": null
       }
     ],
@@ -101,16 +106,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "9b19b660b10d6a135add711f0c57f10d",
+    "cacheID": "c97f163260a5c9789b24f8cd94006870",
     "id": null,
     "metadata": {},
     "name": "EditSessionPriorityModalMutation",
     "operationKind": "mutation",
-    "text": "mutation EditSessionPriorityModalMutation(\n  $input: ModifyComputeSessionInput!\n) {\n  modify_compute_session(input: $input) {\n    item {\n      id\n      priority\n    }\n  }\n}\n"
+    "text": "mutation EditSessionPriorityModalMutation(\n  $id: UUID!\n  $input: UpdateSessionInput!\n) {\n  updateSession(id: $id, input: $input) {\n    id\n    tier\n    priority\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6505d7dc8985bea17b802ea6a9a0a364";
+(node as any).hash = "e98307e2e18202f412f0b067c712f507";
 
 export default node;

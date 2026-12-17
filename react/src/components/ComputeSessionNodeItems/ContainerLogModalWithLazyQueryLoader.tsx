@@ -8,24 +8,27 @@ import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const ContainerLogModalWithLazyQueryLoader: React.FC<{
+  /** The session `entityId`. */
   sessionId?: string;
   open: boolean;
   loading: boolean;
   onRequestClose?: () => void;
 }> = ({ sessionId, open, loading, onRequestClose }) => {
-  const { compute_session_node } =
+  const { session } =
     useLazyLoadQuery<ContainerLogModalWithLazyQueryLoaderQuery>(
       graphql`
         query ContainerLogModalWithLazyQueryLoaderQuery(
-          $sessionId: GlobalIDField!
+          $sessionId: UUID!
+          $skip: Boolean!
         ) {
-          compute_session_node(id: $sessionId) {
+          session(id: $sessionId) @skip(if: $skip) {
             ...ContainerLogModalFragment
           }
         }
       `,
       {
-        sessionId,
+        sessionId: sessionId ?? '',
+        skip: !sessionId,
       },
       {
         fetchPolicy: sessionId ? 'network-only' : 'store-only',
@@ -35,7 +38,7 @@ const ContainerLogModalWithLazyQueryLoader: React.FC<{
   return (
     <BAIUnmountAfterClose>
       <ContainerLogModal
-        sessionFrgmt={compute_session_node || null}
+        sessionFrgmt={session || null}
         open={open}
         loading={loading}
         onCancel={() => {

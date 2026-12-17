@@ -23,7 +23,7 @@ import {
   useSessionMonitorScope,
   type SessionMonitorScope,
 } from '../../hooks/useSessionMonitor';
-import { toLocalId, useInterval } from 'backend.ai-ui';
+import { useInterval } from 'backend.ai-ui';
 import { useAtom, useSetAtom } from 'jotai';
 import React, {
   startTransition,
@@ -32,15 +32,6 @@ import React, {
   useEffectEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const idleAlertDescriptionKey = (
-  key: NonNullable<SessionMonitorEntry['nearest']>['key'],
-) =>
-  key === 'utilization'
-    ? 'sessionMonitor.idleAlert.Utilization'
-    : key === 'network_timeout'
-      ? 'sessionMonitor.idleAlert.NetworkTimeout'
-      : 'sessionMonitor.idleAlert.SessionLifetime';
 
 /**
  * Polls the watched sessions for the header chip, the tab-title badge and the
@@ -141,16 +132,16 @@ const ScopedSessionMonitorWatcher: React.FC<{ scope: SessionMonitorScope }> = ({
         key: `session-monitor-idle-${entry.id}-${thresholdSec}`,
         type: 'warning',
         title: t('sessionMonitor.idleAlert.Title', {
-          name: entry.name ?? toLocalId(entry.id),
+          name: entry.name ?? entry.id,
           minutes: Math.max(
             1,
             Math.ceil(((entry.deadline ?? now) - now) / 60_000),
           ),
         }),
-        description: t(idleAlertDescriptionKey(entry.nearest.key)),
+        description: entry.nearest.name,
         toText: t('sessionMonitor.OpenSession'),
         to: `${sessionListPath}?${new URLSearchParams({
-          sessionDetail: toLocalId(entry.id),
+          sessionDetail: entry.id,
         }).toString()}`,
         open: true,
         duration: 0,

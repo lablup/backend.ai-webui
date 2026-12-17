@@ -2,60 +2,57 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
+import type {
   ComputeSessionListPageQuery,
   ComputeSessionListPageQuery$data,
-  ComputeSessionListPageQuery$variables,
+  ScopedSessionFilter,
+  SessionOrderBy,
+  SessionState,
 } from '../../__generated__/ComputeSessionListPageQuery.graphql';
 import { App } from '../../app-shim';
 import ActionItemContent from '../../components/ActionItemContent';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
+import { getSessionFilterProperties } from '../../components/ComputeSessionNodeItems/sessionFilterProperties';
 import SessionNodes, {
   availableSessionSorterValues,
 } from '../../components/SessionNodes';
-import SessionResourceGrid from '../../components/SessionResourceGrid';
 import { handleRowSelectionChange } from '../../helper';
-import { ExtractResultValue } from '../../helper/resultTypes';
+import { SESSION_V2_STATUS_BUCKETS } from '../../helper/sessionStatusBuckets';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import ConfigurableResourceCard from './components/ConfigurableResourceCard';
 import WebMCPSessionListTools from './components/WebMCPSessionListTools';
-import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
-import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import {
   BAIAlertIconWithTooltip,
   BAICard,
   BAIFlex,
   BAILink,
-  BAIPropertyFilter,
-  BAIResourceUnitGridSkeleton,
+  BAIGraphQLPropertyFilter,
   BAISelectionLabel,
   BAISessionsIcon,
   BAITabCountBadge,
-  INITIAL_FETCH_KEY,
+  combineFilters,
   filterOutNullAndUndefined,
-  mergeFilterValues,
   useBAIBreakpoint,
   useBAILogger,
-  useFetchKey,
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { LayoutGridIcon, PowerOffIcon, TableIcon } from 'lucide-react';
-import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { PowerOffIcon } from 'lucide-react';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -71,17 +68,14 @@ const typeFilterValues = [
 ] as const;
 type TypeFilterType = (typeof typeFilterValues)[number];
 
-// Extract the success value type from Result
-type ComputeSessionNodesData = ExtractResultValue<
-  ComputeSessionListPageQuery$data['computeSessionNodeResult']
+type SessionNode = NonNullable<
+  ComputeSessionListPageQuery$data['mySessions']['items'][number]
 >;
-
-type SessionNode = NonNullableNodeOnEdges<ComputeSessionNodesData>;
 
 const CARD_MIN_HEIGHT = 200;
 
-const NOT_FINISHED_STATUS_FILTER =
-  'status != "TERMINATED" & status != "CANCELLED"';
+const toSessionType = (type: Exclude<TypeFilterType, 'all'>) =>
+  type.toUpperCase() as 'INTERACTIVE' | 'BATCH' | 'INFERENCE' | 'SYSTEM';
 
 const styles = stylex.create({
   // The title only renders on >=lg, where maxWidth was always 120.
@@ -118,208 +112,160 @@ const ComputeSessionListPage = () => {
   });
 
   const {
-    baiPaginationOption,
+    variables: pageVariables,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    fetchKey,
+    updateFetchKey,
+    queryOptions,
+  } = useBAIOffsetPageStateOnSearchParam<ScopedSessionFilter, SessionOrderBy>({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: [
+      'name',
+      'state',
+      'tier',
+      'priority',
+      'createdAt',
+      'terminatedAt',
+    ],
   });
 
   const [queryParams, setQueryParams] = useQueryStates(
     {
-      order: parseAsStringLiteral(availableSessionSorterValues),
-      filter: parseAsString.withDefault(''),
       type: parseAsStringLiteral(typeFilterValues).withDefault('all'),
       statusCategory: parseAsStringLiteral(['running', 'finished']).withDefault(
         'running',
       ),
-      view: parseAsStringLiteral(['table', 'grid']).withDefault('table'),
     },
     {
       history: 'replace',
     },
   );
 
-  const [experimentalSessionResourceGrid] = useBAISettingUserState(
-    'experimental_session_resource_grid',
-  );
-  // Grid view is gated behind an experimental opt-in (FR-3570); when off, the
-  // effective view is always 'table' regardless of the `view` URL param, but
-  // the param itself is left untouched so the stored choice comes back if the
-  // flag is re-enabled.
-  const effectiveView = experimentalSessionResourceGrid
-    ? queryParams.view
-    : 'table';
-
-  // `view` is page-level state, not per-tab: keep it out of the snapshots so
-  // restoring a tab never flips the table/grid toggle.
   const queryMapRef = useRef({
     [queryParams.type]: {
-      queryParams: _.omit(queryParams, ['view']),
+      queryParams,
+      order,
+      filter,
       tablePaginationOption,
     },
   });
 
   useEffect(() => {
     queryMapRef.current[queryParams.type] = {
-      queryParams: _.omit(queryParams, ['view']),
+      queryParams,
+      order,
+      filter,
       tablePaginationOption,
     };
-  }, [queryParams, tablePaginationOption]);
-
-  const typeFilter =
-    queryParams.type === 'all' || queryParams.type === undefined
-      ? undefined
-      : `type == "${queryParams.type}"`;
-
-  const statusFilter =
-    queryParams.statusCategory === 'running' ||
-    queryParams.statusCategory === undefined
-      ? NOT_FINISHED_STATUS_FILTER
-      : 'status == "TERMINATED" | status == "CANCELLED"';
+  }, [queryParams, order, filter, tablePaginationOption]);
 
   const isNotRunningCategory = (status?: string | null) => {
     return status === 'TERMINATED' || status === 'CANCELLED';
   };
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
+  // `mySessions` holds only the caller's sessions: even admins/monitors
+  // (who hold read permission on all project sessions) see their own here.
+  const projectFilter: ScopedSessionFilter = {
+    projectId: { equals: currentProject.id },
+  };
+  const unfinishedFilter: ScopedSessionFilter = {
+    state: {
+      in: SESSION_V2_STATUS_BUCKETS.running as readonly SessionState[],
+    },
+  };
+  const countFilter = (type?: Exclude<TypeFilterType, 'all'>) =>
+    combineFilters<ScopedSessionFilter>([
+      projectFilter,
+      unfinishedFilter,
+      type ? { sessionType: { equals: toSessionType(type) } } : null,
+    ]);
 
-  // This page is strictly personal: even admins/monitors (who hold read
-  // permission on all project sessions) should only see their own sessions.
-  const currentUserFilter = `user_id == "${currentUser.uuid}"`;
-
-  const queryVariables: ComputeSessionListPageQuery$variables = {
-    scopeId: `project:${currentProject.id}`,
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.first,
-    filter: mergeFilterValues([
-      statusFilter,
-      queryParams.filter,
-      typeFilter,
-      currentUserFilter,
+  const queryVariables = {
+    offset: pageVariables.offset,
+    limit: pageVariables.limit,
+    orderBy: pageVariables.orderBy,
+    filter: combineFilters<ScopedSessionFilter>([
+      projectFilter,
+      {
+        state: {
+          in: SESSION_V2_STATUS_BUCKETS[
+            queryParams.statusCategory
+          ] as readonly SessionState[],
+        },
+      },
+      pageVariables.filter,
+      queryParams.type === 'all'
+        ? null
+        : { sessionType: { equals: toSessionType(queryParams.type) } },
     ]),
-    order: queryParams.order || '-created_at',
-    allFilter: mergeFilterValues([
-      NOT_FINISHED_STATUS_FILTER,
-      currentUserFilter,
-    ]),
-    interactiveFilter: mergeFilterValues([
-      NOT_FINISHED_STATUS_FILTER,
-      'type == "interactive"',
-      currentUserFilter,
-    ]),
-    inferenceFilter: mergeFilterValues([
-      NOT_FINISHED_STATUS_FILTER,
-      'type == "inference"',
-      currentUserFilter,
-    ]),
-    batchFilter: mergeFilterValues([
-      NOT_FINISHED_STATUS_FILTER,
-      'type == "batch"',
-      currentUserFilter,
-    ]),
-    systemFilter: mergeFilterValues([
-      NOT_FINISHED_STATUS_FILTER,
-      'type == "system"',
-      currentUserFilter,
-    ]),
+    allFilter: countFilter(),
+    interactiveFilter: countFilter('interactive'),
+    inferenceFilter: countFilter('inference'),
+    batchFilter: countFilter('batch'),
+    systemFilter: countFilter('system'),
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
   const queryRef = useLazyLoadQuery<ComputeSessionListPageQuery>(
     graphql`
       query ComputeSessionListPageQuery(
-        $scopeId: ScopeField
-        $first: Int = 20
-        $offset: Int = 0
-        $filter: String
-        $order: String
-        $allFilter: String
-        $interactiveFilter: String
-        $inferenceFilter: String
-        $batchFilter: String
-        $systemFilter: String
+        $limit: Int
+        $offset: Int
+        $filter: ScopedSessionFilter
+        $orderBy: [SessionOrderBy!]
+        $allFilter: ScopedSessionFilter
+        $interactiveFilter: ScopedSessionFilter
+        $inferenceFilter: ScopedSessionFilter
+        $batchFilter: ScopedSessionFilter
+        $systemFilter: ScopedSessionFilter
       ) {
-        computeSessionNodeResult: compute_session_nodes(
-          scope_id: $scopeId
-          first: $first
-          offset: $offset
+        mySessions(
           filter: $filter
-          order: $order
-        ) @catch(to: RESULT) {
-          edges @required(action: THROW) {
-            node @required(action: THROW) {
-              id @required(action: THROW)
-              name @required(action: THROW)
-              ...SessionNodesFragment
-              ...TerminateSessionModalFragment
-              ...WebMCPSessionListToolsFragment
-            }
+          orderBy: $orderBy
+          limit: $limit
+          offset: $offset
+        ) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            state
+            ...SessionNodesFragment
+            ...TerminateSessionModalFragment
+            ...WebMCPSessionListToolsFragment
           }
-          count
         }
-        all: compute_session_nodes(
-          scope_id: $scopeId
-          first: 0
-          offset: 0
-          filter: $allFilter
-        ) {
-          count
+        all: mySessions(filter: $allFilter, limit: 1) {
+          totalCount
         }
-        interactive: compute_session_nodes(
-          scope_id: $scopeId
-          first: 0
-          offset: 0
-          filter: $interactiveFilter
-        ) {
-          count
+        interactive: mySessions(filter: $interactiveFilter, limit: 1) {
+          totalCount
         }
-        inference: compute_session_nodes(
-          scope_id: $scopeId
-          first: 0
-          offset: 0
-          filter: $inferenceFilter
-        ) {
-          count
+        inference: mySessions(filter: $inferenceFilter, limit: 1) {
+          totalCount
         }
-        batch: compute_session_nodes(
-          scope_id: $scopeId
-          first: 0
-          offset: 0
-          filter: $batchFilter
-        ) {
-          count
+        batch: mySessions(filter: $batchFilter, limit: 1) {
+          totalCount
         }
-        system: compute_session_nodes(
-          scope_id: $scopeId
-          first: 0
-          offset: 0
-          filter: $systemFilter
-        ) {
-          count
+        system: mySessions(filter: $systemFilter, limit: 1) {
+          totalCount
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+    queryOptions,
   );
 
-  const { computeSessionNodeResult, ...sessionCounts } = queryRef;
-  const compute_session_nodes = computeSessionNodeResult.ok
-    ? computeSessionNodeResult.value
-    : null;
-  const sessionNodes = filterOutNullAndUndefined(
-    compute_session_nodes?.edges.map((e) => e?.node),
-  );
+  const { mySessions, ...sessionCounts } = queryRef;
+  const sessionNodes = filterOutNullAndUndefined(mySessions.items);
   // ADR 0020 R3: the action card is unmounted below `lg`. The asymmetric split
   // is a 24-column Grid whose spans come from the same booleans (R2, not R1).
   const { lg, xl } = useBAIBreakpoint();
@@ -387,7 +333,7 @@ const ComputeSessionListPage = () => {
                   height: '100%',
                   minHeight: lg ? CARD_MIN_HEIGHT : undefined,
                 }}
-                fetchKey={deferredFetchKey}
+                fetchKey={queryOptions.fetchKey}
               />
             </Suspense>
           </ErrorBoundary>
@@ -415,16 +361,20 @@ const ComputeSessionListPage = () => {
           onChange={(key) => {
             const storedQuery = queryMapRef.current[key] || {
               queryParams: {
-                statusCategory: 'running',
+                statusCategory: 'running' as const,
               },
+              order: undefined,
+              filter: undefined,
+              tablePaginationOption: undefined,
             };
             // Set to null first to reset to default values
             setQueryParams(null);
             setQueryParams({
               ...storedQuery.queryParams,
               type: key as TypeFilterType,
-              view: queryParams.view,
             });
+            setOrder(storedQuery.order);
+            setFilter(storedQuery.filter);
             setTablePaginationOption(
               storedQuery.tablePaginationOption || { current: 1 },
             );
@@ -444,7 +394,7 @@ const ComputeSessionListPage = () => {
               endContent: (
                 <BAITabCountBadge
                   // @ts-ignore
-                  count={sessionCounts[key]?.count}
+                  count={sessionCounts[key]?.totalCount}
                   selected={queryParams.type === key}
                 />
               ),
@@ -480,28 +430,13 @@ const ComputeSessionListPage = () => {
                   label={t('session.Finished')}
                 />
               </BAISegmentedControl>
-              <BAIPropertyFilter
-                filterProperties={[
-                  {
-                    key: 'name',
-                    propertyLabel: t('session.SessionName'),
-                    type: 'string',
-                  },
-                  {
-                    key: 'scaling_group',
-                    propertyLabel: t('session.ResourceGroup'),
-                    type: 'string',
-                  },
-                  {
-                    key: 'agent_ids',
-                    propertyLabel: t('session.Agent'),
-                    type: 'string',
-                  },
-                ]}
-                value={queryParams.filter || undefined}
+              <BAIGraphQLPropertyFilter<ScopedSessionFilter>
+                filterProperties={getSessionFilterProperties(t).filter(
+                  (property) => property.key !== 'userId',
+                )}
+                value={filter}
                 onChange={(value) => {
-                  setQueryParams({ filter: value || '' });
-                  setTablePaginationOption({ current: 1 });
+                  setFilter(value);
                   setSelectedSessionList([]);
                 }}
               />
@@ -523,38 +458,12 @@ const ComputeSessionListPage = () => {
                   />
                 </>
               )}
-              {experimentalSessionResourceGrid && (
-                <BAISegmentedControl
-                  aria-label={t('session.resourceGrid.ViewMode')}
-                  value={queryParams.view}
-                  onChange={(value) =>
-                    setQueryParams({ view: value as 'table' | 'grid' })
-                  }
-                >
-                  <Tooltip content={t('session.resourceGrid.TableView')}>
-                    <BAISegmentedControlItem
-                      value="table"
-                      label={t('session.resourceGrid.TableView')}
-                      isLabelHidden
-                      icon={<TableIcon size="1em" />}
-                    />
-                  </Tooltip>
-                  <Tooltip content={t('session.resourceGrid.GridView')}>
-                    <BAISegmentedControlItem
-                      value="grid"
-                      label={t('session.resourceGrid.GridView')}
-                      isLabelHidden
-                      icon={<LayoutGridIcon size="1em" />}
-                    />
-                  </Tooltip>
-                </BAISegmentedControl>
-              )}
               <AutoUpdateFetchKeyButton
                 settingId="session-list"
                 defaultAutoUpdateDelay={15_000}
                 loading={
                   deferredQueryVariables !== queryVariables ||
-                  deferredFetchKey !== fetchKey
+                  queryOptions.fetchKey !== fetchKey
                 }
                 // showLastLoadTime
                 value={fetchKey}
@@ -564,50 +473,30 @@ const ComputeSessionListPage = () => {
               />
             </BAIFlex>
           </BAIFlex>
-          {effectiveView === 'grid' ? (
-            // Keyed by the UNdeferred filter/order: a change remounts the
-            // boundary so its fallback shows immediately, instead of the
-            // refetch being held hidden until the next poll commit. The
-            // fetchKey stays deferred so poll refreshes never flash.
-            <Suspense
-              key={`${queryVariables.filter ?? ''}:${queryVariables.order ?? ''}`}
-              fallback={<BAIResourceUnitGridSkeleton />}
-            >
-              <SessionResourceGrid
-                filter={queryVariables.filter}
-                order={queryVariables.order ?? undefined}
-                projectId={currentProject.id}
-                fetchKey={deferredFetchKey}
-                onClickSession={(sessionId) => {
-                  const newSearchParams = new URLSearchParams(location.search);
-                  newSearchParams.set('sessionDetail', sessionId);
-                  webUINavigate({
-                    pathname: location.pathname,
-                    hash: location.hash,
-                    search: newSearchParams.toString(),
-                  });
-                }}
-              />
-            </Suspense>
-          ) : computeSessionNodeResult.ok ? (
+          {
             <>
               <WebMCPSessionListTools
                 sessionsFrgmt={sessionNodes}
                 columnOverrides={columnOverrides}
                 page={tablePaginationOption.current}
                 pageSize={tablePaginationOption.pageSize}
-                total={compute_session_nodes?.count}
+                total={mySessions.totalCount}
                 pending={deferredQueryVariables !== queryVariables}
-                viewParams={_.omit(queryParams, 'view')}
+                viewParams={{
+                  ...queryParams,
+                  order,
+                  filter: filter ? JSON.stringify(filter) : null,
+                }}
               />
               <SessionNodes
-                order={queryParams.order}
+                order={order as (typeof availableSessionSorterValues)[number]}
+                enableTierColumns
                 onClickSessionName={(session) => {
                   // Set sessionDetailDrawerFrgmt in location state via webUINavigate
                   // instead of directly setting sessionDetailId query param
                   // to avoid additional fetch in SessionDetailDrawer
                   const newSearchParams = new URLSearchParams(location.search);
-                  newSearchParams.set('sessionDetail', session.row_id);
+                  newSearchParams.set('sessionDetail', session.entityId);
                   webUINavigate(
                     {
                       pathname: location.pathname,
@@ -629,7 +518,7 @@ const ComputeSessionListPage = () => {
                   preserveSelectedRowKeys: true,
                   getCheckboxProps(record) {
                     return {
-                      disabled: isNotRunningCategory(record.status),
+                      disabled: isNotRunningCategory(record.state),
                     };
                   },
                   onChange: (selectedRowKeys) => {
@@ -646,15 +535,15 @@ const ComputeSessionListPage = () => {
                 pagination={{
                   pageSize: tablePaginationOption.pageSize,
                   current: tablePaginationOption.current,
-                  total: compute_session_nodes?.count ?? 0,
+                  total: mySessions.totalCount,
                   onChange: (current, pageSize) => {
                     if (_.isNumber(current) && _.isNumber(pageSize)) {
                       setTablePaginationOption({ current, pageSize });
                     }
                   },
                 }}
-                onChangeOrder={(order) => {
-                  setQueryParams({ order });
+                onChangeOrder={(nextOrder) => {
+                  setOrder(nextOrder);
                 }}
                 tableSettings={{
                   columnOverrides: columnOverrides,
@@ -707,13 +596,7 @@ const ComputeSessionListPage = () => {
                 }
               />
             </>
-          ) : (
-            <Banner
-              role="alert"
-              status="error"
-              title={t('error.FailedToLoadTableData')}
-            />
-          )}
+          }
         </BAIFlex>
       </BAICard>
       <TerminateSessionModal

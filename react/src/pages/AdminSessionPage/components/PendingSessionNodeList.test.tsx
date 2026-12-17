@@ -18,7 +18,7 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
  * Contract tests for the pending-sessions tab's resource-group scope
  * (FR-3409). The tab is superadmin-only, so its options come from the root
  * `adminResourceGroups` field (through `BAIResourceGroupSelect`) and never
- * from the current project.
+ * from the current project. The select value is the resource group UUID.
  */
 
 vi.mock('react-i18next', async () => {
@@ -103,16 +103,28 @@ const renderList = (search: string) => {
   return environment;
 };
 
+const ALPHA_ID = '11111111-1111-4111-8111-111111111111';
+const BETA_ID = '22222222-2222-4222-8222-222222222222';
+
+const GROUPS = [
+  { entityId: ALPHA_ID, name: 'alpha' },
+  { entityId: BETA_ID, name: 'beta' },
+];
+
 const resolveResourceGroups = (
   environment: RelayMockEnvironment,
-  names: Array<string>,
+  groups: Array<{ entityId: string; name: string }>,
 ) => {
   const operation = environment.mock.getMostRecentOperation();
   expect(operation.request.node.operation.name).toBe(RESOURCE_GROUPS_QUERY);
   environment.mock.resolve(operation, {
     data: {
       adminResourceGroups: {
-        edges: names.map((name) => ({ node: { id: name, name } })),
+        items: groups.map(({ entityId, name }) => ({
+          id: name,
+          entityId,
+          name,
+        })),
       },
     },
   });
@@ -137,10 +149,10 @@ describe('PendingSessionNodeList resource-group scope (FR-3409)', () => {
       filter: { isActive: true },
     });
 
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    resolveResourceGroups(environment, GROUPS);
     await findPendingQueueVariables(environment);
     environment.mock.resolveMostRecentOperation({
-      data: { session_pending_queue: { edges: [], count: 0 } },
+      data: { adminSessions: { items: [], totalCount: 0 } },
     });
 
     await screen.findByTestId('mock-session-nodes');
@@ -151,43 +163,45 @@ describe('PendingSessionNodeList resource-group scope (FR-3409)', () => {
 
   it('scopes the pending queue by the first resource group when the URL names none', async () => {
     const environment = renderList('');
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    resolveResourceGroups(environment, GROUPS);
 
     const variables = await findPendingQueueVariables(environment);
-    expect(variables.resource_group_id).toBe('alpha');
-    expect(variables.resource_group_id).not.toBe('ambient-rg');
+    expect(variables.resourceGroupId).toBe(ALPHA_ID);
+    expect(variables.resourceGroupId).not.toBe('ambient-rg');
   });
 
   it('scopes the pending queue by the resource group named in the URL', async () => {
-    const environment = renderList('?resourceGroup=beta');
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    const environment = renderList(`?resourceGroup=${BETA_ID}`);
+    resolveResourceGroups(environment, GROUPS);
 
     const variables = await findPendingQueueVariables(environment);
-    expect(variables.resource_group_id).toBe('beta');
+    expect(variables.resourceGroupId).toBe(BETA_ID);
   });
 
   it('falls back to the first active group when the URL names an unknown one', async () => {
     const environment = renderList('?resourceGroup=deleted-rg');
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    resolveResourceGroups(environment, GROUPS);
 
     const variables = await findPendingQueueVariables(environment);
-    expect(variables.resource_group_id).toBe('alpha');
+    expect(variables.resourceGroupId).toBe(ALPHA_ID);
   });
 
   it('never sends an empty scope when the URL carries a blank group', async () => {
     const environment = renderList('?resourceGroup=');
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    resolveResourceGroups(environment, GROUPS);
 
     const variables = await findPendingQueueVariables(environment);
-    expect(variables.resource_group_id).toBe('alpha');
+    expect(variables.resourceGroupId).toBe(ALPHA_ID);
   });
 
   it('keeps offset pagination on the pending queue', async () => {
-    const environment = renderList('?resourceGroup=beta&current=3&pageSize=10');
-    resolveResourceGroups(environment, ['alpha', 'beta']);
+    const environment = renderList(
+      `?resourceGroup=${BETA_ID}&current=3&pageSize=10`,
+    );
+    resolveResourceGroups(environment, GROUPS);
 
     const variables = await findPendingQueueVariables(environment);
-    expect(variables.first).toBe(10);
+    expect(variables.limit).toBe(10);
     expect(variables.offset).toBe(20);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1730d4f6383847bae535416b993c3a61>>
+ * @generated SignedSource<<5a3eaded6daf3b2da87ab58a57b43943>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,20 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type IdleCheckPhase = "ACTIVE" | "EXCLUDED" | "IDLE" | "IDLE_EXPIRED" | "NOT_CHECKED" | "READY_TO_CHECK" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionIdleChecksNodeFragment$data = {
   readonly id: string;
-  readonly idle_checks: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"SessionReclamationStatusCellFragment">;
+  readonly idleChecks: {
+    readonly items: ReadonlyArray<{
+      readonly expireAt: string | null | undefined;
+      readonly idleChecker: {
+        readonly name: string;
+        readonly type: string;
+      } | null | undefined;
+      readonly lastStatus: IdleCheckPhase;
+    }>;
+  };
   readonly " $fragmentType": "SessionIdleChecksNodeFragment";
 };
 export type SessionIdleChecksNodeFragment$key = {
@@ -36,21 +45,76 @@ const node: ReaderFragment = {
     },
     {
       "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "idle_checks",
-      "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "SessionReclamationStatusCellFragment"
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "limit",
+          "value": 20
+        }
+      ],
+      "concreteType": "SessionIdleCheckPage",
+      "kind": "LinkedField",
+      "name": "idleChecks",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "SessionIdleCheck",
+          "kind": "LinkedField",
+          "name": "items",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "lastStatus",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "expireAt",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "IdleChecker",
+              "kind": "LinkedField",
+              "name": "idleChecker",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "name",
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "type",
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "idleChecks(limit:20)"
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 
-(node as any).hash = "cd0692b3021358f17c5abea99afd29d2";
+(node as any).hash = "74d6199b09005a332a986f5fc16ba12f";
 
 export default node;

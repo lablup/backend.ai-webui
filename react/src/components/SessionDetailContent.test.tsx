@@ -50,7 +50,6 @@ vi.mock('../hooks', async (importOriginal) => {
     useSuspendedBackendaiClient: () => ({
       _config: {},
     }),
-    useCurrentDomain: () => ({ name: 'default', id: 'domain-uuid' }),
     useWebUINavigate: () => vi.fn(),
   };
 });
@@ -119,39 +118,37 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   return {
     ...(await importOriginal<typeof import('backend.ai-ui')>()),
-    BAIImageNodeSimpleTag: () =>
+    BAIImageNodeSimpleTagV2: () =>
       React.createElement('div', {
         'data-testid': 'mock-image-node-simple-tag',
       }),
   };
 });
-vi.mock('./MountedVFolderLinks', stubComponent('mock-mounted-vfolder-links'));
-vi.mock('./SessionUsageMonitor', stubComponent('mock-session-usage-monitor'));
 vi.mock(
   './SessionSchedulingHistoryModal',
   stubComponent('mock-session-scheduling-history-modal'),
 );
 
+const SESSION_ID = '11111111-1111-4111-8111-111111111111';
+
 const renderSessionDetail = (project: ProjectContextOrNull) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
     MockPayloadGenerator.generate(operation, {
-      ComputeSessionNode: () => ({
-        id: btoa('ComputeSessionNode:session-0000'),
-        row_id: 'session-row-id',
+      Session: () => ({
+        id: btoa('Session:11111111-1111-4111-8111-111111111111'),
+        entityId: SESSION_ID,
         name: 'test-session',
-        project_id: 'session-project-id',
-        user_id: 'session-user-uuid',
-        status: 'RUNNING',
-        created_at: '2026-07-29T00:00:00Z',
-        requested_slots: '{}',
-        occupied_slots: '{}',
-        idle_checks: '{}',
-        type: 'interactive',
-        startup_command: null,
-        kernel_nodes: { edges: [] },
-        dependees: { edges: [], count: 0 },
-        dependents: { edges: [], count: 0 },
+        project: { entityId: 'session-project-id' },
+        user: { entityId: 'session-user-uuid', email: 'user@example.com' },
+        state: 'RUNNING',
+        sessionType: 'INTERACTIVE',
+        createdAt: '2026-07-29T00:00:00Z',
+        resourceAllocation: { requested: [], used: [] },
+        mainKernelGroup: null,
+        kernels: { items: [] },
+        idleChecks: { items: [] },
+        dependencies: [],
       }),
     }),
   );
@@ -160,7 +157,7 @@ const renderSessionDetail = (project: ProjectContextOrNull) => {
       <MemoryRouter>
         <>
           <Suspense fallback={null}>
-            <SessionDetailContent id="session-row-id" project={project} />
+            <SessionDetailContent id={SESSION_ID} project={project} />
           </Suspense>
         </>
       </MemoryRouter>
@@ -173,7 +170,7 @@ describe('SessionDetailContent project prop contract (ADR-0001, FR-3413)', () =>
     renderSessionDetail(null);
 
     // Renders session content instead of throwing "Project ID is required".
-    expect(await screen.findByText('session-row-id')).toBeInTheDocument();
+    expect(await screen.findByText(SESSION_ID)).toBeInTheDocument();
     expect(screen.queryByText('session.NotInProject')).not.toBeInTheDocument();
   });
 
@@ -192,7 +189,7 @@ describe('SessionDetailContent project prop contract (ADR-0001, FR-3413)', () =>
       name: 'session-project',
     });
 
-    expect(await screen.findByText('session-row-id')).toBeInTheDocument();
+    expect(await screen.findByText(SESSION_ID)).toBeInTheDocument();
     expect(screen.queryByText('session.NotInProject')).not.toBeInTheDocument();
   });
 });

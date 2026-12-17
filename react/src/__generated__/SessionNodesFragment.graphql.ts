@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8dd3a3fe04625a4d05dcdf442ccc7aa4>>
+ * @generated SignedSource<<3a4f071a41ecdbfc1e7a76ab9bd7e9a3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,55 +9,45 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SessionNodesFragment$data = ReadonlyArray<{
-  readonly agent_ids: ReadonlyArray<string | null | undefined> | null | undefined;
-  readonly created_at: string | null | undefined;
-  readonly dependees: {
-    readonly count: number | null | undefined;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly name: string | null | undefined;
-        readonly row_id: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
+  readonly createdAt: string;
+  readonly dependencies: ReadonlyArray<{
+    readonly entityId: string;
+    readonly id: string;
+    readonly name: string;
+  }>;
+  readonly domain: {
+    readonly id: string;
+    readonly name: string;
   } | null | undefined;
-  readonly dependents: {
-    readonly count: number | null | undefined;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly name: string | null | undefined;
-        readonly row_id: string | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
-  } | null | undefined;
-  readonly domain_name: string | null | undefined;
+  readonly entityId: string;
   readonly id: string;
-  readonly kernel_nodes: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly image: {
-          readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagFragment">;
-        } | null | undefined;
-      } | null | undefined;
-    } | null | undefined>;
+  readonly mainKernelGroup: {
+    readonly id: string;
+    readonly imageName: string | null | undefined;
   } | null | undefined;
-  readonly name: string | null | undefined;
-  readonly owner: {
-    readonly email: string | null | undefined;
+  readonly name: string;
+  readonly priority: number;
+  readonly project: {
+    readonly id: string;
+    readonly name: string;
   } | null | undefined;
-  readonly priority: number | null | undefined;
-  readonly project_id: string | null | undefined;
-  readonly result: string | null | undefined;
-  readonly row_id: string;
-  readonly scaling_group: string | null | undefined;
-  readonly service_ports: string | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_info: string | null | undefined;
-  readonly terminated_at: string | null | undefined;
-  readonly type: string | null | undefined;
-  readonly user_id: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"AppLauncherModalFragment" | "BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTokenFragment" | "EditSessionPriorityModalFragment" | "SessionAccessKeyFragment" | "SessionDetailDrawerFragment" | "SessionReclamationStatusCellFragment" | "SessionReservationFragment" | "SessionSlotCellFragment" | "SessionStatusBadgeFragment" | "SessionUsageMonitorFragment" | "TerminateSessionModalFragment">;
+  readonly resourceGroup: {
+    readonly id: string;
+    readonly name: string;
+  } | null | undefined;
+  readonly result: SessionResult;
+  readonly state: SessionState;
+  readonly terminatedAt: string | null | undefined;
+  readonly tier: number;
+  readonly user: {
+    readonly email: string;
+    readonly id: string;
+  } | null | undefined;
+  readonly " $fragmentSpreads": FragmentRefs<"BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTokenFragment" | "EditSessionPriorityModalFragment" | "SessionDetailDrawerFragment" | "SessionReservationFragment" | "SessionSlotCellFragment" | "SessionStatusBadgeFragment" | "TerminateSessionModalFragment">;
   readonly " $fragmentType": "SessionNodesFragment";
 } | null | undefined>;
 export type SessionNodesFragment$key = ReadonlyArray<{
@@ -70,48 +60,26 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "row_id",
+  "name": "id",
   "storageKey": null
 },
 v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v2 = [
-  {
-    "alias": null,
-    "args": null,
-    "concreteType": "ComputeSessionEdge",
-    "kind": "LinkedField",
-    "name": "edges",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "ComputeSessionNode",
-        "kind": "LinkedField",
-        "name": "node",
-        "plural": false,
-        "selections": [
-          (v0/*: any*/),
-          (v1/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "count",
-    "storageKey": null
-  }
+v3 = [
+  (v0/*: any*/),
+  (v2/*: any*/)
 ];
 return {
   "argumentDefinitions": [],
@@ -123,54 +91,34 @@ return {
   "selections": [
     {
       "kind": "RequiredField",
-      "field": {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      },
+      "field": (v0/*: any*/),
       "action": "NONE"
     },
     {
       "kind": "RequiredField",
-      "field": (v0/*: any*/),
+      "field": (v1/*: any*/),
       "action": "NONE"
     },
-    (v1/*: any*/),
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "type",
+      "name": "result",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "service_ports",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "user_id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "agent_ids",
+      "name": "tier",
       "storageKey": null
     },
     {
@@ -178,6 +126,20 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "priority",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "terminatedAt",
       "storageKey": null
     },
     {
@@ -194,16 +156,6 @@ return {
       "args": null,
       "kind": "FragmentSpread",
       "name": "SessionSlotCellFragment"
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "SessionReclamationStatusCellFragment"
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "SessionUsageMonitorFragment"
     },
     {
       "args": null,
@@ -228,11 +180,6 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "AppLauncherModalFragment"
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
       "name": "TerminateSessionModalFragment"
     },
     {
@@ -241,54 +188,19 @@ return {
       "name": "EditSessionPriorityModalFragment"
     },
     {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "SessionAccessKeyFragment"
-    },
-    {
       "alias": null,
       "args": null,
-      "concreteType": "KernelConnection",
+      "concreteType": "KernelGroup",
       "kind": "LinkedField",
-      "name": "kernel_nodes",
+      "name": "mainKernelGroup",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
-          "concreteType": "KernelEdge",
-          "kind": "LinkedField",
-          "name": "edges",
-          "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "KernelNode",
-              "kind": "LinkedField",
-              "name": "node",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "ImageNode",
-                  "kind": "LinkedField",
-                  "name": "image",
-                  "plural": false,
-                  "selections": [
-                    {
-                      "args": null,
-                      "kind": "FragmentSpread",
-                      "name": "BAIImageNodeSimpleTagFragment"
-                    }
-                  ],
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "imageName",
           "storageKey": null
         }
       ],
@@ -297,60 +209,42 @@ return {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "created_at",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "terminated_at",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "status_info",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "result",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "domain_name",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "scaling_group",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "project_id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "UserNode",
+      "concreteType": "Domain",
       "kind": "LinkedField",
-      "name": "owner",
+      "name": "domain",
+      "plural": false,
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Project",
+      "kind": "LinkedField",
+      "name": "project",
+      "plural": false,
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": (v3/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "User",
+      "kind": "LinkedField",
+      "name": "user",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -364,29 +258,23 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "ComputeSessionConnection",
+      "concreteType": "Session",
       "kind": "LinkedField",
-      "name": "dependees",
-      "plural": false,
-      "selections": (v2/*: any*/),
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ComputeSessionConnection",
-      "kind": "LinkedField",
-      "name": "dependents",
-      "plural": false,
-      "selections": (v2/*: any*/),
+      "name": "dependencies",
+      "plural": true,
+      "selections": [
+        (v0/*: any*/),
+        (v1/*: any*/),
+        (v2/*: any*/)
+      ],
       "storageKey": null
     }
   ],
-  "type": "ComputeSessionNode",
+  "type": "Session",
   "abstractKey": null
 };
 })();
 
-(node as any).hash = "ac42449fb7c93ff4185057fb2401ad32";
+(node as any).hash = "9bb1ceeb38a5726dbca001b6c52653ee";
 
 export default node;

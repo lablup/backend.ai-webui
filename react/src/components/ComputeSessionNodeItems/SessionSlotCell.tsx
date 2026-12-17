@@ -14,8 +14,6 @@ import {
   ResourceSlotName,
   useResourceSlotsDetails,
 } from '../../hooks/backendai';
-import { useSessionLiveStat } from '../../hooks/useSessionNodeLiveStat';
-import { displayMemoryUsage } from '../SessionUsageMonitor';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -32,20 +30,27 @@ const styles = stylex.create({
   },
 });
 
+type SlotEntry = { readonly slotName: string; readonly quantity: string };
+
+const toSlotMap = (
+  entries: ReadonlyArray<SlotEntry>,
+): { [key in ResourceSlotName]?: string } =>
+  Object.fromEntries(entries.map((entry) => [entry.slotName, entry.quantity]));
+
 /**
- * `occupied_slots` only counts kernel allocations the manager has not freed
- * yet, so it shrinks toward one node's worth while a session transitions.
+ * `used` only counts kernel allocations the manager has not freed yet, so it
+ * shrinks toward one node's worth while a session transitions.
  */
 export const selectDisplaySlots = (
-  status: string | null | undefined,
-  occupiedSlots: string | null | undefined,
-  requestedSlots: string | null | undefined,
+  state: string | null | undefined,
+  used: ReadonlyArray<SlotEntry>,
+  requested: ReadonlyArray<SlotEntry>,
 ): { [key in ResourceSlotName]?: string } => {
-  const parsedOccupied = JSON.parse(occupiedSlots || '{}');
-  const parsedRequested = JSON.parse(requestedSlots || '{}');
-  const [preferred, fallback] = isTransitionalSessionStatus(status)
-    ? [parsedRequested, parsedOccupied]
-    : [parsedOccupied, parsedRequested];
+  const parsedUsed = toSlotMap(used);
+  const parsedRequested = toSlotMap(requested);
+  const [preferred, fallback] = isTransitionalSessionStatus(state)
+    ? [parsedRequested, parsedUsed]
+    : [parsedUsed, parsedRequested];
   return Object.keys(preferred).length > 0 ? preferred : fallback;
 };
 
@@ -53,6 +58,8 @@ interface OccupiedSlotViewProps {
   sessionFrgmt: SessionSlotCellFragment$key;
   type: 'cpu' | 'mem' | 'accelerator';
 }
+// TODO(needs-backend): `Session` has no live utilization, so the badges show
+// the allocation only.
 const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   type,
   sessionFrgmt,
@@ -61,56 +68,45 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
   const { mergedResourceSlots } = useResourceSlotsDetails();
   const session = useFragment(
     graphql`
-      fragment SessionSlotCellFragment on ComputeSessionNode {
+      fragment SessionSlotCellFragment on Session {
         id
-        status
-        occupied_slots
-        requested_slots
+        state
         tag
-        ...useSessionNodeLiveStatSessionFragment
+        resourceAllocation {
+          requested {
+            slotName
+            quantity
+          }
+          used {
+            slotName
+            quantity
+          }
+        }
       }
     `,
     sessionFrgmt,
   );
 
-  const { liveStat } = useSessionLiveStat(session);
-
   const occupiedSlots = selectDisplaySlots(
-    session.status,
-    session.occupied_slots,
-    session.requested_slots,
+    session.state,
+    session.resourceAllocation.used,
+    session.resourceAllocation.requested,
   );
 
   if (type === 'cpu') {
     const CPUOccupiedSlot = parseFloat(occupiedSlots.cpu ?? '1');
-    const CPUUtilPercent = Math.min(
-      parseFloat(liveStat.cpu_util?.pct ?? '0'),
-      CPUOccupiedSlot * 100,
-    );
-
     return occupiedSlots.cpu ? (
-      <UsageBadge
-        percent={Math.min(CPUUtilPercent / CPUOccupiedSlot, 100)}
-        text={CPUOccupiedSlot}
-        tooltip={`${
-          liveStat.cpu_util ? `${CPUUtilPercent.toFixed(1)}%` : '-'
-        } / ${CPUOccupiedSlot * 100}%`}
-      />
+      <UsageBadge percent={0} text={CPUOccupiedSlot} />
     ) : (
       '-'
     );
   } else if (type === 'mem') {
     const mem = occupiedSlots.mem ?? '-';
-    const memOccupiedSlot = parseFloat(occupiedSlots.mem ?? '1');
     return mem === '-' ? (
       mem
     ) : (
       <UsageBadge
-        percent={liveStat.mem?.pct ? parseFloat(liveStat.mem.pct) : 0}
-        tooltip={displayMemoryUsage(
-          liveStat.mem?.current,
-          memOccupiedSlot.toString(),
-        )}
+        percent={0}
         text={convertToBinaryUnit(mem, 'g', 3)?.displayValue}
       />
     );
@@ -141,10 +137,6 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
     return _.every(filteredAccelerators, (value) => parseFloat(value) === 0)
       ? '-'
       : _.map(filteredAccelerators, (value, key) => {
-          const statKey = key.split('.')[0];
-          const memStat = liveStat[statKey + '_mem'];
-
-          const percentNumber = memStat?.pct ? parseFloat(memStat.pct) : 0;
           const roundLength =
             mergedResourceSlots?.[key]?.number_format?.round_length || 0;
           const formattedValue =
@@ -156,16 +148,7 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
               align="center"
               style={{ minWidth: 100 }}
             >
-              <UsageBadge
-                percent={percentNumber}
-                tooltip={
-                  displayMemoryUsage(memStat?.current, memStat?.capacity) +
-                  (memStat?.pct !== undefined
-                    ? ` (${percentNumber.toFixed(1)} %)`
-                    : '')
-                }
-                text={formattedValue}
-              />
+              <UsageBadge percent={0} text={formattedValue} />
               <Divider orientation="vertical" />
               <Text>{mergedResourceSlots?.[key]?.display_unit}</Text>
             </BAIFlex>

@@ -3,12 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { EditableSessionNameFragment$key } from '../../__generated__/EditableSessionNameFragment.graphql';
-import { EditableSessionNameRefetchQuery } from '../../__generated__/EditableSessionNameRefetchQuery.graphql';
+import { EditableSessionNameMutation } from '../../__generated__/EditableSessionNameMutation.graphql';
 import { App } from '../../app-shim';
 import { Form } from '../../form-engine';
-import { useSuspendedBackendaiClient } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
-import { useTanMutation } from '../../hooks/reactQueryAlias';
 import { useValidateSessionName } from '../../hooks/useValidateSessionName';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -18,12 +16,7 @@ import { BAITextInput } from 'backend.ai-ui';
 import { CheckIcon, CopyIcon, PencilIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  graphql,
-  fetchQuery,
-  useFragment,
-  useRelayEnvironment,
-} from 'react-relay';
+import { graphql, useFragment, useMutation } from 'react-relay';
 
 /**
  * PILOT-DECISION (ticket 17): the antd `Typography.Text/Title editable
@@ -52,18 +45,16 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
   dimmed = false,
 }) => {
   'use memo';
-  const relayEvn = useRelayEnvironment();
-
   const session = useFragment(
     graphql`
-      fragment EditableSessionNameFragment on ComputeSessionNode {
+      fragment EditableSessionNameFragment on Session {
         id
-        row_id
+        entityId
         name
-        priority
-        user_id
-        status
-        project_id @required(action: THROW)
+        state
+        user {
+          entityId
+        }
       }
     `,
     sessionFrgmt,
@@ -73,36 +64,36 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
   const validationRules = useValidateSessionName(optimisticName);
   const [userInfo] = useCurrentUserInfo();
 
-  const baiClient = useSuspendedBackendaiClient();
-  const renameSessionMutation = useTanMutation({
-    mutationFn: (newName: string) => {
-      return baiClient.rename(session.row_id, newName);
-    },
-  });
+  const [commitRename, isRenaming] = useMutation<EditableSessionNameMutation>(
+    graphql`
+      mutation EditableSessionNameMutation($id: UUID!, $name: String!) {
+        updateSession(id: $id, input: { name: $name }) {
+          id
+          name
+        }
+      }
+    `,
+  );
 
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [isEditing, setIsEditing] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const isNotPreparingCategoryStatus = ![
-    'RESTARTING',
-    'PREPARING',
-    'PREPARED',
-    'CREATING',
-    'PULLING',
-  ].includes(session.status || '');
+  const isNotPreparingCategoryStatus = !['PREPARING', 'CREATING'].includes(
+    session.state,
+  );
 
   const isEditingAllowed =
     editableOfProps &&
-    userInfo.uuid === session.user_id &&
+    userInfo.uuid === session.user?.entityId &&
     isNotPreparingCategoryStatus;
 
   const isPendingRenamingAndRefreshing =
-    renameSessionMutation.isPending || optimisticName !== session.name;
+    isRenaming || optimisticName !== session.name;
 
   const displayedName =
-    renameSessionMutation.isPending || optimisticName !== session.name
+    isRenaming || optimisticName !== session.name
       ? optimisticName
       : session.name;
   const isDimmed = dimmed || isPendingRenamingAndRefreshing;
@@ -160,40 +151,11 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
           onFinish={(values) => {
             setIsEditing(false);
             setOptimisticName(values.sessionName);
-            // FIXME: This API does not return any response on success or error.
-            renameSessionMutation.mutate(values.sessionName, {
-              onSuccess: () => {
-                // refetch the updated session name
-                fetchQuery<EditableSessionNameRefetchQuery>(
-                  relayEvn,
-                  graphql`
-                    query EditableSessionNameRefetchQuery(
-                      $sessionId: GlobalIDField!
-                      $scope_id: ScopeField
-                    ) {
-                      compute_session_node(
-                        id: $sessionId
-                        scope_id: $scope_id
-                      ) {
-                        id
-                        name
-                      }
-                    }
-                  `,
-                  {
-                    sessionId: session.id,
-                    scope_id: `project:${session.project_id}`,
-                  },
-                )
-                  .toPromise()
-                  // ignore the error
-                  .catch();
-              },
+            commitRename({
+              variables: { id: session.entityId, name: values.sessionName },
               onError: () => {
-                // if the session name is not changed, do not show error
-                if (session.name !== values.sessionName) {
-                  message.error(t('session.FailToRenameSession'));
-                }
+                setOptimisticName(session.name);
+                message.error(t('session.FailToRenameSession'));
               },
             });
           }}

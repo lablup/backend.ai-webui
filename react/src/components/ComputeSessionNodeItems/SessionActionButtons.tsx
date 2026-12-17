@@ -6,22 +6,19 @@ import {
   SessionActionButtonsFragment$data,
   SessionActionButtonsFragment$key,
 } from '../../__generated__/SessionActionButtonsFragment.graphql';
+import { SessionActionButtonsStartMutation } from '../../__generated__/SessionActionButtonsStartMutation.graphql';
+import { SessionActionButtonsStopMutation } from '../../__generated__/SessionActionButtonsStopMutation.graphql';
+import { App } from '../../app-shim';
 import { isNotYetAllocatedSession } from '../../helper/sessionResourceGridData';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
-import { useBackendAIAppLauncher } from '../../hooks/useBackendAIAppLauncher';
-import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
-import AppLauncherModal from './AppLauncherModal';
-import ContainerCommitModal from './ContainerCommitModal';
 import ContainerLogModal from './ContainerLogModalLazy';
-import SFTPConnectionInfoModal from './SFTPConnectionInfoModal';
 import TerminateSessionModal from './TerminateSessionModal';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
 import {
   BAIAppIcon,
-  BAIContainerCommitIcon,
   BAIFileBrowserIcon,
   BAIJupyterIcon,
   BAISessionLogIcon,
@@ -31,18 +28,20 @@ import {
   BAIUnmountAfterClose,
   filterOutEmpty,
 } from 'backend.ai-ui';
-import * as _ from 'lodash-es';
+import { PlayIcon, SquareIcon } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useMutation } from 'react-relay';
 
 type SessionActionButtonKey =
   | 'appLauncher'
   | 'terminal'
   | 'logs'
+  // No v2 API commits a session; the key only keeps existing callers compiling.
   | 'containerCommit'
   | 'sftp'
+  | 'stop'
+  | 'start'
   | 'terminate';
 
 /**
@@ -69,19 +68,10 @@ interface SessionActionButtonsProps {
 }
 
 const isActive = (session: SessionActionButtonsFragment$data) => {
-  if (session?.type === 'system') {
-    return session?.status === 'RUNNING';
+  if (session.sessionType === 'SYSTEM') {
+    return session.state === 'RUNNING';
   }
-  return !['TERMINATED', 'CANCELLED', 'TERMINATING', 'ERROR'].includes(
-    session?.status || '',
-  );
-};
-const isAppSupported = (session: SessionActionButtonsFragment$data) => {
-  return (
-    ['batch', 'interactive', 'inference', 'system', 'running'].includes(
-      session?.type || '',
-    ) && !_.isEmpty(JSON.parse(session?.service_ports ?? '{}'))
-  );
+  return !['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(session.state);
 };
 
 /**
@@ -109,43 +99,54 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   onAction,
 }) => {
   const { t } = useTranslation();
-  const loginConfig = useEffectiveLoginConfig();
+  const { message } = App.useApp();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
 
   const session = useFragment(
     graphql`
-      fragment SessionActionButtonsFragment on ComputeSessionNode {
+      fragment SessionActionButtonsFragment on Session {
         id
+        entityId
         name
-        row_id @required(action: NONE)
-        type
-        status
-        access_key
-        service_ports
-        commit_status
-        user_id
+        sessionType
+        state
+        desiredState
+        user {
+          entityId
+        }
         ...TerminateSessionModalFragment
         ...ContainerLogModalFragment
-        ...ContainerCommitModalFragment
-        ...AppLauncherModalFragment
-        ...SFTPConnectionInfoModalFragment
-        ...useBackendAIAppLauncherFragment
       }
     `,
     sessionFrgmt,
   );
-  const appLauncher = useBackendAIAppLauncher(session);
 
-  const [openAppLauncherModal, setOpenAppLauncherModal] = useState(false);
+  const [commitStop, isStopping] =
+    useMutation<SessionActionButtonsStopMutation>(graphql`
+      mutation SessionActionButtonsStopMutation($id: UUID!) {
+        stopSession(id: $id) {
+          id
+          state
+          desiredState
+        }
+      }
+    `);
+  const [commitStart, isStarting] =
+    useMutation<SessionActionButtonsStartMutation>(graphql`
+      mutation SessionActionButtonsStartMutation($id: UUID!) {
+        startSession(id: $id) {
+          id
+          state
+          desiredState
+        }
+      }
+    `);
+
   const [openTerminateModal, setOpenTerminateModal] = useState(false);
   const [openLogModal, setOpenLogModal] = useState(false);
-  const [openContainerCommitModal, setOpenContainerCommitModal] =
-    useState(false);
-  const [openSFTPConnectionInfoModal, setOpenSFTPConnectionInfoModal] =
-    useState(false);
 
   const userInfo = useCurrentUserInfo();
-  const isOwner = userInfo[0]?.uuid === session?.user_id;
+  const isOwner = userInfo[0]?.uuid === session?.user?.entityId;
 
   const hiddenButtons = React.useMemo(
     () => new Set(hiddenButtonKeys ?? []),
@@ -154,8 +155,8 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const isVisible = (key: SessionActionButtonKey) => {
     // If system session, hide not applicable buttons
     if (
-      ['appLauncher', 'terminal', 'containerCommit'].includes(key) &&
-      session?.type === 'system'
+      ['appLauncher', 'terminal', 'stop', 'start'].includes(key) &&
+      session?.sessionType === 'SYSTEM'
     ) {
       return false;
     }
@@ -165,48 +166,44 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     if (
       (key === 'appLauncher' || key === 'terminal') &&
       hideAppsOnBatchSession &&
-      session?.type === 'batch'
+      session?.sessionType === 'BATCH'
     ) {
       return false;
     }
 
     // sftp button is only for system sessions
-    if (key === 'sftp' && session?.type !== 'system') {
+    if (key === 'sftp' && session?.sessionType !== 'SYSTEM') {
       return false;
     }
 
-    // If containerCommit feature is disabled in the config, hide the button
-    if (!loginConfig.enableContainerCommit && key === 'containerCommit') {
-      return false;
-    }
+    // A stopped session is started again; any other session is stopped.
+    if (key === 'stop' && session?.state === 'STOPPED') return false;
+    if (key === 'start' && session?.state !== 'STOPPED') return false;
+
     return !hiddenButtons.has(key);
   };
 
   const astryxSize = toAstryxSize(size);
 
-  const isAppDisabled =
-    !session || !isAppSupported(session) || !isActive(session) || !isOwner;
-  const isSftpDisabled = !session || !isActive(session) || !isOwner;
-  const isContainerCommitDisabled = session?.status !== 'RUNNING' || !isOwner;
+  // TODO(needs-backend): the v2 API has no app access, so the app, terminal
+  // and SFTP buttons stay disabled until it does.
+  const isAppDisabled = true;
+  const isSftpDisabled = true;
+  const isStopDisabled =
+    !session || session.state !== 'RUNNING' || !isOwner || isStopping;
+  const isStartDisabled = !session || !isOwner || isStarting;
   const isTerminateDisabled = !session || !isActive(session);
-  const isLogDisabled =
-    !session || isNotYetAllocatedSession(session.status ?? '');
+  const isLogDisabled = !session || isNotYetAllocatedSession(session.state);
 
-  const launchApp = () => {
-    if (!primaryAppOption?.appName) return;
-
-    appLauncher.launchAppWithNotification({
-      app: primaryAppOption.appName,
-      onPrepared(workInfo) {
-        if (workInfo.appConnectUrl) {
-          const urlPostfix = primaryAppOption.urlPostfix || '';
-          const targetUrl = urlPostfix
-            ? new URL(urlPostfix, workInfo.appConnectUrl.href)
-            : workInfo.appConnectUrl;
-          setTimeout(() => {
-            globalThis.open(targetUrl.href, '_blank');
-          }, 1000);
-        }
+  const requestStateChange = (
+    commit: typeof commitStop | typeof commitStart,
+    failureMessage: string,
+  ) => {
+    if (!session) return;
+    commit({
+      variables: { id: session.entityId },
+      onError: () => {
+        message.error(failureMessage);
       },
     });
   };
@@ -231,9 +228,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             tooltip={t('session.ExecuteSpecificApp', {
               appName: 'Jupyter Notebook',
             })}
-            onClick={() => {
-              launchApp();
-            }}
           />
         ),
         primaryAppOption && primaryAppOption.appName === 'filebrowser' && (
@@ -249,9 +243,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             tooltip={t('session.ExecuteSpecificApp', {
               appName: 'File browser',
             })}
-            onClick={() => {
-              launchApp();
-            }}
           />
         ),
         isVisible('appLauncher') && (
@@ -266,10 +257,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             icon={<BAIAppIcon />}
             label={t('session.SeeAppDialog')}
             tooltip={t('session.SeeAppDialog')}
-            onClick={() => {
-              onAction?.('appLauncher');
-              setOpenAppLauncherModal(true);
-            }}
           />
         ),
         isVisible('sftp') && (
@@ -281,9 +268,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             icon={<BAISftpIcon />}
             label={t('data.explorer.RunSSH/SFTPserver')}
             tooltip={t('data.explorer.RunSSH/SFTPserver')}
-            onClick={() => {
-              setOpenSFTPConnectionInfoModal(true);
-            }}
           />
         ),
         isVisible('terminal') && (
@@ -295,10 +279,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             icon={<BAITerminalAppIcon />}
             label={t('session.ExecuteTerminalApp')}
             tooltip={t('session.ExecuteTerminalApp')}
-            onClick={() => {
-              onAction?.('terminal');
-              appLauncher.runTerminal({});
-            }}
           />
         ),
         isVisible('logs') && (
@@ -317,18 +297,33 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             }}
           />
         ),
-        isVisible('containerCommit') && (
+        isVisible('stop') && (
           <IconButton
-            key="containerCommit"
+            key="stop"
             size={astryxSize}
-            variant={variantWhenEnabled(isContainerCommitDisabled, 'secondary')}
-            isDisabled={isContainerCommitDisabled}
-            icon={<BAIContainerCommitIcon />}
-            label={t('session.RequestContainerCommit')}
-            tooltip={t('session.RequestContainerCommit')}
+            variant={variantWhenEnabled(isStopDisabled, 'secondary')}
+            isDisabled={isStopDisabled}
+            icon={<SquareIcon />}
+            label={t('session.StopSession')}
+            tooltip={t('session.StopSession')}
             onClick={() => {
-              onAction?.('containerCommit');
-              setOpenContainerCommitModal(true);
+              onAction?.('stop');
+              requestStateChange(commitStop, t('session.FailToStopSession'));
+            }}
+          />
+        ),
+        isVisible('start') && (
+          <IconButton
+            key="start"
+            size={astryxSize}
+            variant={variantWhenEnabled(isStartDisabled, 'secondary')}
+            isDisabled={isStartDisabled}
+            icon={<PlayIcon />}
+            label={t('session.StartSession')}
+            tooltip={t('session.StartSession')}
+            onClick={() => {
+              onAction?.('start');
+              requestStateChange(commitStart, t('session.FailToStartSession'));
             }}
           />
         ),
@@ -376,22 +371,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
       )}
 
       <Suspense fallback={null}>
-        {isVisible('appLauncher') && (
-          <ErrorBoundary
-            // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-            fallback={null}
-          >
-            <BAIUnmountAfterClose>
-              <AppLauncherModal
-                sessionFrgmt={session}
-                open={openAppLauncherModal}
-                onRequestClose={() => {
-                  setOpenAppLauncherModal(false);
-                }}
-              />
-            </BAIUnmountAfterClose>
-          </ErrorBoundary>
-        )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>
             <ContainerLogModal
@@ -399,24 +378,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
               open={openLogModal}
               onCancel={() => {
                 setOpenLogModal(false);
-              }}
-            />
-          </BAIUnmountAfterClose>
-        )}
-        {isVisible('containerCommit') && (
-          <ContainerCommitModal
-            sessionFrgmt={session}
-            open={openContainerCommitModal}
-            onRequestClose={() => setOpenContainerCommitModal(false)}
-          />
-        )}
-        {isVisible('sftp') && (
-          <BAIUnmountAfterClose>
-            <SFTPConnectionInfoModal
-              sessionFrgmt={session}
-              open={openSFTPConnectionInfoModal}
-              onCancel={() => {
-                setOpenSFTPConnectionInfoModal(false);
               }}
             />
           </BAIUnmountAfterClose>

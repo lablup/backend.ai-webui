@@ -2,19 +2,23 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  IdleCheckItem,
-  IdleChecks,
-} from '../components/ComputeSessionNodeItems/SessionIdleChecks';
+import type { V2GraphQLFilter } from 'backend.ai-ui';
+
+type SessionMonitorFilter = V2GraphQLFilter;
+type SlotQuantity = {
+  readonly slotName: string;
+  readonly quantity: string | number;
+};
 
 /** A user may own dozens of sessions: the watcher pages this many at most. */
 export const SESSION_MONITOR_FETCH_LIMIT = 50;
 /** Rows the popover shows; the rest collapse into an "N more" link. */
 export const SESSION_MONITOR_VISIBLE_LIMIT = 5;
 export const SESSION_MONITOR_POLL_INTERVAL_MS = 60_000;
-/** Every unfinished session: the status part of the default condition. */
-export const SESSION_MONITOR_DEFAULT_CONDITION =
-  'status != "TERMINATED" & status != "CANCELLED"';
+/** Every unfinished session: the state part of the default condition. */
+export const SESSION_MONITOR_DEFAULT_FILTER: SessionMonitorFilter = {
+  state: { notIn: ['TERMINATED', 'CANCELLED'] },
+};
 /** Seconds left that raise an idle-termination alert, loosest first. */
 export const IDLE_ALERT_THRESHOLDS_SEC = [30 * 60, 10 * 60] as const;
 /** Sessions under this many seconds count toward the attention badge. */
@@ -23,12 +27,13 @@ const ALERT_RECORD_TTL_MS = 24 * 60 * 60 * 1000;
 export const SESSION_MONITOR_ALERT_STORAGE_KEY =
   'backendaiwebui.sessionMonitor.alerted';
 
-export type IdleCheckKey = keyof IdleChecks;
-
 export type NearestIdleCheck = {
-  key: IdleCheckKey;
+  /** The checker type, e.g. `network_timeout`. */
+  key: string;
+  /** The checker name. */
+  name: string;
+  /** Seconds left at fetch time. */
   remaining: number;
-  remainingTimeType: IdleCheckItem['remaining_time_type'];
 };
 
 export type SessionMonitorEntry = {
@@ -43,24 +48,21 @@ export type SessionMonitorEntry = {
   deadline: number | null;
 };
 
-const STARTING_STATUSES = [
-  'PENDING',
-  'SCHEDULED',
-  'PREPARING',
-  'PULLING',
-  'PREPARED',
-  'CREATING',
-];
+const STARTING_STATUSES = ['PENDING', 'RESERVED', 'PREPARING', 'CREATING'];
 /** Server-side counts: the page is capped, the counts must not be. */
-export const SESSION_MONITOR_RUNNING_FILTER = 'status == "RUNNING"';
-export const SESSION_MONITOR_STARTING_FILTER = `status in [${STARTING_STATUSES.map(
-  (status) => `"${status}"`,
-).join(',')}]`;
+export const SESSION_MONITOR_RUNNING_FILTER: SessionMonitorFilter = {
+  state: { equals: 'RUNNING' },
+};
+export const SESSION_MONITOR_STARTING_FILTER: SessionMonitorFilter = {
+  state: { in: STARTING_STATUSES },
+};
 
 export const isStartingStatus = (status: string | null | undefined) =>
   !!status && STARTING_STATUSES.includes(status);
 
-export const SESSION_MONITOR_ERROR_FILTER = 'status == "ERROR"';
+export const SESSION_MONITOR_ERROR_FILTER: SessionMonitorFilter = {
+  result: { equals: 'FAILURE' },
+};
 
 /**
  * What the header chip shows besides the count. `starting` and `error` add
@@ -71,15 +73,39 @@ export type SessionMonitorChipItem =
 export const SESSION_MONITOR_CHIP_ITEMS: ReadonlyArray<SessionMonitorChipItem> =
   ['starting', 'error', 'resources', 'idle'];
 
-/** ANDs non-empty queryfilter parts, each parenthesized. */
+/** ANDs the non-empty filters. */
 export const joinSessionMonitorFilters = (
-  parts: ReadonlyArray<string | null | undefined>,
-) =>
-  parts
-    .map((part) => part?.trim())
-    .filter((part): part is string => !!part)
-    .map((part) => `(${part})`)
-    .join(' & ');
+  parts: ReadonlyArray<SessionMonitorFilter | null | undefined>,
+): SessionMonitorFilter => {
+  const filters = parts.filter(
+    (part): part is SessionMonitorFilter =>
+      !!part && Object.keys(part).length > 0,
+  );
+  return filters.length === 1 ? filters[0] : { AND: filters };
+};
+
+/**
+ * The stored condition is a filter in JSON. Anything else, a condition saved
+ * in the earlier query-string form included, reads as the default.
+ */
+export const parseSessionMonitorCondition = (
+  condition: string | null | undefined,
+): SessionMonitorFilter => {
+  if (!condition?.trim()) return {};
+  try {
+    const parsed: unknown = JSON.parse(condition);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as SessionMonitorFilter;
+    }
+  } catch {
+    // Falls through to the default.
+  }
+  return SESSION_MONITOR_DEFAULT_FILTER;
+};
+
+export const sessionMonitorOwnerFilter = (
+  userId: string,
+): SessionMonitorFilter => ({ userId: { equals: userId } });
 
 /** The condition until the user edits it; admins start from their own. */
 export const buildSessionMonitorDefaultCondition = ({
@@ -89,28 +115,30 @@ export const buildSessionMonitorDefaultCondition = ({
   userId: string;
   isDomainAdmin: boolean;
 }) =>
-  isDomainAdmin
-    ? `${sessionMonitorOwnerFilter(userId)} & ${SESSION_MONITOR_DEFAULT_CONDITION}`
-    : SESSION_MONITOR_DEFAULT_CONDITION;
+  JSON.stringify(
+    isDomainAdmin
+      ? joinSessionMonitorFilters([
+          sessionMonitorOwnerFilter(userId),
+          SESSION_MONITOR_DEFAULT_FILTER,
+        ])
+      : SESSION_MONITOR_DEFAULT_FILTER,
+  );
 
-export const sessionMonitorOwnerFilter = (userId: string) =>
-  `user_id == "${userId}"`;
+/** Whether the condition holds the viewer's own-sessions filter. */
+export const isOwnerCondition = (condition: string, userId: string) =>
+  condition.includes(
+    JSON.stringify(sessionMonitorOwnerFilter(userId)).slice(1, -1),
+  );
 
-/** Sums `occupied_slots` JSON strings slot by slot, as raw numbers. */
+/** Sums slot lists slot by slot, as raw numbers. */
 export const sumOccupiedSlots = (
-  slotsList: ReadonlyArray<string | null | undefined>,
+  slotsList: ReadonlyArray<ReadonlyArray<SlotQuantity> | null | undefined>,
 ): Record<string, number> => {
   const total: Record<string, number> = {};
-  for (const raw of slotsList) {
-    let slots: Record<string, unknown>;
-    try {
-      slots = raw ? JSON.parse(raw) : {};
-    } catch {
-      continue;
-    }
-    for (const [key, value] of Object.entries(slots ?? {})) {
-      const n = typeof value === 'number' ? value : parseFloat(String(value));
-      if (Number.isFinite(n)) total[key] = (total[key] ?? 0) + n;
+  for (const slots of slotsList) {
+    for (const { slotName, quantity } of slots ?? []) {
+      const n = typeof quantity === 'number' ? quantity : parseFloat(quantity);
+      if (Number.isFinite(n)) total[slotName] = (total[slotName] ?? 0) + n;
     }
   }
   return total;
@@ -119,34 +147,28 @@ export const sumOccupiedSlots = (
 export const isRunningStatus = (status: string | null | undefined) =>
   status === 'RUNNING';
 
-/**
- * The check that will end the session soonest. A `grace_period` item counts
- * the time until the first reclamation decision, not until termination, so
- * it is not a deadline.
- */
+type IdleCheckSource = {
+  expireAt?: string | null;
+  idleChecker?: { name: string; type: string } | null;
+};
+
+/** The check that will end the session soonest. */
 export const getNearestIdleCheck = (
-  idleChecks: IdleChecks | null | undefined,
+  idleChecks: ReadonlyArray<IdleCheckSource> | null | undefined,
+  fetchedAt: number,
 ): NearestIdleCheck | null => {
   let nearest: NearestIdleCheck | null = null;
-  for (const key of [
-    'utilization',
-    'network_timeout',
-    'session_lifetime',
-  ] as const) {
-    const item = idleChecks?.[key];
-    if (
-      !item ||
-      item.remaining_time_type !== 'expire_after' ||
-      typeof item.remaining !== 'number' ||
-      item.remaining < 0
-    ) {
-      continue;
-    }
-    if (!nearest || item.remaining < nearest.remaining) {
+  for (const check of idleChecks ?? []) {
+    if (!check.expireAt || !check.idleChecker) continue;
+    const remaining = Math.round(
+      (Date.parse(check.expireAt) - fetchedAt) / 1000,
+    );
+    if (!Number.isFinite(remaining) || remaining < 0) continue;
+    if (!nearest || remaining < nearest.remaining) {
       nearest = {
-        key,
-        remaining: item.remaining,
-        remainingTimeType: item.remaining_time_type,
+        key: check.idleChecker.type,
+        name: check.idleChecker.name,
+        remaining,
       };
     }
   }
@@ -155,22 +177,22 @@ export const getNearestIdleCheck = (
 
 export const toSessionMonitorEntry = (
   node: {
-    id: string;
+    entityId: string;
     name?: string | null;
-    user_id?: string | null;
-    status?: string | null;
-    created_at?: string | null;
+    user?: { entityId: string } | null;
+    state?: string | null;
+    createdAt?: string | null;
   },
-  idleChecks: IdleChecks | null | undefined,
+  idleChecks: ReadonlyArray<IdleCheckSource> | null | undefined,
   fetchedAt: number,
 ): SessionMonitorEntry => {
-  const nearest = getNearestIdleCheck(idleChecks);
+  const nearest = getNearestIdleCheck(idleChecks, fetchedAt);
   return {
-    id: node.id,
+    id: node.entityId,
     name: node.name ?? null,
-    userId: node.user_id ?? null,
-    status: node.status ?? null,
-    createdAt: node.created_at ?? null,
+    userId: node.user?.entityId ?? null,
+    status: node.state ?? null,
+    createdAt: node.createdAt ?? null,
     nearest,
     deadline: nearest ? fetchedAt + nearest.remaining * 1000 : null,
   };
@@ -206,7 +228,7 @@ export type SessionMonitorSummary = {
   total: number;
   attentionCount: number;
   nearest: SessionMonitorEntry | null;
-  /** Summed `occupied_slots` of the fetched page; null when not fetched. */
+  /** Summed used slots of the fetched page; null when not fetched. */
   allocated: Record<string, number> | null;
   /** Server-side counts; null when the chip does not show them. */
   starting: number | null;
@@ -215,7 +237,7 @@ export type SessionMonitorSummary = {
 
 /**
  * `attentionCount` and `nearest` can only see the fetched page
- * (`idle_checks` is not sortable server-side).
+ * (idle checks are not sortable server-side).
  */
 export const summarizeSessions = (
   entries: ReadonlyArray<SessionMonitorEntry>,

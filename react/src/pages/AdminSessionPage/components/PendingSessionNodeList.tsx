@@ -2,10 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
+import type {
   PendingSessionNodeListQuery,
   PendingSessionNodeListQuery$data,
-  PendingSessionNodeListQuery$variables,
 } from '../../../__generated__/PendingSessionNodeListQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import EditSessionPriorityModal from '../../../components/ComputeSessionNodeItems/EditSessionPriorityModal';
@@ -13,7 +12,7 @@ import SessionNodes from '../../../components/SessionNodes';
 import { Form } from '../../../form-engine';
 import { handleRowSelectionChange } from '../../../helper';
 import { useWebUINavigate } from '../../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -24,45 +23,43 @@ import {
   BAIResourceGroupSelect,
   BAISelectionLabel,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
   filterOutNullAndUndefined,
-  useFetchKey,
-  useResourceGroupNames,
+  useAdminResourceGroups,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { SettingsIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
 
-type PendingSessionNode = NonNullableNodeOnEdges<
-  PendingSessionNodeListQuery$data['session_pending_queue']
+type PendingSessionNode = NonNullable<
+  PendingSessionNodeListQuery$data['adminSessions']['items'][number]
 >;
 
 const PendingSessionNodeList: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const [fetchKey, updateFetchKey] = useFetchKey();
   const [selectedResourceGroup, setSelectedResourceGroup] = useQueryState(
     'resourceGroup',
     parseAsString.withOptions({ history: 'replace' }),
   );
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
   // Superadmin scope: every active resource group, not the current project's
-  // subset. Same query as the select below, so Relay issues it once.
-  const resourceGroupNames = useResourceGroupNames({ isActive: true });
-  // A stale, inactive or empty `resourceGroup` param must not reach
-  // `session_pending_queue` — fall back to the first active group.
+  // subset. Same query as the select below, so Relay issues it once. The
+  // select's value is the resource group `entityId`.
+  const resourceGroups = useAdminResourceGroups({ isActive: true });
+  const resourceGroupIds = _.map(resourceGroups, 'entityId');
+  // A stale, inactive or empty `resourceGroup` param must not reach the
+  // query: fall back to the first active group.
   const currentResourceGroup = _.includes(
-    resourceGroupNames,
+    resourceGroupIds,
     selectedResourceGroup,
   )
     ? (selectedResourceGroup ?? undefined)
-    : _.first(resourceGroupNames);
+    : _.first(resourceGroupIds);
   const deferredCurrentResourceGroup = useDeferredValue(currentResourceGroup);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
@@ -79,58 +76,54 @@ const PendingSessionNodeList: React.FC = () => {
   const location = useLocation();
 
   const {
-    baiPaginationOption,
+    variables: pageVariables,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    fetchKey,
+    updateFetchKey,
+    queryOptions,
+  } = useBAIOffsetPageStateOnSearchParam({
     pageSize: 10,
+    orderFields: [],
   });
 
-  const queryVariables: PendingSessionNodeListQuery$variables = useMemo(
-    () => ({
-      resource_group_id: deferredCurrentResourceGroup ?? '',
-      first: baiPaginationOption.first,
-      offset: baiPaginationOption.offset,
-    }),
-    [deferredCurrentResourceGroup, baiPaginationOption],
-  );
+  const queryVariables = {
+    resourceGroupId: deferredCurrentResourceGroup ?? '',
+    limit: pageVariables.limit,
+    offset: pageVariables.offset,
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
-  const { session_pending_queue } =
-    useLazyLoadQuery<PendingSessionNodeListQuery>(
-      graphql`
-        query PendingSessionNodeListQuery(
-          $resource_group_id: String!
-          $first: Int = 20
-          $offset: Int = 0
+  const { adminSessions } = useLazyLoadQuery<PendingSessionNodeListQuery>(
+    graphql`
+      query PendingSessionNodeListQuery(
+        $resourceGroupId: UUID!
+        $limit: Int
+        $offset: Int
+      ) {
+        adminSessions(
+          filter: {
+            state: { equals: PENDING }
+            resourceGroupId: { equals: $resourceGroupId }
+          }
+          orderBy: [{ tier: DESC }, { createdAt: ASC }]
+          limit: $limit
+          offset: $offset
         ) {
-          session_pending_queue(
-            resource_group_id: $resource_group_id
-            first: $first
-            offset: $offset
-          ) {
-            edges @required(action: THROW) {
-              node {
-                id
-                ...SessionDetailDrawerFragment
-                ...SessionNodesFragment
-                ...EditSessionPriorityModalFragment
-              }
-            }
-            count
+          totalCount
+          items {
+            id
+            ...SessionDetailDrawerFragment
+            ...SessionNodesFragment
+            ...EditSessionPriorityModalFragment
           }
         }
-      `,
-      deferredQueryVariables,
-      {
-        fetchKey: deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
-    );
+      }
+    `,
+    deferredQueryVariables,
+    queryOptions,
+  );
+  const pendingSessions = filterOutNullAndUndefined(adminSessions.items);
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -186,7 +179,7 @@ const PendingSessionNodeList: React.FC = () => {
             defaultAutoUpdateDelay={10_000}
             loading={
               deferredQueryVariables !== queryVariables ||
-              deferredFetchKey !== fetchKey
+              queryOptions.fetchKey !== fetchKey
             }
             value={fetchKey}
             onChange={(newFetchKey) => {
@@ -198,22 +191,20 @@ const PendingSessionNodeList: React.FC = () => {
 
       <SessionNodes
         disableSorter
-        enablePriorityColumn
+        enableTierColumns
         rowSelection={{
           type: 'checkbox',
           preserveSelectedRowKeys: true,
           getCheckboxProps(record) {
             // Priority is only editable while the session is PENDING.
             return {
-              disabled: record.status !== 'PENDING',
+              disabled: record.state !== 'PENDING',
             };
           },
           onChange: (selectedRowKeys) => {
             handleRowSelectionChange(
               selectedRowKeys,
-              filterOutNullAndUndefined(
-                session_pending_queue?.edges.map((e) => e?.node),
-              ),
+              pendingSessions,
               setSelectedSessionList,
             );
           },
@@ -224,7 +215,7 @@ const PendingSessionNodeList: React.FC = () => {
           // instead of directly setting sessionDetailId query param
           // to avoid additional fetch in SessionDetailDrawer
           const newSearchParams = new URLSearchParams(location.search);
-          newSearchParams.set('sessionDetail', session.row_id);
+          newSearchParams.set('sessionDetail', session.entityId);
           webUINavigate(
             {
               pathname: location.pathname,
@@ -240,13 +231,11 @@ const PendingSessionNodeList: React.FC = () => {
           );
         }}
         loading={deferredQueryVariables !== queryVariables}
-        sessionsFrgmt={filterOutNullAndUndefined(
-          session_pending_queue?.edges.map((e) => e?.node),
-        )}
+        sessionsFrgmt={pendingSessions}
         pagination={{
           pageSize: tablePaginationOption.pageSize,
           current: tablePaginationOption.current,
-          total: session_pending_queue?.count ?? 0,
+          total: adminSessions.totalCount,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });

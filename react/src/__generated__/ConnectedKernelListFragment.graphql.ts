@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c2b9e9640b4234caa238b90c16371674>>
+ * @generated SignedSource<<6652cabcc23e81e0c9ad7d1a10432ee8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,20 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type KernelState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARED" | "PREPARING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ConnectedKernelListFragment$data = ReadonlyArray<{
-  readonly agent_id: string | null | undefined;
-  readonly cluster_hostname: string | null | undefined;
-  readonly cluster_idx: number | null | undefined;
-  readonly cluster_role: string | null | undefined;
-  readonly container_id: string | null | undefined;
+  readonly agent: {
+    readonly entityId: string;
+    readonly name: string;
+  } | null | undefined;
+  readonly clusterHostname: string;
+  readonly clusterIdx: number;
+  readonly clusterRole: string;
+  readonly containerId: string | null | undefined;
+  readonly fieldId: string;
   readonly id: string;
-  readonly row_id: string | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_info: string | null | undefined;
+  readonly state: KernelState;
   readonly " $fragmentType": "ConnectedKernelListFragment";
 }>;
 export type ConnectedKernelListFragment$key = ReadonlyArray<{
@@ -46,63 +49,74 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "row_id",
+      "name": "fieldId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "cluster_hostname",
+      "name": "clusterHostname",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "cluster_idx",
+      "name": "clusterIdx",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "cluster_role",
+      "name": "clusterRole",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_info",
+      "name": "containerId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "agent_id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "container_id",
+      "concreteType": "Agent",
+      "kind": "LinkedField",
+      "name": "agent",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "name",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "KernelNode",
+  "type": "Kernel",
   "abstractKey": null
 };
 
-(node as any).hash = "b07dcbdb178c221c667bd2f86f43cbd5";
+(node as any).hash = "5cc2ef47bf6fa422a31513667f7b8e20";
 
 export default node;

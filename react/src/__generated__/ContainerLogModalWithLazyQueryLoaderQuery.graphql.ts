@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e8f6805e6c4612c2b7daf480f7b259ae>>
+ * @generated SignedSource<<f3abf17136d77dfd98dd5140dc57650a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,10 +11,11 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ContainerLogModalWithLazyQueryLoaderQuery$variables = {
-  sessionId: any;
+  sessionId: string;
+  skip: boolean;
 };
 export type ContainerLogModalWithLazyQueryLoaderQuery$data = {
-  readonly compute_session_node: {
+  readonly session?: {
     readonly " $fragmentSpreads": FragmentRefs<"ContainerLogModalFragment">;
   } | null | undefined;
 };
@@ -29,6 +30,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "sessionId"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
   }
 ],
 v1 = [
@@ -44,13 +50,6 @@ v2 = {
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "row_id",
-  "storageKey": null
 };
 return {
   "fragment": {
@@ -60,20 +59,27 @@ return {
     "name": "ContainerLogModalWithLazyQueryLoaderQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
-        "kind": "LinkedField",
-        "name": "compute_session_node",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
           {
-            "args": null,
-            "kind": "FragmentSpread",
-            "name": "ContainerLogModalFragment"
+            "alias": null,
+            "args": (v1/*: any*/),
+            "concreteType": "Session",
+            "kind": "LinkedField",
+            "name": "session",
+            "plural": false,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ContainerLogModalFragment"
+              }
+            ],
+            "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ],
     "type": "Query",
@@ -86,115 +92,122 @@ return {
     "name": "ContainerLogModalWithLazyQueryLoaderQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ComputeSessionNode",
-        "kind": "LinkedField",
-        "name": "compute_session_node",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "status",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "access_key",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "KernelConnection",
+            "args": (v1/*: any*/),
+            "concreteType": "Session",
             "kind": "LinkedField",
-            "name": "kernel_nodes",
+            "name": "session",
             "plural": false,
             "selections": [
+              (v2/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "KernelEdge",
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "state",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 100
+                  }
+                ],
+                "concreteType": "KernelPage",
                 "kind": "LinkedField",
-                "name": "edges",
-                "plural": true,
+                "name": "kernels",
+                "plural": false,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "KernelNode",
+                    "concreteType": "Kernel",
                     "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
+                    "name": "items",
+                    "plural": true,
                     "selections": [
-                      (v2/*: any*/),
-                      (v3/*: any*/),
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "container_id",
+                        "name": "fieldId",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "cluster_idx",
+                        "name": "containerId",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "cluster_role",
+                        "name": "clusterIdx",
                         "storageKey": null
                       },
                       {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "cluster_hostname",
+                        "name": "clusterRole",
                         "storageKey": null
-                      }
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "clusterHostname",
+                        "storageKey": null
+                      },
+                      (v2/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
-                "storageKey": null
+                "storageKey": "kernels(limit:100)"
               }
             ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "89fc3e7f92ccd61c1a3e682390072ccb",
+    "cacheID": "9210e02c7eec2033799cdcc791bb3c04",
     "id": null,
     "metadata": {},
     "name": "ContainerLogModalWithLazyQueryLoaderQuery",
     "operationKind": "query",
-    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: GlobalIDField!\n) {\n  compute_session_node(id: $sessionId) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on ComputeSessionNode {\n  id\n  row_id\n  name\n  status\n  access_key\n  kernel_nodes {\n    edges {\n      node {\n        id\n        row_id\n        container_id\n        cluster_idx\n        cluster_role\n        cluster_hostname\n      }\n    }\n  }\n}\n"
+    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: UUID!\n  $skip: Boolean!\n) {\n  session(id: $sessionId) @skip(if: $skip) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5e3c1a9c71ef2548c32579df194e26ee";
+(node as any).hash = "879bc4b8b755c27a80aba1bbdc253e6c";
 
 export default node;

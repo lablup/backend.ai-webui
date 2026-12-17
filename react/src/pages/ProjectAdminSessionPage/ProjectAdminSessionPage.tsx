@@ -5,21 +5,24 @@
 import type {
   ProjectAdminSessionPageQuery,
   ProjectAdminSessionPageQuery$data,
-  SessionV2Filter,
-  SessionV2OrderBy,
-  SessionV2Status,
+  ScopedSessionFilter,
+  SessionOrderBy,
+  SessionState,
 } from '../../__generated__/ProjectAdminSessionPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import { convertToOrderBy, handleRowSelectionChange } from '../../helper';
+import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
+import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
+import { handleRowSelectionChange } from '../../helper';
 import {
   SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,
 } from '../../helper/sessionStatusBuckets';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useWebUINavigate } from '../../hooks';
+import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
-import TerminateSessionModalForProjectAdmin from './components/TerminateSessionModalForProjectAdmin';
+import { toProjectContext } from '../../types/projectContext';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import {
   BAISelect,
@@ -33,29 +36,28 @@ import {
   BAISelectionLabel,
   BAISessionNodesV2,
   BAIScopedUserSelect,
-  INITIAL_FETCH_KEY,
   availableSessionV2SorterValues,
   filterOutEmpty,
   filterOutNullAndUndefined,
   toEntityLabelFilter,
-  useFetchKey,
   useIsLabelableEntityType,
   type SessionV2InList,
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
 import { PowerOffIcon } from 'lucide-react';
-import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useLocation } from 'react-router-dom';
 
 // The query-level session node. It carries the masked fragment refs for both
 // the table (`BAISessionNodesV2Fragment`) and the terminate modal
-// (`TerminateSessionModalForProjectAdminFragment`), so row selection / the
-// terminate target list pass these nodes straight to the modal.
-type ProjectSessionNode = NonNullableNodeOnEdges<
-  ProjectAdminSessionPageQuery$data['scopedSessionsV2']
+// (`TerminateSessionModalFragment`), so row selection / the terminate target
+// list pass these nodes straight to the modal.
+type ProjectSessionNode = NonNullable<
+  ProjectAdminSessionPageQuery$data['scopedSessions']['items'][number]
 >;
 
 interface ProjectAdminSessionContentProps {
@@ -79,13 +81,24 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   const [labelingSession, setLabelingSession] =
     useState<SessionV2InList | null>(null);
 
+  const location = useLocation();
+  const webUINavigate = useWebUINavigate();
+
   const {
-    baiPaginationOption,
+    variables: pageVariables,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
+    order,
+    setOrder,
+    filter,
+    setFilter,
+    fetchKey,
+    updateFetchKey,
+    queryOptions,
+  } = useBAIOffsetPageStateOnSearchParam<ScopedSessionFilter, SessionOrderBy>({
     pageSize: 10,
+    order: '-createdAt',
+    orderFields: ['name', 'state', 'createdAt', 'terminatedAt'],
   });
 
   const [queryParams, setQueryParams] = useQueryStates(
@@ -93,88 +106,68 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
       statusCategory: parseAsStringLiteral(
         sessionStatusCategoryValues,
       ).withDefault('running'),
-      order: parseAsStringLiteral(availableSessionV2SorterValues),
-      filter: parseAsJson<SessionV2Filter>((value) => value as SessionV2Filter),
     },
     {
       history: 'replace',
     },
   );
 
-  const [fetchKey, updateFetchKey] = useFetchKey();
   const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.ProjectAdminSessionPage',
   );
 
-  const statusFilter = {
-    in: statusBuckets[queryParams.statusCategory] as readonly SessionV2Status[],
-  };
-
   const queryVariables = {
     projectId,
+    limit: pageVariables.limit,
+    offset: pageVariables.offset,
+    orderBy: pageVariables.orderBy,
     filter: {
-      ...(queryParams.filter ?? {}),
-      status: statusFilter,
+      ...(pageVariables.filter ?? {}),
+      state: {
+        in: statusBuckets[
+          queryParams.statusCategory
+        ] as readonly SessionState[],
+      },
     },
-    orderBy: convertToOrderBy<Required<SessionV2OrderBy>>(
-      queryParams.order,
-    ) ?? [
-      { field: 'CREATED_AT', direction: 'DESC' } as Required<SessionV2OrderBy>,
-    ],
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
   };
 
   const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
 
   const data = useLazyLoadQuery<ProjectAdminSessionPageQuery>(
     graphql`
       query ProjectAdminSessionPageQuery(
         $projectId: UUID!
-        $filter: SessionV2Filter
-        $orderBy: [SessionV2OrderBy!]
+        $filter: ScopedSessionFilter
+        $orderBy: [SessionOrderBy!]
         $limit: Int
         $offset: Int
       ) {
-        scopedSessionsV2(
-          scope: { project: [{ value: $projectId }] }
+        scopedSessions(
+          scope: { projectIds: [$projectId] }
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
         ) {
-          count
-          edges {
-            node {
-              id
-              entityId
-              metadata {
-                name
-              }
-              ...BAISessionNodesV2Fragment
-              ...TerminateSessionModalForProjectAdminFragment
-            }
+          totalCount
+          items {
+            id
+            entityId
+            name
+            ...BAISessionNodesV2Fragment
+            ...TerminateSessionModalFragment
           }
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+    queryOptions,
   );
 
-  const sessionNodes = filterOutNullAndUndefined(
-    data.scopedSessionsV2?.edges?.map((edge) => edge?.node),
-  );
-  const total = data.scopedSessionsV2?.count ?? 0;
+  const sessionNodes = filterOutNullAndUndefined(data.scopedSessions.items);
+  const total = data.scopedSessions.totalCount;
 
   const openTerminateModal = (targets: Array<ProjectSessionNode>) => {
     setTerminateTargets(targets);
@@ -182,7 +175,8 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
   };
 
   const isLoading =
-    deferredQueryVariables !== queryVariables || deferredFetchKey !== fetchKey;
+    deferredQueryVariables !== queryVariables ||
+    queryOptions.fetchKey !== fetchKey;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -206,10 +200,10 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
               label={t('session.Finished')}
             />
           </BAISegmentedControl>
-          <BAIGraphQLPropertyFilter<SessionV2Filter>
+          <BAIGraphQLPropertyFilter<ScopedSessionFilter>
             filterProperties={[
               {
-                key: 'id',
+                key: 'entityId',
                 propertyLabel: 'ID',
                 type: 'uuid',
               },
@@ -219,13 +213,13 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 type: 'string',
               },
               {
-                key: 'userUuid',
+                key: 'userId',
                 propertyLabel: t('session.Owner'),
                 type: 'uuid',
                 renderInput: ({ onAddCondition, value, isDisabled }) => (
                   <Suspense fallback={<BAISelect disabled loading />}>
                     <BAIScopedUserSelect
-                      scope={{ project: [{ value: projectId }] }}
+                      scope={{ projectIds: [projectId] }}
                       valuePropName="id"
                       label={t('session.Owner')}
                       isLabelHidden
@@ -258,10 +252,9 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                   ]
                 : []),
             ]}
-            value={queryParams.filter ?? undefined}
+            value={filter}
             onChange={(value) => {
-              setQueryParams({ filter: value ?? null });
-              setTablePaginationOption({ current: 1 });
+              setFilter(value);
             }}
           />
         </BAIFlex>
@@ -276,7 +269,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 entityType="session"
                 targets={selectedSessionList.map((session) => ({
                   entityId: session.entityId,
-                  name: session.metadata?.name ?? undefined,
+                  name: session.name,
                 }))}
                 onLabelsChanged={() => updateFetchKey()}
               />
@@ -301,20 +294,19 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
         onEditLabels={isLabelable ? setLabelingSession : undefined}
         showLabelsByDefault
         onLabelClick={(label) => {
-          setQueryParams({ filter: toEntityLabelFilter(label) });
-          setTablePaginationOption({ current: 1 });
+          setFilter(toEntityLabelFilter(label));
         }}
         sessionsFrgmt={sessionNodes}
         loading={isLoading}
-        order={queryParams.order}
-        onChangeOrder={(order) => {
-          setQueryParams({ order });
+        order={order as (typeof availableSessionV2SorterValues)[number]}
+        onChangeOrder={(nextOrder) => {
+          setOrder(nextOrder);
         }}
         rowSelection={{
           type: 'checkbox',
           preserveSelectedRowKeys: true,
           getCheckboxProps(record) {
-            const status = record.lifecycle?.status;
+            const status = record.state;
             return {
               disabled:
                 !!status &&
@@ -336,7 +328,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             return {
               ...col,
               render: (_value, session) => {
-                const status = session.lifecycle?.status;
+                const status = session.state;
                 const isTerminated =
                   !!status &&
                   ['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(status);
@@ -345,16 +337,22 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 const targetNode = sessionNodes.find(
                   (node) => node.id === session.id,
                 );
-                // TODO(FR-2944): wire the session-name click to the detail
-                // drawer once a v2 detail flow exists. The v1
-                // SessionDetailDrawer uses the v1 `compute_session_node` query,
-                // which has access-permission issues for project-scoped
-                // sessions, so name-click navigation is omitted for now and
-                // only the terminate action is provided.
                 return (
                   <BAINameActionCell
-                    title={session.metadata?.name ?? '-'}
+                    title={session.name}
                     showActions="always"
+                    onTitleClick={() => {
+                      const params = new URLSearchParams(location.search);
+                      params.set('sessionDetail', session.entityId);
+                      webUINavigate(
+                        {
+                          pathname: location.pathname,
+                          hash: location.hash,
+                          search: params.toString(),
+                        },
+                        { replace: true },
+                      );
+                    }}
                     actions={filterOutEmpty([
                       {
                         key: 'terminate',
@@ -405,7 +403,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             ? [
                 {
                   entityId: labelingSession.entityId,
-                  name: labelingSession.metadata?.name ?? undefined,
+                  name: labelingSession.name,
                 },
               ]
             : []
@@ -416,9 +414,9 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           if (success) updateFetchKey();
         }}
       />
-      <TerminateSessionModalForProjectAdmin
+      <TerminateSessionModal
         open={isTerminateOpen}
-        sessionsFrgmt={terminateTargets}
+        sessionFrgmts={terminateTargets}
         onRequestClose={(success, failedSessionIds) => {
           setIsTerminateOpen(false);
           if (success) {
@@ -462,12 +460,9 @@ const ProjectAdminSessionPage: React.FC = () => {
           </Suspense>
         </BAIErrorBoundary>
       </BAICard>
-      {/*
-        TODO(FR-2944): mount the session detail drawer opener once a v2 detail
-        flow is available. The v1 SessionDetailAndContainerLogOpenerLegacy /
-        SessionDetailDrawer use the v1 `compute_session_node` query, which has
-        access-permission issues for project-scoped sessions.
-      */}
+      <SessionDetailAndContainerLogOpenerLegacy
+        project={toProjectContext(currentProject)}
+      />
     </>
   );
 };

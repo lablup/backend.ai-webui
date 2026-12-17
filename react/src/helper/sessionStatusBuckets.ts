@@ -8,14 +8,11 @@ import type { SessionV2Status } from 'backend.ai-ui';
 const RUNNING_STATUSES: ReadonlyArray<SessionV2Status> = [
   'PENDING',
   'RESERVED',
-  'SCHEDULED',
   'PREPARING',
-  'PREPARED',
   'CREATING',
   'RUNNING',
-  'DEPRIORITIZING',
-  'PREEMPTED',
-  'RESCHEDULING',
+  'STOPPING',
+  'STOPPED',
   'TERMINATING',
 ];
 
