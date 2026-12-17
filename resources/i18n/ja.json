@@ -181,6 +181,7 @@
     "ModelCardCreated": "モデルカードが作成されました。",
     "ModelCardDeleted": "モデルカードが削除されました。",
     "ModelCardDeletedFolderKept": "モデルカードが削除されました。モデルフォルダは削除されませんでした。",
+    "ModelCardDeletedFolderNotMoved": "モデルカードは削除されましたが、フォルダはゴミ箱に移動されませんでした: {{message}}",
     "ModelCardUpdated": "モデルカードが更新されました。",
     "ModelCards": "モデルカード",
     "ModelStorageFolder": "モデルストレージフォルダ",

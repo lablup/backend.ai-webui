@@ -181,6 +181,7 @@
     "ModelCardCreated": "모델 카드가 생성되었습니다.",
     "ModelCardDeleted": "모델 카드가 삭제되었습니다.",
     "ModelCardDeletedFolderKept": "모델 카드가 삭제되었습니다. 모델 폴더는 삭제되지 않았습니다.",
+    "ModelCardDeletedFolderNotMoved": "모델 카드는 삭제되었지만 폴더는 휴지통으로 이동되지 않았습니다: {{message}}",
     "ModelCardUpdated": "모델 카드가 업데이트되었습니다.",
     "ModelCards": "모델 카드",
     "ModelStorageFolder": "모델 스토리지 폴더",

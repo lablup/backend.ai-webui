@@ -181,6 +181,7 @@
     "ModelCardCreated": "Model kartı oluşturuldu.",
     "ModelCardDeleted": "Model kartı silindi.",
     "ModelCardDeletedFolderKept": "Model kartı silindi. Model klasörü silinmedi.",
+    "ModelCardDeletedFolderNotMoved": "Model kartı silindi ancak klasörü çöp kutusuna taşınmadı: {{message}}",
     "ModelCardUpdated": "Model kartı güncellendi.",
     "ModelCards": "Model kartları",
     "ModelStorageFolder": "Model depolama klasörü",

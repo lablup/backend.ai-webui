@@ -181,6 +181,7 @@
     "ModelCardCreated": "Karta modelu została utworzona.",
     "ModelCardDeleted": "Karta modelu została usunięta.",
     "ModelCardDeletedFolderKept": "Karta modelu została usunięta. Folder modelu nie został usunięty.",
+    "ModelCardDeletedFolderNotMoved": "Karta modelu została usunięta, ale jej folder nie został przeniesiony do kosza: {{message}}",
     "ModelCardUpdated": "Karta modelu została zaktualizowana.",
     "ModelCards": "Karty modelu",
     "ModelStorageFolder": "Folder przechowywania modelu",

@@ -181,6 +181,7 @@
     "ModelCardCreated": "Model card has been created.",
     "ModelCardDeleted": "Model card has been deleted.",
     "ModelCardDeletedFolderKept": "Model card has been deleted. The model folder was not deleted.",
+    "ModelCardDeletedFolderNotMoved": "The model card was deleted, but its folder was not moved to trash: {{message}}",
     "ModelCardUpdated": "Model card has been updated.",
     "ModelCards": "Model Cards",
     "ModelStorageFolder": "Model Storage Folder",

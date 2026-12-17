@@ -181,6 +181,7 @@
     "ModelCardCreated": "Thẻ mô hình đã được tạo.",
     "ModelCardDeleted": "Thẻ mô hình đã được xóa.",
     "ModelCardDeletedFolderKept": "Thẻ mô hình đã được xóa. Thư mục mô hình không bị xóa.",
+    "ModelCardDeletedFolderNotMoved": "Thẻ mô hình đã được xóa nhưng thư mục của thẻ chưa được chuyển vào thùng rác: {{message}}",
     "ModelCardUpdated": "Thẻ mô hình đã được cập nhật.",
     "ModelCards": "Thẻ mô hình",
     "ModelStorageFolder": "Thư mục lưu trữ mô hình",

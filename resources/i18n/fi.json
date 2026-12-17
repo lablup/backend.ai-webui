@@ -181,6 +181,7 @@
     "ModelCardCreated": "Mallikortti on luotu.",
     "ModelCardDeleted": "Mallikortti on poistettu.",
     "ModelCardDeletedFolderKept": "Mallikortti on poistettu. Mallinkansiota ei poistettu.",
+    "ModelCardDeletedFolderNotMoved": "Mallikortti poistettiin, mutta sen kansiota ei siirretty roskakoriin: {{message}}",
     "ModelCardUpdated": "Mallikortti on päivitetty.",
     "ModelCards": "Mallikortit",
     "ModelStorageFolder": "Mallitallennuskansio",

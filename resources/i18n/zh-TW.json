@@ -181,6 +181,7 @@
     "ModelCardCreated": "模型卡已建立。",
     "ModelCardDeleted": "模型卡已刪除。",
     "ModelCardDeletedFolderKept": "模型卡已刪除。模型資料夾未被刪除。",
+    "ModelCardDeletedFolderNotMoved": "模型卡已刪除，但其資料夾未移至資源回收筒: {{message}}",
     "ModelCardUpdated": "模型卡已更新。",
     "ModelCards": "模型卡",
     "ModelStorageFolder": "模型儲存資料夾",

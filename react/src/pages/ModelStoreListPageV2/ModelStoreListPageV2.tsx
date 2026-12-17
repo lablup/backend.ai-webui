@@ -9,6 +9,10 @@ import {
 import { ModelStoreListPageV2_ModelCardFragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardFragment.graphql';
 import ModelBrandIcon from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
+import {
+  MODEL_STORE_FILTER_KEYS,
+  sanitizeModelCardFilter,
+} from '../../helper/modelCardFilter';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
@@ -344,8 +348,11 @@ const ModelStoreListPageV2: React.FC = () => {
     queryParams.sort,
   );
 
-  const filter: ScopedModelCardFilter | undefined =
-    queryParams.filter ?? undefined;
+  // The URL may hold keys or values this screen no longer offers.
+  const filter = React.useMemo(
+    () => sanitizeModelCardFilter(queryParams.filter, MODEL_STORE_FILTER_KEYS),
+    [queryParams.filter],
+  );
   const deferredFilter = useDeferredValue(filter);
   const deferredSortField = useDeferredValue(sortField);
   const deferredSortDirection = useDeferredValue(sortDirection);

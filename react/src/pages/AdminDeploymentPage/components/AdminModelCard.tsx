@@ -4,10 +4,6 @@
  */
 import type { AdminModelCardBulkDeleteFolderMutation } from '../../../__generated__/AdminModelCardBulkDeleteFolderMutation.graphql';
 import type { AdminModelCardBulkDeleteMutation } from '../../../__generated__/AdminModelCardBulkDeleteMutation.graphql';
-import type { AdminModelCardBulkPurgeWithFolderMutation } from '../../../__generated__/AdminModelCardBulkPurgeWithFolderMutation.graphql';
-import type { AdminModelCardDeleteFolderMutation } from '../../../__generated__/AdminModelCardDeleteFolderMutation.graphql';
-import type { AdminModelCardDeleteMutation } from '../../../__generated__/AdminModelCardDeleteMutation.graphql';
-import type { AdminModelCardPurgeWithFolderMutation } from '../../../__generated__/AdminModelCardPurgeWithFolderMutation.graphql';
 import type {
   AdminModelCardQuery as AdminModelCardQueryType,
   AdminModelCardQuery$data,
@@ -25,6 +21,11 @@ import {
 import { buildPath } from '../../../helper/pathBuilder';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import AdminModelCardSettingModal from './AdminModelCardSettingModal';
+import {
+  deleteModelCards,
+  type BulkCommit,
+  type ModelCardDeleteFailure,
+} from './modelCardDelete';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -93,8 +94,12 @@ export const sanitizeModelCardOrder = (
   order: string | null | undefined,
 ): string | null => {
   if (!order) return null;
-  const key = order.startsWith('-') ? order.slice(1) : order;
-  return _.includes(availableModelCardSorterKeys, key) ? order : null;
+  const descending = order.startsWith('-');
+  // An older URL holds the snake_case key (`created_at`).
+  const key = _.camelCase(descending ? order.slice(1) : order);
+  return _.includes(availableModelCardSorterKeys, key)
+    ? `${descending ? '-' : ''}${key}`
+    : null;
 };
 
 export const AdminModelCardQuery = graphql`
@@ -208,44 +213,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     );
   const modelStoreProject = scopedProjects.items[0];
 
-  const [commitDeleteModelCard] = useMutation<AdminModelCardDeleteMutation>(
-    graphql`
-      mutation AdminModelCardDeleteMutation($id: UUID!) {
-        purgeModelCard(id: $id) {
-          entityId
-        }
-      }
-    `,
-  );
-
-  // With the folder: soft delete it, then purge it together with the cards
-  // that point to it.
-  const [commitDeleteFolder] = useMutation<AdminModelCardDeleteFolderMutation>(
-    graphql`
-      mutation AdminModelCardDeleteFolderMutation($vfolderId: UUID!) {
-        deleteVFolder(id: $vfolderId) {
-          entityId
-          state
-          desiredState
-        }
-      }
-    `,
-  );
-
-  const [commitPurgeWithFolder] =
-    useMutation<AdminModelCardPurgeWithFolderMutation>(graphql`
-      mutation AdminModelCardPurgeWithFolderMutation(
-        $vfolderId: UUID!
-        $input: PurgeVFolderInput
-      ) {
-        purgeVFolder(id: $vfolderId, input: $input) {
-          entityId
-          state
-          desiredState
-        }
-      }
-    `);
-
   const [commitBulkDeleteModelCards, isBulkDeleteInFlight] =
     useMutation<AdminModelCardBulkDeleteMutation>(graphql`
       mutation AdminModelCardBulkDeleteMutation(
@@ -263,6 +230,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       }
     `);
 
+  // The folder is moved to trash (soft delete), never purged.
   const [commitBulkDeleteFolders, isBulkDeleteFoldersInFlight] =
     useMutation<AdminModelCardBulkDeleteFolderMutation>(graphql`
       mutation AdminModelCardBulkDeleteFolderMutation(
@@ -282,29 +250,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       }
     `);
 
-  const [commitBulkPurgeWithFolders, isBulkPurgeWithFoldersInFlight] =
-    useMutation<AdminModelCardBulkPurgeWithFolderMutation>(graphql`
-      mutation AdminModelCardBulkPurgeWithFolderMutation(
-        $input: PartialBulkPurgeVFolderInput!
-      ) {
-        partialBulkPurgeVFolder(input: $input) {
-          successes {
-            entityId
-            state
-            desiredState
-          }
-          failed {
-            id
-            message
-          }
-        }
-      }
-    `);
-
-  const isBulkDeleteBusy =
-    isBulkDeleteInFlight ||
-    isBulkDeleteFoldersInFlight ||
-    isBulkPurgeWithFoldersInFlight;
+  const isBulkDeleteBusy = isBulkDeleteInFlight || isBulkDeleteFoldersInFlight;
 
   // A response with GraphQL errors rejects with the first message.
   const rejectOnErrors = (
@@ -318,50 +264,48 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     return false;
   };
 
-  const deleteFolderAndPurge = (vfolderId: string) =>
-    new Promise<void>((resolve, reject) => {
-      commitDeleteFolder({
-        variables: { vfolderId },
-        onCompleted: (_data, errors) => {
+  const purgeCards: BulkCommit = (ids) =>
+    new Promise((resolve, reject) => {
+      commitBulkDeleteModelCards({
+        variables: { input: { ids } },
+        onCompleted: (data, errors) => {
           if (rejectOnErrors(errors, reject)) return;
-          commitPurgeWithFolder({
-            variables: { vfolderId, input: { cascadeModelCard: true } },
-            onCompleted: (_purged, purgeErrors) => {
-              if (rejectOnErrors(purgeErrors, reject)) return;
-              resolve();
-            },
-            onError: reject,
+          const { successes, failed } = data.partialBulkPurgeModelCard;
+          resolve({
+            succeededIds: successes.map((card) => card.entityId),
+            failed: failed.map((f) => ({ id: f.id, message: f.message })),
           });
         },
         onError: reject,
       });
     });
 
-  const bulkDeleteFolders = (vfolderIds: string[]) =>
-    new Promise<AdminModelCardBulkDeleteFolderMutation['response']>(
-      (resolve, reject) => {
-        commitBulkDeleteFolders({
-          variables: { input: { ids: vfolderIds } },
-          onCompleted: (data, errors) => {
-            if (!rejectOnErrors(errors, reject)) resolve(data);
-          },
-          onError: reject,
-        });
-      },
-    );
+  const deleteFolders: BulkCommit = (ids) =>
+    new Promise((resolve, reject) => {
+      commitBulkDeleteFolders({
+        variables: { input: { ids } },
+        onCompleted: (data, errors) => {
+          if (rejectOnErrors(errors, reject)) return;
+          const { successes, failed } = data.partialBulkDeleteVFolder;
+          resolve({
+            succeededIds: successes.map((vfolder) => vfolder.entityId),
+            failed: failed.map((f) => ({ id: f.id, message: f.message })),
+          });
+        },
+        onError: reject,
+      });
+    });
 
-  const bulkPurgeFolders = (vfolderIds: string[]) =>
-    new Promise<AdminModelCardBulkPurgeWithFolderMutation['response']>(
-      (resolve, reject) => {
-        commitBulkPurgeWithFolders({
-          variables: { input: { ids: vfolderIds, cascadeModelCard: true } },
-          onCompleted: (data, errors) => {
-            if (!rejectOnErrors(errors, reject)) resolve(data);
-          },
-          onError: reject,
-        });
-      },
-    );
+  const getErrorMessage = (error: unknown) =>
+    (error as Error)?.message || t('general.ErrorOccurred');
+
+  // The card is gone and its folder stays where it was.
+  const folderKept = (failure: ModelCardDeleteFailure) => ({
+    ...failure,
+    message: t('adminModelCard.ModelCardDeletedFolderNotMoved', {
+      message: failure.message,
+    }),
+  });
 
   const handleDeleteModelCard = (modelCard: ModelCardNode) => {
     setDeletingModelCard(modelCard);
@@ -388,18 +332,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
       selectedModelCards.filter((mc) => failedIds.has(mc.entityId)),
     );
     setBulkDeleteFailures(failures);
-  };
-
-  // A rejected request deleted nothing, so every selected card counts as failed.
-  const reportBulkDeleteRejected = (errorMessage?: string) => {
-    reportBulkDeleteFailures(
-      selectedModelCards.map((mc) => ({
-        key: mc.entityId,
-        name: mc.name,
-        message: errorMessage || t('general.ErrorOccurred'),
-      })),
-      0,
-    );
   };
 
   const handleOpenEditModal = (modelCard: ModelCardNode) => {
@@ -789,30 +721,26 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               : `id == "${vfolderId}"`,
           }).toString();
 
-          try {
-            if (alsoDeleteFolder) {
-              await deleteFolderAndPurge(vfolderId);
-            } else {
-              await new Promise<void>((resolve, reject) => {
-                commitDeleteModelCard({
-                  variables: { id: deletingModelCard.entityId },
-                  onCompleted: (_data, errors) => {
-                    if (!rejectOnErrors(errors, reject)) resolve();
-                  },
-                  onError: reject,
-                });
-              });
-            }
-          } catch (error) {
-            logger.error(error);
-            message.error(
-              (error as Error)?.message || t('general.ErrorOccurred'),
-            );
+          const result = await deleteModelCards({
+            cards: [deletingModelCard],
+            withFolders: alsoDeleteFolder,
+            purgeCards,
+            deleteFolders,
+            getErrorMessage,
+          });
+          const failure = result.cardFailures[0];
+          if (failure) {
+            logger.error(failure.message);
+            message.error(failure.message);
             // Keeps the modal open for a retry.
-            throw error;
+            throw new Error(failure.message);
           }
 
-          if (alsoDeleteFolder) {
+          const folderFailure = result.folderFailures[0];
+          if (folderFailure) {
+            logger.error(folderFailure.message);
+            message.error(folderKept(folderFailure).message);
+          } else if (alsoDeleteFolder) {
             upsertNotification({
               type: 'success',
               message: t('adminModelCard.ModelCardAndFolderDeleted'),
@@ -879,95 +807,28 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             setAlsoDeleteFoldersBulk(false);
             setIsBulkDeleteOpen(false);
           };
-          let successCount = 0;
-          let failures: BulkDeleteFailure[] = [];
-          try {
-            if (alsoDeleteFoldersBulk) {
-              // Soft delete the folders, then purge the ones that went through
-              // together with the cards that point to them. A folder may back
-              // several selected cards.
-              const cardsByFolder = _.groupBy(
-                selectedModelCards,
-                (mc) => mc.vfolderId,
-              );
-              const failuresOf = (
-                failed: ReadonlyArray<{ id: string; message: string }>,
-              ) =>
-                _.flatMap(failed, (f) =>
-                  (cardsByFolder[f.id] ?? []).map((mc) => ({
-                    key: mc.entityId,
-                    name: mc.name,
-                    message: f.message,
-                  })),
-                );
-              const deleted = await bulkDeleteFolders(_.keys(cardsByFolder));
-              failures = failuresOf(deleted.partialBulkDeleteVFolder.failed);
-              const deletedIds = deleted.partialBulkDeleteVFolder.successes.map(
-                (v) => v.entityId,
-              );
-              if (deletedIds.length > 0) {
-                const purged = await bulkPurgeFolders(deletedIds);
-                failures = [
-                  ...failures,
-                  ...failuresOf(purged.partialBulkPurgeVFolder.failed),
-                ];
-                successCount = _.sumBy(
-                  purged.partialBulkPurgeVFolder.successes,
-                  (v) => cardsByFolder[v.entityId]?.length ?? 0,
-                );
-              }
-            } else {
-              const purged = await new Promise<
-                AdminModelCardBulkDeleteMutation['response']
-              >((resolve, reject) => {
-                commitBulkDeleteModelCards({
-                  variables: {
-                    input: { ids: selectedModelCards.map((mc) => mc.entityId) },
-                  },
-                  onCompleted: (data, errors) => {
-                    if (!rejectOnErrors(errors, reject)) resolve(data);
-                  },
-                  onError: reject,
-                });
-              });
-              const { successes, failed } = purged.partialBulkPurgeModelCard;
-              successCount = successes.length;
-              failures = failed.map((f) => ({
-                key: f.id,
-                name:
-                  selectedModelCards.find((mc) => mc.entityId === f.id)?.name ??
-                  f.id,
-                message: f.message,
-              }));
-            }
-          } catch (error) {
-            logger.error(error);
-            // The cards the earlier step did not report stay with this error.
-            if (successCount === 0 && failures.length === 0) {
-              reportBulkDeleteRejected((error as Error)?.message);
-            } else {
-              const failedKeys = new Set(failures.map((f) => f.key));
-              reportBulkDeleteFailures(
-                [
-                  ...failures,
-                  ...selectedModelCards
-                    .filter((mc) => !failedKeys.has(mc.entityId))
-                    .map((mc) => ({
-                      key: mc.entityId,
-                      name: mc.name,
-                      message:
-                        (error as Error)?.message || t('general.ErrorOccurred'),
-                    })),
-                ],
-                0,
-              );
-            }
-            closeBulkDelete();
-            return;
-          }
+          const result = await deleteModelCards({
+            cards: selectedModelCards,
+            withFolders: alsoDeleteFoldersBulk,
+            purgeCards,
+            deleteFolders,
+            getErrorMessage,
+          });
+          const successCount = result.purged.length;
+          const failures = [
+            ...result.cardFailures,
+            ...result.folderFailures.map(folderKept),
+          ];
 
           if (failures.length > 0) {
+            result.cardFailures.forEach((f) => logger.error(f.message));
             reportBulkDeleteFailures(failures, successCount);
+            // A card whose folder stayed is deleted: only the cards that were
+            // not purged stay selected for a retry.
+            const retryIds = new Set(result.cardFailures.map((f) => f.key));
+            setSelectedModelCards(
+              selectedModelCards.filter((mc) => retryIds.has(mc.entityId)),
+            );
           } else if (alsoDeleteFoldersBulk) {
             upsertNotification({
               type: 'success',

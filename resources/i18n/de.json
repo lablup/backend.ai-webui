@@ -181,6 +181,7 @@
     "ModelCardCreated": "Modellkarte wurde erstellt.",
     "ModelCardDeleted": "Modellkarte wurde gelöscht.",
     "ModelCardDeletedFolderKept": "Modellkarte wurde gelöscht. Der Modellordner wurde nicht gelöscht.",
+    "ModelCardDeletedFolderNotMoved": "Die Modellkarte wurde gelöscht, der Ordner wurde jedoch nicht in den Papierkorb verschoben: {{message}}",
     "ModelCardUpdated": "Modellkarte wurde aktualisiert.",
     "ModelCards": "Modellkarten",
     "ModelStorageFolder": "Modellspeicher-Ordner",

@@ -181,6 +181,7 @@
     "ModelCardCreated": "La fiche modèle a été créée.",
     "ModelCardDeleted": "La fiche modèle a été supprimée.",
     "ModelCardDeletedFolderKept": "La fiche modèle a été supprimée. Le dossier de modèle n'a pas été supprimé.",
+    "ModelCardDeletedFolderNotMoved": "La carte de modèle a été supprimée, mais son dossier n'a pas été déplacé dans la corbeille : {{message}}",
     "ModelCardUpdated": "La fiche modèle a été mise à jour.",
     "ModelCards": "Fiches modèle",
     "ModelStorageFolder": "Dossier de stockage du modèle",

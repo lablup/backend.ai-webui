@@ -181,6 +181,7 @@
     "ModelCardCreated": "Kartu model telah dibuat.",
     "ModelCardDeleted": "Kartu model telah dihapus.",
     "ModelCardDeletedFolderKept": "Kartu model telah dihapus. Folder model tidak dihapus.",
+    "ModelCardDeletedFolderNotMoved": "Kartu model telah dihapus, tetapi foldernya tidak dipindahkan ke tempat sampah: {{message}}",
     "ModelCardUpdated": "Kartu model telah diperbarui.",
     "ModelCards": "Kartu model",
     "ModelStorageFolder": "Folder penyimpanan model",

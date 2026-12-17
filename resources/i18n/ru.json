@@ -181,6 +181,7 @@
     "ModelCardCreated": "Карточка модели создана.",
     "ModelCardDeleted": "Карточка модели удалена.",
     "ModelCardDeletedFolderKept": "Карточка модели удалена. Папка модели удалена не была.",
+    "ModelCardDeletedFolderNotMoved": "Карточка модели удалена, но ее папка не была перемещена в корзину: {{message}}",
     "ModelCardUpdated": "Карточка модели обновлена.",
     "ModelCards": "Карточки модели",
     "ModelStorageFolder": "Папка хранилища модели",

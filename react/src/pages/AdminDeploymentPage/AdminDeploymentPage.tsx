@@ -40,6 +40,10 @@ import {
   convertToOrderBy,
   convertToV2OrderBy,
 } from '../../helper';
+import {
+  ADMIN_MODEL_CARD_FILTER_KEYS,
+  sanitizeModelCardFilter,
+} from '../../helper/modelCardFilter';
 import { useCurrentDomain } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -71,7 +75,13 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import React, { Suspense, useEffect, useEffectEvent, useRef } from 'react';
+import React, {
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { UseQueryLoaderLoadQueryOptions, useQueryLoader } from 'react-relay';
 
@@ -192,8 +202,15 @@ const AdminDeploymentPage: React.FC = () => {
   const [modelCardColumnOverrides, setModelCardColumnOverrides] =
     useBAISettingUserState('table_column_overrides.AdminModelCard');
 
-  const modelCardUserFilter =
-    (queryParams.filter as ScopedModelCardFilter | null) ?? undefined;
+  // The URL may hold keys or values this screen no longer offers.
+  const modelCardUserFilter = useMemo(
+    () =>
+      sanitizeModelCardFilter(
+        queryParams.filter as ScopedModelCardFilter | null,
+        ADMIN_MODEL_CARD_FILTER_KEYS,
+      ),
+    [queryParams.filter],
+  );
   const reloadModelCards = (
     variables: AdminModelCardQueryType['variables'],
     options?: UseQueryLoaderLoadQueryOptions,
@@ -334,8 +351,10 @@ const AdminDeploymentPage: React.FC = () => {
         if (!modelCardQueryRef) {
           loadModelCardQuery(
             {
-              filter:
-                (params.filter as ScopedModelCardFilter | null) ?? undefined,
+              filter: sanitizeModelCardFilter(
+                params.filter as ScopedModelCardFilter | null,
+                ADMIN_MODEL_CARD_FILTER_KEYS,
+              ),
               orderBy: convertToV2OrderBy<ModelCardOrderBy>(
                 sanitizeModelCardOrder(params.order),
               ),

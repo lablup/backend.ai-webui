@@ -181,6 +181,7 @@
     "ModelCardCreated": "สร้างการ์ดโมเดลแล้ว",
     "ModelCardDeleted": "ลบการ์ดโมเดลแล้ว",
     "ModelCardDeletedFolderKept": "ลบการ์ดโมเดลแล้ว โฟลเดอร์โมเดลไม่ได้ถูกลบ",
+    "ModelCardDeletedFolderNotMoved": "ลบการ์ดโมเดลแล้ว แต่ไม่ได้ย้ายโฟลเดอร์ของการ์ดไปที่ถังขยะ: {{message}}",
     "ModelCardUpdated": "อัปเดตการ์ดโมเดลแล้ว",
     "ModelCards": "การ์ดโมเดล",
     "ModelStorageFolder": "โฟลเดอร์จัดเก็บโมเดล",

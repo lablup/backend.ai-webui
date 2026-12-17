@@ -181,6 +181,7 @@
     "ModelCardCreated": "Kad model telah dicipta.",
     "ModelCardDeleted": "Kad model telah dipadam.",
     "ModelCardDeletedFolderKept": "Kad model telah dipadam. Folder model tidak dipadam.",
+    "ModelCardDeletedFolderNotMoved": "Kad model telah dipadam, tetapi folder kad itu tidak dialihkan ke tong sampah: {{message}}",
     "ModelCardUpdated": "Kad model telah dikemaskini.",
     "ModelCards": "Kad model",
     "ModelStorageFolder": "Folder storan model",

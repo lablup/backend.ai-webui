@@ -181,6 +181,7 @@
     "ModelCardCreated": "O cartão de modelo foi criado.",
     "ModelCardDeleted": "O cartão de modelo foi excluído.",
     "ModelCardDeletedFolderKept": "O cartão de modelo foi excluído. A pasta do modelo não foi excluída.",
+    "ModelCardDeletedFolderNotMoved": "O cartão de modelo foi excluído, mas a pasta dele não foi movida para a lixeira: {{message}}",
     "ModelCardUpdated": "O cartão de modelo foi atualizado.",
     "ModelCards": "Cartões de modelo",
     "ModelStorageFolder": "Pasta de armazenamento do modelo",

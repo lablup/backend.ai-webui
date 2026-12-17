@@ -181,6 +181,7 @@
     "ModelCardCreated": "Загварын карт үүсгэгдлээ.",
     "ModelCardDeleted": "Загварын карт устгагдлаа.",
     "ModelCardDeletedFolderKept": "Загварын карт устгагдлаа. Загварын хавтас устгагдаагүй.",
+    "ModelCardDeletedFolderNotMoved": "Загварын карт устгагдсан боловч хавтас нь хогийн савд шилжээгүй: {{message}}",
     "ModelCardUpdated": "Загварын карт шинэчлэгдлээ.",
     "ModelCards": "Загварын картууд",
     "ModelStorageFolder": "Загвар хадгалах хавтас",

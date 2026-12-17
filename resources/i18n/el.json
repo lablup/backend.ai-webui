@@ -181,6 +181,7 @@
     "ModelCardCreated": "Η κάρτα μοντέλου δημιουργήθηκε.",
     "ModelCardDeleted": "Η κάρτα μοντέλου διαγράφηκε.",
     "ModelCardDeletedFolderKept": "Η κάρτα μοντέλου διαγράφηκε. Ο φάκελος μοντέλου δεν διαγράφηκε.",
+    "ModelCardDeletedFolderNotMoved": "Η κάρτα μοντέλου διαγράφηκε, αλλά ο φάκελός της δεν μεταφέρθηκε στον κάδο: {{message}}",
     "ModelCardUpdated": "Η κάρτα μοντέλου ενημερώθηκε.",
     "ModelCards": "Κάρτες μοντέλου",
     "ModelStorageFolder": "Φάκελος αποθήκευσης μοντέλου",
