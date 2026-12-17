@@ -2,13 +2,12 @@ import { useViewerQuery } from '../__generated__/useViewerQuery.graphql';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const useViewer = () => {
-  const { myUserV2 } = useLazyLoadQuery<useViewerQuery>(
+  const { myUser } = useLazyLoadQuery<useViewerQuery>(
     graphql`
       query useViewerQuery {
-        myUserV2 {
-          organization {
-            role
-          }
+        myUser {
+          id
+          role
         }
       }
     `,
@@ -19,7 +18,7 @@ const useViewer = () => {
   );
 
   return {
-    userRole: myUserV2?.organization.role ?? null,
+    userRole: myUser.role,
   };
 };
 

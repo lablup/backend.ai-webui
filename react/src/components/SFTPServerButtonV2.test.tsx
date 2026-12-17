@@ -141,21 +141,10 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
       name: 'ambient-project-name',
     }),
     useCurrentResourceGroupState: () => [null, vi.fn()] as const,
-    // Decoy derived-atom vhost info: the converted button must not read it.
+    // Decoy derived-atom SFTP groups: the converted button must not read them.
     useResourceGroupsForCurrentProject: () => ({
       nonSftpResourceGroups: undefined,
       sftpResourceGroups: ['ambient-sftp-rg'],
-      vhostInfo: {
-        allowed: ['local:volume1'],
-        default: 'local:volume1',
-        volume_info: {
-          'local:volume1': {
-            backend: 'vfs',
-            capabilities: [],
-            sftp_scaling_groups: ['ambient-sftp-rg'],
-          },
-        },
-      },
     }),
   };
 });

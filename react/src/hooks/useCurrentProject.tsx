@@ -3,42 +3,30 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '.';
+import { RelayEnvironment } from '../RelayEnvironment';
+import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
+import type { useCurrentProjectResourceGroupsQuery } from '../__generated__/useCurrentProjectResourceGroupsQuery.graphql';
 import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes';
-import { useRecentProjectGroup } from './backendai';
+import {
+  currentUserInfoQuery,
+  useCurrentUserInfo,
+  useRecentProjectGroup,
+} from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
 import * as _ from 'lodash-es';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-
-interface ScalingGroupItem {
-  name: string;
-}
-
-interface VHostVolumeInfo {
-  backend: string;
-  capabilities: string[];
-  usage: {
-    percentage: number;
-  };
-  sftp_scaling_groups?: string[];
-}
-
-interface VHostInfo {
-  allowed: string[];
-  default: string;
-  volume_info: {
-    [key: string]: VHostVolumeInfo;
-  };
-}
+import { fetchQuery, graphql } from 'react-relay';
 
 interface CurrentProject {
   name: string | undefined | null;
   id: string | undefined | null;
 }
 
-interface ScalingGroupsResponse {
-  scaling_groups: ScalingGroupItem[];
+export interface CurrentResourceGroup {
+  id: string;
+  name: string;
 }
 
 const emptyCurrentProject: CurrentProject = {
@@ -113,45 +101,43 @@ export const useCurrentProjectValue = () => {
   return useAtomValue(currentProjectAtom);
 };
 
-const previousSelectedResourceGroupNameAtom = atom<string | null>(null);
+const selectedResourceGroupIdAtom = atom<string | null>(null);
 
-export const useCurrentResourceGroupValue = () => {
+export const useCurrentResourceGroup = (): CurrentResourceGroup | null => {
   useSuspendedBackendaiClient();
   const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
-  const [prevSelectedRGName, setPrevSelectedRGName] = useAtom(
-    previousSelectedResourceGroupNameAtom,
-  );
+  const [selectedId, setSelectedId] = useAtom(selectedResourceGroupIdAtom);
 
-  let nextResourceGroupName: string | null = null;
-  if (
-    nonSftpResourceGroups === undefined ||
-    nonSftpResourceGroups.length === 0
-  ) {
-    nextResourceGroupName = null;
-  } else if (
-    _.some(nonSftpResourceGroups, (item) => item.name === prevSelectedRGName)
-  ) {
-    nextResourceGroupName = prevSelectedRGName;
-  } else {
-    const autoSelectedResourceGroup =
-      // _.find(resourceGroups, (item) => item.name === 'default') ||
-      nonSftpResourceGroups[0];
-    nextResourceGroupName = autoSelectedResourceGroup.name;
-  }
+  const groups = nonSftpResourceGroups ?? [];
+  const next =
+    _.find(groups, (item) => item.id === selectedId) ?? groups[0] ?? null;
 
   useEffect(() => {
-    if (nextResourceGroupName && prevSelectedRGName !== nextResourceGroupName) {
-      setPrevSelectedRGName(nextResourceGroupName);
+    if (next && next.id !== selectedId) {
+      setSelectedId(next.id);
     }
-    // do not need to consider the change of prevCurRGName
+    // do not need to consider the change of selectedId
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextResourceGroupName, setPrevSelectedRGName]);
+  }, [next?.id, setSelectedId]);
 
-  return nextResourceGroupName;
+  return next;
 };
 
+export const useCurrentResourceGroupValue = () =>
+  useCurrentResourceGroup()?.name ?? null;
+
+// Takes the resource group name the existing call sites pass.
 export const useSetCurrentResourceGroup = () => {
-  return useSetAtom(previousSelectedResourceGroupNameAtom);
+  const setSelectedId = useSetAtom(selectedResourceGroupIdAtom);
+  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
+  return useCallback(
+    (name: string | null | undefined) => {
+      setSelectedId(
+        _.find(nonSftpResourceGroups, (item) => item.name === name)?.id ?? null,
+      );
+    },
+    [setSelectedId, nonSftpResourceGroups],
+  );
 };
 
 export const useCurrentResourceGroupState = () => {
@@ -161,61 +147,117 @@ export const useCurrentResourceGroupState = () => {
   ] as const;
 };
 
-const emptyResourceGroupsResult = {
+export interface CurrentScope {
+  domainId: string;
+  projectId: string | null;
+  resourceGroupId: string | null;
+  userId: string;
+  domain: { domainIds: string[] };
+  project: { projectIds: string[] } | null;
+  resourceGroup: { resourceGroupIds: string[] } | null;
+  user: { userIds: string[] };
+}
+
+/** The `scope` inputs of the v2 scoped searches for the current domain, project, resource group and user. */
+export const useCurrentScope = (): CurrentScope => {
+  const [{ uuid: userId, domainId }] = useCurrentUserInfo();
+  const { id: projectId } = useCurrentProjectValue();
+  const resourceGroup = useCurrentResourceGroup();
+  const resourceGroupId = resourceGroup?.id ?? null;
+  return {
+    domainId,
+    projectId: projectId ?? null,
+    resourceGroupId,
+    userId,
+    domain: { domainIds: [domainId] },
+    project: projectId ? { projectIds: [projectId] } : null,
+    resourceGroup: resourceGroupId
+      ? { resourceGroupIds: [resourceGroupId] }
+      : null,
+    user: { userIds: [userId] },
+  };
+};
+
+interface ResourceGroupsForCurrentProject {
+  nonSftpResourceGroups: CurrentResourceGroup[] | undefined;
+  // v2 has no SFTP resource group, so this stays empty.
+  sftpResourceGroups: string[] | undefined;
+}
+
+const emptyResourceGroupsResult: ResourceGroupsForCurrentProject = {
   nonSftpResourceGroups: undefined,
-  vhostInfo: undefined,
   sftpResourceGroups: undefined,
 };
 
-const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
-  // NOTE: cannot use hook inside atom
-  const currentProject = get(currentProjectAtom);
+const resourceGroupsForCurrentProjectAtom = atom(
+  async (get): Promise<ResourceGroupsForCurrentProject> => {
+    // NOTE: cannot use hook inside atom
+    const currentProject = get(currentProjectAtom);
+    if (!currentProject.id || !globalThis?.backendaiclient) {
+      return emptyResourceGroupsResult;
+    }
 
-  // Skip API calls if project info is not available yet
-  if (!currentProject.name || !currentProject.id) {
-    return emptyResourceGroupsResult;
-  }
+    const viewer = await fetchQuery<backendaiCurrentUserInfoQuery>(
+      RelayEnvironment,
+      currentUserInfoQuery,
+      {},
+      { fetchPolicy: 'store-or-network' },
+    )
+      .toPromise()
+      .catch(() => undefined);
+    if (!viewer) {
+      return emptyResourceGroupsResult;
+    }
+    const { entityId: userId, domainId, role } = viewer.myUser;
+    const isAdmin = role === 'SUPERADMIN' || role === 'ADMIN';
 
-  const client = globalThis?.backendaiclient;
-  if (!client) {
-    return emptyResourceGroupsResult;
-  }
+    // The groups reached through the domain, the project or the user, as the
+    // legacy list merged them; a non-admin sees only the public ones.
+    const data = await fetchQuery<useCurrentProjectResourceGroupsQuery>(
+      RelayEnvironment,
+      graphql`
+        query useCurrentProjectResourceGroupsQuery(
+          $scope: ResourceGroupScope!
+          $filter: ScopedResourceGroupFilter!
+        ) {
+          scopedResourceGroups(
+            scope: $scope
+            filter: $filter
+            orderBy: [{ name: ASC }]
+            limit: 100
+          ) {
+            items {
+              id
+              entityId
+              name
+            }
+          }
+        }
+      `,
+      {
+        scope: {
+          domainIds: [domainId],
+          projectIds: [currentProject.id],
+          userIds: [userId],
+        },
+        filter: isAdmin
+          ? { isActive: true }
+          : { isActive: true, isPublic: true },
+      },
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .catch(() => undefined);
 
-  const [resourceGroupsResult, vhostInfoResult] = await Promise.allSettled([
-    client.scalingGroup.list(
-      currentProject.name,
-      currentProject.id,
-    ) as Promise<ScalingGroupsResponse>,
-    client.vfolder.list_hosts(currentProject.id) as Promise<VHostInfo>,
-  ]);
-
-  const resourceGroups =
-    resourceGroupsResult.status === 'fulfilled'
-      ? resourceGroupsResult.value
-      : undefined;
-  const vhostInfo =
-    vhostInfoResult.status === 'fulfilled' ? vhostInfoResult.value : undefined;
-
-  const sftpResourceGroups = vhostInfo
-    ? _.uniq(
-        _.flatten(
-          _.map(vhostInfo.volume_info, (volume) => volume?.sftp_scaling_groups),
-        ),
-      )
-    : undefined;
-
-  return {
-    nonSftpResourceGroups:
-      resourceGroups && vhostInfo && sftpResourceGroups
-        ? _.filter(
-            resourceGroups.scaling_groups,
-            (rg) => !sftpResourceGroups.includes(rg.name),
-          )
-        : resourceGroups?.scaling_groups || undefined,
-    vhostInfo,
-    sftpResourceGroups,
-  };
-});
+    return {
+      nonSftpResourceGroups: data?.scopedResourceGroups.items.map((item) => ({
+        id: item.entityId,
+        name: item.name,
+      })),
+      sftpResourceGroups: [],
+    };
+  },
+);
 
 export const useResourceGroupsForCurrentProject = () => {
   return useAtomValue(resourceGroupsForCurrentProjectAtom);
