@@ -148,7 +148,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    if (_.isEqual(variables, agentsQueryRef?.variables)) return;
+    if (_.isEqual(listState, currentSnapshot)) return;
     mirrorSnapshot('agents', listState, 'replace');
   };
 

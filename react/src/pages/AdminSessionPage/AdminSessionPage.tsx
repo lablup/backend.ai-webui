@@ -114,7 +114,7 @@ const AdminSessionPage: React.FC = () => {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    if (_.isEqual(variables, sessionsQueryRef?.variables)) return;
+    if (_.isEqual(listState, currentSnapshot)) return;
     setQueryParams(
       _.omit(listState.queryParams, ['resourceGroup', 'sessionDetail']),
     );
