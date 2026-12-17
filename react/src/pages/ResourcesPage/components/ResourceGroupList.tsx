@@ -134,6 +134,13 @@ export const ResourceGroupListQuery = graphql`
   }
 `;
 
+export const availableResourceGroupSorterValues = [
+  'name',
+  '-name',
+  'createdAt',
+  '-createdAt',
+] as const;
+
 export const RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE = 10;
 
 interface ResourceGroupListProps {

@@ -3,7 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentListQuery as AgentListQueryType } from '../../__generated__/AgentListQuery.graphql';
-import { ResourceGroupListQuery as ResourceGroupListQueryType } from '../../__generated__/ResourceGroupListQuery.graphql';
+import {
+  ResourceGroupFilter,
+  ResourceGroupListQuery as ResourceGroupListQueryType,
+  ResourceGroupOrderBy,
+} from '../../__generated__/ResourceGroupListQuery.graphql';
 import { StorageProxyListQuery as StorageProxyListQueryType } from '../../__generated__/StorageProxyListQuery.graphql';
 import AgentList, {
   AGENT_LIST_DEFAULT_PAGE_SIZE,
@@ -12,9 +16,11 @@ import AgentList, {
   type AgentListState,
 } from '../../components/AgentList';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
+import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import { useKeyedSnapshot, useLoadOnNavigation } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import ResourceGroupList, {
+  availableResourceGroupSorterValues,
   RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE,
   ResourceGroupListQuery,
 } from './components/ResourceGroupList';
@@ -27,6 +33,7 @@ import * as _ from 'lodash-es';
 import {
   createLoader,
   parseAsInteger,
+  parseAsJson,
   parseAsString,
   parseAsStringLiteral,
   useQueryStates,
@@ -52,6 +59,9 @@ const queryParsers = {
   filter: parseAsString,
   order: parseAsString,
 };
+const resourceGroupFilterParser = parseAsJson<ResourceGroupFilter>(
+  (value) => value as ResourceGroupFilter,
+);
 const loadSearch = createLoader({
   ...queryParsers,
   current: parseAsInteger,
@@ -118,12 +128,23 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
         options,
       );
     } else {
+      const { status, filter, order } = snapshot.queryParams;
+      const { current, pageSize } = snapshot.tablePaginationOption;
       loadResourceGroupsQuery(
         {
-          limit: RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE,
-          offset: 0,
-          filter: { isActive: true },
-          orderBy: null,
+          limit: pageSize,
+          offset: current > 1 ? (current - 1) * pageSize : 0,
+          filter: {
+            ...(filter ? resourceGroupFilterParser.parse(filter) : null),
+            isActive: status !== 'INACTIVE',
+          },
+          orderBy:
+            convertToOrderBy<ResourceGroupOrderBy>(
+              _.find(
+                availableResourceGroupSorterValues,
+                (value) => value === order,
+              ),
+            ) ?? null,
         },
         options,
       );
@@ -164,6 +185,28 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     setTablePaginationOption({
       current: Math.floor(variables.offset / variables.limit) + 1,
       pageSize: variables.limit,
+    });
+  };
+
+  const handleResourceGroupsReload = (
+    variables: ResourceGroupListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => {
+    loadResourceGroupsQuery(variables, {
+      fetchPolicy: 'store-and-network',
+      ...options,
+    });
+    if (variables === resourceGroupsQueryRef?.variables) return;
+    const filter = _.omit(variables.filter ?? {}, 'isActive');
+    const pageSize = variables.limit ?? RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE;
+    setQueryParams({
+      status: variables.filter?.isActive === false ? 'INACTIVE' : null,
+      filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
+      order: convertFirstOrderByToString(variables.orderBy),
+    });
+    setTablePaginationOption({
+      current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
+      pageSize,
     });
   };
 
@@ -227,12 +270,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
             {resourceGroupsQueryRef ? (
               <ResourceGroupList
                 queryRef={resourceGroupsQueryRef}
-                onReload={(variables, options) =>
-                  loadResourceGroupsQuery(variables, {
-                    fetchPolicy: 'store-and-network',
-                    ...options,
-                  })
-                }
+                onReload={handleResourceGroupsReload}
               />
             ) : (
               <BAISkeleton />
