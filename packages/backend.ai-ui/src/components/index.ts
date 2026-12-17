@@ -47,6 +47,7 @@ export {
   default as BAIGraphQLPropertyFilter,
   availableOperatorsOf,
   graphQLFilterOfConditions,
+  toV2GraphQLFilter,
 } from './BAIGraphQLPropertyFilter';
 export type {
   StringFilter,
@@ -55,6 +56,8 @@ export type {
   EnumFilter,
   BaseFilter,
   GraphQLFilter,
+  V2BaseFilter,
+  V2GraphQLFilter,
   FilterPropertyType,
   FilterOperator,
   FilterProperty as BAIGraphQLFilterProperty,

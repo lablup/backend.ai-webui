@@ -29,6 +29,8 @@ import {
   resolveImageFullName,
   convertToOrderBy,
   convertFirstOrderByToString,
+  convertToV2OrderBy,
+  convertFirstV2OrderByToString,
   maskUserIdentity,
 } from './index';
 
@@ -74,6 +76,50 @@ describe('convertToOrderBy', () => {
     expect(convertToOrderBy('createdAt', { email: 'USER_EMAIL' })).toEqual([
       { field: 'CREATED_AT', direction: 'ASC' },
     ]);
+  });
+});
+
+describe('convertToV2OrderBy', () => {
+  it('returns undefined for empty, null, or undefined input', () => {
+    expect(convertToV2OrderBy(undefined)).toBeUndefined();
+    expect(convertToV2OrderBy(null)).toBeUndefined();
+    expect(convertToV2OrderBy('')).toBeUndefined();
+    expect(convertToV2OrderBy('-')).toBeUndefined();
+  });
+  it('builds one camelCase key with the direction from the prefix', () => {
+    expect(convertToV2OrderBy('name')).toEqual([{ name: 'ASC' }]);
+    expect(convertToV2OrderBy('-created_at')).toEqual([{ createdAt: 'DESC' }]);
+    expect(convertToV2OrderBy('-createdAt')).toEqual([{ createdAt: 'DESC' }]);
+  });
+  it('uses only the last part of a joined array dataIndex', () => {
+    expect(convertToV2OrderBy('-snapshot.fairShareFactor')).toEqual([
+      { fairShareFactor: 'DESC' },
+    ]);
+    expect(convertToV2OrderBy('snapshot,fair_share_factor')).toEqual([
+      { fairShareFactor: 'ASC' },
+    ]);
+  });
+  it('maps the field through fieldNameMap when the key is present', () => {
+    expect(
+      convertToV2OrderBy<{ userEmail?: 'ASC' | 'DESC' }>('-email', {
+        email: 'userEmail',
+      }),
+    ).toEqual([{ userEmail: 'DESC' }]);
+  });
+});
+
+describe('convertFirstV2OrderByToString', () => {
+  it('returns null for empty, null, or undefined input', () => {
+    expect(convertFirstV2OrderByToString(undefined)).toBeNull();
+    expect(convertFirstV2OrderByToString(null)).toBeNull();
+    expect(convertFirstV2OrderByToString([])).toBeNull();
+    expect(convertFirstV2OrderByToString([{}])).toBeNull();
+  });
+  it('reverses convertToV2OrderBy for the first entry', () => {
+    expect(convertFirstV2OrderByToString([{ name: 'ASC' }])).toBe('name');
+    expect(
+      convertFirstV2OrderByToString([{ createdAt: 'DESC' }, { name: 'ASC' }]),
+    ).toBe('-createdAt');
   });
 });
 

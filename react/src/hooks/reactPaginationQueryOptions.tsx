@@ -3,7 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 // import { offset_to_cursor } from "../helper";
+import { convertToV2OrderBy } from '../helper';
 import { LazyLoadQueryOptions } from '../helper/types';
+import {
+  INITIAL_FETCH_KEY,
+  toV2GraphQLFilter,
+  useFetchKey,
+  type V2GraphQLFilter,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
   parseAsArrayOf,
@@ -13,7 +20,7 @@ import {
   useQueryStates,
 } from 'nuqs';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import {
   fetchQuery,
   GraphQLTaggedNode,
@@ -330,6 +337,10 @@ interface BAIPaginationOptionState {
   ) => void;
 }
 
+/**
+ * @deprecated Returns `first` next to `offset`. Use `useBAIOffsetPageState`
+ * for a v2 `<X>Page` field.
+ */
 export const useBAIPaginationOptionState = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
@@ -365,6 +376,10 @@ export const useBAIPaginationOptionState = (
   }, [pageSize, current]);
 };
 
+/**
+ * @deprecated Returns `first` next to `offset`. Use
+ * `useBAIOffsetPageStateOnSearchParam` for a v2 `<X>Page` field.
+ */
 export const useBAIPaginationOptionStateOnSearchParam = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
@@ -402,4 +417,154 @@ export const useBAIPaginationOptionStateOnSearchParam = (
       }
     },
   };
+};
+
+interface BAIOffsetPageInitialOption<TOrderBy> {
+  pageSize: number;
+  current?: number;
+  /** UI order string, e.g. `-createdAt`. */
+  order?: string;
+  orderFieldNameMap?: Parameters<
+    typeof convertToV2OrderBy<TOrderBy & object>
+  >[1];
+}
+
+export interface BAIOffsetPageVariables<TFilter, TOrderBy> {
+  limit: number;
+  offset: number;
+  filter?: TFilter;
+  orderBy?: ReadonlyArray<TOrderBy>;
+}
+
+export interface BAIOffsetPageState<TFilter, TOrderBy> {
+  /** `limit`, `offset`, `filter` and `orderBy` of a v2 `<X>Page` field. */
+  variables: BAIOffsetPageVariables<TFilter, TOrderBy>;
+  tablePaginationOption: AntdBasicPaginationOption;
+  setTablePaginationOption: (
+    pagination: Partial<AntdBasicPaginationOption>,
+  ) => void;
+  order: string | undefined;
+  /** Sets the order and returns to the first page. */
+  setOrder: (order: string | null | undefined) => void;
+  filter: TFilter | undefined;
+  /** Sets the filter and returns to the first page. */
+  setFilter: (filter: TFilter | null | undefined) => void;
+  fetchKey: string;
+  updateFetchKey: (newValue?: string) => void;
+  /**
+   * The deferred fetchKey with `store-and-network` on the first load and
+   * `network-only` after `updateFetchKey`.
+   */
+  queryOptions: {
+    fetchKey: string;
+    fetchPolicy: 'store-and-network' | 'network-only';
+  };
+}
+
+interface OffsetPageValues {
+  current: number;
+  pageSize: number;
+  order: string | null | undefined;
+  filter: V2GraphQLFilter | null | undefined;
+}
+
+const useOffsetPageState = <TFilter extends V2GraphQLFilter, TOrderBy>(
+  values: OffsetPageValues,
+  setValues: (values: Partial<OffsetPageValues>) => void,
+  initialOptions: BAIOffsetPageInitialOption<TOrderBy>,
+): BAIOffsetPageState<TFilter, TOrderBy> => {
+  'use memo';
+  const [fetchKey, updateFetchKey] = useFetchKey();
+  const deferredFetchKey = useDeferredValue(fetchKey);
+  const { current, pageSize } = values;
+  const order = values.order || initialOptions.order;
+  const filter = toV2GraphQLFilter<TFilter>(values.filter);
+
+  return {
+    variables: {
+      limit: pageSize,
+      offset: current > 1 ? (current - 1) * pageSize : 0,
+      filter,
+      orderBy: convertToV2OrderBy<TOrderBy & object>(
+        order,
+        initialOptions.orderFieldNameMap,
+      ),
+    },
+    tablePaginationOption: { pageSize, current },
+    setTablePaginationOption: (pagination) => {
+      if (!_.isMatch({ pageSize, current }, pagination)) {
+        setValues(pagination);
+      }
+    },
+    order,
+    setOrder: (nextOrder) => setValues({ order: nextOrder, current: 1 }),
+    filter,
+    setFilter: (nextFilter) =>
+      setValues({ filter: toV2GraphQLFilter(nextFilter), current: 1 }),
+    fetchKey,
+    updateFetchKey,
+    queryOptions: {
+      fetchKey: deferredFetchKey,
+      fetchPolicy:
+        deferredFetchKey === INITIAL_FETCH_KEY
+          ? 'store-and-network'
+          : 'network-only',
+    },
+  };
+};
+
+/** Offset page state of a v2 `<X>Page` field, kept in component state. */
+export const useBAIOffsetPageState = <
+  TFilter extends V2GraphQLFilter = V2GraphQLFilter,
+  TOrderBy = object,
+>(
+  initialOptions: BAIOffsetPageInitialOption<TOrderBy>,
+): BAIOffsetPageState<TFilter, TOrderBy> => {
+  'use memo';
+  const [values, setValues] = useState<OffsetPageValues>({
+    current: initialOptions.current ?? 1,
+    pageSize: initialOptions.pageSize,
+    order: undefined,
+    filter: undefined,
+  });
+  return useOffsetPageState<TFilter, TOrderBy>(
+    values,
+    (next) => setValues((prev) => ({ ...prev, ...next })),
+    initialOptions,
+  );
+};
+
+/**
+ * Offset page state of a v2 `<X>Page` field, kept in the URL (`current`,
+ * `pageSize`, `order`, `filter`). A stored filter is read in the v2 shape.
+ */
+export const useBAIOffsetPageStateOnSearchParam = <
+  TFilter extends V2GraphQLFilter = V2GraphQLFilter,
+  TOrderBy = object,
+>(
+  initialOptions: BAIOffsetPageInitialOption<TOrderBy>,
+): BAIOffsetPageState<TFilter, TOrderBy> => {
+  'use memo';
+  const [values, setQueryParams] = useQueryStates(
+    {
+      current: parseAsInteger.withDefault(initialOptions.current ?? 1),
+      pageSize: parseAsInteger.withDefault(initialOptions.pageSize),
+      order: parseAsString,
+      filter: parseAsJson<V2GraphQLFilter>((value) => value as V2GraphQLFilter),
+    },
+    {
+      history: 'replace',
+    },
+  );
+  return useOffsetPageState<TFilter, TOrderBy>(
+    values,
+    // `null` removes the key; nuqs skips `undefined`.
+    (next) =>
+      setQueryParams(
+        _.mapValues(next, (value) => value ?? null) as Parameters<
+          typeof setQueryParams
+        >[0],
+      ),
+    initialOptions,
+  );
 };

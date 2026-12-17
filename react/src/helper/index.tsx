@@ -1081,6 +1081,9 @@ export function listenToBackgroundTask<
 }
 
 /**
+ * @deprecated Builds the Strawberry `{ field, direction }` shape. Use
+ * `convertToV2OrderBy` for a v2 `@oneOf` OrderBy input.
+ *
  * Converts an order string (e.g., 'name' or '-name') to a GraphQL v2 (Strawberry) OrderBy array.
  * If the order string is a joined array dataIndex path ('.' from BAITable,
  * ',' from the antd era), only the last segment is used as the field name.
@@ -1130,6 +1133,9 @@ export const convertToOrderBy = <
 };
 
 /**
+ * @deprecated Reads the Strawberry `{ field, direction }` shape. Use
+ * `convertFirstV2OrderByToString` for a v2 `@oneOf` OrderBy input.
+ *
  * Reverses `convertToOrderBy`: converts the first entry of a GraphQL v2
  * OrderBy array back to a UI order string (e.g., for a `BAITable`'s `order`
  * prop, or to persist the current sort to the URL).
@@ -1152,6 +1158,55 @@ export const convertFirstOrderByToString = (
   const first = orderBy?.[0];
   if (!first?.field) return null;
   return `${first.direction === 'DESC' ? '-' : ''}${_.camelCase(first.field)}`;
+};
+
+type OrderByField<TOrderBy> = TOrderBy extends unknown
+  ? Extract<keyof TOrderBy, string>
+  : never;
+
+/**
+ * Converts a UI order string to a v2 `@oneOf` OrderBy list. A leading '-' is
+ * DESC; the last segment of a joined dataIndex path ('.' or ',') is camelCased
+ * into the field unless `fieldNameMap` maps it.
+ *
+ * @example
+ * convertToV2OrderBy<DomainOrderBy>('-created_at')
+ * // => [{ createdAt: 'DESC' }]
+ */
+export const convertToV2OrderBy = <TOrderBy extends object>(
+  order: string | null | undefined,
+  fieldNameMap?: Record<string, OrderByField<TOrderBy>>,
+): ReadonlyArray<TOrderBy> | undefined => {
+  if (!order) return undefined;
+  const isDescending = order.startsWith('-');
+  const orderParts = (isDescending ? order.slice(1) : order).split(/[.,]/);
+  const lastOrder = orderParts[orderParts.length - 1].trim();
+  if (!lastOrder) return undefined;
+  return [
+    {
+      [fieldNameMap?.[lastOrder] ?? _.camelCase(lastOrder)]: isDescending
+        ? 'DESC'
+        : 'ASC',
+    } as TOrderBy,
+  ];
+};
+
+/**
+ * Reverses `convertToV2OrderBy` for the first entry of a v2 OrderBy list.
+ *
+ * @example
+ * convertFirstV2OrderByToString([{ createdAt: 'DESC' }])
+ * // => '-createdAt'
+ */
+export const convertFirstV2OrderByToString = (
+  orderBy: ReadonlyArray<object> | null | undefined,
+): string | null => {
+  const entry = _.find(
+    _.toPairs(orderBy?.[0] ?? {}),
+    ([, direction]) => direction === 'ASC' || direction === 'DESC',
+  );
+  if (!entry) return null;
+  return `${entry[1] === 'DESC' ? '-' : ''}${entry[0]}`;
 };
 
 /**

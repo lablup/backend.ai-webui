@@ -9,6 +9,23 @@ type extraOptions<Result, ItemType> = {
   getTotal: (result: Result) => number | undefined;
   getId: (item: ItemType) => string | undefined | null;
 };
+
+type OffsetPage<ItemType> = {
+  readonly items: ReadonlyArray<ItemType>;
+  readonly totalCount: number;
+};
+
+type OffsetPageOptions<Result, ItemType> = {
+  /** The v2 `<X>Page` of the result, e.g. `(r) => r.adminDomains`. */
+  getPage: (result: Result) => OffsetPage<ItemType> | null | undefined;
+  /** Defaults to the item's `id`. */
+  getId?: (item: ItemType) => string | undefined | null;
+};
+
+/**
+ * @deprecated Reads the items and the total through two getters. Use
+ * `useLazyOffsetPageQuery` for a v2 `<X>Page` (`items`, `totalCount`).
+ */
 export function useLazyPaginatedQuery<
   T extends OperationType & {
     variables: { limit: number; offset: number };
@@ -21,7 +38,43 @@ export function useLazyPaginatedQuery<
   options: Parameters<typeof useLazyLoadQuery<T>>[2],
   { getItem, getId, getTotal }: extraOptions<T['response'], ItemType>,
 ) {
-  const previousResult = useRef<T['response'][]>([]);
+  return useLazyOffsetPageQuery<T, ItemType>(
+    query,
+    initialPaginationVariables,
+    otherVariables,
+    options,
+    {
+      getPage: (result) => {
+        const items = getItem(result);
+        return items
+          ? { items, totalCount: getTotal(result) as number }
+          : undefined;
+      },
+      getId,
+    },
+  );
+}
+
+/**
+ * Loads a v2 `<X>Page` with `limit` and `offset`, and appends each next page
+ * to the items already loaded (select, "load more").
+ */
+export function useLazyOffsetPageQuery<
+  T extends OperationType & {
+    variables: { limit: number; offset: number };
+  },
+  ItemType,
+>(
+  query: GraphQLTaggedNode,
+  initialPaginationVariables: Pick<T['variables'], 'limit'>,
+  otherVariables: Omit<Partial<T['variables']>, 'limit' | 'offset'>,
+  options: Parameters<typeof useLazyLoadQuery<T>>[2],
+  {
+    getPage,
+    getId = (item) => (item as { id?: string | null } | null)?.id,
+  }: OffsetPageOptions<T['response'], ItemType>,
+) {
+  const previousResult = useRef<ItemType[]>([]);
   const [isLoadingNext, startLoadingNextTransition] = useTransition();
 
   // limit doesn't change after the first render
@@ -49,8 +102,10 @@ export function useLazyPaginatedQuery<
     options,
   );
 
+  const page = getPage(result);
+
   const data = useMemo(() => {
-    const items = getItem(result);
+    const items = page?.items;
     if (isNewQuery) {
       // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
       previousResult.current = [];
@@ -61,7 +116,7 @@ export function useLazyPaginatedQuery<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
-  const hasNext = currentOffset + limit < (getTotal(result) as number);
+  const hasNext = currentOffset + limit < (page?.totalCount as number);
 
   const loadNext = useEventNotStable(() => {
     if (isLoadingNext || !hasNext) return;

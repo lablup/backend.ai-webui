@@ -1,7 +1,10 @@
 import query, {
   type BAIAdminProjectSelectPaginatedQuery,
 } from '../__generated__/BAIAdminProjectSelectPaginatedQuery.graphql';
-import { useLazyPaginatedQuery } from './usePaginatedQuery';
+import {
+  useLazyOffsetPageQuery,
+  useLazyPaginatedQuery,
+} from './usePaginatedQuery';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -133,5 +136,73 @@ describe('useLazyPaginatedQuery', () => {
     await waitFor(() =>
       expect(ids(result.current.paginationData)).toEqual(folders.slice(0, 20)),
     );
+  });
+});
+
+describe('useLazyOffsetPageQuery', () => {
+  it('reads items and totalCount from the page and appends the next page', async () => {
+    const environment = createMockEnvironment();
+    const queueResolver = () => {
+      environment.mock.queueOperationResolver((operation) => {
+        queueResolver();
+        const { offset, limit } = operation.request.variables;
+        return {
+          data: {
+            adminProjectsV2: {
+              count: folders.length,
+              edges: folders.slice(offset, offset + limit).map((name) => ({
+                node: { id: `ProjectV2:${name}`, entityId: name },
+              })),
+            },
+          },
+        };
+      });
+    };
+    queueResolver();
+
+    const { result } = renderHook(
+      () =>
+        useLazyOffsetPageQuery<
+          BAIAdminProjectSelectPaginatedQuery,
+          { id: string; entityId: string }
+        >(
+          query,
+          { limit: LIMIT },
+          { filter: {} },
+          { fetchPolicy: 'network-only' },
+          {
+            getPage: (r) =>
+              r.adminProjectsV2
+                ? {
+                    items: (r.adminProjectsV2.edges ?? []).map(
+                      (edge) => edge?.node as { id: string; entityId: string },
+                    ),
+                    totalCount: r.adminProjectsV2.count ?? 0,
+                  }
+                : null,
+          },
+        ),
+      {
+        wrapper: ({ children }) => (
+          <RelayEnvironmentProvider environment={environment}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </RelayEnvironmentProvider>
+        ),
+      },
+    );
+
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(ids(result.current.paginationData)).toEqual(folders.slice(0, 10));
+    expect(result.current.hasNext).toBe(true);
+
+    act(() => result.current.loadNext());
+    await waitFor(() =>
+      expect(ids(result.current.paginationData)).toEqual(folders.slice(0, 20)),
+    );
+    act(() => result.current.loadNext());
+    await waitFor(() =>
+      expect(ids(result.current.paginationData)).toEqual(folders),
+    );
+    expect(result.current.hasNext).toBe(false);
   });
 });
