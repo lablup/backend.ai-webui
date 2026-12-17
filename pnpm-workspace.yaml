@@ -79,7 +79,7 @@ catalog:
   relay-test-utils: ^20.1.1
   # Hold below 1.9 until #11185: 1.9.0 returns null-prototype tables, which the
   # webserver config merge helpers (react/src/global-stores.ts) do not handle.
-  smol-toml: ^1.7.1
+  smol-toml: ^1.9.0
   ts-jest: ^29.4.9
   tus-js-client: ^4.3.1
   typescript-eslint: ^8.66.0
@@ -158,6 +158,10 @@ overrides:
   # #11151. qs ships in the pkg local proxy via express (ranges ~6.14.0) and
   # body-parser (ranges ~6.16.0); stay on the 6.16 line body-parser asks for.
   qs: ~6.16.1 # crash on null in comma-format arrays (#388); comma-format DoS, parse mutating its input (#541)
+  # rehype-katex and micromark-extension-math range katex ^0.16. One copy: the chat
+  # imports katex.min.css from the direct dependency, and 0.18 renamed the
+  # classes it styles (.base → .katex-base), so HTML from a 0.16 copy breaks.
+  katex: ^0.18.2 # prototype pollution in settings (alert #525, <0.18.2)
   "pbkdf2@^3": ^3.1.7 # rehashes long passwords on every iteration (#527); in the bundle via vite-plugin-node-polyfills
   "@dicebear/initials@^9": ^9.4.3 # SVG injection via unescaped options (#482); @dicebear/collection pins 9.4.2
   # Dev-only transitive security overrides — FR-3014. These ship only in
