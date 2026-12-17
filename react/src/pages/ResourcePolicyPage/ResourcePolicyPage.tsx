@@ -2,29 +2,28 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { KeypairResourcePolicyV2Query as KeypairResourcePolicyV2QueryType } from '../../__generated__/KeypairResourcePolicyV2Query.graphql';
-import type { ProjectResourcePolicyV2Query as ProjectResourcePolicyV2QueryType } from '../../__generated__/ProjectResourcePolicyV2Query.graphql';
-import type { UserResourcePolicyV2Query as UserResourcePolicyV2QueryType } from '../../__generated__/UserResourcePolicyV2Query.graphql';
+import type { ResourcePolicyV2Query as ResourcePolicyV2QueryType } from '../../__generated__/ResourcePolicyV2Query.graphql';
+import type { StoragePolicyV2Query as StoragePolicyV2QueryType } from '../../__generated__/StoragePolicyV2Query.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../helper';
 import { useBrowserPopstateEffect, useKeyedSnapshot } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import KeypairResourcePolicyV2, {
-  KeypairResourcePolicyV2Query,
-} from './components/KeypairResourcePolicyV2';
-import ProjectResourcePolicyV2, {
-  ProjectResourcePolicyV2Query,
-} from './components/ProjectResourcePolicyV2';
-import UserResourcePolicyV2, {
-  UserResourcePolicyV2Query,
-} from './components/UserResourcePolicyV2';
+import ResourcePolicyV2, {
+  ResourcePolicyV2Query,
+} from './components/ResourcePolicyV2';
+import StoragePolicyV2, {
+  StoragePolicyV2Query,
+} from './components/StoragePolicyV2';
 import {
   BAISkeleton,
   filterOutEmpty,
   BAICard,
-  availableKeypairResourcePolicySorterValues,
-  availableProjectResourcePolicySorterValues,
-  availableUserResourcePolicySorterValues,
+  availableResourcePolicySorterValues,
+  availableStoragePolicySorterValues,
+  toV2GraphQLFilter,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -41,27 +40,23 @@ import {
 } from 'react-relay';
 
 interface ResourcePolicyPageProps {}
-const tabParser = parseAsStringLiteral([
-  'keypair',
-  'user',
-  'project',
-]).withDefault('keypair');
+const tabParser = parseAsStringLiteral(['resource', 'storage']).withDefault(
+  'resource',
+);
 const orderParser = parseAsString.withDefault('-createdAt');
 const filterParser = parseAsJson((value) => value);
 const DEFAULT_PAGE_SIZE = 10;
 
 type TabKey = typeof tabParser.defaultValue;
 type TabVariables =
-  | KeypairResourcePolicyV2QueryType['variables']
-  | UserResourcePolicyV2QueryType['variables']
-  | ProjectResourcePolicyV2QueryType['variables'];
+  | ResourcePolicyV2QueryType['variables']
+  | StoragePolicyV2QueryType['variables'];
 
 // Which `order` strings each tab's query accepts; anything else falls back
 // to the default so a hand-edited URL cannot fail GraphQL variable validation.
 const sorterValuesOf: Record<TabKey, readonly string[]> = {
-  keypair: availableKeypairResourcePolicySorterValues,
-  user: availableUserResourcePolicySorterValues,
-  project: availableProjectResourcePolicySorterValues,
+  resource: availableResourcePolicySorterValues,
+  storage: availableStoragePolicySorterValues,
 };
 
 type TabSnapshot = {
@@ -89,10 +84,16 @@ const variablesOf = <V extends TabVariables>(
     ? params.order
     : orderParser.defaultValue;
   return {
+    // A filter in the URL may predate the v2 shape (`AND`, `OR` and `NOT`
+    // are lists).
     filter: params.filter
-      ? (filterParser.parse(params.filter) as V['filter'])
+      ? (toV2GraphQLFilter<NonNullable<V['filter']>>(
+          filterParser.parse(params.filter) as Parameters<
+            typeof toV2GraphQLFilter
+          >[0],
+        ) ?? null)
       : null,
-    orderBy: convertToOrderBy<NonNullable<V['orderBy']>[number]>(order),
+    orderBy: convertToV2OrderBy<NonNullable<V['orderBy']>[number]>(order),
     limit: pagination.pageSize,
     offset: (pagination.current - 1) * pagination.pageSize,
   };
@@ -107,7 +108,7 @@ const snapshotOfVariables = (variables: TabVariables): TabSnapshot => {
         ? null
         : JSON.stringify(variables.filter),
       order:
-        convertFirstOrderByToString(variables.orderBy) ??
+        convertFirstV2OrderByToString(variables.orderBy) ??
         orderParser.defaultValue,
     },
     tablePaginationOption: {
@@ -133,16 +134,10 @@ const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
       defaultSnapshot.tablePaginationOption,
     );
 
-  const [keypairResourcePolicyQueryRef, loadKeypairResourcePolicyQuery] =
-    useQueryLoader<KeypairResourcePolicyV2QueryType>(
-      KeypairResourcePolicyV2Query,
-    );
-  const [userResourcePolicyQueryRef, loadUserResourcePolicyQuery] =
-    useQueryLoader<UserResourcePolicyV2QueryType>(UserResourcePolicyV2Query);
-  const [projectResourcePolicyQueryRef, loadProjectResourcePolicyQuery] =
-    useQueryLoader<ProjectResourcePolicyV2QueryType>(
-      ProjectResourcePolicyV2Query,
-    );
+  const [resourcePolicyQueryRef, loadResourcePolicyQuery] =
+    useQueryLoader<ResourcePolicyV2QueryType>(ResourcePolicyV2Query);
+  const [storagePolicyQueryRef, loadStoragePolicyQuery] =
+    useQueryLoader<StoragePolicyV2QueryType>(StoragePolicyV2Query);
 
   // What the URL currently describes — both the snapshot `useKeyedSnapshot`
   // stores for the active tab and what a browser navigation reloads from.
@@ -158,25 +153,14 @@ const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
 
   const loadTabQuery = (tab: TabKey, snapshot: TabSnapshot) => {
     const options = { fetchPolicy: 'store-and-network' } as const;
-    if (tab === 'keypair') {
-      loadKeypairResourcePolicyQuery(
-        variablesOf<KeypairResourcePolicyV2QueryType['variables']>(
-          tab,
-          snapshot,
-        ),
-        options,
-      );
-    } else if (tab === 'user') {
-      loadUserResourcePolicyQuery(
-        variablesOf<UserResourcePolicyV2QueryType['variables']>(tab, snapshot),
+    if (tab === 'resource') {
+      loadResourcePolicyQuery(
+        variablesOf<ResourcePolicyV2QueryType['variables']>(tab, snapshot),
         options,
       );
     } else {
-      loadProjectResourcePolicyQuery(
-        variablesOf<ProjectResourcePolicyV2QueryType['variables']>(
-          tab,
-          snapshot,
-        ),
+      loadStoragePolicyQuery(
+        variablesOf<StoragePolicyV2QueryType['variables']>(tab, snapshot),
         options,
       );
     }
@@ -209,7 +193,18 @@ const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
   };
 
   // First visit: mount, direct URL entry, reload.
-  const loadTabOnMount = useEffectEvent(loadTabFromQueryParams);
+  const loadTabOnMount = useEffectEvent(() => {
+    // A `tab` outside the allowed list (an old `keypair`, `user` or `project`
+    // link) opens the default tab; its filter and order belong to a tab that
+    // no longer exists, so they are dropped.
+    const rawTab = new URLSearchParams(window.location.search).get('tab');
+    if (rawTab !== null && tabParser.parse(rawTab) === null) {
+      loadTabQuery(tabParser.defaultValue, defaultSnapshot);
+      mirrorSnapshot(tabParser.defaultValue, defaultSnapshot, 'replace');
+      return;
+    }
+    loadTabFromQueryParams();
+  });
   useEffect(() => {
     loadTabOnMount();
   }, []);
@@ -233,56 +228,34 @@ const ResourcePolicyPage: React.FC<ResourcePolicyPageProps> = () => {
       }}
       tabList={filterOutEmpty([
         {
-          key: 'keypair',
-          label: t('resourcePolicy.KeypairResourcePolicy'),
+          key: 'resource',
+          label: t('resourcePolicy.ResourcePolicy'),
         },
         {
-          key: 'user',
-          label: t('resourcePolicy.UserResourcePolicy'),
-        },
-        {
-          key: 'project',
-          label: t('resourcePolicy.ProjectResourcePolicy'),
+          key: 'storage',
+          label: t('resourcePolicy.StoragePolicy'),
         },
       ])}
     >
       <Suspense fallback={<BAISkeleton />}>
-        {currentTab === 'keypair' && (
+        {currentTab === 'resource' && (
           <BAIErrorBoundary>
-            {keypairResourcePolicyQueryRef ? (
-              <KeypairResourcePolicyV2
-                queryRef={keypairResourcePolicyQueryRef}
-                onReload={reloadHandlerOf(
-                  'keypair',
-                  loadKeypairResourcePolicyQuery,
-                )}
+            {resourcePolicyQueryRef ? (
+              <ResourcePolicyV2
+                queryRef={resourcePolicyQueryRef}
+                onReload={reloadHandlerOf('resource', loadResourcePolicyQuery)}
               />
             ) : (
               <BAISkeleton />
             )}
           </BAIErrorBoundary>
         )}
-        {currentTab === 'user' && (
+        {currentTab === 'storage' && (
           <BAIErrorBoundary>
-            {userResourcePolicyQueryRef ? (
-              <UserResourcePolicyV2
-                queryRef={userResourcePolicyQueryRef}
-                onReload={reloadHandlerOf('user', loadUserResourcePolicyQuery)}
-              />
-            ) : (
-              <BAISkeleton />
-            )}
-          </BAIErrorBoundary>
-        )}
-        {currentTab === 'project' && (
-          <BAIErrorBoundary>
-            {projectResourcePolicyQueryRef ? (
-              <ProjectResourcePolicyV2
-                queryRef={projectResourcePolicyQueryRef}
-                onReload={reloadHandlerOf(
-                  'project',
-                  loadProjectResourcePolicyQuery,
-                )}
+            {storagePolicyQueryRef ? (
+              <StoragePolicyV2
+                queryRef={storagePolicyQueryRef}
+                onReload={reloadHandlerOf('storage', loadStoragePolicyQuery)}
               />
             ) : (
               <BAISkeleton />

@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Progression du démarrage des noyaux",
     "KernelTerminationProgress": "Progression de l'arrêt des noyaux"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Taille de cluster",
-    "Concurrency": "Sessions simultanées",
-    "CreatedAt": "Créé à",
-    "DefaultForUnspecified": "Par défaut pour non spécifié",
-    "DefaultForUnspecifiedTooltipDesc1": "Définit la stratégie par défaut lorsqu'aucun processeur ou mémoire spécifique n'est demandé.",
-    "DefaultForUnspecifiedTooltipDesc2": "`` Unlimited '' permet l'utilisation de la capacité du nœud d'agent, tandis que «Limited» nie les ressources à moins d'être définies explicitement. \nDans la plupart des cas, «illimité» est recommandé.",
-    "IdleTimeout": "Délai d'inactivité",
-    "MaxConcurrentSFTPSessions": "Sessions SFTP max simultanées",
-    "MaxPendingSessionCount": "Compte de session en attente maximum",
-    "MaxPendingSessionResourceSlots": "Emplacements de ressources de session en attente maximale",
-    "MaxSessionLifetime": "Durée de vie maximale de la session",
-    "Name": "Nom",
-    "StorageNodes": "Nœuds de stockage",
-    "TotalResourceSlots": "Politique de ressources"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP du client",
     "Domain": "Domaine",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Le(s) projet(s) suivant(s) sera(ont) mis à jour.",
     "ProjectResourcePolicy": "Politique de ressources du projet",
     "UpdateMultipleProjects": "Mettre à jour plusieurs projets"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Créé à",
-    "MaxNetworkCount": "Nombre maximum de réseaux",
-    "MaxQuotaScopeSize": "Taille maximale du dossier",
-    "MaxVFolderCount": "Nombre maximum de dossiers",
-    "Name": "Nom"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Sélectionner un projet"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Alloué / Demandé"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Autoriser sudo",
+    "ClusterSize": "Taille de cluster",
+    "Concurrency": "Sessions simultanées",
+    "ContainerUidMax": "UID maximal du conteneur",
+    "ContainerUidMin": "UID minimal du conteneur",
+    "CreatedAt": "Créé à",
+    "DefaultForUnspecified": "Par défaut pour non spécifié",
+    "DefaultForUnspecifiedTooltipDesc1": "Définit la stratégie par défaut lorsqu'aucun processeur ou mémoire spécifique n'est demandé.",
+    "DefaultForUnspecifiedTooltipDesc2": "`` Unlimited '' permet l'utilisation de la capacité du nœud d'agent, tandis que «Limited» nie les ressources à moins d'être définies explicitement. \nDans la plupart des cas, «illimité» est recommandé.",
+    "MaxConcurrentLogins": "Connexions simultanées max.",
+    "MaxConcurrentSFTPSessions": "Sessions SFTP max simultanées",
+    "MaxCustomizedImageCount": "Nombre maximal d'images personnalisées",
+    "MaxNetworkCount": "Nombre maximum de réseaux",
+    "MaxPendingSessionCount": "Compte de session en attente maximum",
+    "MaxPendingSessionResourceSlots": "Emplacements de ressources de session en attente maximale",
+    "MaxSessionCountPerModelSession": "Nombre maximum de sessions par session de modèle",
+    "MaxTier": "Niveau maximal",
+    "Name": "Nom",
+    "TotalResourceSlots": "Politique de ressources"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Illimité"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Sélectionner un hôte de stockage"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Créé à",
+    "MaxQuotaScopeSize": "Taille maximale du dossier",
+    "MaxVFolderCount": "Nombre maximum de dossiers",
+    "Name": "Nom",
+    "Permissions": "Autorisations"
+  },
   "comp:BAITable": {
     "CollapseAll": "Tout réduire",
     "ExpandAll": "Tout développer",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "test"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Créé à",
-    "MaxConcurrentLogins": "Connexions simultanées max.",
-    "MaxCustomizedImageCount": "Nombre maximal d'images personnalisées",
-    "MaxQuotaScopeSize": "Taille maximale du dossier",
-    "MaxSessionCountPerModelSession": "Nombre maximum de sessions par session de modèle",
-    "MaxVFolderCount": "Nombre maximum de dossiers",
-    "Name": "Nom"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Sélectionner un utilisateur"

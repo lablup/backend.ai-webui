@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "ความคืบหน้าการเริ่มเคอร์เนล",
     "KernelTerminationProgress": "ความคืบหน้าการยุติเคอร์เนล"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "ขนาดคลัสเตอร์",
-    "Concurrency": "เซสชันที่ทำงานพร้อมกัน",
-    "CreatedAt": "สร้างเมื่อ",
-    "DefaultForUnspecified": "ค่าเริ่มต้นสำหรับการไม่ระบุ",
-    "DefaultForUnspecifiedTooltipDesc1": "ตั้งค่านโยบายเริ่มต้นเมื่อไม่มีการร้องขอ CPU หรือหน่วยความจำเฉพาะ",
-    "DefaultForUnspecifiedTooltipDesc2": "'ไม่ จำกัด ' ช่วยให้การใช้งานตามความจุของเอเจนต์โหนดในขณะที่ 'จำกัด ' ปฏิเสธทรัพยากรเว้นแต่จะตั้งค่าไว้อย่างชัดเจน \nในกรณีส่วนใหญ่แนะนำให้ 'ไม่ จำกัด '",
-    "IdleTimeout": "หมดเวลาเมื่อไม่มีการใช้งาน",
-    "MaxConcurrentSFTPSessions": "เซสชัน SFTP ที่เกิดขึ้นพร้อมกันสูงสุด",
-    "MaxPendingSessionCount": "จำนวนเซสชันที่ค้างอยู่สูงสุด",
-    "MaxPendingSessionResourceSlots": "ช่องทรัพยากรเซสชันที่รออยู่สูงสุด",
-    "MaxSessionLifetime": "อายุการใช้งานสูงสุดของเซสชัน",
-    "Name": "ชื่อ",
-    "StorageNodes": "โหนดจัดเก็บ",
-    "TotalResourceSlots": "นโยบายทรัพยากร"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP ของไคลเอ็นต์",
     "Domain": "โดเมน",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "โครงการต่อไปนี้จะถูกอัปเดต.",
     "ProjectResourcePolicy": "นโยบายทรัพยากรโครงการ",
     "UpdateMultipleProjects": "อัปเดตหลายโครงการ"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "สร้างเมื่อ",
-    "MaxNetworkCount": "จำนวนเครือข่ายสูงสุด",
-    "MaxQuotaScopeSize": "ขนาดโฟลเดอร์สูงสุด",
-    "MaxVFolderCount": "จำนวนโฟลเดอร์สูงสุด",
-    "Name": "ชื่อ"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "เลือกโปรเจกต์"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "ที่จัดสรร / ที่ร้องขอ"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "อนุญาต sudo",
+    "ClusterSize": "ขนาดคลัสเตอร์",
+    "Concurrency": "เซสชันที่ทำงานพร้อมกัน",
+    "ContainerUidMax": "UID คอนเทนเนอร์สูงสุด",
+    "ContainerUidMin": "UID คอนเทนเนอร์ต่ำสุด",
+    "CreatedAt": "สร้างเมื่อ",
+    "DefaultForUnspecified": "ค่าเริ่มต้นสำหรับการไม่ระบุ",
+    "DefaultForUnspecifiedTooltipDesc1": "ตั้งค่านโยบายเริ่มต้นเมื่อไม่มีการร้องขอ CPU หรือหน่วยความจำเฉพาะ",
+    "DefaultForUnspecifiedTooltipDesc2": "'ไม่ จำกัด ' ช่วยให้การใช้งานตามความจุของเอเจนต์โหนดในขณะที่ 'จำกัด ' ปฏิเสธทรัพยากรเว้นแต่จะตั้งค่าไว้อย่างชัดเจน \nในกรณีส่วนใหญ่แนะนำให้ 'ไม่ จำกัด '",
+    "MaxConcurrentLogins": "จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด",
+    "MaxConcurrentSFTPSessions": "เซสชัน SFTP ที่เกิดขึ้นพร้อมกันสูงสุด",
+    "MaxCustomizedImageCount": "จำนวนอิมเมจที่กำหนดเองสูงสุด",
+    "MaxNetworkCount": "จำนวนเครือข่ายสูงสุด",
+    "MaxPendingSessionCount": "จำนวนเซสชันที่ค้างอยู่สูงสุด",
+    "MaxPendingSessionResourceSlots": "ช่องทรัพยากรเซสชันที่รออยู่สูงสุด",
+    "MaxSessionCountPerModelSession": "จำนวนเซสชันสูงสุดต่อเซสชันโมเดล",
+    "MaxTier": "ระดับสูงสุด",
+    "Name": "ชื่อ",
+    "TotalResourceSlots": "นโยบายทรัพยากร"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "ไม่ จำกัด"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "เลือกโฮสต์จัดเก็บข้อมูล"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "สร้างเมื่อ",
+    "MaxQuotaScopeSize": "ขนาดโฟลเดอร์สูงสุด",
+    "MaxVFolderCount": "จำนวนโฟลเดอร์สูงสุด",
+    "Name": "ชื่อ",
+    "Permissions": "สิทธิ์"
+  },
   "comp:BAITable": {
     "CollapseAll": "ยุบทั้งหมด",
     "ExpandAll": "ขยายทั้งหมด",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "ทดสอบ"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "สร้างเมื่อ",
-    "MaxConcurrentLogins": "จำนวนการเข้าสู่ระบบพร้อมกันสูงสุด",
-    "MaxCustomizedImageCount": "จำนวนอิมเมจที่กำหนดเองสูงสุด",
-    "MaxQuotaScopeSize": "ขนาดโฟลเดอร์สูงสุด",
-    "MaxSessionCountPerModelSession": "จำนวนเซสชันสูงสุดต่อเซสชันโมเดล",
-    "MaxVFolderCount": "จำนวนโฟลเดอร์สูงสุด",
-    "Name": "ชื่อ"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "เลือกผู้ใช้"

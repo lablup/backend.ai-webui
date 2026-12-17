@@ -14,7 +14,7 @@ import {
   useResourceSlots,
   useResourceSlotsDetails,
 } from '../../hooks/backendai';
-import { useCurrentKeyPairResourcePolicyLazyLoadQuery } from '../../hooks/hooksUsingRelay';
+import { useCurrentResourcePolicyLazyLoadQuery } from '../../hooks/hooksUsingRelay';
 import {
   MergedResourceLimits,
   ResourcePreset,
@@ -245,8 +245,7 @@ const ResourceAllocationFormItems: React.FC<
 
   const loginConfig = useEffectiveLoginConfig();
 
-  const [{ keypairResourcePolicy }] =
-    useCurrentKeyPairResourcePolicyLazyLoadQuery();
+  const [{ resourcePolicy }] = useCurrentResourcePolicyLazyLoadQuery();
 
   const [agentFetchKey, updateAgentFetchKey] = useUpdatableState('first');
   const [isPendingAgentList, startAgentListTransition] = useTransition();
@@ -1364,7 +1363,7 @@ const ResourceAllocationFormItems: React.FC<
               >
                 {() => {
                   const derivedClusterSizeMaxLimit =
-                    keypairResourcePolicy.max_containers_per_session;
+                    resourcePolicy?.maxContainersPerSession ?? undefined;
 
                   const clusterUnit =
                     form.getFieldValue('cluster_mode') === 'single-node'

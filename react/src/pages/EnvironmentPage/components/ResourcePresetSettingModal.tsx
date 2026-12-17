@@ -2,9 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ResourcePresetSettingModalAdminCreateMutation } from '../../../__generated__/ResourcePresetSettingModalAdminCreateMutation.graphql';
 import { ResourcePresetSettingModalCreateMutation } from '../../../__generated__/ResourcePresetSettingModalCreateMutation.graphql';
 import { ResourcePresetSettingModalFragment$key } from '../../../__generated__/ResourcePresetSettingModalFragment.graphql';
-import { ResourcePresetSettingModalModifyMutation } from '../../../__generated__/ResourcePresetSettingModalModifyMutation.graphql';
+import {
+  ResourcePresetSettingModalModifyMutation,
+  UpdateResourcePresetInput,
+} from '../../../__generated__/ResourcePresetSettingModalModifyMutation.graphql';
+import { ResourcePresetSettingModalResourceGroupMutation } from '../../../__generated__/ResourcePresetSettingModalResourceGroupMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
@@ -23,6 +28,7 @@ import {
   BAISelect,
   BAINumberInput,
   BAITextInput,
+  buildUpdateInput,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { Fragment, Suspense, useRef } from 'react';
@@ -32,10 +38,10 @@ import { graphql, useFragment, useMutation } from 'react-relay';
 
 /**
  * Resource groups a preset may be bound to, listed at ADMIN scope — no project
- * involved. A resource preset has no project dimension in the manager
- * (`resource_presets` has no group column; its only relation is to one
- * `ScalingGroupRow`, and a null `scaling_group_name` means the preset is
- * global), so the options must not be narrowed by any project.
+ * involved. A resource preset has no project dimension: its only relation is
+ * to one resource group (`resourceGroupId`), and a null `resourceGroupId`
+ * means the preset is global, so the options must not be narrowed by any
+ * project.
  * `BAIResourceGroupSelect` lists `adminResourceGroups` unfiltered, which is
  * exactly that list. Spreading `props` keeps the value/onChange pair
  * `BAIFormItem` injects into its direct child from being swallowed by the
@@ -73,93 +79,246 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
     graphql`
       fragment ResourcePresetSettingModalFragment on ResourcePreset {
         id
+        entityId
         name
-        resource_slots
-        shared_memory
-        scaling_group_name
+        resourceSlots {
+          slotName
+          quantity
+        }
+        sharedMemory
+        resourceGroupId
       }
     `,
     resourcePresetFrgmt,
   );
 
+  // A preset of a resource group.
   const [commitCreateResourcePreset, isInFlightCommitCreateResourcePreset] =
     useMutation<ResourcePresetSettingModalCreateMutation>(graphql`
       mutation ResourcePresetSettingModalCreateMutation(
-        $name: String!
-        $props: CreateResourcePresetInput!
+        $input: CreateResourcePresetInput!
       ) {
-        create_resource_preset(name: $name, props: $props) {
-          ok
-          msg
+        createResourcePreset(input: $input) {
+          id
         }
       }
     `);
+
+  // A global preset, which has no resource group.
+  const [
+    commitAdminCreateResourcePreset,
+    isInFlightCommitAdminCreateResourcePreset,
+  ] = useMutation<ResourcePresetSettingModalAdminCreateMutation>(graphql`
+    mutation ResourcePresetSettingModalAdminCreateMutation(
+      $input: AdminCreateResourcePresetInput!
+    ) {
+      adminCreateResourcePreset(input: $input) {
+        id
+      }
+    }
+  `);
 
   const [commitModifyResourcePreset, isInFlightCommitModifyResourcePreset] =
     useMutation<ResourcePresetSettingModalModifyMutation>(graphql`
       mutation ResourcePresetSettingModalModifyMutation(
         $id: UUID!
-        $props: ModifyResourcePresetInput!
+        $input: UpdateResourcePresetInput!
       ) {
-        modify_resource_preset(id: $id, props: $props) {
-          ok
-          msg
+        updateResourcePreset(id: $id, input: $input) {
+          id
+          name
+          resourceSlots {
+            slotName
+            quantity
+          }
+          sharedMemory
         }
       }
     `);
+
+  // The resource group of a preset is not part of `UpdateResourcePresetInput`;
+  // `null` makes the preset global.
+  const [commitUpdateResourceGroup, isInFlightCommitUpdateResourceGroup] =
+    useMutation<ResourcePresetSettingModalResourceGroupMutation>(graphql`
+      mutation ResourcePresetSettingModalResourceGroupMutation(
+        $id: UUID!
+        $input: UpdateResourcePresetResourceGroupInput!
+      ) {
+        updateResourcePresetResourceGroup(id: $id, input: $input) {
+          id
+          resourceGroupId
+          resourceGroup {
+            id
+            name
+          }
+        }
+      }
+    `);
+
+  const initialValues = resourcePreset
+    ? {
+        name: resourcePreset.name,
+        resource_group_id: resourcePreset.resourceGroupId,
+        resource_slots: _.fromPairs(
+          _.map(resourcePreset.resourceSlots, (entry) => [
+            entry.slotName,
+            _.includes(entry.slotName, 'mem')
+              ? convertToBinaryUnit(
+                  entry.quantity,
+                  entry.quantity === '0' ? 'g' : 'auto',
+                )?.value
+              : _.toString(_.toNumber(entry.quantity)),
+          ]),
+        ),
+        shared_memory: resourcePreset.sharedMemory
+          ? convertToBinaryUnit(_.toString(resourcePreset.sharedMemory), 'auto')
+              ?.value
+          : null,
+      }
+    : {
+        resource_slots: {
+          mem: null,
+        },
+        shared_memory: null,
+      };
 
   const handleOk = () => {
     return formRef.current
       ?.validateFields()
       .then((values) => {
-        let resourceSlots = _.mapValues(
-          values?.resource_slots,
-          (value, key) => {
+        const slots = _.pickBy(
+          _.mapValues(values?.resource_slots, (value, key) => {
             if (value && _.includes(key, 'mem')) {
               return convertToBinaryUnit(value, '', 0)?.numberFixed;
             }
             return value;
-          },
+          }),
+          _.negate(_.isNil),
         );
+        const resourceSlotsInput = _.map(slots, (quantity, slotName) => ({
+          slotName,
+          quantity: _.toString(quantity),
+        }));
+        const sharedMemory = values?.shared_memory
+          ? _.toNumber(
+              convertToBinaryUnit(values?.shared_memory, '', 0)?.numberFixed,
+            )
+          : null;
 
-        resourceSlots = _.pickBy(resourceSlots, _.negate(_.isNil));
-
-        const props = {
-          resource_slots: JSON.stringify(resourceSlots || {}),
-          shared_memory: values?.shared_memory
-            ? convertToBinaryUnit(values?.shared_memory, '', 0)?.numberFixed
-            : null,
-          scaling_group_name: values?.scaling_group_name || null,
+        const handleCompleted =
+          (successMessage: string) =>
+          (
+            _res: unknown,
+            errors: ReadonlyArray<{ message: string }> | null,
+          ) => {
+            if (errors && errors.length > 0) {
+              message.error(reasonMessage(errors));
+            } else {
+              message.success(successMessage);
+              onRequestClose(true);
+            }
+          };
+        const handleError = (err: Error) => {
+          message.error(err?.message);
         };
-        if (resourcePreset?.id) {
+
+        if (resourcePreset?.entityId) {
+          const presetId = resourcePreset.entityId;
+          const normalizeSlots = (slots: Record<string, unknown> | undefined) =>
+            _.pickBy(slots, (value) => !_.isNil(value) && value !== '');
+          // Only the fields the form changed go to the server.
+          const changed = buildUpdateInput(
+            {
+              name: initialValues.name,
+              resource_slots: normalizeSlots(initialValues.resource_slots),
+              shared_memory: initialValues.shared_memory,
+            },
+            {
+              name: values?.name,
+              resource_slots: normalizeSlots(values?.resource_slots),
+              shared_memory: values?.shared_memory,
+            },
+          );
+          const input: UpdateResourcePresetInput = {};
+          if (_.has(changed, 'name')) {
+            input.name = values?.name;
+          }
+          if (_.has(changed, 'resource_slots')) {
+            // A slot the form does not show keeps the amount the preset has.
+            const keptSlots = _.filter(
+              resourcePreset.resourceSlots,
+              (entry) => !_.has(resourceSlots, entry.slotName),
+            ).map((entry) => ({
+              slotName: entry.slotName,
+              quantity: entry.quantity,
+            }));
+            input.resourceSlots = [...resourceSlotsInput, ...keptSlots];
+          }
+          if (_.has(changed, 'shared_memory')) {
+            input.sharedMemory = sharedMemory;
+          }
+          const nextResourceGroupId = values?.resource_group_id ?? null;
+          const isResourceGroupChanged =
+            nextResourceGroupId !== (resourcePreset.resourceGroupId ?? null);
+
+          const commitResourceGroup = () => {
+            if (!isResourceGroupChanged) {
+              message.success(t('resourcePreset.Updated'));
+              onRequestClose(true);
+              return;
+            }
+            commitUpdateResourceGroup({
+              variables: {
+                id: presetId,
+                input: { resourceGroupId: nextResourceGroupId },
+              },
+              onCompleted: handleCompleted(t('resourcePreset.Updated')),
+              onError: handleError,
+            });
+          };
+          if (_.isEmpty(input)) {
+            if (isResourceGroupChanged) {
+              commitResourceGroup();
+            } else {
+              onRequestClose(false);
+            }
+            return;
+          }
           commitModifyResourcePreset({
-            variables: { id: resourcePreset.id, props },
+            variables: { id: presetId, input },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
                 message.error(reasonMessage(errors));
               } else {
-                message.success(t('resourcePreset.Updated'));
-                onRequestClose(true);
+                commitResourceGroup();
               }
             },
-            onError: (err) => {
-              message.error(err?.message);
+            onError: handleError,
+          });
+        } else if (values?.resource_group_id) {
+          commitCreateResourcePreset({
+            variables: {
+              input: {
+                resourceGroupId: values.resource_group_id,
+                name: values?.name,
+                resourceSlots: resourceSlotsInput,
+                sharedMemory,
+              },
             },
+            onCompleted: handleCompleted(t('resourcePreset.Created')),
+            onError: handleError,
           });
         } else {
-          commitCreateResourcePreset({
-            variables: { name: values?.name, props },
-            onCompleted: (_res, errors) => {
-              if (errors && errors.length > 0) {
-                message.error(reasonMessage(errors));
-              } else {
-                message.success(t('resourcePreset.Created'));
-                onRequestClose(true);
-              }
+          commitAdminCreateResourcePreset({
+            variables: {
+              input: {
+                name: values?.name,
+                resourceSlots: resourceSlotsInput,
+                sharedMemory,
+              },
             },
-            onError: (err) => {
-              message.error(err?.message);
-            },
+            onCompleted: handleCompleted(t('resourcePreset.Created')),
+            onError: handleError,
           });
         }
       })
@@ -178,7 +337,9 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
       onCancel={() => onRequestClose(false)}
       confirmLoading={
         isInFlightCommitCreateResourcePreset ||
-        isInFlightCommitModifyResourcePreset
+        isInFlightCommitAdminCreateResourcePreset ||
+        isInFlightCommitModifyResourcePreset ||
+        isInFlightCommitUpdateResourceGroup
       }
       okText={resourcePreset ? t('button.Save') : t('button.Create')}
     >
@@ -186,35 +347,7 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
         ref={formRef}
         layout="vertical"
         preserve={false}
-        initialValues={
-          resourcePreset
-            ? {
-                ...resourcePreset,
-                resource_slots:
-                  _.mapValues(
-                    JSON.parse(resourcePreset?.resource_slots || '{}'),
-                    (value, key) =>
-                      _.includes(key, 'mem')
-                        ? convertToBinaryUnit(
-                            value,
-                            value === '0' ? 'g' : 'auto',
-                          )?.value
-                        : value,
-                  ) || {},
-                shared_memory: resourcePreset?.shared_memory
-                  ? convertToBinaryUnit(
-                      resourcePreset?.shared_memory,
-                      resourcePreset?.shared_memory === '0' ? 'g' : 'auto',
-                    )?.value
-                  : null,
-              }
-            : {
-                resource_slots: {
-                  mem: null,
-                },
-                shared_memory: null,
-              }
-        }
+        initialValues={initialValues}
       >
         <BAIFormItem
           label={t('resourcePreset.PresetName')}
@@ -227,26 +360,24 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
             },
           ]}
         >
-          <BAITextInput
-            aria-label={t('resourcePreset.PresetName')}
-            disabled={!!resourcePreset}
-          />
+          <BAITextInput aria-label={t('resourcePreset.PresetName')} />
         </BAIFormItem>
         <ErrorBoundary
           fallbackRender={() => (
             <BAIFormItem
               label={t('general.ResourceGroup')}
-              name="scaling_group_name"
+              name="resource_group_id"
             >
               <BAISelect disabled />
             </BAIFormItem>
           )}
         >
-          {/* Optional by design: a preset with no resource group is the
-              manager's "global" preset, so the field stays clearable. */}
+          {/* Optional by design: a preset with no resource group is a
+              "global" preset, so the field stays clearable. Changing it on
+              an existing preset is a separate mutation. */}
           <BAIFormItem
             label={t('general.ResourceGroup')}
-            name="scaling_group_name"
+            name="resource_group_id"
           >
             <ResourceGroupSelect allowClear popupMatchSelectWidth={false} />
           </BAIFormItem>

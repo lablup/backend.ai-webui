@@ -1147,22 +1147,6 @@
     "KernelStartupProgress": "Progresso de inicialização dos kernels",
     "KernelTerminationProgress": "Progresso de encerramento dos kernels"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Tamanho do Cluster",
-    "Concurrency": "Sessões simultâneas",
-    "CreatedAt": "Criado em",
-    "DefaultForUnspecified": "Padrão para não especificado",
-    "DefaultForUnspecifiedTooltipDesc1": "Define a política padrão quando nenhuma CPU ou memória específica é solicitada.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' permite o uso até a capacidade do nó do agente, enquanto 'limitado' nega recursos, a menos que seja explicitamente definido. \nNa maioria dos casos, recomenda -se 'ilimitado'.",
-    "IdleTimeout": "Tempo limite ocioso",
-    "MaxConcurrentSFTPSessions": "Sessões SFTP simultâneas máximas",
-    "MaxPendingSessionCount": "Contagem máxima de sessão pendente",
-    "MaxPendingSessionResourceSlots": "Slots de recurso de sessão pendente máximo",
-    "MaxSessionLifetime": "Duração máxima da sessão",
-    "Name": "Nome",
-    "StorageNodes": "Nós de Armazenamento",
-    "TotalResourceSlots": "Política de Recursos"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP do cliente",
     "Domain": "Domínio",
@@ -1222,13 +1206,6 @@
     "FollowingProjectsWillBeUpdated": "O(s) projeto(s) a seguir será(ão) atualizado(s).",
     "ProjectResourcePolicy": "Política de Recursos do Projeto",
     "UpdateMultipleProjects": "Atualizar vários projetos"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Criado em",
-    "MaxNetworkCount": "Contagem máxima de rede",
-    "MaxQuotaScopeSize": "Tamanho máximo da pasta",
-    "MaxVFolderCount": "Contagem máxima de pastas",
-    "Name": "Nome"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Selecionar projeto"
@@ -1308,6 +1285,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Alocado / Solicitado"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Permitir sudo",
+    "ClusterSize": "Tamanho do Cluster",
+    "Concurrency": "Sessões simultâneas",
+    "ContainerUidMax": "UID máximo do contêiner",
+    "ContainerUidMin": "UID mínimo do contêiner",
+    "CreatedAt": "Criado em",
+    "DefaultForUnspecified": "Padrão para não especificado",
+    "DefaultForUnspecifiedTooltipDesc1": "Define a política padrão quando nenhuma CPU ou memória específica é solicitada.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' permite o uso até a capacidade do nó do agente, enquanto 'limitado' nega recursos, a menos que seja explicitamente definido. \nNa maioria dos casos, recomenda -se 'ilimitado'.",
+    "MaxConcurrentLogins": "Máx. de logins simultâneos",
+    "MaxConcurrentSFTPSessions": "Sessões SFTP simultâneas máximas",
+    "MaxCustomizedImageCount": "Contagem máxima de imagens personalizadas",
+    "MaxNetworkCount": "Contagem máxima de rede",
+    "MaxPendingSessionCount": "Contagem máxima de sessão pendente",
+    "MaxPendingSessionResourceSlots": "Slots de recurso de sessão pendente máximo",
+    "MaxSessionCountPerModelSession": "Contagem máxima de sessões por sessão de modelo",
+    "MaxTier": "Nível máximo",
+    "Name": "Nome",
+    "TotalResourceSlots": "Política de Recursos"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Ilimitado"
@@ -1468,6 +1466,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Selecionar host de armazenamento"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Criado em",
+    "MaxQuotaScopeSize": "Tamanho máximo da pasta",
+    "MaxVFolderCount": "Contagem máxima de pastas",
+    "Name": "Nome",
+    "Permissions": "Permissões"
+  },
   "comp:BAITable": {
     "CollapseAll": "Recolher tudo",
     "ExpandAll": "Expandir tudo",
@@ -1476,15 +1481,6 @@
   },
   "comp:BAITestButton": {
     "Test": "teste"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Criado em",
-    "MaxConcurrentLogins": "Máx. de logins simultâneos",
-    "MaxCustomizedImageCount": "Contagem máxima de imagens personalizadas",
-    "MaxQuotaScopeSize": "Tamanho máximo da pasta",
-    "MaxSessionCountPerModelSession": "Contagem máxima de sessões por sessão de modelo",
-    "MaxVFolderCount": "Contagem máxima de pastas",
-    "Name": "Nome"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Selecionar usuário"

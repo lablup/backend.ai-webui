@@ -25,10 +25,9 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
  * Contract tests for the resource-group field of the preset editor
  * (ADR-0001, FR-3415).
  *
- * A resource preset has NO project dimension in the manager: the
- * `resource_presets` table has no group column, its only relation is to a
- * single `ScalingGroupRow`, and a null `scaling_group_name` means the preset
- * is global. So this modal must offer resource groups at ADMIN scope and must
+ * A resource preset has NO project dimension: its only relation is
+ * to a single resource group (`resourceGroupId`), and a null `resourceGroupId`
+ * means the preset is global. So this modal must offer resource groups at ADMIN scope and must
  * expose no project affordance whatsoever — a project-narrowed list would hide
  * resource groups the admin is entitled to bind a global preset to.
  *
@@ -137,8 +136,7 @@ describe('ResourcePresetSettingModal resource-group scope contract (ADR-0001, FR
     const user = userEvent.setup();
     const { seenOperations } = renderModal();
 
-    // The field is clearable — the manager treats a preset with no resource
-    // group as global.
+    // The field is clearable — a preset with no resource group is global.
     expect(
       await screen.findByTestId('mock-admin-resource-group-select'),
     ).toHaveAttribute('data-allow-clear', 'true');
@@ -164,21 +162,62 @@ describe('ResourcePresetSettingModal resource-group scope contract (ADR-0001, FR
     await waitFor(() => {
       const create = seenOperations.find(
         (operation) =>
+          operation.name === 'ResourcePresetSettingModalAdminCreateMutation',
+      );
+      expect(create).toBeDefined();
+      expect(create?.variables.input.name).toBe('global-preset');
+      expect(create?.variables.input).not.toHaveProperty('resourceGroupId');
+    });
+    expect(
+      seenOperations.some(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalCreateMutation',
+      ),
+    ).toBe(false);
+  });
+
+  it('binds the preset to the resource group UUID the select emits', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderModal();
+
+    await user.click(
+      await screen.findByTestId('mock-admin-resource-group-select'),
+    );
+    await user.type(
+      screen.getByLabelText('resourcePreset.PresetName'),
+      'group-preset',
+    );
+    await user.type(screen.getByLabelText('cpu'), '1');
+    const memInput = screen
+      .getByText('mem')
+      .closest('.uic-form-item')!
+      .querySelector('input[role="spinbutton"]')!;
+    await user.type(memInput, '1');
+    await user.click(screen.getByRole('button', { name: /button.Create/ }));
+
+    await waitFor(() => {
+      const create = seenOperations.find(
+        (operation) =>
           operation.name === 'ResourcePresetSettingModalCreateMutation',
       );
       expect(create).toBeDefined();
-      expect(create?.variables.name).toBe('global-preset');
-      expect(create?.variables.props.scaling_group_name).toBeNull();
+      expect(create?.variables.input.name).toBe('group-preset');
+      expect(create?.variables.input.resourceGroupId).toBe(
+        'rg-from-admin-scope',
+      );
     });
   });
 });
 
 const EXISTING_PRESET = {
-  id: 'a3a7e6a4-1fd4-4c5d-9a6f-0a3f4b8e2c11',
+  entityId: 'a3a7e6a4-1fd4-4c5d-9a6f-0a3f4b8e2c11',
   name: 'existing-preset',
-  resource_slots: JSON.stringify({ cpu: '2', mem: '2147483648' }),
-  shared_memory: null,
-  scaling_group_name: null,
+  resourceSlots: [
+    { slotName: 'cpu', quantity: '2' },
+    { slotName: 'mem', quantity: '2147483648' },
+  ],
+  sharedMemory: null,
+  resourceGroupId: null,
 };
 
 // Hands the modal a real fragment ref, the way `ResourcePresetList` does.
@@ -186,8 +225,10 @@ const EditModalHost = () => {
   const data = useLazyLoadQuery<ResourcePresetSettingModalTestQuery>(
     graphql`
       query ResourcePresetSettingModalTestQuery {
-        resource_presets {
-          ...ResourcePresetSettingModalFragment
+        adminResourcePresets {
+          items {
+            ...ResourcePresetSettingModalFragment
+          }
         }
       }
     `,
@@ -196,7 +237,7 @@ const EditModalHost = () => {
   return (
     <ResourcePresetSettingModal
       open
-      resourcePresetFrgmt={data.resource_presets?.[0]}
+      resourcePresetFrgmt={data.adminResourcePresets.items[0]}
       onRequestClose={vi.fn()}
     />
   );
@@ -233,16 +274,16 @@ const renderEditModal = () => {
 };
 
 describe('ResourcePresetSettingModal edit contract', () => {
-  it('saves an existing preset through the id-keyed modify mutation only', async () => {
+  it('sends only the changed name through the UUID-keyed update mutation', async () => {
     const user = userEvent.setup();
     const { seenOperations } = renderEditModal();
 
-    // Editing: the name is shown but locked, and the button reads Save.
     const presetName = await screen.findByLabelText(
       'resourcePreset.PresetName',
     );
-    expect(presetName).toHaveAttribute('aria-disabled', 'true');
-    expect(presetName).toHaveAttribute('readonly');
+    expect(presetName).toHaveValue(EXISTING_PRESET.name);
+    await user.clear(presetName);
+    await user.type(presetName, 'renamed-preset');
     await user.click(screen.getByRole('button', { name: /button.Save/ }));
 
     await waitFor(() => {
@@ -251,14 +292,43 @@ describe('ResourcePresetSettingModal edit contract', () => {
           operation.name === 'ResourcePresetSettingModalModifyMutation',
       );
       expect(modify).toBeDefined();
-      expect(modify?.variables.id).toBe(EXISTING_PRESET.id);
-      expect(modify?.variables).not.toHaveProperty('name');
-      expect(modify?.variables.props).not.toHaveProperty('name');
+      expect(modify?.variables.id).toBe(EXISTING_PRESET.entityId);
+      expect(modify?.variables.input).toEqual({ name: 'renamed-preset' });
     });
     expect(
       seenOperations.some(
         (operation) =>
-          operation.name === 'ResourcePresetSettingModalCreateMutation',
+          operation.name === 'ResourcePresetSettingModalCreateMutation' ||
+          operation.name === 'ResourcePresetSettingModalAdminCreateMutation' ||
+          operation.name === 'ResourcePresetSettingModalResourceGroupMutation',
+      ),
+    ).toBe(false);
+  });
+
+  it('moves the preset to another resource group with its own mutation', async () => {
+    const user = userEvent.setup();
+    const { seenOperations } = renderEditModal();
+
+    await user.click(
+      await screen.findByTestId('mock-admin-resource-group-select'),
+    );
+    await user.click(screen.getByRole('button', { name: /button.Save/ }));
+
+    await waitFor(() => {
+      const move = seenOperations.find(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalResourceGroupMutation',
+      );
+      expect(move).toBeDefined();
+      expect(move?.variables.id).toBe(EXISTING_PRESET.entityId);
+      expect(move?.variables.input).toEqual({
+        resourceGroupId: 'rg-from-admin-scope',
+      });
+    });
+    expect(
+      seenOperations.some(
+        (operation) =>
+          operation.name === 'ResourcePresetSettingModalModifyMutation',
       ),
     ).toBe(false);
   });
@@ -268,8 +338,10 @@ const SharedModalHost = ({ mode }: { mode: 'edit' | 'create' | null }) => {
   const data = useLazyLoadQuery<ResourcePresetSettingModalSharedTestQuery>(
     graphql`
       query ResourcePresetSettingModalSharedTestQuery {
-        resource_presets {
-          ...ResourcePresetSettingModalFragment
+        adminResourcePresets {
+          items {
+            ...ResourcePresetSettingModalFragment
+          }
         }
       }
     `,
@@ -280,7 +352,7 @@ const SharedModalHost = ({ mode }: { mode: 'edit' | 'create' | null }) => {
       <ResourcePresetSettingModal
         open={mode !== null}
         resourcePresetFrgmt={
-          mode === 'edit' ? data.resource_presets?.[0] : undefined
+          mode === 'edit' ? data.adminResourcePresets.items[0] : undefined
         }
         onRequestClose={vi.fn()}
       />

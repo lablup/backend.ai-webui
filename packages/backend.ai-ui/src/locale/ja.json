@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "カーネル起動の進捗",
     "KernelTerminationProgress": "カーネル終了の進捗"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "クラスターサイズ",
-    "Concurrency": "同時実行セッション数",
-    "CreatedAt": "作成日",
-    "DefaultForUnspecified": "不特定のデフォルト",
-    "DefaultForUnspecifiedTooltipDesc1": "特定のCPUまたはメモリが要求されていない場合、デフォルトのポリシーを設定します。",
-    "DefaultForUnspecifiedTooltipDesc2": "「Unlimited」により、エージェントノードの容量までの使用が可能になり、「Limited」は明示的に設定しない限りリソースを拒否します。\nほとんどの場合、「無制限」が推奨されます。",
-    "IdleTimeout": "アイドルタイムアウト",
-    "MaxConcurrentSFTPSessions": "Max Concurrent SFTPセッション",
-    "MaxPendingSessionCount": "最大保留中のセッションカウント",
-    "MaxPendingSessionResourceSlots": "最大保留中のセッションリソーススロット",
-    "MaxSessionLifetime": "最大セッション寿命時間",
-    "Name": "名前",
-    "StorageNodes": "ストレージノード",
-    "TotalResourceSlots": "リソースポリシー"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "クライアントIP",
     "Domain": "ドメイン",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "以下のプロジェクトが更新されます.",
     "ProjectResourcePolicy": "プロジェクトのリソースポリシー",
     "UpdateMultipleProjects": "プロジェクトを一括更新"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "作成日",
-    "MaxNetworkCount": "最大ネットワーク数",
-    "MaxQuotaScopeSize": "最大フォルダサイズ",
-    "MaxVFolderCount": "最大フォルダ数",
-    "Name": "名前"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "プロジェクトを選択"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "割り当て / 要求"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "sudoを許可",
+    "ClusterSize": "クラスターサイズ",
+    "Concurrency": "同時実行セッション数",
+    "ContainerUidMax": "最大コンテナUID",
+    "ContainerUidMin": "最小コンテナUID",
+    "CreatedAt": "作成日",
+    "DefaultForUnspecified": "不特定のデフォルト",
+    "DefaultForUnspecifiedTooltipDesc1": "特定のCPUまたはメモリが要求されていない場合、デフォルトのポリシーを設定します。",
+    "DefaultForUnspecifiedTooltipDesc2": "「Unlimited」により、エージェントノードの容量までの使用が可能になり、「Limited」は明示的に設定しない限りリソースを拒否します。\nほとんどの場合、「無制限」が推奨されます。",
+    "MaxConcurrentLogins": "最大同時ログイン数",
+    "MaxConcurrentSFTPSessions": "Max Concurrent SFTPセッション",
+    "MaxCustomizedImageCount": "カスタマイズされた画像の最大数",
+    "MaxNetworkCount": "最大ネットワーク数",
+    "MaxPendingSessionCount": "最大保留中のセッションカウント",
+    "MaxPendingSessionResourceSlots": "最大保留中のセッションリソーススロット",
+    "MaxSessionCountPerModelSession": "モデルセッションごとの最大セッション数",
+    "MaxTier": "最大ティア",
+    "Name": "名前",
+    "TotalResourceSlots": "リソースポリシー"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "無制限"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "ストレージホストを選択"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "作成日",
+    "MaxQuotaScopeSize": "最大フォルダサイズ",
+    "MaxVFolderCount": "最大フォルダ数",
+    "Name": "名前",
+    "Permissions": "権限"
+  },
   "comp:BAITable": {
     "CollapseAll": "すべて折りたたむ",
     "ExpandAll": "すべて展開",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "テスト"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "作成日",
-    "MaxConcurrentLogins": "最大同時ログイン数",
-    "MaxCustomizedImageCount": "カスタマイズされた画像の最大数",
-    "MaxQuotaScopeSize": "最大フォルダサイズ",
-    "MaxSessionCountPerModelSession": "モデルセッションごとの最大セッション数",
-    "MaxVFolderCount": "最大フォルダ数",
-    "Name": "名前"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "ユーザーを選択"

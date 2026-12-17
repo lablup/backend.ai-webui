@@ -5,7 +5,7 @@
 'use memo';
 import type { ResourceAllocationFormValue } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import { Form, FormInstance } from '../../../form-engine';
-import { useCurrentKeyPairResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
+import { useCurrentResourcePolicyLazyLoadQuery } from '../../../hooks/hooksUsingRelay';
 import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { useResourceLimitAndRemaining } from '../../../hooks/useResourceLimitAndRemaining';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -86,7 +86,7 @@ const LaunchMultipleSessionsModal: React.FC<
   const { t } = useTranslation();
   const formRef = useRef<FormInstance<BatchLaunchFormValues>>(null);
   const [{ sessionLimitAndRemaining }] =
-    useCurrentKeyPairResourcePolicyLazyLoadQuery();
+    useCurrentResourcePolicyLazyLoadQuery();
   const safeClusterSize = Math.max(clusterSize, 1);
   const remainingSessionQuota = sessionLimitAndRemaining.remaining;
 

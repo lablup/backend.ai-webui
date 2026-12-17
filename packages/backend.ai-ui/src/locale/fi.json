@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Ytimien käynnistyksen edistyminen",
     "KernelTerminationProgress": "Ytimien lopetuksen edistyminen"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Klusterin koko",
-    "Concurrency": "Samanaikaiset istunnot",
-    "CreatedAt": "Luotu klo",
-    "DefaultForUnspecified": "Määrittelemättömän oletus",
-    "DefaultForUnspecifiedTooltipDesc1": "Asettaa oletuskäytäntö, kun tiettyä suorittimen tai muistia ei pyydetä.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Rajoittamaton' sallii käytön Agent -solmun kapasiteettiin saakka, kun taas 'rajoitettu' kieltää resursseja, ellei nimenomaisesti ole asetettu. \nUseimmissa tapauksissa suositellaan 'rajoittamatonta'.",
-    "IdleTimeout": "Käyttämättömyyden aikakatkaisu",
-    "MaxConcurrentSFTPSessions": "Max samanaikaiset SFTP -istunnot",
-    "MaxPendingSessionCount": "Maxin vireillä oleva istuntomäärä",
-    "MaxPendingSessionResourceSlots": "Max odottavat istunnon resurssipaikat",
-    "MaxSessionLifetime": "Istunnon enimmäiskestoikä",
-    "Name": "Nimi",
-    "StorageNodes": "Varastointisolmut",
-    "TotalResourceSlots": "Resurssipolitiikka"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Asiakkaan IP",
     "Domain": "Toimialue",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Seuraavat projektit päivitetään.",
     "ProjectResourcePolicy": "Projektin resurssipolitiikka",
     "UpdateMultipleProjects": "Päivitä useita projekteja"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Luotu klo",
-    "MaxNetworkCount": "Verkkojen enimmäismäärä",
-    "MaxQuotaScopeSize": "Kansioiden enimmäiskoko",
-    "MaxVFolderCount": "Kansioiden enimmäismäärä",
-    "Name": "Nimi"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Valitse projekti"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Varattu / Pyydetty"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Salli sudo",
+    "ClusterSize": "Klusterin koko",
+    "Concurrency": "Samanaikaiset istunnot",
+    "ContainerUidMax": "Säiliön suurin UID",
+    "ContainerUidMin": "Säiliön pienin UID",
+    "CreatedAt": "Luotu klo",
+    "DefaultForUnspecified": "Määrittelemättömän oletus",
+    "DefaultForUnspecifiedTooltipDesc1": "Asettaa oletuskäytäntö, kun tiettyä suorittimen tai muistia ei pyydetä.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Rajoittamaton' sallii käytön Agent -solmun kapasiteettiin saakka, kun taas 'rajoitettu' kieltää resursseja, ellei nimenomaisesti ole asetettu. \nUseimmissa tapauksissa suositellaan 'rajoittamatonta'.",
+    "MaxConcurrentLogins": "Samanaikaisten kirjautumisten enimmäismäärä",
+    "MaxConcurrentSFTPSessions": "Max samanaikaiset SFTP -istunnot",
+    "MaxCustomizedImageCount": "Suurin mukautettu kuvien määrä",
+    "MaxNetworkCount": "Verkkojen enimmäismäärä",
+    "MaxPendingSessionCount": "Maxin vireillä oleva istuntomäärä",
+    "MaxPendingSessionResourceSlots": "Max odottavat istunnon resurssipaikat",
+    "MaxSessionCountPerModelSession": "Maksimi istuntojen määrä malliistuntoa kohti",
+    "MaxTier": "Suurin taso",
+    "Name": "Nimi",
+    "TotalResourceSlots": "Resurssipolitiikka"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Rajoittamaton"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Valitse tallennuspalvelin"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Luotu klo",
+    "MaxQuotaScopeSize": "Kansioiden enimmäiskoko",
+    "MaxVFolderCount": "Kansioiden enimmäismäärä",
+    "Name": "Nimi",
+    "Permissions": "Oikeudet"
+  },
   "comp:BAITable": {
     "CollapseAll": "Tiivistä kaikki",
     "ExpandAll": "Laajenna kaikki",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "testi"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Luotu klo",
-    "MaxConcurrentLogins": "Samanaikaisten kirjautumisten enimmäismäärä",
-    "MaxCustomizedImageCount": "Suurin mukautettu kuvien määrä",
-    "MaxQuotaScopeSize": "Kansioiden enimmäiskoko",
-    "MaxSessionCountPerModelSession": "Maksimi istuntojen määrä malliistuntoa kohti",
-    "MaxVFolderCount": "Kansioiden enimmäismäärä",
-    "Name": "Nimi"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Valitse käyttäjä"

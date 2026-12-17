@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Прогресс запуска ядер",
     "KernelTerminationProgress": "Прогресс завершения ядер"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Размер кластера",
-    "Concurrency": "Одновременные сессии",
-    "CreatedAt": "Создан в",
-    "DefaultForUnspecified": "По умолчанию для неопределенного",
-    "DefaultForUnspecifiedTooltipDesc1": "Устанавливает политику по умолчанию, когда не запрашивается конкретный процессор или память.",
-    "DefaultForUnspecifiedTooltipDesc2": "«Неограниченное» позволяет использовать емкость узла агента, в то время как «ограниченное» отрицает ресурсы, если только явно не установлен. \nВ большинстве случаев рекомендуется «Unlimited».",
-    "IdleTimeout": "Тайм-аут простоя",
-    "MaxConcurrentSFTPSessions": "Максимальные параллельные сеансы SFTP",
-    "MaxPendingSessionCount": "Максимальный счет в ожидании сессии",
-    "MaxPendingSessionResourceSlots": "Максимальный ожидающий сессионные слоты ресурсов",
-    "MaxSessionLifetime": "Максимальное время жизни сеанса",
-    "Name": "Имя",
-    "StorageNodes": "Узлы хранения",
-    "TotalResourceSlots": "Политика ресурсов"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP клиента",
     "Domain": "Домен",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Будут обновлены следующие проекты.",
     "ProjectResourcePolicy": "Политика ресурсов проекта",
     "UpdateMultipleProjects": "Обновить несколько проектов"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Создан в",
-    "MaxNetworkCount": "Максимальное количество сетей",
-    "MaxQuotaScopeSize": "Максимальный размер папки",
-    "MaxVFolderCount": "Максимальное количество папок",
-    "Name": "Имя"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Выберите проект"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Выделено / Запрошено"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Разрешить sudo",
+    "ClusterSize": "Размер кластера",
+    "Concurrency": "Одновременные сессии",
+    "ContainerUidMax": "Максимальный UID контейнера",
+    "ContainerUidMin": "Минимальный UID контейнера",
+    "CreatedAt": "Создан в",
+    "DefaultForUnspecified": "По умолчанию для неопределенного",
+    "DefaultForUnspecifiedTooltipDesc1": "Устанавливает политику по умолчанию, когда не запрашивается конкретный процессор или память.",
+    "DefaultForUnspecifiedTooltipDesc2": "«Неограниченное» позволяет использовать емкость узла агента, в то время как «ограниченное» отрицает ресурсы, если только явно не установлен. \nВ большинстве случаев рекомендуется «Unlimited».",
+    "MaxConcurrentLogins": "Максимум одновременных входов",
+    "MaxConcurrentSFTPSessions": "Максимальные параллельные сеансы SFTP",
+    "MaxCustomizedImageCount": "Максимальное количество индивидуальных изображений",
+    "MaxNetworkCount": "Максимальное количество сетей",
+    "MaxPendingSessionCount": "Максимальный счет в ожидании сессии",
+    "MaxPendingSessionResourceSlots": "Максимальный ожидающий сессионные слоты ресурсов",
+    "MaxSessionCountPerModelSession": "Максимальное количество сеансов на модельный сеанс",
+    "MaxTier": "Максимальный уровень",
+    "Name": "Имя",
+    "TotalResourceSlots": "Политика ресурсов"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Неограниченный"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Выберите хост хранилища"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Создан в",
+    "MaxQuotaScopeSize": "Максимальный размер папки",
+    "MaxVFolderCount": "Максимальное количество папок",
+    "Name": "Имя",
+    "Permissions": "Разрешения"
+  },
   "comp:BAITable": {
     "CollapseAll": "Свернуть все",
     "ExpandAll": "Развернуть все",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "тест"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Создан в",
-    "MaxConcurrentLogins": "Максимум одновременных входов",
-    "MaxCustomizedImageCount": "Максимальное количество индивидуальных изображений",
-    "MaxQuotaScopeSize": "Максимальный размер папки",
-    "MaxSessionCountPerModelSession": "Максимальное количество сеансов на модельный сеанс",
-    "MaxVFolderCount": "Максимальное количество папок",
-    "Name": "Имя"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Выберите пользователя"

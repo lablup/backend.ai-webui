@@ -5,11 +5,9 @@ import test, { expect, type Locator, type Page } from '@playwright/test';
 const TEST_RUN_ID = Date.now().toString(36);
 
 // BAINameActionCell measures the name column and moves whatever does not fit
-// into a "More actions" DropdownMenu, so the SAME action is a directly
-// clickable icon button on one tab and an overflow menu item on another: the
-// Keypair list declares three actions (Info / Edit / Delete) and overflows all
-// of them, while the User and Project lists declare two and render them
-// inline. Resolve both shapes instead of assuming one.
+// into a "More actions" DropdownMenu, so the SAME action can be a directly
+// clickable icon button or an overflow menu item. Resolve both shapes instead
+// of assuming one.
 async function clickRowAction(
   page: Page,
   row: Locator,
@@ -64,15 +62,15 @@ function policyName(kind: string, label: string) {
 // whose active tab is marked `aria-current="true"` — there is no `role="tab"`
 // and no `aria-selected`. See `Tab.tsx`'s `isTabRole` branch in
 // `@astryxdesign/core`.
-function policyTab(page: Page, tabName: 'Keypair' | 'User' | 'Project') {
+function policyTab(page: Page, tabName: 'Resource' | 'Storage') {
   return page
     .getByRole('navigation', { name: 'Tabs' })
-    .getByRole('button', { name: `${tabName} Resource Policy`, exact: true });
+    .getByRole('button', { name: `${tabName} Policy`, exact: true });
 }
 
 async function expectPolicyTabActive(
   page: Page,
-  tabName: 'Keypair' | 'User' | 'Project',
+  tabName: 'Resource' | 'Storage',
 ) {
   const tab = policyTab(page, tabName);
   // `navigateTo` resolves on `load`, but the SPA still has to boot, read the
@@ -83,10 +81,7 @@ async function expectPolicyTabActive(
   await expect(tab).toHaveAttribute('aria-current', 'true');
 }
 
-async function selectPolicyTab(
-  page: Page,
-  tabName: 'Keypair' | 'User' | 'Project',
-) {
+async function selectPolicyTab(page: Page, tabName: 'Resource' | 'Storage') {
   await policyTab(page, tabName).click();
   await expectPolicyTabActive(page, tabName);
 }
@@ -116,13 +111,13 @@ function defaultPolicyRow(page: Page) {
 // Each assumes the caller is already on the resource-policy page; the helper
 // selects the right tab, clears any leftover policy of the same name (retry
 // safety), creates the policy and verifies it appears.
-async function createKeypairPolicy(page: Page, name: string) {
-  // Keypair is the default tab.
+async function createResourcePolicy(page: Page, name: string) {
+  // Resource is the default tab.
   await cleanupPolicy(page, name);
   // Exact: the "Created At" sort header also starts with "Create".
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   const modal = page.getByRole('dialog', {
-    name: 'Create Keypair Resource Policy',
+    name: 'Create Resource Policy',
   });
   await expect(modal).toBeVisible();
   await modal.getByRole('textbox', { name: 'Name' }).fill(name);
@@ -133,38 +128,17 @@ async function createKeypairPolicy(page: Page, name: string) {
   });
 }
 
-async function createUserPolicy(page: Page, name: string) {
-  await selectPolicyTab(page, 'User');
+async function createStoragePolicy(page: Page, name: string) {
+  await selectPolicyTab(page, 'Storage');
   await cleanupPolicy(page, name);
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   const modal = page.getByRole('dialog', {
-    name: 'Create User Resource Policy',
+    name: 'Create Storage Policy',
   });
   await expect(modal).toBeVisible();
   await modal.getByRole('textbox', { name: 'Name' }).fill(name);
-  await modal
-    .getByRole('spinbutton', { name: 'Max Session Count Per Model Session' })
-    .fill('10');
-  await modal
-    .getByRole('spinbutton', { name: 'Max Customized Image Count' })
-    .fill('3');
   await modal.getByRole('button', { name: 'Create' }).click();
-  // User policy creation makes an API call that may take time.
   await expect(modal).toBeHidden({ timeout: 30000 });
-  await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible({
-    timeout: 10000,
-  });
-}
-
-async function createProjectPolicy(page: Page, name: string) {
-  await selectPolicyTab(page, 'Project');
-  await cleanupPolicy(page, name);
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
-  const modal = page.getByRole('dialog');
-  await expect(modal).toBeVisible();
-  await modal.getByRole('textbox', { name: 'Name' }).fill(name);
-  await modal.getByRole('button', { name: 'Create' }).click();
-  await expect(modal).toBeHidden({ timeout: 10000 });
   await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible({
     timeout: 10000,
   });
@@ -213,20 +187,19 @@ test.describe(
 
     // Independent of the CRUD tests: only reads the default policy list, so a
     // CRUD failure must not skip it (extracted from the serial block in FR-3113).
-    test('Admin can see Keypair policy list with expected columns', async ({
+    test('Admin can see Resource policy list with expected columns', async ({
       page,
       request,
     }) => {
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
-      // Verify Keypair tab is selected by default
-      await expectPolicyTabActive(page, 'Keypair');
+      // Verify the Resource tab is selected by default
+      await expectPolicyTabActive(page, 'Resource');
 
       // Verify table columns. A sortable BAITable header's accessible NAME is
-      // the sort button's aria-label ("Sort by max_containers_per_session"),
-      // which replaces the visible label in the name computation — so match the
-      // header's TEXT, which is the label the user actually reads.
+      // the sort button's aria-label, which replaces the visible label in the
+      // name computation, so match the header's TEXT.
       await expectColumnHeader(page, 'Name');
       await expectColumnHeader(page, 'Concurrent Sessions');
       await expectColumnHeader(page, 'Cluster Size');
@@ -235,79 +208,65 @@ test.describe(
       await expect(defaultPolicyRow(page)).toBeVisible();
     });
 
-    test('Admin can create a Keypair policy', async ({ page, request }) => {
-      const name = policyName('kp', 'create');
+    test('Admin can create a Resource policy', async ({ page, request }) => {
+      const name = policyName('res', 'create');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
-      await createKeypairPolicy(page, name);
+      await createResourcePolicy(page, name);
 
       // Self-cleanup so the created policy does not leak to later runs.
       await cleanupPolicy(page, name);
     });
 
-    test('Admin can edit a Keypair policy', async ({ page, request }) => {
-      const name = policyName('kp', 'edit');
+    test('Admin can edit a Resource policy', async ({ page, request }) => {
+      const name = policyName('res', 'edit');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
       // Provision this test's own policy so it doesn't depend on the create test.
-      await createKeypairPolicy(page, name);
+      await createResourcePolicy(page, name);
 
-      // Find the test policy row and open its edit action. On the Keypair tab
-      // BAINameActionCell collapses all three actions into the "More actions"
-      // menu, so there is no directly-clickable "Edit" icon button —
-      // clickRowAction resolves either shape.
       const policyRow = page.getByRole('row').filter({ hasText: name });
       await expect(policyRow).toBeVisible();
       await clickRowAction(page, policyRow, 'Edit');
 
-      // Verify Update dialog appears
       const modal = page.getByRole('dialog');
       await expect(modal).toBeVisible();
 
-      // Change Cluster Size to 2
-      const clusterSizeInput = modal.getByRole('spinbutton', {
-        name: 'Cluster Size',
-      });
-      await clusterSizeInput.fill('2');
+      // Forbid sudo: the new value shows in the Allow Sudo column.
+      await modal.getByRole('combobox', { name: 'Allow Sudo' }).click();
+      await page.getByRole('option', { name: 'Deny', exact: true }).click();
 
-      // Click Save (FR-3331 switched edit-form submits from "OK" to "Save")
       await modal.getByRole('button', { name: 'Save' }).click();
-
-      // Verify modal closes
       await expect(modal).toBeHidden({ timeout: 10000 });
 
-      // Verify the cluster size value is updated in the table
       const updatedRow = page.getByRole('row').filter({ hasText: name });
       await expect(
-        updatedRow.getByRole('cell', { name: '2', exact: true }),
+        updatedRow.getByRole('cell', { name: 'false', exact: true }),
       ).toBeVisible({ timeout: 10000 });
 
       // Self-cleanup.
       await cleanupPolicy(page, name);
     });
 
-    test('Admin can delete a Keypair policy', async ({ page, request }) => {
-      const name = policyName('kp', 'delete');
+    test('Admin can delete a Resource policy', async ({ page, request }) => {
+      const name = policyName('res', 'delete');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
       // Provision this test's own policy, then delete it (the asserted behavior).
-      await createKeypairPolicy(page, name);
+      await createResourcePolicy(page, name);
       await deletePolicyAndVerify(page, name);
     });
 
-    // Independent of the CRUD tests: only reads the default policy list, so a
-    // CRUD failure must not skip it (extracted from the serial block in FR-3113).
-    test('Admin can see User policy list', async ({ page, request }) => {
+    // Independent of the CRUD tests: only reads the default policy list.
+    test('Admin can see Storage policy list', async ({ page, request }) => {
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
-      // Switch to User tab
-      await selectPolicyTab(page, 'User');
+      await selectPolicyTab(page, 'Storage');
 
-      // Verify table columns (see the Keypair test for why this matches text).
       await expectColumnHeader(page, 'Name');
       await expectColumnHeader(page, 'Max Folder Count');
 
@@ -315,64 +274,24 @@ test.describe(
       await expect(defaultPolicyRow(page)).toBeVisible();
     });
 
-    test('Admin can create a User policy', async ({ page, request }) => {
-      const name = policyName('user', 'create');
+    test('Admin can create a Storage policy', async ({ page, request }) => {
+      const name = policyName('storage', 'create');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
-      await createUserPolicy(page, name);
+      await createStoragePolicy(page, name);
 
-      // Self-cleanup (createUserPolicy left us on the User tab).
+      // Self-cleanup (createStoragePolicy left us on the Storage tab).
       await cleanupPolicy(page, name);
     });
 
-    test('Admin can delete a User policy', async ({ page, request }) => {
-      const name = policyName('user', 'delete');
+    test('Admin can delete a Storage policy', async ({ page, request }) => {
+      const name = policyName('storage', 'delete');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'resource-policy');
 
-      // Provision this test's own policy, then delete it (createUserPolicy
-      // leaves us on the User tab where the policy lives).
-      await createUserPolicy(page, name);
-      await deletePolicyAndVerify(page, name);
-    });
-
-    // Independent of the CRUD tests: only reads the default policy list, so a
-    // CRUD failure must not skip it (extracted from the serial block in FR-3113).
-    test('Admin can see Project policy list', async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'resource-policy');
-
-      // Switch to Project tab
-      await selectPolicyTab(page, 'Project');
-
-      // Verify table columns (see the Keypair test for why this matches text).
-      await expectColumnHeader(page, 'Name');
-      await expectColumnHeader(page, 'Max Folder Count');
-
-      // Verify default policy row
-      await expect(defaultPolicyRow(page)).toBeVisible();
-    });
-
-    test('Admin can create a Project policy', async ({ page, request }) => {
-      const name = policyName('proj', 'create');
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'resource-policy');
-
-      await createProjectPolicy(page, name);
-
-      // Self-cleanup (createProjectPolicy left us on the Project tab).
-      await cleanupPolicy(page, name);
-    });
-
-    test('Admin can delete a Project policy', async ({ page, request }) => {
-      const name = policyName('proj', 'delete');
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'resource-policy');
-
-      // Provision this test's own policy, then delete it (createProjectPolicy
-      // leaves us on the Project tab where the policy lives).
-      await createProjectPolicy(page, name);
+      // createStoragePolicy leaves us on the Storage tab where the policy lives.
+      await createStoragePolicy(page, name);
       await deletePolicyAndVerify(page, name);
     });
   },
