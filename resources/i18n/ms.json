@@ -1308,6 +1308,7 @@
       "Rename": "Namakan semula",
       "Restore": "Pulihkan",
       "RestoreDescription": "Adakah anda mahu memulihkan folder \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "{{failed}} daripada {{total}} folder tidak dapat dipulihkan. Semak sebab bagi setiap folder di bawah.",
       "RestoreMultipleDescription": "Adakah anda mahu memulihkan folder {{ folderLength }}?",
       "SameFileName": "Nilai input adalah sama dengan nama fail yang akan dikemas kini. Tolong ubah ke nama lain.",
       "SearchUser": "Cari pengguna",

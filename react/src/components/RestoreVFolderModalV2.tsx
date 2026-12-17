@@ -162,7 +162,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
       </BAIModal>
       <BAIBulkErrorModal<RestoreFailure>
         {...bulkErrorModalProps}
-        alertDescription={t('data.folders.DeleteFailureDescription', {
+        alertDescription={t('data.folders.RestoreFailureDescription', {
           failed: failures.length,
           total: requestedTotal,
         })}

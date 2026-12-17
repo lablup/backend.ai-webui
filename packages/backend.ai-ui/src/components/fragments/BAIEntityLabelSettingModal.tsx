@@ -3,7 +3,10 @@ import { BAIEntityLabelSettingModalPurgeMutation } from '../../__generated__/BAI
 import { BAIEntityLabelSettingModalSetMutation } from '../../__generated__/BAIEntityLabelSettingModalSetMutation.graphql';
 import { App } from '../../app-shim';
 import { Form, type FormInstance } from '../../form-engine';
-import { usePartialBulkFailures } from '../../helper/usePartialBulkFailures';
+import {
+  PARTIAL_BULK_ITEM_LIMIT,
+  usePartialBulkFailures,
+} from '../../helper/usePartialBulkFailures';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import type { BAILabelableEntityType } from '../../hooks/useLabelableEntityTypes';
 import BAIBulkErrorModal from '../BAIBulkErrorModal';
@@ -18,8 +21,6 @@ import { useRef, useState } from 'react';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 const LABEL_MAX_LENGTH = 255;
-/** The server accepts at most this many `items` or `ids` in one partial bulk request. */
-export const PARTIAL_BULK_ITEM_LIMIT = 100;
 
 export interface BAIEntityLabelSettingModalTarget {
   /** The entity's UUID, not its Relay global id. */

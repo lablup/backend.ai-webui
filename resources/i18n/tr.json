@@ -1308,6 +1308,7 @@
       "Rename": "Adını değiştirmek",
       "Restore": "Eski haline getirmek",
       "RestoreDescription": "\"{{ folderName }}\" klasörünü geri yüklemek istiyor musunuz?",
+      "RestoreFailureDescription": "{{total}} klasörden {{failed}} tanesi geri yüklenemedi. Her klasörün nedenini aşağıdan kontrol edin.",
       "RestoreMultipleDescription": "{{ folderLength }} klasörleri geri yüklemek ister misiniz?",
       "SameFileName": "Giriş değeri, güncellenecek dosya adıyla aynıdır. Lütfen farklı bir adla değiştirin.",
       "SearchUser": "Kullanıcı ara",

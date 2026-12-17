@@ -1309,6 +1309,7 @@
       "RenameAFolder": "重命名文件夾",
       "Restore": "恢復",
       "RestoreDescription": "您要還原“{{ folderName }}”文件夾？",
+      "RestoreFailureDescription": "{{total}} 個資料夾中有 {{failed}} 個無法還原。請在下方查看各資料夾的原因。",
       "RestoreMultipleDescription": "您要還原{{ folderLength }}文件夾嗎？",
       "SameFileName": "輸入值與要更新的文件名相同。請將其更改為其他名稱。",
       "SearchUser": "搜尋使用者",

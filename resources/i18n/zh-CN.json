@@ -1308,6 +1308,7 @@
       "Rename": "改名",
       "Restore": "恢复",
       "RestoreDescription": "您要还原“{{ folderName }}”文件夹？",
+      "RestoreFailureDescription": "{{total}} 个文件夹中有 {{failed}} 个无法恢复。请在下方查看每个文件夹的原因。",
       "RestoreMultipleDescription": "您要还原{{ folderLength }}文件夹吗？",
       "SameFileName": "输入值与要更新的文件名相同。请将其更改为其他名称。",
       "SearchUser": "搜索用户",

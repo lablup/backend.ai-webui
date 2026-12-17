@@ -1308,6 +1308,7 @@
       "Rename": "이름 변경",
       "Restore": "복원",
       "RestoreDescription": "\"{{ folderName }}\" 폴더를 복원하시겠습니까?",
+      "RestoreFailureDescription": "폴더 {{total}}개 중 {{failed}}개를 복원하지 못했습니다. 아래에서 폴더별 사유를 확인하세요.",
       "RestoreMultipleDescription": "{{ folderLength }} 개의 폴더를 복원하시겠습니까?",
       "SameFileName": "입력한 파일 명이 기존 파일 명과 같습니다. 다른 이름으로 변경해 주세요.",
       "SearchUser": "사용자 검색",

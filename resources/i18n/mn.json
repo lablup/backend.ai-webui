@@ -1308,6 +1308,7 @@
       "Rename": "Нэрийг нь өөрчлөх",
       "Restore": "Сэргээх",
       "RestoreDescription": "Та сэргээхийг хүсч байна уу \"{{ folderName }}\" хавтас?",
+      "RestoreFailureDescription": "{{total}} хавтасны {{failed}}-ийг сэргээж чадсангүй. Доороос хавтас бүрийн шалтгааныг шалгана уу.",
       "RestoreMultipleDescription": "Та {{ folderLength }} фолдерыг сэргээхийг хүсэж байна уу?",
       "SameFileName": "Оруулах утга нь шинэчлэх файлын нэртэй ижил байна. Үүнийг өөр нэрээр солино уу.",
       "SearchUser": "Хэрэглэгч хайх",

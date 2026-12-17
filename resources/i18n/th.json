@@ -1304,6 +1304,7 @@
       "Rename": "เปลี่ยนชื่อ",
       "Restore": "กู้คืน",
       "RestoreDescription": "คุณต้องการกู้คืนโฟลเดอร์ \"{{ folderName }}\" หรือไม่?",
+      "RestoreFailureDescription": "ไม่สามารถกู้คืนโฟลเดอร์ได้ {{failed}} จาก {{total}} โฟลเดอร์ ตรวจสอบสาเหตุของแต่ละโฟลเดอร์ด้านล่าง",
       "RestoreMultipleDescription": "คุณต้องการกู้คืนโฟลเดอร์ {{ folderLength }} หรือไม่?",
       "SameFileName": "ค่าที่ป้อนเหมือนกับชื่อไฟล์ที่จะอัปเดต กรุณาเปลี่ยนเป็นชื่ออื่น",
       "SearchUser": "ค้นหาผู้ใช้",

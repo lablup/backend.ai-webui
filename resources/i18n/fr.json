@@ -1308,6 +1308,7 @@
       "Rename": "Renommer",
       "Restore": "Restaurer",
       "RestoreDescription": "Voulez-vous restaurer le dossier \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "{{failed}} dossiers sur {{total}} n'ont pas pu être restaurés. Consultez ci-dessous la raison pour chaque dossier.",
       "RestoreMultipleDescription": "Voulez-vous restaurer les dossiers {{ folderLength }}?",
       "SameFileName": "La valeur d'entrée est la même que le nom de fichier à mettre à jour. Veuillez le changer pour un nom différent.",
       "SearchUser": "Rechercher un utilisateur",

@@ -1295,6 +1295,7 @@
       "Rename": "Rename",
       "Restore": "Restore",
       "RestoreDescription": "Do you want to restore \"{{ folderName }}\" folder?",
+      "RestoreFailureDescription": "{{failed}} of {{total}} folders could not be restored. Check the reason for each folder below.",
       "RestoreMultipleDescription": "Do you want to restore {{ folderLength }} folders?",
       "SameFileName": "The input value is same as the filename to update. Please change it to a different name.",
       "SearchUser": "Search user",

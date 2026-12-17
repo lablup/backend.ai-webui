@@ -1308,6 +1308,7 @@
       "Rename": "Przemianować",
       "Restore": "Przywrócić",
       "RestoreDescription": "Czy chcesz przywrócić folder \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "Nie udało się przywrócić {{failed}} z {{total}} folderów. Sprawdź poniżej przyczynę dla każdego folderu.",
       "RestoreMultipleDescription": "Czy chcesz przywrócić foldery {{ folderLength }}?",
       "SameFileName": "Wartość wejściowa jest taka sama jak nazwa pliku do aktualizacji. Zmień go na inną nazwę.",
       "SearchUser": "Szukaj użytkownika",

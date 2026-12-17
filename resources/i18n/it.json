@@ -1308,6 +1308,7 @@
       "Rename": "Rinominare",
       "Restore": "Ristabilire",
       "RestoreDescription": "Vuoi ripristinare la cartella \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "Non è stato possibile ripristinare {{failed}} cartelle su {{total}}. Controlla di seguito il motivo per ogni cartella.",
       "RestoreMultipleDescription": "Vuoi ripristinare le cartelle {{ folderLength }}?",
       "SameFileName": "Il valore di input è lo stesso del nome del file da aggiornare. Si prega di cambiarlo con un nome diverso.",
       "SearchUser": "Cerca utente",

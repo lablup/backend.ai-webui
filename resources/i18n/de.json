@@ -1308,6 +1308,7 @@
       "Rename": "Umbenennen",
       "Restore": "Wiederherstellen",
       "RestoreDescription": "Möchten Sie \"{{ folderName }}\" -Fordner wiederherstellen?",
+      "RestoreFailureDescription": "{{failed}} von {{total}} Ordnern konnten nicht wiederhergestellt werden. Überprüfen Sie unten den Grund für jeden Ordner.",
       "RestoreMultipleDescription": "Möchten Sie {{ folderLength }} Ordner wiederherstellen?",
       "SameFileName": "Der Eingabewert ist mit dem zu aktualisierenden Dateinamen identisch. Bitte ändern Sie es in einen anderen Namen.",
       "SearchUser": "Benutzer suchen",

@@ -1308,6 +1308,7 @@
       "Rename": "Ganti nama",
       "Restore": "Memulihkan",
       "RestoreDescription": "Apakah Anda ingin mengembalikan \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "{{failed}} dari {{total}} folder tidak dapat dipulihkan. Periksa alasan untuk setiap folder di bawah.",
       "RestoreMultipleDescription": "Apakah Anda ingin mengembalikan {{ folderLength }} folder?",
       "SameFileName": "Nilai input sama dengan nama file yang akan diperbarui. Silakan ganti dengan nama lain.",
       "SearchUser": "Cari pengguna",

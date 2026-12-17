@@ -1308,6 +1308,7 @@
       "Rename": "Cambie el nombre de",
       "Restore": "Restaurar",
       "RestoreDescription": "¿Quieres restaurar la carpeta \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "No se pudieron restaurar {{failed}} de {{total}} carpetas. Compruebe a continuación el motivo de cada carpeta.",
       "RestoreMultipleDescription": "¿Quieres restaurar las carpetas {{ folderLength }}?",
       "SameFileName": "El valor de entrada es el mismo que el nombre del archivo que se va a actualizar. Por favor, cámbielo por otro nombre.",
       "SearchUser": "Buscar usuario",

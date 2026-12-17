@@ -1308,6 +1308,7 @@
       "Rename": "Nimeä uudelleen",
       "Restore": "Palauttaa",
       "RestoreDescription": "Haluatko palauttaa \"{{ folderName }}\" -kansio?",
+      "RestoreFailureDescription": "{{failed}} kansiota {{total}}:sta ei voitu palauttaa. Tarkista kunkin kansion syy alta.",
       "RestoreMultipleDescription": "Haluatko palauttaa {{ folderLength }} kansiot?",
       "SameFileName": "Syöttöarvo on sama kuin päivitettävän tiedoston nimi. Vaihda se toiseen nimeen.",
       "SearchUser": "Hae käyttäjää",

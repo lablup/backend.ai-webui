@@ -1308,6 +1308,7 @@
       "Rename": "名前を変更",
       "Restore": "復元する",
       "RestoreDescription": "\"{{ folderName }}\"フォルダーを復元しますか？",
+      "RestoreFailureDescription": "{{total}}件中{{failed}}件のフォルダを復元できませんでした。以下で各フォルダの理由を確認してください。",
       "RestoreMultipleDescription": "{{ folderLength }}フォルダーを復元しますか？",
       "SameFileName": "入力値は、更新するファイル名と同じです。別の名前に変更してください。",
       "SearchUser": "ユーザーを検索",

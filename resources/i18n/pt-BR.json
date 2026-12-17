@@ -1308,6 +1308,7 @@
       "Rename": "Renomear",
       "Restore": "Restaurar",
       "RestoreDescription": "Deseja restaurar a pasta \"{{ folderName }}\"?",
+      "RestoreFailureDescription": "{{failed}} de {{total}} pastas não puderam ser restauradas. Confira abaixo o motivo de cada pasta.",
       "RestoreMultipleDescription": "Deseja restaurar as pastas {{ folderLength }}?",
       "SameFileName": "O valor de entrada é igual ao nome do arquivo a ser atualizado. Por favor, mude para um nome diferente.",
       "SearchUser": "Buscar usuário",
