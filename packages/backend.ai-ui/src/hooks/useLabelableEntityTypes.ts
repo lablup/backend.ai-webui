@@ -30,14 +30,14 @@ export const useLabelableEntityTypes = (): ReadonlySet<string> => {
         graphql`
           query useLabelableEntityTypesQuery {
             entityTypes {
-              name
+              items
             }
           }
         `,
         {},
         { fetchPolicy: 'network-only' },
       ).toPromise();
-      return (result?.entityTypes ?? []).map((entityType) => entityType.name);
+      return [...(result?.entityTypes.items ?? [])];
     },
     staleTime: Infinity,
     gcTime: Infinity,

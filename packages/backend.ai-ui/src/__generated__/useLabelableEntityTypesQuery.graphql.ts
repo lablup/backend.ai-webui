@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2436de3b785321fcd04c6bea75b76d95>>
+ * @generated SignedSource<<c9f8e0286b06a38a69c0199c49080dd9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,9 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type useLabelableEntityTypesQuery$variables = Record<PropertyKey, never>;
 export type useLabelableEntityTypesQuery$data = {
-  readonly entityTypes: ReadonlyArray<{
-    readonly name: string;
-  }>;
+  readonly entityTypes: {
+    readonly items: ReadonlyArray<string>;
+  };
 };
 export type useLabelableEntityTypesQuery = {
   response: useLabelableEntityTypesQuery$data;
@@ -21,33 +21,33 @@ export type useLabelableEntityTypesQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-};
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "EntityTypes",
+    "kind": "LinkedField",
+    "name": "entityTypes",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "items",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": [],
     "kind": "Fragment",
     "metadata": null,
     "name": "useLabelableEntityTypesQuery",
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "EntityType",
-        "kind": "LinkedField",
-        "name": "entityTypes",
-        "plural": true,
-        "selections": [
-          (v0/*: any*/)
-        ],
-        "storageKey": null
-      }
-    ],
+    "selections": (v0/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -56,39 +56,19 @@ return {
     "argumentDefinitions": [],
     "kind": "Operation",
     "name": "useLabelableEntityTypesQuery",
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "EntityType",
-        "kind": "LinkedField",
-        "name": "entityTypes",
-        "plural": true,
-        "selections": [
-          (v0/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
-      }
-    ]
+    "selections": (v0/*: any*/)
   },
   "params": {
-    "cacheID": "fd26bb4b144bd2b4fe827f64b520918a",
+    "cacheID": "e4c0ce0b1b25d1c8945209200c695914",
     "id": null,
     "metadata": {},
     "name": "useLabelableEntityTypesQuery",
     "operationKind": "query",
-    "text": "query useLabelableEntityTypesQuery {\n  entityTypes {\n    name\n    id\n  }\n}\n"
+    "text": "query useLabelableEntityTypesQuery {\n  entityTypes {\n    items\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "bb36d1cf2c6236016df87c574f16fc14";
+(node as any).hash = "91987d93d3ae83ca20f786621ec7cb3f";
 
 export default node;
