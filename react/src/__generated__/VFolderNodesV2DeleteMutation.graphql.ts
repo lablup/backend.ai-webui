@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b02959ba14a4f0ddd6cd001a284d40e7>>
+ * @generated SignedSource<<587425a77b7ba0519595db7be8c8c01c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,13 +9,18 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type VFolderDesiredState = "PURGED" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
 export type VFolderNodesV2DeleteMutation$variables = {
   vfolderId: string;
 };
 export type VFolderNodesV2DeleteMutation$data = {
-  readonly deleteVfolderV2: {
+  readonly deleteVFolder: {
+    readonly deletedAt: string | null | undefined;
+    readonly desiredState: VFolderDesiredState | null | undefined;
     readonly id: string;
-  } | null | undefined;
+    readonly state: VFolderState;
+  };
 };
 export type VFolderNodesV2DeleteMutation = {
   response: VFolderNodesV2DeleteMutation$data;
@@ -36,13 +41,13 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "vfolderId",
+        "name": "id",
         "variableName": "vfolderId"
       }
     ],
-    "concreteType": "DeleteVFolderV2Payload",
+    "concreteType": "VFolder",
     "kind": "LinkedField",
-    "name": "deleteVfolderV2",
+    "name": "deleteVFolder",
     "plural": false,
     "selections": [
       {
@@ -50,6 +55,27 @@ v1 = [
         "args": null,
         "kind": "ScalarField",
         "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "desiredState",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "deletedAt",
         "storageKey": null
       }
     ],
@@ -74,16 +100,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "267b27dfe24bf987d3e29f11f2c03074",
+    "cacheID": "c6dfda3208e25d51c6e4fa95290b695d",
     "id": null,
     "metadata": {},
     "name": "VFolderNodesV2DeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation VFolderNodesV2DeleteMutation(\n  $vfolderId: UUID!\n) {\n  deleteVfolderV2(vfolderId: $vfolderId) {\n    id\n  }\n}\n"
+    "text": "mutation VFolderNodesV2DeleteMutation(\n  $vfolderId: UUID!\n) {\n  deleteVFolder(id: $vfolderId) {\n    id\n    state\n    desiredState\n    deletedAt\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6a3f03b7eacad2630bd79321d5da93d7";
+(node as any).hash = "ffdc68640c0644be79b3edf16ad8a17e";
 
 export default node;

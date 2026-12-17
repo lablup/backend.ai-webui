@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8fc93b091cb984d779737b4937a200a6>>
+ * @generated SignedSource<<a2ecfc7aa2fc6e5f52cd31209c8fae45>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,19 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type EditableVFolderNameV2Fragment$data = {
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly name: string;
-  };
-  readonly ownership: {
-    readonly projectId: string | null | undefined;
-    readonly userId: string | null | undefined;
-  };
-  readonly status: VFolderOperationStatus;
+  readonly name: string;
+  readonly project: {
+    readonly creatorId: string | null | undefined;
+    readonly type: ProjectType;
+  } | null | undefined;
+  readonly projectId: string;
+  readonly state: VFolderState;
   readonly " $fragmentType": "EditableVFolderNameV2Fragment";
 };
 export type EditableVFolderNameV2Fragment$key = {
@@ -53,47 +53,43 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
+      "kind": "ScalarField",
+      "name": "name",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "projectId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Project",
       "kind": "LinkedField",
-      "name": "metadata",
+      "name": "project",
       "plural": false,
       "selections": [
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "name",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "VFolderOwnershipInfo",
-      "kind": "LinkedField",
-      "name": "ownership",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "userId",
+          "name": "type",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "projectId",
+          "name": "creatorId",
           "storageKey": null
         }
       ],
@@ -104,6 +100,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "b22344cd9da8bf5a69dd84deac5c4954";
+(node as any).hash = "646927a5116564dac8606a33644a94d8";
 
 export default node;

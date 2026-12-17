@@ -81,7 +81,7 @@ const SessionLauncherStorageStep: React.FC<{
             ...mounts,
             {
               vfolderId,
-              name: response.metadata.name,
+              name: response.name,
               mountDestination: '',
               subpath: '',
             },

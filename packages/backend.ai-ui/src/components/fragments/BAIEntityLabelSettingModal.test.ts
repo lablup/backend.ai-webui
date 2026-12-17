@@ -1,6 +1,6 @@
+import { PARTIAL_BULK_ITEM_LIMIT } from '../../helper/usePartialBulkFailures';
 import {
   chunkChangesByTarget,
-  PARTIAL_BULK_ITEM_LIMIT,
   planEntityLabelChanges,
 } from './BAIEntityLabelSettingModal';
 

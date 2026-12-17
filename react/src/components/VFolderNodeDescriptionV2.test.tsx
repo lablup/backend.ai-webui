@@ -18,11 +18,10 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 /**
  * #10647: the description list shows no mount permission to the folder's
- * owner (who always mounts read & write) and, to everyone else, the level
- * the manager's `resolve_mount_policy` gives them: their own
- * `vfolderMountPolicies` row, else the folder default
- * (`accessControl.permission`). `t` is identity-mapped, so the assertions
- * read as i18n keys.
+ * owner (who always mounts read & write) and, to everyone else, the level the
+ * server resolves for them (`VFolder.mountPermission`: their own mount
+ * policy, else the folder default). `t` is identity-mapped, so the
+ * assertions read as i18n keys.
  */
 
 vi.mock('react-i18next', () => ({
@@ -55,7 +54,7 @@ vi.mock('./VirtualFolderNodeItems/VirtualFolderPathV2', async () => {
   };
 });
 vi.mock('./VFolderNodesV2', () => ({
-  formatBinarySizeInfo: () => null,
+  variantForVFolderState: () => 'neutral',
 }));
 // The Labels row reads entity types through react-query; keep it out of this contract.
 vi.mock('backend.ai-ui', async (importOriginal) => ({
@@ -70,15 +69,15 @@ const Harness: React.FC = () => {
   const data = useLazyLoadQuery<VFolderNodeDescriptionV2TestQuery>(
     graphql`
       query VFolderNodeDescriptionV2TestQuery($vfolderId: UUID!) {
-        vfolderV2(vfolderId: $vfolderId) {
+        vfolder(id: $vfolderId) {
           ...VFolderNodeDescriptionV2Fragment
         }
       }
     `,
     { vfolderId: VFOLDER_ID },
   );
-  return data.vfolderV2 ? (
-    <VFolderNodeDescriptionV2 vfolderNodeFrgmt={data.vfolderV2} />
+  return data.vfolder ? (
+    <VFolderNodeDescriptionV2 vfolderNodeFrgmt={data.vfolder} />
   ) : null;
 };
 
@@ -87,16 +86,12 @@ type MountPermission = 'READ_ONLY' | 'READ_WRITE' | 'NONE';
 const renderDescription = async ({
   ownerUserId,
   mountPermission = 'READ_ONLY',
-  policyRows = [],
 }: {
   ownerUserId: string;
-  /** The folder default, `accessControl.permission`. */
+  /** The level the server resolves for the caller, `VFolder.mountPermission`. */
   mountPermission?: MountPermission;
-  /** The `vfolderMountPolicies` rows, one per user. */
-  policyRows?: Array<{ userId: string; permission: MountPermission }>;
 }) => {
   const environment = createMockEnvironment();
-  const seenOperations: Array<string> = [];
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
@@ -105,108 +100,72 @@ const renderDescription = async ({
     </RelayEnvironmentProvider>,
   );
   await act(async () => {
-    environment.mock.resolveMostRecentOperation((operation) => {
-      seenOperations.push(operation.request.node.params.name);
-      return MockPayloadGenerator.generate(operation, {
+    environment.mock.resolveMostRecentOperation((operation) =>
+      MockPayloadGenerator.generate(operation, {
         VFolder: () => ({
           id: btoa(`VFolder:${VFOLDER_ID}`),
-          host: 'local:volume1',
-          status: 'READY',
+          state: 'READY',
+          name: 'test-folder',
+          usageMode: 'GENERAL',
+          cloneable: false,
+          createdAt: '2026-10-20T01:04:17.275910+00:00',
+          quotaScopeId: `user:${ownerUserId}`,
           unmanagedPath: null,
-          metadata: {
-            name: 'test-folder',
-            usageMode: 'GENERAL',
-            cloneable: false,
-            createdAt: '2026-10-20T01:04:17.275910+00:00',
-            quotaScopeId: `user:${ownerUserId}`,
-          },
-          accessControl: {
-            permission: mountPermission,
-            ownershipType: 'USER',
-          },
-          quota: { maxFiles: 1000, maxSize: null },
-          ownership: {
-            userId: ownerUserId,
-            projectId: 'project-id',
+          creatorId: ownerUserId,
+          mountPermission,
+          storageVolume: { name: 'volume1' },
+          project: {
+            type: 'PERSONAL',
+            name: 'owner-project',
             creatorId: ownerUserId,
-            user: { basicInfo: { email: 'owner@example.com' } },
-            project: { basicInfo: { name: 'owner-project' } },
+            creator: { email: 'owner@example.com' },
           },
         }),
-      });
-    });
+      }),
+    );
   });
   await screen.findByText('data.folders.Ownership');
-  // The mount permission row issues its own query once it mounts.
-  if (environment.mock.getAllOperations().length > 0) {
-    await act(async () => {
-      environment.mock.resolveMostRecentOperation((operation) => {
-        seenOperations.push(operation.request.node.params.name);
-        return MockPayloadGenerator.generate(operation, {
-          VFolderMountPoliciesPayload: () => ({
-            items: policyRows.map((row, index) => ({
-              id: `policy-${index}`,
-              userId: row.userId,
-              permission: row.permission,
-            })),
-          }),
-        });
-      });
-    });
-  }
-  return { seenOperations };
 };
 
 describe('VFolderNodeDescriptionV2 mount permission row (#10647)', () => {
-  it('shows no mount permission to the folder owner, without reading the policies', async () => {
-    const { seenOperations } = await renderDescription({
-      ownerUserId: CURRENT_USER,
-    });
+  it('shows no mount permission to the folder owner', async () => {
+    await renderDescription({ ownerUserId: CURRENT_USER });
 
     expect(
       screen.queryByText('data.folders.MountPermission'),
     ).not.toBeInTheDocument();
-    expect(seenOperations).not.toContain(
-      'VFolderNodeDescriptionV2MountPolicyQuery',
-    );
   });
 
-  it('shows a shared user their own mount policy row over the folder default', async () => {
+  it('shows a shared user the mount permission the server resolved', async () => {
     await renderDescription({
       ownerUserId: OWNER,
-      mountPermission: 'READ_WRITE',
-      policyRows: [
-        { userId: 'someone-else-uuid', permission: 'READ_WRITE' },
-        { userId: CURRENT_USER, permission: 'READ_ONLY' },
-      ],
+      mountPermission: 'READ_ONLY',
     });
 
     expect(
       screen.getByText('data.folders.MountPermission'),
     ).toBeInTheDocument();
-    expect(await screen.findByText('data.ReadOnly')).toBeInTheDocument();
+    expect(screen.getByText('data.ReadOnly')).toBeInTheDocument();
     expect(screen.queryByText('data.ReadWrite')).not.toBeInTheDocument();
   });
 
-  it('falls back to the folder default when the shared user has no policy row', async () => {
+  it('shows read & write when the server resolved it', async () => {
     await renderDescription({
       ownerUserId: OWNER,
       mountPermission: 'READ_WRITE',
-      policyRows: [{ userId: 'someone-else-uuid', permission: 'NONE' }],
     });
 
-    expect(await screen.findByText('data.ReadWrite')).toBeInTheDocument();
+    expect(screen.getByText('data.ReadWrite')).toBeInTheDocument();
   });
 
   it('names a NONE level as no mount permission', async () => {
     await renderDescription({
       ownerUserId: OWNER,
-      mountPermission: 'READ_WRITE',
-      policyRows: [{ userId: CURRENT_USER, permission: 'NONE' }],
+      mountPermission: 'NONE',
     });
 
     expect(
-      await screen.findByText('data.folders.NoMountPermission'),
+      screen.getByText('data.folders.NoMountPermission'),
     ).toBeInTheDocument();
   });
 });

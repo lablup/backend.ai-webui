@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4481fb4cec9952747bdbee174ddf3161>>
+ * @generated SignedSource<<5a16abdc85ab4f7b48b40180257224d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,9 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type useVirtualFolderNodePathV2Fragment$data = {
   readonly entityId: string;
   readonly id: string;
-  readonly metadata: {
-    readonly quotaScopeId: string | null | undefined;
-  };
+  readonly quotaScopeId: string;
   readonly " $fragmentType": "useVirtualFolderNodePathV2Fragment";
 };
 export type useVirtualFolderNodePathV2Fragment$key = {
@@ -46,19 +44,8 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "quotaScopeId",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "quotaScopeId",
       "storageKey": null
     }
   ],
@@ -66,6 +53,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "4a306d6a09f82bd5a1a8aadc00c32e30";
+(node as any).hash = "e2d290af0e594a441e2ba3af43062899";
 
 export default node;

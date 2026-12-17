@@ -5,22 +5,25 @@
 import { DeleteForeverVFolderModalV2Fragment$key } from '../__generated__/DeleteForeverVFolderModalV2Fragment.graphql';
 import { DeleteForeverVFolderModalV2Mutation } from '../__generated__/DeleteForeverVFolderModalV2Mutation.graphql';
 import { App } from '../app-shim';
+import { runPartialBulkVFolder } from '../helper/partialBulkVFolder';
 import {
   BAIBulkErrorModal,
   type BAIColumnsType,
   BAIDeleteConfirmModal,
   type BAIDeleteConfirmModalProps,
   useErrorMessageResolver,
+  useMutationWithPromise,
+  usePartialBulkFailures,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import { graphql, useFragment } from 'react-relay';
 
 interface DeleteFailure {
-  key: string;
-  name: string;
+  id: string;
   message: string;
+  name: string;
 }
 
 interface DeleteForeverVFolderModalV2Props extends Omit<
@@ -40,12 +43,12 @@ const DeleteForeverVFolderModalV2: React.FC<
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  // Per-folder failures of the last request; `total` is what the request
-  // carried, kept apart from the selection the parent clears on success.
-  const [failureReport, setFailureReport] = useState<{
-    failures: DeleteFailure[];
-    total: number;
-  } | null>(null);
+  const { failures, report, bulkErrorModalProps } =
+    usePartialBulkFailures<DeleteFailure>((failure) => failure.id);
+  // What the last request carried, kept apart from the selection the parent
+  // clears on success.
+  const [requestedTotal, setRequestedTotal] = useState(0);
+  const [isPurging, setIsPurging] = useState(false);
 
   const vfolders = useFragment(
     graphql`
@@ -53,23 +56,25 @@ const DeleteForeverVFolderModalV2: React.FC<
       @relay(plural: true) {
         id
         entityId
-        metadata {
-          name
-        }
+        name
       }
     `,
     vfolderFrgmts,
   );
 
-  const [commitBulkPurgeMutation, isInFlightBulkPurge] =
-    useMutation<DeleteForeverVFolderModalV2Mutation>(graphql`
+  const commitBulkPurgeMutation =
+    useMutationWithPromise<DeleteForeverVFolderModalV2Mutation>(graphql`
       mutation DeleteForeverVFolderModalV2Mutation(
-        $input: BulkPurgeVFoldersV2Input!
+        $input: PartialBulkPurgeVFolderInput!
       ) {
-        bulkPurgeVfoldersV2(input: $input) {
-          successes
+        partialBulkPurgeVFolder(input: $input) {
+          successes {
+            id
+            state
+            desiredState
+          }
           failed {
-            vfolderId
+            id
             message
           }
         }
@@ -83,7 +88,7 @@ const DeleteForeverVFolderModalV2: React.FC<
   // so every string is supplied explicitly from `resources/i18n`.
   const confirmText =
     purgeable.length === 1
-      ? (purgeable[0]?.metadata?.name ?? t('button.Delete'))
+      ? (purgeable[0]?.name ?? t('button.Delete'))
       : t('button.Delete');
 
   const failureColumns: BAIColumnsType<DeleteFailure> = [
@@ -107,100 +112,88 @@ const DeleteForeverVFolderModalV2: React.FC<
         description={
           purgeable.length === 1
             ? t('data.folders.DeleteForeverDescription', {
-                folderName: purgeable[0]?.metadata?.name ?? '',
+                folderName: purgeable[0]?.name ?? '',
               })
             : undefined
         }
         maskClosable={false}
         okText={t('data.folders.DeleteForever')}
         cancelText={t('button.Cancel')}
-        confirmLoading={isInFlightBulkPurge}
+        confirmLoading={isPurging}
         items={_.map(purgeable, (vfolder) => ({
           key: vfolder.id ?? '',
-          label: vfolder.metadata?.name ?? '',
+          label: vfolder.name ?? '',
         }))}
         requireConfirmInput
         confirmText={confirmText}
         inputLabel={t('dialog.PleaseTypeToConfirm', { confirmText })}
         inputProps={{ placeholder: confirmText }}
         cannotBeUndoneText={t('dialog.warning.CannotBeUndone')}
-        onOk={() => {
+        onOk={async () => {
           if (purgeable.length === 0) {
             onRequestClose?.(false);
             return;
           }
-          const ids = _.map(purgeable, (vfolder) => vfolder.entityId);
-          commitBulkPurgeMutation({
-            variables: { input: { ids } },
-            onCompleted: (data, errors) => {
-              if (errors && errors.length > 0) {
-                const firstError = errors[0];
-                message.error(
-                  firstError?.message ?? getErrorMessage(firstError),
-                );
-                return;
-              }
-              const purgedCount =
-                data?.bulkPurgeVfoldersV2?.successes?.length ?? 0;
-              const failed = data?.bulkPurgeVfoldersV2?.failed ?? [];
-              // The mutation answers per id, so a partial failure arrives as a
-              // success with `failed` populated rather than as a top-level error.
-              if (failed.length > 0) {
-                const nameByLocalId = _.fromPairs(
-                  _.map(purgeable, (v) => [v.entityId, v.metadata?.name]),
-                );
-                setFailureReport({
-                  total: purgeable.length,
-                  failures: _.map(failed, (f) => ({
-                    key: f.vfolderId,
-                    name: nameByLocalId[f.vfolderId] ?? f.vfolderId,
-                    message: f.message,
-                  })),
-                });
-              } else if (purgedCount === 0) {
-                message.error(
-                  t('data.folders.FailedToDeleteFolders', {
-                    folderNames: _.map(
-                      purgeable,
-                      (v) => v?.metadata?.name,
-                    ).join(', '),
-                  }),
-                );
-              }
-              if (purgedCount === 0) {
-                return;
-              }
-              if (purgeable.length === 1) {
-                message.success(
-                  t('data.folders.FolderDeletedForever', {
-                    folderName: purgeable[0]?.metadata?.name,
-                  }),
-                );
-              } else {
-                message.success(
-                  t('data.folders.MultipleFolderDeletedForever', {
-                    count: purgedCount,
-                    total: purgeable.length,
-                  }),
-                );
-              }
-              onRequestClose?.(true);
+          setIsPurging(true);
+          const result = await runPartialBulkVFolder(
+            _.map(purgeable, (vfolder) => vfolder.entityId),
+            async (ids) => {
+              const data = await commitBulkPurgeMutation({ input: { ids } });
+              return {
+                succeeded: data.partialBulkPurgeVFolder.successes.length,
+                failed: data.partialBulkPurgeVFolder.failed,
+              };
             },
-            onError: (error) => {
-              message.error(getErrorMessage(error));
-            },
-          });
+            getErrorMessage,
+          );
+          setIsPurging(false);
+          const nameByEntityId = _.fromPairs(
+            _.map(purgeable, (v) => [v.entityId, v.name]),
+          );
+          setRequestedTotal(purgeable.length);
+          report(
+            _.map(result.failed, (f) => ({
+              id: f.id,
+              message: f.message,
+              name: nameByEntityId[f.id] ?? f.id,
+            })),
+          );
+          if (result.succeeded === 0) {
+            if (result.failed.length === 0) {
+              message.error(
+                t('data.folders.FailedToDeleteFolders', {
+                  folderNames: _.map(purgeable, (v) => v?.name).join(', '),
+                }),
+              );
+            }
+            return;
+          }
+          if (purgeable.length === 1) {
+            message.success(
+              t('data.folders.FolderDeletedForever', {
+                folderName: purgeable[0]?.name,
+              }),
+            );
+          } else {
+            message.success(
+              t('data.folders.MultipleFolderDeletedForever', {
+                count: result.succeeded,
+                total: purgeable.length,
+              }),
+            );
+          }
+          // A partial success refetches the list, and the failures stay in
+          // the error modal.
+          onRequestClose?.(true);
         }}
       />
       <BAIBulkErrorModal<DeleteFailure>
-        open={!!failureReport}
+        {...bulkErrorModalProps}
         alertDescription={t('data.folders.DeleteFailureDescription', {
-          failed: failureReport?.failures.length ?? 0,
-          total: failureReport?.total ?? 0,
+          failed: failures.length,
+          total: requestedTotal,
         })}
         columns={failureColumns}
-        dataSource={failureReport?.failures ?? []}
-        onRequestClose={() => setFailureReport(null)}
       />
     </>
   );

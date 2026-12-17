@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+/** The server accepts at most this many `items` or `ids` in one partial bulk request. */
+export const PARTIAL_BULK_ITEM_LIMIT = 100;
+
 /** Every v2 partial bulk failure type carries the reason in `message`. */
 export type PartialBulkFailureItem = { readonly message: string };
 

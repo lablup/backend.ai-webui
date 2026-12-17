@@ -515,16 +515,16 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
         initialValues={{ usage_mode: 'model' }}
         onRequestClose={(result) => {
           setIsFolderCreateModalOpen(false);
-          if (result?.accessControl?.permission === 'READ_ONLY') {
+          if (result?.defaultMountPermission === 'READ_ONLY') {
             app.message.warning(t('import.CreatedFolderIsReadOnly'));
             return;
           }
           if (result?.entityId) {
             const newFolderId = result.entityId;
-            if (result.metadata?.name) {
+            if (result.name) {
               setFolderNameMap((prev) => ({
                 ...prev,
-                [newFolderId]: result.metadata.name,
+                [newFolderId]: result.name,
               }));
             }
             formRef.current?.setFieldValue('vfolderId', newFolderId);

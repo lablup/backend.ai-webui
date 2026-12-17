@@ -12,6 +12,7 @@ import {
   FolderCreateModalProjectMutation,
   FolderCreateModalProjectMutation$data,
 } from '../__generated__/FolderCreateModalProjectMutation.graphql';
+import { FolderCreateModalStorageVolumeQuery } from '../__generated__/FolderCreateModalStorageVolumeQuery.graphql';
 // `Form.Item` IS `BAIFormItem` — the visual shell plus the engine binding.
 import { Form, FormInstance } from '../form-engine';
 import { buildPath } from '../helper/pathBuilder';
@@ -22,8 +23,6 @@ import { useSetBAINotification } from '../hooks/useBAINotification';
 import { ProjectContext, ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
 import ProjectSelectForAdminPage from './ProjectSelectForAdminPage';
-// Keeps its antd-shaped contract until the ComplexSelector-based rebuild lands.
-import StorageSelect from './StorageSelect';
 import type { VFolderAutoMountScopeType } from './VFolderAutoMountSettingModal';
 import './collapsible-section.css';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -57,23 +56,22 @@ const MODAL_WIDTH = 650;
 
 interface FolderCreateFormItemsType {
   name: string;
-  host: string | undefined;
+  /** UUID of the storage volume. */
+  storageVolumeId: string | undefined;
   group: string | undefined;
   usage_mode: 'general' | 'model';
   cloneable: boolean;
   auto_mount_enabled?: boolean;
   auto_mount_destination?: string;
   auto_mount_subpath?: string;
-  auto_mount_permission?: 'READ_ONLY' | 'READ_WRITE' | 'RW_DELETE';
+  auto_mount_permission?: 'READ_ONLY' | 'READ_WRITE';
 }
 
-export type FolderCreationResponse = NonNullable<
-  FolderCreateModalProjectMutation$data['createVFolderInProject']
->['vfolder'];
+export type FolderCreationResponse =
+  FolderCreateModalProjectMutation$data['createVFolder'];
 
-export type FolderAutoMountCreationResponse = NonNullable<
-  FolderCreateModalAutoMountMutation$data['createVfolderAutoMount']
->['vfolderAutoMount'];
+export type FolderAutoMountCreationResponse =
+  FolderCreateModalAutoMountMutation$data['createVFolderAutoMount'];
 
 export interface FolderCreateModalProps extends Omit<
   BAIModalProps,
@@ -185,7 +183,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
   const INITIAL_FORM_VALUES: FolderCreateFormItemsType = {
     name: '',
-    host: undefined,
+    storageVolumeId: undefined,
     group: project?.id,
     usage_mode: 'general',
     cloneable: false,
@@ -232,36 +230,20 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     ...(project ? { group: project.id } : {}),
   };
 
-  // Access is gated server-side by project-scoped CREATE permission.
-  const commitCreateInProjectMutation =
+  // Access is gated server-side by project-scoped CREATE permission. The
+  // answer has `state` CREATING; the list polls it until the worker is done.
+  const commitCreateMutation =
     useMutationWithPromise<FolderCreateModalProjectMutation>(graphql`
-      mutation FolderCreateModalProjectMutation(
-        $projectId: UUID!
-        $input: CreateVFolderInScopeInput!
-      ) {
-        createVFolderInProject(projectId: $projectId, input: $input) {
-          vfolder {
-            id
-            entityId
-            vfolderStatus: status
-            host
-            metadata {
-              name
-              usageMode
-              quotaScopeId
-              cloneable
-            }
-            accessControl {
-              permission
-              ownershipType
-            }
-            ownership {
-              userId
-              projectId
-              creatorEmail
-            }
-            ...BAINodeNotificationItemFragment @alias(as: "notificationFrgmt")
-          }
+      mutation FolderCreateModalProjectMutation($input: CreateVFolderInput!) {
+        createVFolder(input: $input) {
+          id
+          entityId
+          name
+          state
+          usageMode
+          cloneable
+          projectId
+          defaultMountPermission
         }
       }
     `);
@@ -271,10 +253,8 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       mutation FolderCreateModalAutoMountMutation(
         $input: CreateVFolderAutoMountInput!
       ) {
-        createVfolderAutoMount(input: $input) {
-          vfolderAutoMount {
-            id
-          }
+        createVFolderAutoMount(input: $input) {
+          id
         }
       }
     `);
@@ -298,18 +278,18 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
     try {
       // Every folder starts read-only for shared users (#10647); the default
       // mount permission is changed from the share modal.
-      vfolderResults = await commitCreateInProjectMutation({
-        // Not `values.group`: the form snapshots initialValues at mount and
-        // never resyncs them to later `project` prop changes.
-        projectId: effectiveProject?.id ?? values.group ?? '',
+      vfolderResults = await commitCreateMutation({
         input: {
           name: folderName,
-          host: values.host ?? null,
+          // Not `values.group`: the form snapshots initialValues at mount and
+          // never resyncs them to later `project` prop changes.
+          projectId: effectiveProject?.id ?? values.group ?? null,
+          storageVolumeId: values.storageVolumeId ?? null,
           cloneable: !!values.cloneable,
           usageMode: values.usage_mode === 'model' ? 'MODEL' : 'GENERAL',
-          permission: 'READ_ONLY',
+          defaultMountPermission: 'READ_ONLY',
         },
-      }).then((res) => res?.createVFolderInProject?.vfolder);
+      }).then((res) => res?.createVFolder);
     } catch (error) {
       const errorDetail = Array.isArray(error)
         ? _.map(error, 'message').join('\n')
@@ -337,11 +317,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       // The folder exists by now; a refused auto-mount is reported, not undone.
       await commitCreateAutoMountMutation({
         input: {
-          scope: {
-            scopeType:
-              autoMountTarget.scopeType === 'user' ? 'USER' : 'PROJECT',
-            scopeId: autoMountTarget.scopeId,
-          },
+          ...(autoMountTarget.scopeType === 'user'
+            ? { userId: autoMountTarget.scopeId }
+            : { projectId: autoMountTarget.scopeId }),
           vfolderId: vfolderResults.entityId,
           mountDestination: (values.auto_mount_destination ?? '').trim(),
           subpath: values.auto_mount_subpath?.trim() || '.',
@@ -349,7 +327,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
         },
       })
         .then((res) => {
-          autoMountResults = res?.createVfolderAutoMount?.vfolderAutoMount;
+          autoMountResults = res?.createVFolderAutoMount;
         })
         .catch((error) => {
           logger.error(error);
@@ -362,7 +340,9 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       upsertNotification({
         key: `folder-create-success-${vfolderResults.entityId}`,
         icon: 'folder',
-        node: vfolderResults.notificationFrgmt,
+        // TODO(v2-notification): pass the folder as the notification node once
+        // the notification item reads the v2 types.
+        message: `${t('general.Folder')}: ${vfolderResults.name}`,
         ...(autoMountError !== undefined
           ? {
               type: 'warning' as const,
@@ -627,18 +607,15 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
             <BAIFormItem
               label={t('data.folders.Location')}
-              name={'host'}
+              name={'storageVolumeId'}
               layout="horizontal"
               required
             >
               <Suspense fallback={<BAISelect loading disabled />}>
-                <StorageSelect
+                <StorageVolumeSelect
                   onChange={(value) => {
-                    formRef.current?.setFieldValue('host', value);
+                    formRef.current?.setFieldValue('storageVolumeId', value);
                   }}
-                  showUsageStatus
-                  autoSelectType="usage"
-                  showSearch
                 />
               </Suspense>
             </BAIFormItem>
@@ -765,10 +742,6 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                               value: 'READ_WRITE',
                               label: t('data.ReadWrite'),
                             },
-                            {
-                              value: 'RW_DELETE',
-                              label: t('autoMount.ReadWriteDelete'),
-                            },
                           ]}
                         />
                       </BAIFormItem>
@@ -820,6 +793,52 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
   );
 };
 
+/** Lists the storage volumes the caller may create folders on. */
+const StorageVolumeSelect: React.FC<{
+  value?: string;
+  onChange?: (value: string) => void;
+}> = ({ value, onChange }) => {
+  'use memo';
+  const { t } = useTranslation();
+  const { myStorageVolumePermissions } =
+    useLazyLoadQuery<FolderCreateModalStorageVolumeQuery>(
+      graphql`
+        query FolderCreateModalStorageVolumeQuery {
+          myStorageVolumePermissions {
+            storageVolumeId
+            name
+            permissions
+          }
+        }
+      `,
+      {},
+      { fetchPolicy: 'store-and-network' },
+    );
+  const volumes = _.filter(myStorageVolumePermissions, (volume) =>
+    _.includes(volume.permissions, 'CREATE'),
+  );
+  const firstVolumeId = volumes[0]?.storageVolumeId;
+  const preselect = useEffectEvent(() => {
+    if (!value && firstVolumeId) onChange?.(firstVolumeId);
+  });
+  useEffect(() => {
+    preselect();
+  }, [firstVolumeId]);
+  return (
+    <BAISelect
+      placeholder={t('data.SelectStorageHost')}
+      popupMatchSelectWidth={false}
+      showSearch
+      value={value}
+      onChange={onChange}
+      options={_.map(volumes, (volume) => ({
+        label: volume.name,
+        value: volume.storageVolumeId,
+      }))}
+    />
+  );
+};
+
 interface FolderCreatePermissionCheckProps {
   projectId: string;
   onResolved: (canCreate: boolean) => void;
@@ -832,23 +851,25 @@ const AutoMountPermissionCheck: React.FC<{
   onResolved: (canCreate: boolean) => void;
 }> = ({ scopeType, scopeId, onResolved }) => {
   'use memo';
-  const { myScopePermissions } =
+  const { myHeldPermissions } =
     useLazyLoadQuery<FolderCreateModalAutoMountPermissionQuery>(
       graphql`
         query FolderCreateModalAutoMountPermissionQuery(
           $scopeType: String!
           $scopeId: UUID!
         ) {
-          myScopePermissions(
+          myHeldPermissions(
             input: {
-              target: {
-                scopeType: $scopeType
-                scopeId: $scopeId
-                entityType: "vfolder_auto_mount"
-              }
+              items: [
+                {
+                  scopeType: $scopeType
+                  scopeId: $scopeId
+                  entityType: "vfolder_auto_mount"
+                }
+              ]
             }
           ) {
-            item {
+            items {
               permissions
             }
           }
@@ -857,7 +878,10 @@ const AutoMountPermissionCheck: React.FC<{
       { scopeType, scopeId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const canCreate = _.includes(
+    myHeldPermissions?.items?.[0]?.permissions,
+    'CREATE',
+  );
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {
@@ -873,20 +897,22 @@ const FolderCreatePermissionCheck: React.FC<
 > = ({ projectId, onResolved }) => {
   'use memo';
 
-  const { myScopePermissions } =
+  const { myHeldPermissions } =
     useLazyLoadQuery<FolderCreateModalPermissionQuery>(
       graphql`
         query FolderCreateModalPermissionQuery($projectId: UUID!) {
-          myScopePermissions(
+          myHeldPermissions(
             input: {
-              target: {
-                scopeType: "project"
-                scopeId: $projectId
-                entityType: "vfolder"
-              }
+              items: [
+                {
+                  scopeType: "project"
+                  scopeId: $projectId
+                  entityType: "vfolder"
+                }
+              ]
             }
           ) {
-            item {
+            items {
               permissions
             }
           }
@@ -895,7 +921,10 @@ const FolderCreatePermissionCheck: React.FC<
       { projectId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
+  const canCreate = _.includes(
+    myHeldPermissions?.items?.[0]?.permissions,
+    'CREATE',
+  );
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {

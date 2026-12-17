@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b22a9ba84d1a2afb559e6efcbe7bf2c1>>
+ * @generated SignedSource<<f0720fad80c7590aae3b778a69418f0f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,10 +14,10 @@ export type VFolderNodeDescriptionV2LabelsRefreshQuery$variables = {
   vfolderId: string;
 };
 export type VFolderNodeDescriptionV2LabelsRefreshQuery$data = {
-  readonly vfolderV2: {
+  readonly vfolder: {
     readonly entityLabels: {
       readonly " $fragmentSpreads": FragmentRefs<"BAIEntityLabelSettingModalFragment" | "BAIEntityLabelTokensFragment">;
-    } | null | undefined;
+    };
     readonly id: string;
   } | null | undefined;
 };
@@ -37,7 +37,7 @@ var v0 = [
 v1 = [
   {
     "kind": "Variable",
-    "name": "vfolderId",
+    "name": "id",
     "variableName": "vfolderId"
   }
 ],
@@ -67,14 +67,14 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           (v2/*: any*/),
           {
             "alias": null,
             "args": (v3/*: any*/),
-            "concreteType": "EntityLabelConnection",
+            "concreteType": "EntityLabelPage",
             "kind": "LinkedField",
             "name": "entityLabels",
             "plural": false,
@@ -110,14 +110,14 @@ return {
         "args": (v1/*: any*/),
         "concreteType": "VFolder",
         "kind": "LinkedField",
-        "name": "vfolderV2",
+        "name": "vfolder",
         "plural": false,
         "selections": [
           (v2/*: any*/),
           {
             "alias": null,
             "args": (v3/*: any*/),
-            "concreteType": "EntityLabelConnection",
+            "concreteType": "EntityLabelPage",
             "kind": "LinkedField",
             "name": "entityLabels",
             "plural": false,
@@ -125,42 +125,31 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "EntityLabelEdge",
+                "concreteType": "EntityLabel",
                 "kind": "LinkedField",
-                "name": "edges",
+                "name": "items",
                 "plural": true,
                 "selections": [
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "EntityLabel",
-                    "kind": "LinkedField",
-                    "name": "node",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "key",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "value",
-                        "storageKey": null
-                      },
-                      (v2/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "fieldId",
-                        "storageKey": null
-                      }
-                    ],
+                    "kind": "ScalarField",
+                    "name": "key",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "value",
+                    "storageKey": null
+                  },
+                  (v2/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "fieldId",
                     "storageKey": null
                   }
                 ],
@@ -175,16 +164,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e389a8c254f0441e39ce094268e4ce53",
+    "cacheID": "b74d50150540c2e377f66bf1b3c8503c",
     "id": null,
     "metadata": {},
     "name": "VFolderNodeDescriptionV2LabelsRefreshQuery",
     "operationKind": "query",
-    "text": "query VFolderNodeDescriptionV2LabelsRefreshQuery(\n  $vfolderId: UUID!\n) {\n  vfolderV2(vfolderId: $vfolderId) {\n    id\n    entityLabels(limit: 100) {\n      ...BAIEntityLabelTokensFragment\n      ...BAIEntityLabelSettingModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {\n  edges {\n    node {\n      fieldId\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelConnection {\n  edges {\n    node {\n      key\n      value\n      id\n    }\n  }\n}\n"
+    "text": "query VFolderNodeDescriptionV2LabelsRefreshQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityLabels(limit: 100) {\n      ...BAIEntityLabelTokensFragment\n      ...BAIEntityLabelSettingModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "93cbf445442c4636698ea967a8710f21";
+(node as any).hash = "9f05ce5681c27d194a9acbb876b7c718";
 
 export default node;

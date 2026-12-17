@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3f02d0e1ee2ae2109d42d026a50c04da>>
+ * @generated SignedSource<<b4e663238d42c03ef187e21c0628f01c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,36 +9,27 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type VFolderOperationStatus = "CLONING" | "CREATING" | "DELETE_COMPLETE" | "DELETE_ERROR" | "DELETE_ONGOING" | "DELETE_PENDING" | "READY" | "%future added value";
-export type VFolderOwnershipType = "GROUP" | "USER" | "%future added value";
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
+export type VFolderState = "CREATING" | "DELETED" | "FAILED" | "PURGING" | "READY" | "%future added value";
 export type VFolderUsageMode = "DATA" | "GENERAL" | "MODEL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type WebMCPVFolderListToolsFragment$data = ReadonlyArray<{
-  readonly accessControl: {
-    readonly ownershipType: VFolderOwnershipType;
-  };
+  readonly cloneable: boolean;
+  readonly createdAt: string;
   readonly entityId: string;
-  readonly host: string;
-  readonly metadata: {
-    readonly cloneable: boolean;
-    readonly createdAt: string;
-    readonly lastUsed: string | null | undefined;
+  readonly name: string;
+  readonly project: {
+    readonly creator: {
+      readonly email: string;
+    } | null | undefined;
     readonly name: string;
-    readonly usageMode: VFolderUsageMode;
-  };
-  readonly ownership: {
-    readonly project: {
-      readonly basicInfo: {
-        readonly name: string;
-      };
-    } | null | undefined;
-    readonly user: {
-      readonly basicInfo: {
-        readonly email: string;
-      };
-    } | null | undefined;
-  };
-  readonly vfolderStatus: VFolderOperationStatus;
+    readonly type: ProjectType;
+  } | null | undefined;
+  readonly state: VFolderState;
+  readonly storageVolume: {
+    readonly name: string;
+  } | null | undefined;
+  readonly usageMode: VFolderUsageMode;
   readonly " $fragmentType": "WebMCPVFolderListToolsFragment";
 }>;
 export type WebMCPVFolderListToolsFragment$key = ReadonlyArray<{
@@ -69,26 +60,53 @@ return {
       "name": "entityId",
       "storageKey": null
     },
+    (v0/*: any*/),
     {
-      "alias": "vfolderStatus",
+      "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "host",
+      "name": "usageMode",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "VFolderMetadataInfo",
+      "kind": "ScalarField",
+      "name": "cloneable",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "createdAt",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "StorageVolume",
       "kind": "LinkedField",
-      "name": "metadata",
+      "name": "storageVolume",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "Project",
+      "kind": "LinkedField",
+      "name": "project",
       "plural": false,
       "selections": [
         (v0/*: any*/),
@@ -96,106 +114,22 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "usageMode",
+          "name": "type",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "createdAt",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "lastUsed",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "cloneable",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "VFolderAccessControlInfo",
-      "kind": "LinkedField",
-      "name": "accessControl",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "ownershipType",
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "VFolderOwnershipInfo",
-      "kind": "LinkedField",
-      "name": "ownership",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "UserV2",
+          "concreteType": "User",
           "kind": "LinkedField",
-          "name": "user",
+          "name": "creator",
           "plural": false,
           "selections": [
             {
               "alias": null,
               "args": null,
-              "concreteType": "UserV2BasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "email",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ProjectV2",
-          "kind": "LinkedField",
-          "name": "project",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "ProjectBasicInfo",
-              "kind": "LinkedField",
-              "name": "basicInfo",
-              "plural": false,
-              "selections": [
-                (v0/*: any*/)
-              ],
+              "kind": "ScalarField",
+              "name": "email",
               "storageKey": null
             }
           ],
@@ -210,6 +144,6 @@ return {
 };
 })();
 
-(node as any).hash = "9724cd514da18bb3e9dc2a929960eaa0";
+(node as any).hash = "d5b5372b1646ad96568dc871b05d1767";
 
 export default node;
