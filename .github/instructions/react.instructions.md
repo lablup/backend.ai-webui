@@ -132,11 +132,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   payload, `onError`), no per-item UI. After any success, refetch when list membership
   changed (see the `relay-mutation-store-updates` skill). References:
   `RoleAssignmentTab.tsx` (partial), `FairShareWeightSettingModal.tsx` (atomic).
-- `@since` / `@sinceMultiple` / `@deprecatedSince` / `@deprecatedSinceMultiple` /
-  `@skipOnClient` in `graphql` tags are
-  **client-side** directives defined in `data/client-directives.graphql` and stripped at
-  runtime by `react/src/helper/graphql-transformer.ts` — they never reach the server. Do not
-  remove them as "unknown directives".
+- No client directive (`@since` and its family) exists, and no document selects fields by
+  manager version (ADR 0055). Remove one where you find it.
 - Auto-refresh must not flash Suspense fallbacks: pass query variables **and** `fetchKey`
   through `useDeferredValue` so a background refetch re-renders with stale data instead of
   unmounting to the fallback (FR-941).
