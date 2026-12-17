@@ -350,9 +350,7 @@
     "Result": "Үр дүн",
     "ResultDenied": "Татгалзсан",
     "ResultFailed": "Амжилтгүй",
-    "ResultRunning": "Явагдаж байна",
     "ResultSuccess": "Амжилттай",
-    "ResultUnknown": "Тодорхойгүй",
     "Time": "Цаг",
     "TriggeredBy": "Гүйцэтгэсэн",
     "TriggeredByFilterPlaceholder": "ID-ээр хайх"
@@ -3239,9 +3237,11 @@
       "DEPLOYMENTS": "Байршуулалт",
       "LOGIN": "Нэвтрэлтийн түүх",
       "LOGS": "Лог",
-      "RECONCILE_HISTORY": "Тохируулгын түүх",
+      "PROJECTS": "Төслүүд",
       "ROLES_INVITATIONS": "Үүрэг ба урилга",
+      "RUNTIME_OBSERVATIONS": "Ажиллах үеийн ажиглалт",
       "SESSIONS": "Сешн",
+      "TRANSITION_HISTORY": "Шилжилтийн түүх",
       "USAGE_BUCKETS": "Ашиглалтын нэгтгэл",
       "USAGE_RECORDS": "Ашиглалтын бичлэг"
     }

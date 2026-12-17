@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fc9503d3f58382a00de8857b5c729f7a>>
+ * @generated SignedSource<<26cea37bbfd75ad34cb64e21de8e8f88>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,10 +9,10 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "RECONCILE_HISTORY" | "ROLES_INVITATIONS" | "SESSIONS" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
+export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "ROLES_INVITATIONS" | "RUNTIME_OBSERVATIONS" | "SESSIONS" | "TRANSITION_HISTORY" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
 export type CreateRetentionPolicyInput = {
   category: RetentionCategory;
-  enabled?: boolean;
+  enabled?: boolean | null | undefined;
   retentionPeriodDays: number;
 };
 export type RetentionPolicySettingModalCreateMutation$variables = {
@@ -20,10 +20,8 @@ export type RetentionPolicySettingModalCreateMutation$variables = {
 };
 export type RetentionPolicySettingModalCreateMutation$data = {
   readonly adminCreateRetentionPolicy: {
-    readonly policy: {
-      readonly id: string;
-    };
-  } | null | undefined;
+    readonly id: string;
+  };
 };
 export type RetentionPolicySettingModalCreateMutation = {
   response: RetentionPolicySettingModalCreateMutation$data;
@@ -48,7 +46,7 @@ v1 = [
         "variableName": "input"
       }
     ],
-    "concreteType": "CreateRetentionPolicyPayload",
+    "concreteType": "RetentionPolicy",
     "kind": "LinkedField",
     "name": "adminCreateRetentionPolicy",
     "plural": false,
@@ -56,19 +54,8 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "RetentionPolicy",
-        "kind": "LinkedField",
-        "name": "policy",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -93,16 +80,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3f1a90ec07bdb155f2ff4ee64d8bc0b8",
+    "cacheID": "c48ce1cbbadf911655b7f56f377c84ed",
     "id": null,
     "metadata": {},
     "name": "RetentionPolicySettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation RetentionPolicySettingModalCreateMutation(\n  $input: CreateRetentionPolicyInput!\n) {\n  adminCreateRetentionPolicy(input: $input) {\n    policy {\n      id\n    }\n  }\n}\n"
+    "text": "mutation RetentionPolicySettingModalCreateMutation(\n  $input: CreateRetentionPolicyInput!\n) {\n  adminCreateRetentionPolicy(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eeed2d302ecef7d7089624d39ba5657f";
+(node as any).hash = "cd5f782c9b60c874c2b890f2f1637ef8";
 
 export default node;

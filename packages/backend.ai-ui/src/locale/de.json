@@ -51,9 +51,11 @@
       "DEPLOYMENTS": "Bereitstellungen",
       "LOGIN": "Anmeldeverlauf",
       "LOGS": "Protokolle",
-      "RECONCILE_HISTORY": "Abgleichsverlauf",
+      "PROJECTS": "Projekte",
       "ROLES_INVITATIONS": "Rollen & Einladungen",
+      "RUNTIME_OBSERVATIONS": "Laufzeitbeobachtungen",
       "SESSIONS": "Sitzungen",
+      "TRANSITION_HISTORY": "Übergangsverlauf",
       "USAGE_BUCKETS": "Nutzungs-Buckets",
       "USAGE_RECORDS": "Nutzungsdatensätze"
     }
@@ -965,9 +967,7 @@
     "Result": "Ergebnis",
     "ResultDenied": "Abgelehnt",
     "ResultFailed": "Fehlgeschlagen",
-    "ResultRunning": "Läuft",
     "ResultSuccess": "Erfolgreich",
-    "ResultUnknown": "Unbekannt",
     "Time": "Zeitpunkt",
     "TriggeredBy": "Ausgelöst von"
   },

@@ -350,9 +350,7 @@
     "Result": "结果",
     "ResultDenied": "已拒绝",
     "ResultFailed": "失败",
-    "ResultRunning": "进行中",
     "ResultSuccess": "成功",
-    "ResultUnknown": "未知",
     "Time": "时间",
     "TriggeredBy": "触发者",
     "TriggeredByFilterPlaceholder": "按 ID 搜索"
@@ -3240,9 +3238,11 @@
       "DEPLOYMENTS": "部署",
       "LOGIN": "登录历史",
       "LOGS": "日志",
-      "RECONCILE_HISTORY": "协调历史",
+      "PROJECTS": "项目",
       "ROLES_INVITATIONS": "角色与邀请",
+      "RUNTIME_OBSERVATIONS": "运行时观测记录",
       "SESSIONS": "会话",
+      "TRANSITION_HISTORY": "状态转换记录",
       "USAGE_BUCKETS": "使用量汇总",
       "USAGE_RECORDS": "使用记录"
     }

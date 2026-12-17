@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6690041f5b9bda0a387c300c432b6eca>>
+ * @generated SignedSource<<4445fb8537805ed39209888575191c87>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,19 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "RECONCILE_HISTORY" | "ROLES_INVITATIONS" | "SESSIONS" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
-export type RetentionPolicyOrderField = "CATEGORY" | "CREATED_AT" | "LAST_SWEPT_AT" | "%future added value";
-export type RetentionPolicyFilter = {
-  category?: RetentionCategory | null | undefined;
+export type OrderDirection = "ASC" | "DESC" | "%future added value";
+export type RetentionCategory = "DEPLOYMENTS" | "LOGIN" | "LOGS" | "PROJECTS" | "ROLES_INVITATIONS" | "RUNTIME_OBSERVATIONS" | "SESSIONS" | "TRANSITION_HISTORY" | "USAGE_BUCKETS" | "USAGE_RECORDS" | "%future added value";
+export type AdminRetentionPolicyFilter = {
+  AND?: ReadonlyArray<AdminRetentionPolicyFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminRetentionPolicyFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminRetentionPolicyFilter> | null | undefined;
+  category?: RetentionCategoryEnumFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   enabled?: boolean | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  lastSweptAt?: DateTimeFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
@@ -23,28 +30,75 @@ export type UUIDFilter = {
   notEquals?: string | null | undefined;
   notIn?: ReadonlyArray<string> | null | undefined;
 };
+export type RetentionCategoryEnumFilter = {
+  equals?: RetentionCategory | null | undefined;
+  in?: ReadonlyArray<RetentionCategory> | null | undefined;
+  notEquals?: RetentionCategory | null | undefined;
+  notIn?: ReadonlyArray<RetentionCategory> | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
+};
+export type EntityLabelRelationFilter = {
+  every?: EntityLabelFilter | null | undefined;
+  exists?: boolean | null | undefined;
+  none?: EntityLabelFilter | null | undefined;
+  some?: EntityLabelFilter | null | undefined;
+};
+export type EntityLabelFilter = {
+  createdAt?: DateTimeFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  entityType?: StringFilter | null | undefined;
+  fieldId?: UUIDFilter | null | undefined;
+  key?: StringFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  value?: StringFilter | null | undefined;
+};
+export type StringFilter = {
+  contains?: string | null | undefined;
+  endsWith?: string | null | undefined;
+  equals?: string | null | undefined;
+  iContains?: string | null | undefined;
+  iEndsWith?: string | null | undefined;
+  iEquals?: string | null | undefined;
+  iIn?: ReadonlyArray<string> | null | undefined;
+  iNotContains?: string | null | undefined;
+  iNotEndsWith?: string | null | undefined;
+  iNotEquals?: string | null | undefined;
+  iNotIn?: ReadonlyArray<string> | null | undefined;
+  iNotStartsWith?: string | null | undefined;
+  iStartsWith?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notContains?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  startsWith?: string | null | undefined;
+};
 export type RetentionPolicyOrderBy = {
-  direction?: string;
-  field: RetentionPolicyOrderField;
+  category?: OrderDirection | null | undefined;
+  createdAt?: OrderDirection | null | undefined;
 };
 export type AdminRetentionPolicyQuery$variables = {
-  filter?: RetentionPolicyFilter | null | undefined;
+  filter?: AdminRetentionPolicyFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   orderBy?: ReadonlyArray<RetentionPolicyOrderBy> | null | undefined;
 };
 export type AdminRetentionPolicyQuery$data = {
   readonly adminRetentionPolicies: {
-    readonly count: number;
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly category: RetentionCategory;
-        readonly entityId: string;
-        readonly id: string;
-        readonly " $fragmentSpreads": FragmentRefs<"BAIAdminRetentionPolicyTableFragment" | "RetentionPolicySettingModalFragment">;
-      };
+    readonly items: ReadonlyArray<{
+      readonly category: RetentionCategory;
+      readonly entityId: string;
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"BAIAdminRetentionPolicyTableFragment" | "RetentionPolicySettingModalFragment">;
     }>;
-  } | null | undefined;
+    readonly totalCount: number;
+  };
 };
 export type AdminRetentionPolicyQuery = {
   response: AdminRetentionPolicyQuery$data;
@@ -98,7 +152,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v6 = {
@@ -137,7 +191,7 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RetentionPolicyConnection",
+        "concreteType": "RetentionPolicyPage",
         "kind": "LinkedField",
         "name": "adminRetentionPolicies",
         "plural": false,
@@ -146,34 +200,23 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RetentionPolicyEdge",
+            "concreteType": "RetentionPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
               {
-                "alias": null,
                 "args": null,
-                "concreteType": "RetentionPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "RetentionPolicySettingModalFragment"
-                  },
-                  {
-                    "args": null,
-                    "kind": "FragmentSpread",
-                    "name": "BAIAdminRetentionPolicyTableFragment"
-                  }
-                ],
-                "storageKey": null
+                "kind": "FragmentSpread",
+                "name": "RetentionPolicySettingModalFragment"
+              },
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "BAIAdminRetentionPolicyTableFragment"
               }
             ],
             "storageKey": null
@@ -199,7 +242,7 @@ return {
       {
         "alias": null,
         "args": (v4/*: any*/),
-        "concreteType": "RetentionPolicyConnection",
+        "concreteType": "RetentionPolicyPage",
         "kind": "LinkedField",
         "name": "adminRetentionPolicies",
         "plural": false,
@@ -208,58 +251,47 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "RetentionPolicyEdge",
+            "concreteType": "RetentionPolicy",
             "kind": "LinkedField",
-            "name": "edges",
+            "name": "items",
             "plural": true,
             "selections": [
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RetentionPolicy",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "retentionPeriodDays",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "enabled",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "lastSweptAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "createdAt",
-                    "storageKey": null
-                  },
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "updatedAt",
-                    "storageKey": null
-                  }
-                ],
+                "kind": "ScalarField",
+                "name": "retentionPeriodDays",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "enabled",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "lastSweptAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "createdAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "updatedAt",
                 "storageKey": null
               }
             ],
@@ -271,16 +303,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fcc97d74501de54b6fa029f8cfe4443f",
+    "cacheID": "8e47be7a9fda86a4583f0b1f873e334f",
     "id": null,
     "metadata": {},
     "name": "AdminRetentionPolicyQuery",
     "operationKind": "query",
-    "text": "query AdminRetentionPolicyQuery(\n  $filter: RetentionPolicyFilter\n  $orderBy: [RetentionPolicyOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminRetentionPolicies(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    count\n    edges {\n      node {\n        id\n        entityId\n        category\n        ...RetentionPolicySettingModalFragment\n        ...BAIAdminRetentionPolicyTableFragment\n      }\n    }\n  }\n}\n\nfragment BAIAdminRetentionPolicyTableFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n  lastSweptAt\n  createdAt\n  updatedAt\n}\n\nfragment RetentionPolicySettingModalFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n}\n"
+    "text": "query AdminRetentionPolicyQuery(\n  $filter: AdminRetentionPolicyFilter\n  $orderBy: [RetentionPolicyOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminRetentionPolicies(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      category\n      ...RetentionPolicySettingModalFragment\n      ...BAIAdminRetentionPolicyTableFragment\n    }\n  }\n}\n\nfragment BAIAdminRetentionPolicyTableFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n  lastSweptAt\n  createdAt\n  updatedAt\n}\n\nfragment RetentionPolicySettingModalFragment on RetentionPolicy {\n  id\n  entityId\n  category\n  retentionPeriodDays\n  enabled\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ada5fad63f5b04d0c631243d79b4d718";
+(node as any).hash = "ebd7b19101d55bc4f8cdc752c9c89b84";
 
 export default node;

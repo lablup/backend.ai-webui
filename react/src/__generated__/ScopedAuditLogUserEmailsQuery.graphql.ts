@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fc2d46ca68b7c83a3f2fcae520ac052b>>
+ * @generated SignedSource<<2be2278ec4e549ea448683457fc5614c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,13 +26,13 @@ export type ScopedAuditLogUserEmailsQuery$data = {
       readonly email: string;
       readonly entityId: string;
     }>;
-  };
+  } | null | undefined;
   readonly scopedUsers?: {
     readonly items: ReadonlyArray<{
       readonly email: string;
       readonly entityId: string;
     }>;
-  };
+  } | null | undefined;
 };
 export type ScopedAuditLogUserEmailsQuery = {
   response: ScopedAuditLogUserEmailsQuery$data;
@@ -161,14 +161,18 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": (v3/*: any*/),
-            "concreteType": "UserPage",
-            "kind": "LinkedField",
-            "name": "adminUsers",
-            "plural": false,
-            "selections": (v6/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v3/*: any*/),
+              "concreteType": "UserPage",
+              "kind": "LinkedField",
+              "name": "adminUsers",
+              "plural": false,
+              "selections": (v6/*: any*/),
+              "storageKey": null
+            },
+            "to": "NULL"
           }
         ]
       },
@@ -178,14 +182,18 @@ return {
         "passingValue": true,
         "selections": [
           {
-            "alias": null,
-            "args": (v7/*: any*/),
-            "concreteType": "UserPage",
-            "kind": "LinkedField",
-            "name": "scopedUsers",
-            "plural": false,
-            "selections": (v6/*: any*/),
-            "storageKey": null
+            "kind": "CatchField",
+            "field": {
+              "alias": null,
+              "args": (v7/*: any*/),
+              "concreteType": "UserPage",
+              "kind": "LinkedField",
+              "name": "scopedUsers",
+              "plural": false,
+              "selections": (v6/*: any*/),
+              "storageKey": null
+            },
+            "to": "NULL"
           }
         ]
       }
@@ -246,6 +254,6 @@ return {
 };
 })();
 
-(node as any).hash = "dd6949cd32768a70ea7df52afbfdd13b";
+(node as any).hash = "e537220c87c3f04f1db3c26f5447365b";
 
 export default node;

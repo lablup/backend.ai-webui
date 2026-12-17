@@ -350,9 +350,7 @@
     "Result": "결과",
     "ResultDenied": "거부됨",
     "ResultFailed": "실패",
-    "ResultRunning": "진행 중",
     "ResultSuccess": "성공",
-    "ResultUnknown": "알 수 없음",
     "Time": "시각",
     "TriggeredBy": "실행자",
     "TriggeredByFilterPlaceholder": "ID로 검색"
@@ -3240,9 +3238,11 @@
       "DEPLOYMENTS": "배포",
       "LOGIN": "로그인 기록",
       "LOGS": "로그",
-      "RECONCILE_HISTORY": "조정 기록",
+      "PROJECTS": "프로젝트",
       "ROLES_INVITATIONS": "역할 및 초대",
+      "RUNTIME_OBSERVATIONS": "런타임 관측 기록",
       "SESSIONS": "세션",
+      "TRANSITION_HISTORY": "상태 전이 기록",
       "USAGE_BUCKETS": "사용량 집계",
       "USAGE_RECORDS": "사용량 기록"
     }

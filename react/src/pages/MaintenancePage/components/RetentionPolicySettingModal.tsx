@@ -34,12 +34,14 @@ import {
 export const RETENTION_CATEGORIES: ReadonlyArray<RetentionCategory> = [
   'LOGS',
   'LOGIN',
-  'RECONCILE_HISTORY',
+  'TRANSITION_HISTORY',
+  'RUNTIME_OBSERVATIONS',
   'ROLES_INVITATIONS',
   'DEPLOYMENTS',
   'SESSIONS',
   'USAGE_RECORDS',
   'USAGE_BUCKETS',
+  'PROJECTS',
 ];
 
 type RetentionPolicyFormValues = {
@@ -92,25 +94,22 @@ const RetentionPolicySettingModal: React.FC<
         $input: CreateRetentionPolicyInput!
       ) {
         adminCreateRetentionPolicy(input: $input) {
-          policy {
-            id
-          }
+          id
         }
       }
     `);
   const [commitUpdate, isInFlightUpdate] =
     useMutation<RetentionPolicySettingModalUpdateMutation>(graphql`
       mutation RetentionPolicySettingModalUpdateMutation(
+        $id: UUID!
         $input: UpdateRetentionPolicyInput!
       ) {
-        updateRetentionPolicy(input: $input) {
-          policy {
-            id
-            category
-            retentionPeriodDays
-            enabled
-            updatedAt
-          }
+        updateRetentionPolicy(id: $id, input: $input) {
+          id
+          category
+          retentionPeriodDays
+          enabled
+          updatedAt
         }
       }
     `);
@@ -124,19 +123,17 @@ const RetentionPolicySettingModal: React.FC<
         relayEnv,
         graphql`
           query RetentionPolicySettingModalCategoryCheckQuery(
-            $filter: RetentionPolicyFilter
+            $filter: AdminRetentionPolicyFilter
           ) {
             adminRetentionPolicies(filter: $filter, limit: 1) {
-              edges {
-                node {
-                  id
-                  entityId
-                }
+              items {
+                id
+                entityId
               }
             }
           }
         `,
-        { filter: { category } },
+        { filter: { category: { equals: category } } },
         { fetchPolicy: 'network-only' },
       )
         .toPromise()
@@ -145,8 +142,7 @@ const RetentionPolicySettingModal: React.FC<
           return undefined;
         })
         .finally(() => setPendingCategoryChecks((n) => n - 1));
-    const existingEntityId =
-      result?.adminRetentionPolicies?.edges[0]?.node?.entityId;
+    const existingEntityId = result?.adminRetentionPolicies?.items[0]?.entityId;
     if (existingEntityId && existingEntityId !== policy?.entityId) {
       throw (
         <Trans
@@ -168,11 +164,8 @@ const RetentionPolicySettingModal: React.FC<
         if (policy) {
           commitUpdate({
             variables: {
+              id: policy.entityId,
               input: {
-                id: policy.entityId,
-                ...(values.category !== policy.category && {
-                  category: values.category,
-                }),
                 ...(values.retentionPeriodDays !==
                   policy.retentionPeriodDays && {
                   retentionPeriodDays: values.retentionPeriodDays,
@@ -259,6 +252,7 @@ const RetentionPolicySettingModal: React.FC<
         >
           <BAISelect
             placeholder={t('retentionPolicy.Category')}
+            disabled={!!policy}
             options={_.map(RETENTION_CATEGORIES, (category) => ({
               value: category,
               label: t(`retentionPolicy.categories.${category}`, {

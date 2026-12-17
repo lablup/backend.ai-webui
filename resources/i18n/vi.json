@@ -350,9 +350,7 @@
     "Result": "Kết quả",
     "ResultDenied": "Bị từ chối",
     "ResultFailed": "Thất bại",
-    "ResultRunning": "Đang thực hiện",
     "ResultSuccess": "Thành công",
-    "ResultUnknown": "Không xác định",
     "Time": "Thời gian",
     "TriggeredBy": "Thực hiện bởi",
     "TriggeredByFilterPlaceholder": "Tìm kiếm theo ID"
@@ -3240,9 +3238,11 @@
       "DEPLOYMENTS": "Triển khai",
       "LOGIN": "Lịch sử đăng nhập",
       "LOGS": "Nhật ký",
-      "RECONCILE_HISTORY": "Lịch sử đối soát",
+      "PROJECTS": "Dự án",
       "ROLES_INVITATIONS": "Vai trò và lời mời",
+      "RUNTIME_OBSERVATIONS": "Quan sát thời gian chạy",
       "SESSIONS": "Phiên",
+      "TRANSITION_HISTORY": "Lịch sử chuyển trạng thái",
       "USAGE_BUCKETS": "Tổng hợp sử dụng",
       "USAGE_RECORDS": "Bản ghi sử dụng"
     }

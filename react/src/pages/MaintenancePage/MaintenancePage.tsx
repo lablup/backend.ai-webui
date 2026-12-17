@@ -4,12 +4,15 @@
  */
 import { ClientIPMaskingPolicyFilter } from '../../__generated__/AdminClientIpMaskingPolicyListQuery.graphql';
 import {
-  RetentionPolicyFilter,
+  AdminRetentionPolicyFilter,
   AdminRetentionPolicyQuery as AdminRetentionPolicyQueryType,
   RetentionPolicyOrderBy,
 } from '../../__generated__/AdminRetentionPolicyQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
+import {
+  convertFirstV2OrderByToString,
+  convertToV2OrderBy,
+} from '../../helper';
 import { useBrowserPopstateEffect, useKeyedSnapshot } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import AdminClientIpMaskingPolicyList, {
@@ -47,7 +50,8 @@ type TabKey = 'maintenance' | 'retention-policy' | 'client-ip-masking';
 type RetentionPolicyVariables = AdminRetentionPolicyQueryType['variables'];
 
 // One `filter` search param, shared by the retention and client IP masking tabs.
-type MaintenanceFilter = RetentionPolicyFilter & ClientIPMaskingPolicyFilter;
+type MaintenanceFilter = AdminRetentionPolicyFilter &
+  ClientIPMaskingPolicyFilter;
 
 type TabSnapshot = {
   queryParams: {
@@ -75,11 +79,11 @@ const filterParser = parseAsJson<MaintenanceFilter>((value) =>
 
 const retentionPolicyVariablesOf = (
   order: string | null,
-  filter: RetentionPolicyFilter | null,
+  filter: AdminRetentionPolicyFilter | null,
   pagination: { current: number; pageSize: number },
 ): RetentionPolicyVariables => ({
   filter: _.isEmpty(filter) ? null : filter,
-  orderBy: convertToOrderBy<RetentionPolicyOrderBy>(
+  orderBy: convertToV2OrderBy<RetentionPolicyOrderBy>(
     (order && orderParser.parse(order)) ?? orderParser.defaultValue,
   ),
   limit: pagination.pageSize,
@@ -125,7 +129,7 @@ const MaintenancePage = () => {
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize,
     };
-    const order = convertFirstOrderByToString(variables.orderBy);
+    const order = convertFirstV2OrderByToString(variables.orderBy);
     const filter = _.isEmpty(variables.filter)
       ? null
       : (variables.filter ?? null);

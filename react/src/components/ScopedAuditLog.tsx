@@ -56,7 +56,8 @@ const ScopedAuditLogUserEmailsQuery = graphql`
     $readScopedUsers: Boolean!
   ) {
     adminUsers(filter: { entityId: { in: $ids } }, limit: 100)
-      @include(if: $readAdminUsers) {
+      @include(if: $readAdminUsers)
+      @catch(to: NULL) {
       items {
         entityId
         email
@@ -66,7 +67,7 @@ const ScopedAuditLogUserEmailsQuery = graphql`
       scope: $projectScope
       filter: { entityId: { in: $ids } }
       limit: 100
-    ) @include(if: $readScopedUsers) {
+    ) @include(if: $readScopedUsers) @catch(to: NULL) {
       items {
         entityId
         email
@@ -86,37 +87,28 @@ export interface ScopedAuditLogProps extends Omit<
   ) => void;
 }
 
-/**
- * ScopedAuditLog - Reads a preloaded `scopedAuditLogs` query and renders it as
- * a `BAIAuditLogNodes` table with a filter bar and a refresh button. Mirrors the
- * `DeploymentSchedulingHistoryModal` idiom: the consumer owns `useQueryLoader` /
- * `loadQuery` (and the target); this view reads the `queryRef` via
- * `usePreloadedQuery` and re-runs filter / sort / refresh through `onReload`.
- * Reading the *deferred* `queryRef` keeps the previous rows visible while the
- * next result loads (inline loading, no Suspense-fallback flash). Render inside a
- * `Suspense` (+ `BAIErrorBoundary`) boundary.
- */
-/**
- * The emails of the users who made the requests, read once more for the UUIDs
- * of the page: all users for a superadmin or a monitor, the users of the
- * current project for anyone else. A user the viewer cannot read has no entry.
- */
+/** The emails of the requesters of the page, read with a user search; a user the viewer cannot read has no entry. */
 const useAuditLogUserEmails = (ids: string[]) => {
   'use memo';
   const { project: projectScope } = useCurrentScope();
   const userRole = useCurrentUserRole();
   const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
   const deferredIds = useDeferredValue(ids);
-  const hasIds = !_.isEmpty(deferredIds);
+  const readAdminUsers = !_.isEmpty(deferredIds) && isAdmin;
+  const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!projectScope;
   const data = useLazyLoadQuery<ScopedAuditLogUserEmailsQuery>(
     ScopedAuditLogUserEmailsQuery,
     {
       ids: deferredIds,
       projectScope: projectScope ?? { projectIds: [] },
-      readAdminUsers: hasIds && isAdmin,
-      readScopedUsers: hasIds && !isAdmin && !!projectScope,
+      readAdminUsers,
+      readScopedUsers,
     },
-    { fetchPolicy: 'store-or-network' },
+    // No request when there is nothing to read: the table shows the UUIDs.
+    {
+      fetchPolicy:
+        readAdminUsers || readScopedUsers ? 'store-or-network' : 'store-only',
+    },
   );
   const users = isAdmin ? data.adminUsers : data.scopedUsers;
   return _.fromPairs(
@@ -124,6 +116,16 @@ const useAuditLogUserEmails = (ids: string[]) => {
   );
 };
 
+/**
+ * ScopedAuditLog - Reads a preloaded `scopedAuditLogs` query and renders it as
+ * a `BAIAuditLogNodes` table with a filter bar and a refresh button. Mirrors the
+ * `DeploymentSchedulingHistoryModal` idiom: the consumer owns `useQueryLoader` /
+ * `loadQuery` (and the target); this view reads the `queryRef` via
+ * `usePreloadedQuery` and re-runs filter / refresh / paging through `onReload`.
+ * Reading the *deferred* `queryRef` keeps the previous rows visible while the
+ * next result loads (inline loading, no Suspense-fallback flash). Render inside a
+ * `Suspense` (+ `BAIErrorBoundary`) boundary.
+ */
 const ScopedAuditLog = ({
   queryRef,
   onReload,
