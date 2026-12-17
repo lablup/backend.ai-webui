@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e69842c1a4f49f45038e2a2927630bef>>
+ * @generated SignedSource<<8b4309e9d777bdb9fc31ec45b449e728>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,18 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type AutoScalingMetricSource = "INFERENCE_FRAMEWORK" | "KERNEL" | "PROMETHEUS" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AutoScalingRuleListNodesFragment$data = ReadonlyArray<{
+  readonly cooldownSeconds: number;
   readonly createdAt: string;
   readonly id: string;
   readonly lastTriggeredAt: string | null | undefined;
   readonly maxReplicas: number | null | undefined;
-  readonly maxThreshold: any | null | undefined;
-  readonly metricName: string;
-  readonly metricSource: AutoScalingMetricSource;
+  readonly maxThreshold: string | null | undefined;
+  readonly metricPresetId: string;
   readonly minReplicas: number | null | undefined;
-  readonly minThreshold: any | null | undefined;
-  readonly prometheusQueryPresetId: string | null | undefined;
+  readonly minThreshold: string | null | undefined;
   readonly stepSize: number;
-  readonly timeWindow: number;
   readonly " $fragmentSpreads": FragmentRefs<"AutoScalingRuleEditorModalFragment">;
   readonly " $fragmentType": "AutoScalingRuleListNodesFragment";
 } | null | undefined>;
@@ -55,14 +52,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "metricSource",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "metricName",
+      "name": "metricPresetId",
       "storageKey": null
     },
     {
@@ -90,7 +80,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "timeWindow",
+      "name": "cooldownSeconds",
       "storageKey": null
     },
     {
@@ -105,13 +95,6 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "maxReplicas",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "prometheusQueryPresetId",
       "storageKey": null
     },
     {
@@ -134,10 +117,10 @@ const node: ReaderFragment = {
       "name": "AutoScalingRuleEditorModalFragment"
     }
   ],
-  "type": "AutoScalingRule",
+  "type": "DeploymentAutoScalingRule",
   "abstractKey": null
 };
 
-(node as any).hash = "54a32b764fc7e506f5bddfe218691cd2";
+(node as any).hash = "9c02acc111db8d9999883854a7b8f6ee";
 
 export default node;

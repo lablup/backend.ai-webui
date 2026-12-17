@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eb14020a78a1d657160d03408a3d77d0>>
+ * @generated SignedSource<<ccf6cd88b4b2a5a9dfa64adf7949c8ca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ export type PrometheusQueryTemplatePreviewQuery$variables = {
   queryTemplate: string;
 };
 export type PrometheusQueryTemplatePreviewQuery$data = {
-  readonly adminPreviewPrometheusQueryPreset: {
+  readonly adminMetricPresetPreview: {
     readonly result: ReadonlyArray<{
       readonly values: ReadonlyArray<{
         readonly timestamp: number;
@@ -21,7 +21,7 @@ export type PrometheusQueryTemplatePreviewQuery$data = {
       }>;
     }>;
     readonly status: string;
-  } | null | undefined;
+  };
 };
 export type PrometheusQueryTemplatePreviewQuery = {
   response: PrometheusQueryTemplatePreviewQuery$data;
@@ -52,9 +52,9 @@ v1 = [
         "name": "input"
       }
     ],
-    "concreteType": "QueryDefinitionExecuteResult",
+    "concreteType": "MetricPresetResult",
     "kind": "LinkedField",
-    "name": "adminPreviewPrometheusQueryPreset",
+    "name": "adminMetricPresetPreview",
     "plural": false,
     "selections": [
       {
@@ -67,7 +67,7 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "QueryDefinitionMetricResult",
+        "concreteType": "MetricPresetSeries",
         "kind": "LinkedField",
         "name": "result",
         "plural": true,
@@ -75,7 +75,7 @@ v1 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinitionMetricResultValue",
+            "concreteType": "MetricPresetValue",
             "kind": "LinkedField",
             "name": "values",
             "plural": true,
@@ -122,16 +122,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "0f242107d6502f88118101fae35c21f5",
+    "cacheID": "f877e5e747a3035a082500e2a56781c3",
     "id": null,
     "metadata": {},
     "name": "PrometheusQueryTemplatePreviewQuery",
     "operationKind": "query",
-    "text": "query PrometheusQueryTemplatePreviewQuery(\n  $queryTemplate: String!\n) {\n  adminPreviewPrometheusQueryPreset(input: {queryTemplate: $queryTemplate}) {\n    status\n    result {\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query PrometheusQueryTemplatePreviewQuery(\n  $queryTemplate: String!\n) {\n  adminMetricPresetPreview(input: {queryTemplate: $queryTemplate}) {\n    status\n    result {\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "fea104d590115a6372f88fc47d4a0607";
+(node as any).hash = "28f632c8be86d7247daf487a3365b59a";
 
 export default node;

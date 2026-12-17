@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bfc15da78c0535fbc77f62f4abd393b4>>
+ * @generated SignedSource<<febe97f586ea2dcecf99a5384712345f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,28 +9,29 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type MetricPresetTargetType = "AGENT" | "SESSION" | "%future added value";
 export type AutoScalingRuleEditorModalPresetsQuery$variables = {
+  hasSelected: boolean;
   limit: number;
+  selectedId: string;
 };
 export type AutoScalingRuleEditorModalPresetsQuery$data = {
-  readonly prometheusQueryPresets: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly category: {
-          readonly id: string;
-          readonly name: string;
-        } | null | undefined;
-        readonly categoryId: string | null | undefined;
-        readonly description: string | null | undefined;
-        readonly entityId: string;
+  readonly publicMetricPresets: {
+    readonly items: ReadonlyArray<{
+      readonly category: {
         readonly id: string;
-        readonly metricName: string;
         readonly name: string;
-        readonly queryTemplate: string;
-        readonly rank: number;
-        readonly timeWindow: string | null | undefined;
-      };
+      } | null | undefined;
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+      readonly targetType: MetricPresetTargetType | null | undefined;
     }>;
+  };
+  readonly selectedPreset?: {
+    readonly entityId: string;
+    readonly id: string;
+    readonly name: string;
   } | null | undefined;
 };
 export type AutoScalingRuleEditorModalPresetsQuery = {
@@ -39,28 +40,43 @@ export type AutoScalingRuleEditorModalPresetsQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "limit"
-  }
-],
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "hasSelected"
+},
 v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "limit"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "selectedId"
+},
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v2 = {
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v3 = [
+v6 = [
   {
     "alias": null,
     "args": [
@@ -68,93 +84,50 @@ v3 = [
         "kind": "Variable",
         "name": "limit",
         "variableName": "limit"
+      },
+      {
+        "kind": "Literal",
+        "name": "orderBy",
+        "value": [
+          {
+            "rank": "ASC"
+          }
+        ]
       }
     ],
-    "concreteType": "QueryDefinitionConnection",
+    "concreteType": "MetricPresetPage",
     "kind": "LinkedField",
-    "name": "prometheusQueryPresets",
+    "name": "publicMetricPresets",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "QueryDefinitionEdge",
+        "concreteType": "MetricPreset",
         "kind": "LinkedField",
-        "name": "edges",
+        "name": "items",
         "plural": true,
         "selections": [
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinition",
+            "kind": "ScalarField",
+            "name": "targetType",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "MetricPresetCategory",
             "kind": "LinkedField",
-            "name": "node",
+            "name": "category",
             "plural": false,
             "selections": [
-              (v1/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
-              (v2/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "description",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "rank",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "categoryId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "metricName",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "queryTemplate",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "timeWindow",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "QueryPresetCategory",
-                "kind": "LinkedField",
-                "name": "category",
-                "plural": false,
-                "selections": [
-                  (v1/*: any*/),
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              }
+              (v3/*: any*/),
+              (v5/*: any*/)
             ],
             "storageKey": null
           }
@@ -163,36 +136,71 @@ v3 = [
       }
     ],
     "storageKey": null
+  },
+  {
+    "condition": "hasSelected",
+    "kind": "Condition",
+    "passingValue": true,
+    "selections": [
+      {
+        "alias": "selectedPreset",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "id",
+            "variableName": "selectedId"
+          }
+        ],
+        "concreteType": "MetricPreset",
+        "kind": "LinkedField",
+        "name": "metricPreset",
+        "plural": false,
+        "selections": [
+          (v3/*: any*/),
+          (v4/*: any*/),
+          (v5/*: any*/)
+        ],
+        "storageKey": null
+      }
+    ]
   }
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "AutoScalingRuleEditorModalPresetsQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v6/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
     "name": "AutoScalingRuleEditorModalPresetsQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "cad832b52b440667870cccba76220fea",
+    "cacheID": "a51b710bf2fc48e79a28b444aae5abd8",
     "id": null,
     "metadata": {},
     "name": "AutoScalingRuleEditorModalPresetsQuery",
     "operationKind": "query",
-    "text": "query AutoScalingRuleEditorModalPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        id\n        entityId\n        name\n        description\n        rank\n        categoryId\n        metricName\n        queryTemplate\n        timeWindow\n        category {\n          id\n          name\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query AutoScalingRuleEditorModalPresetsQuery(\n  $limit: Int!\n  $selectedId: UUID!\n  $hasSelected: Boolean!\n) {\n  publicMetricPresets(orderBy: [{rank: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      targetType\n      category {\n        id\n        name\n      }\n    }\n  }\n  selectedPreset: metricPreset(id: $selectedId) @include(if: $hasSelected) {\n    id\n    entityId\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6487a5041146d05f0b4ff64651dc58a8";
+(node as any).hash = "2256707a34488c1a17d60b3fde4bf96b";
 
 export default node;

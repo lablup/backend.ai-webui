@@ -86,13 +86,11 @@ const PrometheusQueryTemplatePreviewContent: React.FC<{
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredKey = useDeferredValue(fetchKey);
 
-  const { adminPreviewPrometheusQueryPreset } =
+  const { adminMetricPresetPreview } =
     useLazyLoadQuery<PrometheusQueryTemplatePreviewQuery>(
       graphql`
         query PrometheusQueryTemplatePreviewQuery($queryTemplate: String!) {
-          adminPreviewPrometheusQueryPreset(
-            input: { queryTemplate: $queryTemplate }
-          ) {
+          adminMetricPresetPreview(input: { queryTemplate: $queryTemplate }) {
             status
             result {
               values {
@@ -111,11 +109,11 @@ const PrometheusQueryTemplatePreviewContent: React.FC<{
     );
 
   const hadDomainError =
-    !!fetchTemplate && adminPreviewPrometheusQueryPreset?.status !== 'success';
+    !!fetchTemplate && adminMetricPresetPreview.status !== 'success';
 
   const value = hadDomainError
     ? null
-    : formatPreviewValue(adminPreviewPrometheusQueryPreset?.result, t);
+    : formatPreviewValue(adminMetricPresetPreview.result, t);
 
   return fetchTemplate !== trimmed ? (
     <LoaderCircle className="bai-icon-spin" size="1em" />
@@ -149,7 +147,7 @@ const formatNumber = (raw: string) => {
   return isNaN(num) ? raw : (Math.round(num * 100) / 100).toString();
 };
 
-const formatPreviewValue = (
+export const formatPreviewValue = (
   result: ReadonlyArray<{
     readonly values: ReadonlyArray<{
       readonly timestamp: number;
@@ -180,7 +178,10 @@ const formatPreviewValue = (
 // Relay wraps GQL errors: "...got error(s): <msg>\n\nSee the error...".
 // Split on the known prefix/suffix so whitespace differences between Relay
 // versions don't cause a miss.
-const extractErrorMessage = (_err: unknown, fallback: string): string => {
+export const extractErrorMessage = (
+  _err: unknown,
+  fallback: string,
+): string => {
   if (!(_err instanceof Error)) return fallback;
   const prefix = 'got error(s): ';
   const prefixIdx = _err.message.indexOf(prefix);

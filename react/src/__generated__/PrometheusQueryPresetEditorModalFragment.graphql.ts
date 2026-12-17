@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<57a37e829ac05236a8eef671281e10be>>
+ * @generated SignedSource<<a4e8df23e8f2e9795f695b36bf2fb8a2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,19 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type MetricPresetTargetType = "AGENT" | "SESSION" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type PrometheusQueryPresetEditorModalFragment$data = {
   readonly categoryId: string | null | undefined;
   readonly description: string | null | undefined;
   readonly entityId: string;
+  readonly filterLabels: ReadonlyArray<string>;
+  readonly groupLabels: ReadonlyArray<string>;
   readonly id: string;
   readonly metricName: string;
   readonly name: string;
-  readonly options: {
-    readonly filterLabels: ReadonlyArray<string>;
-    readonly groupLabels: ReadonlyArray<string>;
-  };
   readonly queryTemplate: string;
+  readonly targetType: MetricPresetTargetType | null | undefined;
   readonly timeWindow: string | null | undefined;
   readonly " $fragmentType": "PrometheusQueryPresetEditorModalFragment";
 };
@@ -95,33 +95,29 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "concreteType": "QueryDefinitionOptions",
-      "kind": "LinkedField",
-      "name": "options",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "filterLabels",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "groupLabels",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "filterLabels",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "groupLabels",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "targetType",
       "storageKey": null
     }
   ],
-  "type": "QueryDefinition",
+  "type": "MetricPreset",
   "abstractKey": null
 };
 
-(node as any).hash = "ff9608c29669d34d2c1639136f79c3a0";
+(node as any).hash = "b18d56571ebed25fedefbdd828131118";
 
 export default node;

@@ -10,10 +10,9 @@ import {
 import { AutoScalingRuleEditorModalPresetsQuery } from '../../../__generated__/AutoScalingRuleEditorModalPresetsQuery.graphql';
 import { AutoScalingRuleEditorModalUpdateMutation } from '../../../__generated__/AutoScalingRuleEditorModalUpdateMutation.graphql';
 import { App } from '../../../app-shim';
-import PrometheusQueryTemplatePreview from '../../../components/PrometheusQueryTemplatePreview';
 import { Form, FormInstance } from '../../../form-engine';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
-import { useCurrentUserRole } from '../../../hooks/backendai';
+import AutoScalingRuleMetricPreview from './AutoScalingRuleMetricPreview';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -22,7 +21,6 @@ import {
   BAISegmentedControlItem,
   BAISelect,
   type BAISelectOption,
-  BAITextInput,
   BAIFlex,
   BAIModal,
   BAIModalProps,
@@ -41,37 +39,30 @@ import {
   useMutation,
 } from 'react-relay';
 
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+
 type ConditionMode = 'scale_in' | 'scale_out' | 'scale_in_out';
 
 interface AutoScalingRuleEditorModalProps extends Omit<
   BAIModalProps,
   'onOk' | 'onClose' | 'onCancel'
 > {
-  modelDeploymentId: string; // raw UUID for create mutation
+  deploymentId: string; // deployment UUID for create mutation
   autoScalingRuleFrgmt?: AutoScalingRuleEditorModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
   onComplete?: () => void;
 }
 
 type AutoScalingRuleFormValues = {
-  metricSource: 'KERNEL' | 'INFERENCE_FRAMEWORK' | 'PROMETHEUS';
-  metricName: string;
-  prometheusQueryPresetId?: string;
+  metricPresetId?: string;
   conditionMode: ConditionMode;
   threshold?: number;
   minThreshold?: number;
   maxThreshold?: number;
   stepSize: number;
-  timeWindow: number;
+  cooldownSeconds: number;
   minReplicas?: number;
   maxReplicas?: number;
-};
-
-const METRIC_NAMES_MAP: Partial<
-  Record<'KERNEL' | 'INFERENCE_FRAMEWORK', Array<string>>
-> = {
-  KERNEL: ['cpu_util', 'mem', 'net_rx', 'net_tx'],
-  INFERENCE_FRAMEWORK: [],
 };
 
 /**
@@ -104,68 +95,64 @@ const getInitialConditionMode = (
 const AutoScalingRuleEditorModalContent: React.FC<{
   autoScalingRule: AutoScalingRuleEditorModalFragment$data | null;
   formRef: RefObject<FormInstance<AutoScalingRuleFormValues>>;
-}> = ({ autoScalingRule, formRef }) => {
+  deploymentId: string;
+}> = ({ autoScalingRule, formRef, deploymentId }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
-  const currentUserRole = useCurrentUserRole();
 
-  const { prometheusQueryPresets } =
+  const { publicMetricPresets, selectedPreset: storedPreset } =
     useLazyLoadQuery<AutoScalingRuleEditorModalPresetsQuery>(
       graphql`
-        query AutoScalingRuleEditorModalPresetsQuery($limit: Int!) {
-          prometheusQueryPresets(limit: $limit) {
-            edges {
-              node {
+        query AutoScalingRuleEditorModalPresetsQuery(
+          $limit: Int!
+          $selectedId: UUID!
+          $hasSelected: Boolean!
+        ) {
+          publicMetricPresets(orderBy: [{ rank: ASC }], limit: $limit) {
+            items {
+              id
+              entityId
+              name
+              targetType
+              category {
                 id
-                entityId
                 name
-                description
-                rank
-                categoryId
-                metricName
-                queryTemplate
-                timeWindow
-                category {
-                  id
-                  name
-                }
               }
             }
           }
+          selectedPreset: metricPreset(id: $selectedId)
+            @include(if: $hasSelected) {
+            id
+            entityId
+            name
+          }
         }
       `,
-      { limit: CATALOG_FETCH_LIMIT },
+      {
+        limit: CATALOG_FETCH_LIMIT,
+        // The variable is required; it is not read while `hasSelected` is false.
+        selectedId: autoScalingRule?.metricPresetId ?? NIL_UUID,
+        hasSelected: !!autoScalingRule,
+      },
     );
 
+  // A rule reads session metrics, so only a preset that targets sessions fits.
+  // `MetricPresetFilter` has no `targetType` condition.
   const presetNodes = React.useMemo(
-    () => _.compact(_.map(prometheusQueryPresets?.edges, (edge) => edge?.node)),
-    [prometheusQueryPresets],
+    () =>
+      _.filter(
+        publicMetricPresets.items,
+        (preset) => preset.targetType === 'SESSION',
+      ),
+    [publicMetricPresets],
   );
 
   const [conditionMode, setConditionMode] = useState<ConditionMode>(
     getInitialConditionMode(autoScalingRule),
   );
-  const [selectedMetricSource, setSelectedMetricSource] = useState<string>(
-    autoScalingRule?.metricSource || 'KERNEL',
-  );
   const [selectedPresetId, setSelectedPresetId] = useState<string | undefined>(
-    autoScalingRule?.prometheusQueryPresetId
-      ? presetNodes.find(
-          (p) => p.entityId === autoScalingRule.prometheusQueryPresetId,
-        )?.entityId
-      : undefined,
-  );
-  const [nameOptions, setNameOptions] = useState<Array<string>>(
-    METRIC_NAMES_MAP[
-      (autoScalingRule?.metricSource as keyof typeof METRIC_NAMES_MAP) ||
-        'KERNEL'
-    ] || [],
-  );
-
-  const selectedPreset = React.useMemo(
-    () => presetNodes.find((p) => p.entityId === selectedPresetId),
-    [presetNodes, selectedPresetId],
+    autoScalingRule?.metricPresetId,
   );
 
   type PresetOption = {
@@ -176,7 +163,8 @@ const AutoScalingRuleEditorModalContent: React.FC<{
   // Group presets by category name for optgroup display.
   // Presets without a category are shown in a flat list at the end.
   const presetOptions: BAISelectOption[] = React.useMemo(() => {
-    const sorted = _.orderBy(presetNodes, ['rank'], ['asc']);
+    // The query is ordered by rank.
+    const sorted = presetNodes;
     const withCategory = sorted.filter((p) => p.category?.name);
     const withoutCategory = sorted.filter((p) => !p.category?.name);
 
@@ -191,10 +179,14 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       options: presets.map(toOption),
     }));
 
-    return withoutCategory.length > 0
-      ? [...groupOptions, ...withoutCategory.map(toOption)]
-      : groupOptions;
-  }, [presetNodes]);
+    const options = [...groupOptions, ...withoutCategory.map(toOption)];
+    // The rule's own preset stays selectable when the page of presets or the
+    // session filter leaves it out.
+    return storedPreset &&
+      !_.some(presetNodes, (p) => p.entityId === storedPreset.entityId)
+      ? [{ label: storedPreset.name, value: storedPreset.entityId }, ...options]
+      : options;
+  }, [presetNodes, storedPreset]);
 
   // Build initial form values from existing rule data
   const getInitialValues = (): Partial<AutoScalingRuleFormValues> => {
@@ -209,10 +201,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
         threshold = Number(autoScalingRule.maxThreshold);
       }
       return {
-        metricSource:
-          autoScalingRule.metricSource as AutoScalingRuleFormValues['metricSource'],
-        metricName: autoScalingRule.metricName,
-        prometheusQueryPresetId: selectedPresetId,
+        metricPresetId: autoScalingRule.metricPresetId,
         conditionMode: mode,
         threshold,
         minThreshold:
@@ -224,149 +213,53 @@ const AutoScalingRuleEditorModalContent: React.FC<{
             ? Number(autoScalingRule.maxThreshold)
             : undefined,
         stepSize: Math.abs(autoScalingRule.stepSize),
-        timeWindow: autoScalingRule.timeWindow,
+        cooldownSeconds: autoScalingRule.cooldownSeconds,
         minReplicas: autoScalingRule.minReplicas ?? undefined,
         maxReplicas: autoScalingRule.maxReplicas ?? undefined,
       };
     }
     return {
-      metricSource: 'KERNEL',
       conditionMode: 'scale_out',
       stepSize: 1,
-      timeWindow: 300,
+      cooldownSeconds: 300,
       minReplicas: 0,
       maxReplicas: 5,
     };
   };
 
-  const isPrometheus = selectedMetricSource === 'PROMETHEUS';
-
   return (
     <Form ref={formRef} layout={'vertical'} initialValues={getInitialValues()}>
-      {/* Metric Source */}
+      {/* Metric preset */}
       <Form.Item
-        label={t('autoScalingRule.MetricSource')}
-        name={'metricSource'}
-        tooltip={t('autoScalingRule.MetricSourceTooltip')}
-        rules={[{ required: true }]}
+        label={t('autoScalingRule.MetricPreset')}
+        name="metricPresetId"
+        tooltip={t('autoScalingRule.MetricPresetTooltip')}
+        rules={[
+          {
+            required: true,
+            message: t('autoScalingRule.MetricPresetRequired'),
+          },
+        ]}
+        extra={
+          selectedPresetId ? (
+            <AutoScalingRuleMetricPreview
+              presetId={selectedPresetId}
+              deploymentId={deploymentId}
+            />
+          ) : undefined
+        }
       >
         <BAISelect
-          showSearch={false}
-          aria-label={t('autoScalingRule.MetricSource')}
+          aria-label={t('autoScalingRule.MetricPreset')}
           onChange={(value) => {
-            if (!value) return;
-            setSelectedMetricSource(value);
-            // Clear metricName whenever source changes (issue: stale name from previous source)
-            formRef.current?.setFieldsValue({ metricName: undefined });
-            if (value !== 'PROMETHEUS') {
-              setNameOptions(
-                METRIC_NAMES_MAP[value as keyof typeof METRIC_NAMES_MAP] || [],
-              );
-              setSelectedPresetId(undefined);
-            } else {
-              // Restore selectedPresetId state from form value when switching back to PROMETHEUS,
-              // otherwise the preview won't appear even after a preset was previously chosen.
-              const existingPresetId = formRef.current?.getFieldValue(
-                'prometheusQueryPresetId',
-              );
-              if (existingPresetId) {
-                setSelectedPresetId(existingPresetId);
-              }
-            }
+            setSelectedPresetId(value ?? undefined);
           }}
-          options={[
-            {
-              label: t('autoScalingRule.MetricSourceKernel'),
-              value: 'KERNEL',
-            },
-            {
-              label: t('autoScalingRule.MetricSourcePrometheus'),
-              value: 'PROMETHEUS',
-            },
-          ]}
+          placeholder={t('autoScalingRule.SelectMetricPreset')}
+          notFoundContent={t('autoScalingRule.NoMetricPreset')}
+          options={presetOptions}
+          allowClear
         />
       </Form.Item>
-
-      {/* Metric Name (KERNEL / INFERENCE_FRAMEWORK) — always mounted so validateFields includes it.
-          PILOT-DECISION: antd `AutoComplete` -> `TextInput`.
-          MAPPING §3.15 is explicit that free-text AutoComplete does NOT map to
-          `Typeahead` (which commits `T | null` and cannot keep a typed
-          string), and free text is REQUIRED here: `METRIC_NAMES_MAP` has an
-          EMPTY list for `INFERENCE_FRAMEWORK`, so a `Selector` would leave that
-          source unfillable. The suggestion dropdown is therefore dropped; the
-          known names are surfaced in the placeholder instead of being rebuilt
-          as `TextInput` + `Popover`, so nothing is lost from view and no new
-          i18n string is introduced. The `onSearch` client-side filter goes with
-          it. */}
-      <Form.Item
-        label={t('autoScalingRule.MetricName')}
-        name={'metricName'}
-        hidden={isPrometheus}
-        tooltip={t('autoScalingRule.MetricNameTooltip')}
-        rules={[{ required: !isPrometheus }]}
-      >
-        <BAITextInput
-          aria-label={t('autoScalingRule.MetricName')}
-          placeholder={
-            nameOptions.length > 0
-              ? nameOptions.join(', ')
-              : t('autoScalingRule.MetricName')
-          }
-          hasClear
-        />
-      </Form.Item>
-
-      {/* Prometheus Preset (PROMETHEUS only) */}
-      {isPrometheus && (
-        <>
-          <Form.Item
-            label={`${t('autoScalingRule.MetricName')} (${t('autoScalingRule.PrometheusPreset')})`}
-            name="prometheusQueryPresetId"
-            tooltip={t('autoScalingRule.PrometheusPresetTooltip')}
-            rules={[
-              {
-                required: true,
-                message: t('autoScalingRule.PrometheusPresetRequired'),
-              },
-            ]}
-            extra={
-              currentUserRole === 'superadmin' && selectedPreset ? (
-                <PrometheusQueryTemplatePreview
-                  key={selectedPreset.id}
-                  queryTemplate={selectedPreset.queryTemplate}
-                />
-              ) : undefined
-            }
-          >
-            <BAISelect
-              aria-label={t('autoScalingRule.PrometheusPreset')}
-              onChange={(value) => {
-                setSelectedPresetId(value ?? undefined);
-                const preset = presetNodes.find((p) => p.entityId === value);
-                if (preset) {
-                  // Auto-fill metricName
-                  formRef.current?.setFieldsValue({
-                    metricName: preset.metricName,
-                  });
-                  // Auto-apply timeWindow from preset only when the preset
-                  // provides a valid value; otherwise keep the existing value
-                  // (e.g. the default 300) to avoid unexpected clearing.
-                  const tw =
-                    preset.timeWindow != null
-                      ? Number(preset.timeWindow)
-                      : undefined;
-                  if (tw != null && !isNaN(tw)) {
-                    formRef.current?.setFieldsValue({ timeWindow: tw });
-                  }
-                }
-              }}
-              placeholder={t('autoScalingRule.SelectPrometheusPreset')}
-              options={presetOptions}
-              allowClear
-            />
-          </Form.Item>
-        </>
-      )}
 
       {/* Condition Mode (Scale In / Scale Out / Scale In & Out) */}
       <Form.Item
@@ -589,7 +482,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       {/* Cooldown Sec. */}
       <Form.Item
         label={t('autoScalingRule.CoolDownSeconds')}
-        name={'timeWindow'}
+        name={'cooldownSeconds'}
         tooltip={t('autoScalingRule.CoolDownTooltip')}
         rules={[
           { required: true },
@@ -656,12 +549,24 @@ const AutoScalingRuleEditorModalContent: React.FC<{
         label={t('autoScalingRule.MaxReplicas')}
         name={'maxReplicas'}
         tooltip={t('autoScalingRule.MaxReplicasTooltip')}
+        dependencies={['minReplicas']}
         rules={[
           {
             min: 0,
             max: SIGNED_32BIT_MAX_INT,
             type: 'number',
           },
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              const min = getFieldValue('minReplicas');
+              if (min != null && value != null && min > value) {
+                return Promise.reject(
+                  new Error(t('autoScalingRule.MinReplicasMustNotExceedMax')),
+                );
+              }
+              return Promise.resolve();
+            },
+          }),
           {
             validator: (_, value) => {
               if (value != null && value % 1 !== 0) {
@@ -688,7 +593,7 @@ const AutoScalingRuleEditorModalContent: React.FC<{
 const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
   onRequestClose,
   onComplete,
-  modelDeploymentId,
+  deploymentId,
   autoScalingRuleFrgmt,
   ...baiModalProps
 }) => {
@@ -699,18 +604,16 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
 
   const autoScalingRule = useFragment(
     graphql`
-      fragment AutoScalingRuleEditorModalFragment on AutoScalingRule {
+      fragment AutoScalingRuleEditorModalFragment on DeploymentAutoScalingRule {
         id
         fieldId
-        metricSource
-        metricName
+        metricPresetId
         minThreshold
         maxThreshold
         stepSize
-        timeWindow
+        cooldownSeconds
         minReplicas
         maxReplicas
-        prometheusQueryPresetId
       }
     `,
     autoScalingRuleFrgmt ?? null,
@@ -721,21 +624,21 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
   const [commitCreateMutation, isInflightCreate] =
     useMutation<AutoScalingRuleEditorModalCreateMutation>(graphql`
       mutation AutoScalingRuleEditorModalCreateMutation(
-        $input: CreateAutoScalingRuleInput!
+        $deploymentId: UUID!
+        $input: CreateDeploymentAutoScalingRuleInput!
       ) {
-        createAutoScalingRule(input: $input) {
-          rule {
-            id
-            metricSource
-            metricName
-            minThreshold
-            maxThreshold
-            stepSize
-            timeWindow
-            minReplicas
-            maxReplicas
-            prometheusQueryPresetId
-          }
+        createDeploymentAutoScalingRule(
+          deploymentId: $deploymentId
+          input: $input
+        ) {
+          id
+          metricPresetId
+          minThreshold
+          maxThreshold
+          stepSize
+          cooldownSeconds
+          minReplicas
+          maxReplicas
         }
       }
     `);
@@ -743,21 +646,18 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
   const [commitUpdateMutation, isInflightUpdate] =
     useMutation<AutoScalingRuleEditorModalUpdateMutation>(graphql`
       mutation AutoScalingRuleEditorModalUpdateMutation(
-        $input: UpdateAutoScalingRuleInput!
+        $id: UUID!
+        $input: UpdateDeploymentAutoScalingRuleInput!
       ) {
-        updateAutoScalingRule(input: $input) {
-          rule {
-            id
-            metricSource
-            metricName
-            minThreshold
-            maxThreshold
-            stepSize
-            timeWindow
-            minReplicas
-            maxReplicas
-            prometheusQueryPresetId
-          }
+        updateDeploymentAutoScalingRule(id: $id, input: $input) {
+          id
+          metricPresetId
+          minThreshold
+          maxThreshold
+          stepSize
+          cooldownSeconds
+          minReplicas
+          maxReplicas
         }
       }
     `);
@@ -781,33 +681,25 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
           maxThreshold = values.threshold ?? null;
         }
 
-        // metricName is always set in the form (auto-filled for PROMETHEUS presets)
-        const metricName = values.metricName;
-
-        // Determine prometheusQueryPresetId
-        const prometheusQueryPresetId =
-          values.metricSource === 'PROMETHEUS' && values.prometheusQueryPresetId
-            ? values.prometheusQueryPresetId
-            : null;
+        const metricPresetId = values.metricPresetId;
+        if (!metricPresetId) return;
 
         if (autoScalingRule) {
-          // Update existing rule
+          // Update existing rule. A field sent as null is cleared, so the
+          // threshold of a mode the rule left is cleared with it.
           commitUpdateMutation({
             variables: {
+              id: autoScalingRule.fieldId,
               input: {
-                id: autoScalingRule.fieldId,
-                metricSource: values.metricSource,
-                metricName,
+                metricPresetId,
                 minThreshold:
                   minThreshold != null ? String(minThreshold) : null,
                 maxThreshold:
                   maxThreshold != null ? String(maxThreshold) : null,
                 stepSize: values.stepSize,
-                timeWindow: values.timeWindow,
-                minReplicas: values.minReplicas,
-                maxReplicas: values.maxReplicas,
-                // Note: null means "no change" (UNSET) for update
-                prometheusQueryPresetId: prometheusQueryPresetId ?? undefined,
+                cooldownSeconds: values.cooldownSeconds,
+                minReplicas: values.minReplicas ?? null,
+                maxReplicas: values.maxReplicas ?? null,
               },
             },
             onCompleted: (_res, errors) => {
@@ -832,19 +724,17 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
           // Create new rule
           commitCreateMutation({
             variables: {
+              deploymentId,
               input: {
-                modelDeploymentId,
-                metricSource: values.metricSource,
-                metricName,
+                metricPresetId,
                 minThreshold:
                   minThreshold != null ? String(minThreshold) : null,
                 maxThreshold:
                   maxThreshold != null ? String(maxThreshold) : null,
                 stepSize: values.stepSize,
-                timeWindow: values.timeWindow,
-                minReplicas: values.minReplicas,
-                maxReplicas: values.maxReplicas,
-                prometheusQueryPresetId: prometheusQueryPresetId ?? undefined,
+                cooldownSeconds: values.cooldownSeconds,
+                minReplicas: values.minReplicas ?? null,
+                maxReplicas: values.maxReplicas ?? null,
               },
             },
             onCompleted: (_res, errors) => {
@@ -895,6 +785,7 @@ const AutoScalingRuleEditorModal: React.FC<AutoScalingRuleEditorModalProps> = ({
       >
         <React.Suspense fallback={<BAISkeleton rows={6} />}>
           <AutoScalingRuleEditorModalContent
+            deploymentId={deploymentId}
             autoScalingRule={autoScalingRule ?? null}
             formRef={
               formRef as RefObject<FormInstance<AutoScalingRuleFormValues>>

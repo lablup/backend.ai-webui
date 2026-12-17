@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<34d72b03cc94ceec1e295202e5f35632>>
+ * @generated SignedSource<<026a9d19f84dfd0edc16050146cb05f9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,16 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type DeploymentStatus = "DEPLOYING" | "PENDING" | "READY" | "SCALING" | "STOPPED" | "STOPPING" | "%future added value";
+export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentAutoScalingCard_deployment$data = {
   readonly creator: {
-    readonly basicInfo: {
-      readonly email: string;
-    };
+    readonly email: string;
   } | null | undefined;
+  readonly desiredState: DeploymentDesiredState;
   readonly entityId: string;
-  readonly id: string;
-  readonly metadata: {
-    readonly status: DeploymentStatus;
-  };
+  readonly state: DeploymentState;
   readonly " $fragmentType": "DeploymentAutoScalingCard_deployment";
 };
 export type DeploymentAutoScalingCard_deployment$key = {
@@ -39,38 +36,27 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "entityId",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "ModelDeploymentMetadata",
-      "kind": "LinkedField",
-      "name": "metadata",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "status",
-          "storageKey": null
-        }
-      ],
+      "kind": "ScalarField",
+      "name": "state",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "concreteType": "UserV2",
+      "kind": "ScalarField",
+      "name": "desiredState",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "User",
       "kind": "LinkedField",
       "name": "creator",
       "plural": false,
@@ -78,29 +64,18 @@ const node: ReaderFragment = {
         {
           "alias": null,
           "args": null,
-          "concreteType": "UserV2BasicInfo",
-          "kind": "LinkedField",
-          "name": "basicInfo",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
+          "kind": "ScalarField",
+          "name": "email",
           "storageKey": null
         }
       ],
       "storageKey": null
     }
   ],
-  "type": "ModelDeployment",
+  "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "192bda9a8f832f062b745048ddf0b807";
+(node as any).hash = "503f21931f9a953ce6a0f165be4114a7";
 
 export default node;

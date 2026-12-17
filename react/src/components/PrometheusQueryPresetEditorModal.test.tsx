@@ -31,7 +31,7 @@ describe('PrometheusQueryPresetEditorModal', () => {
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
-        Query: () => ({ prometheusQueryPresetCategories: [] }),
+        Query: () => ({ adminMetricPresetCategories: { items: [] } }),
       }),
     );
     render(

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6bd8b96af2774614e1a350f9d1d2a008>>
+ * @generated SignedSource<<d01626b5b7f5ec908cd8d67bc2494d2f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,18 +10,17 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentAutoScalingCardPresetsQuery$variables = {
-  limit: number;
+  ids: ReadonlyArray<string>;
+  skip: boolean;
 };
 export type DeploymentAutoScalingCardPresetsQuery$data = {
-  readonly prometheusQueryPresets: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly entityId: string;
-        readonly id: string;
-        readonly name: string;
-      };
+  readonly publicMetricPresets?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
     }>;
-  } | null | undefined;
+  };
 };
 export type DeploymentAutoScalingCardPresetsQuery = {
   response: DeploymentAutoScalingCardPresetsQuery$data;
@@ -33,39 +32,53 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "limit"
+    "name": "ids"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
   }
 ],
 v1 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "limit",
-        "variableName": "limit"
-      }
-    ],
-    "concreteType": "QueryDefinitionConnection",
-    "kind": "LinkedField",
-    "name": "prometheusQueryPresets",
-    "plural": false,
+    "condition": "skip",
+    "kind": "Condition",
+    "passingValue": false,
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "concreteType": "QueryDefinitionEdge",
+        "args": [
+          {
+            "fields": [
+              {
+                "fields": [
+                  {
+                    "kind": "Variable",
+                    "name": "in",
+                    "variableName": "ids"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "entityId"
+              }
+            ],
+            "kind": "ObjectValue",
+            "name": "filter"
+          }
+        ],
+        "concreteType": "MetricPresetPage",
         "kind": "LinkedField",
-        "name": "edges",
-        "plural": true,
+        "name": "publicMetricPresets",
+        "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "QueryDefinition",
+            "concreteType": "MetricPreset",
             "kind": "LinkedField",
-            "name": "node",
-            "plural": false,
+            "name": "items",
+            "plural": true,
             "selections": [
               {
                 "alias": null,
@@ -94,8 +107,7 @@ v1 = [
         ],
         "storageKey": null
       }
-    ],
-    "storageKey": null
+    ]
   }
 ];
 return {
@@ -116,16 +128,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "150c650f377915d314accbbe9aee0f1b",
+    "cacheID": "3bf6df6ec1f24bdacc05b44130e1d908",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardPresetsQuery",
     "operationKind": "query",
-    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $limit: Int!\n) {\n  prometheusQueryPresets(limit: $limit) {\n    edges {\n      node {\n        id\n        entityId\n        name\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "28c4f08508fd1af9e4a44377bdd418dc";
+(node as any).hash = "021c5f5afaaffc1e75841034c8cb4e96";
 
 export default node;

@@ -3,18 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DeploymentAutoScalingCardDeleteMutation } from '../../../__generated__/DeploymentAutoScalingCardDeleteMutation.graphql';
-import {
-  AutoScalingRuleFilter,
-  AutoScalingRuleOrderBy,
-  DeploymentAutoScalingCardListQuery,
-} from '../../../__generated__/DeploymentAutoScalingCardListQuery.graphql';
+import { DeploymentAutoScalingCardListQuery } from '../../../__generated__/DeploymentAutoScalingCardListQuery.graphql';
 import { DeploymentAutoScalingCardPresetsQuery } from '../../../__generated__/DeploymentAutoScalingCardPresetsQuery.graphql';
 import { DeploymentAutoScalingCard_deployment$key } from '../../../__generated__/DeploymentAutoScalingCard_deployment.graphql';
 import { App } from '../../../app-shim';
-import { convertToOrderBy } from '../../../helper';
-import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
+import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
-import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
+import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import AutoScalingRuleEditorModal from './AutoScalingRuleEditorModal';
 import AutoScalingRuleListNodes from './AutoScalingRuleListNodes';
@@ -26,12 +21,10 @@ import {
   BAIDeleteConfirmModal,
   BAIFetchKeyButton,
   BAIFlex,
-  BAIGraphQLPropertyFilter,
   BAIQuestionIconWithTooltip,
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
-  useFetchKey,
   useMutationWithPromise,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -52,13 +45,14 @@ interface DeploymentAutoScalingCardProps {
 /**
  * DeploymentAutoScalingCard — top-level Auto-Scaling card on the Deployment
  * detail page. Owns the section title plus the auto-scaling rules data fetch
- * (lazy `deployment(id:).autoScalingRules`), the Prometheus preset lookup,
- * filter / sort / pagination, the create-edit flow, and deletion. The table
- * itself is rendered by the presentational `AutoScalingRuleListNodes`.
+ * (lazy `deployment(id:).autoScalingRules`), the metric preset names,
+ * pagination, the create-edit flow, and deletion. The rules come newest first
+ * with no sort or filter. The table itself is rendered by the presentational
+ * `AutoScalingRuleListNodes`.
  *
  * Both the refresh button (`BAIFetchKeyButton`) and the primary "Add rules"
- * button live in the toolbar next to the property filter so the table controls
- * stay grouped together (per Jongeun's feedback).
+ * button live in the toolbar above the table so the table controls stay
+ * grouped together (per Jongeun's feedback).
  */
 const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
   deploymentFrgmt,
@@ -69,29 +63,26 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
 
   const deployment = useFragment(
     graphql`
-      fragment DeploymentAutoScalingCard_deployment on ModelDeployment {
-        id
+      fragment DeploymentAutoScalingCard_deployment on Deployment {
         entityId
-        metadata {
-          status
-        }
+        state
+        desiredState
         creator {
-          basicInfo {
-            email
-          }
+          email
         }
       }
     `,
     deploymentFrgmt,
   );
 
-  if (!deployment?.id) {
+  if (!deployment?.entityId) {
     return null;
   }
 
-  const status = deployment.metadata?.status;
-  const isEndpointDestroying = isDeploymentInStoppedCategory(status);
-  const creatorEmail = deployment.creator?.basicInfo?.email ?? null;
+  const isEndpointDestroying =
+    isDeploymentInStoppedCategory(deployment.state) ||
+    isDeploymentTerminationRequested(deployment);
+  const creatorEmail = deployment.creator?.email ?? null;
   const isOwnedByCurrentUser =
     !creatorEmail || creatorEmail === currentUser.email;
 
@@ -109,8 +100,7 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
     >
       <Suspense fallback={<BAISkeleton />}>
         <DeploymentAutoScalingCardContent
-          deploymentId={deployment.id}
-          deploymentEntityId={deployment.entityId}
+          deploymentId={deployment.entityId}
           isEndpointDestroying={isEndpointDestroying}
           isOwnedByCurrentUser={isOwnedByCurrentUser}
         />
@@ -125,32 +115,25 @@ const DeploymentAutoScalingCard: React.FC<DeploymentAutoScalingCardProps> = ({
 // ---------------------------------------------------------------------------
 
 interface DeploymentAutoScalingCardContentProps {
-  deploymentId: string; // Relay global ID (e.g., toGlobalId('ModelDeployment', uuid))
-  deploymentEntityId: string;
+  deploymentId: string; // deployment UUID
   isEndpointDestroying: boolean;
   isOwnedByCurrentUser: boolean;
 }
 
 const DeploymentAutoScalingCardContent: React.FC<
   DeploymentAutoScalingCardContentProps
-> = ({
-  deploymentId,
-  deploymentEntityId,
-  isEndpointDestroying,
-  isOwnedByCurrentUser,
-}) => {
+> = ({ deploymentId, isEndpointDestroying, isOwnedByCurrentUser }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  const [fetchKey, updateFetchKey] = useFetchKey();
 
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [isOpenEditorModal, setIsOpenEditorModal] = useState(false);
   const [deletingRule, setDeletingRule] = useState<{
     id: string;
     fieldId: string;
-    metricName: string;
+    label: string;
   } | null>(null);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
@@ -158,101 +141,79 @@ const DeploymentAutoScalingCardContent: React.FC<
   );
 
   // Card-local state, not URL state: this card is one section among several on
-  // the detail page, so its sort/filter/page are not page-level navigation.
-  const [orderString, setOrderString] = useState<
-    'createdAt' | '-createdAt' | null
-  >('-createdAt');
-  const [graphQLFilter, setGraphQLFilter] = useState<
-    AutoScalingRuleFilter | undefined
-  >(undefined);
-
+  // the detail page, so its page is not page-level navigation.
   const {
-    baiPaginationOption,
+    variables,
     tablePaginationOption,
     setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
-
+    queryOptions,
+    updateFetchKey,
+  } = useBAIOffsetPageState({ pageSize: 10, orderFields: [] });
   const queryVariables = {
     deploymentId,
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
-    orderBy: convertToOrderBy<AutoScalingRuleOrderBy>(orderString),
-    filter: graphQLFilter ?? null,
+    limit: variables.limit,
+    offset: variables.offset,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const data = useLazyLoadQuery<DeploymentAutoScalingCardListQuery>(
     graphql`
       query DeploymentAutoScalingCardListQuery(
-        $deploymentId: ID!
-        $offset: Int
+        $deploymentId: UUID!
         $limit: Int
-        $orderBy: [AutoScalingRuleOrderBy!]
-        $filter: AutoScalingRuleFilter
+        $offset: Int
       ) {
         deployment(id: $deploymentId) {
-          autoScalingRules(
-            offset: $offset
-            limit: $limit
-            orderBy: $orderBy
-            filter: $filter
-          ) {
-            count
-            edges {
-              node {
-                id
-                fieldId
-                metricName
-                ...AutoScalingRuleListNodesFragment
-                ...AutoScalingRuleEditorModalFragment
-              }
+          autoScalingRules(limit: $limit, offset: $offset) {
+            totalCount
+            items {
+              id
+              fieldId
+              metricPresetId
+              ...AutoScalingRuleListNodesFragment
+              ...AutoScalingRuleEditorModalFragment
             }
           }
         }
       }
     `,
     deferredQueryVariables,
-    {
-      fetchPolicy: 'store-and-network',
-      fetchKey,
-    },
+    queryOptions,
   );
 
-  const { prometheusQueryPresets } =
+  const autoScalingRuleNodes = filterOutNullAndUndefined(
+    data.deployment?.autoScalingRules.items,
+  );
+
+  const totalCount = data.deployment?.autoScalingRules.totalCount ?? 0;
+
+  // Only the presets the page's rules use are read. A page has at most 10.
+  const presetIds = _.uniq(_.map(autoScalingRuleNodes, 'metricPresetId'));
+  const { publicMetricPresets } =
     useLazyLoadQuery<DeploymentAutoScalingCardPresetsQuery>(
       graphql`
-        query DeploymentAutoScalingCardPresetsQuery($limit: Int!) {
-          prometheusQueryPresets(limit: $limit) {
-            edges {
-              node {
-                id
-                entityId
-                name
-              }
+        query DeploymentAutoScalingCardPresetsQuery(
+          $ids: [UUID!]!
+          $skip: Boolean!
+        ) {
+          publicMetricPresets(filter: { entityId: { in: $ids } })
+            @skip(if: $skip) {
+            items {
+              id
+              entityId
+              name
             }
           }
         }
       `,
-      { limit: CATALOG_FETCH_LIMIT },
+      { ids: presetIds, skip: presetIds.length === 0 },
     );
-
-  const presetMap = (() => {
-    const map = new Map<string, string>();
-    if (prometheusQueryPresets?.edges) {
-      for (const edge of prometheusQueryPresets.edges) {
-        if (edge?.node) {
-          map.set(edge.node.entityId, edge.node.name);
-        }
-      }
-    }
-    return map;
-  })();
-
-  const autoScalingRuleNodes = filterOutNullAndUndefined(
-    _.map(data?.deployment?.autoScalingRules?.edges, 'node'),
+  const presetMap = new Map<string, string>(
+    _.map(publicMetricPresets?.items, (preset) => [
+      preset.entityId,
+      preset.name,
+    ]),
   );
-
-  const totalCount = data?.deployment?.autoScalingRules?.count ?? 0;
 
   // The reason IS the flag (FR-3679): `undefined` enables, a string disables
   // and names why, so "disabled with no reason" cannot be expressed.
@@ -265,9 +226,8 @@ const DeploymentAutoScalingCardContent: React.FC<
   const commitDeleteMutation =
     useMutationWithPromise<DeploymentAutoScalingCardDeleteMutation>(graphql`
       mutation DeploymentAutoScalingCardDeleteMutation($id: UUID!) {
-        purgeAutoScalingRule(id: $id) {
-          purgedId
-          fieldId
+        purgeDeploymentAutoScalingRule(id: $id) {
+          id
         }
       }
     `);
@@ -278,42 +238,16 @@ const DeploymentAutoScalingCardContent: React.FC<
     });
   };
 
-  const handleDeleteRule = (ruleId: string, metricName: string) => {
+  const handleDeleteRule = (ruleId: string, label: string) => {
     const rule = _.find(autoScalingRuleNodes, (node) => node.id === ruleId);
     if (!rule) return;
-    setDeletingRule({ id: ruleId, fieldId: rule.fieldId, metricName });
+    setDeletingRule({ id: ruleId, fieldId: rule.fieldId, label });
   };
 
   return (
     <>
       <BAIFlex direction="column" align="stretch" gap="sm">
-        <BAIFlex align="center" justify="between" wrap="wrap" gap="xs">
-          <BAIGraphQLPropertyFilter<AutoScalingRuleFilter>
-            style={{ flexShrink: 1 }}
-            filterProperties={[
-              {
-                key: 'createdAt',
-                propertyLabel: t('autoScalingRule.CreatedAt'),
-                type: 'datetime',
-                operators: ['after', 'before'],
-                defaultOperator: 'after',
-              },
-              {
-                key: 'lastTriggeredAt',
-                propertyLabel: t('autoScalingRule.LastTriggered'),
-                type: 'datetime',
-                operators: ['after', 'before'],
-                defaultOperator: 'after',
-              },
-            ]}
-            value={graphQLFilter}
-            onChange={(filter) => {
-              startRefetchTransition(() => {
-                setGraphQLFilter(filter ?? undefined);
-                setTablePaginationOption({ current: 1 });
-              });
-            }}
-          />
+        <BAIFlex align="center" justify="end" wrap="wrap" gap="xs">
           <BAIFlex align="center" gap="xs">
             <BAIFetchKeyButton
               loading={isPendingRefetch}
@@ -339,20 +273,12 @@ const DeploymentAutoScalingCardContent: React.FC<
         <AutoScalingRuleListNodes
           autoScalingRulesFrgmt={autoScalingRuleNodes}
           presetMap={presetMap}
-          order={orderString}
           loading={
             isPendingRefetch || deferredQueryVariables !== queryVariables
           }
           tableSettings={{
             columnOverrides: columnOverrides,
             onColumnOverridesChange: setColumnOverrides,
-          }}
-          onChangeOrder={(order) => {
-            startRefetchTransition(() => {
-              setOrderString(
-                order ? (order as 'createdAt' | '-createdAt') : null,
-              );
-            });
           }}
           pagination={{
             pageSize: tablePaginationOption.pageSize,
@@ -374,7 +300,7 @@ const DeploymentAutoScalingCardContent: React.FC<
       <BAIUnmountAfterClose>
         <AutoScalingRuleEditorModal
           open={isOpenEditorModal}
-          modelDeploymentId={deploymentEntityId}
+          deploymentId={deploymentId}
           autoScalingRuleFrgmt={
             editingRuleId
               ? (autoScalingRuleNodes.find((r) => r.id === editingRuleId) ??
@@ -398,10 +324,9 @@ const DeploymentAutoScalingCardContent: React.FC<
         description={t('autoScalingRule.DeleteConfirmation')}
         items={
           deletingRule
-            ? [{ key: deletingRule.id, label: deletingRule.metricName }]
+            ? [{ key: deletingRule.id, label: deletingRule.label }]
             : []
         }
-        reversible
         onOk={() => {
           if (!deletingRule) return;
           return commitDeleteMutation({ id: deletingRule.fieldId })
