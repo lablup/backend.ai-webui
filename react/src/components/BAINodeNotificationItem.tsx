@@ -4,7 +4,6 @@
  */
 import { BAINodeNotificationItemFragment$key } from '../__generated__/BAINodeNotificationItemFragment.graphql';
 import { NotificationState } from '../hooks/useBAINotification';
-import BAIVirtualFolderNodeNotificationItem from './BAIVirtualFolderNodeNotificationItem';
 import BAIVirtualFolderNodeNotificationItemV2 from './BAIVirtualFolderNodeNotificationItemV2';
 import { BAINotificationItem, BAIText } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -17,11 +16,6 @@ const BAIComputeSessionNodeNotificationItem = React.lazy(
   () => import('./BAIComputeSessionNodeNotificationItem'),
 );
 
-// `... on VFolder` is the V2 (Strawberry GraphQL, FR-2573) branch and the
-// preferred path for new VFolder list/mutation flows.
-// `... on VirtualFolderNode` is the legacy V1 branch and is **deprecated** —
-// kept here only so callers that still hold V1 fragments keep rendering. It
-// will be removed once all VFolder callers migrate to V2 `VFolder`.
 const nodeFragmentOperation = graphql`
   fragment BAINodeNotificationItemFragment on Node
   @refetchable(queryName: "BAINodeNotificationItemRefetchQuery") {
@@ -37,12 +31,6 @@ const nodeFragmentOperation = graphql`
       __typename
       ...BAIVirtualFolderNodeNotificationItemV2Fragment
         @alias(as: "vfolderFrgmt")
-    }
-    ... on VirtualFolderNode {
-      __typename
-      status
-      ...BAIVirtualFolderNodeNotificationItemFragment
-        @alias(as: "virtualFolderNodeFrgmt")
     }
   }
 `;
@@ -87,17 +75,6 @@ const BAINodeNotificationItem: React.FC<{
       <BAIVirtualFolderNodeNotificationItemV2
         notification={notification}
         vfolderFrgmt={node.vfolderFrgmt || null}
-        showDate={showDate}
-      />
-    );
-  } else if (node?.__typename === 'VirtualFolderNode') {
-    // @deprecated Renders the legacy V1 VFolder notification. Will be removed
-    // once all V1 callers are gone — see the matching note on the V2 branch
-    // above.
-    return (
-      <BAIVirtualFolderNodeNotificationItem
-        notification={notification}
-        virtualFolderNodeFrgmt={node.virtualFolderNodeFrgmt || null}
         showDate={showDate}
       />
     );
