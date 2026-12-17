@@ -189,6 +189,15 @@ You can log out by selecting the `Log Out` menu item.
 ![=175px](../images/signout_button.webp)
 
 :::note
+If the WebUI cannot reach the server when you log out (for example, the
+Webserver is not responding), you are still logged out on this device and
+the login screen appears with the warning "Signed out on this device, but the
+server could not confirm it. Your server session may still be active." Because
+the server session may still be valid, reloading the page or opening the WebUI
+in a new tab later can sign you in again with that session.
+:::
+
+:::note
 If your system has a login session timer enabled, you will be automatically
 logged out when the timer expires. For details, see the
 [Login Session Timer](#login-session-timer) section in Top Bar Features.
