@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ed6832af9d5e3095b20a5bd5f6095975>>
+ * @generated SignedSource<<1dfb78ac1eaf7d5f94e5a462dae34575>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,11 +11,15 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ResourcePresetSettingModalFragment$data = {
-  readonly id: string | null | undefined;
-  readonly name: string | null | undefined;
-  readonly resource_slots: string | null | undefined;
-  readonly scaling_group_name: string | null | undefined;
-  readonly shared_memory: any | null | undefined;
+  readonly entityId: string;
+  readonly id: string;
+  readonly name: string;
+  readonly resourceGroupId: string | null | undefined;
+  readonly resourceSlots: ReadonlyArray<{
+    readonly quantity: string;
+    readonly slotName: string;
+  }>;
+  readonly sharedMemory: number | null | undefined;
   readonly " $fragmentType": "ResourcePresetSettingModalFragment";
 };
 export type ResourcePresetSettingModalFragment$key = {
@@ -40,28 +44,53 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "entityId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "name",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "resource_slots",
+      "concreteType": "ResourceSlotQuantity",
+      "kind": "LinkedField",
+      "name": "resourceSlots",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "quantity",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "shared_memory",
+      "name": "sharedMemory",
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "scaling_group_name",
+      "name": "resourceGroupId",
       "storageKey": null
     }
   ],
@@ -69,6 +98,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "3ad7baa8a7ac667b320fb07683811506";
+(node as any).hash = "8603b8f9d230f006d9feecf9eae5f2fa";
 
 export default node;

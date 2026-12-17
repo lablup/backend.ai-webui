@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8ba382e8720205d5b690b7bbe1f56a80>>
+ * @generated SignedSource<<0fa2cdfef74136271ebf8f530cb10d25>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,29 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ModifyResourcePresetInput = {
+export type UpdateResourcePresetInput = {
   name?: string | null | undefined;
-  resource_slots?: string | null | undefined;
-  scaling_group_name?: string | null | undefined;
-  shared_memory?: string | null | undefined;
+  resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
+  sharedMemory?: number | null | undefined;
+};
+export type ResourceSlotQuantityInput = {
+  quantity: string;
+  slotName: string;
 };
 export type ResourcePresetSettingModalModifyMutation$variables = {
   id: string;
-  props: ModifyResourcePresetInput;
+  input: UpdateResourcePresetInput;
 };
 export type ResourcePresetSettingModalModifyMutation$data = {
-  readonly modify_resource_preset: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly updateResourcePreset: {
+    readonly id: string;
+    readonly name: string;
+    readonly resourceSlots: ReadonlyArray<{
+      readonly quantity: string;
+      readonly slotName: string;
+    }>;
+    readonly sharedMemory: number | null | undefined;
+  };
 };
 export type ResourcePresetSettingModalModifyMutation = {
   response: ResourcePresetSettingModalModifyMutation$data;
@@ -40,7 +48,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "props"
+    "name": "input"
   }
 ],
 v1 = [
@@ -54,27 +62,59 @@ v1 = [
       },
       {
         "kind": "Variable",
-        "name": "props",
-        "variableName": "props"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "ModifyResourcePreset",
+    "concreteType": "ResourcePreset",
     "kind": "LinkedField",
-    "name": "modify_resource_preset",
+    "name": "updateResourcePreset",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "msg",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ResourceSlotQuantity",
+        "kind": "LinkedField",
+        "name": "resourceSlots",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "slotName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "quantity",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "sharedMemory",
         "storageKey": null
       }
     ],
@@ -99,16 +139,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "9c4a2ac9b1340b3e38cb8f8c3556cd68",
+    "cacheID": "62fc5ff36a1cf86ee9d4af3cfaaa6a78",
     "id": null,
     "metadata": {},
     "name": "ResourcePresetSettingModalModifyMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourcePresetSettingModalModifyMutation(\n  $id: UUID!\n  $props: ModifyResourcePresetInput!\n) {\n  modify_resource_preset(id: $id, props: $props) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ResourcePresetSettingModalModifyMutation(\n  $id: UUID!\n  $input: UpdateResourcePresetInput!\n) {\n  updateResourcePreset(id: $id, input: $input) {\n    id\n    name\n    resourceSlots {\n      slotName\n      quantity\n    }\n    sharedMemory\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3ce874f63fb773223209660604f18b81";
+(node as any).hash = "b0de5e4ccba82054e1c75a38fd456592";
 
 export default node;

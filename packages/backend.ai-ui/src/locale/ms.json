@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Kemajuan permulaan kernel",
     "KernelTerminationProgress": "Kemajuan penamatan kernel"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Saiz Kluster",
-    "Concurrency": "Sesi Serentak",
-    "CreatedAt": "Dicipta Pada",
-    "DefaultForUnspecified": "Lalai untuk tidak ditentukan",
-    "DefaultForUnspecifiedTooltipDesc1": "Menetapkan dasar lalai apabila tiada CPU atau memori tertentu diminta.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' membolehkan penggunaan sehingga kapasiti node ejen, sementara 'Limited' menafikan sumber kecuali secara jelas ditetapkan. \nDalam kebanyakan kes, 'tidak terhad' disyorkan.",
-    "IdleTimeout": "Tamat Masa Terbiar",
-    "MaxConcurrentSFTPSessions": "Sesi SFTP bersamaan Max",
-    "MaxPendingSessionCount": "Kiraan sesi maksimum yang belum selesai",
-    "MaxPendingSessionResourceSlots": "Slot sumber sesi maksimum yang belum selesai",
-    "MaxSessionLifetime": "Sepanjang Hayat Sesi Maks",
-    "Name": "Nama",
-    "StorageNodes": "Nod Penyimpanan",
-    "TotalResourceSlots": "Dasar Sumber"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP Klien",
     "Domain": "Domain",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Projek berikut akan dikemas kini.",
     "ProjectResourcePolicy": "Polisi Sumber Projek",
     "UpdateMultipleProjects": "Kemas kini Beberapa Projek"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Dicipta Pada",
-    "MaxNetworkCount": "Kiraan Rangkaian Maks",
-    "MaxQuotaScopeSize": "Saiz Folder Maks",
-    "MaxVFolderCount": "Kiraan Folder Maks",
-    "Name": "Nama"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Pilih Projek"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Diperuntukkan / Diminta"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Benarkan sudo",
+    "ClusterSize": "Saiz Kluster",
+    "Concurrency": "Sesi Serentak",
+    "ContainerUidMax": "UID kontena maksimum",
+    "ContainerUidMin": "UID kontena minimum",
+    "CreatedAt": "Dicipta Pada",
+    "DefaultForUnspecified": "Lalai untuk tidak ditentukan",
+    "DefaultForUnspecifiedTooltipDesc1": "Menetapkan dasar lalai apabila tiada CPU atau memori tertentu diminta.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' membolehkan penggunaan sehingga kapasiti node ejen, sementara 'Limited' menafikan sumber kecuali secara jelas ditetapkan. \nDalam kebanyakan kes, 'tidak terhad' disyorkan.",
+    "MaxConcurrentLogins": "Log Masuk Serentak Maksimum",
+    "MaxConcurrentSFTPSessions": "Sesi SFTP bersamaan Max",
+    "MaxCustomizedImageCount": "Kiraan Imej Tersuai Maks",
+    "MaxNetworkCount": "Kiraan Rangkaian Maks",
+    "MaxPendingSessionCount": "Kiraan sesi maksimum yang belum selesai",
+    "MaxPendingSessionResourceSlots": "Slot sumber sesi maksimum yang belum selesai",
+    "MaxSessionCountPerModelSession": "Kiraan Sesi Maks Setiap Sesi Model",
+    "MaxTier": "Tahap maksimum",
+    "Name": "Nama",
+    "TotalResourceSlots": "Dasar Sumber"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Tidak terhad"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Pilih Hos Storan"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Dicipta pada",
+    "MaxQuotaScopeSize": "Saiz Folder Maks",
+    "MaxVFolderCount": "Kiraan Folder Maks",
+    "Name": "Nama",
+    "Permissions": "Kebenaran"
+  },
   "comp:BAITable": {
     "CollapseAll": "Runtuhkan semua",
     "ExpandAll": "Kembangkan semua",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "ujian"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Dicipta pada",
-    "MaxConcurrentLogins": "Log Masuk Serentak Maksimum",
-    "MaxCustomizedImageCount": "Kiraan Imej Tersuai Maks",
-    "MaxQuotaScopeSize": "Saiz Folder Maks",
-    "MaxSessionCountPerModelSession": "Kiraan Sesi Maks Setiap Sesi Model",
-    "MaxVFolderCount": "Kiraan Folder Maks",
-    "Name": "Nama"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Pilih Pengguna"

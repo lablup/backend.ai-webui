@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Avanzamento dell'avvio dei kernel",
     "KernelTerminationProgress": "Avanzamento della terminazione dei kernel"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Dimensione del cluster",
-    "Concurrency": "Sessioni simultanee",
-    "CreatedAt": "Creato a",
-    "DefaultForUnspecified": "Predefinito per non specificato",
-    "DefaultForUnspecifiedTooltipDesc1": "Imposta il criterio predefinito quando non è richiesta alcuna CPU o memoria specifica.",
-    "DefaultForUnspecifiedTooltipDesc2": "\"Unlimited\" consente l'utilizzo fino alla capacità del nodo dell'agente, mentre \"limitato\" nega le risorse se non esplicitamente fissate. \nNella maggior parte dei casi, si consiglia \"illimitato\".",
-    "IdleTimeout": "Timeout di inattività",
-    "MaxConcurrentSFTPSessions": "Sessioni SFTP con contenitori massimi",
-    "MaxPendingSessionCount": "Conteggio delle sessioni massimo in sospeso",
-    "MaxPendingSessionResourceSlots": "Slot di risorse sessioni massime in sospeso",
-    "MaxSessionLifetime": "Durata massima della sessione",
-    "Name": "Nome",
-    "StorageNodes": "Nodi di archiviazione",
-    "TotalResourceSlots": "Politica delle risorse"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP del client",
     "Domain": "Dominio",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Il/I seguente/i progetto/i verrà/verranno aggiornato/i.",
     "ProjectResourcePolicy": "Politica delle risorse del progetto",
     "UpdateMultipleProjects": "Aggiorna più progetti"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Creato a",
-    "MaxNetworkCount": "Conteggio massimo della rete",
-    "MaxQuotaScopeSize": "Dimensione massima della cartella",
-    "MaxVFolderCount": "Conteggio massimo cartelle",
-    "Name": "Nome"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Seleziona progetto"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Allocato / Richiesto"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Consenti sudo",
+    "ClusterSize": "Dimensione del cluster",
+    "Concurrency": "Sessioni simultanee",
+    "ContainerUidMax": "UID massimo del container",
+    "ContainerUidMin": "UID minimo del container",
+    "CreatedAt": "Creato a",
+    "DefaultForUnspecified": "Predefinito per non specificato",
+    "DefaultForUnspecifiedTooltipDesc1": "Imposta il criterio predefinito quando non è richiesta alcuna CPU o memoria specifica.",
+    "DefaultForUnspecifiedTooltipDesc2": "\"Unlimited\" consente l'utilizzo fino alla capacità del nodo dell'agente, mentre \"limitato\" nega le risorse se non esplicitamente fissate. \nNella maggior parte dei casi, si consiglia \"illimitato\".",
+    "MaxConcurrentLogins": "Accessi simultanei massimi",
+    "MaxConcurrentSFTPSessions": "Sessioni SFTP con contenitori massimi",
+    "MaxCustomizedImageCount": "Conteggio massimo di immagini personalizzate",
+    "MaxNetworkCount": "Conteggio massimo della rete",
+    "MaxPendingSessionCount": "Conteggio delle sessioni massimo in sospeso",
+    "MaxPendingSessionResourceSlots": "Slot di risorse sessioni massime in sospeso",
+    "MaxSessionCountPerModelSession": "Conteggio massimo delle sessioni per sessione del modello",
+    "MaxTier": "Livello massimo",
+    "Name": "Nome",
+    "TotalResourceSlots": "Politica delle risorse"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Illimitato"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Seleziona host di archiviazione"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Creato a",
+    "MaxQuotaScopeSize": "Dimensione massima della cartella",
+    "MaxVFolderCount": "Conteggio massimo cartelle",
+    "Name": "Nome",
+    "Permissions": "Autorizzazioni"
+  },
   "comp:BAITable": {
     "CollapseAll": "Comprimi tutto",
     "ExpandAll": "Espandi tutto",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "test"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Creato a",
-    "MaxConcurrentLogins": "Accessi simultanei massimi",
-    "MaxCustomizedImageCount": "Conteggio massimo di immagini personalizzate",
-    "MaxQuotaScopeSize": "Dimensione massima della cartella",
-    "MaxSessionCountPerModelSession": "Conteggio massimo delle sessioni per sessione del modello",
-    "MaxVFolderCount": "Conteggio massimo cartelle",
-    "Name": "Nome"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Seleziona utente"

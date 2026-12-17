@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Fortschritt des Kernel-Starts",
     "KernelTerminationProgress": "Fortschritt der Kernel-Beendigung"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Clustergröße",
-    "Concurrency": "Gleichzeitige Sitzungen",
-    "CreatedAt": "Hergestellt in",
-    "DefaultForUnspecified": "Standard für nicht spezifizierte",
-    "DefaultForUnspecifiedTooltipDesc1": "Legt die Standardrichtlinie fest, wenn keine bestimmte CPU oder kein bestimmter Speicher angefordert wird.",
-    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED' erlaubt die Nutzung bis zur Kapazität des Agent-Knotens, während 'LIMITED' Ressourcen verweigert, sofern sie nicht explizit festgelegt sind. In den meisten Fällen wird 'UNLIMITED' empfohlen.",
-    "IdleTimeout": "Leerlauf-Timeout",
-    "MaxConcurrentSFTPSessions": "Max gleichzeitige SFTP -Sitzungen",
-    "MaxPendingSessionCount": "Maximal ausstehende Sitzungsanzahl",
-    "MaxPendingSessionResourceSlots": "Maxe ausstehende Sitzungsressourcenschlitze",
-    "MaxSessionLifetime": "Maximale Lebensdauer der Sitzung",
-    "Name": "Name",
-    "StorageNodes": "Speicherknoten",
-    "TotalResourceSlots": "Ressourcenrichtlinie"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "Client-IP",
     "Domain": "Domain",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Die folgenden Projekte werden aktualisiert.",
     "ProjectResourcePolicy": "Projektressourcenrichtlinie",
     "UpdateMultipleProjects": "Mehrere Projekte aktualisieren"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Hergestellt in",
-    "MaxNetworkCount": "Maximale Netzwerkanzahl",
-    "MaxQuotaScopeSize": "Maximale Größe des Ordners",
-    "MaxVFolderCount": "Maximale Ordneranzahl",
-    "Name": "Name"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Projekt auswählen"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Zugewiesen / Angefordert"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Sudo erlauben",
+    "ClusterSize": "Clustergröße",
+    "Concurrency": "Gleichzeitige Sitzungen",
+    "ContainerUidMax": "Maximale Container-UID",
+    "ContainerUidMin": "Minimale Container-UID",
+    "CreatedAt": "Hergestellt in",
+    "DefaultForUnspecified": "Standard für nicht spezifizierte",
+    "DefaultForUnspecifiedTooltipDesc1": "Legt die Standardrichtlinie fest, wenn keine bestimmte CPU oder kein bestimmter Speicher angefordert wird.",
+    "DefaultForUnspecifiedTooltipDesc2": "'UNLIMITED' erlaubt die Nutzung bis zur Kapazität des Agent-Knotens, während 'LIMITED' Ressourcen verweigert, sofern sie nicht explizit festgelegt sind. In den meisten Fällen wird 'UNLIMITED' empfohlen.",
+    "MaxConcurrentLogins": "Max. gleichzeitige Anmeldungen",
+    "MaxConcurrentSFTPSessions": "Max gleichzeitige SFTP -Sitzungen",
+    "MaxCustomizedImageCount": "Maximale Anzahl benutzerdefinierter Bilder",
+    "MaxNetworkCount": "Maximale Netzwerkanzahl",
+    "MaxPendingSessionCount": "Maximal ausstehende Sitzungsanzahl",
+    "MaxPendingSessionResourceSlots": "Maxe ausstehende Sitzungsressourcenschlitze",
+    "MaxSessionCountPerModelSession": "Maximale Sitzungsanzahl pro Modellsitzung",
+    "MaxTier": "Maximale Stufe",
+    "Name": "Name",
+    "TotalResourceSlots": "Ressourcenrichtlinie"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Unbegrenzt"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Speicher-Host auswählen"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Hergestellt in",
+    "MaxQuotaScopeSize": "Maximale Größe des Ordners",
+    "MaxVFolderCount": "Maximale Ordneranzahl",
+    "Name": "Name",
+    "Permissions": "Berechtigungen"
+  },
   "comp:BAITable": {
     "CollapseAll": "Alle einklappen",
     "ExpandAll": "Alle ausklappen",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "test"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Hergestellt in",
-    "MaxConcurrentLogins": "Max. gleichzeitige Anmeldungen",
-    "MaxCustomizedImageCount": "Maximale Anzahl benutzerdefinierter Bilder",
-    "MaxQuotaScopeSize": "Maximale Größe des Ordners",
-    "MaxSessionCountPerModelSession": "Maximale Sitzungsanzahl pro Modellsitzung",
-    "MaxVFolderCount": "Maximale Ordneranzahl",
-    "Name": "Name"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Benutzer auswählen"

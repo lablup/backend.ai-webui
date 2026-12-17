@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Progres startup kernel",
     "KernelTerminationProgress": "Progres terminasi kernel"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Ukuran Klaster",
-    "Concurrency": "Sesi Serentak",
-    "CreatedAt": "Dibuat di",
-    "DefaultForUnspecified": "Default untuk tidak ditentukan",
-    "DefaultForUnspecifiedTooltipDesc1": "Menetapkan kebijakan default ketika tidak ada CPU atau memori tertentu yang diminta.",
-    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' memungkinkan penggunaan hingga kapasitas agen node, sementara 'Limited' menolak sumber daya kecuali diatur secara eksplisit. \nDalam kebanyakan kasus, 'tidak terbatas' direkomendasikan.",
-    "IdleTimeout": "Batas Waktu Diam",
-    "MaxConcurrentSFTPSessions": "Sesi SFTP Max Concurrent",
-    "MaxPendingSessionCount": "Hitungan sesi Max Tertunda",
-    "MaxPendingSessionResourceSlots": "Slot sumber daya sesi maks yang tertunda",
-    "MaxSessionLifetime": "Sesi Maksimal Seumur Hidup",
-    "Name": "Nama",
-    "StorageNodes": "Node Penyimpanan",
-    "TotalResourceSlots": "Kebijakan Sumber Daya"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP Klien",
     "Domain": "Domain",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Proyek berikut akan diperbarui.",
     "ProjectResourcePolicy": "Kebijakan Sumber Daya Proyek",
     "UpdateMultipleProjects": "Perbarui Beberapa Proyek"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Dibuat di",
-    "MaxNetworkCount": "Jumlah Jaringan Maks",
-    "MaxQuotaScopeSize": "Ukuran Folder Maks",
-    "MaxVFolderCount": "Jumlah Folder Maks",
-    "Name": "Nama"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Pilih Proyek"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Dialokasikan / Diminta"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Izinkan sudo",
+    "ClusterSize": "Ukuran Klaster",
+    "Concurrency": "Sesi Serentak",
+    "ContainerUidMax": "UID kontainer maksimum",
+    "ContainerUidMin": "UID kontainer minimum",
+    "CreatedAt": "Dibuat di",
+    "DefaultForUnspecified": "Default untuk tidak ditentukan",
+    "DefaultForUnspecifiedTooltipDesc1": "Menetapkan kebijakan default ketika tidak ada CPU atau memori tertentu yang diminta.",
+    "DefaultForUnspecifiedTooltipDesc2": "'Unlimited' memungkinkan penggunaan hingga kapasitas agen node, sementara 'Limited' menolak sumber daya kecuali diatur secara eksplisit. \nDalam kebanyakan kasus, 'tidak terbatas' direkomendasikan.",
+    "MaxConcurrentLogins": "Login Bersamaan Maksimum",
+    "MaxConcurrentSFTPSessions": "Sesi SFTP Max Concurrent",
+    "MaxCustomizedImageCount": "Jumlah Gambar Khusus Maksimum",
+    "MaxNetworkCount": "Jumlah Jaringan Maks",
+    "MaxPendingSessionCount": "Hitungan sesi Max Tertunda",
+    "MaxPendingSessionResourceSlots": "Slot sumber daya sesi maks yang tertunda",
+    "MaxSessionCountPerModelSession": "Jumlah Sesi Maks Per Sesi Model",
+    "MaxTier": "Tingkat maksimum",
+    "Name": "Nama",
+    "TotalResourceSlots": "Kebijakan Sumber Daya"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Tak terbatas"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Pilih Host Penyimpanan"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Dibuat di",
+    "MaxQuotaScopeSize": "Ukuran Folder Maks",
+    "MaxVFolderCount": "Jumlah Folder Maks",
+    "Name": "Nama",
+    "Permissions": "Izin"
+  },
   "comp:BAITable": {
     "CollapseAll": "Ciutkan semua",
     "ExpandAll": "Perluas semua",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "tes"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Dibuat di",
-    "MaxConcurrentLogins": "Login Bersamaan Maksimum",
-    "MaxCustomizedImageCount": "Jumlah Gambar Khusus Maksimum",
-    "MaxQuotaScopeSize": "Ukuran Folder Maks",
-    "MaxSessionCountPerModelSession": "Jumlah Sesi Maks Per Sesi Model",
-    "MaxVFolderCount": "Jumlah Folder Maks",
-    "Name": "Nama"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Pilih Pengguna"

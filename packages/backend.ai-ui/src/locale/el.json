@@ -1141,22 +1141,6 @@
     "KernelStartupProgress": "Πρόοδος εκκίνησης πυρήνων",
     "KernelTerminationProgress": "Πρόοδος τερματισμού πυρήνων"
   },
-  "comp:BAIKeypairResourcePolicyV2Table": {
-    "ClusterSize": "Μέγεθος συμπλέγματος",
-    "Concurrency": "Ταυτόχρονες συνεδρίες",
-    "CreatedAt": "Δημιουργήθηκε στο",
-    "DefaultForUnspecified": "Προεπιλογή για απροσδιόριστο",
-    "DefaultForUnspecifiedTooltipDesc1": "Ορίζει την προεπιλεγμένη πολιτική όταν δεν ζητείται συγκεκριμένη CPU ή μνήμη.",
-    "DefaultForUnspecifiedTooltipDesc2": "Το «Unlimited» επιτρέπει τη χρήση της χωρητικότητας του κόμβου του πράκτορα, ενώ ο «περιορισμένος» αρνείται τους πόρους εκτός εάν ορίσει ρητά. \nΣτις περισσότερες περιπτώσεις, συνιστάται η «απεριόριστη».",
-    "IdleTimeout": "Χρονικό όριο αδράνειας",
-    "MaxConcurrentSFTPSessions": "Max ταυτόχρονες συνεδρίες SFTP",
-    "MaxPendingSessionCount": "Μέγιστο μέτρο εκκρεμούσης",
-    "MaxPendingSessionResourceSlots": "Max εκκρεμείς υποδοχές πόρων συνεδρίας",
-    "MaxSessionLifetime": "Μέγιστη διάρκεια ζωής συνόδου",
-    "Name": "Ονομα",
-    "StorageNodes": "Κόμβοι αποθήκευσης",
-    "TotalResourceSlots": "Πολιτική πόρων"
-  },
   "comp:BAILoginHistoryTable": {
     "ClientIp": "IP πελάτη",
     "Domain": "Τομέας",
@@ -1216,13 +1200,6 @@
     "FollowingProjectsWillBeUpdated": "Τα ακόλουθα έργα θα ενημερωθούν.",
     "ProjectResourcePolicy": "Πολιτική πόρων έργου",
     "UpdateMultipleProjects": "Ενημέρωση πολλαπλών έργων"
-  },
-  "comp:BAIProjectResourcePolicyV2Table": {
-    "CreatedAt": "Δημιουργήθηκε στο",
-    "MaxNetworkCount": "Μέγιστος αριθμός δικτύου",
-    "MaxQuotaScopeSize": "Μέγιστο μέγεθος φακέλου",
-    "MaxVFolderCount": "Μέγιστος αριθμός φακέλων",
-    "Name": "Ονομα"
   },
   "comp:BAIProjectSelect": {
     "SelectProject": "Επιλέξτε έργο"
@@ -1302,6 +1279,27 @@
   },
   "comp:BAIResourceNumberWithIcon": {
     "AllocatedVsRequested": "Διατεθέντα / Ζητούμενα"
+  },
+  "comp:BAIResourcePolicyV2Table": {
+    "AllowSudo": "Να επιτρέπεται το sudo",
+    "ClusterSize": "Μέγεθος συμπλέγματος",
+    "Concurrency": "Ταυτόχρονες συνεδρίες",
+    "ContainerUidMax": "Μέγιστο UID κοντέινερ",
+    "ContainerUidMin": "Ελάχιστο UID κοντέινερ",
+    "CreatedAt": "Δημιουργήθηκε στο",
+    "DefaultForUnspecified": "Προεπιλογή για απροσδιόριστο",
+    "DefaultForUnspecifiedTooltipDesc1": "Ορίζει την προεπιλεγμένη πολιτική όταν δεν ζητείται συγκεκριμένη CPU ή μνήμη.",
+    "DefaultForUnspecifiedTooltipDesc2": "Το «Unlimited» επιτρέπει τη χρήση της χωρητικότητας του κόμβου του πράκτορα, ενώ ο «περιορισμένος» αρνείται τους πόρους εκτός εάν ορίσει ρητά. \nΣτις περισσότερες περιπτώσεις, συνιστάται η «απεριόριστη».",
+    "MaxConcurrentLogins": "Μέγιστες ταυτόχρονες συνδέσεις",
+    "MaxConcurrentSFTPSessions": "Max ταυτόχρονες συνεδρίες SFTP",
+    "MaxCustomizedImageCount": "Μέγιστος προσαρμοσμένος αριθμός εικόνων",
+    "MaxNetworkCount": "Μέγιστος αριθμός δικτύου",
+    "MaxPendingSessionCount": "Μέγιστο μέτρο εκκρεμούσης",
+    "MaxPendingSessionResourceSlots": "Max εκκρεμείς υποδοχές πόρων συνεδρίας",
+    "MaxSessionCountPerModelSession": "Μέγιστος αριθμός περιόδων σύνδεσης ανά περίοδο λειτουργίας μοντέλου",
+    "MaxTier": "Μέγιστη βαθμίδα",
+    "Name": "Ονομα",
+    "TotalResourceSlots": "Πολιτική πόρων"
   },
   "comp:BAIResourceWithSteppedProgress": {
     "Unlimited": "Απεριόριστος"
@@ -1462,6 +1460,13 @@
   "comp:BAIStorageHostSelect": {
     "SelectStorageHost": "Επιλέξτε κεντρικό αποθηκευτικό χώρο"
   },
+  "comp:BAIStoragePolicyV2Table": {
+    "CreatedAt": "Δημιουργήθηκε στο",
+    "MaxQuotaScopeSize": "Μέγιστο μέγεθος φακέλου",
+    "MaxVFolderCount": "Μέγιστος αριθμός φακέλων",
+    "Name": "Ονομα",
+    "Permissions": "Δικαιώματα"
+  },
   "comp:BAITable": {
     "CollapseAll": "Σύμπτυξη όλων",
     "ExpandAll": "Ανάπτυξη όλων",
@@ -1470,15 +1475,6 @@
   },
   "comp:BAITestButton": {
     "Test": "δοκιμή"
-  },
-  "comp:BAIUserResourcePolicyV2Table": {
-    "CreatedAt": "Δημιουργήθηκε στο",
-    "MaxConcurrentLogins": "Μέγιστες ταυτόχρονες συνδέσεις",
-    "MaxCustomizedImageCount": "Μέγιστος προσαρμοσμένος αριθμός εικόνων",
-    "MaxQuotaScopeSize": "Μέγιστο μέγεθος φακέλου",
-    "MaxSessionCountPerModelSession": "Μέγιστος αριθμός περιόδων σύνδεσης ανά περίοδο λειτουργίας μοντέλου",
-    "MaxVFolderCount": "Μέγιστος αριθμός φακέλων",
-    "Name": "Ονομα"
   },
   "comp:BAIUserSelect": {
     "SelectUser": "Επιλογή χρήστη"

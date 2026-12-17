@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<716b22cd9866fc0d7e0a57b26f09a06d>>
+ * @generated SignedSource<<98cebc50eaeb8dbe451be258bf4d937f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,19 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type CreateResourcePresetInput = {
-  resource_slots: string;
-  scaling_group_name?: string | null | undefined;
-  shared_memory?: string | null | undefined;
+  name: string;
+  resourceGroupId: string;
+  resourceSlots: ReadonlyArray<ResourceSlotQuantityInput>;
+  sharedMemory?: number | null | undefined;
+};
+export type ResourceSlotQuantityInput = {
+  quantity: string;
+  slotName: string;
 };
 export type ResourcePresetSettingModalCreateMutation$variables = {
-  name: string;
-  props: CreateResourcePresetInput;
+  input: CreateResourcePresetInput;
 };
 export type ResourcePresetSettingModalCreateMutation$data = {
-  readonly create_resource_preset: {
-    readonly msg: string | null | undefined;
-    readonly ok: boolean | null | undefined;
-  } | null | undefined;
+  readonly createResourcePreset: {
+    readonly id: string;
+  };
 };
 export type ResourcePresetSettingModalCreateMutation = {
   response: ResourcePresetSettingModalCreateMutation$data;
@@ -34,12 +37,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "name"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "props"
+    "name": "input"
   }
 ],
 v1 = [
@@ -48,32 +46,20 @@ v1 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "name",
-        "variableName": "name"
-      },
-      {
-        "kind": "Variable",
-        "name": "props",
-        "variableName": "props"
+        "name": "input",
+        "variableName": "input"
       }
     ],
-    "concreteType": "CreateResourcePreset",
+    "concreteType": "ResourcePreset",
     "kind": "LinkedField",
-    "name": "create_resource_preset",
+    "name": "createResourcePreset",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "ok",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "msg",
+        "name": "id",
         "storageKey": null
       }
     ],
@@ -98,16 +84,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "4c6d8ef938cb69d5336e86c9d7fca415",
+    "cacheID": "b44da2c33f2a6c7af3aad503fb9f1f0a",
     "id": null,
     "metadata": {},
     "name": "ResourcePresetSettingModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation ResourcePresetSettingModalCreateMutation(\n  $name: String!\n  $props: CreateResourcePresetInput!\n) {\n  create_resource_preset(name: $name, props: $props) {\n    ok\n    msg\n  }\n}\n"
+    "text": "mutation ResourcePresetSettingModalCreateMutation(\n  $input: CreateResourcePresetInput!\n) {\n  createResourcePreset(input: $input) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6d3e941d6668ba2fda013fa61adb004d";
+(node as any).hash = "3a7b76e6c191d6b12f65f6666d5e4d60";
 
 export default node;

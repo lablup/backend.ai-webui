@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<192807f0ed29e484e2f153a994ce9f19>>
+ * @generated SignedSource<<a6007a366b50c71e54ea440643d0d8a8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,9 +12,11 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ResourcePresetSettingModalTestQuery$variables = Record<PropertyKey, never>;
 export type ResourcePresetSettingModalTestQuery$data = {
-  readonly resource_presets: ReadonlyArray<{
-    readonly " $fragmentSpreads": FragmentRefs<"ResourcePresetSettingModalFragment">;
-  } | null | undefined> | null | undefined;
+  readonly adminResourcePresets: {
+    readonly items: ReadonlyArray<{
+      readonly " $fragmentSpreads": FragmentRefs<"ResourcePresetSettingModalFragment">;
+    }>;
+  };
 };
 export type ResourcePresetSettingModalTestQuery = {
   response: ResourcePresetSettingModalTestQuery$data;
@@ -31,15 +33,26 @@ const node: ConcreteRequest = {
       {
         "alias": null,
         "args": null,
-        "concreteType": "ResourcePreset",
+        "concreteType": "ResourcePresetPage",
         "kind": "LinkedField",
-        "name": "resource_presets",
-        "plural": true,
+        "name": "adminResourcePresets",
+        "plural": false,
         "selections": [
           {
+            "alias": null,
             "args": null,
-            "kind": "FragmentSpread",
-            "name": "ResourcePresetSettingModalFragment"
+            "concreteType": "ResourcePreset",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "ResourcePresetSettingModalFragment"
+              }
+            ],
+            "storageKey": null
           }
         ],
         "storageKey": null
@@ -57,44 +70,80 @@ const node: ConcreteRequest = {
       {
         "alias": null,
         "args": null,
-        "concreteType": "ResourcePreset",
+        "concreteType": "ResourcePresetPage",
         "kind": "LinkedField",
-        "name": "resource_presets",
-        "plural": true,
+        "name": "adminResourcePresets",
+        "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "resource_slots",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "shared_memory",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "scaling_group_name",
+            "concreteType": "ResourcePreset",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "name",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceSlotQuantity",
+                "kind": "LinkedField",
+                "name": "resourceSlots",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "slotName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "quantity",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "sharedMemory",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "resourceGroupId",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
         ],
@@ -103,15 +152,15 @@ const node: ConcreteRequest = {
     ]
   },
   "params": {
-    "cacheID": "128c19c229888a9c80b15b7ae3069364",
+    "cacheID": "7919ac6173fd7737f89f929c8bb52700",
     "id": null,
     "metadata": {},
     "name": "ResourcePresetSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query ResourcePresetSettingModalTestQuery {\n  resource_presets {\n    ...ResourcePresetSettingModalFragment\n  }\n}\n\nfragment ResourcePresetSettingModalFragment on ResourcePreset {\n  id\n  name\n  resource_slots\n  shared_memory\n  scaling_group_name\n}\n"
+    "text": "query ResourcePresetSettingModalTestQuery {\n  adminResourcePresets {\n    items {\n      ...ResourcePresetSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment ResourcePresetSettingModalFragment on ResourcePreset {\n  id\n  entityId\n  name\n  resourceSlots {\n    slotName\n    quantity\n  }\n  sharedMemory\n  resourceGroupId\n}\n"
   }
 };
 
-(node as any).hash = "3acb41e0a7778347d30b8d51bc97e31a";
+(node as any).hash = "18212d22ee0bf8df80c4ecbf955039f7";
 
 export default node;
