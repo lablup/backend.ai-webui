@@ -462,6 +462,8 @@ export const imageParser = {
   },
 };
 export const useBackendAIImageMetaData = () => {
+  'use memo';
+
   const { data: metadata } = useSuspenseTanQuery<{
     imageInfo: {
       [key: string]: ImageMetadata | undefined;

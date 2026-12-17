@@ -75,6 +75,7 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
+  'use memo';
   return useTanQuery<ImageMetaData>(imageMetadataQueryOptions);
 };
 
