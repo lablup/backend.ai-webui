@@ -4,11 +4,7 @@
  */
 import { UserSessionsMetricsQuery as UserSessionsMetricsQueryType } from '../../__generated__/UserSessionsMetricsQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import {
-  useBrowserPopstateEffect,
-  useRouterPushEffect,
-  useTabQuerySnapshot,
-} from '../../hooks';
+import { useLoadOnNavigation, useTabQuerySnapshot } from '../../hooks';
 import AllocationHistory from './components/AllocationHistory';
 import UserSessionsMetrics, {
   UserSessionsMetricsQuery,
@@ -16,7 +12,7 @@ import UserSessionsMetrics, {
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
-import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryLoader } from 'react-relay';
 
@@ -41,14 +37,7 @@ const StatisticsPage: React.FC<StatisticsPageProps> = () => {
       loadMetricsQuery({}, { fetchPolicy: 'store-and-network' });
     }
   };
-  const loadTabOnMount = useEffectEvent(() => loadTabQuery(currentTab));
-  useEffect(() => {
-    loadTabOnMount();
-  }, []);
-  useBrowserPopstateEffect(() => loadTabQuery(currentTab));
-  useRouterPushEffect(() => {
-    if (!metricsQueryRef) loadTabQuery(currentTab);
-  });
+  useLoadOnNavigation(() => loadTabQuery(currentTab));
 
   return (
     <BAICard
