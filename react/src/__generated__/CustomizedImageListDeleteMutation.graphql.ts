@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2ac0b93152682fc09bb847c1f6a01aba>>
+ * @generated SignedSource<<b5d2e5c6ef2cebd262611bd1ee46efaf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,19 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type CustomizedImageListForgetMutation$variables = {
+export type ImageState = "DELETED" | "PURGING" | "READY" | "%future added value";
+export type CustomizedImageListDeleteMutation$variables = {
   id: string;
 };
-export type CustomizedImageListForgetMutation$data = {
+export type CustomizedImageListDeleteMutation$data = {
   readonly deleteImage: {
-    readonly item: {
-      readonly id: string;
-    };
+    readonly id: string;
+    readonly state: ImageState;
   };
 };
-export type CustomizedImageListForgetMutation = {
-  response: CustomizedImageListForgetMutation$data;
-  variables: CustomizedImageListForgetMutation$variables;
+export type CustomizedImageListDeleteMutation = {
+  response: CustomizedImageListDeleteMutation$data;
+  variables: CustomizedImageListDeleteMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -42,7 +42,7 @@ v1 = [
         "variableName": "id"
       }
     ],
-    "concreteType": "DeleteImagePayload",
+    "concreteType": "Image",
     "kind": "LinkedField",
     "name": "deleteImage",
     "plural": false,
@@ -50,19 +50,15 @@ v1 = [
       {
         "alias": null,
         "args": null,
-        "concreteType": "ImageV2",
-        "kind": "LinkedField",
-        "name": "item",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "state",
         "storageKey": null
       }
     ],
@@ -74,7 +70,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "CustomizedImageListForgetMutation",
+    "name": "CustomizedImageListDeleteMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -83,20 +79,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "CustomizedImageListForgetMutation",
+    "name": "CustomizedImageListDeleteMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "62d4b7aca1530b345015d358a5968139",
+    "cacheID": "097d684ee2cb36b23b6cd492effcc3f6",
     "id": null,
     "metadata": {},
-    "name": "CustomizedImageListForgetMutation",
+    "name": "CustomizedImageListDeleteMutation",
     "operationKind": "mutation",
-    "text": "mutation CustomizedImageListForgetMutation(\n  $id: UUID!\n) {\n  deleteImage(id: $id) {\n    item {\n      id\n    }\n  }\n}\n"
+    "text": "mutation CustomizedImageListDeleteMutation(\n  $id: UUID!\n) {\n  deleteImage(id: $id) {\n    id\n    state\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "34937dbb8189c2b1f756797517d4cc7c";
+(node as any).hash = "39a4e821210df238101729ff85dd60c7";
 
 export default node;

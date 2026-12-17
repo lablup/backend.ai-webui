@@ -7,6 +7,12 @@ import { ManageImageResourceLimitModal_image$key } from '../__generated__/Manage
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { compareNumberWithUnits } from '../helper';
+import {
+  applyLabelOverrides,
+  mergeImageResourceLimits,
+  toInputValue,
+  toLimitValue,
+} from '../helper/imageResourceLimits';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -17,7 +23,6 @@ import {
   BAIModalProps,
   BAIDynamicUnitInputNumber,
   BAINumberInput,
-  toLocalId,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -46,10 +51,18 @@ const ManageImageResourceLimitModal: React.FC<
 
   const image = useFragment(
     graphql`
-      fragment ManageImageResourceLimitModal_image on ImageNode {
-        id
-        resource_limits {
+      fragment ManageImageResourceLimitModal_image on Image {
+        entityId
+        labels {
           key
+          value
+        }
+        labelOverrides {
+          key
+          value
+        }
+        resourceLimits {
+          slotName
           min
           max
         }
@@ -57,6 +70,14 @@ const ManageImageResourceLimitModal: React.FC<
     `,
     imageFrgmt,
   );
+  // The slots of the image: the label minimums with the administrator's
+  // limits on top.
+  const limits = image
+    ? mergeImageResourceLimits(
+        applyLabelOverrides(image.labels, image.labelOverrides),
+        image.resourceLimits,
+      )
+    : [];
 
   const [commitModifyImageInput, isInFlightModifyImageInput] =
     useMutation<ManageImageResourceLimitModalMutation>(graphql`
@@ -65,8 +86,11 @@ const ManageImageResourceLimitModal: React.FC<
         $input: UpdateImageInput!
       ) {
         updateImage(id: $id, input: $input) {
-          item {
-            id
+          id
+          resourceLimits {
+            slotName
+            min
+            max
           }
         }
       }
@@ -82,27 +106,22 @@ const ManageImageResourceLimitModal: React.FC<
       return;
     }
     const fieldsValue = await formRef.current?.getFieldsValue();
-    // `{ <slot>: { min, max } }`, dropping empty bounds as `modify_image` did.
-    const resourceLimits = _.fromPairs(
-      Object.entries(fieldsValue)
-        .map(([key, value]: [string, any]) => ({
-          key,
-          min: _.toString(value),
-          max: image.resource_limits?.find((item) => item?.key === key)?.max,
-        }))
-        .filter((item) => !_.isEmpty(item.min))
-        .map(({ key, min, max }) => [
-          key,
-          _.isEmpty(max) ? { min } : { min, max },
-        ]),
-    );
+    // The list replaces the old one, so every slot keeps its maximum; a slot
+    // with an empty minimum is left out. `mem` goes as decimal bytes.
+    const resourceLimits = Object.entries(fieldsValue)
+      .map(([slotName, value]: [string, any]) => ({
+        slotName,
+        min: toLimitValue(slotName, _.toString(value)),
+        max: limits.find((item) => item.slotName === slotName)?.max ?? null,
+      }))
+      .filter((item) => !_.isEmpty(item.min));
 
     // Image resource limits are pure DB metadata read by the scheduler at
     // session-enqueue time, so a modification applies to newly created
     // sessions immediately without any image reinstall.
     commitModifyImageInput({
       variables: {
-        id: toLocalId(image.id),
+        id: image.entityId,
         input: { resourceLimits },
       },
       onCompleted: (_res, errors) => {
@@ -147,97 +166,90 @@ const ManageImageResourceLimitModal: React.FC<
           ref={formRef}
           layout="vertical"
           initialValues={_.fromPairs(
-            _.map(image?.resource_limits ?? [], (item) => [
-              item?.key,
-              item?.min,
+            _.map(limits, (item) => [
+              item.slotName,
+              toInputValue(item.slotName, item.min),
             ]),
           )}
         >
           {/* ADR 0020 R2: a fixed two-column split. */}
           <Grid columns={2} columnGap={6} rowGap={4} align="start">
-            {_.map(
-              _.chunk(image?.resource_limits ?? [], 2),
-              (resourceLimitChunk, index) => (
-                <Fragment key={index}>
-                  {_.map(resourceLimitChunk, (resourceLimit) => {
-                    const key = _.get(resourceLimit, 'key', '');
+            {_.map(_.chunk(limits, 2), (resourceLimitChunk, index) => (
+              <Fragment key={index}>
+                {_.map(resourceLimitChunk, (resourceLimit) => {
+                  const key = resourceLimit.slotName;
 
-                    if (!key) {
-                      return null;
-                    }
+                  if (!key) {
+                    return null;
+                  }
 
-                    return (
-                      <BAIFormItem
-                        key={key}
-                        label={
-                          _.get(mergedResourceSlots, key)?.description ||
-                          _.upperCase(key)
-                        }
-                        name={key}
-                        rules={[
-                          // Minimum resource values are assumed as 1 CPU core and 1 GiB memory.
-                          // Accelerators (e.g., GPUs) have no minimum requirement and can be set arbitrarily.
-                          // To preserve the key, the UI marks this field as required to prevent users from submitting an empty value.
-                          {
-                            required: true,
+                  return (
+                    <BAIFormItem
+                      key={key}
+                      label={
+                        _.get(mergedResourceSlots, key)?.description ||
+                        _.upperCase(key)
+                      }
+                      name={key}
+                      rules={[
+                        // Minimum resource values are assumed as 1 CPU core and 1 GiB memory.
+                        // Accelerators (e.g., GPUs) have no minimum requirement and can be set arbitrarily.
+                        // To preserve the key, the UI marks this field as required to prevent users from submitting an empty value.
+                        {
+                          required: true,
+                        },
+                        {
+                          validator: (_, value) => {
+                            if (
+                              key === 'mem' &&
+                              value &&
+                              compareNumberWithUnits(
+                                value,
+                                DEFAULT_MIN_MEMORY,
+                              ) < 0
+                            ) {
+                              return Promise.reject(
+                                new Error(
+                                  t('environment.ErrorMinimumValue', {
+                                    value: DEFAULT_MIN_MEMORY,
+                                    key: mergedResourceSlots?.[key]
+                                      ?.description,
+                                  }),
+                                ),
+                              );
+                            }
+                            return Promise.resolve();
                           },
-                          {
-                            validator: (_, value) => {
-                              if (
-                                key === 'mem' &&
-                                value &&
-                                compareNumberWithUnits(
-                                  value,
-                                  DEFAULT_MIN_MEMORY,
-                                ) < 0
-                              ) {
-                                return Promise.reject(
-                                  new Error(
-                                    t('environment.ErrorMinimumValue', {
-                                      value: DEFAULT_MIN_MEMORY,
-                                      key: mergedResourceSlots?.[key]
-                                        ?.description,
-                                    }),
-                                  ),
-                                );
-                              }
-                              return Promise.resolve();
-                            },
-                          },
-                        ]}
-                      >
-                        {key === 'mem' ? (
-                          <BAIDynamicUnitInputNumber
-                            defaultUnit="g"
-                            min={DEFAULT_MIN_MEMORY}
-                            style={{ width: '100%' }}
-                          />
-                        ) : (
-                          // antd InputNumber `suffix` -> Astryx NumberInput
-                          // `units` (MAPPING.md §3.17), via the Form adapter.
-                          <BAINumberInput
-                            width="100%"
-                            aria-label={
-                              _.get(mergedResourceSlots, key)?.description ||
-                              _.upperCase(key)
-                            }
-                            min={
-                              key === 'cpu'
-                                ? DEFAULT_MIN_CPU
-                                : DEFAULT_MIN_OTHER
-                            }
-                            step={_.includes(key, '.shares') ? 0.1 : 1}
-                            units={
-                              mergedResourceSlots?.[key]?.display_unit || ''
-                            }
-                          />
-                        )}
-                      </BAIFormItem>
-                    );
-                  })}
-                </Fragment>
-              ),
-            )}
+                        },
+                      ]}
+                    >
+                      {key === 'mem' ? (
+                        <BAIDynamicUnitInputNumber
+                          defaultUnit="g"
+                          min={DEFAULT_MIN_MEMORY}
+                          style={{ width: '100%' }}
+                        />
+                      ) : (
+                        // antd InputNumber `suffix` -> Astryx NumberInput
+                        // `units` (MAPPING.md §3.17), via the Form adapter.
+                        <BAINumberInput
+                          width="100%"
+                          aria-label={
+                            _.get(mergedResourceSlots, key)?.description ||
+                            _.upperCase(key)
+                          }
+                          min={
+                            key === 'cpu' ? DEFAULT_MIN_CPU : DEFAULT_MIN_OTHER
+                          }
+                          step={_.includes(key, '.shares') ? 0.1 : 1}
+                          units={mergedResourceSlots?.[key]?.display_unit || ''}
+                        />
+                      )}
+                    </BAIFormItem>
+                  );
+                })}
+              </Fragment>
+            ))}
           </Grid>
         </Form>
       </BAIFlex>

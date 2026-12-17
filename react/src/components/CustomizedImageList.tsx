@@ -2,18 +2,22 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { CustomizedImageListForgetMutation } from '../__generated__/CustomizedImageListForgetMutation.graphql';
+import { CustomizedImageListDeleteMutation } from '../__generated__/CustomizedImageListDeleteMutation.graphql';
+import { CustomizedImageListNamespacesQuery } from '../__generated__/CustomizedImageListNamespacesQuery.graphql';
+import { CustomizedImageListProjectsQuery } from '../__generated__/CustomizedImageListProjectsQuery.graphql';
+import { CustomizedImageListQuery } from '../__generated__/CustomizedImageListQuery.graphql';
 import {
-  CustomizedImageListQuery,
-  CustomizedImageListQuery$data,
-} from '../__generated__/CustomizedImageListQuery.graphql';
-import { CustomizedImageListUntagMutation } from '../__generated__/CustomizedImageListUntagMutation.graphql';
+  CustomizedImageListRowFragment$data,
+  CustomizedImageListRowFragment$key,
+} from '../__generated__/CustomizedImageListRowFragment.graphql';
 import { App } from '../app-shim';
 import TableColumnsSettingModal from '../components/TableColumnsSettingModal';
-import { getImageFullName, localeCompare } from '../helper';
+import { localeCompare } from '../helper';
 import { useBackendAIImageMetaData } from '../hooks';
+import { useCurrentScope } from '../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../hooks/useHiddenColumnKeysSetting';
 import AliasedImageTagTokens from './AliasedImageTagTokens';
+import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -28,7 +32,7 @@ import {
   useUpdatableState,
   BAITextHighlighter,
   BAITextInput,
-  toLocalId,
+  parseImageTag,
   useErrorMessageResolver,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
@@ -36,16 +40,45 @@ import * as _ from 'lodash-es';
 import { Trash2, RotateCw, Search, Settings } from 'lucide-react';
 import React, { useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import {
+  graphql,
+  useFragment,
+  useLazyLoadQuery,
+  useMutation,
+} from 'react-relay';
 
-export type CommittedImage = NonNullable<
-  CustomizedImageListQuery$data['customized_images']
->[number];
+/** A customized image of the user, read from the public images or from the user's projects. */
+type CustomizedImageRow = CustomizedImageListRowFragment$data[number];
+
+/** The flat shape the image name helpers in `helper/index.tsx` read. */
+export interface CommittedImage {
+  id: string;
+  registry: string;
+  namespace: string;
+  tag: string | null;
+  architecture: string;
+  labels: ReadonlyArray<{ key: string; value: string }>;
+}
+
+/** The projects, and so the registry namespaces, the user reads are at most this many. */
+const SCOPE_LIMIT = 100;
+/** The customized images of one list are at most this many; the list is not paged. */
+const IMAGE_LIMIT = 100;
+
+const getFullName = (image: CustomizedImageRow | null | undefined) =>
+  image ? `${image.name}@${image.architecture}` : '';
+
+/** `image` holds the project as its first path segment; the base image name does not. */
+const getBaseImageName = (image: CustomizedImageRow) =>
+  image.project && _.startsWith(image.image, `${image.project}/`)
+    ? image.image.slice(image.project.length + 1)
+    : image.image;
 
 const CustomizedImageList: React.FC = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
+  const { userId } = useCurrentScope();
 
   const columnSetting = useBAITableSettingModal();
   const [isRefetchPending, startRefetchTransition] = useTransition();
@@ -56,121 +89,172 @@ const CustomizedImageList: React.FC = () => {
   // Astryx TextInput cannot be fed transition state without losing keystrokes.
   const [imageSearchInput, setImageSearchInput] = useState('');
   const [isPendingSearchTransition, startSearchTransition] = useTransition();
-  const [imageToDelete, setImageToDelete] = useState<CommittedImage | null>(
+  const [imageToDelete, setImageToDelete] = useState<CustomizedImageRow | null>(
     null,
   );
   const [, { tagAlias }] = useBackendAIImageMetaData();
 
-  // TODO(needs-backend): #10300 ImageV2 has no registry, tag, version or base image name, so
-  // `myImagesV2(filter: { customized: true })` cannot fill these columns yet.
-  const { customized_images } = useLazyLoadQuery<CustomizedImageListQuery>(
+  const fetchOptions = {
+    fetchPolicy:
+      customizedImageListFetchKey === 'initial-fetch'
+        ? ('store-and-network' as const)
+        : ('network-only' as const),
+    fetchKey: customizedImageListFetchKey,
+  };
+
+  // The user's customized images are the ones in the registry namespaces of
+  // the user's projects and in the public ones. A namespace that no project of
+  // the user reaches is not read.
+  const { myProjects } = useLazyLoadQuery<CustomizedImageListProjectsQuery>(
     graphql`
-      query CustomizedImageListQuery {
-        customized_images {
-          id
-          humanized_name
-          tag
-          registry
-          architecture
-          digest
-          labels {
-            key
-            value
+      query CustomizedImageListProjectsQuery($limit: Int!) {
+        myProjects(limit: $limit) {
+          totalCount
+          items {
+            entityId
           }
-          supported_accelerators
-          namespace
-          base_image_name
-          tags {
-            key
-            value
-          }
-          version
-          ...AliasedImageTagTokensFragment
         }
       }
     `,
-    {},
-    {
-      fetchPolicy:
-        customizedImageListFetchKey === 'initial-fetch'
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: customizedImageListFetchKey,
-    },
+    { limit: SCOPE_LIMIT },
+    { fetchPolicy: 'store-and-network' },
   );
+  const projectIds = _.map(myProjects.items, 'entityId');
 
-  const [commitForget, isInFlightForget] =
-    useMutation<CustomizedImageListForgetMutation>(graphql`
-      mutation CustomizedImageListForgetMutation($id: UUID!) {
-        deleteImage(id: $id) {
-          item {
-            id
+  const { scopedContainerRegistryNamespaces } =
+    useLazyLoadQuery<CustomizedImageListNamespacesQuery>(
+      graphql`
+        query CustomizedImageListNamespacesQuery(
+          $projectIds: [UUID!]!
+          $limit: Int!
+          $skip: Boolean!
+        ) {
+          scopedContainerRegistryNamespaces(
+            scope: { projectIds: $projectIds }
+            limit: $limit
+          ) @skip(if: $skip) {
+            totalCount
+            items {
+              entityId
+            }
           }
         }
-      }
-    `);
+      `,
+      {
+        projectIds,
+        limit: SCOPE_LIMIT,
+        skip: _.isEmpty(projectIds),
+      },
+      { fetchPolicy: 'store-and-network' },
+    );
+  const namespaceIds = _.map(
+    scopedContainerRegistryNamespaces?.items,
+    'entityId',
+  );
 
-  const [commitUntag, isInFlightUntag] =
-    useMutation<CustomizedImageListUntagMutation>(graphql`
-      mutation CustomizedImageListUntagMutation($id: String!) {
-        untag_image_from_registry(image_id: $id) {
-          ok
-          msg
+  const { publicImages, scopedImages } =
+    useLazyLoadQuery<CustomizedImageListQuery>(
+      graphql`
+        query CustomizedImageListQuery(
+          $namespaceIds: [UUID!]!
+          $userId: UUID!
+          $limit: Int!
+          $skipScoped: Boolean!
+        ) {
+          scopedImages(
+            scope: { containerRegistryNamespaceIds: $namespaceIds }
+            filter: { customized: true, creatorId: { equals: $userId } }
+            orderBy: [{ createdAt: DESC }]
+            limit: $limit
+          ) @skip(if: $skipScoped) {
+            items {
+              id
+              ...CustomizedImageListRowFragment
+            }
+          }
+          publicImages(
+            filter: { customized: true, creatorId: { equals: $userId } }
+            orderBy: [{ createdAt: DESC }]
+            limit: $limit
+          ) {
+            items {
+              id
+              ...CustomizedImageListRowFragment
+            }
+          }
+        }
+      `,
+      {
+        namespaceIds,
+        userId,
+        limit: IMAGE_LIMIT,
+        skipScoped: _.isEmpty(namespaceIds),
+      },
+      fetchOptions,
+    );
+
+  const customizedImages = useFragment(
+    graphql`
+      fragment CustomizedImageListRowFragment on Image @relay(plural: true) {
+        id
+        entityId
+        name
+        registryHost
+        project
+        image
+        tag
+        architecture
+        configDigest
+        labels {
+          key
+          value
+        }
+        ...AliasedImageTagTokensFragment
+      }
+    `,
+    _.uniqBy(
+      [...(scopedImages?.items ?? []), ...(publicImages?.items ?? [])],
+      (item) => item.id,
+    ) as unknown as CustomizedImageListRowFragment$key,
+  );
+
+  const [commitDelete, isInFlightDelete] =
+    useMutation<CustomizedImageListDeleteMutation>(graphql`
+      mutation CustomizedImageListDeleteMutation($id: UUID!) {
+        deleteImage(id: $id) {
+          id
+          state
         }
       }
     `);
 
-  // BA-1905: purge_image_by_id not yet available
-
-  // Sort images by humanized_name to prevent the image list from jumping around when the images are updated
+  // Sort images by name to prevent the image list from jumping around when the images are updated
   const defaultSortedImages = useMemo(
-    () => _.sortBy(customized_images, (image) => image?.humanized_name),
-    [customized_images],
+    () => _.sortBy(customizedImages, (image) => image.name),
+    [customizedImages],
   );
-
-  const imageFilterValues = useMemo(() => {
-    return defaultSortedImages?.map((image) => {
-      return {
-        namespace: image?.namespace,
-        fullName: getImageFullName(image) || '',
-        digest: image?.digest || '',
-        baseImageName: image?.base_image_name,
-        tags: image?.tags,
-        version: image?.version,
-      };
-    });
-  }, [defaultSortedImages]);
 
   const filteredImageData = useMemo(() => {
     if (_.isEmpty(imageSearch)) return defaultSortedImages;
     const regExp = new RegExp(`${_.escapeRegExp(imageSearch)}`, 'i');
-    return _.filter(defaultSortedImages, (image, idx) => {
-      return _.some(image, (value, key) => {
-        if (key === 'id') return false;
-        if (['digest', 'architecture', 'registry'].includes(key))
-          return regExp.test(_.toString(value));
-        const curFilterValues = imageFilterValues[idx] || {};
-        const namespaceMatch = regExp.test(curFilterValues.namespace || '');
-        const fullNameMatch = regExp.test(curFilterValues.fullName);
-        const tagsMatch = _.some(
-          curFilterValues.tags,
-          (tag: { key: string; value: string }) =>
-            regExp.test(tag.key) || regExp.test(tag.value),
-        );
-        const versionMatch = regExp.test(curFilterValues.version || '');
-        const digestMatch = regExp.test(curFilterValues.digest);
-        return (
-          namespaceMatch ||
-          fullNameMatch ||
-          tagsMatch ||
-          versionMatch ||
-          digestMatch
-        );
-      });
+    return _.filter(defaultSortedImages, (image) => {
+      const { version, tags } = parseImageTag(image.tag);
+      return (
+        regExp.test(image.registryHost) ||
+        regExp.test(image.architecture) ||
+        regExp.test(image.image) ||
+        regExp.test(getFullName(image)) ||
+        regExp.test(image.configDigest) ||
+        regExp.test(version) ||
+        _.some(
+          tags,
+          (tag) => regExp.test(tag.key) || regExp.test(tag.value ?? ''),
+        )
+      );
     });
-  }, [imageSearch, imageFilterValues, defaultSortedImages]);
+  }, [imageSearch, defaultSortedImages]);
 
-  const columns: BAIColumnsType<CommittedImage> = filterOutEmpty([
+  const columns: BAIColumnsType<CustomizedImageRow> = filterOutEmpty([
     {
       title: t('environment.FullImagePath'),
       key: 'fullImagePath',
@@ -180,14 +264,14 @@ const CustomizedImageList: React.FC = () => {
         <BAIText
           monospace
           ellipsis={{ tooltip: true }}
-          copyable={{ text: getImageFullName(row) || '' }}
+          copyable={{ text: getFullName(row) }}
         >
           <BAITextHighlighter keyword={imageSearch}>
-            {getImageFullName(row) || ''}
+            {getFullName(row)}
           </BAITextHighlighter>
         </BAIText>
       ),
-      sorter: (a, b) => localeCompare(getImageFullName(a), getImageFullName(b)),
+      sorter: (a, b) => localeCompare(getFullName(a), getFullName(b)),
       width: 480,
     },
     {
@@ -214,9 +298,9 @@ const CustomizedImageList: React.FC = () => {
     },
     {
       title: t('environment.Registry'),
-      dataIndex: 'registry',
+      dataIndex: 'registryHost',
       key: 'registry',
-      sorter: (a, b) => localeCompare(a?.registry, b?.registry),
+      sorter: (a, b) => localeCompare(a.registryHost, b.registryHost),
       render: (text) => (
         <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
@@ -225,7 +309,7 @@ const CustomizedImageList: React.FC = () => {
       title: t('environment.Architecture'),
       dataIndex: 'architecture',
       key: 'architecture',
-      sorter: (a, b) => localeCompare(a?.architecture, b?.architecture),
+      sorter: (a, b) => localeCompare(a.architecture, b.architecture),
       render: (text) => (
         <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
@@ -233,8 +317,8 @@ const CustomizedImageList: React.FC = () => {
     {
       title: t('environment.Namespace'),
       key: 'namespace',
-      dataIndex: 'namespace',
-      sorter: (a, b) => localeCompare(a?.namespace, b?.namespace),
+      dataIndex: 'image',
+      sorter: (a, b) => localeCompare(a.image, b.image),
       render: (text) => (
         <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
       ),
@@ -242,28 +326,31 @@ const CustomizedImageList: React.FC = () => {
     {
       title: t('environment.BaseImageName'),
       key: 'base_image_name',
-      dataIndex: 'base_image_name',
-      sorter: (a, b) => localeCompare(a?.base_image_name, b?.base_image_name),
-      render: (text) => (
+      sorter: (a, b) => localeCompare(getBaseImageName(a), getBaseImageName(b)),
+      render: (_text, row) => (
         <BAITextHighlighter keyword={imageSearch}>
-          {tagAlias(text)}
+          {tagAlias(getBaseImageName(row))}
         </BAITextHighlighter>
       ),
     },
     {
       title: t('environment.Version'),
       key: 'version',
-      dataIndex: 'version',
-      sorter: (a, b) => localeCompare(a?.version, b?.version),
-      render: (text) => (
-        <BAITextHighlighter keyword={imageSearch}>{text}</BAITextHighlighter>
+      sorter: (a, b) =>
+        localeCompare(
+          parseImageTag(a.tag).version,
+          parseImageTag(b.tag).version,
+        ),
+      render: (_text, row) => (
+        <BAITextHighlighter keyword={imageSearch}>
+          {parseImageTag(row.tag).version}
+        </BAITextHighlighter>
       ),
     },
     {
       title: t('environment.Tags'),
       key: 'tags',
-      dataIndex: 'tags',
-      render: (_text: Array<{ key: string; value: string }>, row) => (
+      render: (_text, row) => (
         <AliasedImageTagTokens
           imageFrgmt={row}
           highlightKeyword={imageSearch}
@@ -273,9 +360,9 @@ const CustomizedImageList: React.FC = () => {
 
     {
       title: t('environment.Digest'),
-      dataIndex: 'digest',
+      dataIndex: 'configDigest',
       key: 'digest',
-      sorter: (a, b) => localeCompare(a?.digest, b?.digest),
+      sorter: (a, b) => localeCompare(a.configDigest, b.configDigest),
       render: (text) => (
         // antd `Text ellipsis={{tooltip}} maxWidth 200` -> Astryx Text
         // maxLines; width lives on the BAIFlex wrapper (Text has no style).
@@ -324,6 +411,16 @@ const CustomizedImageList: React.FC = () => {
             }}
           />
         </BAIFlex>
+        {(scopedContainerRegistryNamespaces?.totalCount ?? 0) > SCOPE_LIMIT ||
+        (myProjects.totalCount ?? 0) > SCOPE_LIMIT ? (
+          <Banner
+            role="status"
+            status="warning"
+            title={t('environment.NamespaceLimitExceeded', {
+              count: SCOPE_LIMIT,
+            })}
+          />
+        ) : null}
         <BAITable
           scroll={{ x: 'max-content' }}
           resizable
@@ -367,7 +464,7 @@ const CustomizedImageList: React.FC = () => {
       <BAIDeleteConfirmModal
         open={imageToDelete !== null}
         title={t('dialog.title.DeleteSomething', {
-          name: getImageFullName(imageToDelete) ?? '',
+          name: getFullName(imageToDelete),
         })}
         target={t('general.Image')}
         items={
@@ -375,30 +472,24 @@ const CustomizedImageList: React.FC = () => {
             ? [
                 {
                   key: imageToDelete.id,
-                  label: getImageFullName(imageToDelete) ?? imageToDelete.id,
+                  label: getFullName(imageToDelete),
                 },
               ]
             : []
         }
-        confirmText={t('credential.PermanentlyDelete')}
+        confirmText={t('environment.DeleteFromList')}
         requireConfirmInput
         inputProps={{
-          placeholder: t('credential.PermanentlyDelete'),
+          placeholder: t('environment.DeleteFromList'),
         }}
-        confirmLoading={isInFlightForget || isInFlightUntag}
+        confirmLoading={isInFlightDelete}
         onOk={() => {
           if (imageToDelete) {
-            // TODO: when BA-1905 resolved. use commitPurgeImage
-            commitUntag({
-              variables: { id: imageToDelete.id },
-              onCompleted: (res, errors) => {
-                if (
-                  !_.isNil(res.untag_image_from_registry) &&
-                  !res.untag_image_from_registry.ok
-                ) {
-                  message.error(res.untag_image_from_registry.msg);
-                  return;
-                }
+            // Only the image in this list is deleted (a soft delete an
+            // administrator can restore); the tag stays in the registry.
+            commitDelete({
+              variables: { id: imageToDelete.entityId },
+              onCompleted: (_res, errors) => {
                 if (errors && errors?.length > 0) {
                   const errorMsgList = _.map(errors, (error) => error.message);
                   for (const errorMsg of errorMsgList) {
@@ -406,40 +497,21 @@ const CustomizedImageList: React.FC = () => {
                   }
                   return;
                 }
-                commitForget({
-                  variables: { id: toLocalId(imageToDelete.id) },
-                  onCompleted: (_res, errors) => {
-                    if (errors && errors?.length > 0) {
-                      const errorMsgList = _.map(
-                        errors,
-                        (error) => error.message,
-                      );
-                      for (const errorMsg of errorMsgList) {
-                        message.error(errorMsg);
-                      }
-
-                      return;
-                    }
-                    startRefetchTransition(() => {
-                      updateCustomizedImageListFetchKey();
-                    });
-                    message.success(
-                      t('environment.CustomizedImageSuccessfullyDeleted'),
-                    );
-                    setImageToDelete(null);
-                  },
-                  onError: (error) => {
-                    message.error(
-                      getErrorMessage(
-                        error,
-                        t('environment.FailedToDeleteCustomizedImage'),
-                      ),
-                    );
-                  },
+                startRefetchTransition(() => {
+                  updateCustomizedImageListFetchKey();
                 });
+                message.success(
+                  t('environment.CustomizedImageSuccessfullyDeleted'),
+                );
+                setImageToDelete(null);
               },
-              onError: () => {
-                message.error(t('environment.FailedToDeleteCustomizedImage'));
+              onError: (error) => {
+                message.error(
+                  getErrorMessage(
+                    error,
+                    t('environment.FailedToDeleteCustomizedImage'),
+                  ),
+                );
               },
             });
           }

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<55496d265221b931cdce226ca536ff6f>>
+ * @generated SignedSource<<f509a251b59d3976799dc85a2326c2e3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,29 +10,25 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type CustomizedImageListQuery$variables = Record<PropertyKey, never>;
+export type CustomizedImageListQuery$variables = {
+  limit: number;
+  namespaceIds: ReadonlyArray<string>;
+  skipScoped: boolean;
+  userId: string;
+};
 export type CustomizedImageListQuery$data = {
-  readonly customized_images: ReadonlyArray<{
-    readonly architecture: string | null | undefined;
-    readonly base_image_name: string | null | undefined;
-    readonly digest: string | null | undefined;
-    readonly humanized_name: string | null | undefined;
-    readonly id: string;
-    readonly labels: ReadonlyArray<{
-      readonly key: string | null | undefined;
-      readonly value: string | null | undefined;
-    } | null | undefined> | null | undefined;
-    readonly namespace: string | null | undefined;
-    readonly registry: string | null | undefined;
-    readonly supported_accelerators: ReadonlyArray<string | null | undefined> | null | undefined;
-    readonly tag: string | null | undefined;
-    readonly tags: ReadonlyArray<{
-      readonly key: string | null | undefined;
-      readonly value: string | null | undefined;
-    } | null | undefined> | null | undefined;
-    readonly version: string | null | undefined;
-    readonly " $fragmentSpreads": FragmentRefs<"AliasedImageTagTokensFragment">;
-  } | null | undefined> | null | undefined;
+  readonly publicImages: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"CustomizedImageListRowFragment">;
+    }>;
+  };
+  readonly scopedImages?: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly " $fragmentSpreads": FragmentRefs<"CustomizedImageListRowFragment">;
+    }>;
+  };
 };
 export type CustomizedImageListQuery = {
   response: CustomizedImageListQuery$data;
@@ -41,144 +37,240 @@ export type CustomizedImageListQuery = {
 
 const node: ConcreteRequest = (function(){
 var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "limit"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "namespaceIds"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipScoped"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "userId"
+},
+v4 = {
+  "fields": [
+    {
+      "fields": [
+        {
+          "kind": "Variable",
+          "name": "equals",
+          "variableName": "userId"
+        }
+      ],
+      "kind": "ObjectValue",
+      "name": "creatorId"
+    },
+    {
+      "kind": "Literal",
+      "name": "customized",
+      "value": true
+    }
+  ],
+  "kind": "ObjectValue",
+  "name": "filter"
+},
+v5 = {
+  "kind": "Variable",
+  "name": "limit",
+  "variableName": "limit"
+},
+v6 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "createdAt": "DESC"
+    }
+  ]
+},
+v7 = [
+  (v4/*: any*/),
+  (v5/*: any*/),
+  (v6/*: any*/),
+  {
+    "fields": [
+      {
+        "kind": "Variable",
+        "name": "containerRegistryNamespaceIds",
+        "variableName": "namespaceIds"
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "scope"
+  }
+],
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "humanized_name",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "tag",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "registry",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "architecture",
-  "storageKey": null
-},
-v5 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "digest",
-  "storageKey": null
-},
-v6 = [
+v9 = [
   {
     "alias": null,
     "args": null,
-    "kind": "ScalarField",
-    "name": "key",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "value",
+    "concreteType": "Image",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v8/*: any*/),
+      {
+        "args": null,
+        "kind": "FragmentSpread",
+        "name": "CustomizedImageListRowFragment"
+      }
+    ],
     "storageKey": null
   }
 ],
-v7 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "KVPair",
-  "kind": "LinkedField",
-  "name": "labels",
-  "plural": true,
-  "selections": (v6/*: any*/),
-  "storageKey": null
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "supported_accelerators",
-  "storageKey": null
-},
-v9 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "namespace",
-  "storageKey": null
-},
-v10 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "base_image_name",
-  "storageKey": null
-},
-v11 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "KVPair",
-  "kind": "LinkedField",
-  "name": "tags",
-  "plural": true,
-  "selections": (v6/*: any*/),
-  "storageKey": null
-},
-v12 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "version",
-  "storageKey": null
-};
+v10 = [
+  (v4/*: any*/),
+  (v5/*: any*/),
+  (v6/*: any*/)
+],
+v11 = [
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Image",
+    "kind": "LinkedField",
+    "name": "items",
+    "plural": true,
+    "selections": [
+      (v8/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "registryHost",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "project",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "image",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "tag",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "architecture",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "configDigest",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ImageLabel",
+        "kind": "LinkedField",
+        "name": "labels",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "key",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "value",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "CustomizedImageListQuery",
     "selections": [
       {
-        "alias": null,
-        "args": null,
-        "concreteType": "ImageNode",
-        "kind": "LinkedField",
-        "name": "customized_images",
-        "plural": true,
+        "condition": "skipScoped",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v0/*: any*/),
-          (v1/*: any*/),
-          (v2/*: any*/),
-          (v3/*: any*/),
-          (v4/*: any*/),
-          (v5/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/),
-          (v9/*: any*/),
-          (v10/*: any*/),
-          (v11/*: any*/),
-          (v12/*: any*/),
           {
-            "args": null,
-            "kind": "FragmentSpread",
-            "name": "AliasedImageTagTokensFragment"
+            "alias": null,
+            "args": (v7/*: any*/),
+            "concreteType": "ImagePage",
+            "kind": "LinkedField",
+            "name": "scopedImages",
+            "plural": false,
+            "selections": (v9/*: any*/),
+            "storageKey": null
           }
-        ],
+        ]
+      },
+      {
+        "alias": null,
+        "args": (v10/*: any*/),
+        "concreteType": "ImagePage",
+        "kind": "LinkedField",
+        "name": "publicImages",
+        "plural": false,
+        "selections": (v9/*: any*/),
         "storageKey": null
       }
     ],
@@ -187,46 +279,55 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v3/*: any*/),
+      (v0/*: any*/),
+      (v2/*: any*/)
+    ],
     "kind": "Operation",
     "name": "CustomizedImageListQuery",
     "selections": [
       {
-        "alias": null,
-        "args": null,
-        "concreteType": "ImageNode",
-        "kind": "LinkedField",
-        "name": "customized_images",
-        "plural": true,
+        "condition": "skipScoped",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v0/*: any*/),
-          (v1/*: any*/),
-          (v2/*: any*/),
-          (v3/*: any*/),
-          (v4/*: any*/),
-          (v5/*: any*/),
-          (v7/*: any*/),
-          (v8/*: any*/),
-          (v9/*: any*/),
-          (v10/*: any*/),
-          (v11/*: any*/),
-          (v12/*: any*/)
-        ],
+          {
+            "alias": null,
+            "args": (v7/*: any*/),
+            "concreteType": "ImagePage",
+            "kind": "LinkedField",
+            "name": "scopedImages",
+            "plural": false,
+            "selections": (v11/*: any*/),
+            "storageKey": null
+          }
+        ]
+      },
+      {
+        "alias": null,
+        "args": (v10/*: any*/),
+        "concreteType": "ImagePage",
+        "kind": "LinkedField",
+        "name": "publicImages",
+        "plural": false,
+        "selections": (v11/*: any*/),
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "689536ba855719005bf8d2310798350b",
+    "cacheID": "292957ec2914a8830db0d9c7b1dc6624",
     "id": null,
     "metadata": {},
     "name": "CustomizedImageListQuery",
     "operationKind": "query",
-    "text": "query CustomizedImageListQuery {\n  customized_images {\n    id\n    humanized_name\n    tag\n    registry\n    architecture\n    digest\n    labels {\n      key\n      value\n    }\n    supported_accelerators\n    namespace\n    base_image_name\n    tags {\n      key\n      value\n    }\n    version\n    ...AliasedImageTagTokensFragment\n  }\n}\n\nfragment AliasedImageTagTokensFragment on ImageNode {\n  labels {\n    key\n    value\n  }\n  tags {\n    key\n    value\n  }\n}\n"
+    "text": "query CustomizedImageListQuery(\n  $namespaceIds: [UUID!]!\n  $userId: UUID!\n  $limit: Int!\n  $skipScoped: Boolean!\n) {\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, filter: {customized: true, creatorId: {equals: $userId}}, orderBy: [{createdAt: DESC}], limit: $limit) @skip(if: $skipScoped) {\n    items {\n      id\n      ...CustomizedImageListRowFragment\n    }\n  }\n  publicImages(filter: {customized: true, creatorId: {equals: $userId}}, orderBy: [{createdAt: DESC}], limit: $limit) {\n    items {\n      id\n      ...CustomizedImageListRowFragment\n    }\n  }\n}\n\nfragment AliasedImageTagTokensFragment on Image {\n  tag\n  labels {\n    key\n    value\n  }\n}\n\nfragment CustomizedImageListRowFragment on Image {\n  id\n  entityId\n  name\n  registryHost\n  project\n  image\n  tag\n  architecture\n  configDigest\n  labels {\n    key\n    value\n  }\n  ...AliasedImageTagTokensFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7043e7324fbc70951d3d233aa611311f";
+(node as any).hash = "78afcab8dcdec3d500390fa7eafe8144";
 
 export default node;

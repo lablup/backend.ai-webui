@@ -4,15 +4,12 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
-import ImageList, {
-  ALL_IMAGE_STATUSES,
-  filterByStatusesFor,
-} from './ImageList';
+import ImageList from './ImageList';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -115,6 +112,12 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
       id: 'ambient-project-id',
       name: 'ambient-project-name',
     }),
+    useCurrentScope: () => ({
+      domainId: 'domain-1',
+      projectId: 'ambient-project-id',
+      userId: 'user-1',
+      domain: { domainIds: ['domain-1'] },
+    }),
   };
 });
 
@@ -176,9 +179,12 @@ const renderList = (
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   if (resolveQuery) {
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation),
-    );
+    // The namespaces query and the images query run one after the other.
+    Array.from({ length: 4 }).forEach(() => {
+      environment.mock.queueOperationResolver((operation) =>
+        MockPayloadGenerator.generate(operation),
+      );
+    });
   }
   render(
     <RelayEnvironmentProvider environment={environment}>
@@ -194,8 +200,25 @@ const renderList = (
   return { environment, onChangeProject };
 };
 
-describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
-  it('scopes the image query to exactly the project it was given', async () => {
+const isScanMutation = (operation: OperationDescriptor) =>
+  operation.request.node.params.name === 'useScanImageMutation';
+
+const namespacePayload = (operation: OperationDescriptor) =>
+  MockPayloadGenerator.generate(operation, {
+    ContainerRegistryNamespacePage: () => ({
+      items: [{ entityId: 'ns-1' }],
+      totalCount: 1,
+    }),
+  });
+
+describe('ImageList scope contract', () => {
+  beforeEach(() => {
+    mockIsSuperadmin = true;
+    mockMessageSuccess.mockReset();
+    mockMessageError.mockReset();
+  });
+
+  it('reads the namespaces of exactly the project it was given', async () => {
     const { environment } = renderList({
       id: 'chosen-project-id',
       name: 'chosen-project-name',
@@ -205,26 +228,88 @@ describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
       expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
     });
     const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.node.params.name).toBe('ImageListQuery');
-    expect(operation.request.variables.scopeId).toBe(
-      'project:chosen-project-id',
-    );
-    expect(operation.request.variables.scopeId).not.toContain(
-      'ambient-project-id',
-    );
+    expect(operation.request.node.params.name).toBe('ImageListNamespacesQuery');
+    expect(operation.request.variables.scope).toEqual({
+      projectIds: ['chosen-project-id'],
+    });
+    expect(operation.request.variables.skip).toBe(false);
   });
 
-  it('offers the project selector inside its own control row, reflecting the given project', async () => {
-    renderList(
-      { id: 'chosen-project-id', name: 'chosen-project-name' },
-      vi.fn(),
-      { resolveQuery: true },
+  it('reads every image through the admin list when a superadmin picks no project', async () => {
+    const { environment } = renderList(null);
+
+    await waitFor(() => {
+      expect(
+        environment.mock
+          .getAllOperations()
+          .some((op) => op.request.node.params.name === 'ImageListQuery'),
+      ).toBe(true);
+    });
+    const names = environment.mock
+      .getAllOperations()
+      .map((op) => op.request.node.params.name);
+    const namespaces = environment.mock
+      .getAllOperations()
+      .find((op) => op.request.node.params.name === 'ImageListNamespacesQuery');
+    // The namespaces are not needed: the admin list reads every image.
+    if (namespaces) {
+      expect(namespaces.request.variables.skip).toBe(true);
+    }
+    expect(names).toContain('ImageListQuery');
+    const listOperation = environment.mock
+      .getAllOperations()
+      .find((op) => op.request.node.params.name === 'ImageListQuery');
+    expect(listOperation?.request.variables.useAdmin).toBe(true);
+    expect(listOperation?.request.variables.useScoped).toBe(false);
+  });
+
+  it('scopes a non-superadmin to the namespaces of the domain', async () => {
+    mockIsSuperadmin = false;
+    const { environment } = renderList(null);
+
+    await waitFor(() => {
+      expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
+    });
+    const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.variables.scope).toEqual({
+      domainIds: ['domain-1'],
+    });
+    expect(operation.request.variables.skip).toBe(false);
+  });
+
+  it('reads the images of the namespaces the scope lists', async () => {
+    mockIsSuperadmin = false;
+    const { environment } = renderList(null);
+
+    await waitFor(() => {
+      expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
+    });
+    environment.mock.resolve(
+      environment.mock.getMostRecentOperation(),
+      namespacePayload(environment.mock.getMostRecentOperation()),
     );
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('ImageListQuery');
+    });
+    const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.variables.useScoped).toBe(true);
+    expect(operation.request.variables.useAdmin).toBe(false);
+    expect(operation.request.variables.namespaceIds).toEqual(['ns-1']);
+  });
+
+  it('renders the list, not an empty state, with no project selected', async () => {
+    renderList(null, vi.fn(), { resolveQuery: true });
 
     expect(await screen.findByTestId('mock-project-select')).toHaveAttribute(
       'data-value',
-      'chosen-project-id',
+      '',
     );
+    expect(screen.getByText('environment.InstallImage')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+    });
   });
 
   it('reports a newly picked project upward instead of scoping itself', async () => {
@@ -243,50 +328,7 @@ describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
     });
   });
 
-  it('defaults to the whole domain when no project is selected', async () => {
-    const { environment } = renderList(null);
-
-    await waitFor(() => {
-      expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
-    });
-    const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.node.params.name).toBe('ImageListQuery');
-    // `domain:` and not `system:`: the manager computes `system:` from the
-    // caller's own project memberships and crashes for an admin with none.
-    expect(operation.request.variables.scopeId).toBe('domain:default');
-    expect(operation.request.variables.scopeId).not.toContain(
-      'ambient-project-id',
-    );
-  });
-
-  it('renders the list — not an empty state — with no project selected', async () => {
-    renderList(null, vi.fn(), { resolveQuery: true });
-
-    // The control row and the table both render; nothing is gated behind a
-    // project choice.
-    expect(await screen.findByTestId('mock-project-select')).toHaveAttribute(
-      'data-value',
-      '',
-    );
-    expect(screen.getByText('environment.InstallImage')).toBeInTheDocument();
-    await waitFor(() => {
-      // Header row + at least one generated data row.
-      expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
-    });
-  });
-
-  it('offers the project as an optional, clearable filter labelled for the domain-wide view', async () => {
-    renderList(null, vi.fn(), { resolveQuery: true });
-
-    const select = await screen.findByTestId('mock-project-select');
-    expect(select).toHaveAttribute('data-allow-clear', 'true');
-    expect(select).toHaveAttribute(
-      'data-placeholder',
-      'environment.AllProjects',
-    );
-  });
-
-  it('reports a cleared filter upward as null so the scope can fall back to the domain', async () => {
+  it('reports a cleared filter upward as null', async () => {
     const user = userEvent.setup();
     const { onChangeProject } = renderList(
       { id: 'chosen-project-id', name: 'chosen-project-name' },
@@ -298,216 +340,27 @@ describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
 
     expect(onChangeProject).toHaveBeenCalledWith(null);
   });
-
-  it('switches the scope back to the domain when the filter is cleared', async () => {
-    const environment: RelayMockEnvironment = createMockEnvironment();
-    // A queued resolver is consumed by ONE operation, so queue several and
-    // record the scope each fetch actually asked for.
-    const observedScopes: string[] = [];
-    Array.from({ length: 4 }).forEach(() => {
-      environment.mock.queueOperationResolver((operation) => {
-        observedScopes.push(String(operation.request.variables.scopeId));
-        return MockPayloadGenerator.generate(operation);
-      });
-    });
-    // Stand-in for the page: it owns the value and applies whatever the list
-    // reports, exactly as `EnvironmentPage`'s URL state does.
-    const Harness = () => {
-      const [project, setProject] = useState<{
-        id: string;
-        name: string;
-      } | null>({ id: 'chosen-project-id', name: 'chosen-project-name' });
-      return <ImageList project={project} onChangeProject={setProject} />;
-    };
-    const user = userEvent.setup();
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <NuqsTestingAdapter searchParams="">
-          <>
-            <Suspense fallback={null}>
-              <Harness />
-            </Suspense>
-          </>
-        </NuqsTestingAdapter>
-      </RelayEnvironmentProvider>,
-    );
-
-    await waitFor(() => {
-      expect(observedScopes).toContain('project:chosen-project-id');
-    });
-
-    await user.click(await screen.findByTestId('mock-project-clear'));
-
-    await waitFor(() => {
-      expect(observedScopes).toContain('domain:default');
-    });
-  });
 });
 
-/**
- * The Status column also carries the private marker (FR-70).
- *
- * A private image can be installed but is hidden from the session launcher's
- * environment picker, so the Environments list is the only place an admin can
- * learn why it is unselectable. The marker is orthogonal to install state:
- * both can show on the same row.
- */
-describe('ImageList private marker (FR-70)', () => {
-  const renderWithImages = (
-    images: Array<{ id: string; installed: boolean; features?: string }>,
-  ) => {
+describe('ImageList rescan row action', () => {
+  const renderOneImage = () => {
     const environment: RelayMockEnvironment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        ImageConnection: () => ({
-          count: images.length,
-          edges: images.map((image) => ({
-            node: {
-              id: image.id,
-              row_id: image.id,
-              installed: image.installed,
-              labels: image.features
-                ? [{ key: 'ai.backend.features', value: image.features }]
-                : [],
-            },
-          })),
-        }),
-      }),
-    );
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <NuqsTestingAdapter searchParams="">
-          <Suspense fallback={null}>
-            <ImageList project={null} onChangeProject={vi.fn()} />
-          </Suspense>
-        </NuqsTestingAdapter>
-      </RelayEnvironmentProvider>,
-    );
-  };
-
-  it('marks an image whose `ai.backend.features` label contains `private`', async () => {
-    // Uninstalled on purpose: an installed fixture here would still pass if
-    // the marker were accidentally gated on install state.
-    renderWithImages([
-      { id: 'img-private', installed: false, features: 'private' },
-    ]);
-
-    expect(await screen.findByText('environment.Private')).toBeInTheDocument();
-    expect(screen.queryByText('environment.Installed')).not.toBeInTheDocument();
-  });
-
-  it('leaves an image without the label unmarked', async () => {
-    renderWithImages([{ id: 'img-public', installed: true }]);
-
-    expect(
-      await screen.findByText('environment.Installed'),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('environment.Private')).not.toBeInTheDocument();
-  });
-
-  it('shows the install state and the private marker together', async () => {
-    renderWithImages([
-      { id: 'img-private', installed: true, features: 'private' },
-    ]);
-
-    expect(
-      await screen.findByText('environment.Installed'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('environment.Private')).toBeInTheDocument();
-  });
-
-  it('does not match a feature that merely contains the word', async () => {
-    renderWithImages([
-      { id: 'img-nonprivate', installed: true, features: 'nonprivate' },
-    ]);
-
-    // Await the row's own badge first — asserting absence while the list is
-    // still suspended would pass without ever rendering the fixture.
-    expect(
-      await screen.findByText('environment.Installed'),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('environment.Private')).not.toBeInTheDocument();
-  });
-});
-
-/**
- * `filter_by_statuses` defaults to `[ALIVE]` server-side and is ANDed with the
- * queryfilter, so a `status` condition matches nothing until the argument
- * widens. Widening on anything else would leak deleted images into a list that
- * did not ask for them, and the field name is also ordinary text a user may
- * search for.
- */
-describe('ImageList status filter argument (FR-3911)', () => {
-  it('widens to every status when the filter carries a status condition', () => {
-    expect(filterByStatusesFor('status == "DELETED"')).toEqual([
-      ...ALL_IMAGE_STATUSES,
-    ]);
-    expect(filterByStatusesFor('status == "DELETED"')).toHaveLength(4);
-  });
-
-  it('widens when the status condition is not the first one', () => {
-    expect(
-      filterByStatusesFor('(name ilike "%a%") & (status != "ALIVE")'),
-    ).toEqual([...ALL_IMAGE_STATUSES]);
-    expect(
-      filterByStatusesFor('project ilike "%stable%" & status == "PURGING"'),
-    ).toEqual([...ALL_IMAGE_STATUSES]);
-  });
-
-  it('leaves the server default alone when no status condition is present', () => {
-    expect(filterByStatusesFor('')).toBeUndefined();
-    expect(filterByStatusesFor('is_local == true')).toBeUndefined();
-    expect(filterByStatusesFor('name ilike "%ubuntu%"')).toBeUndefined();
-  });
-
-  it('does not widen for the word "status" inside a quoted value', () => {
-    // A quoted value is opaque: it may contain the field name, an operator, or
-    // a conjunction, and none of them are syntax.
-    expect(filterByStatusesFor('name ilike "%status%"')).toBeUndefined();
-    expect(
-      filterByStatusesFor('name ilike "%foo& status bar%"'),
-    ).toBeUndefined();
-    expect(
-      filterByStatusesFor('base_image_name ilike "%(status ==%"'),
-    ).toBeUndefined();
-  });
-});
-
-/**
- * Per-image rescan (FR-3948): `adminScanImage`, keyed by the manager's own
- * canonical — `<registry>/<namespace>:<tag>` — with the row's architecture.
- * `ImageNode.name` is NOT that canonical: it resolves to the namespace.
- */
-describe('ImageList rescan row action (FR-3948)', () => {
-  const IMAGE = {
-    id: 'img-rescan',
-    row_id: 'img-rescan',
-    registry: 'cr.backend.ai',
-    namespace: 'stable/python',
-    name: 'stable/python',
-    tag: '3.9-ubuntu20.04',
-    architecture: 'x86_64',
-    installed: false,
-    labels: [],
-    status: 'ALIVE',
-  };
-  const CANONICAL = 'cr.backend.ai/stable/python:3.9-ubuntu20.04';
-
-  const isScanMutation = (operation: OperationDescriptor) =>
-    operation.request.node.params.name === 'useScanImageMutation';
-
-  const renderOneImage = (node: Record<string, unknown> = IMAGE) => {
-    const environment: RelayMockEnvironment = createMockEnvironment();
-    // A queued resolver is consumed by ONE operation, so queue several and
-    // count how many list fetches actually ran. Returning null leaves the scan
-    // mutation pending for the test to settle.
-    let fetchCount = 0;
+    // Returning null leaves the scan mutation pending for the test to settle.
     Array.from({ length: 4 }).forEach(() => {
       environment.mock.queueOperationResolver((operation) => {
         if (isScanMutation(operation)) return null;
-        fetchCount += 1;
         return MockPayloadGenerator.generate(operation, {
-          ImageConnection: () => ({ count: 1, edges: [{ node }] }),
+          ImagePage: () => ({
+            totalCount: 1,
+            items: [
+              {
+                entityId: 'img-1',
+                name: 'cr.backend.ai/stable/python:3.9',
+                state: 'READY',
+                labels: [],
+              },
+            ],
+          }),
         });
       });
     });
@@ -520,148 +373,39 @@ describe('ImageList rescan row action (FR-3948)', () => {
         </NuqsTestingAdapter>
       </RelayEnvironmentProvider>,
     );
-    const pendingScan = async () => {
-      let operation: OperationDescriptor | undefined;
-      await waitFor(() => {
-        operation = environment.mock.getAllOperations().find(isScanMutation);
-        expect(operation).toBeDefined();
-      });
-      return operation as OperationDescriptor;
-    };
-    return { environment, pendingScan, getFetchCount: () => fetchCount };
+    return { environment };
   };
-
-  const rescanButton = () =>
-    screen.findByRole('button', { name: 'environment.RescanImage' });
 
   beforeEach(() => {
     mockIsSuperadmin = true;
-    mockMessageSuccess.mockReset();
-    mockMessageError.mockReset();
   });
 
-  it('sends the row canonical and architecture, toasts and refetches the list', async () => {
+  it('sends the image entity id to the scan mutation', async () => {
     const user = userEvent.setup();
-    const { environment, pendingScan, getFetchCount } = renderOneImage();
+    const { environment } = renderOneImage();
 
-    await user.click(await rescanButton());
+    await user.click(
+      await screen.findByRole('button', { name: 'environment.RescanImage' }),
+    );
 
-    const operation = await pendingScan();
-    expect(operation.request.variables).toEqual({
-      input: { canonical: CANONICAL, architecture: 'x86_64' },
+    await waitFor(() => {
+      expect(
+        environment.mock.getAllOperations().find(isScanMutation),
+      ).toBeDefined();
     });
-    environment.mock.resolve(operation, {
-      data: { adminScanImage: { item: { id: 'ImageV2:img-rescan' } } },
-    });
-    await waitFor(() =>
-      expect(mockMessageSuccess).toHaveBeenCalledWith(
-        `environment.RescanImageSuccess:${CANONICAL}`,
-      ),
-    );
-    // The fetch key is bumped on success, so the list re-runs its query.
-    await waitFor(() => expect(getFetchCount()).toBeGreaterThan(1));
-    expect(mockMessageError).not.toHaveBeenCalled();
-  });
-
-  it('reports a tag the registry no longer has, and does not refetch', async () => {
-    const user = userEvent.setup();
-    const { environment, pendingScan, getFetchCount } = renderOneImage();
-    const fetchesBeforeClick = getFetchCount();
-
-    await user.click(await rescanButton());
-
-    environment.mock.resolve(await pendingScan(), {
-      data: { adminScanImage: null },
-      errors: [
-        {
-          message: 'Image not found',
-          extensions: { code: 'image_read_not-found' },
-        } as any,
-      ],
-    });
-    await waitFor(() =>
-      expect(mockMessageError).toHaveBeenCalledWith(
-        'environment.ImportImageNotFoundInRegistry',
-      ),
-    );
-    expect(mockMessageSuccess).not.toHaveBeenCalled();
-    expect(getFetchCount()).toBe(fetchesBeforeClick);
-  });
-
-  it("shows any other GraphQL error in the manager's words", async () => {
-    const user = userEvent.setup();
-    const { environment, pendingScan } = renderOneImage();
-
-    await user.click(await rescanButton());
-
-    environment.mock.resolve(await pendingScan(), {
-      data: { adminScanImage: null },
-      errors: [{ message: 'registry unreachable' } as any],
-    });
-    await waitFor(() =>
-      expect(mockMessageError).toHaveBeenCalledWith('registry unreachable'),
-    );
-  });
-
-  it('reads a 5xx transport failure as a scan that failed on the server', async () => {
-    const user = userEvent.setup();
-    const { environment, pendingScan } = renderOneImage();
-
-    await user.click(await rescanButton());
-
-    environment.mock.reject(
-      await pendingScan(),
-      Object.assign(new Error('internal server error'), { statusCode: 500 }),
-    );
-    await waitFor(() =>
-      expect(mockMessageError).toHaveBeenCalledWith(
-        'environment.ImportImageScanFailedOnServer',
-      ),
-    );
-    expect(mockMessageSuccess).not.toHaveBeenCalled();
-  });
-
-  it('reports a 403 as a refused rescan, not as a refused registration', async () => {
-    const user = userEvent.setup();
-    const { environment, pendingScan } = renderOneImage();
-
-    await user.click(await rescanButton());
-
-    environment.mock.reject(
-      await pendingScan(),
-      Object.assign(new Error('forbidden'), { statusCode: 403 }),
-    );
-    await waitFor(() =>
-      expect(mockMessageError).toHaveBeenCalledWith(
-        'environment.RescanImageRequiresSuperadmin',
-      ),
-    );
-    // The row action registers nothing, so the import copy must not leak here.
-    expect(mockMessageError).not.toHaveBeenCalledWith(
-      'environment.ImportImageRequiresSuperadmin',
-    );
+    const operation = environment.mock
+      .getAllOperations()
+      .find(isScanMutation) as OperationDescriptor;
+    expect(operation.request.variables).toEqual({ id: 'img-1' });
   });
 
   it('hides the action from a non-superadmin', async () => {
     mockIsSuperadmin = false;
     renderOneImage();
 
-    // Await a sibling row action first — asserting absence while the list is
-    // still suspended would pass without ever rendering the row.
-    expect(
-      await screen.findByRole('button', { name: 'environment.ManageApps' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'environment.RescanImage' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('hides the action on a row that is not ALIVE', async () => {
-    renderOneImage({ ...IMAGE, status: 'DELETED' });
-
-    expect(
-      await screen.findByRole('button', { name: 'environment.ManageApps' }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+    });
     expect(
       screen.queryByRole('button', { name: 'environment.RescanImage' }),
     ).not.toBeInTheDocument();

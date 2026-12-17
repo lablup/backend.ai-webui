@@ -4,7 +4,6 @@
  */
 import { ImportImageModalEnableRegistryMutation } from '../__generated__/ImportImageModalEnableRegistryMutation.graphql';
 import { ImportImageModalRegistriesQuery } from '../__generated__/ImportImageModalRegistriesQuery.graphql';
-import { ImportImageModalScanImageMutation } from '../__generated__/ImportImageModalScanImageMutation.graphql';
 import { App } from '../app-shim';
 import {
   parseImageReferenceLine,
@@ -14,13 +13,16 @@ import {
   type ResolvedReference,
 } from '../helper/imageReferenceParser';
 import { queryWithinOpenModal } from '../helper/openModalRoot';
-import { useSuspendedBackendaiClient } from '../hooks';
 import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
-import { usePainKiller } from '../hooks/usePainKiller';
+import { useCurrentScope } from '../hooks/useCurrentProject';
+import {
+  useDescribeScanImageError,
+  useScanContainerRegistryNamespace,
+  type ScanError,
+} from '../hooks/useScanImage';
 import { BAIFormItemVisual } from './BAIFormItem';
-import ContainerRegistryEditorModal, {
-  toLegacyRegistryType,
-} from './ContainerRegistryEditorModal';
+import ContainerRegistryNamespaceModal from './ContainerRegistryNamespaceModal';
+import ContainerRegistryServerModal from './ContainerRegistryServerModal';
 import { Button } from '@lablup/ui-common/Button';
 import { Center } from '@lablup/ui-common/Center';
 import { Link } from '@lablup/ui-common/Link';
@@ -37,10 +39,8 @@ import {
   BAIFlex,
   BAIModal,
   BAIModalProps,
-  BAISelect,
   BAISkeleton,
   BAIUnmountAfterClose,
-  filterOutNullAndUndefined,
   useFetchKey,
   BAITextArea,
   useErrorMessageResolver,
@@ -63,7 +63,7 @@ import {
   useMutation,
   useRelayEnvironment,
 } from 'react-relay';
-import type { IEnvironment, PayloadError } from 'relay-runtime';
+import type { IEnvironment } from 'relay-runtime';
 
 type ImportFooterState = { hasFailure: boolean };
 
@@ -81,115 +81,107 @@ type LineStatus = {
 
 const registriesQuery = graphql`
   query ImportImageModalRegistriesQuery(
-    $first: Int
-    $after: String
-    $domainName: String!
+    $limit: Int!
+    $offset: Int!
+    $domainId: UUID!
   ) {
-    adminContainerRegistriesV2(first: $first, after: $after) {
-      edges {
-        node {
-          id
-          entityId
+    adminContainerRegistryNamespaces(limit: $limit, offset: $offset) {
+      totalCount
+      items {
+        id
+        entityId
+        registryId
+        namespace
+        registry {
           registryName
-          project
           url
           type
-          # Enabled in this domain = related to it.
-          currentDomain: domains(filter: { name: { equals: $domainName } }) {
-            count
-          }
-        }
-      }
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-    }
-  }
-`;
-
-type RegistryConnection = NonNullable<
-  ImportImageModalRegistriesQuery['response']['adminContainerRegistriesV2']
->;
-type RegistryNode = NonNullable<RegistryConnection['edges']>[number];
-
-const scanImageMutation = graphql`
-  mutation ImportImageModalScanImageMutation($input: ScanImageInput!) {
-    adminScanImage(input: $input) {
-      item {
-        id
-        identity {
-          canonicalName
-          architecture
         }
       }
     }
-  }
-`;
-
-const enableRegistryMutation = graphql`
-  mutation ImportImageModalEnableRegistryMutation(
-    $domainId: UUID!
-    $containerRegistryId: UUID!
-  ) {
-    createDomainContainerRegistryRelations(
-      input: {
-        items: [
-          { domainId: $domainId, containerRegistryId: $containerRegistryId }
-        ]
-      }
+    # Enabled in this domain = the domain is related to the server.
+    adminDomainContainerRegistries(
+      filter: { domainId: { equals: $domainId } }
+      limit: $limit
+      offset: $offset
     ) {
+      totalCount
       items {
-        domainId
         containerRegistryId
       }
     }
   }
 `;
 
-/** A GraphQL error as the manager sends it; Relay's type drops `extensions`. */
-type ManagerPayloadError = PayloadError & {
-  extensions?: { code?: string };
+type RegistryNamespace = NonNullable<
+  ImportImageModalRegistriesQuery['response']['adminContainerRegistryNamespaces']
+>['items'][number];
+
+/** A registry row of the reference parser, with the ids the scan and the domain relation need. */
+type ImportRegistryRow = RegistryRow & {
+  /** The namespace `entityId`. */
+  entityId: string;
+  /** The server `entityId`. */
+  registryId: string;
 };
 
+const enableRegistryMutation = graphql`
+  mutation ImportImageModalEnableRegistryMutation(
+    $input: DomainContainerRegistryPairInput!
+  ) {
+    linkDomainContainerRegistry(input: $input) {
+      id
+      domainId
+      containerRegistryId
+    }
+  }
+`;
+
 const REGISTRY_PAGE_SIZE = 100;
-/** Bounds the loop if a manager ever answers `hasNextPage` without advancing. */
+/** Bounds the loop if a manager ever answers a total it never reaches. */
 const REGISTRY_PAGE_LIMIT = 100;
 
 /**
- * Every registered registry, not just the first page: the prefix match below
- * is only as complete as this list, so a row past the cap would read as
- * "registry not registered". Forward cursor mode only -- see
- * `.claude/rules/graphql-pagination.md`.
+ * Every registered namespace and every server the domain is related to, not
+ * just the first page: the prefix match below is only as complete as this
+ * list, so a row past the cap would read as "registry not registered". The
+ * pages advance by `offset` until both lists reach their `totalCount`.
  */
 const fetchAllRegistries = async (
   environment: IEnvironment,
-  domainName: string,
-): Promise<{ nodes: Array<RegistryNode> }> => {
-  const nodes: Array<RegistryNode> = [];
-  let after: string | null = null;
+  domainId: string,
+): Promise<{
+  namespaces: Array<RegistryNamespace>;
+  enabledNamespaceIds: Array<string>;
+}> => {
+  const namespaces: Array<RegistryNamespace> = [];
+  const enabledNamespaceIds: Array<string> = [];
   for (let page = 0; page < REGISTRY_PAGE_LIMIT; page++) {
-    // Annotated: `after` is written from this very result, so an inferred
-    // type would be circular (TS7022).
+    const offset = page * REGISTRY_PAGE_SIZE;
     const data: ImportImageModalRegistriesQuery['response'] | undefined =
       await fetchQuery<ImportImageModalRegistriesQuery>(
         environment,
         registriesQuery,
-        { first: REGISTRY_PAGE_SIZE, after, domainName },
+        { limit: REGISTRY_PAGE_SIZE, offset, domainId },
         { fetchPolicy: 'network-only' },
       ).toPromise();
-    const connection: RegistryConnection | null | undefined =
-      data?.adminContainerRegistriesV2;
-    nodes.push(..._.map(connection?.edges, (edge) => edge));
+    namespaces.push(...(data?.adminContainerRegistryNamespaces.items ?? []));
+    enabledNamespaceIds.push(
+      ..._.map(
+        data?.adminDomainContainerRegistries.items,
+        'containerRegistryId',
+      ),
+    );
     if (
-      !connection?.pageInfo?.hasNextPage ||
-      !connection?.pageInfo?.endCursor
+      offset + REGISTRY_PAGE_SIZE >=
+        (data?.adminContainerRegistryNamespaces.totalCount ?? 0) &&
+      offset + REGISTRY_PAGE_SIZE >=
+        (data?.adminDomainContainerRegistries.totalCount ?? 0)
     ) {
       break;
     }
-    after = connection.pageInfo.endCursor;
   }
-  return { nodes };
+  return { namespaces, enabledNamespaceIds };
 };
 
 export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
@@ -197,8 +189,6 @@ export interface ImportImageModalProps extends Omit<BAIModalProps, 'onOk'> {
   /** Canonicals the manager accepted, in submission order. */
   onAdded?: (added: Array<string>) => void;
 }
-
-const ARCHITECTURES = ['x86_64', 'aarch64'] as const;
 
 const MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
 
@@ -256,23 +246,25 @@ const ImportImageModalContent: React.FC<{
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { getErrorMessage } = useErrorMessageResolver();
-  const painKiller = usePainKiller();
-  const baiClient = useSuspendedBackendaiClient();
-  const domainName: string = baiClient._config.domainName;
-  const domainId: string = baiClient._config.domainId;
+  const describeScanError = useDescribeScanImageError();
+  const { domainId } = useCurrentScope();
 
   const [text, setText] = useState('');
   // An empty field is only an error once the reader has tried to import.
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
-  const [architecture, setArchitecture] = useState<string>(ARCHITECTURES[0]);
   const [outcomes, setOutcomes] = useState<Record<string, LineOutcome>>({});
   /** Every canonical the manager accepted, across the first run and retries. */
   const [addedCanonicals, setAddedCanonicals] = useState<Array<string>>([]);
+  /**
+   * The registry a line names that is not registered. The server comes first
+   * when its host is new, then the namespace the line names.
+   */
   const [prefilledRegistry, setPrefilledRegistry] = useState<{
-    registry_name: string;
-    project?: string;
+    step: 'server' | 'namespace';
+    host: string;
     url: string;
-    type?: string;
+    namespace?: string;
+    registryId?: string;
   } | null>(null);
 
   const [registryFetchKey, updateRegistryFetchKey] = useFetchKey();
@@ -288,25 +280,20 @@ const ImportImageModalContent: React.FC<{
       openedAt,
       deferredRegistryFetchKey,
     ],
-    queryFn: () => fetchAllRegistries(relayEnvironment, domainName),
+    queryFn: () => fetchAllRegistries(relayEnvironment, domainId),
     staleTime: Infinity,
   });
 
-  const registryNodes = filterOutNullAndUndefined(
-    _.map(registryData.nodes, (edge) => edge?.node),
-  ).filter((node) => !!node.registryName);
-  const enabledRegistryIds = new Set(
-    registryNodes
-      .filter((node) => (node.currentDomain?.count ?? 0) > 0)
-      .map((node) => node.entityId),
+  const namespaceNodes = _.filter(
+    registryData.namespaces,
+    (node) => !!node.registry?.registryName,
   );
+  const enabledNamespaceIds = new Set(registryData.enabledNamespaceIds);
   // Images of a registry the domain does not allow register fine but stay out
   // of the domain's image list (manager `ImageAccessCriteria`).
-  const isEnabledInDomain = (
-    registryRow: RegistryRow & { entityId?: string | null },
-  ) =>
+  const isEnabledInDomain = (registryRow: { entityId?: string | null }) =>
     registryRow.entityId != null &&
-    enabledRegistryIds.has(registryRow.entityId);
+    enabledNamespaceIds.has(registryRow.entityId);
 
   const [commitEnableRegistry, isInFlightEnableRegistry] =
     useMutation<ImportImageModalEnableRegistryMutation>(enableRegistryMutation);
@@ -314,17 +301,17 @@ const ImportImageModalContent: React.FC<{
     startRegistryTransition(() => updateRegistryFetchKey());
   // Same write as the Enabled switch on the Registries tab: one relation pair,
   // not a rewrite of the whole list.
-  const enableInDomain = (
-    registryRow: RegistryRow & { entityId?: string | null },
-  ) => {
+  const enableInDomain = (registryRow: { entityId?: string | null }) => {
     if (isEnabledInDomain(registryRow) || registryRow.entityId == null) {
       refreshRegistries();
       return;
     }
     commitEnableRegistry({
       variables: {
-        domainId,
-        containerRegistryId: registryRow.entityId,
+        input: {
+          domainId,
+          containerRegistryId: registryRow.entityId,
+        },
       },
       onCompleted: (_res, errors) => {
         if (errors && errors.length > 0) {
@@ -346,22 +333,25 @@ const ImportImageModalContent: React.FC<{
       },
     });
   };
-  const registries: Array<RegistryRow & { entityId: string }> =
-    registryNodes.map((node) => ({
-      registry_name: node.registryName,
-      project: node.project ?? null,
-      entityId: node.entityId,
-    }));
+  const registries: Array<ImportRegistryRow> = namespaceNodes.map((node) => ({
+    registry_name: node.registry?.registryName ?? '',
+    project: node.namespace || null,
+    entityId: node.entityId,
+    registryId: node.registryId,
+  }));
 
-  // A host already registered under a different project fixes the URL and the
-  // type of the row we are about to create; only the project differs.
-  const prefillForHost = (host: string, project?: string) => {
-    const sibling = registryNodes.find((node) => node.registryName === host);
+  // A host already registered under another namespace is a server already, so
+  // only the namespace is added.
+  const prefillForHost = (host: string, namespace?: string) => {
+    const sibling = namespaceNodes.find(
+      (node) => node.registry?.registryName === host,
+    );
     return {
-      registry_name: host,
-      project,
-      url: sibling?.url ?? `https://${host}`,
-      type: sibling ? toLegacyRegistryType(sibling.type) : undefined,
+      step: sibling ? ('namespace' as const) : ('server' as const),
+      host,
+      url: sibling?.registry?.url ?? `https://${host}`,
+      namespace,
+      registryId: sibling?.registryId,
     };
   };
 
@@ -393,27 +383,34 @@ const ImportImageModalContent: React.FC<{
   const hasFailure = _.some(outcomes, (outcome) => outcome.status === 'error');
   const canSubmit = pendingLines.length > 0 && !hasBlockedLine;
 
-  const [commitScanImage] =
-    useMutation<ImportImageModalScanImageMutation>(scanImageMutation);
+  const scanNamespace = useScanContainerRegistryNamespace();
+  // The polling stops when the modal unmounts.
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    return () => controller.abort();
+  }, []);
 
   // Resolves to `null` on success, or to the line's failure message. A
-  // transport failure (timeout, 5xx) rejects and goes through `describeError`.
-  const scanImage = (canonical: string) =>
-    new Promise<string | null>((resolve, reject) => {
-      commitScanImage({
-        variables: { input: { canonical, architecture } },
-        onCompleted: (response, errors) => {
-          if (errors && errors.length > 0) {
-            resolve(describeScanError(errors[0] as ManagerPayloadError));
-          } else if (!response.adminScanImage?.item) {
-            resolve(t('error.UnexpectedError'));
-          } else {
-            resolve(null);
-          }
-        },
-        onError: reject,
+  // transport failure (timeout, 5xx) is described by `describeError` too.
+  const scanImage = async (resolved: ResolvedReference) => {
+    // A submittable reference has exactly one matched registry row, and the
+    // reference is read relative to its namespace.
+    const row = resolved.matchedRegistries[0] as ImportRegistryRow;
+    try {
+      await scanNamespace({
+        namespaceId: row.entityId,
+        reference: `${resolved.imageName}:${resolved.tag}`,
+        signal: abortRef.current?.signal,
+        pauseWhenHidden: true,
       });
-    });
+      return null;
+    } catch (error) {
+      if ((error as ScanError).isAborted) throw error;
+      return describeError(error);
+    }
+  };
 
   const describeReason = (resolved: ResolvedReference) => {
     const reasons: Record<ImageReferenceReason, string> = {
@@ -443,43 +440,13 @@ const ImportImageModalContent: React.FC<{
     return resolved.reason ? reasons[resolved.reason] : null;
   };
 
-  // `adminScanImage` answers a tag, repository or architecture the registry
-  // does not have with `image_read_not-found` (lablup/backend.ai#14648).
-  const describeScanError = (error: ManagerPayloadError) => {
-    switch (error.extensions?.code) {
-      case 'image_read_not-found':
-        return t('environment.ImportImageNotFoundInRegistry', {
-          architecture,
-        });
-      default:
-        return describeError({ title: error.message });
-    }
-  };
-
   // Called from a `catch`, so it must never throw and must always return
   // something the reader can act on.
-  const describeError = (error: any) => {
-    const statusCode = error?.statusCode;
-    if (statusCode === 403) {
-      return t('environment.ImportImageRequiresSuperadmin');
-    }
-    // `client.ts` stamps 408 on both its own 30s deadline and a user abort;
-    // the manager keeps scanning either way, so a retry is safe.
-    if (statusCode === 408) {
-      return t('environment.ImportImageScanTimedOut');
-    }
-    if (_.isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
-      return t('environment.ImportImageScanFailedOnServer');
-    }
-    const title = _.isString(error?.title) ? error.title : undefined;
-    const relieved = title ? painKiller.relieve(title) : undefined;
-    return (
-      relieved ||
-      title ||
-      (error?.isError ? error?.message : undefined) ||
-      t('error.UnexpectedError')
-    );
-  };
+  const describeError = (error: unknown) =>
+    describeScanError(error, {
+      notFound: t('environment.ImageNotFoundInRegistry'),
+      forbidden: t('environment.ImportImageRequiresSuperadmin'),
+    });
 
   // The `finally` is the whole point: anything that throws past the per-line
   // `catch` — `describeError`, `onAdded`, a toast — would otherwise leave the
@@ -513,8 +480,10 @@ const ImportImageModalContent: React.FC<{
         setOutcomes({ ...runOutcomes });
         let failure: string | null;
         try {
-          failure = await scanImage(canonical);
+          failure = await scanImage(resolved);
         } catch (error) {
+          // The modal unmounted: stop without reporting anything.
+          if ((error as ScanError)?.isAborted) return;
           failure = describeError(error);
         }
         if (failure === null) {
@@ -532,8 +501,7 @@ const ImportImageModalContent: React.FC<{
       }
 
       // Succeeded lines are locked: out of the editable text and into the list
-      // below, with the architecture frozen because it applies to the whole
-      // batch. A retry therefore submits only what is left. The locked list is
+      // below. A retry therefore submits only what is left. The locked list is
       // a set of images, so a reference pasted twice locks once.
       const cumulative = _.union(addedCanonicals, addedInThisRun);
       setAddedCanonicals(cumulative);
@@ -672,23 +640,6 @@ const ImportImageModalContent: React.FC<{
           onChange={(value) => setText(value)}
         />
       </BAIFormItemVisual>
-      <BAIFormItemVisual
-        label={t('environment.Architecture')}
-        required
-        requiredMarkType="optional"
-        style={{ marginBottom: 0 }}
-      >
-        <BAISelect
-          label={t('environment.Architecture')}
-          isLabelHidden
-          value={architecture}
-          // One architecture is sent with every line, so it cannot change once
-          // part of the batch is registered.
-          disabled={isSubmitting || addedCanonicals.length > 0}
-          onChange={(value) => setArchitecture(value)}
-          options={ARCHITECTURES.map((value) => ({ label: value, value }))}
-        />
-      </BAIFormItemVisual>
       {addedCanonicals.length > 0 || previewLines.length > 0 ? (
         // Imported lines and pending ones share one list, so a line stays in
         // the single place the reader already looked.
@@ -730,7 +681,8 @@ const ImportImageModalContent: React.FC<{
               // A submittable reference has exactly one matched registry (an
               // ambiguous one is blocked above), so that row is the one the
               // domain must allow.
-              const matchedRow = resolved.matchedRegistries[0];
+              const matchedRow = resolved
+                .matchedRegistries[0] as ImportRegistryRow;
               const disabledRegistry =
                 resolved.submittable &&
                 resolved.registryHost &&
@@ -857,30 +809,65 @@ const ImportImageModalContent: React.FC<{
           </List>
         </BAIFormItemVisual>
       ) : null}
-      <BAIUnmountAfterClose>
-        <ContainerRegistryEditorModal
-          open={!!prefilledRegistry}
-          initialValues={prefilledRegistry ?? undefined}
-          centered={false}
-          onOk={(type, registry) => {
-            setPrefilledRegistry(null);
-            if (type === 'create') {
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <ContainerRegistryServerModal
+            open={prefilledRegistry?.step === 'server'}
+            initialValues={{
+              registryName: prefilledRegistry?.host,
+              url: prefilledRegistry?.url,
+            }}
+            centered={false}
+            onOk={(_type, server) => {
+              if (!prefilledRegistry || !server) {
+                setPrefilledRegistry(null);
+                refreshRegistries();
+                return;
+              }
               message.success({
                 key: 'registry-added',
                 content: t('registry.RegistrySuccessfullyAdded'),
               });
-              // Enabled here too, or its images would import into a list that
-              // cannot show them; the refresh re-resolves every line it names.
-              if (registry?.row_id) {
-                enableInDomain({ ...registry, entityId: registry.row_id });
-              } else {
-                refreshRegistries();
+              // The namespace the line names comes next, in the new server.
+              setPrefilledRegistry({
+                ...prefilledRegistry,
+                step: 'namespace',
+                registryId: server.entityId,
+              });
+            }}
+            onCancel={() => setPrefilledRegistry(null)}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
+          <ContainerRegistryNamespaceModal
+            open={prefilledRegistry?.step === 'namespace'}
+            initialValues={{
+              registryId: prefilledRegistry?.registryId,
+              namespace: prefilledRegistry?.namespace,
+            }}
+            centered={false}
+            onOk={(type, namespace) => {
+              setPrefilledRegistry(null);
+              if (type === 'create') {
+                message.success({
+                  key: 'registry-added',
+                  content: t('registry.RegistrySuccessfullyAdded'),
+                });
+                // Enabled here too, or its images would import into a list that
+                // cannot show them; the refresh re-resolves every line it names.
+                if (namespace?.entityId) {
+                  enableInDomain({ entityId: namespace.entityId });
+                  return;
+                }
               }
-            }
-          }}
-          onCancel={() => setPrefilledRegistry(null)}
-        />
-      </BAIUnmountAfterClose>
+              refreshRegistries();
+            }}
+            onCancel={() => setPrefilledRegistry(null)}
+          />
+        </BAIUnmountAfterClose>
+      </Suspense>
     </BAIFlex>
   );
 };
