@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b6910d94b05924e99af9028f5df70c8a>>
+ * @generated SignedSource<<e4a04e00534dc88d0456ae2e7cc4d122>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -141,8 +141,9 @@ export type BAIScopedImageSelectPaginatedQuery$variables = {
   filter?: ImageFilter | null | undefined;
   limit: number;
   namespaceIds: ReadonlyArray<string>;
-  offset: number;
+  publicOffset: number;
   scopedFilter?: ScopedImageFilter | null | undefined;
+  scopedOffset: number;
   skipScoped: boolean;
 };
 export type BAIScopedImageSelectPaginatedQuery$data = {
@@ -191,7 +192,7 @@ v2 = {
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "publicOffset"
 },
 v4 = {
   "defaultValue": null,
@@ -201,17 +202,17 @@ v4 = {
 v5 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "skipScoped"
+  "name": "scopedOffset"
 },
 v6 = {
-  "kind": "Variable",
-  "name": "limit",
-  "variableName": "limit"
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skipScoped"
 },
 v7 = {
   "kind": "Variable",
-  "name": "offset",
-  "variableName": "offset"
+  "name": "limit",
+  "variableName": "limit"
 },
 v8 = {
   "kind": "Literal",
@@ -228,8 +229,12 @@ v9 = [
     "name": "filter",
     "variableName": "filter"
   },
-  (v6/*: any*/),
   (v7/*: any*/),
+  {
+    "kind": "Variable",
+    "name": "offset",
+    "variableName": "publicOffset"
+  },
   (v8/*: any*/)
 ],
 v10 = {
@@ -296,8 +301,12 @@ v16 = [
     "name": "filter",
     "variableName": "scopedFilter"
   },
-  (v6/*: any*/),
   (v7/*: any*/),
+  {
+    "kind": "Variable",
+    "name": "offset",
+    "variableName": "scopedOffset"
+  },
   (v8/*: any*/),
   {
     "fields": [
@@ -369,7 +378,8 @@ return {
       (v2/*: any*/),
       (v3/*: any*/),
       (v4/*: any*/),
-      (v5/*: any*/)
+      (v5/*: any*/),
+      (v6/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -410,11 +420,12 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v3/*: any*/),
+      (v5/*: any*/),
       (v1/*: any*/),
       (v0/*: any*/),
       (v4/*: any*/),
       (v2/*: any*/),
-      (v5/*: any*/)
+      (v6/*: any*/)
     ],
     "kind": "Operation",
     "name": "BAIScopedImageSelectPaginatedQuery",
@@ -449,16 +460,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6c2b4f3ba1fb025efa8cee424c0a6659",
+    "cacheID": "7f37c87c489fd1cfd33525f4ba32f0d5",
     "id": null,
     "metadata": {},
     "name": "BAIScopedImageSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIScopedImageSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: ImageFilter\n  $scopedFilter: ScopedImageFilter\n  $namespaceIds: [UUID!]!\n  $skipScoped: Boolean!\n) {\n  publicImages(offset: $offset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, offset: $offset, limit: $limit, filter: $scopedFilter, orderBy: [{name: ASC}]) @skip(if: $skipScoped) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n"
+    "text": "query BAIScopedImageSelectPaginatedQuery(\n  $publicOffset: Int!\n  $scopedOffset: Int!\n  $limit: Int!\n  $filter: ImageFilter\n  $scopedFilter: ScopedImageFilter\n  $namespaceIds: [UUID!]!\n  $skipScoped: Boolean!\n) {\n  publicImages(offset: $publicOffset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n  scopedImages(scope: {containerRegistryNamespaceIds: $namespaceIds}, offset: $scopedOffset, limit: $limit, filter: $scopedFilter, orderBy: [{name: ASC}]) @skip(if: $skipScoped) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      architecture\n      ...BAIImageNodeSimpleTagV2Fragment\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b15daaac163f22d8b5aa2a62d02c4143";
+(node as any).hash = "c05a820ec1e8b0a967c878e82cb88bce";
 
 export default node;

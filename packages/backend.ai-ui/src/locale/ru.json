@@ -1106,8 +1106,8 @@
     "TokenUpdatedSuccessfully": "Токен успешно обновлён."
   },
   "comp:BAIImageSelect": {
-    "ProjectImages": "Project images",
-    "PublicImages": "Public images",
+    "ProjectImages": "Образы проекта",
+    "PublicImages": "Публичные образы",
     "SelectImage": "Выбрать образ"
   },
   "comp:BAIImportArtifactModal": {

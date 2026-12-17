@@ -1106,8 +1106,8 @@
     "TokenUpdatedSuccessfully": "Token aggiornato correttamente."
   },
   "comp:BAIImageSelect": {
-    "ProjectImages": "Project images",
-    "PublicImages": "Public images",
+    "ProjectImages": "Immagini del progetto",
+    "PublicImages": "Immagini pubbliche",
     "SelectImage": "Seleziona Immagine"
   },
   "comp:BAIImportArtifactModal": {

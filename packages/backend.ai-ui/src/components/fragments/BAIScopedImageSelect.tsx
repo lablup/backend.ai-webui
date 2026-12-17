@@ -21,7 +21,7 @@ import { BAIScopedImageSelectValueQuery } from '../../__generated__/BAIScopedIma
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
-import { useLazyOffsetPageQuery } from '../../hooks/usePaginatedQuery';
+import { useEventNotStable } from '../../hooks/useEventNotStable';
 import BAIComplexSelect, {
   type BAIComplexSelectProps,
   type BAIComplexSelectValue,
@@ -31,7 +31,10 @@ import BAIImageNodeSimpleTagV2 from './BAIImageNodeSimpleTagV2';
 import * as _ from 'lodash-es';
 import {
   useDeferredValue,
+  useEffect,
   useImperativeHandle,
+  useMemo,
+  useRef,
   useState,
   useTransition,
 } from 'react';
@@ -84,6 +87,157 @@ export const toImageNameSearch = (input: string): string =>
 
 const NAMESPACE_LIMIT = 100;
 const SELECTED_LIMIT = 100;
+
+const IMAGE_PAGE_LIMIT = 20;
+
+interface UseScopedImagePagesOptions {
+  filter: ImageFilter;
+  namespaceIds: Array<string>;
+  skipScoped: boolean;
+  fetchPolicy: 'network-only' | 'store-only';
+  fetchKey: string;
+}
+
+/**
+ * Pages the public images first and the images of the scope's namespaces
+ * after them. A page reads only the next rows of the list being read, so a
+ * new page is always appended at the end of the loaded options.
+ */
+export const useScopedImagePages = ({
+  filter,
+  namespaceIds,
+  skipScoped,
+  fetchPolicy,
+  fetchKey,
+}: UseScopedImagePagesOptions) => {
+  const [isLoadingNext, startLoadingNextTransition] = useTransition();
+  const [cursor, setCursor] = useState({ publicOffset: 0, scopedOffset: 0 });
+  const loaded = useRef<Array<AstryxImageV2Node>>([]);
+  const previousKey = useRef({ filter, namespaceIds, fetchKey });
+
+  const queryKey = { filter, namespaceIds, fetchKey };
+  /* eslint-disable react-hooks/refs -- render-phase previous-page tracking, as in useLazyOffsetPageQuery */
+  const isNewQuery = !_.isEqual(previousKey.current, queryKey);
+  const current = isNewQuery ? { publicOffset: 0, scopedOffset: 0 } : cursor;
+
+  const result = useLazyLoadQuery<BAIScopedImageSelectPaginatedQuery>(
+    graphql`
+      query BAIScopedImageSelectPaginatedQuery(
+        $publicOffset: Int!
+        $scopedOffset: Int!
+        $limit: Int!
+        $filter: ImageFilter
+        $scopedFilter: ScopedImageFilter
+        $namespaceIds: [UUID!]!
+        $skipScoped: Boolean!
+      ) {
+        publicImages(
+          offset: $publicOffset
+          limit: $limit
+          filter: $filter
+          orderBy: [{ name: ASC }]
+        ) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            architecture
+            ...BAIImageNodeSimpleTagV2Fragment
+          }
+        }
+        scopedImages(
+          scope: { containerRegistryNamespaceIds: $namespaceIds }
+          offset: $scopedOffset
+          limit: $limit
+          filter: $scopedFilter
+          orderBy: [{ name: ASC }]
+        ) @skip(if: $skipScoped) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            architecture
+            ...BAIImageNodeSimpleTagV2Fragment
+          }
+        }
+      }
+    `,
+    {
+      limit: IMAGE_PAGE_LIMIT,
+      publicOffset: current.publicOffset,
+      scopedOffset: current.scopedOffset,
+      filter,
+      scopedFilter: filter,
+      namespaceIds,
+      skipScoped,
+    },
+    { fetchPolicy, fetchKey },
+  );
+
+  const publicTotal = result.publicImages?.totalCount ?? 0;
+  const scopedTotal = result.scopedImages?.totalCount ?? 0;
+  // The scoped rows follow once the page being read reaches the end of the public ones.
+  const isPublicDone = current.publicOffset + IMAGE_PAGE_LIMIT >= publicTotal;
+
+  const data = useMemo(() => {
+    if (isNewQuery) loaded.current = [];
+    const page: Array<AstryxImageV2Node> = [
+      ...(result.publicImages?.items ?? []).map((item) => ({
+        ...item,
+        isPublic: true,
+      })),
+      ...(isPublicDone
+        ? (result.scopedImages?.items ?? []).map((item) => ({
+            ...item,
+            isPublic: false,
+          }))
+        : []),
+    ];
+    return _.uniqBy([...loaded.current, ...page], 'entityId');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+
+  const hasNext =
+    !isPublicDone ||
+    (!skipScoped && current.scopedOffset + IMAGE_PAGE_LIMIT < scopedTotal);
+
+  const loadNext = useEventNotStable(() => {
+    if (isLoadingNext || !hasNext) return;
+    loaded.current = data;
+    startLoadingNextTransition(() => {
+      setCursor(
+        isPublicDone
+          ? {
+              publicOffset: current.publicOffset,
+              scopedOffset: current.scopedOffset + IMAGE_PAGE_LIMIT,
+            }
+          : {
+              publicOffset: current.publicOffset + IMAGE_PAGE_LIMIT,
+              scopedOffset: 0,
+            },
+      );
+    });
+  });
+  /* eslint-enable react-hooks/refs */
+
+  useEffect(() => {
+    if (isNewQuery) {
+      previousKey.current = { filter, namespaceIds, fetchKey };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- cursor reset on variable change, as in useLazyOffsetPageQuery
+      setCursor({ publicOffset: 0, scopedOffset: 0 });
+    }
+  }, [isNewQuery, filter, namespaceIds, fetchKey]);
+
+  return {
+    paginationData: data,
+    result,
+    loadNext,
+    hasNext,
+    isLoadingNext,
+  };
+};
 
 const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   filter: filterFromProps,
@@ -212,87 +366,13 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   };
 
   const { paginationData, result, loadNext, isLoadingNext } =
-    useLazyOffsetPageQuery<
-      BAIScopedImageSelectPaginatedQuery,
-      AstryxImageV2Node
-    >(
-      graphql`
-        query BAIScopedImageSelectPaginatedQuery(
-          $offset: Int!
-          $limit: Int!
-          $filter: ImageFilter
-          $scopedFilter: ScopedImageFilter
-          $namespaceIds: [UUID!]!
-          $skipScoped: Boolean!
-        ) {
-          publicImages(
-            offset: $offset
-            limit: $limit
-            filter: $filter
-            orderBy: [{ name: ASC }]
-          ) {
-            totalCount
-            items {
-              id
-              entityId
-              name
-              architecture
-              ...BAIImageNodeSimpleTagV2Fragment
-            }
-          }
-          scopedImages(
-            scope: { containerRegistryNamespaceIds: $namespaceIds }
-            offset: $offset
-            limit: $limit
-            filter: $scopedFilter
-            orderBy: [{ name: ASC }]
-          ) @skip(if: $skipScoped) {
-            totalCount
-            items {
-              id
-              entityId
-              name
-              architecture
-              ...BAIImageNodeSimpleTagV2Fragment
-            }
-          }
-        }
-      `,
-      { limit: 20 },
-      {
-        filter: imageFilter,
-        scopedFilter: imageFilter,
-        namespaceIds,
-        skipScoped,
-      },
-      {
-        fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
-        fetchKey: deferredFetchKey,
-      },
-      {
-        // The same `offset` and `limit` read both lists, so the next page is
-        // there while the longer of the two has more. Public images come
-        // first, then the project's, each ordered by name.
-        getPage: (r) => ({
-          items: [
-            ...(r.publicImages?.items ?? []).map((item) => ({
-              ...item,
-              isPublic: true,
-            })),
-            ...(r.scopedImages?.items ?? []).map((item) => ({
-              ...item,
-              isPublic: false,
-            })),
-          ],
-          totalCount: Math.max(
-            r.publicImages?.totalCount ?? 0,
-            r.scopedImages?.totalCount ?? 0,
-          ),
-        }),
-        // The image UUID, so callers can pass the value straight to UUID! inputs.
-        getId: (item) => item?.entityId,
-      },
-    );
+    useScopedImagePages({
+      filter: imageFilter,
+      namespaceIds,
+      skipScoped,
+      fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
+      fetchKey: deferredFetchKey,
+    });
 
   useImperativeHandle(
     ref,
@@ -316,11 +396,8 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   // the session launcher. `label` stays the canonical reference —
   // the trigger text, the accessible name and the filter chip's text — while
   // the popup draws the row in its place.
-  const orderedImages = _.sortBy(paginationData, (item) =>
-    item?.isPublic ? 0 : 1,
-  );
   const options = _.compact(
-    _.map(orderedImages, (item) => {
+    _.map(paginationData, (item) => {
       const key = item?.entityId;
       return key
         ? {

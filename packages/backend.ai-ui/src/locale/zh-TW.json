@@ -1106,8 +1106,8 @@
     "TokenUpdatedSuccessfully": "權杖更新成功。"
   },
   "comp:BAIImageSelect": {
-    "ProjectImages": "Project images",
-    "PublicImages": "Public images",
+    "ProjectImages": "專案映像檔",
+    "PublicImages": "公開映像檔",
     "SelectImage": "選擇映像"
   },
   "comp:BAIImportArtifactModal": {

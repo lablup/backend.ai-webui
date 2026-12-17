@@ -1106,8 +1106,8 @@
     "TokenUpdatedSuccessfully": "Jeton başarıyla güncellendi."
   },
   "comp:BAIImageSelect": {
-    "ProjectImages": "Project images",
-    "PublicImages": "Public images",
+    "ProjectImages": "Proje imajları",
+    "PublicImages": "Herkese açık imajlar",
     "SelectImage": "Görüntü Seç"
   },
   "comp:BAIImportArtifactModal": {
