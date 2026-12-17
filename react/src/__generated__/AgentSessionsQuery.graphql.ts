@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8d9efa3a949bf5b081f30b9131711c86>>
+ * @generated SignedSource<<04c55cfce3b2b678c0a485820ec5618a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,23 +10,43 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type AgentStatusEnum = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 export type OrderDirection = "ASC" | "DESC" | "%future added value";
-export type SessionV2NetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
-export type SessionV2OrderField = "ACCESS_KEY" | "BATCH_TIMEOUT" | "CLUSTER_SIZE" | "CREATED_AT" | "CREATION_ID" | "DOMAIN_NAME" | "ID" | "IS_PREEMPTIBLE" | "JOB_PRIORITY" | "NAME" | "NETWORK_ID" | "NETWORK_TYPE" | "PRIORITY" | "PROJECT_ID" | "REPLICA_ID" | "REQUESTED_STARTS_AT" | "RESOURCE_GROUP_NAME" | "RESULT" | "SESSION_GROUP_ID" | "SESSION_TYPE" | "STARTS_AT" | "STATUS" | "TAG" | "TERMINATED_AT" | "TIER" | "USER_ID" | "USE_HOST_NETWORK" | "%future added value";
-export type SessionV2Result = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
-export type SessionV2Status = "CANCELLED" | "CREATING" | "DEPRIORITIZING" | "PENDING" | "PREEMPTED" | "PREPARED" | "PREPARING" | "RESCHEDULING" | "RESERVED" | "RUNNING" | "SCHEDULED" | "TERMINATED" | "TERMINATING" | "%future added value";
-export type SessionV2Type = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
-export type AgentFilter = {
-  AND?: ReadonlyArray<AgentFilter> | null | undefined;
-  NOT?: ReadonlyArray<AgentFilter> | null | undefined;
-  OR?: ReadonlyArray<AgentFilter> | null | undefined;
+export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
+export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
+export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
+export type SessionState = "CANCELLED" | "CREATING" | "PENDING" | "PREPARING" | "RESERVED" | "RUNNING" | "STOPPED" | "STOPPING" | "TERMINATED" | "TERMINATING" | "%future added value";
+export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
+export type SessionFilter = {
+  batchTimeoutSec?: IntFilter | null | undefined;
+  clusterSize?: IntFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  desiredState?: SessionDesiredStateEnumFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  id?: StringFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  scalingGroup?: StringFilter | null | undefined;
-  schedulable?: boolean | null | undefined;
-  status?: AgentStatusFilter | null | undefined;
+  isPreemptible?: boolean | null | undefined;
+  name?: StringFilter | null | undefined;
+  networkId?: UUIDFilter | null | undefined;
+  networkType?: SessionNetworkTypeEnumFilter | null | undefined;
+  priority?: IntFilter | null | undefined;
+  projectId?: UUIDFilter | null | undefined;
+  replicaId?: UUIDFilter | null | undefined;
+  requestedStartsAt?: DateTimeFilter | null | undefined;
+  resourceGroupId?: UUIDFilter | null | undefined;
+  result?: SessionResultEnumFilter | null | undefined;
+  sessionGroupId?: UUIDFilter | null | undefined;
+  sessionType?: SessionTypeEnumFilter | null | undefined;
+  startedAt?: DateTimeFilter | null | undefined;
+  state?: SessionStateEnumFilter | null | undefined;
+  tag?: StringFilter | null | undefined;
+  terminatedAt?: DateTimeFilter | null | undefined;
+  tier?: IntFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  userId?: UUIDFilter | null | undefined;
+};
+export type UUIDFilter = {
+  equals?: string | null | undefined;
+  in?: ReadonlyArray<string> | null | undefined;
+  notEquals?: string | null | undefined;
+  notIn?: ReadonlyArray<string> | null | undefined;
 };
 export type StringFilter = {
   contains?: string | null | undefined;
@@ -50,78 +70,11 @@ export type StringFilter = {
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
 };
-export type UUIDFilter = {
-  equals?: string | null | undefined;
-  in?: ReadonlyArray<string> | null | undefined;
-  notEquals?: string | null | undefined;
-  notIn?: ReadonlyArray<string> | null | undefined;
-};
-export type AgentStatusFilter = {
-  equals?: AgentStatusEnum | null | undefined;
-  in?: ReadonlyArray<AgentStatusEnum> | null | undefined;
-};
-export type EntityLabelNestedFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  AND?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  NOT?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  OR?: ReadonlyArray<EntityLabelFilter> | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
-export type SessionV2Filter = {
-  AND?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  NOT?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  OR?: ReadonlyArray<SessionV2Filter> | null | undefined;
-  accessKey?: StringFilter | null | undefined;
-  batchTimeout?: IntFilter | null | undefined;
-  clusterSize?: IntFilter | null | undefined;
-  creationId?: StringFilter | null | undefined;
-  domainName?: StringFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  id?: UUIDFilter | null | undefined;
-  isPreemptible?: boolean | null | undefined;
-  jobPriority?: IntFilter | null | undefined;
-  kernelGroupEnviron?: KernelGroupEnvironNestedFilter | null | undefined;
-  kernelGroupResourceSlots?: KernelGroupResourceSlotNestedFilter | null | undefined;
-  labels?: EntityLabelNestedFilter | null | undefined;
-  name?: StringFilter | null | undefined;
-  networkId?: StringFilter | null | undefined;
-  networkType?: SessionV2NetworkTypeFilter | null | undefined;
-  priority?: IntFilter | null | undefined;
-  projectId?: UUIDFilter | null | undefined;
-  replicaId?: UUIDFilter | null | undefined;
-  requestedStartsAt?: DateTimeFilter | null | undefined;
-  resourceGroupName?: StringFilter | null | undefined;
-  result?: SessionV2ResultFilter | null | undefined;
-  sessionGroupId?: UUIDFilter | null | undefined;
-  sessionType?: SessionV2TypeFilter | null | undefined;
-  startsAt?: DateTimeFilter | null | undefined;
-  status?: SessionV2StatusFilter | null | undefined;
-  tag?: StringFilter | null | undefined;
-  terminatedAt?: DateTimeFilter | null | undefined;
-  tier?: IntFilter | null | undefined;
-  useHostNetwork?: boolean | null | undefined;
-  userUuid?: UUIDFilter | null | undefined;
-};
-export type SessionV2StatusFilter = {
-  equals?: SessionV2Status | null | undefined;
-  in?: ReadonlyArray<SessionV2Status> | null | undefined;
-  notEquals?: SessionV2Status | null | undefined;
-  notIn?: ReadonlyArray<SessionV2Status> | null | undefined;
-};
-export type SessionV2TypeFilter = {
-  equals?: SessionV2Type | null | undefined;
-  in?: ReadonlyArray<SessionV2Type> | null | undefined;
-  notEquals?: SessionV2Type | null | undefined;
-  notIn?: ReadonlyArray<SessionV2Type> | null | undefined;
+export type SessionTypeEnumFilter = {
+  equals?: SessionType | null | undefined;
+  in?: ReadonlyArray<SessionType> | null | undefined;
+  notEquals?: SessionType | null | undefined;
+  notIn?: ReadonlyArray<SessionType> | null | undefined;
 };
 export type IntFilter = {
   equals?: number | null | undefined;
@@ -131,88 +84,64 @@ export type IntFilter = {
   lessThanOrEqual?: number | null | undefined;
   notEquals?: number | null | undefined;
 };
+export type SessionStateEnumFilter = {
+  equals?: SessionState | null | undefined;
+  in?: ReadonlyArray<SessionState> | null | undefined;
+  notEquals?: SessionState | null | undefined;
+  notIn?: ReadonlyArray<SessionState> | null | undefined;
+};
+export type SessionDesiredStateEnumFilter = {
+  equals?: SessionDesiredState | null | undefined;
+  in?: ReadonlyArray<SessionDesiredState> | null | undefined;
+  notEquals?: SessionDesiredState | null | undefined;
+  notIn?: ReadonlyArray<SessionDesiredState> | null | undefined;
+};
+export type SessionResultEnumFilter = {
+  equals?: SessionResult | null | undefined;
+  in?: ReadonlyArray<SessionResult> | null | undefined;
+  notEquals?: SessionResult | null | undefined;
+  notIn?: ReadonlyArray<SessionResult> | null | undefined;
+};
+export type SessionNetworkTypeEnumFilter = {
+  equals?: SessionNetworkType | null | undefined;
+  in?: ReadonlyArray<SessionNetworkType> | null | undefined;
+  notEquals?: SessionNetworkType | null | undefined;
+  notIn?: ReadonlyArray<SessionNetworkType> | null | undefined;
+};
 export type DateTimeFilter = {
   after?: string | null | undefined;
   before?: string | null | undefined;
   equals?: string | null | undefined;
   notEquals?: string | null | undefined;
 };
-export type SessionV2ResultFilter = {
-  equals?: SessionV2Result | null | undefined;
-  in?: ReadonlyArray<SessionV2Result> | null | undefined;
-  notEquals?: SessionV2Result | null | undefined;
-  notIn?: ReadonlyArray<SessionV2Result> | null | undefined;
-};
-export type SessionV2NetworkTypeFilter = {
-  equals?: SessionV2NetworkType | null | undefined;
-  in?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
-  notEquals?: SessionV2NetworkType | null | undefined;
-  notIn?: ReadonlyArray<SessionV2NetworkType> | null | undefined;
-};
-export type KernelGroupEnvironNestedFilter = {
-  every?: KernelGroupEnvironFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: KernelGroupEnvironFilter | null | undefined;
-  some?: KernelGroupEnvironFilter | null | undefined;
-};
-export type KernelGroupEnvironFilter = {
-  AND?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
-  NOT?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
-  OR?: ReadonlyArray<KernelGroupEnvironFilter> | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  kernelGroupId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-};
-export type KernelGroupResourceSlotNestedFilter = {
-  every?: KernelGroupResourceSlotFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: KernelGroupResourceSlotFilter | null | undefined;
-  some?: KernelGroupResourceSlotFilter | null | undefined;
-};
-export type KernelGroupResourceSlotFilter = {
-  AND?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
-  NOT?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
-  OR?: ReadonlyArray<KernelGroupResourceSlotFilter> | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  kernelGroupId?: UUIDFilter | null | undefined;
-  quantity?: DecimalFilter | null | undefined;
-  slotName?: StringFilter | null | undefined;
-};
-export type DecimalFilter = {
-  equals?: any | null | undefined;
-  greaterThan?: any | null | undefined;
-  greaterThanOrEqual?: any | null | undefined;
-  lessThan?: any | null | undefined;
-  lessThanOrEqual?: any | null | undefined;
-  notEquals?: any | null | undefined;
-};
-export type SessionV2OrderBy = {
-  direction?: OrderDirection;
-  field: SessionV2OrderField;
+export type SessionOrderBy = {
+  createdAt?: OrderDirection | null | undefined;
+  name?: OrderDirection | null | undefined;
+  priority?: OrderDirection | null | undefined;
+  requestedStartsAt?: OrderDirection | null | undefined;
+  startedAt?: OrderDirection | null | undefined;
+  state?: OrderDirection | null | undefined;
+  terminatedAt?: OrderDirection | null | undefined;
+  tier?: OrderDirection | null | undefined;
+  updatedAt?: OrderDirection | null | undefined;
 };
 export type AgentSessionsQuery$variables = {
-  agentFilter?: AgentFilter | null | undefined;
+  filter?: SessionFilter | null | undefined;
+  id: string;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
-  orderBy?: ReadonlyArray<SessionV2OrderBy> | null | undefined;
-  sessionFilter?: SessionV2Filter | null | undefined;
+  orderBy?: ReadonlyArray<SessionOrderBy> | null | undefined;
 };
 export type AgentSessionsQuery$data = {
-  readonly agentsV2: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
+  readonly agent: {
+    readonly id: string;
+    readonly sessions: {
+      readonly items: ReadonlyArray<{
         readonly id: string;
-        readonly sessions: {
-          readonly count: number;
-          readonly edges: ReadonlyArray<{
-            readonly node: {
-              readonly id: string;
-              readonly " $fragmentSpreads": FragmentRefs<"BAISessionNodesV2Fragment">;
-            };
-          }>;
-        } | null | undefined;
-      };
-    }>;
+        readonly " $fragmentSpreads": FragmentRefs<"BAISessionNodesV2Fragment">;
+      }>;
+      readonly totalCount: number;
+    };
   } | null | undefined;
 };
 export type AgentSessionsQuery = {
@@ -224,38 +153,33 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "agentFilter"
+  "name": "filter"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "id"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "limit"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "orderBy"
+  "name": "offset"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "sessionFilter"
+  "name": "orderBy"
 },
 v5 = [
   {
     "kind": "Variable",
-    "name": "filter",
-    "variableName": "agentFilter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
+    "name": "id",
+    "variableName": "id"
   }
 ],
 v6 = {
@@ -269,7 +193,7 @@ v7 = [
   {
     "kind": "Variable",
     "name": "filter",
-    "variableName": "sessionFilter"
+    "variableName": "filter"
   },
   {
     "kind": "Variable",
@@ -291,7 +215,7 @@ v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "count",
+  "name": "totalCount",
   "storageKey": null
 },
 v9 = {
@@ -302,49 +226,24 @@ v9 = {
   "storageKey": null
 },
 v10 = [
+  (v6/*: any*/),
+  (v9/*: any*/)
+],
+v11 = [
   {
     "alias": null,
     "args": null,
-    "concreteType": "ResourceSlotEntry",
-    "kind": "LinkedField",
-    "name": "entries",
-    "plural": true,
-    "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "resourceType",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "quantity",
-        "storageKey": null
-      }
-    ],
+    "kind": "ScalarField",
+    "name": "slotName",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "quantity",
     "storageKey": null
   }
-],
-v11 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "key",
-  "storageKey": null
-},
-v12 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "value",
-  "storageKey": null
-},
-v13 = [
-  (v11/*: any*/),
-  (v12/*: any*/)
 ];
 return {
   "fragment": {
@@ -362,67 +261,34 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "AgentV2Connection",
+        "concreteType": "Agent",
         "kind": "LinkedField",
-        "name": "agentsV2",
+        "name": "agent",
         "plural": false,
         "selections": [
+          (v6/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "AgentV2Edge",
+            "args": (v7/*: any*/),
+            "concreteType": "SessionPage",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "sessions",
+            "plural": false,
             "selections": [
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "AgentV2",
+                "concreteType": "Session",
                 "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
+                "name": "items",
+                "plural": true,
                 "selections": [
                   (v6/*: any*/),
                   {
-                    "alias": null,
-                    "args": (v7/*: any*/),
-                    "concreteType": "SessionV2Connection",
-                    "kind": "LinkedField",
-                    "name": "sessions",
-                    "plural": false,
-                    "selections": [
-                      (v8/*: any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "SessionV2Edge",
-                        "kind": "LinkedField",
-                        "name": "edges",
-                        "plural": true,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "SessionV2",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v6/*: any*/),
-                              {
-                                "args": null,
-                                "kind": "FragmentSpread",
-                                "name": "BAISessionNodesV2Fragment"
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
+                    "args": null,
+                    "kind": "FragmentSpread",
+                    "name": "BAISessionNodesV2Fragment"
                   }
                 ],
                 "storageKey": null
@@ -440,11 +306,11 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v1/*: any*/),
       (v0/*: any*/),
       (v4/*: any*/),
-      (v3/*: any*/),
-      (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/)
     ],
     "kind": "Operation",
     "name": "AgentSessionsQuery",
@@ -452,375 +318,217 @@ return {
       {
         "alias": null,
         "args": (v5/*: any*/),
-        "concreteType": "AgentV2Connection",
+        "concreteType": "Agent",
         "kind": "LinkedField",
-        "name": "agentsV2",
+        "name": "agent",
         "plural": false,
         "selections": [
+          (v6/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "AgentV2Edge",
+            "args": (v7/*: any*/),
+            "concreteType": "SessionPage",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "sessions",
+            "plural": false,
             "selections": [
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "AgentV2",
+                "concreteType": "Session",
                 "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
+                "name": "items",
+                "plural": true,
                 "selections": [
                   (v6/*: any*/),
                   {
                     "alias": null,
-                    "args": (v7/*: any*/),
-                    "concreteType": "SessionV2Connection",
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "entityId",
+                    "storageKey": null
+                  },
+                  (v9/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "state",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "createdAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "terminatedAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "Project",
                     "kind": "LinkedField",
-                    "name": "sessions",
+                    "name": "project",
+                    "plural": false,
+                    "selections": (v10/*: any*/),
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ResourceGroup",
+                    "kind": "LinkedField",
+                    "name": "resourceGroup",
+                    "plural": false,
+                    "selections": (v10/*: any*/),
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "SessionResourceAllocation",
+                    "kind": "LinkedField",
+                    "name": "resourceAllocation",
                     "plural": false,
                     "selections": [
-                      (v8/*: any*/),
                       {
                         "alias": null,
                         "args": null,
-                        "concreteType": "SessionV2Edge",
+                        "concreteType": "ResourceSlotQuantity",
                         "kind": "LinkedField",
-                        "name": "edges",
+                        "name": "requested",
+                        "plural": true,
+                        "selections": (v11/*: any*/),
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "ResourceSlotQuantity",
+                        "kind": "LinkedField",
+                        "name": "used",
+                        "plural": true,
+                        "selections": (v11/*: any*/),
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "KernelGroup",
+                    "kind": "LinkedField",
+                    "name": "mainKernelGroup",
+                    "plural": false,
+                    "selections": [
+                      (v6/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "imageName",
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "User",
+                    "kind": "LinkedField",
+                    "name": "user",
+                    "plural": false,
+                    "selections": [
+                      (v6/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "email",
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": [
+                      {
+                        "kind": "Literal",
+                        "name": "limit",
+                        "value": 100
+                      }
+                    ],
+                    "concreteType": "EntityLabelPage",
+                    "kind": "LinkedField",
+                    "name": "entityLabels",
+                    "plural": false,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "EntityLabel",
+                        "kind": "LinkedField",
+                        "name": "items",
                         "plural": true,
                         "selections": [
                           {
                             "alias": null,
                             "args": null,
-                            "concreteType": "SessionV2",
-                            "kind": "LinkedField",
-                            "name": "node",
-                            "plural": false,
-                            "selections": [
-                              (v6/*: any*/),
-                              {
-                                "alias": null,
-                                "args": null,
-                                "kind": "ScalarField",
-                                "name": "entityId",
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "ProjectV2",
-                                "kind": "LinkedField",
-                                "name": "project",
-                                "plural": false,
-                                "selections": [
-                                  (v6/*: any*/),
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "ProjectBasicInfo",
-                                    "kind": "LinkedField",
-                                    "name": "basicInfo",
-                                    "plural": false,
-                                    "selections": [
-                                      (v9/*: any*/)
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "SessionV2MetadataInfo",
-                                "kind": "LinkedField",
-                                "name": "metadata",
-                                "plural": false,
-                                "selections": [
-                                  (v9/*: any*/),
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "sessionType",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "clusterMode",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "clusterSize",
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "SessionV2LifecycleInfo",
-                                "kind": "LinkedField",
-                                "name": "lifecycle",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "status",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "createdAt",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "terminatedAt",
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "SessionV2ResourceInfo",
-                                "kind": "LinkedField",
-                                "name": "resource",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "kind": "ScalarField",
-                                    "name": "resourceGroupName",
-                                    "storageKey": null
-                                  },
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "ResourceAllocation",
-                                    "kind": "LinkedField",
-                                    "name": "allocation",
-                                    "plural": false,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "concreteType": "ResourceSlot",
-                                        "kind": "LinkedField",
-                                        "name": "requested",
-                                        "plural": false,
-                                        "selections": (v10/*: any*/),
-                                        "storageKey": null
-                                      },
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "concreteType": "ResourceSlot",
-                                        "kind": "LinkedField",
-                                        "name": "used",
-                                        "plural": false,
-                                        "selections": (v10/*: any*/),
-                                        "storageKey": null
-                                      }
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "ImageV2Connection",
-                                "kind": "LinkedField",
-                                "name": "images",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "ImageV2Edge",
-                                    "kind": "LinkedField",
-                                    "name": "edges",
-                                    "plural": true,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "concreteType": "ImageV2",
-                                        "kind": "LinkedField",
-                                        "name": "node",
-                                        "plural": false,
-                                        "selections": [
-                                          (v6/*: any*/),
-                                          {
-                                            "alias": null,
-                                            "args": null,
-                                            "concreteType": "ImageV2IdentityInfo",
-                                            "kind": "LinkedField",
-                                            "name": "identity",
-                                            "plural": false,
-                                            "selections": [
-                                              {
-                                                "alias": null,
-                                                "args": null,
-                                                "kind": "ScalarField",
-                                                "name": "canonicalName",
-                                                "storageKey": null
-                                              },
-                                              {
-                                                "alias": null,
-                                                "args": null,
-                                                "kind": "ScalarField",
-                                                "name": "architecture",
-                                                "storageKey": null
-                                              }
-                                            ],
-                                            "storageKey": null
-                                          },
-                                          {
-                                            "alias": null,
-                                            "args": null,
-                                            "concreteType": "ImageV2MetadataInfo",
-                                            "kind": "LinkedField",
-                                            "name": "metadata",
-                                            "plural": false,
-                                            "selections": [
-                                              {
-                                                "alias": null,
-                                                "args": null,
-                                                "concreteType": "ImageV2TagEntry",
-                                                "kind": "LinkedField",
-                                                "name": "tags",
-                                                "plural": true,
-                                                "selections": (v13/*: any*/),
-                                                "storageKey": null
-                                              },
-                                              {
-                                                "alias": null,
-                                                "args": null,
-                                                "concreteType": "ImageV2LabelEntry",
-                                                "kind": "LinkedField",
-                                                "name": "labels",
-                                                "plural": true,
-                                                "selections": (v13/*: any*/),
-                                                "storageKey": null
-                                              }
-                                            ],
-                                            "storageKey": null
-                                          }
-                                        ],
-                                        "storageKey": null
-                                      }
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "UserV2",
-                                "kind": "LinkedField",
-                                "name": "user",
-                                "plural": false,
-                                "selections": [
-                                  (v6/*: any*/),
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "UserV2BasicInfo",
-                                    "kind": "LinkedField",
-                                    "name": "basicInfo",
-                                    "plural": false,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "kind": "ScalarField",
-                                        "name": "email",
-                                        "storageKey": null
-                                      }
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": null
-                              },
-                              {
-                                "alias": null,
-                                "args": [
-                                  {
-                                    "kind": "Literal",
-                                    "name": "limit",
-                                    "value": 100
-                                  }
-                                ],
-                                "concreteType": "EntityLabelConnection",
-                                "kind": "LinkedField",
-                                "name": "entityLabels",
-                                "plural": false,
-                                "selections": [
-                                  {
-                                    "alias": null,
-                                    "args": null,
-                                    "concreteType": "EntityLabelEdge",
-                                    "kind": "LinkedField",
-                                    "name": "edges",
-                                    "plural": true,
-                                    "selections": [
-                                      {
-                                        "alias": null,
-                                        "args": null,
-                                        "concreteType": "EntityLabel",
-                                        "kind": "LinkedField",
-                                        "name": "node",
-                                        "plural": false,
-                                        "selections": [
-                                          (v11/*: any*/),
-                                          (v12/*: any*/),
-                                          (v6/*: any*/),
-                                          {
-                                            "alias": null,
-                                            "args": null,
-                                            "kind": "ScalarField",
-                                            "name": "fieldId",
-                                            "storageKey": null
-                                          }
-                                        ],
-                                        "storageKey": null
-                                      }
-                                    ],
-                                    "storageKey": null
-                                  }
-                                ],
-                                "storageKey": "entityLabels(limit:100)"
-                              }
-                            ],
+                            "kind": "ScalarField",
+                            "name": "key",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "value",
+                            "storageKey": null
+                          },
+                          (v6/*: any*/),
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "fieldId",
                             "storageKey": null
                           }
                         ],
                         "storageKey": null
                       }
                     ],
+                    "storageKey": "entityLabels(limit:100)"
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sessionType",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "clusterMode",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "clusterSize",
                     "storageKey": null
                   }
                 ],
@@ -835,16 +543,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fd6e852a03446d5868fa3bdb3bbddd31",
+    "cacheID": "f1c8379d8a37028701fcbaa2ff916897",
     "id": null,
     "metadata": {},
     "name": "AgentSessionsQuery",
     "operationKind": "query",
-    "text": "query AgentSessionsQuery(\n  $agentFilter: AgentFilter\n  $sessionFilter: SessionV2Filter\n  $orderBy: [SessionV2OrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agentsV2(filter: $agentFilter, limit: 1) {\n    edges {\n      node {\n        id\n        sessions(filter: $sessionFilter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n          count\n          edges {\n            node {\n              id\n              ...BAISessionNodesV2Fragment\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelConnection {\n  edges {\n    node {\n      fieldId\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelConnection {\n  edges {\n    node {\n      key\n      value\n      id\n    }\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on ImageV2 {\n  identity {\n    canonicalName\n    architecture\n  }\n  metadata {\n    tags {\n      key\n      value\n    }\n    labels {\n      key\n      value\n    }\n  }\n}\n\nfragment BAISessionClusterModeV2Fragment on SessionV2MetadataInfo {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on SessionV2 {\n  id\n  entityId\n  project {\n    id\n    basicInfo {\n      name\n    }\n  }\n  metadata {\n    name\n    ...BAISessionTypeTokenV2Fragment\n    ...BAISessionClusterModeV2Fragment\n  }\n  lifecycle {\n    status\n    createdAt\n    terminatedAt\n  }\n  resource {\n    resourceGroupName\n    allocation {\n      requested {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n      used {\n        entries {\n          resourceType\n          quantity\n        }\n      }\n    }\n  }\n  images {\n    edges {\n      node {\n        id\n        ...BAIImageNodeSimpleTagV2Fragment\n      }\n    }\n  }\n  user {\n    id\n    basicInfo {\n      email\n    }\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n}\n\nfragment BAISessionTypeTokenV2Fragment on SessionV2MetadataInfo {\n  sessionType\n}\n"
+    "text": "query AgentSessionsQuery(\n  $id: UUID!\n  $filter: SessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  agent(id: $id) {\n    id\n    sessions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        ...BAISessionNodesV2Fragment\n      }\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n"
   }
 };
 })();
 
-(node as any).hash = "54b19b889302636ea1004deba65cd8cc";
+(node as any).hash = "a30183deef5c53e0509f03e1a1f8a85c";
 
 export default node;

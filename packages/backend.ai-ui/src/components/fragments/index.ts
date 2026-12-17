@@ -132,7 +132,7 @@ export type { BAIResourceGroupFilter } from './BAIResourceGroupSelect';
 export { default as BAIProjectBulkEditModal } from './BAIProjectBulkEditModal';
 export type { BAIProjectBulkEditModalProps } from './BAIProjectBulkEditModal';
 export { default as BAIAgentTable } from './BAIAgentTable';
-export type { BAIAgentTableProps, AgentNodeInList } from './BAIAgentTable';
+export type { BAIAgentTableProps, AgentInList } from './BAIAgentTable';
 export { default as BAIScopedVFolderSelect } from './BAIScopedVFolderSelect';
 export type {
   BAIScopedVFolderSelectProps,

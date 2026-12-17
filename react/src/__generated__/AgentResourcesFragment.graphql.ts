@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<16ca1080d8cfe0e9f6c546cabc76d854>>
+ * @generated SignedSource<<bd757c19674760e3e84c6d6459e053b1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,11 +11,12 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type AgentResourcesFragment$data = {
-  readonly available_slots: string | null | undefined;
-  readonly gpu_alloc_map: any | null | undefined;
-  readonly live_stat: string | null | undefined;
-  readonly occupied_slots: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"AgentDetailModalFragment">;
+  readonly resources: ReadonlyArray<{
+    readonly capacity: string;
+    readonly reserved: string;
+    readonly slotName: string;
+    readonly used: string;
+  }>;
   readonly " $fragmentType": "AgentResourcesFragment";
 };
 export type AgentResourcesFragment$key = {
@@ -32,41 +33,47 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "occupied_slots",
+      "concreteType": "AgentResource",
+      "kind": "LinkedField",
+      "name": "resources",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "capacity",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "used",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "reserved",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "available_slots",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "live_stat",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "gpu_alloc_map",
-      "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "AgentDetailModalFragment"
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
 
-(node as any).hash = "e56a66828c2f15c1e8fb47068fd4d5ad";
+(node as any).hash = "b01ad3c9d65f9d642beb1d773735dcf4";
 
 export default node;

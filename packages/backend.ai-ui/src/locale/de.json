@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Zuweisung",
     "Architecture": "Architektur",
-    "DiskPerc": "Festplattenauslastung %",
     "Endpoint": "Endpunkt",
     "FailedToLoadCellData": "Daten konnten nicht geladen werden.",
     "LostAt": "Verloren am",
-    "NoAvailableLiveStat": "Keine Live-Statistik verfügbar",
     "Region": "Region",
     "ResourceGroup": "Ressourcengruppe",
     "Running": "Läuft",
     "Schedulable": "Planbar",
     "Starts": "Startvorgänge",
     "Status": "Status",
-    "Utilization": "Auslastung",
     "Version": "Version"
   },
   "comp:AllowedVfolderHostsWithPermission": {

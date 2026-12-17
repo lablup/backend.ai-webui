@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<77a5e860413ccc168fc6c3c8347b048b>>
+ * @generated SignedSource<<45c5d37ba199e33da16a7c136bf22c9c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,20 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type AgentStatus = "ALIVE" | "LOST" | "RESTARTING" | "TERMINATED" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AgentDetailDrawerContentFragment$data = {
   readonly addr: string | null | undefined;
-  readonly first_contact: string | null | undefined;
-  readonly id: string;
+  readonly entityId: string;
+  readonly firstContactAt: string | null | undefined;
+  readonly name: string;
   readonly region: string | null | undefined;
-  readonly row_id: string | null | undefined;
-  readonly scaling_group: string | null | undefined;
-  readonly schedulable: boolean | null | undefined;
-  readonly status: string | null | undefined;
-  readonly status_changed: string | null | undefined;
+  readonly resourceGroup: {
+    readonly name: string;
+  } | null | undefined;
+  readonly resourceGroupId: string;
+  readonly schedulable: boolean;
+  readonly status: AgentStatus;
   readonly " $fragmentSpreads": FragmentRefs<"AgentActionButtonsFragment" | "AgentComputePluginsFragment" | "AgentResourcesFragment" | "AgentStatusBadgeFragment">;
   readonly " $fragmentType": "AgentDetailDrawerContentFragment";
 };
@@ -28,7 +31,15 @@ export type AgentDetailDrawerContentFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"AgentDetailDrawerContentFragment">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -38,16 +49,10 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "id",
+      "name": "entityId",
       "storageKey": null
     },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "row_id",
-      "storageKey": null
-    },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -66,13 +71,6 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "status_changed",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "schedulable",
       "storageKey": null
     },
@@ -80,7 +78,7 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "first_contact",
+      "name": "firstContactAt",
       "storageKey": null
     },
     {
@@ -94,7 +92,19 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "scaling_group",
+      "name": "resourceGroupId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ResourceGroup",
+      "kind": "LinkedField",
+      "name": "resourceGroup",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     },
     {
@@ -118,10 +128,11 @@ const node: ReaderFragment = {
       "name": "AgentActionButtonsFragment"
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "becfd84532a1f08b22e067532616f046";
+(node as any).hash = "d60ad1239e8a0f4b2fa9ea5992aab135";
 
 export default node;

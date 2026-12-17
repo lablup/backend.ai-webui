@@ -3,18 +3,14 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { AgentDetailDrawerContentFragment$key } from '../__generated__/AgentDetailDrawerContentFragment.graphql';
-import type {
-  AgentSessionsQuery as AgentSessionsQueryType,
-  SessionV2OrderBy,
-  SessionV2Status,
-} from '../__generated__/AgentSessionsQuery.graphql';
-import { SESSION_V2_STATUS_BUCKETS } from '../helper/sessionStatusBuckets';
+import type { AgentSessionsQuery as AgentSessionsQueryType } from '../__generated__/AgentSessionsQuery.graphql';
 import { useSuspendedBackendaiClient } from '../hooks';
 import AgentActionButtons from './AgentNodeItems/AgentActionButtons';
 import AgentComputePlugins from './AgentNodeItems/AgentComputePlugins';
 import AgentResources from './AgentNodeItems/AgentResources';
 import AgentSessions, {
   AgentSessionsQuery,
+  agentSessionFilter,
 } from './AgentNodeItems/AgentSessions';
 import AgentStatusBadge from './AgentNodeItems/AgentStatusBadge';
 import BAIErrorBoundary from './BAIErrorBoundary';
@@ -30,7 +26,6 @@ import {
   BAIMetadataList,
   BAISkeleton,
   BAIText,
-  toLocalId,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -41,20 +36,22 @@ import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useQueryLoader } from 'react-relay';
 
 interface AgentDetailDrawerContentProps {
-  agentNodeFrgmt?: AgentDetailDrawerContentFragment$key | null;
+  agentFrgmt?: AgentDetailDrawerContentFragment$key | null;
+  /** Time of the latest observed status change. */
+  statusChangedAt?: string | null;
 }
 
 type TabKey = 'resources' | 'sessions';
 
 const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
-  agentNodeFrgmt,
+  agentFrgmt,
+  statusChangedAt,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const { token } = useTheme();
   const baiClient = useSuspendedBackendaiClient();
-  const statusBuckets = SESSION_V2_STATUS_BUCKETS;
 
   const [activeTabKey, setActiveTabKey] = useState<TabKey>('resources');
 
@@ -63,23 +60,25 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
 
   const agent = useFragment(
     graphql`
-      fragment AgentDetailDrawerContentFragment on AgentNode {
-        id
-        row_id
+      fragment AgentDetailDrawerContentFragment on Agent {
+        entityId
+        name
         addr
         status
-        status_changed
         schedulable
-        first_contact
+        firstContactAt
         region
-        scaling_group
+        resourceGroupId
+        resourceGroup {
+          name
+        }
         ...AgentStatusBadgeFragment
         ...AgentComputePluginsFragment
         ...AgentResourcesFragment
         ...AgentActionButtonsFragment
       }
     `,
-    agentNodeFrgmt,
+    agentFrgmt,
   );
 
   const regionData = _.split(agent?.region || '', '/');
@@ -101,13 +100,13 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
               lineHeight: 'var(--text-large-leading)',
             }}
           >
-            {toLocalId(agent?.id || '')}
+            {agent?.name}
           </BAIText>
           <BAIText type="secondary" copyable>
             {agent?.addr || ''}
           </BAIText>
         </BAIFlex>
-        <AgentActionButtons agentNodeFrgmt={agent} size="lg" />
+        <AgentActionButtons agentFrgmt={agent} size="lg" />
       </BAIFlex>
 
       {/* Dropped from the antd original: per-item `span`. Column count is
@@ -115,7 +114,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
       <BAICard>
         <BAIMetadataList columns={md ? 2 : 1}>
           <MetadataListItem label={t('agent.ResourceGroup')}>
-            {agent?.scaling_group}
+            {agent?.resourceGroup?.name ?? agent?.resourceGroupId}
           </MetadataListItem>
           <MetadataListItem label={t('agent.Region')}>
             <Text>
@@ -132,21 +131,28 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
             )}
           </MetadataListItem>
           <MetadataListItem label={t('agent.Status')}>
-            <AgentStatusBadge agentNodeFrgmt={agent} />
+            <AgentStatusBadge
+              agentFrgmt={agent}
+              statusChangedAt={statusChangedAt}
+            />
           </MetadataListItem>
           <MetadataListItem label={t('agent.ComputePlugins')}>
             <BAIFlex gap="sm" wrap="wrap">
-              <AgentComputePlugins agentNodeFrgmt={agent} />
+              <AgentComputePlugins agentFrgmt={agent} />
             </BAIFlex>
           </MetadataListItem>
           <MetadataListItem label={t('agent.StartsAt')}>
             <BAIFlex gap="sm">
-              <Text>{dayjs(agent?.first_contact).format('lll')}</Text>
+              <Text>
+                {agent?.firstContactAt
+                  ? dayjs(agent.firstContactAt).format('lll')
+                  : '-'}
+              </Text>
               {agent?.status === 'ALIVE' && (
                 <BAIIntervalView
                   callback={() => {
                     return baiClient.utils.elapsedTime(
-                      agent?.first_contact || '',
+                      agent?.firstContactAt || '',
                       Date.now(),
                     );
                   }}
@@ -175,21 +181,12 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           setActiveTabKey(key as TabKey);
           // Lazy-load: the sessions query is not fetched when the drawer
           // opens, only on first activation of the sessions tab.
-          if (key === 'sessions' && !sessionsQueryRef && agent?.row_id) {
+          if (key === 'sessions' && !sessionsQueryRef && agent?.entityId) {
             loadSessionsQuery(
               {
-                agentFilter: { id: { equals: agent.row_id } },
-                sessionFilter: {
-                  status: {
-                    in: statusBuckets.running as readonly SessionV2Status[],
-                  },
-                },
-                orderBy: [
-                  {
-                    field: 'CREATED_AT',
-                    direction: 'DESC',
-                  } as Required<SessionV2OrderBy>,
-                ],
+                id: agent.entityId,
+                filter: agentSessionFilter('running'),
+                orderBy: [{ createdAt: 'DESC' }],
                 limit: 10,
                 offset: 0,
               },
@@ -203,7 +200,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
       </TabList>
       {activeTabKey === 'resources' && (
         <BAIErrorBoundary>
-          <AgentResources agentNodeFrgmt={agent} />
+          <AgentResources agentFrgmt={agent} />
         </BAIErrorBoundary>
       )}
       {activeTabKey === 'sessions' && (
@@ -211,7 +208,7 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           <Suspense fallback={<BAISkeleton />}>
             {sessionsQueryRef && (
               <AgentSessions
-                agentId={agent?.row_id ?? ''}
+                agentName={agent?.name ?? ''}
                 queryRef={sessionsQueryRef}
                 onReload={loadSessionsQuery}
               />

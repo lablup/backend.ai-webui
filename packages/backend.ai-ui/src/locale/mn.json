@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Хуваарилалт",
     "Architecture": "Архитектур",
-    "DiskPerc": "Диск %",
     "Endpoint": "Эцсийн цэг",
     "FailedToLoadCellData": "Өгөгдөл ачааллахад алдаа гарлаа.",
     "LostAt": "Тасарсан цаг",
-    "NoAvailableLiveStat": "Амьд статистик байхгүй",
     "Region": "Бүс",
     "ResourceGroup": "Ресурсын бүлэг",
     "Running": "Ажиллаж байна",
     "Schedulable": "Хуваарьчилж болох",
     "Starts": "Эхлэлт",
     "Status": "Төлөв",
-    "Utilization": "Ашиглалт",
     "Version": "Хувилбар"
   },
   "comp:AllowedVfolderHostsWithPermission": {

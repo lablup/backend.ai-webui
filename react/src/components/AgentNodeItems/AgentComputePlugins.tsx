@@ -9,36 +9,47 @@ import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 interface AgentComputePluginsProps {
-  agentNodeFrgmt?: AgentComputePluginsFragment$key | null;
+  agentFrgmt?: AgentComputePluginsFragment$key | null;
 }
 
 const AgentComputePlugins: React.FC<AgentComputePluginsProps> = ({
-  agentNodeFrgmt,
+  agentFrgmt,
 }) => {
   'use memo';
   const agent = useFragment(
     graphql`
-      fragment AgentComputePluginsFragment on AgentNode {
-        compute_plugins
-        available_slots
+      fragment AgentComputePluginsFragment on Agent {
+        computePlugins {
+          pluginName
+          value
+        }
+        resources {
+          slotName
+        }
       }
     `,
-    agentNodeFrgmt,
+    agentFrgmt,
   );
 
-  const parsedComputePlugins = JSON.parse(agent?.compute_plugins || '{}');
-  const parsedAvailableSlots = JSON.parse(agent?.available_slots || '{}');
+  const cuda = _.find(agent?.computePlugins, { pluginName: 'cuda' });
+  const parsedCuda: { version?: string; cuda_version?: string } | null = cuda
+    ? JSON.parse(cuda.value || '{}')
+    : null;
+  const hasFractionalGPU = _.some(
+    agent?.resources,
+    (resource) => resource.slotName === 'cuda.shares',
+  );
 
   return (
     <>
-      {parsedComputePlugins?.cuda ? (
+      {parsedCuda ? (
         <>
-          {parsedComputePlugins?.cuda?.cuda_version ? (
+          {parsedCuda.cuda_version ? (
             <BAIDoubleToken
               values={[
                 { label: 'CUDA' },
                 {
-                  label: parsedComputePlugins?.cuda?.cuda_version,
+                  label: parsedCuda.cuda_version,
                   color: 'green',
                 },
               ]}
@@ -50,12 +61,12 @@ const AgentComputePlugins: React.FC<AgentComputePluginsProps> = ({
             values={[
               { label: 'CUDA Plugin' },
               {
-                label: parsedComputePlugins?.cuda?.version,
+                label: parsedCuda.version ?? '',
                 color: 'blue',
               },
             ]}
           />
-          {_.includes(_.keys(parsedAvailableSlots), 'cuda.shares') ? (
+          {hasFractionalGPU ? (
             <Token color="blue" label="Fractional GPU™" />
           ) : null}
         </>

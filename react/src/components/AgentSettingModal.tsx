@@ -2,80 +2,54 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import {
-  AgentSettingModalFragment$data,
-  AgentSettingModalFragment$key,
-} from '../__generated__/AgentSettingModalFragment.graphql';
+import { AgentSettingModalFragment$key } from '../__generated__/AgentSettingModalFragment.graphql';
 import { AgentSettingModalMutation } from '../__generated__/AgentSettingModalMutation.graphql';
-import { AgentSettingModalQuery } from '../__generated__/AgentSettingModalQuery.graphql';
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import BAIFormItem from './BAIFormItem';
-import {
-  BAIAdminResourceGroupSelect,
-  BAIModal,
-  BAIModalProps,
-  toLocalId,
-  BAISwitch,
-} from 'backend.ai-ui';
+import { BAIModal, BAIModalProps, BAISwitch } from 'backend.ai-ui';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  graphql,
-  useFragment,
-  useLazyLoadQuery,
-  useMutation,
-} from 'react-relay';
+import { graphql, useFragment, useMutation } from 'react-relay';
+
+interface AgentSettingFormValues {
+  schedulable: boolean;
+}
 
 interface AgentSettingModalProps extends BAIModalProps {
-  agentNodeFrgmt?: AgentSettingModalFragment$key | null;
+  agentFrgmt?: AgentSettingModalFragment$key | null;
   onRequestClose: (success?: boolean) => void;
 }
 
 const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
-  agentNodeFrgmt = null,
+  agentFrgmt = null,
   onRequestClose,
   ...modalProps
 }) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
 
-  const formRef = useRef<FormInstance<AgentSettingModalFragment$data> | null>(
-    null,
-  );
-
-  const queryRef = useLazyLoadQuery<AgentSettingModalQuery>(
-    graphql`
-      query AgentSettingModalQuery {
-        ...BAIAdminResourceGroupSelect_resourceGroupsFragment
-      }
-    `,
-    {},
-    {
-      fetchPolicy: 'network-only',
-    },
-  );
+  const formRef = useRef<FormInstance<AgentSettingFormValues> | null>(null);
 
   const agent = useFragment(
     graphql`
-      fragment AgentSettingModalFragment on AgentNode {
-        id
-        scaling_group
+      fragment AgentSettingModalFragment on Agent {
+        entityId
         schedulable
       }
     `,
-    agentNodeFrgmt,
+    agentFrgmt,
   );
 
-  const [commitModifyAgentSetting, isInFlightCommitModifyAgentSetting] =
+  const [commitUpdateAgent, isInFlightCommitUpdateAgent] =
     useMutation<AgentSettingModalMutation>(graphql`
       mutation AgentSettingModalMutation(
-        $id: String!
-        $props: ModifyAgentInput!
+        $id: UUID!
+        $input: UpdateAgentInput!
       ) {
-        modify_agent(id: $id, props: $props) {
-          ok
-          msg
+        updateAgent(id: $id, input: $input) {
+          id
+          schedulable
         }
       }
     `);
@@ -86,34 +60,27 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
       title={t('agent.AgentSetting')}
       onCancel={() => onRequestClose()}
       width={400}
-      confirmLoading={isInFlightCommitModifyAgentSetting}
+      confirmLoading={isInFlightCommitUpdateAgent}
       onOk={() => {
         formRef.current
           ?.validateFields()
           .then((values) => {
-            commitModifyAgentSetting({
+            if (values.schedulable === agent?.schedulable) {
+              onRequestClose();
+              return;
+            }
+            commitUpdateAgent({
               variables: {
-                id: toLocalId(agent?.id ?? ''),
-                props: {
-                  schedulable: values.schedulable,
-                  scaling_group: values.scaling_group,
-                },
+                id: agent?.entityId ?? '',
+                input: { schedulable: values.schedulable },
               },
-              updater: (store) => {
-                const agentRecord = store.get(agent?.id || '');
-                if (agentRecord) {
-                  agentRecord.setValue(values.schedulable, 'schedulable');
-                  agentRecord.setValue(values.scaling_group, 'scaling_group');
+              onCompleted(_res, errors) {
+                if (errors) {
+                  message.error(errors[0]?.message);
+                  return;
                 }
-              },
-              onCompleted(res, errors) {
-                if (!res?.modify_agent?.ok || errors) {
-                  message.error(res?.modify_agent?.msg);
-                  onRequestClose();
-                } else {
-                  message.success(t('agent.AgentSettingUpdated'));
-                  onRequestClose(true);
-                }
+                message.success(t('agent.AgentSettingUpdated'));
+                onRequestClose(true);
               },
               onError(err) {
                 message.error(err?.message);
@@ -127,19 +94,8 @@ const AgentSettingModal: React.FC<AgentSettingModalProps> = ({
         layout="vertical"
         ref={formRef}
         preserve={false}
-        initialValues={{ ...agent }}
+        initialValues={{ schedulable: agent?.schedulable }}
       >
-        <BAIFormItem
-          name="scaling_group"
-          label={t('agent.ResourceGroup')}
-          required={true}
-        >
-          <BAIAdminResourceGroupSelect
-            label={t('agent.ResourceGroup')}
-            isLabelHidden
-            queryRef={queryRef}
-          />
-        </BAIFormItem>
         <BAIFormItem
           name="schedulable"
           label={t('agent.Schedulable')}

@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Κατανομή",
     "Architecture": "Αρχιτεκτονική",
-    "DiskPerc": "Χρήση δίσκου %",
     "Endpoint": "Σημείο τερματισμού",
     "FailedToLoadCellData": "Αποτυχία φόρτωσης δεδομένων.",
     "LostAt": "Χάθηκε στις",
-    "NoAvailableLiveStat": "Καμία διαθέσιμη ζωντανή στατιστική",
     "Region": "Περιοχή",
     "ResourceGroup": "Ομάδα πόρων",
     "Running": "Εκτελείται",
     "Schedulable": "Προγραμματιζόμενο",
     "Starts": "Εκκινήσεις",
     "Status": "Κατάσταση",
-    "Utilization": "Χρήση",
     "Version": "Έκδοση"
   },
   "comp:AllowedVfolderHostsWithPermission": {

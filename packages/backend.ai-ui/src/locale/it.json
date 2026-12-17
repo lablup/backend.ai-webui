@@ -3,18 +3,15 @@
   "comp:AgentTable": {
     "Allocation": "Allocazione",
     "Architecture": "Architettura",
-    "DiskPerc": "Disco %",
     "Endpoint": "Endpoint",
     "FailedToLoadCellData": "Impossibile caricare i dati.",
     "LostAt": "Perso il",
-    "NoAvailableLiveStat": "Nessuna statistica in tempo reale disponibile",
     "Region": "Regione",
     "ResourceGroup": "Gruppo di risorse",
     "Running": "In esecuzione",
     "Schedulable": "Pianificabile",
     "Starts": "Avvii",
     "Status": "Stato",
-    "Utilization": "Utilizzo",
     "Version": "Versione"
   },
   "comp:AllowedVfolderHostsWithPermission": {

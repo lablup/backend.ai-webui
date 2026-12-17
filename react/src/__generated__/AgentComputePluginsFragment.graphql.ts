@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<44ace7bd2bcb98f028bc3b8f71e33e00>>
+ * @generated SignedSource<<c0e627d1f48c1f96a12352278e050d09>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,8 +11,13 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type AgentComputePluginsFragment$data = {
-  readonly available_slots: string | null | undefined;
-  readonly compute_plugins: string | null | undefined;
+  readonly computePlugins: ReadonlyArray<{
+    readonly pluginName: string;
+    readonly value: string;
+  }>;
+  readonly resources: ReadonlyArray<{
+    readonly slotName: string;
+  }>;
   readonly " $fragmentType": "AgentComputePluginsFragment";
 };
 export type AgentComputePluginsFragment$key = {
@@ -29,22 +34,51 @@ const node: ReaderFragment = {
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "compute_plugins",
+      "concreteType": "AgentComputePlugin",
+      "kind": "LinkedField",
+      "name": "computePlugins",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "pluginName",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "value",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     },
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "available_slots",
+      "concreteType": "AgentResource",
+      "kind": "LinkedField",
+      "name": "resources",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slotName",
+          "storageKey": null
+        }
+      ],
       "storageKey": null
     }
   ],
-  "type": "AgentNode",
+  "type": "Agent",
   "abstractKey": null
 };
 
-(node as any).hash = "52302cc31c6d768c7f65fd8870998b24";
+(node as any).hash = "c4658aeec0524912ab90cda0ba875f45";
 
 export default node;
