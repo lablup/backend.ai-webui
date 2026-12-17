@@ -32,7 +32,6 @@ import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAdminProjectSelect,
-  BAIAlert,
   BAIBulkErrorModal,
   BAIButton,
   BAIColumnType,
@@ -56,7 +55,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { CircleAlert, PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
+import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -316,22 +315,30 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
     setIsBulkDeleteOpen(true);
   };
 
-  // Keeps the failed cards selected for a retry and lists them with their reasons.
+  // Lists the failures with their reasons. Only the cards that were not
+  // purged stay selected for a retry: a card whose folder stayed is deleted.
   const reportBulkDeleteFailures = (
-    failures: BulkDeleteFailure[],
+    cardFailures: BulkDeleteFailure[],
+    folderFailures: BulkDeleteFailure[],
     successCount: number,
   ) => {
-    const failedIds = new Set(failures.map((f) => f.key));
-    message.error(
-      t('adminModelCard.BulkDeletePartiallyCompleted', {
-        successCount,
-        failureCount: failures.length,
-      }),
-    );
+    if (cardFailures.length > 0) {
+      message.error(
+        t('adminModelCard.BulkDeletePartiallyCompleted', {
+          successCount,
+          failureCount: cardFailures.length,
+        }),
+      );
+    } else {
+      message.success(
+        t('adminModelCard.BulkDeleteCompleted', { count: successCount }),
+      );
+    }
+    const retryIds = new Set(cardFailures.map((f) => f.key));
     setSelectedModelCards(
-      selectedModelCards.filter((mc) => failedIds.has(mc.entityId)),
+      selectedModelCards.filter((mc) => retryIds.has(mc.entityId)),
     );
-    setBulkDeleteFailures(failures);
+    setBulkDeleteFailures([...cardFailures, ...folderFailures]);
   };
 
   const handleOpenEditModal = (modelCard: ModelCardNode) => {
@@ -698,16 +705,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                 </span>
               )}
             </BAIFlex>
-            {alsoDeleteFolder && (
-              <BAIAlert
-                type="error"
-                icon={<CircleAlert size="1em" />}
-                showIcon
-                description={t(
-                  'adminModelCard.AlsoDeleteModelFolderCascadeWarning',
-                )}
-              />
-            )}
           </BAIFlex>
         }
         onOk={async () => {
@@ -790,16 +787,6 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
                 </BAICheckboxInput>
               </Tooltip>
             </BAIFlex>
-            {alsoDeleteFoldersBulk && (
-              <BAIAlert
-                type="error"
-                icon={<CircleAlert size="1em" />}
-                showIcon
-                description={t(
-                  'adminModelCard.AlsoDeleteModelFoldersCascadeWarning',
-                )}
-              />
-            )}
           </BAIFlex>
         }
         onOk={async () => {
@@ -815,19 +802,14 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
             getErrorMessage,
           });
           const successCount = result.purged.length;
-          const failures = [
-            ...result.cardFailures,
-            ...result.folderFailures.map(folderKept),
-          ];
+          const folderFailures = result.folderFailures.map(folderKept);
 
-          if (failures.length > 0) {
+          if (result.cardFailures.length + folderFailures.length > 0) {
             result.cardFailures.forEach((f) => logger.error(f.message));
-            reportBulkDeleteFailures(failures, successCount);
-            // A card whose folder stayed is deleted: only the cards that were
-            // not purged stay selected for a retry.
-            const retryIds = new Set(result.cardFailures.map((f) => f.key));
-            setSelectedModelCards(
-              selectedModelCards.filter((mc) => retryIds.has(mc.entityId)),
+            reportBulkDeleteFailures(
+              result.cardFailures,
+              folderFailures,
+              successCount,
             );
           } else if (alsoDeleteFoldersBulk) {
             upsertNotification({
