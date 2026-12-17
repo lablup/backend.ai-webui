@@ -908,7 +908,7 @@ const LoginView: React.FC<{
       const password = form.getFieldValue('password') || '';
       const otp = form.getFieldValue('otp') || '';
 
-      const { client } = createBackendAIClient(userId, password, ep, 'SESSION');
+      let { client } = createBackendAIClient(userId, password, ep, 'SESSION');
       clientRef.current = client;
 
       // The session probe runs alongside the reachability check, which is
@@ -935,11 +935,29 @@ const LoginView: React.FC<{
         return;
       }
 
-      const bootstrap = await sessionProbe;
+      let bootstrap = await sessionProbe;
       if (isCancelled()) return;
       if (bootstrap instanceof LoginBootstrapIncompleteError) {
         showSessionLoadError(bootstrap);
         return;
+      }
+      // A session a failed logout left on the server may belong to another
+      // account; sign in as the account typed in instead of reusing it (#10667).
+      // An act-as tab shares the super admin's cookie; never log it out.
+      if (bootstrap && showError && userId && !getActAsTarget()) {
+        // Exact match on email, as the manager looks a login account up.
+        if (bootstrap.myUserV2?.basicInfo?.email !== userId) {
+          await client.logout().catch(() => {});
+          if (isCancelled()) return;
+          client = createBackendAIClient(
+            userId,
+            password,
+            ep,
+            'SESSION',
+          ).client;
+          clientRef.current = client;
+          bootstrap = null;
+        }
       }
       if (bootstrap) {
         if (waitForMainLayout) preloadAfterSignIn();
