@@ -879,6 +879,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             deploymentRevisionPreset(id: $id) {
               id
               runtimeVariantId
+              runtimeVariant {
+                name
+                readsVfolderConfigFiles
+              }
               cluster {
                 clusterMode
                 clusterSize
@@ -1036,12 +1040,27 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       const presetValues = presetForm.getFieldsValue();
       const selectedPresetId = presetValues.revisionPresetId;
       let prefill: Partial<FormValues> = {};
+      let customArgsSeed: { envName: string; value: string } | undefined;
       if (selectedPresetId) {
         const preset = await fetchPresetData(selectedPresetId);
         if (preset) {
           prefill = buildPrefillFromPreset(preset);
+          // The preset's extra-args variable becomes custom argument rows.
+          const variant = preset.runtimeVariant;
+          const envName = variant?.readsVfolderConfigFiles
+            ? undefined
+            : getExtraArgsEnvName(variant?.name);
+          const extraArgs = prefill.environ?.find(
+            (e) => e.variable === envName,
+          );
+          if (envName && extraArgs) {
+            prefill.environ = prefill.environ?.filter((e) => e !== extraArgs);
+            customArgsSeed = { envName, value: extraArgs.value };
+          }
         }
       }
+      setInitialRuntimeCustomArgs(customArgsSeed);
+      setRuntimeParamsHydrationKey((key) => key + 1);
       if (presetValues.modelFolderId) {
         prefill.modelFolderId = presetValues.modelFolderId;
       }
@@ -1068,6 +1087,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       setSelectedCardVfolderId(null);
     }
     customForm.resetFields();
+    setInitialRuntimeCustomArgs(undefined);
     setPresetTransferPrefill(null);
     setCustomTransferPrefill(
       Object.keys(carryOver).length > 0 ? carryOver : null,

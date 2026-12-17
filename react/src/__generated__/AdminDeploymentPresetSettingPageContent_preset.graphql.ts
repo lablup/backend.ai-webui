@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7e699b713bfe2d922c4712749e115a1d>>
+ * @generated SignedSource<<f72b679e1b8bf17cbfb8cb713d032ad0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -90,6 +90,7 @@ export type AdminDeploymentPresetSettingPageContent_preset$data = {
   }> | null | undefined;
   readonly runtimeVariant: {
     readonly name: string;
+    readonly readsVfolderConfigFiles: boolean;
   } | null | undefined;
   readonly runtimeVariantId: string;
   readonly " $fragmentType": "AdminDeploymentPresetSettingPageContent_preset";
@@ -151,7 +152,14 @@ return {
       "name": "runtimeVariant",
       "plural": false,
       "selections": [
-        (v0/*: any*/)
+        (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "readsVfolderConfigFiles",
+          "storageKey": null
+        }
       ],
       "storageKey": null
     },
@@ -594,6 +602,6 @@ return {
 };
 })();
 
-(node as any).hash = "a189d4bce228f80714ecef98a5bbc9b7";
+(node as any).hash = "68a9720304bea534f94d325735001161";
 
 export default node;
