@@ -118,6 +118,10 @@ export type EnumFilter<T = string> = {
   notIn?: T[] | null;
 };
 
+/**
+ * @deprecated The pre-v2 combinators (`NOT` single, `AND`/`OR` single or
+ * list). Use `V2BaseFilter`.
+ */
 export type BaseFilter<T = any> = {
   AND?: T[] | T | null;
   OR?: T[] | T | null;
@@ -127,6 +131,51 @@ export type BaseFilter<T = any> = {
 export type GraphQLFilter = BaseFilter & {
   [key: string]: any;
 };
+
+/** v2 combinators: `AND`, `OR` and `NOT` are lists of at least one filter. */
+export type V2BaseFilter<T = any> = {
+  AND?: ReadonlyArray<T> | null;
+  OR?: ReadonlyArray<T> | null;
+  NOT?: ReadonlyArray<T> | null;
+};
+
+export type V2GraphQLFilter = V2BaseFilter & {
+  [key: string]: any;
+};
+
+const COMBINATOR_KEYS = new Set(['AND', 'OR', 'NOT']);
+
+/**
+ * Rewrites a filter (e.g. one stored in the URL) into the v2 shape: every
+ * `AND`, `OR` and `NOT`, nested ones included, becomes a list, and an empty
+ * combinator is dropped. Returns undefined for an empty filter.
+ */
+export function toV2GraphQLFilter<TFilter extends V2GraphQLFilter>(
+  filter: GraphQLFilter | null | undefined,
+): TFilter | undefined {
+  const convert = (value: any): any => {
+    if (Array.isArray(value)) return _.map(value, convert);
+    if (!_.isPlainObject(value)) return value;
+    return _.reduce(
+      value,
+      (acc: Record<string, any>, child, key) => {
+        if (!COMBINATOR_KEYS.has(key)) {
+          acc[key] = convert(child);
+          return acc;
+        }
+        const list = _.filter(
+          _.map(_.castArray(child ?? []), convert),
+          (item) => !_.isNil(item) && !_.isEmpty(item),
+        );
+        if (list.length > 0) acc[key] = list;
+        return acc;
+      },
+      {},
+    );
+  };
+  const converted = convert(filter);
+  return _.isEmpty(converted) ? undefined : (converted as TFilter);
+}
 
 export type FilterPropertyType =
   'string' | 'number' | 'boolean' | 'enum' | 'uuid' | 'datetime';
