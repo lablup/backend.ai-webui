@@ -61,6 +61,37 @@ function cssImports(text) {
   return specs;
 }
 
+// The specifiers a script imports: `import` and `export … from` declarations,
+// `import x = require()`, `import("x")` types, and `import()` / `require()`
+// calls whose argument is a string literal. A full parse, because the token
+// scan of `ts.preProcessFile` loses its place after a backtick in a regex.
+function scriptImports(ts, file, text) {
+  const specs = [];
+  const literal = (node) => {
+    if (node && ts.isStringLiteralLike(node)) specs.push(node.text);
+  };
+  const visit = (node) => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      literal(node.moduleSpecifier);
+    } else if (ts.isImportEqualsDeclaration(node)) {
+      if (ts.isExternalModuleReference(node.moduleReference))
+        literal(node.moduleReference.expression);
+    } else if (ts.isImportTypeNode(node)) {
+      if (ts.isLiteralTypeNode(node.argument)) literal(node.argument.literal);
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (
+        callee.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(callee) && callee.text === "require")
+      )
+        literal(node.arguments[0]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false));
+  return specs;
+}
+
 /**
  * @param {object} [options] CONFIG fields, plus `root` (the repository root)
  *   and `allowlistEntries` (skips reading the allowlist file).
@@ -120,10 +151,7 @@ export function findUnusedModules(options = {}) {
     const specs = file.endsWith(".css")
       ? cssImports(text)
       : /\.[cm]?[jt]sx?$/.test(file)
-        ? // Static imports, re-exports, `import()` and `require()`.
-          ts
-            .preProcessFile(text, true, true)
-            .importedFiles.map((f) => f.fileName)
+        ? scriptImports(ts, file, text)
         : [];
     return specs.flatMap((spec) => resolve(spec, file));
   };
@@ -146,7 +174,27 @@ export function findUnusedModules(options = {}) {
       if (/\.[cm]?[jt]sx?$/.test(file)) importsOf(file).forEach(reach);
     }
   }
-  while (queue.length > 0) importsOf(queue.pop()).forEach(reach);
+  const followImports = () => {
+    while (queue.length > 0) importsOf(queue.pop()).forEach(reach);
+  };
+  followImports();
+
+  const allowlistEntries =
+    options.allowlistEntries ??
+    (fs.existsSync(abs(config.allowlist))
+      ? JSON.parse(fs.readFileSync(abs(config.allowlist), "utf8")).allow
+      : []);
+  const allowed = new Map(allowlistEntries.map((entry) => [entry.path, entry]));
+
+  // Something loads an allowlisted file, so what that file imports is loaded
+  // too. Kept apart from what imports reach on their own, which decides
+  // whether an entry is still needed.
+  const reachedByImports = new Set(reached);
+  for (const entry of allowlistEntries) {
+    const file = abs(entry.path);
+    if (inSrc(file) && isFile(file)) reach(file);
+  }
+  followImports();
 
   const srcFiles = walk(srcAbs);
   const checked = srcFiles.filter((file) => {
@@ -165,22 +213,16 @@ export function findUnusedModules(options = {}) {
     }
   }
 
-  const allowlistEntries =
-    options.allowlistEntries ??
-    (fs.existsSync(abs(config.allowlist))
-      ? JSON.parse(fs.readFileSync(abs(config.allowlist), "utf8")).allow
-      : []);
-  const allowed = new Map(allowlistEntries.map((entry) => [entry.path, entry]));
-
   const unused = [];
   const allowedUnused = [];
   for (const file of checked) {
-    if (reached.has(file)) continue;
+    if (reachedByImports.has(file)) continue;
     const item = {
       path: rel(file),
       tests: (testImporters.get(file) ?? []).sort(),
     };
-    (allowed.has(item.path) ? allowedUnused : unused).push(item);
+    if (allowed.has(item.path)) allowedUnused.push(item);
+    else if (!reached.has(file)) unused.push(item);
   }
 
   // An entry that no longer excuses anything is a problem too: it would hide
@@ -251,7 +293,7 @@ function main() {
 
 if (
   process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   main();
 }

@@ -34,14 +34,15 @@ while the app never loaded it.
 6. **The allowlist is for files loaded without an import**, such as a build
    input a CLI reads by path. Add `{ "path", "reason" }` to
    `scripts/unused-modules.allowlist.json`, and say in `reason` what loads the
-   file. A module that is only unused does not go there.
+   file. The check follows the imports of a listed file, so what it imports
+   needs no entry. A module that is only unused does not go there.
 7. **Remove an allowlist entry when it stops being needed.** The check fails
    on an entry with no reason, an entry whose file is gone, and an entry whose
    file it would not report anyway (reached by imports, or not a checked
    module).
 8. **A module loaded by `import()` with a path computed at run time needs an
-   allowlist entry.** The check reads only the string literal the argument
-   starts with.
+   allowlist entry.** The check follows `import()` only when its argument is
+   a string literal.
 
 ## How to fix a failure
 

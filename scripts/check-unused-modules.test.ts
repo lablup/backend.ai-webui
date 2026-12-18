@@ -96,6 +96,27 @@ describe("findUnusedModules", () => {
     expect(check().unused).toEqual([]);
   });
 
+  it("finds an import() written after a regex literal that holds a backtick", () => {
+    write({
+      "react/src/used.ts":
+        "const FENCE = /^```/;\nexport const Page = () => import('./LazyPage');\n",
+      "react/src/LazyPage.tsx": "",
+    });
+    expect(check().unused).toEqual([]);
+  });
+
+  it("follows only a string-literal import() argument and a type import", () => {
+    write({
+      "react/src/used.ts":
+        "declare const name: string;\nexport const load = () => import('./computed' + name);\nexport type T = typeof import('./typeOnly');\n",
+      "react/src/computed.ts": "",
+      "react/src/typeOnly.ts": "",
+    });
+    expect(check().unused.map((item) => item.path)).toEqual([
+      "react/src/computed.ts",
+    ]);
+  });
+
   it("counts the file a declaration describes as imported", () => {
     write({
       "react/src/used.ts": "import './built';\nimport './built.css';\n",
@@ -140,6 +161,16 @@ describe("findUnusedModules", () => {
       "react/src/buildInput.ts",
     ]);
     expect(allowed.allowlistProblems).toEqual([]);
+
+    write({
+      "react/src/buildInput.ts": "import './seeds';\n",
+      "react/src/seeds.ts": "",
+    });
+    const withImports = check([
+      { path: "react/src/buildInput.ts", reason: "read by the build CLI" },
+    ]);
+    expect(withImports.unused).toEqual([]);
+    expect(withImports.allowlistProblems).toEqual([]);
 
     const stale = check([
       { path: "react/src/buildInput.ts", reason: " " },
