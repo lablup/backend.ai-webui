@@ -142,10 +142,19 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
   const onSubmit = () => {
     formRef.current
       ?.validateFields()
-      .then((values) => {
+      .then(async (values) => {
         if (!formRef.current?.isFieldsTouched()) {
           message.info(t('webui.menu.NoChangesToUpdate'));
           return;
+        }
+        if (values.password) {
+          const isConfirmed = await modal.confirm({
+            title: t('webui.menu.ChangePassword'),
+            content: t('webui.menu.PasswordChangeLogoutConfirm'),
+            okText: t('button.Confirm'),
+            closable: true,
+          });
+          if (!isConfirmed) return;
         }
 
         commitUpdateUser({
@@ -162,6 +171,12 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           onCompleted: (_res, errors) => {
             if (errors?.[0]) {
               message.error(errors[0].message || t('error.UnknownError'));
+              return;
+            }
+            if (values.password) {
+              // The manager ended every login session of the user with the
+              // password change, this one included.
+              document.dispatchEvent(new CustomEvent('backend-ai-logout'));
               return;
             }
             message.success(t('webui.menu.ProfileUpdated'));

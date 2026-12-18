@@ -4525,6 +4525,7 @@
       "NoChangesToUpdate": "변경된 내용이 없습니다.",
       "Notifications": "알림",
       "OriginalPassword": "기존 비밀번호",
+      "PasswordChangeLogoutConfirm": "비밀번호를 변경하면 로그아웃되며, 새 비밀번호로 다시 로그인해야 합니다. 계속하시겠습니까?",
       "PasswordChangePlace": "상단바의 사람 아이콘을 클릭하고 \"사용자 정보 변경\" 메뉴로 이동하세요.",
       "PasswordMismatch": "비밀번호가 일치하지 않습니다",
       "PasswordUpdated": "비밀번호가 갱신되었습니다.",

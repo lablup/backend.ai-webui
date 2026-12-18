@@ -4525,6 +4525,7 @@
       "NoChangesToUpdate": "Il n'y a aucune modification à mettre à jour.",
       "Notifications": "Notifications",
       "OriginalPassword": "Mot de passe d'origine",
+      "PasswordChangeLogoutConfirm": "La modification du mot de passe vous déconnecte et vous devrez vous reconnecter avec le nouveau mot de passe. Voulez-vous continuer ?",
       "PasswordChangePlace": "Cliquez sur l'icône de la personne dans la barre supérieure et accédez au menu \"Mon compte\".",
       "PasswordMismatch": "Non concordance des mots de passe",
       "PasswordUpdated": "Le mot de passe a été mis à jour avec succès.",

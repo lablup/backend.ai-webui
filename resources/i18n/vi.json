@@ -4524,6 +4524,7 @@
       "NoChangesToUpdate": "Không có thay đổi nào cần cập nhật.",
       "Notifications": "Thông báo",
       "OriginalPassword": "Mật khẩu ban đầu",
+      "PasswordChangeLogoutConfirm": "Đổi mật khẩu sẽ đăng xuất bạn và bạn cần đăng nhập lại bằng mật khẩu mới. Bạn có muốn tiếp tục không?",
       "PasswordChangePlace": "Nhấp vào biểu tượng hình người ở thanh trên cùng và chuyển đến menu \"Tài khoản của tôi\".",
       "PasswordMismatch": "Mật khẩu không khớp",
       "PasswordUpdated": "Mật khẩu được cập nhật thành công.",

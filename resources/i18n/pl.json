@@ -4525,6 +4525,7 @@
       "NoChangesToUpdate": "Brak zmian do zaktualizowania.",
       "Notifications": "Powiadomienia",
       "OriginalPassword": "Oryginalne hasło",
+      "PasswordChangeLogoutConfirm": "Zmiana hasła spowoduje wylogowanie i konieczne będzie ponowne zalogowanie się przy użyciu nowego hasła. Czy chcesz kontynuować?",
       "PasswordChangePlace": "Kliknij ikonę osoby na górnym pasku i przejdź do menu \"Moje konto\".",
       "PasswordMismatch": "Hasło różni się",
       "PasswordUpdated": "Hasło zostało pomyślnie zaktualizowane.",
