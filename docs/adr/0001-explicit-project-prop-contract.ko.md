@@ -141,7 +141,7 @@ project: { id: string; name: string } | null
     detail은 project context 없이도 그려진다. `session.NotInProject` alert는
     non-null project가 넘어오고 session의 project가 그와 다를 때만 그려진다).
     `SessionDetailDrawer`, 여러 page가 쓰는
-    `SessionDetailAndContainerLogOpenerLegacy`, `RecentlyCreatedSession`,
+    `SessionDetailAndContainerLogOpenerLegacy`,
     `DeploymentReplicasCard`는 필수 prop을 그대로 넘기는 중간 component다. 일반
     page는 page 수준에서 ambient를 좁히고, super admin page(`/admin/session`,
     scheduler page)는 `null`을 넘긴다.
