@@ -341,4 +341,25 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
       }),
     ).rejects.toThrow('Request failed: Failed to fetch');
   });
+
+  it('sendRequest path: a timed-out request does not expose the proxy URI', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('signal timed out', 'TimeoutError');
+      }),
+    );
+
+    const rejection = await sendRequest({
+      uri: 'http://mock-appproxy/v2/proxy/secret-token/session-id/add?permit_key=secret-key',
+      method: 'GET',
+    }).catch((e: Error) => e);
+
+    expect(rejection).toBeInstanceOf(Error);
+    expect((rejection as Error).message).toBe(
+      'Request timed out after 30 seconds.',
+    );
+    expect((rejection as Error).message).not.toContain('secret');
+    expect((rejection as Error).stack ?? '').not.toContain('secret');
+  });
 });
