@@ -43,6 +43,7 @@ const StorageStatusPanelCard: React.FC<StorageStatusPanelProps> = ({
   style,
   ...flexProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();

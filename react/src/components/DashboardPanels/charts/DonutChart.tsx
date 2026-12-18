@@ -123,16 +123,19 @@ const LegendLine: React.FC<{
   height: number;
   isCompact?: boolean;
   children: React.ReactNode;
-}> = ({ height, isCompact, children }) => (
-  <HStack
-    align="center"
-    gap={isCompact ? 2 : 5}
-    wrap="nowrap"
-    xstyle={layout.legendLine(height)}
-  >
-    {children}
-  </HStack>
-);
+}> = ({ height, isCompact, children }) => {
+  'use memo';
+  return (
+    <HStack
+      align="center"
+      gap={isCompact ? 2 : 5}
+      wrap="nowrap"
+      xstyle={layout.legendLine(height)}
+    >
+      {children}
+    </HStack>
+  );
+};
 
 interface LegendRow extends Record<string, unknown> {
   key: string;

@@ -45,14 +45,17 @@ export const webUIPluginsState = atom<WebUIPluginType | undefined>(undefined);
 export const pluginLoadedState = atom<boolean>(false);
 
 export const useWebUIPluginValue = () => {
+  'use memo';
   return useAtomValue(webUIPluginsState);
 };
 
 export const useWebUIPluginLoadedValue = () => {
+  'use memo';
   return useAtomValue(pluginLoadedState);
 };
 
 export const usePluginConfigStringValue = () => {
+  'use memo';
   return useAtomValue(pluginConfigStringState);
 };
 
@@ -62,6 +65,8 @@ export const usePluginConfigStringValue = () => {
  * that calls it. It will be removed in a future cleanup.
  */
 export const useSetupWebUIPluginEffect = () => {
+  'use memo';
+
   // No-op: plugin config atoms are now set directly by useInitializeConfig
   // in react/src/hooks/useWebUIConfig.ts when config.toml is loaded.
 };

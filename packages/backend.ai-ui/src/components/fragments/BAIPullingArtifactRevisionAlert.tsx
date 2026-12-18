@@ -24,6 +24,7 @@ const BAIPullingArtifactRevisionAlert = ({
   pullingArtifactRevisionFrgmt,
   onOk,
 }: BAIPullingArtifactRevisionAlertProps) => {
+  'use memo';
   const { t } = useBAIi18n();
   const { modal, message } = App.useApp();
 

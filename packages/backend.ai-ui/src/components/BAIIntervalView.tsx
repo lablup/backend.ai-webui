@@ -14,6 +14,7 @@ const BAIIntervalView = <T,>({
   delay: number | null;
   triggerKey?: string;
 }) => {
+  'use memo';
   const value = useIntervalValue(callback, delay, triggerKey);
   return _.isUndefined(render) ? value : render(value);
 };

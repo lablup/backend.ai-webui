@@ -122,6 +122,7 @@ const MockVFolderFileProviders: React.FC<MockVFolderFileProvidersProps> = ({
   suspenseFallback,
   children,
 }) => {
+  'use memo';
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );

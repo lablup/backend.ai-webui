@@ -30,6 +30,7 @@ const ContainerCommitModal: React.FC<ContainerCommitModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const [isConfirmLoading, setIsConfirmLoading] = useState<boolean>(false);

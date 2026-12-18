@@ -12,6 +12,7 @@ const BAITerminalAppIcon: React.FC<BAITerminalAppIconProps> = ({
   'aria-label': ariaLabel = 'terminal',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

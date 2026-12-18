@@ -74,6 +74,7 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
   defaultUnit,
   ...otherProps
 }) => {
+  'use memo';
   const [value, setValue] = useControllableValue<string | undefined | null>(
     otherProps,
     {

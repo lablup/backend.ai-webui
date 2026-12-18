@@ -346,6 +346,9 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
 };
 
 /** Registers `bai_list_images` (ADR 0025, catalog lookups); the images are fetched only when the tool is called. */
-const WebMCPImageListTool: React.FC = () => <WebMCPImageListToolRegistrar />;
+const WebMCPImageListTool: React.FC = () => {
+  'use memo';
+  return <WebMCPImageListToolRegistrar />;
+};
 
 export default WebMCPImageListTool;

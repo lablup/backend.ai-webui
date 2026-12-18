@@ -16,6 +16,7 @@ interface VirtualFolderPathProps {
 const VirtualFolderPath: React.FC<VirtualFolderPathProps> = ({
   vfolderNodeFrgmt,
 }) => {
+  'use memo';
   const {
     quotaScopeType,
     quotaScopeIdWithoutType,

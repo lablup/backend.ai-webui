@@ -46,19 +46,22 @@ const BAIProgressWithLabel: React.FC<BAIProgressWithLabelProps> = ({
   progressStyle,
   showInfo = true,
   size = 'small',
-}) => (
-  <ProgressWithLabel
-    className="bai-progress-with-label"
-    label={title}
-    valueLabel={valueLabel}
-    value={percent}
-    hasValueLabel={showInfo}
-    color={strokeColor}
-    width={width}
-    size={SIZE[size]}
-    style={progressStyle}
-    labelStyle={labelStyle}
-  />
-);
+}) => {
+  'use memo';
+  return (
+    <ProgressWithLabel
+      className="bai-progress-with-label"
+      label={title}
+      valueLabel={valueLabel}
+      value={percent}
+      hasValueLabel={showInfo}
+      color={strokeColor}
+      width={width}
+      size={SIZE[size]}
+      style={progressStyle}
+      labelStyle={labelStyle}
+    />
+  );
+};
 
 export default BAIProgressWithLabel;

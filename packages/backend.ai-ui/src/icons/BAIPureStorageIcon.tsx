@@ -12,6 +12,7 @@ const BAIPureStorageIcon: React.FC<BAIPureStorageIconProps> = ({
   'aria-label': ariaLabel = 'pure storage',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

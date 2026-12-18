@@ -12,6 +12,7 @@ const BAICephIcon: React.FC<BAICephIconProps> = ({
   'aria-label': ariaLabel = 'ceph',
   ...props
 }) => {
+  'use memo';
   return (
     <Icon
       component={logo}

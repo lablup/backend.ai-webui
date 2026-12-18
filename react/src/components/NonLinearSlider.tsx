@@ -56,6 +56,7 @@ const NonLinearSlider: React.FC<NonLinearSliderProps> = ({
   steps,
   ...sliderProps
 }) => {
+  'use memo';
   const normalizedSteps = steps.map((step) => {
     if (_.isNumber(step) || _.isString(step)) {
       return {

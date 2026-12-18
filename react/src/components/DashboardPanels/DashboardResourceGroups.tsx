@@ -35,8 +35,10 @@ export const DashboardResourceGroupsContext =
   createContext<DashboardResourceGroups | null>(null);
 
 /** The page's allowed resource groups; `null` outside a dashboard board. */
-export const useDashboardResourceGroups = () =>
-  use(DashboardResourceGroupsContext);
+export const useDashboardResourceGroups = () => {
+  'use memo';
+  return use(DashboardResourceGroupsContext);
+};
 
 const PAGE_SIZE = 100;
 

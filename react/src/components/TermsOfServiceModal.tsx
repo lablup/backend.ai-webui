@@ -15,6 +15,7 @@ interface TermsOfServiceModalProps extends BAIModalProps {
 }
 
 const RenderTOSHtml = () => {
+  'use memo';
   const [selectedLanguage] = useBAISettingUserState('selected_language');
   const defaultLanguage =
     globalThis.navigator.language &&
@@ -51,6 +52,7 @@ const TermsOfServiceModal = ({
   onRequestClose,
   ...props
 }: TermsOfServiceModalProps) => {
+  'use memo';
   const { t } = useTranslation();
   return (
     <BAIModal

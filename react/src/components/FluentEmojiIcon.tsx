@@ -70,6 +70,7 @@ export const FluentEmojiIcon: React.FC<{
   height?: string | number;
   width?: string | number;
 }> = ({ emoji = '😀', height = '1em', width = '1em' }) => {
+  'use memo';
   return (
     <img
       width={width}

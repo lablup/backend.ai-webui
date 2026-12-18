@@ -14,6 +14,7 @@ type KnownSettingName =
   | 'RolePresetList';
 
 export const useHiddenColumnKeysSetting = (listName: KnownSettingName) => {
+  'use memo';
   const [hiddenColumnKeys, setHiddenColumnKeys] = useBAISettingUserState(
     `hiddenColumnKeys.${listName}`,
   );

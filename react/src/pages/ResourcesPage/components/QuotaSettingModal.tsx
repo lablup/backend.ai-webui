@@ -27,6 +27,7 @@ const QuotaSettingModal: React.FC<Props> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
+  'use memo';
   const { logger } = useBAILogger();
   const { t } = useTranslation();
 

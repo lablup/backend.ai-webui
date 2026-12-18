@@ -12,6 +12,7 @@ const BAIBatchSessionIcon: React.FC<BAIBatchSessionIconProps> = ({
   'aria-label': ariaLabel = 'batch session',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

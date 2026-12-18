@@ -1,4 +1,5 @@
 import {
+  baiPlugin,
   base,
   iconGlyphRestrictions,
   react,
@@ -238,6 +239,22 @@ export default [
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
       ],
+    },
+  },
+
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/astryx-theme/built/**',
+      '**/*.test.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/*.stories.*',
+      '**/*.doc.ts',
+    ],
+    plugins: { bai: baiPlugin },
+    rules: {
+      'bai/require-use-memo': 'error',
     },
   },
 

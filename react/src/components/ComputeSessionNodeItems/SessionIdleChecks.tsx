@@ -185,6 +185,7 @@ const SessionIdleChecks: React.FC<SessionIdleChecksProps> = ({
   sessionNodeFrgmt = null,
   direction = 'row',
 }) => {
+  'use memo';
   const sessionNode = useFragment(
     graphql`
       fragment SessionIdleChecksNodeFragment on ComputeSessionNode {

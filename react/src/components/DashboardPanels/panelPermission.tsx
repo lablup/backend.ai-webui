@@ -246,16 +246,19 @@ export interface PanelPermissionBoundaryProps {
  */
 export const PanelPermissionBoundary: React.FC<
   PanelPermissionBoundaryProps
-> = ({ resetKeys, frame, children }) => (
-  <ErrorBoundary
-    resetKeys={resetKeys}
-    fallbackRender={({ error }) => {
-      const code = thrownPermissionDeniedCode(error);
-      if (!code) throw error;
-      const body = <DeniedPanelBody code={code} />;
-      return frame ? frame(body) : body;
-    }}
-  >
-    {children}
-  </ErrorBoundary>
-);
+> = ({ resetKeys, frame, children }) => {
+  'use memo';
+  return (
+    <ErrorBoundary
+      resetKeys={resetKeys}
+      fallbackRender={({ error }) => {
+        const code = thrownPermissionDeniedCode(error);
+        if (!code) throw error;
+        const body = <DeniedPanelBody code={code} />;
+        return frame ? frame(body) : body;
+      }}
+    >
+      {children}
+    </ErrorBoundary>
+  );
+};

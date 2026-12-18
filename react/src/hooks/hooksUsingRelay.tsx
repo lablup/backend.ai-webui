@@ -21,6 +21,7 @@ export const useKeyPairLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
   const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
@@ -54,6 +55,7 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const baiClient = useSuspendedBackendaiClient();
   const [keypair] = useKeyPairLazyLoadQuery(baiClient?._config.accessKey);

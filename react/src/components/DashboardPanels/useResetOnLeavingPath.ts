@@ -9,6 +9,7 @@ import { useEffect, useEffectEvent } from 'react';
  * not when a suspending query remounts it on the same path.
  */
 export const useResetOnLeavingPath = (reset: () => void) => {
+  'use memo';
   const onLeave = useEffectEvent(reset);
   useEffect(() => {
     const mountedPath = window.location.pathname;

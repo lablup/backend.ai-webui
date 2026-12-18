@@ -181,6 +181,7 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   style,
   ...selectProps
 }) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const { run: updateFetchKeyThrottled } = useThrottleFn(updateFetchKey, {
     wait: 3000,

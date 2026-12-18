@@ -11,6 +11,7 @@ interface BAIUpdateEnvironmentImagesIconProps extends Omit<
 const BAIUpdateEnvironmentImagesIcon: React.FC<
   BAIUpdateEnvironmentImagesIconProps
 > = ({ 'aria-label': ariaLabel = 'update environment images', ...props }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

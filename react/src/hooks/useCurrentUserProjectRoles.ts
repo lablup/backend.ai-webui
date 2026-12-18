@@ -107,6 +107,7 @@ export type EffectiveAdminRole = 'superadmin' | 'currentProjectAdmin' | 'none';
  * what converges the atom to the URL — from ever mounting.
  */
 export const useEffectiveAdminRole = (): EffectiveAdminRole => {
+  'use memo';
   const { isSuperAdmin } = useCurrentUserProjectRoles();
   const isCurrentProjectAdmin = useIsCurrentProjectAdmin();
 
@@ -121,6 +122,7 @@ export const useEffectiveAdminRole = (): EffectiveAdminRole => {
  * rights.
  */
 export const useIsCurrentProjectAdmin = (): boolean => {
+  'use memo';
   const { projectAdminIds } = useCurrentUserProjectRoles();
   const { urlProjectName, resolvedId } = useUrlProjectValidity();
   const currentProjectId = useCurrentProjectValue()?.id;

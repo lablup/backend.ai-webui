@@ -27,6 +27,7 @@ const FormItemWithUnlimited: React.FC<FormItemWithUnlimitedProps> = ({
   children,
   ...formItemPropsWithoutNameAndChildren
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const [isUnlimited, setIsUnlimited] = useState<boolean>(false);
   const form = Form.useFormInstance();

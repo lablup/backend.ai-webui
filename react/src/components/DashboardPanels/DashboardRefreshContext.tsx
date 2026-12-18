@@ -32,7 +32,10 @@ export const DashboardRefreshProvider: React.FC<{
   );
 };
 
-export const useDashboardRefreshScheduler = () => use(DashboardRefreshContext);
+export const useDashboardRefreshScheduler = () => {
+  'use memo';
+  return use(DashboardRefreshContext);
+};
 
 export interface DashboardFetchState {
   fetchKey: string;

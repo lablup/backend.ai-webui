@@ -20,6 +20,7 @@ export type SessionLauncherPageLocationState = {
 };
 
 const LocationStateBreadCrumb = () => {
+  'use memo';
   const {
     state: locationState,
   }: {

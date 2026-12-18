@@ -54,6 +54,7 @@ const StorageSelect: React.FC<Props> = ({
   showSearch,
   ...partialSelectProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const baiClient = useSuspendedBackendaiClient();

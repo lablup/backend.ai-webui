@@ -31,6 +31,7 @@ const AIAgentSelect: React.FC<ChatAgentSelectProps> = ({
   loading,
   ...props
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [controllableValue, setControllableValue] = useControllableValue(props);

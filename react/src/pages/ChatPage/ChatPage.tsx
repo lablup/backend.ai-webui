@@ -83,6 +83,7 @@ function useDefaultDeploymentId(project: ProjectContextOrNull) {
 export function useChatProviderData(
   defaultDeploymentId?: string,
 ): ChatProviderData {
+  'use memo';
   const [{ deploymentId, modelId, agentId, apiKey, baseURL }] = useQueryStates({
     deploymentId: parseAsString,
     agentId: parseAsString,

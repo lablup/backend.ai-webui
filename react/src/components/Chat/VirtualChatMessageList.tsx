@@ -26,6 +26,7 @@ const VirtualChatMessageList: React.FC<VirtualizedListProps> = ({
   messages,
   isStreaming,
 }) => {
+  'use memo';
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const [atBottom, setAtBottom] = useState(true);
 

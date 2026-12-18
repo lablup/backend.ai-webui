@@ -31,6 +31,7 @@ export interface BAIArtifactTypeTokenProps {
 const BAIArtifactTypeToken = ({
   artifactTypeFrgmt,
 }: BAIArtifactTypeTokenProps) => {
+  'use memo';
   const artifact = useFragment<BAIArtifactTypeTokenFragment$key>(
     graphql`
       fragment BAIArtifactTypeTokenFragment on Artifact {

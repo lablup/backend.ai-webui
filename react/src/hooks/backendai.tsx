@@ -44,6 +44,7 @@ export interface QuotaScope {
 }
 
 export const useResourceSlots = () => {
+  'use memo';
   const [key, checkUpdate] = useUpdatableState('first');
   const baiClient = useSuspendedBackendaiClient();
   const { data: resourceSlots } = useSuspenseTanQuery<{
@@ -64,6 +65,7 @@ export const useResourceSlots = () => {
 };
 
 export const useDeviceMetaData = (key = 'first') => {
+  'use memo';
   return useTanQuery<{ [key: string]: ResourceSlotDetail | undefined }>({
     queryKey: ['backendai-metadata-device', key],
     queryFn: () => {
@@ -76,6 +78,7 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
+  'use memo';
   return useTanQuery<ImageMetaData>({
     // Share the cache entry with the legacy `useBackendAIImageMetaData`
     // (react/src/hooks/index.tsx) so `image_metadata.json` is fetched only
@@ -251,11 +254,13 @@ export const useCurrentUserInfo = () => {
 };
 
 export const useCurrentUserRole = () => {
+  'use memo';
   const { userRole } = useViewer();
   return (userRole ? roleFromV2[userRole] : null) as UserRole;
 };
 
 export const useTOTPSupported = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const { data: isManagerSupportingTOTP, isLoading } = useTanQuery<boolean>({
     queryKey: ['isManagerSupportingTOTP'],

@@ -273,6 +273,7 @@ const FairShareListTitle: React.FC<{
   currentStep: FairShareStepKey;
   navigateTo: string;
 }> = ({ currentStep, navigateTo }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

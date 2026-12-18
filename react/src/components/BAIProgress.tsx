@@ -36,6 +36,7 @@ const BAIProgress: React.FC<BAIProgressProps> = ({
   progressStyle,
   ...baiProgressProps
 }) => {
+  'use memo';
   const { token } = useTheme();
 
   return (

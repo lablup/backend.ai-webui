@@ -36,6 +36,7 @@ const SiderToggleButton: React.FC<SiderToggleButtonProps> = ({
   onClick,
   hidden,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const label = collapsed ? t('button.Expand') : t('button.Collapse');
   return (

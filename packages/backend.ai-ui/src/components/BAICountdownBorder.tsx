@@ -25,12 +25,15 @@ const BAICountdownBorder: React.FC<BAICountdownBorderProps> = ({
   animated,
   paused,
   ...countdownProps
-}) => (
-  <CountdownBorder
-    {...countdownProps}
-    isAnimated={animated}
-    isPaused={paused}
-  />
-);
+}) => {
+  'use memo';
+  return (
+    <CountdownBorder
+      {...countdownProps}
+      isAnimated={animated}
+      isPaused={paused}
+    />
+  );
+};
 
 export default BAICountdownBorder;

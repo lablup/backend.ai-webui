@@ -9,6 +9,7 @@ export interface BAIArtifactStatusBadgeProps {
 const BAIArtifactStatusBadge = ({
   artifactRevisionFrgmt,
 }: BAIArtifactStatusBadgeProps) => {
+  'use memo';
   const revision = useFragment<BAIArtifactStatusBadgeFragment$key>(
     graphql`
       fragment BAIArtifactStatusBadgeFragment on ArtifactRevision {

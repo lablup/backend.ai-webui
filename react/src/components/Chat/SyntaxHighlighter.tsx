@@ -13,6 +13,7 @@ export interface SyntaxHighlighterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const SyntaxHighlighter = memo<SyntaxHighlighterProps>(
   ({ children, language, ...props }) => {
+    'use memo';
     const { data, isLoading } = useHighlight(children, language);
 
     return (

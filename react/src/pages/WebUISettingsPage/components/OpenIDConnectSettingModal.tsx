@@ -58,12 +58,15 @@ const SuspendedControl = ({
   ...controlProps
 }: {
   render: (controlProps: Record<string, unknown>) => ReactNode;
-} & Record<string, unknown>) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={<BAISelect loading disabled />}>
-    {render(controlProps)}
-  </Suspense>
-);
+} & Record<string, unknown>) => {
+  'use memo';
+  return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
+    <Suspense fallback={<BAISelect loading disabled />}>
+      {render(controlProps)}
+    </Suspense>
+  );
+};
 
 interface OpenIDConnectSettingModalProps extends BAIModalProps {
   onRequestClose: () => void;

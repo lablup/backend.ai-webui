@@ -13,6 +13,7 @@ interface ProjectSelectForAdminPageProps extends Omit<
 const ProjectSelectForAdminPage: React.FC<ProjectSelectForAdminPageProps> = ({
   ...projectSelectProps
 }) => {
+  'use memo';
   return <ProjectSelect {...projectSelectProps} disableDefaultFilter />;
 };
 

@@ -65,11 +65,16 @@ export interface DashboardFilterContextValue {
 export const DashboardFilterContext =
   createContext<DashboardFilterContextValue | null>(null);
 
-export const useDashboardFilterContext = () => use(DashboardFilterContext);
+export const useDashboardFilterContext = () => {
+  'use memo';
+  return use(DashboardFilterContext);
+};
 
 /** The page's project for cards and the panel modal; `null` on the superadmin page. */
-export const useDashboardProject = (): ProjectContextOrNull =>
-  use(DashboardFilterContext)?.project ?? null;
+export const useDashboardProject = (): ProjectContextOrNull => {
+  'use memo';
+  return use(DashboardFilterContext)?.project ?? null;
+};
 
 /** The scope arguments of a custom panel's query: the viewer's own rows on the member page, else the page's project, else the current domain. */
 export const useDashboardQueryScope = () => {

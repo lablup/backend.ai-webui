@@ -13,6 +13,7 @@ const ContainerLogModalWithLazyQueryLoader: React.FC<{
   loading: boolean;
   onRequestClose?: () => void;
 }> = ({ sessionId, open, loading, onRequestClose }) => {
+  'use memo';
   const { compute_session_node } =
     useLazyLoadQuery<ContainerLogModalWithLazyQueryLoaderQuery>(
       graphql`

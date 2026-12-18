@@ -2,6 +2,7 @@ import { useViewerQuery } from '../__generated__/useViewerQuery.graphql';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 const useViewer = () => {
+  'use memo';
   const { myUserV2 } = useLazyLoadQuery<useViewerQuery>(
     graphql`
       query useViewerQuery {

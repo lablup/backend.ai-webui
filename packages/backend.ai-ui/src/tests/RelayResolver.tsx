@@ -15,6 +15,7 @@ const RelayResolver = ({
   children,
   mockResolvers = {},
 }: RelayResolverProps) => {
+  'use memo';
   const environment = useMemo(() => {
     const env = createMockEnvironment();
 

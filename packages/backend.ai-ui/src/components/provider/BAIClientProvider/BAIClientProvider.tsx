@@ -13,6 +13,7 @@ const BAIClientProvider: React.FC<BAIClientProviderProps> = ({
   anonymousClientFactory,
   children,
 }) => {
+  'use memo';
   return (
     <BAIClientContext.Provider value={clientPromise}>
       <BAIAnonymousClientContext.Provider value={anonymousClientFactory}>

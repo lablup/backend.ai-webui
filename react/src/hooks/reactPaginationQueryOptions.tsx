@@ -100,6 +100,7 @@ export const useRelayPaginationQueryOptions = <
     filter?: F;
   }) => any;
 }) => {
+  'use memo';
   const [isPending, setIsPending] = useState(false);
 
   const [params, setParams] = useQueryStates(
@@ -222,6 +223,7 @@ export const useBAIPaginationQueryOptions = ({
     filter?: string;
   }) => any;
 }) => {
+  'use memo';
   const [params, setParams] = useQueryStates(
     {
       page: parseAsInteger,
@@ -333,6 +335,7 @@ interface BAIPaginationOptionState {
 export const useBAIPaginationOptionState = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
+  'use memo';
   const [options, setOptions] =
     useState<AntdBasicPaginationOption>(initialOptions);
 

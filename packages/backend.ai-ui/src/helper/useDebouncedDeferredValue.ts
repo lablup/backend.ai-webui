@@ -7,6 +7,7 @@ export const useDebouncedDeferredValue = <T>(
     wait: 200,
   },
 ): T => {
+  'use memo';
   const debouncedValue = useDebounce(value, options);
   const deferredValue = useDeferredValue(debouncedValue);
   return deferredValue;

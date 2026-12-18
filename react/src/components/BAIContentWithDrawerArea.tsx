@@ -32,6 +32,7 @@ const BAIContentWithDrawerArea: React.FC<Props> = ({
   drawerWidth = 256,
   ...contextProps
 }) => {
+  'use memo';
   const isOpenDrawer = useAtomValue(notificationDrawerOpenState);
   const isAssistantDrawerOpen = useAtomValue(webUIAssistantDrawerOpenState);
   // ADR 0020 R3: JS behaviour branch — the drawer style is

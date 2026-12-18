@@ -34,6 +34,7 @@ const ActionItemContent: React.FC<StartItemContentProps> = ({
   type = 'default',
   style,
 }) => {
+  'use memo';
   const { token } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const accentColor = themeColor ?? token('--color-accent');

@@ -28,6 +28,7 @@ const SignoutModal: React.FC<SignoutModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
+  'use memo';
   const formRef = useRef<FormInstance>(null);
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();

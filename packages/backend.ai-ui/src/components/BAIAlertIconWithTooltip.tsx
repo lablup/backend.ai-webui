@@ -34,6 +34,7 @@ const BAIAlertIconWithTooltip = ({
   title,
   placement,
 }: BAIAlertIconWithTooltipProps) => {
+  'use memo';
   return (
     <BAIIconWithTooltip
       content={title}

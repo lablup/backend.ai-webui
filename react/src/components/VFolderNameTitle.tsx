@@ -10,6 +10,7 @@ import { graphql, useFragment } from 'react-relay';
 const VFolderNameTitle: React.FC<{
   vfolderNodeFrgmt?: VFolderNameTitleNodeFragment$key | null;
 }> = ({ vfolderNodeFrgmt, ...props }) => {
+  'use memo';
   const vfolderNode = useFragment(
     graphql`
       fragment VFolderNameTitleNodeFragment on VirtualFolderNode {

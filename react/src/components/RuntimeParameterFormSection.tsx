@@ -204,6 +204,7 @@ const toFormValue = (
 };
 
 const useIssueMessage = () => {
+  'use memo';
   const { t } = useTranslation();
   return (issue: RuntimeParamValueIssue): string => {
     switch (issue.kind) {

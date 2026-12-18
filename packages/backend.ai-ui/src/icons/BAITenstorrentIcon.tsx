@@ -12,6 +12,7 @@ const BAITenstorrentIcon: React.FC<BAITenstorrentIconProps> = ({
   'aria-label': ariaLabel = 'tenstorrent',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

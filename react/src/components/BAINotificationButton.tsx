@@ -38,6 +38,7 @@ type BAINotificationButtonProps = Pick<
 const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
   ...props
 }) => {
+  'use memo';
   const [notifications] = useBAINotificationState();
   const { isDarkMode } = useThemeMode();
 

@@ -10,6 +10,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface Props extends BAIAlertProps {}
 const PasswordChangeRequestAlert: React.FC<Props> = ({ ...alertProps }) => {
+  'use memo';
   const { t } = useTranslation();
   const { myUserV2 } = useLazyLoadQuery<PasswordChangeRequestAlertQuery>(
     graphql`

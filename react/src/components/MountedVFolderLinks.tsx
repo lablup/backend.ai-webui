@@ -15,6 +15,7 @@ interface MountedVFolderLinksProps {
 const MountedVFolderLinks: React.FC<MountedVFolderLinksProps> = ({
   sessionFrgmt,
 }) => {
+  'use memo';
   // TODO(needs-backend): the FR-2619 V2 migration cannot reach this surface
   // because `ComputeSessionNode` only exposes the V1 `vfolder_nodes`
   // (`VirtualFolderConnection`) field — there is no V2 `VFolder` connection

@@ -27,7 +27,10 @@ import {
  * Wraps localStorage with typed getters/setters for user and general
  * settings (e.g. language, desktop notifications, beta features).
  */
-export const useBackendAISettingsStore = () => backendaiOptions;
+export const useBackendAISettingsStore = () => {
+  'use memo';
+  return backendaiOptions;
+};
 
 /**
  * Returns the BackendAIMetadataStore instance.
@@ -35,7 +38,10 @@ export const useBackendAISettingsStore = () => backendaiOptions;
  * Holds metadata about the connected Backend.AI cluster such as
  * image info, tag aliases, kernel labels and device info.
  */
-export const useBackendAIMetadataStore = () => backendaiMetadata;
+export const useBackendAIMetadataStore = () => {
+  'use memo';
+  return backendaiMetadata;
+};
 
 /**
  * Returns the BackendAITasker instance.
@@ -43,7 +49,10 @@ export const useBackendAIMetadataStore = () => backendaiMetadata;
  * Manages background task state: adding, removing and garbage-
  * collecting tasks, and dispatching notification events.
  */
-export const useBackendAITasker = () => backendaiTasker;
+export const useBackendAITasker = () => {
+  'use memo';
+  return backendaiTasker;
+};
 
 /**
  * Returns the BackendAICommonUtils instance.
@@ -51,4 +60,7 @@ export const useBackendAITasker = () => backendaiTasker;
  * Provides utility functions such as reading/writing the recent
  * project group, file-size formatting, string masking, etc.
  */
-export const useBackendAICommonUtils = () => backendaiUtils;
+export const useBackendAICommonUtils = () => {
+  'use memo';
+  return backendaiUtils;
+};

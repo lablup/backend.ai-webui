@@ -103,7 +103,10 @@ export const useDomainAuditScope = (
     Extract<CardScope, { kind: 'domain' }>,
     'domainId' | 'domainName'
   > | null,
-): AuditLogScope | null => (domain ? CLUSTER_AUDIT_SCOPE : null);
+): AuditLogScope | null => {
+  'use memo';
+  return domain ? CLUSTER_AUDIT_SCOPE : null;
+};
 
 export const DomainAuditScope: React.FC<{
   scope: Extract<CardScope, { kind: 'domain' }>;

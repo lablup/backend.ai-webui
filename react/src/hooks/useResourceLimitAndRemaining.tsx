@@ -144,6 +144,7 @@ export const useResourceLimitAndRemaining = ({
   fetchKey,
   accessibleResourceGroupNames,
 }: Props) => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();

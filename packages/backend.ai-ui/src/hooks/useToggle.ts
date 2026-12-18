@@ -25,6 +25,7 @@ function useToggle<D, R>(
   defaultValue: D = false as unknown as D,
   reverseValue?: R,
 ) {
+  'use memo';
   const [state, setState] = useState<D | R>(defaultValue);
 
   const [actions] = useState<UseToggleActions<D | R>>(() => {

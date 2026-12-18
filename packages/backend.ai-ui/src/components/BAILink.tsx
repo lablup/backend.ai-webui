@@ -57,6 +57,7 @@ const BAILink: React.FC<BAILinkProps> = ({
   children,
   ...linkProps
 }) => {
+  'use memo';
   // FR-3686 — the clip AND the tooltip must sit on the element that owns the
   // text. An ancestor's `text-overflow` cannot shorten an atomic inline box,
   // and an ancestor's overflow measurement cannot see a child that fits it, so

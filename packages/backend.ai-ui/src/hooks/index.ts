@@ -48,6 +48,7 @@ export { useDateISOState, useUpdatableState } from './useUpdatableState';
 
 export const INITIAL_FETCH_KEY = 'first';
 export const useFetchKey = () => {
+  'use memo';
   return [...useDateISOState(INITIAL_FETCH_KEY), INITIAL_FETCH_KEY] as const;
 };
 
@@ -76,6 +77,7 @@ export type ResourceSlotDetail = {
 export function useMutationWithPromise<T extends MutationParameters>(
   mutation: GraphQLTaggedNode,
 ) {
+  'use memo';
   const environment = useRelayEnvironment();
   return (variables: T['variables']) => {
     return new Promise<T['response']>((resolve, reject) => {

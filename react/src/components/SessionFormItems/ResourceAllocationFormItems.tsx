@@ -239,6 +239,8 @@ const ResourceAllocationFormItems: React.FC<
   extraAcceleratorDependencies,
   keepRestoredAllocation = false,
 }) => {
+  // Reads form values imperatively in render, which the compiler would cache.
+  'use no memo';
   const form = Form.useFormInstance<MergedResourceAllocationFormValue>();
   const { t } = useTranslation();
   const { token } = useTheme();

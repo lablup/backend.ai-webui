@@ -22,6 +22,7 @@ export interface ChatMessageContainerProps extends BAIFlexProps {
 
 export const ChatMessageContainer: React.FC<ChatMessageContainerProps> = memo(
   ({ children, placement = {}, avatar, onMouseEnter, onMouseLeave }) => {
+    'use memo';
     const { token } = useTheme();
 
     return (

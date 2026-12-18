@@ -15,6 +15,7 @@ export const useScrollBreakPoint = (
   },
   element?: HTMLDivElement | null,
 ) => {
+  'use memo';
   const [x, setX] = useState(false);
   const [y, setY] = useState(false);
 

@@ -12,6 +12,7 @@ const BAIDashboardIcon: React.FC<BAIDashboardIconProps> = ({
   'aria-label': ariaLabel = 'dashboard',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

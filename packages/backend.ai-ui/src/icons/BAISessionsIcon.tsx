@@ -12,6 +12,7 @@ const BAISessionsIcon: React.FC<BAISessionsIconProps> = ({
   'aria-label': ariaLabel = 'sessions',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

@@ -40,22 +40,25 @@ interface GraphCardProps {
   children: React.ReactNode;
 }
 // Inner card: `padding={4}` and a level-5 heading (16px) so it sits below the outer card titles.
-export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => (
-  <BAICard
-    padding={4}
-    width="100%"
-    title={
-      <BAIFlex gap={'xxs'} align="center">
-        <Heading level={5}>{title}</Heading>
-        {tooltipText ? (
-          <BAIQuestionIconWithTooltip title={tooltipText} />
-        ) : null}
-      </BAIFlex>
-    }
-  >
-    {children}
-  </BAICard>
-);
+export const GraphCard = ({ title, tooltipText, children }: GraphCardProps) => {
+  'use memo';
+  return (
+    <BAICard
+      padding={4}
+      width="100%"
+      title={
+        <BAIFlex gap={'xxs'} align="center">
+          <Heading level={5}>{title}</Heading>
+          {tooltipText ? (
+            <BAIQuestionIconWithTooltip title={tooltipText} />
+          ) : null}
+        </BAIFlex>
+      }
+    >
+      {children}
+    </BAICard>
+  );
+};
 
 interface UsageBarChartProps {
   data: UserStatsData[];

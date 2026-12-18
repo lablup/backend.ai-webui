@@ -131,6 +131,7 @@ const GroupSettingItems: React.FC<
   arrivalTitle = null,
   ...props
 }) => {
+  'use memo';
   if (hideEmpty && group.settingItems.length === 0) return false;
   return (
     <BAIFlex direction="column" align="stretch" gap="md" {...props}>

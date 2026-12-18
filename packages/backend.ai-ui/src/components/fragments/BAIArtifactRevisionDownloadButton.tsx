@@ -17,6 +17,7 @@ const BAIArtifactRevisionDownloadButton = ({
   revisionsFrgmt,
   ...buttonProps
 }: BAIArtifactRevisionDownloadButtonProps) => {
+  'use memo';
   const { token } = useTheme();
   const revisions = useFragment<BAIArtifactRevisionDownloadButtonFragment$key>(
     graphql`

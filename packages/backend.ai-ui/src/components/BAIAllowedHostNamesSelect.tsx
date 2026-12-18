@@ -26,6 +26,7 @@ export interface AllowedHostNamesSelectProps extends BAISelectProps {}
 const AllowedHostNamesSelect: React.FC<AllowedHostNamesSelectProps> = ({
   ...selectProps
 }) => {
+  'use memo';
   const allowedHostNames = useAllowedHostNames();
 
   return (

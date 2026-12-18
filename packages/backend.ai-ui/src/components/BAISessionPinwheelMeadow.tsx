@@ -149,49 +149,52 @@ const PinwheelGlyph: React.FC<{
   );
 };
 
-const Clouds: React.FC = () => (
-  <svg
-    className="pw-clouds"
-    viewBox="0 0 240 64"
-    preserveAspectRatio="xMidYMid slice"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <g className="pw-cloud pw-cloud-1">
-      <rect
-        className="pw-cloud-shade"
-        x="30"
-        y="33"
-        width="66"
-        height="12"
-        rx="6"
-      />
-      <circle cx="44" cy="32" r="11" />
-      <circle cx="58" cy="24" r="14" />
-      <circle cx="75" cy="28" r="12" />
-      <circle cx="88" cy="34" r="8.5" />
-      <rect x="33" y="31" width="60" height="10" rx="5" />
-    </g>
-    <g className="pw-cloud pw-cloud-2">
-      <rect
-        className="pw-cloud-shade"
-        x="150"
-        y="41"
-        width="44"
-        height="8"
-        rx="4"
-      />
-      <circle cx="160" cy="40" r="7" />
-      <circle cx="171" cy="34" r="9.5" />
-      <circle cx="184" cy="39" r="7" />
-      <rect x="153" y="39" width="40" height="7" rx="3.5" />
-    </g>
-    <g className="pw-wind">
-      <path d="M-30 18 q30 -7 60 0 t60 0 t60 0 t60 0 t60 0" />
-      <path d="M-30 46 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0" />
-    </g>
-  </svg>
-);
+const Clouds: React.FC = () => {
+  'use memo';
+  return (
+    <svg
+      className="pw-clouds"
+      viewBox="0 0 240 64"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g className="pw-cloud pw-cloud-1">
+        <rect
+          className="pw-cloud-shade"
+          x="30"
+          y="33"
+          width="66"
+          height="12"
+          rx="6"
+        />
+        <circle cx="44" cy="32" r="11" />
+        <circle cx="58" cy="24" r="14" />
+        <circle cx="75" cy="28" r="12" />
+        <circle cx="88" cy="34" r="8.5" />
+        <rect x="33" y="31" width="60" height="10" rx="5" />
+      </g>
+      <g className="pw-cloud pw-cloud-2">
+        <rect
+          className="pw-cloud-shade"
+          x="150"
+          y="41"
+          width="44"
+          height="8"
+          rx="4"
+        />
+        <circle cx="160" cy="40" r="7" />
+        <circle cx="171" cy="34" r="9.5" />
+        <circle cx="184" cy="39" r="7" />
+        <rect x="153" y="39" width="40" height="7" rx="3.5" />
+      </g>
+      <g className="pw-wind">
+        <path d="M-30 18 q30 -7 60 0 t60 0 t60 0 t60 0 t60 0" />
+        <path d="M-30 46 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0" />
+      </g>
+    </svg>
+  );
+};
 
 const BAISessionPinwheelMeadow: React.FC<BAISessionPinwheelMeadowProps> = ({
   figures,

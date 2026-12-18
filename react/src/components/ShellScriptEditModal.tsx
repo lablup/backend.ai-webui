@@ -45,6 +45,7 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
   shellInfo,
   ...modalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { logger } = useBAILogger();
   const { message } = App.useApp();

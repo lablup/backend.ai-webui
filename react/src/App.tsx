@@ -21,6 +21,7 @@ export interface WebUIRouteObject extends IndexRouteObject {
 const router = createBrowserRouter(routes);
 
 const App: React.FC = () => {
+  'use memo';
   return (
     <NuqsAdapter
       defaultOptions={{

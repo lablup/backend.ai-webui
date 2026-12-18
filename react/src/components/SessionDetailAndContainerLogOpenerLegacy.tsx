@@ -23,6 +23,7 @@ interface SessionDetailAndContainerLogOpenerLegacyProps {
 const SessionDetailAndContainerLogOpenerLegacy: React.FC<
   SessionDetailAndContainerLogOpenerLegacyProps
 > = ({ project }) => {
+  'use memo';
   // Read `sessionDetail` from the router location, NOT nuqs — nuqs applies
   // external URL changes inside startTransition, which entangles the drawer
   // mount with any concurrently held transition (e.g. a page poll refetch

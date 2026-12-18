@@ -54,6 +54,8 @@ export const resolveApiEndpoint = async (): Promise<string> => {
  * config.toml fetch completes; subsequent calls return the cached value.
  */
 export const useResolvedApiEndpoint = (): string => {
+  // It writes the module-level cache during render, which the compiler rejects.
+  'use no memo';
   if (cachedEndpoint !== null) {
     return cachedEndpoint;
   }

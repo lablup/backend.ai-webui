@@ -36,6 +36,7 @@ const BAIActivateArtifactsModal = ({
   onCancel,
   ...props
 }: BAIActivateArtifactsModalProps) => {
+  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const [failures, setFailures] = useState<ArtifactActivationFailure[]>([]);

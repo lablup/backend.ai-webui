@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
  * `leading: true`, an immediate) update through `useDebounceFn`.
  */
 function useDebounce<T>(value: T, options?: DebounceOptions): T {
+  'use memo';
   const [debounced, setDebounced] = useState(value);
 
   const { run } = useDebounceFn(() => {
