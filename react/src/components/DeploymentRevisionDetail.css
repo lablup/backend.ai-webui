@@ -38,17 +38,6 @@
   min-width: 0;
 }
 
-/* A wide item (code, long text) starts a row and its value takes every track
-   after the label, so it is not squeezed into one of two columns. The class
-   sits on the item's <dt>; the <dd> is its next sibling in the grid. */
-.deployment-revision-detail-metadata dt.deployment-revision-detail-wide {
-  grid-column: 1;
-}
-
-.deployment-revision-detail-metadata dt.deployment-revision-detail-wide + dd {
-  grid-column: 2 / -1;
-}
-
 .deployment-revision-detail-metadata pre {
   overflow-x: auto;
   max-width: 100%;
