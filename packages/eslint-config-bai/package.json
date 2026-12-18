@@ -8,7 +8,8 @@
     ".": "./index.js"
   },
   "files": [
-    "*.js"
+    "*.js",
+    "rules/*.js"
   ],
   "peerDependencies": {
     "eslint": "catalog:",
