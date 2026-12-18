@@ -114,7 +114,8 @@ const SessionLauncherPreview: React.FC<{
   onClickEditStep: (stepKey: SessionLauncherStepKey) => void;
   currentProjectId: string;
 }> = ({ onClickEditStep, currentProjectId }) => {
-  'use memo';
+  // Reads form values imperatively in render, which the compiler would cache.
+  'use no memo';
   const app = App.useApp();
   const { t } = useTranslation();
   const form = Form.useFormInstance<SessionLauncherFormValue>();

@@ -57,6 +57,7 @@ const BAILink: React.FC<BAILinkProps> = ({
   children,
   ...linkProps
 }) => {
+  'use memo';
   // FR-3686 — the clip AND the tooltip must sit on the element that owns the
   // text. An ancestor's `text-overflow` cannot shorten an atomic inline box,
   // and an ancestor's overflow measurement cannot see a child that fits it, so
@@ -66,7 +67,6 @@ const BAILink: React.FC<BAILinkProps> = ({
   // `inheritColor` because `BAIText` paints the text colour on its own
   // element, and the link's colour only ever reached the text by inheritance
   // — so without it this wrapper repaints the link body text (FR-3692).
-  'use memo';
   const content = ellipsis ? (
     <BAIText
       inheritColor

@@ -103,7 +103,6 @@ export const createGlobalStorageStateHook = (
   };
 };
 
-export const useLocalStorageGlobalState = createGlobalStorageStateHook(() => {
-  'use memo';
-  return typeof window === 'undefined' ? undefined : localStorage;
-});
+export const useLocalStorageGlobalState = createGlobalStorageStateHook(() =>
+  typeof window === 'undefined' ? undefined : localStorage,
+);

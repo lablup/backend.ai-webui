@@ -23,12 +23,12 @@ interface SessionDetailAndContainerLogOpenerLegacyProps {
 const SessionDetailAndContainerLogOpenerLegacy: React.FC<
   SessionDetailAndContainerLogOpenerLegacyProps
 > = ({ project }) => {
+  'use memo';
   // Read `sessionDetail` from the router location, NOT nuqs — nuqs applies
   // external URL changes inside startTransition, which entangles the drawer
   // mount with any concurrently held transition (e.g. a page poll refetch
   // suspended without a fallback) and delays it by seconds. Same pattern and
   // reasoning as `useTabQuerySnapshot` (react/src/hooks/index.tsx).
-  'use memo';
   const location = useLocation();
   const webUINavigate = useWebUINavigate();
   const sessionId = new URLSearchParams(location.search).get('sessionDetail');

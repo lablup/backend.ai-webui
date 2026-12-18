@@ -32,10 +32,9 @@ export const THEME_FAMILY_STORAGE_KEY = 'backendaiwebui.settings.themeFamily';
 
 // An act-as tab mirrors the target's family in its own sessionStorage: localStorage is the
 // super admin's. `index.html` reads the same key from the same place.
-const useThemeFamilyGlobalState = createGlobalStorageStateHook(() => {
-  'use memo';
-  return getActAsTarget() ? sessionStorage : localStorage;
-});
+const useThemeFamilyGlobalState = createGlobalStorageStateHook(() =>
+  getActAsTarget() ? sessionStorage : localStorage,
+);
 
 /**
  * The mirror as stored, before `useCustomThemeConfig` resolves it against the

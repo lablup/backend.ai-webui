@@ -139,11 +139,11 @@ export function useRenderInputEditors({
   recordLabel,
   resolveLabel,
 }: RenderInputEditorsOptions): RenderInputEditors {
+  'use memo';
   // Latest `renderInput` per property key. Written during render on purpose:
   // the cached Editor components below must see the CURRENT closure (a call
   // site's `renderInput` captures fresh props), and an effect would leave the
   // first paint stale.
-  'use memo';
   const latestRenderInputRef = useRef<Record<string, FilterRenderInput>>({});
   const editorCacheRef = useRef<Map<string, CustomOperatorValue>>(new Map());
 

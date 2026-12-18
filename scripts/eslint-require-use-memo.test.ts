@@ -31,6 +31,8 @@ ruleTester.run("require-use-memo", requireUseMemo, {
     "const Foo = () => {\n  'use memo';\n  const Inner = () => <span />;\n  return <Inner />;\n};",
     "const helper = () => <div />;",
     "const Foo = async () => <div />;",
+    // A hook factory's argument is not the hook.
+    "export const useStore = createUseStorageState(() => {\n  return getStorage();\n});",
   ],
   invalid: [
     {
@@ -70,7 +72,19 @@ ruleTester.run("require-use-memo", requireUseMemo, {
     {
       code: "export const useNothing = () => {};",
       errors: [error("useNothing", "hook")],
-      output: "export const useNothing = () => {\n'use memo';\n};",
+      output: "export const useNothing = () => {\n'use memo';};",
+    },
+    {
+      code: "const Foo = () => {\n  // @ts-expect-error legacy prop\n  const x = useThing(1);\n  return x;\n};",
+      errors: [error("Foo", "component")],
+      output:
+        "const Foo = () => {\n  'use memo';\n  // @ts-expect-error legacy prop\n  const x = useThing(1);\n  return x;\n};",
+    },
+    {
+      code: "const Foo = ({ p }) => {\n  const v = use(p);\n  return v;\n};",
+      errors: [error("Foo", "component")],
+      output:
+        "const Foo = ({ p }) => {\n  'use memo';\n  const v = use(p);\n  return v;\n};",
     },
   ],
 });

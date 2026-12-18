@@ -164,6 +164,7 @@ if (import.meta.hot) {
 }
 
 export const useCurrentLanguage = () => {
+  'use memo';
   // Resolve through the same helper as the i18n init above. On first visit
   // the stored value is absent (legacy code may also have persisted the
   // 'default' sentinel), and the mount effect below re-applies `lang` via
@@ -171,7 +172,6 @@ export const useCurrentLanguage = () => {
   // back to 'default' right after init — undoing the browser-language
   // detection on the login screen — and set `dayjs.locale('default')` /
   // `<html lang="default">` along the way.
-  'use memo';
   const [lang, _setLang] = useState<string>(resolveStoredLanguage);
   const { i18n } = useTranslation();
 

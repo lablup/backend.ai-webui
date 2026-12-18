@@ -247,7 +247,8 @@ const SessionLauncherPageContent: React.FC<{
   prefillId: string | null;
   formHandleRef: React.RefObject<LauncherFormHandle | null>;
 }> = ({ prefillId, formHandleRef }) => {
-  'use memo';
+  // Reads form values imperatively in render, which the compiler would cache.
+  'use no memo';
   const app = App.useApp();
   const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();

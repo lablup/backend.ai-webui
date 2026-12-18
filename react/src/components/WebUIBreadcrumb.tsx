@@ -13,8 +13,8 @@ import { useMatches } from 'react-router-dom';
 
 interface WebUIBreadcrumbProps extends BAIFlexProps {}
 const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
-  // const location = useLocation();
   'use memo';
+  // const location = useLocation();
   const matches = useMatches();
   // matches[0].handle.
 

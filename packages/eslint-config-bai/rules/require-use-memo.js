@@ -1,5 +1,5 @@
 // Requires the `'use memo'` directive in every module-level component and custom hook, because the
-// React Compiler runs in annotation mode (.claude/rules/react-compiler-memoization.md).
+// React Compiler runs in annotation mode (ADR 0056).
 // `'use no memo'` opts a function out.
 
 const COMPONENT_NAME = /^[A-Z]/;
@@ -11,15 +11,23 @@ const isFunction = (node) =>
   node?.type === "FunctionExpression" ||
   node?.type === "FunctionDeclaration";
 
-// The function a module-level binding holds, through wrappers such as memo(forwardRef(fn)).
+const WRAPPERS = new Set(["memo", "forwardRef"]);
+
+const isWrapperCall = (node) =>
+  node?.type === "CallExpression" &&
+  ((node.callee.type === "Identifier" && WRAPPERS.has(node.callee.name)) ||
+    (node.callee.type === "MemberExpression" &&
+      !node.callee.computed &&
+      node.callee.property.type === "Identifier" &&
+      WRAPPERS.has(node.callee.property.name)));
+
+// The function a module-level binding holds, through memo(forwardRef(fn)); a hook factory's argument is not it.
 const unwrap = (node) => {
   let current = node;
-  for (let depth = 0; depth < 3 && current; depth += 1) {
+  for (let depth = 0; depth < 4 && current; depth += 1) {
     if (isFunction(current)) return current;
-    if (current.type === "CallExpression") {
-      current = current.arguments.find(
-        (arg) => isFunction(arg) || arg.type === "CallExpression",
-      );
+    if (isWrapperCall(current)) {
+      current = current.arguments[0];
     } else if (
       current.type === "TSAsExpression" ||
       current.type === "TSSatisfiesExpression"
@@ -37,12 +45,14 @@ const isModuleLevel = (node) =>
   node.parent?.type === "ExportNamedDeclaration" ||
   node.parent?.type === "ExportDefaultDeclaration";
 
+const isHookName = (name) => name === "use" || HOOK_NAME.test(name);
+
 const isHookCall = (callee) =>
-  (callee.type === "Identifier" && HOOK_NAME.test(callee.name)) ||
+  (callee.type === "Identifier" && isHookName(callee.name)) ||
   (callee.type === "MemberExpression" &&
     !callee.computed &&
     callee.property.type === "Identifier" &&
-    HOOK_NAME.test(callee.property.name));
+    isHookName(callee.property.name));
 
 const hasDirective = (fn) => {
   if (fn.body.type !== "BlockStatement") return false;
@@ -129,16 +139,20 @@ export const requireUseMemo = {
 
     const fix = (fn) => (fixer) => {
       if (fn.body.type === "BlockStatement") {
-        const first = fn.body.body[0];
-        if (!first) {
-          return fixer.insertTextAfterRange(
-            [fn.body.range[0], fn.body.range[0] + 1],
-            "\n'use memo';\n",
-          );
-        }
+        // Right after `{`, so the first statement keeps its leading comments (@ts-expect-error, eslint-disable).
+        const first = sourceCode.getTokenAfter(
+          sourceCode.getFirstToken(fn.body),
+          { includeComments: true },
+        );
         const line = sourceCode.lines[first.loc.start.line - 1];
-        const indent = line.slice(0, line.search(/\S|$/));
-        return fixer.insertTextBefore(first, `'use memo';\n${indent}`);
+        const indent =
+          first.value === "}" && first.loc.start.line === fn.body.loc.start.line
+            ? ""
+            : line.slice(0, line.search(/\S|$/));
+        return fixer.insertTextAfterRange(
+          [fn.body.range[0], fn.body.range[0] + 1],
+          `\n${indent}'use memo';`,
+        );
       }
       // An expression body becomes a block that returns it, its parentheses included.
       let start = fn.body;

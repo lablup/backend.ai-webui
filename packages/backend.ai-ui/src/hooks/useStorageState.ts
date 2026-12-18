@@ -165,12 +165,10 @@ export const createUseStorageState = (
   return useStorageState;
 };
 
-export const useLocalStorageState = createUseStorageState(() => {
-  'use memo';
-  return isBrowser ? localStorage : undefined;
-});
+export const useLocalStorageState = createUseStorageState(() =>
+  isBrowser ? localStorage : undefined,
+);
 
-export const useSessionStorageState = createUseStorageState(() => {
-  'use memo';
-  return isBrowser ? sessionStorage : undefined;
-});
+export const useSessionStorageState = createUseStorageState(() =>
+  isBrowser ? sessionStorage : undefined,
+);
