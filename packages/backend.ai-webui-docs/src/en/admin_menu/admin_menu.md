@@ -1874,7 +1874,7 @@ the domain, such as the available sign-in options, session creation options, and
 A value you change is saved right away and applies to every user; **Reset** deletes every value
 saved for the domain, returning each setting to its default. **JSON Config** shows the current
 settings as JSON, and can export them to a file or import one. The JSON is checked when you
-pause typing: each problem is listed with its line number in an alert above the editor (text
+pause typing: each problem is listed in an alert above the editor (text
 that is not JSON shows **This is not valid JSON** with the parser's message), and `Apply` does
 not apply the settings until the problems are fixed.
 
@@ -2217,7 +2217,7 @@ The toolbar provides:
 
 - `Apply`: Saves the current settings as the theme.
 - `Preview`: Opens a new window that previews the current theme changes.
-- `JSON Config`: Opens a modal where the theme configuration can be edited directly as JSON and exported. An imported file is loaded into the draft, which you then save with `Apply`. The JSON is checked against the theme schema when you pause typing, and each problem is listed with its line number in an alert above the editor. While problems remain, `OK` and `Export JSON` do not proceed. A theme document in the older v1 format is accepted: both `OK` and `Export JSON` convert it to the current format. Importing a file clears the problems shown.
+- `JSON Config`: Opens a modal where the theme configuration can be edited directly as JSON and exported. An imported file is loaded into the draft, which you then save with `Apply`. The JSON is checked against the theme schema when you pause typing, and each problem is listed in an alert above the editor with the line of the key it concerns; text that is not JSON shows **This is not valid JSON** with the parser's message. While problems remain, `OK` and `Export JSON` do not proceed. A theme document in the older v1 format is accepted: both `OK` and `Export JSON` convert it to the current format. Importing a file clears the problems shown.
 - A reset control that restores all branding settings to their defaults.
 - A search bar to filter the settings.
 
