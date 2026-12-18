@@ -4,6 +4,7 @@
  */
 import { useRuntimeParameterSchemaPresetsQuery } from '../__generated__/useRuntimeParameterSchemaPresetsQuery.graphql';
 import { useRuntimeParameterSchemaVariantsQuery } from '../__generated__/useRuntimeParameterSchemaVariantsQuery.graphql';
+import { stripOuterQuotes } from '../helper/runtimeParameterArgs';
 import { useMemo } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -301,6 +302,9 @@ export function collectTouchedRuntimePresetParams(
  *
  * The control state (`values`) is keyed by `param.key` (the UI binding); this
  * maps each touched key back to its preset `entityId`.
+ *
+ * An argument value loses its outer pair of quotes: the manager joins preset
+ * arguments into the command as they are, without splitting them (#12022).
  */
 export function buildRuntimeVariantPresetValues(
   groups: RuntimeParameterGroup[],
@@ -310,7 +314,7 @@ export function buildRuntimeVariantPresetValues(
   return collectTouchedRuntimePresetParams(groups, values, touchedKeys).map(
     ({ param, value }) => ({
       presetId: param.entityId,
-      value,
+      value: param.presetTarget === 'ARGS' ? stripOuterQuotes(value) : value,
     }),
   );
 }

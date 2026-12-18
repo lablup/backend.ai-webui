@@ -4,18 +4,20 @@
  */
 import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
 import {
+  checkArgSyntax,
   checkRuntimeParamValue,
   formatExtraArgs,
   getExtraArgsEnvName,
   getRuntimeParamDocUrl,
   hasUnbalancedQuotes,
+  isBlockingArgSyntaxIssue,
+  isQuotedEnvValue,
   matchRuntimeParams,
   mergeExtraArgsEnv,
   parseRuntimeArgs,
   parseStoredExtraArgs,
-  shellQuote,
   splitExtraArgsEnv,
-  unquoteArgValue,
+  stripOuterQuotes,
 } from './runtimeParameterArgs';
 import { describe, expect, it } from 'vitest';
 
@@ -83,16 +85,10 @@ describe('parseRuntimeArgs', () => {
   });
 
   it('keeps a backslash-escaped space inside its word, as shlex does', () => {
-    expect(
-      parseStoredExtraArgs('--served-model-name my\\ model --x 1'),
-    ).toEqual([
-      { name: '--served-model-name', value: 'my model' },
+    expect(parseRuntimeArgs('--served-model-name my\\ model --x 1')).toEqual([
+      { name: '--served-model-name', value: 'my\\ model' },
       { name: '--x', value: '1' },
     ]);
-  });
-
-  it('unescapes only a quote or a backslash inside double quotes', () => {
-    expect(unquoteArgValue('"a\\$b \\"c\\" \\\\"')).toBe('a\\$b "c" \\');
   });
 
   it('starts an argument at a known env var name', () => {
@@ -111,24 +107,24 @@ describe('parseRuntimeArgs', () => {
 });
 
 describe('parseStoredExtraArgs', () => {
-  it('reads each flag with one plain value', () => {
+  it('reads each flag with its value as stored', () => {
     expect(
       parseStoredExtraArgs(
         `--api-server-count 4 --name 'abc 123' --chat-template='{"a": 1}' --headless`,
       ),
     ).toEqual([
       { name: '--api-server-count', value: '4' },
-      { name: '--name', value: 'abc 123' },
-      { name: '--chat-template', value: '{"a": 1}' },
+      { name: '--name', value: `'abc 123'` },
+      { name: '--chat-template', value: `'{"a": 1}'` },
       { name: '--headless', value: '' },
     ]);
   });
 
-  it('keeps a further value, and a token before the first flag, as rows of their own', () => {
-    expect(parseStoredExtraArgs('serve --lora-modules a=1 b=2')).toEqual([
+  it('gives a flag every value up to the next flag, and a token before the first flag a row of its own', () => {
+    expect(parseStoredExtraArgs('serve --lora-modules a=1 b=2 --x')).toEqual([
       { name: 'serve', value: '' },
-      { name: '--lora-modules', value: 'a=1' },
-      { name: 'b=2', value: '' },
+      { name: '--lora-modules', value: 'a=1 b=2' },
+      { name: '--x', value: '' },
     ]);
   });
 });
@@ -139,19 +135,18 @@ describe('formatExtraArgs', () => {
     expect(formatExtraArgs(parseStoredExtraArgs(stored))).toBe(stored);
   });
 
-  it('quotes a value with a space as one word', () => {
-    expect(formatExtraArgs([{ name: '--new-custom', value: 'abc 123' }])).toBe(
-      "--new-custom 'abc 123'",
+  it('sends each value as typed', () => {
+    expect(
+      formatExtraArgs([
+        { name: '--lora-modules', value: 'a=b c=d' },
+        {
+          name: '--default-chat-template-kwargs',
+          value: `'{"thinking": true}'`,
+        },
+      ]),
+    ).toBe(
+      `--lora-modules a=b c=d --default-chat-template-kwargs '{"thinking": true}'`,
     );
-  });
-
-  it('escapes quotes, dollars and backslashes inside a value', () => {
-    const value = `it's "$HOME" \\n`;
-    const formatted = formatExtraArgs([{ name: '--note', value }]);
-    expect(formatted).toBe(`--note 'it'"'"'s "$HOME" \\n'`);
-    expect(parseStoredExtraArgs(formatted)).toEqual([
-      { name: '--note', value },
-    ]);
   });
 
   it('drops rows without a name', () => {
@@ -171,17 +166,31 @@ describe('quoting', () => {
     expect(hasUnbalancedQuotes(`it\\'s`)).toBe(false);
   });
 
-  it('reads typed text as the plain value it stands for', () => {
-    expect(unquoteArgValue(`"my model"`)).toBe('my model');
-    expect(unquoteArgValue('half')).toBe('half');
-    expect(unquoteArgValue(`'{"a": 1}'`)).toBe('{"a": 1}');
-    expect(unquoteArgValue(`"say \\"hi\\""`)).toBe('say "hi"');
+  it('blocks what the agent cannot split and warns about JSON without quotes', () => {
+    expect(checkArgSyntax(`'{"a": 1}`)).toBe('unclosedQuote');
+    expect(checkArgSyntax('abc\\')).toBe('trailingBackslash');
+    expect(checkArgSyntax('abc\\\\')).toBeNull();
+    expect(checkArgSyntax('{"thinking": true}')).toBe('unquotedJson');
+    expect(checkArgSyntax(`'{"thinking": true}'`)).toBeNull();
+    expect(checkArgSyntax('a=b c=d')).toBeNull();
+    expect(isBlockingArgSyntaxIssue('unclosedQuote')).toBe(true);
+    expect(isBlockingArgSyntaxIssue('trailingBackslash')).toBe(true);
+    expect(isBlockingArgSyntaxIssue('unquotedJson')).toBe(false);
   });
 
-  it('leaves a plain word alone and single-quotes anything else', () => {
-    expect(shellQuote('Qwen/Qwen3-0.6B')).toBe('Qwen/Qwen3-0.6B');
-    expect(shellQuote('abc 123')).toBe("'abc 123'");
-    expect(shellQuote('')).toBe("''");
+  it('removes only the pair of quotes around the whole value', () => {
+    expect(stripOuterQuotes(`'{"a": 1}'`)).toBe('{"a": 1}');
+    expect(stripOuterQuotes(`"my model"`)).toBe('my model');
+    expect(stripOuterQuotes(`"say \\"hi\\""`)).toBe('say \\"hi\\"');
+    expect(stripOuterQuotes(`'a' 'b'`)).toBe(`'a' 'b'`);
+    expect(stripOuterQuotes('half')).toBe('half');
+  });
+
+  it('notices an env var value wrapped in quotes', () => {
+    expect(isQuotedEnvValue(`'abcd'`)).toBe(true);
+    expect(isQuotedEnvValue(`"abcd"`)).toBe(true);
+    expect(isQuotedEnvValue(`abcd`)).toBe(false);
+    expect(isQuotedEnvValue(`'abcd"`)).toBe(false);
   });
 });
 

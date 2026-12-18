@@ -310,7 +310,7 @@ describe('RuntimeParameterFormSection', () => {
     expect(screen.getByText('1024 → 2048')).toBeInTheDocument();
   });
 
-  it('quotes a value with a space in the resulting arguments', async () => {
+  it('shows a quoted value as typed in the resulting arguments', async () => {
     const { user } = setup();
     await user.type(
       screen.getByRole('combobox', { name: ADD_LABEL }),
@@ -319,7 +319,7 @@ describe('RuntimeParameterFormSection', () => {
 
     expect(
       await screen.findByTestId('runtime-param-result-args'),
-    ).toHaveTextContent("--model 'my model' --dtype half");
+    ).toHaveTextContent('--model "my model" --dtype half');
   });
 
   it('shows environment variables apart from the arguments, one a line', async () => {
@@ -354,7 +354,7 @@ describe('RuntimeParameterFormSection', () => {
     );
   });
 
-  it('keeps a custom value plain in its row and quotes it in the result', async () => {
+  it('keeps a custom value as typed in its row and in the result', async () => {
     const { values, customRows, user } = setup();
     await user.type(
       screen.getByRole('combobox', { name: ADD_LABEL }),
@@ -363,14 +363,90 @@ describe('RuntimeParameterFormSection', () => {
 
     await waitFor(() => expect(customRows.current).toHaveLength(1));
     expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
-      'abc 123',
+      '"abc 123"',
     );
     expect(screen.getByRole('textbox', { name: '--new-custom' })).toHaveValue(
-      'abc 123',
+      '"abc 123"',
     );
     expect(
       await screen.findByTestId('runtime-param-result-args'),
-    ).toHaveTextContent("--new-custom 'abc 123'");
+    ).toHaveTextContent('--new-custom "abc 123"');
+  });
+
+  it('keeps several values of a custom argument as separate words', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--lora-modules a=b c=d{Enter}',
+    );
+
+    expect(
+      await screen.findByTestId('runtime-param-result-args'),
+    ).toHaveTextContent('--lora-modules a=b c=d');
+  });
+
+  it('reports an open quote in a custom row', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      `--new-custom 'abc{Enter}`,
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamUnbalancedQuotes'),
+    ).toBeInTheDocument();
+  });
+
+  it('warns about JSON without quotes in a custom row', async () => {
+    const { user } = setup();
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--other-custom {{"a":1}{Enter}',
+    );
+
+    expect(
+      await screen.findByText('modelService.RuntimeParamWarnUnquotedJson'),
+    ).toBeInTheDocument();
+  });
+
+  it('quotes a stored argument value that is itself quoted, so a save keeps it', async () => {
+    const { values } = setup({
+      initialPresetValues: [{ presetId: 'id:--model', value: '"END"' }],
+    });
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--model']).toBe(`'"END"'`),
+    );
+  });
+
+  it('keeps a defined flag with several stored values as a custom row', async () => {
+    const { values, customRows } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(customRows.current[0].name).toBe('--dtype');
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
+  it('updates a defined flag kept as a custom row instead of adding it twice', async () => {
+    const { values, touched, customRows, user } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype bfloat16 --max-model-len 1024{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+        'bfloat16',
+      ),
+    );
+    expect(touched.current.has('--dtype')).toBe(false);
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
   });
 
   it('restores custom arguments from the stored extra-args string', async () => {
