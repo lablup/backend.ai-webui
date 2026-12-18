@@ -4524,6 +4524,7 @@
       "NoChangesToUpdate": "更新する変更はありません。",
       "Notifications": "お知らせ",
       "OriginalPassword": "元のパスワード",
+      "PasswordChangeLogoutConfirm": "パスワードを変更するとログアウトされ、新しいパスワードで再度ログインする必要があります。続行しますか？",
       "PasswordChangePlace": "トップバーの人物アイコンをクリックして「ユーザー情報の変更」メニューに移動してください。",
       "PasswordMismatch": "パスワード",
       "PasswordUpdated": "パスワードが正常に更新されました。",

@@ -4508,6 +4508,7 @@
       "NoChangesToUpdate": "There are no changes to update.",
       "Notifications": "Notifications",
       "OriginalPassword": "Original password",
+      "PasswordChangeLogoutConfirm": "Changing your password logs you out, and you will need to log in again with the new password. Do you want to continue?",
       "PasswordChangePlace": "Click the person icon on the top bar and go to the \"My Account\" menu.",
       "PasswordMismatch": "Password mismatch",
       "PasswordUpdated": "Password is successfully updated.",

@@ -4524,6 +4524,7 @@
       "NoChangesToUpdate": "Es gibt keine Änderungen zum Aktualisieren.",
       "Notifications": "Benachrichtigungen",
       "OriginalPassword": "Original-Passwort",
+      "PasswordChangeLogoutConfirm": "Wenn Sie Ihr Passwort ändern, werden Sie abgemeldet und müssen sich mit dem neuen Passwort erneut anmelden. Möchten Sie fortfahren?",
       "PasswordChangePlace": "Klicken Sie auf das Personensymbol in der oberen Leiste und rufen Sie das Menü \"Mein Konto\" auf.",
       "PasswordMismatch": "Die Passwörter stimmen nicht überein",
       "PasswordUpdated": "Das Passwort wurde erfolgreich aktualisiert.",

@@ -4524,6 +4524,7 @@
       "NoChangesToUpdate": "Não há alterações para atualizar.",
       "Notifications": "Notificações",
       "OriginalPassword": "Senha original",
+      "PasswordChangeLogoutConfirm": "Ao alterar a palavra-passe, a sua sessão será terminada e terá de iniciar sessão novamente com a nova palavra-passe. Pretende continuar?",
       "PasswordChangePlace": "Clique no ícone da pessoa na barra superior e aceda ao menu \"A minha conta\".",
       "PasswordMismatch": "Senha incorreta",
       "PasswordUpdated": "A senha foi atualizada com sucesso.",
