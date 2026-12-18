@@ -29,6 +29,7 @@ const tsWrappers = new Set([
   "TSAsExpression",
   "TSSatisfiesExpression",
   "TSNonNullExpression",
+  "TSTypeAssertion",
 ]);
 
 // The name a function is bound to: `function Foo`, `const Foo = () =>`,
@@ -51,7 +52,7 @@ const boundName = (fn) => {
   ) {
     return parent.id.name;
   }
-  return fn.type === "FunctionExpression" ? fn.id?.name : undefined;
+  return isWrapperCall(fn.parent, fn) ? fn.id?.name : undefined;
 };
 
 const noNestedComponent = {
