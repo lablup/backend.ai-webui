@@ -17,6 +17,7 @@ import {
   parseRuntimeArgs,
   parseStoredExtraArgs,
   stripOuterQuotes,
+  tokenizeArgs,
 } from '../helper/runtimeParameterArgs';
 import {
   PresetUIType,
@@ -168,6 +169,21 @@ const valueToText = (value: unknown): string =>
 const plainValueOf = (param: RuntimeVariantPresetDef, text: string): string =>
   param.presetTarget === 'ARGS' ? stripOuterQuotes(text) : text;
 
+/**
+ * A stored argument value as row text that gives the same value back on
+ * submit: one that is itself quoted gets a pair of quotes around it.
+ */
+const storedPresetText = (
+  param: RuntimeVariantPresetDef,
+  value: string,
+): string => {
+  if (param.presetTarget !== 'ARGS' || stripOuterQuotes(value) === value) {
+    return value;
+  }
+  const wrapped = value.includes("'") ? `"${value}"` : `'${value}'`;
+  return stripOuterQuotes(wrapped) === value ? wrapped : value;
+};
+
 /** Whether the parameter's control can show this value without altering it. */
 const isRepresentable = (
   param: RuntimeVariantPresetDef,
@@ -208,6 +224,7 @@ const toFormValue = (
 
 /** The message for an argument value the agent cannot read as meant. */
 const useArgSyntaxMessage = () => {
+  'use memo';
   const { t } = useTranslation();
   return (issue: ArgSyntaxIssue): string => {
     switch (issue) {
@@ -226,6 +243,7 @@ const useArgSyntaxMessage = () => {
  * submit, JSON without quotes is a warning.
  */
 const useArgSyntaxRules = () => {
+  'use memo';
   const syntaxMessage = useArgSyntaxMessage();
   const issueOf = (current: unknown) => checkArgSyntax(valueToText(current));
   return [
@@ -386,7 +404,7 @@ const RuntimeParameterFormSection: React.FC<
     for (const { presetId, value } of initialPresetValues ?? []) {
       const param = idToParam.get(presetId);
       if (!param) continue;
-      const converted = toFormValue(param, value);
+      const converted = toFormValue(param, storedPresetText(param, value));
       values[param.key] = converted.value;
       if (converted.raw) nextRaw.add(param.key);
       if (!nextRows.some((r) => r.type === 'param' && r.key === param.key)) {
@@ -407,7 +425,12 @@ const RuntimeParameterFormSection: React.FC<
       for (const arg of parseStoredExtraArgs(initialCustomArgs)) {
         // A defined flag written into the variable by hand becomes its
         // defined row, so adding it again cannot send the flag twice.
-        const param = paramByKey.get(arg.name);
+        // A value of several words stays a custom row: the agent splits it
+        // into several arguments, a defined row would send it as one.
+        const param =
+          tokenizeArgs(arg.value).length <= 1
+            ? paramByKey.get(arg.name)
+            : undefined;
         const text = param ? arg.value : '';
         if (
           param &&

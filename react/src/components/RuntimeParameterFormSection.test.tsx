@@ -409,6 +409,26 @@ describe('RuntimeParameterFormSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('quotes a stored argument value that is itself quoted, so a save keeps it', async () => {
+    const { values } = setup({
+      initialPresetValues: [{ presetId: 'id:--model', value: '"END"' }],
+    });
+
+    await waitFor(() =>
+      expect(values().runtimeParams['--model']).toBe(`'"END"'`),
+    );
+  });
+
+  it('keeps a defined flag with several stored values as a custom row', async () => {
+    const { values, customRows } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(customRows.current[0].name).toBe('--dtype');
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
   it('restores custom arguments from the stored extra-args string', async () => {
     const { values, customRows } = setup({
       initialCustomArgs: '--api-server-count 4 --headless',
