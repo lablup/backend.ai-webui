@@ -127,9 +127,10 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { afterTypingPause, validateNow, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
-  const schemaMapping = fileInfo
-    ? definitionSchemaMap[fileInfo.name]
-    : undefined;
+  const schemaMapping =
+    fileInfo && Object.hasOwn(definitionSchemaMap, fileInfo.name)
+      ? definitionSchemaMap[fileInfo.name]
+      : undefined;
 
   const filePath =
     currentPath === '.'
