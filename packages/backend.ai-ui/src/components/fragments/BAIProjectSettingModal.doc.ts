@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The create-and-edit form for a project, in one modal. `projectFragment` decides the mode: null means create (`create_group`, followed by `associate_scaling_groups_with_user_group` when resource groups were picked), a fragment reference means edit (`modify_group`, with the disassociate and associate steps skipped when the old and new resource-group lists are respectively empty). It reads `BAIProjectSettingModalFragment` on `GroupNode` for the initial values, so the caller spreads that fragment on the project nodes in its list query, and it runs its own `BAIProjectSettingModalQuery` for the vfolder host permission list — fetched from the network only while the modal is open, and served from the store otherwise. The resource-slot fields are generated from `useBAIResourceSlots`, so it needs the resource-slot provider above it. `title` and `loading` are Omitted from BAIModalProps because the modal owns both; everything else passes through to BAIModal, though `onOk` and `okButtonProps` are re-applied after the spread.',
+      'The create-and-edit form for a project, in one modal. `projectFrgmt` decides the mode: null means create (`create_group`, followed by `associate_scaling_groups_with_user_group` when resource groups were picked), a fragment reference means edit (`modify_group`, with the disassociate and associate steps skipped when the old and new resource-group lists are respectively empty). It reads `BAIProjectSettingModalFragment` on `GroupNode` for the initial values, so the caller spreads that fragment on the project nodes in its list query, and it runs its own `BAIProjectSettingModalQuery` for the vfolder host permission list — fetched from the network only while the modal is open, and served from the store otherwise. The resource-slot fields are generated from `useBAIResourceSlots`, so it needs the resource-slot provider above it. `title` and `loading` are Omitted from BAIModalProps because the modal owns both; everything else passes through to BAIModal, though `onOk` and `okButtonProps` are re-applied after the spread.',
     bestPractices: [
       {
         guidance: true,
@@ -47,7 +47,7 @@ export const docs = {
   },
   props: [
     {
-      name: 'projectFragment',
+      name: 'projectFrgmt',
       type: 'BAIProjectSettingModalFragment$key | null',
       description:
         'Fragment reference for the project being edited, or null to create a new one. It seeds every initial value, including the JSON-encoded resource slots, allowed folder hosts and container registry, and its `row_id` becomes the `gid` of the modify mutation.',
@@ -77,7 +77,7 @@ export const docs = {
       label: 'One modal for both create and edit',
       code: `<BAIProjectSettingModal
   open={openSettingModal}
-  projectFragment={selectedProject}
+  projectFrgmt={selectedProject}
   onOk={() => {
     updateFetchKey();
     toggleSettingModal();

@@ -423,7 +423,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
         )}
         {isVisible('terminate') && (
           <TerminateSessionModal
-            sessionFrgmts={[session]}
+            sessionsFrgmt={[session]}
             open={openTerminateModal}
             onRequestClose={() => {
               setOpenTerminateModal(false);

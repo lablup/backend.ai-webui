@@ -707,7 +707,7 @@ const AdminComputeSessionList = () => {
       </BAIFlex>
       <TerminateSessionModal
         open={isOpenTerminateModal}
-        sessionFrgmts={selectedSessionList}
+        sessionsFrgmt={selectedSessionList}
         onRequestClose={(success) => {
           setOpenTerminateModal(false);
           if (success) {

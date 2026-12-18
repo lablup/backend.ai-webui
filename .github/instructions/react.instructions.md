@@ -110,7 +110,8 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   component in its file; whoever renders it places the boundary (ADR 0051,
   `.claude/rules/suspense-boundary-at-caller.md`).
 - **Prop naming**: `queryRef` for a `Query` type ref; `{typeName}Frgmt` for everything else
-  (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`).
+  (`userFrgmt`, `vfolderNodeFrgmt`, plural `usersFrgmt`). `bai/fragment-prop-name` reports a
+  violation as an ESLint error in `react/` and `packages/backend.ai-ui/`.
 - Colocate fragments with the component that reads them; request only the fields you need;
   paginate lists. Type refs with the generated `$key` types.
 - Name the fragment result after the GraphQL type (`const users = useFragment(...)`), not

@@ -2,6 +2,8 @@ import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import importPlugin from "eslint-plugin-import";
 
+import { fragmentPropName } from "./rules/fragment-prop-name.js";
+
 // Without `to`, or with `type="disabled"`, BAILink renders a <button> whose text
 // sits in an inner Text, so root `textOverflow` never reaches it (FR-3686).
 export const bailinkEllipsisRestriction = {
@@ -146,6 +148,18 @@ export const react = [
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
       "no-restricted-syntax": ["warn", ...reactRestrictedSyntax],
+    },
+  },
+
+  // Fragment prop names: `queryRef` for a fragment on `Query`, otherwise
+  // `{typeName}Frgmt` (.github/instructions/react.instructions.md).
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    plugins: {
+      bai: { rules: { "fragment-prop-name": fragmentPropName } },
+    },
+    rules: {
+      "bai/fragment-prop-name": "error",
     },
   },
 ];

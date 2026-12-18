@@ -605,7 +605,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         }}
       />
       <DeleteVFolderModalV2
-        vfolderFrgmts={selectedFolderList}
+        vfolderNodesFrgmt={selectedFolderList}
         open={isOpenDeleteModal}
         onRequestClose={(success, failedIds) => {
           if (success) {
@@ -621,7 +621,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         }}
       />
       <RestoreVFolderModalV2
-        vfolderFrgmts={selectedFolderList}
+        vfolderNodesFrgmt={selectedFolderList}
         open={isOpenRestoreModal}
         onRequestClose={(success) => {
           if (success) {
@@ -632,7 +632,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         }}
       />
       <DeleteForeverVFolderModalV2
-        vfolderFrgmts={selectedFolderList}
+        vfolderNodesFrgmt={selectedFolderList}
         open={isOpenDeleteForeverModal}
         onRequestClose={(success) => {
           if (success) {

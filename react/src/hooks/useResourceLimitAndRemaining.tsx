@@ -118,7 +118,7 @@ interface Props {
   currentProjectId?: string | null;
   currentImage?: Image;
   currentResourceGroup?: string;
-  currentResourceGroupFrgmtForLimit?: useResourceLimitAndRemainingFragment$key | null;
+  currentResourceGroupFrgmt?: useResourceLimitAndRemainingFragment$key | null;
   ignorePerContainerConfig?: boolean;
   fetchKey?: string;
   /**
@@ -137,7 +137,7 @@ interface Props {
 export const useResourceLimitAndRemaining = ({
   currentImage,
   currentResourceGroup = '',
-  currentResourceGroupFrgmtForLimit: currentResourceGroupFrgmt = null,
+  currentResourceGroupFrgmt = null,
   currentProjectName,
   currentProjectId,
   ignorePerContainerConfig = false,

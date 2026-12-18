@@ -343,7 +343,7 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('deployment.ModelFolder'),
       children: mountConfig?.vfolder ? (
         <BAIFlex direction="column" align="start">
-          <FolderLink vfolderNodeFragment={mountConfig.vfolder} />
+          <FolderLink vfolderNodeFrgmt={mountConfig.vfolder} />
           {mountConfig.mountDestination && (
             <Text color="secondary">{mountConfig.mountDestination}</Text>
           )}
@@ -377,7 +377,7 @@ const DeploymentRevisionDetail: React.FC<{
                 align="start"
               >
                 {mount.vfolder ? (
-                  <FolderLink vfolderNodeFragment={mount.vfolder} />
+                  <FolderLink vfolderNodeFrgmt={mount.vfolder} />
                 ) : (
                   <Text color="secondary">{mount.vfolderId}</Text>
                 )}

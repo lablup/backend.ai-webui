@@ -314,7 +314,7 @@ const ResourceAllocationFormItems: React.FC<
       currentProjectName: project.name,
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
-      currentResourceGroupFrgmtForLimit: currentResourceGroupInfo,
+      currentResourceGroupFrgmt: currentResourceGroupInfo,
       currentImage: currentImage,
       accessibleResourceGroupNames,
     });

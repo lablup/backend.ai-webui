@@ -474,7 +474,7 @@ const ReservoirPage: React.FC = () => {
               setQuery({ order: order ?? null });
               setTablePaginationOption({ current: 1 });
             }}
-            artifactFragment={filterOutEmpty(
+            artifactFrgmt={filterOutEmpty(
               artifacts?.edges.map((e) => e?.node) ?? [],
             )}
             onClickPull={(artifactId: string, revisionId: string) => {
