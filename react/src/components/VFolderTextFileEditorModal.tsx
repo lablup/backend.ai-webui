@@ -98,10 +98,6 @@ const definitionSchemaMap: Record<string, SchemaMapping> = {
     schemaUrl: '/resources/model-definition.schema.json',
     type: 'yaml',
   },
-  'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
-    type: 'toml',
-  },
 };
 
 const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
