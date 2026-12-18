@@ -43,15 +43,12 @@ const styles = stylex.create({
   statusBadge: { flexShrink: 0 },
 });
 
-/**
- * MetadataList item descriptor. Mirrors the antd `DescriptionsItemType`
- * shape this file used before conversion, minus `span` (items flow in
- * order — see the PILOT-DECISION at the render site).
- */
 interface RevisionDetailItem {
   key: string;
   label: string;
   children: React.ReactNode;
+  /** Takes a whole row in the two-column layout: code and long text. */
+  isWide?: boolean;
 }
 
 const DeploymentRevisionDetail: React.FC<{
@@ -239,12 +236,8 @@ const DeploymentRevisionDetail: React.FC<{
       />
     ) : null;
 
-  // PILOT-DECISION: antd Descriptions `bordered`, per-item `span`, and the
-  // `styles.label/content` word-break objects have no MetadataList
-  // destination. `bordered` is dropped (Astryx's flat list is the design),
-  // items flow in source order without spanning, and the content wrapping
-  // rules moved to the co-located CSS file. Label width survives via the
-  // `label={{ position, width }}` prop.
+  // Items flow in source order; a wide item takes a whole row (the co-located
+  // CSS spans its value), and the value wrapping rules live there too.
   const baseItems: RevisionDetailItem[] = filterOutEmpty([
     mergeRevisionInfo
       ? {
@@ -401,6 +394,7 @@ const DeploymentRevisionDetail: React.FC<{
     },
     {
       key: 'runtime-preset-values',
+      isWide: true,
       label: t('modelService.RuntimeParamTitle'),
       children:
         presetValues.length > 0 ? (
@@ -417,6 +411,7 @@ const DeploymentRevisionDetail: React.FC<{
     },
     {
       key: 'inference-runtime-config',
+      isWide: true,
       label: t('modelService.RuntimeConfiguration'),
       children: hasInferenceRuntimeConfig ? (
         <SourceCodeView language="json">
@@ -448,6 +443,7 @@ const DeploymentRevisionDetail: React.FC<{
     },
     {
       key: 'environ',
+      isWide: true,
       label: t('deployment.Environ'),
       children:
         namedEnvironEntries.length > 0 ? (
@@ -492,6 +488,7 @@ const DeploymentRevisionDetail: React.FC<{
         ? ([
             {
               key: `model-start-command-${idx}`,
+              isWide: true,
               label: `${prefix}${t('modelService.StartCommand')}`,
               children:
                 model.service.command || model.service.startCommand ? (
@@ -525,6 +522,7 @@ const DeploymentRevisionDetail: React.FC<{
             },
             {
               key: `model-pre-start-actions-${idx}`,
+              isWide: true,
               label: `${prefix}${t('modelService.PreStartActions')}`,
               children:
                 (model.service.preStartActions?.length ?? 0) > 0 ? (
@@ -601,7 +599,13 @@ const DeploymentRevisionDetail: React.FC<{
         label={{ position: 'start', width: screens.md ? 160 : 120 }}
       >
         {[...baseItems, ...modelItems].map((item) => (
-          <MetadataListItem key={item.key} label={item.label}>
+          <MetadataListItem
+            key={item.key}
+            label={item.label}
+            className={
+              item.isWide ? 'deployment-revision-detail-wide' : undefined
+            }
+          >
             {item.children}
           </MetadataListItem>
         ))}
