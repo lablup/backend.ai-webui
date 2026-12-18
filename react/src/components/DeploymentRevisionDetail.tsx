@@ -451,18 +451,8 @@ const DeploymentRevisionDetail: React.FC<{
       namedEnvironEntries.length > 0 ? (
         <SourceCodeView language="shell">
           {namedEnvironEntries
-            .map((entry) => {
-              // Render `KEY="VALUE"` with shell escaping so a value
-              // containing a literal `"`, `\`, `$`, backtick, or newline
-              // stays valid (and copy-pasteable) shell.
-              const value = (entry.value ?? '')
-                .replace(/\\/g, '\\\\')
-                .replace(/"/g, '\\"')
-                .replace(/\$/g, '\\$')
-                .replace(/`/g, '\\`')
-                .replace(/\n/g, '\\n');
-              return `${entry.name}="${value}"`;
-            })
+            // The value as stored: no quotes or escapes added (#12022).
+            .map((entry) => `${entry.name}=${entry.value ?? ''}`)
             .join('\n')}
         </SourceCodeView>
       ) : (
