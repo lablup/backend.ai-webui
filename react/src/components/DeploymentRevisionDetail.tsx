@@ -441,33 +441,34 @@ const DeploymentRevisionDetail: React.FC<{
         renderFallback()
       ),
     },
-    {
-      key: 'environ',
-      isWide: true,
-      label: t('deployment.Environ'),
-      children:
-        namedEnvironEntries.length > 0 ? (
-          <SourceCodeView language="shell">
-            {namedEnvironEntries
-              .map((entry) => {
-                // Render `KEY="VALUE"` with shell escaping so a value
-                // containing a literal `"`, `\`, `$`, backtick, or newline
-                // stays valid (and copy-pasteable) shell.
-                const value = (entry.value ?? '')
-                  .replace(/\\/g, '\\\\')
-                  .replace(/"/g, '\\"')
-                  .replace(/\$/g, '\\$')
-                  .replace(/`/g, '\\`')
-                  .replace(/\n/g, '\\n');
-                return `${entry.name}="${value}"`;
-              })
-              .join('\n')}
-          </SourceCodeView>
-        ) : (
-          renderFallback()
-        ),
-    },
   ]);
+
+  const environItem: RevisionDetailItem = {
+    key: 'environ',
+    isWide: true,
+    label: t('deployment.Environ'),
+    children:
+      namedEnvironEntries.length > 0 ? (
+        <SourceCodeView language="shell">
+          {namedEnvironEntries
+            .map((entry) => {
+              // Render `KEY="VALUE"` with shell escaping so a value
+              // containing a literal `"`, `\`, `$`, backtick, or newline
+              // stays valid (and copy-pasteable) shell.
+              const value = (entry.value ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/"/g, '\\"')
+                .replace(/\$/g, '\\$')
+                .replace(/`/g, '\\`')
+                .replace(/\n/g, '\\n');
+              return `${entry.name}="${value}"`;
+            })
+            .join('\n')}
+        </SourceCodeView>
+      ) : (
+        renderFallback()
+      ),
+  };
 
   const rawModels = revision.modelDefinition?.models;
   const models = filterOutNullAndUndefined(rawModels);
@@ -591,6 +592,17 @@ const DeploymentRevisionDetail: React.FC<{
     return items;
   });
 
+  // Environment variables sit right above the (first) start command.
+  const orderedItems = [...baseItems, ...modelItems];
+  const startCommandIndex = orderedItems.findIndex((item) =>
+    item.key.startsWith('model-start-command-'),
+  );
+  orderedItems.splice(
+    startCommandIndex === -1 ? baseItems.length : startCommandIndex,
+    0,
+    environItem,
+  );
+
   return (
     <BAICard>
       <BAIMetadataList
@@ -598,7 +610,7 @@ const DeploymentRevisionDetail: React.FC<{
         columns={screens.md ? 2 : 1}
         label={{ position: 'start', width: screens.md ? 160 : 120 }}
       >
-        {[...baseItems, ...modelItems].map((item) => (
+        {orderedItems.map((item) => (
           <MetadataListItem
             key={item.key}
             label={item.label}
