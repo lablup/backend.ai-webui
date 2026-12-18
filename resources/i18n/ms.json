@@ -4517,6 +4517,7 @@
       "NoChangesToUpdate": "Tiada perubahan untuk dikemas kini.",
       "Notifications": "Pemberitahuan",
       "OriginalPassword": "Kata laluan asal",
+      "PasswordChangeLogoutConfirm": "Menukar kata laluan akan melog keluar anda, dan anda perlu log masuk semula dengan kata laluan baharu. Adakah anda mahu teruskan?",
       "PasswordChangePlace": "Klik ikon orang pada bar atas dan pergi ke menu \"Akaun Saya\".",
       "PasswordMismatch": "Ketidakcocokan kata laluan",
       "PasswordUpdated": "Kata laluan berjaya dikemas kini.",

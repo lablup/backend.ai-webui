@@ -4517,6 +4517,7 @@
       "NoChangesToUpdate": "Güncellenecek değişiklik yok.",
       "Notifications": "Bildirimler",
       "OriginalPassword": "Orijinal şifre",
+      "PasswordChangeLogoutConfirm": "Parolanızı değiştirdiğinizde oturumunuz kapatılır ve yeni parolayla tekrar giriş yapmanız gerekir. Devam etmek istiyor musunuz?",
       "PasswordChangePlace": "Üst çubuktaki kişi simgesine tıklayın ve \"Hesabım\" menüsüne gidin.",
       "PasswordMismatch": "Şifre eşleşmiyor",
       "PasswordUpdated": "Şifre başarıyla güncellendi.",

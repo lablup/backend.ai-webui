@@ -4517,6 +4517,7 @@
       "NoChangesToUpdate": "No hay cambios para actualizar.",
       "Notifications": "Notificaciones",
       "OriginalPassword": "Contraseña original",
+      "PasswordChangeLogoutConfirm": "Al cambiar la contraseña se cerrará su sesión y tendrá que iniciar sesión de nuevo con la nueva contraseña. ¿Desea continuar?",
       "PasswordChangePlace": "Haga clic en el icono de persona de la barra superior y vaya al menú \"Mi cuenta\".",
       "PasswordMismatch": "Contraseña incorrecta",
       "PasswordUpdated": "La contraseña se ha actualizado correctamente.",

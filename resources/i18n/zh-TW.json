@@ -4521,6 +4521,7 @@
       "NoChangesToUpdate": "沒有需要更新的變更。",
       "Notifications": "通知",
       "OriginalPassword": "原始密碼",
+      "PasswordChangeLogoutConfirm": "變更密碼後您將被登出，需要使用新密碼重新登入。是否繼續？",
       "PasswordChangePlace": "点击顶部栏上的个人图标，进入 \"我的账户 \"菜单。",
       "PasswordMismatch": "密碼不匹配",
       "PasswordUpdated": "密碼更新成功。",

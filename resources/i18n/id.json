@@ -4521,6 +4521,7 @@
       "NoChangesToUpdate": "Tidak ada perubahan untuk diperbarui.",
       "Notifications": "Pemberitahuan",
       "OriginalPassword": "Kata sandi asli",
+      "PasswordChangeLogoutConfirm": "Mengubah kata sandi akan mengeluarkan Anda, dan Anda perlu masuk kembali dengan kata sandi baru. Apakah Anda ingin melanjutkan?",
       "PasswordChangePlace": "Klik ikon orang di bilah atas dan buka menu \"Akun Saya\".",
       "PasswordMismatch": "Kata sandi tidak cocok",
       "PasswordUpdated": "Kata sandi berhasil diperbarui.",
