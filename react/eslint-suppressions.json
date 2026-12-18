@@ -1,1 +1,212 @@
-{}
+{
+  "src/components/BAIJSONViewerModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/Chat/ChatHistory.ts": {
+    "bai/no-manual-memoization": {
+      "count": 7
+    }
+  },
+  "src/components/Chat/ChatInput.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 5
+    }
+  },
+  "src/components/Chat/ChatSender.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
+  "src/components/Chat/VirtualChatMessageList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/ComputeSessionNodeItems/ConnectedKernelList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/ComputeSessionNodeItems/SessionActionButtons.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/ComputeSessionNodeItems/SessionIdleChecks.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/CustomizedImageList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 3
+    }
+  },
+  "src/components/ErrorLogList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
+  "src/components/LoginView.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 20
+    }
+  },
+  "src/components/PluginLoader.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/PrivacyPolicyModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/SessionDetailDrawer.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/SessionTemplateModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/SessionUsageMonitor.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/TermsOfServiceModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/VFolderPermissionCell.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/VFolderPermissionCellV2.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/WEBUINotificationDrawer.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/hooksUsingRelay.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
+  "src/hooks/index.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/reactPaginationQueryOptions.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useApiEndpoint.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useCurrentProject.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useHighlight.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useMemoWithPrevious.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
+  "src/hooks/useMultiStepNotification.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 5
+    }
+  },
+  "src/hooks/useResourceLimitAndRemaining.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useRuntimeParameterSchema.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetSettingPageContent.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/AdminSessionPage/components/PendingSessionNodeList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/AgentSummaryPage/components/AgentSummaryList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/DeploymentDetailPage/components/AutoScalingRuleEditorModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 3
+    }
+  },
+  "src/pages/DiagnosticsPage/DiagnosticsPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 5
+    }
+  },
+  "src/pages/ReservoirPage/ReservoirPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/ResourcesPage/components/StorageProxyList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/SessionLauncherPage/SessionLauncherPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/SessionLauncherPage/components/SessionLauncherFormIncompatibleValueChecker.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/StatisticsPage/components/SessionMetricGraph.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/StatisticsPage/components/UserSessionsMetrics.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
+  "src/usePromiseTracker.ts": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import {
+  baiPlugin,
   base,
   iconGlyphRestrictions,
   react,
@@ -182,6 +183,15 @@ export default [
         ...globals.browser,
         ...globals.es2016,
       },
+    },
+  },
+
+  {
+    plugins: {
+      bai: baiPlugin,
+    },
+    rules: {
+      'bai/no-manual-memoization': 'error',
     },
   },
 
