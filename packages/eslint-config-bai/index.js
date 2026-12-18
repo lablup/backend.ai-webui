@@ -7,3 +7,4 @@ export {
   reactRestrictedSyntax,
   suspenseRootRestriction,
 } from "./react.js";
+export { baiPlugin } from "./plugin.js";

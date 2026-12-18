@@ -1,4 +1,5 @@
 import {
+  baiPlugin,
   base,
   iconGlyphRestrictions,
   react,
@@ -160,6 +161,7 @@ export default [
       "**/__tests__/**",
       "**/*.stories.*",
     ],
+    plugins: { bai: baiPlugin },
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -168,6 +170,7 @@ export default [
         ...iconGlyphRestrictions,
         suspenseRootRestriction,
       ],
+      "bai/no-nested-component": "error",
     },
   },
 
