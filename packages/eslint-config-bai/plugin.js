@@ -1,5 +1,7 @@
 // Custom rules of this repository. A restriction that needs a suppressions baseline
 // gets its own rule id here instead of a `no-restricted-syntax` entry (ADR 0054).
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const isFunction = (node) =>
   node?.type === "ArrowFunctionExpression" ||
@@ -7,7 +9,7 @@ const isFunction = (node) =>
   node?.type === "FunctionDeclaration";
 
 const isComponentName = (name) => /^[A-Z](?![A-Z0-9_]*$)/.test(name ?? "");
-const isRenderName = (name) => /^render[A-Z0-9_]/.test(name ?? "");
+const isRenderName = (name) => /^render([A-Z0-9_]|$)/.test(name ?? "");
 
 const wrappers = new Set(["memo", "forwardRef", "useCallback"]);
 const isWrapperCall = (call, arg) => {
@@ -23,12 +25,22 @@ const isWrapperCall = (call, arg) => {
   return wrappers.has(name);
 };
 
-// The name a function is bound to: `function Foo`, `const Foo = () =>`, or
-// `const Foo = memo(() =>)` / `useCallback(() =>)`.
+const tsWrappers = new Set([
+  "TSAsExpression",
+  "TSSatisfiesExpression",
+  "TSNonNullExpression",
+]);
+
+// The name a function is bound to: `function Foo`, `const Foo = () =>`,
+// `const Foo = memo(() =>)` / `useCallback(() =>)`, `(() => {}) as FC`, or the
+// function expression's own name (`forwardRef(function Foo() {})`).
 const boundName = (fn) => {
   if (fn.type === "FunctionDeclaration") return fn.id?.name;
   let node = fn;
-  while (isWrapperCall(node.parent, node)) {
+  while (
+    isWrapperCall(node.parent, node) ||
+    tsWrappers.has(node.parent?.type)
+  ) {
     node = node.parent;
   }
   const parent = node.parent;
@@ -39,7 +51,7 @@ const boundName = (fn) => {
   ) {
     return parent.id.name;
   }
-  return undefined;
+  return fn.type === "FunctionExpression" ? fn.id?.name : undefined;
 };
 
 const noNestedComponent = {
@@ -51,7 +63,7 @@ const noNestedComponent = {
     },
     messages: {
       component:
-        "`{{name}}` is a component defined inside the component `{{outer}}`; it remounts on every render. Write the JSX where it renders, or move it out as a real component with its own props (.claude/rules/extracting-functions-and-hooks.md, rule 6).",
+        "`{{name}}` is defined inside the component `{{outer}}`, so a component of that name remounts on every render. Write the JSX where it renders, or move it out as a real component with its own props (.claude/rules/extracting-functions-and-hooks.md, rule 6).",
       render:
         "`{{name}}` is a render function inside the component `{{outer}}`. Write the JSX where it renders, or make a real component with its own props (.claude/rules/extracting-functions-and-hooks.md, rule 6).",
     },
@@ -84,7 +96,14 @@ const noNestedComponent = {
 };
 
 export const baiPlugin = {
-  meta: { name: "eslint-plugin-bai" },
+  // ESLint's cache keys on the plugin's name and version: hash this file so a rule change re-lints.
+  meta: {
+    name: "eslint-plugin-bai",
+    version: createHash("sha256")
+      .update(readFileSync(new URL(import.meta.url)))
+      .digest("hex")
+      .slice(0, 12),
+  },
   rules: {
     "no-nested-component": noNestedComponent,
   },
