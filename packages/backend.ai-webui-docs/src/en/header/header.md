@@ -196,14 +196,17 @@ Below the user information, the following action items are available.
 
 If you click `My Account`, the My Account Information dialog appears.
 
-![](../images/my_account_information.webp)
+![=520px](../images/my_account_information.webp)
 
 Each item has the following meaning. Enter the desired value and click the
 `Update` button to update your information.
 
 - **Full Name**: User's name (up to 64 characters).
-- **New password**: New password (8 characters or more containing at least 1
-  alphabet, number, and symbol). Click the eye icon to reveal the input.
+- **Original password**: Your current password. It is required when you enter
+  a new password; if you leave it empty, the dialog shows
+  `Please Input Original Password`.
+- **New Password**: New password (8 characters or more containing at least 1
+  alphabet, number, and symbol).
 - **New password (again)**: Re-enter the new password for confirmation.
 - **Allowed client IPs**: Restrict login access to specific IP addresses or CIDR
   ranges. Enter one or more IP addresses or CIDR notations (e.g.,
@@ -213,10 +216,18 @@ Each item has the following meaning. Enter the desired value and click the
 - **2FA Enabled**: Enable or disable two-factor authentication. When enabled,
   you must enter an OTP code at login.
 
+Click the eye icon in a password field to reveal its input.
+
 :::note
 Depending on the plugin settings, the `2FA Enabled` field might not be visible.
 In that case, please contact the administrator of your system.
 :::
+
+If you enter a new password and click `Update`, the `Change Password`
+confirmation dialog appears, because changing your password logs you out.
+Click `Confirm` to change the password. Every login session of your account
+then ends, and you are logged out; log in again with the new password. If you
+do not change the password, the dialog closes after your profile is updated.
 
 <a id="2fa-setup"></a>
 
