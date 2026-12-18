@@ -268,6 +268,7 @@ const useArgSyntaxRules = () => {
 };
 
 const useIssueMessage = () => {
+  'use memo';
   const { t } = useTranslation();
   return (issue: RuntimeParamValueIssue): string => {
     switch (issue.kind) {
@@ -485,7 +486,12 @@ const RuntimeParameterFormSection: React.FC<
     let updated = 0;
 
     for (const arg of args) {
-      const param = paramByKey.get(arg.name);
+      // A defined flag loaded as a custom row is updated there, never added twice.
+      const param = nextRows.some(
+        (row) => row.type === 'custom' && row.name === arg.name,
+      )
+        ? undefined
+        : paramByKey.get(arg.name);
       if (param) {
         const namePath: [string, string] = [
           RUNTIME_PARAMS_NAMESPACE,
@@ -565,7 +571,11 @@ const RuntimeParameterFormSection: React.FC<
     // reads as new, then update, as applying it does.
     const pending = new Map<string, string>();
     return args.map((arg) => {
-      const param = paramByKey.get(arg.name);
+      const param = rows.some(
+        (row) => row.type === 'custom' && row.name === arg.name,
+      )
+        ? undefined
+        : paramByKey.get(arg.name);
       const existing = param
         ? rows.find((row) => row.type === 'param' && row.key === param.key)
         : rows.find((row) => row.type === 'custom' && row.name === arg.name);

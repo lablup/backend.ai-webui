@@ -429,6 +429,26 @@ describe('RuntimeParameterFormSection', () => {
     expect(values().runtimeParams['--dtype']).toBeUndefined();
   });
 
+  it('updates a defined flag kept as a custom row instead of adding it twice', async () => {
+    const { values, touched, customRows, user } = setup({
+      initialCustomArgs: '--dtype half float16',
+    });
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype bfloat16 --max-model-len 1024{Enter}',
+    );
+
+    await waitFor(() =>
+      expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+        'bfloat16',
+      ),
+    );
+    expect(touched.current.has('--dtype')).toBe(false);
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
   it('restores custom arguments from the stored extra-args string', async () => {
     const { values, customRows } = setup({
       initialCustomArgs: '--api-server-count 4 --headless',
