@@ -244,26 +244,34 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           <BAITextInput aria-label={t('webui.menu.FullName')} />
         </Form.Item>
         <Form.Item
-          name="old_password"
-          label={t('webui.menu.OriginalPassword')}
-          dependencies={['password']}
-          rules={[
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!getFieldValue('password') || value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(
-                  new Error(t('webui.menu.InputOriginalPassword')),
-                );
-              },
-            }),
-          ]}
+          noStyle
+          shouldUpdate={(prev, cur) => prev.password !== cur.password}
         >
-          <BAITextInput
-            aria-label={t('webui.menu.OriginalPassword')}
-            type="password"
-          />
+          {({ getFieldValue }) => (
+            <Form.Item
+              name="old_password"
+              required={!!getFieldValue('password')}
+              label={t('webui.menu.OriginalPassword')}
+              dependencies={['password']}
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!getFieldValue('password') || value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(
+                      new Error(t('webui.menu.InputOriginalPassword')),
+                    );
+                  },
+                }),
+              ]}
+            >
+              <BAITextInput
+                aria-label={t('webui.menu.OriginalPassword')}
+                type="password"
+              />
+            </Form.Item>
+          )}
         </Form.Item>
         <Form.Item
           name="password"
@@ -278,35 +286,43 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
           <BAITextInput aria-label={t('general.NewPassword')} type="password" />
         </Form.Item>
         <Form.Item
-          name="passwordConfirm"
-          label={t('webui.menu.NewPasswordAgain')}
-          dependencies={['password']}
-          rules={[
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                const password = getFieldValue('password');
-                if (!password && !value) {
-                  return Promise.resolve();
-                }
-                if (password && !value) {
-                  return Promise.reject(
-                    new Error(t('webui.menu.NewPasswordMismatch')),
-                  );
-                }
-                if (password !== value) {
-                  return Promise.reject(
-                    new Error(t('webui.menu.NewPasswordMismatch')),
-                  );
-                }
-                return Promise.resolve();
-              },
-            }),
-          ]}
+          noStyle
+          shouldUpdate={(prev, cur) => prev.password !== cur.password}
         >
-          <BAITextInput
-            aria-label={t('webui.menu.NewPasswordAgain')}
-            type="password"
-          />
+          {({ getFieldValue }) => (
+            <Form.Item
+              name="passwordConfirm"
+              required={!!getFieldValue('password')}
+              label={t('webui.menu.NewPasswordAgain')}
+              dependencies={['password']}
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    const password = getFieldValue('password');
+                    if (!password && !value) {
+                      return Promise.resolve();
+                    }
+                    if (password && !value) {
+                      return Promise.reject(
+                        new Error(t('webui.menu.NewPasswordMismatch')),
+                      );
+                    }
+                    if (password !== value) {
+                      return Promise.reject(
+                        new Error(t('webui.menu.NewPasswordMismatch')),
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+            >
+              <BAITextInput
+                aria-label={t('webui.menu.NewPasswordAgain')}
+                type="password"
+              />
+            </Form.Item>
+          )}
         </Form.Item>
         <Form.Item
           name="allowed_client_ip"
