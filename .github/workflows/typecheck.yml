@@ -30,7 +30,6 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
-      - "scripts/check-i18n-keys.mjs"
       - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
@@ -51,7 +50,6 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
-      - "scripts/check-i18n-keys.mjs"
 
 permissions:
   contents: read
@@ -149,7 +147,3 @@ jobs:
       - name: Check the ui-common pin is released
         if: ${{ !cancelled() }}
         run: node scripts/ui-common-pin.mjs --check
-      # Mirrors the "i18n keys" lane in scripts/verify.sh.
-      - name: Check that literal i18n keys exist
-        if: ${{ !cancelled() }}
-        run: node scripts/check-i18n-keys.mjs
