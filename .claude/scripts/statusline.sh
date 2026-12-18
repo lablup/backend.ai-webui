@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Code statusline — line 1: worktree state + VS Code + Portless + Teams + issue,
+# Claude Code statusline — line 1: worktree state + VS Code + Portless + Teams + issue + PR,
 # line 2: model + token usage. Reads the session JSON on stdin.
 #
 # WHY IT LOOKS LIKE THIS
@@ -26,7 +26,8 @@
 # Requires (optional): `gh`. A `gh-N` branch names the work item's GitHub issue; a
 # legacy `fr-N` branch is resolved once to its GitHub clone (the issue whose body
 # carries `JIRA Issue: FR-N`). Either renders the issue and its "Teams thread"
-# issue field. Nothing here talks to Jira.
+# issue field. Nothing here talks to Jira. The branch's pull request, if it has one,
+# renders last, coloured by its state on GitHub (draft, open, merged, closed).
 # Env: CLAUDE_STATUSLINE_SSH_HOST (VS Code Remote-SSH host; prefer an ssh-config alias),
 #      CLAUDE_STATUSLINE_CACHE_DIR, CLAUDE_STATUSLINE_DEBUG=1|2, CLAUDE_STATUSLINE_DEBUG_LOG,
 #      PORTLESS_STATE_DIR / PORTLESS_HOME.
@@ -564,6 +565,72 @@ def spawn_refresh(key, cache_path, script=GH_REFRESH, cwd=None):
     return True
 
 
+# $1 is the branch. `pr list` rather than `pr view`: no PR is an empty list and exit 0,
+# so a failed call (offline, rate limit) is told apart and leaves the cache as it was.
+PR_REFRESH = r'''
+branch=$1; cache=$2
+t=""; command -v timeout >/dev/null 2>&1 && t="timeout 10"
+tmp="${cache}.tmp.$$"
+pr=$($t gh pr list --head "$branch" --state all --limit 1 \
+       --json number,url,state,isDraft,mergeStateStatus,reviewDecision \
+       --jq '.[0] // {}' 2>/dev/null) || exit 0
+[ -n "$pr" ] || exit 0
+printf '%s' "$pr" >"$tmp" && mv -f "$tmp" "$cache"
+rm -f "$tmp" 2>/dev/null
+exit 0
+'''
+
+
+def pr_segment(branch, cache_dir, top):
+    """`PR #N (state)` for the branch's pull request, linked and coloured by where it
+    stands on GitHub. Served from a cache like the issue's."""
+    if not branch or not top or branch in ("HEAD", "main", "master"):
+        return ""
+    cache_path = os.path.join(cache_dir, "pr-%s-%s.json" % (slug(top), slug(branch)))
+    if age(cache_path) >= CACHE_TTL:
+        spawn_refresh(branch, cache_path, PR_REFRESH, top)
+    try:
+        with open(cache_path, "rb") as f:
+            pr = json.loads(f.read().decode("utf-8", "replace")) or {}
+    except Exception:
+        return ""
+    num = pr.get("number")
+    url = scrub(pr.get("url")).strip()
+    if not isinstance(num, int) or not url.startswith("https://"):
+        return ""
+    state = scrub(pr.get("state")).upper()
+    merge = scrub(pr.get("mergeStateStatus")).upper()
+    review = scrub(pr.get("reviewDecision")).upper()
+    if state == "MERGED":
+        color, words = "35", ["merged"]
+    elif state == "CLOSED":
+        color, words = "31", ["closed"]
+    else:
+        draft = bool(pr.get("isDraft"))
+        color, words = ("90", ["draft"]) if draft else ("32", ["open"])
+        if merge == "DIRTY":
+            color = "31"
+            words.append("conflicts")
+        elif not draft:
+            detail = ""
+            if review == "CHANGES_REQUESTED":
+                detail = "changes requested"
+            elif merge == "BEHIND":
+                detail = "behind base"
+            elif merge == "UNSTABLE":
+                detail = "checks failing"
+            elif review == "REVIEW_REQUIRED":
+                detail = "review required"
+            elif merge == "BLOCKED":
+                detail = "blocked"
+            if detail:
+                color = "33"
+                words.append(detail)
+            elif merge in ("CLEAN", "HAS_HOOKS"):
+                words.append("ready to merge")
+    return link(url, "\033[%sm%s\033[0m" % (color, "PR #%d (%s)" % (num, ", ".join(words))))
+
+
 def describe(part, status, summary):
     if status:
         part += " (%s)" % status
@@ -724,6 +791,12 @@ def main():
             segments.append(teams_part)
         if issue_part:
             segments.append(issue_part)
+    except Exception:
+        pass
+    try:
+        pr_part = pr_segment(branch, cache_dir, (facts or {}).get("top"))
+        if pr_part:
+            segments.append(pr_part)
     except Exception:
         pass
 
