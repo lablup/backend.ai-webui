@@ -247,6 +247,7 @@ const SessionLauncherPageContent: React.FC<{
   prefillId: string | null;
   formHandleRef: React.RefObject<LauncherFormHandle | null>;
 }> = ({ prefillId, formHandleRef }) => {
+  'use memo';
   const app = App.useApp();
   const { logger } = useBAILogger();
   const { getErrorMessage } = useErrorMessageResolver();

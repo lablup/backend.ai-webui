@@ -16,6 +16,7 @@ const SessionReservation: React.FC<{
   sessionFrgmt: SessionReservationFragment$key;
   mode?: 'simple-elapsed' | 'detail';
 }> = ({ sessionFrgmt, mode = 'detail' }) => {
+  'use memo';
   const { t } = useTranslation();
   const session = useFragment(
     graphql`

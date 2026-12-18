@@ -49,6 +49,7 @@ const BAIDeleteArtifactRevisionsModal = ({
   onCancel,
   ...modalProps
 }: BAIDeleteArtifactRevisionsModalProps) => {
+  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
 

@@ -35,6 +35,7 @@ export const useSuspenseTanQuery = <
 }: UseSuspenseQueryOptions<TQueryFnData, TError, TData, TQueryKey> & {
   fetchKey?: string;
 }) => {
+  'use memo';
   const queryClient = useQueryClient();
 
   const queryResult = useSuspenseQuery<TQueryFnData, TError, TData, TQueryKey>({

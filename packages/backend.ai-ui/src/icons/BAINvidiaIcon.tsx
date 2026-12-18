@@ -14,6 +14,7 @@ const BAINvidiaIcon: React.FC<BAINvidiaIconProps> = ({
   size,
   ...props
 }) => {
+  'use memo';
   return (
     <Icon
       component={logo}

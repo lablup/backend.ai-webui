@@ -50,6 +50,7 @@ function useControllableValue<T = any>(
   defaultProps?: ControllableProps,
   options: UseControllableValueOptions<T> = {},
 ) {
+  'use memo';
   const props = defaultProps ?? {};
   const {
     defaultValue,

@@ -509,6 +509,7 @@ const usePageTestId = () => {
  * nonce plumbing goes away with the last antd-style import.
  */
 export const CSSTokenVariables = () => {
+  'use memo';
   const { token } = useTheme();
   const colorPrimary = token('--color-accent');
   const colorBgBase = token('--color-background-body');

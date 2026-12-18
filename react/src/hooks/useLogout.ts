@@ -269,6 +269,7 @@ export function useLogoutEventListeners() {
  * Renders nothing -- only registers event listeners.
  */
 export const LogoutEventHandler: React.FC = () => {
+  'use memo';
   useLogoutEventListeners();
   return null;
 };

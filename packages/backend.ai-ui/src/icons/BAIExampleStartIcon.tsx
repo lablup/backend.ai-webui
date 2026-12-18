@@ -12,6 +12,7 @@ const BAIExampleStartIcon: React.FC<BAIExampleStartIconProps> = ({
   'aria-label': ariaLabel = 'example start',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

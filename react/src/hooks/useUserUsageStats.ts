@@ -10,6 +10,7 @@ type Options = {
 };
 
 const useUserUsageStats = (options?: Options) => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
   return useSuspenseTanQuery<UserStatsData[]>({

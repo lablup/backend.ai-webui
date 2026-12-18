@@ -14,6 +14,7 @@ import { useMemo } from 'react';
  * 3. Empty string as fallback
  */
 export const useApiEndpoint = (): string => {
+  'use memo';
   const loginConfig = useAtomValue(loginConfigState);
 
   return useMemo(() => {

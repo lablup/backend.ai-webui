@@ -16,6 +16,7 @@ const VFolderNodeIdenticonV2: React.FC<VFolderNodeIdenticonV2Props> = ({
   vfolderNodeIdenticonFrgmt,
   style,
 }) => {
+  'use memo';
   const vfolder = useFragment(
     graphql`
       fragment VFolderNodeIdenticonV2Fragment on VFolder {

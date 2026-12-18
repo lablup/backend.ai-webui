@@ -40,6 +40,7 @@ type LogType = {
 const ErrorLogList: React.FC<{
   onChangeSearch?: (value: string) => void;
 }> = () => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [isOpenClearLogsModal, setIsOpenClearLogsModal] = useState(false);

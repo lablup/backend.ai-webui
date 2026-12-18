@@ -36,6 +36,7 @@ const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
   project,
   ...drawerProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   useSuspendedBackendaiClient();
 

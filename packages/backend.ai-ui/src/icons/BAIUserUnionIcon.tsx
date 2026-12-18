@@ -12,6 +12,7 @@ const BAIUserUnionIcon: React.FC<BAIUserUnionIconProps> = ({
   'aria-label': ariaLabel = 'user group',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

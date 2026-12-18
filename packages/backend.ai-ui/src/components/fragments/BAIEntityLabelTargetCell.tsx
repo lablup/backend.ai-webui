@@ -80,12 +80,15 @@ const BAIEntityLabelTargetCellContent = ({
  * A Labels row for a detail surface whose entity type carries no `entityLabels`
  * field: loads the labels by entity target and refreshes them after an edit.
  */
-const BAIEntityLabelTargetCell = (props: BAIEntityLabelTargetCellProps) => (
-  <ErrorBoundary fallback={<>-</>}>
-    <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
-      <BAIEntityLabelTargetCellContent {...props} />
-    </Suspense>
-  </ErrorBoundary>
-);
+const BAIEntityLabelTargetCell = (props: BAIEntityLabelTargetCellProps) => {
+  'use memo';
+  return (
+    <ErrorBoundary fallback={<>-</>}>
+      <Suspense fallback={<BAISkeleton variant="input" size="small" />}>
+        <BAIEntityLabelTargetCellContent {...props} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+};
 
 export default BAIEntityLabelTargetCell;

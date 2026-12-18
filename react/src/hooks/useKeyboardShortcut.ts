@@ -23,6 +23,7 @@ const useKeyboardShortcut = (
    * Checks if an element is a focusable input field (input, textarea, or select).
    * @param element - The element to check.
    */
+  'use memo';
   const isInputElement = (element: Element | null): boolean => {
     if (!element) return false;
     const tagName = element.tagName.toLowerCase();

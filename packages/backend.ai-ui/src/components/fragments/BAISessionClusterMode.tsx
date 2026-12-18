@@ -27,6 +27,7 @@ const BAISessionClusterMode: React.FC<BAISessionClusterModeProps> = ({
   showSize = true,
   mode = 'text',
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`

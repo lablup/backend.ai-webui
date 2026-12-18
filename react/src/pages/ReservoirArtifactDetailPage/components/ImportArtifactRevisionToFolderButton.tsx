@@ -18,6 +18,7 @@ export interface ImportArtifactRevisionToFolderButtonProps extends BAIButtonProp
 const ImportArtifactRevisionToFolderButton: React.FC<
   ImportArtifactRevisionToFolderButtonProps
 > = ({ revisionsFrgmt, ...buttonProps }) => {
+  'use memo';
   const { token } = useTheme();
   const revisions =
     useFragment<ImportArtifactRevisionToFolderButtonFragment$key>(

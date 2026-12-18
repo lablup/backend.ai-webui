@@ -27,6 +27,9 @@ export interface AstryxRouterLinkProps extends Omit<
 const AstryxRouterLink: React.FC<AstryxRouterLinkProps> = ({
   href,
   ...props
-}) => <WebUILink to={href ?? ''} {...props} />;
+}) => {
+  'use memo';
+  return <WebUILink to={href ?? ''} {...props} />;
+};
 
 export default AstryxRouterLink;

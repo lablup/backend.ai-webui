@@ -20,6 +20,7 @@ interface WebUIThemeToggleButtonProps {
 const WebUIThemeToggleButton: React.FC<WebUIThemeToggleButtonProps> = ({
   ...props
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { isDarkMode, setThemeMode } = useThemeMode();
 

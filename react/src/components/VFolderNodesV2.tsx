@@ -437,12 +437,15 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
   );
 };
 
-const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => (
-  // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-  <Suspense fallback={null}>
-    <HostQuotaTriggerInner {...props} />
-  </Suspense>
-);
+const HostQuotaTrigger: React.FC<HostQuotaTriggerProps> = (props) => {
+  'use memo';
+  return (
+    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
+    <Suspense fallback={null}>
+      <HostQuotaTriggerInner {...props} />
+    </Suspense>
+  );
+};
 
 const HostQuotaModalContent: React.FC = () => {
   'use memo';

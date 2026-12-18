@@ -25,14 +25,20 @@ import { useLocation, useNavigate } from 'react-router-dom';
  * consumer. The wrapper is kept as a project-level abstraction point for
  * future cross-cutting navigation concerns.
  */
-export const useWebUINavigate = () => useNavigate();
+export const useWebUINavigate = () => {
+  'use memo';
+  return useNavigate();
+};
 
 /**
  * Thin wrapper around `useLocation` from react-router-dom, paired with
  * `useWebUINavigate`. Kept as a project-level abstraction point so
  * cross-cutting location concerns can be added in one place.
  */
-export const useWebUILocation = () => useLocation();
+export const useWebUILocation = () => {
+  'use memo';
+  return useLocation();
+};
 
 /**
  * Per-tab query-string snapshot/restore for page-like tab hosts
@@ -170,6 +176,7 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
 };
 
 export const useBackendAIConnectedState = () => {
+  'use memo';
   const [time, setTime] = useState<string>();
 
   useEffect(() => {
@@ -186,6 +193,7 @@ export const useBackendAIConnectedState = () => {
 };
 
 export const useCurrentDomainValue = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   return baiClient._config.domainName;
 };
@@ -193,6 +201,7 @@ export const useCurrentDomainValue = () => {
 // `id` is the domain uuid `AppConfigScopeRef.scopeId` expects; both are stored
 // at login from `myUserV2` (see `connectViaGQL`).
 export const useCurrentDomain = (): { name: string; id: string } => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   return { name: baiClient._config.domainName, id: baiClient._config.domainId };
 };
@@ -202,6 +211,7 @@ export const useAnonymousBackendaiClient = ({
 }: {
   api_endpoint: string;
 }) => {
+  'use memo';
   const client = useMemo(() => {
     //@ts-ignore
     const clientConfig = new globalThis.BackendAIClientConfig(
@@ -421,6 +431,7 @@ export const backendaiClientPromise: Promise<BackendAIClient> = new Promise(
 );
 
 export const useSuspendedBackendaiClient = () => {
+  'use memo';
   const { data: client } = useSuspenseTanQuery<any>({
     queryKey: ['backendai-client-for-suspense'],
     queryFn: () => backendaiClientPromise,
@@ -458,6 +469,7 @@ export const imageParser = {
   },
 };
 export const useBackendAIImageMetaData = () => {
+  'use memo';
   const { data: metadata } = useSuspenseTanQuery<{
     imageInfo: {
       [key: string]: ImageMetadata | undefined;
@@ -617,6 +629,7 @@ export const useBackendAIImageMetaData = () => {
 };
 
 export const useAppDownloadMap = () => {
+  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const appDownloadUrl = loginConfig.appDownloadUrl || '';
 

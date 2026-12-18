@@ -34,6 +34,7 @@ const BAISessionAgentIds: React.FC<BAISessionAgentIdsProps> = ({
   maxInline = 3,
   emptyText = '-',
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   const session = useFragment(
     graphql`

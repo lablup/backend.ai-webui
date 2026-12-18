@@ -21,6 +21,7 @@ export function useLazyPaginatedQuery<
   options: Parameters<typeof useLazyLoadQuery<T>>[2],
   { getItem, getId, getTotal }: extraOptions<T['response'], ItemType>,
 ) {
+  'use memo';
   const previousResult = useRef<T['response'][]>([]);
   const [isLoadingNext, startLoadingNextTransition] = useTransition();
 

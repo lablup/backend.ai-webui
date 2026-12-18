@@ -193,6 +193,7 @@ const UsageBadge: React.FC<UsageBadgeProps> = ({
   percent,
   ...badgeProps
 }) => {
+  'use memo';
   const { color, processing } = percentToSemantic(percent);
   return (
     // Astryx Tooltip opens an empty bubble when its content is empty.

@@ -61,6 +61,7 @@ const BAIArtifactRevisionTable = ({
   onChangeOrder,
   ...tableProps
 }: BAIArtifactRevisionTableProps) => {
+  'use memo';
   const { t } = useBAIi18n();
 
   const artifactRevision =

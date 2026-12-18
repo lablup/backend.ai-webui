@@ -21,6 +21,7 @@ const MountedVFolderLinks: React.FC<MountedVFolderLinksProps> = ({
   // on the session type. Migrate `MountedVFolderLinks`, `FolderLink`, and the
   // session query in `SessionDetailContent` to a V2 fragment once the backend
   // adds a `VFolder` (Strawberry V2) connection on `ComputeSessionNode`.
+  'use memo';
   const session = useFragment(
     graphql`
       fragment MountedVFolderLinksFragment on ComputeSessionNode {

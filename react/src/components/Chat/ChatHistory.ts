@@ -92,6 +92,7 @@ const chatHistoryCache = createLocalStorageCache<ChatHistoryData>(
 );
 
 export function useHistory(id: string, provider: ChatProviderData) {
+  'use memo';
   const { logger } = useBAILogger();
   const [history, setHistory] = useState<ChatHistoryData[]>([]);
   const [chat, setChat] = useState<ChatHistoryData | undefined>(undefined);

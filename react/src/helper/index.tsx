@@ -38,6 +38,7 @@ export const baiSignedRequestWithPromise = <ResponseType = any,>({
 };
 
 export const useBaiSignedRequestWithPromise = () => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   return <ResponseType = any,>({
     method,

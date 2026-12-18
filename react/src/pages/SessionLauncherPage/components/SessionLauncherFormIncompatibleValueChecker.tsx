@@ -13,6 +13,7 @@ const SessionLauncherFormIncompatibleValueChecker: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
 }> = ({ form }) => {
   // `mounts` has no Form.Item of its own; `preserve` reads the raw store.
+  'use memo';
   const mounts = Form.useWatch('mounts', { form, preserve: true });
   const app = App.useApp();
   const { t } = useTranslation();

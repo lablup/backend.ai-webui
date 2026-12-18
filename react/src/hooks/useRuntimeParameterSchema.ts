@@ -83,6 +83,7 @@ export function useRuntimeParameterSchema(
   runtimeVariant: string | undefined,
 ): RuntimeParameterGroup[] | null {
   // Step 1: Resolve variant name → UUID
+  'use memo';
   const variantData = useLazyLoadQuery<useRuntimeParameterSchemaVariantsQuery>(
     graphql`
       query useRuntimeParameterSchemaVariantsQuery(

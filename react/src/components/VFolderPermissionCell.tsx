@@ -21,6 +21,7 @@ const VFolderPermissionCell: React.FC<VFolderPermissionCellProps> = ({
   permission: permissionProp,
   ...props
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const vfolderData = useFragment(

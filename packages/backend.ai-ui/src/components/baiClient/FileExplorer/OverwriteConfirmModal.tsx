@@ -31,14 +31,17 @@ const formatSize = (size: number) =>
 const ItemInfo: React.FC<{ size: number; time: string | number }> = ({
   size,
   time,
-}) => (
-  <BAIFlex direction="column" align="start">
-    <Text>{formatSize(size)}</Text>
-    <Text size="sm" color="secondary">
-      {dayjs(time).format('lll')}
-    </Text>
-  </BAIFlex>
-);
+}) => {
+  'use memo';
+  return (
+    <BAIFlex direction="column" align="start">
+      <Text>{formatSize(size)}</Text>
+      <Text size="sm" color="secondary">
+        {dayjs(time).format('lll')}
+      </Text>
+    </BAIFlex>
+  );
+};
 
 const OverwriteConfirmModal: React.FC<OverwriteConfirmModalProps> = ({
   duplicatedEntries,

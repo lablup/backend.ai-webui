@@ -28,6 +28,7 @@ const SessionUsageMonitor: React.FC<SessionUsageMonitorProps> = ({
   size = 'default',
   displayTarget = 'current',
 }) => {
+  'use memo';
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
   const sessionNode = useFragment(

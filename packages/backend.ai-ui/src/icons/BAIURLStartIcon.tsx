@@ -12,6 +12,7 @@ const BAIURLStartIcon: React.FC<BAIURLStartIconProps> = ({
   'aria-label': ariaLabel = 'url start',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

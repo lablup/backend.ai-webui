@@ -28,6 +28,7 @@ const SchedulerSettingModal = ({
   onRequestClose,
   open,
 }: SchedulerSettingModalProps) => {
+  'use memo';
   const { t } = useTranslation();
   const [isFetchingSchedulerOptions, setIsFetchingSchedulerOptions] =
     useState(false);

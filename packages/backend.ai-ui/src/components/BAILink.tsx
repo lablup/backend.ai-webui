@@ -66,6 +66,7 @@ const BAILink: React.FC<BAILinkProps> = ({
   // `inheritColor` because `BAIText` paints the text colour on its own
   // element, and the link's colour only ever reached the text by inheritance
   // — so without it this wrapper repaints the link body text (FR-3692).
+  'use memo';
   const content = ellipsis ? (
     <BAIText
       inheritColor

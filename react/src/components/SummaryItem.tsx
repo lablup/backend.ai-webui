@@ -20,6 +20,7 @@ export const SummaryItem: React.FC<SummaryItemProps> = ({
   onClick,
   icon,
 }: SummaryItemProps) => {
+  'use memo';
   const { token } = useTheme();
 
   return (

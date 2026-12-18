@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
 const InteractiveLoginPage = () => {
+  'use memo';
   return (
     <>
       <CSSTokenVariables />

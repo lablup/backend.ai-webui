@@ -43,6 +43,7 @@ export type ServicePort = {
  * `useSuspendedFilteredAppTemplate` share one fetch.
  */
 export const useSuspendedAppTemplateConfig = (): AppTemplateConfig => {
+  'use memo';
   const { data } = useSuspenseTanQuery<AppTemplateConfig>({
     queryKey: ['backendai-app-template'],
     queryFn: () => {

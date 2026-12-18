@@ -70,6 +70,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   onFolderCreated,
   extra,
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   // ADR 0020 R3: Astryx `useMediaQuery` returns `false` on first render,
   // which would make every label here flash in and out.

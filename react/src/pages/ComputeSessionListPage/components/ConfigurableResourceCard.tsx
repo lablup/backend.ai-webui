@@ -42,6 +42,7 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
   fetchKey,
   ...props
 }) => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [selectedPanelType, setSelectedPanelType] = useBAISettingUserState(

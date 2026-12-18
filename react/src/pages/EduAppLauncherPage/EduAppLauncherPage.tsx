@@ -29,6 +29,7 @@ const EduAppLauncherPage: React.FC<{
   sToken: string | null;
   extraParams: Record<string, string>;
 }> = ({ sToken, extraParams }) => {
+  'use memo';
   return (
     <>
       <CSSTokenVariables />

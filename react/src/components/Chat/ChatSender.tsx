@@ -68,6 +68,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
   onFilesChange,
   onAttachmentOpenChange,
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const inputHandleRef = useRef<ChatComposerInputHandle>(null);

@@ -11,6 +11,7 @@ interface BAIRecalculateResourcesIconProps extends Omit<
 const BAIRecalculateResourcesIcon: React.FC<
   BAIRecalculateResourcesIconProps
 > = ({ 'aria-label': ariaLabel = 'recalculate resources', ...props }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

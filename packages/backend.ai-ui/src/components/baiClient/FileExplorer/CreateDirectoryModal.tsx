@@ -19,6 +19,7 @@ const CreateDirectoryModal: React.FC<CreateDirectoryModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   const { message } = App.useApp();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);

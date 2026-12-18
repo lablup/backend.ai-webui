@@ -54,6 +54,7 @@ interface SyncSwitchProps {
 }
 
 const SyncSwitch: React.FC<SyncSwitchProps> = ({ sync, onClick }) => {
+  'use memo';
   const { t } = useTranslation();
   return (
     <>

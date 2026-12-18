@@ -9,6 +9,7 @@ import React from 'react';
 const DescriptionLabel: React.FC<{
   subtitle?: string | null;
 }> = ({ subtitle }) => {
+  'use memo';
   if (!subtitle) return null;
   return <BAIQuestionIconWithTooltip title={newLineToBrElement(subtitle)} />;
 };

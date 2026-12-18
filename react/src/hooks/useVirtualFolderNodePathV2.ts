@@ -9,6 +9,7 @@ import { graphql, useFragment } from 'react-relay';
 export const useVirtualFolderPathV2 = (
   vfolderNodeFrgmt: useVirtualFolderNodePathV2Fragment$key,
 ) => {
+  'use memo';
   const vfolderNode = useFragment(
     graphql`
       fragment useVirtualFolderNodePathV2Fragment on VFolder {

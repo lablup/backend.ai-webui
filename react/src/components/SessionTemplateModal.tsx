@@ -45,6 +45,7 @@ interface ParsedSessionHistory
 const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
   ...modalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const [sessionHistory, { update: updateSessionHistory }] =
     useRecentSessionHistory();

@@ -23,6 +23,7 @@ const BAIBoardItemErrorBoundary: React.FC<BAIBoardItemErrorBoundaryProps> = ({
   style,
   resetKeys,
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const isInBoard = useIsInBAIBoardItem();

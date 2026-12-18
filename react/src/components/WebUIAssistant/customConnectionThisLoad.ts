@@ -15,6 +15,7 @@ export function setCustomConnectionThisLoad(baseURL?: string) {
 }
 
 export function useCustomConnectionThisLoad() {
+  'use memo';
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);

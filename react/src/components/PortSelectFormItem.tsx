@@ -23,6 +23,7 @@ const PortSelectFormItem: React.FC<Props> = ({
   name = 'ports',
   ...formItemProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   return (
@@ -136,6 +137,7 @@ export const PortToken: React.FC<PortTokenProps> = ({
   children,
   ...tokenProps
 }) => {
+  'use memo';
   return (
     <Token
       {...tokenProps}

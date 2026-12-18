@@ -239,6 +239,7 @@ const ResourceAllocationFormItems: React.FC<
   extraAcceleratorDependencies,
   keepRestoredAllocation = false,
 }) => {
+  'use memo';
   const form = Form.useFormInstance<MergedResourceAllocationFormValue>();
   const { t } = useTranslation();
   const { token } = useTheme();

@@ -12,6 +12,7 @@ const BAIMyEnvironmentsIcon: React.FC<BAIMyEnvironmentsIconProps> = ({
   'aria-label': ariaLabel = 'my environments',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

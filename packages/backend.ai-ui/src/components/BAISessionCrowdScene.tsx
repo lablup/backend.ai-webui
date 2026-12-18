@@ -69,13 +69,16 @@ const Sprite: React.FC<{
   at: Point;
   s: number;
   className?: string;
-}> = ({ frame, at, s, className }) => (
-  <span
-    className={classNames('px-sprite', `px-${frame}`, className)}
-    style={{ left: at.left * s, top: at.top * s }}
-    aria-hidden="true"
-  />
-);
+}> = ({ frame, at, s, className }) => {
+  'use memo';
+  return (
+    <span
+      className={classNames('px-sprite', `px-${frame}`, className)}
+      style={{ left: at.left * s, top: at.top * s }}
+      aria-hidden="true"
+    />
+  );
+};
 
 /** Frame-stepped FX (smoke 3 frames, Z 2 frames), anchored bottom-centre. */
 const Fx: React.FC<{ kind: 'smoke' | 'idle'; at: Point; s: number }> = ({
@@ -83,6 +86,7 @@ const Fx: React.FC<{ kind: 'smoke' | 'idle'; at: Point; s: number }> = ({
   at,
   s,
 }) => {
+  'use memo';
   const frames = kind === 'smoke' ? 3 : 2;
   return (
     <>

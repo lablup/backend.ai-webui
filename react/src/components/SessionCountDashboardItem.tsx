@@ -26,6 +26,7 @@ const SessionCountDashboardItem: React.FC<SessionCountDashboardItemProps> = ({
   title,
   ...props
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
 

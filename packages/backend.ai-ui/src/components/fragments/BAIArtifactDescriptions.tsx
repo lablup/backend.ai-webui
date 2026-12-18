@@ -34,6 +34,7 @@ dayjs.extend(relativeTime);
 const BAIArtifactDescriptions = ({
   artifactFrgmt,
 }: BAIArtifactDescriptionsProps) => {
+  'use memo';
   const { t } = useBAIi18n();
   const artifact = useFragment<BAIArtifactDescriptionsFragment$key>(
     graphql`

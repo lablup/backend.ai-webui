@@ -17,6 +17,7 @@ const BAIJSONViewerModal: React.FC<BAIJSONViewerModalProps> = ({
   description,
   ...modalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const { formattedJson, hasError } = useMemo(() => {

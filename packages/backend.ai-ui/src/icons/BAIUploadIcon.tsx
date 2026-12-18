@@ -12,6 +12,7 @@ const BAIUploadIcon: React.FC<BAIUploadIconProps> = ({
   'aria-label': ariaLabel = 'upload',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

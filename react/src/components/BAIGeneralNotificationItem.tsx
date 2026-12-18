@@ -24,6 +24,7 @@ const BAIGeneralNotificationItem: React.FC<{
   ) => void;
   showDate?: boolean;
 }> = ({ notification, onClickAction, showDate }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const [showExtraDescription, setShowExtraDescription] = useState(false);

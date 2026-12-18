@@ -30,6 +30,7 @@ const usageProgressVariant = (
 const StorageHostResourcePanel: React.FC<{
   storageVolumeFrgmt: StorageHostResourcePanelFragment$key | null;
 }> = ({ storageVolumeFrgmt: resourceFrgmt }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const resource = useFragment(

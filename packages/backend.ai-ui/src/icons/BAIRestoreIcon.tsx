@@ -12,6 +12,7 @@ const BAIRestoreIcon: React.FC<BAIRestoreIconProps> = ({
   'aria-label': ariaLabel = 'restore',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

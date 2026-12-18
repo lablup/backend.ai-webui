@@ -30,6 +30,7 @@ interface BAIHelpDrawerProps {
 }
 
 const ExternalContentDisplay = ({ url }: { url: string }) => {
+  'use memo';
   return (
     <iframe
       src={url}

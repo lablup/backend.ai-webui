@@ -171,6 +171,7 @@ export const useCurrentLanguage = () => {
   // back to 'default' right after init — undoing the browser-language
   // detection on the login screen — and set `dayjs.locale('default')` /
   // `<html lang="default">` along the way.
+  'use memo';
   const [lang, _setLang] = useState<string>(resolveStoredLanguage);
   const { i18n } = useTranslation();
 
@@ -219,6 +220,7 @@ const messageConfig = { duration: 4 };
 const toastConfig = { position: 'topStart' } as const;
 
 const BAIMetaDataProviderWrapper = ({ children }: { children: ReactNode }) => {
+  'use memo';
   const { data: deviceMetaData } = useDeviceMetaData();
   const { data: imageMetaData } = useImageMetaData();
 
@@ -234,6 +236,7 @@ const BAIMetaDataProviderWrapper = ({ children }: { children: ReactNode }) => {
 };
 
 export const RoutingEventHandler = () => {
+  'use memo';
   const navigate = useWebUINavigate();
   const location = useLocation();
   useLayoutEffect(() => {

@@ -19,6 +19,7 @@ const BAIDomainSelect: React.FC<Props> = ({
   activeOnly = true,
   ...selectProps
 }) => {
+  'use memo';
   const { t } = useBAIi18n();
   const [value, setValue] = useControllableValue(selectProps);
 

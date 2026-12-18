@@ -47,6 +47,7 @@ const SessionInfoCell: React.FC<{
   sessionNameList: string[];
   onRename?: () => void;
 }> = ({ sessionFrgmt, sessionNameList, onRename }) => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const session = useFragment(
     graphql`

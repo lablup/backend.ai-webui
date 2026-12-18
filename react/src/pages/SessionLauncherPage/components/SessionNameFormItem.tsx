@@ -17,6 +17,7 @@ export interface SessionNameFormItemValue {
 const SessionNameFormItem: React.FC<SessionNameFormItemProps> = ({
   ...formItemProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const validationRules = useValidateSessionName();
   return (

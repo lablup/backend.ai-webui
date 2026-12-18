@@ -34,6 +34,7 @@ interface KeypairResourcePolicySelectProps {
 const KeypairResourcePolicySelect: React.FC<
   KeypairResourcePolicySelectProps
 > = ({ disabled, loading, style, ...selectProps }) => {
+  'use memo';
   const { t } = useTranslation();
   // An undefined `value` leaves the select uncontrolled.
   const [value, setValue] = useControllableValue<string>(

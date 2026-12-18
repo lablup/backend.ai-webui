@@ -29,6 +29,7 @@ const KeypairInfoModal: React.FC<KeypairInfoModalProps> = ({
   onRequestClose,
   ...modalProps
 }) => {
+  'use memo';
   const keypair = useFragment(
     graphql`
       fragment KeypairInfoModalFragment on KeyPair {

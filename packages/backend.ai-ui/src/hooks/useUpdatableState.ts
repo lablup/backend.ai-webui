@@ -20,5 +20,6 @@ export const useDateISOState = (initialValue?: string) => {
 };
 
 export const useUpdatableState = (initialValue: string) => {
+  'use memo';
   return useDateISOState(initialValue);
 };

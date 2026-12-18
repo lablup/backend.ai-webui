@@ -12,6 +12,7 @@ const BAITrashBinIcon: React.FC<BAITrashBinIconProps> = ({
   'aria-label': ariaLabel = 'trash bin',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

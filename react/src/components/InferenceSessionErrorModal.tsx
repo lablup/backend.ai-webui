@@ -24,6 +24,7 @@ const InferenceSessionErrorModal: React.FC<Props> = ({
   inferenceSessionErrorFrgmt,
   ...baiModalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
 
   const iSessionError = useFragment(

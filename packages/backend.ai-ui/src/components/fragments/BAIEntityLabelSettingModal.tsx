@@ -397,10 +397,13 @@ const BAIEntityLabelSettingModalContent = ({
   );
 };
 
-const BAIEntityLabelSettingModal = (props: BAIEntityLabelSettingModalProps) => (
-  <BAIUnmountAfterClose>
-    <BAIEntityLabelSettingModalContent {...props} />
-  </BAIUnmountAfterClose>
-);
+const BAIEntityLabelSettingModal = (props: BAIEntityLabelSettingModalProps) => {
+  'use memo';
+  return (
+    <BAIUnmountAfterClose>
+      <BAIEntityLabelSettingModalContent {...props} />
+    </BAIUnmountAfterClose>
+  );
+};
 
 export default BAIEntityLabelSettingModal;

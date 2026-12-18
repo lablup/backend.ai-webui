@@ -57,6 +57,7 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   onDelete,
   onReset,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const tags = agent.tags || [];
   const { token } = useTheme();

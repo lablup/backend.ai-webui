@@ -91,6 +91,7 @@ export const ThemeModeProvider: React.FC<PropsWithChildren> = ({
 };
 
 export const useThemeMode = () => {
+  'use memo';
   const context = use(ThemeModeContext);
   if (context === undefined) {
     throw new Error(

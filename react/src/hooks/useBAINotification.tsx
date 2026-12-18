@@ -141,6 +141,7 @@ export const MAX_VISIBLE_NOTIFICATIONS = 3;
  * @returns A tuple containing the notifications and a function to set the BAI notification.
  */
 export const useBAINotificationState = () => {
+  'use memo';
   const _notifications = useAtomValue(notificationListState);
 
   return [_notifications, useSetBAINotification()] as const;

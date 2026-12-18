@@ -14,6 +14,7 @@ const activeErrorBoundaryCountAtom = atom(0);
  * should fall back to a full page reload instead of SPA navigation.
  */
 export const useHasActiveErrorBoundary = () => {
+  'use memo';
   return useAtomValue(activeErrorBoundaryCountAtom) > 0;
 };
 
@@ -36,6 +37,7 @@ const decrementAtom = atom(null, (get, set) => {
  * - `markReset` when the boundary is reset (`onReset`)
  */
 export const useActiveErrorBoundaryControl = () => {
+  'use memo';
   const markTriggered = useSetAtom(incrementAtom);
   const markReset = useSetAtom(decrementAtom);
   return { markTriggered, markReset };

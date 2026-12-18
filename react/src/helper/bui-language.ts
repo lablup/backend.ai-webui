@@ -66,8 +66,10 @@ export const loadBuiLocale = (lang: string): Promise<BAILocale> => {
 };
 
 /** The BUI locale for `lang`, read through `use()` on every render. */
-export const useBuiLocale = (lang: string): BAILocale =>
-  use(loadBuiLocale(lang));
+export const useBuiLocale = (lang: string): BAILocale => {
+  'use memo';
+  return use(loadBuiLocale(lang));
+};
 
 export const preloadBuiLocale = (lang: string): void => {
   void loadBuiLocale(lang);

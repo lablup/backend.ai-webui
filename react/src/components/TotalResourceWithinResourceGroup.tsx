@@ -205,6 +205,7 @@ interface TotalResourceWithinResourceGroupProps extends BAIFlexProps {
 }
 
 export const useIsAvailableTotalResourceWithinResourceGroup = () => {
+  'use memo';
   const loginConfig = useEffectiveLoginConfig();
   const userRole = useCurrentUserRole();
   const isHiddenAgents = !!loginConfig.hideAgents;

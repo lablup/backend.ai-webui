@@ -36,6 +36,7 @@ const VFolderPermissionToken: React.FC<VFolderPermissionTokenProps> = ({
   vFolderFrgmt = null,
   permission,
 }) => {
+  'use memo';
   const vFolder = useFragment(
     graphql`
       fragment VFolderPermissionToken_VFolder on VirtualFolder {

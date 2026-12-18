@@ -32,6 +32,7 @@ function useDebounceFn<T extends AnyFn>(
   cancel: () => void;
   flush: () => ReturnType<T> | undefined;
 } {
+  'use memo';
   const fnRef = useLatest(fn);
   const wait = options?.wait ?? 1000;
 

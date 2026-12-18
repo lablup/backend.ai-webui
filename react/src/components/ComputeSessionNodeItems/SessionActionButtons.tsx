@@ -108,6 +108,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   primaryAppOption,
   onAction,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();

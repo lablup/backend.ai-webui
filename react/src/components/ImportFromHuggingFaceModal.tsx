@@ -64,6 +64,7 @@ type ImportFromHuggingFaceResult = {
 };
 
 const ReadmeFallbackCard = () => {
+  'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   return (
@@ -100,6 +101,7 @@ const ImportFromHuggingFaceModal: React.FC<ImportFromHuggingFaceModalProps> = ({
   onRequestClose,
   ...baiModalProps
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { message } = App.useApp();

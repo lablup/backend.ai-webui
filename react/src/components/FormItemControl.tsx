@@ -13,6 +13,7 @@ interface FormItemControlProps extends FormItemProps {
   }) => React.ReactNode;
 }
 const FormItemControl: React.FC<FormItemControlProps> = (props) => {
+  'use memo';
   const form = Form.useFormInstance();
   return (
     // Only set the label and required props for the UI to display

@@ -22,6 +22,7 @@ type AnyFn = (...args: any[]) => any;
 // lives in `@types/lodash`, which is not a dependency of this package
 // (`@types/lodash-es` only re-exports `DebouncedFunc`).
 function useThrottleFn<T extends AnyFn>(fn: T, options?: ThrottleOptions) {
+  'use memo';
   const fnRef = useLatest(fn);
   const wait = options?.wait ?? 1000;
 

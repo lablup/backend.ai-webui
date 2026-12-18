@@ -24,6 +24,7 @@ export interface PagedCSVExportOptions<Row> {
  * state; it never rejects.
  */
 export const usePagedCSVExport = () => {
+  'use memo';
   const { t } = useTranslation();
   const { upsertNotification } = useSetBAINotification();
   const { logger } = useBAILogger();

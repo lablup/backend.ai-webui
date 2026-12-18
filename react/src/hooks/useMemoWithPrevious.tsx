@@ -9,6 +9,7 @@ export const useMemoWithPrevious = <T,>(
   deps: DependencyList,
   { initialPrev }: { initialPrev?: T } | undefined = {},
 ) => {
+  'use memo';
   const prevRef = useRef(initialPrev);
   const [prevResetKey, setPrevResetKey] = useState({});
 

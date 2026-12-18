@@ -53,6 +53,7 @@ function useEventListener(
   handler: (ev: any) => void,
   options: UseEventListenerOptions = {},
 ): void {
+  'use memo';
   const { enable = true } = options;
   const handlerRef = useLatest(handler);
 

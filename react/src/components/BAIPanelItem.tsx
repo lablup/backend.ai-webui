@@ -28,6 +28,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
   progressLabel,
   ...props
 }) => {
+  'use memo';
   const { token } = useTheme();
   return (
     <BAIFlex

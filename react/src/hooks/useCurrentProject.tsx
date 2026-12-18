@@ -71,6 +71,7 @@ const currentProjectAtom = atomWithDefault((): CurrentProject => {
 });
 
 export const useCurrentProjectValue = () => {
+  'use memo';
   useSuspendedBackendaiClient();
   // `useBAILogger` returns the logger singleton (no context/provider), so it is
   // safe in this hook, which also runs in tests and outside a router.
@@ -116,6 +117,7 @@ export const useCurrentProjectValue = () => {
 const previousSelectedResourceGroupNameAtom = atom<string | null>(null);
 
 export const useCurrentResourceGroupValue = () => {
+  'use memo';
   useSuspendedBackendaiClient();
   const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
   const [prevSelectedRGName, setPrevSelectedRGName] = useAtom(
@@ -151,10 +153,12 @@ export const useCurrentResourceGroupValue = () => {
 };
 
 export const useSetCurrentResourceGroup = () => {
+  'use memo';
   return useSetAtom(previousSelectedResourceGroupNameAtom);
 };
 
 export const useCurrentResourceGroupState = () => {
+  'use memo';
   return [
     useCurrentResourceGroupValue(),
     useSetCurrentResourceGroup(),
@@ -218,12 +222,16 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
 });
 
 export const useResourceGroupsForCurrentProject = () => {
+  'use memo';
   return useAtomValue(resourceGroupsForCurrentProjectAtom);
 };
 
-export const useAllowedStorageHostsForCurrentProject = () => {};
+export const useAllowedStorageHostsForCurrentProject = () => {
+  'use memo';
+};
 
 export const useSetCurrentProject = () => {
+  'use memo';
   const set = useSetAtom(currentProjectAtom);
   const baiClient = useSuspendedBackendaiClient();
   const { writeRecentProjectGroup } = useRecentProjectGroup();

@@ -98,6 +98,7 @@ interface GeneralSettings {
 export const useBAISettingUserState = <K extends keyof UserSettings>(
   name: K,
 ): [UserSettings[K], (newValue: SetStateAction<UserSettings[K]>) => void] => {
+  'use memo';
   return useAtom<UserSettings[K]>(SettingAtomFamily('user.' + name));
 };
 
@@ -109,11 +110,15 @@ export const useBAISettingUserState = <K extends keyof UserSettings>(
  */
 export const useHasStoredUserSetting = <K extends keyof UserSettings>(
   name: K,
-): boolean => useAtomValue(HasStoredSettingAtomFamily(name));
+): boolean => {
+  'use memo';
+  return useAtomValue(HasStoredSettingAtomFamily(name));
+};
 
 export const useBAISettingGeneralState = <K extends keyof GeneralSettings>(
   name: K,
 ): [GeneralSettings[K], (newValue: GeneralSettings[K]) => void] => {
+  'use memo';
   return useAtom(SettingAtomFamily('general.' + name));
 };
 

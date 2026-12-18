@@ -79,6 +79,7 @@ const BAIErrorBoundary: React.FC<BAIErrorBoundaryProps> = ({
   style,
   ...props
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const isExpiredLoginSession = useAtomValue(isLoginSessionExpiredState);
@@ -307,6 +308,7 @@ const BAIErrorBoundary: React.FC<BAIErrorBoundaryProps> = ({
 
 export default BAIErrorBoundary;
 export const ErrorView = () => {
+  'use memo';
   const { t } = useTranslation();
   return (
     <EmptyState

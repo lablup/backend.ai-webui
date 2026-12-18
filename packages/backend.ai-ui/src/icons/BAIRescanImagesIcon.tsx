@@ -12,6 +12,7 @@ const BAIRescanImagesIcon: React.FC<BAIRescanImagesIconProps> = ({
   'aria-label': ariaLabel = 'rescan images',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 

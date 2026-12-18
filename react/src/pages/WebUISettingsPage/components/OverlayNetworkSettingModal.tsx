@@ -26,6 +26,7 @@ const OverlayNetworkSettingModal = ({
   onRequestClose,
   open,
 }: OverlayNetworkSettingsModalProps) => {
+  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance>(null);

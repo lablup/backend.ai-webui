@@ -12,6 +12,7 @@ const BAIRocmIcon: React.FC<BAIRocmIconProps> = ({
   'aria-label': ariaLabel = 'rocm',
   ...props
 }) => {
+  'use memo';
   return <Icon component={logo} aria-label={ariaLabel} {...props} />;
 };
 
