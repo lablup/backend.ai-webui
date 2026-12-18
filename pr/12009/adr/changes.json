@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "fix/gh-11863-service-definition-schema",
+  "baseSha": "84dbc77d128f99a9e94ab14731ad78559a7f1ed9",
+  "headSha": "a125537291fbd1f6578da7ff225ea8fa1a9e4911",
+  "adrs": [
+    {
+      "id": "0050",
+      "status": "modified",
+      "title": "Astryx CodeEditor as the only code editor",
+      "files": {
+        "en": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0050-astryx-codeeditor-as-the-only-code-editor.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
