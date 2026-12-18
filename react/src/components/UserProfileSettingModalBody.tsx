@@ -41,6 +41,7 @@ interface Props {
 
 type UserProfileFormValues = {
   full_name: string;
+  old_password?: string;
   password?: string;
   passwordConfirm?: string;
   totp_activated: boolean;
@@ -151,6 +152,7 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             input: {
               fullName: values.full_name,
               password: values.password || undefined,
+              oldPassword: values.password ? values.old_password : undefined,
               allowedClientIp: values.allowed_client_ip?.length
                 ? values.allowed_client_ip
                 : null,
@@ -240,6 +242,28 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
                 pre-existing (FR-3482's nested-Theme hazard); the fix belongs
                 to the modal/theme layer. */}
           <BAITextInput aria-label={t('webui.menu.FullName')} />
+        </Form.Item>
+        <Form.Item
+          name="old_password"
+          label={t('webui.menu.OriginalPassword')}
+          dependencies={['password']}
+          rules={[
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                if (!getFieldValue('password') || value) {
+                  return Promise.resolve();
+                }
+                return Promise.reject(
+                  new Error(t('webui.menu.InputOriginalPassword')),
+                );
+              },
+            }),
+          ]}
+        >
+          <BAITextInput
+            aria-label={t('webui.menu.OriginalPassword')}
+            type="password"
+          />
         </Form.Item>
         <Form.Item
           name="password"
