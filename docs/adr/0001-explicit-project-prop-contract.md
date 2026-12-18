@@ -151,7 +151,7 @@ narrowing helper for the loosely-typed ambient value).
     without any project context; the `session.NotInProject` alert renders
     only when a non-null project is passed and the session's project
     differs). `SessionDetailDrawer`, the multi-page
-    `SessionDetailAndContainerLogOpenerLegacy`, `RecentlyCreatedSession`,
+    `SessionDetailAndContainerLogOpenerLegacy`
     and `DeploymentReplicasCard` are intermediates with a required
     pass-through: general pages narrow ambient at page level, super-admin
     pages (`/admin/session`, the scheduler page) pass `null`.
