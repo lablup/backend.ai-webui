@@ -51,7 +51,7 @@ flowchart LR
 - **Declaration files**: TypeScript가 import를 `x.d.ts`로 해석하면, 검사는 그 declaration이 설명하는 파일도 reached로 표시한다. `x.d.ts`에는 `x.js`, `x.jsx`, `x.mjs`, `x.cjs`이고, `x.css.d.ts`에는 `x.css`다.
 - **Outside importers**: `e2e/`와 `e2e-agent/` 아래의 code는 spec 파일을 포함해 `react/src`의 helper를 상대 경로로 import하므로, 검사는 이 두 tree를 읽고 그 import를 센다. `CONFIG`의 `outsideImporters` 목록이 두 tree를 지정하고, `react/src`에서 import하는 새 tree는 이 목록에 추가한다.
 - **Test-only importers**: 검사는 `react/src`의 test-only file에서 출발하지 않는다. 그런 파일에 적힌 import는 reached module이 그 파일을 import할 때만 센다.
-- **Computed specifiers**: 검사는 `import()`나 `require()` 인자의 맨 앞에 오는 string literal을 읽으므로, 실행 시점에 계산되는 specifier는 따라가지 못한다. `react/src`에는 그런 호출이 없다. 그렇게 load되는 module은 allowlist에 넣는다.
+- **Computed specifiers**: 검사는 인자가 string literal인 `import()`와 `require()` 호출만 따라가므로, 실행 시점에 계산되는 specifier는 따라가지 못한다. `react/src`에는 그런 호출이 없다. 그렇게 load되는 module은 allowlist에 넣는다.
 
 ### 3. 실패하는 실행
 
@@ -69,6 +69,7 @@ flowchart LR
 | Shape             | `{ "allow": [{ "path": "...", "reason": "..." }] }`이며 `path`는 저장소 root 기준 상대 경로다.                                                                                                            |
 | Use               | import 없이 load되는 파일에 쓴다. CLI가 경로로 읽는 build 입력, config가 이름으로 지정하는 파일이 그렇다. `reason`에는 무엇이 그 파일을 load하는지 적는다.                                                |
 | Entry today       | `astryx theme build`의 입력인 `react/src/astryx-theme/built/backendai-default.ts`다.                                                                                                                      |
+| Imports           | 검사는 allowlist에 있는 파일의 import를 reached 파일의 import와 똑같이 따라간다. 그래서 allowlist에 있는 파일만 import하는 module은 reached이고, 자기 항목이 필요 없다.                                   |
 | Allowlist problem | reason이 없는 항목, 파일이 없는 항목, 그리고 검사가 어차피 보고하지 않을 파일의 항목이다. 마지막 경우는 import로 reached인 파일이거나 checked module이 아닌 파일이다. 작성자가 그 항목을 지우거나 고친다. |
 
 ### 5. 검사가 실행되는 곳

@@ -51,7 +51,7 @@ The check reports a file only when it is a checked file and none of the three ro
 - **Declaration files**: When TypeScript resolves an import to `x.d.ts`, the check also marks the file the declaration describes as reached: `x.js`, `x.jsx`, `x.mjs` or `x.cjs` for `x.d.ts`, and `x.css` for `x.css.d.ts`.
 - **Outside importers**: Code under `e2e/` and `e2e-agent/`, spec files included, imports helpers from `react/src` by relative path, so the check reads those two trees and counts their imports. The `outsideImporters` list in `CONFIG` names them, and a new tree that imports from `react/src` is added to it.
 - **Test-only importers**: The check does not start from a test-only file of `react/src`. An import written in one counts only when a reached module imports that file.
-- **Computed specifiers**: The check reads the string literal an `import()` or `require()` argument starts with, so it cannot follow a specifier computed at run time. `react/src` has none; a module loaded that way goes in the allowlist.
+- **Computed specifiers**: The check follows an `import()` or `require()` call only when its argument is a string literal, so it cannot follow a specifier computed at run time. `react/src` has none; a module loaded that way goes in the allowlist.
 
 ### 3. Failing run
 
@@ -69,6 +69,7 @@ The check reports a file only when it is a checked file and none of the three ro
 | Shape             | `{ "allow": [{ "path": "...", "reason": "..." }] }`, with `path` relative to the repository root.                                                                                                                                 |
 | Use               | A file that something loads without an import: a build input a CLI reads by path, a file a config names. The `reason` says what loads it.                                                                                         |
 | Entry today       | `react/src/astryx-theme/built/backendai-default.ts`, the input of `astryx theme build`.                                                                                                                                           |
+| Imports           | The check follows the imports of an allowlisted file as it follows those of a reached file, so a module that only an allowlisted file imports is reached and needs no entry of its own.                                           |
 | Allowlist problem | An entry with no reason, an entry whose file does not exist, and an entry whose file the check would not report anyway: a file that imports reach, or a file that is not a checked module. The author removes or fixes the entry. |
 
 ### 5. Where the check runs
