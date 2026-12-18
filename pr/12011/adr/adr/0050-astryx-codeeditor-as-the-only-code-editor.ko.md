@@ -45,7 +45,7 @@ flowchart LR
 
 ### 3. 검증은 Form rule이다: 입력이 멈췄을 때와 제출할 때 실행한다
 
-- **Validator**: `react/src/helper/schemaValidator.ts`의 `validateTextAgainstSchema`는 JSON, YAML, TOML text를 `JSON.parse`, `yaml`, `smol-toml`로 parse하고 `ajv`로 JSON Schema와 대조한다. 각 `SchemaIssue`에는 그 path의 첫 key가 있는 line이 붙는다. schema는 한 번만 compile하고, `fetchJsonSchema`는 URL 하나를 한 번만 fetch한다. 실패한 fetch는 보관하지 않으므로 다음 검사가 다시 시도한다.
+- **Validator**: `react/src/helper/schemaValidator.ts`의 `validateTextAgainstSchema`는 JSON, YAML, TOML text를 `JSON.parse`, `yaml`, `smol-toml`로 parse하고 `ajv`로 JSON Schema와 대조한다. `validateTextSyntax`는 text를 parse만 한다. 각 `SchemaIssue`에는 그 path의 첫 key가 있는 line이 붙는다. schema는 한 번만 compile하고, `fetchJsonSchema`는 URL 하나를 한 번만 fetch한다. 실패한 fetch는 보관하지 않으므로 다음 검사가 다시 시도한다.
 - **Form rule**: `react/src`의 modal에서 text를 검증하는 editor는 `Form.Item`의 control이고, 검사는 그 item의 `validator` rule이다. Form engine은 기본 `onChange` trigger 그대로 쓴다. engine은 변경마다 검증을 시작하고, 검증이 시작되면 item의 issue를 지우고, 가장 나중 검증의 결과만 보여준다.
 - **Typing pause**: `useTypingPauseValidation`(`react/src/hooks/useTypingPauseValidation.ts`)은 rule이 400 ms를 기다리게 하고, 기다리는 동안 값이 바뀌었으면 검사하지 않고 끝내게 한다. 그래서 issue는 다음 key에서 사라지고 입력이 멈춘 뒤에 다시 나타난다. 이를 위해 Form engine을 바꾸지 않는다. 기다림은 rule 안에 있다.
 - **Submit**: 제출은 hook의 `validateNow`를 호출한다. `validateNow`는 rule이 기다리지 않는 `validateFields()`다. 제출을 검사하는 동안 hook의 `isChecking`은 true다. modal은 그동안 editor를 읽기 전용으로 두고(`BAICodeEditor`의 `isLocked`. editor 위에 반투명한 막을 씌우고 busy로 표시한다) import를 막는다. 그래서 그동안 시작되는 검증은 모두 그 제출의 것이다. 검사하는 동안 code가 text를 바꾼 제출은 진행하지 않는다.

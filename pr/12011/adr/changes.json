@@ -2,7 +2,7 @@
   "base": "fix/gh-11863-service-definition-schema",
   "head": "feat/gh-12010-folder-config-parse-check",
   "baseSha": "8c8e49a5812cd4ad039b1637e956f486c3d0ce7f",
-  "headSha": "0edf6c2c01921b5bc045b323f8e883da6b51ed7e",
+  "headSha": "0f84df72f56b33d9c797d97eec382f774e9e5910",
   "adrs": [
     {
       "id": "0050",
