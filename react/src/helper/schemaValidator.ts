@@ -36,13 +36,13 @@ const findLineOfKey = (
   return index === -1 ? undefined : index + 1;
 };
 
-const parseText = async (
-  text: string,
+// Loaded outside the caller's try, so a failed chunk load is not a syntax issue.
+const loadParser = async (
   format: SchemaTextFormat,
-): Promise<unknown> => {
-  if (format === 'yaml') return (await import('yaml')).parse(text);
-  if (format === 'toml') return (await import('smol-toml')).parse(text);
-  return JSON.parse(text);
+): Promise<(text: string) => unknown> => {
+  if (format === 'yaml') return (await import('yaml')).parse;
+  if (format === 'toml') return (await import('smol-toml')).parse;
+  return JSON.parse;
 };
 
 const toSyntaxIssue = (error: unknown): SchemaIssue => {
@@ -78,6 +78,20 @@ const compileSchema = (schema: object): Promise<ValidateFunction> => {
   return compiled;
 };
 
+/** Parse `text` only. Resolves to its syntax issue, or an empty list. */
+export const validateTextSyntax = async (
+  text: string,
+  format: SchemaTextFormat,
+): Promise<SchemaIssue[]> => {
+  const parse = await loadParser(format);
+  try {
+    parse(text);
+    return [];
+  } catch (error) {
+    return [toSyntaxIssue(error)];
+  }
+};
+
 /**
  * Parse `text` and check it against a JSON schema. Resolves to the issues
  * found; an empty list means the text is valid.
@@ -87,9 +101,10 @@ export const validateTextAgainstSchema = async (
   format: SchemaTextFormat,
   schema: object,
 ): Promise<SchemaIssue[]> => {
+  const parse = await loadParser(format);
   let parsed: unknown;
   try {
-    parsed = await parseText(text, format);
+    parsed = parse(text);
   } catch (error) {
     return [toSyntaxIssue(error)];
   }

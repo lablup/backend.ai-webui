@@ -2,7 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { fetchJsonSchema, validateTextAgainstSchema } from './schemaValidator';
+import {
+  fetchJsonSchema,
+  validateTextAgainstSchema,
+  validateTextSyntax,
+} from './schemaValidator';
 import Ajv2020 from 'ajv/dist/2020';
 
 const schema = {
@@ -14,6 +18,32 @@ const schema = {
     port: { type: 'integer' },
   },
 };
+
+describe('validateTextSyntax', () => {
+  it('returns no issue for text that parses, whatever its fields', async () => {
+    expect(await validateTextSyntax('image: a\nextra: 1\n', 'yaml')).toEqual(
+      [],
+    );
+    expect(
+      await validateTextSyntax('[custom.environment]\nimage = "a"\n', 'toml'),
+    ).toEqual([]);
+  });
+
+  it('reports text that does not parse as one syntax issue', async () => {
+    const [yamlIssue, ...yamlRest] = await validateTextSyntax(
+      'image: [a\n',
+      'yaml',
+    );
+    expect(yamlRest).toEqual([]);
+    expect(yamlIssue).toMatchObject({
+      kind: 'syntax',
+      line: expect.any(Number),
+    });
+    expect(await validateTextSyntax('image = \n', 'toml')).toEqual([
+      expect.objectContaining({ kind: 'syntax', line: 1 }),
+    ]);
+  });
+});
 
 describe('validateTextAgainstSchema', () => {
   it('returns no issue for text that matches the schema', async () => {

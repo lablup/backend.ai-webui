@@ -14,6 +14,7 @@ import { BAIFormItem, Form, type FormInstance } from '../form-engine';
 import {
   fetchJsonSchema,
   validateTextAgainstSchema,
+  validateTextSyntax,
   type SchemaIssue,
 } from '../helper/schemaValidator';
 import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
@@ -76,7 +77,8 @@ interface VFolderTextFileEditorModalProps extends Omit<
 }
 
 type SchemaMapping = {
-  schemaUrl: string;
+  /** Absent: the text is only checked to parse. */
+  schemaUrl?: string;
   type: 'yaml' | 'toml';
 };
 
@@ -98,6 +100,9 @@ const definitionSchemaMap: Record<string, SchemaMapping> = {
     schemaUrl: '/resources/model-definition.schema.json',
     type: 'yaml',
   },
+  // Their fields differ between manager versions, so only the syntax is checked.
+  'deployment-config.yaml': { type: 'yaml' },
+  'service-definition.toml': { type: 'toml' },
 };
 
 const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
@@ -122,9 +127,10 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { afterTypingPause, validateNow, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
-  const schemaMapping = fileInfo
-    ? definitionSchemaMap[fileInfo.name]
-    : undefined;
+  const schemaMapping =
+    fileInfo && Object.hasOwn(definitionSchemaMap, fileInfo.name)
+      ? definitionSchemaMap[fileInfo.name]
+      : undefined;
 
   const filePath =
     currentPath === '.'
@@ -230,7 +236,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     },
   });
 
-  // A definition file with schema issues is saved only after a confirmation.
+  // A definition file with validation issues is saved only after a confirmation.
   const save = async () => {
     try {
       await validateNow();
@@ -388,15 +394,18 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                       warningOnly: true,
                       validator: afterTypingPause(async (text) => {
                         let issues: SchemaIssue[] = [];
+                        const value = text ?? fileContent ?? '';
                         try {
-                          const schema = await fetchJsonSchema(
-                            schemaMapping.schemaUrl,
-                          );
-                          issues = await validateTextAgainstSchema(
-                            text ?? fileContent ?? '',
-                            schemaMapping.type,
-                            schema,
-                          );
+                          issues = schemaMapping.schemaUrl
+                            ? await validateTextAgainstSchema(
+                                value,
+                                schemaMapping.type,
+                                await fetchJsonSchema(schemaMapping.schemaUrl),
+                              )
+                            : await validateTextSyntax(
+                                value,
+                                schemaMapping.type,
+                              );
                         } catch (error) {
                           logger.warn('Schema validation could not run', error);
                         }
