@@ -4517,6 +4517,7 @@
       "NoChangesToUpdate": "Ei muutoksia päivitettäväksi.",
       "Notifications": "Ilmoitukset",
       "OriginalPassword": "Alkuperäinen salasana",
+      "PasswordChangeLogoutConfirm": "Salasanan vaihtaminen kirjaa sinut ulos, ja sinun on kirjauduttava uudelleen uudella salasanalla. Haluatko jatkaa?",
       "PasswordChangePlace": "Napsauta yläpalkin henkilö-kuvaketta ja siirry \"Oma tili\" -valikkoon.",
       "PasswordMismatch": "Salasana ei täsmää",
       "PasswordUpdated": "Salasana on päivitetty onnistuneesti.",
