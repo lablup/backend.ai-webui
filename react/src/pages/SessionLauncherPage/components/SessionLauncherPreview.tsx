@@ -74,7 +74,7 @@ const SessionLauncherImageRow: React.FC = () => {
   const form = Form.useFormInstance<SessionLauncherFormValue>();
   const [, { tagAlias }] = useBackendAIImageMetaData();
 
-  const environments = form.getFieldValue('environments');
+  const environments = Form.useWatch('environments', { form, preserve: true });
   const image = environments?.image;
 
   if (environments?.manual) {
