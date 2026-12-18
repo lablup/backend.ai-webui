@@ -4,12 +4,17 @@ import { readFileSync } from "node:fs";
 // Project rules with ids of their own, so a rule can carry a suppressions baseline (ADR 0054).
 const memoHooks = new Set(["useMemo", "useCallback"]);
 
-const keyName = (node) =>
-  node.type === "Identifier"
-    ? node.name
-    : node.type === "Literal" && typeof node.value === "string"
-      ? node.value
-      : undefined;
+// The static name of a key: `a`, `"a"` or `` `a` `` (a computed `[a]` is a variable, not a name).
+const keyName = (node, computed = false) => {
+  if (node.type === "Identifier") return computed ? undefined : node.name;
+  if (node.type === "Literal" && typeof node.value === "string") {
+    return node.value;
+  }
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    return node.quasis[0].value.cooked;
+  }
+  return undefined;
+};
 
 const noManualMemoization = {
   meta: {
@@ -47,7 +52,10 @@ const noManualMemoization = {
       ImportDeclaration(node) {
         if (node.source.value !== "react") return;
         for (const specifier of node.specifiers) {
-          if (specifier.type !== "ImportSpecifier") {
+          if (
+            specifier.type !== "ImportSpecifier" ||
+            keyName(specifier.imported) === "default"
+          ) {
             reactNamespaces.add(specifier.local.name);
             continue;
           }
@@ -62,7 +70,7 @@ const noManualMemoization = {
             ? ["*"]
             : node.specifiers
                 .map((specifier) => keyName(specifier.local))
-                .filter((name) => memoHooks.has(name));
+                .filter((name) => memoHooks.has(name) || name === "default");
         for (const name of names) {
           context.report({ node, messageId: "reexport", data: { name } });
         }
@@ -72,20 +80,27 @@ const noManualMemoization = {
         if (node.id.type !== "ObjectPattern" || !isReactNamespace(node.init)) {
           return;
         }
+        const isExported =
+          node.parent.parent?.type === "ExportNamedDeclaration";
         for (const property of node.id.properties) {
-          if (
-            property.type !== "Property" ||
-            property.value.type !== "Identifier"
-          ) {
-            continue;
-          }
-          const name = property.computed
-            ? keyName(property.key)
-            : property.key.name;
+          if (property.type !== "Property") continue;
+          const target =
+            property.value.type === "AssignmentPattern"
+              ? property.value.left
+              : property.value;
+          if (target.type !== "Identifier") continue;
+          const name = keyName(property.key, property.computed);
           if (!memoHooks.has(name)) continue;
+          if (isExported) {
+            context.report({
+              node: property,
+              messageId: "reexport",
+              data: { name },
+            });
+          }
           const variable = sourceCode
             .getDeclaredVariables(node)
-            .find((v) => v.name === property.value.name);
+            .find((v) => v.name === target.name);
           for (const reference of variable?.references ?? []) {
             if (reference.init) continue;
             context.report({
@@ -98,11 +113,7 @@ const noManualMemoization = {
       },
       MemberExpression(node) {
         if (!isReactNamespace(node.object)) return;
-        const name = node.computed
-          ? keyName(node.property)
-          : node.property.type === "Identifier"
-            ? node.property.name
-            : undefined;
+        const name = keyName(node.property, node.computed);
         if (!memoHooks.has(name)) return;
         context.report({
           node: node.property,
