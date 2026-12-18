@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11941-remove-dead-react-modules",
+  "baseSha": "84dbc77d128f99a9e94ab14731ad78559a7f1ed9",
+  "headSha": "bda7a6e46f0ec816d56dd39a7db9bae177e04ec4",
+  "adrs": [
+    {
+      "id": "0001",
+      "status": "modified",
+      "title": "Explicit project prop contract for leaf components",
+      "files": {
+        "en": {
+          "path": "adr/0001-explicit-project-prop-contract.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0001-explicit-project-prop-contract.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0024",
+      "status": "modified",
+      "title": "Per-page placement by usage count",
+      "files": {
+        "en": {
+          "path": "adr/0024-per-page-placement-by-usage-count.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0024-per-page-placement-by-usage-count.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0055",
+      "status": "added",
+      "title": "Unused module check for react/src",
+      "files": {
+        "en": {
+          "path": "adr/0055-unused-module-check-for-react-src.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0055-unused-module-check-for-react-src.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
