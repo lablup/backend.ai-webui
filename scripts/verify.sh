@@ -397,6 +397,8 @@ start_lane gate "Terminology" check_terminology_drift
 start_lane gate "i18n keys" node scripts/check-i18n-keys.mjs
 # ADR 0018: every ADR and docs/ARCHITECTURE.md has a Korean `.ko.md` companion.
 start_lane gate "ADR pairs" node scripts/check-adr-pairs.mjs
+# ADR 0055: a react/src module no import reaches from the entry point fails.
+start_lane gate "Unused modules" node scripts/check-unused-modules.mjs
 # Gates the non-English avoid-row DATA, a separate axis from CHECK 1 above; the
 # hard gate is terminology-selftest.yml (FR-3051).
 start_lane report "Terminology self-test (report-only here; hard gate in CI)" \
