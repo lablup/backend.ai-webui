@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-17T15:04:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-18T00:16:50.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (28f03ed)">v26.11.0-alpha.0 (28f03ed)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9e9613f)">v26.11.0-alpha.0 (9e9613f)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1867,7 +1867,7 @@ WebUIでは設定できません。デフォルトクォータ設定を変更し
 WebUI がドメインのすべてのユーザーに提供するオプションを設定します。変更した値はすぐに保存され、すべてのユーザーに適用されます。
 <strong>初期化</strong> はドメインに保存されたすべての値を削除して各設定を既定値に戻します。<strong>JSON 設定</strong> は
 現在の設定を JSON で表示し、ファイルへのエクスポートやファイルからのインポートができます。
-入力を止めると JSON が検査され、問題は行番号とともにエディター上部のアラートに 1 行ずつ表示されます
+入力を止めると JSON が検査され、問題はエディター上部のアラートに 1 行ずつ表示されます
 （JSON として読み取れない内容は <strong>有効な JSON ではありません</strong> とパーサーのメッセージで表示）。
 問題を修正するまで <code>応募する</code> は設定を反映しません。</p>
 <p><figure data-bai-block="772" class="doc-figure"><img src="./images/system_settings_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.97</figcaption></figure>
@@ -2222,7 +2222,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
 <ul>
 <li data-bai-block="927"><code>応募する</code>: 現在の設定をテーマとして保存します。</li>
 <li data-bai-block="928"><code>プレビュー</code>: 現在のテーマ変更をプレビューする新しいウィンドウを開きます。</li>
-<li data-bai-block="929"><code>JSON設定</code>: テーマ構成を JSON として直接編集し、エクスポートできるモーダルを開きます。インポートしたファイルは編集中の下書きに読み込まれ、<code>応募する</code> で保存します。入力を止めると JSON がテーマのスキーマで検査され、問題は行番号とともにエディター上部のアラートに表示されます。問題が残っている間は <code>確認</code> と <code>JSON をエクスポート</code> は実行されません。以前の v1 形式のテーマ文書は受け付けられ、<code>確認</code> と <code>JSON をエクスポート</code> のどちらも現在の形式に変換します。ファイルをインポートすると、表示されていた問題は消えます。</li>
+<li data-bai-block="929"><code>JSON設定</code>: テーマ構成を JSON として直接編集し、エクスポートできるモーダルを開きます。インポートしたファイルは編集中の下書きに読み込まれ、<code>応募する</code> で保存します。入力を止めると JSON がテーマのスキーマで検査され、問題は該当するキーの行番号とともにエディター上部のアラートに表示されます。JSON として読み取れない内容は <strong>有効な JSON ではありません</strong> とパーサーのメッセージで表示されます。問題が残っている間は <code>確認</code> と <code>JSON をエクスポート</code> は実行されません。以前の v1 形式のテーマ文書は受け付けられ、<code>確認</code> と <code>JSON をエクスポート</code> のどちらも現在の形式に変換します。ファイルをインポートすると、表示されていた問題は消えます。</li>
 <li data-bai-block="930">すべてのブランディング設定を既定値に戻すリセットコントロール。</li>
 <li data-bai-block="931">設定を絞り込む検索バー。</li>
 </ul>
@@ -2238,7 +2238,7 @@ Backend.AIの各コンポーネントに互換性があるかどうかを確認�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月17日</span>
+  <span class="last-updated">最終更新日 2026年12月18日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./statistics.html">
