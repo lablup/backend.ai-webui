@@ -1,1 +1,17 @@
-{}
+{
+  "src/components/LoginView.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  },
+  "src/hooks/useMemoWithPrevious.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 3
+    }
+  },
+  "src/pages/StatisticsPage/components/UserSessionsMetrics.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  }
+}

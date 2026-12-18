@@ -243,8 +243,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     });
 
     return items;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, directoryTree]);
+  }, [currentPath, directoryTree, navigateToPath]);
 
   const tableColumns: BAIColumnsType<VFolderFile> = filterOutEmpty([
     {

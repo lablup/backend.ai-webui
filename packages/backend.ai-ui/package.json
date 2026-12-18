@@ -91,6 +91,7 @@
     "@astryxdesign/cli": "catalog:",
     "@astryxdesign/core": "catalog:",
     "@astryxdesign/lab": "catalog:",
+    "@eslint-community/eslint-plugin-eslint-comments": "catalog:",
     "@eslint-react/eslint-plugin": "catalog:",
     "@eslint/js": "catalog:",
     "@jest/expect": "catalog:",

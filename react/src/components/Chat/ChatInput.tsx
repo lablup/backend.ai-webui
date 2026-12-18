@@ -11,6 +11,7 @@ import React, {
   CSSProperties,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -91,25 +92,28 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   }, [synchronizedMessage, setInput, sync]);
 
-  const setFilesFromInputAttachment = (inputAttachment: File[] | undefined) => {
-    if (!isUndefined(inputAttachment) && !isEqual(files, inputAttachment)) {
-      setFiles(inputAttachment);
+  // If the `inputAttachment` prop exists, the `files` state has to follow it.
+  const syncFilesFromAttachment = useEffectEvent(() => {
+    if (
+      !isUndefined(synchronizedAttachment) &&
+      !isEqual(files, synchronizedAttachment)
+    ) {
+      setFiles(synchronizedAttachment);
       setIsOpenAttachments(true);
     }
-  };
-
-  // If the `inputAttachment` prop exists, the `files` state has to follow it.
+  });
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- atom-driven files sync kept per review
-    setFilesFromInputAttachment(synchronizedAttachment);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    syncFilesFromAttachment();
   }, [synchronizedAttachment]);
 
-  useEffect(() => {
+  const submitSynchronizedMessage = useEffectEvent(() => {
     if (!isUndefined(submitKey) && (input || !isEmpty(files))) {
       onSendMessage(input, isEmpty(files) ? undefined : files);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    submitSynchronizedMessage();
   }, [submitKey]);
 
   const handleInputChange = useCallback(

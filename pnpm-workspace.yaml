@@ -22,6 +22,7 @@ catalog:
   "@lablup/ui-common-cli": 0.2.3-canary-20261216052320-4bd053ad3
   "@babel/core": ^7.29.7
   "@babel/preset-typescript": ^7.29.7
+  "@eslint-community/eslint-plugin-eslint-comments": ^4.8.1
   "@eslint-react/eslint-plugin": ^5.30.8
   "@eslint/js": ^10.0.1
   "@jest/expect": 30.3.0

@@ -12,7 +12,6 @@ import {
   BAIFlex,
   BAIModal,
   BAITable,
-  useUpdatableState,
   type BAIColumnsType,
   BAITextHighlighter,
   BAICheckboxInput,
@@ -37,6 +36,19 @@ type LogType = {
   requestParameters?: string;
   formattedTimestamp?: string; // for display only
 };
+const readStorageLogs = (): LogType[] => {
+  const raw: LogType[] = JSON.parse(
+    localStorage.getItem('backendaiwebui.logs') || '[]',
+  );
+  return _.map(raw, (log, index) => {
+    return {
+      ...log,
+      key: index,
+      formattedTimeStamp: dayjs(log.timestamp).format('ll LTS'),
+    };
+  });
+};
+
 const ErrorLogList: React.FC<{
   onChangeSearch?: (value: string) => void;
 }> = () => {
@@ -45,7 +57,9 @@ const ErrorLogList: React.FC<{
   const [isOpenClearLogsModal, setIsOpenClearLogsModal] = useState(false);
   const [checkedShowOnlyError, setCheckedShowOnlyError] = useState(false);
   const [logSearch, setLogSearch] = useState('');
-  const [updateKey, checkUpdateKey] = useUpdatableState('first');
+  const [storageLogData, setStorageLogData] =
+    useState<LogType[]>(readStorageLogs);
+  const reloadStorageLogs = () => setStorageLogData(readStorageLogs());
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const [isPendingSearchTransition, startSearchTransition] = useTransition();
   const [isPendingReset, startResetTransition] = useTransition();
@@ -175,21 +189,6 @@ const ErrorLogList: React.FC<{
     'table_column_overrides.ErrorLogList',
   );
 
-  const storageLogData = useMemo(() => {
-    const raw: LogType[] = JSON.parse(
-      localStorage.getItem('backendaiwebui.logs') || '[]',
-    );
-    return _.map(raw, (log, index) => {
-      return {
-        ...log,
-        key: index,
-        formattedTimeStamp: dayjs(log.timestamp).format('ll LTS'),
-      };
-    });
-    // Only update when updateKey is changed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updateKey]);
-
   const filteredLogData = useMemo(() => {
     if (_.isEmpty(logSearch)) return storageLogData;
     const regExp = new RegExp(`${_.escapeRegExp(logSearch)}`, 'i');
@@ -239,7 +238,7 @@ const ErrorLogList: React.FC<{
               isLoading={isPendingRefreshTransition}
               label={t('button.Refresh')}
               onClick={() => {
-                startRefreshTransition(() => checkUpdateKey());
+                startRefreshTransition(reloadStorageLogs);
               }}
             />
             <Button
@@ -295,7 +294,7 @@ const ErrorLogList: React.FC<{
         onOk={() => {
           startResetTransition(() => {
             localStorage.removeItem('backendaiwebui.logs');
-            checkUpdateKey();
+            reloadStorageLogs();
             setIsOpenClearLogsModal(false);
           });
         }}

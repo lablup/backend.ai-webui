@@ -1,3 +1,4 @@
+import eslintCommentsPlugin from "@eslint-community/eslint-plugin-eslint-comments";
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import importPlugin from "eslint-plugin-import";
@@ -129,6 +130,22 @@ export const react = [
         {
           additionalHooks: "useRecoilCallback",
         },
+      ],
+    },
+  },
+
+  // A disable here would paper over a stale closure or a missing re-sync key.
+  // Fix the dep list or move the read into a `useEffectEvent`
+  // (.claude/rules/use-effect-event.md); existing sites are in the package
+  // suppression baselines (ADR 0054).
+  {
+    plugins: {
+      "@eslint-community/eslint-comments": eslintCommentsPlugin,
+    },
+    rules: {
+      "@eslint-community/eslint-comments/no-restricted-disable": [
+        "error",
+        "react-hooks/exhaustive-deps",
       ],
     },
   },

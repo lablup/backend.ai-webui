@@ -1,1 +1,12 @@
-{}
+{
+  "src/hooks/usePaginatedQuery.ts": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  },
+  "src/hooks/useUpdateEffect.ts": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  }
+}

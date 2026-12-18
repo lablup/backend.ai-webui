@@ -355,12 +355,15 @@ const SessionLauncherPageContent: React.FC<{
     };
   }, [form, prefillId, formHandleRef]);
 
-  useEffect(() => {
+  const validateQueryParamsOnMount = useEffectEvent(() => {
     if (!_.isEmpty(formValuesFromQueryParams)) {
       form.validateFields().catch(() => {});
     }
-    // Run this memo only for the first time
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+
+  // Run this only for the first time
+  useEffect(() => {
+    validateQueryParamsOnMount();
   }, []);
 
   const validateSilently = useEffectEvent(() => {
@@ -391,9 +394,11 @@ const SessionLauncherPageContent: React.FC<{
   }, [defaultFormValues, formValuesFromQueryParams]);
 
   // ScrollTo top when step is changed
-  useEffect(() => {
+  const scrollToContentTop = useEffectEvent(() => {
     mainContentDivRef.current?.scrollTo(0, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    scrollToContentTop();
   }, [currentStep]);
 
   // before initialFormValues is set, use getFieldValue and useWatch will return undefined
