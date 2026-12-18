@@ -392,6 +392,8 @@ start_lane gate "z-index ladder mirrors" node scripts/migration-gates/z-index-la
 start_lane gate "Agent mappings" check_agent_mappings
 start_lane gate "Help anchors (user manual)" check_help_anchors
 start_lane gate "Terminology" check_terminology_drift
+# A literal key missing from the English catalog renders as the raw key.
+start_lane gate "i18n keys" node scripts/check-i18n-keys.mjs
 # ADR 0018: every ADR and docs/ARCHITECTURE.md has a Korean `.ko.md` companion.
 start_lane gate "ADR pairs" node scripts/check-adr-pairs.mjs
 # Gates the non-English avoid-row DATA, a separate axis from CHECK 1 above; the
