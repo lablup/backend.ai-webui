@@ -26,6 +26,15 @@ describe("check-i18n-keys", () => {
       ).toEqual(["a.One", "comp:X.Two"]);
     });
 
+    it("reads calls through a name t is destructured to", () => {
+      expect(
+        keysOf(
+          "const { t: translate, tEn } = getTranslators(i18n);\nconst a = translate('a.One');\nconst b = tEn('a.Two');",
+          "source.ts",
+        ),
+      ).toEqual(["a.One"]);
+    });
+
     it("reads both literal branches of a conditional", () => {
       expect(keysOf("t(isOn ? 'a.On' : 'a.Off')")).toEqual(["a.On", "a.Off"]);
     });

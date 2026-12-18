@@ -11,7 +11,8 @@
  *   packages/backend.ai-ui/src → packages/backend.ai-ui/src/locale/en.json
  *
  * Checked: the first argument of `t(…)` / `<x>.t(…)` and the `i18nKey`
- * attribute, when it is a string literal (or a `?:` between literals).
+ * attribute, when it is a string literal (or a `?:` between literals). A name
+ * `t` is destructured to (`const { t: translate } = …`) counts as `t`.
  * Skipped: a key built at run time (a template with `${…}`, a variable), a
  * call that passes its own default text, and tests, stories, `*.doc.ts` and
  * generated files.
@@ -20,7 +21,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -108,15 +109,28 @@ function passesDefault(arg) {
   );
 }
 
-function isTranslate(callee) {
-  if (ts.isIdentifier(callee)) return callee.text === "t";
-  return ts.isPropertyAccessExpression(callee) && callee.name.text === "t";
+/** `t`, plus the local names it is destructured to: `{ t: translate }`. */
+function translateNames(source) {
+  const names = new Set(["t"]);
+  const visit = (node) => {
+    if (
+      ts.isBindingElement(node) &&
+      node.propertyName &&
+      ts.isIdentifier(node.propertyName) &&
+      node.propertyName.text === "t" &&
+      ts.isIdentifier(node.name)
+    )
+      names.add(node.name.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return names;
 }
 
 /** Literal translation keys in one source file: [{ key, line }]. */
 export function collectKeys(fileName, text) {
-  // Parsing is the cost; most files without either token have nothing to find.
-  if (!text.includes("t(") && !text.includes("i18nKey")) return [];
+  // Parsing is the cost; a file with neither token has nothing to find.
+  if (!/\bt\b|i18nKey/.test(text)) return [];
   const source = ts.createSourceFile(
     fileName,
     text,
@@ -124,6 +138,11 @@ export function collectKeys(fileName, text) {
     false,
     /x$/.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
+  const names = translateNames(source);
+  const isTranslate = (callee) =>
+    ts.isIdentifier(callee)
+      ? names.has(callee.text)
+      : ts.isPropertyAccessExpression(callee) && callee.name.text === "t";
   const found = [];
   const add = (node) => {
     for (const literal of literalKeys(node)) {
@@ -223,4 +242,9 @@ function main() {
   );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
+// realpath: Node resolves symlinks in import.meta.url but not in argv[1].
+if (
+  process.argv[1] &&
+  fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+)
+  main();
