@@ -20,6 +20,7 @@ import {
   useToggle,
   BAISwitch,
   BAITagsInput,
+  BAIPasswordInput,
   BAITextInput,
 } from 'backend.ai-ui';
 import { CircleAlert } from 'lucide-react';
@@ -217,6 +218,17 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             : [],
         }}
         preserve={false}
+        // Not `dependencies`: the engine clears a dependent's error and
+        // re-validates it a frame later, so the message blinks on every key.
+        onValuesChange={(changed) => {
+          if (!('password' in changed)) return;
+          const form = formRef.current;
+          const shown = (['old_password', 'passwordConfirm'] as const).filter(
+            (name) =>
+              form?.isFieldTouched(name) || form?.getFieldError(name).length,
+          );
+          if (shown.length) form?.validateFields(shown).catch(() => {});
+        }}
       >
         <Form.Item
           name="full_name"
@@ -234,19 +246,13 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             }),
           ]}
         >
-          {/* `TextInputProps` has no raw-attribute passthrough, so
-                `autoComplete` is dropped and the password reveal toggle is
-                gone — both password fields are write-only here, so nothing
-                the user cannot re-type is hidden. The labels render
-                invisible on the dark dialog surface: measured live, and
-                pre-existing (FR-3482's nested-Theme hazard); the fix belongs
-                to the modal/theme layer. */}
+          {/* The labels render invisible on the dark dialog surface (FR-3482's
+              nested-Theme hazard); the fix belongs to the modal/theme layer. */}
           <BAITextInput aria-label={t('webui.menu.FullName')} />
         </Form.Item>
         <Form.Item
           name="old_password"
           label={t('webui.menu.OriginalPassword')}
-          dependencies={['password']}
           rules={[
             ({ getFieldValue }) => ({
               validator(_, value) {
@@ -260,9 +266,9 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             }),
           ]}
         >
-          <BAITextInput
+          <BAIPasswordInput
             aria-label={t('webui.menu.OriginalPassword')}
-            type="password"
+            autoComplete="current-password"
           />
         </Form.Item>
         <Form.Item
@@ -275,12 +281,14 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             },
           ]}
         >
-          <BAITextInput aria-label={t('general.NewPassword')} type="password" />
+          <BAIPasswordInput
+            aria-label={t('general.NewPassword')}
+            autoComplete="new-password"
+          />
         </Form.Item>
         <Form.Item
           name="passwordConfirm"
           label={t('webui.menu.NewPasswordAgain')}
-          dependencies={['password']}
           rules={[
             ({ getFieldValue }) => ({
               validator(_, value) {
@@ -303,9 +311,9 @@ const UserProfileSettingModalBody: React.FC<Props> = ({
             }),
           ]}
         >
-          <BAITextInput
+          <BAIPasswordInput
             aria-label={t('webui.menu.NewPasswordAgain')}
-            type="password"
+            autoComplete="new-password"
           />
         </Form.Item>
         <Form.Item
