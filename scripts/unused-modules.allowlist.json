@@ -1,0 +1,9 @@
+{
+  "$comment": "Files under react/src that scripts/check-unused-modules.mjs must not report although no import reaches them (ADR 0055). Each entry: path (from the repository root) and reason (what loads the file instead of an import). The check fails on an entry with no reason, an entry whose file is gone, and an entry whose file it would not report anyway (reached by imports, or not a checked module). A module that is only unused does not belong here: delete it.",
+  "allow": [
+    {
+      "path": "react/src/astryx-theme/built/backendai-default.ts",
+      "reason": "Input of `astryx theme build`: the CLI reads it by path (react/src/astryx-theme/built/index.ts, the `Astryx theme build` lane of scripts/verify.sh). Runtime code imports the generated module, not this file."
+    }
+  ]
+}
