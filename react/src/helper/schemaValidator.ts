@@ -78,6 +78,19 @@ const compileSchema = (schema: object): Promise<ValidateFunction> => {
   return compiled;
 };
 
+/** Parse `text` only. Resolves to its syntax issue, or an empty list. */
+export const validateTextSyntax = async (
+  text: string,
+  format: SchemaTextFormat,
+): Promise<SchemaIssue[]> => {
+  try {
+    await parseText(text, format);
+    return [];
+  } catch (error) {
+    return [toSyntaxIssue(error)];
+  }
+};
+
 /**
  * Parse `text` and check it against a JSON schema. Resolves to the issues
  * found; an empty list means the text is valid.
