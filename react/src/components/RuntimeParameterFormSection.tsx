@@ -7,14 +7,16 @@ import {
   type RuntimeArg,
   type RuntimeParamValueIssue,
   checkRuntimeParamValue,
+  type ArgSyntaxIssue,
+  checkArgSyntax,
   formatExtraArgs,
   getExtraArgsEnvName,
   getRuntimeParamDocUrl,
-  hasUnbalancedQuotes,
+  isBlockingArgSyntaxIssue,
+  isQuotedEnvValue,
   parseRuntimeArgs,
   parseStoredExtraArgs,
-  shellQuote,
-  unquoteArgValue,
+  stripOuterQuotes,
 } from '../helper/runtimeParameterArgs';
 import {
   PresetUIType,
@@ -156,15 +158,15 @@ const sliderSeed = (param: RuntimeVariantPresetDef): string => {
     : String(min);
 };
 
-/**
- * The value typed for a parameter, without its shell quoting. With a quote
- * left open there is nothing to unquote, and the text is kept as typed.
- */
-const typedValueOf = (arg: RuntimeArg): string =>
-  hasUnbalancedQuotes(arg.value) ? arg.value : unquoteArgValue(arg.value);
-
 const valueToText = (value: unknown): string =>
   value === undefined || value === null ? '' : String(value);
+
+/**
+ * The value a parameter's text stands for, which the server's definition is
+ * checked against: an argument's outer quotes only group it (#12022).
+ */
+const plainValueOf = (param: RuntimeVariantPresetDef, text: string): string =>
+  param.presetTarget === 'ARGS' ? stripOuterQuotes(text) : text;
 
 /** Whether the parameter's control can show this value without altering it. */
 const isRepresentable = (
@@ -172,7 +174,7 @@ const isRepresentable = (
   uiType: PresetUIType,
   text: string,
 ): boolean => {
-  const issue = checkRuntimeParamValue(param, text);
+  const issue = checkRuntimeParamValue(param, plainValueOf(param, text));
   if (!issue) return true;
   if (issue.kind === 'outOfRange') return uiType !== 'slider';
   if (issue.kind === 'notAnOption') return uiType !== 'select';
@@ -181,7 +183,7 @@ const isRepresentable = (
 
 /**
  * The form value for a typed text: the control's native type when the control
- * can show it, otherwise the text itself with the row switched to raw mode.
+ * can show it, otherwise the text as typed with the row switched to raw mode.
  */
 const toFormValue = (
   param: RuntimeVariantPresetDef,
@@ -191,16 +193,60 @@ const toFormValue = (
   const uiType = getEffectiveUIType(param);
   if (!isRepresentable(param, uiType, text)) return { value: text, raw: true };
   if (uiType === 'text_input') return { value: text, raw: false };
+  const plain = plainValueOf(param, text);
   switch (param.valueType) {
     case 'INT':
     case 'FLOAT':
-      return { value: Number(text), raw: false };
+      return { value: Number(plain), raw: false };
     case 'BOOL':
     case 'FLAG':
-      return { value: text === 'true' || text === '1', raw: false };
+      return { value: plain === 'true' || plain === '1', raw: false };
     default:
-      return { value: text, raw: false };
+      return { value: plain, raw: false };
   }
+};
+
+/** The message for an argument value the agent cannot read as meant. */
+const useArgSyntaxMessage = () => {
+  const { t } = useTranslation();
+  return (issue: ArgSyntaxIssue): string => {
+    switch (issue) {
+      case 'unclosedQuote':
+        return t('modelService.RuntimeParamUnbalancedQuotes');
+      case 'trailingBackslash':
+        return t('modelService.RuntimeParamTrailingBackslash');
+      case 'unquotedJson':
+        return t('modelService.RuntimeParamWarnUnquotedJson');
+    }
+  };
+};
+
+/**
+ * Rules for an argument value: an error the agent cannot split blocks the
+ * submit, JSON without quotes is a warning.
+ */
+const useArgSyntaxRules = () => {
+  const syntaxMessage = useArgSyntaxMessage();
+  const issueOf = (current: unknown) => checkArgSyntax(valueToText(current));
+  return [
+    {
+      validator: async (_rule: unknown, current: unknown) => {
+        const issue = issueOf(current);
+        if (issue && isBlockingArgSyntaxIssue(issue)) {
+          throw new Error(syntaxMessage(issue));
+        }
+      },
+    },
+    {
+      warningOnly: true,
+      validator: async (_rule: unknown, current: unknown) => {
+        const issue = issueOf(current);
+        if (issue && !isBlockingArgSyntaxIssue(issue)) {
+          throw new Error(syntaxMessage(issue));
+        }
+      },
+    },
+  ];
 };
 
 const useIssueMessage = () => {
@@ -265,6 +311,7 @@ const RuntimeParameterFormSection: React.FC<
   const form = Form.useFormInstance();
   const groups = useRuntimeParameterSchema(runtimeVariant);
   const issueMessage = useIssueMessage();
+  const syntaxMessage = useArgSyntaxMessage();
   const allowCustom = getExtraArgsEnvName(runtimeVariant) !== undefined;
 
   const params = (groups ?? []).flatMap((group) => group.params);
@@ -421,7 +468,7 @@ const RuntimeParameterFormSection: React.FC<
           RUNTIME_PARAMS_NAMESPACE,
           param.key,
         ];
-        const typed = typedValueOf(arg);
+        const typed = arg.value.trim();
         const exists = nextRows.some(
           (row) => row.type === 'param' && row.key === param.key,
         );
@@ -439,7 +486,8 @@ const RuntimeParameterFormSection: React.FC<
           added += 1;
         } else if (
           text === '' ||
-          text === valueToText(form.getFieldValue(namePath))
+          valueToText(toFormValue(param, text).value) ===
+            valueToText(form.getFieldValue(namePath))
         ) {
           continue;
         } else {
@@ -453,16 +501,14 @@ const RuntimeParameterFormSection: React.FC<
           toValidate.push(namePath);
         }
       } else if (allowCustom) {
+        const typed = arg.value.trim();
         const existing = nextRows.find(
           (row) => row.type === 'custom' && row.name === arg.name,
         );
         if (!existing) {
           const id = nextCustomId();
           nextRows.push({ type: 'custom', id, name: arg.name });
-          form.setFieldValue(
-            [RUNTIME_CUSTOM_PARAMS_NAMESPACE, id],
-            typedValueOf(arg),
-          );
+          form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id], typed);
           toValidate.push([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id]);
           added += 1;
         } else if (existing.type === 'custom') {
@@ -471,10 +517,10 @@ const RuntimeParameterFormSection: React.FC<
             existing.id,
           ];
           if (
-            typedValueOf(arg) !== '' &&
-            typedValueOf(arg) !== valueToText(form.getFieldValue(namePath))
+            typed !== '' &&
+            typed !== valueToText(form.getFieldValue(namePath))
           ) {
-            form.setFieldValue(namePath, typedValueOf(arg));
+            form.setFieldValue(namePath, typed);
             toValidate.push(namePath);
             updated += 1;
           }
@@ -508,22 +554,37 @@ const RuntimeParameterFormSection: React.FC<
           ? form.getFieldValue([RUNTIME_PARAMS_NAMESPACE, existing.key])
           : form.getFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, existing.id]);
       const current = pending.get(pendingKey) ?? valueToText(stored);
-      const text = typedValueOf(arg);
-      const changes = exists && text !== '' && text !== current;
-      if (text !== '' || !exists) pending.set(pendingKey, text);
+      const text = arg.value.trim();
+      // A control keeps the value, not its quotes: compare what it would hold.
+      const held = param ? valueToText(toFormValue(param, text).value) : text;
+      const changes = exists && text !== '' && held !== current;
+      if (text !== '' || !exists) pending.set(pendingKey, held);
       const change = changes && current !== '' ? `${current} → ${text}` : text;
-      const openQuote = hasUnbalancedQuotes(arg.value)
-        ? t('modelService.RuntimeParamUnbalancedQuotes')
+      const syntaxIssue = checkArgSyntax(text);
+      const syntaxWarning = syntaxIssue
+        ? syntaxMessage(syntaxIssue)
         : undefined;
       if (param) {
-        const issue = checkRuntimeParamValue(param, text);
+        if (param.presetTarget === 'ENV') {
+          return {
+            name: arg.name,
+            label: param.description ?? undefined,
+            change,
+            tag: !exists ? 'new' : changes ? 'update' : 'noChange',
+            isCustom: false,
+            warning: isQuotedEnvValue(text)
+              ? t('session.launcher.EnvironmentVariableValueQuoted')
+              : undefined,
+          };
+        }
+        const issue = checkRuntimeParamValue(param, plainValueOf(param, text));
         return {
           name: arg.name,
           label: param.description ?? undefined,
           change,
           tag: !exists ? 'new' : changes ? 'update' : 'noChange',
           isCustom: false,
-          warning: openQuote ?? (issue ? issueMessage(issue) : undefined),
+          warning: syntaxWarning ?? (issue ? issueMessage(issue) : undefined),
         };
       }
       return {
@@ -537,7 +598,7 @@ const RuntimeParameterFormSection: React.FC<
               ? 'update'
               : 'noChange',
         isCustom: true,
-        warning: openQuote,
+        warning: syntaxWarning,
       };
     });
   };
@@ -686,7 +747,8 @@ const RuntimeParameterFormSection: React.FC<
           {t('modelService.RuntimeParamAddHint')}{' '}
           {allowCustom
             ? t('modelService.RuntimeParamCustomHint')
-            : t('modelService.RuntimeParamDefinedOnlyHint')}
+            : t('modelService.RuntimeParamDefinedOnlyHint')}{' '}
+          {t('modelService.RuntimeParamQuoteHint')}
         </BAIText>
       </div>
       <ResultingArgs rows={rows} paramByKey={paramByKey} />
@@ -761,7 +823,7 @@ interface ResultingArgsProps {
   paramByKey: ReadonlyMap<string, RuntimeVariantPresetDef>;
 }
 
-/** What the rows amount to: the arguments in shell form, and the environment variables. */
+/** What the rows amount to, as typed: the arguments, and the environment variables. */
 const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
   'use memo';
   const { t } = useTranslation();
@@ -783,9 +845,9 @@ const ResultingArgs: React.FC<ResultingArgsProps> = ({ rows, paramByKey }) => {
     const text = valueToText(defined?.[row.key]);
     if (!param || text === '') continue;
     if (param.presetTarget === 'ENV') {
-      envParts.push(`${param.key}=${shellQuote(text)}`);
+      envParts.push(`${param.key}=${text}`);
     } else if (param.valueType !== 'FLAG') {
-      argParts.push(`${param.key} ${shellQuote(text)}`);
+      argParts.push(`${param.key} ${text.trim()}`);
     } else if (['true', '1'].includes(text.trim().toLowerCase())) {
       // The manager passes a flag only for these values; anything else,
       // a warned-about "yes" included, leaves the flag out.
@@ -907,6 +969,7 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   'use memo';
   const { t } = useTranslation();
   const issueMessage = useIssueMessage();
+  const argSyntaxRules = useArgSyntaxRules();
   const namePath = [RUNTIME_PARAMS_NAMESPACE, param.key];
   const value = Form.useWatch(namePath);
 
@@ -929,10 +992,27 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
     {
       warningOnly: true,
       validator: async (_rule: unknown, current: unknown) => {
-        const issue = checkRuntimeParamValue(param, valueToText(current));
+        const issue = checkRuntimeParamValue(
+          param,
+          plainValueOf(param, valueToText(current)),
+        );
         if (issue) throw new Error(issueMessage(issue));
       },
     },
+    ...(param.presetTarget === 'ENV'
+      ? [
+          {
+            warningOnly: true,
+            validator: async (_rule: unknown, current: unknown) => {
+              if (isQuotedEnvValue(valueToText(current))) {
+                throw new Error(
+                  t('session.launcher.EnvironmentVariableValueQuoted'),
+                );
+              }
+            },
+          },
+        ]
+      : argSyntaxRules),
   ];
 
   const renderControl = () => {
@@ -1084,6 +1164,7 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const argSyntaxRules = useArgSyntaxRules();
   return (
     <ParameterRow
       name={row.name}
@@ -1093,7 +1174,11 @@ const CustomParameterRow: React.FC<CustomParameterRowProps> = ({
     >
       <BAIFlex gap="xs" align="center">
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Form.Item name={[RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]} noStyle>
+          <Form.Item
+            name={[RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id]}
+            noStyle
+            rules={argSyntaxRules}
+          >
             <BAITextInput aria-label={row.name} />
           </Form.Item>
         </div>
