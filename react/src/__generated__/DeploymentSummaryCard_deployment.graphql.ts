@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<75f0de82b1c582bac0de09c57a95db04>>
+ * @generated SignedSource<<6250d6ee88170cd00634d12e9015eb6b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,9 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentSummaryCard_deployment$data = {
+  readonly availableReplicas: {
+    readonly count: number;
+  } | null | undefined;
   readonly currentRevision: {
     readonly id: string;
     readonly modelRuntimeConfig: {
@@ -23,9 +26,6 @@ export type DeploymentSummaryCard_deployment$data = {
   readonly deployingRevision: {
     readonly id: string;
     readonly revisionNumber: number;
-  } | null | undefined;
-  readonly healthyReplicas: {
-    readonly count: number;
   } | null | undefined;
   readonly networkAccess: {
     readonly endpointUrl: string | null | undefined;
@@ -128,14 +128,17 @@ return {
       "storageKey": null
     },
     {
-      "alias": "healthyReplicas",
+      "alias": "availableReplicas",
       "args": [
         {
           "kind": "Literal",
           "name": "filter",
           "value": {
             "healthStatus": {
-              "equals": "HEALTHY"
+              "in": [
+                "HEALTHY",
+                "NOT_CHECKED"
+              ]
             },
             "status": {
               "equals": "RUNNING"
@@ -150,7 +153,7 @@ return {
       "selections": [
         (v0/*: any*/)
       ],
-      "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"HEALTHY\"},\"status\":{\"equals\":\"RUNNING\"}})"
+      "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
     },
     {
       "alias": null,
@@ -288,6 +291,6 @@ return {
 };
 })();
 
-(node as any).hash = "51500af0c9518a25f5f4e297bca97844";
+(node as any).hash = "0dc5d68e7f0f38c437aee44915b8213a";
 
 export default node;

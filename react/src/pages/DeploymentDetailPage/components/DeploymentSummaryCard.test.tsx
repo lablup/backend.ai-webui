@@ -51,7 +51,7 @@ const renderSummary = (deployment: Record<string, any>) => {
           openToPublic: false,
         },
         replicaState: { desiredReplicaCount: 3 },
-        healthyReplicas: { count: 2 },
+        availableReplicas: { count: 2 },
         currentRevision: {
           id: 'revision-7',
           revisionNumber: 7,
@@ -106,6 +106,20 @@ describe('DeploymentSummaryCard (#12028)', () => {
     expect(
       await screen.findByText('deployment.summary.ApplyingRevisionNumber'),
     ).toBeInTheDocument();
+  });
+
+  it('does not say "no revision" while the first revision is being applied', async () => {
+    renderSummary({
+      currentRevision: null,
+      deployingRevision: { id: 'revision-1', revisionNumber: 1 },
+    });
+
+    expect(
+      await screen.findByText('deployment.summary.ApplyingRevisionNumber'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.summary.NoRevision'),
+    ).not.toBeInTheDocument();
   });
 
   it('names the nearest expiry only when a token expires soon', async () => {

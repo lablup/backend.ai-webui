@@ -37,10 +37,11 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         replicaState {
           desiredReplicaCount
         }
-        healthyReplicas: replicas(
+        # NOT_CHECKED: a running replica of a revision without a health check.
+        availableReplicas: replicas(
           filter: {
             status: { equals: RUNNING }
-            healthStatus: { equals: HEALTHY }
+            healthStatus: { in: [HEALTHY, NOT_CHECKED] }
           }
         ) {
           count
@@ -78,7 +79,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
 
   const endpointUrl = deployment.networkAccess.endpointUrl;
   const desiredReplicas = deployment.replicaState?.desiredReplicaCount ?? 0;
-  const healthyReplicas = deployment.healthyReplicas?.count ?? 0;
+  const availableReplicas = deployment.availableReplicas?.count ?? 0;
   const currentRevision = deployment.currentRevision;
   const deployingRevision =
     deployment.deployingRevision &&
@@ -128,8 +129,8 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
         <Stat
           size="sm"
           label={t('deployment.Replicas')}
-          value={`${healthyReplicas} / ${desiredReplicas}`}
-          description={t('deployment.summary.HealthyOfDesired')}
+          value={`${availableReplicas} / ${desiredReplicas}`}
+          description={t('deployment.summary.AvailableOfDesired')}
         />
         <Stat
           size="sm"
@@ -149,7 +150,9 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
           }
           description={
             currentRevision?.modelRuntimeConfig.runtimeVariant?.name ??
-            (currentRevision ? undefined : t('deployment.summary.NoRevision'))
+            (currentRevision || deployingRevision
+              ? undefined
+              : t('deployment.summary.NoRevision'))
           }
         />
         <Stat
