@@ -120,7 +120,11 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
       />
       {/* TODO(needs-backend): the history records no auto-scaling rule changes,
           access token expiry or the revision a row applied, so none is shown (#12029). */}
+      {/* No sideways scroll in a half-width card: the other columns get fixed
+          widths and the message wraps in the rest. */}
       <BAIDeploymentSchedulingHistoryTable
+        scroll={{}}
+        textOverflow="wrap"
         loading={deferredQueryVariables !== queryVariables}
         expandMode={expandMode ?? undefined}
         onExpandModeChange={setExpandMode}
@@ -130,9 +134,13 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
         }}
         customizeColumns={(columns) =>
           columns.map((column) => {
+            if (column.key === 'message') {
+              return { ...column, minWidth: 160 };
+            }
             if (column.key === 'updatedAt') {
               return {
                 ...column,
+                width: 120,
                 render: (value: string) => (
                   <BAIText title={dayjs(value).format('ll LTS')}>
                     {dayjs(value).fromNow()}
@@ -140,9 +148,13 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
                 ),
               };
             }
+            if (column.key === 'result') {
+              return { ...column, width: 120 };
+            }
             if (column.key === 'category') {
               return {
                 ...column,
+                width: 96,
                 render: (value: string) => (
                   <Token
                     label={
