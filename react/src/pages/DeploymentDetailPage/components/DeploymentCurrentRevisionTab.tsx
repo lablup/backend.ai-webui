@@ -9,6 +9,7 @@ import DeploymentRevisionDetail, {
   type RevisionDetailItem,
 } from '../../../components/DeploymentRevisionDetail';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import { useFormatSlotAmount } from '../../../hooks/useFormatSlotAmount';
 import DeploymentRevisionSettingGroups from './DeploymentRevisionSettingGroups';
 import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -25,6 +26,7 @@ import {
   BAIResourceNumberWithIcon,
   BAITextInput,
   BAIUnmountAfterClose,
+  useBAIResourceSlots,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -55,6 +57,8 @@ const DeploymentCurrentRevisionTab: React.FC<
 > = ({ deploymentFrgmt, editDisabledReason, onEditRevision }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
+  const { mergedResourceSlots } = useBAIResourceSlots();
+  const formatSlotAmount = useFormatSlotAmount();
 
   const deployment = useFragment(
     graphql`
@@ -132,6 +136,15 @@ const DeploymentCurrentRevisionTab: React.FC<
           label: t('deployment.revisionSettings.TotalForReplicas', {
             replicaCount: desiredReplicaCount,
           }),
+          searchText: totalSlots
+            .map((slot) =>
+              [
+                slot.slotName,
+                mergedResourceSlots[slot.slotName]?.human_readable_name,
+                formatSlotAmount(slot.slotName, slot.value),
+              ].join(' '),
+            )
+            .join(' '),
           children: (
             <BAIFlex direction="column" align="start" gap="xxs">
               <BAIFlex gap="sm" wrap="wrap">
@@ -250,7 +263,7 @@ const DeploymentCurrentRevisionTab: React.FC<
                 onEdit={() => onEditRevision(currentRevision)}
                 items={items.flatMap((item) =>
                   item.key === 'resource-slots' && totalItem
-                    ? [item, { ...totalItem, searchText: item.searchText }]
+                    ? [item, totalItem]
                     : [item],
                 )}
               />
