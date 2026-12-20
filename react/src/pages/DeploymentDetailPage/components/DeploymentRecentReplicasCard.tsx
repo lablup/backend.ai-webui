@@ -16,7 +16,7 @@ import {
   useFetchKey,
 } from 'backend.ai-ui';
 import { ChevronRight } from 'lucide-react';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface DeploymentRecentReplicasCardProps {
@@ -33,7 +33,9 @@ const DeploymentRecentReplicasCard: React.FC<
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const [isPendingRefetch, startRefetchTransition] = useTransition();
+  // A refresh tick re-renders the list with its last rows until the new ones
+  // arrive, instead of showing the skeleton.
+  const deferredFetchKey = useDeferredValue(fetchKey);
 
   return (
     <BAICard
@@ -50,11 +52,9 @@ const DeploymentRecentReplicasCard: React.FC<
           <AutoUpdateFetchKeyButton
             settingId="deployment-recent-replicas"
             defaultAutoUpdateDelay={10_000}
-            loading={isPendingRefetch}
+            loading={deferredFetchKey !== fetchKey}
             value={fetchKey}
-            onChange={(key) => {
-              startRefetchTransition(() => updateFetchKey(key));
-            }}
+            onChange={(key) => updateFetchKey(key)}
           />
           <Button
             variant="ghost"
@@ -70,7 +70,7 @@ const DeploymentRecentReplicasCard: React.FC<
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentRecentReplicaList
             deploymentId={deploymentId}
-            fetchKey={fetchKey}
+            fetchKey={deferredFetchKey}
             project={project}
           />
         </Suspense>

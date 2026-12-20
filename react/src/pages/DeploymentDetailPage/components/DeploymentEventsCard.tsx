@@ -13,7 +13,7 @@ import {
   BAISkeleton,
   useFetchKey,
 } from 'backend.ai-ui';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface DeploymentEventsCardProps {
@@ -27,7 +27,9 @@ const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const [isPendingRefetch, startRefetchTransition] = useTransition();
+  // A refresh tick re-renders the list with its last rows until the new ones
+  // arrive, instead of showing the skeleton.
+  const deferredFetchKey = useDeferredValue(fetchKey);
 
   return (
     <BAICard
@@ -43,11 +45,9 @@ const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
         <AutoUpdateFetchKeyButton
           settingId="deployment-events"
           defaultAutoUpdateDelay={10_000}
-          loading={isPendingRefetch}
+          loading={deferredFetchKey !== fetchKey}
           value={fetchKey}
-          onChange={(key) => {
-            startRefetchTransition(() => updateFetchKey(key));
-          }}
+          onChange={(key) => updateFetchKey(key)}
         />
       }
     >
@@ -55,7 +55,7 @@ const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentEventList
             deploymentId={deploymentId}
-            fetchKey={fetchKey}
+            fetchKey={deferredFetchKey}
           />
         </Suspense>
       </BAIErrorBoundary>

@@ -32,7 +32,12 @@ vi.mock('../../../hooks/useBAISetting', () => ({
 vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
   const React = await import('react');
   return {
-    default: () => React.createElement('div', { 'data-testid': 'refresh' }),
+    default: (props: any) =>
+      React.createElement('button', {
+        'data-testid': 'refresh',
+        onClick: () =>
+          props.onChange(new Date().toISOString(), { isAuto: true }),
+      }),
   };
 });
 
@@ -134,6 +139,19 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
       await screen.findByText('deployment.events.NoCurrentReplicas'),
     ).toBeInTheDocument();
     expect(screen.queryByText('general.Session')).not.toBeInTheDocument();
+  });
+
+  it('keeps the listed replicas on screen while a refresh is on its way', async () => {
+    renderCard();
+    await resolveReplicaQuery([{ node: REPLICA }]);
+    expect(await screen.findByText('replica-1')).toBeVisible();
+
+    fireEvent.click(screen.getByTestId('refresh'));
+
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    expect(screen.getByText('replica-1')).toBeVisible();
   });
 
   it('hands "View all" to the page', async () => {
