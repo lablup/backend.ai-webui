@@ -901,7 +901,12 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() => window.location.reload()}
+                onClick={() => {
+                  // The token left the URL after login; the reloaded page needs it back.
+                  const url = new URL(window.location.href);
+                  if (sToken) url.searchParams.set('sToken', sToken);
+                  window.location.replace(url);
+                }}
                 label={t('eduapi.RefreshPage')}
               />
             }
