@@ -6,7 +6,6 @@ import { AgentLifeCycleControlModalFragment$key } from '../__generated__/AgentLi
 import { AgentLifeCycleControlModalRefetchQuery } from '../__generated__/AgentLifeCycleControlModalRefetchQuery.graphql';
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -16,6 +15,7 @@ import {
   toLocalId,
   useBAILogger,
   useErrorMessageResolver,
+  useTanMutation,
 } from 'backend.ai-ui';
 import { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';

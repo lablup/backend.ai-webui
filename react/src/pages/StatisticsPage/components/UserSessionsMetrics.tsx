@@ -6,7 +6,6 @@ import { UserSessionsMetricsQuery } from '../../../__generated__/UserSessionsMet
 import AutoUpdateFetchKeyButton, {
   LONG_AUTO_UPDATE_DELAY_OPTIONS,
 } from '../../../components/AutoUpdateFetchKeyButton';
-import { newLineToBrElement } from '../../../helper';
 import { useCurrentUserInfo } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import SessionMetricGraph from './SessionMetricGraph';
@@ -21,6 +20,7 @@ import {
   BAIFlex,
   filterOutEmpty,
   BAIDateRangeInput,
+  newLineToBrElement,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';

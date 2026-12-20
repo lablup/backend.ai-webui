@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { UserStatsData, useSuspendedBackendaiClient } from '.';
-import { useSuspenseTanQuery } from './reactQueryAlias';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 
 type Options = {
   fetchKey?: string;

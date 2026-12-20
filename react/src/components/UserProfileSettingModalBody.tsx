@@ -11,7 +11,6 @@ import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { isIpIncludedInList, isValidIPOrCidr } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import TOTPActivateModal from './TOTPActivateModalLazy';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -22,6 +21,7 @@ import {
   BAITagsInput,
   BAIPasswordInput,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import { CircleAlert } from 'lucide-react';
 import React, { useEffect, useEffectEvent, useRef } from 'react';

@@ -7,7 +7,6 @@ import { App } from '../app-shim';
 import { Form, FormInstance } from '../form-engine';
 import { baiSignedRequestWithPromise } from '../helper';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
-import { useSuspenseTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { Button } from '@lablup/ui-common/Button';
@@ -25,6 +24,8 @@ import {
   useToggle,
   BAISwitch,
   BAITextInput,
+  useSuspenseTanQuery,
+  useTanMutation,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {

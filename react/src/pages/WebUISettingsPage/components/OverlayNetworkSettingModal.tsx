@@ -6,7 +6,6 @@ import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, FormInstance } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   BAIQuestionIconWithTooltip,
   BAIModal,
@@ -14,6 +13,7 @@ import {
   BAIFlex,
   BAICheckboxInput,
   BAINumberInput,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
