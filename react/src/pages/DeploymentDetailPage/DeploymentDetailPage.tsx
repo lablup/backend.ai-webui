@@ -719,6 +719,7 @@ const DeploymentDetailPage: React.FC = () => {
                   cardRef={startupDiagnosisSectionRef}
                   deploymentId={deploymentGlobalId}
                   revision={startingRevision}
+                  addRevisionDisabledReason={addRevisionDisabledReason}
                   onAddRevisionFrom={(source) => {
                     setAddRevisionSourceFrgmt(source);
                     openAddRevision();

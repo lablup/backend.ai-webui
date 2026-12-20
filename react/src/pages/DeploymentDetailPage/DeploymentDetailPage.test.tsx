@@ -186,6 +186,8 @@ vi.mock('./components/DeploymentStartupDiagnosisCard', async () => {
         'data-testid': 'mock-startup-diagnosis-card',
         'data-revision-id': props.revision.fieldId,
         'data-revision-number': props.revision.revisionNumber,
+        'data-add-revision-disabled-reason':
+          props.addRevisionDisabledReason ?? '',
       }),
   };
 });
@@ -638,6 +640,18 @@ describe('DeploymentDetailPage startup diagnosis (#12030)', () => {
     expect(
       screen.getByText('deployment.NoRunningReplicas'),
     ).toBeInTheDocument();
+  });
+
+  it('hands the diagnosis the reason Add Revision is disabled', async () => {
+    mockIsProjectAgnosticPage = false;
+    renderPage(NO_RUNNING_REPLICA);
+
+    expect(
+      await screen.findByTestId('mock-startup-diagnosis-card'),
+    ).toHaveAttribute(
+      'data-add-revision-disabled-reason',
+      'deployment.AddRevisionDisabledProjectMismatch',
+    );
   });
 
   it('falls back to the current revision when none is being deployed', async () => {
