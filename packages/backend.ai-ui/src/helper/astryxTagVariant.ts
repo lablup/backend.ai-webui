@@ -253,6 +253,13 @@ export const STATUS_BADGE_VARIANT = {
     TERMINATED: 'neutral',
     FAILED_TO_START: 'error',
   },
+  /** Deployment startup stage state (DeploymentReplicaStartup). */
+  startupStage: {
+    done: 'success',
+    failed: 'error',
+    inProgress: 'info',
+    waiting: 'neutral',
+  },
   /** Agent status (AgentStatusBadge, AgentList). */
   agent: {
     ALIVE: 'success',

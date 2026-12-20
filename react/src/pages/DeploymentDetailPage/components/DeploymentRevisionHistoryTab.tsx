@@ -3,14 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentAddRevisionModalPresetCountQuery } from '../../../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
-import { DeploymentRevisionHistoryTabActivateMutation } from '../../../__generated__/DeploymentRevisionHistoryTabActivateMutation.graphql';
 import { DeploymentRevisionHistoryTabComparePairQuery } from '../../../__generated__/DeploymentRevisionHistoryTabComparePairQuery.graphql';
 import {
   DeploymentRevisionHistoryTabListQuery,
   ModelRevisionOrderBy,
 } from '../../../__generated__/DeploymentRevisionHistoryTabListQuery.graphql';
 import type { DeploymentRevisionHistoryTab_deployment$key } from '../../../__generated__/DeploymentRevisionHistoryTab_deployment.graphql';
-import { App } from '../../../app-shim';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import FolderLink from '../../../components/FolderLink';
 import { convertToOrderBy } from '../../../helper';
@@ -23,6 +21,7 @@ import {
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { useActivateDeploymentRevision } from '../hooks/useActivateDeploymentRevision';
 import DeploymentAddRevisionModal, {
   DeploymentAddRevisionQuery,
 } from './DeploymentAddRevisionModal';
@@ -55,7 +54,6 @@ import {
   filterOutNullAndUndefined,
   isDeploymentInStoppedCategory,
   isValidUUID,
-  useBAILogger,
   useFetchKey,
   type BAIColumnType,
   type BAIGraphQLFilterProperty,
@@ -86,7 +84,6 @@ import {
   graphql,
   useFragment,
   useLazyLoadQuery,
-  useMutation,
   useQueryLoader,
 } from 'react-relay';
 
@@ -197,11 +194,8 @@ const RevisionCompareFromUrl: React.FC<RevisionCompareFromUrlProps> = ({
  * Revision history tab for a model deployment detail page.
  *
  * Lists all revisions of the deployment (current revision highlighted),
- * and lets operators roll back to any earlier revision. Rollback is
- * executed via the `updateModelDeployment` mutation with the target
- * `activeRevisionId` — there is no dedicated rollback mutation in the
- * schema; switching the active revision atomically replaces the current
- * one. See FR-2678 and spec.md §Flow 5.
+ * and lets operators roll back to any earlier revision by applying it
+ * (`useActivateDeploymentRevision`).
  */
 const DeploymentRevisionHistoryTab: React.FC<
   DeploymentRevisionHistoryTabProps
@@ -210,8 +204,6 @@ const DeploymentRevisionHistoryTab: React.FC<
   const baiClient = useSuspendedBackendaiClient();
   const { personalProject } = useAccessibleProjects();
   const { token } = useTheme();
-  const { message } = App.useApp();
-  const { logger } = useBAILogger();
   const webuiNavigate = useWebUINavigate();
   const currentUserRole = useCurrentUserRole();
   const [isPending, startTransition] = useTransition();
@@ -413,30 +405,7 @@ const DeploymentRevisionHistoryTab: React.FC<
       },
     );
 
-  const [commitActivate] =
-    useMutation<DeploymentRevisionHistoryTabActivateMutation>(graphql`
-      mutation DeploymentRevisionHistoryTabActivateMutation(
-        $input: ActivateRevisionInput!
-      ) {
-        activateDeploymentRevision(input: $input) {
-          deployment {
-            id
-            currentRevisionId
-            deployingRevisionId
-            currentRevision {
-              id
-              ...DeploymentRevisionDetail_revision
-            }
-            deployingRevision {
-              id
-              ...DeploymentRevisionDetail_revision
-            }
-          }
-          previousRevisionId
-          activatedRevisionId
-        }
-      }
-    `);
+  const activateRevision = useActivateDeploymentRevision();
 
   const currentRevisionId = listData?.currentRevisionId;
   const deployingRevisionId = listData?.deployingRevisionId;
@@ -461,40 +430,12 @@ const DeploymentRevisionHistoryTab: React.FC<
     startTransition(() => updateInternalFetchKey());
   };
 
-  const handleRollback = (revision: RollbackTarget): Promise<boolean> => {
-    return new Promise<boolean>((resolve) => {
-      setRollingBackRevisionId(revision.id);
-      commitActivate({
-        variables: {
-          input: {
-            deploymentId: deployment.entityId,
-            revisionId: revision.fieldId,
-          },
-        },
-        onCompleted: (_res, errors) => {
-          setRollingBackRevisionId(null);
-          if (errors && errors.length > 0) {
-            logger.error(errors[0]);
-            message.error(errors[0]?.message || t('general.ErrorOccurred'));
-            resolve(false);
-            return;
-          }
-          message.success(
-            t('deployment.ApplySuccess', {
-              revisionNumber: revision.revisionNumber,
-            }),
-          );
-          handleRefresh();
-          resolve(true);
-        },
-        onError: (error) => {
-          setRollingBackRevisionId(null);
-          logger.error(error);
-          message.error(error?.message || t('general.ErrorOccurred'));
-          resolve(false);
-        },
-      });
-    });
+  const handleRollback = async (revision: RollbackTarget) => {
+    setRollingBackRevisionId(revision.id);
+    const success = await activateRevision(deployment.entityId, revision);
+    setRollingBackRevisionId(null);
+    if (success) handleRefresh();
+    return success;
   };
 
   // Every branch that blocks Apply names itself, so none of them can go silent.

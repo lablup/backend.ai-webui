@@ -1,0 +1,391 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../../../__test__/matchMedia.mock.js';
+import '../../../../__test__/resizeObserver.mock.js';
+import DeploymentStartupDiagnosisCard from './DeploymentStartupDiagnosisCard';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import '@testing-library/jest-dom';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { MemoryRouter } from 'react-router-dom';
+import type { OperationDescriptor } from 'relay-runtime';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
+
+// `t` returns the key, plus the interpolated values when there are any.
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key}:${Object.values(options).join(',')}` : key,
+    i18n: { language: 'en', changeLanguage: () => new Promise(() => {}) },
+  }),
+}));
+
+const getLogs = vi.fn();
+vi.mock('../../../hooks', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../hooks')>();
+  return {
+    ...originalModule,
+    useSuspendedBackendaiClient: () => ({ get_logs: getLogs }),
+  };
+});
+
+const messageSuccess = vi.fn();
+vi.mock('../../../app-shim', async (importOriginal) => {
+  const originalModule =
+    await importOriginal<typeof import('../../../app-shim')>();
+  return {
+    ...originalModule,
+    App: {
+      useApp: () => ({
+        message: { success: messageSuccess, error: vi.fn() },
+        modal: {},
+      }),
+    },
+  };
+});
+
+vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
+  const React = await import('react');
+  return {
+    default: () => React.createElement('div', { 'data-testid': 'refresh' }),
+  };
+});
+
+vi.mock(
+  '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader',
+  async () => {
+    const React = await import('react');
+    return {
+      default: (props: any) =>
+        props.open
+          ? React.createElement('div', {
+              'data-testid': 'log-modal',
+              'data-session-id': props.sessionId,
+            })
+          : null,
+    };
+  },
+);
+
+const at = (minute: number) =>
+  new Date(Date.UTC(2026, 11, 1, 0, minute)).toISOString();
+
+const historyEdge = (
+  id: string,
+  minute: number,
+  fromStatus: string,
+  toStatus: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  node: {
+    id,
+    fromStatus,
+    toStatus,
+    result: 'SUCCESS',
+    message: null,
+    errorCode: null,
+    attempts: 1,
+    createdAt: at(minute),
+    updatedAt: at(minute),
+    ...extra,
+  },
+});
+
+const revisionEdge = (revisionNumber: number) => ({
+  node: {
+    id: btoa(`ModelRevision:revision-${revisionNumber}`),
+    fieldId: `revision-${revisionNumber}`,
+    revisionNumber,
+  },
+});
+
+interface Scenario {
+  revisions: Array<ReturnType<typeof revisionEdge>>;
+  currentRevisionId?: string;
+  deployingRevisionId?: string;
+  replicaStatus: string;
+  sessionStatus: string;
+  sessionHistory: Array<ReturnType<typeof historyEdge>>;
+  routeHistory: Array<ReturnType<typeof historyEdge>>;
+}
+
+// Revision #7 is being deployed; #6 stays current unless a scenario says otherwise.
+const FAILED_CONTAINER: Scenario = {
+  revisions: [revisionEdge(7), revisionEdge(6)],
+  currentRevisionId: 'revision-5',
+  deployingRevisionId: 'revision-7',
+  replicaStatus: 'TERMINATED',
+  sessionStatus: 'TERMINATED',
+  sessionHistory: [
+    historyEdge('s1', 1, 'PENDING', 'SCHEDULED'),
+    historyEdge('s2', 2, 'SCHEDULED', 'PREPARING'),
+    historyEdge('s3', 3, 'PREPARING', 'PREPARED'),
+    historyEdge('s4', 4, 'PREPARED', 'CREATING'),
+    historyEdge('s5', 5, 'CREATING', 'RUNNING'),
+    historyEdge('s6', 7, 'RUNNING', 'TERMINATING'),
+    historyEdge('s7', 8, 'TERMINATING', 'TERMINATED'),
+  ],
+  routeHistory: [
+    historyEdge('r1', 9, 'provisioning', 'terminating', {
+      result: 'FAILURE',
+      message: 'Session terminated',
+      errorCode: 'route-session-gone',
+    }),
+  ],
+};
+
+const WAITING_FOR_RESOURCES: Scenario = {
+  revisions: [revisionEdge(7)],
+  deployingRevisionId: 'revision-7',
+  replicaStatus: 'PROVISIONING',
+  sessionStatus: 'PENDING',
+  sessionHistory: [
+    historyEdge('s1', 0, 'PENDING', 'PENDING', {
+      result: 'NEED_RETRY',
+      message: 'No resources available',
+      attempts: 12,
+      updatedAt: at(3),
+    }),
+  ],
+  routeHistory: [],
+};
+
+let environment: RelayMockEnvironment;
+let operations: Array<{ name: string; variables: Record<string, any> }>;
+
+const renderCard = (scenario: Scenario) => {
+  environment = createMockEnvironment();
+  operations = [];
+  const resolve = (operation: OperationDescriptor) => {
+    operations.push({
+      name: operation.request.node.params.name,
+      variables: operation.request.variables,
+    });
+    return MockPayloadGenerator.generate(operation, {
+      ModelDeployment: () => ({
+        entityId: 'deployment-0000',
+        currentRevisionId: scenario.currentRevisionId ?? null,
+        deployingRevisionId: scenario.deployingRevisionId ?? null,
+      }),
+      ModelRevisionConnection: () => ({ edges: scenario.revisions }),
+      ModelReplicaConnection: () => ({
+        edges: [
+          {
+            node: {
+              id: btoa('ModelReplica:replica-1'),
+              fieldId: 'replica-1',
+              status: scenario.replicaStatus,
+              sessionV2: {
+                id: btoa('SessionV2:session-1'),
+                entityId: 'session-1',
+                lifecycle: { status: scenario.sessionStatus },
+              },
+            },
+          },
+        ],
+      }),
+      SessionSchedulingHistoryConnection: () => ({
+        edges: scenario.sessionHistory,
+      }),
+      RouteHistoryConnection: () => ({ edges: scenario.routeHistory }),
+    });
+  };
+  // A queued resolver answers one operation: the two queries and the mutation.
+  for (let i = 0; i < 3; i++) {
+    environment.mock.queueOperationResolver((operation) => resolve(operation));
+  }
+  const onAddRevisionFrom = vi.fn();
+  const onRevisionApplied = vi.fn();
+  const onOpenRevisionHistory = vi.fn();
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: 0 } } })}
+    >
+      <RelayEnvironmentProvider environment={environment}>
+        <MemoryRouter>
+          <Suspense fallback={null}>
+            <DeploymentStartupDiagnosisCard
+              deploymentId={btoa('ModelDeployment:deployment-0000')}
+              revision={{ fieldId: 'revision-7', revisionNumber: 7 }}
+              onAddRevisionFrom={onAddRevisionFrom}
+              onRevisionApplied={onRevisionApplied}
+              onOpenRevisionHistory={onOpenRevisionHistory}
+            />
+          </Suspense>
+        </MemoryRouter>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
+  );
+  return { onAddRevisionFrom, onRevisionApplied, onOpenRevisionHistory };
+};
+
+describe('DeploymentStartupDiagnosisCard (#12030)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getLogs.mockResolvedValue({ result: { logs: 'loading model\nOOM\n' } });
+  });
+
+  it('shows the stage that failed with the message the history recorded', async () => {
+    renderCard(FAILED_CONTAINER);
+
+    await waitFor(() =>
+      expect(
+        operations.find(
+          (operation) => operation.name === 'DeploymentStartupDiagnosisQuery',
+        )?.variables,
+      ).toEqual({
+        deploymentId: btoa('ModelDeployment:deployment-0000'),
+        revisionId: 'revision-7',
+        revisionNumber: 7,
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        'deployment.startupDiagnosis.RevisionDidNotStart:7',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText('deployment.startupDiagnosis.StateDone'),
+    ).toHaveLength(2);
+    expect(
+      screen.getByText('deployment.startupDiagnosis.StateFailed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('deployment.startupDiagnosis.StateWaiting'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Session terminated')).toBeInTheDocument();
+    expect(screen.getByText('route-session-gone')).toBeInTheDocument();
+  });
+
+  it('shows the last log lines and opens the full log', async () => {
+    renderCard(FAILED_CONTAINER);
+
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledWith('session-1', null, null, 15_000);
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'deployment.startupDiagnosis.ViewFullLog',
+      }),
+    );
+    expect(await screen.findByTestId('log-modal')).toHaveAttribute(
+      'data-session-id',
+      btoa('ComputeSessionNode:session-1'),
+    );
+  });
+
+  it('says why when the log cannot be loaded', async () => {
+    getLogs.mockRejectedValue({
+      title: 'Kernel not ready',
+      message: 'Kernel not ready',
+    });
+    renderCard(FAILED_CONTAINER);
+
+    expect(
+      await screen.findByText(
+        /^deployment\.startupDiagnosis\.LogUnavailable:.*Kernel not ready/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('says so when the container wrote no log', async () => {
+    getLogs.mockResolvedValue({ result: { logs: '' } });
+    renderCard(FAILED_CONTAINER);
+
+    expect(
+      await screen.findByText('deployment.startupDiagnosis.NoLogRecorded'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a replica still waiting for resources, without a log', async () => {
+    renderCard(WAITING_FOR_RESOURCES);
+
+    expect(
+      await screen.findByText(
+        'deployment.startupDiagnosis.RevisionIsStarting:7',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('general.InProgress')).toBeInTheDocument();
+    expect(screen.getByText('No resources available')).toBeInTheDocument();
+    expect(
+      screen.getByText('deployment.startupDiagnosis.Attempts:12'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('deployment.startupDiagnosis.NoContainerYet'),
+    ).toBeInTheDocument();
+    expect(getLogs).not.toHaveBeenCalled();
+  });
+
+  it('offers no rollback without an earlier revision', async () => {
+    renderCard(WAITING_FOR_RESOURCES);
+
+    await screen.findByText('deployment.startupDiagnosis.RevisionIsStarting:7');
+    expect(
+      screen.queryByText(/deployment\.startupDiagnosis\.GoBackToRevision/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.startupDiagnosis.ApplyAnotherRevision'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens a new revision from the failing one', async () => {
+    const { onAddRevisionFrom } = renderCard(WAITING_FOR_RESOURCES);
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.startupDiagnosis.EditParameters',
+      }),
+    );
+
+    expect(onAddRevisionFrom).toHaveBeenCalledWith(
+      expect.objectContaining({ fieldId: 'revision-7', revisionNumber: 7 }),
+    );
+  });
+
+  it('applies the previous revision after confirmation', async () => {
+    const { onRevisionApplied } = renderCard(FAILED_CONTAINER);
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.startupDiagnosis.ApplyRevisionNumber:6',
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'deployment.Apply' }),
+    );
+
+    await waitFor(() => expect(onRevisionApplied).toHaveBeenCalledTimes(1));
+    expect(
+      operations.find(
+        (operation) =>
+          operation.name === 'useActivateDeploymentRevisionMutation',
+      )?.variables.input,
+    ).toEqual({ deploymentId: 'deployment-0000', revisionId: 'revision-6' });
+    expect(messageSuccess).toHaveBeenCalledWith('deployment.ApplySuccess:6');
+  });
+
+  it('points to the revision history when the previous revision is the current one', async () => {
+    const { onOpenRevisionHistory } = renderCard({
+      ...FAILED_CONTAINER,
+      currentRevisionId: 'revision-6',
+    });
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.startupDiagnosis.OpenRevisionHistory',
+      }),
+    );
+
+    expect(onOpenRevisionHistory).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText(/deployment\.startupDiagnosis\.GoBackToRevision/),
+    ).not.toBeInTheDocument();
+  });
+});
