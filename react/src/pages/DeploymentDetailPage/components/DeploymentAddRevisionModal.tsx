@@ -2383,6 +2383,37 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }}
         </BAIFormItem>
 
+        <BAIFormItem
+          shouldUpdate={(prev, next) =>
+            prev.runtimeVariantId !== next.runtimeVariantId
+          }
+          noStyle
+        >
+          {(form) => {
+            const { getFieldValue } = form as FormInstance<FormValues>;
+            const variantId = getFieldValue('runtimeVariantId');
+            const v = runtimeVariantMap[variantId];
+            // Service Configuration (command / port / etc.) is shown only for
+            // variants that read the vfolder config files.
+            if (!v?.readsVfolderConfigFiles) {
+              return null;
+            }
+            return (
+              // No extra bottom margin: ServiceConfigurationFormItems owns
+              // its own section-end gap.
+              <div>
+                <ServiceConfigurationFormItems
+                  namePrefix={[]}
+                  placeholders={{
+                    command: modelDefinitionDefaults?.startCommand,
+                    port: modelDefinitionDefaults?.port?.toString(),
+                  }}
+                />
+              </div>
+            );
+          }}
+        </BAIFormItem>
+
         <Suspense fallback={<BAISkeleton rows={2} />}>
           <ImageEnvironmentSelectFormItems />
         </Suspense>
@@ -2434,37 +2465,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               : undefined
           }
         />
-        <BAIFormItem
-          shouldUpdate={(prev, next) =>
-            prev.runtimeVariantId !== next.runtimeVariantId
-          }
-          noStyle
-        >
-          {(form) => {
-            const { getFieldValue } = form as FormInstance<FormValues>;
-            const variantId = getFieldValue('runtimeVariantId');
-            const v = runtimeVariantMap[variantId];
-            // Service Configuration (command / port / etc.) is shown only for
-            // variants that read the vfolder config files.
-            if (!v?.readsVfolderConfigFiles) {
-              return null;
-            }
-            return (
-              // No extra bottom margin: ServiceConfigurationFormItems owns
-              // its own section-end gap.
-              <div>
-                <ServiceConfigurationFormItems
-                  namePrefix={[]}
-                  placeholders={{
-                    command: modelDefinitionDefaults?.startCommand,
-                    port: modelDefinitionDefaults?.port?.toString(),
-                  }}
-                />
-              </div>
-            );
-          }}
-        </BAIFormItem>
-
         {/* Health check is shown for every runtime variant and definition
             mode (FR-3068); enabling it submits a health-check override. */}
         <ModelServiceHealthCheckFormItems

@@ -169,6 +169,22 @@ describe('revisionSettingsDiff', () => {
       expect.arrayContaining(['command', 'shell', 'port', 'definitionPath']),
     );
     expect(fields(true)).not.toContain('runtimeArg');
+    // The editor shows them in Model and runtime, before the image.
+    const modelAndRuntime = diffRevisionSettings(
+      [],
+      revisionSettingsOf(commandValues, {
+        ...context,
+        readsVfolderConfigFiles: true,
+      }),
+    )
+      .filter((change) => change.group === 'modelAndRuntime')
+      .map((change) => change.field);
+    expect(modelAndRuntime.slice(-4)).toEqual([
+      'command',
+      'shell',
+      'port',
+      'image',
+    ]);
     expect(fields(false)).not.toContain('command');
     expect(fields(false)).toContain('runtimeArg');
   });
