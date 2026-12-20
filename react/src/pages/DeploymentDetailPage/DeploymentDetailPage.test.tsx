@@ -155,18 +155,31 @@ vi.mock('./components/DeploymentReplicasCard', async () => {
       }),
   };
 });
+let mockAutoScalingCardError: Error | null = null;
 vi.mock('./components/DeploymentAutoScalingCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-auto-scaling-card' }),
+    default: () => {
+      if (mockAutoScalingCardError) throw mockAutoScalingCardError;
+      return React.createElement('div', {
+        'data-testid': 'mock-auto-scaling-card',
+      });
+    },
   };
 });
 vi.mock('./components/DeploymentAccessTokensCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-access-tokens-card' }),
+    default: (props: any) =>
+      React.createElement(
+        'div',
+        { 'data-testid': 'mock-access-tokens-card' },
+        React.createElement(
+          'button',
+          { type: 'button', onClick: () => props.onTokensChange?.() },
+          'mock-tokens-change',
+        ),
+      ),
   };
 });
 vi.mock('./components/DeploymentAddRevisionModal', async () => {
@@ -247,6 +260,7 @@ const renderPage = (
       </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
+  return { environment };
 };
 
 describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
@@ -351,6 +365,47 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
       await screen.findByTestId('mock-access-tokens-card'),
     ).toBeInTheDocument();
     expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it("clears one tab's error when another tab is chosen", async () => {
+    mockAutoScalingCardError = new Error('auto-scaling list failed');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderPage({}, null, { search: '?tab=auto-scaling' });
+      expect(
+        await screen.findByRole('button', { name: 'deployment.tab.Replicas' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('mock-auto-scaling-card'),
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'deployment.tab.Replicas' }),
+      );
+
+      expect(
+        await screen.findByTestId('mock-replicas-card'),
+      ).toBeInTheDocument();
+    } finally {
+      mockAutoScalingCardError = null;
+      vi.mocked(console.error).mockRestore();
+    }
+  });
+
+  it('refetches the page query after the Access Tokens tab changes the tokens', async () => {
+    const { environment } = renderPage({}, null, {
+      search: '?tab=access-tokens',
+    });
+    fireEvent.click(await screen.findByText('mock-tokens-change'));
+
+    // The queued resolver answered the first load; the refetch stays pending.
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .map((operation) => operation.request.node.params.name),
+      ).toEqual(['DeploymentDetailPageQuery']),
+    );
   });
 
   it('keeps polling from the header while another revision is rolling out', async () => {

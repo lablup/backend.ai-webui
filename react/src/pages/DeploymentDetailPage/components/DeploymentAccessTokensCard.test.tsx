@@ -6,8 +6,9 @@ import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import DeploymentAccessTokensCard from './DeploymentAccessTokensCard';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -38,6 +39,7 @@ vi.mock('react-i18next', async () => {
 const Harness: React.FC<{
   isOwnedByCurrentUser?: boolean;
   isDeploymentDestroying?: boolean;
+  onTokensChange?: () => void;
 }> = (props) => {
   const data = useLazyLoadQuery<any>(
     graphql`
@@ -84,12 +86,17 @@ let resolvePayload: (
 const renderCard = ({
   endpointUrl = 'https://endpoint.example',
   tokenEdges = [] as Array<typeof TOKEN_ROW>,
+  search = '',
+  onUrlUpdate,
   ...props
 }: {
   endpointUrl?: string | null;
   tokenEdges?: Array<typeof TOKEN_ROW>;
+  search?: string;
+  onUrlUpdate?: (event: { searchParams: URLSearchParams }) => void;
   isOwnedByCurrentUser?: boolean;
   isDeploymentDestroying?: boolean;
+  onTokensChange?: () => void;
 } = {}) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const resolve = (operation: any) =>
@@ -105,9 +112,11 @@ const renderCard = ({
   resolvePayload = resolve;
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback={null}>
-        <Harness {...props} />
-      </Suspense>
+      <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate}>
+        <Suspense fallback={null}>
+          <Harness {...props} />
+        </Suspense>
+      </NuqsTestingAdapter>
     </RelayEnvironmentProvider>,
   );
 };
@@ -209,5 +218,85 @@ describe('DeploymentAccessTokensCard — the row Delete action carries the same 
 
     const button = await waitFor(deleteButton);
     expect(button).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('DeploymentAccessTokensCard — table state in the URL (#12028)', () => {
+  const listQueryVariables = () =>
+    lastEnvironment.mock
+      .getAllOperations()
+      .find(
+        (operation) =>
+          operation.request.node.params.name ===
+          'DeploymentAccessTokensCardListQuery',
+      )?.request.variables;
+
+  it('reads the page and the order from its `at*` keys', async () => {
+    renderCard({ search: '?atCurrent=3&atPageSize=20&atOrder=expiresAt' });
+
+    await waitFor(() => expect(listQueryVariables()).toBeDefined());
+    expect(listQueryVariables()).toMatchObject({
+      limit: 20,
+      offset: 40,
+      orderBy: [{ field: 'EXPIRES_AT', direction: 'ASC' }],
+    });
+  });
+
+  it('writes a chosen order to `atOrder` and goes back to the first page', async () => {
+    const onUrlUpdate = vi.fn();
+    renderCard({
+      tokenEdges: [TOKEN_ROW],
+      search: '?atCurrent=2',
+      onUrlUpdate,
+    });
+    await flushPendingOperations();
+
+    await userEvent.click(
+      await screen.findByText('deployment.accessToken.Expiration'),
+    );
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const { searchParams } = onUrlUpdate.mock.lastCall![0];
+    expect(searchParams.get('atOrder')).toMatch(/expiresAt$/);
+    expect(searchParams.get('atCurrent')).toBeNull();
+  });
+});
+
+describe('DeploymentAccessTokensCard — the page learns of a deleted token (#12028)', () => {
+  it('calls onTokensChange once the delete succeeds', async () => {
+    const onTokensChange = vi.fn();
+    renderCard({ tokenEdges: [TOKEN_ROW], onTokensChange });
+    await flushPendingOperations();
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: /deployment\.accessToken\.Delete/,
+      }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(
+      within(dialog).getByRole('textbox'),
+      'data.folders.DeleteForeverConfirmText',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Delete' }),
+    );
+
+    await waitFor(() => {
+      const mutation = lastEnvironment.mock
+        .getAllOperations()
+        .find(
+          (operation) =>
+            operation.request.node.params.name ===
+            'DeploymentAccessTokensCardDeleteMutation',
+        );
+      expect(mutation).toBeDefined();
+      lastEnvironment.mock.resolve(mutation!, {
+        data: {
+          purgeAccessToken: { purgedId: TOKEN_ROW.node.id, fieldId: 'x' },
+        },
+      });
+    });
+    await waitFor(() => expect(onTokensChange).toHaveBeenCalledTimes(1));
   });
 });

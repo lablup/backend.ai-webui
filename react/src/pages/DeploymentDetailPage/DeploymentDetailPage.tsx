@@ -646,7 +646,7 @@ const DeploymentDetailPage: React.FC = () => {
         <Tab value="access-tokens" label={t('deployment.tab.AccessTokens')} />
         <Tab value="basic-info" label={t('deployment.BasicInformation')} />
       </BAITabList>
-      <BAIErrorBoundary>
+      <BAIErrorBoundary resetKeys={[currentTab]}>
         <Suspense fallback={<BAISkeleton />}>
           {currentTab === 'revision' && (
             <DeploymentRevisionCard
@@ -685,7 +685,7 @@ const DeploymentDetailPage: React.FC = () => {
               }}
               // The page query holds the token counts the banner and the
               // summary read.
-              onTokenCreated={handleRefetch}
+              onTokensChange={handleRefetch}
             />
           )}
           {currentTab === 'basic-info' && (
