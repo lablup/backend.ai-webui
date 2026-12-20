@@ -136,19 +136,101 @@ describe('revisionSettingsDiff', () => {
         before: null,
         after: '/health',
       },
-      ...[
-        'healthCheckInterval',
-        'healthCheckMaxRetries',
-        'healthCheckMaxWaitTime',
-        'healthCheckExpectedStatusCode',
-        'healthCheckInitialDelay',
-      ].map((key) => ({
-        key,
-        group: 'healthCheckAndAdvanced',
-        status: 'added',
-        before: null,
-        after: '',
-      })),
+    ]);
+  });
+
+  it('lists no blank setting as a change, since it shows as a missing one does', () => {
+    // The submit leaves blank health-check fields to the manager's defaults.
+    expect(
+      changedOnly(values, { ...values, enableHealthCheck: true }).map(
+        ({ key, status }) => [key, status],
+      ),
+    ).toEqual([['healthCheck', 'changed']]);
+    // A runtime that reads the folder config files, with nothing typed yet.
+    expect(
+      changedOnly(values, values, {
+        ...context,
+        readsVfolderConfigFiles: true,
+        runtimeArgs: [],
+      }).map(({ key, status }) => [key, status]),
+    ).toEqual([
+      ['runtimeArg:--max-model-len', 'removed'],
+      ['runtimeArg:--gpu-memory-utilization', 'removed'],
+    ]);
+  });
+
+  it('still lists a variable or a flag added without a value', () => {
+    expect(
+      changedOnly(
+        values,
+        {
+          ...values,
+          environ: [
+            ...(values.environ ?? []),
+            { variable: 'DEBUG', value: '' },
+          ],
+        },
+        {
+          ...context,
+          runtimeArgs: [
+            ...context.runtimeArgs,
+            { name: '--enforce-eager', value: '' },
+          ],
+        },
+      ).map(({ key, status }) => [key, status]),
+    ).toEqual([
+      ['runtimeArg:--enforce-eager', 'added'],
+      ['environ:DEBUG', 'added'],
+    ]);
+  });
+
+  it('shows the shell and port the submit sends with a command', () => {
+    const commandContext = { ...context, readsVfolderConfigFiles: true };
+    const commandValues: RevisionSettingsFormValues = {
+      ...values,
+      startCommand: 'python serve.py',
+      execution: 'shell',
+      shell: '/bin/bash',
+      port: 8000,
+    };
+    const valueOf = (
+      formValues: RevisionSettingsFormValues,
+      field: string,
+    ): string | undefined =>
+      revisionSettingsOf(formValues, commandContext).find(
+        (setting) => setting.field === field,
+      )?.value;
+
+    // A cleared Port is sent as 8000, so the review shows 8000.
+    expect(valueOf({ ...commandValues, port: undefined }, 'port')).toBe('8000');
+    expect(
+      diffRevisionSettings(
+        revisionSettingsOf(commandValues, commandContext),
+        revisionSettingsOf(
+          { ...commandValues, port: undefined },
+          commandContext,
+        ),
+      ).filter((change) => change.status !== 'same'),
+    ).toEqual([]);
+    // Without a command or a port no service config is sent: no shell, no port.
+    const withoutCommand = {
+      ...commandValues,
+      startCommand: '',
+      port: undefined,
+    };
+    expect(valueOf(withoutCommand, 'shell')).toBe('');
+    expect(valueOf(withoutCommand, 'port')).toBe('');
+    expect(
+      diffRevisionSettings(
+        revisionSettingsOf(commandValues, commandContext),
+        revisionSettingsOf(withoutCommand, commandContext),
+      )
+        .filter((change) => change.status !== 'same')
+        .map(({ key, before, after }) => [key, before, after]),
+    ).toEqual([
+      ['command', 'python serve.py', ''],
+      ['shell', '/bin/bash', ''],
+      ['port', '8000', ''],
     ]);
   });
 
