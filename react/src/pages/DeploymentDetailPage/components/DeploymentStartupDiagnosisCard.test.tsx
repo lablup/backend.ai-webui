@@ -563,6 +563,7 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
 
     expect(onAddRevisionFrom).toHaveBeenCalledWith(
       expect.objectContaining({ fieldId: 'revision-7', revisionNumber: 7 }),
+      'modelAndRuntime',
     );
   });
 
