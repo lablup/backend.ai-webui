@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Επιθυμητά αντίγραφα",
     "DesiredReplicasRequired": "Τα επιθυμητά αντίγραφα είναι υποχρεωτικά.",
     "DesiredReplicasTooltip": "Ο αριθμός αντιγράφων που ορίζετε για αυτή την ανάπτυξη. Οι κανόνες αυτόματης κλιμάκωσης μπορούν να αλλάξουν τον τρέχοντα στόχο χωρίς να αλλάξουν αυτή την τιμή. Ορίστε 0 για παύση της ανάπτυξης.",
+    "DetailSections": "Ενότητες ανάπτυξης",
     "Domain": "Τομέας",
     "EditDeployment": "Επεξεργασία ανάπτυξης",
     "EndpointUrl": "URL τελικού σημείου",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Σύμπλεγμα & Πόροι",
       "ModelAndRuntime": "Μοντέλο & Χρόνος εκτέλεσης"
+    },
+    "summary": {
+      "Access": "Πρόσβαση",
+      "ApplyingRevisionNumber": "Εφαρμογή #{{revisionNumber}}",
+      "EndpointNotReady": "Δεν δέχεται ακόμη αιτήματα",
+      "EndpointNotReadyDescription": "Ανοίγει μόλις ένα αντίγραφο είναι υγιές",
+      "HealthyOfDesired": "Υγιή από τα επιθυμητά",
+      "NoRevision": "Καμία αναθεώρηση ακόμη",
+      "PublicAccess": "Προσβάσιμο χωρίς διακριτικό",
+      "ValidTokens": "Έγκυρα διακριτικά: {{count}}",
+      "ValidTokensWithExpiry": "Έγκυρα διακριτικά: {{count}}, πλησιέστερη λήξη {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Διακριτικά πρόσβασης",

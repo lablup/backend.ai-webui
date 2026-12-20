@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Desired Replicas",
     "DesiredReplicasRequired": "Desired replicas is required.",
     "DesiredReplicasTooltip": "Number of replicas you set for this deployment. Auto-scaling rules can change the running target without changing this value. Set it to 0 to pause the deployment.",
+    "DetailSections": "Deployment sections",
     "Domain": "Domain",
     "EditDeployment": "Edit Deployment",
     "EndpointUrl": "Endpoint URL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Cluster & Resources",
       "ModelAndRuntime": "Model & Runtime"
+    },
+    "summary": {
+      "Access": "Access",
+      "ApplyingRevisionNumber": "Applying #{{revisionNumber}}",
+      "EndpointNotReady": "Not accepting requests yet",
+      "EndpointNotReadyDescription": "Opens once a replica is healthy",
+      "HealthyOfDesired": "Healthy of desired",
+      "NoRevision": "No revision yet",
+      "PublicAccess": "Reachable without a token",
+      "ValidTokens": "Valid tokens: {{count}}",
+      "ValidTokensWithExpiry": "Valid tokens: {{count}}, nearest expiry {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Access Tokens",

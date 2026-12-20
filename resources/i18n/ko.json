@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "목표 복제본 수",
     "DesiredReplicasRequired": "목표 복제본 수는 필수입니다.",
     "DesiredReplicasTooltip": "이 배포에 직접 설정하는 복제본 수입니다. 오토스케일링 규칙은 이 값을 바꾸지 않고 실제 목표값만 조정합니다. 0으로 설정하면 배포가 일시 중지됩니다.",
+    "DetailSections": "배포 구역",
     "Domain": "도메인",
     "EditDeployment": "배포 수정",
     "EndpointUrl": "엔드포인트 URL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "클러스터 및 리소스",
       "ModelAndRuntime": "모델 및 런타임"
+    },
+    "summary": {
+      "Access": "접근",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} 적용 중",
+      "EndpointNotReady": "아직 요청을 받을 수 없음",
+      "EndpointNotReadyDescription": "첫 복제본이 정상이 되면 열립니다",
+      "HealthyOfDesired": "정상 / 희망 복제본",
+      "NoRevision": "리비전 없음",
+      "PublicAccess": "토큰 없이 요청할 수 있습니다",
+      "ValidTokens": "유효한 토큰 {{count}}개",
+      "ValidTokensWithExpiry": "유효한 토큰 {{count}}개, 가장 빠른 만료 {{expiry}}"
     },
     "tab": {
       "AccessTokens": "액세스 토큰",

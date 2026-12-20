@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "希望レプリカ数",
     "DesiredReplicasRequired": "希望レプリカ数は必須です。",
     "DesiredReplicasTooltip": "このデプロイに設定するレプリカ数です。オートスケーリングルールはこの値を変えずに実際の目標値だけを調整します。0 に設定するとデプロイが一時停止します。",
+    "DetailSections": "デプロイメントのセクション",
     "Domain": "ドメイン",
     "EditDeployment": "デプロイを編集",
     "EndpointUrl": "エンドポイントURL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "クラスターとリソース",
       "ModelAndRuntime": "モデルとランタイム"
+    },
+    "summary": {
+      "Access": "アクセス",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} を適用中",
+      "EndpointNotReady": "まだリクエストを受け付けていません",
+      "EndpointNotReadyDescription": "レプリカが正常になると開きます",
+      "HealthyOfDesired": "正常 / 希望レプリカ数",
+      "NoRevision": "リビジョンはまだありません",
+      "PublicAccess": "トークンなしでアクセスできます",
+      "ValidTokens": "有効なトークン: {{count}}",
+      "ValidTokensWithExpiry": "有効なトークン: {{count}}、最も近い期限 {{expiry}}"
     },
     "tab": {
       "AccessTokens": "アクセストークン",

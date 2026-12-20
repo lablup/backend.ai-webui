@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Replika yang Diinginkan",
     "DesiredReplicasRequired": "Replika yang diinginkan diperlukan.",
     "DesiredReplicasTooltip": "Bilangan replika yang anda tetapkan untuk penggunaan ini. Peraturan penskalaan automatik boleh mengubah sasaran yang sedang berjalan tanpa mengubah nilai ini. Tetapkan kepada 0 untuk menjeda penggunaan.",
+    "DetailSections": "Bahagian pelaksanaan",
     "Domain": "Domain",
     "EditDeployment": "Edit Penggunaan",
     "EndpointUrl": "URL Titik Akhir",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Kluster & Sumber",
       "ModelAndRuntime": "Model & Runtime"
+    },
+    "summary": {
+      "Access": "Akses",
+      "ApplyingRevisionNumber": "Menggunakan #{{revisionNumber}}",
+      "EndpointNotReady": "Belum menerima permintaan",
+      "EndpointNotReadyDescription": "Dibuka sebaik sahaja satu replika sihat",
+      "HealthyOfDesired": "Sihat daripada yang dikehendaki",
+      "NoRevision": "Belum ada semakan",
+      "PublicAccess": "Boleh dicapai tanpa token",
+      "ValidTokens": "Token sah: {{count}}",
+      "ValidTokensWithExpiry": "Token sah: {{count}}, tamat tempoh terdekat {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Token Akses",

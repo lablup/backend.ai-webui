@@ -117,6 +117,23 @@ vi.mock('./components/DeploymentBasicInfoCard', async () => {
       React.createElement('div', { 'data-testid': 'mock-basic-info-card' }),
   };
 });
+vi.mock('./components/DeploymentHeaderActions', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        'data-testid': 'mock-header-actions',
+        'data-auto-update-delay': props.autoUpdateDelay ?? '',
+      }),
+  };
+});
+vi.mock('./components/DeploymentSummaryCard', async () => {
+  const React = await import('react');
+  return {
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-summary-card' }),
+  };
+});
 vi.mock('./components/DeploymentRevisionCard', async () => {
   const React = await import('react');
   return {
@@ -179,6 +196,7 @@ vi.mock('./components/SwitchToProjectButton', async () => {
 const renderPage = (
   deploymentOverrides: Record<string, any> = {},
   locationState: unknown = null,
+  { search = '', hash = '' }: { search?: string; hash?: string } = {},
 ) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation: any) =>
@@ -208,7 +226,12 @@ const renderPage = (
     <RelayEnvironmentProvider environment={environment}>
       <MemoryRouter
         initialEntries={[
-          { pathname: '/deployments/deployment-0000', state: locationState },
+          {
+            pathname: '/deployments/deployment-0000',
+            search,
+            hash,
+            state: locationState,
+          },
         ]}
       >
         <>
@@ -248,8 +271,13 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       'data-add-revision-disabled-reason',
       '',
     );
-    // The replica drawer gets `null` too — no mismatch alert inside it.
-    expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
+  });
+
+  it('admin URL space (null): the replica drawer gets no project either', async () => {
+    mockIsProjectAgnosticPage = true;
+    renderPage({}, null, { search: '?tab=replicas' });
+
+    expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
       '',
     );
@@ -269,9 +297,70 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       'data-add-revision-disabled-reason',
       'deployment.AddRevisionDisabledProjectMismatch',
     );
-    expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
+  });
+
+  it('general URL space: the replica drawer gets the ambient project', async () => {
+    renderPage({}, null, { search: '?tab=replicas' });
+
+    expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
       'ambient-project-id',
+    );
+  });
+});
+
+describe('DeploymentDetailPage tabs (#12028)', () => {
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+  });
+
+  it('shows the summary, the header actions and only the Revision tab by default', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('mock-revision-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-summary-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-header-actions')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.tab.Revision' }),
+    ).toHaveAttribute('aria-current', 'true');
+    expect(screen.queryByTestId('mock-replicas-card')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-basic-info-card'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('switches the section when another tab is chosen', async () => {
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.BasicInformation',
+      }),
+    );
+
+    expect(
+      await screen.findByTestId('mock-basic-info-card'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it('opens the Access Tokens tab for an `#access-tokens` link', async () => {
+    renderPage({}, null, { hash: '#access-tokens' });
+
+    expect(
+      await screen.findByTestId('mock-access-tokens-card'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it('keeps polling from the header while another revision is rolling out', async () => {
+    renderPage({ deployingRevision: { id: 'revision-2' } }, null, {
+      search: '?tab=basic-info',
+    });
+
+    expect(await screen.findByTestId('mock-header-actions')).toHaveAttribute(
+      'data-auto-update-delay',
+      '5000',
     );
   });
 });

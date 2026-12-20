@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "期望副本数",
     "DesiredReplicasRequired": "期望副本数为必填项。",
     "DesiredReplicasTooltip": "您为此部署设置的副本数。自动扩缩容规则可以在不更改此值的情况下调整实际目标。设为 0 可暂停部署。",
+    "DetailSections": "部署分区",
     "Domain": "域",
     "EditDeployment": "编辑部署",
     "EndpointUrl": "端点 URL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "集群与资源",
       "ModelAndRuntime": "模型与运行时"
+    },
+    "summary": {
+      "Access": "访问",
+      "ApplyingRevisionNumber": "正在应用 #{{revisionNumber}}",
+      "EndpointNotReady": "尚未接受请求",
+      "EndpointNotReadyDescription": "副本正常后开放",
+      "HealthyOfDesired": "正常 / 期望副本数",
+      "NoRevision": "暂无修订版本",
+      "PublicAccess": "无需令牌即可访问",
+      "ValidTokens": "有效令牌：{{count}}",
+      "ValidTokensWithExpiry": "有效令牌：{{count}}，最近到期 {{expiry}}"
     },
     "tab": {
       "AccessTokens": "访问令牌",

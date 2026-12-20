@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Żądana liczba replik",
     "DesiredReplicasRequired": "Żądana liczba replik jest wymagana.",
     "DesiredReplicasTooltip": "Liczba replik ustawiona przez Ciebie dla tego wdrożenia. Reguły autoskalowania mogą zmieniać bieżący cel bez zmiany tej wartości. Ustaw 0, aby wstrzymać wdrożenie.",
+    "DetailSections": "Sekcje wdrożenia",
     "Domain": "Domena",
     "EditDeployment": "Edytuj wdrożenie",
     "EndpointUrl": "URL punktu końcowego",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Klaster i zasoby",
       "ModelAndRuntime": "Model i środowisko"
+    },
+    "summary": {
+      "Access": "Dostęp",
+      "ApplyingRevisionNumber": "Stosowanie #{{revisionNumber}}",
+      "EndpointNotReady": "Jeszcze nie przyjmuje żądań",
+      "EndpointNotReadyDescription": "Otworzy się, gdy replika będzie sprawna",
+      "HealthyOfDesired": "Sprawne z oczekiwanych",
+      "NoRevision": "Brak rewizji",
+      "PublicAccess": "Dostępne bez tokenu",
+      "ValidTokens": "Ważne tokeny: {{count}}",
+      "ValidTokensWithExpiry": "Ważne tokeny: {{count}}, najbliższe wygaśnięcie {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Tokeny dostępu",

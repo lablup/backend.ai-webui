@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Gewünschte Replikate",
     "DesiredReplicasRequired": "Gewünschte Replikate ist erforderlich.",
     "DesiredReplicasTooltip": "Die Anzahl der Replikate, die Sie für diese Bereitstellung festlegen. Auto-Scaling-Regeln können das laufende Ziel ändern, ohne diesen Wert zu ändern. Setzen Sie ihn auf 0, um die Bereitstellung zu pausieren.",
+    "DetailSections": "Bereitstellungsbereiche",
     "Domain": "Domäne",
     "EditDeployment": "Bereitstellung bearbeiten",
     "EndpointUrl": "Endpunkt-URL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Cluster & Ressourcen",
       "ModelAndRuntime": "Modell & Laufzeit"
+    },
+    "summary": {
+      "Access": "Zugriff",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} wird angewendet",
+      "EndpointNotReady": "Nimmt noch keine Anfragen an",
+      "EndpointNotReadyDescription": "Wird geöffnet, sobald ein Replikat fehlerfrei ist",
+      "HealthyOfDesired": "Fehlerfrei von gewünscht",
+      "NoRevision": "Noch keine Revision",
+      "PublicAccess": "Ohne Token erreichbar",
+      "ValidTokens": "Gültige Token: {{count}}",
+      "ValidTokensWithExpiry": "Gültige Token: {{count}}, nächster Ablauf {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Zugriffstoken",

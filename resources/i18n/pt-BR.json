@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Réplicas desejadas",
     "DesiredReplicasRequired": "As réplicas desejadas são obrigatórias.",
     "DesiredReplicasTooltip": "Número de réplicas que você define para esta implantação. Regras de escalonamento automático podem alterar o alvo em execução sem mudar este valor. Defina 0 para pausar a implantação.",
+    "DetailSections": "Seções da implantação",
     "Domain": "Domínio",
     "EditDeployment": "Editar implantação",
     "EndpointUrl": "URL do endpoint",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Cluster e recursos",
       "ModelAndRuntime": "Modelo e ambiente"
+    },
+    "summary": {
+      "Access": "Acesso",
+      "ApplyingRevisionNumber": "Aplicando #{{revisionNumber}}",
+      "EndpointNotReady": "Ainda não aceita solicitações",
+      "EndpointNotReadyDescription": "Abre quando uma réplica estiver íntegra",
+      "HealthyOfDesired": "Íntegras de desejadas",
+      "NoRevision": "Nenhuma revisão ainda",
+      "PublicAccess": "Acessível sem token",
+      "ValidTokens": "Tokens válidos: {{count}}",
+      "ValidTokensWithExpiry": "Tokens válidos: {{count}}, expiração mais próxima {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Tokens de acesso",

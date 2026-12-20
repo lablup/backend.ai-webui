@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Số bản sao mong muốn",
     "DesiredReplicasRequired": "Số bản sao mong muốn là bắt buộc.",
     "DesiredReplicasTooltip": "Số bản sao bạn đặt cho triển khai này. Quy tắc tự động mở rộng quy mô có thể thay đổi mục tiêu đang chạy mà không thay đổi giá trị này. Đặt về 0 để tạm dừng triển khai.",
+    "DetailSections": "Các phần của triển khai",
     "Domain": "Miền",
     "EditDeployment": "Chỉnh sửa triển khai",
     "EndpointUrl": "URL điểm cuối",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Cụm và tài nguyên",
       "ModelAndRuntime": "Mô hình và thời gian chạy"
+    },
+    "summary": {
+      "Access": "Truy cập",
+      "ApplyingRevisionNumber": "Đang áp dụng #{{revisionNumber}}",
+      "EndpointNotReady": "Chưa nhận yêu cầu",
+      "EndpointNotReadyDescription": "Mở khi có một bản sao hoạt động bình thường",
+      "HealthyOfDesired": "Bình thường trên số mong muốn",
+      "NoRevision": "Chưa có bản sửa đổi",
+      "PublicAccess": "Truy cập được mà không cần token",
+      "ValidTokens": "Token còn hiệu lực: {{count}}",
+      "ValidTokensWithExpiry": "Token còn hiệu lực: {{count}}, hết hạn sớm nhất {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Mã thông báo truy cập",

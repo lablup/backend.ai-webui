@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Répliques souhaitées",
     "DesiredReplicasRequired": "Le nombre de répliques souhaitées est obligatoire.",
     "DesiredReplicasTooltip": "Nombre de réplicas que vous définissez pour ce déploiement. Les règles de mise à l'échelle automatique peuvent modifier la cible en cours sans changer cette valeur. Réglez-le sur 0 pour mettre le déploiement en pause.",
+    "DetailSections": "Sections du déploiement",
     "Domain": "Domaine",
     "EditDeployment": "Modifier le déploiement",
     "EndpointUrl": "URL du point de terminaison",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Cluster et ressources",
       "ModelAndRuntime": "Modèle et environnement"
+    },
+    "summary": {
+      "Access": "Accès",
+      "ApplyingRevisionNumber": "Application de #{{revisionNumber}}",
+      "EndpointNotReady": "N'accepte pas encore de requêtes",
+      "EndpointNotReadyDescription": "S'ouvre dès qu'une réplique est saine",
+      "HealthyOfDesired": "Saines sur souhaitées",
+      "NoRevision": "Aucune révision pour l'instant",
+      "PublicAccess": "Accessible sans jeton",
+      "ValidTokens": "Jetons valides : {{count}}",
+      "ValidTokensWithExpiry": "Jetons valides : {{count}}, prochaine expiration {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Jetons d'accès",

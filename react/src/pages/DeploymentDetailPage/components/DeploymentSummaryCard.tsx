@@ -1,0 +1,170 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { DeploymentSummaryCard_deployment$key } from '../../../__generated__/DeploymentSummaryCard_deployment.graphql';
+import { DividedRow } from '@lablup/ui-common';
+import { Badge } from '@lablup/ui-common/Badge';
+import { Text } from '@lablup/ui-common/Text';
+import { Stat } from '@lablup/ui-common/lab';
+import { BAICard, BAIFlex, BAIText } from 'backend.ai-ui';
+import dayjs from 'dayjs';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { graphql, useFragment } from 'react-relay';
+
+// A token that expires later than this is not worth a line in the summary.
+const TOKEN_EXPIRY_NOTICE_DAYS = 30;
+
+interface DeploymentSummaryCardProps {
+  deploymentFrgmt: DeploymentSummaryCard_deployment$key;
+}
+
+const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
+  deploymentFrgmt,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+
+  const deployment = useFragment(
+    graphql`
+      fragment DeploymentSummaryCard_deployment on ModelDeployment
+      @argumentDefinitions(now: { type: "DateTime!" }) {
+        networkAccess {
+          endpointUrl
+          openToPublic
+        }
+        replicaState {
+          desiredReplicaCount
+        }
+        healthyReplicas: replicas(
+          filter: {
+            status: { equals: RUNNING }
+            healthStatus: { equals: HEALTHY }
+          }
+        ) {
+          count
+        }
+        currentRevision {
+          id
+          revisionNumber
+          modelRuntimeConfig {
+            runtimeVariant {
+              name
+            }
+          }
+        }
+        deployingRevision {
+          id
+          revisionNumber
+        }
+        validAccessTokens: accessTokens(
+          filter: { expiresAt: { after: $now } }
+          orderBy: [{ field: EXPIRES_AT, direction: ASC }]
+          limit: 1
+        ) {
+          count
+          edges {
+            node {
+              id
+              expiresAt
+            }
+          }
+        }
+      }
+    `,
+    deploymentFrgmt,
+  );
+
+  const endpointUrl = deployment.networkAccess.endpointUrl;
+  const desiredReplicas = deployment.replicaState?.desiredReplicaCount ?? 0;
+  const healthyReplicas = deployment.healthyReplicas?.count ?? 0;
+  const currentRevision = deployment.currentRevision;
+  const deployingRevision =
+    deployment.deployingRevision &&
+    deployment.deployingRevision.id !== currentRevision?.id
+      ? deployment.deployingRevision
+      : null;
+  const validTokenCount = deployment.validAccessTokens?.count ?? 0;
+  const nearestExpiry = deployment.validAccessTokens?.edges[0]?.node.expiresAt;
+  const isNearestExpirySoon =
+    !!nearestExpiry &&
+    dayjs(nearestExpiry).diff(dayjs(), 'day') < TOKEN_EXPIRY_NOTICE_DAYS;
+
+  const accessDescription = deployment.networkAccess.openToPublic
+    ? t('deployment.summary.PublicAccess')
+    : isNearestExpirySoon
+      ? t('deployment.summary.ValidTokensWithExpiry', {
+          count: validTokenCount,
+          expiry: dayjs(nearestExpiry).fromNow(),
+        })
+      : t('deployment.summary.ValidTokens', { count: validTokenCount });
+
+  // TODO(needs-backend): the manager has no `activatedAt` on a revision and no
+  // served-model-name field, so the summary shows neither.
+  return (
+    <BAICard data-testid="deployment-summary">
+      <DividedRow itemStyle={{ flex: '1 1 200px', minWidth: 0 }}>
+        <Stat
+          size="sm"
+          label={t('deployment.EndpointUrl')}
+          value={
+            endpointUrl ? (
+              <BAIText copyable ellipsis style={{ maxWidth: '100%' }}>
+                {endpointUrl}
+              </BAIText>
+            ) : (
+              <Text color="secondary">
+                {t('deployment.summary.EndpointNotReady')}
+              </Text>
+            )
+          }
+          description={
+            endpointUrl
+              ? undefined
+              : t('deployment.summary.EndpointNotReadyDescription')
+          }
+        />
+        <Stat
+          size="sm"
+          label={t('deployment.Replicas')}
+          value={`${healthyReplicas} / ${desiredReplicas}`}
+          description={t('deployment.summary.HealthyOfDesired')}
+        />
+        <Stat
+          size="sm"
+          label={t('deployment.CurrentRevision')}
+          value={
+            <BAIFlex gap="xs" align="center" wrap="wrap">
+              {currentRevision ? `#${currentRevision.revisionNumber}` : '-'}
+              {deployingRevision && (
+                <Badge
+                  variant="warning"
+                  label={t('deployment.summary.ApplyingRevisionNumber', {
+                    revisionNumber: deployingRevision.revisionNumber,
+                  })}
+                />
+              )}
+            </BAIFlex>
+          }
+          description={
+            currentRevision?.modelRuntimeConfig.runtimeVariant?.name ??
+            (currentRevision ? undefined : t('deployment.summary.NoRevision'))
+          }
+        />
+        <Stat
+          size="sm"
+          label={t('deployment.summary.Access')}
+          value={
+            deployment.networkAccess.openToPublic
+              ? t('deployment.Public')
+              : t('deployment.Private')
+          }
+          description={accessDescription}
+        />
+      </DividedRow>
+    </BAICard>
+  );
+};
+
+export default DeploymentSummaryCard;

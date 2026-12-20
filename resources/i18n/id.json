@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Replika yang Diinginkan",
     "DesiredReplicasRequired": "Replika yang diinginkan wajib diisi.",
     "DesiredReplicasTooltip": "Jumlah replika yang Anda atur untuk deployment ini. Aturan penskalaan otomatis dapat mengubah target yang berjalan tanpa mengubah nilai ini. Atur ke 0 untuk menjeda deployment.",
+    "DetailSections": "Bagian deployment",
     "Domain": "Domain",
     "EditDeployment": "Edit Penerapan",
     "EndpointUrl": "URL Titik Akhir",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Kluster & Sumber Daya",
       "ModelAndRuntime": "Model & Runtime"
+    },
+    "summary": {
+      "Access": "Akses",
+      "ApplyingRevisionNumber": "Menerapkan #{{revisionNumber}}",
+      "EndpointNotReady": "Belum menerima permintaan",
+      "EndpointNotReadyDescription": "Terbuka setelah satu replika sehat",
+      "HealthyOfDesired": "Sehat dari yang diinginkan",
+      "NoRevision": "Belum ada revisi",
+      "PublicAccess": "Dapat diakses tanpa token",
+      "ValidTokens": "Token valid: {{count}}",
+      "ValidTokensWithExpiry": "Token valid: {{count}}, kedaluwarsa terdekat {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Token Akses",

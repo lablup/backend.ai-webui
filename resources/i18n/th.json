@@ -1216,6 +1216,7 @@
     "DesiredReplicas": "จำนวนเรพลิกาที่ต้องการ",
     "DesiredReplicasRequired": "จำเป็นต้องระบุจำนวนเรพลิกาที่ต้องการ",
     "DesiredReplicasTooltip": "จำนวนเรพลิกาที่คุณตั้งค่าสำหรับการปรับใช้นี้ กฎการปรับขนาดอัตโนมัติจะปรับเป้าหมายที่ทำงานจริงโดยไม่เปลี่ยนค่านี้ ตั้งค่าเป็น 0 เพื่อหยุดการปรับใช้ชั่วคราว",
+    "DetailSections": "ส่วนของการปรับใช้",
     "Domain": "โดเมน",
     "EditDeployment": "แก้ไขการปรับใช้",
     "EndpointUrl": "URL ปลายทาง",
@@ -1341,6 +1342,17 @@
     "step": {
       "ClusterAndResources": "คลัสเตอร์และทรัพยากร",
       "ModelAndRuntime": "โมเดลและ Runtime"
+    },
+    "summary": {
+      "Access": "การเข้าถึง",
+      "ApplyingRevisionNumber": "กำลังใช้ #{{revisionNumber}}",
+      "EndpointNotReady": "ยังไม่รับคำขอ",
+      "EndpointNotReadyDescription": "จะเปิดเมื่อมีเรพลิกาที่ทำงานปกติ",
+      "HealthyOfDesired": "ปกติ / จำนวนที่ต้องการ",
+      "NoRevision": "ยังไม่มีรีวิชัน",
+      "PublicAccess": "เข้าถึงได้โดยไม่ต้องใช้โทเค็น",
+      "ValidTokens": "โทเค็นที่ใช้ได้: {{count}}",
+      "ValidTokensWithExpiry": "โทเค็นที่ใช้ได้: {{count}} หมดอายุเร็วที่สุด {{expiry}}"
     },
     "tab": {
       "AccessTokens": "โทเค็นการเข้าถึง",

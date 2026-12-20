@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "期望副本數",
     "DesiredReplicasRequired": "期望副本數為必填項。",
     "DesiredReplicasTooltip": "您為此部署設定的副本數。自動擴縮容規則可以在不變更此值的情況下調整實際目標。設為 0 可暫停部署。",
+    "DetailSections": "部署區段",
     "Domain": "網域",
     "EditDeployment": "編輯部署",
     "EndpointUrl": "端點 URL",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "叢集與資源",
       "ModelAndRuntime": "模型與執行時"
+    },
+    "summary": {
+      "Access": "存取",
+      "ApplyingRevisionNumber": "正在套用 #{{revisionNumber}}",
+      "EndpointNotReady": "尚未接受請求",
+      "EndpointNotReadyDescription": "複本正常後開放",
+      "HealthyOfDesired": "正常 / 期望複本數",
+      "NoRevision": "尚無修訂版本",
+      "PublicAccess": "無需權杖即可存取",
+      "ValidTokens": "有效權杖：{{count}}",
+      "ValidTokensWithExpiry": "有效權杖：{{count}}，最近到期 {{expiry}}"
     },
     "tab": {
       "AccessTokens": "存取令牌",

@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "Réplicas deseadas",
     "DesiredReplicasRequired": "Las réplicas deseadas son obligatorias.",
     "DesiredReplicasTooltip": "Número de réplicas que usted establece para esta implementación. Las reglas de escalado automático pueden cambiar el objetivo en ejecución sin cambiar este valor. Establézcalo en 0 para pausar la implementación.",
+    "DetailSections": "Secciones del despliegue",
     "Domain": "Dominio",
     "EditDeployment": "Editar despliegue",
     "EndpointUrl": "URL del endpoint",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Clúster y recursos",
       "ModelAndRuntime": "Modelo y entorno"
+    },
+    "summary": {
+      "Access": "Acceso",
+      "ApplyingRevisionNumber": "Aplicando #{{revisionNumber}}",
+      "EndpointNotReady": "Aún no acepta solicitudes",
+      "EndpointNotReadyDescription": "Se abre cuando una réplica esté en buen estado",
+      "HealthyOfDesired": "En buen estado de las deseadas",
+      "NoRevision": "Aún no hay revisión",
+      "PublicAccess": "Accesible sin token",
+      "ValidTokens": "Tokens válidos: {{count}}",
+      "ValidTokensWithExpiry": "Tokens válidos: {{count}}, próxima expiración {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Tokens de acceso",

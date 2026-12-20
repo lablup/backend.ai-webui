@@ -1219,6 +1219,7 @@
     "DesiredReplicas": "İstenen Replika Sayısı",
     "DesiredReplicasRequired": "İstenen replika sayısı zorunludur.",
     "DesiredReplicasTooltip": "Bu dağıtım için ayarladığınız replika sayısı. Otomatik ölçekleme kuralları bu değeri değiştirmeden çalışan hedefi değiştirebilir. Dağıtımı duraklatmak için 0 olarak ayarlayın.",
+    "DetailSections": "Dağıtım bölümleri",
     "Domain": "Etki Alanı",
     "EditDeployment": "Dağıtımı Düzenle",
     "EndpointUrl": "Uç Nokta URL'si",
@@ -1344,6 +1345,17 @@
     "step": {
       "ClusterAndResources": "Küme ve Kaynaklar",
       "ModelAndRuntime": "Model ve Çalışma Zamanı"
+    },
+    "summary": {
+      "Access": "Erişim",
+      "ApplyingRevisionNumber": "#{{revisionNumber}} uygulanıyor",
+      "EndpointNotReady": "Henüz istek kabul etmiyor",
+      "EndpointNotReadyDescription": "Bir replika sağlıklı olduğunda açılır",
+      "HealthyOfDesired": "İstenenden sağlıklı olan",
+      "NoRevision": "Henüz revizyon yok",
+      "PublicAccess": "Belirteç olmadan erişilebilir",
+      "ValidTokens": "Geçerli belirteç: {{count}}",
+      "ValidTokensWithExpiry": "Geçerli belirteç: {{count}}, en yakın sona erme {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Erişim Jetonları",
