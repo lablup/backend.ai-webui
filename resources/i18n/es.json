@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Solo el propietario del despliegue puede gestionar los tokens de acceso.",
       "Token": "Token"
     },
+    "events": {
+      "CategoryScaling": "Escalado",
+      "NoCurrentReplicas": "No hay réplicas en este momento",
+      "RecentReplicasDescription": "Réplicas que no han terminado, las más recientes primero.",
+      "ReplicaCreated": "Creada {{time}}",
+      "ReplicaRevisionCreated": "Revisión #{{revisionNumber}}, creada {{time}}",
+      "SearchMessages": "Buscar mensajes"
+    },
     "filter": {
       "CreatedAt": "Creado el",
       "DestroyedAt": "Eliminado el",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Tokens de acceso",
       "AutoScaling": "Escalado automático",
+      "Events": "Eventos",
       "Metrics": "Métricas",
       "Monitoring": "Supervisión",
       "Replicas": "Réplicas",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Gestione los tokens de acceso para autenticar las solicitudes de API al endpoint de este despliegue.",
         "AutoScaling": "Configure reglas de escalado automático para ajustar automáticamente el número de réplicas según las métricas de tráfico.",
+        "Events": "Cambios y transiciones de estado registrados para este despliegue, los más recientes primero.",
         "Metrics": "Métricas de servicio del entorno de ejecución vLLM de este despliegue en el periodo elegido, leídas mediante los preajustes de consulta de Prometheus.",
         "Replicas": "Vea todas las réplicas en ejecución de este despliegue con su estado de salud y recursos."
       }

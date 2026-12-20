@@ -56,6 +56,7 @@ flowchart TD
 | 280        | 2     | `AgentResources.tsx`, `AgentDetailModal.tsx`, `SessionUsageMonitor.tsx`, `SessionLauncherPage.tsx` |
 | 300        | 4     | `LightDarkColorPicker.tsx`                                                                         |
 | 360        | 2     | `Information.tsx`                                                                                  |
+| 496        | 2     | `DeploymentDetailPage.tsx` (Events 탭, 992px부터 두 column)                                        |
 | 496        | 4     | `AIAgentPage.tsx`, `ModelStoreListPageV2.tsx` (992px부터 두 column, 상한 네 column)                |
 
 - **Repeat mode**: `repeat`는 기본값 `'fill'`로 둔다. `'fill'`은 모든 track의 폭을 같게 유지한다. 항목이 남는 공간까지 늘어나야 할 때만 grid가 `'fit'`을 쓴다.

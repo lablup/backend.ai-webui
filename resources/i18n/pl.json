@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "Tylko właściciel wdrożenia może zarządzać tokenami dostępu.",
       "Token": "Token"
     },
+    "events": {
+      "CategoryScaling": "Skalowanie",
+      "NoCurrentReplicas": "Obecnie brak replik",
+      "RecentReplicasDescription": "Repliki, które nie zostały zakończone, od najnowszych.",
+      "ReplicaCreated": "Utworzona {{time}}",
+      "ReplicaRevisionCreated": "Rewizja #{{revisionNumber}}, utworzona {{time}}",
+      "SearchMessages": "Szukaj w wiadomościach"
+    },
     "filter": {
       "CreatedAt": "Utworzono",
       "DestroyedAt": "Usunięto",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "Tokeny dostępu",
       "AutoScaling": "Automatyczne skalowanie",
+      "Events": "Zdarzenia",
       "Metrics": "Metryki",
       "Monitoring": "Monitorowanie",
       "Replicas": "Repliki",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "Zarządzaj tokenami dostępu do uwierzytelniania żądań API do punktu końcowego tego wdrożenia.",
         "AutoScaling": "Skonfiguruj reguły automatycznego skalowania, aby automatycznie dostosowywać liczbę replik na podstawie metryk ruchu.",
+        "Events": "Zmiany i przejścia stanu zarejestrowane dla tego wdrożenia, od najnowszych.",
         "Metrics": "Metryki obsługi środowiska uruchomieniowego vLLM tego wdrożenia w wybranym okresie, odczytywane przez ustawienia wstępne zapytań Prometheus.",
         "Replicas": "Wyświetl wszystkie uruchomione repliki tego wdrożenia wraz z ich stanem zdrowia i statusem zasobów."
       }

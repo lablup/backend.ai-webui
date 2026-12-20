@@ -1,0 +1,66 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import DeploymentEventList from './DeploymentEventList';
+import { Heading } from '@lablup/ui-common/Heading';
+import {
+  BAICard,
+  BAIFlex,
+  BAIQuestionIconWithTooltip,
+  BAISkeleton,
+  useFetchKey,
+} from 'backend.ai-ui';
+import React, { Suspense, useTransition } from 'react';
+import { useTranslation } from 'react-i18next';
+
+interface DeploymentEventsCardProps {
+  /** The deployment's UUID. */
+  deploymentId: string;
+}
+
+const DeploymentEventsCard: React.FC<DeploymentEventsCardProps> = ({
+  deploymentId,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const [fetchKey, updateFetchKey] = useFetchKey();
+  const [isPendingRefetch, startRefetchTransition] = useTransition();
+
+  return (
+    <BAICard
+      title={
+        <BAIFlex gap="xs" align="center">
+          <Heading level={5}>{t('deployment.tab.Events')}</Heading>
+          <BAIQuestionIconWithTooltip
+            title={t('deployment.tab.description.Events')}
+          />
+        </BAIFlex>
+      }
+      extra={
+        <AutoUpdateFetchKeyButton
+          settingId="deployment-events"
+          defaultAutoUpdateDelay={10_000}
+          loading={isPendingRefetch}
+          value={fetchKey}
+          onChange={(key) => {
+            startRefetchTransition(() => updateFetchKey(key));
+          }}
+        />
+      }
+    >
+      <BAIErrorBoundary>
+        <Suspense fallback={<BAISkeleton />}>
+          <DeploymentEventList
+            deploymentId={deploymentId}
+            fetchKey={fetchKey}
+          />
+        </Suspense>
+      </BAIErrorBoundary>
+    </BAICard>
+  );
+};
+
+export default DeploymentEventsCard;

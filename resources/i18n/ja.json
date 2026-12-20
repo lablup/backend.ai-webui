@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "アクセストークンを管理できるのはデプロイのオーナーのみです。",
       "Token": "トークン"
     },
+    "events": {
+      "CategoryScaling": "スケーリング",
+      "NoCurrentReplicas": "現在レプリカはありません",
+      "RecentReplicasDescription": "終了していないレプリカを新しい順に表示します。",
+      "ReplicaCreated": "{{time}}に作成",
+      "ReplicaRevisionCreated": "リビジョン #{{revisionNumber}}、{{time}}に作成",
+      "SearchMessages": "メッセージを検索"
+    },
     "filter": {
       "CreatedAt": "作成日時",
       "DestroyedAt": "削除日時",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "アクセストークン",
       "AutoScaling": "自動スケーリング",
+      "Events": "イベント",
       "Metrics": "メトリクス",
       "Monitoring": "モニタリング",
       "Replicas": "レプリカ",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。",
         "AutoScaling": "トラフィックメトリクスに基づいてレプリカ数を自動的に調整する自動スケーリングルールを設定します。",
+        "Events": "このデプロイメントで記録された変更と状態遷移を新しい順に表示します。",
         "Metrics": "選択した期間におけるこのデプロイメントの vLLM ランタイムのサービングメトリクスです。Prometheus クエリプリセットを通じて読み取ります。",
         "Replicas": "このデプロイメントで実行中のすべてのレプリカをヘルス状態とリソース状況とともに表示します。"
       }

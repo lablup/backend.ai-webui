@@ -56,6 +56,7 @@ flowchart TD
 | 280        | 2     | `AgentResources.tsx`, `AgentDetailModal.tsx`, `SessionUsageMonitor.tsx`, `SessionLauncherPage.tsx` |
 | 300        | 4     | `LightDarkColorPicker.tsx`                                                                         |
 | 360        | 2     | `Information.tsx`                                                                                  |
+| 496        | 2     | `DeploymentDetailPage.tsx` (Events tab: two columns from 992px)                                    |
 | 496        | 4     | `AIAgentPage.tsx`, `ModelStoreListPageV2.tsx` (two columns from 992px, capped at four)             |
 
 - **Repeat mode**: `repeat` stays at its default `'fill'`, which keeps every track the same width. A grid uses `'fit'` only when the items should stretch into leftover space.

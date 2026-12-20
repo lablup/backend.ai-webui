@@ -1324,6 +1324,14 @@
       "OnlyOwnerCanManage": "배포 소유자만 액세스 토큰을 관리할 수 있습니다.",
       "Token": "토큰"
     },
+    "events": {
+      "CategoryScaling": "스케일링",
+      "NoCurrentReplicas": "현재 복제본이 없습니다",
+      "RecentReplicasDescription": "종료되지 않은 복제본을 최신순으로 보여줍니다.",
+      "ReplicaCreated": "{{time}} 생성",
+      "ReplicaRevisionCreated": "리비전 #{{revisionNumber}}, {{time}} 생성",
+      "SearchMessages": "메시지 검색"
+    },
     "filter": {
       "CreatedAt": "생성일",
       "DestroyedAt": "삭제일",
@@ -1377,6 +1385,7 @@
     "tab": {
       "AccessTokens": "액세스 토큰",
       "AutoScaling": "오토스케일링",
+      "Events": "이벤트",
       "Metrics": "메트릭",
       "Monitoring": "모니터링",
       "Replicas": "복제본",
@@ -1384,6 +1393,7 @@
       "description": {
         "AccessTokens": "이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다.",
         "AutoScaling": "트래픽 지표에 따라 복제본 수를 자동으로 조정하는 오토스케일링 규칙을 설정합니다.",
+        "Events": "이 배포에 기록된 변경과 상태 전환을 최신순으로 보여줍니다.",
         "Metrics": "선택한 기간 동안 이 배포의 vLLM 런타임이 보고한 서빙 메트릭입니다. Prometheus 쿼리 프리셋으로 읽습니다.",
         "Replicas": "현재 실행 중인 복제본의 상태 및 리소스 현황을 확인합니다."
       }
