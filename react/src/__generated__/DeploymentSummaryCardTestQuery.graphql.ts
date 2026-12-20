@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a2788af248b7d211905b0532653f3d61>>
+ * @generated SignedSource<<1873b94c469d22b21adef5340ee09fb7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -44,13 +44,15 @@ v1 = [
     "variableName": "deploymentId"
   }
 ],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "count",
+    "storageKey": null
+  }
+],
 v3 = {
   "alias": null,
   "args": null,
@@ -178,9 +180,7 @@ return {
             "kind": "LinkedField",
             "name": "replicas",
             "plural": false,
-            "selections": [
-              (v2/*: any*/)
-            ],
+            "selections": (v2/*: any*/),
             "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
           },
           {
@@ -240,7 +240,45 @@ return {
             "storageKey": null
           },
           {
-            "alias": "validAccessTokens",
+            "alias": null,
+            "args": null,
+            "concreteType": "AccessTokenConnection",
+            "kind": "LinkedField",
+            "name": "accessTokens",
+            "plural": false,
+            "selections": (v2/*: any*/),
+            "storageKey": null
+          },
+          {
+            "alias": "expiredAccessTokens",
+            "args": [
+              {
+                "fields": [
+                  {
+                    "fields": [
+                      {
+                        "kind": "Variable",
+                        "name": "before",
+                        "variableName": "now"
+                      }
+                    ],
+                    "kind": "ObjectValue",
+                    "name": "expiresAt"
+                  }
+                ],
+                "kind": "ObjectValue",
+                "name": "filter"
+              }
+            ],
+            "concreteType": "AccessTokenConnection",
+            "kind": "LinkedField",
+            "name": "accessTokens",
+            "plural": false,
+            "selections": (v2/*: any*/),
+            "storageKey": null
+          },
+          {
+            "alias": "expiringAccessTokens",
             "args": [
               {
                 "fields": [
@@ -280,7 +318,6 @@ return {
             "name": "accessTokens",
             "plural": false,
             "selections": [
-              (v2/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -321,12 +358,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6fc1e28bea8bc4f55a5c52dd98633eb4",
+    "cacheID": "abe6d8d1755bcbd7ae05c0c5e4a6944b",
     "id": null,
     "metadata": {},
     "name": "DeploymentSummaryCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  availableReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {in: [HEALTHY, NOT_CHECKED]}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n  }\n  deployingRevision {\n    id\n    revisionNumber\n  }\n  validAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    count\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  availableReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {in: [HEALTHY, NOT_CHECKED]}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n  }\n  deployingRevision {\n    id\n    revisionNumber\n  }\n  accessTokens {\n    count\n  }\n  expiredAccessTokens: accessTokens(filter: {expiresAt: {before: $now}}) {\n    count\n  }\n  expiringAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n"
   }
 };
 })();

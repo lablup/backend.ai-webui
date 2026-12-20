@@ -59,12 +59,21 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
           id
           revisionNumber
         }
-        validAccessTokens: accessTokens(
+        # A NULL expiresAt never expires, and no DateTimeFilter matches NULL, so
+        # valid tokens are all tokens minus the expired ones.
+        accessTokens {
+          count
+        }
+        expiredAccessTokens: accessTokens(
+          filter: { expiresAt: { before: $now } }
+        ) {
+          count
+        }
+        expiringAccessTokens: accessTokens(
           filter: { expiresAt: { after: $now } }
           orderBy: [{ field: EXPIRES_AT, direction: ASC }]
           limit: 1
         ) {
-          count
           edges {
             node {
               id
@@ -86,8 +95,13 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
     deployment.deployingRevision.id !== currentRevision?.id
       ? deployment.deployingRevision
       : null;
-  const validTokenCount = deployment.validAccessTokens?.count ?? 0;
-  const nearestExpiry = deployment.validAccessTokens?.edges[0]?.node.expiresAt;
+  const validTokenCount = Math.max(
+    (deployment.accessTokens?.count ?? 0) -
+      (deployment.expiredAccessTokens?.count ?? 0),
+    0,
+  );
+  const nearestExpiry =
+    deployment.expiringAccessTokens?.edges[0]?.node.expiresAt;
   const isNearestExpirySoon =
     !!nearestExpiry &&
     dayjs(nearestExpiry).diff(dayjs(), 'day') < TOKEN_EXPIRY_NOTICE_DAYS;
