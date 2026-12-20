@@ -11,6 +11,7 @@ import type { DeploymentRevisionDetail_revision$key } from '../../../__generated
 import { RouteSchedulingHistoryModalQuery } from '../../../__generated__/RouteSchedulingHistoryModalQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import ContainerLogModalWithLazyQueryLoader from '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import SessionDetailDrawer from '../../../components/SessionDetailDrawer';
 import { convertToOrderBy } from '../../../helper';
@@ -41,6 +42,8 @@ import {
   filterOutEmpty,
   type GraphQLFilter,
   BAILink,
+  BAISessionLogIcon,
+  toGlobalId,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -239,6 +242,8 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   );
+  const [logSessionId, setLogSessionId] = useState<string | null>(null);
+  const [isPendingLogOpen, startLogOpenTransition] = useTransition();
   const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
     useState<DeploymentRevisionDetail_revision$key | null>(null);
 
@@ -385,6 +390,20 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
               setIsRouteHistoryOpen(true);
             }}
           />
+          {record.sessionV2 && (
+            <IconButton
+              className="bai-action-accent"
+              variant="ghost"
+              size="sm"
+              icon={<BAISessionLogIcon />}
+              label={t('session.SeeContainerLogs')}
+              tooltip={t('session.SeeContainerLogs')}
+              onClick={() => {
+                const sessionId = record.sessionV2?.entityId ?? null;
+                startLogOpenTransition(() => setLogSessionId(sessionId));
+              }}
+            />
+          )}
         </BAIFlex>
       ),
     },
@@ -620,6 +639,18 @@ const DeploymentReplicasCardContent: React.FC<DeploymentReplicasCardProps> = ({
           onClose={() => setDrawerRevisionFrgmt(null)}
         />
       </BAIUnmountAfterClose>
+      <Suspense fallback={null}>
+        <ContainerLogModalWithLazyQueryLoader
+          open={!!logSessionId || isPendingLogOpen}
+          loading={isPendingLogOpen}
+          sessionId={
+            logSessionId
+              ? toGlobalId('ComputeSessionNode', logSessionId)
+              : undefined
+          }
+          onRequestClose={() => setLogSessionId(null)}
+        />
+      </Suspense>
       {routeHistoryQueryRef != null && (
         <BAIUnmountAfterClose>
           <RouteSchedulingHistoryModal

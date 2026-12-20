@@ -1,0 +1,289 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
+import type { DeploymentStartupDiagnosisQuery } from '../../../__generated__/DeploymentStartupDiagnosisQuery.graphql';
+import { useActivateDeploymentRevision } from '../hooks/useActivateDeploymentRevision';
+import DeploymentReplicaStartup from './DeploymentReplicaStartup';
+import { Button } from '@lablup/ui-common/Button';
+import { Heading } from '@lablup/ui-common/Heading';
+import { List, ListItem } from '@lablup/ui-common/List';
+import { Text } from '@lablup/ui-common/Text';
+import {
+  BAIFlex,
+  BAIPopconfirm,
+  BAISkeleton,
+  INITIAL_FETCH_KEY,
+} from 'backend.ai-ui';
+import React, { Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+import { graphql, useLazyLoadQuery } from 'react-relay';
+
+export interface DeploymentStartupDiagnosisProps {
+  /** Relay global id of the deployment. */
+  deploymentId: string;
+  /** The revision being started: the deploying one, else the current one. */
+  revision: { fieldId: string; revisionNumber: number };
+  fetchKey: string;
+  onAddRevisionFrom: (
+    source: DeploymentAddRevisionModal_revisionSource$key,
+  ) => void;
+  onRevisionApplied: () => void;
+  onOpenRevisionHistory: () => void;
+}
+
+/**
+ * Where the newest replica of the revision being started is, and what the
+ * user can do about it.
+ */
+const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
+  deploymentId,
+  revision,
+  fetchKey,
+  onAddRevisionFrom,
+  onRevisionApplied,
+  onOpenRevisionHistory,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const activateRevision = useActivateDeploymentRevision();
+
+  const { deployment } = useLazyLoadQuery<DeploymentStartupDiagnosisQuery>(
+    graphql`
+      query DeploymentStartupDiagnosisQuery(
+        $deploymentId: ID!
+        $revisionId: UUID!
+        $revisionNumber: Int!
+      ) {
+        deployment(id: $deploymentId) {
+          entityId
+          currentRevisionId
+          deployingRevisionId
+          # The revision being started and the one before it.
+          revisionHistory(
+            filter: { revisionNumber: { lessThanOrEqual: $revisionNumber } }
+            orderBy: [{ field: REVISION_NUMBER, direction: DESC }]
+            limit: 2
+            offset: 0
+          ) {
+            edges {
+              node {
+                id
+                fieldId
+                revisionNumber
+                ...DeploymentAddRevisionModal_revisionSource
+              }
+            }
+          }
+          replicas(
+            filter: { revisionId: { equals: $revisionId } }
+            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            limit: 1
+            offset: 0
+          ) {
+            edges {
+              node {
+                id
+                fieldId
+                status
+                sessionV2 {
+                  id
+                  entityId
+                  lifecycle {
+                    status
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    {
+      deploymentId,
+      revisionId: revision.fieldId,
+      revisionNumber: revision.revisionNumber,
+    },
+    {
+      fetchKey,
+      fetchPolicy:
+        fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
+    },
+  );
+
+  const revisions =
+    deployment?.revisionHistory?.edges.map((edge) => edge.node) ?? [];
+  const startingRevision = revisions.find(
+    (node) => node.revisionNumber === revision.revisionNumber,
+  );
+  const previousRevision = revisions.find(
+    (node) => node.revisionNumber < revision.revisionNumber,
+  );
+  const isPreviousRevisionApplied =
+    !!previousRevision &&
+    (previousRevision.fieldId === deployment?.currentRevisionId ||
+      previousRevision.fieldId === deployment?.deployingRevisionId);
+  const replica = deployment?.replicas?.edges[0]?.node;
+  const session = replica?.sessionV2;
+  const hasThingsToTry = !!startingRevision || !!previousRevision;
+
+  return (
+    <BAIFlex direction="column" align="stretch" gap="lg">
+      {replica ? (
+        <Suspense fallback={<BAISkeleton rows={4} />}>
+          <DeploymentReplicaStartup
+            routeId={replica.fieldId}
+            replicaStatus={replica.status}
+            session={
+              session
+                ? {
+                    entityId: session.entityId,
+                    status: session.lifecycle.status,
+                  }
+                : null
+            }
+            revisionNumber={revision.revisionNumber}
+            fetchKey={fetchKey}
+          />
+        </Suspense>
+      ) : (
+        <BAIFlex direction="column" align="stretch" gap="xs">
+          <Heading level={5}>
+            {t('deployment.startupDiagnosis.RevisionHasNoRunningReplica', {
+              revisionNumber: revision.revisionNumber,
+            })}
+          </Heading>
+          <Text color="secondary">
+            {t('deployment.startupDiagnosis.NoReplicaYet')}
+          </Text>
+        </BAIFlex>
+      )}
+      {hasThingsToTry && (
+        <BAIFlex direction="column" align="stretch" gap="xs">
+          <Heading level={6}>
+            {t('deployment.startupDiagnosis.ThingsToTry')}
+          </Heading>
+          <List hasDividers density="compact" edge="flush">
+            {startingRevision && (
+              <ListItem
+                label={t('deployment.startupDiagnosis.CheckRuntimeParameters')}
+                description={
+                  <Text type="supporting">
+                    {t(
+                      'deployment.startupDiagnosis.CheckRuntimeParametersDescription',
+                      { revisionNumber: revision.revisionNumber },
+                    )}
+                  </Text>
+                }
+                endContent={
+                  <Button
+                    size="sm"
+                    label={t('deployment.startupDiagnosis.EditParameters')}
+                    onClick={() => onAddRevisionFrom(startingRevision)}
+                  />
+                }
+              />
+            )}
+            {startingRevision && (
+              // TODO(needs-backend): free capacity of the revision's resource group (#12030)
+              <ListItem
+                label={t('deployment.startupDiagnosis.CheckResources')}
+                description={
+                  <Text type="supporting">
+                    {t(
+                      'deployment.startupDiagnosis.CheckResourcesDescription',
+                      {
+                        revisionNumber: revision.revisionNumber,
+                      },
+                    )}
+                  </Text>
+                }
+                endContent={
+                  <Button
+                    size="sm"
+                    label={t('deployment.startupDiagnosis.EditResources')}
+                    onClick={() => onAddRevisionFrom(startingRevision)}
+                  />
+                }
+              />
+            )}
+            {previousRevision && !isPreviousRevisionApplied && (
+              // TODO(needs-backend): when the previous revision last served healthy replicas (#12030)
+              <ListItem
+                label={t('deployment.startupDiagnosis.GoBackToRevision', {
+                  revisionNumber: previousRevision.revisionNumber,
+                })}
+                description={
+                  <Text type="supporting">
+                    {t(
+                      'deployment.startupDiagnosis.GoBackToRevisionDescription',
+                      {
+                        failedRevisionNumber: revision.revisionNumber,
+                      },
+                    )}
+                  </Text>
+                }
+                endContent={
+                  <BAIPopconfirm
+                    title={t('deployment.ApplyRevision')}
+                    description={t('deployment.ApplyConfirm', {
+                      revisionNumber: previousRevision.revisionNumber,
+                    })}
+                    okText={t('deployment.Apply')}
+                    cancelText={t('button.Cancel')}
+                    isDanger
+                    onConfirm={async () => {
+                      if (
+                        deployment &&
+                        (await activateRevision(
+                          deployment.entityId,
+                          previousRevision,
+                        ))
+                      ) {
+                        onRevisionApplied();
+                      }
+                    }}
+                  >
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      label={t(
+                        'deployment.startupDiagnosis.ApplyRevisionNumber',
+                        {
+                          revisionNumber: previousRevision.revisionNumber,
+                        },
+                      )}
+                    />
+                  </BAIPopconfirm>
+                }
+              />
+            )}
+            {isPreviousRevisionApplied && (
+              <ListItem
+                label={t('deployment.startupDiagnosis.ApplyAnotherRevision')}
+                description={
+                  <Text type="supporting">
+                    {t(
+                      'deployment.startupDiagnosis.ApplyAnotherRevisionDescription',
+                      { revisionNumber: previousRevision.revisionNumber },
+                    )}
+                  </Text>
+                }
+                endContent={
+                  <Button
+                    size="sm"
+                    label={t('deployment.startupDiagnosis.OpenRevisionHistory')}
+                    onClick={onOpenRevisionHistory}
+                  />
+                }
+              />
+            )}
+          </List>
+        </BAIFlex>
+      )}
+    </BAIFlex>
+  );
+};
+
+export default DeploymentStartupDiagnosis;
