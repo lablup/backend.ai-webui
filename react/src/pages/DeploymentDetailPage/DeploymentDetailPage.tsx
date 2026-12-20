@@ -229,9 +229,22 @@ const DeploymentDetailPage: React.FC = () => {
   // is scrolled into view (the Chat token selector lands on `#access-tokens`).
   const location = useLocation();
   const { hash } = location;
-  const currentTab = new URLSearchParams(location.search).has('tab')
-    ? tabInUrl
-    : (TAB_BY_HASH[hash] ?? tabInUrl);
+  const hashTab = new URLSearchParams(location.search).has('tab')
+    ? undefined
+    : TAB_BY_HASH[hash];
+  const currentTab = hashTab ?? tabInUrl;
+  // Name the hash's tab in the URL, so its table state is kept under that tab.
+  const nameTabInUrl = useEffectEvent((tab: DeploymentDetailTab) => {
+    const search = new URLSearchParams(location.search);
+    search.set('tab', tab);
+    webuiNavigate(
+      { ...location, search: `?${search}` },
+      { replace: true, state: location.state },
+    );
+  });
+  useEffect(() => {
+    if (hashTab) nameTabInUrl(hashTab);
+  }, [hashTab]);
   // Set by DeploymentSettingModal on create, for that deployment only; the flag
   // is dropped from history so a reload does not show the prompt again.
   const createdState = location.state as DeploymentCreatedLocationState | null;
