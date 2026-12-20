@@ -29,6 +29,8 @@ import { useTranslation } from 'react-i18next';
 const styles = stylex.create({
   // Values are paths, commands and JSON: break anywhere, keep their line breaks.
   value: { wordBreak: 'break-all', whiteSpace: 'pre-wrap' },
+  // A variable or flag name moves to the next line whole, and breaks only when longer.
+  name: { overflowWrap: 'anywhere' },
 });
 
 const MASKED_VALUE = '••••••';
@@ -211,7 +213,7 @@ const DeploymentRevisionEditReview: React.FC<
             <Text>
               {fieldLabel(change)}
               {change.name && change.field !== 'accelerator' ? (
-                <Text color="secondary" xstyle={styles.value}>
+                <Text color="secondary" xstyle={styles.name}>
                   {` ${change.name}`}
                 </Text>
               ) : null}
