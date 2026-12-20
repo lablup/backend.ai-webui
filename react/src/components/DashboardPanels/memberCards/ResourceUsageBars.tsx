@@ -2,32 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { useFormatSlotAmount } from '../../../hooks/useFormatSlotAmount';
 import type { UsageRow } from './memberCardData';
 import { ProgressBar } from '@lablup/ui-common/ProgressBar';
 import { Text } from '@lablup/ui-common/Text';
-import {
-  BAIFlex,
-  ResourceTypeIcon,
-  convertToBinaryUnit,
-  useBAIResourceSlots,
-} from 'backend.ai-ui';
+import { BAIFlex, ResourceTypeIcon, useBAIResourceSlots } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-
-/** Formats a raw slot amount (cores, bytes, devices) with the slot's display unit. */
-export const useFormatSlotAmount = () => {
-  const { mergedResourceSlots } = useBAIResourceSlots();
-  return (resourceType: string, value: number | string) => {
-    const slot = mergedResourceSlots[resourceType];
-    if (slot?.number_format.binary) {
-      return `${Number(convertToBinaryUnit(String(value), 'g', 2, true)?.numberFixed ?? 0)} GiB`;
-    }
-    const roundLength = slot?.number_format.round_length ?? 0;
-    const amount =
-      roundLength > 0 ? Number(value).toFixed(roundLength) : String(value);
-    return slot?.display_unit ? `${amount} ${slot.display_unit}` : amount;
-  };
-};
 
 /** One used-vs-limit bar per slot; an unlimited slot shows its usage only. */
 const ResourceUsageBars: React.FC<{ rows: ReadonlyArray<UsageRow> }> = ({

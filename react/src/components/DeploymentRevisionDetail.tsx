@@ -4,6 +4,7 @@
  */
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { formatShellCommand } from '../helper/parseCliCommand';
+import { useFormatSlotAmount } from '../hooks/useFormatSlotAmount';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
 // commands) wrapping inside their MetadataList cell instead of overflowing
@@ -86,6 +87,7 @@ const DeploymentRevisionDetail: React.FC<{
   const { allowCustomModelDefinitionPath } = useEffectiveLoginConfig();
   const screens = useBAIBreakpoint();
   const { mergedResourceSlots } = useBAIResourceSlots();
+  const formatSlotAmount = useFormatSlotAmount();
 
   const revision = useFragment(
     graphql`
@@ -215,7 +217,20 @@ const DeploymentRevisionDetail: React.FC<{
       argumentKey: entry.preset?.targetSpec?.key,
     }),
   );
-  const resourceSlots = revision.resourceSlots ?? [];
+  const resourceSlots = (revision.resourceSlots ?? [])
+    .filter(
+      (slot): slot is typeof slot & { slotName: string } => !!slot.slotName,
+    )
+    .map((slot) => {
+      const rawValue = String(slot.quantity);
+      return {
+        slotName: slot.slotName,
+        value:
+          slot.slotName === 'mem'
+            ? String(convertToBinaryUnit(rawValue, '')?.number ?? 0)
+            : String(parseFloat(rawValue)),
+      };
+    });
   // Shared memory lives in resourceConfig.resourceOpts as a `{ name, value }`
   // entry keyed `shmem` (e.g. "64m"); surface just that entry per FR-3005.
   const shmemValue = (
@@ -321,14 +336,12 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('session.launcher.ResourceAllocation'),
       group: 'environmentAndResources',
       searchText: [
-        ...resourceSlots.map(({ slotName }) =>
-          slotName
-            ? [
-                slotName,
-                mergedResourceSlots[slotName]?.human_readable_name,
-                mergedResourceSlots[slotName]?.display_unit,
-              ].join(' ')
-            : '',
+        ...resourceSlots.map(({ slotName, value }) =>
+          [
+            slotName,
+            mergedResourceSlots[slotName]?.human_readable_name,
+            formatSlotAmount(slotName, value),
+          ].join(' '),
         ),
         shmemValue && `${t('resourcePreset.SharedMemory')} ${shmemValue}`,
       ].join(' '),
@@ -336,25 +349,13 @@ const DeploymentRevisionDetail: React.FC<{
         resourceSlots.length > 0 ? (
           <BAIFlex direction="column" align="start" gap="xxs">
             <BAIFlex gap="sm" wrap="wrap">
-              {resourceSlots
-                .filter(
-                  (slot): slot is typeof slot & { slotName: string } =>
-                    !!slot.slotName,
-                )
-                .map((slot) => {
-                  const rawValue = String(slot.quantity);
-                  const value =
-                    slot.slotName === 'mem'
-                      ? String(convertToBinaryUnit(rawValue, '')?.number ?? 0)
-                      : String(parseFloat(rawValue));
-                  return (
-                    <BAIResourceNumberWithIcon
-                      key={slot.slotName}
-                      type={slot.slotName}
-                      value={value}
-                    />
-                  );
-                })}
+              {resourceSlots.map((slot) => (
+                <BAIResourceNumberWithIcon
+                  key={slot.slotName}
+                  type={slot.slotName}
+                  value={slot.value}
+                />
+              ))}
             </BAIFlex>
             {shmemValue && (
               // Shared memory is part of the resource allocation, not a

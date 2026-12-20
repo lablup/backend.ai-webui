@@ -302,6 +302,33 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     ).toBeInTheDocument();
   });
 
+  it('finds the resource rows by the quantities they show, each row by its own', async () => {
+    renderTab();
+    await screen.findByText(TOTAL_LABEL);
+    const search = screen.getByRole('textbox', {
+      name: 'deployment.revisionSettings.SearchSettings',
+    });
+    const resourceLabels = () =>
+      groupLabels()['deployment.revisionSettings.EnvironmentAndResources'] ??
+      [];
+
+    // 8 CPU per replica.
+    fireEvent.change(search, { target: { value: '8' } });
+    expect(resourceLabels()).toContain('session.launcher.ResourceAllocation');
+    expect(resourceLabels()).not.toContain(TOTAL_LABEL);
+
+    // 8 CPU × 3 desired replicas.
+    fireEvent.change(search, { target: { value: '24' } });
+    expect(resourceLabels()).toEqual([TOTAL_LABEL]);
+
+    // A slot name keeps both rows.
+    fireEvent.change(search, { target: { value: 'cuda.device' } });
+    expect(resourceLabels()).toEqual([
+      'session.launcher.ResourceAllocation',
+      TOTAL_LABEL,
+    ]);
+  });
+
   it('narrows the groups to the settings whose label or value matches the search, and says when none does', async () => {
     renderTab();
     await screen.findByText('deployment.step.ModelAndRuntime');

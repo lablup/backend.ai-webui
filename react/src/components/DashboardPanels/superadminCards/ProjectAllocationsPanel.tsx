@@ -8,9 +8,9 @@ import type {
   ProjectAllocationsPanelQuery$data,
 } from '../../../__generated__/ProjectAllocationsPanelQuery.graphql';
 import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
+import { useFormatSlotAmount } from '../../../hooks/useFormatSlotAmount';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import ScopedCard from '../cards/ScopedCard';
-import { useFormatSlotAmount } from '../memberCards/ResourceUsageBars';
 import { toLimitUsageRows } from '../memberCards/memberCardData';
 import {
   isPermissionDenied,
