@@ -3,11 +3,15 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentSummaryCard_deployment$key } from '../../../__generated__/DeploymentSummaryCard_deployment.graphql';
-import { DividedRow } from '@lablup/ui-common';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Text } from '@lablup/ui-common/Text';
 import { Stat } from '@lablup/ui-common/lab';
-import { BAICard, BAIFlex, BAIText } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  BAIRowWrapWithDividers,
+  BAIText,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -119,7 +123,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
   // served-model-name field, so the summary shows neither (#12028).
   return (
     <BAICard data-testid="deployment-summary">
-      <DividedRow itemStyle={{ flex: '1 1 200px', minWidth: 0 }}>
+      <BAIRowWrapWithDividers itemStyle={{ flex: '1 1 200px', minWidth: 0 }}>
         <Stat
           size="sm"
           label={t('deployment.EndpointUrl')}
@@ -179,7 +183,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
           }
           description={accessDescription}
         />
-      </DividedRow>
+      </BAIRowWrapWithDividers>
     </BAICard>
   );
 };
