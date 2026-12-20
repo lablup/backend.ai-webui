@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Accès",
       "ApplyingRevisionNumber": "Application de #{{revisionNumber}}",
+      "AvailableOfDesired": "Disponibles sur souhaitées",
       "EndpointNotReady": "N'accepte pas encore de requêtes",
       "EndpointNotReadyDescription": "S'ouvre dès qu'une réplique est saine",
-      "HealthyOfDesired": "Saines sur souhaitées",
       "NoRevision": "Aucune révision pour l'instant",
       "PublicAccess": "Accessible sans jeton",
       "ValidTokens": "Jetons valides : {{count}}",

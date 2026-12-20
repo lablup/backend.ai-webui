@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "存取",
       "ApplyingRevisionNumber": "正在套用 #{{revisionNumber}}",
+      "AvailableOfDesired": "可用 / 期望複本數",
       "EndpointNotReady": "尚未接受請求",
       "EndpointNotReadyDescription": "複本正常後開放",
-      "HealthyOfDesired": "正常 / 期望複本數",
       "NoRevision": "尚無修訂版本",
       "PublicAccess": "無需權杖即可存取",
       "ValidTokens": "有效權杖：{{count}}",

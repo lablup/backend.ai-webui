@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Хандалт",
       "ApplyingRevisionNumber": "#{{revisionNumber}} хэрэглэж байна",
+      "AvailableOfDesired": "Ашиглах боломжтой / хүссэн тоо",
       "EndpointNotReady": "Хүсэлт хараахан хүлээн авахгүй байна",
       "EndpointNotReadyDescription": "Хуулбар хэвийн болмогц нээгдэнэ",
-      "HealthyOfDesired": "Хэвийн / хүссэн тоо",
       "NoRevision": "Хувилбар хараахан алга",
       "PublicAccess": "Токенгүйгээр хандах боломжтой",
       "ValidTokens": "Хүчинтэй токен: {{count}}",

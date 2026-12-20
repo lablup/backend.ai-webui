@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "접근",
       "ApplyingRevisionNumber": "#{{revisionNumber}} 적용 중",
+      "AvailableOfDesired": "사용 가능 / 희망 복제본",
       "EndpointNotReady": "아직 요청을 받을 수 없음",
       "EndpointNotReadyDescription": "첫 복제본이 정상이 되면 열립니다",
-      "HealthyOfDesired": "정상 / 희망 복제본",
       "NoRevision": "리비전 없음",
       "PublicAccess": "토큰 없이 요청할 수 있습니다",
       "ValidTokens": "유효한 토큰 {{count}}개",

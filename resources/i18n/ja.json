@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "アクセス",
       "ApplyingRevisionNumber": "#{{revisionNumber}} を適用中",
+      "AvailableOfDesired": "利用可能 / 希望レプリカ数",
       "EndpointNotReady": "まだリクエストを受け付けていません",
       "EndpointNotReadyDescription": "レプリカが正常になると開きます",
-      "HealthyOfDesired": "正常 / 希望レプリカ数",
       "NoRevision": "リビジョンはまだありません",
       "PublicAccess": "トークンなしでアクセスできます",
       "ValidTokens": "有効なトークン: {{count}}",

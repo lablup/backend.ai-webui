@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Πρόσβαση",
       "ApplyingRevisionNumber": "Εφαρμογή #{{revisionNumber}}",
+      "AvailableOfDesired": "Διαθέσιμα από τα επιθυμητά",
       "EndpointNotReady": "Δεν δέχεται ακόμη αιτήματα",
       "EndpointNotReadyDescription": "Ανοίγει μόλις ένα αντίγραφο είναι υγιές",
-      "HealthyOfDesired": "Υγιή από τα επιθυμητά",
       "NoRevision": "Καμία αναθεώρηση ακόμη",
       "PublicAccess": "Προσβάσιμο χωρίς διακριτικό",
       "ValidTokens": "Έγκυρα διακριτικά: {{count}}",

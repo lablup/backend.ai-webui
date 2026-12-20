@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "访问",
       "ApplyingRevisionNumber": "正在应用 #{{revisionNumber}}",
+      "AvailableOfDesired": "可用 / 期望副本数",
       "EndpointNotReady": "尚未接受请求",
       "EndpointNotReadyDescription": "副本正常后开放",
-      "HealthyOfDesired": "正常 / 期望副本数",
       "NoRevision": "暂无修订版本",
       "PublicAccess": "无需令牌即可访问",
       "ValidTokens": "有效令牌：{{count}}",

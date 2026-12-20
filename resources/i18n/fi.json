@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Pääsy",
       "ApplyingRevisionNumber": "Otetaan käyttöön #{{revisionNumber}}",
+      "AvailableOfDesired": "Käytettävissä halutuista",
       "EndpointNotReady": "Ei vielä vastaanota pyyntöjä",
       "EndpointNotReadyDescription": "Avautuu, kun replika on terve",
-      "HealthyOfDesired": "Terveitä halutuista",
       "NoRevision": "Ei vielä revisiota",
       "PublicAccess": "Käytettävissä ilman tunnistetta",
       "ValidTokens": "Voimassa olevia tunnisteita: {{count}}",

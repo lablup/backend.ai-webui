@@ -59,6 +59,7 @@ import {
   useFetchKey,
   useToggle,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import type { GraphQLFormattedError } from 'graphql';
 import { BotMessageSquareIcon, PlusIcon, TriangleAlert } from 'lucide-react';
 import { parseAsStringLiteral } from 'nuqs';
@@ -93,6 +94,8 @@ const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
   '#revisions': 'revision',
   '#access-tokens': 'access-tokens',
 };
+
+const currentMinute = () => dayjs().startOf('minute').toISOString();
 
 const scrollSectionIntoView = (el: HTMLElement | null) => {
   if (!el) return;
@@ -201,8 +204,9 @@ const DeploymentDetailPage: React.FC = () => {
 
   const { currentTab: tabInUrl, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingRefetch, startRefetchTransition] = useTransition();
-  // Query variable for "tokens still valid"; moves only when the page refetches.
-  const [now, setNow] = useState(() => new Date().toISOString());
+  // Query variable for "tokens still valid". Whole minutes: a suspended first
+  // render drops this state, and a new value per retry would refetch forever.
+  const [now, setNow] = useState(currentMinute);
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
   const [replicaFetchKey, updateReplicaFetchKey] = useFetchKey();
@@ -454,7 +458,7 @@ const DeploymentDetailPage: React.FC = () => {
 
   const handleRefetch = () => {
     startRefetchTransition(() => {
-      setNow(new Date().toISOString());
+      setNow(currentMinute());
       updateFetchKey();
     });
   };

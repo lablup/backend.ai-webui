@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Akses",
       "ApplyingRevisionNumber": "Menerapkan #{{revisionNumber}}",
+      "AvailableOfDesired": "Tersedia dari yang diinginkan",
       "EndpointNotReady": "Belum menerima permintaan",
       "EndpointNotReadyDescription": "Terbuka setelah satu replika sehat",
-      "HealthyOfDesired": "Sehat dari yang diinginkan",
       "NoRevision": "Belum ada revisi",
       "PublicAccess": "Dapat diakses tanpa token",
       "ValidTokens": "Token valid: {{count}}",

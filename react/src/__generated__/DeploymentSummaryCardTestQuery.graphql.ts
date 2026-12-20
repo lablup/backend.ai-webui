@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<75e2c9f091117da053ed8a004e7d2855>>
+ * @generated SignedSource<<a2788af248b7d211905b0532653f3d61>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -156,14 +156,17 @@ return {
             "storageKey": null
           },
           {
-            "alias": "healthyReplicas",
+            "alias": "availableReplicas",
             "args": [
               {
                 "kind": "Literal",
                 "name": "filter",
                 "value": {
                   "healthStatus": {
-                    "equals": "HEALTHY"
+                    "in": [
+                      "HEALTHY",
+                      "NOT_CHECKED"
+                    ]
                   },
                   "status": {
                     "equals": "RUNNING"
@@ -178,7 +181,7 @@ return {
             "selections": [
               (v2/*: any*/)
             ],
-            "storageKey": "replicas(filter:{\"healthStatus\":{\"equals\":\"HEALTHY\"},\"status\":{\"equals\":\"RUNNING\"}})"
+            "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
           },
           {
             "alias": null,
@@ -318,12 +321,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4cb64f4490d554fa201ae0bba22c1e48",
+    "cacheID": "6fc1e28bea8bc4f55a5c52dd98633eb4",
     "id": null,
     "metadata": {},
     "name": "DeploymentSummaryCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  healthyReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {equals: HEALTHY}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n  }\n  deployingRevision {\n    id\n    revisionNumber\n  }\n  validAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    count\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n"
+    "text": "query DeploymentSummaryCardTestQuery(\n  $deploymentId: ID!\n  $now: DateTime!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentSummaryCard_deployment_IW4K3\n    id\n  }\n}\n\nfragment DeploymentSummaryCard_deployment_IW4K3 on ModelDeployment {\n  networkAccess {\n    endpointUrl\n    openToPublic\n  }\n  replicaState {\n    desiredReplicaCount\n  }\n  availableReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {in: [HEALTHY, NOT_CHECKED]}}) {\n    count\n  }\n  currentRevision {\n    id\n    revisionNumber\n    modelRuntimeConfig {\n      runtimeVariant {\n        name\n        id\n      }\n    }\n  }\n  deployingRevision {\n    id\n    revisionNumber\n  }\n  validAccessTokens: accessTokens(filter: {expiresAt: {after: $now}}, orderBy: [{field: EXPIRES_AT, direction: ASC}], limit: 1) {\n    count\n    edges {\n      node {\n        id\n        expiresAt\n      }\n    }\n  }\n}\n"
   }
 };
 })();

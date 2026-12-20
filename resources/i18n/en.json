@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Access",
       "ApplyingRevisionNumber": "Applying #{{revisionNumber}}",
+      "AvailableOfDesired": "Available of desired",
       "EndpointNotReady": "Not accepting requests yet",
       "EndpointNotReadyDescription": "Opens once a replica is healthy",
-      "HealthyOfDesired": "Healthy of desired",
       "NoRevision": "No revision yet",
       "PublicAccess": "Reachable without a token",
       "ValidTokens": "Valid tokens: {{count}}",

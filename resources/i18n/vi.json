@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Truy cập",
       "ApplyingRevisionNumber": "Đang áp dụng #{{revisionNumber}}",
+      "AvailableOfDesired": "Sẵn sàng trên số mong muốn",
       "EndpointNotReady": "Chưa nhận yêu cầu",
       "EndpointNotReadyDescription": "Mở khi có một bản sao hoạt động bình thường",
-      "HealthyOfDesired": "Bình thường trên số mong muốn",
       "NoRevision": "Chưa có bản sửa đổi",
       "PublicAccess": "Truy cập được mà không cần token",
       "ValidTokens": "Token còn hiệu lực: {{count}}",

@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Acesso",
       "ApplyingRevisionNumber": "A aplicar #{{revisionNumber}}",
+      "AvailableOfDesired": "Disponíveis de pretendidas",
       "EndpointNotReady": "Ainda não aceita pedidos",
       "EndpointNotReadyDescription": "Abre quando uma réplica estiver em bom estado",
-      "HealthyOfDesired": "Em bom estado de pretendidas",
       "NoRevision": "Ainda sem revisão",
       "PublicAccess": "Acessível sem token",
       "ValidTokens": "Tokens válidos: {{count}}",

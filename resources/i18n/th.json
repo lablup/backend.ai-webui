@@ -1346,9 +1346,9 @@
     "summary": {
       "Access": "การเข้าถึง",
       "ApplyingRevisionNumber": "กำลังใช้ #{{revisionNumber}}",
+      "AvailableOfDesired": "พร้อมใช้งาน / จำนวนที่ต้องการ",
       "EndpointNotReady": "ยังไม่รับคำขอ",
       "EndpointNotReadyDescription": "จะเปิดเมื่อมีเรพลิกาที่ทำงานปกติ",
-      "HealthyOfDesired": "ปกติ / จำนวนที่ต้องการ",
       "NoRevision": "ยังไม่มีรีวิชัน",
       "PublicAccess": "เข้าถึงได้โดยไม่ต้องใช้โทเค็น",
       "ValidTokens": "โทเค็นที่ใช้ได้: {{count}}",

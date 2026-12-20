@@ -1349,9 +1349,9 @@
     "summary": {
       "Access": "Доступ",
       "ApplyingRevisionNumber": "Применяется #{{revisionNumber}}",
+      "AvailableOfDesired": "Доступных из желаемых",
       "EndpointNotReady": "Пока не принимает запросы",
       "EndpointNotReadyDescription": "Откроется, когда реплика станет работоспособной",
-      "HealthyOfDesired": "Работоспособных из желаемых",
       "NoRevision": "Ревизий пока нет",
       "PublicAccess": "Доступно без токена",
       "ValidTokens": "Действующих токенов: {{count}}",
