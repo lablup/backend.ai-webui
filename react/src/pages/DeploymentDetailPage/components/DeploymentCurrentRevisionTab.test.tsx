@@ -242,12 +242,17 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     for (const label of IDENTITY_LABELS) {
       expect(groupedLabels).not.toContain(label);
     }
+    // The same groups as the editor's sections; the start command, port and
+    // shell are its service configuration, in Model and runtime.
     expect(groups['deployment.step.ModelAndRuntime']).toEqual(
       expect.arrayContaining([
         'deployment.ModelFolder',
         'deployment.RuntimeVariant',
         'deployment.Image',
         'modelService.RuntimeParamTitle',
+        'modelService.StartCommand',
+        'modelService.Port',
+        'modelService.Shell',
       ]),
     );
     expect(
@@ -266,11 +271,13 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
       expect.arrayContaining([
         'modelService.HealthCheck',
         'modelService.PreStartActions',
-        'modelService.StartCommand',
         'deployment.ModelDefinitionPath',
         'deployment.AdditionalMounts',
       ]),
     );
+    expect(
+      groups['deployment.revisionSettings.HealthCheckAndAdvanced'],
+    ).not.toContain('modelService.StartCommand');
 
     // The revision number, ID and creation time sit in the header.
     expect(
@@ -302,11 +309,31 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
       name: 'deployment.revisionSettings.SearchSettings',
     });
 
-    // A value that is not plain text: the runtime parameter's argument key.
+    const marks = () =>
+      Array.from(
+        document.querySelectorAll('.uic-text-highlighter__match'),
+        (mark) => mark.textContent,
+      );
+
+    // A value that is not plain text: the runtime parameter's argument key,
+    // marked in the row that shows it.
     fireEvent.change(search, { target: { value: '--max-model-len' } });
     expect(groupLabels()).toEqual({
       'deployment.step.ModelAndRuntime': ['modelService.RuntimeParamTitle'],
     });
+    expect(marks()).toEqual(['--max-model-len']);
+
+    // A mount destination inside the additional mounts.
+    fireEvent.change(search, { target: { value: '/data' } });
+    expect(groupLabels()).toEqual({
+      'deployment.revisionSettings.HealthCheckAndAdvanced': [
+        'deployment.AdditionalMounts',
+      ],
+    });
+    expect(marks()).toEqual(['/data']);
+
+    fireEvent.change(search, { target: { value: 'single_node' } });
+    expect(marks()).toEqual(['SINGLE_NODE']);
 
     // A plain value is highlighted where it matches.
     fireEvent.change(search, { target: { value: '/health' } });
@@ -344,6 +371,9 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
 
     fireEvent.change(search, { target: { value: '' } });
     expect(screen.getAllByRole('group')).toHaveLength(3);
+    expect(
+      screen.getByText('- Max Model Length (--max-model-len): 16384'),
+    ).toBeInTheDocument();
   });
 
   it('names the preset a revision was created from', async () => {
