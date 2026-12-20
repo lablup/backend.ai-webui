@@ -4371,6 +4371,8 @@
     "SSHKeypairEnterManually": "SSH Keypair",
     "SSHKeypairEnterManuallyFinished": "SSH Keypair telah berhasil didaftarkan.",
     "SSHKeypairManagement": "Manajemen Pasangan Kunci SSH",
+    "SaveFailed": "Pengaturan Anda tidak dapat disimpan",
+    "SaveFailedDesc": "Perubahan seperti tur panduan yang ditutup atau bilah sisi ringkas hanya bertahan sampai Anda memuat ulang halaman.",
     "SessionMonitor": "Monitor sesi",
     "SessionResourceGrid": "Tampilan grid sumber daya sesi",
     "SessionTerminationDialog": "Penghentian sesi tidak dapat diurungkan. Apakah Anda ingin melanjutkan untuk mengakhiri sesi?",

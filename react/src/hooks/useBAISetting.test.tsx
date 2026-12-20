@@ -5,7 +5,7 @@
 import { jotaiStore } from '../components/DefaultProviders';
 import { clearMyAppConfigs, setMyAppConfigs } from './useAppConfig';
 import { useBAISettingUserState } from './useBAISetting';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'jotai';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -40,5 +40,22 @@ describe('account tour flags', () => {
       },
     ]);
     expect(readTourFlag()).toBe(true);
+  });
+
+  it('stays dismissed for the session when the saved value is rolled back', () => {
+    const settings = { configName: 'userConfig', config: { settings: {} } };
+    setMyAppConfigs(jotaiStore, [settings]);
+    const { result } = renderHook(
+      () => useBAISettingUserState('has_opened_tour_back_to_admin_settings'),
+      { wrapper },
+    );
+    expect(result.current[0]).toBeNull();
+
+    act(() => result.current[1](true));
+    expect(result.current[0]).toBe(true);
+
+    // A failed save puts the account value back to unset.
+    act(() => setMyAppConfigs(jotaiStore, [settings]));
+    expect(result.current[0]).toBe(true);
   });
 });

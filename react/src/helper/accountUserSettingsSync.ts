@@ -17,11 +17,15 @@ import {
   stopUserSettingsSync,
   USER_SETTINGS_CONFIG_KEY,
 } from './userSettingsAppConfig';
+import { atom } from 'jotai';
 import * as _ from 'lodash-es';
 
 type JotaiStore = typeof jotaiStore;
 
 let stopRunning: (() => void) | null = null;
+
+/** Turns true when a write of account settings fails in this page session. */
+export const userSettingsSaveFailedState = atom(false);
 
 /**
  * Runs at sign-in, after `setMyAppConfigs` (ADR 0035): copies this browser's
@@ -39,6 +43,10 @@ export const startAccountUserSettingsSync = ({
   onError: (message: string, error: unknown) => void;
 }): (() => void) => {
   stopRunning?.();
+  const reportError = (message: string, error: unknown) => {
+    store.set(userSettingsSaveFailedState, true);
+    onError(message, error);
+  };
   const { status, configs } = store.get(myAppConfigState);
   // A failed sign-in read leaves no document to build on: defaults show and nothing is saved.
   if (status !== 'loaded') return () => {};
@@ -54,7 +62,7 @@ export const startAccountUserSettingsSync = ({
     removeLocalAccountUserSettings(localStorage);
   }
   startUserSettingsSync(send, (error) =>
-    onError('Failed to save user settings', error),
+    reportError('Failed to save user settings', error),
   );
   const local =
     hasServerSettings || isActingAs
@@ -66,7 +74,7 @@ export const startAccountUserSettingsSync = ({
     send()
       .then(() => removeLocalAccountUserSettings(localStorage))
       .catch((error) =>
-        onError('Failed to copy user settings to userConfig', error),
+        reportError('Failed to copy user settings to userConfig', error),
       );
   }
 

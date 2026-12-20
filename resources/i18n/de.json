@@ -4369,6 +4369,8 @@
     "SSHKeypairEnterManually": "SSH-Schlüsselpaar",
     "SSHKeypairEnterManuallyFinished": "SSH-Keypair wurde erfolgreich registriert.",
     "SSHKeypairManagement": "SSH-Schlüsselpaarverwaltung",
+    "SaveFailed": "Ihre Einstellungen konnten nicht gespeichert werden",
+    "SaveFailedDesc": "Änderungen wie geschlossene Einführungstouren oder die kompakte Seitenleiste bleiben nur bis zum Neuladen der Seite erhalten.",
     "SessionMonitor": "Sitzungsmonitor",
     "SessionResourceGrid": "Sitzungsressourcenraster-Ansicht",
     "SessionTerminationDialog": "Die Beendigung der Sitzung kann nicht rückgängig gemacht werden. Möchten Sie fortfahren, um die Sitzung zu beenden?",

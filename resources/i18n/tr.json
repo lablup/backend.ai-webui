@@ -4367,6 +4367,8 @@
     "SSHKeypairEnterManually": "SSH Anahtar Çifti",
     "SSHKeypairEnterManuallyFinished": "SSH Anahtar Çifti başarıyla kaydedildi.",
     "SSHKeypairManagement": "SSH Anahtar Çifti Yönetimi",
+    "SaveFailed": "Ayarlarınız kaydedilemedi",
+    "SaveFailedDesc": "Kapatılan rehber turları veya kompakt kenar çubuğu gibi değişiklikler yalnızca sayfayı yeniden yükleyene kadar geçerlidir.",
     "SessionMonitor": "Oturum monitörü",
     "SessionResourceGrid": "Oturum kaynak ızgarası görünümü",
     "SessionTerminationDialog": "Oturum sonlandırma geri alınamaz. Oturumu sonlandırmak için devam etmek istiyor musunuz?",

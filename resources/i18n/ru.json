@@ -4367,6 +4367,8 @@
     "SSHKeypairEnterManually": "Пара ключей SSH",
     "SSHKeypairEnterManuallyFinished": "Пара ключей SSH успешно зарегистрирована.",
     "SSHKeypairManagement": "Управление парой ключей SSH",
+    "SaveFailed": "Не удалось сохранить настройки",
+    "SaveFailedDesc": "Такие изменения, как закрытые обучающие туры или компактная боковая панель, сохраняются только до перезагрузки страницы.",
     "SessionMonitor": "Монитор сеансов",
     "SessionResourceGrid": "Вид сетки ресурсов сессии",
     "SessionTerminationDialog": "Завершение сеанса нельзя отменить. Вы хотите продолжить, чтобы завершить сеанс?",

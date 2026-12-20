@@ -8,7 +8,10 @@ import {
   myAppConfigState,
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
-import { startAccountUserSettingsSync } from './accountUserSettingsSync';
+import {
+  startAccountUserSettingsSync,
+  userSettingsSaveFailedState,
+} from './accountUserSettingsSync';
 import {
   queueUserSettingWrite,
   USER_SETTING_STORAGE_PREFIX,
@@ -47,6 +50,7 @@ describe('startAccountUserSettingsSync', () => {
     vi.useFakeTimers();
     localStorage.clear();
     clearMyAppConfigs(jotaiStore);
+    jotaiStore.set(userSettingsSaveFailedState, false);
     actAs.target = null;
   });
   afterEach(() => {
@@ -116,11 +120,13 @@ describe('startAccountUserSettingsSync', () => {
     signIn({ settings: {} });
     const onError = start(vi.fn().mockRejectedValue(new Error('refused')));
     changeSetting('compact_sidebar', true);
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
     await vi.advanceTimersByTimeAsync(USER_SETTINGS_WRITE_DELAY_MS);
     expect(onError).toHaveBeenCalledWith(
       'Failed to save user settings',
       expect.any(Error),
     );
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(true);
   });
 
   it("saves to the target's account in an act-as tab without copying this browser's values", async () => {

@@ -4354,6 +4354,8 @@
     "SSHKeypairEnterManually": "คู่คีย์ SSH",
     "SSHKeypairEnterManuallyFinished": "ลงทะเบียนคู่คีย์ SSH สำเร็จแล้ว",
     "SSHKeypairManagement": "การจัดการคู่คีย์ SSH",
+    "SaveFailed": "ไม่สามารถบันทึกการตั้งค่าของคุณได้",
+    "SaveFailedDesc": "การเปลี่ยนแปลง เช่น ทัวร์แนะนำที่ปิดไป หรือแถบด้านข้างแบบย่อ จะคงอยู่จนกว่าคุณจะโหลดหน้าใหม่เท่านั้น",
     "SessionMonitor": "ตัวตรวจสอบเซสชัน",
     "SessionResourceGrid": "มุมมองกริดทรัพยากรเซสชัน",
     "SessionTerminationDialog": "การยุติเซสชันไม่สามารถยกเลิกได้ คุณต้องการดำเนินการต่อเพื่อยุติเซสชันหรือไม่?",

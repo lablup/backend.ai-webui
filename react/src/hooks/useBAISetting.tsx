@@ -144,24 +144,36 @@ const isAccountParam = (param: string) => {
 
 const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
+// Tours opened in this page session. A failed save rolls the account value
+// back, and the tour must not reopen because of that (#12039).
+const sessionOpenedToursAtom = atom<ReadonlySet<string>>(new Set<string>());
+
 const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
-      // Without the account document a dismissal cannot be stored, so a tour
-      // reads as already opened and never shows.
-      if (
-        name.startsWith(TOUR_FLAG_PREFIX) &&
-        get(myAppConfigState).status !== 'loaded'
-      )
-        return true;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        // Without the account document a dismissal cannot be stored, so a tour
+        // reads as already opened and never shows.
+        if (
+          get(myAppConfigState).status !== 'loaded' ||
+          get(sessionOpenedToursAtom).has(name)
+        )
+          return true;
+      }
       return get(accountUserSettingsAtom)[name] ?? null;
     },
-    (get, _set, newValueOrUpdater: any) => {
+    (get, set, newValueOrUpdater: any) => {
       const current = get(accountUserSettingsAtom);
       const newValue =
         typeof newValueOrUpdater === 'function'
           ? newValueOrUpdater(current[name] ?? null)
           : newValueOrUpdater;
+      if (name.startsWith(TOUR_FLAG_PREFIX)) {
+        const opened = new Set(get(sessionOpenedToursAtom));
+        if (newValue === true) opened.add(name);
+        else opened.delete(name);
+        set(sessionOpenedToursAtom, opened);
+      }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (
         _.isEqual(current[name], newValue) &&
