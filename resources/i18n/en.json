@@ -1917,8 +1917,10 @@
     "4to64chars": "(4~64 chars)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "This return address is not allowed. Only an address on the same site as this server can be used.",
     "ConfirmLoginMessage": "Would you like to sign in with {{username}} ({{email}}) account?",
     "InteractiveLoginWithBackendAI": "Login with your Backend.AI account",
+    "RedirectDestination": "Redirect destination",
     "ServiceName": "Service Name",
     "UseAnotherAccount": "Sign in with a different account"
   },

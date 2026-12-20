@@ -1919,8 +1919,10 @@
     "4to64chars": "(4~64 ตัวอักษร)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "ไม่อนุญาตที่อยู่ส่งกลับนี้ ใช้ได้เฉพาะที่อยู่ในไซต์เดียวกับเซิร์ฟเวอร์นี้เท่านั้น",
     "ConfirmLoginMessage": "คุณต้องการเข้าสู่ระบบด้วยบัญชี {{username}} ({{email}}) หรือไม่?",
     "InteractiveLoginWithBackendAI": "เข้าสู่ระบบด้วยบัญชี Backend.AI ของคุณ",
+    "RedirectDestination": "ปลายทางการเปลี่ยนเส้นทาง",
     "ServiceName": "ชื่อบริการ",
     "UseAnotherAccount": "เข้าสู่ระบบด้วยบัญชีอื่น"
   },

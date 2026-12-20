@@ -1931,8 +1931,10 @@
     "4to64chars": "(4~64 znaki)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Ten adres powrotu jest niedozwolony. Można używać tylko adresów z tej samej witryny co ten serwer.",
     "ConfirmLoginMessage": "Czy chcesz zalogować się przy użyciu konta {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Zaloguj się za pomocą konta Backend.AI",
+    "RedirectDestination": "Cel przekierowania",
     "ServiceName": "Nazwa usługi",
     "UseAnotherAccount": "Zaloguj się przy użyciu innego konta"
   },

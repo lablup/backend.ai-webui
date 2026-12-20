@@ -1931,8 +1931,10 @@
     "4to64chars": "(4~64 тэмдэгт)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Энэ буцах хаягийг зөвшөөрөхгүй. Зөвхөн энэ сервертэй ижил сайтын хаягийг ашиглах боломжтой.",
     "ConfirmLoginMessage": "Та {{username}} ({{email}}) бүртгэлээр нэвтрэхийг хүсэж байна уу?",
     "InteractiveLoginWithBackendAI": "Backend.AI бүртгэлээрээ нэвтэрнэ үү",
+    "RedirectDestination": "Шилжих хаяг",
     "ServiceName": "С УНKЦны нэр",
     "UseAnotherAccount": "Өөр бүртгэлээр нэвтэрнэ үү"
   },

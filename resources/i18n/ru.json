@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 символа)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Этот адрес возврата не разрешён. Можно использовать только адреса того же сайта, что и этот сервер.",
     "ConfirmLoginMessage": "Вы хотите войти в систему под {{имя пользователя}} ({{email}}) учетной записи?",
     "InteractiveLoginWithBackendAI": "Войдите в систему под своей учетной записью Backend.AI",
+    "RedirectDestination": "Адрес перенаправления",
     "ServiceName": "Название службы",
     "UseAnotherAccount": "Войдите в систему под другой учетной записью"
   },

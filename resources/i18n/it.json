@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 caratteri)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Questo indirizzo di ritorno non è consentito. Si possono usare solo indirizzi dello stesso sito di questo server.",
     "ConfirmLoginMessage": "Vuoi accedere con l'account {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Accedere con il proprio account Backend.AI",
+    "RedirectDestination": "Destinazione del reindirizzamento",
     "ServiceName": "Nome del servizio",
     "UseAnotherAccount": "Accedere con un altro account"
   },

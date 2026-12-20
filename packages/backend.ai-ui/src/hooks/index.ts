@@ -134,11 +134,14 @@ export {
   classifyBodyReadError,
   classifyFetchError,
   classifyLoginCheckResponse,
+  getDocumentSite,
   normalizeWebserverUrl,
   probeLoginCheck,
   resolveCallbackUrl,
+  resolveRegistrableDomain,
 } from './useBAIInteractiveLogin';
 export type {
+  BAICallbackSite,
   BAIInteractiveLoginFailure,
   BAIInteractiveLoginFailureReason,
   BAIInteractiveLoginProbeResult,

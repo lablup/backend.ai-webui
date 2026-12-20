@@ -1933,8 +1933,10 @@
     "4to64chars": "(4 ~ 64 karakter)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Alamat kembali ini tidak diizinkan. Hanya alamat di situs yang sama dengan server ini yang dapat digunakan.",
     "ConfirmLoginMessage": "Apakah Anda ingin masuk dengan akun {{nama pengguna}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Login dengan akun Backend.AI Anda",
+    "RedirectDestination": "Tujuan pengalihan",
     "ServiceName": "Nama Layanan",
     "UseAnotherAccount": "Masuk dengan akun yang berbeda"
   },

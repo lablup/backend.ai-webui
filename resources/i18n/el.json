@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 χαρακτήρες)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Αυτή η διεύθυνση επιστροφής δεν επιτρέπεται. Επιτρέπονται μόνο διευθύνσεις στον ίδιο ιστότοπο με αυτόν τον διακομιστή.",
     "ConfirmLoginMessage": "Θα θέλατε να συνδεθείτε με {{όνομα χρήστη}} ({{email}}) λογαριασμό?",
     "InteractiveLoginWithBackendAI": "Συνδεθείτε με το λογαριασμό σας Backend.AI",
+    "RedirectDestination": "Προορισμός ανακατεύθυνσης",
     "ServiceName": "Όνομα υπηρεσίας",
     "UseAnotherAccount": "Συνδεθείτε με διαφορετικό λογαριασμό"
   },

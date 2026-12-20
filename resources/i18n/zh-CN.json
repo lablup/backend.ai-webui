@@ -1932,8 +1932,10 @@
     "4to64chars": "（4 至 64 个字符）"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "不允许使用此返回地址。只能使用与此服务器同站点的地址。",
     "ConfirmLoginMessage": "您想用 {{username}} 登录吗？({{email}})账户登录？",
     "InteractiveLoginWithBackendAI": "使用 Backend.AI 账户登录",
+    "RedirectDestination": "跳转目标",
     "ServiceName": "服务名称",
     "UseAnotherAccount": "使用其他账户登录"
   },

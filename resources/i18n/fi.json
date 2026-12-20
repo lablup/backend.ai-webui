@@ -1930,8 +1930,10 @@
     "4to64chars": "(4~64 merkkiä)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Tämä paluuosoite ei ole sallittu. Vain tämän palvelimen kanssa samalla sivustolla olevia osoitteita voi käyttää.",
     "ConfirmLoginMessage": "Haluatko kirjautua sisään {{käyttäjätunnus}} ({{email}}) tilille?",
     "InteractiveLoginWithBackendAI": "Kirjaudu sisään Backend.AI-tililläsi",
+    "RedirectDestination": "Uudelleenohjauksen kohde",
     "ServiceName": "Palvelunimi",
     "UseAnotherAccount": "Kirjaudu sisään eri tilillä"
   },
