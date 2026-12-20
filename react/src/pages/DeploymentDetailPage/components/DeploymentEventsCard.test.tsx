@@ -7,6 +7,7 @@ import '../../../../__test__/resizeObserver.mock.js';
 import DeploymentEventsCard from './DeploymentEventsCard';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
@@ -54,14 +55,26 @@ const HISTORY = {
 
 let environment: RelayMockEnvironment;
 
-const renderCard = () => {
+const renderCard = ({
+  search = '',
+  onUrlUpdate,
+}: {
+  search?: string;
+  onUrlUpdate?: (event: { searchParams: URLSearchParams }) => void;
+} = {}) => {
   environment = createMockEnvironment();
   render(
     <RelayEnvironmentProvider environment={environment}>
       <MemoryRouter>
-        <Suspense fallback={null}>
-          <DeploymentEventsCard deploymentId="deployment-0000" />
-        </Suspense>
+        <NuqsTestingAdapter
+          searchParams={search}
+          onUrlUpdate={onUrlUpdate}
+          hasMemory
+        >
+          <Suspense fallback={null}>
+            <DeploymentEventsCard deploymentId="deployment-0000" />
+          </Suspense>
+        </NuqsTestingAdapter>
       </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
@@ -180,8 +193,28 @@ describe('DeploymentEventsCard (#12029)', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('opens with the search and page the URL keeps for this tab', async () => {
+    renderCard({ search: '?evSearch=provision&evCurrent=2' });
+
+    const variables = await resolveNextHistoryQuery(
+      [{ node: { ...HISTORY, id: 'history-7', message: 'provisioned' } }],
+      30,
+    );
+    expect(variables).toMatchObject({
+      filter: { message: { iContains: 'provision' } },
+      limit: 10,
+      offset: 10,
+    });
+    expect(
+      await screen.findByRole('textbox', {
+        name: 'deployment.events.SearchMessages',
+      }),
+    ).toHaveValue('provision');
+  });
+
   it('sends a search from a later page as one request for its first page', async () => {
-    renderCard();
+    const onUrlUpdate = vi.fn();
+    renderCard({ onUrlUpdate });
     await resolveNextHistoryQuery(
       [{ node: { ...HISTORY, id: 'history-p1', message: 'p1' } }],
       30,
@@ -218,9 +251,17 @@ describe('DeploymentEventsCard (#12029)', () => {
         .slice(sentBeforeTyping)
         .map(([{ operation }]) => operation.request.variables),
     ).toEqual([expect.objectContaining({ filter: variables.filter })]);
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('evSearch')).toBe(
+        'provision',
+      ),
+    );
+    expect(
+      onUrlUpdate.mock.lastCall![0].searchParams.get('evCurrent'),
+    ).toBeNull();
   });
 
-  it('asks the server again when refreshed', async () => {
+  it('asks the server again when refreshed, keeping the rows on screen meanwhile', async () => {
     renderCard();
     await resolveNextHistoryQuery([
       { node: { ...HISTORY, id: 'history-1', message: 'first' } },
@@ -229,6 +270,10 @@ describe('DeploymentEventsCard (#12029)', () => {
 
     fireEvent.click(screen.getByTestId('refresh'));
 
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    expect(screen.getByText('first')).toBeVisible();
     await resolveNextHistoryQuery([
       { node: { ...HISTORY, id: 'history-4', message: 'after refresh' } },
     ]);

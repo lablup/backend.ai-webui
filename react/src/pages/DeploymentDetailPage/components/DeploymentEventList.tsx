@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentEventListQuery } from '../../../__generated__/DeploymentEventListQuery.graphql';
-import { useBAIPaginationOptionState } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { Token } from '@lablup/ui-common/Token';
 import {
@@ -16,6 +15,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Search } from 'lucide-react';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -41,27 +41,37 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+  // `ev*` keys: the page's tab snapshot (ADR 0021) restores them when the user
+  // comes back to this tab.
+  const [{ searchTerm, current, pageSize }, setQueryParams] = useQueryStates(
+    {
+      searchTerm: parseAsString.withDefault(''),
+      current: parseAsInteger.withDefault(1),
+      pageSize: parseAsInteger.withDefault(10),
+    },
+    {
+      history: 'replace',
+      urlKeys: {
+        searchTerm: 'evSearch',
+        current: 'evCurrent',
+        pageSize: 'evPageSize',
+      },
+    },
+  );
+  const [search, setSearch] = useState(searchTerm);
   const [expandMode, setExpandMode] = useBAISettingUserState(
     'schedulingHistoryExpandMode',
   );
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
     'table_column_overrides.DeploymentEvents',
   );
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
   // The term and the first page change in one update, so no request goes out
   // for page 1 of the previous term.
   const { run: applySearch } = useDebounceFn(
     (value: string) => {
       const nextTerm = value.trim();
       if (nextTerm === searchTerm) return;
-      setSearchTerm(nextTerm);
-      setTablePaginationOption({ current: 1 });
+      setQueryParams({ searchTerm: nextTerm || null, current: null });
     },
     { wait: SEARCH_DEBOUNCE_MS },
   );
@@ -70,8 +80,8 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
     scope: { deploymentId },
     filter: searchTerm ? { message: { iContains: searchTerm } } : null,
     orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
-    limit: baiPaginationOption.limit,
-    offset: baiPaginationOption.offset,
+    limit: pageSize,
+    offset: current > 1 ? (current - 1) * pageSize : 0,
   };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
@@ -203,11 +213,11 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
             })
         }
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          current: tablePaginationOption.current,
+          pageSize,
+          current,
           total: histories?.count ?? 0,
-          onChange: (current, pageSize) => {
-            setTablePaginationOption({ current, pageSize });
+          onChange: (nextCurrent, nextPageSize) => {
+            setQueryParams({ current: nextCurrent, pageSize: nextPageSize });
           },
         }}
         schedulingHistoryFrgmt={histories?.edges.map((edge) => edge.node) ?? []}
