@@ -36,7 +36,7 @@ interface DeploymentReplicaStartupProps {
   /** Replica (route) UUID. */
   routeId: string;
   replicaStatus: string;
-  session: { entityId: string; status: string } | null;
+  session: { entityId: string; ownerAccessKey: string; status: string } | null;
   revisionNumber: number;
   fetchKey: string;
   logFetchKey: string;
@@ -260,7 +260,9 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
           <Suspense fallback={<BAISkeleton rows={3} />}>
             <DeploymentStartupLogTail
               sessionId={session.entityId}
+              ownerAccessKey={session.ownerAccessKey}
               sessionStatus={session.status}
+              replicaStatus={replicaStatus}
               fetchKey={logFetchKey}
             />
           </Suspense>
