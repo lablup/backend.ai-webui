@@ -484,14 +484,9 @@ const DeploymentRevisionDetail: React.FC<{
       label: t('modelService.RuntimeParamTitle'),
       group: 'modelAndRuntime',
       // The argument key (`--max-model-len`) is what people search by.
-      searchText: (runtimeConfig?.runtimeVariantPresetValues ?? [])
-        .map((entry) =>
-          [
-            entry.preset?.displayName,
-            entry.preset?.name,
-            entry.preset?.targetSpec?.key,
-            entry.value,
-          ].join(' '),
+      searchText: presetValues
+        .map((preset) =>
+          [preset.label, preset.argumentKey, preset.value].join(' '),
         )
         .join(' '),
       children:
