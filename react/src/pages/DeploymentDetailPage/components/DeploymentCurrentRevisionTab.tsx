@@ -242,6 +242,7 @@ const DeploymentCurrentRevisionTab: React.FC<
           <DeploymentRevisionDetail
             revisionFrgmt={currentRevision}
             status="current"
+            highlightKeyword={settingKeyword.trim()}
             renderItems={(items) => (
               <DeploymentRevisionSettingGroups
                 keyword={settingKeyword}
