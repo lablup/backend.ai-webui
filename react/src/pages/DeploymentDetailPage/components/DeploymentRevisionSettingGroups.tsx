@@ -8,13 +8,13 @@ import type {
 } from '../../../components/DeploymentRevisionDetail';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
+import { Grid } from '@lablup/ui-common/Grid';
 import {
   BAICard,
   BAIFlex,
   BAIMetadataList,
   BAIMetadataListItem,
   BAITextHighlighter,
-  useBAIBreakpoint,
 } from 'backend.ai-ui';
 import { Pencil } from 'lucide-react';
 import React from 'react';
@@ -43,7 +43,6 @@ const DeploymentRevisionSettingGroups: React.FC<
 > = ({ items, keyword, editDisabledReason, onEdit }) => {
   'use memo';
   const { t } = useTranslation();
-  const screens = useBAIBreakpoint();
 
   const groupTitles: Record<SettingGroup, string> = {
     modelAndRuntime: t('deployment.step.ModelAndRuntime'),
@@ -106,31 +105,34 @@ const DeploymentRevisionSettingGroups: React.FC<
             </Button>
           }
         >
-          <BAIMetadataList
-            className="deployment-revision-detail-metadata"
-            columns={screens.md ? 2 : 1}
-            label={{ position: 'start', width: screens.md ? 160 : 120 }}
-          >
+          {/* One list per setting, so the card's own width picks one or two
+              columns (ADR 0020) and every label keeps the same width. */}
+          <Grid columns={{ minWidth: 400, max: 2 }} gap={4}>
             {groupItems.map((item) => (
-              <BAIMetadataListItem
+              <BAIMetadataList
                 key={item.key}
-                label={
-                  <BAITextHighlighter keyword={trimmedKeyword}>
-                    {item.label}
-                  </BAITextHighlighter>
-                }
+                className="deployment-revision-detail-metadata"
+                label={{ position: 'start', width: 160 }}
               >
-                {typeof item.children === 'string' ||
-                typeof item.children === 'number' ? (
-                  <BAITextHighlighter keyword={trimmedKeyword}>
-                    {String(item.children)}
-                  </BAITextHighlighter>
-                ) : (
-                  item.children
-                )}
-              </BAIMetadataListItem>
+                <BAIMetadataListItem
+                  label={
+                    <BAITextHighlighter keyword={trimmedKeyword}>
+                      {item.label}
+                    </BAITextHighlighter>
+                  }
+                >
+                  {typeof item.children === 'string' ||
+                  typeof item.children === 'number' ? (
+                    <BAITextHighlighter keyword={trimmedKeyword}>
+                      {String(item.children)}
+                    </BAITextHighlighter>
+                  ) : (
+                    item.children
+                  )}
+                </BAIMetadataListItem>
+              </BAIMetadataList>
             ))}
-          </BAIMetadataList>
+          </Grid>
         </BAICard>
       ))}
     </BAIFlex>
