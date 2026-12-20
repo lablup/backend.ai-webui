@@ -15,7 +15,7 @@ import {
   BAISkeleton,
   useFetchKey,
 } from 'backend.ai-ui';
-import React, { Suspense, useTransition } from 'react';
+import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface DeploymentStartupDiagnosisCardProps extends Omit<
@@ -27,13 +27,17 @@ interface DeploymentStartupDiagnosisCardProps extends Omit<
 
 const DeploymentStartupDiagnosisCard: React.FC<
   DeploymentStartupDiagnosisCardProps
-> = ({ cardRef, ...diagnosisProps }) => {
+> = ({ cardRef, revision, ...diagnosisProps }) => {
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
   // The log comes whole from the manager, so a timer tick does not fetch it.
   const [logFetchKey, updateLogFetchKey] = useFetchKey();
-  const [isPendingRefetch, startRefetchTransition] = useTransition();
+  // A refresh tick or a revision the page poll moved keeps the last diagnosis
+  // on screen until the new one is ready, instead of showing the skeleton.
+  const deferredFetchKey = useDeferredValue(fetchKey);
+  const deferredLogFetchKey = useDeferredValue(logFetchKey);
+  const deferredRevision = useDeferredValue(revision);
 
   return (
     <BAICard
@@ -50,13 +54,13 @@ const DeploymentStartupDiagnosisCard: React.FC<
         <AutoUpdateFetchKeyButton
           settingId="deployment-startup-diagnosis"
           defaultAutoUpdateDelay={10_000}
-          loading={isPendingRefetch}
+          loading={
+            deferredFetchKey !== fetchKey || deferredLogFetchKey !== logFetchKey
+          }
           value={fetchKey}
           onChange={(key, { isAuto }) => {
-            startRefetchTransition(() => {
-              updateFetchKey(key);
-              if (!isAuto) updateLogFetchKey(key);
-            });
+            updateFetchKey(key);
+            if (!isAuto) updateLogFetchKey(key);
           }}
         />
       }
@@ -65,8 +69,9 @@ const DeploymentStartupDiagnosisCard: React.FC<
         <Suspense fallback={<BAISkeleton />}>
           <DeploymentStartupDiagnosis
             {...diagnosisProps}
-            fetchKey={fetchKey}
-            logFetchKey={logFetchKey}
+            revision={deferredRevision}
+            fetchKey={deferredFetchKey}
+            logFetchKey={deferredLogFetchKey}
           />
         </Suspense>
       </BAIErrorBoundary>
