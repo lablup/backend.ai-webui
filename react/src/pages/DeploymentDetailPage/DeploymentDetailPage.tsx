@@ -753,6 +753,7 @@ const DeploymentDetailPage: React.FC = () => {
                   cardRef={startupDiagnosisSectionRef}
                   deploymentId={deploymentGlobalId}
                   revision={startingRevision}
+                  addRevisionDisabledReason={addRevisionDisabledReason}
                   // The card's buttons are plain clicks, and the modal suspends
                   // on the preset count: open it in a transition.
                   onAddRevisionFrom={(source) =>

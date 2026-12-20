@@ -17,17 +17,20 @@ const ANSI_ESCAPE = new RegExp(
   'g',
 );
 
-type LogResult = { logs: string } | { error: unknown };
+type LogResult = { lines: string[] } | { error: unknown };
 
 interface DeploymentStartupLogTailProps {
   /** Session UUID. */
   sessionId: string;
+  /** A new status fetches the log again. */
+  sessionStatus: string;
   fetchKey: string;
 }
 
 /** The last lines of a session's container log, or why there are none. */
 const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   sessionId,
+  sessionStatus,
   fetchKey,
 }) => {
   'use memo';
@@ -36,13 +39,18 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
 
   const { data } = useSuspenseTanQuery<LogResult>({
-    queryKey: ['deploymentStartupLogTail', sessionId, fetchKey],
+    queryKey: ['deploymentStartupLogTail', sessionId, sessionStatus, fetchKey],
     // A session without a container, or one the user cannot read, answers
-    // with an error the card explains instead of failing.
+    // with an error the card explains instead of failing. Only the tail is cached.
     queryFn: () =>
       baiClient.get_logs(sessionId, null, null, LOG_TIMEOUT_MS).then(
         (response: { result?: { logs?: string } }) => ({
-          logs: response?.result?.logs ?? '',
+          lines: (response?.result?.logs ?? '')
+            .replace(ANSI_ESCAPE, '')
+            .trimEnd()
+            .split('\n')
+            .slice(-LOG_TAIL_LINES)
+            .map((line) => line.replace(/\r$/, '')),
         }),
         (error: unknown) => ({ error }),
       ),
@@ -58,8 +66,7 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
     );
   }
 
-  const lines = data.logs.replace(ANSI_ESCAPE, '').trimEnd().split('\n');
-  if (lines.join('').trim() === '') {
+  if (data.lines.join('').trim() === '') {
     return (
       <Text color="secondary">
         {t('deployment.startupDiagnosis.NoLogRecorded')}
@@ -68,10 +75,7 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   }
   return (
     <CodeBlock
-      code={lines
-        .slice(-LOG_TAIL_LINES)
-        .map((line) => line.replace(/\r$/, ''))
-        .join('\n')}
+      code={data.lines.join('\n')}
       language="plaintext"
       hasLanguageLabel={false}
       isWrapped

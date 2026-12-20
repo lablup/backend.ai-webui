@@ -26,6 +26,10 @@ export interface DeploymentStartupDiagnosisProps {
   /** The revision being started: the deploying one, else the current one. */
   revision: { fieldId: string; revisionNumber: number };
   fetchKey: string;
+  /** Changes when the container log should be fetched again. */
+  logFetchKey: string;
+  /** Disables the edit entries and says why, as the page's Add Revision. */
+  addRevisionDisabledReason?: string;
   onAddRevisionFrom: (
     source: DeploymentAddRevisionModal_revisionSource$key,
   ) => void;
@@ -41,6 +45,8 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
   deploymentId,
   revision,
   fetchKey,
+  logFetchKey,
+  addRevisionDisabledReason,
   onAddRevisionFrom,
   onRevisionApplied,
   onOpenRevisionHistory,
@@ -145,6 +151,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
             }
             revisionNumber={revision.revisionNumber}
             fetchKey={fetchKey}
+            logFetchKey={logFetchKey}
           />
         </Suspense>
       ) : (
@@ -180,6 +187,8 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
                   <Button
                     size="sm"
                     label={t('deployment.startupDiagnosis.EditParameters')}
+                    isDisabled={!!addRevisionDisabledReason}
+                    tooltip={addRevisionDisabledReason}
                     onClick={() => onAddRevisionFrom(startingRevision)}
                   />
                 }
@@ -203,6 +212,8 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
                   <Button
                     size="sm"
                     label={t('deployment.startupDiagnosis.EditResources')}
+                    isDisabled={!!addRevisionDisabledReason}
+                    tooltip={addRevisionDisabledReason}
                     onClick={() => onAddRevisionFrom(startingRevision)}
                   />
                 }

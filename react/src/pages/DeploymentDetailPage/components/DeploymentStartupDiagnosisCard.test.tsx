@@ -53,7 +53,27 @@ vi.mock('../../../app-shim', async (importOriginal) => {
 vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
   const React = await import('react');
   return {
-    default: () => React.createElement('div', { 'data-testid': 'refresh' }),
+    default: (props: any) =>
+      React.createElement(
+        'div',
+        { 'data-testid': 'refresh' },
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            onClick: () => props.onChange('auto-tick', { isAuto: true }),
+          },
+          'auto-refresh',
+        ),
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            onClick: () => props.onChange('manual-click', { isAuto: false }),
+          },
+          'manual-refresh',
+        ),
+      ),
   };
 });
 
@@ -159,7 +179,13 @@ const WAITING_FOR_RESOURCES: Scenario = {
 let environment: RelayMockEnvironment;
 let operations: Array<{ name: string; variables: Record<string, any> }>;
 
-const renderCard = (scenario: Scenario) => {
+const renderCard = (
+  scenario: Scenario,
+  {
+    addRevisionDisabledReason,
+    answeredOperations = 3,
+  }: { addRevisionDisabledReason?: string; answeredOperations?: number } = {},
+) => {
   environment = createMockEnvironment();
   operations = [];
   const resolve = (operation: OperationDescriptor) => {
@@ -196,8 +222,9 @@ const renderCard = (scenario: Scenario) => {
       RouteHistoryConnection: () => ({ edges: scenario.routeHistory }),
     });
   };
-  // A queued resolver answers one operation: the two queries and the mutation.
-  for (let i = 0; i < 3; i++) {
+  // A queued resolver answers one operation: by default the two queries and
+  // the mutation.
+  for (let i = 0; i < answeredOperations; i++) {
     environment.mock.queueOperationResolver((operation) => resolve(operation));
   }
   const onAddRevisionFrom = vi.fn();
@@ -213,6 +240,7 @@ const renderCard = (scenario: Scenario) => {
             <DeploymentStartupDiagnosisCard
               deploymentId={btoa('ModelDeployment:deployment-0000')}
               revision={{ fieldId: 'revision-7', revisionNumber: 7 }}
+              addRevisionDisabledReason={addRevisionDisabledReason}
               onAddRevisionFrom={onAddRevisionFrom}
               onRevisionApplied={onRevisionApplied}
               onOpenRevisionHistory={onOpenRevisionHistory}
@@ -281,6 +309,29 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     );
   });
 
+  it('fetches the log again on a click, not on a timer tick', async () => {
+    renderCard(FAILED_CONTAINER, { answeredOperations: 6 });
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
+
+    const countRuns = (name: string) =>
+      operations.filter((operation) => operation.name === name).length;
+    const waitForRuns = (count: number) =>
+      waitFor(() => {
+        expect(countRuns('DeploymentStartupDiagnosisQuery')).toBe(count);
+        expect(countRuns('DeploymentReplicaStartupQuery')).toBe(count);
+      });
+
+    await userEvent.click(screen.getByText('auto-refresh'));
+    await waitForRuns(2);
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByText('manual-refresh'));
+    await waitForRuns(3);
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+  });
+
   it('says why when the log cannot be loaded', async () => {
     getLogs.mockRejectedValue({
       title: 'Kernel not ready',
@@ -347,6 +398,27 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     expect(onAddRevisionFrom).toHaveBeenCalledWith(
       expect.objectContaining({ fieldId: 'revision-7', revisionNumber: 7 }),
     );
+  });
+
+  it('disables the edit entries with the reason the page gives', async () => {
+    const { onAddRevisionFrom } = renderCard(WAITING_FOR_RESOURCES, {
+      addRevisionDisabledReason:
+        'deployment.AddRevisionDisabledProjectMismatch',
+    });
+
+    for (const name of [
+      'deployment.startupDiagnosis.EditParameters',
+      'deployment.startupDiagnosis.EditResources',
+    ]) {
+      const button = await screen.findByRole('button', { name });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(button, { pointerEventsCheck: 0 });
+    }
+    expect(onAddRevisionFrom).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByText('deployment.AddRevisionDisabledProjectMismatch')
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it('applies the previous revision after confirmation', async () => {

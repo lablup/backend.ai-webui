@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 
 interface DeploymentStartupDiagnosisCardProps extends Omit<
   DeploymentStartupDiagnosisProps,
-  'fetchKey'
+  'fetchKey' | 'logFetchKey'
 > {
   cardRef?: React.RefObject<HTMLDivElement | null>;
 }
@@ -31,6 +31,8 @@ const DeploymentStartupDiagnosisCard: React.FC<
   'use memo';
   const { t } = useTranslation();
   const [fetchKey, updateFetchKey] = useFetchKey();
+  // The log comes whole from the manager, so a timer tick does not fetch it.
+  const [logFetchKey, updateLogFetchKey] = useFetchKey();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
 
   return (
@@ -50,15 +52,22 @@ const DeploymentStartupDiagnosisCard: React.FC<
           defaultAutoUpdateDelay={10_000}
           loading={isPendingRefetch}
           value={fetchKey}
-          onChange={(key) => {
-            startRefetchTransition(() => updateFetchKey(key));
+          onChange={(key, { isAuto }) => {
+            startRefetchTransition(() => {
+              updateFetchKey(key);
+              if (!isAuto) updateLogFetchKey(key);
+            });
           }}
         />
       }
     >
       <BAIErrorBoundary>
         <Suspense fallback={<BAISkeleton />}>
-          <DeploymentStartupDiagnosis {...diagnosisProps} fetchKey={fetchKey} />
+          <DeploymentStartupDiagnosis
+            {...diagnosisProps}
+            fetchKey={fetchKey}
+            logFetchKey={logFetchKey}
+          />
         </Suspense>
       </BAIErrorBoundary>
     </BAICard>

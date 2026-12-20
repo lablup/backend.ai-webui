@@ -39,6 +39,7 @@ interface DeploymentReplicaStartupProps {
   session: { entityId: string; status: string } | null;
   revisionNumber: number;
   fetchKey: string;
+  logFetchKey: string;
 }
 
 /**
@@ -51,6 +52,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   session,
   revisionNumber,
   fetchKey,
+  logFetchKey,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -258,7 +260,8 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
           <Suspense fallback={<BAISkeleton rows={3} />}>
             <DeploymentStartupLogTail
               sessionId={session.entityId}
-              fetchKey={fetchKey}
+              sessionStatus={session.status}
+              fetchKey={logFetchKey}
             />
           </Suspense>
         ) : (
