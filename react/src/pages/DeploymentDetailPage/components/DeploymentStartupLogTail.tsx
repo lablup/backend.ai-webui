@@ -3,10 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import { CodeBlock } from '@lablup/ui-common/CodeBlock';
 import { Text } from '@lablup/ui-common/Text';
-import { useErrorMessageResolver } from 'backend.ai-ui';
+import { useErrorMessageResolver, useSuspenseTanQuery } from 'backend.ai-ui';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
