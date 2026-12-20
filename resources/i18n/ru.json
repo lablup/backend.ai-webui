@@ -1225,6 +1225,7 @@
     "DesiredReplicas": "Желаемое количество реплик",
     "DesiredReplicasRequired": "Желаемое количество реплик обязательно.",
     "DesiredReplicasTooltip": "Число реплик, которое вы задаёте для этого развёртывания. Правила автомасштабирования могут менять текущую цель, не меняя это значение. Укажите 0, чтобы приостановить развёртывание.",
+    "DetailSections": "Разделы развертывания",
     "Domain": "Домен",
     "EditDeployment": "Редактировать развёртывание",
     "EndpointUrl": "URL конечной точки",
@@ -1351,6 +1352,17 @@
     "step": {
       "ClusterAndResources": "Кластер и ресурсы",
       "ModelAndRuntime": "Модель и среда выполнения"
+    },
+    "summary": {
+      "Access": "Доступ",
+      "ApplyingRevisionNumber": "Применяется #{{revisionNumber}}",
+      "EndpointNotReady": "Пока не принимает запросы",
+      "EndpointNotReadyDescription": "Откроется, когда реплика станет работоспособной",
+      "HealthyOfDesired": "Работоспособных из желаемых",
+      "NoRevision": "Ревизий пока нет",
+      "PublicAccess": "Доступно без токена",
+      "ValidTokens": "Действующих токенов: {{count}}",
+      "ValidTokensWithExpiry": "Действующих токенов: {{count}}, ближайшее истечение {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Токены доступа",

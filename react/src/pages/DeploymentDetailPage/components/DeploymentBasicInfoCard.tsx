@@ -2,33 +2,25 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { DeploymentBasicInfoCardDeleteMutation } from '../../../__generated__/DeploymentBasicInfoCardDeleteMutation.graphql';
 import type {
   DeploymentBasicInfoCard_deployment$data,
   DeploymentBasicInfoCard_deployment$key,
 } from '../../../__generated__/DeploymentBasicInfoCard_deployment.graphql';
 import { DeploymentSchedulingHistoryModalQuery } from '../../../__generated__/DeploymentSchedulingHistoryModalQuery.graphql';
-import { App } from '../../../app-shim';
-import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
 import { useWebUINavigate } from '../../../hooks';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import DeploymentSchedulingHistoryModal, {
   DeploymentSchedulingHistoryQuery,
 } from './DeploymentSchedulingHistoryModal';
-import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
-import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import {
   BAIMetadataListItem,
-  BAIButton,
   BAICard,
-  BAIDeleteConfirmModal,
   BAIDeploymentStatusBadge,
   BAIDeploymentTagTokens,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
-  BAIFetchKeyButton,
   BAIFlex,
   BAIId,
   BAIMetadataList,
@@ -37,27 +29,17 @@ import {
   BAIBooleanToken,
   isDeploymentInStoppedCategory,
   toEntityLabelFilter,
-  useBAILogger,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import type { BAIDeploymentStatus } from 'backend.ai-ui';
-import { Trash2, History, EllipsisVertical, SquarePenIcon } from 'lucide-react';
+import { History } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation, useQueryLoader } from 'react-relay';
+import { graphql, useFragment, useQueryLoader } from 'react-relay';
 
 interface DeploymentBasicInfoCardProps {
   deploymentFrgmt: DeploymentBasicInfoCard_deployment$key | null;
-  isPendingRefetch: boolean;
   onRefetch: () => void;
-  /**
-   * Auto-refresh interval (ms) for the page query's refresh button, or `null`
-   * to disable. The page sets this to a poll interval while a revision rollout
-   * is in flight so the deployment state keeps refreshing regardless of which
-   * revision sub-tab is active (the rollout poll used to live in the Current
-   * revision tab, which stopped polling once unmounted — FR-3104 review).
-   */
-  autoUpdateDelay?: number | null;
 }
 
 type DeploymentSectionData =
@@ -185,29 +167,17 @@ const DeploymentOverviewContent: React.FC<{
   );
 };
 
-/**
- * DeploymentBasicInfoCard — top-level "Basic Information" card on the
- * Deployment detail page. Shows the overview descriptions and owns the
- * deployment-level actions (Edit settings, Delete, Scheduling history).
- */
 const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
   deploymentFrgmt,
-  isPendingRefetch,
   onRefetch,
-  autoUpdateDelay = null,
 }) => {
   const { t } = useTranslation();
-  const { message } = App.useApp();
-  const { logger } = useBAILogger();
-  const webuiNavigate = useWebUINavigate();
-  const buildProjectPath = useProjectPath();
 
   const deployment = useFragment(
     graphql`
       fragment DeploymentBasicInfoCard_deployment on ModelDeployment {
         id
         entityId
-        ...DeploymentSettingModal_deployment
         metadata {
           name
           projectId
@@ -237,8 +207,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
     deploymentFrgmt,
   );
 
-  const [settingModalOpen, setSettingModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
   const [deploymentHistoryQueryRef, loadDeploymentHistoryQuery] =
@@ -246,101 +214,9 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
       DeploymentSchedulingHistoryQuery,
     );
 
-  const [commitDeleteMutation, isInFlightDeleteMutation] =
-    useMutation<DeploymentBasicInfoCardDeleteMutation>(graphql`
-      mutation DeploymentBasicInfoCardDeleteMutation(
-        $input: DeleteDeploymentInput!
-      ) {
-        deleteModelDeployment(input: $input) {
-          id
-        }
-      }
-    `);
-
-  const deploymentName = deployment?.metadata.name ?? '';
-  // Derive the stopped-category guard locally from this component's own
-  // fragment status (rather than threading a boolean prop down from the page).
-  const deploymentStatus = deployment?.metadata.status;
-  // Scope-aware deployment-list path for back navigation. The current route
-  // scope (admin / projectAdmin / project, from the route handle) plus the
-  // active project name produce the correct list URL via `useProjectPath`.
-  const listPath = buildProjectPath('deployments');
-
-  const handleDelete = () => {
-    if (!deployment?.entityId) return;
-    commitDeleteMutation({
-      variables: {
-        input: {
-          id: deployment.entityId,
-        },
-      },
-      onCompleted: (_response, errors) => {
-        if (errors && errors.length > 0) {
-          logger.error('Failed to delete deployment', errors);
-          message.error(t('deployment.FailedToDeleteDeployment'));
-          return;
-        }
-        message.success(t('deployment.DeploymentDeleted'));
-        setIsDeleteModalOpen(false);
-        webuiNavigate(listPath);
-      },
-      onError: (error) => {
-        logger.error('Failed to delete deployment', error);
-        message.error(t('deployment.FailedToDeleteDeployment'));
-      },
-    });
-  };
-
   return (
     <>
-      <BAICard
-        title={t('deployment.BasicInformation')}
-        extra={
-          <BAIFlex gap="xs" align="center">
-            <BAIFetchKeyButton
-              loading={isPendingRefetch}
-              value=""
-              onChange={onRefetch}
-              autoUpdateDelay={autoUpdateDelay}
-            />
-            <ButtonGroup label={t('general.Control')}>
-              <BAIButton
-                icon={<SquarePenIcon />}
-                disabled={isDeploymentInStoppedCategory(deploymentStatus)}
-                action={async () => {
-                  setSettingModalOpen(true);
-                }}
-              >
-                {t('button.Edit')}
-              </BAIButton>
-              <DropdownMenu
-                button={{
-                  label: t('button.More'),
-                  icon: <EllipsisVertical size="1em" />,
-                  isIconOnly: true,
-                }}
-                hasChevron={false}
-                // The trigger sits at the card's right edge: with the default
-                // start alignment the panel gets only the strip between the
-                // button and the viewport and clips its label (FR-3894).
-                placement="below"
-                alignment="end"
-                items={[
-                  {
-                    label: t('deployment.DeleteDeployment'),
-                    icon: <Trash2 size="1em" />,
-                    variant: 'destructive',
-                    isDisabled:
-                      isDeploymentInStoppedCategory(deploymentStatus) ||
-                      isInFlightDeleteMutation,
-                    onClick: () => setIsDeleteModalOpen(true),
-                  },
-                ]}
-              />
-            </ButtonGroup>
-          </BAIFlex>
-        }
-      >
+      <BAICard title={t('deployment.BasicInformation')}>
         <DeploymentOverviewContent
           deployment={deployment}
           onEditLabels={() => setIsLabelModalOpen(true)}
@@ -365,19 +241,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
           }
         />
       </BAICard>
-      {/* Edit-only call site: the deployment already belongs to a project, so
-          the props union rejects a `project` here entirely (ADR-0001). That
-          member requires a non-null fragment, hence the guard. */}
-      {deployment != null && (
-        <DeploymentSettingModal
-          open={settingModalOpen}
-          deploymentFrgmt={deployment}
-          onRequestClose={(success) => {
-            setSettingModalOpen(false);
-            if (success) onRefetch();
-          }}
-        />
-      )}
       {deployment != null && (
         <BAIEntityLabelSettingModal
           open={isLabelModalOpen}
@@ -395,20 +258,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
           }}
         />
       )}
-      <BAIDeleteConfirmModal
-        open={isDeleteModalOpen}
-        title={t('deployment.DeleteDeployment')}
-        target={t('deployment.Deployment')}
-        items={
-          deploymentName ? [{ key: deploymentName, label: deploymentName }] : []
-        }
-        confirmText={deploymentName}
-        requireConfirmInput
-        inputProps={{ placeholder: deploymentName }}
-        okButtonProps={{ loading: isInFlightDeleteMutation }}
-        onOk={handleDelete}
-        onCancel={() => setIsDeleteModalOpen(false)}
-      />
       {deploymentHistoryQueryRef != null && (
         <BAIUnmountAfterClose>
           <DeploymentSchedulingHistoryModal

@@ -1225,6 +1225,7 @@
     "DesiredReplicas": "Halutut replikat",
     "DesiredReplicasRequired": "Haluttu replikoiden määrä on pakollinen.",
     "DesiredReplicasTooltip": "Tälle käyttöönotolle asettamasi replikamäärä. Automaattisen skaalauksen säännöt voivat muuttaa käynnissä olevaa tavoitetta muuttamatta tätä arvoa. Aseta arvoksi 0 keskeyttääksesi käyttöönoton.",
+    "DetailSections": "Käyttöönoton osiot",
     "Domain": "Verkkotunnus",
     "EditDeployment": "Muokkaa käyttöönottoa",
     "EndpointUrl": "Päätepisteen URL",
@@ -1351,6 +1352,17 @@
     "step": {
       "ClusterAndResources": "Klusteri ja resurssit",
       "ModelAndRuntime": "Malli ja suoritusaika"
+    },
+    "summary": {
+      "Access": "Pääsy",
+      "ApplyingRevisionNumber": "Otetaan käyttöön #{{revisionNumber}}",
+      "EndpointNotReady": "Ei vielä vastaanota pyyntöjä",
+      "EndpointNotReadyDescription": "Avautuu, kun replika on terve",
+      "HealthyOfDesired": "Terveitä halutuista",
+      "NoRevision": "Ei vielä revisiota",
+      "PublicAccess": "Käytettävissä ilman tunnistetta",
+      "ValidTokens": "Voimassa olevia tunnisteita: {{count}}",
+      "ValidTokensWithExpiry": "Voimassa olevia tunnisteita: {{count}}, lähin vanheneminen {{expiry}}"
     },
     "tab": {
       "AccessTokens": "Pääsytunnukset",
