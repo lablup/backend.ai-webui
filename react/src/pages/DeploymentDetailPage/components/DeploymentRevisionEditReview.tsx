@@ -61,6 +61,73 @@ interface DeploymentRevisionEditReviewProps {
   onEdit: (change: RevisionSettingChange) => void;
 }
 
+/** One side of a setting in the review: masked, translated or as written. */
+const RevisionSettingValue: React.FC<{
+  change: RevisionSettingChange;
+  value: string | null;
+  isRevealed: boolean;
+}> = ({ change, value, isRevealed }) => {
+  'use memo';
+  const { t } = useTranslation();
+  if (value === null || value === '') {
+    return <Text color="secondary">-</Text>;
+  }
+  if (change.isSecret && !isRevealed) {
+    return <Text color="secondary">{MASKED_VALUE}</Text>;
+  }
+  if (change.field === 'healthCheck') {
+    return (
+      <BAIText>
+        {value === 'true' ? t('general.Enabled') : t('general.Disabled')}
+      </BAIText>
+    );
+  }
+  if (change.field === 'clusterMode') {
+    return (
+      <BAIText>
+        {value === 'SINGLE_NODE'
+          ? t('session.launcher.SingleNode')
+          : t('session.launcher.MultiNode')}
+      </BAIText>
+    );
+  }
+  return <Text xstyle={styles.value}>{value}</Text>;
+};
+
+/** The diff status icons of GitHub's Primer octicons, as the compare drawer shows them. */
+const RevisionChangeStatusIcon: React.FC<{
+  status: RevisionSettingChange['status'];
+}> = ({ status }) => {
+  'use memo';
+  const { t } = useTranslation();
+  if (status === 'same') {
+    return <SquareDot size="1em" color="transparent" aria-hidden />;
+  }
+  const { color, Icon, label } = {
+    added: {
+      color: 'var(--color-success)',
+      Icon: SquarePlus,
+      label: t('deployment.CompareAdded'),
+    },
+    removed: {
+      color: 'var(--color-error)',
+      Icon: SquareMinus,
+      label: t('deployment.CompareRemoved'),
+    },
+    changed: {
+      color: 'var(--color-warning)',
+      Icon: SquareDot,
+      label: t('deployment.CompareChanged'),
+    },
+  }[status];
+  return (
+    <BAIIconWithTooltip
+      icon={<Icon size="1em" color={color} />}
+      content={label}
+    />
+  );
+};
+
 /** The settings editor's last step: what applying changes, and what blocks it. */
 const DeploymentRevisionEditReview: React.FC<
   DeploymentRevisionEditReviewProps
@@ -138,62 +205,6 @@ const DeploymentRevisionEditReview: React.FC<
     }
   };
 
-  const renderValue = (change: RevisionSettingChange, value: string | null) => {
-    if (value === null || value === '') {
-      return <Text color="secondary">-</Text>;
-    }
-    if (change.isSecret && !revealsSecrets) {
-      return <Text color="secondary">{MASKED_VALUE}</Text>;
-    }
-    if (change.field === 'healthCheck') {
-      return (
-        <BAIText>
-          {value === 'true' ? t('general.Enabled') : t('general.Disabled')}
-        </BAIText>
-      );
-    }
-    if (change.field === 'clusterMode') {
-      return (
-        <BAIText>
-          {value === 'SINGLE_NODE'
-            ? t('session.launcher.SingleNode')
-            : t('session.launcher.MultiNode')}
-        </BAIText>
-      );
-    }
-    return <Text xstyle={styles.value}>{value}</Text>;
-  };
-
-  // The diff status icons of GitHub's Primer octicons, as the compare drawer shows them.
-  const statusMarker = (change: RevisionSettingChange) => {
-    if (change.status === 'same') {
-      return <SquareDot size="1em" color="transparent" aria-hidden />;
-    }
-    const { color, Icon, label } = {
-      added: {
-        color: 'var(--color-success)',
-        Icon: SquarePlus,
-        label: t('deployment.CompareAdded'),
-      },
-      removed: {
-        color: 'var(--color-error)',
-        Icon: SquareMinus,
-        label: t('deployment.CompareRemoved'),
-      },
-      changed: {
-        color: 'var(--color-warning)',
-        Icon: SquareDot,
-        label: t('deployment.CompareChanged'),
-      },
-    }[change.status];
-    return (
-      <BAIIconWithTooltip
-        icon={<Icon size="1em" color={color} />}
-        content={label}
-      />
-    );
-  };
-
   // Only the short columns are fixed, so the two values share the rest of the
   // pane and stay on screen in a 900px-wide window.
   const columns: BAIColumnType<RevisionSettingChange>[] = [
@@ -203,7 +214,7 @@ const DeploymentRevisionEditReview: React.FC<
       width: 200,
       render: (_value, change) => (
         <BAIFlex gap="xs" align="start" wrap="nowrap">
-          {statusMarker(change)}
+          <RevisionChangeStatusIcon status={change.status} />
           <BAIFlex
             direction="column"
             align="start"
@@ -229,13 +240,25 @@ const DeploymentRevisionEditReview: React.FC<
       key: 'before',
       title: sourceRevisionNumber ? `#${sourceRevisionNumber}` : '-',
       minWidth: 120,
-      render: (_value, change) => renderValue(change, change.before),
+      render: (_value, change) => (
+        <RevisionSettingValue
+          change={change}
+          value={change.before}
+          isRevealed={revealsSecrets}
+        />
+      ),
     },
     {
       key: 'after',
       title: t('deployment.editSettings.ValueToApply'),
       minWidth: 120,
-      render: (_value, change) => renderValue(change, change.after),
+      render: (_value, change) => (
+        <RevisionSettingValue
+          change={change}
+          value={change.after}
+          isRevealed={revealsSecrets}
+        />
+      ),
     },
     {
       key: 'action',

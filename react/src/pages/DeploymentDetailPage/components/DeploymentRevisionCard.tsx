@@ -9,7 +9,7 @@ import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
 import { BAISkeleton, BAIButton, BAICard, BAIFlex } from 'backend.ai-ui';
-import { PlusIcon } from 'lucide-react';
+import { Pencil, PlusIcon } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -20,24 +20,22 @@ interface DeploymentRevisionCardProps {
   deploymentFrgmt: DeploymentRevisionCard_deployment$key | null;
   revisionFetchKey: string;
   onAddRevision: () => void;
-  /** Opens the revision editor from a revision (the current one's Edit actions). */
+  /** Opens the settings editor from a revision, at a group or the first one. */
   onEditRevision: (
     source: DeploymentAddRevisionModal_revisionSource$key,
     group?: RevisionSettingGroup,
   ) => void;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
   /**
-   * Why "Add Revision" is unavailable, decided by the page. The reason IS the
-   * flag (FR-3679): `undefined` enables, a string disables and names why.
+   * Why "Edit Settings" and "Add Revision" are unavailable, decided by the page.
+   * The reason IS the flag (FR-3679): `undefined` enables, a string disables.
    */
   addRevisionDisabledReason?: string;
 }
 
 /**
- * DeploymentRevisionCard — top-level revision card on the Deployment detail
- * page. A thin tabbed container: it owns the `BAICard`, the tab state, and the
- * "Add Revision" action only. Each tab's content lives in its own component
- * (current revision / revision history / audit log).
+ * The Revision tab's card: its widget tabs and the primary action, "Edit
+ * Settings" from the current revision, or "Add Revision" when there is none.
  */
 const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
   deploymentFrgmt,
@@ -54,12 +52,17 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       fragment DeploymentRevisionCard_deployment on ModelDeployment {
         id
         entityId
+        currentRevision {
+          id
+          ...DeploymentAddRevisionModal_revisionSource
+        }
         ...DeploymentCurrentRevisionTab_deployment
         ...DeploymentRevisionHistoryTab_deployment
       }
     `,
     deploymentFrgmt,
   );
+  const currentRevision = deployment?.currentRevision;
 
   const [activeRevisionTab, setActiveRevisionTab] = useQueryState(
     'revisionTab',
@@ -103,20 +106,33 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       ]}
       tabBarExtraContent={
         <BAIFlex gap="xs" align="center">
-          <BAIButton
-            type="primary"
-            icon={<PlusIcon />}
-            disabled={!!addRevisionDisabledReason}
-            title={addRevisionDisabledReason}
-            // `action` (not `onClick`) wraps the open state update in
-            // `startTransition` so the page stays interactive while the
-            // modal mounts.
-            action={async () => {
-              onAddRevision();
-            }}
-          >
-            {t('deployment.AddRevision')}
-          </BAIButton>
+          {/* `action` (not `onClick`) opens the modal in a transition, so the
+              page stays interactive while it mounts. */}
+          {currentRevision ? (
+            <BAIButton
+              type="primary"
+              icon={<Pencil />}
+              disabled={!!addRevisionDisabledReason}
+              title={addRevisionDisabledReason}
+              action={async () => {
+                onEditRevision(currentRevision);
+              }}
+            >
+              {t('deployment.editSettings.EditSettings')}
+            </BAIButton>
+          ) : (
+            <BAIButton
+              type="primary"
+              icon={<PlusIcon />}
+              disabled={!!addRevisionDisabledReason}
+              title={addRevisionDisabledReason}
+              action={async () => {
+                onAddRevision();
+              }}
+            >
+              {t('deployment.AddRevision')}
+            </BAIButton>
+          )}
         </BAIFlex>
       }
     >

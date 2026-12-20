@@ -439,14 +439,9 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     ).toBeInTheDocument();
   });
 
-  it('opens the editor from the current revision with Edit All and with each group Edit', async () => {
+  it("opens the editor from the current revision at each group's Edit", async () => {
     const { onEditRevision } = renderTab();
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: 'deployment.revisionSettings.EditAll',
-      }),
-    );
-    const modelGroup = screen.getByRole('group', {
+    const modelGroup = await screen.findByRole('group', {
       name: 'deployment.step.ModelAndRuntime',
     });
     fireEvent.click(
@@ -454,13 +449,26 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
         name: 'deployment.revisionSettings.EditGroup:{"group":"deployment.step.ModelAndRuntime"}',
       }),
     );
+    const healthGroup = screen.getByRole('group', {
+      name: 'deployment.revisionSettings.HealthCheckAndAdvanced',
+    });
+    fireEvent.click(
+      within(healthGroup).getByRole('button', {
+        name: /^deployment\.revisionSettings\.EditGroup/,
+      }),
+    );
     expect(onEditRevision).toHaveBeenCalledTimes(2);
     expect(onEditRevision.mock.calls[0][0]).toBe(
       onEditRevision.mock.calls[1][0],
     );
-    // Edit All opens on the first group; a group's Edit opens on that group.
-    expect(onEditRevision.mock.calls[0][1]).toBeUndefined();
-    expect(onEditRevision.mock.calls[1][1]).toBe('modelAndRuntime');
+    expect(onEditRevision.mock.calls.map((call) => call[1])).toEqual([
+      'modelAndRuntime',
+      'healthCheckAndAdvanced',
+    ]);
+    // "Edit Settings" on the card opens the editor from the whole revision.
+    expect(
+      screen.queryByRole('button', { name: /EditAll|EditSettings/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('disables every Edit with the reason the page gives', async () => {
@@ -468,19 +476,18 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
       REVISION,
       'deployment.DeploymentStopped',
     );
-    const editAll = await screen.findByRole('button', {
-      name: 'deployment.revisionSettings.EditAll',
+    await screen.findByRole('group', {
+      name: 'deployment.step.ModelAndRuntime',
     });
-    // A disabled button with a tooltip stays focusable, so it is `aria-disabled`.
-    expect(editAll).toHaveAttribute('aria-disabled', 'true');
     const groupEdits = screen.getAllByRole('button', {
       name: /^deployment\.revisionSettings\.EditGroup/,
     });
     expect(groupEdits).toHaveLength(3);
+    // A disabled button with a tooltip stays focusable, so it is `aria-disabled`.
     for (const button of groupEdits) {
       expect(button).toHaveAttribute('aria-disabled', 'true');
     }
-    fireEvent.click(editAll);
+    fireEvent.click(groupEdits[0]);
     expect(onEditRevision).not.toHaveBeenCalled();
   });
 });

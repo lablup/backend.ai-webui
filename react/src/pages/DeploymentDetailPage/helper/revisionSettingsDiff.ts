@@ -27,6 +27,9 @@ const FIELD_GROUP = {
   modelSubpath: 'modelAndRuntime',
   runtimeVariant: 'modelAndRuntime',
   runtimeArg: 'modelAndRuntime',
+  command: 'modelAndRuntime',
+  shell: 'modelAndRuntime',
+  port: 'modelAndRuntime',
   image: 'modelAndRuntime',
   environ: 'environmentAndResources',
   clusterMode: 'environmentAndResources',
@@ -35,9 +38,6 @@ const FIELD_GROUP = {
   mem: 'environmentAndResources',
   shmem: 'environmentAndResources',
   accelerator: 'environmentAndResources',
-  command: 'healthCheckAndAdvanced',
-  shell: 'healthCheckAndAdvanced',
-  port: 'healthCheckAndAdvanced',
   healthCheck: 'healthCheckAndAdvanced',
   healthCheckPath: 'healthCheckAndAdvanced',
   healthCheckInterval: 'healthCheckAndAdvanced',
@@ -187,7 +187,18 @@ export const revisionSettingsOf = (
     value: context.runtimeVariantName || text(values.runtimeVariantId),
     compareValue: text(values.runtimeVariantId),
   });
-  if (!context.readsVfolderConfigFiles) {
+  if (context.readsVfolderConfigFiles) {
+    add({ field: 'command', value: text(values.startCommand) });
+    add({
+      field: 'shell',
+      value:
+        resolveCommandShell({
+          execution: values.execution,
+          shell: values.shell,
+        }) ?? '',
+    });
+    add({ field: 'port', value: text(values.port) });
+  } else {
     for (const arg of context.runtimeArgs) {
       add({
         key: `runtimeArg:${arg.name}`,
@@ -239,18 +250,6 @@ export const revisionSettingsOf = (
     });
   }
 
-  if (context.readsVfolderConfigFiles) {
-    add({ field: 'command', value: text(values.startCommand) });
-    add({
-      field: 'shell',
-      value:
-        resolveCommandShell({
-          execution: values.execution,
-          shell: values.shell,
-        }) ?? '',
-    });
-    add({ field: 'port', value: text(values.port) });
-  }
   add({
     field: 'healthCheck',
     value: values.enableHealthCheck ? 'true' : 'false',

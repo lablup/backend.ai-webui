@@ -31,7 +31,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { LoaderCircle, Pencil, Search } from 'lucide-react';
+import { LoaderCircle, Search } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -233,24 +233,15 @@ const DeploymentCurrentRevisionTab: React.FC<
                 </Text>
               </BAIFlex>
             </BAIFlex>
-            <BAIFlex gap="xs" align="center" wrap="wrap">
-              <BAITextInput
-                aria-label={t('deployment.revisionSettings.SearchSettings')}
-                placeholder={t('deployment.revisionSettings.SearchSettings')}
-                startIcon={Search}
-                hasClear
-                width={280}
-                value={settingKeyword}
-                onChange={setSettingKeyword}
-              />
-              <Button
-                icon={<Pencil size="1em" />}
-                label={t('deployment.revisionSettings.EditAll')}
-                isDisabled={!!editDisabledReason}
-                tooltip={editDisabledReason}
-                onClick={() => onEditRevision(currentRevision)}
-              />
-            </BAIFlex>
+            <BAITextInput
+              aria-label={t('deployment.revisionSettings.SearchSettings')}
+              placeholder={t('deployment.revisionSettings.SearchSettings')}
+              startIcon={Search}
+              hasClear
+              width={280}
+              value={settingKeyword}
+              onChange={setSettingKeyword}
+            />
           </BAIFlex>
           <DeploymentRevisionDetail
             revisionFrgmt={currentRevision}
