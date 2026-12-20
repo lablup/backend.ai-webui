@@ -102,7 +102,7 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
       : t('deployment.summary.ValidTokens', { count: validTokenCount });
 
   // TODO(needs-backend): the manager has no `activatedAt` on a revision and no
-  // served-model-name field, so the summary shows neither.
+  // served-model-name field, so the summary shows neither (#12028).
   return (
     <BAICard data-testid="deployment-summary">
       <DividedRow itemStyle={{ flex: '1 1 200px', minWidth: 0 }}>

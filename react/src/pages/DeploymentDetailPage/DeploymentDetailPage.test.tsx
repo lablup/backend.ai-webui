@@ -163,18 +163,31 @@ vi.mock('./components/DeploymentReplicasCard', async () => {
       }),
   };
 });
+let mockAutoScalingCardError: Error | null = null;
 vi.mock('./components/DeploymentAutoScalingCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-auto-scaling-card' }),
+    default: () => {
+      if (mockAutoScalingCardError) throw mockAutoScalingCardError;
+      return React.createElement('div', {
+        'data-testid': 'mock-auto-scaling-card',
+      });
+    },
   };
 });
 vi.mock('./components/DeploymentAccessTokensCard', async () => {
   const React = await import('react');
   return {
-    default: () =>
-      React.createElement('div', { 'data-testid': 'mock-access-tokens-card' }),
+    default: (props: any) =>
+      React.createElement(
+        'div',
+        { 'data-testid': 'mock-access-tokens-card' },
+        React.createElement(
+          'button',
+          { type: 'button', onClick: () => props.onTokensChange?.() },
+          'mock-tokens-change',
+        ),
+      ),
   };
 });
 vi.mock('./components/DeploymentAddRevisionModal', async () => {
@@ -272,7 +285,7 @@ const renderPage = (
       </MemoryRouter>
     </RelayEnvironmentProvider>,
   );
-  return environment;
+  return { environment };
 };
 
 describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
@@ -377,6 +390,47 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
       await screen.findByTestId('mock-access-tokens-card'),
     ).toBeInTheDocument();
     expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it("clears one tab's error when another tab is chosen", async () => {
+    mockAutoScalingCardError = new Error('auto-scaling list failed');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderPage({}, null, { search: '?tab=auto-scaling' });
+      expect(
+        await screen.findByRole('button', { name: 'deployment.tab.Replicas' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('mock-auto-scaling-card'),
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'deployment.tab.Replicas' }),
+      );
+
+      expect(
+        await screen.findByTestId('mock-replicas-card'),
+      ).toBeInTheDocument();
+    } finally {
+      mockAutoScalingCardError = null;
+      vi.mocked(console.error).mockRestore();
+    }
+  });
+
+  it('refetches the page query after the Access Tokens tab changes the tokens', async () => {
+    const { environment } = renderPage({}, null, {
+      search: '?tab=access-tokens',
+    });
+    fireEvent.click(await screen.findByText('mock-tokens-change'));
+
+    // The queued resolver answered the first load; the refetch stays pending.
+    await waitFor(() =>
+      expect(
+        environment.mock
+          .getAllOperations()
+          .map((operation) => operation.request.node.params.name),
+      ).toEqual(['DeploymentDetailPageQuery']),
+    );
   });
 
   it('keeps polling from the header while another revision is rolling out', async () => {
@@ -513,7 +567,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   ] as const)(
     'keeps the banner button loading, then opens the modal with %s',
     async (_name, result, count) => {
-      const environment = renderPage(NO_REVISION);
+      const { environment } = renderPage(NO_REVISION);
       const button = await screen.findByRole('button', {
         name: /deployment\.AddRevision/,
       });
@@ -536,7 +590,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
     const consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {});
-    const environment = renderPage(NO_REVISION);
+    const { environment } = renderPage(NO_REVISION);
     await act(async () => {
       fireEvent.click(
         await screen.findByRole('button', { name: /deployment\.AddRevision/ }),
@@ -548,7 +602,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   });
 
   it('requests the count again on the next open', async () => {
-    const environment = renderPage(NO_REVISION);
+    const { environment } = renderPage(NO_REVISION);
     const button = await screen.findByRole('button', {
       name: /deployment\.AddRevision/,
     });
@@ -572,7 +626,7 @@ describe('DeploymentDetailPage Add Revision preset count (#12566)', () => {
   });
 
   it('keeps the first-revision prompt open and loading until the count arrives', async () => {
-    const environment = renderPage(NO_REVISION, { offerFirstRevision: true });
+    const { environment } = renderPage(NO_REVISION, { offerFirstRevision: true });
     const prompt = await screen.findByRole('dialog');
     const confirm = within(prompt).getByRole('button', {
       name: 'deployment.AddRevision',
