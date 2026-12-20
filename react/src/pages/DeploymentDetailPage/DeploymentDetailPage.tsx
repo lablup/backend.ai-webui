@@ -319,7 +319,7 @@ const DeploymentDetailPage: React.FC = () => {
   // like "Initial Delay" that the form prefills but does not echo back.
   const [createdRevisionFrgmt, setCreatedRevisionFrgmt] =
     useState<DeploymentAddRevisionModalCreatedRevision | null>(null);
-  // The revision the Add Revision modal starts from, set by the diagnosis card.
+  // The revision the Add Revision modal starts from (`openAddRevisionFrom`).
   const [addRevisionSourceFrgmt, setAddRevisionSourceFrgmt] =
     useState<DeploymentAddRevisionModal_revisionSource$key | null>(null);
 
@@ -536,6 +536,14 @@ const DeploymentDetailPage: React.FC = () => {
     }
   };
 
+  // Every "start from this revision" entry (diagnosis card, Revision tab Edit) comes here.
+  const openAddRevisionFrom = (
+    source: DeploymentAddRevisionModal_revisionSource$key,
+  ) => {
+    setAddRevisionSourceFrgmt(source);
+    openAddRevision();
+  };
+
   const cannotUseModelServiceAlert = () => {
     if (hasNoDesiredReplicas) {
       return (
@@ -720,10 +728,7 @@ const DeploymentDetailPage: React.FC = () => {
                   deploymentId={deploymentGlobalId}
                   revision={startingRevision}
                   addRevisionDisabledReason={addRevisionDisabledReason}
-                  onAddRevisionFrom={(source) => {
-                    setAddRevisionSourceFrgmt(source);
-                    openAddRevision();
-                  }}
+                  onAddRevisionFrom={openAddRevisionFrom}
                   onRevisionApplied={handleRefetch}
                   onOpenRevisionHistory={() => {
                     webuiNavigate({
@@ -755,6 +760,7 @@ const DeploymentDetailPage: React.FC = () => {
               deploymentFrgmt={deployment}
               revisionFetchKey={revisionFetchKey}
               onAddRevision={openAddRevision}
+              onEditRevision={openAddRevisionFrom}
               revisionCardRef={revisionsSectionRef}
               addRevisionDisabledReason={addRevisionDisabledReason}
             />

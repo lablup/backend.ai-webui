@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "每秒成功请求数",
       "Waiting": "等待中"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "基于预设 ‘{{name}}’",
+      "BasedOnUnnamedPreset": "基于预设",
+      "ContainersPerReplica": "每个副本 {{containerCount}} 个容器（集群大小）",
+      "CurrentRevisionNumber": "当前 Revision #{{revisionNumber}}",
+      "EditAll": "全部编辑",
+      "EditGroup": "编辑{{group}}",
+      "EnvironmentAndResources": "运行环境与资源",
+      "HealthCheckAndAdvanced": "健康检查与高级设置",
+      "NoMatchingSettings": "没有与“{{keyword}}”匹配的设置",
+      "SearchSettings": "搜索设置",
+      "SearchSettingsPlaceholder": "搜索设置（例如 max-model-len、GPU）",
+      "SetDirectly": "直接设置（高级）",
+      "SettingsSource": "设置来源",
+      "SettingsSourceTooltip": "创建该 Revision 时所用的预设，显示其当前名称。“直接设置”表示没有关联的预设：该 Revision 是在高级模式下创建的，或其预设之后已被删除。",
+      "TotalForReplicas": "按 {{replicaCount}} 个期望副本计的总量"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "应用其他修订版",
       "ApplyAnotherRevisionDescription": "修订版 #{{revisionNumber}} 已被应用。请从修订历史中选择其他修订版。",

@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "每秒成功請求數",
       "Waiting": "等待中"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "基於預設 ‘{{name}}’",
+      "BasedOnUnnamedPreset": "基於預設",
+      "ContainersPerReplica": "每個副本 {{containerCount}} 個容器（叢集大小）",
+      "CurrentRevisionNumber": "目前 Revision #{{revisionNumber}}",
+      "EditAll": "全部編輯",
+      "EditGroup": "編輯{{group}}",
+      "EnvironmentAndResources": "執行環境與資源",
+      "HealthCheckAndAdvanced": "健康檢查與進階設定",
+      "NoMatchingSettings": "沒有符合「{{keyword}}」的設定",
+      "SearchSettings": "搜尋設定",
+      "SearchSettingsPlaceholder": "搜尋設定（例如 max-model-len、GPU）",
+      "SetDirectly": "直接設定（進階）",
+      "SettingsSource": "設定來源",
+      "SettingsSourceTooltip": "建立此 Revision 時所用的預設，顯示其目前名稱。「直接設定」表示沒有關聯的預設：此 Revision 是在進階模式下建立的，或其預設之後已被刪除。",
+      "TotalForReplicas": "按 {{replicaCount}} 個期望副本計的總量"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "套用其他修訂版",
       "ApplyAnotherRevisionDescription": "修訂版 #{{revisionNumber}} 已被套用。請從修訂歷史中選擇其他修訂版。",

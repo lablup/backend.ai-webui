@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "Saniye başına başarılı istek",
       "Waiting": "Bekleyen"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "‘{{name}}’ ön ayarına dayalı",
+      "BasedOnUnnamedPreset": "Bir ön ayara dayalı",
+      "ContainersPerReplica": "Replika başına {{containerCount}} konteyner (küme boyutu)",
+      "CurrentRevisionNumber": "Mevcut Revision #{{revisionNumber}}",
+      "EditAll": "Tümünü düzenle",
+      "EditGroup": "{{group}} düzenle",
+      "EnvironmentAndResources": "Ortam ve Kaynaklar",
+      "HealthCheckAndAdvanced": "Sağlık Kontrolü ve Gelişmiş",
+      "NoMatchingSettings": "“{{keyword}}” ile eşleşen ayar yok",
+      "SearchSettings": "Ayarlarda ara",
+      "SearchSettingsPlaceholder": "Ayarlarda ara (ör. max-model-len, GPU)",
+      "SetDirectly": "Doğrudan ayarlandı (gelişmiş)",
+      "SettingsSource": "Ayarların Kaynağı",
+      "SettingsSourceTooltip": "Revision’ın oluşturulduğu ön ayar, güncel adıyla. “Doğrudan ayarlandı”, bağlı bir ön ayar olmadığı anlamına gelir: revision Gelişmiş Mod’da oluşturuldu ya da ön ayarı daha sonra silindi.",
+      "TotalForReplicas": "İstenen {{replicaCount}} replika için toplam"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Başka bir revizyon uygula",
       "ApplyAnotherRevisionDescription": "Revizyon #{{revisionNumber}} zaten uygulanmış. Revizyon geçmişinden başka bir revizyon seçin.",

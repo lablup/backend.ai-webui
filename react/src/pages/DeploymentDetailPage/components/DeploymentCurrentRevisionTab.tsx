@@ -2,16 +2,33 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import type { DeploymentCurrentRevisionTab_deployment$key } from '../../../__generated__/DeploymentCurrentRevisionTab_deployment.graphql';
 import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
-import DeploymentRevisionDetail from '../../../components/DeploymentRevisionDetail';
+import DeploymentRevisionDetail, {
+  type RevisionDetailItem,
+} from '../../../components/DeploymentRevisionDetail';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
+import DeploymentRevisionSettingGroups from './DeploymentRevisionSettingGroups';
+import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
+import { Heading } from '@lablup/ui-common/Heading';
+import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIUnmountAfterClose } from 'backend.ai-ui';
-import { LoaderCircle } from 'lucide-react';
+import {
+  convertToBinaryUnit,
+  BAIFlex,
+  BAIId,
+  BAIQuestionIconWithTooltip,
+  BAIResourceNumberWithIcon,
+  BAITextInput,
+  BAIUnmountAfterClose,
+} from 'backend.ai-ui';
+import dayjs from 'dayjs';
+import * as _ from 'lodash-es';
+import { LoaderCircle, Pencil, Search } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -19,20 +36,23 @@ import { graphql, useFragment } from 'react-relay';
 interface DeploymentCurrentRevisionTabProps {
   deploymentFrgmt:
     DeploymentCurrentRevisionTab_deployment$key | null | undefined;
+  /** Why editing is unavailable; `undefined` enables it (FR-3679). */
+  editDisabledReason?: string;
+  /** Opens the revision editor, starting from the given revision. */
+  onEditRevision: (
+    source: DeploymentAddRevisionModal_revisionSource$key,
+  ) => void;
 }
 
 /**
- * DeploymentCurrentRevisionTab — content of the "Current revision" tab inside
- * `DeploymentRevisionCard`. Shows the active revision detail and the "applying"
- * banner while a different revision is rolling out. The rollout poll itself
- * lives at the page level (`DeploymentDetailPage` drives the page query's
- * auto-refetch via `BAIFetchKeyButton`'s `autoUpdateDelay`), so it keeps
- * running even when the user switches to another revision sub-tab and this
- * component unmounts.
+ * Content of the "Current revision" tab inside `DeploymentRevisionCard`: the
+ * current revision's settings in three searchable groups, and the "applying"
+ * banner while another revision rolls out. The page's refresh button polls the
+ * rollout, so it keeps running when this tab unmounts.
  */
 const DeploymentCurrentRevisionTab: React.FC<
   DeploymentCurrentRevisionTabProps
-> = ({ deploymentFrgmt }) => {
+> = ({ deploymentFrgmt, editDisabledReason, onEditRevision }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
 
@@ -40,10 +60,25 @@ const DeploymentCurrentRevisionTab: React.FC<
     graphql`
       fragment DeploymentCurrentRevisionTab_deployment on ModelDeployment {
         id
+        replicaState {
+          desiredReplicaCount
+        }
         currentRevision {
           id
+          fieldId
           revisionNumber
+          createdAt
+          revisionPresetId
+          clusterConfig {
+            size
+          }
+          resourceSlots {
+            slotName
+            quantity
+          }
+          ...DeploymentRevisionSettingsSource_revision
           ...DeploymentRevisionDetail_revision
+          ...DeploymentAddRevisionModal_revisionSource
         }
         deployingRevision {
           id
@@ -61,19 +96,64 @@ const DeploymentCurrentRevisionTab: React.FC<
     status?: 'current' | 'deploying' | 'none';
     title?: string;
   } | null>(null);
-
-  const handleShowRevisionDrawer = (
-    frgmt: DeploymentRevisionDetail_revision$key,
-    status?: 'current' | 'deploying' | 'none',
-    title?: string,
-  ) => {
-    setDrawerState({ revisionFrgmt: frgmt, status, title });
-  };
+  const [settingKeyword, setSettingKeyword] = useState('');
 
   const currentRevision = deployment?.currentRevision;
   const deployingRevision = deployment?.deployingRevision;
   const isDeployingDifferentRevision =
     !!deployingRevision && deployingRevision.id !== currentRevision?.id;
+
+  // Slots are per container and a replica runs `clusterConfig.size` containers.
+  const desiredReplicaCount =
+    deployment?.replicaState?.desiredReplicaCount ?? 0;
+  const containersPerReplica = currentRevision?.clusterConfig?.size ?? 1;
+  const totalSlots = _.filter(
+    currentRevision?.resourceSlots,
+    (slot): slot is typeof slot & { slotName: string } => !!slot.slotName,
+  ).map((slot) => {
+    const multiplier = containersPerReplica * desiredReplicaCount;
+    const rawValue = String(slot.quantity);
+    return {
+      slotName: slot.slotName,
+      value:
+        slot.slotName === 'mem'
+          ? String(
+              (convertToBinaryUnit(rawValue, '')?.number ?? 0) * multiplier,
+            )
+          : String(_.round(parseFloat(rawValue) * multiplier, 4)),
+    };
+  });
+
+  const totalItem: RevisionDetailItem | null =
+    desiredReplicaCount > 0 && totalSlots.length > 0
+      ? {
+          key: 'resource-total',
+          group: 'environmentAndResources',
+          label: t('deployment.revisionSettings.TotalForReplicas', {
+            replicaCount: desiredReplicaCount,
+          }),
+          children: (
+            <BAIFlex direction="column" align="start" gap="xxs">
+              <BAIFlex gap="sm" wrap="wrap">
+                {totalSlots.map((slot) => (
+                  <BAIResourceNumberWithIcon
+                    key={slot.slotName}
+                    type={slot.slotName}
+                    value={slot.value}
+                  />
+                ))}
+              </BAIFlex>
+              {containersPerReplica > 1 && (
+                <Text color="secondary">
+                  {t('deployment.revisionSettings.ContainersPerReplica', {
+                    containerCount: containersPerReplica,
+                  })}
+                </Text>
+              )}
+            </BAIFlex>
+          ),
+        }
+      : null;
 
   return (
     <>
@@ -94,26 +174,93 @@ const DeploymentCurrentRevisionTab: React.FC<
               variant="secondary"
               label={t('deployment.ViewRevision')}
               onClick={() =>
-                handleShowRevisionDrawer(
-                  deployingRevision,
-                  'deploying',
-                  t('deployment.ApplyingRevisionDetail'),
-                )
+                setDrawerState({
+                  revisionFrgmt: deployingRevision,
+                  status: 'deploying',
+                  title: t('deployment.ApplyingRevisionDetail'),
+                })
               }
             />
           }
         />
       )}
       {currentRevision ? (
-        <DeploymentRevisionDetail
-          revisionFrgmt={currentRevision}
-          status="current"
-        />
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <BAIFlex justify="between" align="start" gap="sm" wrap="wrap">
+            <BAIFlex direction="column" align="start" gap="xxs">
+              <BAIFlex gap="xs" align="center" wrap="wrap">
+                <Heading level={5}>
+                  {t('deployment.revisionSettings.CurrentRevisionNumber', {
+                    revisionNumber: currentRevision.revisionNumber,
+                  })}
+                </Heading>
+                <BAIFlex gap={0} align="center">
+                  {'('}
+                  <BAIId uuid={currentRevision.fieldId} />
+                  {')'}
+                </BAIFlex>
+              </BAIFlex>
+              <BAIFlex gap="md" align="center" wrap="wrap">
+                <BAIFlex gap="xxs" align="center">
+                  <Text color="secondary">
+                    <DeploymentRevisionSettingsSource
+                      revisionFrgmt={currentRevision}
+                    />
+                  </Text>
+                  {!currentRevision.revisionPresetId && (
+                    <BAIQuestionIconWithTooltip
+                      title={t(
+                        'deployment.revisionSettings.SettingsSourceTooltip',
+                      )}
+                    />
+                  )}
+                </BAIFlex>
+                {/* TODO(needs-backend): a revision has no `activatedAt`, so the
+                    header shows when it was created, not applied (#12031). */}
+                <Text color="secondary">
+                  {`${t('general.CreatedAt')}: ${dayjs(currentRevision.createdAt).format('lll')}`}
+                </Text>
+              </BAIFlex>
+            </BAIFlex>
+            <BAIFlex gap="xs" align="center" wrap="wrap">
+              <BAITextInput
+                aria-label={t('deployment.revisionSettings.SearchSettings')}
+                placeholder={t(
+                  'deployment.revisionSettings.SearchSettingsPlaceholder',
+                )}
+                startIcon={Search}
+                hasClear
+                width={280}
+                value={settingKeyword}
+                onChange={setSettingKeyword}
+              />
+              <Button
+                icon={<Pencil size="1em" />}
+                label={t('deployment.revisionSettings.EditAll')}
+                isDisabled={!!editDisabledReason}
+                tooltip={editDisabledReason}
+                onClick={() => onEditRevision(currentRevision)}
+              />
+            </BAIFlex>
+          </BAIFlex>
+          <DeploymentRevisionDetail
+            revisionFrgmt={currentRevision}
+            status="current"
+            renderItems={(items) => (
+              <DeploymentRevisionSettingGroups
+                keyword={settingKeyword}
+                editDisabledReason={editDisabledReason}
+                onEdit={() => onEditRevision(currentRevision)}
+                items={items.flatMap((item) =>
+                  item.key === 'resource-slots' && totalItem
+                    ? [item, { ...totalItem, searchText: item.searchText }]
+                    : [item],
+                )}
+              />
+            )}
+          />
+        </BAIFlex>
       ) : !isDeployingDifferentRevision ? (
-        // PILOT-DECISION: antd `Empty image={PRESENTED_IMAGE_SIMPLE}` →
-        // `EmptyState`. The former `description` string becomes the required
-        // `title`; the simple placeholder illustration is dropped (EmptyState
-        // renders fine without an icon; no icon carries equivalent meaning).
         <EmptyState title={t('deployment.NoCurrentRevisionDeployed')} />
       ) : null}
       <BAIUnmountAfterClose>

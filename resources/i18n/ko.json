@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "초당 성공 요청 수",
       "Waiting": "대기 중"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "프리셋 ‘{{name}}’ 기반",
+      "BasedOnUnnamedPreset": "프리셋 기반",
+      "ContainersPerReplica": "복제본당 컨테이너 {{containerCount}}개 (클러스터 크기)",
+      "CurrentRevisionNumber": "현재 리비전 #{{revisionNumber}}",
+      "EditAll": "전체 수정",
+      "EditGroup": "{{group}} 수정",
+      "EnvironmentAndResources": "실행 환경과 리소스",
+      "HealthCheckAndAdvanced": "헬스 체크와 고급 설정",
+      "NoMatchingSettings": "‘{{keyword}}’에 맞는 설정이 없습니다",
+      "SearchSettings": "설정 검색",
+      "SearchSettingsPlaceholder": "설정 검색 (예: max-model-len, GPU)",
+      "SetDirectly": "직접 설정 (고급)",
+      "SettingsSource": "설정 출처",
+      "SettingsSourceTooltip": "리비전을 만들 때 쓴 프리셋이며, 이름은 지금 이름으로 보입니다. ‘직접 설정’은 연결된 프리셋이 없다는 뜻입니다. 고급 모드로 만들었거나, 기반이 된 프리셋이 그 뒤에 삭제된 리비전입니다.",
+      "TotalForReplicas": "목표 복제본 {{replicaCount}}개 기준 총량"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "다른 리비전 적용",
       "ApplyAnotherRevisionDescription": "리비전 #{{revisionNumber}}이(가) 이미 적용되어 있습니다. 리비전 히스토리에서 다른 리비전을 고르세요.",

@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "毎秒の成功リクエスト数",
       "Waiting": "待機中"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "プリセット ‘{{name}}’ に基づく",
+      "BasedOnUnnamedPreset": "プリセットに基づく",
+      "ContainersPerReplica": "レプリカあたりコンテナ {{containerCount}} 個 (クラスターサイズ)",
+      "CurrentRevisionNumber": "現在の Revision #{{revisionNumber}}",
+      "EditAll": "すべて編集",
+      "EditGroup": "{{group}} を編集",
+      "EnvironmentAndResources": "実行環境とリソース",
+      "HealthCheckAndAdvanced": "ヘルスチェックと詳細設定",
+      "NoMatchingSettings": "「{{keyword}}」に一致する設定はありません",
+      "SearchSettings": "設定を検索",
+      "SearchSettingsPlaceholder": "設定を検索 (例: max-model-len, GPU)",
+      "SetDirectly": "直接設定 (高度な設定)",
+      "SettingsSource": "設定の出所",
+      "SettingsSourceTooltip": "Revision の作成に使ったプリセットです (名前は現在の名前)。「直接設定」はプリセットが紐付いていないことを表します。高度な設定モードで作成したか、元のプリセットがその後削除された Revision です。",
+      "TotalForReplicas": "希望レプリカ {{replicaCount}} 個分の合計"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "別のリビジョンを適用",
       "ApplyAnotherRevisionDescription": "リビジョン #{{revisionNumber}} はすでに適用されています。リビジョン履歴から別のリビジョンを選んでください。",

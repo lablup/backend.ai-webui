@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "Udane żądania na sekundę",
       "Waiting": "Oczekujące"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Na podstawie presetu ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Na podstawie presetu",
+      "ContainersPerReplica": "{{containerCount}} kontenerów na replikę (rozmiar klastra)",
+      "CurrentRevisionNumber": "Bieżąca Revision #{{revisionNumber}}",
+      "EditAll": "Edytuj wszystko",
+      "EditGroup": "Edytuj: {{group}}",
+      "EnvironmentAndResources": "Środowisko i zasoby",
+      "HealthCheckAndAdvanced": "Kontrola kondycji i zaawansowane",
+      "NoMatchingSettings": "Żadne ustawienie nie pasuje do „{{keyword}}”",
+      "SearchSettings": "Szukaj ustawień",
+      "SearchSettingsPlaceholder": "Szukaj ustawień (np. max-model-len, GPU)",
+      "SetDirectly": "Ustawiona bezpośrednio (zaawansowane)",
+      "SettingsSource": "Źródło ustawień",
+      "SettingsSourceTooltip": "Preset, z którego utworzono revision, pod obecną nazwą. „Ustawiona bezpośrednio” oznacza, że żaden preset nie jest powiązany: revision utworzono w trybie zaawansowanym albo jej preset został później usunięty.",
+      "TotalForReplicas": "Łącznie dla {{replicaCount}} żądanych replik"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Zastosuj inną rewizję",
       "ApplyAnotherRevisionDescription": "Rewizja #{{revisionNumber}} jest już zastosowana. Wybierz inną z historii rewizji.",

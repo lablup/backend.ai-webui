@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "Số yêu cầu thành công mỗi giây",
       "Waiting": "Đang chờ"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Dựa trên preset ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Dựa trên một preset",
+      "ContainersPerReplica": "{{containerCount}} container mỗi bản sao (kích thước cụm)",
+      "CurrentRevisionNumber": "Revision hiện tại #{{revisionNumber}}",
+      "EditAll": "Chỉnh sửa tất cả",
+      "EditGroup": "Chỉnh sửa {{group}}",
+      "EnvironmentAndResources": "Môi trường và tài nguyên",
+      "HealthCheckAndAdvanced": "Kiểm tra tình trạng và nâng cao",
+      "NoMatchingSettings": "Không có cài đặt nào khớp với “{{keyword}}”",
+      "SearchSettings": "Tìm cài đặt",
+      "SearchSettingsPlaceholder": "Tìm cài đặt (vd: max-model-len, GPU)",
+      "SetDirectly": "Thiết lập trực tiếp (nâng cao)",
+      "SettingsSource": "Nguồn cài đặt",
+      "SettingsSourceTooltip": "Preset được dùng để tạo revision, hiển thị theo tên hiện tại. “Thiết lập trực tiếp” nghĩa là không có preset nào được liên kết: revision được tạo ở Chế độ nâng cao, hoặc preset của nó đã bị xóa sau đó.",
+      "TotalForReplicas": "Tổng cho {{replicaCount}} bản sao mong muốn"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Áp dụng bản sửa đổi khác",
       "ApplyAnotherRevisionDescription": "Bản sửa đổi #{{revisionNumber}} đã được áp dụng. Hãy chọn bản khác trong lịch sử sửa đổi.",

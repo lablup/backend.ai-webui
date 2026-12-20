@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "Permintaan berjaya sesaat",
       "Waiting": "Menunggu"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "Berdasarkan praset ‘{{name}}’",
+      "BasedOnUnnamedPreset": "Berdasarkan praset",
+      "ContainersPerReplica": "{{containerCount}} kontena setiap replika (saiz kluster)",
+      "CurrentRevisionNumber": "Revision semasa #{{revisionNumber}}",
+      "EditAll": "Edit semua",
+      "EditGroup": "Edit {{group}}",
+      "EnvironmentAndResources": "Persekitaran & Sumber",
+      "HealthCheckAndAdvanced": "Semakan Kesihatan & Lanjutan",
+      "NoMatchingSettings": "Tiada tetapan sepadan dengan “{{keyword}}”",
+      "SearchSettings": "Cari tetapan",
+      "SearchSettingsPlaceholder": "Cari tetapan (cth. max-model-len, GPU)",
+      "SetDirectly": "Ditetapkan secara langsung (lanjutan)",
+      "SettingsSource": "Sumber Tetapan",
+      "SettingsSourceTooltip": "Praset yang digunakan untuk mencipta revision, dengan namanya sekarang. “Ditetapkan secara langsung” bermaksud tiada praset dipautkan: revision dibuat dalam Mod Lanjutan, atau prasetnya telah dipadam selepas itu.",
+      "TotalForReplicas": "Jumlah untuk {{replicaCount}} replika yang diinginkan"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Guna revisi lain",
       "ApplyAnotherRevisionDescription": "Revisi #{{revisionNumber}} sudah digunakan. Pilih revisi lain daripada sejarah revisi.",

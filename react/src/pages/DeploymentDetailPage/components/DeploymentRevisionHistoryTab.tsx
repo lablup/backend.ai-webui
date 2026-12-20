@@ -23,6 +23,7 @@ import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useActivateDeploymentRevision } from '../hooks/useActivateDeploymentRevision';
 import DeploymentAddRevisionModal from './DeploymentAddRevisionModal';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
+import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -379,6 +380,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                   }
                   ...DeploymentRevisionDetail_revision
                   ...DeploymentAddRevisionModal_revisionSource
+                  ...DeploymentRevisionSettingsSource_revision
                 }
               }
             }
@@ -664,6 +666,20 @@ const DeploymentRevisionHistoryTab: React.FC<
           </BAIText>
         );
       },
+    },
+    {
+      title: (
+        <BAIFlex gap="xxs" align="center">
+          {t('deployment.revisionSettings.SettingsSource')}
+          <BAIQuestionIconWithTooltip
+            title={t('deployment.revisionSettings.SettingsSourceTooltip')}
+          />
+        </BAIFlex>
+      ),
+      key: 'settingsSource',
+      render: (_value, record) => (
+        <DeploymentRevisionSettingsSource revisionFrgmt={record} />
+      ),
     },
     {
       title: t('deployment.ModelFolder'),

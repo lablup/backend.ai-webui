@@ -1355,6 +1355,23 @@
       "SuccessfulRequestsPerSecond": "คำขอที่สำเร็จต่อวินาที",
       "Waiting": "รออยู่"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "อิงจากพรีเซต ‘{{name}}’",
+      "BasedOnUnnamedPreset": "อิงจากพรีเซต",
+      "ContainersPerReplica": "{{containerCount}} คอนเทนเนอร์ต่อเรพลิกา (ขนาดคลัสเตอร์)",
+      "CurrentRevisionNumber": "Revision ปัจจุบัน #{{revisionNumber}}",
+      "EditAll": "แก้ไขทั้งหมด",
+      "EditGroup": "แก้ไข {{group}}",
+      "EnvironmentAndResources": "สภาพแวดล้อมและทรัพยากร",
+      "HealthCheckAndAdvanced": "การตรวจสอบสถานะและขั้นสูง",
+      "NoMatchingSettings": "ไม่มีการตั้งค่าที่ตรงกับ “{{keyword}}”",
+      "SearchSettings": "ค้นหาการตั้งค่า",
+      "SearchSettingsPlaceholder": "ค้นหาการตั้งค่า (เช่น max-model-len, GPU)",
+      "SetDirectly": "ตั้งค่าโดยตรง (ขั้นสูง)",
+      "SettingsSource": "ที่มาของการตั้งค่า",
+      "SettingsSourceTooltip": "พรีเซตที่ใช้สร้าง revision โดยแสดงชื่อปัจจุบัน “ตั้งค่าโดยตรง” หมายถึงไม่มีพรีเซตที่เชื่อมโยงอยู่ คือ revision ถูกสร้างในโหมดขั้นสูง หรือพรีเซตของมันถูกลบไปแล้วภายหลัง",
+      "TotalForReplicas": "รวมสำหรับเรพลิกาที่ต้องการ {{replicaCount}} รายการ"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "ใช้รีวิชันอื่น",
       "ApplyAnotherRevisionDescription": "รีวิชัน #{{revisionNumber}} ถูกใช้อยู่แล้ว เลือกรีวิชันอื่นจากประวัติรีวิชัน",

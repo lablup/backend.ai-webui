@@ -1358,6 +1358,23 @@
       "SuccessfulRequestsPerSecond": "Секунд тутмын амжилттай хүсэлт",
       "Waiting": "Хүлээгдэж буй"
     },
+    "revisionSettings": {
+      "BasedOnPreset": "‘{{name}}’ урьдчилсан тохиргоонд үндэслэсэн",
+      "BasedOnUnnamedPreset": "Урьдчилсан тохиргоонд үндэслэсэн",
+      "ContainersPerReplica": "Реплик тутамд {{containerCount}} контейнер (кластерын хэмжээ)",
+      "CurrentRevisionNumber": "Одоогийн Revision #{{revisionNumber}}",
+      "EditAll": "Бүгдийг засах",
+      "EditGroup": "{{group}} засах",
+      "EnvironmentAndResources": "Орчин ба нөөц",
+      "HealthCheckAndAdvanced": "Эрүүл мэндийн шалгалт ба нарийвчилсан",
+      "NoMatchingSettings": "“{{keyword}}”-тэй таарах тохиргоо алга",
+      "SearchSettings": "Тохиргоо хайх",
+      "SearchSettingsPlaceholder": "Тохиргоо хайх (жишээ нь max-model-len, GPU)",
+      "SetDirectly": "Шууд тохируулсан (нарийвчилсан)",
+      "SettingsSource": "Тохиргооны эх сурвалж",
+      "SettingsSourceTooltip": "Revision-ийг үүсгэсэн урьдчилсан тохиргоо, одоогийн нэрээрээ. “Шууд тохируулсан” гэдэг нь холбогдсон урьдчилсан тохиргоо байхгүй гэсэн үг: revision-ийг нарийвчилсан горимоор үүсгэсэн, эсвэл түүний урьдчилсан тохиргоог дараа нь устгасан.",
+      "TotalForReplicas": "Хүссэн {{replicaCount}} репликийн нийт"
+    },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Өөр хувилбар хэрэглэх",
       "ApplyAnotherRevisionDescription": "Хувилбар #{{revisionNumber}} аль хэдийн хэрэглэгдсэн байна. Хувилбарын түүхээс өөр хувилбар сонгоно уу.",
