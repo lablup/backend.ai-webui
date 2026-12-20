@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Paramètres modifiés qui seront perdus : {{count}}",
       "Fix": "Corriger",
       "ReviewAndApply": "Vérifier et appliquer",
-      "Section": "Section",
       "SettingSections": "Sections des paramètres",
       "Title": "Modifier les paramètres : {{name}}",
       "ValueToApply": "Valeur à appliquer"

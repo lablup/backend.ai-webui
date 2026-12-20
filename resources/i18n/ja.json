@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "失われる変更済みの設定: {{count}}件",
       "Fix": "修正",
       "ReviewAndApply": "確認して適用",
-      "Section": "セクション",
       "SettingSections": "設定のセクション",
       "Title": "設定の編集: {{name}}",
       "ValueToApply": "適用される値"

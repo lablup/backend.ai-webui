@@ -298,7 +298,8 @@ const EnvVarNameInput: React.FC<EnvVarNameInputProps> = ({
         }}
         onBlur={(e) => {
           onBlur?.();
-          if (!popover.isOpen) return;
+          // No `isOpen` check: it lags a list this same focus opened, as when a
+          // dialog hands focus back and takes it again (the list then covered it).
           const next = e.relatedTarget as Node | null;
           const popoverEl = document.getElementById(popover.id);
           if (next && popoverEl?.contains(next)) return;

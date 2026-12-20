@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Kaybolacak değiştirilmiş ayarlar: {{count}}",
       "Fix": "Düzelt",
       "ReviewAndApply": "Gözden Geçir ve Uygula",
-      "Section": "Bölüm",
       "SettingSections": "Ayar bölümleri",
       "Title": "Ayarları düzenle: {{name}}",
       "ValueToApply": "Uygulanacak değer"

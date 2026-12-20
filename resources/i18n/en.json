@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Changed settings that will be lost: {{count}}",
       "Fix": "Fix",
       "ReviewAndApply": "Review & Apply",
-      "Section": "Section",
       "SettingSections": "Setting sections",
       "Title": "Edit settings: {{name}}",
       "ValueToApply": "Value to apply"

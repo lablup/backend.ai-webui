@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Geänderte Einstellungen, die verloren gehen: {{count}}",
       "Fix": "Korrigieren",
       "ReviewAndApply": "Prüfen & Anwenden",
-      "Section": "Bereich",
       "SettingSections": "Einstellungsbereiche",
       "Title": "Einstellungen bearbeiten: {{name}}",
       "ValueToApply": "Anzuwendender Wert"

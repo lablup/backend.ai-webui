@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Configuraciones modificadas que se perderán: {{count}}",
       "Fix": "Corregir",
       "ReviewAndApply": "Revisar y aplicar",
-      "Section": "Sección",
       "SettingSections": "Secciones de configuración",
       "Title": "Editar configuración: {{name}}",
       "ValueToApply": "Valor que se aplicará"

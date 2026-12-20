@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Измененные настройки, которые будут потеряны: {{count}}",
       "Fix": "Исправить",
       "ReviewAndApply": "Проверка и применение",
-      "Section": "Раздел",
       "SettingSections": "Разделы настроек",
       "Title": "Изменить настройки: {{name}}",
       "ValueToApply": "Применяемое значение"

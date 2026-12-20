@@ -87,6 +87,7 @@ import {
   diffRevisionSettings,
   REVISION_SETTING_GROUPS,
   revisionSettingsOf,
+  type RevisionSettingField,
   type RevisionSettingGroup,
 } from '../helper/revisionSettingsDiff';
 import {
@@ -143,6 +144,7 @@ import {
   type VFolderFilter,
   type VFolderMountConfigValue,
   convertToBinaryUnit,
+  parseValueWithUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
@@ -261,6 +263,56 @@ const EDIT_STEPS: ReadonlyArray<RevisionEditStep> = [
   'review',
 ];
 
+// The field the review's Edit focuses; a setting missing here opens its group.
+const EDIT_FIELD_OF: Partial<Record<RevisionSettingField, NamePath>> = {
+  modelFolder: ['modelFolderId'],
+  modelMountDestination: ['modelMountDestination'],
+  modelSubpath: ['modelSubpath'],
+  runtimeVariant: ['runtimeVariantId'],
+  image: ['environments', 'version'],
+  clusterMode: ['cluster_mode'],
+  clusterSize: ['cluster_size'],
+  cpu: ['resource', 'cpu'],
+  mem: ['resource', 'mem'],
+  shmem: ['resource', 'shmem'],
+  accelerator: ['resource', 'accelerator'],
+  command: ['startCommand'],
+  shell: ['execution'],
+  port: ['port'],
+  healthCheck: ['enableHealthCheck'],
+  healthCheckPath: ['healthCheck', 'path'],
+  healthCheckInterval: ['healthCheck', 'interval'],
+  healthCheckMaxRetries: ['healthCheck', 'maxRetries'],
+  healthCheckMaxWaitTime: ['healthCheck', 'maxWaitTime'],
+  healthCheckExpectedStatusCode: ['healthCheck', 'expectedStatusCode'],
+  healthCheckInitialDelay: ['healthCheck', 'initialDelay'],
+  definitionPath: ['definitionPath'],
+};
+
+// The units the form's size inputs offer (`BAIDynamicUnitInputNumber`).
+const FORM_SIZE_UNITS = [
+  ['p', 5],
+  ['t', 4],
+  ['g', 3],
+  ['m', 2],
+] as const;
+
+// A stored size as the form's size inputs take it, never rounded (a 2-decimal
+// GiB conversion made `64m` `0.06g`, which an untouched form then submitted).
+const toFormSize = (size: string): string => {
+  const trimmed = size.trim().toLowerCase();
+  const [number, unit] = parseValueWithUnit(trimmed);
+  if (FORM_SIZE_UNITS.some(([formUnit]) => formUnit === unit)) {
+    return `${number}${unit}`;
+  }
+  const bytes = convertToBinaryUnit(trimmed, '')?.number ?? 0;
+  if (bytes === 0) return '0g';
+  const [wholeUnit, power] = FORM_SIZE_UNITS.find(
+    ([, unitPower]) => bytes % 1024 ** unitPower === 0,
+  ) ?? ['m', 2];
+  return `${bytes / 1024 ** power}${wholeUnit}`;
+};
+
 /**
  * The custom form values that mirror a revision, plus what the runtime
  * parameter section hydrates from (`runtimePresetValues` is set only for a
@@ -319,15 +371,8 @@ const revisionFormValuesOf = (
     allocationPreset: 'custom',
     resource: {
       cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-      mem:
-        convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)?.value ??
-        '0g',
-      shmem:
-        convertToBinaryUnit(
-          shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-          'g',
-          2,
-        )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+      mem: toFormSize(String(memSlot?.quantity ?? '0')),
+      shmem: toFormSize(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
       ...(acceleratorSlot
         ? {
             acceleratorType: acceleratorSlot.slotName,
@@ -1206,15 +1251,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       allocationPreset: 'custom',
       resource: {
         cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem:
-          convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
-            ?.value ?? '0g',
-        shmem:
-          convertToBinaryUnit(
-            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-            'g',
-            2,
-          )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+        mem: toFormSize(String(memSlot?.quantity ?? '0')),
+        shmem: toFormSize(shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM),
         ...(acceleratorSlot
           ? {
               acceleratorType: acceleratorSlot.slotName,
@@ -1505,8 +1543,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
   // The editor shows one group at a time, so a field is scrolled to once its
   // group is on screen.
-  const showEditField = (group: RevisionSettingGroup, name: NamePath) => {
+  const showEditField = (group: RevisionSettingGroup, name?: NamePath) => {
     setEditStep(group);
+    if (name === undefined) return;
     requestAnimationFrame(() => {
       customForm.scrollToField(name, { block: 'center', focus: true });
     });
@@ -1524,10 +1563,20 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         ?.closest('[data-revision-setting-group]')
         ?.getAttribute('data-revision-setting-group') as
         RevisionSettingGroup | null | undefined;
+      // Some controls hand the form their wrapper, not the input itself.
+      const control = element?.matches('input, textarea')
+        ? element
+        : element?.querySelector('input, textarea');
+      const label =
+        control?.getAttribute('aria-label') ||
+        (control as HTMLInputElement | null | undefined)?.labels?.[0]
+          ?.textContent ||
+        undefined;
       return field.errors.map((errorMessage, index) => ({
         key: `${String(field.name)}:${index}`,
         group: group ?? 'modelAndRuntime',
         name: field.name,
+        label,
         message: errorMessage,
       }));
     });
@@ -2369,13 +2418,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               : undefined
           }
         />
-        <EnvVarFormList
-          name="environ"
-          optionalEnvVars={commonEnvVars}
-          formItemProps={{
-            validateTrigger: ['onChange', 'onBlur'],
-          }}
-        />
+        <BAIFormItem label={t('deployment.Environ')}>
+          <EnvVarFormList
+            name="environ"
+            optionalEnvVars={commonEnvVars}
+            formItemProps={{
+              validateTrigger: ['onChange', 'onBlur'],
+            }}
+          />
+        </BAIFormItem>
 
         {deploymentProject ? (
           <Suspense fallback={<BAISkeleton rows={4} />}>
@@ -3033,7 +3084,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 sourceRevisionNumber={sourceRevision?.revisionNumber}
                 issues={reviewIssues}
                 onFix={(issue) => showEditField(issue.group, issue.name)}
-                onEditGroup={goToEditStep}
+                onEdit={(change) => {
+                  const environIndex =
+                    change.field === 'environ'
+                      ? (
+                          (customForm.getFieldValue('environ') ??
+                            []) as FormValues['environ']
+                        ).findIndex((entry) => entry?.variable === change.name)
+                      : -1;
+                  showEditField(
+                    change.group,
+                    environIndex >= 0
+                      ? ['environ', environIndex, 'value']
+                      : EDIT_FIELD_OF[change.field],
+                  );
+                }}
               />
             ) : null}
             <div hidden={editStep === 'review'}>{customFormElement}</div>

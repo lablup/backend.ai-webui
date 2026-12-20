@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Zmienione ustawienia, które zostaną utracone: {{count}}",
       "Fix": "Popraw",
       "ReviewAndApply": "Przejrzyj i zastosuj",
-      "Section": "Sekcja",
       "SettingSections": "Sekcje ustawień",
       "Title": "Edytuj ustawienia: {{name}}",
       "ValueToApply": "Wartość do zastosowania"

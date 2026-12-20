@@ -1328,7 +1328,6 @@
       "DiscardChangesDescription": "การตั้งค่าที่เปลี่ยนแปลงซึ่งจะหายไป: {{count}}",
       "Fix": "แก้ไข",
       "ReviewAndApply": "ตรวจสอบและนำไปใช้",
-      "Section": "ส่วน",
       "SettingSections": "ส่วนของการตั้งค่า",
       "Title": "แก้ไขการตั้งค่า: {{name}}",
       "ValueToApply": "ค่าที่จะนำไปใช้"

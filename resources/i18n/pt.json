@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Definições alteradas que serão perdidas: {{count}}",
       "Fix": "Corrigir",
       "ReviewAndApply": "Rever e aplicar",
-      "Section": "Secção",
       "SettingSections": "Secções de definições",
       "Title": "Editar definições: {{name}}",
       "ValueToApply": "Valor a aplicar"

@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Cài đặt đã thay đổi sẽ bị mất: {{count}}",
       "Fix": "Sửa",
       "ReviewAndApply": "Xem lại và áp dụng",
-      "Section": "Phần",
       "SettingSections": "Các phần cài đặt",
       "Title": "Chỉnh sửa cài đặt: {{name}}",
       "ValueToApply": "Giá trị sẽ áp dụng"

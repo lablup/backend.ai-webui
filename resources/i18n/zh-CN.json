@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "将丢失的已更改设置：{{count}}",
       "Fix": "修正",
       "ReviewAndApply": "检查并应用",
-      "Section": "分区",
       "SettingSections": "设置分区",
       "Title": "编辑设置：{{name}}",
       "ValueToApply": "将应用的值"

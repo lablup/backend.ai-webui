@@ -10,6 +10,7 @@ import type {
 } from '../helper/revisionSettingsDiff';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { IconButton } from '@lablup/ui-common/IconButton';
 import { List, ListItem } from '@lablup/ui-common/List';
 import { Text } from '@lablup/ui-common/Text';
 import * as stylex from '@stylexjs/stylex';
@@ -21,8 +22,8 @@ import {
   BAIText,
   type BAIColumnType,
 } from 'backend.ai-ui';
-import { SquareDot, SquareMinus, SquarePlus } from 'lucide-react';
-import React, { useState } from 'react';
+import { PencilIcon, SquareDot, SquareMinus, SquarePlus } from 'lucide-react';
+import React, { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const styles = stylex.create({
@@ -32,11 +33,19 @@ const styles = stylex.create({
 
 const MASKED_VALUE = '••••••';
 
+// The editor pane is not the padded box an Astryx table bleeds out to.
+const NO_CONTAINER_BLEED = {
+  '--container-padding-inline-start': '0px',
+  '--container-padding-inline-end': '0px',
+} as CSSProperties;
+
 /** A validation error that keeps the revision from being applied. */
 export interface RevisionEditIssue {
   key: string;
   group: RevisionSettingGroup;
   name: NamePath;
+  /** The field's own label, when it has one. */
+  label?: string;
   message: string;
 }
 
@@ -47,20 +56,13 @@ interface DeploymentRevisionEditReviewProps {
   /** `undefined` while the settings are being validated. */
   issues: ReadonlyArray<RevisionEditIssue> | undefined;
   onFix: (issue: RevisionEditIssue) => void;
-  onEditGroup: (group: RevisionSettingGroup) => void;
+  onEdit: (change: RevisionSettingChange) => void;
 }
 
 /** The settings editor's last step: what applying changes, and what blocks it. */
 const DeploymentRevisionEditReview: React.FC<
   DeploymentRevisionEditReviewProps
-> = ({
-  changes,
-  groupLabels,
-  sourceRevisionNumber,
-  issues,
-  onFix,
-  onEditGroup,
-}) => {
+> = ({ changes, groupLabels, sourceRevisionNumber, issues, onFix, onEdit }) => {
   'use memo';
   const { t } = useTranslation();
   const { mergedResourceSlots } = useResourceSlotsDetails();
@@ -108,7 +110,7 @@ const DeploymentRevisionEditReview: React.FC<
       case 'command':
         return t('modelService.StartCommand');
       case 'shell':
-        return t('modelService.Execution');
+        return t('modelService.Shell');
       case 'port':
         return t('modelService.Port');
       case 'healthCheck':
@@ -136,12 +138,7 @@ const DeploymentRevisionEditReview: React.FC<
 
   const renderValue = (change: RevisionSettingChange, value: string | null) => {
     if (value === null || value === '') {
-      // An unset shell means the command runs without one.
-      return change.field === 'shell' && value === '' ? (
-        <BAIText>{t('modelService.ExecutionExec')}</BAIText>
-      ) : (
-        <Text color="secondary">-</Text>
-      );
+      return <Text color="secondary">-</Text>;
     }
     if (change.isSecret && !revealsSecrets) {
       return <Text color="secondary">{MASKED_VALUE}</Text>;
@@ -195,60 +192,73 @@ const DeploymentRevisionEditReview: React.FC<
     );
   };
 
+  // Only the short columns are fixed, so the two values share the rest of the
+  // pane and stay on screen in a 900px-wide window.
   const columns: BAIColumnType<RevisionSettingChange>[] = [
-    {
-      key: 'group',
-      title: t('deployment.editSettings.Section'),
-      width: 200,
-      render: (_value, change) => (
-        <BAIText ellipsis={{ tooltip: true }}>
-          {groupLabels[change.group]}
-        </BAIText>
-      ),
-    },
     {
       key: 'field',
       title: t('deployment.CompareField'),
-      width: 260,
+      width: 200,
       render: (_value, change) => (
-        <BAIFlex gap="xs" align="center" wrap="nowrap">
+        <BAIFlex gap="xs" align="start" wrap="nowrap">
           {statusMarker(change)}
-          <BAIText ellipsis={{ tooltip: true }}>{fieldLabel(change)}</BAIText>
-          {change.name && change.field !== 'accelerator' ? (
-            <BAIText type="secondary" ellipsis={{ tooltip: true }}>
-              {change.name}
-            </BAIText>
-          ) : null}
+          <BAIFlex
+            direction="column"
+            align="start"
+            gap={0}
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <Text>
+              {fieldLabel(change)}
+              {change.name && change.field !== 'accelerator' ? (
+                <Text color="secondary" xstyle={styles.value}>
+                  {` ${change.name}`}
+                </Text>
+              ) : null}
+            </Text>
+            <Text type="supporting" color="secondary">
+              {groupLabels[change.group]}
+            </Text>
+          </BAIFlex>
         </BAIFlex>
       ),
     },
     {
       key: 'before',
       title: sourceRevisionNumber ? `#${sourceRevisionNumber}` : '-',
+      minWidth: 120,
       render: (_value, change) => renderValue(change, change.before),
     },
     {
       key: 'after',
       title: t('deployment.editSettings.ValueToApply'),
+      minWidth: 120,
       render: (_value, change) => renderValue(change, change.after),
     },
     {
       key: 'action',
-      width: 80,
+      width: 56,
       render: (_value, change) =>
         change.status === 'same' ? null : (
-          <Button
+          <IconButton
             size="sm"
             variant="ghost"
+            icon={<PencilIcon size="1em" />}
             label={t('button.Edit')}
-            onClick={() => onEditGroup(change.group)}
+            tooltip={t('button.Edit')}
+            onClick={() => onEdit(change)}
           />
         ),
     },
   ];
 
   return (
-    <BAIFlex direction="column" align="stretch" gap="md">
+    <BAIFlex
+      direction="column"
+      align="stretch"
+      gap="md"
+      style={NO_CONTAINER_BLEED}
+    >
       {issues && issues.length > 0 ? (
         <Banner
           role="alert"
@@ -263,7 +273,11 @@ const DeploymentRevisionEditReview: React.FC<
               <ListItem
                 key={issue.key}
                 label={issue.message}
-                description={groupLabels[issue.group]}
+                description={
+                  issue.label
+                    ? `${groupLabels[issue.group]} · ${issue.label}`
+                    : groupLabels[issue.group]
+                }
                 endContent={
                   <Button
                     size="sm"
@@ -298,6 +312,7 @@ const DeploymentRevisionEditReview: React.FC<
           size="small"
           rowKey="key"
           pagination={false}
+          textOverflow="wrap"
           dataSource={visibleChanges as RevisionSettingChange[]}
           columns={columns}
         />

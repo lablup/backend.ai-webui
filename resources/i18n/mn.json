@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Алдагдах өөрчилсөн тохиргоо: {{count}}",
       "Fix": "Засах",
       "ReviewAndApply": "Хянаж хэрэгжүүлэх",
-      "Section": "Хэсэг",
       "SettingSections": "Тохиргооны хэсгүүд",
       "Title": "Тохиргоо засах: {{name}}",
       "ValueToApply": "Хэрэгжүүлэх утга"

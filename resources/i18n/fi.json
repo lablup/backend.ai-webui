@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Muutetut asetukset, jotka menetetään: {{count}}",
       "Fix": "Korjaa",
       "ReviewAndApply": "Tarkista ja ota käyttöön",
-      "Section": "Osio",
       "SettingSections": "Asetusosiot",
       "Title": "Muokkaa asetuksia: {{name}}",
       "ValueToApply": "Käyttöön otettava arvo"

@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "將遺失的已變更設定：{{count}}",
       "Fix": "修正",
       "ReviewAndApply": "檢查並套用",
-      "Section": "區段",
       "SettingSections": "設定區段",
       "Title": "編輯設定：{{name}}",
       "ValueToApply": "將套用的值"

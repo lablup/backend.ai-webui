@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "변경한 설정 {{count}}개가 사라집니다.",
       "Fix": "고치기",
       "ReviewAndApply": "검토 및 적용",
-      "Section": "구역",
       "SettingSections": "설정 구역",
       "Title": "설정 수정: {{name}}",
       "ValueToApply": "적용될 값"

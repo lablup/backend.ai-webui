@@ -1331,7 +1331,6 @@
       "DiscardChangesDescription": "Αλλαγμένες ρυθμίσεις που θα χαθούν: {{count}}",
       "Fix": "Διόρθωση",
       "ReviewAndApply": "Έλεγχος & Εφαρμογή",
-      "Section": "Ενότητα",
       "SettingSections": "Ενότητες ρυθμίσεων",
       "Title": "Επεξεργασία ρυθμίσεων: {{name}}",
       "ValueToApply": "Τιμή προς εφαρμογή"

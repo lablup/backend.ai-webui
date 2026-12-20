@@ -15,6 +15,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { convertToBinaryUnit } from 'backend.ai-ui';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -737,6 +738,39 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
     ).toBeVisible();
   });
 
+  it("focuses a changed setting's field from its review row", async () => {
+    // jsdom has no scrollIntoView; showing the field scrolls to it first.
+    const { scrollIntoView } = Element.prototype;
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, {
+      sourceRevision: SOURCE_REVISION,
+    });
+
+    const mountDestination = await screen.findByRole('textbox', {
+      name: 'modelService.ModelMountDestination',
+    });
+    await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+    await user.clear(mountDestination);
+    await user.type(mountDestination, '/data');
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.Next' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+    );
+    const table = await screen.findByRole('table');
+    await user.click(
+      within(table).getByRole('button', { name: 'button.Edit' }),
+    );
+
+    expect(
+      navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
+    ).not.toBeNull();
+    await waitFor(() => expect(mountDestination).toHaveFocus());
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
   it('applies the new revision right away', async () => {
     const user = userEvent.setup();
     const { environment, onRequestClose } = renderModal(DEPLOYMENT_METADATA, {
@@ -776,6 +810,79 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
     await waitFor(() =>
       expect(onRequestClose).toHaveBeenCalledWith(true, expect.anything()),
     );
+  });
+
+  describe('submits an untouched size exactly as the revision holds it', () => {
+    // Changes one unrelated setting, checks the review lists only it, applies,
+    // and returns the resources the new revision is created with.
+    const applyUnrelatedChange = async (sourceRevision: object) => {
+      const user = userEvent.setup();
+      const { environment } = renderModal(DEPLOYMENT_METADATA, {
+        sourceRevision,
+      });
+      const mountDestination = await screen.findByRole('textbox', {
+        name: 'modelService.ModelMountDestination',
+      });
+      await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+      await user.clear(mountDestination);
+      await user.type(mountDestination, '/data');
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+      );
+      const table = await screen.findByRole('table');
+      expect(
+        within(table).queryByText('resourcePreset.SharedMemory'),
+      ).not.toBeInTheDocument();
+      expect(
+        within(table).queryByText('session.launcher.Memory'),
+      ).not.toBeInTheDocument();
+      const apply = screen.getByRole('button', { name: 'deployment.Apply' });
+      await waitFor(() => expect(apply).not.toHaveAttribute('aria-disabled'));
+      await user.click(apply);
+      const mutation = await waitFor(() => {
+        const operation = environment.mock.getMostRecentOperation();
+        expect(operation.request.node.params.name).toBe(
+          'DeploymentAddRevisionModalAddMutation',
+        );
+        return operation;
+      });
+      return mutation.request.variables.input.resourceConfig as {
+        resourceSlots: {
+          entries: { resourceType: string; quantity: string }[];
+        };
+        resourceOpts: { entries: { name: string; value: string }[] } | null;
+      };
+    };
+    const bytesOf = (size: string | undefined) =>
+      convertToBinaryUnit(size, '')?.number;
+
+    it('keeps a 64m shared memory', async () => {
+      const resourceConfig = await applyUnrelatedChange({
+        ...SOURCE_REVISION,
+        resourceConfig: {
+          resourceOpts: { entries: [{ name: 'shmem', value: '64m' }] },
+        },
+      });
+      const shmem = resourceConfig.resourceOpts?.entries.find(
+        (entry) => entry.name === 'shmem',
+      )?.value;
+      expect(bytesOf(shmem)).toBe(64 * 1024 ** 2);
+    });
+
+    it('keeps a memory that is not a round number of GiB', async () => {
+      const resourceConfig = await applyUnrelatedChange({
+        ...SOURCE_REVISION,
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '2' },
+          // 1100 MiB is 1.07421875 GiB, which two decimals would round.
+          { slotName: 'mem', quantity: String(1100 * 1024 ** 2) },
+        ],
+      });
+      const mem = resourceConfig.resourceSlots.entries.find(
+        (entry) => entry.resourceType === 'mem',
+      )?.quantity;
+      expect(bytesOf(mem)).toBe(1100 * 1024 ** 2);
+    });
   });
 
   it('asks before closing with unsaved changes', async () => {
