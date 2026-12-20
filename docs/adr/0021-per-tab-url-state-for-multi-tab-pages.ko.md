@@ -87,7 +87,7 @@ flowchart TD
 ### 3. tab의 요청이 URL에서 나오지 않는 host는 `useTabQuerySnapshot`을 부른다
 
 - **Scope**: 이 모양은 URL key에서 variables를 얻는 Relay query를 읽는 tab이 하나도 없는 tab set에 쓴다. 그런 query를 읽는 tab body는 4절을 따른다.
-- **Query without variables**: tab이 variables 없는 Relay query를 읽으면 그 query의 `useQueryLoader`도 host가 갖는다. host는 tab click, mount, 뒤로 가기나 앞으로 가기, router push 때 query를 load한다. `StatisticsPage`가 `user-session-history`에서 이렇게 한다.
+- **Query without variables**: tab이 variables 없는 Relay query를 읽으면 그 query의 `useQueryLoader`도 host가 갖는다. host는 tab click과 mount 때 query를 load한다. 뒤로 가기나 앞으로 가기, router push 때는 아직 load하지 않았을 때만 load한다. `StatisticsPage`가 `user-session-history`에서 이렇게 한다.
 - **Other data sources**: TanStack Query를 읽는 tab(`allocation-history`, `configurations`)과 공유 hook을 읽는 tab(`settings` tab의 `useScopedAppConfig`)은 render할 때 요청을 시작한다.
 - **Signature**: `react/src/hooks/index.tsx`의 `useTabQuerySnapshot(tabParser)`는 `{ currentTab, onTabChange }`를 돌려준다. host는 `currentTab`을 `BAICard`의 `activeTabKey`에, `onTabChange`를 `BAICard`의 `onTabChange`에 넘긴다.
 - **What the hook stores**: hook은 방문한 각 tab의 `location.search` 원문을 `queryMapRef`에 둔다. `onTabChange(key)`는 `search`만 넘겨 `useWebUINavigate()`를 부르고, `search`는 저장된 문자열이나 `?tab=<key>`다. 그래서 pathname은 그대로다. 이 navigation은 history entry를 하나 쌓는다.
@@ -108,7 +108,7 @@ flowchart TD
 - **Snapshot**: `useKeyedSnapshot<TabKey, TabSnapshot>(queryParams.tab, currentSnapshot)`은 `[currentTab, setCurrentTab, peekTabSnapshot]`을 돌려준다. 각 page는 `tab`이 빠진 `{ queryParams, tablePaginationOption }` 모양으로 자기 `TabSnapshot` type을 정의한다.
 - **Tab click**: handler는 `peekTabSnapshot(tab) ?? <defaults>`를 읽고, `setCurrentTab(tab)`을 부르고, `useQueryLoader`의 load 함수로 tab의 query를 시작하고, snapshot을 `history: 'push'`로 URL에 쓴다.
 - **Reload inside a tab**: child의 `onReload`는 query를 load하고 variables를 `history: 'replace'`로 URL에 다시 반영한다. 같은 variables로 하는 새로고침은 사용자가 tab을 떠난 뒤에 끝날 수 있으므로 URL에 아무것도 쓰지 않는다. 비동기 호출 뒤의 새로고침은 `useEventNotStable`로 최신 variables를 읽는다.
-- **Mount, back/forward and links**: `useLoadOnNavigation`은 mount 때, 뒤로 가기나 앞으로 가기 뒤, page 자신의 sidebar 항목처럼 page를 mount된 채 두는 link 뒤에 router의 query string으로 page를 부른다. page는 `useQueryStates`에 넘기는 parser를 nuqs `createLoader`에도 넘겨 이 문자열을 parse한다. 여기서 자기 nuqs state는 읽지 않는다. nuqs가 외부 URL 변경을 transition 안에서 적용하므로 state가 아직 이전 entry를 가리킬 수 있기 때문이다. hook은 page 자신의 URL 쓰기를 건너뛴다. nuqs는 이 쓰기를 router에 `REPLACE`로 보낸다. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage`, `StatisticsPage`가 이 hook을 부른다. 새 page도 부른다.
+- **Mount, back/forward and links**: `useLoadOnNavigation`은 mount 때, 뒤로 가기나 앞으로 가기 뒤, page 자신의 sidebar 항목처럼 page를 mount된 채 두는 link 뒤에 router의 query string으로 page를 부른다. page는 `useQueryStates`에 넘기는 parser를 nuqs `createLoader`에도 넘겨 이 문자열을 parse한다. 여기서 자기 nuqs state는 읽지 않는다. nuqs가 외부 URL 변경을 transition 안에서 적용하므로 state가 아직 이전 entry를 가리킬 수 있기 때문이다. hook은 page 자신의 URL 쓰기를 건너뛴다. nuqs는 이 쓰기를 router에 `REPLACE`로 보낸다. `history: 'push'`일 때도 같다. nuqs가 `history.pushState`로 history entry를 직접 더한 뒤 router에는 replace로 알리기 때문이다. `StatisticsPage`는 `navigate`로 tab을 바꿔 `PUSH`가 되므로, query가 이미 load되어 있으면 load를 건너뛴다. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage`, `StatisticsPage`가 이 hook을 부른다. 새 page도 부른다.
 - **Pages on the earlier hook**: `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`는 mount 때 effect에서 load하고, 뒤로 가기나 앞으로 가기 뒤에는 nuqs를 기다리는 `useBrowserPopstateEffect`로 load한다.
 - **Callers**: `AdminSessionPage`, `AdminUsersPage`, `EnvironmentPage`, `MaintenancePage`, `ResourcePolicyPage`, `ResourcesPage`.
 

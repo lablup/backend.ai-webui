@@ -37,7 +37,9 @@ const StatisticsPage: React.FC<StatisticsPageProps> = () => {
       loadMetricsQuery({}, { fetchPolicy: 'store-and-network' });
     }
   };
-  useLoadOnNavigation(() => loadTabQuery(currentTab));
+  useLoadOnNavigation(() => {
+    if (!metricsQueryRef) loadTabQuery(currentTab);
+  });
 
   return (
     <BAICard
