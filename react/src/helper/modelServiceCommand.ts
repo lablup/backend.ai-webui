@@ -24,6 +24,9 @@ import { formatShellCommand } from './parseCliCommand';
  */
 export const DEFAULT_MODEL_SERVICE_SHELL = '/bin/bash';
 
+/** The port a service config is sent with when the form leaves Port blank. */
+export const DEFAULT_MODEL_SERVICE_PORT = 8000;
+
 /**
  * Suggestion surfaced as the Shell input's placeholder (the user types the
  * path/binary directly) — the backend's own logic assumes `/bin/bash` is

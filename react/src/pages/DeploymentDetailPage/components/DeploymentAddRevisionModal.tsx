@@ -53,6 +53,7 @@ import ResourceAllocationFormItems, {
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance, type NamePath } from '../../../form-engine';
 import {
+  DEFAULT_MODEL_SERVICE_PORT,
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
   resolveCommandShell,
@@ -1836,7 +1837,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               service: {
                 preStartActions,
                 ...commandServiceFields,
-                port: values.port ?? 8000,
+                port: values.port ?? DEFAULT_MODEL_SERVICE_PORT,
                 healthCheck,
               },
             },
@@ -3092,11 +3093,19 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                             []) as FormValues['environ']
                         ).findIndex((entry) => entry?.variable === change.name)
                       : -1;
+                  // A typed image name is what applies, and it disables the version select.
+                  const isManualImage =
+                    change.field === 'image' &&
+                    !!customForm
+                      .getFieldValue(['environments', 'manual'])
+                      ?.trim();
                   showEditField(
                     change.group,
                     environIndex >= 0
                       ? ['environ', environIndex, 'value']
-                      : EDIT_FIELD_OF[change.field],
+                      : isManualImage
+                        ? ['environments', 'manual']
+                        : EDIT_FIELD_OF[change.field],
                   );
                 }}
               />

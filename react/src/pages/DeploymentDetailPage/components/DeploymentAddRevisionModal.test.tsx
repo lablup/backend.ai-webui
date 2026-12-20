@@ -168,6 +168,13 @@ vi.mock('../../../components/ImageEnvironmentSelectFormItems', async () => {
   const React = await import('react');
   const { Form } = await import('../../../form-engine');
   const NoInput = () => null;
+  const ManualImageInput = (props: any) =>
+    React.createElement('input', {
+      'aria-label': 'session.launcher.ManualImageName',
+      'data-uic-field-id': props['data-uic-field-id'],
+      value: props.value ?? '',
+      onChange: (event: any) => props.onChange?.(event.target.value),
+    });
   const MockImageEnvironmentSelectFormItems = () => {
     const form = Form.useFormInstance();
     const version = Form.useWatch(['environments', 'version']);
@@ -190,6 +197,11 @@ vi.mock('../../../components/ImageEnvironmentSelectFormItems', async () => {
         Form.Item,
         { name: ['environments', 'image'], noStyle: true },
         React.createElement(NoInput),
+      ),
+      React.createElement(
+        Form.Item,
+        { name: ['environments', 'manual'], noStyle: true },
+        React.createElement(ManualImageInput),
       ),
     );
   };
@@ -768,6 +780,37 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
     ).not.toBeNull();
     await waitFor(() => expect(mountDestination).toHaveFocus());
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  it("focuses the manual image name from the image's review row when one is typed", async () => {
+    const { scrollIntoView } = Element.prototype;
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, {
+      sourceRevision: SOURCE_REVISION,
+    });
+
+    const manualImage = await screen.findByRole('textbox', {
+      name: 'session.launcher.ManualImageName',
+    });
+    await user.type(manualImage, 'cr.backend.ai/stable/vllm:0.10');
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+    );
+    const table = await screen.findByRole('table');
+    const imageRow = within(table)
+      .getByText('cr.backend.ai/stable/vllm:0.10')
+      .closest('tr') as HTMLElement;
+    expect(within(imageRow).getByText('deployment.Image')).toBeInTheDocument();
+    await user.click(
+      within(imageRow).getByRole('button', { name: 'button.Edit' }),
+    );
+
+    expect(
+      navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
+    ).not.toBeNull();
+    await waitFor(() => expect(manualImage).toHaveFocus());
     Element.prototype.scrollIntoView = scrollIntoView;
   });
 

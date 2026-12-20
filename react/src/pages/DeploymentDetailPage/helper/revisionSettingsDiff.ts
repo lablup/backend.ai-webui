@@ -3,7 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { RevisionDetailGroup } from '../../../components/DeploymentRevisionDetail';
-import { resolveCommandShell } from '../../../helper/modelServiceCommand';
+import {
+  DEFAULT_MODEL_SERVICE_PORT,
+  resolveCommandShell,
+} from '../../../helper/modelServiceCommand';
 import { looksSecret } from './revisionDiff';
 import { convertToBinaryUnit } from 'backend.ai-ui';
 import {
@@ -188,16 +191,24 @@ export const revisionSettingsOf = (
     compareValue: text(values.runtimeVariantId),
   });
   if (context.readsVfolderConfigFiles) {
+    // The submit sends a shell and a port only with a command or a port.
+    const hasServiceConfig = !!values.startCommand || values.port != null;
     add({ field: 'command', value: text(values.startCommand) });
     add({
       field: 'shell',
-      value:
-        resolveCommandShell({
-          execution: values.execution,
-          shell: values.shell,
-        }) ?? '',
+      value: hasServiceConfig
+        ? (resolveCommandShell({
+            execution: values.execution,
+            shell: values.shell,
+          }) ?? '')
+        : '',
     });
-    add({ field: 'port', value: text(values.port) });
+    add({
+      field: 'port',
+      value: hasServiceConfig
+        ? String(values.port ?? DEFAULT_MODEL_SERVICE_PORT)
+        : '',
+    });
   } else {
     for (const arg of context.runtimeArgs) {
       add({
@@ -307,14 +318,18 @@ export const diffRevisionSettings = (
     const left = beforeByKey.get(key);
     const right = afterByKey.get(key);
     const setting = (right ?? left) as RevisionSetting;
-    const status: RevisionSettingStatus = !left
-      ? 'added'
-      : !right
-        ? 'removed'
-        : (left.compareValue ?? left.value) ===
-            (right.compareValue ?? right.value)
-          ? 'same'
-          : 'changed';
+    // A blank setting shows `-` as a missing one does; an entry's name still shows.
+    const isBlankOnBothSides = !setting.name && !left?.value && !right?.value;
+    const status: RevisionSettingStatus = isBlankOnBothSides
+      ? 'same'
+      : !left
+        ? 'added'
+        : !right
+          ? 'removed'
+          : (left.compareValue ?? left.value) ===
+              (right.compareValue ?? right.value)
+            ? 'same'
+            : 'changed';
     return {
       key,
       group: FIELD_GROUP[setting.field],
