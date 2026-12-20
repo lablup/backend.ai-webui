@@ -160,6 +160,15 @@ const FAILED_CONTAINER: Scenario = {
   ],
 };
 
+const HEALTH_CHECKING: Scenario = {
+  revisions: [revisionEdge(7)],
+  deployingRevisionId: 'revision-7',
+  replicaStatus: 'PROVISIONING',
+  sessionStatus: 'RUNNING',
+  sessionHistory: FAILED_CONTAINER.sessionHistory.slice(0, 5),
+  routeHistory: [],
+};
+
 const WAITING_FOR_RESOURCES: Scenario = {
   revisions: [revisionEdge(7)],
   deployingRevisionId: 'revision-7',
@@ -210,6 +219,7 @@ const renderCard = (
               sessionV2: {
                 id: btoa('SessionV2:session-1'),
                 entityId: 'session-1',
+                metadata: { accessKey: 'AKIAOWNER' },
                 lifecycle: { status: scenario.sessionStatus },
               },
             },
@@ -292,11 +302,16 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     expect(screen.getByText('route-session-gone')).toBeInTheDocument();
   });
 
-  it('shows the last log lines and opens the full log', async () => {
+  it("shows the last log lines, read with the session owner's key, and opens the full log", async () => {
     renderCard(FAILED_CONTAINER);
 
     expect(await screen.findByText(/OOM/)).toBeInTheDocument();
-    expect(getLogs).toHaveBeenCalledWith('session-1', null, null, 15_000);
+    expect(getLogs).toHaveBeenCalledWith(
+      'session-1',
+      'AKIAOWNER',
+      null,
+      15_000,
+    );
 
     await userEvent.click(
       screen.getByRole('button', {
@@ -330,6 +345,25 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     await userEvent.click(screen.getByText('manual-refresh'));
     await waitForRuns(3);
     await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+  });
+
+  it('fetches the log again when a timer tick brings a new replica status', async () => {
+    const scenario = { ...HEALTH_CHECKING };
+    renderCard(scenario, { answeredOperations: 6 });
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
+
+    scenario.replicaStatus = 'TERMINATING';
+    getLogs.mockResolvedValue({
+      result: { logs: 'loading model\nhealth check failed\n' },
+    });
+    await userEvent.click(screen.getByText('auto-refresh'));
+
+    expect(await screen.findByText(/health check failed/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByText('deployment.startupDiagnosis.RevisionDidNotStart:7'),
+    ).toBeInTheDocument();
   });
 
   it('keeps the diagnosis on screen while a timer tick is on its way', async () => {

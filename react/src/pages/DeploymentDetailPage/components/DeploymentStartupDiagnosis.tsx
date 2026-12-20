@@ -96,6 +96,10 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
                 sessionV2 {
                   id
                   entityId
+                  # Deprecated, but the log API finds a session by its owner's key.
+                  metadata {
+                    accessKey
+                  }
                   lifecycle {
                     status
                   }
@@ -147,6 +151,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               session
                 ? {
                     entityId: session.entityId,
+                    ownerAccessKey: session.metadata.accessKey,
                     status: session.lifecycle.status,
                   }
                 : null

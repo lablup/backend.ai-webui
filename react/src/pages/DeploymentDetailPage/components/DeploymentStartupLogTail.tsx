@@ -22,15 +22,20 @@ type LogResult = { lines: string[] } | { error: unknown };
 interface DeploymentStartupLogTailProps {
   /** Session UUID. */
   sessionId: string;
-  /** A new status fetches the log again. */
+  /** The session's access key, so a log of another user's session loads. */
+  ownerAccessKey: string;
+  /** A new session or replica status fetches the log again. */
   sessionStatus: string;
+  replicaStatus: string;
   fetchKey: string;
 }
 
 /** The last lines of a session's container log, or why there are none. */
 const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   sessionId,
+  ownerAccessKey,
   sessionStatus,
+  replicaStatus,
   fetchKey,
 }) => {
   'use memo';
@@ -39,11 +44,18 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
 
   const { data } = useSuspenseTanQuery<LogResult>({
-    queryKey: ['deploymentStartupLogTail', sessionId, sessionStatus, fetchKey],
+    queryKey: [
+      'deploymentStartupLogTail',
+      sessionId,
+      ownerAccessKey,
+      sessionStatus,
+      replicaStatus,
+      fetchKey,
+    ],
     // A session without a container, or one the user cannot read, answers
     // with an error the card explains instead of failing. Only the tail is cached.
     queryFn: () =>
-      baiClient.get_logs(sessionId, null, null, LOG_TIMEOUT_MS).then(
+      baiClient.get_logs(sessionId, ownerAccessKey, null, LOG_TIMEOUT_MS).then(
         (response: { result?: { logs?: string } }) => ({
           lines: (response?.result?.logs ?? '')
             .replace(ANSI_ESCAPE, '')
