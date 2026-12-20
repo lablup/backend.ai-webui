@@ -58,7 +58,9 @@ const renderSummary = (deployment: Record<string, any>) => {
           modelRuntimeConfig: { runtimeVariant: { name: 'vllm' } },
         },
         deployingRevision: null,
-        validAccessTokens: { count: 0, edges: [] },
+        accessTokens: { count: 0 },
+        expiredAccessTokens: { count: 0 },
+        expiringAccessTokens: { edges: [] },
         ...deployment,
       }),
     }),
@@ -124,8 +126,8 @@ describe('DeploymentSummaryCard (#12028)', () => {
 
   it('names the nearest expiry only when a token expires soon', async () => {
     renderSummary({
-      validAccessTokens: {
-        count: 2,
+      accessTokens: { count: 2 },
+      expiringAccessTokens: {
         edges: [
           {
             node: {
@@ -144,8 +146,8 @@ describe('DeploymentSummaryCard (#12028)', () => {
 
   it('counts valid tokens without an expiry line when none expires soon', async () => {
     renderSummary({
-      validAccessTokens: {
-        count: 1,
+      accessTokens: { count: 1 },
+      expiringAccessTokens: {
         edges: [
           {
             node: {
@@ -160,6 +162,21 @@ describe('DeploymentSummaryCard (#12028)', () => {
     expect(
       await screen.findByText('deployment.summary.ValidTokens:1'),
     ).toBeInTheDocument();
+  });
+
+  it('counts tokens that never expire and leaves out expired ones', async () => {
+    renderSummary({
+      accessTokens: { count: 3 },
+      expiredAccessTokens: { count: 1 },
+      expiringAccessTokens: { edges: [] },
+    });
+
+    expect(
+      await screen.findByText('deployment.summary.ValidTokens:2'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/deployment\.summary\.ValidTokensWithExpiry/),
+    ).not.toBeInTheDocument();
   });
 
   it('says a public deployment needs no token', async () => {

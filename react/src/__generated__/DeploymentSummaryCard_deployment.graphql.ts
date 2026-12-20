@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6250d6ee88170cd00634d12e9015eb6b>>
+ * @generated SignedSource<<1710f6a4ac2c3893498686d694ec46c8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,9 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentSummaryCard_deployment$data = {
+  readonly accessTokens: {
+    readonly count: number;
+  } | null | undefined;
   readonly availableReplicas: {
     readonly count: number;
   } | null | undefined;
@@ -27,15 +30,10 @@ export type DeploymentSummaryCard_deployment$data = {
     readonly id: string;
     readonly revisionNumber: number;
   } | null | undefined;
-  readonly networkAccess: {
-    readonly endpointUrl: string | null | undefined;
-    readonly openToPublic: boolean;
-  };
-  readonly replicaState: {
-    readonly desiredReplicaCount: number;
-  };
-  readonly validAccessTokens: {
+  readonly expiredAccessTokens: {
     readonly count: number;
+  } | null | undefined;
+  readonly expiringAccessTokens: {
     readonly edges: ReadonlyArray<{
       readonly node: {
         readonly expiresAt: string | null | undefined;
@@ -43,6 +41,13 @@ export type DeploymentSummaryCard_deployment$data = {
       };
     }>;
   } | null | undefined;
+  readonly networkAccess: {
+    readonly endpointUrl: string | null | undefined;
+    readonly openToPublic: boolean;
+  };
+  readonly replicaState: {
+    readonly desiredReplicaCount: number;
+  };
   readonly " $fragmentType": "DeploymentSummaryCard_deployment";
 };
 export type DeploymentSummaryCard_deployment$key = {
@@ -51,13 +56,15 @@ export type DeploymentSummaryCard_deployment$key = {
 };
 
 const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "count",
-  "storageKey": null
-},
+var v0 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "count",
+    "storageKey": null
+  }
+],
 v1 = {
   "alias": null,
   "args": null,
@@ -150,9 +157,7 @@ return {
       "kind": "LinkedField",
       "name": "replicas",
       "plural": false,
-      "selections": [
-        (v0/*: any*/)
-      ],
+      "selections": (v0/*: any*/),
       "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
     },
     {
@@ -211,7 +216,45 @@ return {
       "storageKey": null
     },
     {
-      "alias": "validAccessTokens",
+      "alias": null,
+      "args": null,
+      "concreteType": "AccessTokenConnection",
+      "kind": "LinkedField",
+      "name": "accessTokens",
+      "plural": false,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": "expiredAccessTokens",
+      "args": [
+        {
+          "fields": [
+            {
+              "fields": [
+                {
+                  "kind": "Variable",
+                  "name": "before",
+                  "variableName": "now"
+                }
+              ],
+              "kind": "ObjectValue",
+              "name": "expiresAt"
+            }
+          ],
+          "kind": "ObjectValue",
+          "name": "filter"
+        }
+      ],
+      "concreteType": "AccessTokenConnection",
+      "kind": "LinkedField",
+      "name": "accessTokens",
+      "plural": false,
+      "selections": (v0/*: any*/),
+      "storageKey": null
+    },
+    {
+      "alias": "expiringAccessTokens",
       "args": [
         {
           "fields": [
@@ -251,7 +294,6 @@ return {
       "name": "accessTokens",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -291,6 +333,6 @@ return {
 };
 })();
 
-(node as any).hash = "0dc5d68e7f0f38c437aee44915b8213a";
+(node as any).hash = "aaa7e3731a0b163c6ec48c6091b91a8d";
 
 export default node;
