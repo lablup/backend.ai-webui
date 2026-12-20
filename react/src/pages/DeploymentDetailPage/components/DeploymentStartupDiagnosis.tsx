@@ -16,7 +16,7 @@ import {
   BAISkeleton,
   INITIAL_FETCH_KEY,
 } from 'backend.ai-ui';
-import React, { Suspense } from 'react';
+import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -130,7 +130,9 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
     !!previousRevision &&
     (previousRevision.fieldId === deployment?.currentRevisionId ||
       previousRevision.fieldId === deployment?.deployingRevisionId);
-  const replica = deployment?.replicas?.edges[0]?.node;
+  // A newer replica or session status, which a refresh brings, keeps the last
+  // startup view on screen until that replica's history is loaded.
+  const replica = useDeferredValue(deployment?.replicas?.edges[0]?.node);
   const session = replica?.sessionV2;
   const hasThingsToTry = !!startingRevision || !!previousRevision;
 

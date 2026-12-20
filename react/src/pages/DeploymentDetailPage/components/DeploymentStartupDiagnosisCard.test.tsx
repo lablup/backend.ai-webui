@@ -332,6 +332,19 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
   });
 
+  it('keeps the diagnosis on screen while a timer tick is on its way', async () => {
+    renderCard(FAILED_CONTAINER, { answeredOperations: 2 });
+    expect(await screen.findByText('Session terminated')).toBeVisible();
+
+    await userEvent.click(screen.getByText('auto-refresh'));
+
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    expect(screen.getByText('Session terminated')).toBeVisible();
+    expect(screen.getByText(/OOM/)).toBeVisible();
+  });
+
   it('says why when the log cannot be loaded', async () => {
     getLogs.mockRejectedValue({
       title: 'Kernel not ready',
