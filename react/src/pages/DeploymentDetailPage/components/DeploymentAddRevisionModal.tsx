@@ -2108,13 +2108,24 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const sourcePrefill = sourceRevision
     ? revisionFormValuesOf(sourceRevision, hideModelDefinitionPath)
     : null;
+  // The form holds a flag as a boolean, so a stored `1` / `0` reads as it will be sent.
+  const flagKeys = new Set(
+    (runtimeParamGroups ?? [])
+      .flatMap((group) => group.params)
+      .filter((param) => param.valueType === 'FLAG')
+      .map((param) => param.key),
+  );
   const sourceRuntimeArgs = [
     ...(
       sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues ?? []
-    ).map((entry) => ({
-      name: entry.preset?.targetSpec?.key ?? entry.presetId,
-      value: entry.value,
-    })),
+    ).map((entry) => {
+      const name = entry.preset?.targetSpec?.key ?? entry.presetId;
+      const flagValue = { '1': 'true', '0': 'false' }[entry.value];
+      return {
+        name,
+        value: flagKeys.has(name) && flagValue ? flagValue : entry.value,
+      };
+    }),
     ...parseStoredExtraArgs(sourcePrefill?.customArgs?.value ?? ''),
   ];
   const editedModelFolderUuid = watchedModelFolderId
