@@ -4,6 +4,7 @@
  */
 import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import type { DeploymentStartupDiagnosisQuery } from '../../../__generated__/DeploymentStartupDiagnosisQuery.graphql';
+import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import { useActivateDeploymentRevision } from '../hooks/useActivateDeploymentRevision';
 import DeploymentReplicaStartup from './DeploymentReplicaStartup';
 import { Button } from '@lablup/ui-common/Button';
@@ -32,6 +33,7 @@ export interface DeploymentStartupDiagnosisProps {
   addRevisionDisabledReason?: string;
   onAddRevisionFrom: (
     source: DeploymentAddRevisionModal_revisionSource$key,
+    group?: RevisionSettingGroup,
   ) => void;
   onRevisionApplied: () => void;
   onOpenRevisionHistory: () => void;
@@ -156,7 +158,9 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               label={t('deployment.startupDiagnosis.EditParameters')}
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
-              onClick={() => onAddRevisionFrom(startingRevision)}
+              onClick={() =>
+                onAddRevisionFrom(startingRevision, 'modelAndRuntime')
+              }
             />
           }
         />
@@ -178,7 +182,9 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               label={t('deployment.startupDiagnosis.EditResources')}
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
-              onClick={() => onAddRevisionFrom(startingRevision)}
+              onClick={() =>
+                onAddRevisionFrom(startingRevision, 'environmentAndResources')
+              }
             />
           }
         />

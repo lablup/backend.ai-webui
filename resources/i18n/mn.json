@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Зөвхөн байршуулалтын эзэмшигч хандалтын токен удирдах боломжтой.",
       "Token": "Токен"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Revision #{{revisionNumber}}-д үндэслэсэн",
+      "BlockingIssues": "Хэрэгжүүлэхээс өмнө засах тохиргоо: {{count}}",
+      "DiscardChanges": "Өөрчлөлтүүдээ хаях уу?",
+      "DiscardChangesDescription": "Алдагдах өөрчилсөн тохиргоо: {{count}}",
+      "Fix": "Засах",
+      "ReviewAndApply": "Хянаж хэрэгжүүлэх",
+      "Section": "Хэсэг",
+      "SettingSections": "Тохиргооны хэсгүүд",
+      "Title": "Тохиргоо засах: {{name}}",
+      "ValueToApply": "Хэрэгжүүлэх утга"
+    },
     "events": {
       "CategoryScaling": "Масштабчлал",
       "NoCurrentReplicas": "Одоогоор реплик алга",

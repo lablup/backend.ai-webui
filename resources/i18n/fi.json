@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Vain käyttöönoton omistaja voi hallita pääsytunnuksia.",
       "Token": "Tunnus"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Perustuu Revisioniin #{{revisionNumber}}",
+      "BlockingIssues": "Korjattavat asetukset ennen käyttöönottoa: {{count}}",
+      "DiscardChanges": "Hylätäänkö muutokset?",
+      "DiscardChangesDescription": "Muutetut asetukset, jotka menetetään: {{count}}",
+      "Fix": "Korjaa",
+      "ReviewAndApply": "Tarkista ja ota käyttöön",
+      "Section": "Osio",
+      "SettingSections": "Asetusosiot",
+      "Title": "Muokkaa asetuksia: {{name}}",
+      "ValueToApply": "Käyttöön otettava arvo"
+    },
     "events": {
       "CategoryScaling": "Skaalaus",
       "NoCurrentReplicas": "Ei replikoita tällä hetkellä",

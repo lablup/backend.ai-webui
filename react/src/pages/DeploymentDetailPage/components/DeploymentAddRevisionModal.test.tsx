@@ -4,6 +4,8 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import type { DeploymentAddRevisionModalTestQuery } from '../../../__generated__/DeploymentAddRevisionModalTestQuery.graphql';
+import { BAIApp } from '../../../app-shim';
+import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import DeploymentAddRevisionModal, {
   definitionPathToSubmit,
   prefillDefinitionPath,
@@ -11,7 +13,7 @@ import DeploymentAddRevisionModal, {
 } from './DeploymentAddRevisionModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -93,6 +95,12 @@ vi.mock('../../../hooks/useBAISetting', async (importOriginal) => {
   };
 });
 
+// The review labels accelerator slots from the manager's slot list.
+vi.mock('../../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useResourceSlotsDetails: () => ({ mergedResourceSlots: {} }),
+}));
+
 vi.mock('../../../components/FolderExplorerOpener', () => ({
   useFolderExplorerOpener: () => ({
     open: vi.fn(),
@@ -102,11 +110,13 @@ vi.mock('../../../components/FolderExplorerOpener', () => ({
 
 // The resource form's own project contract is covered by
 // ResourceAllocationFormItems.contract.test.tsx; here a probe surfaces the
-// project the modal hands down.
+// project the modal hands down and registers the fields the submit reads.
 vi.mock(
   '../../../components/SessionFormItems/ResourceAllocationFormItems',
   async () => {
     const React = await import('react');
+    const { Form } = await import('../../../form-engine');
+    const NoInput = () => null;
     return {
       default: (props: any) =>
         React.createElement(
@@ -117,6 +127,13 @@ vi.mock(
             'data-project-name': props.project?.name ?? '',
           },
           'resource-allocation-form',
+          ['resource', 'cluster_mode', 'cluster_size'].map((name) =>
+            React.createElement(
+              Form.Item,
+              { key: name, name, noStyle: true },
+              React.createElement(NoInput),
+            ),
+          ),
         ),
       RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
       AUTOMATIC_DEFAULT_SHMEM: '64m',
@@ -144,10 +161,39 @@ vi.mock('../../../components/FolderCreateModal', async () => {
   };
 });
 
-// Heavy, contract-irrelevant children.
-vi.mock('../../../components/ImageEnvironmentSelectFormItems', () => ({
-  default: () => null,
-}));
+// Heavy, contract-irrelevant children. The image picker stand-in registers
+// its fields and resolves the chosen version to an image id, as the real one does.
+vi.mock('../../../components/ImageEnvironmentSelectFormItems', async () => {
+  const React = await import('react');
+  const { Form } = await import('../../../form-engine');
+  const NoInput = () => null;
+  const MockImageEnvironmentSelectFormItems = () => {
+    const form = Form.useFormInstance();
+    const version = Form.useWatch(['environments', 'version']);
+    React.useEffect(() => {
+      if (version) {
+        form.setFieldValue(['environments', 'image'], {
+          id: '5d2f4a8e-3c1b-4e7f-9a6d-2b8c0e1f4a37',
+        });
+      }
+    }, [form, version]);
+    return React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(
+        Form.Item,
+        { name: ['environments', 'version'], noStyle: true },
+        React.createElement(NoInput),
+      ),
+      React.createElement(
+        Form.Item,
+        { name: ['environments', 'image'], noStyle: true },
+        React.createElement(NoInput),
+      ),
+    );
+  };
+  return { default: MockImageEnvironmentSelectFormItems };
+});
 vi.mock('../../../components/RuntimeParameterFormSection', () => ({
   default: () => null,
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
@@ -221,13 +267,27 @@ type DeploymentMetadataMock = {
   projectV2: { basicInfo: { name: string } } | null;
 };
 
-const TestRenderer: React.FC = () => {
+interface TestRendererProps {
+  /** Opens the settings editor on the deployment's current revision. */
+  editsCurrentRevision?: boolean;
+  initialGroup?: RevisionSettingGroup;
+  onRequestClose: () => void;
+}
+
+const TestRenderer: React.FC<TestRendererProps> = ({
+  editsCurrentRevision,
+  initialGroup,
+  onRequestClose,
+}) => {
   const data = useLazyLoadQuery<DeploymentAddRevisionModalTestQuery>(
     graphql`
       query DeploymentAddRevisionModalTestQuery($id: ID!)
       @relay_test_operation {
         deployment(id: $id) {
           ...DeploymentAddRevisionModal_deployment
+          currentRevision {
+            ...DeploymentAddRevisionModal_revisionSource
+          }
         }
       }
     `,
@@ -238,34 +298,55 @@ const TestRenderer: React.FC = () => {
     <DeploymentAddRevisionModal
       open
       deploymentFrgmt={data.deployment}
-      onRequestClose={vi.fn()}
+      sourceRevisionFrgmt={
+        editsCurrentRevision ? data.deployment.currentRevision : null
+      }
+      initialGroup={initialGroup}
+      onRequestClose={onRequestClose}
     />
   );
 };
 
-const renderModal = (metadata: DeploymentMetadataMock) => {
+const renderModal = (
+  metadata: DeploymentMetadataMock,
+  {
+    sourceRevision,
+    initialGroup,
+  }: {
+    /** The current revision, opened in the settings editor. */
+    sourceRevision?: object;
+    initialGroup?: RevisionSettingGroup;
+  } = {},
+) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const queryClient = new QueryClient();
+  const onRequestClose = vi.fn();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       ModelDeploymentMetadata: () => metadata,
-      // Keep the "Load current revision" path quiet: no current revision.
-      ModelDeployment: () => ({ currentRevision: null }),
+      // Without a source revision there is no current revision either, which
+      // keeps the "Load current revision" path quiet.
+      ModelDeployment: () => (sourceRevision ? {} : { currentRevision: null }),
+      ModelRevision: () => sourceRevision ?? {},
       DeploymentRevisionPresetConnection: () => ({ count: 1 }),
     }),
   );
   render(
     <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
-        <>
+        <BAIApp>
           <Suspense fallback={null}>
-            <TestRenderer />
+            <TestRenderer
+              editsCurrentRevision={!!sourceRevision}
+              initialGroup={initialGroup}
+              onRequestClose={onRequestClose}
+            />
           </Suspense>
-        </>
+        </BAIApp>
       </RelayEnvironmentProvider>
     </QueryClientProvider>,
   );
-  return { environment };
+  return { environment, onRequestClose };
 };
 
 const DEPLOYMENT_METADATA: DeploymentMetadataMock = {
@@ -471,5 +552,256 @@ describe('DeploymentAddRevisionModal preset select (FR-3346)', () => {
       'data-mount-id',
       folderModeMountId,
     );
+  });
+});
+
+const MODEL_FOLDER_UUID = '8a3c1f52-1b2d-4e5f-9a8b-7c6d5e4f3a21';
+
+const SOURCE_REVISION = {
+  id: 'TW9kZWxSZXZpc2lvbjpyZXZpc2lvbi0z',
+  revisionNumber: 3,
+  revisionPresetId: null,
+  revisionPreset: null,
+  clusterConfig: { mode: 'SINGLE_NODE', size: 1 },
+  resourceConfig: { resourceOpts: { entries: [] } },
+  resourceSlots: [
+    { slotName: 'cpu', quantity: '2' },
+    { slotName: 'mem', quantity: '4294967296' },
+  ],
+  extraMounts: [],
+  modelRuntimeConfig: {
+    runtimeVariantId: '0c9e7d6a-5b4f-4e3d-8c2b-1a0f9e8d7c6b',
+    runtimeVariant: { name: 'vllm', readsVfolderConfigFiles: false },
+    environ: { entries: [] },
+    runtimeVariantPresetValues: [],
+  },
+  modelMountConfig: {
+    vfolderId: MODEL_FOLDER_UUID,
+    vfolder: {
+      id: 'VmlydHVhbEZvbGRlck5vZGU6OGEzYzFmNTItMWIyZC00ZTVmLTlhOGItN2M2ZDVlNGYzYTIx',
+      name: 'llama',
+    },
+    mountDestination: '/models',
+    definitionPath: null,
+    subpath: null,
+  },
+  modelDefinition: {
+    models: [
+      {
+        name: 'llama',
+        modelPath: '/models',
+        service: {
+          command: null,
+          shell: null,
+          startCommand: null,
+          port: 8000,
+          preStartActions: [],
+          healthCheck: null,
+        },
+      },
+    ],
+  },
+  imageV2: {
+    id: 'SW1hZ2VWMjo1ZDJmNGE4ZS0zYzFiLTRlN2YtOWE2ZC0yYjhjMGUxZjRhMzc=',
+    identity: {
+      canonicalName: 'cr.backend.ai/stable/vllm:0.9',
+      architecture: 'x86_64',
+    },
+  },
+};
+
+const navItem = (label: string) =>
+  within(
+    screen.getByRole('navigation', {
+      name: 'deployment.editSettings.SettingSections',
+    }),
+  ).getByText(label);
+
+describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
+  it('opens on the group it was asked for', async () => {
+    renderModal(DEPLOYMENT_METADATA, {
+      sourceRevision: SOURCE_REVISION,
+      initialGroup: 'environmentAndResources',
+    });
+
+    expect(
+      await screen.findByTestId('mock-resource-allocation-form'),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('textbox', {
+        name: 'modelService.ModelMountDestination',
+        hidden: true,
+      }),
+    ).not.toBeVisible();
+    expect(
+      navItem('deployment.revisionSettings.EnvironmentAndResources').closest(
+        '[aria-current]',
+      ),
+    ).not.toBeNull();
+    // The editor applies what it reviewed, so it has no "apply after adding" choice.
+    expect(screen.queryByText('deployment.AutoApply')).not.toBeInTheDocument();
+  });
+
+  it('counts the changed settings per group and shows them in the review', async () => {
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, { sourceRevision: SOURCE_REVISION });
+
+    const mountDestination = await screen.findByRole('textbox', {
+      name: 'modelService.ModelMountDestination',
+    });
+    await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+    await user.clear(mountDestination);
+    await user.type(mountDestination, '/data');
+
+    const modelGroupItem = navItem('deployment.step.ModelAndRuntime');
+    await waitFor(() =>
+      expect(modelGroupItem.closest('li') ?? modelGroupItem).toHaveTextContent(
+        /1/,
+      ),
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+    );
+    const table = await screen.findByRole('table');
+    expect(
+      within(table).getByText('modelService.ModelMountDestination'),
+    ).toBeInTheDocument();
+    expect(within(table).getByText('/models')).toBeInTheDocument();
+    expect(within(table).getByText('/data')).toBeInTheDocument();
+    // Only the changed setting is listed until unchanged ones are asked for.
+    expect(within(table).queryByText('llama')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('switch', { name: 'deployment.CompareShowUnchanged' }),
+    );
+    expect(
+      (await within(screen.getByRole('table')).findAllByText('llama')).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('keeps Apply disabled while nothing changed', async () => {
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, { sourceRevision: SOURCE_REVISION });
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'deployment.nav.SkipToReview',
+      }),
+    );
+    expect(
+      await screen.findByText('deployment.CompareNoDifferences'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.Apply' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('lists the settings that block Apply and jumps to one with Fix', async () => {
+    const user = userEvent.setup();
+    renderModal(DEPLOYMENT_METADATA, {
+      // A revision whose model folder is gone leaves the required field empty.
+      sourceRevision: {
+        ...SOURCE_REVISION,
+        modelMountConfig: {
+          ...SOURCE_REVISION.modelMountConfig,
+          vfolderId: null,
+          vfolder: null,
+        },
+      },
+      initialGroup: 'healthCheckAndAdvanced',
+    });
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'deployment.nav.SkipToReview',
+      }),
+    );
+    expect(
+      await screen.findByText('deployment.editSettings.BlockingIssues'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'deployment.Apply' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.editSettings.Fix' }),
+    );
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(
+      navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole('textbox', {
+        name: 'modelService.ModelMountDestination',
+      }),
+    ).toBeVisible();
+  });
+
+  it('applies the new revision right away', async () => {
+    const user = userEvent.setup();
+    const { environment, onRequestClose } = renderModal(DEPLOYMENT_METADATA, {
+      sourceRevision: SOURCE_REVISION,
+    });
+
+    const mountDestination = await screen.findByRole('textbox', {
+      name: 'modelService.ModelMountDestination',
+    });
+    await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+    await user.clear(mountDestination);
+    await user.type(mountDestination, '/data');
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
+    );
+    const apply = screen.getByRole('button', { name: 'deployment.Apply' });
+    await waitFor(() => expect(apply).not.toHaveAttribute('aria-disabled'));
+    await user.click(apply);
+
+    const mutation = await waitFor(() => {
+      const operation = environment.mock.getMostRecentOperation();
+      expect(operation.request.node.params.name).toBe(
+        'DeploymentAddRevisionModalAddMutation',
+      );
+      return operation;
+    });
+    expect(mutation.request.variables.input).toMatchObject({
+      modelMountConfig: { mountDestination: '/data' },
+      options: { autoActivate: true },
+    });
+    act(() => {
+      environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await waitFor(() =>
+      expect(onRequestClose).toHaveBeenCalledWith(true, expect.anything()),
+    );
+  });
+
+  it('asks before closing with unsaved changes', async () => {
+    const user = userEvent.setup();
+    const { onRequestClose } = renderModal(DEPLOYMENT_METADATA, {
+      sourceRevision: SOURCE_REVISION,
+    });
+
+    const mountDestination = await screen.findByRole('textbox', {
+      name: 'modelService.ModelMountDestination',
+    });
+    await waitFor(() => expect(mountDestination).toHaveValue('/models'));
+    await user.type(mountDestination, '/v2');
+    await waitFor(() =>
+      expect(
+        navItem('deployment.editSettings.ReviewAndApply').closest('li') ??
+          navItem('deployment.editSettings.ReviewAndApply'),
+      ).toHaveTextContent(/1/),
+    );
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(
+      await screen.findByText('deployment.editSettings.DiscardChanges'),
+    ).toBeInTheDocument();
+    expect(onRequestClose).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'button.Discard' }));
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalled());
   });
 });

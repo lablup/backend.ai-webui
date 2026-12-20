@@ -1321,6 +1321,18 @@
       "OnlyOwnerCanManage": "เฉพาะเจ้าของการปรับใช้เท่านั้นที่สามารถจัดการโทเค็นการเข้าถึงได้",
       "Token": "โทเค็น"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "อิงจาก Revision #{{revisionNumber}}",
+      "BlockingIssues": "การตั้งค่าที่ต้องแก้ไขก่อนนำไปใช้: {{count}}",
+      "DiscardChanges": "ละทิ้งการเปลี่ยนแปลงหรือไม่",
+      "DiscardChangesDescription": "การตั้งค่าที่เปลี่ยนแปลงซึ่งจะหายไป: {{count}}",
+      "Fix": "แก้ไข",
+      "ReviewAndApply": "ตรวจสอบและนำไปใช้",
+      "Section": "ส่วน",
+      "SettingSections": "ส่วนของการตั้งค่า",
+      "Title": "แก้ไขการตั้งค่า: {{name}}",
+      "ValueToApply": "ค่าที่จะนำไปใช้"
+    },
     "events": {
       "CategoryScaling": "การปรับขนาด",
       "NoCurrentReplicas": "ขณะนี้ไม่มีเรพลิกา",

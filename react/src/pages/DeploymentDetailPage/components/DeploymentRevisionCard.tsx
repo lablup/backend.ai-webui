@@ -4,6 +4,7 @@
  */
 import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
+import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
@@ -22,6 +23,7 @@ interface DeploymentRevisionCardProps {
   /** Opens the revision editor from a revision (the current one's Edit actions). */
   onEditRevision: (
     source: DeploymentAddRevisionModal_revisionSource$key,
+    group?: RevisionSettingGroup,
   ) => void;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
   /**

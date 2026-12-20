@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Solo il proprietario della distribuzione può gestire i token di accesso.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Basato sulla Revision #{{revisionNumber}}",
+      "BlockingIssues": "Impostazioni da correggere prima di applicare: {{count}}",
+      "DiscardChanges": "Scartare le modifiche?",
+      "DiscardChangesDescription": "Impostazioni modificate che andranno perse: {{count}}",
+      "Fix": "Correggi",
+      "ReviewAndApply": "Rivedi e applica",
+      "Section": "Sezione",
+      "SettingSections": "Sezioni delle impostazioni",
+      "Title": "Modifica impostazioni: {{name}}",
+      "ValueToApply": "Valore da applicare"
+    },
     "events": {
       "CategoryScaling": "Ridimensionamento",
       "NoCurrentReplicas": "Nessuna replica al momento",

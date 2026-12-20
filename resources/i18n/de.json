@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Nur der Eigentümer der Bereitstellung kann Zugriffstoken verwalten.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Basierend auf Revision #{{revisionNumber}}",
+      "BlockingIssues": "Vor dem Anwenden zu korrigierende Einstellungen: {{count}}",
+      "DiscardChanges": "Änderungen verwerfen?",
+      "DiscardChangesDescription": "Geänderte Einstellungen, die verloren gehen: {{count}}",
+      "Fix": "Korrigieren",
+      "ReviewAndApply": "Prüfen & Anwenden",
+      "Section": "Bereich",
+      "SettingSections": "Einstellungsbereiche",
+      "Title": "Einstellungen bearbeiten: {{name}}",
+      "ValueToApply": "Anzuwendender Wert"
+    },
     "events": {
       "CategoryScaling": "Skalierung",
       "NoCurrentReplicas": "Derzeit keine Replikate",

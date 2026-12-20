@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Solo el propietario del despliegue puede gestionar los tokens de acceso.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Basado en la Revision #{{revisionNumber}}",
+      "BlockingIssues": "Configuraciones que corregir antes de aplicar: {{count}}",
+      "DiscardChanges": "¿Descartar los cambios?",
+      "DiscardChangesDescription": "Configuraciones modificadas que se perderán: {{count}}",
+      "Fix": "Corregir",
+      "ReviewAndApply": "Revisar y aplicar",
+      "Section": "Sección",
+      "SettingSections": "Secciones de configuración",
+      "Title": "Editar configuración: {{name}}",
+      "ValueToApply": "Valor que se aplicará"
+    },
     "events": {
       "CategoryScaling": "Escalado",
       "NoCurrentReplicas": "No hay réplicas en este momento",

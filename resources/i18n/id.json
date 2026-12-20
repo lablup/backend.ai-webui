@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Hanya pemilik penerapan yang dapat mengelola token akses.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Berdasarkan Revision #{{revisionNumber}}",
+      "BlockingIssues": "Pengaturan yang perlu diperbaiki sebelum diterapkan: {{count}}",
+      "DiscardChanges": "Buang perubahan Anda?",
+      "DiscardChangesDescription": "Pengaturan yang diubah dan akan hilang: {{count}}",
+      "Fix": "Perbaiki",
+      "ReviewAndApply": "Tinjau & Terapkan",
+      "Section": "Bagian",
+      "SettingSections": "Bagian pengaturan",
+      "Title": "Edit pengaturan: {{name}}",
+      "ValueToApply": "Nilai yang akan diterapkan"
+    },
     "events": {
       "CategoryScaling": "Penskalaan",
       "NoCurrentReplicas": "Tidak ada replika saat ini",

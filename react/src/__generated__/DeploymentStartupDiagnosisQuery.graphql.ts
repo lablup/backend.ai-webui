@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<498a666e1f9c1462cde7fae20918bf8f>>
+ * @generated SignedSource<<acce1284fcb7c2af9575c37803ec1109>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -292,32 +292,36 @@ v12 = {
   "name": "name",
   "storageKey": null
 },
-v13 = {
+v13 = [
+  (v12/*: any*/),
+  (v7/*: any*/)
+],
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v14 = [
+v15 = [
   (v12/*: any*/),
-  (v13/*: any*/)
+  (v14/*: any*/)
 ],
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v16 = {
+v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
   "storageKey": null
 },
-v17 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -445,6 +449,16 @@ return {
                       {
                         "alias": null,
                         "args": null,
+                        "concreteType": "DeploymentRevisionPreset",
+                        "kind": "LinkedField",
+                        "name": "revisionPreset",
+                        "plural": false,
+                        "selections": (v13/*: any*/),
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
                         "concreteType": "ClusterConfig",
                         "kind": "LinkedField",
                         "name": "clusterConfig",
@@ -490,7 +504,7 @@ return {
                                 "kind": "LinkedField",
                                 "name": "entries",
                                 "plural": true,
-                                "selections": (v14/*: any*/),
+                                "selections": (v15/*: any*/),
                                 "storageKey": null
                               }
                             ],
@@ -532,7 +546,7 @@ return {
                         "name": "extraMounts",
                         "plural": true,
                         "selections": [
-                          (v15/*: any*/),
+                          (v16/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -540,14 +554,11 @@ return {
                             "kind": "LinkedField",
                             "name": "vfolder",
                             "plural": false,
-                            "selections": [
-                              (v12/*: any*/),
-                              (v7/*: any*/)
-                            ],
+                            "selections": (v13/*: any*/),
                             "storageKey": null
                           },
-                          (v16/*: any*/),
-                          (v17/*: any*/)
+                          (v17/*: any*/),
+                          (v18/*: any*/)
                         ],
                         "storageKey": null
                       },
@@ -601,7 +612,7 @@ return {
                                 "kind": "LinkedField",
                                 "name": "entries",
                                 "plural": true,
-                                "selections": (v14/*: any*/),
+                                "selections": (v15/*: any*/),
                                 "storageKey": null
                               }
                             ],
@@ -622,7 +633,37 @@ return {
                                 "name": "presetId",
                                 "storageKey": null
                               },
-                              (v13/*: any*/)
+                              (v14/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "concreteType": "RuntimeVariantPreset",
+                                "kind": "LinkedField",
+                                "name": "preset",
+                                "plural": false,
+                                "selections": [
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "concreteType": "PresetTargetSpec",
+                                    "kind": "LinkedField",
+                                    "name": "targetSpec",
+                                    "plural": false,
+                                    "selections": [
+                                      {
+                                        "alias": null,
+                                        "args": null,
+                                        "kind": "ScalarField",
+                                        "name": "key",
+                                        "storageKey": null
+                                      }
+                                    ],
+                                    "storageKey": null
+                                  },
+                                  (v7/*: any*/)
+                                ],
+                                "storageKey": null
+                              }
                             ],
                             "storageKey": null
                           }
@@ -637,7 +678,7 @@ return {
                         "name": "modelMountConfig",
                         "plural": false,
                         "selections": [
-                          (v15/*: any*/),
+                          (v16/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -651,7 +692,7 @@ return {
                             ],
                             "storageKey": null
                           },
-                          (v16/*: any*/),
+                          (v17/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -659,7 +700,7 @@ return {
                             "name": "definitionPath",
                             "storageKey": null
                           },
-                          (v17/*: any*/)
+                          (v18/*: any*/)
                         ],
                         "storageKey": null
                       },
@@ -871,12 +912,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "244229ba105dc6e3e3157b3f6a2abf99",
+    "cacheID": "e0fd0db72bf2af7cd98333a249cdaa0c",
     "id": null,
     "metadata": {},
     "name": "DeploymentStartupDiagnosisQuery",
     "operationKind": "query",
-    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
+    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  id\n  revisionNumber\n  revisionPresetId\n  ...DeploymentRevisionSettingsSource_revision\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n\nfragment DeploymentRevisionSettingsSource_revision on ModelRevision {\n  revisionPresetId\n  revisionPreset {\n    name\n    id\n  }\n}\n"
   }
 };
 })();

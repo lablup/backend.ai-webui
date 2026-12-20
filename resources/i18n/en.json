@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Only the deployment owner can manage access tokens.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Based on revision #{{revisionNumber}}",
+      "BlockingIssues": "Settings to fix before applying: {{count}}",
+      "DiscardChanges": "Discard your changes?",
+      "DiscardChangesDescription": "Changed settings that will be lost: {{count}}",
+      "Fix": "Fix",
+      "ReviewAndApply": "Review & Apply",
+      "Section": "Section",
+      "SettingSections": "Setting sections",
+      "Title": "Edit settings: {{name}}",
+      "ValueToApply": "Value to apply"
+    },
     "events": {
       "CategoryScaling": "Scaling",
       "NoCurrentReplicas": "No replicas right now",

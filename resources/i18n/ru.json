@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Управлять токенами доступа может только владелец развёртывания.",
       "Token": "Токен"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "На основе Revision #{{revisionNumber}}",
+      "BlockingIssues": "Настройки, которые нужно исправить перед применением: {{count}}",
+      "DiscardChanges": "Отменить изменения?",
+      "DiscardChangesDescription": "Измененные настройки, которые будут потеряны: {{count}}",
+      "Fix": "Исправить",
+      "ReviewAndApply": "Проверка и применение",
+      "Section": "Раздел",
+      "SettingSections": "Разделы настроек",
+      "Title": "Изменить настройки: {{name}}",
+      "ValueToApply": "Применяемое значение"
+    },
     "events": {
       "CategoryScaling": "Масштабирование",
       "NoCurrentReplicas": "Сейчас реплик нет",

@@ -458,6 +458,9 @@ describe('DeploymentCurrentRevisionTab (#12031)', () => {
     expect(onEditRevision.mock.calls[0][0]).toBe(
       onEditRevision.mock.calls[1][0],
     );
+    // Edit All opens on the first group; a group's Edit opens on that group.
+    expect(onEditRevision.mock.calls[0][1]).toBeUndefined();
+    expect(onEditRevision.mock.calls[1][1]).toBe('modelAndRuntime');
   });
 
   it('disables every Edit with the reason the page gives', async () => {

@@ -66,6 +66,7 @@ import {
 import {
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
+  parseStoredExtraArgs,
   splitExtraArgsEnv,
 } from '../../../helper/runtimeParameterArgs';
 import { useSuspendedBackendaiClient } from '../../../hooks';
@@ -83,18 +84,34 @@ import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContextOrNull } from '../../../types/projectContext';
 import {
+  diffRevisionSettings,
+  REVISION_SETTING_GROUPS,
+  revisionSettingsOf,
+  type RevisionSettingGroup,
+} from '../helper/revisionSettingsDiff';
+import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import DeploymentRevisionEditNav, {
+  type RevisionEditStep,
+} from './DeploymentRevisionEditNav';
+import DeploymentRevisionEditReview, {
+  type RevisionEditIssue,
+} from './DeploymentRevisionEditReview';
+import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import ModelCardSelect from './ModelCardSelect';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
+import { Badge } from '@lablup/ui-common/Badge';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { Divider } from '@lablup/ui-common/Divider';
+import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
+import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAICheckboxInput,
@@ -190,6 +207,7 @@ type FormValues = ImageEnvironmentFormInput &
 const PRESET_MODE_MODAL_WIDTH = 800;
 const CUSTOM_MODE_MODAL_WIDTH = 1100;
 const CUSTOM_MODE_MODAL_MAX_HEIGHT = 'calc(100dvh - var(--spacing-12) * 2)';
+const EDIT_NAV_WIDTH = 240;
 
 type PresetModelSource = 'folder' | 'card';
 
@@ -227,18 +245,174 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
   ) => void;
   deploymentFrgmt: DeploymentAddRevisionModal_deployment$key;
-  // Optional source revision. When provided (e.g. "Add new revision from
-  // this" / "Duplicate as new revision" in the revision detail drawer), the
-  // Custom form is pre-filled from this revision on first Custom-mode entry
-  // and the "Load current revision" alert is suppressed; the Preset/Custom
-  // toggle remains user-controlled and the modal still opens in the user's
-  // persisted mode. When omitted, the modal behaves as a plain "Add revision"
-  // entry — Custom mode shows the alert with a button that loads on demand.
+  // With a source revision the modal is the full-screen settings editor: the
+  // advanced form prefilled from it, step by step, with a review before Apply.
+  // Without one it is the windowed "Add revision" modal.
   sourceRevisionFrgmt?: DeploymentAddRevisionModal_revisionSource$key | null;
+  /** The settings group the editor opens on. */
+  initialGroup?: RevisionSettingGroup;
   open?: boolean;
 }
 
 type RevisionPrefillData = DeploymentAddRevisionModal_revisionSource$data;
+
+const EDIT_STEPS: ReadonlyArray<RevisionEditStep> = [
+  ...REVISION_SETTING_GROUPS,
+  'review',
+];
+
+/**
+ * The custom form values that mirror a revision, plus what the runtime
+ * parameter section hydrates from (`runtimePresetValues` is set only for a
+ * runtime that takes them).
+ */
+const revisionFormValuesOf = (
+  rev: RevisionPrefillData,
+  isDefinitionPathHidden: boolean,
+) => {
+  const slots = rev.resourceSlots ?? [];
+  const cpuSlot = slots.find((s) => s.slotName === 'cpu');
+  const memSlot = slots.find((s) => s.slotName === 'mem');
+  const acceleratorSlot = slots.find(
+    (s) => s.slotName !== 'cpu' && s.slotName !== 'mem',
+  );
+  const shmemEntry = (rev.resourceConfig?.resourceOpts?.entries ?? []).find(
+    (e) => e.name === 'shmem',
+  );
+  const variantId = rev.modelRuntimeConfig?.runtimeVariantId;
+  const variantName = rev.modelRuntimeConfig?.runtimeVariant?.name ?? '';
+  const readsVfolderConfigFiles =
+    !!rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles;
+  const service = rev.modelDefinition?.models?.[0]?.service;
+  // A disabled source revision carries `enable: false`; treat that as
+  // "no health check" for prefill so form fields stay empty.
+  const healthCheck =
+    service?.healthCheck && service.healthCheck.enable !== false
+      ? service.healthCheck
+      : undefined;
+  // Only a runtime that reads the vfolder config files shows the command
+  // fields; a command stored for another runtime would follow a later switch.
+  const hasCustomCommand =
+    readsVfolderConfigFiles &&
+    !!service &&
+    (!!service.command || (service.startCommand?.length ?? 0) > 0);
+  const commandModeState = deriveCommandModeState({
+    command: service?.command,
+    shell: service?.shell,
+    startCommand: service?.startCommand,
+  });
+  const extraArgsEnvName = readsVfolderConfigFiles
+    ? undefined
+    : getExtraArgsEnvName(variantName);
+  const { extraArgs, rest: environEntries } = splitExtraArgsEnv(
+    rev.modelRuntimeConfig?.environ?.entries ?? [],
+    extraArgsEnvName,
+  );
+  const presetValues = rev.modelRuntimeConfig?.runtimeVariantPresetValues;
+
+  const values: Partial<FormValues> = {
+    cluster_mode:
+      rev.clusterConfig?.mode === 'SINGLE_NODE' ? 'single-node' : 'multi-node',
+    cluster_size: rev.clusterConfig?.size ?? 1,
+    // `custom` keeps the auto pick off these values; `keepRestoredAllocation`
+    // on `ResourceAllocationFormItems` keeps them when custom allocation is off.
+    allocationPreset: 'custom',
+    resource: {
+      cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
+      mem:
+        convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)?.value ??
+        '0g',
+      shmem:
+        convertToBinaryUnit(
+          shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+          'g',
+          2,
+        )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+      ...(acceleratorSlot
+        ? {
+            acceleratorType: acceleratorSlot.slotName,
+            accelerator:
+              acceleratorSlot.slotName === 'cuda.shares'
+                ? parseFloat(String(acceleratorSlot.quantity))
+                : parseInt(String(acceleratorSlot.quantity), 10),
+          }
+        : {}),
+    },
+    enabledAutomaticShmem: !shmemEntry,
+    extraVFolderMounts: (rev.extraMounts ?? []).map((m) => {
+      const vfolderId = convertToUUID(m.vfolderId);
+      const name = m.vfolder?.name ?? vfolderId;
+      return {
+        vfolderId,
+        name,
+        mountDestination: mountDestinationToInput(
+          name,
+          m.mountDestination ?? undefined,
+        ),
+        subpath: m.subpath ?? '',
+      };
+    }),
+    runtimeVariantId: variantId ?? undefined,
+    modelFolderId: rev.modelMountConfig?.vfolderId
+      ? toGlobalId('VirtualFolderNode', rev.modelMountConfig.vfolderId)
+      : undefined,
+    modelMountDestination: rev.modelMountConfig?.mountDestination ?? undefined,
+    modelSubpath: rev.modelMountConfig?.subpath ?? undefined,
+    definitionPath: prefillDefinitionPath(
+      rev.modelMountConfig?.definitionPath,
+      isDefinitionPathHidden,
+    ),
+    // The architecture suffix makes `ImageEnvironmentSelectFormItems` match
+    // this exact image instead of the first architecture it lists.
+    environments: rev.imageV2?.identity?.canonicalName
+      ? ({
+          version: toImageFullName(rev.imageV2.identity),
+        } as FormValues['environments'])
+      : undefined,
+    environ: environEntries.map((e) => ({ variable: e.name, value: e.value })),
+    enableHealthCheck: !!healthCheck,
+    healthCheck: {
+      path: healthCheck?.path ?? undefined,
+      initialDelay: healthCheck?.initialDelay ?? undefined,
+      maxRetries: healthCheck?.maxRetries ?? undefined,
+      interval: healthCheck?.interval ?? undefined,
+      maxWaitTime: healthCheck?.maxWaitTime ?? undefined,
+      expectedStatusCode: healthCheck?.expectedStatusCode ?? undefined,
+    },
+    preStartActions:
+      service?.preStartActions?.map((a) => ({
+        action: a.action,
+        args: JSON.stringify(a.args),
+      })) ?? [],
+    ...(hasCustomCommand && service
+      ? {
+          startCommand: commandModeState.command,
+          execution: commandModeState.execution,
+          shell: commandModeState.shell,
+          port: service.port,
+        }
+      : {}),
+  };
+
+  return {
+    values,
+    variant:
+      variantId && variantName
+        ? { id: variantId, name: variantName, readsVfolderConfigFiles }
+        : undefined,
+    runtimePresetValues:
+      !readsVfolderConfigFiles && variantName
+        ? (presetValues ?? []).map((p) => ({
+            presetId: p.presetId,
+            value: p.value,
+          }))
+        : undefined,
+    customArgs:
+      extraArgsEnvName && extraArgs !== undefined
+        ? { envName: extraArgsEnvName, value: extraArgs }
+        : undefined,
+  };
+};
 
 // Full image name (`registry/namespace:tag@architecture`); the architecture
 // suffix is required so `ImageEnvironmentSelectFormItems` exact-matches the
@@ -332,15 +506,33 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
   return null;
 };
 
-const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  // PILOT-DECISION: antd `Divider titlePlacement="left"` with a hand-styled
-  // secondary/small Text label → Astryx `Divider label`. Astryx renders divider
-  // labels centered with small secondary styling built in; there is no
-  // placement prop, so the left placement (and the manual fontSizeSM Text) is
-  // dropped per defaults-first.
-  return <Divider label={children} />;
+/**
+ * A settings group's title: a divider in the windowed modal, a heading with
+ * the group's change count in the editor, which shows one group at a time.
+ */
+const SettingGroupHeader: React.FC<{
+  label: string;
+  /** Set in the editor only. */
+  changedCount?: number;
+}> = ({ label, changedCount }) => {
+  const { t } = useTranslation();
+  const { token } = useTheme();
+  if (changedCount === undefined) return <Divider label={label} />;
+  return (
+    <BAIFlex
+      gap="sm"
+      align="center"
+      style={{ marginBottom: token('--spacing-5') }}
+    >
+      <Heading level={4}>{label}</Heading>
+      {changedCount > 0 ? (
+        <Badge
+          variant="warning"
+          label={t('deployment.CompareChangedCount', { count: changedCount })}
+        />
+      ) : null}
+    </BAIFlex>
+  );
 };
 
 const PresetDetailQuery = graphql`
@@ -472,12 +664,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   onRequestClose,
   deploymentFrgmt,
   sourceRevisionFrgmt,
+  initialGroup,
   open,
   ...restModalProps
 }) => {
   const { t } = useTranslation();
   const { token } = useTheme();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
+  // Read once: the caller clears the source while the modal animates closed.
+  const [isEditFlow] = useState(!!sourceRevisionFrgmt);
   const relayEnvironment = useRelayEnvironment();
   const { isDirectorySizeVisible, allowCustomModelDefinitionPath } =
     useEffectiveLoginConfig();
@@ -493,6 +688,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         id
         entityId
         metadata {
+          name
           resourceGroupName
           projectId
           projectV2 {
@@ -509,6 +705,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         }
         currentRevision {
+          id
           modelMountConfig {
             vfolderId
           }
@@ -525,7 +722,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // is passed in via `sourceRevisionFrgmt`.
   const revisionPrefillFragment = graphql`
     fragment DeploymentAddRevisionModal_revisionSource on ModelRevision {
+      id
+      revisionNumber
       revisionPresetId
+      ...DeploymentRevisionSettingsSource_revision
       clusterConfig {
         mode
         size
@@ -565,6 +765,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         runtimeVariantPresetValues {
           presetId
           value
+          preset {
+            targetSpec {
+              key
+            }
+          }
         }
       }
       modelMountConfig {
@@ -690,23 +895,19 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
   );
-  const effectiveMode = mode ?? 'preset';
+  // The editor edits every setting, so it is always the advanced form.
+  const effectiveMode = isEditFlow ? 'custom' : (mode ?? 'preset');
+  const [editStep, setEditStep] = useState<RevisionEditStep>(
+    initialGroup ?? 'modelAndRuntime',
+  );
+  const [reviewIssues, setReviewIssues] = useState<
+    RevisionEditIssue[] | undefined
+  >();
 
   // After the user clicks "Load current revision" the alert vanishes — there
   // is nothing else to load and the form already reflects the prefill.
   const [hasLoadedCurrent, setHasLoadedCurrent] = useState(false);
-  // Apply the source-revision prefill exactly once on first Custom-mode
-  // render so toggling Preset → Custom later does not re-stomp values the
-  // user has since edited. When the modal opens in Preset mode (per the
-  // user's saved preference), the prefill is deferred until they toggle
-  // to Custom — the mode choice is always the user's, never forced by the
-  // entry point.
   const [hasAppliedSourcePrefill, setHasAppliedSourcePrefill] = useState(false);
-  // One-shot guard for the Preset-form twin of the source prefill. Also set
-  // when the source revision carries no `revisionPresetId` and we flip to
-  // Custom instead, so toggling back to Preset does not re-trigger the flip.
-  const [hasAppliedSourcePresetPrefill, setHasAppliedSourcePresetPrefill] =
-    useState(false);
   // True between "user clicked Load current revision while in Preset mode"
   // and "the Custom form has mounted and we applied the prefill". setMode
   // is async, so we can't `setFieldsValue` on the Custom form synchronously
@@ -763,14 +964,23 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
   // Runtime parameter values live in `customForm` under the `runtimeParams`
   // namespace (registered by RuntimeParameterFormSection), so required presets
-  // participate in normal form validation. Touched keys are kept in a ref —
-  // changing them must not re-render the modal, and they are only read at
-  // submit time. The groups live in a ref too, read at submit time and by the
-  // TP/fGPU rule; only the TP parameter's key is state, for its dependencies.
-  const runtimeParamTouchedKeysRef = useRef<Set<string>>(new Set());
-  const runtimeParamGroupsRef = useRef<RuntimeParameterGroup[] | null>(null);
-  const runtimeCustomParamRowsRef = useRef<RuntimeCustomParamRow[]>([]);
+  // participate in normal form validation. What the section reports is state:
+  // the editor's change count reads it while rendering. `undefined` groups
+  // mean the section has not reported yet.
+  const [runtimeParamTouchedKeys, setRuntimeParamTouchedKeys] = useState<
+    Set<string>
+  >(new Set());
+  const [runtimeParamGroups, setRuntimeParamGroups] = useState<
+    RuntimeParameterGroup[] | null | undefined
+  >(undefined);
+  const [runtimeCustomParamRows, setRuntimeCustomParamRows] = useState<
+    RuntimeCustomParamRow[]
+  >([]);
   const [tpParamKey, setTpParamKey] = useState<string>();
+  // Names of the model folders picked in the select, keyed by folder UUID.
+  const [pickedModelFolderNames, setPickedModelFolderNames] = useState<
+    Record<string, string>
+  >({});
 
   // Initial preset values fed into `RuntimeParameterFormSection` for non-custom
   // variants in edit mode, keyed by preset id. State (not ref) so the child
@@ -1094,199 +1304,30 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     setMode('preset');
   };
 
-  // Build the form values that mirror a revision (either the deployment's
-  // current revision via the "Load current revision" button, or the source
-  // revision passed in via `sourceRevisionFrgmt`) and push them into the
-  // Custom antd Form. The React Compiler memoizes it, so a
-  // plain function suffices.
+  // Push a revision's settings (the current one for "Load current revision",
+  // or the source revision) into the custom form and the runtime section.
   const applyRevisionToCustomForm = (rev: RevisionPrefillData) => {
-    const slots = rev.resourceSlots ?? [];
-    const cpuSlot = slots.find((s) => s.slotName === 'cpu');
-    const memSlot = slots.find((s) => s.slotName === 'mem');
-    const acceleratorSlot = slots.find(
-      (s) => s.slotName !== 'cpu' && s.slotName !== 'mem',
-    );
-
-    const shmemEntry = (rev.resourceConfig?.resourceOpts?.entries ?? []).find(
-      (e) => e.name === 'shmem',
-    );
-
-    // The query selects `modelRuntimeConfig.runtimeVariant.name` and
-    // `readsVfolderConfigFiles`, so the prefill path knows the variant metadata
-    // without waiting for `BAIRuntimeVariantSelect` to resolve it.
-    const variantName = rev.modelRuntimeConfig?.runtimeVariant?.name ?? '';
-    const readsVfolderConfigFiles =
-      !!rev.modelRuntimeConfig?.runtimeVariant?.readsVfolderConfigFiles;
-    // Seed `runtimeVariantMap` so submit and any other consumers can resolve
-    // `runtimeVariantId → { name, readsVfolderConfigFiles }` immediately,
-    // without waiting for `BAIRuntimeVariantSelect`'s point lookup to
-    // finish.
-    const variantId = rev.modelRuntimeConfig?.runtimeVariantId;
-    if (variantId && variantName) {
+    const prefill = revisionFormValuesOf(rev, hideModelDefinitionPath);
+    const { variant } = prefill;
+    if (variant) {
       setRuntimeVariantMap((prev) => ({
         ...prev,
-        [variantId]: { name: variantName, readsVfolderConfigFiles },
+        [variant.id]: {
+          name: variant.name,
+          readsVfolderConfigFiles: variant.readsVfolderConfigFiles,
+        },
       }));
     }
-    const service = rev.modelDefinition?.models?.[0]?.service;
-    // A disabled source revision carries `enable: false`; treat that as
-    // "no health check" for prefill so form fields stay empty.
-    const healthCheck =
-      service?.healthCheck && service.healthCheck.enable !== false
-        ? service.healthCheck
-        : undefined;
-    // Command-mode prefill applies only to variants that read the vfolder config
-    // files, since they are the only ones that expose the Service Configuration
-    // (command) fields. A variant that does not read them can still carry a
-    // stored command; prefilling from it would load that command into fields the
-    // user cannot see, and it would then follow along when they switch to a
-    // variant that does show them. Within a reading variant, prefill only when
-    // the revision actually carries a command — either as a single string or as
-    // a token list, depending on the manager that wrote it.
-    const hasCustomCommand =
-      readsVfolderConfigFiles &&
-      !!service &&
-      (!!service.command || (service.startCommand?.length ?? 0) > 0);
-    // Reconstruct the command string and Execution + Shell UI state from
-    // whichever field the revision carries (FR-3205).
-    const commandModeState = deriveCommandModeState({
-      command: service?.command,
-      shell: service?.shell,
-      startCommand: service?.startCommand,
-    });
-
-    // Hydrate the runtime-parameter section from the revision's preset values
-    // (non-custom variants). Preset values are their own field now — no longer
-    // encoded into `environ` / EXTRA_ARGS — so we feed them through directly,
-    // keyed by preset id.
-    if (!readsVfolderConfigFiles && variantName) {
-      const presetValues = rev.modelRuntimeConfig?.runtimeVariantPresetValues;
+    if (prefill.runtimePresetValues) {
       setInitialRuntimePresetValues(
-        presetValues && presetValues.length > 0
-          ? presetValues.map((p) => ({ presetId: p.presetId, value: p.value }))
+        prefill.runtimePresetValues.length > 0
+          ? prefill.runtimePresetValues
           : undefined,
       );
     }
-    const extraArgsEnvName = readsVfolderConfigFiles
-      ? undefined
-      : getExtraArgsEnvName(variantName);
-    const { extraArgs, rest: environEntries } = splitExtraArgsEnv(
-      rev.modelRuntimeConfig?.environ?.entries ?? [],
-      extraArgsEnvName,
-    );
-    setInitialRuntimeCustomArgs(
-      extraArgsEnvName && extraArgs !== undefined
-        ? { envName: extraArgsEnvName, value: extraArgs }
-        : undefined,
-    );
+    setInitialRuntimeCustomArgs(prefill.customArgs);
     setRuntimeParamsHydrationKey((key) => key + 1);
-
-    customForm.setFieldsValue({
-      cluster_mode:
-        rev.clusterConfig?.mode === 'SINGLE_NODE'
-          ? 'single-node'
-          : 'multi-node',
-      cluster_size: rev.clusterConfig?.size ?? 1,
-      // `custom` keeps the auto pick off these values; `keepRestoredAllocation`
-      // on `ResourceAllocationFormItems` keeps them when custom allocation is off.
-      allocationPreset: 'custom',
-      resource: {
-        cpu: cpuSlot ? Number(cpuSlot.quantity) : 0,
-        mem:
-          convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
-            ?.value ?? '0g',
-        shmem:
-          convertToBinaryUnit(
-            shmemEntry?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-            'g',
-            2,
-          )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
-        ...(acceleratorSlot
-          ? {
-              acceleratorType: acceleratorSlot.slotName,
-              accelerator:
-                acceleratorSlot.slotName === 'cuda.shares'
-                  ? parseFloat(String(acceleratorSlot.quantity))
-                  : parseInt(String(acceleratorSlot.quantity), 10),
-            }
-          : {}),
-      },
-      enabledAutomaticShmem: !shmemEntry,
-      extraVFolderMounts: (rev.extraMounts ?? []).map((m) => {
-        const vfolderId = convertToUUID(m.vfolderId);
-        const name = m.vfolder?.name ?? vfolderId;
-        return {
-          vfolderId,
-          name,
-          mountDestination: mountDestinationToInput(
-            name,
-            m.mountDestination ?? undefined,
-          ),
-          subpath: m.subpath ?? '',
-        };
-      }),
-      runtimeVariantId: rev.modelRuntimeConfig?.runtimeVariantId ?? undefined,
-      modelFolderId: rev.modelMountConfig?.vfolderId
-        ? toGlobalId('VirtualFolderNode', rev.modelMountConfig.vfolderId)
-        : undefined,
-      // Model-folder mount config (destination + subpath) for the plain inputs
-      // beneath the folder selector (FR-3205).
-      modelMountDestination:
-        rev.modelMountConfig?.mountDestination ?? undefined,
-      modelSubpath: rev.modelMountConfig?.subpath ?? undefined,
-      definitionPath: prefillDefinitionPath(
-        rev.modelMountConfig?.definitionPath,
-        hideModelDefinitionPath,
-      ),
-      // `ImageEnvironmentSelectFormItems` matches the form's
-      // `environments.version` against its image catalog by full name
-      // (`registry/namespace:tag@architecture`); the architecture suffix is
-      // required so the exact-match step picks the originally-used image
-      // instead of falling back to the first architecture in the sorted list
-      // (e.g. aarch64 for an x86_64 deployment). Setting this drives the rest
-      // of the environment selector and ultimately populates
-      // `environments.image.id`.
-      environments: rev.imageV2?.identity?.canonicalName
-        ? {
-            version: rev.imageV2.identity.architecture
-              ? `${rev.imageV2.identity.canonicalName}@${rev.imageV2.identity.architecture}`
-              : rev.imageV2.identity.canonicalName,
-          }
-        : undefined,
-      // EnvVarFormList stores entries as { variable, value } — translate
-      // from the GraphQL `{ name, value }` shape on prefill.
-      environ: environEntries.map((e) => ({
-        variable: e.name,
-        value: e.value,
-      })),
-      // Health check prefill applies to every runtime variant and mode
-      // (FR-3068): the checkbox + fields reflect the source revision's
-      // health-check override regardless of how the definition is provided.
-      enableHealthCheck: !!healthCheck,
-      healthCheck: {
-        path: healthCheck?.path ?? undefined,
-        initialDelay: healthCheck?.initialDelay ?? undefined,
-        maxRetries: healthCheck?.maxRetries ?? undefined,
-        interval: healthCheck?.interval ?? undefined,
-        maxWaitTime: healthCheck?.maxWaitTime ?? undefined,
-        expectedStatusCode: healthCheck?.expectedStatusCode ?? undefined,
-      },
-      // Pre-start actions prefill (FR-3205): translate from the GraphQL shape
-      // (args as object) to the form shape (args as JSON string).
-      preStartActions:
-        service?.preStartActions?.map((a) => ({
-          action: a.action,
-          args: JSON.stringify(a.args),
-        })) ?? [],
-      ...(hasCustomCommand && service
-        ? {
-            startCommand: commandModeState.command,
-            execution: commandModeState.execution,
-            shell: commandModeState.shell,
-            port: service.port,
-          }
-        : {}),
-    });
+    customForm.setFieldsValue(prefill.values);
   };
 
   // One-shot consumption of preset-transfer prefill when the user transitions
@@ -1307,48 +1348,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     setCustomTransferPrefill(null);
   });
 
-  // Apply the source-revision prefill exactly once on first Custom-mode
-  // mount when the modal was opened with a `sourceRevisionFrgmt`. Tracked
-  // via `hasAppliedSourcePrefill` so a subsequent Preset→Custom toggle
-  // does not stomp the user's edits, and the work runs through
-  // `useEffectEvent` so we read the latest closures without subscribing
-  // the effect to them.
+  // Applied once, on the first render of the custom form, so later renders
+  // never stomp what the user has edited since.
   const applySourcePrefillOnce = useEffectEvent(() => {
     if (hasAppliedSourcePrefill) return;
     if (!sourceRevision) return;
     applyRevisionToCustomForm(sourceRevision);
     setHasAppliedSourcePrefill(true);
-  });
-
-  // Preset-mode twin of the source prefill: restores `revisionPresetId` +
-  // model folder. The model-CARD selection is NOT restored (skipped in this
-  // scope): a revision records only the mounted vfolder UUID, not the card
-  // it came from, so a card-born revision prefills as a 'folder' source
-  // pointing at the card's backing folder. A revision without
-  // `revisionPresetId` (custom-made, or preset since deleted) cannot be represented in Preset mode at all, so flip to Custom
-  // and let `applySourcePrefillOnce` take over — otherwise the "Add new
-  // revision from this" entry silently does nothing when the modal
-  // remembers Preset mode.
-  const applySourcePresetPrefillOnce = useEffectEvent(() => {
-    if (hasAppliedSourcePresetPrefill) return;
-    if (!sourceRevision) return;
-    setHasAppliedSourcePresetPrefill(true);
-    if (!sourceRevision.revisionPresetId) {
-      setMode('custom');
-      return;
-    }
-    setSelectedCardVfolderId(null);
-    presetForm.setFieldsValue({
-      presetModelSource: 'folder',
-      modelCardId: undefined,
-      revisionPresetId: sourceRevision.revisionPresetId,
-      modelFolderId: sourceRevision.modelMountConfig?.vfolderId
-        ? toGlobalId(
-            'VirtualFolderNode',
-            sourceRevision.modelMountConfig.vfolderId,
-          )
-        : undefined,
-    });
   });
 
   // Pair with `handleLoadCurrent` below — when the user clicks "Load
@@ -1375,7 +1381,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       applyPendingLoadCurrent();
     } else {
       consumeCustomTransferPrefill();
-      applySourcePresetPrefillOnce();
     }
   }, [effectiveMode]);
 
@@ -1403,7 +1408,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const collectRuntimeVariantPresetValues = (
     runtimeParams: RuntimeParameterValues | undefined,
   ): RuntimeVariantPresetValueEntry[] => {
-    const groups = runtimeParamGroupsRef.current;
+    const groups = runtimeParamGroups;
     if (!groups || !runtimeParams) return [];
 
     // Form values are native-typed (number/boolean/string); the backend's
@@ -1417,7 +1422,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     return buildRuntimeVariantPresetValues(
       groups,
       stringValues,
-      runtimeParamTouchedKeysRef.current,
+      runtimeParamTouchedKeys,
       initialRuntimePresetValues,
     );
   };
@@ -1442,7 +1447,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     {
       warningOnly: true,
       validator: async (_rule: unknown, value: number) => {
-        const tpParam = findTensorParallelParam(runtimeParamGroupsRef.current);
+        const tpParam = findTensorParallelParam(runtimeParamGroups ?? null);
         if (!tpParam) return Promise.resolve();
         const accelType = customForm.getFieldValue([
           'resource',
@@ -1498,6 +1503,47 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     });
   };
 
+  // The editor shows one group at a time, so a field is scrolled to once its
+  // group is on screen.
+  const showEditField = (group: RevisionSettingGroup, name: NamePath) => {
+    setEditStep(group);
+    requestAnimationFrame(() => {
+      customForm.scrollToField(name, { block: 'center', focus: true });
+    });
+  };
+
+  const reviewIssuesOf = (error: unknown): RevisionEditIssue[] => {
+    const { errorFields = [] } = error as {
+      errorFields?: Array<{ name: NamePath; errors: string[] }>;
+    };
+    return errorFields.flatMap((field) => {
+      const element: Element | null | undefined = customForm.getFieldInstance(
+        field.name,
+      );
+      const group = element
+        ?.closest('[data-revision-setting-group]')
+        ?.getAttribute('data-revision-setting-group') as
+        RevisionSettingGroup | null | undefined;
+      return field.errors.map((errorMessage, index) => ({
+        key: `${String(field.name)}:${index}`,
+        group: group ?? 'modelAndRuntime',
+        name: field.name,
+        message: errorMessage,
+      }));
+    });
+  };
+
+  // Entering the review validates every group, so it can list what blocks Apply.
+  const goToEditStep = (step: RevisionEditStep) => {
+    setEditStep(step);
+    if (step !== 'review') return;
+    setReviewIssues(undefined);
+    customForm.validateFields().then(
+      () => setReviewIssues([]),
+      (error: unknown) => setReviewIssues(reviewIssuesOf(error)),
+    );
+  };
+
   const handleCustomFinish = async (values: FormValues): Promise<void> => {
     // Surface the image error on the field the user actually used — the
     // "Image Name (Manual)" input when they typed a name, otherwise the
@@ -1511,6 +1557,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       messageKey: string,
     ) => {
       customForm.setFields([{ name, errors: [t(messageKey)] }]);
+      if (isEditFlow) {
+        showEditField('modelAndRuntime', name);
+        return;
+      }
       customForm.scrollToField(name, { behavior: 'smooth', block: 'center' });
     };
 
@@ -1654,7 +1704,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       mergeExtraArgsEnv(
         environRecord,
         extraArgsEnvName,
-        runtimeCustomParamRowsRef.current.map((row) => ({
+        runtimeCustomParamRows.map((row) => ({
           name: row.name,
           value: values.runtimeCustomParams?.[row.id] ?? '',
         })),
@@ -1796,7 +1846,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           },
           modelDefinition,
           extraMounts: extraMounts.length > 0 ? extraMounts : null,
-          options: { autoActivate },
+          // The editor applies what it reviewed. TODO(needs-backend): a refused
+          // activation still leaves the new revision added, inactive (#12032).
+          options: { autoActivate: isEditFlow || autoActivate },
         },
       },
       onCompleted: (response, errors) => {
@@ -1975,79 +2027,607 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     const activeForm = effectiveMode === 'preset' ? presetForm : customForm;
     try {
       await activeForm.validateFields();
-    } catch {
+    } catch (error) {
+      if (isEditFlow) {
+        setReviewIssues(reviewIssuesOf(error));
+        return;
+      }
       handleFinishFailed();
       return;
     }
     activeForm.submit();
   };
 
+  // The editor compares in form terms: the source revision as the form shows
+  // it, and the form now, both normalized the way the submit builds its input.
+  const customFormInitialValues = _.merge(
+    {},
+    RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
+    {
+      resourceGroup: deployment?.metadata?.resourceGroupName,
+      execution: 'shell',
+      shell: DEFAULT_MODEL_SERVICE_SHELL,
+      enableHealthCheck: false,
+      environ: [],
+    },
+  );
+  const watchedEditValues = Form.useWatch(
+    (values: FormValues) => (isEditFlow ? values : null),
+    { form: customForm, preserve: true },
+  );
+  const sourcePrefill = sourceRevision
+    ? revisionFormValuesOf(sourceRevision, hideModelDefinitionPath)
+    : null;
+  const sourceRuntimeArgs = [
+    ...(
+      sourceRevision?.modelRuntimeConfig?.runtimeVariantPresetValues ?? []
+    ).map((entry) => ({
+      name: entry.preset?.targetSpec?.key ?? entry.presetId,
+      value: entry.value,
+    })),
+    ...parseStoredExtraArgs(sourcePrefill?.customArgs?.value ?? ''),
+  ];
+  const editedModelFolderUuid = watchedModelFolderId
+    ? toModelFolderUuid(watchedModelFolderId)
+    : undefined;
+  const paramKeyById = new Map(
+    (runtimeParamGroups ?? [])
+      .flatMap((group) => group.params)
+      .map((param) => [param.entityId, param.key]),
+  );
+  // Until the runtime section reports, it still holds what it was given.
+  const editedRuntimeArgs =
+    runtimeParamGroups === undefined
+      ? watchedRuntimeVariantId === sourcePrefill?.variant?.id
+        ? sourceRuntimeArgs
+        : []
+      : [
+          ...collectRuntimeVariantPresetValues(
+            watchedEditValues?.runtimeParams,
+          ).map((entry) => ({
+            name: paramKeyById.get(entry.presetId) ?? entry.presetId,
+            value: entry.value,
+          })),
+          ...runtimeCustomParamRows.map((row) => ({
+            name: row.name,
+            value: watchedEditValues?.runtimeCustomParams?.[row.id] ?? '',
+          })),
+        ];
+  const settingChanges =
+    isEditFlow && hasAppliedSourcePrefill && sourcePrefill && watchedEditValues
+      ? diffRevisionSettings(
+          revisionSettingsOf(
+            _.merge({}, customFormInitialValues, sourcePrefill.values),
+            {
+              modelFolderName:
+                sourceRevision?.modelMountConfig?.vfolder?.name ?? undefined,
+              runtimeVariantName: sourcePrefill.variant?.name,
+              readsVfolderConfigFiles:
+                !!sourcePrefill.variant?.readsVfolderConfigFiles,
+              isDefinitionPathHidden: hideModelDefinitionPath,
+              runtimeArgs: sourceRuntimeArgs,
+            },
+          ),
+          revisionSettingsOf(watchedEditValues, {
+            modelFolderName: editedModelFolderUuid
+              ? (pickedModelFolderNames[editedModelFolderUuid] ??
+                revisionFolderFallbackLabels[editedModelFolderUuid])
+              : undefined,
+            runtimeVariantName: watchedVariant?.name,
+            readsVfolderConfigFiles,
+            isDefinitionPathHidden: hideModelDefinitionPath,
+            runtimeArgs: editedRuntimeArgs,
+          }),
+        )
+      : [];
+  const changedSettings = settingChanges.filter(
+    (change) => change.status !== 'same',
+  );
+  const changedCountByGroup = _.countBy(changedSettings, 'group');
+  const editGroupLabels: Record<RevisionSettingGroup, string> = {
+    modelAndRuntime: t('deployment.step.ModelAndRuntime'),
+    environmentAndResources: t(
+      'deployment.revisionSettings.EnvironmentAndResources',
+    ),
+    healthCheckAndAdvanced: t(
+      'deployment.revisionSettings.HealthCheckAndAdvanced',
+    ),
+  };
+  const editStepIndex = EDIT_STEPS.indexOf(editStep);
+  const isSourceCurrentRevision =
+    !!sourceRevision && sourceRevision.id === deployment?.currentRevision?.id;
+
+  const customFormElement = (
+    <Form<FormValues>
+      key="custom-form"
+      form={customForm}
+      layout="vertical"
+      style={{ marginTop: token('--spacing-2') }}
+      onFinish={handleCustomFinish}
+      onFinishFailed={handleFinishFailed}
+      initialValues={customFormInitialValues}
+    >
+      <div
+        data-revision-setting-group="modelAndRuntime"
+        hidden={isEditFlow && editStep !== 'modelAndRuntime'}
+      >
+        <SettingGroupHeader
+          label={editGroupLabels.modelAndRuntime}
+          changedCount={
+            isEditFlow ? (changedCountByGroup.modelAndRuntime ?? 0) : undefined
+          }
+        />
+        <BAIFormItem
+          label={t('deployment.ModelFolder')}
+          tooltip={t('deployment.ModelFolderTooltip')}
+          required
+        >
+          <BAIFlex direction="row" gap="xs">
+            <Suspense
+              fallback={
+                <SelectLoadingFallback label={t('deployment.ModelFolder')} />
+              }
+            >
+              <BAIFormItem
+                name="modelFolderId"
+                // BAIFormItem drops `label` on noStyle items (the outer
+                // layout item renders it); keep antd's default required-
+                // message interpolation via messageVariables instead.
+                messageVariables={{ label: t('deployment.ModelFolder') }}
+                noStyle
+                rules={[{ required: true }]}
+                {...modelFolderFieldAdapter}
+              >
+                <BAIScopedVFolderSelect
+                  ref={customVFolderSelectRef}
+                  fallbackLabels={revisionFolderFallbackLabels}
+                  label={t('deployment.ModelFolder')}
+                  isLabelHidden
+                  scope={modelFolderScope}
+                  personalProjectId={personalProject?.id}
+                  isDisabled={!deploymentProject}
+                  filter={modelFolderFilter}
+                  onChange={(uuid, option) => {
+                    // A subpath belongs to the folder it was picked from.
+                    customForm.setFieldValue('modelSubpath', undefined);
+                    if (
+                      typeof uuid === 'string' &&
+                      option &&
+                      'label' in option
+                    ) {
+                      setPickedModelFolderNames((prev) => ({
+                        ...prev,
+                        [uuid]: option.label,
+                      }));
+                    }
+                  }}
+                />
+              </BAIFormItem>
+            </Suspense>
+            <BAIFormItem dependencies={['modelFolderId']} noStyle>
+              {(form) => {
+                const { getFieldValue } = form as FormInstance<FormValues>;
+                const modelFolderId = getFieldValue('modelFolderId');
+                return (
+                  <ButtonGroup label={t('deployment.ModelFolder')}>
+                    <IconButton
+                      icon={<FolderOpenIcon />}
+                      label={t('modelService.OpenFolder')}
+                      tooltip={t('modelService.OpenFolder')}
+                      isDisabled={!modelFolderId}
+                      onClick={() => {
+                        if (modelFolderId) {
+                          openFolderExplorer(toLocalId(modelFolderId));
+                        }
+                      }}
+                    />
+                    <IconButton
+                      icon={<PlusIcon />}
+                      label={t('data.CreateANewStorageFolder')}
+                      tooltip={t('data.CreateANewStorageFolder')}
+                      // Same gate as the BAIScopedVFolderSelect above.
+                      isDisabled={!deploymentProject}
+                      onClick={() => setIsModelFolderCreateModalOpen(true)}
+                    />
+                    <IconButton
+                      icon={<RotateCw size="1em" />}
+                      label={t('button.Refresh')}
+                      tooltip={t('button.Refresh')}
+                      onClick={() => {
+                        startTransition(() => {
+                          customVFolderSelectRef.current?.refetch();
+                        });
+                      }}
+                    />
+                  </ButtonGroup>
+                );
+              }}
+            </BAIFormItem>
+          </BAIFlex>
+        </BAIFormItem>
+        {/* Model-folder mount config (FR-3205): the destination path and an
+            optional subpath for the selected model folder. Replaces the
+            per-mode mount-path inputs that used to live in the command /
+            config-file sections. */}
+        <BAIFlex gap="sm" align="start">
+          <BAIFormItem
+            name="modelMountDestination"
+            label={t('modelService.ModelMountDestination')}
+            tooltip={t('modelService.ModelMountTooltip')}
+            style={{ flex: 1 }}
+          >
+            <BAITextInput
+              aria-label={t('modelService.ModelMountDestination')}
+              hasClear
+              placeholder={modelDefinitionDefaults?.modelMountDestination}
+            />
+          </BAIFormItem>
+          <BAIFormItem
+            name="modelSubpath"
+            label={t('modelService.Subpath')}
+            tooltip={t('modelService.SubpathTooltip')}
+            style={{ flex: 1 }}
+          >
+            <BAIVFolderPathPicker
+              label={t('modelService.Subpath')}
+              isDirectorySizeVisible={isDirectorySizeVisible}
+              vfolderUuid={
+                watchedModelFolderId
+                  ? toLocalId(watchedModelFolderId)
+                  : undefined
+              }
+              disabled={!watchedModelFolderId}
+            />
+          </BAIFormItem>
+        </BAIFlex>
+        <Suspense
+          fallback={
+            <SelectLoadingFallback label={t('deployment.RuntimeVariant')} />
+          }
+        >
+          <BAIFormItem
+            name="runtimeVariantId"
+            label={t('deployment.RuntimeVariant')}
+            tooltip={t('deployment.RuntimeVariantTooltip')}
+            rules={[
+              { required: true },
+              {
+                warningOnly: true,
+                validator: async (_rule, value: string) => {
+                  const v = runtimeVariantMap[value];
+                  // Warn for variants that do NOT read the vfolder config
+                  // files: their default command is applied by the backend.
+                  if (v && !v.readsVfolderConfigFiles) {
+                    return Promise.reject(
+                      t('modelService.RuntimeVariantDefaultCommandAppliedNote'),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <BAIRuntimeVariantSelect
+              label={t('deployment.RuntimeVariant')}
+              isLabelHidden
+              onResolvedVariantsChange={(map) =>
+                setRuntimeVariantMap((prev) => ({ ...prev, ...map }))
+              }
+            />
+          </BAIFormItem>
+        </Suspense>
+
+        <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          {(form) => {
+            const { getFieldValue } = form as FormInstance<FormValues>;
+            const variantId = getFieldValue('runtimeVariantId');
+            const v = runtimeVariantMap[variantId];
+            const variantName = v?.name;
+            // Runtime-parameter presets apply only to variants that do NOT
+            // read the vfolder config files.
+            if (!variantName || v?.readsVfolderConfigFiles) return null;
+            return (
+              <div style={{ marginBottom: token('--spacing-5') }}>
+                <Suspense fallback={null}>
+                  <RuntimeParameterFormSection
+                    key={runtimeParamsHydrationKey}
+                    runtimeVariant={variantName}
+                    onTouchedKeysChange={setRuntimeParamTouchedKeys}
+                    onGroupsLoaded={(groups) => {
+                      setRuntimeParamGroups(groups);
+                      setTpParamKey(findTensorParallelParam(groups)?.key);
+                    }}
+                    onCustomRowsChange={setRuntimeCustomParamRows}
+                    initialPresetValues={initialRuntimePresetValues}
+                    initialCustomArgs={
+                      initialRuntimeCustomArgs &&
+                      initialRuntimeCustomArgs.envName ===
+                        getExtraArgsEnvName(variantName)
+                        ? initialRuntimeCustomArgs.value
+                        : undefined
+                    }
+                  />
+                </Suspense>
+              </div>
+            );
+          }}
+        </BAIFormItem>
+
+        <Suspense fallback={<BAISkeleton rows={2} />}>
+          <ImageEnvironmentSelectFormItems />
+        </Suspense>
+      </div>
+      <div
+        data-revision-setting-group="environmentAndResources"
+        hidden={isEditFlow && editStep !== 'environmentAndResources'}
+      >
+        <SettingGroupHeader
+          label={editGroupLabels.environmentAndResources}
+          changedCount={
+            isEditFlow
+              ? (changedCountByGroup.environmentAndResources ?? 0)
+              : undefined
+          }
+        />
+        <EnvVarFormList
+          name="environ"
+          optionalEnvVars={commonEnvVars}
+          formItemProps={{
+            validateTrigger: ['onChange', 'onBlur'],
+          }}
+        />
+
+        {deploymentProject ? (
+          <Suspense fallback={<BAISkeleton rows={4} />}>
+            <ResourceAllocationFormItems
+              project={deploymentProject}
+              enableResourcePresets
+              hideResourceGroupFormItem
+              keepRestoredAllocation
+              extraAcceleratorRules={tpFgpuAcceleratorRules}
+              extraAcceleratorDependencies={tpFgpuDependencies}
+            />
+          </Suspense>
+        ) : null}
+      </div>
+      <div
+        data-revision-setting-group="healthCheckAndAdvanced"
+        hidden={isEditFlow && editStep !== 'healthCheckAndAdvanced'}
+      >
+        <SettingGroupHeader
+          label={editGroupLabels.healthCheckAndAdvanced}
+          changedCount={
+            isEditFlow
+              ? (changedCountByGroup.healthCheckAndAdvanced ?? 0)
+              : undefined
+          }
+        />
+        <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          {(form) => {
+            const { getFieldValue } = form as FormInstance<FormValues>;
+            const variantId = getFieldValue('runtimeVariantId');
+            const v = runtimeVariantMap[variantId];
+            // Service Configuration (command / port / etc.) is shown only for
+            // variants that read the vfolder config files.
+            if (!v?.readsVfolderConfigFiles) {
+              return null;
+            }
+            return (
+              // No extra bottom margin: ServiceConfigurationFormItems owns
+              // its own section-end gap.
+              <div>
+                <ServiceConfigurationFormItems
+                  namePrefix={[]}
+                  placeholders={{
+                    command: modelDefinitionDefaults?.startCommand,
+                    port: modelDefinitionDefaults?.port?.toString(),
+                  }}
+                />
+              </div>
+            );
+          }}
+        </BAIFormItem>
+
+        {/* Health check is shown for every runtime variant and definition
+            mode (FR-3068); enabling it submits a health-check override. */}
+        <ModelServiceHealthCheckFormItems
+          namePrefix={[]}
+          placeholders={{
+            path: modelDefinitionDefaults?.healthCheckPath,
+            maxRetries: modelDefinitionDefaults?.maxRetries,
+            initialDelay: modelDefinitionDefaults?.initialDelay,
+          }}
+        />
+
+        {/* Pre-Start Actions — always visible regardless of runtime variant */}
+        <PreStartActionsFormList namePrefix={[]} />
+
+        {/* Astryx Collapsible defaults to open; the windowed modal keeps the
+            advanced settings folded, the editor shows its group in full. */}
+        <Collapsible
+          className="bai-collapsible-section"
+          trigger={t('session.launcher.AdvancedSettings')}
+          defaultIsOpen={isEditFlow}
+        >
+          <Suspense fallback={<BAISkeleton />}>
+            {/* The path points at the model-definition.yaml the server
+                will read, so the field means nothing for a variant that
+                does not read the vfolder config files. With
+                `allowCustomModelDefinitionPath` off, the server default applies. */}
+            {readsVfolderConfigFiles && !hideModelDefinitionPath && (
+              <BAIFormItem
+                name="definitionPath"
+                label={t('deployment.ModelDefinitionPath')}
+                tooltip={t('modelService.ModelDefinitionPathTooltip')}
+                rules={[{ whitespace: true }]}
+                preserve={false}
+              >
+                <BAITextInput
+                  aria-label={t('deployment.ModelDefinitionPath')}
+                  hasClear
+                  placeholder="model-definition.yaml"
+                />
+              </BAIFormItem>
+            )}
+            <BAIFormItem noStyle dependencies={['modelFolderId']}>
+              {(form) => (
+                <ExtraVFolderMountsFormItem
+                  project={deploymentProject}
+                  modelFolderId={(
+                    form as FormInstance<FormValues>
+                  ).getFieldValue('modelFolderId')}
+                />
+              )}
+            </BAIFormItem>
+          </Suspense>
+        </Collapsible>
+      </div>
+    </Form>
+  );
+
   return (
     <BAIModal
       open={open}
       title={
-        <BAIFlex
-          direction="row"
-          align="center"
-          justify="between"
-          gap="md"
-          wrap="wrap"
-          style={{ paddingRight: token('--spacing-6') }}
-        >
-          <span>{t('deployment.AddRevision')}</span>
-          {/* PILOT-DECISION: antd's `style={{fontWeight: 'normal'}}` counter-
-              acted the modal title's bold leaking into the Segmented — Astryx
-              SegmentedControl styles its own items, so the override is
-              dropped. The `label` is aria-only; reuses an existing key. */}
-          <BAISegmentedControl
-            value={effectiveMode}
-            onChange={(next) => {
-              void handleModeChange(next as 'preset' | 'custom');
-            }}
-            aria-label={t('deployment.AddRevision')}
+        isEditFlow ? (
+          <BAIFlex direction="column" align="start" gap="xxs">
+            <span>
+              {t('deployment.editSettings.Title', {
+                name: deployment?.metadata?.name,
+              })}
+            </span>
+            {sourceRevision ? (
+              <Text color="secondary" weight="normal">
+                {isSourceCurrentRevision
+                  ? t('deployment.revisionSettings.CurrentRevisionNumber', {
+                      revisionNumber: sourceRevision.revisionNumber,
+                    })
+                  : t('deployment.editSettings.BasedOnRevisionNumber', {
+                      revisionNumber: sourceRevision.revisionNumber,
+                    })}
+                {' · '}
+                <DeploymentRevisionSettingsSource
+                  revisionFrgmt={sourceRevision}
+                />
+              </Text>
+            ) : null}
+          </BAIFlex>
+        ) : (
+          <BAIFlex
+            direction="row"
+            align="center"
+            justify="between"
+            gap="md"
+            wrap="wrap"
+            style={{ paddingRight: token('--spacing-6') }}
           >
-            <BAISegmentedControlItem
-              value="preset"
-              label={t('deployment.PresetMode')}
-            />
-            <BAISegmentedControlItem
-              value="custom"
-              label={t('deployment.CustomMode')}
-            />
-          </BAISegmentedControl>
-        </BAIFlex>
+            <span>{t('deployment.AddRevision')}</span>
+            {/* PILOT-DECISION: antd's `style={{fontWeight: 'normal'}}` counter-
+                  acted the modal title's bold leaking into the Segmented — Astryx
+                  SegmentedControl styles its own items, so the override is
+                  dropped. The `label` is aria-only; reuses an existing key. */}
+            <BAISegmentedControl
+              value={effectiveMode}
+              onChange={(next) => {
+                void handleModeChange(next as 'preset' | 'custom');
+              }}
+              aria-label={t('deployment.AddRevision')}
+            >
+              <BAISegmentedControlItem
+                value="preset"
+                label={t('deployment.PresetMode')}
+              />
+              <BAISegmentedControlItem
+                value="custom"
+                label={t('deployment.CustomMode')}
+              />
+            </BAISegmentedControl>
+          </BAIFlex>
+        )
       }
       // Custom (advanced) mode carries many more fields than Preset mode.
+      variant={isEditFlow ? 'fullscreen' : undefined}
+      windowActions={isEditFlow ? undefined : ['fullscreen']}
       width={
         effectiveMode === 'custom'
           ? CUSTOM_MODE_MODAL_WIDTH
           : PRESET_MODE_MODAL_WIDTH
       }
       maxHeight={
-        effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
+        effectiveMode === 'custom' && !isEditFlow
+          ? CUSTOM_MODE_MODAL_MAX_HEIGHT
+          : undefined
       }
-      okText={t('deployment.AddRevision')}
+      okText={isEditFlow ? t('deployment.Apply') : t('deployment.AddRevision')}
       okButtonProps={{
         disabled:
-          (effectiveMode === 'preset' && hasNoPresets) || !deploymentProject,
+          (effectiveMode === 'preset' && hasNoPresets) ||
+          !deploymentProject ||
+          (isEditFlow &&
+            (changedSettings.length === 0 ||
+              !reviewIssues ||
+              reviewIssues.length > 0)),
       }}
       onOk={handleOk}
-      footer={(_originNode, { OkBtn, CancelBtn }) => (
-        <BAIFlex direction="row" align="center" justify="between" gap="sm">
-          <BAICheckboxInput
-            value={autoActivate}
-            onChange={(next) => setAutoActivate(next)}
-            disabled={effectiveMode === 'preset' && hasNoPresets}
-          >
-            {t('deployment.AutoApply')}
-          </BAICheckboxInput>
-          <BAIFlex direction="row" align="center" gap="xs">
+      footer={(_originNode, { OkBtn, CancelBtn }) =>
+        isEditFlow ? (
+          <BAIFlex direction="row" align="center" justify="between" gap="sm">
             <CancelBtn />
-            <OkBtn />
+            <BAIFlex direction="row" align="center" gap="xs">
+              {editStepIndex > 0 ? (
+                <Button
+                  label={t('deployment.nav.Previous')}
+                  onClick={() => goToEditStep(EDIT_STEPS[editStepIndex - 1])}
+                />
+              ) : null}
+              {editStep === 'review' ? (
+                <OkBtn />
+              ) : (
+                <>
+                  <Button
+                    label={t('deployment.nav.SkipToReview')}
+                    onClick={() => goToEditStep('review')}
+                  />
+                  <Button
+                    variant="primary"
+                    label={t('deployment.nav.Next')}
+                    onClick={() => goToEditStep(EDIT_STEPS[editStepIndex + 1])}
+                  />
+                </>
+              )}
+            </BAIFlex>
           </BAIFlex>
-        </BAIFlex>
-      )}
+        ) : (
+          <BAIFlex direction="row" align="center" justify="between" gap="sm">
+            <BAICheckboxInput
+              value={autoActivate}
+              onChange={(next) => setAutoActivate(next)}
+              disabled={effectiveMode === 'preset' && hasNoPresets}
+            >
+              {t('deployment.AutoApply')}
+            </BAICheckboxInput>
+            <BAIFlex direction="row" align="center" gap="xs">
+              <CancelBtn />
+              <OkBtn />
+            </BAIFlex>
+          </BAIFlex>
+        )
+      }
       onCancel={() => onRequestClose()}
+      // Closing the editor drops its changes, so it asks first.
+      confirmBeforeClose={isEditFlow}
+      onConfirmClose={async () =>
+        changedSettings.length === 0 ||
+        (await modal.confirm({
+          title: t('deployment.editSettings.DiscardChanges'),
+          content: t('deployment.editSettings.DiscardChangesDescription', {
+            count: changedSettings.length,
+          }),
+          okText: t('button.Discard'),
+          okButtonProps: { danger: true },
+          closable: true,
+        }))
+      }
       confirmLoading={isAddInFlight || isResolvingImage}
       {...restModalProps}
     >
@@ -2067,7 +2647,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           title={t('deployment.CannotResolveDeploymentProject')}
         />
       ) : null}
-      {currentRevision && !sourceRevisionFrgmt && !hasLoadedCurrent ? (
+      {currentRevision && !isEditFlow && !hasLoadedCurrent ? (
         // antd Alert → Astryx Banner (`showIcon` dropped: Banner always shows
         // the status icon; `action` → `endContent`).
         <Banner
@@ -2419,327 +2999,48 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
           </Form>
         )
+      ) : isEditFlow ? (
+        <BAIFlex direction="row" align="start" gap="xl" wrap="nowrap">
+          <div
+            style={{
+              position: 'sticky',
+              top: 0,
+              flexShrink: 0,
+              width: EDIT_NAV_WIDTH,
+            }}
+          >
+            <DeploymentRevisionEditNav
+              activeStep={editStep}
+              onSelect={goToEditStep}
+              steps={EDIT_STEPS.map((step) => ({
+                key: step,
+                label:
+                  step === 'review'
+                    ? t('deployment.editSettings.ReviewAndApply')
+                    : editGroupLabels[step],
+                changedCount:
+                  step === 'review'
+                    ? changedSettings.length
+                    : (changedCountByGroup[step] ?? 0),
+              }))}
+            />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {editStep === 'review' ? (
+              <DeploymentRevisionEditReview
+                changes={settingChanges}
+                groupLabels={editGroupLabels}
+                sourceRevisionNumber={sourceRevision?.revisionNumber}
+                issues={reviewIssues}
+                onFix={(issue) => showEditField(issue.group, issue.name)}
+                onEditGroup={goToEditStep}
+              />
+            ) : null}
+            <div hidden={editStep === 'review'}>{customFormElement}</div>
+          </div>
+        </BAIFlex>
       ) : (
-        <Form<FormValues>
-          key="custom-form"
-          form={customForm}
-          layout="vertical"
-          style={{ marginTop: token('--spacing-2') }}
-          onFinish={handleCustomFinish}
-          onFinishFailed={handleFinishFailed}
-          initialValues={_.merge({}, RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, {
-            resourceGroup: deployment?.metadata?.resourceGroupName,
-            execution: 'shell',
-            shell: DEFAULT_MODEL_SERVICE_SHELL,
-            enableHealthCheck: false,
-            environ: [],
-          })}
-        >
-          <SectionHeader>{t('deployment.step.ModelAndRuntime')}</SectionHeader>
-          <BAIFormItem
-            label={t('deployment.ModelFolder')}
-            tooltip={t('deployment.ModelFolderTooltip')}
-            required
-          >
-            <BAIFlex direction="row" gap="xs">
-              <Suspense
-                fallback={
-                  <SelectLoadingFallback label={t('deployment.ModelFolder')} />
-                }
-              >
-                <BAIFormItem
-                  name="modelFolderId"
-                  // BAIFormItem drops `label` on noStyle items (the outer
-                  // layout item renders it); keep antd's default required-
-                  // message interpolation via messageVariables instead.
-                  messageVariables={{ label: t('deployment.ModelFolder') }}
-                  noStyle
-                  rules={[{ required: true }]}
-                  {...modelFolderFieldAdapter}
-                >
-                  <BAIScopedVFolderSelect
-                    ref={customVFolderSelectRef}
-                    fallbackLabels={revisionFolderFallbackLabels}
-                    label={t('deployment.ModelFolder')}
-                    isLabelHidden
-                    scope={modelFolderScope}
-                    personalProjectId={personalProject?.id}
-                    isDisabled={!deploymentProject}
-                    filter={modelFolderFilter}
-                    onChange={() => {
-                      // A subpath belongs to the folder it was picked from.
-                      customForm.setFieldValue('modelSubpath', undefined);
-                    }}
-                  />
-                </BAIFormItem>
-              </Suspense>
-              <BAIFormItem dependencies={['modelFolderId']} noStyle>
-                {(form) => {
-                  const { getFieldValue } = form as FormInstance<FormValues>;
-                  const modelFolderId = getFieldValue('modelFolderId');
-                  return (
-                    <ButtonGroup label={t('deployment.ModelFolder')}>
-                      <IconButton
-                        icon={<FolderOpenIcon />}
-                        label={t('modelService.OpenFolder')}
-                        tooltip={t('modelService.OpenFolder')}
-                        isDisabled={!modelFolderId}
-                        onClick={() => {
-                          if (modelFolderId) {
-                            openFolderExplorer(toLocalId(modelFolderId));
-                          }
-                        }}
-                      />
-                      <IconButton
-                        icon={<PlusIcon />}
-                        label={t('data.CreateANewStorageFolder')}
-                        tooltip={t('data.CreateANewStorageFolder')}
-                        // Same gate as the BAIScopedVFolderSelect above.
-                        isDisabled={!deploymentProject}
-                        onClick={() => setIsModelFolderCreateModalOpen(true)}
-                      />
-                      <IconButton
-                        icon={<RotateCw size="1em" />}
-                        label={t('button.Refresh')}
-                        tooltip={t('button.Refresh')}
-                        onClick={() => {
-                          startTransition(() => {
-                            customVFolderSelectRef.current?.refetch();
-                          });
-                        }}
-                      />
-                    </ButtonGroup>
-                  );
-                }}
-              </BAIFormItem>
-            </BAIFlex>
-          </BAIFormItem>
-          {/* Model-folder mount config (FR-3205): the destination path and an
-              optional subpath for the selected model folder. Replaces the
-              per-mode mount-path inputs that used to live in the command /
-              config-file sections. */}
-          <BAIFlex gap="sm" align="start">
-            <BAIFormItem
-              name="modelMountDestination"
-              label={t('modelService.ModelMountDestination')}
-              tooltip={t('modelService.ModelMountTooltip')}
-              style={{ flex: 1 }}
-            >
-              <BAITextInput
-                aria-label={t('modelService.ModelMountDestination')}
-                hasClear
-                placeholder={modelDefinitionDefaults?.modelMountDestination}
-              />
-            </BAIFormItem>
-            <BAIFormItem
-              name="modelSubpath"
-              label={t('modelService.Subpath')}
-              tooltip={t('modelService.SubpathTooltip')}
-              style={{ flex: 1 }}
-            >
-              <BAIVFolderPathPicker
-                label={t('modelService.Subpath')}
-                isDirectorySizeVisible={isDirectorySizeVisible}
-                vfolderUuid={
-                  watchedModelFolderId
-                    ? toLocalId(watchedModelFolderId)
-                    : undefined
-                }
-                disabled={!watchedModelFolderId}
-              />
-            </BAIFormItem>
-          </BAIFlex>
-          <Suspense
-            fallback={
-              <SelectLoadingFallback label={t('deployment.RuntimeVariant')} />
-            }
-          >
-            <BAIFormItem
-              name="runtimeVariantId"
-              label={t('deployment.RuntimeVariant')}
-              tooltip={t('deployment.RuntimeVariantTooltip')}
-              rules={[
-                { required: true },
-                {
-                  warningOnly: true,
-                  validator: async (_rule, value: string) => {
-                    const v = runtimeVariantMap[value];
-                    // Warn for variants that do NOT read the vfolder config
-                    // files: their default command is applied by the backend.
-                    if (v && !v.readsVfolderConfigFiles) {
-                      return Promise.reject(
-                        t(
-                          'modelService.RuntimeVariantDefaultCommandAppliedNote',
-                        ),
-                      );
-                    }
-                    return Promise.resolve();
-                  },
-                },
-              ]}
-            >
-              <BAIRuntimeVariantSelect
-                label={t('deployment.RuntimeVariant')}
-                isLabelHidden
-                onResolvedVariantsChange={(map) =>
-                  setRuntimeVariantMap((prev) => ({ ...prev, ...map }))
-                }
-              />
-            </BAIFormItem>
-          </Suspense>
-
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
-            {(form) => {
-              const { getFieldValue } = form as FormInstance<FormValues>;
-              const variantId = getFieldValue('runtimeVariantId');
-              const v = runtimeVariantMap[variantId];
-              const variantName = v?.name;
-              // Runtime-parameter presets apply only to variants that do NOT
-              // read the vfolder config files.
-              if (!variantName || v?.readsVfolderConfigFiles) return null;
-              return (
-                <div style={{ marginBottom: token('--spacing-5') }}>
-                  <Suspense fallback={null}>
-                    <RuntimeParameterFormSection
-                      key={runtimeParamsHydrationKey}
-                      runtimeVariant={variantName}
-                      onTouchedKeysChange={(keys) => {
-                        runtimeParamTouchedKeysRef.current = keys;
-                      }}
-                      onGroupsLoaded={(groups) => {
-                        runtimeParamGroupsRef.current = groups;
-                        setTpParamKey(findTensorParallelParam(groups)?.key);
-                      }}
-                      onCustomRowsChange={(rows) => {
-                        runtimeCustomParamRowsRef.current = rows;
-                      }}
-                      initialPresetValues={initialRuntimePresetValues}
-                      initialCustomArgs={
-                        initialRuntimeCustomArgs &&
-                        initialRuntimeCustomArgs.envName ===
-                          getExtraArgsEnvName(variantName)
-                          ? initialRuntimeCustomArgs.value
-                          : undefined
-                      }
-                    />
-                  </Suspense>
-                </div>
-              );
-            }}
-          </BAIFormItem>
-
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
-            {(form) => {
-              const { getFieldValue } = form as FormInstance<FormValues>;
-              const variantId = getFieldValue('runtimeVariantId');
-              const v = runtimeVariantMap[variantId];
-              // Service Configuration (command / port / etc.) is shown only for
-              // variants that read the vfolder config files.
-              if (!v?.readsVfolderConfigFiles) {
-                return null;
-              }
-              return (
-                // No extra bottom margin: ServiceConfigurationFormItems owns
-                // its own section-end gap.
-                <div>
-                  <ServiceConfigurationFormItems
-                    namePrefix={[]}
-                    placeholders={{
-                      command: modelDefinitionDefaults?.startCommand,
-                      port: modelDefinitionDefaults?.port?.toString(),
-                    }}
-                  />
-                </div>
-              );
-            }}
-          </BAIFormItem>
-
-          {/* Health check is shown for every runtime variant and definition
-              mode (FR-3068); enabling it submits a health-check override. */}
-          <ModelServiceHealthCheckFormItems
-            namePrefix={[]}
-            placeholders={{
-              path: modelDefinitionDefaults?.healthCheckPath,
-              maxRetries: modelDefinitionDefaults?.maxRetries,
-              initialDelay: modelDefinitionDefaults?.initialDelay,
-            }}
-          />
-
-          {/* Pre-Start Actions — always visible regardless of runtime variant */}
-          <PreStartActionsFormList namePrefix={[]} />
-
-          <SectionHeader>{t('session.launcher.Environments')}</SectionHeader>
-
-          <Suspense fallback={<BAISkeleton rows={2} />}>
-            <ImageEnvironmentSelectFormItems />
-          </Suspense>
-          <EnvVarFormList
-            name="environ"
-            optionalEnvVars={commonEnvVars}
-            formItemProps={{
-              validateTrigger: ['onChange', 'onBlur'],
-            }}
-          />
-
-          <SectionHeader>
-            {t('deployment.step.ClusterAndResources')}
-          </SectionHeader>
-          {deploymentProject ? (
-            <Suspense fallback={<BAISkeleton rows={4} />}>
-              <ResourceAllocationFormItems
-                project={deploymentProject}
-                enableResourcePresets
-                hideResourceGroupFormItem
-                keepRestoredAllocation
-                extraAcceleratorRules={tpFgpuAcceleratorRules}
-                extraAcceleratorDependencies={tpFgpuDependencies}
-              />
-            </Suspense>
-          ) : null}
-
-          {/* PILOT-DECISION: antd Collapse (single bordered panel) → Astryx
-              Collapsible: the boxed/bordered panel chrome is dropped (Astryx
-              Collapsible is a flat "ghost" trigger + content — the design's
-              default). `defaultIsOpen={false}` is required: antd panels start
-              collapsed, Astryx Collapsible defaults to open. */}
-          <Collapsible
-            className="bai-collapsible-section"
-            trigger={t('session.launcher.AdvancedSettings')}
-            defaultIsOpen={false}
-          >
-            <Suspense fallback={<BAISkeleton />}>
-              {/* The path points at the model-definition.yaml the server
-                  will read, so the field means nothing for a variant that
-                  does not read the vfolder config files. With
-                  `allowCustomModelDefinitionPath` off, the server default applies. */}
-              {readsVfolderConfigFiles && !hideModelDefinitionPath && (
-                <BAIFormItem
-                  name="definitionPath"
-                  label={t('deployment.ModelDefinitionPath')}
-                  tooltip={t('modelService.ModelDefinitionPathTooltip')}
-                  rules={[{ whitespace: true }]}
-                  preserve={false}
-                >
-                  <BAITextInput
-                    aria-label={t('deployment.ModelDefinitionPath')}
-                    hasClear
-                    placeholder="model-definition.yaml"
-                  />
-                </BAIFormItem>
-              )}
-              <BAIFormItem noStyle dependencies={['modelFolderId']}>
-                {(form) => (
-                  <ExtraVFolderMountsFormItem
-                    project={deploymentProject}
-                    modelFolderId={(
-                      form as FormInstance<FormValues>
-                    ).getFieldValue('modelFolderId')}
-                  />
-                )}
-              </BAIFormItem>
-            </Suspense>
-          </Collapsible>
-        </Form>
+        customFormElement
       )}
       {presetDetailQueryRef != null && (
         <PresetDetailLoader

@@ -2,10 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type {
-  RevisionDetailGroup,
-  RevisionDetailItem,
-} from '../../../components/DeploymentRevisionDetail';
+import type { RevisionDetailItem } from '../../../components/DeploymentRevisionDetail';
+import {
+  REVISION_SETTING_GROUPS,
+  type RevisionSettingGroup,
+} from '../helper/revisionSettingsDiff';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid } from '@lablup/ui-common/Grid';
@@ -20,21 +21,13 @@ import { Pencil } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-type SettingGroup = Exclude<RevisionDetailGroup, 'revision'>;
-
-const SETTING_GROUPS: ReadonlyArray<SettingGroup> = [
-  'modelAndRuntime',
-  'environmentAndResources',
-  'healthCheckAndAdvanced',
-];
-
 interface DeploymentRevisionSettingGroupsProps {
   /** Rows of `DeploymentRevisionDetail`; `revision` rows are left to the caller. */
   items: ReadonlyArray<RevisionDetailItem>;
   /** Shows only the rows whose label or value contains it. */
   keyword: string;
   editDisabledReason?: string;
-  onEdit: () => void;
+  onEdit: (group: RevisionSettingGroup) => void;
 }
 
 /** A revision's settings in three titled groups, each with its own Edit. */
@@ -43,7 +36,7 @@ const DeploymentRevisionSettingGroups: React.FC<
 > = ({ items, keyword, editDisabledReason, onEdit }) => {
   const { t } = useTranslation();
 
-  const groupTitles: Record<SettingGroup, string> = {
+  const groupTitles: Record<RevisionSettingGroup, string> = {
     modelAndRuntime: t('deployment.step.ModelAndRuntime'),
     environmentAndResources: t(
       'deployment.revisionSettings.EnvironmentAndResources',
@@ -63,7 +56,7 @@ const DeploymentRevisionSettingGroups: React.FC<
       text?.toLowerCase().includes(trimmedKeyword.toLowerCase()),
     );
 
-  const visibleGroups = SETTING_GROUPS.map((group) => ({
+  const visibleGroups = REVISION_SETTING_GROUPS.map((group) => ({
     group,
     items: items.filter((item) => item.group === group && matchesKeyword(item)),
   })).filter((entry) => entry.items.length > 0);
@@ -98,7 +91,7 @@ const DeploymentRevisionSettingGroups: React.FC<
               })}
               isDisabled={!!editDisabledReason}
               tooltip={editDisabledReason}
-              onClick={onEdit}
+              onClick={() => onEdit(group)}
             >
               {t('button.Edit')}
             </Button>

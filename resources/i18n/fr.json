@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Seul le propriétaire du déploiement peut gérer les jetons d'accès.",
       "Token": "Jeton"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Basé sur la Revision #{{revisionNumber}}",
+      "BlockingIssues": "Paramètres à corriger avant d'appliquer : {{count}}",
+      "DiscardChanges": "Abandonner vos modifications ?",
+      "DiscardChangesDescription": "Paramètres modifiés qui seront perdus : {{count}}",
+      "Fix": "Corriger",
+      "ReviewAndApply": "Vérifier et appliquer",
+      "Section": "Section",
+      "SettingSections": "Sections des paramètres",
+      "Title": "Modifier les paramètres : {{name}}",
+      "ValueToApply": "Valeur à appliquer"
+    },
     "events": {
       "CategoryScaling": "Mise à l'échelle",
       "NoCurrentReplicas": "Aucune réplique pour le moment",

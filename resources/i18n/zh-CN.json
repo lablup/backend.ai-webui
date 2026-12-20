@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "只有部署的所有者才能管理访问令牌。",
       "Token": "令牌"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "基于 Revision #{{revisionNumber}}",
+      "BlockingIssues": "应用前需修正的设置：{{count}}",
+      "DiscardChanges": "要放弃更改吗？",
+      "DiscardChangesDescription": "将丢失的已更改设置：{{count}}",
+      "Fix": "修正",
+      "ReviewAndApply": "检查并应用",
+      "Section": "分区",
+      "SettingSections": "设置分区",
+      "Title": "编辑设置：{{name}}",
+      "ValueToApply": "将应用的值"
+    },
     "events": {
       "CategoryScaling": "扩缩容",
       "NoCurrentReplicas": "当前没有副本",

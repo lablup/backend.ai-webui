@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "배포 소유자만 액세스 토큰을 관리할 수 있습니다.",
       "Token": "토큰"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "리비전 #{{revisionNumber}} 기반",
+      "BlockingIssues": "적용하기 전에 고쳐야 할 설정: {{count}}개",
+      "DiscardChanges": "변경 내용을 버릴까요?",
+      "DiscardChangesDescription": "변경한 설정 {{count}}개가 사라집니다.",
+      "Fix": "고치기",
+      "ReviewAndApply": "검토 및 적용",
+      "Section": "구역",
+      "SettingSections": "설정 구역",
+      "Title": "설정 수정: {{name}}",
+      "ValueToApply": "적용될 값"
+    },
     "events": {
       "CategoryScaling": "스케일링",
       "NoCurrentReplicas": "현재 복제본이 없습니다",

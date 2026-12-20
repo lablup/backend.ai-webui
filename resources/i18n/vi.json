@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Chỉ chủ sở hữu triển khai mới có thể quản lý mã thông báo truy cập.",
       "Token": "Mã thông báo"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Dựa trên Revision #{{revisionNumber}}",
+      "BlockingIssues": "Cài đặt cần sửa trước khi áp dụng: {{count}}",
+      "DiscardChanges": "Hủy các thay đổi của bạn?",
+      "DiscardChangesDescription": "Cài đặt đã thay đổi sẽ bị mất: {{count}}",
+      "Fix": "Sửa",
+      "ReviewAndApply": "Xem lại và áp dụng",
+      "Section": "Phần",
+      "SettingSections": "Các phần cài đặt",
+      "Title": "Chỉnh sửa cài đặt: {{name}}",
+      "ValueToApply": "Giá trị sẽ áp dụng"
+    },
     "events": {
       "CategoryScaling": "Mở rộng quy mô",
       "NoCurrentReplicas": "Hiện không có bản sao nào",

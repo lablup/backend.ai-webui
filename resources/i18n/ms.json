@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Hanya pemilik penggunaan boleh mengurus token akses.",
       "Token": "Token"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Berdasarkan Revision #{{revisionNumber}}",
+      "BlockingIssues": "Tetapan yang perlu dibetulkan sebelum digunakan: {{count}}",
+      "DiscardChanges": "Buang perubahan anda?",
+      "DiscardChangesDescription": "Tetapan yang diubah dan akan hilang: {{count}}",
+      "Fix": "Betulkan",
+      "ReviewAndApply": "Semak & Gunakan",
+      "Section": "Bahagian",
+      "SettingSections": "Bahagian tetapan",
+      "Title": "Edit tetapan: {{name}}",
+      "ValueToApply": "Nilai yang akan digunakan"
+    },
     "events": {
       "CategoryScaling": "Penskalaan",
       "NoCurrentReplicas": "Tiada replika buat masa ini",

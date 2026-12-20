@@ -1324,6 +1324,18 @@
       "OnlyOwnerCanManage": "Erişim jetonlarını yalnızca dağıtım sahibi yönetebilir.",
       "Token": "Jeton"
     },
+    "editSettings": {
+      "BasedOnRevisionNumber": "Revision #{{revisionNumber}} temel alınarak",
+      "BlockingIssues": "Uygulamadan önce düzeltilecek ayarlar: {{count}}",
+      "DiscardChanges": "Değişiklikler silinsin mi?",
+      "DiscardChangesDescription": "Kaybolacak değiştirilmiş ayarlar: {{count}}",
+      "Fix": "Düzelt",
+      "ReviewAndApply": "Gözden Geçir ve Uygula",
+      "Section": "Bölüm",
+      "SettingSections": "Ayar bölümleri",
+      "Title": "Ayarları düzenle: {{name}}",
+      "ValueToApply": "Uygulanacak değer"
+    },
     "events": {
       "CategoryScaling": "Ölçekleme",
       "NoCurrentReplicas": "Şu anda replika yok",

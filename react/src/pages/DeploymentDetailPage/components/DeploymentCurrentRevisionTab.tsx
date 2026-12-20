@@ -10,6 +10,7 @@ import DeploymentRevisionDetail, {
 } from '../../../components/DeploymentRevisionDetail';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import { useFormatSlotAmount } from '../../../hooks/useFormatSlotAmount';
+import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import DeploymentRevisionSettingGroups from './DeploymentRevisionSettingGroups';
 import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -43,6 +44,7 @@ interface DeploymentCurrentRevisionTabProps {
   /** Opens the revision editor, starting from the given revision. */
   onEditRevision: (
     source: DeploymentAddRevisionModal_revisionSource$key,
+    group?: RevisionSettingGroup,
   ) => void;
 }
 
@@ -257,7 +259,7 @@ const DeploymentCurrentRevisionTab: React.FC<
               <DeploymentRevisionSettingGroups
                 keyword={settingKeyword}
                 editDisabledReason={editDisabledReason}
-                onEdit={() => onEditRevision(currentRevision)}
+                onEdit={(group) => onEditRevision(currentRevision, group)}
                 items={items.flatMap((item) =>
                   item.key === 'resource-slots' && totalItem
                     ? [item, totalItem]
