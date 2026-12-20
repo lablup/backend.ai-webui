@@ -254,7 +254,6 @@ const DeploymentCurrentRevisionTab: React.FC<
           </BAIFlex>
           <DeploymentRevisionDetail
             revisionFrgmt={currentRevision}
-            status="current"
             highlightKeyword={settingKeyword.trim()}
             renderItems={(items) => (
               <DeploymentRevisionSettingGroups
