@@ -1373,7 +1373,7 @@
       "SetDirectly": "Ustawiona bezpośrednio (zaawansowane)",
       "SettingsSource": "Źródło ustawień",
       "SettingsSourceTooltip": "Preset, z którego utworzono revision, pod obecną nazwą. „Ustawiona bezpośrednio” oznacza, że żaden preset nie jest powiązany: revision utworzono w trybie zaawansowanym albo jej preset został później usunięty.",
-      "TotalForReplicas": "Łącznie dla {{replicaCount}} żądanych replik"
+      "TotalForReplicas": "Łącznie dla żądanych replik ({{replicaCount}})"
     },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Zastosuj inną rewizję",

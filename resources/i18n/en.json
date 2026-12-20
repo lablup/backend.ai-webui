@@ -1373,7 +1373,7 @@
       "SetDirectly": "Set directly (advanced)",
       "SettingsSource": "Settings Source",
       "SettingsSourceTooltip": "The preset the revision was created from, under its current name. “Set directly” means no preset is linked: the revision was made in Advanced Mode, or its preset has since been deleted.",
-      "TotalForReplicas": "Total for {{replicaCount}} desired replicas"
+      "TotalForReplicas": "Total for desired replicas ({{replicaCount}})"
     },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Apply another revision",

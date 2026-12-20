@@ -194,11 +194,7 @@ const DeploymentCurrentRevisionTab: React.FC<
                     revisionNumber: currentRevision.revisionNumber,
                   })}
                 </Heading>
-                <BAIFlex gap={0} align="center">
-                  {'('}
-                  <BAIId uuid={currentRevision.fieldId} />
-                  {')'}
-                </BAIFlex>
+                <BAIId uuid={currentRevision.fieldId} />
               </BAIFlex>
               <BAIFlex gap="md" align="center" wrap="wrap">
                 <BAIFlex gap="xxs" align="center">

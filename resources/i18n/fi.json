@@ -1373,7 +1373,7 @@
       "SetDirectly": "Asetettu suoraan (edistynyt)",
       "SettingsSource": "Asetusten lähde",
       "SettingsSourceTooltip": "Esiasetus, josta revision luotiin, nykyisellä nimellään. ”Asetettu suoraan” tarkoittaa, ettei esiasetusta ole linkitetty: revision tehtiin edistyneessä tilassa tai sen esiasetus on sittemmin poistettu.",
-      "TotalForReplicas": "Yhteensä {{replicaCount}} halutulle replikalle"
+      "TotalForReplicas": "Yhteensä haluttujen replikoiden osalta ({{replicaCount}})"
     },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Ota toinen revisio käyttöön",

@@ -1373,7 +1373,7 @@
       "SetDirectly": "Задана напрямую (расширенный режим)",
       "SettingsSource": "Источник настроек",
       "SettingsSourceTooltip": "Пресет, из которого создана revision, под его текущим именем. «Задана напрямую» означает, что пресет не привязан: revision создана в расширенном режиме, или её пресет позже удалён.",
-      "TotalForReplicas": "Всего на {{replicaCount}} желаемых реплик"
+      "TotalForReplicas": "Всего для желаемых реплик ({{replicaCount}})"
     },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Применить другую ревизию",

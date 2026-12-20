@@ -1373,7 +1373,7 @@
       "SetDirectly": "Configurada directamente (avanzado)",
       "SettingsSource": "Origen de la configuración",
       "SettingsSourceTooltip": "El preset con el que se creó la revision, con su nombre actual. «Configurada directamente» significa que no hay ningún preset vinculado: la revision se creó en el Modo Avanzado o su preset se eliminó después.",
-      "TotalForReplicas": "Total para {{replicaCount}} réplicas deseadas"
+      "TotalForReplicas": "Total para las réplicas deseadas ({{replicaCount}})"
     },
     "startupDiagnosis": {
       "ApplyAnotherRevision": "Aplicar otra revisión",
