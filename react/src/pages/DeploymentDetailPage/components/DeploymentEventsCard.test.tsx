@@ -70,6 +70,7 @@ const renderCard = () => {
 // Resolves the next history request and returns the variables it carried.
 const resolveNextHistoryQuery = async (
   edges: Array<{ node: Record<string, unknown> }>,
+  count = edges.length,
 ) => {
   let variables: Record<string, any> = {};
   await waitFor(() => {
@@ -79,7 +80,7 @@ const resolveNextHistoryQuery = async (
     environment.mock.resolve(
       operation,
       MockPayloadGenerator.generate(operation, {
-        DeploymentHistoryConnection: () => ({ count: edges.length, edges }),
+        DeploymentHistoryConnection: () => ({ count, edges }),
       }),
     );
   });
@@ -152,6 +153,71 @@ describe('DeploymentEventsCard (#12029)', () => {
       offset: 0,
     });
     expect(await screen.findByText('provisioned')).toBeInTheDocument();
+  });
+
+  it("shows a failed record's error code with its message, with no extra column", async () => {
+    renderCard();
+    await resolveNextHistoryQuery([
+      {
+        node: {
+          ...HISTORY,
+          id: 'history-5',
+          result: 'FAILURE',
+          errorCode: 'deployment_health_check_timeout',
+          message: 'No replica passed the health check',
+        },
+      },
+    ]);
+
+    const code = await screen.findByText('deployment_health_check_timeout');
+    expect(code.closest('td')).toBe(
+      screen.getByText('No replica passed the health check').closest('td'),
+    );
+    expect(
+      screen.queryByRole('columnheader', {
+        name: 'comp:BAIDeploymentSchedulingHistoryNodes.ErrorCode',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('sends a search from a later page as one request for its first page', async () => {
+    renderCard();
+    await resolveNextHistoryQuery(
+      [{ node: { ...HISTORY, id: 'history-p1', message: 'p1' } }],
+      30,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Go to page 2' }),
+    );
+    expect(
+      await resolveNextHistoryQuery(
+        [{ node: { ...HISTORY, id: 'history-p2', message: 'p2' } }],
+        30,
+      ),
+    ).toMatchObject({ offset: 10 });
+    await screen.findByText('p2');
+    const execute = vi.spyOn(environment, 'execute');
+    // Let the page change settle before counting what typing sends.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const sentBeforeTyping = execute.mock.calls.length;
+
+    fireEvent.change(
+      screen.getByRole('textbox', { name: 'deployment.events.SearchMessages' }),
+      { target: { value: 'provision' } },
+    );
+
+    const variables = await resolveNextHistoryQuery([
+      { node: { ...HISTORY, id: 'history-6', message: 'provisioned' } },
+    ]);
+    expect(variables).toMatchObject({
+      filter: { message: { iContains: 'provision' } },
+      offset: 0,
+    });
+    expect(
+      execute.mock.calls
+        .slice(sentBeforeTyping)
+        .map(([{ operation }]) => operation.request.variables),
+    ).toEqual([expect.objectContaining({ filter: variables.filter })]);
   });
 
   it('asks the server again when refreshed', async () => {

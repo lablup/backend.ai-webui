@@ -12,7 +12,7 @@ import {
   BAIText,
   BAITextInput,
   INITIAL_FETCH_KEY,
-  useDebounce,
+  useDebounceFn,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Search } from 'lucide-react';
@@ -27,7 +27,6 @@ const COLUMNS_HIDDEN_BY_DEFAULT = [
   'fromStatus',
   'toStatus',
   'attempts',
-  'errorCode',
 ];
 
 interface DeploymentEventListProps {
@@ -43,9 +42,7 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
   'use memo';
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounce(search.trim(), {
-    wait: SEARCH_DEBOUNCE_MS,
-  });
+  const [searchTerm, setSearchTerm] = useState('');
   const [expandMode, setExpandMode] = useBAISettingUserState(
     'schedulingHistoryExpandMode',
   );
@@ -57,12 +54,21 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
     tablePaginationOption,
     setTablePaginationOption,
   } = useBAIPaginationOptionState({ current: 1, pageSize: 10 });
+  // The term and the first page change in one update, so no request goes out
+  // for page 1 of the previous term.
+  const { run: applySearch } = useDebounceFn(
+    (value: string) => {
+      const nextTerm = value.trim();
+      if (nextTerm === searchTerm) return;
+      setSearchTerm(nextTerm);
+      setTablePaginationOption({ current: 1 });
+    },
+    { wait: SEARCH_DEBOUNCE_MS },
+  );
 
   const queryVariables: DeploymentEventListQuery['variables'] = {
     scope: { deploymentId },
-    filter: debouncedSearch
-      ? { message: { iContains: debouncedSearch } }
-      : null,
+    filter: searchTerm ? { message: { iContains: searchTerm } } : null,
     orderBy: [{ field: 'UPDATED_AT', direction: 'DESC' }],
     limit: baiPaginationOption.limit,
     offset: baiPaginationOption.offset,
@@ -115,7 +121,7 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
         value={search}
         onChange={(value) => {
           setSearch(value);
-          setTablePaginationOption({ current: 1 });
+          applySearch(value);
         }}
       />
       {/* TODO(needs-backend): the history records no auto-scaling rule changes,
@@ -133,45 +139,68 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
           onColumnOverridesChange: setColumnOverrides,
         }}
         customizeColumns={(columns) =>
-          columns.map((column) => {
-            if (column.key === 'message') {
-              return { ...column, minWidth: 160 };
-            }
-            if (column.key === 'updatedAt') {
-              return {
-                ...column,
-                width: 120,
-                render: (value: string) => (
-                  <BAIText title={dayjs(value).format('ll LTS')}>
-                    {dayjs(value).fromNow()}
-                  </BAIText>
-                ),
-              };
-            }
-            if (column.key === 'result') {
-              return { ...column, width: 120 };
-            }
-            if (column.key === 'category') {
-              return {
-                ...column,
-                width: 96,
-                render: (value: string) => (
-                  <Token
-                    label={
-                      value === 'lifecycle'
-                        ? t('deployment.Lifecycle')
-                        : value === 'scaling'
-                          ? t('deployment.events.CategoryScaling')
-                          : value
-                    }
-                  />
-                ),
-              };
-            }
-            return COLUMNS_HIDDEN_BY_DEFAULT.includes(String(column.key))
-              ? { ...column, defaultHidden: true }
-              : column;
-          })
+          // The record's error code heads its message, so a failed row shows
+          // both without a column the narrow card has no room for.
+          columns
+            .filter((column) => column.key !== 'errorCode')
+            .map((column) => {
+              if (column.key === 'message') {
+                return {
+                  ...column,
+                  minWidth: 160,
+                  render: (value, record, index) => (
+                    <BAIFlex direction="column" align="stretch" gap="xxs">
+                      {record.errorCode ? (
+                        <BAIText
+                          monospace
+                          type="danger"
+                          style={{ overflowWrap: 'anywhere' }}
+                        >
+                          {record.errorCode}
+                        </BAIText>
+                      ) : null}
+                      {record.message || !record.errorCode
+                        ? column.render?.(value, record, index)
+                        : null}
+                    </BAIFlex>
+                  ),
+                };
+              }
+              if (column.key === 'updatedAt') {
+                return {
+                  ...column,
+                  width: 120,
+                  render: (value: string) => (
+                    <BAIText title={dayjs(value).format('ll LTS')}>
+                      {dayjs(value).fromNow()}
+                    </BAIText>
+                  ),
+                };
+              }
+              if (column.key === 'result') {
+                return { ...column, width: 120 };
+              }
+              if (column.key === 'category') {
+                return {
+                  ...column,
+                  width: 96,
+                  render: (value: string) => (
+                    <Token
+                      label={
+                        value === 'lifecycle'
+                          ? t('deployment.Lifecycle')
+                          : value === 'scaling'
+                            ? t('deployment.events.CategoryScaling')
+                            : value
+                      }
+                    />
+                  ),
+                };
+              }
+              return COLUMNS_HIDDEN_BY_DEFAULT.includes(String(column.key))
+                ? { ...column, defaultHidden: true }
+                : column;
+            })
         }
         pagination={{
           pageSize: tablePaginationOption.pageSize,
