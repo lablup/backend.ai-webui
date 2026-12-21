@@ -117,7 +117,7 @@ export async function clickRowAction(
  */
 export async function openProfileModal(page: Page) {
   await page.getByTestId('user-dropdown-button').click();
-  await page.getByText('My Account').click();
+  await page.getByRole('menuitem', { name: 'My Account' }).click();
   await expect(
     page.getByRole('dialog', { name: 'My Account Information' }),
   ).toBeVisible();

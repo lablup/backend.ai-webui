@@ -323,6 +323,7 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
     // `null` opens the hosted manual; `''` hides help.
     { ...def('manualUrl', 'public', 'string', 'menu'), isNullable: true },
     def('isManualUrlFixed', 'public', 'boolean', 'menu'),
+    def('hideExternalLinks', 'domain', 'boolean', 'menu'),
 
     // Downloads.
     def('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),

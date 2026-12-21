@@ -11,13 +11,8 @@
 */
 import { App } from '../app-shim';
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
-import {
-  fetchJsonSchema,
-  validateTextAgainstSchema,
-  type SchemaIssue,
-} from '../helper/schemaValidator';
-import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
+import { useSchemaCheck } from '../hooks/useSchemaCheck';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import type { RcFile } from './FileUploadManager';
 import { ValidationIssueList } from './ValidationIssueAlert';
@@ -25,6 +20,7 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { useQueryClient } from '@tanstack/react-query';
+import type { ValidateFunction } from 'ajv';
 import {
   BAIAlert,
   BAIFlex,
@@ -34,9 +30,10 @@ import {
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
-  useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
+  useTanQuery,
+  useTanMutation,
   BAICodeEditor,
   detectCodeLanguage,
 } from 'backend.ai-ui';
@@ -76,7 +73,7 @@ interface VFolderTextFileEditorModalProps extends Omit<
 }
 
 type SchemaMapping = {
-  schemaUrl: string;
+  loadValidator: () => Promise<{ default: ValidateFunction }>;
   type: 'yaml' | 'toml';
 };
 
@@ -91,15 +88,18 @@ interface TextFileFormValues {
 
 const definitionSchemaMap: Record<string, SchemaMapping> = {
   'model-definition.yaml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'model-definition.yml': {
-    schemaUrl: '/resources/model-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/model-definition.schema.json?validator'),
     type: 'yaml',
   },
   'service-definition.toml': {
-    schemaUrl: '/resources/service-definition.schema.json',
+    loadValidator: () =>
+      import('../../../resources/service-definition.schema.json?validator'),
     type: 'toml',
   },
 };
@@ -116,7 +116,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
 
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
-  const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
@@ -126,6 +125,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { afterTypingPause, validateNow, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
+  const schemaCheck = useSchemaCheck();
   const schemaMapping = fileInfo
     ? definitionSchemaMap[fileInfo.name]
     : undefined;
@@ -256,6 +256,9 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
         closable: true,
       });
       if (!isConfirmed) return;
+    }
+    if (schemaCheck.wasSkipped()) {
+      message.warning(t('general.SchemaValidationSkipped'));
     }
     saveMutation.mutate();
   };
@@ -391,19 +394,11 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                     {
                       warningOnly: true,
                       validator: afterTypingPause(async (text) => {
-                        let issues: SchemaIssue[] = [];
-                        try {
-                          const schema = await fetchJsonSchema(
-                            schemaMapping.schemaUrl,
-                          );
-                          issues = await validateTextAgainstSchema(
-                            text ?? fileContent ?? '',
-                            schemaMapping.type,
-                            schema,
-                          );
-                        } catch (error) {
-                          logger.warn('Schema validation could not run', error);
-                        }
+                        const issues = await schemaCheck.check(
+                          text ?? fileContent ?? '',
+                          schemaMapping.type,
+                          schemaMapping.loadValidator,
+                        );
                         if (issues.length > 0) {
                           return Promise.reject(
                             <ValidationIssueList issues={issues} />,

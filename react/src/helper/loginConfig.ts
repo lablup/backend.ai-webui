@@ -115,6 +115,8 @@ export interface LoginConfigState {
   manualUrl: string | null;
   /** `manualUrl` opens as is on every page, and the Assistant reads no manual. */
   isManualUrlFixed: boolean;
+  /** Links to sites outside the installation (runtime documentation, …) are not rendered. */
+  hideExternalLinks: boolean;
   allowCustomModelDefinitionPath: boolean;
   pluginPages: string[];
   loginPlugin: string;
@@ -188,6 +190,7 @@ export function getDefaultLoginConfig(): LoginConfigState {
     fasttrackEndpoint: '',
     manualUrl: null,
     isManualUrlFixed: false,
+    hideExternalLinks: false,
     allowCustomModelDefinitionPath: true,
     pluginPages: [],
     loginPlugin: '',

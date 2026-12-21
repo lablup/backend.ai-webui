@@ -7,7 +7,6 @@ import SettingList, { SettingGroup } from '../../../components/SettingList';
 import WebUILink from '../../../components/WebUILink';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useResourceSlots } from '../../../hooks/backendai';
-import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import { SETTING_ARRIVAL_PARAM } from '../../../hooks/useSettingArrival';
 import OpenIDConnectSettingModal from './OpenIDConnectSettingModal';
 import OverlayNetworkSettingModal from './OverlayNetworkSettingModal';
@@ -19,6 +18,7 @@ import {
   BAIUnmountAfterClose,
   useToggle,
   type KnownAcceleratorResourceSlotName,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import { Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
