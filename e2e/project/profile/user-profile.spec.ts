@@ -501,7 +501,10 @@ test.describe(
           modal.getByRole('textbox', { name: /original password/i }),
         ).toHaveCount(1);
         await expect(
-          modal.getByRole('textbox', { name: 'Original password', exact: true }),
+          modal.getByRole('textbox', {
+            name: 'Original password',
+            exact: true,
+          }),
         ).toBeVisible();
         await expect(
           modal.getByRole('textbox', { name: 'New Password', exact: true }),
