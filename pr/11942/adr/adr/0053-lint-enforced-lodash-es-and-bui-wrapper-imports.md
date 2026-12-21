@@ -68,6 +68,7 @@ flowchart LR
 
 - **Order**: A component that BUI needs and ui-common lacks is added to ui-common first ([`bui-component-home.md`](../../.claude/rules/bui-component-home.md) rule 1). BUI imports `@astryxdesign/*` directly only when ui-common cannot support the component, for example when it needs Astryx internals that ui-common does not export.
 - **Exemption**: Such a file is listed by path in its own block of `packages/backend.ai-ui/eslint.config.js`, placed after the blocks it relaxes. The block repeats the `no-restricted-imports` options of the file's normal block without `astryxImportBan`, and its comment names the file, what ui-common lacks, and the ui-common issue that would remove the need. An `eslint-disable` comment is not used for this.
+- **Replaced item of ADR 0009**: This section replaces the **Exempt files** item of ADR 0009 Decision section 2 for this case only. The files the Astryx CLI generates or reads stay exempt as that item says.
 - **Removal**: When ui-common ships the missing piece, the file moves to the ui-common import and leaves the block.
 
 ## Rejected alternatives

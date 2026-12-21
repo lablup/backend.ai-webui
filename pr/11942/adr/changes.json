@@ -1,9 +1,24 @@
 {
   "base": "main",
   "head": "refactor/gh-11940-restrict-lodash-and-ui-common-imports",
-  "baseSha": "a5ba29f0b25f2bb949ed907ae43bcdc543c0d6c1",
-  "headSha": "c9f5dc079322ced2ac6b6e89c4e5b790f13388ad",
+  "baseSha": "4d23010883c0375bff70de9ebd4127ee0fce698f",
+  "headSha": "6ccbe0ffe17d108de15a700c0aa777cc4ae7fb96",
   "adrs": [
+    {
+      "id": "0009",
+      "status": "modified",
+      "title": "@lablup/ui-common as the single entry point to Astryx",
+      "files": {
+        "en": {
+          "path": "adr/0009-ui-common-as-the-single-entry-point-to-astryx.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0009-ui-common-as-the-single-entry-point-to-astryx.ko.md",
+          "status": "modified"
+        }
+      }
+    },
     {
       "id": "0053",
       "status": "added",
