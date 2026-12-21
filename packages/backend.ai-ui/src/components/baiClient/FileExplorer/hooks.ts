@@ -113,6 +113,13 @@ export const useDragOverlay = (
   return { isDragMode, portalContainer, close };
 };
 
+/**
+ * A v2 manager has no folder file routes, so a 404 from the file API means the
+ * server does not support it yet. This is the single place that decides so.
+ */
+export const isFileApiUnsupportedError = (error: unknown): boolean =>
+  (error as { statusCode?: number } | null)?.statusCode === 404;
+
 export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
   const baiClient = useConnectedBAIClient();
   const [currentPath, setCurrentPath] = useState<string>('.');
@@ -144,6 +151,7 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
     refetch,
     isFetching,
     isLoading,
+    error,
   } = useQuery({
     queryKey: ['searchVFolderFiles', vfolder, currentPath, fetchKey],
     queryFn: () =>
@@ -168,6 +176,7 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
     refetch,
     isFetching,
     isLoading,
+    isFileApiUnsupported: isFileApiUnsupportedError(error),
   };
 };
 

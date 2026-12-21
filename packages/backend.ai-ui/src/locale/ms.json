@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Fail atau folder dengan nama yang sama sudah ada. \nAdakah anda mahu menimpa?",
     "EditFile": "Edit Fail",
     "ExistingItem": "Sedia Ada",
+    "FileBrowsingNotSupported": "Penyemakan imbas fail dalam folder belum disokong pada pelayan ini.",
     "FileCreatedSuccessfully": "Fail berjaya dicipta.",
     "FileName": "Nama Fail",
     "FileNamePlaceholder": "cth. model-definition.yaml",

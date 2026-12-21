@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "File atau folder dengan nama yang sama sudah ada. \nApakah Anda ingin menimpa?",
     "EditFile": "Edit File",
     "ExistingItem": "Yang Ada",
+    "FileBrowsingNotSupported": "Penjelajahan file di dalam folder belum didukung di server ini.",
     "FileCreatedSuccessfully": "File berhasil dibuat.",
     "FileName": "Nama File",
     "FileNamePlaceholder": "mis. model-definition.yaml",

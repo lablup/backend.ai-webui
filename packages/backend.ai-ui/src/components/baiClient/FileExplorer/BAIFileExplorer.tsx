@@ -4,6 +4,7 @@ import {
   localeCompare,
 } from '../../../helper';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import BAIAlert from '../../BAIAlert';
 import BAIFetchKeyButton from '../../BAIFetchKeyButton';
 import BAIFlex from '../../BAIFlex';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
@@ -146,8 +147,15 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     navigateDown,
     navigateToPath,
     refetch,
+    isFileApiUnsupported,
   } = useSearchVFolderFiles(targetVFolderId, fetchKey);
   const isDirectoryPicker = mode === 'directoryPicker';
+  // The server has no folder file API: every file action stays disabled.
+  const canDownload = enableDownload && !isFileApiUnsupported;
+  const canDelete = enableDelete && !isFileApiUnsupported;
+  const canCreate = enableCreate && !isFileApiUnsupported;
+  const canRename = enableRename && !isFileApiUnsupported;
+  const canUpload = enableUpload && !isFileApiUnsupported;
 
   // Owned here, not in the upload triggers: the drag overlay unmounts on drop,
   // which would discard a pending overwrite decision with it.
@@ -287,7 +295,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             <FileNameCell
               selectedItem={record}
               existingFiles={files?.items || []}
-              enableRename={enableRename}
+              enableRename={canRename}
               onEndRename={() => {
                 refetch();
               }}
@@ -307,8 +315,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 setSelectedSingleItem(record);
               }}
               onClickEdit={() => onClickEditFile?.(record, currentPath)}
-              enableDownload={!isDirectoryPicker && enableDownload}
-              enableDelete={enableDelete}
+              enableDownload={!isDirectoryPicker && canDownload}
+              enableDelete={canDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
               isPendingDelete={isPendingDelete}
             />
@@ -356,7 +364,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         currentPath,
       }}
     >
-      {isDragMode && enableUpload && (
+      {isDragMode && canUpload && (
         <DragAndDrop
           portalContainer={dragPortalContainer || undefined}
           onDragEnd={closeDragOverlay}
@@ -393,10 +401,10 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           <ExplorerActionControls
             selectedFiles={selectedItems}
             mode={mode}
-            enableDownload={enableDownload}
-            enableDelete={enableDelete}
-            enableCreate={enableCreate}
-            enableUpload={enableUpload}
+            enableDownload={canDownload}
+            enableDelete={canDelete}
+            enableCreate={canCreate}
+            enableUpload={canUpload}
             onUpload={requestUpload}
             onDeleteFilesInBackground={onDeleteFilesInBackground}
             onClearSelection={() => setSelectedItems([])}
@@ -434,62 +442,69 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           />
         </BAIFlex>
 
-        <BAITable
-          rowKey="name"
-          dataSource={files?.items}
-          columns={tableColumns}
-          // If no files have been loaded yet (including cache), show spinner loading
-          spinnerLoading={isFirstFetching}
-          // If files have been loaded before, use normal loading style (opacity)
-          loading={!isFirstFetching && isFetching}
-          pagination={false}
-          rowSelection={
-            isDirectoryPicker
-              ? undefined
-              : {
-                  type: 'checkbox',
-                  selectedRowKeys: _.map(selectedItems, 'name'),
-                  onChange: (selectedRowKeys) => {
-                    setSelectedItems(
-                      files?.items?.filter((file) =>
-                        selectedRowKeys.includes(file.name),
-                      ) || [],
-                    );
-                  },
-                }
-          }
-          onRow={(record) =>
-            isDirectoryPicker
-              ? {
-                  onClick: () => {
-                    if (record.type === 'DIRECTORY') {
-                      navigateDown(record.name);
-                    }
-                  },
-                  style:
-                    record.type === 'DIRECTORY'
-                      ? { cursor: 'pointer' }
-                      : { cursor: 'not-allowed' },
-                }
-              : {
-                  onClick: () => {
-                    const isSelected = selectedItems.some(
-                      (item) => item.name === record.name,
-                    );
-                    if (isSelected) {
+        {isFileApiUnsupported ? (
+          <BAIAlert
+            type="info"
+            title={t('comp:FileExplorer.FileBrowsingNotSupported')}
+          />
+        ) : (
+          <BAITable
+            rowKey="name"
+            dataSource={files?.items}
+            columns={tableColumns}
+            // If no files have been loaded yet (including cache), show spinner loading
+            spinnerLoading={isFirstFetching}
+            // If files have been loaded before, use normal loading style (opacity)
+            loading={!isFirstFetching && isFetching}
+            pagination={false}
+            rowSelection={
+              isDirectoryPicker
+                ? undefined
+                : {
+                    type: 'checkbox',
+                    selectedRowKeys: _.map(selectedItems, 'name'),
+                    onChange: (selectedRowKeys) => {
                       setSelectedItems(
-                        selectedItems?.filter(
-                          (item) => item.name !== record.name,
-                        ),
+                        files?.items?.filter((file) =>
+                          selectedRowKeys.includes(file.name),
+                        ) || [],
                       );
-                    } else {
-                      setSelectedItems([...selectedItems, record]);
-                    }
-                  },
-                }
-          }
-          {...tableProps}
-        />
+                    },
+                  }
+            }
+            onRow={(record) =>
+              isDirectoryPicker
+                ? {
+                    onClick: () => {
+                      if (record.type === 'DIRECTORY') {
+                        navigateDown(record.name);
+                      }
+                    },
+                    style:
+                      record.type === 'DIRECTORY'
+                        ? { cursor: 'pointer' }
+                        : { cursor: 'not-allowed' },
+                  }
+                : {
+                    onClick: () => {
+                      const isSelected = selectedItems.some(
+                        (item) => item.name === record.name,
+                      );
+                      if (isSelected) {
+                        setSelectedItems(
+                          selectedItems?.filter(
+                            (item) => item.name !== record.name,
+                          ),
+                        );
+                      } else {
+                        setSelectedItems([...selectedItems, record]);
+                      }
+                    },
+                  }
+            }
+            {...tableProps}
+          />
+        )}
       </BAIFlex>
       <BAIUnmountAfterClose>
         <DeleteSelectedItemsModal

@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Le fichier ou le dossier avec le même nom existe déjà. \nVoulez-vous écraser?",
     "EditFile": "Modifier le fichier",
     "ExistingItem": "Existant",
+    "FileBrowsingNotSupported": "La navigation dans les fichiers des dossiers n'est pas encore prise en charge sur ce serveur.",
     "FileCreatedSuccessfully": "Fichier créé avec succès.",
     "FileName": "Nom du fichier",
     "FileNamePlaceholder": "p. ex. model-definition.yaml",

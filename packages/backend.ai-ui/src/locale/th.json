@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "ไฟล์หรือโฟลเดอร์ที่มีชื่อเดียวกันมีอยู่แล้ว \nคุณต้องการเขียนทับ?",
     "EditFile": "แก้ไขไฟล์",
     "ExistingItem": "ที่มีอยู่",
+    "FileBrowsingNotSupported": "เซิร์ฟเวอร์นี้ยังไม่รองรับการเรียกดูไฟล์ในโฟลเดอร์",
     "FileCreatedSuccessfully": "ไฟล์สร้างสำเร็จ",
     "FileName": "ชื่อไฟล์",
     "FileNamePlaceholder": "เช่น model-definition.yaml",

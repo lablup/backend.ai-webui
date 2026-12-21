@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "同じ名前のファイルまたはフォルダーはすでに存在しています。\n上書きしますか？",
     "EditFile": "ファイルを編集",
     "ExistingItem": "既存",
+    "FileBrowsingNotSupported": "このサーバーでは、フォルダー内のファイル表示はまだサポートされていません。",
     "FileCreatedSuccessfully": "ファイルは正常に作成されました。",
     "FileName": "ファイル名",
     "FileNamePlaceholder": "例: model-definition.yaml",

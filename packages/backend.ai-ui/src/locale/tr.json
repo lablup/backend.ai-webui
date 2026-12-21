@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Aynı ada sahip dosya veya klasör zaten mevcuttur. \nÜzerine yazmak ister misin?",
     "EditFile": "Dosyayı Düzenle",
     "ExistingItem": "Mevcut",
+    "FileBrowsingNotSupported": "Klasörlerdeki dosyaların görüntülenmesi bu sunucuda henüz desteklenmiyor.",
     "FileCreatedSuccessfully": "Dosya başarıyla oluşturuldu.",
     "FileName": "Dosya Adı",
     "FileNamePlaceholder": "örn. model-definition.yaml",

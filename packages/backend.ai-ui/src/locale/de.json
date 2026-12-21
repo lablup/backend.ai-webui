@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Die Datei oder der Ordner mit demselben Namen existieren bereits. \nMöchten Sie überschreiben?",
     "EditFile": "Datei bearbeiten",
     "ExistingItem": "Vorhanden",
+    "FileBrowsingNotSupported": "Das Durchsuchen von Dateien in Ordnern wird auf diesem Server noch nicht unterstützt.",
     "FileCreatedSuccessfully": "Datei erfolgreich erstellt.",
     "FileName": "Dateiname",
     "FileNamePlaceholder": "z. B. model-definition.yaml",
