@@ -1370,6 +1370,7 @@
       "Description": "Bản sao mới nhất của bản sửa đổi đang khởi động đã tiến đến đâu, theo lịch sử được ghi lại.",
       "EditParameters": "Sửa tham số",
       "EditResources": "Sửa tài nguyên",
+      "EditSettings": "Sửa cài đặt",
       "GoBackToRevision": "Quay lại bản sửa đổi #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Áp dụng bản sửa đổi trước #{{failedRevisionNumber}} trong khi bạn sửa nó.",
       "LastLogLines": "Các dòng nhật ký cuối",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Những việc có thể thử",
       "Title": "Chẩn đoán khởi động",
       "Troubleshoot": "Khắc phục sự cố",
-      "ViewFullLog": "Xem toàn bộ nhật ký"
+      "ViewFullLog": "Xem toàn bộ nhật ký",
+      "hint": {
+        "FileNotFound": "Không tìm thấy tệp hoặc thư mục",
+        "FileNotFoundDescription": "Kiểm tra thư mục mô hình, đường dẫn gắn của nó và đường dẫn định nghĩa mô hình, cùng các đường dẫn trong lệnh khởi động và tham số runtime.",
+        "GpuOutOfMemory": "Mô hình đã hết bộ nhớ GPU",
+        "GpuOutOfMemoryDescription": "Giảm độ dài mô hình tối đa hoặc kích thước lô trong tham số runtime, hoặc cấp thêm bộ nhớ GPU cho mỗi bản sao.",
+        "HuggingFaceAccess": "Không thể tải mô hình từ Hugging Face",
+        "HuggingFaceAccessDescription": "Kiểm tra tên mô hình và biến môi trường HF_TOKEN có chứa token đọc được kho lưu trữ hay không. Mô hình bị giới hạn truy cập (gated) còn cần yêu cầu truy cập được phê duyệt.",
+        "InvalidArguments": "Máy chủ đã từ chối một đối số",
+        "InvalidArgumentsDescription": "Sửa hoặc xóa các tham số runtime mà máy chủ không chấp nhận.",
+        "MissingPackage": "Image thiếu một mô-đun hoặc lệnh",
+        "MissingPackageDescription": "Máy chủ không thể nhập một mô-đun hoặc chạy một lệnh. Hãy chọn image hoặc runtime có chứa nó.",
+        "OutOfMemory": "Container có thể đã hết bộ nhớ",
+        "OutOfMemoryDescription": "Một tiến trình bị hệ thống dừng hoặc lỗi bộ nhớ thường có nghĩa là container đã hết bộ nhớ. Hãy cấp thêm bộ nhớ cho mỗi bản sao.",
+        "PortInUse": "Cổng của máy chủ đã được sử dụng",
+        "PortInUseDescription": "Một tiến trình khác trong container đã lắng nghe trên cổng đó. Hãy kiểm tra lệnh khởi động chỉ khởi động máy chủ một lần, hoặc dùng cổng khác."
+      }
     },
     "status": {
       "Deploying": "Đang triển khai",

@@ -1370,6 +1370,7 @@
       "Description": "Kuinka pitkälle käynnistettävän revision uusin replika eteni sen tallennetun historian mukaan.",
       "EditParameters": "Muokkaa parametreja",
       "EditResources": "Muokkaa resursseja",
+      "EditSettings": "Muokkaa asetuksia",
       "GoBackToRevision": "Palaa revisioon #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Ota käyttöön revisiota #{{failedRevisionNumber}} edeltävä revisio sillä aikaa, kun korjaat sen.",
       "LastLogLines": "Viimeiset lokirivit",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Kokeiltavaa",
       "Title": "Käynnistyksen diagnoosi",
       "Troubleshoot": "Selvitä ongelma",
-      "ViewFullLog": "Näytä koko loki"
+      "ViewFullLog": "Näytä koko loki",
+      "hint": {
+        "FileNotFound": "Tiedostoa tai kansiota ei löytynyt",
+        "FileNotFoundDescription": "Tarkista mallikansio, sen liitospolku ja mallin määritelmän polku sekä käynnistyskomennon ja suoritusajan parametrien polut.",
+        "GpuOutOfMemory": "Mallilta loppui GPU-muisti",
+        "GpuOutOfMemoryDescription": "Pienennä mallin enimmäispituutta tai eräkokoa suoritusajan parametreissa, tai anna jokaiselle replikalle enemmän GPU-muistia.",
+        "HuggingFaceAccess": "Mallia ei voitu noutaa Hugging Facesta",
+        "HuggingFaceAccessDescription": "Tarkista mallin nimi ja että ympäristömuuttujassa HF_TOKEN on tunniste, jolla voi lukea repositorion. Käyttörajoitettu (gated) malli vaatii lisäksi hyväksytyn käyttöoikeuspyynnön.",
+        "InvalidArguments": "Palvelin hylkäsi argumentin",
+        "InvalidArgumentsDescription": "Korjaa tai poista suoritusajan parametrit, joita palvelin ei hyväksy.",
+        "MissingPackage": "Imagesta puuttuu moduuli tai komento",
+        "MissingPackageDescription": "Palvelin ei voinut tuoda moduulia tai suorittaa komentoa. Valitse image tai suoritusaika, joka sisältää sen.",
+        "OutOfMemory": "Kontilta saattoi loppua muisti",
+        "OutOfMemoryDescription": "Järjestelmän lopettama prosessi tai muistivirhe tarkoittaa yleensä, että kontilta loppui muisti. Anna jokaiselle replikalle enemmän muistia.",
+        "PortInUse": "Palvelimen portti on jo käytössä",
+        "PortInUseDescription": "Toinen kontin prosessi kuuntelee jo tätä porttia. Tarkista, että käynnistyskomento käynnistää palvelimen vain kerran, tai käytä toista porttia."
+      }
     },
     "status": {
       "Deploying": "Otetaan käyttöön",

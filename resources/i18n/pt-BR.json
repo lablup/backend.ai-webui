@@ -1370,6 +1370,7 @@
       "Description": "Até onde chegou a réplica mais recente da revisão em inicialização, segundo o histórico registrado.",
       "EditParameters": "Editar parâmetros",
       "EditResources": "Editar recursos",
+      "EditSettings": "Editar configurações",
       "GoBackToRevision": "Voltar para a revisão #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Aplique a revisão anterior à #{{failedRevisionNumber}} enquanto a corrige.",
       "LastLogLines": "Últimas linhas do log",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "O que tentar",
       "Title": "Diagnóstico da inicialização",
       "Troubleshoot": "Solucionar problemas",
-      "ViewFullLog": "Ver log completo"
+      "ViewFullLog": "Ver log completo",
+      "hint": {
+        "FileNotFound": "Um arquivo ou pasta não foi encontrado",
+        "FileNotFoundDescription": "Verifique a pasta do modelo, o caminho de montagem e o caminho da definição do modelo, além dos caminhos no comando de inicialização e nos parâmetros de runtime.",
+        "GpuOutOfMemory": "O modelo ficou sem memória de GPU",
+        "GpuOutOfMemoryDescription": "Reduza o comprimento máximo do modelo ou o tamanho do lote nos parâmetros de runtime, ou dê mais memória de GPU a cada réplica.",
+        "HuggingFaceAccess": "Não foi possível obter o modelo do Hugging Face",
+        "HuggingFaceAccessDescription": "Verifique o nome do modelo e se a variável de ambiente HF_TOKEN contém um token que pode ler o repositório. Um modelo de acesso restrito (gated) também precisa ter a solicitação de acesso aprovada.",
+        "InvalidArguments": "O servidor rejeitou um argumento",
+        "InvalidArgumentsDescription": "Corrija ou remova os parâmetros de runtime que o servidor não aceita.",
+        "MissingPackage": "Falta um módulo ou comando na imagem",
+        "MissingPackageDescription": "O servidor não conseguiu importar um módulo ou executar um comando. Escolha uma imagem ou um tempo de execução que o inclua.",
+        "OutOfMemory": "O contêiner pode ter ficado sem memória",
+        "OutOfMemoryDescription": "Um processo encerrado pelo sistema ou um erro de memória geralmente indica que o contêiner ficou sem memória. Dê mais memória a cada réplica.",
+        "PortInUse": "A porta do servidor já está em uso",
+        "PortInUseDescription": "Outro processo no contêiner já escuta nessa porta. Verifique se o comando de inicialização inicia o servidor apenas uma vez ou use outra porta."
+      }
     },
     "status": {
       "Deploying": "Implantando",

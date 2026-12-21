@@ -1370,6 +1370,7 @@
       "Description": "起動中のリビジョンの最新レプリカがどこまで進んだかを、記録された履歴から示します。",
       "EditParameters": "パラメータを編集",
       "EditResources": "リソースを編集",
+      "EditSettings": "設定を編集",
       "GoBackToRevision": "リビジョン #{{revisionNumber}} に戻す",
       "GoBackToRevisionDescription": "リビジョン #{{failedRevisionNumber}} を修正する間、その前のリビジョンを適用します。",
       "LastLogLines": "最新のログ",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "試せること",
       "Title": "起動診断",
       "Troubleshoot": "トラブルシューティング",
-      "ViewFullLog": "ログ全体を表示"
+      "ViewFullLog": "ログ全体を表示",
+      "hint": {
+        "FileNotFound": "ファイルまたはフォルダーが見つかりません",
+        "FileNotFoundDescription": "モデルフォルダー、そのマウントパス、モデル定義のパス、および開始コマンドとランタイムパラメータ内のパスを確認してください。",
+        "GpuOutOfMemory": "GPU メモリが不足しました",
+        "GpuOutOfMemoryDescription": "ランタイムパラメータで最大モデル長やバッチサイズを下げるか、レプリカあたりの GPU メモリを増やしてください。",
+        "HuggingFaceAccess": "Hugging Face からモデルを取得できませんでした",
+        "HuggingFaceAccessDescription": "モデル名と、HF_TOKEN 環境変数にリポジトリを読み取れるトークンが設定されているかを確認してください。アクセス制限付き(gated)モデルは、アクセス申請の承認も必要です。",
+        "InvalidArguments": "サーバーが引数を受け付けませんでした",
+        "InvalidArgumentsDescription": "サーバーが受け付けないランタイムパラメータを修正または削除してください。",
+        "MissingPackage": "イメージにモジュールまたはコマンドがありません",
+        "MissingPackageDescription": "サーバーがモジュールをインポートできなかったか、コマンドを実行できませんでした。それを含むイメージまたはランタイムを選んでください。",
+        "OutOfMemory": "コンテナのメモリが不足した可能性があります",
+        "OutOfMemoryDescription": "システムによるプロセスの強制終了やメモリエラーは、通常コンテナのメモリ不足を意味します。レプリカあたりのメモリを増やしてください。",
+        "PortInUse": "サーバーのポートはすでに使用されています",
+        "PortInUseDescription": "コンテナ内の別のプロセスがすでにそのポートを使用しています。開始コマンドがサーバーを一度だけ起動しているか確認するか、別のポートを使用してください。"
+      }
     },
     "status": {
       "Deploying": "デプロイ中",

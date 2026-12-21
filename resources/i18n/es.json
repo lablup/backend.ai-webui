@@ -1370,6 +1370,7 @@
       "Description": "Hasta dónde llegó la réplica más reciente de la revisión que se está iniciando, según su historial registrado.",
       "EditParameters": "Editar parámetros",
       "EditResources": "Editar recursos",
+      "EditSettings": "Editar configuración",
       "GoBackToRevision": "Volver a la revisión #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Aplique la revisión anterior a la #{{failedRevisionNumber}} mientras la corrige.",
       "LastLogLines": "Últimas líneas del registro",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Qué puede probar",
       "Title": "Diagnóstico del inicio",
       "Troubleshoot": "Solucionar problemas",
-      "ViewFullLog": "Ver el registro completo"
+      "ViewFullLog": "Ver el registro completo",
+      "hint": {
+        "FileNotFound": "No se encontró un archivo o una carpeta",
+        "FileNotFoundDescription": "Compruebe la carpeta del modelo, su ruta de montaje y la ruta de la definición del modelo, así como las rutas del comando de inicio y de los parámetros de tiempo de ejecución.",
+        "GpuOutOfMemory": "El modelo se quedó sin memoria de GPU",
+        "GpuOutOfMemoryDescription": "Reduzca la longitud máxima del modelo o el tamaño de lote en los parámetros de tiempo de ejecución, o asigne más memoria de GPU a cada réplica.",
+        "HuggingFaceAccess": "No se pudo obtener el modelo de Hugging Face",
+        "HuggingFaceAccessDescription": "Compruebe el nombre del modelo y que la variable de entorno HF_TOKEN contenga un token que pueda leer el repositorio. Un modelo de acceso restringido (gated) también necesita que se apruebe la solicitud de acceso.",
+        "InvalidArguments": "El servidor rechazó un argumento",
+        "InvalidArgumentsDescription": "Corrija o quite los parámetros de tiempo de ejecución que el servidor no acepta.",
+        "MissingPackage": "A la imagen le falta un módulo o un comando",
+        "MissingPackageDescription": "El servidor no pudo importar un módulo o ejecutar un comando. Elija una imagen o un tiempo de ejecución que lo incluya.",
+        "OutOfMemory": "Puede que el contenedor se haya quedado sin memoria",
+        "OutOfMemoryDescription": "Un proceso terminado por el sistema o un error de memoria suele indicar que el contenedor se quedó sin memoria. Asigne más memoria a cada réplica.",
+        "PortInUse": "El puerto del servidor ya está en uso",
+        "PortInUseDescription": "Otro proceso del contenedor ya escucha en ese puerto. Compruebe que el comando de inicio arranca el servidor una sola vez o use otro puerto."
+      }
     },
     "status": {
       "Deploying": "Desplegando",

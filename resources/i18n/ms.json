@@ -1370,6 +1370,7 @@
       "Description": "Sejauh mana replika terbaharu bagi revisi yang sedang dimulakan telah berjalan, berdasarkan sejarah yang direkodkan.",
       "EditParameters": "Edit parameter",
       "EditResources": "Edit sumber",
+      "EditSettings": "Edit tetapan",
       "GoBackToRevision": "Kembali ke revisi #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Gunakan revisi sebelum #{{failedRevisionNumber}} semasa anda membaikinya.",
       "LastLogLines": "Baris log terakhir",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Perkara yang boleh dicuba",
       "Title": "Diagnosis permulaan",
       "Troubleshoot": "Selesaikan masalah",
-      "ViewFullLog": "Lihat log penuh"
+      "ViewFullLog": "Lihat log penuh",
+      "hint": {
+        "FileNotFound": "Fail atau folder tidak ditemui",
+        "FileNotFoundDescription": "Semak folder model, laluan lekapnya dan laluan definisi model, serta laluan dalam perintah mula dan parameter runtime.",
+        "GpuOutOfMemory": "Model kehabisan memori GPU",
+        "GpuOutOfMemoryDescription": "Kurangkan panjang model maksimum atau saiz kelompok dalam parameter runtime, atau berikan lebih banyak memori GPU kepada setiap replika.",
+        "HuggingFaceAccess": "Model tidak dapat diambil daripada Hugging Face",
+        "HuggingFaceAccessDescription": "Semak nama model, dan pastikan pemboleh ubah persekitaran HF_TOKEN mengandungi token yang boleh membaca repositori. Model dengan akses terhad (gated) juga memerlukan permintaan akses diluluskan.",
+        "InvalidArguments": "Pelayan menolak satu argumen",
+        "InvalidArgumentsDescription": "Betulkan atau buang parameter runtime yang tidak diterima oleh pelayan.",
+        "MissingPackage": "Imej tiada modul atau perintah yang diperlukan",
+        "MissingPackageDescription": "Pelayan tidak dapat mengimport modul atau menjalankan perintah. Pilih imej atau runtime yang menyertakannya.",
+        "OutOfMemory": "Kontena mungkin kehabisan memori",
+        "OutOfMemoryDescription": "Proses yang dihentikan oleh sistem atau ralat memori biasanya bermaksud kontena kehabisan memori. Berikan lebih banyak memori kepada setiap replika.",
+        "PortInUse": "Port pelayan sudah digunakan",
+        "PortInUseDescription": "Proses lain dalam kontena sudah mendengar pada port itu. Pastikan perintah mula memulakan pelayan sekali sahaja, atau gunakan port lain."
+      }
     },
     "status": {
       "Deploying": "Sedang Digunakan",

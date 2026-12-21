@@ -1370,6 +1370,7 @@
       "Description": "Fin dove è arrivata la replica più recente della revisione in avvio, secondo la sua cronologia registrata.",
       "EditParameters": "Modifica parametri",
       "EditResources": "Modifica risorse",
+      "EditSettings": "Modifica impostazioni",
       "GoBackToRevision": "Torna alla revisione #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Applica la revisione precedente alla #{{failedRevisionNumber}} mentre la correggi.",
       "LastLogLines": "Ultime righe del log",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Cosa provare",
       "Title": "Diagnosi dell'avvio",
       "Troubleshoot": "Risolvi i problemi",
-      "ViewFullLog": "Visualizza il log completo"
+      "ViewFullLog": "Visualizza il log completo",
+      "hint": {
+        "FileNotFound": "File o cartella non trovati",
+        "FileNotFoundDescription": "Controlla la cartella del modello, il suo percorso di montaggio e il percorso della definizione del modello, oltre ai percorsi nel comando di avvio e nei parametri di runtime.",
+        "GpuOutOfMemory": "Il modello ha esaurito la memoria GPU",
+        "GpuOutOfMemoryDescription": "Riduci la lunghezza massima del modello o la dimensione del batch nei parametri di runtime, oppure assegna più memoria GPU a ogni replica.",
+        "HuggingFaceAccess": "Impossibile recuperare il modello da Hugging Face",
+        "HuggingFaceAccessDescription": "Controlla il nome del modello e che la variabile d'ambiente HF_TOKEN contenga un token in grado di leggere il repository. Un modello ad accesso limitato (gated) richiede anche l'approvazione della richiesta di accesso.",
+        "InvalidArguments": "Il server ha rifiutato un argomento",
+        "InvalidArgumentsDescription": "Correggi o rimuovi i parametri di runtime che il server non accetta.",
+        "MissingPackage": "Nell'immagine manca un modulo o un comando",
+        "MissingPackageDescription": "Il server non è riuscito a importare un modulo o a eseguire un comando. Scegli un'immagine o un runtime che lo includa.",
+        "OutOfMemory": "Il container potrebbe aver esaurito la memoria",
+        "OutOfMemoryDescription": "Un processo terminato dal sistema o un errore di memoria di solito indica che il container ha esaurito la memoria. Assegna più memoria a ogni replica.",
+        "PortInUse": "La porta del server è già in uso",
+        "PortInUseDescription": "Un altro processo nel container è già in ascolto su quella porta. Verifica che il comando di avvio avvii il server una sola volta, oppure usa un'altra porta."
+      }
     },
     "status": {
       "Deploying": "In distribuzione",

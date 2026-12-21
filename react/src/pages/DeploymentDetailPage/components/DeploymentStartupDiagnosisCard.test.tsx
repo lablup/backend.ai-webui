@@ -191,6 +191,22 @@ const WAITING_FOR_RESOURCES: Scenario = {
   routeHistory: [],
 };
 
+// The container failed to start, and the session history recorded why.
+const CONTAINER_NOT_CREATED: Scenario = {
+  revisions: [revisionEdge(7)],
+  deployingRevisionId: 'revision-7',
+  replicaStatus: 'FAILED_TO_START',
+  sessionStatus: 'ERROR',
+  sessionHistory: [
+    ...FAILED_CONTAINER.sessionHistory.slice(0, 4),
+    historyEdge('s5', 5, 'CREATING', 'ERROR', {
+      result: 'FAILURE',
+      message: 'Model definition file not found: /models/model-definition.yaml',
+    }),
+  ],
+  routeHistory: [],
+};
+
 const LOAD_LOG = 'deployment.startupDiagnosis.LoadLastLogLines';
 const loadLog = async () =>
   userEvent.click(await screen.findByRole('button', { name: LOAD_LOG }));
@@ -327,6 +343,9 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     await loadLog();
     expect(await screen.findByText(/OOM/)).toBeInTheDocument();
     expect(getLogs).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText(/^deployment\.startupDiagnosis\.hint\./),
+    ).not.toBeInTheDocument();
     expect(getLogs).toHaveBeenCalledWith(
       'session-1',
       'AKIAOWNER',
@@ -471,6 +490,53 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     expect(getLogs).not.toHaveBeenCalled();
   });
 
+  it('suggests a fix for a known cause in the loaded log, ahead of the revision entries', async () => {
+    getLogs.mockResolvedValue({
+      result: {
+        logs: 'loading model\ntorch.OutOfMemoryError: CUDA out of memory.\n',
+      },
+    });
+    const { onAddRevisionFrom } = renderCard(FAILED_CONTAINER);
+    await screen.findByRole('button', { name: LOAD_LOG });
+    expect(
+      screen.queryByText('deployment.startupDiagnosis.hint.GpuOutOfMemory'),
+    ).not.toBeInTheDocument();
+
+    await loadLog();
+    const hint = await screen.findByText(
+      'deployment.startupDiagnosis.hint.GpuOutOfMemory',
+    );
+    expect(
+      screen.getByText(
+        'deployment.startupDiagnosis.hint.GpuOutOfMemoryDescription',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      hint.compareDocumentPosition(
+        screen.getByText('deployment.startupDiagnosis.CheckRuntimeParameters'),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'deployment.startupDiagnosis.EditSettings',
+      }),
+    );
+    expect(onAddRevisionFrom).toHaveBeenCalledWith(
+      expect.objectContaining({ fieldId: 'revision-7', revisionNumber: 7 }),
+    );
+  });
+
+  it('suggests a fix from the recorded error without loading the log', async () => {
+    renderCard(CONTAINER_NOT_CREATED);
+
+    expect(
+      await screen.findByText('deployment.startupDiagnosis.hint.FileNotFound'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: LOAD_LOG })).toBeInTheDocument();
+    expect(getLogs).not.toHaveBeenCalled();
+  });
+
   it('offers no rollback without an earlier revision', async () => {
     renderCard(WAITING_FOR_RESOURCES);
 
@@ -498,12 +564,13 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
   });
 
   it('disables the edit entries with the reason the page gives', async () => {
-    const { onAddRevisionFrom } = renderCard(WAITING_FOR_RESOURCES, {
+    const { onAddRevisionFrom } = renderCard(CONTAINER_NOT_CREATED, {
       addRevisionDisabledReason:
         'deployment.AddRevisionDisabledProjectMismatch',
     });
 
     for (const name of [
+      'deployment.startupDiagnosis.EditSettings',
       'deployment.startupDiagnosis.EditParameters',
       'deployment.startupDiagnosis.EditResources',
     ]) {

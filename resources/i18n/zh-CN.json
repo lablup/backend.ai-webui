@@ -1370,6 +1370,7 @@
       "Description": "根据记录的历史，显示正在启动的修订版的最新副本进行到哪一步。",
       "EditParameters": "编辑参数",
       "EditResources": "编辑资源",
+      "EditSettings": "编辑设置",
       "GoBackToRevision": "回退到修订版 #{{revisionNumber}}",
       "GoBackToRevisionDescription": "在修复修订版 #{{failedRevisionNumber}} 期间，先应用它之前的修订版。",
       "LastLogLines": "最近的日志行",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "可以尝试的操作",
       "Title": "启动诊断",
       "Troubleshoot": "排查问题",
-      "ViewFullLog": "查看完整日志"
+      "ViewFullLog": "查看完整日志",
+      "hint": {
+        "FileNotFound": "找不到文件或文件夹",
+        "FileNotFoundDescription": "请检查模型文件夹、其挂载路径和模型定义路径，以及启动命令和 Runtime 参数中的路径。",
+        "GpuOutOfMemory": "模型的 GPU 显存不足",
+        "GpuOutOfMemoryDescription": "在 Runtime 参数中降低最大模型长度或批大小，或为每个副本分配更多 GPU 显存。",
+        "HuggingFaceAccess": "无法从 Hugging Face 获取模型",
+        "HuggingFaceAccessDescription": "请检查模型名称，并确认 HF_TOKEN 环境变量中的令牌可以读取该仓库。受限（gated）模型还需要访问申请获得批准。",
+        "InvalidArguments": "服务器拒绝了某个参数",
+        "InvalidArgumentsDescription": "请修正或删除服务器不接受的 Runtime 参数。",
+        "MissingPackage": "镜像缺少模块或命令",
+        "MissingPackageDescription": "服务器无法导入模块或运行命令。请选择包含它的镜像或运行时。",
+        "OutOfMemory": "容器可能内存不足",
+        "OutOfMemoryDescription": "进程被系统终止或出现内存错误，通常表示容器内存不足。请为每个副本分配更多内存。",
+        "PortInUse": "服务器端口已被占用",
+        "PortInUseDescription": "容器中的另一个进程已在监听该端口。请确认启动命令只启动一次服务器，或改用其他端口。"
+      }
     },
     "status": {
       "Deploying": "部署中",

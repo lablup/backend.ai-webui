@@ -1370,6 +1370,7 @@
       "Description": "Başlatılan revizyonun en yeni kopyasının kayıtlı geçmişine göre ne kadar ilerlediği.",
       "EditParameters": "Parametreleri düzenle",
       "EditResources": "Kaynakları düzenle",
+      "EditSettings": "Ayarları düzenle",
       "GoBackToRevision": "Revizyon #{{revisionNumber}} sürümüne geri dön",
       "GoBackToRevisionDescription": "Düzeltirken #{{failedRevisionNumber}} öncesindeki revizyonu uygulayın.",
       "LastLogLines": "Son günlük satırları",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Deneyebilecekleriniz",
       "Title": "Başlatma tanılaması",
       "Troubleshoot": "Sorunu gider",
-      "ViewFullLog": "Tüm günlüğü görüntüle"
+      "ViewFullLog": "Tüm günlüğü görüntüle",
+      "hint": {
+        "FileNotFound": "Bir dosya veya klasör bulunamadı",
+        "FileNotFoundDescription": "Model klasörünü, bağlama yolunu ve model tanımı yolunu, ayrıca başlatma komutundaki ve runtime parametrelerindeki yolları denetleyin.",
+        "GpuOutOfMemory": "Modelin GPU belleği tükendi",
+        "GpuOutOfMemoryDescription": "Runtime parametrelerinde en büyük model uzunluğunu veya toplu iş boyutunu düşürün ya da her kopyaya daha fazla GPU belleği verin.",
+        "HuggingFaceAccess": "Model Hugging Face'ten alınamadı",
+        "HuggingFaceAccessDescription": "Model adını ve HF_TOKEN ortam değişkeninin depoyu okuyabilen bir belirteç içerdiğini denetleyin. Erişimi kısıtlı (gated) bir model için erişim isteğinin de onaylanmış olması gerekir.",
+        "InvalidArguments": "Sunucu bir bağımsız değişkeni reddetti",
+        "InvalidArgumentsDescription": "Sunucunun kabul etmediği runtime parametrelerini düzeltin veya kaldırın.",
+        "MissingPackage": "İmajda bir modül veya komut eksik",
+        "MissingPackageDescription": "Sunucu bir modülü içe aktaramadı veya bir komutu çalıştıramadı. Bunu içeren bir imaj veya çalışma zamanı seçin.",
+        "OutOfMemory": "Konteynerin belleği tükenmiş olabilir",
+        "OutOfMemoryDescription": "Sistem tarafından sonlandırılan bir işlem veya bir bellek hatası genellikle konteynerin belleğinin tükendiği anlamına gelir. Her kopyaya daha fazla bellek verin.",
+        "PortInUse": "Sunucunun bağlantı noktası zaten kullanımda",
+        "PortInUseDescription": "Konteynerdeki başka bir işlem bu bağlantı noktasını zaten dinliyor. Başlatma komutunun sunucuyu yalnızca bir kez başlattığını denetleyin veya başka bir bağlantı noktası kullanın."
+      }
     },
     "status": {
       "Deploying": "Dağıtılıyor",

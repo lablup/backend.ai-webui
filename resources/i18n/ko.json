@@ -1370,6 +1370,7 @@
       "Description": "시작 중인 리비전의 가장 최근 복제본이 어디까지 진행되었는지 기록된 이력으로 보여줍니다.",
       "EditParameters": "파라미터 수정",
       "EditResources": "자원 수정",
+      "EditSettings": "설정 수정",
       "GoBackToRevision": "이전 리비전 #{{revisionNumber}} 적용하기",
       "GoBackToRevisionDescription": "리비전 #{{failedRevisionNumber}} 문제를 고치는 동안 바로 이전 리비전을 적용합니다.",
       "LastLogLines": "마지막 로그",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "해볼 수 있는 조치",
       "Title": "시작 진단",
       "Troubleshoot": "문제 해결하기",
-      "ViewFullLog": "전체 로그 보기"
+      "ViewFullLog": "전체 로그 보기",
+      "hint": {
+        "FileNotFound": "파일이나 폴더를 찾을 수 없습니다",
+        "FileNotFoundDescription": "모델 폴더와 그 마운트 경로, 모델 정의 경로, 그리고 실행 명령어와 런타임 파라미터에 쓴 경로를 확인하세요.",
+        "GpuOutOfMemory": "GPU 메모리가 부족합니다",
+        "GpuOutOfMemoryDescription": "런타임 파라미터에서 최대 모델 길이나 배치 크기를 줄이거나, 복제본당 GPU 메모리를 늘리세요.",
+        "HuggingFaceAccess": "Hugging Face에서 모델을 가져오지 못했습니다",
+        "HuggingFaceAccessDescription": "모델 이름을 확인하고, HF_TOKEN 환경 변수에 저장소를 읽을 수 있는 토큰이 들어 있는지 확인하세요. 접근이 제한된(gated) 모델은 접근 요청도 승인되어야 합니다.",
+        "InvalidArguments": "서버가 인자를 거부했습니다",
+        "InvalidArgumentsDescription": "서버가 받지 않는 런타임 파라미터를 고치거나 지우세요.",
+        "MissingPackage": "이미지에 모듈이나 명령어가 없습니다",
+        "MissingPackageDescription": "서버가 모듈을 불러오거나 명령어를 실행하지 못했습니다. 이를 포함한 이미지나 런타임을 고르세요.",
+        "OutOfMemory": "컨테이너의 메모리가 부족했을 수 있습니다",
+        "OutOfMemoryDescription": "시스템이 프로세스를 강제로 종료했거나 메모리 오류가 났다면 대개 컨테이너의 메모리가 부족했다는 뜻입니다. 복제본당 메모리를 늘리세요.",
+        "PortInUse": "서버 포트가 이미 사용 중입니다",
+        "PortInUseDescription": "컨테이너 안의 다른 프로세스가 이미 그 포트를 쓰고 있습니다. 실행 명령어가 서버를 한 번만 시작하는지 확인하거나 다른 포트를 쓰세요."
+      }
     },
     "status": {
       "Deploying": "배포 중",

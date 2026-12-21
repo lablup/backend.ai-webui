@@ -1370,6 +1370,7 @@
       "Description": "Jusqu'où est allée la réplique la plus récente de la révision en cours de démarrage, d'après son historique enregistré.",
       "EditParameters": "Modifier les paramètres",
       "EditResources": "Modifier les ressources",
+      "EditSettings": "Modifier la configuration",
       "GoBackToRevision": "Revenir à la révision #{{revisionNumber}}",
       "GoBackToRevisionDescription": "Appliquez la révision précédant la #{{failedRevisionNumber}} le temps de la corriger.",
       "LastLogLines": "Dernières lignes du journal",
@@ -1396,7 +1397,23 @@
       "ThingsToTry": "Pistes à essayer",
       "Title": "Diagnostic du démarrage",
       "Troubleshoot": "Dépanner",
-      "ViewFullLog": "Voir le journal complet"
+      "ViewFullLog": "Voir le journal complet",
+      "hint": {
+        "FileNotFound": "Un fichier ou un dossier est introuvable",
+        "FileNotFoundDescription": "Vérifiez le dossier du modèle, son chemin de montage et le chemin de la définition du modèle, ainsi que les chemins de la commande de démarrage et des paramètres d'exécution.",
+        "GpuOutOfMemory": "Le modèle a manqué de mémoire GPU",
+        "GpuOutOfMemoryDescription": "Réduisez la longueur maximale du modèle ou la taille de lot dans les paramètres d'exécution, ou donnez plus de mémoire GPU à chaque réplique.",
+        "HuggingFaceAccess": "Le modèle n'a pas pu être récupéré depuis Hugging Face",
+        "HuggingFaceAccessDescription": "Vérifiez le nom du modèle et que la variable d'environnement HF_TOKEN contient un jeton capable de lire le dépôt. Un modèle à accès restreint (gated) nécessite aussi l'approbation de la demande d'accès.",
+        "InvalidArguments": "Le serveur a refusé un argument",
+        "InvalidArgumentsDescription": "Corrigez ou supprimez les paramètres d'exécution que le serveur n'accepte pas.",
+        "MissingPackage": "Il manque un module ou une commande dans l'image",
+        "MissingPackageDescription": "Le serveur n'a pas pu importer un module ou exécuter une commande. Choisissez une image ou un runtime qui l'inclut.",
+        "OutOfMemory": "Le conteneur a peut-être manqué de mémoire",
+        "OutOfMemoryDescription": "Un processus arrêté par le système ou une erreur de mémoire signifie généralement que le conteneur a manqué de mémoire. Donnez plus de mémoire à chaque réplique.",
+        "PortInUse": "Le port du serveur est déjà utilisé",
+        "PortInUseDescription": "Un autre processus du conteneur écoute déjà sur ce port. Vérifiez que la commande de démarrage ne lance le serveur qu'une fois, ou utilisez un autre port."
+      }
     },
     "status": {
       "Deploying": "Déploiement en cours",
