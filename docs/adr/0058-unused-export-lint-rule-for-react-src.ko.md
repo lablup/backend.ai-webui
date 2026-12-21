@@ -78,7 +78,8 @@ flowchart LR
 
 - **Cached result**: 규칙은 export가 있는 파일에 보고하고, cache를 쓰는 실행은 바뀌지 않은 파일을 건너뛴다. export가 있는 파일을 바꾸지 않고 그 export의 마지막 import를 지우는 PR은 위의 모든 곳을 통과한다. 위반은 그 파일을 다음에 lint할 때 보고된다.
 - **Workflow paths**: CI workflow는 `react/src/**`, `react/vite-plugins/**`, `react/package.json`, `react/eslint-suppressions.json`을 바꾸는 PR에 실행된다. `react/eslint.config.js`, `packages/eslint-config-bai/`, e2e tree만 바꾸는 PR은 CI에서 이 lint를 실행하지 않는다.
-- **Cost**: 규칙은 ESLint worker마다 모든 importer file을 한 번 읽는다. 개발 box에서 `react` 전체 lint는 규칙이 있을 때 45초, 없을 때 32초였고, 파일 세 개의 lint는 17초와 4.5초였다.
+- **Cost**: 규칙은 ESLint worker마다 모든 importer file을 한 번 읽는다. 개발 box에서 `react` 전체 lint는 규칙이 있을 때 45초, 없을 때 32초였고, 파일 세 개의 lint는 17초와 4.5초였다. 아래의 parse cache를 쓰면 파일 한 개의 lint가 약 4초에서 약 1초로 줄어든다.
+- **Parse cache**: plugin은 import와 export를 읽으려고 모든 importer file을 TypeScript parser로 전부 parse한다. `import-x/parsers-next` 설정은 `.ts`, `.tsx`, `.jsx` 파일에 대해 그 parser 대신 `react/scripts/eslint-import-surface-parser.mjs`를 plugin에 넘긴다. 이 parser는 tree에서 plugin이 읽는 field만 남기고, 그 결과를 content hash별로 `react/node_modules/.cache/import-x-surface/`에 저장한다. 그래서 한 번의 실행은 바뀐 파일만 parse한다. `@deprecated` 표시나 `export =`가 있는 파일은 전체 parse를 받는다. `CI`가 설정되어 있으면 cache를 끄므로, CI는 plugin 자체의 parse로 실행한다. `scripts/eslint-import-surface-parser.test.ts`는 어느 importer file에서든 plugin이 cache된 tree에서 읽은 사실이 전체 parse에서 읽은 사실과 다르면 실패한다. plugin을 올렸을 때 새 field를 읽게 된 경우를 이 test가 잡는다.
 
 ## 대안과 기각 사유
 
