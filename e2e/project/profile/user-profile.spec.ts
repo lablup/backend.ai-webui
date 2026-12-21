@@ -691,58 +691,59 @@ test.describe(
         }
       });
 
-      test('Changing own password clears the password-change banner', async ({
-        page,
-        request,
-      }) => {
-        await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
-        const banner = page.getByText('Please change your password.');
-        await expect(banner).toBeVisible({ timeout: 20000 });
+      test(
+        'Changing own password clears the password-change banner',
+        { tag: ['@requires-manager-v26.10'] },
+        async ({ page, request }) => {
+          await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
+          const banner = page.getByText('Please change your password.');
+          await expect(banner).toBeVisible({ timeout: 20000 });
 
-        await openProfileModal(page);
-        const modal = profileModal(page);
-        await modal
-          .getByRole('textbox', { name: 'Original password', exact: true })
-          .fill(PASSWORD);
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill(NEW_PASSWORD);
-        await modal
-          .getByRole('textbox', { name: 'New password (again)' })
-          .fill(NEW_PASSWORD);
-        await modal.getByRole('button', { name: 'Update' }).click();
+          await openProfileModal(page);
+          const modal = profileModal(page);
+          await modal
+            .getByRole('textbox', { name: 'Original password', exact: true })
+            .fill(PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New Password', exact: true })
+            .fill(NEW_PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New password (again)' })
+            .fill(NEW_PASSWORD);
+          await modal.getByRole('button', { name: 'Update' }).click();
 
-        // A password change logs the user out once it is confirmed (#12017).
-        await expect(
-          page.getByText(/Changing your password logs you out/),
-        ).toBeVisible();
-        await page.getByRole('button', { name: 'Confirm' }).click();
-        await expect(
-          page.getByRole('button', { name: 'Login', exact: true }),
-        ).toBeVisible({ timeout: 20000 });
+          // A password change logs the user out once it is confirmed (#12017).
+          await expect(
+            page.getByText(/Changing your password logs you out/),
+          ).toBeVisible();
+          await page.getByRole('button', { name: 'Confirm' }).click();
+          await expect(
+            page.getByRole('button', { name: 'Login', exact: true }),
+          ).toBeVisible({ timeout: 20000 });
 
-        const api = await createAdminApiContext();
-        try {
-          const data = await gqlAdmin<{
-            user?: { need_password_change?: boolean | null };
-          }>(
-            api,
-            `query($email: String) {
+          const api = await createAdminApiContext();
+          try {
+            const data = await gqlAdmin<{
+              user?: { need_password_change?: boolean | null };
+            }>(
+              api,
+              `query($email: String) {
               user(email: $email) { need_password_change }
             }`,
-            { email: PW_EMAIL },
-          );
-          expect(data.user?.need_password_change).toBe(false);
-        } finally {
-          await api.dispose();
-        }
+              { email: PW_EMAIL },
+            );
+            expect(data.user?.need_password_change).toBe(false);
+          } finally {
+            await api.dispose();
+          }
 
-        await loginAsCreatedAccount(page, request, PW_EMAIL, NEW_PASSWORD);
-        await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
-          timeout: 20000,
-        });
-        await expect(banner).toBeHidden();
-      });
+          await loginAsCreatedAccount(page, request, PW_EMAIL, NEW_PASSWORD);
+          await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+            timeout: 20000,
+          });
+          await expect(banner).toBeHidden();
+        },
+      );
     });
   },
 );
