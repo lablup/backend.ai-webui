@@ -634,7 +634,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
   it('lays the advanced form out by group with a review when the Add Revision modal goes full screen', async () => {
     mockMode = 'custom';
     renderModal(DEPLOYMENT_METADATA);
-    await screen.findByTestId('mock-resource-allocation-form');
+    const windowedForm = await screen.findByTestId(
+      'mock-resource-allocation-form',
+    );
     expect(
       screen.queryByRole('navigation', {
         name: 'deployment.editSettings.SettingSections',
@@ -642,6 +644,12 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
     ).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /fullscreen/i }));
+
+    // The form is not remounted, so what its sections hold in state (typed
+    // runtime parameters) survives the switch.
+    expect(screen.getByTestId('mock-resource-allocation-form')).toBe(
+      windowedForm,
+    );
 
     expect(
       navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),

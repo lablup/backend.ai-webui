@@ -3106,9 +3106,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
           </Form>
         )
-      ) : isStepLayout ? (
+      ) : (
+        // One tree for both layouts: toggling full screen must not remount the form,
+        // whose runtime parameter rows live in component state.
         <BAIFlex direction="row" align="stretch" gap="xl" wrap="nowrap">
-          <div style={{ flexShrink: 0, width: EDIT_NAV_WIDTH }}>
+          <div
+            hidden={!isStepLayout}
+            style={{ flexShrink: 0, width: EDIT_NAV_WIDTH }}
+          >
             <div style={{ position: 'sticky', top: 0 }}>
               <DeploymentRevisionEditNav
                 activeStep={editStep}
@@ -3128,9 +3133,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               />
             </div>
           </div>
-          <Divider orientation="vertical" style={{ height: 'auto' }} />
+          {isStepLayout ? (
+            <Divider orientation="vertical" style={{ height: 'auto' }} />
+          ) : null}
           <div style={{ flex: 1, minWidth: 0 }}>
-            {editStep === 'review' ? (
+            {isStepLayout && editStep === 'review' ? (
               <DeploymentRevisionEditReview
                 changes={settingChanges}
                 groupLabels={editGroupLabels}
@@ -3162,11 +3169,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 }}
               />
             ) : null}
-            <div hidden={editStep === 'review'}>{customFormElement}</div>
+            <div hidden={isStepLayout && editStep === 'review'}>
+              {customFormElement}
+            </div>
           </div>
         </BAIFlex>
-      ) : (
-        customFormElement
       )}
       {presetDetailQueryRef != null && (
         <PresetDetailLoader
