@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<617ef7c406b4b024c3238e23b8a81deb>>
+ * @generated SignedSource<<1a33e6547cf7905603edf218522044cb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { FragmentRefs } from "relay-runtime";
 export type ReplicaHealthStatus = "DEGRADED" | "HEALTHY" | "NOT_CHECKED" | "UNHEALTHY" | "%future added value";
 export type ReplicaStatus = "FAILED_TO_START" | "PROVISIONING" | "RUNNING" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type DeploymentRecentReplicaListQuery$variables = {
@@ -36,6 +37,7 @@ export type DeploymentRecentReplicaListQuery$data = {
         };
       }>;
     } | null | undefined;
+    readonly " $fragmentSpreads": FragmentRefs<"DeploymentRecentReplicasCard_deployment">;
   } | null | undefined;
 };
 export type DeploymentRecentReplicaListQuery = {
@@ -218,6 +220,11 @@ return {
         "name": "deployment",
         "plural": false,
         "selections": [
+          {
+            "args": null,
+            "kind": "FragmentSpread",
+            "name": "DeploymentRecentReplicasCard_deployment"
+          },
           (v3/*: any*/)
         ],
         "storageKey": null
@@ -240,6 +247,58 @@ return {
         "name": "deployment",
         "plural": false,
         "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ReplicaState",
+            "kind": "LinkedField",
+            "name": "replicaState",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "desiredReplicaCount",
+                "storageKey": null
+              }
+            ],
+            "storageKey": null
+          },
+          {
+            "alias": "availableReplicas",
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "filter",
+                "value": {
+                  "healthStatus": {
+                    "in": [
+                      "HEALTHY",
+                      "NOT_CHECKED"
+                    ]
+                  },
+                  "status": {
+                    "equals": "RUNNING"
+                  }
+                }
+              }
+            ],
+            "concreteType": "ModelReplicaConnection",
+            "kind": "LinkedField",
+            "name": "replicas",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "count",
+                "storageKey": null
+              }
+            ],
+            "storageKey": "replicas(filter:{\"healthStatus\":{\"in\":[\"HEALTHY\",\"NOT_CHECKED\"]},\"status\":{\"equals\":\"RUNNING\"}})"
+          },
           (v3/*: any*/),
           (v2/*: any*/)
         ],
@@ -248,16 +307,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "97d71490725f4e55cf29f125041ca3f8",
+    "cacheID": "debfde4951e33438866150f2cda9f4d1",
     "id": null,
     "metadata": {},
     "name": "DeploymentRecentReplicaListQuery",
     "operationKind": "query",
-    "text": "query DeploymentRecentReplicaListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    replicas(filter: {status: {notIn: [TERMINATED, FAILED_TO_START]}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          healthStatus\n          createdAt\n          revision {\n            id\n            revisionNumber\n          }\n          sessionV2 {\n            id\n            entityId\n          }\n        }\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentRecentReplicaListQuery(\n  $deploymentId: ID!\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    ...DeploymentRecentReplicasCard_deployment\n    replicas(filter: {status: {notIn: [TERMINATED, FAILED_TO_START]}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: $limit, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          healthStatus\n          createdAt\n          revision {\n            id\n            revisionNumber\n          }\n          sessionV2 {\n            id\n            entityId\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentRecentReplicasCard_deployment on ModelDeployment {\n  replicaState {\n    desiredReplicaCount\n  }\n  availableReplicas: replicas(filter: {status: {equals: RUNNING}, healthStatus: {in: [HEALTHY, NOT_CHECKED]}}) {\n    count\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c370f7908b4a244d5ec3956727f0f871";
+(node as any).hash = "4c2983b7a6fd1876112d11945bb26804";
 
 export default node;

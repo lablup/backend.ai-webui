@@ -8,7 +8,11 @@ import DeploymentRecentReplicasCard from './DeploymentRecentReplicasCard';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import {
+  graphql,
+  RelayEnvironmentProvider,
+  useLazyLoadQuery,
+} from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -55,6 +59,22 @@ vi.mock('../../../components/SessionDetailDrawer', async () => {
   };
 });
 
+vi.mock(
+  '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader',
+  async () => {
+    const React = await import('react');
+    return {
+      default: (props: any) =>
+        props.open
+          ? React.createElement('div', {
+              'data-testid': 'log-modal',
+              'data-session-id': props.sessionId,
+            })
+          : null,
+    };
+  },
+);
+
 const REPLICA = {
   id: btoa('ModelReplica:replica-1'),
   fieldId: 'replica-1',
@@ -67,17 +87,50 @@ const REPLICA = {
 
 let environment: RelayMockEnvironment;
 
+// The page query's share of the card: the header's available / desired count.
+const Harness: React.FC<{ onViewAll: () => void }> = ({ onViewAll }) => {
+  const data = useLazyLoadQuery<any>(
+    graphql`
+      query DeploymentRecentReplicasCardTestQuery($deploymentId: ID!) {
+        deployment(id: $deploymentId) {
+          ...DeploymentRecentReplicasCard_deployment
+        }
+      }
+    `,
+    { deploymentId: 'deployment-global-id' },
+  );
+  return (
+    <DeploymentRecentReplicasCard
+      deploymentFrgmt={data.deployment}
+      deploymentId="deployment-global-id"
+      project={{ id: 'project-id', name: 'project-name' }}
+      onViewAll={onViewAll}
+    />
+  );
+};
+
+const countsResolver = (available: number, desired: number) => ({
+  ModelDeployment: () => ({
+    id: 'deployment-global-id',
+    replicaState: { desiredReplicaCount: desired },
+  }),
+  ModelReplicaConnection: (context: any) =>
+    context.alias === 'availableReplicas' ? { count: available } : undefined,
+});
+
 const renderCard = (onViewAll = vi.fn()) => {
   environment = createMockEnvironment();
+  environment.mock.queueOperationResolver((operation) =>
+    operation.request.node.params.name ===
+    'DeploymentRecentReplicasCardTestQuery'
+      ? MockPayloadGenerator.generate(operation, countsResolver(1, 3))
+      : undefined,
+  );
   render(
     <RelayEnvironmentProvider environment={environment}>
       <MemoryRouter>
         <Suspense fallback={null}>
-          <DeploymentRecentReplicasCard
-            deploymentId="deployment-global-id"
-            project={{ id: 'project-id', name: 'project-name' }}
-            onViewAll={onViewAll}
-          />
+          <Harness onViewAll={onViewAll} />
         </Suspense>
       </MemoryRouter>
     </RelayEnvironmentProvider>,
@@ -87,15 +140,25 @@ const renderCard = (onViewAll = vi.fn()) => {
 
 const resolveReplicaQuery = async (
   edges: Array<{ node: Record<string, unknown> }>,
+  counts = { available: 1, desired: 3 },
 ) => {
   let variables: Record<string, any> = {};
   await waitFor(() => {
     const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.node.params.name).toBe(
+      'DeploymentRecentReplicaListQuery',
+    );
     variables = operation.request.variables;
+    const counted = countsResolver(counts.available, counts.desired);
     environment.mock.resolve(
       operation,
       MockPayloadGenerator.generate(operation, {
-        ModelReplicaConnection: () => ({ count: edges.length, edges }),
+        ModelDeployment: counted.ModelDeployment,
+        ModelReplicaConnection: (context: any) =>
+          counted.ModelReplicaConnection(context) ?? {
+            count: edges.length,
+            edges,
+          },
       }),
     );
   });
@@ -103,7 +166,7 @@ const resolveReplicaQuery = async (
 };
 
 describe('DeploymentRecentReplicasCard (#12029)', () => {
-  it('lists the newest replicas with their lifecycle, health and revision', async () => {
+  it('lists the newest replicas with their health and revision', async () => {
     renderCard();
 
     const variables = await resolveReplicaQuery([{ node: REPLICA }]);
@@ -112,12 +175,45 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
       deploymentId: 'deployment-global-id',
       limit: 5,
     });
-    expect(await screen.findByText('replica-1')).toBeInTheDocument();
-    expect(screen.getByText('replicaStatus.Running')).toBeInTheDocument();
-    expect(screen.getByText('replicaStatus.Healthy')).toBeInTheDocument();
-    expect(
-      screen.getByText('deployment.events.ReplicaRevisionCreated:7'),
-    ).toBeInTheDocument();
+    const replica = await screen.findByRole('listitem');
+    expect(replica).toHaveTextContent('replica-1');
+    expect(replica).toHaveTextContent('replicaStatus.Healthy');
+    expect(replica).toHaveTextContent(
+      'deployment.events.ReplicaRevisionCreated:7',
+    );
+    // A running replica is described by its health alone.
+    expect(replica).not.toHaveTextContent('replicaStatus.Running');
+  });
+
+  it('also shows the lifecycle status of a replica that is not running', async () => {
+    renderCard();
+
+    await resolveReplicaQuery([
+      {
+        node: {
+          ...REPLICA,
+          status: 'PROVISIONING',
+          healthStatus: 'NOT_CHECKED',
+        },
+      },
+    ]);
+
+    const replica = await screen.findByRole('listitem');
+    expect(replica).toHaveTextContent('replicaStatus.Provisioning');
+    expect(replica).toHaveTextContent('replicaStatus.NotChecked');
+  });
+
+  it('counts available of desired replicas in the header and refreshes it with the list', async () => {
+    renderCard();
+
+    expect(await screen.findByText('1 / 3')).toBeInTheDocument();
+
+    await resolveReplicaQuery([{ node: REPLICA }], {
+      available: 2,
+      desired: 3,
+    });
+
+    expect(await screen.findByText('2 / 3')).toBeInTheDocument();
   });
 
   it("opens the replica's session in the drawer with the page project", async () => {
@@ -131,6 +227,22 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
     expect(drawer).toHaveAttribute('data-project-id', 'project-id');
   });
 
+  it("opens the replica's container logs", async () => {
+    renderCard();
+    await resolveReplicaQuery([{ node: REPLICA }]);
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.events.ReplicaLogs',
+      }),
+    );
+
+    expect(await screen.findByTestId('log-modal')).toHaveAttribute(
+      'data-session-id',
+      btoa('ComputeSessionNode:session-1'),
+    );
+  });
+
   it('says so when no replica is up', async () => {
     renderCard();
     await resolveReplicaQuery([]);
@@ -139,6 +251,9 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
       await screen.findByText('deployment.events.NoCurrentReplicas'),
     ).toBeInTheDocument();
     expect(screen.queryByText('general.Session')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.events.ReplicaLogs'),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps the listed replicas on screen while a refresh is on its way', async () => {
