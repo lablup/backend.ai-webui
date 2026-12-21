@@ -2644,12 +2644,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           (isStepLayout && (!reviewIssues || reviewIssues.length > 0)),
       }}
       onOk={handleOk}
-      footer={(_originNode, { OkBtn, CancelBtn }) =>
+      footer={(_originNode, { OkBtn }) =>
         isStepLayout ? (
-          <BAIFlex direction="row" align="center" justify="between" gap="sm">
-            {isEditFlow ? (
-              <CancelBtn />
-            ) : (
+          <BAIFlex
+            direction="row"
+            align="center"
+            justify={isEditFlow ? 'end' : 'between'}
+            gap="sm"
+          >
+            {isEditFlow ? null : (
               <BAICheckboxInput
                 value={autoActivate}
                 onChange={(next) => setAutoActivate(next)}
@@ -2659,7 +2662,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               </BAICheckboxInput>
             )}
             <BAIFlex direction="row" align="center" gap="xs">
-              {isEditFlow ? null : <CancelBtn />}
               {editStepIndex > 0 ? (
                 <Button
                   label={t('deployment.nav.Previous')}
@@ -2692,10 +2694,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             >
               {t('deployment.AutoApply')}
             </BAICheckboxInput>
-            <BAIFlex direction="row" align="center" gap="xs">
-              <CancelBtn />
-              <OkBtn />
-            </BAIFlex>
+            <OkBtn />
           </BAIFlex>
         )
       }
