@@ -10,6 +10,16 @@ type OperationResolver = (
   operation: OperationDescriptor,
 ) => ReturnType<typeof MockPayloadGenerator.generate> | Error;
 
+const forbidden = {
+  data: null,
+  errors: [
+    {
+      message: 'forbidden',
+      extensions: { code: 'container-registry-namespace_search_forbidden' },
+    },
+  ],
+} as unknown as ReturnType<typeof MockPayloadGenerator.generate>;
+
 const DOMAIN_ID = 'domain-id';
 const PROJECT_ID = 'project-id';
 
@@ -23,8 +33,8 @@ describe('fetchLauncherImages', () => {
       if (name === 'launcherImagesNamespacesQuery') {
         const { domainIds, projectIds } = operation.request.variables;
         namespaceScopes.push({ domainIds, projectIds });
-        // The server refuses the domain scope with `data: null` and errors.
-        if (domainIds) return new Error('forbidden');
+        // The server refuses the domain scope with `data: null` and an error code.
+        if (domainIds) return forbidden;
         return MockPayloadGenerator.generate(operation, {
           ContainerRegistryNamespacePage: () => ({
             totalCount: 1,
@@ -62,5 +72,30 @@ describe('fetchLauncherImages', () => {
       expect.arrayContaining(['public-image', 'project-image']),
     );
     expect(namespaceScopes).toHaveLength(2);
+  });
+
+  it.each([
+    [
+      'an error without a permission code',
+      {
+        data: null,
+        errors: [{ message: 'boom', extensions: { code: 'internal' } }],
+      } as unknown as ReturnType<typeof MockPayloadGenerator.generate>,
+    ],
+    ['a network error', new Error('network down')],
+  ])('rejects on %s', async (_name, failure) => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      operation.request.node.params.name === 'launcherImagesPublicQuery'
+        ? failure
+        : MockPayloadGenerator.generate(operation),
+    );
+    await expect(
+      fetchLauncherImages(
+        environment as unknown as Environment,
+        DOMAIN_ID,
+        PROJECT_ID,
+      ),
+    ).rejects.toBeDefined();
   });
 });
