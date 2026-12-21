@@ -3296,6 +3296,7 @@
     "FailToUpdatePriority": "Failed to update session priority.",
     "FailToUpdateTier": "Failed to update session tier.",
     "Finished": "Finished",
+    "FolderNotReadyYet": "The folder is not ready yet. Select it again once it is ready.",
     "FolderStillCreating": "The folder is still being created.",
     "ForceTerminateWarningMsg": "This action will terminate or cancel the session regardless of its current status. Are you sure?",
     "ForceTerminateWarningMsg2": "Execute only when the state does not change for an unreasonably long period of time.",

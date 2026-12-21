@@ -3309,6 +3309,7 @@
     "FailToUpdatePriority": "Error al actualizar la prioridad de la sesión.",
     "FailToUpdateTier": "Error al actualizar el nivel de la sesión.",
     "Finished": "Terminado",
+    "FolderNotReadyYet": "La carpeta aún no está lista. Selecciónela de nuevo cuando esté lista.",
     "FolderStillCreating": "La carpeta aún se está creando.",
     "ForceTerminateWarningMsg": "Esta acción terminará o cancelará la sesión independientemente de su estado actual. \n¿Está seguro?",
     "ForceTerminateWarningMsg2": "Ejecutar solo cuando el estado no cambie durante un período de tiempo excesivamente largo.",

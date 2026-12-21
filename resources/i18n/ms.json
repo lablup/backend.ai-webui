@@ -3309,6 +3309,7 @@
     "FailToUpdatePriority": "Gagal mengemas kini keutamaan sesi.",
     "FailToUpdateTier": "Gagal mengemas kini peringkat sesi.",
     "Finished": "Selesai",
+    "FolderNotReadyYet": "Folder belum sedia. Pilih semula apabila folder sudah sedia.",
     "FolderStillCreating": "Folder masih sedang dicipta.",
     "ForceTerminateWarningMsg": "Tindakan ini akan menamatkan atau membatalkan sesi tanpa mengira status semasanya. \nAdakah anda pasti?",
     "ForceTerminateWarningMsg2": "Laksanakan hanya apabila keadaan tidak berubah untuk tempoh masa yang tidak munasabah.",

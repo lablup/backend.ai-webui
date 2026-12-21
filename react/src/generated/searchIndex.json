@@ -6356,6 +6356,7 @@
         "resourcePreset.ResourcePresets",
         "resourcePreset.SHMEMShouldBeSmallerThanMemory",
         "resourcePreset.SharedMemory",
+        "session.FolderNotReadyYet",
         "session.FolderStillCreating",
         "session.ResourceGroup",
         "session.SessionType",

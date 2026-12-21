@@ -149,7 +149,7 @@ const SessionLauncherStorageStep: React.FC<{
               return;
             }
             if (result === 'timeout') {
-              message.warning(t('session.FolderStillCreating'));
+              message.warning(t('session.FolderNotReadyYet'));
               return;
             }
             mountConfigInputRef.current?.refetch();
