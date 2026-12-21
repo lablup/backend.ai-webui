@@ -250,6 +250,11 @@ export function deploymentTokenSelectQueryMockResponse(deploymentId: string) {
     deployment: {
       id: deploymentId,
       entityId: entityIdOf(deploymentId),
+      // DeploymentTokenSelect reads `metadata.projectId` to build its token
+      // settings link; without it the component throws and the Chat page
+      // falls into its error boundary. Same dummy UUID as
+      // deploymentSelectValueQueryMockResponse.
+      metadata: { projectId: '00000000-0000-0000-0000-000000000000' },
       accessTokens: { edges: [] },
     },
   };
