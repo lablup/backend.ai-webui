@@ -99,6 +99,10 @@ const AdminSessionPage: React.FC = () => {
     TabKey,
     TabSnapshot
   >(urlTab, currentSnapshot);
+  const listState: AdminComputeSessionListState = {
+    queryParams: _.omit(queryParams, ['resourceGroup', 'sessionDetail']),
+    tablePaginationOption,
+  };
 
   const loadTabQuery = (tab: TabKey, snapshot: TabSnapshot) => {
     if (tab === 'compute-sessions') {
@@ -109,18 +113,17 @@ const AdminSessionPage: React.FC = () => {
   };
 
   const handleSessionsReload = (
-    listState: AdminComputeSessionListState,
+    nextListState: AdminComputeSessionListState,
     options?: UseQueryLoaderLoadQueryOptions,
   ) => {
-    const variables = adminComputeSessionListVariablesOf(listState);
-    loadSessionsQuery(variables, {
+    loadSessionsQuery(adminComputeSessionListVariablesOf(nextListState), {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    if (_.isEqual(listState, currentSnapshot)) return;
+    if (_.isEqual(nextListState, listState)) return;
     setQueryParams({
-      ..._.omit(listState.queryParams, ['resourceGroup', 'sessionDetail']),
-      ...listState.tablePaginationOption,
+      ...nextListState.queryParams,
+      ...nextListState.tablePaginationOption,
     });
   };
 
@@ -177,7 +180,7 @@ const AdminSessionPage: React.FC = () => {
               {sessionsQueryRef ? (
                 <AdminComputeSessionList
                   queryRef={sessionsQueryRef}
-                  listState={currentSnapshot}
+                  listState={listState}
                   onReload={handleSessionsReload}
                   onChangeView={(view) => setQueryParams({ view })}
                 />
