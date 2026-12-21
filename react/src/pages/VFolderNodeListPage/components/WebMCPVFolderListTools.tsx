@@ -33,7 +33,6 @@ export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
-  { key: 'ownership_type', fields: ['ownershipType'] },
   { key: 'owner', fields: ['owner'] },
   { key: 'usage_mode', fields: ['usageMode'], defaultHidden: true },
   { key: 'cloneable', fields: ['cloneable'], defaultHidden: true },
@@ -105,7 +104,6 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       name: vfolder.metadata?.name ?? null,
       status: vfolder.vfolderStatus ?? null,
       host: vfolder.host ?? null,
-      ownershipType: vfolder.accessControl?.ownershipType ?? null,
       owner:
         (vfolder.accessControl?.ownershipType === 'USER'
           ? vfolder.ownership?.user?.basicInfo?.email
@@ -133,7 +131,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     noun: 'vfolder',
     plural: 'folders',
     rowFields:
-      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP), owner, usageMode, cloneable, lastUsed, createdAt.',
+      'Row fields: id (folder UUID), name, status, host, owner, usageMode, cloneable, lastUsed, createdAt.',
     currentMeaning:
       'the folder open in the file explorer, with folderPath being the directory shown inside it',
     readRows: () => list,
