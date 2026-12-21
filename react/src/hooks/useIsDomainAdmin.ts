@@ -5,7 +5,7 @@
 import { useIsDomainAdminQuery } from '../__generated__/useIsDomainAdminQuery.graphql';
 import type { UserRole } from '../helper/userRole';
 import { useCurrentUserRole } from './backendai';
-import { useCurrentDomain } from './index';
+import { useCurrentDomain, useSuspendedBackendaiClient } from './index';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 /**
@@ -55,6 +55,12 @@ export const useIsDomainAdmin = (): boolean => {
     { fetchPolicy: domainId ? 'store-or-network' : 'store-only' },
   );
   return !!domainId && holdsDomainAdmin(data.domainAdminPermissions);
+};
+
+/** Whether the account is a superadmin (`is_superadmin`). */
+export const useIsSuperAdmin = (): boolean => {
+  'use memo';
+  return !!useSuspendedBackendaiClient()?.is_superadmin;
 };
 
 /**

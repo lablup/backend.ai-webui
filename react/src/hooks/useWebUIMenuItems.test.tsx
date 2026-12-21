@@ -171,8 +171,6 @@ describe('useWebUIMenuItems dashboard entry', () => {
     expect(adminMenu.map((item) => item.key)).toEqual([
       'credential',
       'admin-session',
-      'environment',
-      'resource-policy',
     ]);
     expect(firstAvailableProjectAdminMenuItem).toBeUndefined();
   });

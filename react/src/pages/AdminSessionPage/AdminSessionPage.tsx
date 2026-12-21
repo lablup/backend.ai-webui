@@ -5,6 +5,7 @@
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { useTabQuerySnapshot } from '../../hooks';
+import { useIsSuperAdmin } from '../../hooks/useIsDomainAdmin';
 import PendingSessionNodeList from './components/PendingSessionNodeList';
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
@@ -25,30 +26,33 @@ const AdminSessionPage: React.FC = () => {
 
   const { t } = useTranslation();
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
+  // The pending tab picks from every resource group, a superadmin read.
+  const isSuperAdmin = useIsSuperAdmin();
+  const activeTab = isSuperAdmin ? currentTab : 'compute-sessions';
 
   return (
     <>
       <BAICard
-        activeTabKey={currentTab}
+        activeTabKey={activeTab}
         onTabChange={onTabChange}
         tabList={filterOutEmpty([
           {
             key: 'compute-sessions',
             label: t('webui.menu.Sessions'),
           },
-          {
+          isSuperAdmin && {
             key: 'pending-sessions',
             label: t('adminSession.PendingSessions'),
           },
         ])}
       >
         <Suspense fallback={<BAISkeleton />}>
-          {currentTab === 'compute-sessions' && (
+          {activeTab === 'compute-sessions' && (
             <BAIErrorBoundary>
               <AdminComputeSessionList />
             </BAIErrorBoundary>
           )}
-          {currentTab === 'pending-sessions' && (
+          {activeTab === 'pending-sessions' && (
             <BAIErrorBoundary>
               <PendingSessionNodeList />
             </BAIErrorBoundary>

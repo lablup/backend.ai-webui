@@ -88,13 +88,17 @@ describe('route-handle access declarations (FR-3383)', () => {
     ['/admin', 'admin'],
     // Global admin subtree default.
     ['/admin/session', 'admin'],
-    ['/admin/environment', 'admin'],
     ['/admin/users', 'admin'],
     // Superadmin-only leaves override the subtree default.
     ['/admin/settings', 'superadmin'],
     ['/admin/deployments', 'superadmin'],
     ['/admin/dashboard', 'superadmin'],
     ['/admin/rbac', 'superadmin'],
+    // A domain admin reaches only Users and Sessions; these read admin searches.
+    ['/admin/environment', 'superadmin'],
+    ['/admin/resource-policy', 'superadmin'],
+    ['/admin/reservoir', 'superadmin'],
+    ['/admin/reservoir/artifact-1', 'superadmin'],
     ['/admin/agent', 'superadmin'],
     // Project-admin subtree.
     ['/project/foo/admin/users', 'projectAdmin'],

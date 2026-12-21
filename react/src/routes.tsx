@@ -818,6 +818,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'environment',
+          access: 'superadmin',
           labelKey: 'webui.menu.Environments',
         },
       },
@@ -831,6 +832,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'resource-policy',
+          access: 'superadmin',
           labelKey: 'webui.menu.ResourcePolicies',
         },
       },
@@ -839,6 +841,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'reservoir',
+          access: 'superadmin',
           labelKey: 'webui.menu.Reservoir',
         },
         children: [

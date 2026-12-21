@@ -6,6 +6,7 @@ import type {
   AdminComputeSessionListQuery,
   AdminComputeSessionListQuery$data,
   AdminSessionFilter,
+  ScopedSessionFilter,
   SessionOrderBy,
   SessionState,
 } from '../../../__generated__/AdminComputeSessionListQuery.graphql';
@@ -19,11 +20,14 @@ import SessionNodes, {
 } from '../../../components/SessionNodes';
 import { handleRowSelectionChange } from '../../../helper';
 import { SESSION_V2_STATUS_BUCKETS } from '../../../helper/sessionStatusBuckets';
-import { useWebUINavigate } from '../../../hooks';
+import { useCurrentDomain, useWebUINavigate } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
-import { useEffectiveUserRole } from '../../../hooks/useIsDomainAdmin';
+import {
+  useEffectiveUserRole,
+  useIsSuperAdmin,
+} from '../../../hooks/useIsDomainAdmin';
 import { useSessionStatusPolling } from '../../../hooks/useSessionStatusPolling';
 import WebMCPSessionListTools from '../../ComputeSessionListPage/components/WebMCPSessionListTools';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -57,8 +61,8 @@ const typeFilterValues = [
 type TypeFilterType = (typeof typeFilterValues)[number];
 
 type SessionNode = NonNullable<
-  AdminComputeSessionListQuery$data['adminSessions']['items'][number]
->;
+  AdminComputeSessionListQuery$data['adminSessions']
+>['items'][number];
 
 const toSessionType = (type: Exclude<TypeFilterType, 'all'>) =>
   type.toUpperCase() as 'INTERACTIVE' | 'BATCH' | 'INFERENCE' | 'SYSTEM';
@@ -67,6 +71,10 @@ const AdminComputeSessionList = () => {
   'use memo';
 
   const userRole = useEffectiveUserRole();
+  // A superadmin searches every session; a domain admin the sessions of the
+  // own domain, which the admin searches refuse.
+  const isSuperAdmin = useIsSuperAdmin();
+  const { id: currentDomainId } = useCurrentDomain();
 
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -180,15 +188,39 @@ const AdminComputeSessionList = () => {
         $limit: Int
         $offset: Int
         $filter: AdminSessionFilter
+        $scopedFilter: ScopedSessionFilter
         $orderBy: [SessionOrderBy!]
         $countFilter: AdminSessionFilter
+        $scopedCountFilter: ScopedSessionFilter
+        $isSuperAdmin: Boolean!
+        $scope: SessionScope!
+        $aggregateScope: [SessionAggregateScope!]!
       ) {
         adminSessions(
           filter: $filter
           orderBy: $orderBy
           limit: $limit
           offset: $offset
-        ) {
+        ) @include(if: $isSuperAdmin) {
+          totalCount
+          items {
+            id
+            entityId
+            name
+            state
+            desiredState
+            ...SessionNodesFragment
+            ...TerminateSessionModalFragment
+            ...WebMCPSessionListToolsFragment
+          }
+        }
+        scopedSessions(
+          scope: $scope
+          filter: $scopedFilter
+          orderBy: $orderBy
+          limit: $limit
+          offset: $offset
+        ) @skip(if: $isSuperAdmin) {
           totalCount
           items {
             id
@@ -204,7 +236,22 @@ const AdminComputeSessionList = () => {
         counts: adminSessionAggregate(
           filter: $countFilter
           groupBy: { sessionType: {} }
-        ) {
+        ) @include(if: $isSuperAdmin) {
+          total {
+            count
+          }
+          groups {
+            key {
+              sessionType
+            }
+            count
+          }
+        }
+        scopedCounts: scopedSessionAggregates(
+          scope: $aggregateScope
+          filter: $scopedCountFilter
+          groupBy: { sessionType: {} }
+        ) @skip(if: $isSuperAdmin) {
           total {
             count
           }
@@ -217,12 +264,25 @@ const AdminComputeSessionList = () => {
         }
       }
     `,
-    { ...deferredQueryVariables, countFilter: countFilter() },
+    {
+      ...deferredQueryVariables,
+      scopedFilter: deferredQueryVariables.filter as ScopedSessionFilter,
+      countFilter: countFilter(),
+      scopedCountFilter: countFilter() as ScopedSessionFilter,
+      isSuperAdmin,
+      scope: { domainIds: [currentDomainId] },
+      aggregateScope: [{ domainId: currentDomainId }],
+    },
     queryOptions,
   );
 
-  const { adminSessions, counts } = queryRef;
-  const sessionNodes = filterOutNullAndUndefined(adminSessions.items);
+  const adminSessions = queryRef.adminSessions ?? queryRef.scopedSessions;
+  const countsSource = queryRef.counts ?? queryRef.scopedCounts?.[0];
+  const counts = {
+    total: { count: countsSource?.total?.count ?? 0 },
+    groups: countsSource?.groups ?? [],
+  };
+  const sessionNodes = filterOutNullAndUndefined(adminSessions?.items ?? []);
   useSessionStatusPolling(sessionNodes);
   const sessionCounts: Record<TypeFilterType, number> = {
     all: counts.total.count,
@@ -338,6 +398,7 @@ const AdminComputeSessionList = () => {
                   fixedOperator: 'equals',
                   renderInput: ({ onAddCondition, value, isDisabled }) => (
                     <BAIAdminProjectSelect
+                      scopeDomainId={isSuperAdmin ? undefined : currentDomainId}
                       // The filter row already prints the property label.
                       label={t('data.Project')}
                       isLabelHidden
@@ -404,7 +465,7 @@ const AdminComputeSessionList = () => {
               }}
               page={tablePaginationOption.current}
               pageSize={tablePaginationOption.pageSize}
-              total={adminSessions.totalCount}
+              total={adminSessions?.totalCount ?? 0}
               pending={deferredQueryVariables !== queryVariables}
               viewParams={{
                 ...queryParams,
@@ -455,7 +516,7 @@ const AdminComputeSessionList = () => {
               pagination={{
                 pageSize: tablePaginationOption.pageSize,
                 current: tablePaginationOption.current,
-                total: adminSessions.totalCount,
+                total: adminSessions?.totalCount ?? 0,
                 onChange: (current, pageSize) => {
                   if (_.isNumber(current) && _.isNumber(pageSize)) {
                     setTablePaginationOption({ current, pageSize });

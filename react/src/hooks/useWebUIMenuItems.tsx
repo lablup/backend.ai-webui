@@ -157,13 +157,11 @@ const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
 ]);
 
 // The admin pages a domain admin reaches: the leaves of the `/admin` subtree
-// that do not require `access: 'superadmin'`.
+// that do not require `access: 'superadmin'`. Both read through the scoped
+// searches of the own domain.
 const DOMAIN_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'credential',
   'admin-session',
-  'environment',
-  'reservoir',
-  'resource-policy',
 ]);
 
 // Legacy flat path for a menu key (the pre-scope-aware URL, e.g. `/session`,

@@ -19,6 +19,7 @@ import { isValidIPOrCidr } from '../../../helper';
 import { roleFromV2 } from '../../../helper/userRole';
 import { useCurrentDomain } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
+import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
@@ -203,6 +204,8 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
 
   const currentUserRole = useCurrentUserRole();
+  // The resource policy list is an admin search; a domain admin does not pick it.
+  const isSuperAdmin = useIsSuperAdmin();
   const { id: currentDomainId } = useCurrentDomain();
   const deferredOpen = useDeferredValue(baiModalProps.open);
 
@@ -946,12 +949,14 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               <BAISwitch aria-label={t('webui.menu.TotpActivated')} disabled />
             </BAIFormItem>
           )}
-          <BAIFormItem
-            name="resource_policy_id"
-            label={t('resourcePolicy.ResourcePolicy')}
-          >
-            <UserResourcePolicySelect />
-          </BAIFormItem>
+          {isSuperAdmin && (
+            <BAIFormItem
+              name="resource_policy_id"
+              label={t('resourcePolicy.ResourcePolicy')}
+            >
+              <UserResourcePolicySelect />
+            </BAIFormItem>
+          )}
           <Suspense
             fallback={
               <BAIFormItem label={t('credential.Projects')}>
@@ -968,6 +973,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               })}
             >
               <BAIAdminProjectSelect
+                scopeDomainId={isSuperAdmin ? undefined : currentDomainId}
                 multiple
                 label={t('credential.Projects')}
                 isLabelHidden

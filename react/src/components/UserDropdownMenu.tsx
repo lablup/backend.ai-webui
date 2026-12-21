@@ -9,6 +9,7 @@ import { useCurrentUserInfo, useCurrentUserRole } from '../hooks/backendai';
 import { useBackToUserView } from '../hooks/useBackToUserView';
 import { useEffectiveAdminRole } from '../hooks/useCurrentUserProjectRoles';
 import { useOpenHelp } from '../hooks/useHelpURL';
+import { useIsDomainAdmin } from '../hooks/useIsDomainAdmin';
 import { useActiveProjectName, useRouteScope } from '../hooks/useRouteScope';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useUserSettingsModal } from '../hooks/useUserSettingsModal';
@@ -100,13 +101,16 @@ const UserDropdownMenu: React.FC<{
   const webuiNavigate = useWebUINavigate();
   const activeProjectName = useActiveProjectName();
   const effectiveAdminRole = useEffectiveAdminRole();
+  const isDomainAdmin = useIsDomainAdmin();
   const { firstAvailableAdminMenuItem } = useWebUIMenuItems();
   const backToUserView = useBackToUserView();
   const isSystemAdminScope = useRouteScope() === 'admin';
   // A project admin's admin menu is project-scoped; the sider's Project
   // Settings item serves it, so this entry is for system admins only.
   const systemAdminMenuItem =
-    effectiveAdminRole === 'superadmin' ? firstAvailableAdminMenuItem : null;
+    effectiveAdminRole === 'superadmin' || isDomainAdmin
+      ? firstAvailableAdminMenuItem
+      : null;
 
   // The settings surface is a modal over the current page, not a route.
   const { open: openUserSettings } = useUserSettingsModal();

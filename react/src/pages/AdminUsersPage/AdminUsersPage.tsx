@@ -15,6 +15,7 @@ import {
   useCurrentDomain,
 } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useIsSuperAdmin } from '../../hooks/useIsDomainAdmin';
 import AdminUserLoginSessionList from './components/AdminUserLoginSessionList';
 import AdminUserManagement, {
   AdminUserManagementQuery,
@@ -94,6 +95,7 @@ const AdminUsersPage: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
+  const isSuperAdmin = useIsSuperAdmin();
 
   const [queryParams, setQueryParams] = useQueryStates(
     {
@@ -211,10 +213,10 @@ const AdminUsersPage: React.FC = () => {
       key: 'users',
       label: t('credential.Users'),
     },
-    {
-      key: 'loginSessions',
-      label: t('credential.LoginSessions'),
-    },
+    // `adminLoginSessions` is a superadmin read; the scoped one takes user ids.
+    ...(isSuperAdmin
+      ? [{ key: 'loginSessions', label: t('credential.LoginSessions') }]
+      : []),
   ];
 
   return (
@@ -247,7 +249,7 @@ const AdminUsersPage: React.FC = () => {
             </BAIFlex>
           </BAIErrorBoundary>
         )}
-        {currentTab === 'loginSessions' && (
+        {currentTab === 'loginSessions' && isSuperAdmin && (
           <BAIErrorBoundary>
             <BAIFlex direction="column" align="stretch">
               <AdminUserLoginSessionList />

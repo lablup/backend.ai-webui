@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9f906ec28168a9769817af61deaa2a8>>
+ * @generated SignedSource<<1eaef964b92a37b4877234ef46f2527a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -203,13 +203,54 @@ export type EntityLabelFilter = {
   updatedAt?: DateTimeFilter | null | undefined;
   value?: StringFilter | null | undefined;
 };
+export type ScopedProjectFilter = {
+  AND?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  NOT?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  OR?: ReadonlyArray<ScopedProjectFilter> | null | undefined;
+  containerRegistries?: ProjectContainerRegistryRelationFilter | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
+  creatorId?: UUIDFilter | null | undefined;
+  description?: StringFilter | null | undefined;
+  desiredState?: ProjectDesiredStateEnumFilter | null | undefined;
+  domain?: DomainRelationFilter | null | undefined;
+  domainId?: UUIDFilter | null | undefined;
+  entityId?: UUIDFilter | null | undefined;
+  integrationName?: StringFilter | null | undefined;
+  labels?: EntityLabelRelationFilter | null | undefined;
+  name?: StringFilter | null | undefined;
+  resourcePolicyId?: UUIDFilter | null | undefined;
+  sessionProfileId?: UUIDFilter | null | undefined;
+  state?: ProjectStateEnumFilter | null | undefined;
+  storagePolicyId?: UUIDFilter | null | undefined;
+  storageProfileId?: UUIDFilter | null | undefined;
+  type?: ProjectTypeEnumFilter | null | undefined;
+  updatedAt?: DateTimeFilter | null | undefined;
+  users?: UserRelationFilter | null | undefined;
+};
+export type ProjectScope = {
+  containerRegistryNamespaceIds?: ReadonlyArray<string> | null | undefined;
+  domainIds?: ReadonlyArray<string> | null | undefined;
+  resourceGroupIds?: ReadonlyArray<string> | null | undefined;
+  userIds?: ReadonlyArray<string> | null | undefined;
+};
 export type BAIAdminProjectSelectPaginatedQuery$variables = {
   filter?: AdminProjectFilter | null | undefined;
+  isScoped: boolean;
   limit: number;
   offset: number;
+  scope: ProjectScope;
+  scopedFilter?: ScopedProjectFilter | null | undefined;
 };
 export type BAIAdminProjectSelectPaginatedQuery$data = {
-  readonly adminProjects: {
+  readonly adminProjects?: {
+    readonly items: ReadonlyArray<{
+      readonly entityId: string;
+      readonly id: string;
+      readonly name: string;
+    }>;
+    readonly totalCount: number;
+  };
+  readonly scopedProjects?: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -232,88 +273,145 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "isScoped"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "limit"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "offset"
 },
-v3 = [
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scope"
+},
+v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "scopedFilter"
+},
+v6 = {
+  "kind": "Variable",
+  "name": "limit",
+  "variableName": "limit"
+},
+v7 = {
+  "kind": "Variable",
+  "name": "offset",
+  "variableName": "offset"
+},
+v8 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "name": "ASC"
+    }
+  ]
+},
+v9 = [
   {
     "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "filter",
-        "variableName": "filter"
-      },
-      {
-        "kind": "Variable",
-        "name": "limit",
-        "variableName": "limit"
-      },
-      {
-        "kind": "Variable",
-        "name": "offset",
-        "variableName": "offset"
-      },
-      {
-        "kind": "Literal",
-        "name": "orderBy",
-        "value": [
-          {
-            "name": "ASC"
-          }
-        ]
-      }
-    ],
-    "concreteType": "ProjectPage",
+    "args": null,
+    "kind": "ScalarField",
+    "name": "totalCount",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Project",
     "kind": "LinkedField",
-    "name": "adminProjects",
-    "plural": false,
+    "name": "items",
+    "plural": true,
     "selections": [
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "totalCount",
+        "name": "id",
         "storageKey": null
       },
       {
         "alias": null,
         "args": null,
-        "concreteType": "Project",
-        "kind": "LinkedField",
-        "name": "items",
-        "plural": true,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "name",
-            "storageKey": null
-          }
-        ],
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
         "storageKey": null
       }
     ],
     "storageKey": null
+  }
+],
+v10 = [
+  {
+    "condition": "isScoped",
+    "kind": "Condition",
+    "passingValue": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "filter"
+          },
+          (v6/*: any*/),
+          (v7/*: any*/),
+          (v8/*: any*/)
+        ],
+        "concreteType": "ProjectPage",
+        "kind": "LinkedField",
+        "name": "adminProjects",
+        "plural": false,
+        "selections": (v9/*: any*/),
+        "storageKey": null
+      }
+    ]
+  },
+  {
+    "condition": "isScoped",
+    "kind": "Condition",
+    "passingValue": true,
+    "selections": [
+      {
+        "alias": null,
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "scopedFilter"
+          },
+          (v6/*: any*/),
+          (v7/*: any*/),
+          (v8/*: any*/),
+          {
+            "kind": "Variable",
+            "name": "scope",
+            "variableName": "scope"
+          }
+        ],
+        "concreteType": "ProjectPage",
+        "kind": "LinkedField",
+        "name": "scopedProjects",
+        "plural": false,
+        "selections": (v9/*: any*/),
+        "storageKey": null
+      }
+    ]
   }
 ];
 return {
@@ -321,37 +419,43 @@ return {
     "argumentDefinitions": [
       (v0/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "BAIAdminProjectSelectPaginatedQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v10/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v3/*: any*/),
       (v2/*: any*/),
-      (v1/*: any*/),
-      (v0/*: any*/)
+      (v0/*: any*/),
+      (v5/*: any*/),
+      (v4/*: any*/),
+      (v1/*: any*/)
     ],
     "kind": "Operation",
     "name": "BAIAdminProjectSelectPaginatedQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v10/*: any*/)
   },
   "params": {
-    "cacheID": "0f610d813baba95b6d48b885b2636145",
+    "cacheID": "fdaccbe4816ffb82463542f3a64106a2",
     "id": null,
     "metadata": {},
     "name": "BAIAdminProjectSelectPaginatedQuery",
     "operationKind": "query",
-    "text": "query BAIAdminProjectSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: AdminProjectFilter\n) {\n  adminProjects(offset: $offset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
+    "text": "query BAIAdminProjectSelectPaginatedQuery(\n  $offset: Int!\n  $limit: Int!\n  $filter: AdminProjectFilter\n  $scopedFilter: ScopedProjectFilter\n  $scope: ProjectScope!\n  $isScoped: Boolean!\n) {\n  adminProjects(offset: $offset, limit: $limit, filter: $filter, orderBy: [{name: ASC}]) @skip(if: $isScoped) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n    }\n  }\n  scopedProjects(scope: $scope, offset: $offset, limit: $limit, filter: $scopedFilter, orderBy: [{name: ASC}]) @include(if: $isScoped) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "848008c9ef12625a298bcd91e2480eb4";
+(node as any).hash = "1dd0724eba5fb45b433032a410044e68";
 
 export default node;
