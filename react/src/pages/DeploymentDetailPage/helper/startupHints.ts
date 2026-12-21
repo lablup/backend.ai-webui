@@ -55,7 +55,7 @@ const STARTUP_HINT_PATTERNS: ReadonlyArray<{
   },
 ];
 
-export interface StartupHintInput {
+interface StartupHintInput {
   /** The loaded container log lines; empty until the user loads them. */
   lines: ReadonlyArray<string>;
   /** The message and error code the scheduling history recorded. */

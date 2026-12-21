@@ -13,7 +13,7 @@ const ANSI_ESCAPE = new RegExp(
   'g',
 );
 
-export type StartupLogTail = { lines: string[] } | { error: unknown };
+type StartupLogTail = { lines: string[] } | { error: unknown };
 
 /** The one query for a session's last log lines, shared by the tail and the hints read from it. */
 export const startupLogTailQueryOptions = (
