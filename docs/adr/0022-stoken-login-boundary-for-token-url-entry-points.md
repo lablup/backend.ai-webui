@@ -1,5 +1,7 @@
 # 0022 — sToken login boundary for token URL entry points
 
+> Launcher-route URL handling (section 1 rows, section 4) replaced by [ADR 0057](0057-launcher-route-token-removal-from-the-url.md)
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
