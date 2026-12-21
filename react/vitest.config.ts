@@ -34,6 +34,7 @@ const forkPoolTests = [
   'src/components/GlobalSearchPalette/GlobalSearchPalette.test.tsx',
   'src/components/WebUIAssistant/assistantToolChat.test.ts',
   'src/helper/loadConfigFromWebServer.test.ts',
+  'src/hooks/useBackendAIAppLauncher.errors.test.ts',
   'src/indexHtmlSplashBackspace.test.ts',
   'src/indexHtmlUnsupportedBrowser.test.ts',
   'src/pages/CliLoginPage/CliLoginPage.test.tsx',
