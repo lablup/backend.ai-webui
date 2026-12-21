@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-21T16:05:22.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-21T16:16:32.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e949e50)">v26.11.0-alpha.0 (e949e50)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d3ac044)">v26.11.0-alpha.0 (d3ac044)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -220,7 +220,7 @@
 <p data-bai-block="5">บอร์ด การตั้งค่าการ์ด และตัวควบคุมการรีเฟรชทำงานเหมือนกับใน<a href="./dashboard.html#dashboard">แผงหน้าปัด</a>ของผู้ใช้</p>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 23.2</figcaption></figure>
 </p>
-<p data-bai-block="7">การ์ด <strong>การใช้งาน GPU แยกตามโหนด</strong> แสดงเส้นหนึ่งเส้นต่อหนึ่งโหนด เพื่อบอกว่า GPU ของแต่ละโหนดถูกใช้งานจริงมากเพียงใด (%) ในช่วงเวลาของการ์ด ต่างจากทรัพยากรที่จัดสรร GPU ที่เซสชันถือไว้แต่ไม่ได้รันอะไรจะแสดงเป็น 0% เฉพาะซูเปอร์แอดมินเท่านั้นที่เพิ่มการ์ดนี้ได้ และนอกจากแผงหน้าปัดนี้แล้ว ยังเพิ่มลงในแผงหน้าปัดอื่นได้จากแถบด้านข้างในโหมดแก้ไข การ์ดจะอ่านข้อมูลจาก<a href="#prometheus-query-presets">พรีเซตคำสั่ง Prometheus</a>ที่ดึงข้อมูลการใช้งาน GPU หากยังไม่มีพรีเซตดังกล่าว การ์ดจะแสดงปุ่ม <strong>สร้างพรีเซต</strong> ซึ่งจะเปิดกล่องโต้ตอบสร้างพรีเซตพร้อมคำสั่งที่ใช้งานได้กรอกไว้ล่วงหน้า เมื่อบันทึกแล้วการ์ดจะเริ่มแสดงแผนภูมิ รองรับเฉพาะ GPU แบบ CUDA</p>
+<p data-bai-block="7">การ์ด <strong>การใช้งาน GPU แยกตามโหนด</strong> แสดงเส้นหนึ่งเส้นต่อหนึ่งโหนด เพื่อบอกว่า GPU ของแต่ละโหนดถูกใช้งานจริงมากเพียงใด (%) ในช่วงเวลาของการ์ด ต่างจากทรัพยากรที่จัดสรร GPU ที่เซสชันถือไว้แต่ไม่ได้รันอะไรจะแสดงเป็น 0% เฉพาะซูเปอร์แอดมินเท่านั้นที่ใช้การ์ดนี้ได้ การ์ดนี้แสดงบนแผงหน้าปัดนี้โดยค่าเริ่มต้น และซูเปอร์แอดมินสามารถเพิ่มลงในแผงหน้าปัดอื่นได้จากแถบด้านข้างในโหมดแก้ไข การ์ดจะอ่านข้อมูลจาก<a href="#prometheus-query-presets">พรีเซตคำสั่ง Prometheus</a>ที่ดึงข้อมูลการใช้งาน GPU หากยังไม่มีพรีเซตดังกล่าว การ์ดจะแสดงปุ่ม <strong>สร้างพรีเซต</strong> ซึ่งจะเปิดกล่องโต้ตอบสร้างพรีเซตพร้อมคำสั่งสำหรับการใช้งาน GPU กรอกไว้ล่วงหน้า เมื่อบันทึกแล้วการ์ดจะเริ่มแสดงแผนภูมิ รองรับเฉพาะ GPU แบบ CUDA</p>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>รูปที่ 23.3</figcaption></figure>
 </p>
 <p><a id="create-and-update-users"></a></p>

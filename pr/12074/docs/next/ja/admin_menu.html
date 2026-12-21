@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-21T16:05:22.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-21T16:16:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (e949e50)">v26.11.0-alpha.0 (e949e50)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d3ac044)">v26.11.0-alpha.0 (d3ac044)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -220,7 +220,7 @@
 <p data-bai-block="5">ボード、カード設定、更新コントロールは、ユーザーの<a href="./dashboard.html#dashboard">ダッシュボード</a>と同じように動作します。</p>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 23.2</figcaption></figure>
 </p>
-<p data-bai-block="7"><strong>ノード別GPU使用率</strong>カードは、カードの期間中に各ノードのGPUが実際にどれだけ使われたか(%)を、ノードごとに1本の線で表示します。割り当て量とは異なり、セッションが確保していても何も実行していないGPUは0%と表示されます。このカードを追加できるのはスーパー管理者のみで、このダッシュボード以外のダッシュボードにも編集サイドバーから追加できます。カードのデータは、GPU使用率を取得する<a href="#prometheus-query-presets">Prometheus クエリプリセット</a>から読み込まれます。該当するプリセットがない場合、カードに<strong>プリセットを作成</strong>ボタンが表示され、動作するクエリがあらかじめ入力されたプリセット作成ダイアログが開きます。保存するとチャートが表示されます。CUDA GPUのみに対応しています。</p>
+<p data-bai-block="7"><strong>ノード別GPU使用率</strong>カードは、カードの期間中に各ノードのGPUが実際にどれだけ使われたか(%)を、ノードごとに1本の線で表示します。割り当て量とは異なり、セッションが確保していても何も実行していないGPUは0%と表示されます。このカードを使用できるのはスーパー管理者のみです。このダッシュボードには既定で表示され、他のダッシュボードには編集サイドバーから追加できます。カードのデータは、GPU使用率を取得する<a href="#prometheus-query-presets">Prometheus クエリプリセット</a>から読み込まれます。該当するプリセットがない場合、カードに<strong>プリセットを作成</strong>ボタンが表示され、GPU使用率のクエリがあらかじめ入力されたプリセット作成ダイアログが開きます。保存するとチャートが表示されます。CUDA GPUのみに対応しています。</p>
 <p><figure data-bai-block="8" class="doc-figure"><img src="./images/admin_dashboard_gpu_utilization_card.webp" alt="" class="doc-image" style="width:775px" loading="lazy" decoding="async" width="1549" height="656" /><figcaption>図 23.3</figcaption></figure>
 </p>
 <p><a id="create-and-update-users"></a></p>
