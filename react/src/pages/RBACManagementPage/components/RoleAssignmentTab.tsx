@@ -117,7 +117,7 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
       ) {
         partialBulkUnlinkRoleUser(input: $input) {
           successes {
-            purgedId @deleteRecord
+            purgedId
           }
           failed {
             roleId

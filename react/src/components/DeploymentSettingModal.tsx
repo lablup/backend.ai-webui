@@ -243,16 +243,13 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
     values: FormValues,
     initialRevision: DeploymentInitialRevisionInput,
   ) => {
-    // No "missing project" branch: the only props member that permits a
-    // create (fragment absent) requires a non-null `project`, so this is
-    // unreachable-by-construction rather than guarded at runtime. The
-    // assertion is needed only because `deploymentFrgmt` is an opaque
-    // fragment key, not a unit type, so TypeScript cannot use it as a
-    // discriminant to narrow the union here.
+    // Edit mode passes no project, and the compiler reads the closure value
+    // while rendering, so check it here before reading `id`.
+    if (!project) return;
     commitCreate({
       variables: {
         input: {
-          projectId: project!.id,
+          projectId: project.id,
           resourceGroupId: values.resourceGroup,
           name: values.name,
           tags: values.tags?.length ? values.tags : null,

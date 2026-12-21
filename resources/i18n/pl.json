@@ -3311,6 +3311,8 @@
     "FailToUpdatePriority": "Nie udało się zaktualizować priorytetu sesji.",
     "FailToUpdateTier": "Nie udało się zaktualizować poziomu sesji.",
     "Finished": "Skończone",
+    "FolderNotReadyYet": "Folder nie jest jeszcze gotowy. Wybierz go ponownie, gdy będzie gotowy.",
+    "FolderStillCreating": "Folder jest nadal tworzony.",
     "ForceTerminateWarningMsg": "Ta czynność zakończy lub anuluje sesję niezależnie od jej bieżącego statusu. \nJesteś pewny?",
     "ForceTerminateWarningMsg2": "Wykonaj tylko wtedy, gdy stan nie zmienia się przez nieracjonalnie długi okres czasu.",
     "ForceTerminateWarningMsg3": "Ta akcja nie usuwa rzeczywistych kontenerów agentów. \nMoże być konieczne ręczne czyszczenie.",

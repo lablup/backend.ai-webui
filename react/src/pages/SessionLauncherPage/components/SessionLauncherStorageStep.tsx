@@ -2,9 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../../../app-shim';
 import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import { Form, type FormInstance } from '../../../form-engine';
+import { waitForMountableVFolder } from '../../../helper/waitForMountableVFolder';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
@@ -19,7 +21,9 @@ import {
   useVFolderMountConfigFormRule,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useRelayEnvironment } from 'react-relay';
 
 const SessionLauncherStorageStep: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
@@ -28,6 +32,17 @@ const SessionLauncherStorageStep: React.FC<{
   'use memo';
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const mountConfigInputRef = useRef<BAIVFolderMountConfigInputRef>(null);
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const relayEnv = useRelayEnvironment();
+  // The project this step shows; null once the step is gone.
+  const shownProjectIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    shownProjectIdRef.current = project.id;
+    return () => {
+      shownProjectIdRef.current = null;
+    };
+  }, [project.id]);
 
   const baiClient = useSuspendedBackendaiClient();
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
@@ -75,17 +90,44 @@ const SessionLauncherStorageStep: React.FC<{
           mountConfigInputRef.current?.refetch();
           if (autoMountResponse) return;
           const vfolderId = response.entityId;
-          const mounts = form.getFieldValue('vfolderMounts') ?? [];
-          if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) return;
-          form.setFieldValue('vfolderMounts', [
-            ...mounts,
-            {
-              vfolderId,
-              name: response.name,
-              mountDestination: '',
-              subpath: '',
-            },
-          ]);
+          // A new folder is CREATING, and the selection lookup keeps only READY
+          // folders, so the folder joins the selection once it is READY.
+          const createdInProjectId = project.id;
+          // `message.loading` is not implemented in the app shim.
+          const closeNotice = message.info({
+            content: t('session.FolderStillCreating'),
+            duration: 0,
+          });
+          void waitForMountableVFolder(relayEnv, vfolderId, {
+            scope,
+            mountableHosts,
+            isCancelled: () => shownProjectIdRef.current !== createdInProjectId,
+          }).then((result) => {
+            closeNotice();
+            if (result === 'cancelled') return;
+            if (result === 'failed') {
+              message.error(t('data.folders.FolderCreationFailed'));
+              return;
+            }
+            if (result === 'timeout') {
+              message.warning(t('session.FolderNotReadyYet'));
+              return;
+            }
+            mountConfigInputRef.current?.refetch();
+            const mounts = form.getFieldValue('vfolderMounts') ?? [];
+            if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) {
+              return;
+            }
+            form.setFieldValue('vfolderMounts', [
+              ...mounts,
+              {
+                vfolderId,
+                name: response.name,
+                mountDestination: '',
+                subpath: '',
+              },
+            ]);
+          });
         }}
       />
     </>

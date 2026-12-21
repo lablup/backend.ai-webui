@@ -206,9 +206,14 @@ const WritableModelFolderSelect: React.FC<
         fetchPolicy: shouldRead ? 'store-and-network' : 'store-only',
       },
     );
-  const writableIds = scopedVFolders.items
-    .filter((folder) => folder.mountPermission === 'READ_WRITE')
-    .map((folder) => folder.entityId);
+  // `store-only` before the popup opens leaves the result undefined.
+  const writableIds = _.map(
+    _.filter(
+      scopedVFolders?.items,
+      (folder) => folder.mountPermission === 'READ_WRITE',
+    ),
+    (folder) => folder.entityId,
+  );
   return (
     <BAIScopedVFolderSelect
       ref={selectRef}
