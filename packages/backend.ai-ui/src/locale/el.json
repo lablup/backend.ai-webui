@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Το αρχείο ή ο φάκελος με το ίδιο όνομα υπάρχει ήδη. \nΘέλετε να αντικαταστήσετε;",
     "EditFile": "Επεξεργασία αρχείου",
     "ExistingItem": "Υπάρχον",
+    "FileBrowsingNotSupported": "Η περιήγηση αρχείων σε φακέλους δεν υποστηρίζεται ακόμη σε αυτόν τον διακομιστή.",
     "FileCreatedSuccessfully": "Το αρχείο δημιουργήθηκε επιτυχώς.",
     "FileName": "Όνομα αρχείου",
     "FileNamePlaceholder": "π.χ. model-definition.yaml",

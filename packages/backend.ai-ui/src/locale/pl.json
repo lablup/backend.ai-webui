@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Plik lub folder o tej samej nazwie już istnieje. \nChcesz zastąpić?",
     "EditFile": "Edytuj plik",
     "ExistingItem": "Istniejący",
+    "FileBrowsingNotSupported": "Przeglądanie plików w folderach nie jest jeszcze obsługiwane na tym serwerze.",
     "FileCreatedSuccessfully": "Plik został utworzony.",
     "FileName": "Nazwa pliku",
     "FileNamePlaceholder": "np. model-definition.yaml",

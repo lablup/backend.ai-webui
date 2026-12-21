@@ -1526,6 +1526,7 @@
     "DuplicatedFilesDesc": "O arquivo ou pasta com o mesmo nome já existe. \nVocê quer substituir?",
     "EditFile": "Editar arquivo",
     "ExistingItem": "Existente",
+    "FileBrowsingNotSupported": "A navegação de arquivos em pastas ainda não é suportada neste servidor.",
     "FileCreatedSuccessfully": "Arquivo criado com sucesso.",
     "FileName": "Nome do arquivo",
     "FileNamePlaceholder": "ex.: model-definition.yaml",

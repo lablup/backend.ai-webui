@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "具有相同名称的文件或文件夹已经存在。\n你想覆盖吗？",
     "EditFile": "编辑文件",
     "ExistingItem": "现有",
+    "FileBrowsingNotSupported": "此服务器暂不支持浏览文件夹中的文件。",
     "FileCreatedSuccessfully": "文件创建成功。",
     "FileName": "文件名",
     "FileNamePlaceholder": "例如 model-definition.yaml",

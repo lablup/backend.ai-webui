@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Ижил нэртэй файл эсвэл хавтас аль хэдийн байна. \nТа дарж бичихийг хүсч байна уу?",
     "EditFile": "Файлыг засах",
     "ExistingItem": "Одоо байгаа",
+    "FileBrowsingNotSupported": "Энэ серверт хавтас доторх файлыг үзэх боломжийг одоогоор дэмжээгүй байна.",
     "FileCreatedSuccessfully": "Файл амжилттай үүслээ.",
     "FileName": "Файлын нэр",
     "FileNamePlaceholder": "жишээ нь model-definition.yaml",

@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Tệp hoặc thư mục có cùng tên đã tồn tại. \nBạn có muốn ghi đè lên?",
     "EditFile": "Chỉnh sửa tệp",
     "ExistingItem": "Hiện có",
+    "FileBrowsingNotSupported": "Máy chủ này chưa hỗ trợ xem tệp trong thư mục.",
     "FileCreatedSuccessfully": "Đã tạo tệp thành công.",
     "FileName": "Tên tệp",
     "FileNamePlaceholder": "vd: model-definition.yaml",

@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "The file or folder with the same name already exists. Do you want to overwrite?",
     "EditFile": "Edit File",
     "ExistingItem": "Existing",
+    "FileBrowsingNotSupported": "File browsing in folders is not supported on this server yet.",
     "FileCreatedSuccessfully": "File created successfully.",
     "FileName": "File Name",
     "FileNamePlaceholder": "e.g. model-definition.yaml",

@@ -1520,6 +1520,7 @@
     "DuplicatedFilesDesc": "Tiedosto tai kansio, jolla on sama nimi, on jo olemassa. \nHaluatko korvata?",
     "EditFile": "Muokkaa tiedostoa",
     "ExistingItem": "Nykyinen",
+    "FileBrowsingNotSupported": "Kansioiden tiedostojen selaamista ei vielä tueta tällä palvelimella.",
     "FileCreatedSuccessfully": "Tiedosto luotiin onnistuneesti.",
     "FileName": "Tiedoston nimi",
     "FileNamePlaceholder": "esim. model-definition.yaml",

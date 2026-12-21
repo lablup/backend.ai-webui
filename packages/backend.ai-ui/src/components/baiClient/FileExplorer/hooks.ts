@@ -113,6 +113,20 @@ export const useDragOverlay = (
   return { isDragMode, portalContainer, close };
 };
 
+/**
+ * A v2 manager has no folder file routes, so a route-not-found 404 from the
+ * file API means the server does not support it yet. A 404 for a missing
+ * folder carries another error code and stays an error. This is the single
+ * place that decides so.
+ */
+export const isFileApiUnsupportedError = (error: unknown): boolean => {
+  const { statusCode, error_code } = (error ?? {}) as {
+    statusCode?: number;
+    error_code?: string;
+  };
+  return statusCode === 404 && error_code === 'route_dispatch_not-found';
+};
+
 export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
   const baiClient = useConnectedBAIClient();
   const [currentPath, setCurrentPath] = useState<string>('.');
@@ -144,6 +158,7 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
     refetch,
     isFetching,
     isLoading,
+    error,
   } = useQuery({
     queryKey: ['searchVFolderFiles', vfolder, currentPath, fetchKey],
     queryFn: () =>
@@ -168,6 +183,7 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
     refetch,
     isFetching,
     isLoading,
+    isFileApiUnsupported: isFileApiUnsupportedError(error),
   };
 };
 
