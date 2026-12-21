@@ -1325,7 +1325,6 @@
       "Token": "令牌"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "基于 Revision #{{revisionNumber}}",
       "BlockingIssues": "应用前需修正的设置：{{count}}",
       "DiscardChanges": "要放弃更改吗？",
       "DiscardChangesDescription": "将丢失的已更改设置：{{count}}",

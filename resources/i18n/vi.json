@@ -1325,7 +1325,6 @@
       "Token": "Mã thông báo"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Dựa trên Revision #{{revisionNumber}}",
       "BlockingIssues": "Cài đặt cần sửa trước khi áp dụng: {{count}}",
       "DiscardChanges": "Hủy các thay đổi của bạn?",
       "DiscardChangesDescription": "Cài đặt đã thay đổi sẽ bị mất: {{count}}",

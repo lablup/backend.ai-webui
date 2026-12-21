@@ -1325,7 +1325,6 @@
       "Token": "Token"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Berdasarkan Revision #{{revisionNumber}}",
       "BlockingIssues": "Pengaturan yang perlu diperbaiki sebelum diterapkan: {{count}}",
       "DiscardChanges": "Buang perubahan Anda?",
       "DiscardChangesDescription": "Pengaturan yang diubah dan akan hilang: {{count}}",

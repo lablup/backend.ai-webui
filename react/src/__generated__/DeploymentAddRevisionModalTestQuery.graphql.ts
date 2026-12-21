@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9ac8d8b96e986e9c0963d9538826f73>>
+ * @generated SignedSource<<4fc142f9243dfe4a604c7d5f4dd0023a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -83,64 +83,60 @@ v7 = {
   "name": "subpath",
   "storageKey": null
 },
-v8 = [
-  (v4/*: any*/),
-  (v2/*: any*/)
-],
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v10 = [
+v9 = [
   (v4/*: any*/),
-  (v9/*: any*/)
+  (v8/*: any*/)
 ],
-v11 = {
+v10 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
 },
-v12 = {
+v11 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "UUID"
 },
-v13 = {
+v12 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "ID"
 },
-v14 = {
+v13 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Int"
 },
-v15 = {
+v14 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "String"
 },
-v16 = {
+v15 = {
   "enumValues": null,
   "nullable": true,
   "plural": false,
   "type": "VirtualFolderNode"
 },
-v17 = {
+v16 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Boolean"
 },
-v18 = {
+v17 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -353,16 +349,6 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "DeploymentRevisionPreset",
-                "kind": "LinkedField",
-                "name": "revisionPreset",
-                "plural": false,
-                "selections": (v8/*: any*/),
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
                 "concreteType": "ClusterConfig",
                 "kind": "LinkedField",
                 "name": "clusterConfig",
@@ -408,7 +394,7 @@ return {
                         "kind": "LinkedField",
                         "name": "entries",
                         "plural": true,
-                        "selections": (v10/*: any*/),
+                        "selections": (v9/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -458,7 +444,10 @@ return {
                     "kind": "LinkedField",
                     "name": "vfolder",
                     "plural": false,
-                    "selections": (v8/*: any*/),
+                    "selections": [
+                      (v4/*: any*/),
+                      (v2/*: any*/)
+                    ],
                     "storageKey": null
                   },
                   (v6/*: any*/),
@@ -516,7 +505,7 @@ return {
                         "kind": "LinkedField",
                         "name": "entries",
                         "plural": true,
-                        "selections": (v10/*: any*/),
+                        "selections": (v9/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -537,7 +526,7 @@ return {
                         "name": "presetId",
                         "storageKey": null
                       },
-                      (v9/*: any*/),
+                      (v8/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -774,7 +763,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "7de10c646021c8bd11323ba3e09d420e",
+    "cacheID": "ce10f9966b33530efd5eb5ad6942b607",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -796,9 +785,9 @@ return {
           "plural": false,
           "type": "UserV2BasicInfo"
         },
-        "deployment.creator.basicInfo.email": (v11/*: any*/),
-        "deployment.creator.entityId": (v12/*: any*/),
-        "deployment.creator.id": (v13/*: any*/),
+        "deployment.creator.basicInfo.email": (v10/*: any*/),
+        "deployment.creator.entityId": (v11/*: any*/),
+        "deployment.creator.id": (v12/*: any*/),
         "deployment.currentRevision": {
           "enumValues": null,
           "nullable": true,
@@ -820,35 +809,35 @@ return {
           "plural": false,
           "type": "ClusterMode"
         },
-        "deployment.currentRevision.clusterConfig.size": (v14/*: any*/),
+        "deployment.currentRevision.clusterConfig.size": (v13/*: any*/),
         "deployment.currentRevision.extraMounts": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
           "type": "ExtraVFolderMountInfo"
         },
-        "deployment.currentRevision.extraMounts.mountDestination": (v15/*: any*/),
-        "deployment.currentRevision.extraMounts.subpath": (v15/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder": (v16/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder.id": (v13/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolder.name": (v15/*: any*/),
-        "deployment.currentRevision.extraMounts.vfolderId": (v13/*: any*/),
-        "deployment.currentRevision.id": (v13/*: any*/),
+        "deployment.currentRevision.extraMounts.mountDestination": (v14/*: any*/),
+        "deployment.currentRevision.extraMounts.subpath": (v14/*: any*/),
+        "deployment.currentRevision.extraMounts.vfolder": (v15/*: any*/),
+        "deployment.currentRevision.extraMounts.vfolder.id": (v12/*: any*/),
+        "deployment.currentRevision.extraMounts.vfolder.name": (v14/*: any*/),
+        "deployment.currentRevision.extraMounts.vfolderId": (v12/*: any*/),
+        "deployment.currentRevision.id": (v12/*: any*/),
         "deployment.currentRevision.imageV2": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "ImageV2"
         },
-        "deployment.currentRevision.imageV2.id": (v13/*: any*/),
+        "deployment.currentRevision.imageV2.id": (v12/*: any*/),
         "deployment.currentRevision.imageV2.identity": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ImageV2IdentityInfo"
         },
-        "deployment.currentRevision.imageV2.identity.architecture": (v11/*: any*/),
-        "deployment.currentRevision.imageV2.identity.canonicalName": (v11/*: any*/),
+        "deployment.currentRevision.imageV2.identity.architecture": (v10/*: any*/),
+        "deployment.currentRevision.imageV2.identity.canonicalName": (v10/*: any*/),
         "deployment.currentRevision.modelDefinition": {
           "enumValues": null,
           "nullable": true,
@@ -861,43 +850,43 @@ return {
           "plural": true,
           "type": "ModelConfig"
         },
-        "deployment.currentRevision.modelDefinition.models.modelPath": (v11/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.name": (v11/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.modelPath": (v10/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.name": (v10/*: any*/),
         "deployment.currentRevision.modelDefinition.models.service": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "ModelServiceConfig"
         },
-        "deployment.currentRevision.modelDefinition.models.service.command": (v15/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.command": (v14/*: any*/),
         "deployment.currentRevision.modelDefinition.models.service.healthCheck": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "ModelHealthCheck"
         },
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.enable": (v17/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.expectedStatusCode": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.initialDelay": (v18/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.interval": (v18/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxRetries": (v14/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxWaitTime": (v18/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.healthCheck.path": (v11/*: any*/),
-        "deployment.currentRevision.modelDefinition.models.service.port": (v14/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.enable": (v16/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.expectedStatusCode": (v13/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.initialDelay": (v17/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.interval": (v17/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxRetries": (v13/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.maxWaitTime": (v17/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.healthCheck.path": (v10/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.port": (v13/*: any*/),
         "deployment.currentRevision.modelDefinition.models.service.preStartActions": {
           "enumValues": null,
           "nullable": false,
           "plural": true,
           "type": "PreStartAction"
         },
-        "deployment.currentRevision.modelDefinition.models.service.preStartActions.action": (v11/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.preStartActions.action": (v10/*: any*/),
         "deployment.currentRevision.modelDefinition.models.service.preStartActions.args": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "JSON"
         },
-        "deployment.currentRevision.modelDefinition.models.service.shell": (v15/*: any*/),
+        "deployment.currentRevision.modelDefinition.models.service.shell": (v14/*: any*/),
         "deployment.currentRevision.modelDefinition.models.service.startCommand": {
           "enumValues": null,
           "nullable": true,
@@ -910,13 +899,13 @@ return {
           "plural": false,
           "type": "ModelMountConfig"
         },
-        "deployment.currentRevision.modelMountConfig.definitionPath": (v11/*: any*/),
-        "deployment.currentRevision.modelMountConfig.mountDestination": (v11/*: any*/),
-        "deployment.currentRevision.modelMountConfig.subpath": (v15/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder": (v16/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.id": (v13/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolder.name": (v15/*: any*/),
-        "deployment.currentRevision.modelMountConfig.vfolderId": (v13/*: any*/),
+        "deployment.currentRevision.modelMountConfig.definitionPath": (v10/*: any*/),
+        "deployment.currentRevision.modelMountConfig.mountDestination": (v10/*: any*/),
+        "deployment.currentRevision.modelMountConfig.subpath": (v14/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder": (v15/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder.id": (v12/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolder.name": (v14/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolderId": (v12/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig": {
           "enumValues": null,
           "nullable": false,
@@ -935,18 +924,18 @@ return {
           "plural": true,
           "type": "EnvironmentVariableEntry"
         },
-        "deployment.currentRevision.modelRuntimeConfig.environ.entries.name": (v11/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.environ.entries.value": (v11/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.environ.entries.name": (v10/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.environ.entries.value": (v10/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig.runtimeVariant": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "RuntimeVariant"
         },
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.id": (v13/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.name": (v11/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.readsVfolderConfigFiles": (v17/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantId": (v12/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.id": (v12/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.name": (v10/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariant.readsVfolderConfigFiles": (v16/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantId": (v11/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues": {
           "enumValues": null,
           "nullable": false,
@@ -959,16 +948,16 @@ return {
           "plural": false,
           "type": "RuntimeVariantPreset"
         },
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.id": (v13/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.id": (v12/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.targetSpec": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "PresetTargetSpec"
         },
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.targetSpec.key": (v11/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.presetId": (v12/*: any*/),
-        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.value": (v11/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.targetSpec.key": (v10/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.presetId": (v11/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.value": (v10/*: any*/),
         "deployment.currentRevision.resourceConfig": {
           "enumValues": null,
           "nullable": false,
@@ -987,8 +976,8 @@ return {
           "plural": true,
           "type": "ResourceOptsEntry"
         },
-        "deployment.currentRevision.resourceConfig.resourceOpts.entries.name": (v11/*: any*/),
-        "deployment.currentRevision.resourceConfig.resourceOpts.entries.value": (v11/*: any*/),
+        "deployment.currentRevision.resourceConfig.resourceOpts.entries.name": (v10/*: any*/),
+        "deployment.currentRevision.resourceConfig.resourceOpts.entries.value": (v10/*: any*/),
         "deployment.currentRevision.resourceSlots": {
           "enumValues": null,
           "nullable": true,
@@ -1001,32 +990,24 @@ return {
           "plural": false,
           "type": "Decimal"
         },
-        "deployment.currentRevision.resourceSlots.slotName": (v11/*: any*/),
-        "deployment.currentRevision.revisionNumber": (v14/*: any*/),
-        "deployment.currentRevision.revisionPreset": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "DeploymentRevisionPreset"
-        },
-        "deployment.currentRevision.revisionPreset.id": (v13/*: any*/),
-        "deployment.currentRevision.revisionPreset.name": (v11/*: any*/),
+        "deployment.currentRevision.resourceSlots.slotName": (v10/*: any*/),
+        "deployment.currentRevision.revisionNumber": (v13/*: any*/),
         "deployment.currentRevision.revisionPresetId": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "UUID"
         },
-        "deployment.entityId": (v12/*: any*/),
-        "deployment.id": (v13/*: any*/),
+        "deployment.entityId": (v11/*: any*/),
+        "deployment.id": (v12/*: any*/),
         "deployment.metadata": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ModelDeploymentMetadata"
         },
-        "deployment.metadata.name": (v11/*: any*/),
-        "deployment.metadata.projectId": (v13/*: any*/),
+        "deployment.metadata.name": (v10/*: any*/),
+        "deployment.metadata.projectId": (v12/*: any*/),
         "deployment.metadata.projectV2": {
           "enumValues": null,
           "nullable": true,
@@ -1039,7 +1020,7 @@ return {
           "plural": false,
           "type": "ProjectBasicInfo"
         },
-        "deployment.metadata.projectV2.basicInfo.name": (v11/*: any*/),
+        "deployment.metadata.projectV2.basicInfo.name": (v10/*: any*/),
         "deployment.metadata.projectV2.basicInfo.type": {
           "enumValues": [
             "GENERAL",
@@ -1050,13 +1031,13 @@ return {
           "plural": false,
           "type": "ProjectTypeV2"
         },
-        "deployment.metadata.projectV2.id": (v13/*: any*/),
-        "deployment.metadata.resourceGroupName": (v11/*: any*/)
+        "deployment.metadata.projectV2.id": (v12/*: any*/),
+        "deployment.metadata.resourceGroupName": (v10/*: any*/)
       }
     },
     "name": "DeploymentAddRevisionModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: ID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    currentRevision {\n      ...DeploymentAddRevisionModal_revisionSource\n      id\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n    resourceGroupName\n    projectId\n    projectV2 {\n      basicInfo {\n        name\n        type\n      }\n      id\n    }\n  }\n  creator {\n    entityId\n    basicInfo {\n      email\n    }\n    id\n  }\n  currentRevision {\n    id\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  id\n  revisionNumber\n  revisionPresetId\n  ...DeploymentRevisionSettingsSource_revision\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n\nfragment DeploymentRevisionSettingsSource_revision on ModelRevision {\n  revisionPresetId\n  revisionPreset {\n    name\n    id\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: ID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    currentRevision {\n      ...DeploymentAddRevisionModal_revisionSource\n      id\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n    resourceGroupName\n    projectId\n    projectV2 {\n      basicInfo {\n        name\n        type\n      }\n      id\n    }\n  }\n  creator {\n    entityId\n    basicInfo {\n      email\n    }\n    id\n  }\n  currentRevision {\n    id\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  id\n  revisionNumber\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
   }
 };
 })();

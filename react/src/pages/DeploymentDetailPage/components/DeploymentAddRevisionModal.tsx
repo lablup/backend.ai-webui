@@ -102,7 +102,6 @@ import DeploymentRevisionEditNav, {
 import DeploymentRevisionEditReview, {
   type RevisionEditIssue,
 } from './DeploymentRevisionEditReview';
-import DeploymentRevisionSettingsSource from './DeploymentRevisionSettingsSource';
 import ModelCardSelect from './ModelCardSelect';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import { Badge } from '@lablup/ui-common/Badge';
@@ -113,7 +112,6 @@ import { Collapsible } from '@lablup/ui-common/Collapsible';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAICheckboxInput,
@@ -771,7 +769,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       id
       revisionNumber
       revisionPresetId
-      ...DeploymentRevisionSettingsSource_revision
       clusterConfig {
         mode
         size
@@ -2195,8 +2192,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     ),
   };
   const editStepIndex = EDIT_STEPS.indexOf(editStep);
-  const isSourceCurrentRevision =
-    !!sourceRevision && sourceRevision.id === deployment?.currentRevision?.id;
 
   const customFormElement = (
     <Form<FormValues>
@@ -2559,21 +2554,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                 name: deployment?.metadata?.name,
               })}
             </span>
-            {sourceRevision ? (
-              <Text color="secondary" weight="normal">
-                {isSourceCurrentRevision
-                  ? t('deployment.revisionSettings.CurrentRevisionNumber', {
-                      revisionNumber: sourceRevision.revisionNumber,
-                    })
-                  : t('deployment.editSettings.BasedOnRevisionNumber', {
-                      revisionNumber: sourceRevision.revisionNumber,
-                    })}
-                {' · '}
-                <DeploymentRevisionSettingsSource
-                  revisionFrgmt={sourceRevision}
-                />
-              </Text>
-            ) : null}
           </BAIFlex>
         ) : (
           <BAIFlex
@@ -2582,7 +2562,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             justify="between"
             gap="md"
             wrap="wrap"
-            style={{ paddingRight: token('--spacing-6') }}
+            style={{
+              paddingRight: token('--spacing-6'),
+              // The mode switch is taller than the title line the header's icon buttons centre on.
+              marginBlock:
+                'calc((var(--text-heading-2-size) * var(--text-heading-2-leading) - var(--size-element-md)) / 2)',
+            }}
           >
             <span>{t('deployment.AddRevision')}</span>
             {/* PILOT-DECISION: antd's `style={{fontWeight: 'normal'}}` counter-
@@ -2687,6 +2672,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             count: changedSettings.length,
           }),
           okText: t('button.Discard'),
+          // The shim's default Cancel label comes from BUI's i18n, which can lag the app language.
+          cancelText: t('button.Cancel'),
           okButtonProps: { danger: true },
           closable: true,
         }))

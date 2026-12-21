@@ -1325,7 +1325,6 @@
       "Token": "Διακριτικό"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Βάσει της Revision #{{revisionNumber}}",
       "BlockingIssues": "Ρυθμίσεις προς διόρθωση πριν από την εφαρμογή: {{count}}",
       "DiscardChanges": "Απόρριψη των αλλαγών σας;",
       "DiscardChangesDescription": "Αλλαγμένες ρυθμίσεις που θα χαθούν: {{count}}",

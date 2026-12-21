@@ -1325,7 +1325,6 @@
       "Token": "Jeton"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Revision #{{revisionNumber}} temel alınarak",
       "BlockingIssues": "Uygulamadan önce düzeltilecek ayarlar: {{count}}",
       "DiscardChanges": "Değişiklikler silinsin mi?",
       "DiscardChangesDescription": "Kaybolacak değiştirilmiş ayarlar: {{count}}",

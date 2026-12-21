@@ -1325,7 +1325,6 @@
       "Token": "トークン"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Revision #{{revisionNumber}} をもとに",
       "BlockingIssues": "適用前に修正が必要な設定: {{count}}件",
       "DiscardChanges": "変更を破棄しますか？",
       "DiscardChangesDescription": "失われる変更済みの設定: {{count}}件",

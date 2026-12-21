@@ -1325,7 +1325,6 @@
       "Token": "Token"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Basado en la Revision #{{revisionNumber}}",
       "BlockingIssues": "Configuraciones que corregir antes de aplicar: {{count}}",
       "DiscardChanges": "¿Descartar los cambios?",
       "DiscardChangesDescription": "Configuraciones modificadas que se perderán: {{count}}",

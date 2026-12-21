@@ -1325,7 +1325,6 @@
       "Token": "Tunnus"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Perustuu Revisioniin #{{revisionNumber}}",
       "BlockingIssues": "Korjattavat asetukset ennen käyttöönottoa: {{count}}",
       "DiscardChanges": "Hylätäänkö muutokset?",
       "DiscardChangesDescription": "Muutetut asetukset, jotka menetetään: {{count}}",

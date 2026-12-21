@@ -1325,7 +1325,6 @@
       "Token": "Токен"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Revision #{{revisionNumber}}-д үндэслэсэн",
       "BlockingIssues": "Хэрэгжүүлэхээс өмнө засах тохиргоо: {{count}}",
       "DiscardChanges": "Өөрчлөлтүүдээ хаях уу?",
       "DiscardChangesDescription": "Алдагдах өөрчилсөн тохиргоо: {{count}}",

@@ -1325,7 +1325,6 @@
       "Token": "Jeton"
     },
     "editSettings": {
-      "BasedOnRevisionNumber": "Basé sur la Revision #{{revisionNumber}}",
       "BlockingIssues": "Paramètres à corriger avant d'appliquer : {{count}}",
       "DiscardChanges": "Abandonner vos modifications ?",
       "DiscardChangesDescription": "Paramètres modifiés qui seront perdus : {{count}}",
