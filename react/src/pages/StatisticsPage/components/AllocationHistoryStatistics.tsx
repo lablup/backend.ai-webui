@@ -97,18 +97,22 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
 
   const windowLength = period === '1D' ? DAY_LENGTH : WEEK_LENGTH;
   // 1D: tick every 3 hours (12 * 15min) labeled as "HH:mm".
-  // 1W: tick every 24 hours (96 * 15min) labeled as "MMM DD".
+  // 1W: tick every 24 hours (96 * 15min) labeled with the localized month and day.
   const tickStep = period === '1D' ? 12 : 96;
-  const tickFormat = period === '1D' ? 'HH:mm' : 'MMM DD';
 
   const chartData = data
     .filter((_, i) => data.length - windowLength <= i)
     .map((d, i) => {
       const m = dayjs(d.date * 1000);
+      // dayjs `MMM DD` drops the Korean day suffix ("12월 14"); Intl adds it.
+      const monthDay = m.toDate().toLocaleDateString(dayjs.locale(), {
+        month: 'short',
+        day: 'numeric',
+      });
       return {
         index: i,
-        axisLabel: m.format(tickFormat),
-        tooltipLabel: m.format('MMM DD HH:mm'),
+        axisLabel: period === '1D' ? m.format('HH:mm') : monthDay,
+        tooltipLabel: `${monthDay} ${m.format('HH:mm')}`,
         value: formatValue(d[dataKey].value),
       };
     });
