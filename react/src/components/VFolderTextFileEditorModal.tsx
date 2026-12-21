@@ -11,12 +11,8 @@
 */
 import { App } from '../app-shim';
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';
-import {
-  loadSchemaValidator,
-  validateTextAgainstSchema,
-  type SchemaIssue,
-} from '../helper/schemaValidator';
 import { useSetBAINotification } from '../hooks/useBAINotification';
+import { useSchemaCheck } from '../hooks/useSchemaCheck';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
 import type { RcFile } from './FileUploadManager';
 import { ValidationIssueList } from './ValidationIssueAlert';
@@ -34,7 +30,6 @@ import {
   type BAIModalProps,
   VFolderFile,
   convertToDecimalUnit,
-  useBAILogger,
   useConnectedBAIClient,
   useErrorMessageResolver,
   useTanQuery,
@@ -121,7 +116,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
 
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
-  const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
   const { upsertNotification } = useSetBAINotification();
@@ -131,8 +125,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { afterTypingPause, validateNow, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const [isUnsavedConfirmOpen, setIsUnsavedConfirmOpen] = useState(false);
-  // Set by the rule: the last check could not load its validator.
-  const isSchemaUncheckedRef = useRef(false);
+  const schemaCheck = useSchemaCheck();
   const schemaMapping = fileInfo
     ? definitionSchemaMap[fileInfo.name]
     : undefined;
@@ -264,7 +257,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
       });
       if (!isConfirmed) return;
     }
-    if (isSchemaUncheckedRef.current) {
+    if (schemaCheck.wasSkipped()) {
       message.warning(t('general.SchemaValidationSkipped'));
     }
     saveMutation.mutate();
@@ -401,21 +394,11 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                     {
                       warningOnly: true,
                       validator: afterTypingPause(async (text) => {
-                        let issues: SchemaIssue[] = [];
-                        try {
-                          const validate = await loadSchemaValidator(
-                            schemaMapping.loadValidator,
-                          );
-                          issues = await validateTextAgainstSchema(
-                            text ?? fileContent ?? '',
-                            schemaMapping.type,
-                            validate,
-                          );
-                          isSchemaUncheckedRef.current = false;
-                        } catch (error) {
-                          logger.warn('Schema validation could not run', error);
-                          isSchemaUncheckedRef.current = true;
-                        }
+                        const issues = await schemaCheck.check(
+                          text ?? fileContent ?? '',
+                          schemaMapping.type,
+                          schemaMapping.loadValidator,
+                        );
                         if (issues.length > 0) {
                           return Promise.reject(
                             <ValidationIssueList issues={issues} />,

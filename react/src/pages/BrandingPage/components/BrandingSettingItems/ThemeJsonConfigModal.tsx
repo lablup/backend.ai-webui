@@ -11,12 +11,8 @@ import {
 } from '../../../../helper/appearanceConfigV1';
 import { downloadBlob } from '../../../../helper/csv-util';
 import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
-import {
-  loadSchemaValidator,
-  validateTextAgainstSchema,
-  type SchemaIssue,
-} from '../../../../helper/schemaValidator';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { useSchemaCheck } from '../../../../hooks/useSchemaCheck';
 import { useTypingPauseValidation } from '../../../../hooks/useTypingPauseValidation';
 import { Button } from '@lablup/ui-common/Button';
 import {
@@ -59,8 +55,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
   const { afterTypingPause, validateNow, setValue, isChecking } =
     useTypingPauseValidation(formRef, 'text');
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
-  // Set by the rule: the last check could not load its validator.
-  const isSchemaUncheckedRef = useRef(false);
+  const schemaCheck = useSchemaCheck();
 
   return (
     <BAIModal
@@ -94,7 +89,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
           message.error(t('theme.CannotApplyInvalidJsonConfig'));
           return;
         }
-        if (isSchemaUncheckedRef.current) {
+        if (schemaCheck.wasSkipped()) {
           message.warning(t('general.SchemaValidationSkipped'));
         }
         setPreviewThemeConfig(validated);
@@ -174,7 +169,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   message.info(t('theme.ConvertedV1ThemeConfig'));
                   return;
                 }
-                if (isSchemaUncheckedRef.current) {
+                if (schemaCheck.wasSkipped()) {
                   message.warning(t('general.SchemaValidationSkipped'));
                 }
                 // Export the editor value, not the stored document.
@@ -257,22 +252,12 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
                   if (isV1AppearanceConfig(parsed)) return;
                   // A validator that cannot load does not block a draft:
                   // `pickValidAppearanceConfig` is still the gate every draft passes.
-                  let issues: SchemaIssue[] = [];
-                  try {
-                    const validate = await loadSchemaValidator(
-                      () =>
-                        import('../../../../../../resources/theme.schema.json?validator'),
-                    );
-                    issues = await validateTextAgainstSchema(
-                      text,
-                      'json',
-                      validate,
-                    );
-                    isSchemaUncheckedRef.current = false;
-                  } catch (error) {
-                    logger.warn('Theme schema validation could not run', error);
-                    isSchemaUncheckedRef.current = true;
-                  }
+                  const issues = await schemaCheck.check(
+                    text,
+                    'json',
+                    () =>
+                      import('../../../../../../resources/theme.schema.json?validator'),
+                  );
                   if (issues.length > 0) {
                     return Promise.reject(
                       <ValidationIssueAlert
