@@ -4,8 +4,8 @@
  */
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
-import type { AgentListState } from '../../components/AgentList';
 import ResourcesPage from './ResourcesPage';
+import type { AgentListState } from './components/AgentList';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -20,7 +20,7 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
-vi.mock('../../components/AgentList', async (importOriginal) => ({
+vi.mock('./components/AgentList', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   default: ({
     listState,

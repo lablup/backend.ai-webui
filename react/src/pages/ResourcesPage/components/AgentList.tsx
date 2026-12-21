@@ -5,14 +5,14 @@
 import {
   AgentListQuery as AgentListQueryType,
   AgentListQuery$data,
-} from '../__generated__/AgentListQuery.graphql';
-import { AGENT_NETWORK_STAT_KEYS } from '../helper/webuiSettings';
-import { useBAISettingUserState } from '../hooks/useBAISetting';
-import { useThemeMode } from '../hooks/useThemeMode';
-import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import AgentDetailDrawer from './AgentDetailDrawer';
-import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
-import WebMCPAgentListTools from './WebMCPAgentListTools';
+} from '../../../__generated__/AgentListQuery.graphql';
+import AgentDetailDrawer from '../../../components/AgentDetailDrawer';
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import WebMCPAgentListTools from '../../../components/WebMCPAgentListTools';
+import { AGENT_NETWORK_STAT_KEYS } from '../../../helper/webuiSettings';
+import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { useThemeMode } from '../../../hooks/useThemeMode';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import { Token } from '@lablup/ui-common/Token';
 import {
   AgentNodeInList,

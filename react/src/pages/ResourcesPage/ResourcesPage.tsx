@@ -9,12 +9,6 @@ import {
   ResourceGroupOrderBy,
 } from '../../__generated__/ResourceGroupListQuery.graphql';
 import { StorageProxyListQuery as StorageProxyListQueryType } from '../../__generated__/StorageProxyListQuery.graphql';
-import AgentList, {
-  AGENT_LIST_DEFAULT_PAGE_SIZE,
-  AgentListQuery,
-  agentListVariablesOf,
-  type AgentListState,
-} from '../../components/AgentList';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import {
@@ -22,6 +16,12 @@ import {
   useLoadOnNavigation,
   useWebUILocation,
 } from '../../hooks';
+import AgentList, {
+  AGENT_LIST_DEFAULT_PAGE_SIZE,
+  AgentListQuery,
+  agentListVariablesOf,
+  type AgentListState,
+} from './components/AgentList';
 import ResourceGroupList, {
   availableResourceGroupSorterValues,
   RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE,

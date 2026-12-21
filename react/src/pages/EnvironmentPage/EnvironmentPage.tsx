@@ -63,7 +63,7 @@ const queryParsers = {
   filter: parseAsString,
   order: parseAsString,
   current: parseAsInteger.withDefault(1),
-  pageSize: parseAsInteger.withDefault(IMAGE_LIST_DEFAULT_PAGE_SIZE),
+  pageSize: parseAsInteger,
 };
 const loadSearch = createLoader(queryParsers);
 const registryFilterParser = parseAsJson<ContainerRegistryV2Filter>(
@@ -80,14 +80,16 @@ type TabSnapshot = {
   tablePaginationOption: { current: number; pageSize: number };
 };
 
+const defaultPageSizeOf = (tab: TabKey) =>
+  tab === 'registry'
+    ? CONTAINER_REGISTRY_LIST_DEFAULT_PAGE_SIZE
+    : IMAGE_LIST_DEFAULT_PAGE_SIZE;
+
 const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
   queryParams: { project: null, filter: null, order: null },
   tablePaginationOption: {
     current: 1,
-    pageSize:
-      tab === 'registry'
-        ? CONTAINER_REGISTRY_LIST_DEFAULT_PAGE_SIZE
-        : IMAGE_LIST_DEFAULT_PAGE_SIZE,
+    pageSize: defaultPageSizeOf(tab),
   },
 });
 
@@ -115,7 +117,10 @@ const EnvironmentPage = () => {
     pageSize,
     ...queryParams
   } = loadSearch(useWebUILocation().search);
-  const tablePaginationOption = { current, pageSize };
+  const tablePaginationOption = {
+    current,
+    pageSize: pageSize ?? defaultPageSizeOf(urlTab),
+  };
   const [, setQueryParams] = useQueryStates(queryParsers, {
     history: 'replace',
   });
@@ -216,7 +221,7 @@ const EnvironmentPage = () => {
           ? null
           : (variables.order ?? null),
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
-      pageSize,
+      pageSize: pageSize === defaultPageSizeOf('image') ? null : pageSize,
     });
   };
 
@@ -252,7 +257,7 @@ const EnvironmentPage = () => {
         : JSON.stringify(variables.filter),
       order: convertFirstOrderByToString(variables.orderBy),
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
-      pageSize,
+      pageSize: pageSize === defaultPageSizeOf('registry') ? null : pageSize,
     });
   };
 
@@ -262,7 +267,7 @@ const EnvironmentPage = () => {
       queryParams: params,
       tablePaginationOption: {
         current,
-        pageSize,
+        pageSize: pageSize ?? defaultPageSizeOf(tab),
       },
     });
   });
@@ -276,8 +281,14 @@ const EnvironmentPage = () => {
         const snapshot = peekTabSnapshot(tab) ?? defaultSnapshotOf(tab);
         setCurrentTab(tab);
         loadTabQuery(tab, snapshot);
+        const { current, pageSize } = snapshot.tablePaginationOption;
         setQueryParams(
-          { tab, ...snapshot.queryParams, ...snapshot.tablePaginationOption },
+          {
+            tab,
+            ...snapshot.queryParams,
+            current,
+            pageSize: pageSize === defaultPageSizeOf(tab) ? null : pageSize,
+          },
           { history: 'push' },
         );
       }}
