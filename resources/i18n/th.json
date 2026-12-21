@@ -1322,6 +1322,8 @@
       "Token": "โทเค็น"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "ใช้เป็นรีวิชันใหม่",
+      "ApplyCreatesRevision": "การใช้จะเพิ่มรีวิชันใหม่โดยอิงจาก #{{revisionNumber}} และใช้ทันที #{{revisionNumber}} ยังคงอยู่ในประวัติรีวิชัน",
       "BlockingIssues": "การตั้งค่าที่ต้องแก้ไขก่อนนำไปใช้: {{count}}",
       "DiscardChanges": "ละทิ้งการเปลี่ยนแปลงหรือไม่",
       "DiscardChangesDescription": "การตั้งค่าที่เปลี่ยนแปลงซึ่งจะหายไป: {{count}}",

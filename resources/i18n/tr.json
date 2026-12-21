@@ -1325,6 +1325,8 @@
       "Token": "Jeton"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Yeni revizyon olarak uygula",
+      "ApplyCreatesRevision": "Uygulamak, #{{revisionNumber}} temel alınarak yeni bir revizyon ekler ve hemen uygular. #{{revisionNumber}} revizyon geçmişinde kalır.",
       "BlockingIssues": "Uygulamadan önce düzeltilecek ayarlar: {{count}}",
       "DiscardChanges": "Değişiklikler silinsin mi?",
       "DiscardChangesDescription": "Kaybolacak değiştirilmiş ayarlar: {{count}}",

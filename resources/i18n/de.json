@@ -1325,6 +1325,8 @@
       "Token": "Token"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Als neue Revision anwenden",
+      "ApplyCreatesRevision": "Beim Anwenden wird eine neue Revision auf Basis von #{{revisionNumber}} hinzugefügt und sofort angewendet. #{{revisionNumber}} bleibt im Revisionsverlauf.",
       "BlockingIssues": "Vor dem Anwenden zu korrigierende Einstellungen: {{count}}",
       "DiscardChanges": "Änderungen verwerfen?",
       "DiscardChangesDescription": "Geänderte Einstellungen, die verloren gehen: {{count}}",

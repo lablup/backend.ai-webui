@@ -1325,6 +1325,8 @@
       "Token": "Token"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Zastosuj jako nową rewizję",
+      "ApplyCreatesRevision": "Zastosowanie doda nową rewizję na podstawie #{{revisionNumber}} i od razu ją zastosuje. #{{revisionNumber}} pozostanie w historii rewizji.",
       "BlockingIssues": "Ustawienia do poprawienia przed zastosowaniem: {{count}}",
       "DiscardChanges": "Odrzucić zmiany?",
       "DiscardChangesDescription": "Zmienione ustawienia, które zostaną utracone: {{count}}",

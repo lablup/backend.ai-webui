@@ -1325,6 +1325,8 @@
       "Token": "Διακριτικό"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Εφαρμογή ως νέα αναθεώρηση",
+      "ApplyCreatesRevision": "Με την εφαρμογή προστίθεται νέα αναθεώρηση βάσει της #{{revisionNumber}} και εφαρμόζεται αμέσως. Η #{{revisionNumber}} παραμένει στο ιστορικό αναθεωρήσεων.",
       "BlockingIssues": "Ρυθμίσεις προς διόρθωση πριν από την εφαρμογή: {{count}}",
       "DiscardChanges": "Απόρριψη των αλλαγών σας;",
       "DiscardChangesDescription": "Αλλαγμένες ρυθμίσεις που θα χαθούν: {{count}}",

@@ -319,6 +319,13 @@ const DeploymentRevisionEditReview: React.FC<
           </List>
         </Banner>
       ) : null}
+      {hasSource ? (
+        <Text color="secondary">
+          {t('deployment.editSettings.ApplyCreatesRevision', {
+            revisionNumber: sourceRevisionNumber,
+          })}
+        </Text>
+      ) : null}
       <BAIFlex gap="md" align="center" justify="between" wrap="wrap">
         <Text color="secondary">
           {hasSource

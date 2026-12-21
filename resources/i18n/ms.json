@@ -1325,6 +1325,8 @@
       "Token": "Token"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Gunakan sebagai Semakan Baharu",
+      "ApplyCreatesRevision": "Menggunakan akan menambah semakan baharu berdasarkan #{{revisionNumber}} dan menggunakannya serta-merta. #{{revisionNumber}} kekal dalam sejarah semakan.",
       "BlockingIssues": "Tetapan yang perlu dibetulkan sebelum digunakan: {{count}}",
       "DiscardChanges": "Buang perubahan anda?",
       "DiscardChangesDescription": "Tetapan yang diubah dan akan hilang: {{count}}",

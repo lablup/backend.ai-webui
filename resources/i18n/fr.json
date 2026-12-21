@@ -1325,6 +1325,8 @@
       "Token": "Jeton"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Appliquer comme nouvelle révision",
+      "ApplyCreatesRevision": "Appliquer ajoute une nouvelle révision basée sur #{{revisionNumber}} et l'applique immédiatement. #{{revisionNumber}} reste dans l'historique des révisions.",
       "BlockingIssues": "Paramètres à corriger avant d'appliquer : {{count}}",
       "DiscardChanges": "Abandonner vos modifications ?",
       "DiscardChangesDescription": "Paramètres modifiés qui seront perdus : {{count}}",

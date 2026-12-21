@@ -727,7 +727,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       await screen.findByText('deployment.CompareNoDifferences'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'deployment.Apply' }),
+      screen.getByRole('button', {
+        name: 'deployment.editSettings.ApplyAsNewRevision',
+      }),
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -755,7 +757,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       await screen.findByText('deployment.editSettings.BlockingIssues'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'deployment.Apply' }),
+      screen.getByRole('button', {
+        name: 'deployment.editSettings.ApplyAsNewRevision',
+      }),
     ).toHaveAttribute('aria-disabled', 'true');
 
     await user.click(
@@ -851,7 +855,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
     await user.click(
       screen.getByRole('button', { name: 'deployment.nav.SkipToReview' }),
     );
-    const apply = screen.getByRole('button', { name: 'deployment.Apply' });
+    const apply = screen.getByRole('button', {
+      name: 'deployment.editSettings.ApplyAsNewRevision',
+    });
     await waitFor(() => expect(apply).not.toHaveAttribute('aria-disabled'));
     await user.click(apply);
 
@@ -901,7 +907,9 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
       expect(
         within(table).queryByText('session.launcher.Memory'),
       ).not.toBeInTheDocument();
-      const apply = screen.getByRole('button', { name: 'deployment.Apply' });
+      const apply = screen.getByRole('button', {
+        name: 'deployment.editSettings.ApplyAsNewRevision',
+      });
       await waitFor(() => expect(apply).not.toHaveAttribute('aria-disabled'));
       await user.click(apply);
       const mutation = await waitFor(() => {

@@ -2626,7 +2626,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           ? CUSTOM_MODE_MODAL_MAX_HEIGHT
           : undefined
       }
-      okText={isEditFlow ? t('deployment.Apply') : t('deployment.AddRevision')}
+      okText={
+        isEditFlow
+          ? t('deployment.editSettings.ApplyAsNewRevision')
+          : t('deployment.AddRevision')
+      }
       okButtonProps={{
         disabled:
           (effectiveMode === 'preset' && hasNoPresets) ||

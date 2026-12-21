@@ -1325,6 +1325,8 @@
       "Token": "Token"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Applica come nuova revisione",
+      "ApplyCreatesRevision": "Applicando si aggiunge una nuova revisione basata su #{{revisionNumber}}, applicata subito. #{{revisionNumber}} resta nella cronologia delle revisioni.",
       "BlockingIssues": "Impostazioni da correggere prima di applicare: {{count}}",
       "DiscardChanges": "Scartare le modifiche?",
       "DiscardChangesDescription": "Impostazioni modificate che andranno perse: {{count}}",

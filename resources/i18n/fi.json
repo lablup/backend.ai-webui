@@ -1325,6 +1325,8 @@
       "Token": "Tunnus"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Ota käyttöön uutena revisiona",
+      "ApplyCreatesRevision": "Käyttöönotto lisää uuden revision revision #{{revisionNumber}} pohjalta ja ottaa sen heti käyttöön. #{{revisionNumber}} jää revisiohistoriaan.",
       "BlockingIssues": "Korjattavat asetukset ennen käyttöönottoa: {{count}}",
       "DiscardChanges": "Hylätäänkö muutokset?",
       "DiscardChangesDescription": "Muutetut asetukset, jotka menetetään: {{count}}",

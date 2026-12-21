@@ -1325,6 +1325,8 @@
       "Token": "Токен"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Шинэ хувилбараар хэрэгжүүлэх",
+      "ApplyCreatesRevision": "Хэрэгжүүлэхэд #{{revisionNumber}}-д үндэслэсэн шинэ хувилбар нэмэгдэж, шууд хэрэгжинэ. #{{revisionNumber}} хувилбарын түүхэнд үлдэнэ.",
       "BlockingIssues": "Хэрэгжүүлэхээс өмнө засах тохиргоо: {{count}}",
       "DiscardChanges": "Өөрчлөлтүүдээ хаях уу?",
       "DiscardChangesDescription": "Алдагдах өөрчилсөн тохиргоо: {{count}}",

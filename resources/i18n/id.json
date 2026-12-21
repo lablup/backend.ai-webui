@@ -1325,6 +1325,8 @@
       "Token": "Token"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Terapkan sebagai Revisi Baru",
+      "ApplyCreatesRevision": "Menerapkan akan menambahkan revisi baru berdasarkan #{{revisionNumber}} dan langsung menerapkannya. #{{revisionNumber}} tetap ada di riwayat revisi.",
       "BlockingIssues": "Pengaturan yang perlu diperbaiki sebelum diterapkan: {{count}}",
       "DiscardChanges": "Buang perubahan Anda?",
       "DiscardChangesDescription": "Pengaturan yang diubah dan akan hilang: {{count}}",

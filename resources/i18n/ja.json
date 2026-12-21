@@ -1325,6 +1325,8 @@
       "Token": "トークン"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "新しいリビジョンとして適用",
+      "ApplyCreatesRevision": "適用すると、#{{revisionNumber}} をもとに新しいリビジョンが追加され、すぐに適用されます。#{{revisionNumber}} はリビジョン履歴に残ります。",
       "BlockingIssues": "適用前に修正が必要な設定: {{count}}件",
       "DiscardChanges": "変更を破棄しますか？",
       "DiscardChangesDescription": "失われる変更済みの設定: {{count}}件",

@@ -1325,6 +1325,8 @@
       "Token": "Mã thông báo"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "Áp dụng thành bản sửa đổi mới",
+      "ApplyCreatesRevision": "Khi áp dụng, một bản sửa đổi mới dựa trên #{{revisionNumber}} sẽ được thêm và áp dụng ngay. #{{revisionNumber}} vẫn nằm trong lịch sử bản sửa đổi.",
       "BlockingIssues": "Cài đặt cần sửa trước khi áp dụng: {{count}}",
       "DiscardChanges": "Hủy các thay đổi của bạn?",
       "DiscardChangesDescription": "Cài đặt đã thay đổi sẽ bị mất: {{count}}",

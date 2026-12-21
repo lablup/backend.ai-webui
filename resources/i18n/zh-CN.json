@@ -1325,6 +1325,8 @@
       "Token": "令牌"
     },
     "editSettings": {
+      "ApplyAsNewRevision": "作为新修订版应用",
+      "ApplyCreatesRevision": "应用后，将基于 #{{revisionNumber}} 添加新的修订版并立即应用。#{{revisionNumber}} 会保留在修订历史中。",
       "BlockingIssues": "应用前需修正的设置：{{count}}",
       "DiscardChanges": "要放弃更改吗？",
       "DiscardChangesDescription": "将丢失的已更改设置：{{count}}",
