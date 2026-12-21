@@ -17,8 +17,9 @@ located (Location).
 
 ![](../images/data_page.webp)
 
-There are two types of storage folders: `User` and `Project`. You can
-distinguish between them in the 'Type' column.
+There are two types of storage folders: `User` and `Project`. The 'Owner'
+column shows the owner's email for a `User` folder and the project name for a
+`Project` folder.
 
 The Data page lists the folders of the project selected with the project
 selector in the top bar: your personal project shows the `User` folders you
