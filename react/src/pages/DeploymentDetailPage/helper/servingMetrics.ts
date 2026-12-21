@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { PrometheusQueryPresetFormValues } from '../../../components/PrometheusQueryPresetEditorModal';
 import * as _ from 'lodash-es';
 
 /** The label a replica's runtime metrics carry: the deployment's UUID (route service discovery). */
@@ -16,23 +17,80 @@ export interface ServingMetric {
   readonly aggregation: 'sum' | 'max' | 'avg';
   /** Whether a preset's template computes what the chart shows. */
   readonly selects?: (queryTemplate: string) => boolean;
+  /** A working preset for the create modal to prefill; `\${{labels}}` takes the deployment filter. */
+  readonly presetPrefill: PrometheusQueryPresetFormValues;
 }
+
+const gaugePreset = (
+  name: string,
+  metricName: string,
+  aggregation: string,
+): PrometheusQueryPresetFormValues => ({
+  name,
+  metricName,
+  queryTemplate: `${aggregation}(${metricName}{\${{labels}}})`,
+  filterLabels: [DEPLOYMENT_ID_LABEL],
+  groupLabels: [],
+});
 
 export const SERVING_METRICS: Readonly<
   Record<ServingMetricKey, ServingMetric>
 > = {
-  kvCache: { metricName: 'vllm:gpu_cache_usage_perc', aggregation: 'max' },
-  running: { metricName: 'vllm:num_requests_running', aggregation: 'sum' },
-  waiting: { metricName: 'vllm:num_requests_waiting', aggregation: 'sum' },
+  kvCache: {
+    metricName: 'vllm:gpu_cache_usage_perc',
+    aggregation: 'max',
+    presetPrefill: gaugePreset(
+      'vllm-kv-cache-usage-by-deployment',
+      'vllm:gpu_cache_usage_perc',
+      'max',
+    ),
+  },
+  running: {
+    metricName: 'vllm:num_requests_running',
+    aggregation: 'sum',
+    presetPrefill: gaugePreset(
+      'vllm-running-requests-by-deployment',
+      'vllm:num_requests_running',
+      'sum',
+    ),
+  },
+  waiting: {
+    metricName: 'vllm:num_requests_waiting',
+    aggregation: 'sum',
+    presetPrefill: gaugePreset(
+      'vllm-waiting-requests-by-deployment',
+      'vllm:num_requests_waiting',
+      'sum',
+    ),
+  },
   successRate: {
     metricName: 'vllm:request_success_total',
     aggregation: 'sum',
     // A counter; only its rate is per second.
     selects: (queryTemplate) => /\bi?rate\s*\(/.test(queryTemplate),
+    presetPrefill: {
+      name: 'vllm-successful-requests-per-second-by-deployment',
+      metricName: 'vllm:request_success_total',
+      queryTemplate:
+        'sum(rate(vllm:request_success_total{${{labels}}}[${{window}}]))',
+      timeWindow: '5m',
+      filterLabels: [DEPLOYMENT_ID_LABEL],
+      groupLabels: [],
+    },
   },
   latency: {
     metricName: 'vllm:e2e_request_latency_seconds',
     aggregation: 'avg',
+    presetPrefill: {
+      name: 'vllm-request-latency-by-deployment',
+      metricName: 'vllm:e2e_request_latency_seconds',
+      // A histogram: the mean is its sum over its count.
+      queryTemplate:
+        'sum(rate(vllm:e2e_request_latency_seconds_sum{${{labels}}}[${{window}}])) / sum(rate(vllm:e2e_request_latency_seconds_count{${{labels}}}[${{window}}]))',
+      timeWindow: '5m',
+      filterLabels: [DEPLOYMENT_ID_LABEL],
+      groupLabels: [],
+    },
   },
 };
 
