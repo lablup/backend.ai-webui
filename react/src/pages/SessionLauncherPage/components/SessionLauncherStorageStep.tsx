@@ -2,11 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { SessionLauncherStorageStepVFolderStateQuery } from '../../../__generated__/SessionLauncherStorageStepVFolderStateQuery.graphql';
 import { App } from '../../../app-shim';
 import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import { Form, type FormInstance } from '../../../form-engine';
+import { waitForMountableVFolder } from '../../../helper/waitForMountableVFolder';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
@@ -23,46 +23,7 @@ import {
 import * as _ from 'lodash-es';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
-import type { Environment } from 'relay-runtime';
-
-const READY_POLL_INTERVAL_MS = 1000;
-const READY_POLL_TIMEOUT_MS = 30 * 1000;
-
-type VFolderWaitResult = 'ready' | 'failed' | 'timeout' | 'cancelled';
-
-const waitUntilVFolderReady = async (
-  env: Environment,
-  vfolderId: string,
-  isCancelled: () => boolean,
-): Promise<VFolderWaitResult> => {
-  const deadline = Date.now() + READY_POLL_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const data = await fetchQuery<SessionLauncherStorageStepVFolderStateQuery>(
-      env,
-      graphql`
-        query SessionLauncherStorageStepVFolderStateQuery($id: UUID!) {
-          vfolder(id: $id) {
-            state
-          }
-        }
-      `,
-      { id: vfolderId },
-      { fetchPolicy: 'network-only' },
-    )
-      .toPromise()
-      .catch(() => undefined);
-    if (isCancelled()) return 'cancelled';
-    const state = data?.vfolder?.state;
-    if (state === 'READY') return 'ready';
-    if (state === 'FAILED' || state === 'DELETED' || state === 'PURGING') {
-      return 'failed';
-    }
-    await new Promise((resolve) => setTimeout(resolve, READY_POLL_INTERVAL_MS));
-    if (isCancelled()) return 'cancelled';
-  }
-  return 'timeout';
-};
+import { useRelayEnvironment } from 'react-relay';
 
 const SessionLauncherStorageStep: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
@@ -137,11 +98,11 @@ const SessionLauncherStorageStep: React.FC<{
             content: t('session.FolderStillCreating'),
             duration: 0,
           });
-          void waitUntilVFolderReady(
-            relayEnv,
-            vfolderId,
-            () => shownProjectIdRef.current !== createdInProjectId,
-          ).then((result) => {
+          void waitForMountableVFolder(relayEnv, vfolderId, {
+            scope,
+            mountableHosts,
+            isCancelled: () => shownProjectIdRef.current !== createdInProjectId,
+          }).then((result) => {
             closeNotice();
             if (result === 'cancelled') return;
             if (result === 'failed') {
