@@ -4363,6 +4363,8 @@
     "SSHKeypairEnterManually": "Cặp khóa SSH",
     "SSHKeypairEnterManuallyFinished": "Cặp khóa SSH đã được đăng ký thành công.",
     "SSHKeypairManagement": "Quản lý cặp khóa SSH",
+    "SaveFailed": "Không thể lưu cài đặt của bạn",
+    "SaveFailedDesc": "Các thay đổi cài đặt của bạn có thể không được giữ lại. Các hướng dẫn bạn đã đóng sẽ vẫn đóng cho đến khi bạn tải lại trang.",
     "SessionMonitor": "Giám sát phiên",
     "SessionResourceGrid": "Xem lưới tài nguyên phiên",
     "SessionTerminationDialog": "Không thể hoàn tác việc kết thúc phiên. Bạn có muốn tiếp tục kết thúc phiên này không?",
