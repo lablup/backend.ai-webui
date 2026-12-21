@@ -43,11 +43,12 @@ import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
-import { Grid } from '@lablup/ui-common/Grid';
 import { Heading } from '@lablup/ui-common/Heading';
+import { HStack, StackItem } from '@lablup/ui-common/Stack';
 import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIButton,
   BAIDeploymentStatus,
@@ -99,6 +100,13 @@ const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
   '#revisions': 'revision',
   '#access-tokens': 'access-tokens',
 };
+
+// The Events tab's 2:1 split: bases and grow factors share the ratio, so the
+// row splits 2:1 exactly and stacks (events first) below 980px (ADR 0020 R2).
+const eventsTabStyles = stylex.create({
+  events: { flex: '2 1 640px', minWidth: 0 },
+  replicas: { flex: '1 1 320px', minWidth: 0 },
+});
 
 const currentMinute = () => dayjs().startOf('minute').toISOString();
 
@@ -351,6 +359,7 @@ const DeploymentDetailPage: React.FC = () => {
             ...DeploymentAddRevisionModal_deployment
             ...DeploymentHeaderActions_deployment
             ...DeploymentSummaryCard_deployment @arguments(now: $now)
+            ...DeploymentRecentReplicasCard_deployment
             ...DeploymentBasicInfoCard_deployment
             ...DeploymentRevisionCard_deployment
             ...DeploymentReplicasCard_deployment
@@ -669,14 +678,19 @@ const DeploymentDetailPage: React.FC = () => {
       <BAIErrorBoundary resetKeys={[currentTab]}>
         <Suspense fallback={<BAISkeleton />}>
           {currentTab === 'events' && (
-            <Grid columns={{ minWidth: 496, max: 2 }} gap={5}>
-              <DeploymentEventsCard deploymentId={deploymentId} />
-              <DeploymentRecentReplicasCard
-                deploymentId={deploymentGlobalId}
-                project={pageProject}
-                onViewAll={() => onTabChange('monitoring')}
-              />
-            </Grid>
+            <HStack wrap="wrap" align="start" gap={5}>
+              <StackItem xstyle={eventsTabStyles.events}>
+                <DeploymentEventsCard deploymentId={deploymentId} />
+              </StackItem>
+              <StackItem xstyle={eventsTabStyles.replicas}>
+                <DeploymentRecentReplicasCard
+                  deploymentFrgmt={deployment}
+                  deploymentId={deploymentGlobalId}
+                  project={pageProject}
+                  onViewAll={() => onTabChange('monitoring')}
+                />
+              </StackItem>
+            </HStack>
           )}
           {currentTab === 'revision' && (
             <DeploymentRevisionCard

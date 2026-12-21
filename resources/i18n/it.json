@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "Nessuna replica al momento",
       "RecentReplicasDescription": "Repliche non terminate, dalle più recenti.",
       "ReplicaCreated": "Creata {{time}}",
+      "ReplicaLogs": "Registri",
       "ReplicaRevisionCreated": "Revisione #{{revisionNumber}}, creata {{time}}",
       "SearchMessages": "Cerca nei messaggi"
     },

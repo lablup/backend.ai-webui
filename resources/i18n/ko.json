@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "현재 복제본이 없습니다",
       "RecentReplicasDescription": "종료되지 않은 복제본을 최신순으로 보여줍니다.",
       "ReplicaCreated": "{{time}} 생성",
+      "ReplicaLogs": "로그",
       "ReplicaRevisionCreated": "리비전 #{{revisionNumber}}, {{time}} 생성",
       "SearchMessages": "메시지 검색"
     },

@@ -3,20 +3,24 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRecentReplicaListQuery } from '../../../__generated__/DeploymentRecentReplicaListQuery.graphql';
+import ContainerLogModalWithLazyQueryLoader from '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader';
 import SessionDetailDrawer from '../../../components/SessionDetailDrawer';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import ReplicaStatusBadge, { type ReplicaStatus } from './ReplicaStatusBadge';
+import { Divider } from '@lablup/ui-common/Divider';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Link } from '@lablup/ui-common/Link';
-import { List, ListItem } from '@lablup/ui-common/List';
 import {
+  BAICard,
   BAIFlex,
   BAIId,
+  BAIText,
   BAIUnmountAfterClose,
   INITIAL_FETCH_KEY,
+  toGlobalId,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import React, { useState } from 'react';
+import React, { Suspense, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -38,11 +42,14 @@ const DeploymentRecentReplicaList: React.FC<
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   );
+  const [logSessionId, setLogSessionId] = useState<string | null>(null);
+  const [isPendingLogOpen, startLogOpenTransition] = useTransition();
 
   const { deployment } = useLazyLoadQuery<DeploymentRecentReplicaListQuery>(
     graphql`
       query DeploymentRecentReplicaListQuery($deploymentId: ID!, $limit: Int!) {
         deployment(id: $deploymentId) {
+          ...DeploymentRecentReplicasCard_deployment
           replicas(
             filter: { status: { notIn: [TERMINATED, FAILED_TO_START] } }
             orderBy: [{ field: CREATED_AT, direction: DESC }]
@@ -88,45 +95,80 @@ const DeploymentRecentReplicaList: React.FC<
           title={t('deployment.events.NoCurrentReplicas')}
         />
       ) : (
-        <List hasDividers density="compact" edge="flush">
+        <BAIFlex direction="column" align="stretch" gap="xs" role="list">
           {replicas.map((replica) => {
             const createdAt = dayjs(replica.createdAt).fromNow();
             const session = replica.sessionV2;
             return (
-              <ListItem
-                key={replica.id}
-                label={<BAIId uuid={replica.fieldId} />}
-                description={
-                  replica.revision
-                    ? t('deployment.events.ReplicaRevisionCreated', {
-                        revisionNumber: replica.revision.revisionNumber,
-                        time: createdAt,
-                      })
-                    : t('deployment.events.ReplicaCreated', {
-                        time: createdAt,
-                      })
-                }
-                endContent={
-                  <BAIFlex gap="xs" align="center" justify="end" wrap="wrap">
-                    <ReplicaStatusBadge
-                      status={replica.status as ReplicaStatus}
-                    />
+              <BAICard key={replica.id} size="small" role="listitem">
+                <BAIFlex justify="between" align="center" gap="sm">
+                  <BAIFlex
+                    direction="column"
+                    align="start"
+                    gap="xxs"
+                    style={{ flex: 1, minWidth: 0 }}
+                  >
+                    <BAIFlex gap="xs" align="center" wrap="wrap">
+                      <BAIId uuid={replica.fieldId} />
+                      <BAIText type="secondary" size="sm">
+                        {replica.revision
+                          ? t('deployment.events.ReplicaRevisionCreated', {
+                              revisionNumber: replica.revision.revisionNumber,
+                              time: createdAt,
+                            })
+                          : t('deployment.events.ReplicaCreated', {
+                              time: createdAt,
+                            })}
+                      </BAIText>
+                    </BAIFlex>
+                    {session && (
+                      <BAIFlex gap="xs" align="stretch">
+                        <Link
+                          size="sm"
+                          onClick={() => setSelectedSessionId(session.entityId)}
+                        >
+                          {t('general.Session')}
+                        </Link>
+                        {/* `height: 100%` resolves to 0 in an auto-height row. */}
+                        <Divider
+                          orientation="vertical"
+                          style={{ height: 'auto' }}
+                        />
+                        <Link
+                          size="sm"
+                          onClick={() =>
+                            startLogOpenTransition(() =>
+                              setLogSessionId(session.entityId),
+                            )
+                          }
+                        >
+                          {t('deployment.events.ReplicaLogs')}
+                        </Link>
+                      </BAIFlex>
+                    )}
+                  </BAIFlex>
+                  {/* Health is the replica's answer once it runs; the lifecycle
+                      status shows only while it is not running yet or any more. */}
+                  <BAIFlex
+                    direction="column"
+                    align="end"
+                    gap="xxs"
+                    style={{ flexShrink: 0 }}
+                  >
+                    {replica.status !== 'RUNNING' && (
+                      <ReplicaStatusBadge
+                        status={replica.status as ReplicaStatus}
+                      />
+                    )}
                     <ReplicaStatusBadge
                       status={replica.healthStatus as ReplicaStatus}
                     />
-                    {session && (
-                      <Link
-                        onClick={() => setSelectedSessionId(session.entityId)}
-                      >
-                        {t('general.Session')}
-                      </Link>
-                    )}
                   </BAIFlex>
-                }
-              />
+                </BAIFlex>
+              </BAICard>
             );
           })}
-        </List>
+        </BAIFlex>
       )}
       <BAIUnmountAfterClose>
         <SessionDetailDrawer
@@ -136,6 +178,18 @@ const DeploymentRecentReplicaList: React.FC<
           onClose={() => setSelectedSessionId(null)}
         />
       </BAIUnmountAfterClose>
+      <Suspense fallback={null}>
+        <ContainerLogModalWithLazyQueryLoader
+          open={!!logSessionId || isPendingLogOpen}
+          loading={isPendingLogOpen}
+          sessionId={
+            logSessionId
+              ? toGlobalId('ComputeSessionNode', logSessionId)
+              : undefined
+          }
+          onRequestClose={() => setLogSessionId(null)}
+        />
+      </Suspense>
     </>
   );
 };

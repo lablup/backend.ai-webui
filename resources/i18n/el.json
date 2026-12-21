@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "Δεν υπάρχουν αντίγραφα αυτή τη στιγμή",
       "RecentReplicasDescription": "Αντίγραφα που δεν έχουν τερματιστεί, τα πιο πρόσφατα πρώτα.",
       "ReplicaCreated": "Δημιουργήθηκε {{time}}",
+      "ReplicaLogs": "Αρχεία καταγραφής",
       "ReplicaRevisionCreated": "Αναθεώρηση #{{revisionNumber}}, δημιουργήθηκε {{time}}",
       "SearchMessages": "Αναζήτηση μηνυμάτων"
     },

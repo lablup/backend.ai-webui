@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "目前沒有副本",
       "RecentReplicasDescription": "未終止的副本，依最新排序。",
       "ReplicaCreated": "建立於{{time}}",
+      "ReplicaLogs": "日誌",
       "ReplicaRevisionCreated": "修訂版 #{{revisionNumber}}，建立於{{time}}",
       "SearchMessages": "搜尋訊息"
     },

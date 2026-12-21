@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "Одоогоор реплик алга",
       "RecentReplicasDescription": "Дуусгагдаагүй репликүүд, хамгийн сүүлийнх нь эхэндээ.",
       "ReplicaCreated": "{{time}} үүсгэсэн",
+      "ReplicaLogs": "Лог",
       "ReplicaRevisionCreated": "Хувилбар #{{revisionNumber}}, {{time}} үүсгэсэн",
       "SearchMessages": "Зурвас хайх"
     },

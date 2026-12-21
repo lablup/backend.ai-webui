@@ -1329,6 +1329,7 @@
       "NoCurrentReplicas": "Tiada replika buat masa ini",
       "RecentReplicasDescription": "Replika yang belum ditamatkan, terbaharu dahulu.",
       "ReplicaCreated": "Dicipta {{time}}",
+      "ReplicaLogs": "Log",
       "ReplicaRevisionCreated": "Revisi #{{revisionNumber}}, dicipta {{time}}",
       "SearchMessages": "Cari mesej"
     },
