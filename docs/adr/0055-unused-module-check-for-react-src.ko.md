@@ -8,12 +8,12 @@
 - `scripts/check-unused-modules.mjs`는 `react/src/index.tsx`에서 import를 따라가고, `react/src` 아래의 [checked module](#용어)이 [reached](#용어) 상태가 아니면 실패한다. 이 script는 `scripts/verify.sh`의 `Unused modules` lane으로 실행된다. CI workflow는 이 script를 실행하지 않는다.
 - `react/src`의 [test-only file](#용어)에 적힌 import는 세지 않는다. 그런 파일만 import하는 module은 [unused module](#용어)이고, 작성자는 그 module을 해당 test와 함께 삭제한다.
 - `scripts/unused-modules.allowlist.json`은 import 없이 load되는 파일을 이유와 함께 나열한다.
-- 이 검사는 `react/src`의 파일만 다룬다. reached module 안에서 아무도 import하지 않는 export와 다른 package는 범위 밖이다.
+- 이 검사는 `react/src`의 파일만 다룬다. reached module 안에서 아무도 import하지 않는 export는 ADR 0058의 lint 규칙이 보고하고, 다른 package는 범위 밖이다.
 
 ## Context
 
 - **Unused modules on `main`**: epic #11852의 구조 검토가 `react/src` 아래에서 test만 import하는 module을 찾았다. #11941이 그중 29개를 삭제했고, 그 module만 import하던 test 6개와 `relay-compiler`가 그 module의 `graphql` tag에서 생성한 Relay artifact 14개도 함께 삭제했다.
-- **Checks that pass**: `tsc --noEmit`은 다른 파일이 import하든 않든 `react/tsconfig.json`이 include하는 모든 파일을 type-check한다. ESLint는 파일을 하나씩 읽으며 어떤 파일이 그 파일을 import하는지 알지 못한다. Vitest는 unused module의 test를 실행하고, 그 test는 통과한다.
+- **Checks that pass**: `tsc --noEmit`은 다른 파일이 import하든 않든 `react/tsconfig.json`이 include하는 모든 파일을 type-check한다. 사용 중인 ESLint 규칙 가운데 어떤 파일이 한 파일을 import하는지 보는 규칙은 없었다. Vitest는 unused module의 test를 실행하고, 그 test는 통과한다.
 - **Test-only importer**: unit test는 app이 module을 load하게 만들지 않은 채 그 module을 import하므로, test가 통과하는 module도 어느 bundle에도 들어 있지 않을 수 있다.
 - **Loads without an import**: `react/vite-plugins/relay.ts`의 Relay transform은 `graphql` tag를 위해 `react/src/__generated__/` 아래의 artifact를 load하고, `astryx theme build` CLI는 `react/src/astryx-theme/built/backendai-default.ts`를 경로로 읽는다. 두 load 모두 import 문에는 드러나지 않는다.
 
@@ -82,7 +82,7 @@ flowchart LR
 ## 대안과 기각 사유
 
 - **knip**: knip은 unused 파일, export, dependency를 한 도구로 보고한다. 기각했다. devDependency 하나와 Vite, Vitest, Relay 설정을 기술해야 하는 configuration이 추가되는데, 이 검사에 필요한 것은 TypeScript의 module resolution뿐이다.
-- **ESLint `import/no-unused-modules`**: `eslint-plugin-import`는 이미 설치되어 있고, 이 규칙을 켜면 editor에서 보고하게 된다. 기각했다. `scripts/verify.sh`의 Lint lane은 lint config나 dependency가 바뀌지 않는 한 branch가 바꾼 파일을 lint하는데, unused가 되는 파일은 바뀐 파일이 아니다. 또 이 규칙은 module별로 importer를 세므로, 다른 unused module만 import하는 module은 보고하지 않는다.
+- **ESLint rule as the only check**: `import-x/no-unused-modules`(ADR 0058)는 어떤 파일도 import하지 않는 module의 모든 export를 editor와 lint job에서 보고한다. 이 검사를 대체하는 안으로는 기각했다. 이 규칙은 test의 import를 사용으로 세고, export별로 importer를 세므로 다른 unused module만 import하는 module을 보고하지 않으며, stylesheet를 읽지 않고, 바뀐 파일만 lint하는 실행은 unused가 된 파일을 건너뛴다.
 - **Importer count per file**: module마다 몇 개 파일이 import하는지 세는 script는 더 짧다. 기각했다. unused module만 import하는 module은 importer가 하나라서 통과한다. entry point에서 import를 따라가면 한 번의 실행이 둘을 모두 보고한다.
 - **Test imports that count**: 자기 test가 있는 module은 통과하게 된다. 기각했다. 삭제한 29개 module 중 6개는 test가 유일한 importer였다.
 - **CI step**: Typecheck workflow의 step으로 넣으면 module을 unused로 남기는 PR이 모두 실패하고, `ci-gate`가 그 PR의 merge를 막게 된다. 기각했다. unused module은 사용자나 build가 의존하는 것을 깨지 않는다. 작성자와 agent가 PR 전에 실행하는 `scripts/verify.sh`의 lane이 unused module을 보고한다.
@@ -103,7 +103,7 @@ flowchart LR
 - `.claude/rules/no-unused-modules.md` — 작업 절차.
 - 2026-12-18 결정.
 
-관련: [ADR 0003](0003-committed-search-index-artifact.ko.md)(`react/src/generated/` 아래에 commit하는 search index), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)(같은 검토에서 나온 lint 규칙의 baseline).
+관련: [ADR 0003](0003-committed-search-index-artifact.ko.md)(`react/src/generated/` 아래에 commit하는 search index), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)(같은 검토에서 나온 lint 규칙의 baseline), [ADR 0058](0058-unused-export-lint-rule-for-react-src.ko.md)(아무도 import하지 않는 export를 보고하는 lint 규칙).
 
 ## 용어
 

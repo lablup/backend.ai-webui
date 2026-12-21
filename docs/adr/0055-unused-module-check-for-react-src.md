@@ -8,12 +8,12 @@
 - `scripts/check-unused-modules.mjs` follows imports from `react/src/index.tsx` and fails when a [checked module](#glossary) under `react/src` is not [reached](#glossary). It runs as the `Unused modules` lane of `scripts/verify.sh`. No CI workflow runs it.
 - An import written in a [test-only file](#glossary) of `react/src` does not count. A module that only such files import is an [unused module](#glossary), and the author deletes it together with those tests.
 - `scripts/unused-modules.allowlist.json` lists, each with a reason, the files that something loads without an import.
-- The check covers the files of `react/src` only. Exports that nothing imports inside a reached module, and the other packages, are out of scope.
+- The check covers the files of `react/src` only. An export that nothing imports inside a reached module is reported by the lint rule of ADR 0058, and the other packages are out of scope.
 
 ## Context
 
 - **Unused modules on `main`**: The structural review of epic #11852 found modules under `react/src` that only tests imported. #11941 deleted 29 of them, with the six tests that imported only them and the 14 Relay artifacts that `relay-compiler` had generated from their `graphql` tags.
-- **Checks that pass**: `tsc --noEmit` type-checks every file that `react/tsconfig.json` includes, whether or not another file imports it. ESLint reads one file at a time and does not know which files import it. Vitest runs the test of an unused module, and the test passes.
+- **Checks that pass**: `tsc --noEmit` type-checks every file that `react/tsconfig.json` includes, whether or not another file imports it. No ESLint rule in use looked at which files import a file. Vitest runs the test of an unused module, and the test passes.
 - **Test-only importer**: A unit test imports a module without making the app load it, so a module with a passing test can be absent from every bundle.
 - **Loads without an import**: The Relay transform in `react/vite-plugins/relay.ts` loads the artifacts under `react/src/__generated__/` for a `graphql` tag, and the `astryx theme build` CLI reads `react/src/astryx-theme/built/backendai-default.ts` by its path. No import statement shows either load.
 
@@ -82,7 +82,7 @@ The check reports a file only when it is a checked file and none of the three ro
 ## Rejected alternatives
 
 - **knip**: knip reports unused files, exports and dependencies in one tool. Rejected, because it adds a devDependency and a configuration that has to describe the Vite, Vitest and Relay setup, while this check needs only TypeScript's module resolution.
-- **ESLint `import/no-unused-modules`**: `eslint-plugin-import` is already installed, and the rule would report in the editor. Rejected, because the Lint lane of `scripts/verify.sh` lints the files a branch changed unless the lint config or the dependencies changed, and the file that becomes unused is not the file that changed. The rule also counts importers per module, so it does not report a module that only another unused module imports.
+- **ESLint rule as the only check**: `import-x/no-unused-modules` (ADR 0058) reports every export of a module that no file imports, in the editor and in the lint job. Rejected as a replacement for this check, because the rule counts a test's import as a use, it counts importers per export, so it does not report a module that only another unused module imports, it does not read stylesheets, and a lint run that lints changed files skips the file that became unused.
 - **Importer count per file**: A script that counts how many files import each module is shorter. Rejected, because a module that only an unused module imports has one importer and passes. Following imports from the entry point reports both in one run.
 - **Test imports that count**: A module with its own test would pass. Rejected, because six of the 29 deleted modules had a test as their only importer.
 - **CI step**: A step in the Typecheck workflow would fail every PR that leaves a module unused, and `ci-gate` would keep it from merging. Rejected, because an unused module breaks nothing a user or a build depends on; the lane of `scripts/verify.sh`, which authors and agents run before a PR, reports it.
@@ -103,7 +103,7 @@ The check reports a file only when it is a checked file and none of the three ro
 - `.claude/rules/no-unused-modules.md` — the working procedure.
 - Decided 2026-12-18.
 
-Related: [ADR 0003](0003-committed-search-index-artifact.md) (the committed search index under `react/src/generated/`), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md) (the baseline for lint rules from the same review).
+Related: [ADR 0003](0003-committed-search-index-artifact.md) (the committed search index under `react/src/generated/`), [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md) (the baseline for lint rules from the same review), [ADR 0058](0058-unused-export-lint-rule-for-react-src.md) (the lint rule for an export nothing imports).
 
 ## Glossary
 

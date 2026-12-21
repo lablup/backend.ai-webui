@@ -44,6 +44,24 @@ while the app never loaded it.
    allowlist entry.** The check follows `import()` only when its argument is
    a string literal.
 
+## Unused exports
+
+An export that no other file imports is a lint error:
+`import-x/no-unused-modules` in `react/eslint.config.js` (ADR 0058,
+`docs/adr/0058-unused-export-lint-rule-for-react-src.md`).
+
+1. **Export a name in the PR that first imports it from another file.** A
+   name only its own file uses is not exported: delete the `export` keyword.
+2. **Delete a declaration nothing uses**, in the PR that removes its last
+   import. Lint may not report it in that PR, because the Lint lane and CI
+   lint the files that changed; it reports when the exporting file is next
+   linted.
+3. **A test's import counts for an export**, unlike for a module: an export
+   that a unit test imports passes the rule.
+4. **The existing violations are in `react/eslint-suppressions.json`.** That
+   baseline only shrinks (`eslint-bulk-suppressions.md`): fix a new violation,
+   do not record it and do not add an `eslint-disable` comment.
+
 ## How to fix a failure
 
 ```bash
@@ -69,6 +87,7 @@ node scripts/check-unused-modules.mjs
 
 - ADR 0055 — the decision: what is checked, which imports count, the
   allowlist.
+- ADR 0058 — the lint rule for an export nothing imports, and its baseline.
 - `scripts/check-unused-modules.mjs` — the check; its `CONFIG` block names the
   entry point and the outside importers (`e2e/`, `e2e-agent/`).
 - `scripts/unused-modules.allowlist.json` — the allowlist.
