@@ -2367,6 +2367,7 @@
     "PleaseInputLoginInfo": "로그인을 위한 이메일(또는 사용자 이름)과 비밀번호를 입력해 주세요.",
     "PleaseInputOTPCode": "이중 인증 코드를 입력해 주세요.",
     "PleaseWait": "로그인하고 있습니다. 잠시만 기다려주세요.",
+    "RestartSingleSignOn": "로그인 시도가 만료되었습니다. SSO 로그인을 다시 시작해 주세요.",
     "SecretKey": "비밀 키",
     "ServerMaintenance": "서버가 현재 점검 중입니다. 잠시 후 다시 시도해 주세요.",
     "ServerUnreachable": "서버에 연결할 수 없습니다. API 엔드포인트를 확인하고 다시 시도해 주세요.",

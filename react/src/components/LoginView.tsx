@@ -1277,7 +1277,18 @@ const LoginView: React.FC<{
               stepChallengeRef.current = null;
               await continueSteppedLogin((client) =>
                 client.resumeLogin(),
-              ).catch(showLoginRefusal);
+              ).catch((resumeErr) => {
+                if (
+                  (resumeErr as { statusCode?: unknown } | null)?.statusCode ===
+                  404
+                ) {
+                  // No login is in progress: leave the code step.
+                  setOtpRequired(false);
+                  notification(t('login.RestartSingleSignOn'));
+                  return;
+                }
+                showLoginRefusal(resumeErr);
+              });
             } else {
               showLoginRefusal(err);
             }

@@ -2366,6 +2366,7 @@
     "PleaseInputLoginInfo": "Veuillez saisir l'identifiant et le mot de passe pour vous connecter.",
     "PleaseInputOTPCode": "Veuillez saisir votre code 2FA pour la connexion.",
     "PleaseWait": "Veuillez patienter pour vous connecter.",
+    "RestartSingleSignOn": "La tentative de connexion a expiré. Relancez la connexion par authentification unique.",
     "SecretKey": "Clef secrète",
     "ServerMaintenance": "Le serveur est actuellement en maintenance. Veuillez réessayer ultérieurement.",
     "ServerUnreachable": "Impossible de se connecter au serveur. Veuillez vérifier le point de terminaison de l'API et réessayer.",

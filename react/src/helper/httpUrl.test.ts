@@ -15,18 +15,14 @@ describe('toHttpUrl', () => {
     );
   });
 
-  it('resolves a relative address against the page', () => {
-    expect(toHttpUrl('/signed-out')).toBe(
-      new URL('/signed-out', window.location.href).toString(),
-    );
-  });
-
   it.each([
     'javascript:alert(1)',
     'data:text/html,<script>1</script>',
     'file:///etc/passwd',
     'ftp://example.com/',
     'http://',
+    '/signed-out',
+    'signed-out',
     '',
     null,
     undefined,

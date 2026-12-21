@@ -2367,6 +2367,7 @@
     "PleaseInputLoginInfo": "ログイン用のIDとパスワードを入力してください。",
     "PleaseInputOTPCode": "ログインのために2FAコードを入力してください。",
     "PleaseWait": "ログインするまでお待ちください。",
+    "RestartSingleSignOn": "ログイン試行の有効期限が切れました。シングルサインオンのログインをやり直してください。",
     "SecretKey": "シークレットキー",
     "ServerMaintenance": "サーバーは現在メンテナンス中です。後でもう一度お試しください。",
     "ServerUnreachable": "サーバーに接続できません。APIエンドポイントを確認して再試行してください。",

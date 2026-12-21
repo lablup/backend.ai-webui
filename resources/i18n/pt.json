@@ -2367,6 +2367,7 @@
     "PleaseInputLoginInfo": "Por favor, insira ID e senha para login.",
     "PleaseInputOTPCode": "Por favor, digite seu código 2FA para login.",
     "PleaseWait": "Por favor, espere para fazer o login.",
+    "RestartSingleSignOn": "A tentativa de início de sessão expirou. Inicie novamente o início de sessão com single sign-on.",
     "SecretKey": "Chave secreta",
     "ServerMaintenance": "O servidor está atualmente em manutenção. Por favor, tente novamente mais tarde.",
     "ServerUnreachable": "Não é possível ligar ao servidor. Verifique o endpoint da API e tente novamente.",
