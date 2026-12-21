@@ -663,7 +663,7 @@ describe('DeploymentDetailPage startup diagnosis (#12030)', () => {
   });
 
   it("the banner's Troubleshoot opens the Events tab at the diagnosis", async () => {
-    renderPage(NO_RUNNING_REPLICA, null, { search: '?tab=replicas' });
+    renderPage(NO_RUNNING_REPLICA, null, { search: '?tab=monitoring' });
 
     await screen.findByTestId('mock-replicas-card');
     fireEvent.click(troubleshootButton()!);
