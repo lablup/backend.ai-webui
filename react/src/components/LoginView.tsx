@@ -62,7 +62,11 @@ import {
   probeManager,
   redirectToLoginProvider,
 } from '../helper/loginSessionAuth';
-import { challengeAfterLoginError } from '../helper/loginStepChallenge';
+import {
+  challengeAfterLoginError,
+  releasesStepOnUserIdChange,
+  type LoginStepOrigin,
+} from '../helper/loginStepChallenge';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
@@ -616,11 +620,12 @@ const LoginView: React.FC<{
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
         // No `backend-ai-connected`: the app stays closed behind this notice.
         showUnsupportedManager(err);
-        return;
+        return false;
       }
       setEndpoints(updatedEndpoints);
 
       postConnectSetup(client);
+      return true;
     },
     [endpoints, postConnectSetup, waitForMainLayout],
   );
@@ -903,14 +908,16 @@ const LoginView: React.FC<{
   };
 
   // Another account name starts the login over, so the method can be chosen again.
+  const stepOriginRef = useRef<LoginStepOrigin | null>(null);
   const watchedUserId = Form.useWatch('user_id', form);
   const previousUserIdRef = useRef(watchedUserId);
   useEffect(() => {
     if (previousUserIdRef.current === watchedUserId) return;
     previousUserIdRef.current = watchedUserId;
+    if (!releasesStepOnUserIdChange(stepOriginRef.current, otpRequired)) return;
     setOtpRequired(false);
     stepChallengeRef.current = null;
-  }, [watchedUserId]);
+  }, [watchedUserId, otpRequired]);
 
   const credentialMethodList = credentialMethods(
     loginOptionsOf?.endpoint === apiEndpoint.trim()
@@ -1037,9 +1044,11 @@ const LoginView: React.FC<{
       stepChallengeRef.current = null;
       try {
         pendingMethodRef.current = credentialSlug ?? null;
+        stepOriginRef.current = 'password';
         await client.login(otp, credentialSlug);
-        await doGQLConnect(client, undefined, attempt);
-        rememberPendingMethod();
+        if (await doGQLConnect(client, undefined, attempt)) {
+          rememberPendingMethod();
+        }
         return;
       } catch (err: unknown) {
         // A step response keeps the method until the step ends the login.
@@ -1171,8 +1180,9 @@ const LoginView: React.FC<{
       clientRef.current = client;
       block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
       try {
-        await doGQLConnect(client, undefined, attempt);
-        rememberPendingMethod();
+        if (await doGQLConnect(client, undefined, attempt)) {
+          rememberPendingMethod();
+        }
       } catch (err) {
         if (attempt !== loginAttemptRef.current) return;
         handleGQLError(err, true);
@@ -1219,6 +1229,7 @@ const LoginView: React.FC<{
       if (!isRedirectReturn || !isLoginPanelOpen) return;
       if (isRedirectResumedRef.current) return;
       isRedirectResumedRef.current = true;
+      stepOriginRef.current = 'redirect';
       continueSteppedLogin((client) => client.resumeLogin()).catch((err) => {
         // 404: no login is in progress, so the callback issued the session or failed.
         if ((err as { statusCode?: unknown } | null)?.statusCode === 404)

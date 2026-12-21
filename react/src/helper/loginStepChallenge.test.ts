@@ -2,7 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { challengeAfterLoginError } from './loginStepChallenge';
+import {
+  challengeAfterLoginError,
+  releasesStepOnUserIdChange,
+} from './loginStepChallenge';
 import { describe, expect, it } from 'vitest';
 
 describe('challengeAfterLoginError', () => {
@@ -27,4 +30,19 @@ describe('challengeAfterLoginError', () => {
       expect(challengeAfterLoginError(type, {}, 'held')).toBe('held');
     },
   );
+});
+
+describe('releasesStepOnUserIdChange', () => {
+  it('releases the second factor step of a password login', () => {
+    expect(releasesStepOnUserIdChange('password', true)).toBe(true);
+  });
+
+  it('keeps the step after a redirect login', () => {
+    expect(releasesStepOnUserIdChange('redirect', true)).toBe(false);
+  });
+
+  it('has nothing to release without a second factor step', () => {
+    expect(releasesStepOnUserIdChange('password', false)).toBe(false);
+    expect(releasesStepOnUserIdChange(null, true)).toBe(false);
+  });
 });

@@ -23,3 +23,18 @@ export function challengeAfterLoginError(
 ): string | null {
   return STEP_TYPES.includes(errorType) ? (data.challenge ?? null) : held;
 }
+
+/** Where the login step in progress came from. */
+export type LoginStepOrigin = 'password' | 'redirect';
+
+/**
+ * Whether changing the account name drops the second factor step. Only a step
+ * of a password login does: a step after a redirect login has no account name
+ * of the form, and a browser autofill must not end it.
+ */
+export function releasesStepOnUserIdChange(
+  origin: LoginStepOrigin | null,
+  isOtpRequired: boolean,
+): boolean {
+  return isOtpRequired && origin === 'password';
+}
