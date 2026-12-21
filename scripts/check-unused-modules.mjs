@@ -190,9 +190,22 @@ export function findUnusedModules(options = {}) {
   // too. Kept apart from what imports reach on their own, which decides
   // whether an entry is still needed.
   const reachedByImports = new Set(reached);
+  // What each allowlisted file's imports reach, the file itself left out.
+  const reachedFromEntry = new Map();
   for (const entry of allowlistEntries) {
     const file = abs(entry.path);
-    if (inSrc(file) && isFile(file)) reach(file);
+    if (!inSrc(file) || !isFile(file)) continue;
+    const seen = new Set();
+    const pending = [...importsOf(file)];
+    while (pending.length > 0) {
+      const next = pending.pop();
+      if (next === file || seen.has(next) || reachedByImports.has(next))
+        continue;
+      seen.add(next);
+      pending.push(...importsOf(next));
+    }
+    reachedFromEntry.set(entry.path, seen);
+    reach(file);
   }
   followImports();
 
@@ -238,6 +251,19 @@ export function findUnusedModules(options = {}) {
       allowlistProblems.push(
         `${entry.path}: reached by imports or not a checked module, so the entry is not needed`,
       );
+    } else {
+      // Two entries that import each other both stay: dropping one keeps the pair.
+      const file = abs(entry.path);
+      const importer = allowlistEntries.find(
+        (other) =>
+          other.path !== entry.path &&
+          reachedFromEntry.get(other.path)?.has(file) &&
+          !reachedFromEntry.get(entry.path)?.has(abs(other.path)),
+      );
+      if (importer)
+        allowlistProblems.push(
+          `${entry.path}: imported from the allowlisted ${importer.path}, so the entry is not needed`,
+        );
     }
   }
 

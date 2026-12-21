@@ -172,6 +172,14 @@ describe("findUnusedModules", () => {
     expect(withImports.unused).toEqual([]);
     expect(withImports.allowlistProblems).toEqual([]);
 
+    const nested = check([
+      { path: "react/src/buildInput.ts", reason: "read by the build CLI" },
+      { path: "react/src/seeds.ts", reason: "read by the build CLI" },
+    ]);
+    expect(nested.allowlistProblems).toEqual([
+      "react/src/seeds.ts: imported from the allowlisted react/src/buildInput.ts, so the entry is not needed",
+    ]);
+
     const stale = check([
       { path: "react/src/buildInput.ts", reason: " " },
       { path: "react/src/used.ts", reason: "was unused once" },
