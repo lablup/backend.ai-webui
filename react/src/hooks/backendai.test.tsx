@@ -41,12 +41,19 @@ describe('deviceMetadata JSON Schema Validation', () => {
 });
 
 describe('useResourceSlotsDetails binary format', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows a bytes slot in binary units even when the server flag is false', async () => {
-    (global as any).fetch = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({ deviceInfo: {} }),
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ deviceInfo: {} }),
+      })),
+    );
     const environment = createMockEnvironment();
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
