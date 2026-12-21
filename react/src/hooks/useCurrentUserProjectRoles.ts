@@ -15,7 +15,8 @@ export interface CurrentUserProjectRolesResult {
   isSuperAdmin: boolean;
   /**
    * UUIDs of the user's member projects on which they hold the `scope_admin`
-   * permission, through any scope that governs the project.
+   * permission. The server answers only for a role attached to the project
+   * scope itself; a role on the domain or another parent scope gives no bit.
    */
   projectAdminIds: string[];
 }
@@ -96,8 +97,9 @@ export type EffectiveAdminRole = 'superadmin' | 'currentProjectAdmin' | 'none';
 
 /**
  * Derived hook returning the user's effective admin role with priority:
- * superadmin > project > none. The legacy `admin` role (domain admin) gets no
- * admin tier of its own.
+ * superadmin > project > none. A domain admin (`scope_admin` on the domain)
+ * has no tier here; `useIsDomainAdmin` answers it and the project admin pages
+ * stay closed to it.
  *
  * Project-admin rights are evaluated against the project the URL names
  * (`/project/:projectName/*`), falling back to the ambient current-project

@@ -6,7 +6,9 @@ import { useIsDomainAdminQuery } from '../__generated__/useIsDomainAdminQuery.gr
 import type { UserRole } from '../helper/userRole';
 import { useCurrentUserRole } from './backendai';
 import { useCurrentDomain, useSuspendedBackendaiClient } from './index';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { useSuspenseTanQuery } from './reactQueryAlias';
+import { graphql, fetchQuery, useRelayEnvironment } from 'react-relay';
+import type { IEnvironment } from 'relay-runtime';
 
 /**
  * Asks whether the caller holds `scope_admin` on the domain scope. Only a role
@@ -30,7 +32,7 @@ export const isDomainAdminQuery = graphql`
   }
 `;
 
-type DomainAdminPermissions = Pick<
+export type DomainAdminPermissions = Pick<
   useIsDomainAdminQuery['response'],
   'domainAdminPermissions'
 >['domainAdminPermissions'];
@@ -43,18 +45,44 @@ export const holdsDomainAdmin = (
   result.value.items.some((item) => item.permissions.length > 0);
 
 /**
+ * Reads `isDomainAdminQuery`. Any failure (network, 5xx, GraphQL error) reads
+ * as not a domain admin.
+ */
+export const fetchIsDomainAdmin = async (
+  environment: IEnvironment,
+  domainId: string,
+): Promise<boolean> =>
+  fetchQuery<useIsDomainAdminQuery>(
+    environment,
+    isDomainAdminQuery,
+    { domainId },
+    { fetchPolicy: 'store-or-network' },
+  )
+    .toPromise()
+    .then((result) => holdsDomainAdmin(result?.domainAdminPermissions))
+    .catch(() => false);
+
+/**
  * Whether the user holds `scope_admin` on the own domain scope.
- * A superadmin has no such bit: decide a superadmin by `is_superadmin`.
+ * A superadmin has no such bit: decide a superadmin by `is_superadmin`, which
+ * skips the query here. The permission is read once per login; a change of
+ * the roles shows after a reload.
  */
 export const useIsDomainAdmin = (): boolean => {
   'use memo';
+  const baiClient = useSuspendedBackendaiClient();
+  const environment = useRelayEnvironment();
   const { id: domainId } = useCurrentDomain();
-  const data = useLazyLoadQuery<useIsDomainAdminQuery>(
-    isDomainAdminQuery,
-    { domainId },
-    { fetchPolicy: domainId ? 'store-or-network' : 'store-only' },
-  );
-  return !!domainId && holdsDomainAdmin(data.domainAdminPermissions);
+  const isSuperAdmin = !!baiClient?.is_superadmin;
+  const { data } = useSuspenseTanQuery({
+    queryKey: ['isDomainAdmin', baiClient?.user_uuid, domainId, isSuperAdmin],
+    queryFn: () =>
+      isSuperAdmin || !domainId
+        ? false
+        : fetchIsDomainAdmin(environment, domainId),
+    staleTime: Infinity,
+  });
+  return data;
 };
 
 /** Whether the account is a superadmin (`is_superadmin`). */

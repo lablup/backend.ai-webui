@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<583345b74f1bdcf31601ae23027fa6f0>>
+ * @generated SignedSource<<60d3ba92f367b259c9da49b406d305ca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -217,39 +217,6 @@ return {
                 "kind": "ScalarField",
                 "name": "rolePresetId",
                 "storageKey": null
-              },
-              {
-                "alias": "scopeAdminPermissions",
-                "args": [
-                  {
-                    "kind": "Literal",
-                    "name": "filter",
-                    "value": {
-                      "entityType": {
-                        "iEquals": "scope_admin"
-                      }
-                    }
-                  },
-                  {
-                    "kind": "Literal",
-                    "name": "limit",
-                    "value": 1
-                  }
-                ],
-                "concreteType": "PermissionPage",
-                "kind": "LinkedField",
-                "name": "permissions",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "totalCount",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": "permissions(filter:{\"entityType\":{\"iEquals\":\"scope_admin\"}},limit:1)"
               }
             ],
             "type": "Role",
@@ -261,12 +228,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dc002b0a78498d1e6e9910d168af0d53",
+    "cacheID": "b9e21b59a421f0a0c95c315c307402f3",
     "id": null,
     "metadata": {},
     "name": "RoleDetailDrawerV2RefetchQuery",
     "operationKind": "query",
-    "text": "query RoleDetailDrawerV2RefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RoleDetailDrawerV2Fragment\n    id\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n  scopeAdminPermissions: permissions(filter: {entityType: {iEquals: \"scope_admin\"}}, limit: 1) {\n    totalCount\n  }\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n"
+    "text": "query RoleDetailDrawerV2RefetchQuery(\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...RoleDetailDrawerV2Fragment\n    id\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n"
   }
 };
 })();

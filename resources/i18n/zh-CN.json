@@ -833,7 +833,7 @@
       "CSVNoRows": "CSV 文件不包含用户数据行。",
       "CSVParseFailed": "无法读取 CSV 文件。",
       "CSVPasswordRequired": "密码为必填项。",
-      "CSVRoleAdminRemoved": "admin 角色已不存在。请在角色管理中授予 domain_admin 角色。",
+      "CSVRoleAdminRemoved": "admin 角色已不再使用。域管理员权限由 superadmin 在角色管理中授予。",
       "CSVUnknownProject": "在此域中未找到项目：{{project}}",
       "CSVUnknownResourcePolicy": "未找到资源策略: {{policy}}",
       "CSVUserNameRequired": "用户名为必填项。",

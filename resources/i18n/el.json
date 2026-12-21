@@ -833,7 +833,7 @@
       "CSVNoRows": "Το αρχείο CSV δεν περιέχει γραμμές χρηστών.",
       "CSVParseFailed": "Αποτυχία ανάγνωσης του αρχείου CSV.",
       "CSVPasswordRequired": "Ο κωδικός πρόσβασης είναι υποχρεωτικός.",
-      "CSVRoleAdminRemoved": "Ο ρόλος admin δεν υπάρχει πια. Αντί γι' αυτόν, αναθέστε τον ρόλο domain_admin στη Διαχείριση ρόλων.",
+      "CSVRoleAdminRemoved": "Ο ρόλος admin δεν χρησιμοποιείται πλέον. Τα δικαιώματα διαχειριστή τομέα τα αναθέτει ένας superadmin στη Διαχείριση ρόλων.",
       "CSVUnknownProject": "Το project δεν βρέθηκε σε αυτόν τον τομέα: {{project}}",
       "CSVUnknownResourcePolicy": "Η πολιτική πόρων δεν βρέθηκε: {{policy}}",
       "CSVUserNameRequired": "Το όνομα χρήστη είναι υποχρεωτικό.",

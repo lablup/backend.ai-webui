@@ -157,9 +157,11 @@ const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
 ]);
 
 // The admin pages a domain admin reaches: the leaves of the `/admin` subtree
-// that do not require `access: 'superadmin'`. Both read through the scoped
-// searches of the own domain.
-const DOMAIN_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set([
+// that do not require `access: 'superadmin'` (`routeMatching.test.tsx` checks
+// the two stay equal). Both pages read the scoped searches of the own domain,
+// and hide what has no scoped read (login sessions, pending sessions, the
+// resource policy choice).
+export const DOMAIN_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'credential',
   'admin-session',
 ]);

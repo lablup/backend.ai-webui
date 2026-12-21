@@ -833,7 +833,7 @@
       "CSVNoRows": "Tệp CSV không chứa dòng người dùng nào.",
       "CSVParseFailed": "Không thể đọc tệp CSV.",
       "CSVPasswordRequired": "Mật khẩu là bắt buộc.",
-      "CSVRoleAdminRemoved": "Vai trò admin không còn nữa. Hãy cấp vai trò domain_admin trong phần Quản lý vai trò.",
+      "CSVRoleAdminRemoved": "Vai trò admin không còn được sử dụng. Quyền quản trị miền do superadmin cấp trong phần Quản lý vai trò.",
       "CSVUnknownProject": "Không tìm thấy dự án trong miền này: {{project}}",
       "CSVUnknownResourcePolicy": "Không tìm thấy chính sách tài nguyên: {{policy}}",
       "CSVUserNameRequired": "Tên người dùng là bắt buộc.",

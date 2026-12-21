@@ -820,7 +820,7 @@
       "CSVNoRows": "The CSV file contains no user rows.",
       "CSVParseFailed": "Failed to read the CSV file.",
       "CSVPasswordRequired": "Password is required.",
-      "CSVRoleAdminRemoved": "The admin role no longer exists. Grant the domain_admin role in Role Management instead.",
+      "CSVRoleAdminRemoved": "The admin role is no longer used. A superadmin grants domain admin permission in Role Management.",
       "CSVUnknownProject": "Project not found in this domain: {{project}}",
       "CSVUnknownResourcePolicy": "Resource policy not found: {{policy}}",
       "CSVUserNameRequired": "User Name is required.",

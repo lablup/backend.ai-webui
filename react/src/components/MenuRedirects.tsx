@@ -72,7 +72,7 @@ export const ScopeIndexRedirect: React.FC<{
     );
   }
 
-  // `/admin`: first admin menu item. Only superadmins reach this
+  // `/admin`: first admin menu item. Only superadmins and domain admins reach this
   // element (RouteAccessGuard enforces the subtree's 'admin' requirement),
   // so an admin menu item always exists; defaultMenuPath is a defensive
   // fallback only.

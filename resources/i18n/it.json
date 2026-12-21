@@ -833,7 +833,7 @@
       "CSVNoRows": "Il file CSV non contiene righe utente.",
       "CSVParseFailed": "Impossibile leggere il file CSV.",
       "CSVPasswordRequired": "La password è obbligatoria.",
-      "CSVRoleAdminRemoved": "Il ruolo admin non esiste più. Assegna invece il ruolo domain_admin nella gestione dei ruoli.",
+      "CSVRoleAdminRemoved": "Il ruolo admin non è più utilizzato. Un superadmin concede il permesso di amministratore di dominio nella gestione dei ruoli.",
       "CSVUnknownProject": "Progetto non trovato in questo dominio: {{project}}",
       "CSVUnknownResourcePolicy": "Criterio delle risorse non trovato: {{policy}}",
       "CSVUserNameRequired": "Il nome utente è obbligatorio.",

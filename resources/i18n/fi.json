@@ -833,7 +833,7 @@
       "CSVNoRows": "CSV-tiedosto ei sisällä käyttäjärivejä.",
       "CSVParseFailed": "CSV-tiedoston lukeminen epäonnistui.",
       "CSVPasswordRequired": "Salasana on pakollinen.",
-      "CSVRoleAdminRemoved": "Admin-roolia ei enää ole. Myönnä sen sijaan domain_admin-rooli roolienhallinnassa.",
+      "CSVRoleAdminRemoved": "Admin-roolia ei enää käytetä. Superadmin myöntää toimialueen ylläpitäjän oikeuden roolienhallinnassa.",
       "CSVUnknownProject": "Projektia ei löydy tästä toimialueesta: {{project}}",
       "CSVUnknownResourcePolicy": "Resurssikäytäntöä ei löytynyt: {{policy}}",
       "CSVUserNameRequired": "Käyttäjänimi on pakollinen.",

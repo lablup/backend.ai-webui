@@ -110,24 +110,12 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         source
         scopeType
         scopeId
-        scopeAdminPermissions: permissions(
-          filter: { entityType: { iEquals: "scope_admin" } }
-          limit: 1
-        ) {
-          totalCount
-        }
       }
     `,
     roleNodeFrgmt,
   );
 
   const roleId = data.entityId;
-
-  const isReadOnly = isProjectAdminSystemRole({
-    source: data.source,
-    scopeType: data.scopeType,
-    scopeAdminPermissionCount: data.scopeAdminPermissions.totalCount,
-  });
 
   const mutateBulkRevokeRole =
     useMutationWithPromise<RoleAssignmentTabBulkRevokeMutation>(graphql`
@@ -157,13 +145,23 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
   // purpose instead of a scoped search (ADR 0011's system-management
   // exception). The role-user filter has no user condition and no order is
   // served for it, so the list is not searched or sorted by user.
-  const { adminRoleUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
+  const { adminRoleUsers, role } = useLazyLoadQuery<RoleAssignmentTabQuery>(
     graphql`
       query RoleAssignmentTabQuery(
         $filter: AdminRoleUserFilter
         $limit: Int!
         $offset: Int!
+        $roleId: UUID!
       ) {
+        # Read with the drawer, not with every row of the role list.
+        role(id: $roleId) {
+          scopeAdminPermissions: permissions(
+            filter: { entityType: { iEquals: "scope_admin" } }
+            limit: 1
+          ) {
+            totalCount
+          }
+        }
         adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {
           items {
             id
@@ -185,9 +183,16 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
       filter: deferredQueryVariables.filter,
       limit: deferredQueryVariables.limit,
       offset: deferredQueryVariables.offset,
+      roleId,
     },
     queryOptions,
   );
+  const isReadOnly = isProjectAdminSystemRole({
+    source: data.source,
+    scopeType: data.scopeType,
+    scopeAdminPermissionCount: role?.scopeAdminPermissions.totalCount ?? 0,
+  });
+
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||
     queryOptions.fetchKey !== fetchKey;
