@@ -1,15 +1,21 @@
 import { EXIT } from '../errors.js';
+import { clearManagerVersionCache } from '../manager.js';
+import { runCli } from '../run.js';
 import type { DocsPage } from '../search/docs-corpus.js';
 import { parseMarkdown } from '../search/markdown.js';
-import { runCli } from '../run.js';
+import { saveSession } from '../session.js';
 import type { CheckStatus, DoctorCheck, DoctorData } from './doctor.js';
 import {
   briefHeadline,
+  CHECK_GROUPS,
   doctorCommand,
   headingLevelsMatch,
   renderBrief,
 } from './doctor.js';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const page = (source: string): DocsPage => ({
   slug: 'p',
@@ -174,5 +180,47 @@ describe('bai-agent doctor --brief end to end', () => {
     expect(brief.data.summary).toEqual(full.data.summary);
     expect(brief.data.brief).toBe(true);
     expect(full.data.brief).toBe(false);
+  });
+});
+
+describe('doctor alignment for a non-release manager version', () => {
+  const ENDPOINT = 'http://manager.example.com:8090';
+
+  beforeEach(() => {
+    clearManagerVersionCache();
+    process.env.BAI_AGENT_CONFIG_DIR = mkdtempSync(
+      join(tmpdir(), 'bai-agent-doctor-'),
+    );
+    saveSession({
+      endpoint: ENDPOINT,
+      webui: 'https://fr-3770.localhost:1355',
+      sessionId: 'abcdefghijklmnopqrstuvwxyz012345',
+      savedAt: new Date().toISOString(),
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ version: 'devel', commit: 'unknown' }),
+            {
+              status: 200,
+            },
+          ),
+      ),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearManagerVersionCache();
+  });
+
+  it('skips the verdict as ok', async () => {
+    const group = CHECK_GROUPS.find((entry) => entry.name === 'alignment')!;
+    const checks = await group.run({ cwd: import.meta.dirname });
+    const verdict = checks.find((entry) => entry.check === 'verdict');
+    expect(verdict).toMatchObject({ status: 'ok' });
+    expect(verdict?.detail).toContain('skipped');
   });
 });

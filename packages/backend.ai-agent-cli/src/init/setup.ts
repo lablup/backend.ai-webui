@@ -115,6 +115,13 @@ async function decide(
   );
 }
 
+/** Why a manager version cannot pick a ref or a schema tag. */
+function unusableVersionReason(manager: SetupData['manager']): string {
+  return 'manager' in manager
+    ? `manager version "${manager.manager}" is not a release`
+    : 'manager version unknown';
+}
+
 /**
  * The `init` wizard: endpoint → manager version → matching WebUI ref → data
  * sync → SDL alignment → login? → skill? → CLAUDE.md block (in a checkout).
@@ -234,7 +241,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
       ref = {
         ref: 'main',
         source: 'default',
-        reason: 'manager version unknown',
+        reason: unusableVersionReason(manager),
       };
     }
     if (ref.source === 'default')
@@ -252,7 +259,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
       skipped: 'inside a checkout; its committed SDL is left alone',
     };
   } else if (!('manager' in manager) || !isReleaseVersion(manager.manager)) {
-    schemaSync = { skipped: 'manager version unknown' };
+    schemaSync = { skipped: unusableVersionReason(manager) };
   } else {
     try {
       // Resolved from the directory just synced, never from cwd again — an
