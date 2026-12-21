@@ -2358,6 +2358,8 @@
     "Login": "Login",
     "LoginAnotherWay": "Ingin login dengan cara lain?",
     "LoginEndpoint": "Titik akhir login",
+    "LoginMethod": "Metode login",
+    "LoginMethodUnreachable": "Server metode login ini tidak dapat dijangkau.",
     "LoginWithE-mailOrUsername": "Masuk Dengan Email atau Nama Pengguna",
     "LoginWithIAM": "Masuk dengan IAM",
     "MinCompatibleBackendAIVersion": "Versi Backend.AI minimum yang kompatibel",

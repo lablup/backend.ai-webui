@@ -2357,6 +2357,8 @@
     "Login": "Anmeldung",
     "LoginAnotherWay": "Möchten Sie sich auf andere Weise anmelden?",
     "LoginEndpoint": "Anmelde-Endpunkt",
+    "LoginMethod": "Anmeldemethode",
+    "LoginMethodUnreachable": "Der Server dieser Anmeldemethode ist nicht erreichbar.",
     "LoginWithE-mailOrUsername": "Melden Sie sich mit E-Mail oder Benutzernamen an",
     "LoginWithIAM": "Mit IAM anmelden",
     "MinCompatibleBackendAIVersion": "Mindestens kompatible Backend.AI-Version",

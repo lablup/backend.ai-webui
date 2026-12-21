@@ -3434,6 +3434,7 @@
         "login.EndpointInfo",
         "login.EndpointStartWith",
         "login.Login",
+        "login.LoginMethod",
         "login.Or",
         "login.Password",
         "login.SecretKey",

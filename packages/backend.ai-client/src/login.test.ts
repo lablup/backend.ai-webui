@@ -317,6 +317,31 @@ describe('startRedirectLogin', () => {
   });
 });
 
+describe('startRedirectLogin failures', () => {
+  it('classifies a 502 as a login method that cannot be reached', async () => {
+    answer({
+      status: 502,
+      body: { type: 'about:blank', title: 'bad gateway', msg: 'idp down' },
+    });
+
+    await expect(makeClient().startRedirectLogin('sso')).rejects.toMatchObject({
+      isLoginError: true,
+      data: { type: 'bad-gateway', details: 'idp down' },
+    });
+  });
+
+  it('throws a 404 as it is', async () => {
+    answer({
+      status: 404,
+      body: { type: 'about:blank', title: 'not found', msg: 'no such method' },
+    });
+
+    await expect(makeClient().startRedirectLogin('sso')).rejects.toMatchObject({
+      statusCode: 404,
+    });
+  });
+});
+
 describe('logout', () => {
   it('ends the session and returns the address of the IdP', async () => {
     const fetchMock = answer({

@@ -30,7 +30,7 @@ const LoginMethodPicker: React.FC<LoginMethodPickerProps> = ({
   'use memo';
   const { t } = useTranslation();
   const kind = loginMethodPickerKind(methods.length);
-  const ariaLabel = t('login.Login', { postProcess: [] });
+  const ariaLabel = t('login.LoginMethod', { postProcess: [] });
   if (kind === 'none') return null;
   if (kind === 'select') {
     return (

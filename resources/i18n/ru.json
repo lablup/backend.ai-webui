@@ -2355,6 +2355,8 @@
     "Login": "Авторизоваться",
     "LoginAnotherWay": "Хотите войти другим способом?",
     "LoginEndpoint": "Конечная точка входа",
+    "LoginMethod": "Способ входа",
+    "LoginMethodUnreachable": "Не удалось связаться с сервером этого способа входа.",
     "LoginWithE-mailOrUsername": "Войти по электронной почте или имени пользователя",
     "LoginWithIAM": "Войти через IAM",
     "MinCompatibleBackendAIVersion": "Минимальная совместимая версия Backend.AI",

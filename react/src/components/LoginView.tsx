@@ -753,8 +753,12 @@ const LoginView: React.FC<{
             return 'reopen';
 
           case 'bad-gateway':
+            // The manager answered 502: the server of the login method is down.
             if (showError) {
-              notification(t('login.ServerUnreachable'));
+              notification(
+                t('login.LoginMethodUnreachable'),
+                details || undefined,
+              );
             }
             return 'reopen';
 
@@ -898,6 +902,16 @@ const LoginView: React.FC<{
     sessionProbeRef.current = startSessionProbe(endpoint);
   };
 
+  // Another account name starts the login over, so the method can be chosen again.
+  const watchedUserId = Form.useWatch('user_id', form);
+  const previousUserIdRef = useRef(watchedUserId);
+  useEffect(() => {
+    if (previousUserIdRef.current === watchedUserId) return;
+    previousUserIdRef.current = watchedUserId;
+    setOtpRequired(false);
+    stepChallengeRef.current = null;
+  }, [watchedUserId]);
+
   const credentialMethodList = credentialMethods(
     loginOptionsOf?.endpoint === apiEndpoint.trim()
       ? loginOptionsOf.items
@@ -926,7 +940,11 @@ const LoginView: React.FC<{
       }
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
-      const credentialSlug = selectedCredentialMethod?.slug;
+      // The options may come from another server than the one logged in to.
+      const credentialSlug =
+        loginOptionsOf?.endpoint === ep
+          ? selectedCredentialMethod?.slug
+          : undefined;
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
@@ -1020,10 +1038,18 @@ const LoginView: React.FC<{
       try {
         pendingMethodRef.current = credentialSlug ?? null;
         await client.login(otp, credentialSlug);
-        rememberPendingMethod();
         await doGQLConnect(client, undefined, attempt);
+        rememberPendingMethod();
         return;
       } catch (err: unknown) {
+        // A step response keeps the method until the step ends the login.
+        if (
+          !LOGIN_STEP_TYPES.includes(
+            (err as Partial<LoginFlowError> | null)?.data?.type ?? '',
+          )
+        ) {
+          pendingMethodRef.current = null;
+        }
         if (isCancelled()) return;
         if (err instanceof LoginBootstrapIncompleteError) {
           showSessionLoadError(err);
@@ -1053,6 +1079,7 @@ const LoginView: React.FC<{
       block,
       open,
       notification,
+      loginOptionsOf,
       selectedCredentialMethod,
       rememberPendingMethod,
       t,
@@ -1142,10 +1169,10 @@ const LoginView: React.FC<{
         return;
       }
       clientRef.current = client;
-      rememberPendingMethod();
       block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
       try {
         await doGQLConnect(client, undefined, attempt);
+        rememberPendingMethod();
       } catch (err) {
         if (attempt !== loginAttemptRef.current) return;
         handleGQLError(err, true);
@@ -1612,11 +1639,15 @@ const LoginView: React.FC<{
         );
       } catch (err) {
         logger.error('[LoginView] redirect login failed to start', err);
-        notification(t('error.LoginFailed'));
+        if ((err as Partial<LoginFlowError> | null)?.isLoginError) {
+          handleLoginError(err, true, '', '');
+        } else {
+          notification(t('error.LoginFailed'));
+        }
         setIsLoading(false);
       }
     },
-    [apiEndpoint, logger, notification, t],
+    [apiEndpoint, handleLoginError, logger, notification, t],
   );
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext

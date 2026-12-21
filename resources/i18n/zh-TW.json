@@ -2358,6 +2358,8 @@
     "Login": "登錄",
     "LoginAnotherWay": "想以其他方式登錄？",
     "LoginEndpoint": "登入端點",
+    "LoginMethod": "登入方式",
+    "LoginMethodUnreachable": "無法連線到此登入方式的伺服器。",
     "LoginWithE-mailOrUsername": "使用電子郵件或使用者名稱登入",
     "LoginWithIAM": "使用 IAM 登錄",
     "MinCompatibleBackendAIVersion": "最低相容 Backend.AI 版本",

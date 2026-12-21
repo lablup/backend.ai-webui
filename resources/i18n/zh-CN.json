@@ -2357,6 +2357,8 @@
     "Login": "登录",
     "LoginAnotherWay": "想以其他方式登录？",
     "LoginEndpoint": "登录端点",
+    "LoginMethod": "登录方式",
+    "LoginMethodUnreachable": "无法连接到此登录方式的服务器。",
     "LoginWithE-mailOrUsername": "使用电子邮件或用户名登录",
     "LoginWithIAM": "使用 IAM 登录",
     "MinCompatibleBackendAIVersion": "最低兼容 Backend.AI 版本",

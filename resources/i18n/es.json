@@ -2355,6 +2355,8 @@
     "Login": "Inicio de sesión",
     "LoginAnotherWay": "¿Quieres iniciar sesión de otra forma?",
     "LoginEndpoint": "Punto final de inicio de sesión",
+    "LoginMethod": "Método de inicio de sesión",
+    "LoginMethodUnreachable": "No se pudo conectar con el servidor de este método de inicio de sesión.",
     "LoginWithE-mailOrUsername": "Iniciar sesión con correo electrónico o nombre de usuario",
     "LoginWithIAM": "Iniciar sesión con IAM",
     "MinCompatibleBackendAIVersion": "Versión mínima compatible de Backend.AI",

@@ -2357,6 +2357,8 @@
     "Login": "로그인",
     "LoginAnotherWay": "다른 방식으로 로그인하기",
     "LoginEndpoint": "로그인 엔드포인트",
+    "LoginMethod": "로그인 방식",
+    "LoginMethodUnreachable": "이 로그인 방식의 서버에 연결할 수 없습니다.",
     "LoginWithE-mailOrUsername": "이메일 또는 사용자 이름으로 로그인",
     "LoginWithIAM": "IAM으로 로그인",
     "MinCompatibleBackendAIVersion": "최소 호환 Backend.AI 버전",

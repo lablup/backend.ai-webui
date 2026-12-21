@@ -2356,6 +2356,8 @@
     "Login": "Нэвтрэх",
     "LoginAnotherWay": "Өөр аргаар нэвтрэхийг хүсч байна уу?",
     "LoginEndpoint": "Нэвтрэх төгсгөлийн цэг",
+    "LoginMethod": "Нэвтрэх арга",
+    "LoginMethodUnreachable": "Энэ нэвтрэх аргын сервертэй холбогдож чадсангүй.",
     "LoginWithE-mailOrUsername": "Имэйл эсвэл хэрэглэгчийн нэрээр нэвтэрнэ үү",
     "LoginWithIAM": "IAM-тэй нэвтрэх",
     "MinCompatibleBackendAIVersion": "Нийцтэй хамгийн бага Backend.AI хувилбар",

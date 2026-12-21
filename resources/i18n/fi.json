@@ -2355,6 +2355,8 @@
     "Login": "Kirjaudu sisään",
     "LoginAnotherWay": "Haluatko kirjautua sisään toisella tavalla?",
     "LoginEndpoint": "Kirjautumisen loppupiste",
+    "LoginMethod": "Kirjautumistapa",
+    "LoginMethodUnreachable": "Tämän kirjautumistavan palvelimeen ei saatu yhteyttä.",
     "LoginWithE-mailOrUsername": "Kirjaudu sisään sähköpostilla tai käyttäjätunnuksella",
     "LoginWithIAM": "Kirjaudu sisään IAM:n avulla",
     "MinCompatibleBackendAIVersion": "Vanhin yhteensopiva Backend.AI-versio",

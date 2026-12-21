@@ -2342,6 +2342,8 @@
     "Login": "Login",
     "LoginAnotherWay": "Want to login another way?",
     "LoginEndpoint": "Login Endpoint",
+    "LoginMethod": "Login method",
+    "LoginMethodUnreachable": "The server of this login method could not be reached.",
     "LoginWithE-mailOrUsername": "Login With email or Username",
     "LoginWithIAM": "Login With IAM",
     "MinCompatibleBackendAIVersion": "Minimum compatible Backend.AI version",

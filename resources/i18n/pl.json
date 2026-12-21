@@ -2356,6 +2356,8 @@
     "Login": "Zaloguj sie",
     "LoginAnotherWay": "Chcesz się zalogować w inny sposób?",
     "LoginEndpoint": "Punkt końcowy logowania",
+    "LoginMethod": "Metoda logowania",
+    "LoginMethodUnreachable": "Nie można połączyć się z serwerem tej metody logowania.",
     "LoginWithE-mailOrUsername": "Zaloguj się za pomocą adresu e-mail lub nazwy użytkownika",
     "LoginWithIAM": "Zaloguj się przez IAM",
     "MinCompatibleBackendAIVersion": "Minimalna zgodna wersja Backend.AI",

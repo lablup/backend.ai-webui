@@ -2355,6 +2355,8 @@
     "Login": "Σύνδεση",
     "LoginAnotherWay": "Θέλετε να συνδεθείτε με άλλο τρόπο;",
     "LoginEndpoint": "Τελικό σημείο σύνδεσης",
+    "LoginMethod": "Μέθοδος σύνδεσης",
+    "LoginMethodUnreachable": "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή αυτής της μεθόδου σύνδεσης.",
     "LoginWithE-mailOrUsername": "Είσοδος με e-mail ή όνομα χρήστη",
     "LoginWithIAM": "Σύνδεση με IAM",
     "MinCompatibleBackendAIVersion": "Ελάχιστη συμβατή έκδοση Backend.AI",

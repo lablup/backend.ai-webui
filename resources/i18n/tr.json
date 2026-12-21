@@ -2355,6 +2355,8 @@
     "Login": "Oturum aç",
     "LoginAnotherWay": "Başka bir şekilde giriş yapmak ister misiniz?",
     "LoginEndpoint": "Oturum açma uç noktası",
+    "LoginMethod": "Giriş yöntemi",
+    "LoginMethodUnreachable": "Bu giriş yönteminin sunucusuna ulaşılamadı.",
     "LoginWithE-mailOrUsername": "E-posta veya Kullanıcı Adıyla Giriş Yapın",
     "LoginWithIAM": "IAM ile Giriş Yap",
     "MinCompatibleBackendAIVersion": "Uyumlu en düşük Backend.AI sürümü",

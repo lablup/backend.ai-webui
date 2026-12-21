@@ -791,7 +791,9 @@ export class Client {
         `/auth/redirect/${encodeURIComponent(slug)}/start`,
         redirectTo ? { redirect_to: redirectTo } : {},
       ),
-    );
+    ).catch((err: unknown) => {
+      throw this._toLoginError(err, 'start');
+    });
   }
 
   /**

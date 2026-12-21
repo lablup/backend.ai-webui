@@ -2355,6 +2355,8 @@
     "Login": "Conecte-se",
     "LoginAnotherWay": "Quer fazer o login de outra maneira?",
     "LoginEndpoint": "Endpoint de login",
+    "LoginMethod": "Método de login",
+    "LoginMethodUnreachable": "Não foi possível acessar o servidor deste método de login.",
     "LoginWithE-mailOrUsername": "Login com e-mail ou nome de usuário",
     "LoginWithIAM": "Login com IAM",
     "MinCompatibleBackendAIVersion": "Versão mínima compatível do Backend.AI",

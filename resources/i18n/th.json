@@ -2348,6 +2348,8 @@
     "Login": "เข้าสู่ระบบ",
     "LoginAnotherWay": "ต้องการเข้าสู่ระบบด้วยวิธีอื่นหรือไม่?",
     "LoginEndpoint": "จุดสิ้นสุดสำหรับเข้าสู่ระบบ",
+    "LoginMethod": "วิธีเข้าสู่ระบบ",
+    "LoginMethodUnreachable": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ของวิธีเข้าสู่ระบบนี้ได้",
     "LoginWithE-mailOrUsername": "เข้าสู่ระบบด้วยอีเมลหรือชื่อผู้ใช้",
     "LoginWithIAM": "เข้าสู่ระบบด้วย IAM",
     "MinCompatibleBackendAIVersion": "เวอร์ชัน Backend.AI ขั้นต่ำที่รองรับ",

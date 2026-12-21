@@ -2355,6 +2355,8 @@
     "Login": "Log masuk",
     "LoginAnotherWay": "Mahu log masuk dengan cara lain?",
     "LoginEndpoint": "Titik Akhir Log Masuk",
+    "LoginMethod": "Kaedah log masuk",
+    "LoginMethodUnreachable": "Pelayan kaedah log masuk ini tidak dapat dicapai.",
     "LoginWithE-mailOrUsername": "Log masuk Dengan E-mel atau Nama Pengguna",
     "LoginWithIAM": "Log Masuk Dengan IAM",
     "MinCompatibleBackendAIVersion": "Versi Backend.AI serasi minimum",

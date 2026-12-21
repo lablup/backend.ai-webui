@@ -2357,6 +2357,8 @@
     "Login": "Đăng nhập",
     "LoginAnotherWay": "Bạn muốn đăng nhập theo cách khác?",
     "LoginEndpoint": "Điểm cuối đăng nhập",
+    "LoginMethod": "Phương thức đăng nhập",
+    "LoginMethodUnreachable": "Không thể kết nối tới máy chủ của phương thức đăng nhập này.",
     "LoginWithE-mailOrUsername": "Đăng nhập bằng E-mail hoặc tên người dùng",
     "LoginWithIAM": "Đăng nhập bằng IAM",
     "MinCompatibleBackendAIVersion": "Phiên bản Backend.AI tương thích tối thiểu",
