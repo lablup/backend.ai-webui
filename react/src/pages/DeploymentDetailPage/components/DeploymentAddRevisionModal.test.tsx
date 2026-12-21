@@ -975,7 +975,7 @@ describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
           navItem('deployment.editSettings.ReviewAndApply'),
       ).toHaveTextContent(/1/),
     );
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await user.click(screen.getByRole('button', { name: /close/i }));
 
     expect(
       await screen.findByText('deployment.editSettings.DiscardChanges'),
