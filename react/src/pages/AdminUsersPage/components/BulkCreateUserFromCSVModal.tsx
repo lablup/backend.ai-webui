@@ -141,6 +141,8 @@ interface ValidatedRow {
   projectName: string;
   fromDefaults: Record<string, true>;
   fieldErrors: Record<string, string>;
+  /** Shown on the row; the row is still created. */
+  fieldWarnings: Record<string, string>;
   isValid: boolean;
 }
 
@@ -433,6 +435,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     }
 
     const fieldErrors: Record<string, string> = {};
+    const fieldWarnings: Record<string, string> = {};
 
     if (!email) {
       fieldErrors.email = t('credential.validation.CSVEmailRequired');
@@ -464,6 +467,13 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       fieldErrors.status = t('credential.validation.CSVInvalidStatus', {
         status,
       });
+    }
+
+    // A domain admin cannot pick a policy; the server default applies.
+    if (!isSuperAdmin && raw.resource_policy.trim()) {
+      fieldWarnings.resourcePolicy = t(
+        'credential.validation.CSVResourcePolicyIgnored',
+      );
     }
 
     // A policy named in the CSV must exist.
@@ -504,6 +514,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       projectName,
       fromDefaults,
       fieldErrors,
+      fieldWarnings,
       isValid: Object.keys(fieldErrors).length === 0,
     };
   });
@@ -934,11 +945,26 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       width: 140,
       onCell: (record: ValidatedRow) => cellStyle(record, 'resourcePolicy'),
       render: (val: string, record: ValidatedRow) => (
-        <BAIText
-          type={record.fromDefaults.resourcePolicy ? 'secondary' : undefined}
-        >
-          {val || '—'}
-        </BAIText>
+        <Tooltip content={record.fieldWarnings.resourcePolicy}>
+          <BAIFlex gap="xs" align="center">
+            {record.fieldWarnings.resourcePolicy && (
+              <CircleAlert
+                role="img"
+                aria-label={record.fieldWarnings.resourcePolicy}
+                style={{ color: token('--color-warning'), flexShrink: 0 }}
+                size="1em"
+              />
+            )}
+            <BAIText
+              type={
+                record.fromDefaults.resourcePolicy ? 'secondary' : undefined
+              }
+              delete={!!record.fieldWarnings.resourcePolicy}
+            >
+              {val || '—'}
+            </BAIText>
+          </BAIFlex>
+        </Tooltip>
       ),
     },
     showDescription && {

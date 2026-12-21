@@ -115,6 +115,42 @@ describe('useIsDomainAdmin', () => {
   });
 });
 
+describe('useIsDomainAdmin failure', () => {
+  it('does not keep a failed read: the next mount asks again', async () => {
+    mockClient = { is_superadmin: false, user_uuid: 'user-1' };
+    mockDomainId = 'domain-1';
+    mockEnvironment = createMockEnvironment();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const sharedWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>
+        <Suspense fallback={null}>{children}</Suspense>
+      </QueryClientProvider>
+    );
+    const first = renderHook(() => useIsDomainAdmin(), {
+      wrapper: sharedWrapper,
+    });
+    await waitFor(() =>
+      expect(mockEnvironment.mock.getAllOperations()).toHaveLength(1),
+    );
+    mockEnvironment.mock.rejectMostRecentOperation(new Error('502'));
+    await waitFor(() => expect(first.result.current).toBe(false));
+    first.unmount();
+    // react-query keeps a suspense query fresh for at least one second.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    const second = renderHook(() => useIsDomainAdmin(), {
+      wrapper: sharedWrapper,
+    });
+    await waitFor(() =>
+      expect(mockEnvironment.mock.getAllOperations()).toHaveLength(1),
+    );
+    answerOperation(['UPDATE']);
+    await waitFor(() => expect(second.result.current).toBe(true));
+  });
+});
+
 describe('fetchIsDomainAdmin', () => {
   it('reads a failed request as not a domain admin', async () => {
     const environment = createMockEnvironment();

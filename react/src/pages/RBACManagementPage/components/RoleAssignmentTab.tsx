@@ -187,11 +187,14 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
     },
     queryOptions,
   );
-  const isReadOnly = isProjectAdminSystemRole({
-    source: data.source,
-    scopeType: data.scopeType,
-    scopeAdminPermissionCount: role?.scopeAdminPermissions.totalCount ?? 0,
-  });
+  // A role the query did not return is not edited.
+  const isReadOnly =
+    !role ||
+    isProjectAdminSystemRole({
+      source: data.source,
+      scopeType: data.scopeType,
+      scopeAdminPermissionCount: role.scopeAdminPermissions.totalCount,
+    });
 
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||

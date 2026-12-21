@@ -75,6 +75,8 @@ const AdminComputeSessionList = () => {
   // own domain, which the admin searches refuse.
   const isSuperAdmin = useIsSuperAdmin();
   const { id: currentDomainId } = useCurrentDomain();
+  // An empty id is no UUID; a superadmin request skips the scoped fields anyway.
+  const scopedDomainIds = currentDomainId ? [currentDomainId] : [];
 
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -270,8 +272,8 @@ const AdminComputeSessionList = () => {
       countFilter: countFilter(),
       scopedCountFilter: countFilter() as ScopedSessionFilter,
       isSuperAdmin,
-      scope: { domainIds: [currentDomainId] },
-      aggregateScope: [{ domainId: currentDomainId }],
+      scope: { domainIds: scopedDomainIds },
+      aggregateScope: scopedDomainIds.map((domainId) => ({ domainId })),
     },
     queryOptions,
   );
@@ -476,7 +478,11 @@ const AdminComputeSessionList = () => {
             <SessionNodes
               order={order as (typeof availableSessionSorterValues)[number]}
               enableTierColumns
-              utilizationScope={null}
+              utilizationScope={
+                isSuperAdmin || !currentDomainId
+                  ? null
+                  : { domainId: currentDomainId }
+              }
               onClickSessionName={(session) => {
                 const newSearchParams = new URLSearchParams(location.search);
                 newSearchParams.set('sessionDetail', session.entityId);

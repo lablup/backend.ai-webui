@@ -145,6 +145,27 @@ describe('useCurrentScope', () => {
     });
   };
 
+  // The permission read goes to the network on every project change.
+  const resolveDomainAdminRead = async (
+    environment: ReturnType<typeof createMockEnvironment>,
+  ) => {
+    await waitFor(() =>
+      expect(
+        operationNamed(environment, 'useIsDomainAdminQuery'),
+      ).toBeDefined(),
+    );
+    await act(async () => {
+      environment.mock.resolve(
+        operationNamed(environment, 'useIsDomainAdminQuery')!,
+        {
+          data: {
+            domainAdminPermissions: { items: [{ permissions: [] }] },
+          },
+        },
+      );
+    });
+  };
+
   const resolveResourceGroups = async (
     environment: ReturnType<typeof createMockEnvironment>,
     projectId: string,
@@ -333,6 +354,7 @@ describe('useCurrentScope', () => {
         projectId: 'project-b-uuid',
       });
     });
+    await resolveDomainAdminRead(environment);
     await resolveResourceGroups(environment, 'project-b-uuid', ['rg-2']);
     await waitFor(() =>
       expect(result.current?.scope.project).toEqual({

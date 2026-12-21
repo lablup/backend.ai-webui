@@ -833,6 +833,7 @@
       "CSVNoRows": "O arquivo CSV não contém linhas de usuários.",
       "CSVParseFailed": "Falha ao ler o arquivo CSV.",
       "CSVPasswordRequired": "A senha é obrigatória.",
+      "CSVResourcePolicyIgnored": "Um administrador de domínio não pode escolher uma política de recursos. O usuário é criado com a política padrão.",
       "CSVRoleAdminRemoved": "O papel admin não é mais usado. Um superadmin concede a permissão de administrador de domínio no gerenciamento de papéis.",
       "CSVUnknownProject": "Projeto não encontrado neste domínio: {{project}}",
       "CSVUnknownResourcePolicy": "Política de recursos não encontrada: {{policy}}",

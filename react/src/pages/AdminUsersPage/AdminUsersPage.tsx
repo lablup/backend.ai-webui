@@ -106,6 +106,8 @@ const AdminUsersPage: React.FC = () => {
     },
     { history: 'replace' },
   );
+  // The login sessions tab is a superadmin read: any other viewer lands on Users.
+  const urlTab: TabKey = isSuperAdmin ? queryParams.tab : 'users';
   const { tablePaginationOption, setTablePaginationOption } =
     useBAIPaginationOptionStateOnSearchParam(
       defaultSnapshotOf().tablePaginationOption,
@@ -124,7 +126,7 @@ const AdminUsersPage: React.FC = () => {
   const [currentTab, setCurrentTab, peekTabSnapshot] = useKeyedSnapshot<
     TabKey,
     TabSnapshot
-  >(queryParams.tab, currentSnapshot);
+  >(urlTab, currentSnapshot);
 
   const usersListStateOf = (snapshot: TabSnapshot): AdminUserListState => {
     const { queryParams: params, tablePaginationOption: pagination } = snapshot;
@@ -193,7 +195,7 @@ const AdminUsersPage: React.FC = () => {
   // Queries the tab the URL currently describes. Every tab change afterwards
   // restores its snapshot and queries inside onTabChange.
   const loadTabFromQueryParams = () => {
-    loadTabQuery(queryParams.tab, currentSnapshot);
+    loadTabQuery(urlTab, currentSnapshot);
   };
 
   // First visit: mount, direct URL entry, reload.
@@ -249,7 +251,7 @@ const AdminUsersPage: React.FC = () => {
             </BAIFlex>
           </BAIErrorBoundary>
         )}
-        {currentTab === 'loginSessions' && isSuperAdmin && (
+        {currentTab === 'loginSessions' && (
           <BAIErrorBoundary>
             <BAIFlex direction="column" align="stretch">
               <AdminUserLoginSessionList />

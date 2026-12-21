@@ -833,6 +833,7 @@
       "CSVNoRows": "Plik CSV nie zawiera wierszy użytkowników.",
       "CSVParseFailed": "Nie udało się odczytać pliku CSV.",
       "CSVPasswordRequired": "Hasło jest wymagane.",
+      "CSVResourcePolicyIgnored": "Administrator domeny nie może wybrać zasad zasobów. Użytkownik zostanie utworzony z domyślnymi zasadami.",
       "CSVRoleAdminRemoved": "Rola admin nie jest już używana. Uprawnienie administratora domeny nadaje superadmin w zarządzaniu rolami.",
       "CSVUnknownProject": "Projekt nie znaleziony w tej domenie: {{project}}",
       "CSVUnknownResourcePolicy": "Nie znaleziono zasady zasobów: {{policy}}",

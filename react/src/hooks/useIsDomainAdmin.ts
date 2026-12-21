@@ -52,15 +52,23 @@ export const fetchIsDomainAdmin = async (
   environment: IEnvironment,
   domainId: string,
 ): Promise<boolean> =>
-  fetchQuery<useIsDomainAdminQuery>(
-    environment,
-    isDomainAdminQuery,
-    { domainId },
-    { fetchPolicy: 'store-or-network' },
-  )
-    .toPromise()
-    .then((result) => holdsDomainAdmin(result?.domainAdminPermissions))
-    .catch(() => false);
+  readIsDomainAdmin(environment, domainId).catch(() => false);
+
+// The Relay store key has no user, so the read always goes to the network.
+const readIsDomainAdmin = async (
+  environment: IEnvironment,
+  domainId: string,
+): Promise<boolean> =>
+  holdsDomainAdmin(
+    (
+      await fetchQuery<useIsDomainAdminQuery>(
+        environment,
+        isDomainAdminQuery,
+        { domainId },
+        { fetchPolicy: 'network-only' },
+      ).toPromise()
+    )?.domainAdminPermissions,
+  );
 
 /**
  * Whether the user holds `scope_admin` on the own domain scope.
@@ -74,15 +82,21 @@ export const useIsDomainAdmin = (): boolean => {
   const environment = useRelayEnvironment();
   const { id: domainId } = useCurrentDomain();
   const isSuperAdmin = !!baiClient?.is_superadmin;
-  const { data } = useSuspenseTanQuery({
+  const { data } = useSuspenseTanQuery<boolean | 'failed'>({
     queryKey: ['isDomainAdmin', baiClient?.user_uuid, domainId, isSuperAdmin],
-    queryFn: () =>
-      isSuperAdmin || !domainId
-        ? false
-        : fetchIsDomainAdmin(environment, domainId),
-    staleTime: Infinity,
+    queryFn: async () => {
+      if (isSuperAdmin || !domainId) return false;
+      try {
+        return await readIsDomainAdmin(environment, domainId);
+      } catch {
+        return 'failed';
+      }
+    },
+    // An answer holds for the login. A failure reads as not an admin and is
+    // asked again on the next mount.
+    staleTime: (query) => (query.state.data === 'failed' ? 0 : Infinity),
   });
-  return data;
+  return data === true;
 };
 
 /** Whether the account is a superadmin (`is_superadmin`). */

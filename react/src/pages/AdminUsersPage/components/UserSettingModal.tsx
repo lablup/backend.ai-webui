@@ -70,6 +70,17 @@ const permissionRangeOfRoleChanges: RoleRange = {
   ],
 };
 
+/**
+ * The resource policy of an update. The field is shown to a superadmin only; for
+ * anyone else the form value is undefined, which must not read as clearing the
+ * policy.
+ */
+export const resourcePolicyForUpdate = (
+  isSuperAdmin: boolean,
+  initialPolicyId: string | null | undefined,
+  formPolicyId: string | null | undefined,
+) => (isSuperAdmin ? formPolicyId : initialPolicyId);
+
 // The three statuses of the form as the fields a user has.
 const statusToFields = (status: FormValues['status'] | undefined) => {
   switch (status) {
@@ -519,7 +530,11 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           ? undefined
           : values.allowed_client_ip,
         needPasswordChange: values.need_password_change || false,
-        resourcePolicyId: values.resource_policy_id,
+        resourcePolicyId: resourcePolicyForUpdate(
+          isSuperAdmin,
+          initialValues.resourcePolicyId,
+          values.resource_policy_id,
+        ),
         containerUid: values.container_uid,
         containerMainGid: values.container_main_gid,
       } as Parameters<typeof buildUpdateInput>[1]);

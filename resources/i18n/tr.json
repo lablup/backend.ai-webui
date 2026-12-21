@@ -833,6 +833,7 @@
       "CSVNoRows": "CSV dosyası kullanıcı satırı içermiyor.",
       "CSVParseFailed": "CSV dosyası okunamadı.",
       "CSVPasswordRequired": "Parola gereklidir.",
+      "CSVResourcePolicyIgnored": "Alan yöneticisi bir kaynak politikası seçemez. Kullanıcı varsayılan politikayla oluşturulur.",
       "CSVRoleAdminRemoved": "admin rolü artık kullanılmıyor. Alan yöneticisi yetkisini bir superadmin Rol Yönetimi'nden verir.",
       "CSVUnknownProject": "Bu domain'de proje bulunamadı: {{project}}",
       "CSVUnknownResourcePolicy": "Kaynak ilkesi bulunamadı: {{policy}}",

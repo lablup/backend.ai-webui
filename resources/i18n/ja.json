@@ -833,6 +833,7 @@
       "CSVNoRows": "CSVファイルにユーザー行が含まれていません。",
       "CSVParseFailed": "CSVファイルの読み込みに失敗しました。",
       "CSVPasswordRequired": "パスワードは必須です。",
+      "CSVResourcePolicyIgnored": "ドメイン管理者はリソースポリシーを選べません。ユーザーは既定のポリシーで作成されます。",
       "CSVRoleAdminRemoved": "admin ロールは使用されなくなりました。ドメイン管理者の権限は superadmin がロール管理で付与します。",
       "CSVUnknownProject": "このドメインにプロジェクトが見つかりません: {{project}}",
       "CSVUnknownResourcePolicy": "リソースポリシーが見つかりません: {{policy}}",

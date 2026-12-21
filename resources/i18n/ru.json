@@ -833,6 +833,7 @@
       "CSVNoRows": "CSV-файл не содержит строк пользователей.",
       "CSVParseFailed": "Не удалось прочитать CSV-файл.",
       "CSVPasswordRequired": "Пароль обязателен.",
+      "CSVResourcePolicyIgnored": "Администратор домена не может выбрать политику ресурсов. Пользователь будет создан с политикой по умолчанию.",
       "CSVRoleAdminRemoved": "Роль admin больше не используется. Права администратора домена выдает superadmin в управлении ролями.",
       "CSVUnknownProject": "Проект не найден в этом домене: {{project}}",
       "CSVUnknownResourcePolicy": "Политика ресурсов не найдена: {{policy}}",
