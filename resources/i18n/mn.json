@@ -4369,6 +4369,8 @@
     "SSHKeypairEnterManually": "SSH товчлуурын хослол",
     "SSHKeypairEnterManuallyFinished": "SSH Keypair амжилттай бүртгэгдлээ.",
     "SSHKeypairManagement": "SSH товчлуурын менежмент",
+    "SaveFailed": "Таны тохиргоог хадгалж чадсангүй",
+    "SaveFailedDesc": "Таны тохиргооны өөрчлөлт хадгалагдахгүй байж магадгүй. Хаасан заавар аялал хуудсыг дахин ачаалах хүртэл хаалттай хэвээр байна.",
     "SessionMonitor": "Сессийн хяналт",
     "SessionResourceGrid": "Сессийн нөөцийн тор харагдац",
     "SessionTerminationDialog": "Session дуусахыг цуцлах боломжгүй. Та хуралдааныг зогсоохыг хүсч байна уу?",
