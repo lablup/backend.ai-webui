@@ -3309,6 +3309,7 @@
     "FailToUpdatePriority": "Oturum önceliği güncellenemedi.",
     "FailToUpdateTier": "Oturum katmanı güncellenemedi.",
     "Finished": "bitmiş",
+    "FolderStillCreating": "Klasör hâlâ oluşturuluyor. Hazır olduğunda tekrar seçin.",
     "ForceTerminateWarningMsg": "Bu eylem, mevcut durumuna bakılmaksızın oturumu sonlandıracak veya iptal edecektir. \nEmin misin?",
     "ForceTerminateWarningMsg2": "Yalnızca durum makul olmayan uzun bir süre boyunca değişmediğinde yürütün.",
     "ForceTerminateWarningMsg3": "Bu eylem, aracı(lar)daki gerçek kapsayıcıları silmez. \nManuel temizleme gerekebilir.",

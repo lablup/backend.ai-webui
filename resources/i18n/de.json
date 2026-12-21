@@ -3311,6 +3311,7 @@
     "FailToUpdatePriority": "Die Sitzungspriorität konnte nicht aktualisiert werden.",
     "FailToUpdateTier": "Die Sitzungsstufe konnte nicht aktualisiert werden.",
     "Finished": "Fertig",
+    "FolderStillCreating": "Der Ordner wird noch erstellt. Wählen Sie ihn erneut aus, sobald er bereit ist.",
     "ForceTerminateWarningMsg": "Diese Aktion beendet oder bricht die Sitzung ab, unabhängig von ihrem aktuellen Status. \nBist du sicher?",
     "ForceTerminateWarningMsg2": "Nur ausführen, wenn sich der Zustand über einen unangemessen langen Zeitraum nicht ändert.",
     "ForceTerminateWarningMsg3": "Durch diese Aktion werden die tatsächlichen Container auf dem/den Agent(en) nicht gelöscht. \nMöglicherweise ist eine manuelle Bereinigung erforderlich.",

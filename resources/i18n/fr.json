@@ -3311,6 +3311,7 @@
     "FailToUpdatePriority": "Échec de la mise à jour de la priorité de la session.",
     "FailToUpdateTier": "Échec de la mise à jour du niveau de la session.",
     "Finished": "Terminé",
+    "FolderStillCreating": "Le dossier est encore en cours de création. Sélectionnez-le à nouveau lorsqu'il sera prêt.",
     "ForceTerminateWarningMsg": "Cette action mettra fin ou annulera la session quel que soit son statut actuel. \nEs-tu sûr?",
     "ForceTerminateWarningMsg2": "Exécuter uniquement lorsque l’état ne change pas pendant une période de temps déraisonnablement longue.",
     "ForceTerminateWarningMsg3": "Cette action ne supprime pas les conteneurs réels sur le ou les agents. \nUn nettoyage manuel peut être nécessaire.",

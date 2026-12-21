@@ -3311,6 +3311,7 @@
     "FailToUpdatePriority": "更新会话优先级失败。",
     "FailToUpdateTier": "更新会话层级失败。",
     "Finished": "完成的",
+    "FolderStillCreating": "文件夹仍在创建中。准备就绪后请重新选择。",
     "ForceTerminateWarningMsg": "无论会话当前状态如何，此操作都将终止或取消会话。\n你确定吗？",
     "ForceTerminateWarningMsg2": "仅当状态在不合理的长时间内没有发生变化时才执行。",
     "ForceTerminateWarningMsg3": "此操作不会删除代理上的实际容器。\n可能需要手动清理。",

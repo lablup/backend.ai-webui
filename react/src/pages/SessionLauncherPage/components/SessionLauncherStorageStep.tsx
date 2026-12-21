@@ -2,6 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { SessionLauncherStorageStepVFolderStateQuery } from '../../../__generated__/SessionLauncherStorageStepVFolderStateQuery.graphql';
+import { App } from '../../../app-shim';
 import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import { Form, type FormInstance } from '../../../form-engine';
@@ -20,6 +22,43 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
+import type { Environment } from 'relay-runtime';
+
+const READY_POLL_INTERVAL_MS = 1000;
+const READY_POLL_TIMEOUT_MS = 30 * 1000;
+
+/** Resolves true once the folder is READY, false when it fails or the wait times out. */
+const waitUntilVFolderReady = async (
+  env: Environment,
+  vfolderId: string,
+): Promise<boolean> => {
+  const deadline = Date.now() + READY_POLL_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const data = await fetchQuery<SessionLauncherStorageStepVFolderStateQuery>(
+      env,
+      graphql`
+        query SessionLauncherStorageStepVFolderStateQuery($id: UUID!) {
+          vfolder(id: $id) {
+            state
+          }
+        }
+      `,
+      { id: vfolderId },
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .catch(() => undefined);
+    const state = data?.vfolder?.state;
+    if (state === 'READY') return true;
+    if (state === 'FAILED' || state === 'DELETED' || state === 'PURGING') {
+      return false;
+    }
+    await new Promise((resolve) => setTimeout(resolve, READY_POLL_INTERVAL_MS));
+  }
+  return false;
+};
 
 const SessionLauncherStorageStep: React.FC<{
   form: FormInstance<SessionLauncherFormValue>;
@@ -28,6 +67,9 @@ const SessionLauncherStorageStep: React.FC<{
   'use memo';
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const mountConfigInputRef = useRef<BAIVFolderMountConfigInputRef>(null);
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const relayEnv = useRelayEnvironment();
 
   const baiClient = useSuspendedBackendaiClient();
   const { isDirectorySizeVisible } = useEffectiveLoginConfig();
@@ -75,17 +117,28 @@ const SessionLauncherStorageStep: React.FC<{
           mountConfigInputRef.current?.refetch();
           if (autoMountResponse) return;
           const vfolderId = response.entityId;
-          const mounts = form.getFieldValue('vfolderMounts') ?? [];
-          if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) return;
-          form.setFieldValue('vfolderMounts', [
-            ...mounts,
-            {
-              vfolderId,
-              name: response.name,
-              mountDestination: '',
-              subpath: '',
-            },
-          ]);
+          // A new folder is CREATING, and the selection lookup keeps only READY
+          // folders, so the folder joins the selection once it is READY.
+          void waitUntilVFolderReady(relayEnv, vfolderId).then((ready) => {
+            if (!ready) {
+              message.warning(t('session.FolderStillCreating'));
+              return;
+            }
+            mountConfigInputRef.current?.refetch();
+            const mounts = form.getFieldValue('vfolderMounts') ?? [];
+            if (_.some(mounts, (mount) => mount.vfolderId === vfolderId)) {
+              return;
+            }
+            form.setFieldValue('vfolderMounts', [
+              ...mounts,
+              {
+                vfolderId,
+                name: response.name,
+                mountDestination: '',
+                subpath: '',
+              },
+            ]);
+          });
         }}
       />
     </>

@@ -3309,6 +3309,7 @@
     "FailToUpdatePriority": "Istunnon prioriteetin päivittäminen epäonnistui.",
     "FailToUpdateTier": "Istunnon tason päivittäminen epäonnistui.",
     "Finished": "Valmis",
+    "FolderStillCreating": "Kansiota luodaan vielä. Valitse se uudelleen, kun se on valmis.",
     "ForceTerminateWarningMsg": "Tämä toiminto lopettaa tai peruuttaa istunnon riippumatta sen nykyisestä tilasta. \nOletko varma?",
     "ForceTerminateWarningMsg2": "Suorita vain, kun tila ei muutu kohtuuttoman pitkään.",
     "ForceTerminateWarningMsg3": "Tämä toiminto ei poista agenttien varsinaisia säilöjä. \nManuaalinen puhdistus saattaa olla tarpeen.",

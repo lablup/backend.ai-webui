@@ -6356,6 +6356,7 @@
         "resourcePreset.ResourcePresets",
         "resourcePreset.SHMEMShouldBeSmallerThanMemory",
         "resourcePreset.SharedMemory",
+        "session.FolderStillCreating",
         "session.ResourceGroup",
         "session.SessionType",
         "session.launcher.AIAccelerator",
