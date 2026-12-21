@@ -5,7 +5,6 @@
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
 import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import PureChatHeader from './ChatHeader';
@@ -48,6 +47,7 @@ import {
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { includes, isEmpty, map, maxBy } from 'lodash-es';

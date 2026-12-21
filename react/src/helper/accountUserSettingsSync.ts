@@ -11,6 +11,9 @@ import {
 import { getActAsTarget } from './actAs';
 import {
   flushUserSettingsSync,
+  sessionOpenedToursState,
+  TOUR_FLAG_PREFIX,
+  userSettingsSaveFailedState,
   readLocalAccountUserSettings,
   removeLocalAccountUserSettings,
   startUserSettingsSync,
@@ -39,6 +42,15 @@ export const startAccountUserSettingsSync = ({
   onError: (message: string, error: unknown) => void;
 }): (() => void) => {
   stopRunning?.();
+  let isCurrent = true;
+  // Another account may sign in to the same page without a reload.
+  store.set(userSettingsSaveFailedState, false);
+  store.set(sessionOpenedToursState, new Set<string>());
+  const reportError = (message: string, error: unknown) => {
+    // A failure that settles after the next sign-in is logged, not shown to that account.
+    if (isCurrent) store.set(userSettingsSaveFailedState, true);
+    onError(message, error);
+  };
   const { status, configs } = store.get(myAppConfigState);
   // A failed sign-in read leaves no document to build on: defaults show and nothing is saved.
   if (status !== 'loaded') return () => {};
@@ -54,7 +66,7 @@ export const startAccountUserSettingsSync = ({
     removeLocalAccountUserSettings(localStorage);
   }
   startUserSettingsSync(send, (error) =>
-    onError('Failed to save user settings', error),
+    reportError('Failed to save user settings', error),
   );
   const local =
     hasServerSettings || isActingAs
@@ -65,9 +77,18 @@ export const startAccountUserSettingsSync = ({
     // The local copies stay until the write succeeds, so a failure retries at the next sign-in.
     send()
       .then(() => removeLocalAccountUserSettings(localStorage))
-      .catch((error) =>
-        onError('Failed to copy user settings to userConfig', error),
-      );
+      .catch((error) => {
+        // A later sign-in owns the session state now.
+        if (!isCurrent) return;
+        const tours = Object.keys(local).filter(
+          (name) => name.startsWith(TOUR_FLAG_PREFIX) && local[name] === true,
+        );
+        store.set(
+          sessionOpenedToursState,
+          new Set([...store.get(sessionOpenedToursState), ...tours]),
+        );
+        reportError('Failed to copy user settings to userConfig', error);
+      });
   }
 
   const flushWhenHidden = () => {
@@ -76,6 +97,7 @@ export const startAccountUserSettingsSync = ({
   document.addEventListener('visibilitychange', flushWhenHidden);
   window.addEventListener('pagehide', flushUserSettingsSync);
   const stop = () => {
+    isCurrent = false;
     document.removeEventListener('visibilitychange', flushWhenHidden);
     window.removeEventListener('pagehide', flushUserSettingsSync);
     stopUserSettingsSync();

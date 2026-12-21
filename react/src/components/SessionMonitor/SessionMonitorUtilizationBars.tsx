@@ -3,12 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { SessionMonitorUtilizationBarsFragment$key } from '../../__generated__/SessionMonitorUtilizationBarsFragment.graphql';
-import { convertToBinaryUnit } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { useSessionLiveStat } from '../../hooks/useSessionNodeLiveStat';
 import SessionMonitorThinBar from './SessionMonitorThinBar';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex } from 'backend.ai-ui';
+import { BAIFlex, convertToBinaryUnit } from 'backend.ai-ui';
 import { clamp, find, forEach, keys } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';

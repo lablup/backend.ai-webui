@@ -8,8 +8,11 @@ import EnvironmentPage from './EnvironmentPage';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { last } from 'lodash-es';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
+import { createMockEnvironment } from 'relay-test-utils';
 
 /**
  * Contract tests for the Environments page's explicit project selection
@@ -79,9 +82,10 @@ vi.mock('../../hooks/useAccessibleProjects', () => ({
 
 // Probe for the project the image list receives, plus the callbacks it uses to
 // report a new choice — or a cleared filter — back to the page.
-vi.mock('../../components/ImageList', async () => {
+vi.mock('../../components/ImageList', async (importOriginal) => {
   const React = await import('react');
   return {
+    ...(await importOriginal<object>()),
     default: (props: any) =>
       React.createElement(
         'div',
@@ -110,9 +114,10 @@ vi.mock('../../components/ImageList', async () => {
       ),
   };
 });
-vi.mock('./components/ResourcePresetList', async () => {
+vi.mock('./components/ResourcePresetList', async (importOriginal) => {
   const React = await import('react');
   return {
+    ...(await importOriginal<object>()),
     default: (props: any) =>
       React.createElement('div', {
         'data-testid': 'mock-resource-preset-list',
@@ -122,9 +127,10 @@ vi.mock('./components/ResourcePresetList', async () => {
       }),
   };
 });
-vi.mock('./components/ContainerRegistryList', async () => {
+vi.mock('./components/ContainerRegistryList', async (importOriginal) => {
   const React = await import('react');
   return {
+    ...(await importOriginal<object>()),
     default: () =>
       React.createElement('div', { 'data-testid': 'mock-registry-list' }),
   };
@@ -132,16 +138,26 @@ vi.mock('./components/ContainerRegistryList', async () => {
 
 const renderPage = (search: string) => {
   const onUrlUpdate = vi.fn();
+  const environment = createMockEnvironment();
   render(
-    <MemoryRouter initialEntries={[`/admin/environment${search}`]}>
-      <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate}>
-        <>
+    <RelayEnvironmentProvider environment={environment}>
+      <MemoryRouter initialEntries={[`/admin/environment${search}`]}>
+        <NuqsTestingAdapter
+          searchParams={search}
+          onUrlUpdate={onUrlUpdate}
+          hasMemory
+        >
           <EnvironmentPage />
-        </>
-      </NuqsTestingAdapter>
-    </MemoryRouter>,
+        </NuqsTestingAdapter>
+      </MemoryRouter>
+    </RelayEnvironmentProvider>,
   );
-  return { onUrlUpdate };
+  const requestsOf = (name: string) =>
+    environment.mock
+      .getAllOperations()
+      .filter((operation) => operation.request.node.params.name === name)
+      .map((operation) => operation.request.variables);
+  return { onUrlUpdate, requestsOf };
 };
 
 describe('EnvironmentPage explicit project selection (ADR-0001, FR-3415)', () => {
@@ -213,5 +229,76 @@ describe('EnvironmentPage explicit project selection (ADR-0001, FR-3415)', () =>
 
     expect(await screen.findByTestId('mock-registry-list')).toBeInTheDocument();
     expect(screen.queryByTestId('mock-image-list')).not.toBeInTheDocument();
+  });
+});
+
+describe('EnvironmentPage tab queries', () => {
+  it('scopes the image query to the domain, or to the project in the URL', () => {
+    expect(renderPage('').requestsOf('ImageListQuery')).toEqual([
+      expect.objectContaining({ scopeId: 'domain:default' }),
+    ]);
+    expect(renderPage('?project=p1').requestsOf('ImageListQuery')).toEqual([
+      expect.objectContaining({ scopeId: 'project:p1' }),
+    ]);
+  });
+
+  it('reloads the images for the domain when the project filter is cleared', async () => {
+    const user = userEvent.setup();
+    const { requestsOf } = renderPage('?project=p1');
+
+    await user.click(await screen.findByTestId('mock-image-list-clear'));
+
+    expect(last(requestsOf('ImageListQuery'))).toMatchObject({
+      scopeId: 'domain:default',
+    });
+  });
+
+  it("starts only the clicked tab's query, and restores the URL state of the tab it returns to", async () => {
+    const user = userEvent.setup();
+    const filter = 'name ilike "%python%"';
+    const { requestsOf } = renderPage(
+      `?${new URLSearchParams({ filter, order: '-name', current: '3' })}`,
+    );
+    expect(requestsOf('ImageListQuery')).toHaveLength(1);
+    expect(requestsOf('ResourcePresetListQuery')).toHaveLength(0);
+
+    await user.click(
+      screen.getByRole('button', { name: 'environment.ResourcePresets' }),
+    );
+    expect(requestsOf('ResourcePresetListQuery')).toEqual([
+      { filter: null, order: null },
+    ]);
+
+    await user.click(
+      screen.getByRole('button', { name: 'environment.Images' }),
+    );
+    expect(last(requestsOf('ImageListQuery'))).toMatchObject({
+      filter,
+      order: '-name',
+      offset: 40,
+      first: 20,
+    });
+  });
+
+  it('loads the registries with the filter, order and page of the URL', () => {
+    const filter = { registryName: { contains: 'cr' } };
+    const { requestsOf } = renderPage(
+      `?${new URLSearchParams({
+        tab: 'registry',
+        filter: JSON.stringify(filter),
+        order: '-registryName',
+        current: '2',
+        pageSize: '10',
+      })}`,
+    );
+
+    expect(requestsOf('ContainerRegistryListQuery')).toEqual([
+      expect.objectContaining({
+        filter,
+        orderBy: [{ field: 'REGISTRY_NAME', direction: 'DESC' }],
+        limit: 10,
+        offset: 10,
+      }),
+    ]);
   });
 });

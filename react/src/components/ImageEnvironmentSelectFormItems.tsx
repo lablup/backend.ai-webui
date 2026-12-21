@@ -11,7 +11,6 @@ import {
   compareImageVersions,
   getImageFullName,
   isPrivateImage,
-  localeCompare,
   parseImageString,
   removeArchitectureFromImageFullName,
 } from '../helper';
@@ -40,6 +39,7 @@ import {
   BAISelectOptionGroup as SelectOptGroup,
   BAIText,
   BAITextInput,
+  localeCompare,
 } from 'backend.ai-ui';
 import {
   compact,

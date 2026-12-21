@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -16,6 +15,7 @@ import {
   BAIModal,
   BAIModalProps,
   BAIText,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

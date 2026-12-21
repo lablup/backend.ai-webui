@@ -4,8 +4,10 @@ import { filter, isEmpty, isNumber, startCase, toString } from 'lodash-es';
 
 export * from './astryxTagVariant';
 export * from './combineFilters';
+export { detectCodeLanguage } from './codeLanguage';
 export * from './durationFormatter';
 export * from './lazyWithPreload';
+export * from './reactQueryAlias';
 export * from './runtimeVariantPresetUI';
 export * from './vfolderHostPermission';
 

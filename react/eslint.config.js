@@ -1,17 +1,23 @@
 import {
   base,
-  bailinkEllipsisRestriction,
   iconGlyphRestrictions,
-  nullFallbackErrorBoundaryRestrictions,
   react,
+  reactRestrictedSyntax,
   suspenseRootRestriction,
 } from 'eslint-config-bai';
 // Separate from the import above so the two lists of shared rules change independently.
 import { buiWrapperImportBans, lodashImportBans } from 'eslint-config-bai';
+import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
 import globals from 'globals';
-import jsoncParser from 'jsonc-eslint-parser';
+import * as jsoncParser from 'jsonc-eslint-parser';
+import path from 'node:path';
+
+// `no-unused-modules` resolves its globs from the process cwd, which is not
+// always this directory (an editor, a run from the repository root).
+const fromHere = (glob) => path.join(import.meta.dirname, glob);
+const unusedExportExtensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
 const crossPackageRelativeImportBan = {
   regex: '\\.\\./packages/',
@@ -164,6 +170,7 @@ const devToolImportBan = [
     'Dev-only tool packages are loaded only by vite.config.ts; app code may import their types with `import type` (ADR 0030).',
 }));
 const restrictedSyntax = [
+  ...reactRestrictedSyntax,
   {
     selector: "JSXOpeningElement[name.name='style']",
     message:
@@ -172,8 +179,6 @@ const restrictedSyntax = [
   ...astryxDynamicImportBan,
   ...posthogDynamicImportBan,
   ...devToolImportBan,
-  bailinkEllipsisRestriction,
-  ...nullFallbackErrorBoundaryRestrictions,
 ];
 
 export default [
@@ -222,6 +227,45 @@ export default [
       // set inline or via `element.style.setProperty` (CSSOM writes are not
       // intercepted by CSP).
       'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+
+  // ADR 0058: an export no other file imports is an error. The ignored files
+  // are tests and files that load without an import.
+  {
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: [
+      'src/index.tsx',
+      'src/setupTests.ts',
+      'src/astryx-theme/built/**',
+      '**/*.d.ts',
+      '**/*.test.*',
+      '**/*.spec.*',
+      '**/*.stories.*',
+      '**/__test__/**',
+      '**/__tests__/**',
+      '**/__fixtures__/**',
+    ],
+    settings: {
+      'import-x/extensions': unusedExportExtensions,
+      'import-x/resolver-next': [
+        createNodeResolver({ extensions: unusedExportExtensions }),
+      ],
+    },
+    rules: {
+      'import-x/no-unused-modules': [
+        'error',
+        {
+          unusedExports: true,
+          // The files whose imports count; e2e imports helpers from src.
+          src: [
+            fromHere('src/*.{ts,tsx}'),
+            fromHere('src/!(__generated__)/**/*.{ts,tsx,js,jsx,mjs,cjs}'),
+            fromHere('../e2e'),
+            fromHere('../e2e-agent'),
+          ],
+        },
+      ],
     },
   },
 
@@ -406,7 +450,7 @@ export default [
       'json-schema-validator': jsonSchemaValidator,
     },
     rules: {
-      ...jsonSchemaValidator.configs.recommended.rules,
+      'json-schema-validator/no-invalid': 'warn',
     },
   },
 

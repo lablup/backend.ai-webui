@@ -3,14 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionReclamationStatusPopoverFragment$key } from '../../__generated__/SessionReclamationStatusPopoverFragment.graphql';
-import { toFixedFloorWithoutTrailingZeros } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import type { IdleChecks } from './SessionIdleChecks';
 import { Divider } from '@lablup/ui-common/Divider';
 import { HoverCard } from '@lablup/ui-common/HoverCard';
 import { StatusDot } from '@lablup/ui-common/StatusDot';
 import { Text } from '@lablup/ui-common/Text';
-import { useMemoizedJSONParse, BAIFlex } from 'backend.ai-ui';
+import {
+  useMemoizedJSONParse,
+  BAIFlex,
+  toFixedFloorWithoutTrailingZeros,
+} from 'backend.ai-ui';
 import { isEmpty, map, maxBy, minBy, split } from 'lodash-es';
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

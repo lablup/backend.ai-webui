@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artefak gagal diaktifkan",
     "SuccessfullyActivated": "Artefak yang berhasil diaktifkan."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Pilih Registri Container"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Pilih Kebijakan Sumber Daya Keypair"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Terjadi kesalahan tak terduga. Silakan coba lagi nanti atau hubungi dukungan jika masalah berlanjut."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Pilih Registri Container"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Anda yakin ingin menonaktifkan {{name}}?",

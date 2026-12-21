@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionSlotCellFragment$key } from '../../__generated__/SessionSlotCellFragment.graphql';
-import { convertToBinaryUnit } from '../../helper';
 import { isTransitionalSessionStatus } from '../../helper/sessionStatus';
 import { getUnifiedSlotNameFromTag } from '../../helper/unifiedAcceleratorSlot';
 import {
@@ -21,7 +20,12 @@ import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
-import { BAIBadge, BAIBadgeProps, BAIFlex } from 'backend.ai-ui';
+import {
+  BAIBadge,
+  BAIBadgeProps,
+  BAIFlex,
+  convertToBinaryUnit,
+} from 'backend.ai-ui';
 import { every, isNaN, map, omit, omitBy, toNumber } from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';

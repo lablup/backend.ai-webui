@@ -9,10 +9,6 @@ import {
 } from '../../../__generated__/AgentSummaryListQuery.graphql';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
 import {
-  convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
-import {
   ResourceSlotName,
   useResourceSlotsDetails,
 } from '../../../hooks/backendai';
@@ -39,6 +35,8 @@ import {
   type BAIColumnType,
   type BAIColumnsType,
   type BAITableProps,
+  convertToBinaryUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import {
   difference,

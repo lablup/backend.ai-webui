@@ -8,7 +8,6 @@ import UserResourcePolicySelect from '../../../components/UserResourcePolicySele
 import { isValidUrl } from '../../../diagnostics/rules/configRules';
 import { Form, type FormInstance, type Rule } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   buildOpenIDConfigChange,
   OPENID_CLIENT_ASSERTION_ALGS,
@@ -40,6 +39,7 @@ import {
   BAITextArea,
   BAITextInput,
   useErrorMessageResolver,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { Suspense, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -3,16 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { StorageHostResourcePanelFragment$key } from '../../../__generated__/StorageHostResourcePanelFragment.graphql';
-import { convertToDecimalUnit } from '../../../helper/index';
 import { ProgressBar } from '@lablup/ui-common/ProgressBar';
 import { HStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import {
-  BAIMetadataListItem,
   BAICard,
   BAIFlex,
   BAIMetadataList,
+  BAIMetadataListItem,
+  convertToDecimalUnit,
 } from 'backend.ai-ui';
 import { map } from 'lodash-es';
 import { useTranslation } from 'react-i18next';

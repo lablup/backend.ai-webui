@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} 個製品啟用失敗",
     "SuccessfullyActivated": "成功激活的工件。"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "選擇容器映像倉庫"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "選擇金鑰對資源政策"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "發生未預期的錯誤。請稍後再試，若問題持續，請聯絡支援。"
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "選擇容器映像倉庫"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "您確定要停用{{name}}嗎？",

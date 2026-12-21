@@ -16,11 +16,9 @@ import {
 } from '../__generated__/VFolderNodesV2Fragment.graphql';
 import { VFolderNodesV2RestoreMutation } from '../__generated__/VFolderNodesV2RestoreMutation.graphql';
 import { App } from '../app-shim';
-import { convertToDecimalUnit } from '../helper';
 import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useSuspenseTanQuery, useTanQuery } from '../hooks/reactQueryAlias';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -61,6 +59,9 @@ import {
   useIsLabelableEntityType,
   type BAIEntityLabel,
   type BAINameActionCellAction,
+  convertToDecimalUnit,
+  useSuspenseTanQuery,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { entries, find, includes, isEmpty, map, some, values } from 'lodash-es';
@@ -71,8 +72,6 @@ import {
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,7 +87,7 @@ export const formatBinarySizeInfo = (
 ) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
 
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, max_files, max_size)
+// (last_used, cloneable, quota_scope_id, max_files, max_size)
 // are intentionally omitted and kept as unsortable columns. See FR-2573 for the
 // V2 migration scope.
 const availableVFolderSorterKeys = [
@@ -579,9 +578,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   const [isHostQuotaModalOpen, setIsHostQuotaModalOpen] = useState(false);
 
   // `vfolderStatus: status` aliases the V2 `VFolder.status`
-  // (`VFolderOperationStatus!`) so it doesn't collide with V1
-  // `VirtualFolderNode.status` (`String`) and `ComputeSessionNode.status`
-  // (`String`) — both reachable from here via `BAINodeNotificationItemFragment`.
+  // (`VFolderOperationStatus!`) so it doesn't collide with
+  // `ComputeSessionNode.status` (`String`), reachable from here via
+  // `BAINodeNotificationItemFragment`.
   // The Status column key + V2 OrderField sort value stay `status`.
   const vfolders = useFragment(
     graphql`
@@ -831,27 +830,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             ),
             sorter: isEnableSorter('host'),
           },
-          {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            dataIndex: ['accessControl', 'ownershipType'],
-            render: (type: string) => {
-              return type === 'USER' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              );
-            },
-            // V2 `VFolderOrderField` does not expose ownership_type.
-            sorter: isEnableSorter('ownership_type'),
-          },
-
           {
             key: 'owner',
             title: t('data.folders.Owner'),

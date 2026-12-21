@@ -3,7 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Form } from '../../form-engine';
-import { compareNumberWithUnits, convertToBinaryUnit } from '../../helper';
 import type { MergedResourceAllocationFormValue } from './ResourceAllocationFormItems';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -12,6 +11,8 @@ import {
   BAIFlex,
   BAIQuestionIconWithTooltip,
   BAISwitch,
+  compareNumberWithUnits,
+  convertToBinaryUnit,
 } from 'backend.ai-ui';
 import { isEmpty, max as lodashMax, toUpper } from 'lodash-es';
 import React from 'react';

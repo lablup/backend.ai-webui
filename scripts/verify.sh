@@ -129,7 +129,8 @@ check_search_index_drift() {
 
 # lint_changed <package dir> <path regex>: the package's `lint:files` on the
 # changed files under it. Nothing to lint is a pass — an untouched file's
-# result cannot differ from main's, which CI linted in full.
+# result is main's, except for `import-x/no-unused-modules`, which reports on
+# the file that holds the export (ADR 0058).
 lint_changed() {
   local dir="$1" list
   list=$(printf '%s\n' "$CHANGED_FILES" \
@@ -145,10 +146,10 @@ lint_changed() {
 }
 
 check_lint() {
-  # react, backend.ai-ui and backend.ai-review-overlay: every rule is
-  # per-file, so linting only the files this branch changed is as exact as
-  # `lint:ci`'s content cache — and the cache does not exist in a fresh
-  # worktree. A lint-config or dependency change invalidates every file, hence
+  # react, backend.ai-ui and backend.ai-review-overlay: every rule but react's
+  # `import-x/no-unused-modules` (ADR 0058) is per-file, so linting only the
+  # files this branch changed is as exact as `lint:ci`'s content cache — and
+  # the cache does not exist in a fresh worktree. A lint-config or dependency change invalidates every file, hence
   # the full run. backend.ai-client and backend.ai-agent-cli stay full: their
   # type-aware no-floating-promises rule can flag a caller whose own content
   # is unchanged.
@@ -158,7 +159,7 @@ check_lint() {
     return
   fi
   if printf '%s\n' "$CHANGED_FILES" \
-    | grep -qE '(^|/)(eslint\.config\.[cm]?js|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
+    | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
     note "lint config or dependencies changed — full lint"
     pnpm -r --stream lint:ci
     return
@@ -392,6 +393,9 @@ start_lane gate "z-index ladder mirrors" node scripts/migration-gates/z-index-la
 start_lane gate "Agent mappings" check_agent_mappings
 start_lane gate "Help anchors (user manual)" check_help_anchors
 start_lane gate "Terminology" check_terminology_drift
+# A literal key missing from the English catalog renders as the raw key.
+# No CI workflow runs this check; this lane is the only gate.
+start_lane gate "i18n keys" node scripts/check-i18n-keys.mjs
 # ADR 0018: every ADR and docs/ARCHITECTURE.md has a Korean `.ko.md` companion.
 start_lane gate "ADR pairs" node scripts/check-adr-pairs.mjs
 # Gates the non-English avoid-row DATA, a separate axis from CHECK 1 above; the

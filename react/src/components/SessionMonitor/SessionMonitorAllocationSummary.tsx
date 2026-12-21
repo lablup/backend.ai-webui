@@ -2,10 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex } from 'backend.ai-ui';
+import { BAIFlex, convertToBinaryUnit } from 'backend.ai-ui';
 import { keys as lodashKeys, pickBy, round, sortBy } from 'lodash-es';
 import React from 'react';
 

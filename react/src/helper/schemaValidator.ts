@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { ValidateFunction } from 'ajv';
 
 export type SchemaTextFormat = 'json' | 'yaml' | 'toml';
 
@@ -25,16 +26,13 @@ const KEY_LINE_PATTERN: Record<SchemaTextFormat, (key: string) => RegExp> = {
   toml: (key) => new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`),
 };
 
-// Approximate: the line of the first key of the path, not of the failing value.
-const findLineForPath = (
-  text: string,
+const findLineOfKey = (
+  lines: string[],
   format: SchemaTextFormat,
-  instancePath: string,
+  key: string,
 ): number | undefined => {
-  const topKey = instancePath.split('/').filter(Boolean)[0];
-  if (topKey === undefined) return undefined;
-  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(topKey));
-  const index = text.split('\n').findIndex((line) => pattern.test(line));
+  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(key));
+  const index = lines.findIndex((line) => pattern.test(line));
   return index === -1 ? undefined : index + 1;
 };
 
@@ -62,24 +60,14 @@ const toSyntaxIssue = (error: unknown): SchemaIssue => {
   return { kind: 'syntax', message };
 };
 
-const compileSchema = async (schema: object) => {
-  const isDraft2020 = String(
-    (schema as { $schema?: unknown }).$schema ?? '',
-  ).includes('2020-12');
-  const { default: Ajv } = isDraft2020
-    ? await import('ajv/dist/2020')
-    : await import('ajv');
-  return new Ajv({ allErrors: true, strict: false }).compile(schema);
-};
-
 /**
- * Parse `text` and check it against a JSON schema. Resolves to the issues
- * found; an empty list means the text is valid.
+ * Parse `text` and check it with a validator from a `*.schema.json?validator`
+ * import. Resolves to the issues found; an empty list means the text is valid.
  */
 export const validateTextAgainstSchema = async (
   text: string,
   format: SchemaTextFormat,
-  schema: object,
+  validate: ValidateFunction,
 ): Promise<SchemaIssue[]> => {
   let parsed: unknown;
   try {
@@ -87,22 +75,41 @@ export const validateTextAgainstSchema = async (
   } catch (error) {
     return [toSyntaxIssue(error)];
   }
-  const validate = await compileSchema(schema);
   if (validate(parsed)) return [];
-  return (validate.errors ?? []).map((error) => ({
-    kind: 'schema',
-    message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
-    line: findLineForPath(text, format, error.instancePath),
-  }));
+  const lines = text.split('\n');
+  // Approximate: the line of the first key of the path, not of the failing value.
+  const lineOfKey = new Map<string, number | undefined>();
+  return (validate.errors ?? []).map((error) => {
+    const topKey = error.instancePath.split('/').filter(Boolean)[0];
+    if (topKey !== undefined && !lineOfKey.has(topKey)) {
+      lineOfKey.set(topKey, findLineOfKey(lines, format, topKey));
+    }
+    return {
+      kind: 'schema',
+      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
+      line: topKey === undefined ? undefined : lineOfKey.get(topKey),
+    };
+  });
 };
 
-/** Fetch a JSON schema served under `/resources`. */
-export const fetchJsonSchema = async (url: string): Promise<object> => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load schema from ${url}: ${response.status} ${response.statusText}`,
+// A stalled chunk load fails after this, so a submit waiting on it goes on and
+// unlocks its editor (ADR 0050, section 3).
+const VALIDATOR_LOAD_TIMEOUT_MS = 10_000;
+
+/** Load a `*.schema.json?validator` chunk, failing when it takes over 10 s. */
+export const loadSchemaValidator = async (
+  load: () => Promise<{ default: ValidateFunction }>,
+): Promise<ValidateFunction> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Timed out loading the schema validator')),
+      VALIDATOR_LOAD_TIMEOUT_MS,
     );
+  });
+  try {
+    return (await Promise.race([load(), timeout])).default;
+  } finally {
+    clearTimeout(timer);
   }
-  return response.json();
 };

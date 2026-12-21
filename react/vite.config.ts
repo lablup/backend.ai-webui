@@ -1,6 +1,7 @@
 import { barrelImports } from './vite-plugins/barrel-imports';
 import { chunkReport } from './vite-plugins/chunk-report';
 import { relay } from './vite-plugins/relay';
+import { schemaValidator } from './vite-plugins/schema-validator';
 import { findStalePrebundle } from './vite-plugins/stale-prebundle';
 import { umdWithoutAmd } from './vite-plugins/umd-without-amd';
 import stylexVite from '@stylexjs/unplugin/vite';
@@ -1032,6 +1033,7 @@ export default defineConfig(({ command, mode }) => {
       ...(shouldRewriteBarrelImports ? [barrelImports('backend.ai-ui')] : []),
       devLinkedDepSourcemapPlugin(),
       umdWithoutAmd(),
+      schemaValidator(),
       projectRootStaticPlugin(devCspHeaders),
       cspBundleNoncePlugin(),
       devAssetsReloadPlugin(),

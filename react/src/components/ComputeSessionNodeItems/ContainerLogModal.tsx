@@ -5,7 +5,6 @@
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
 import { downloadBlob } from '../../helper/csv-util';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useMemoWithPrevious } from '../../hooks/useMemoWithPrevious';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
 import { Divider } from '@lablup/ui-common/Divider';
@@ -21,6 +20,7 @@ import {
   BAISelect,
   useBAIBreakpoint,
   useErrorMessageResolver,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { find, map, sortBy } from 'lodash-es';
 import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';

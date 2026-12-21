@@ -4,7 +4,7 @@
  */
 import { QuotaPerStorageVolumePanelCardQuery } from '../__generated__/QuotaPerStorageVolumePanelCardQuery.graphql';
 import { QuotaPerStorageVolumePanelCardUserQuery } from '../__generated__/QuotaPerStorageVolumePanelCardUserQuery.graphql';
-import { addQuotaScopeTypePrefix, convertToDecimalUnit } from '../helper';
+import { addQuotaScopeTypePrefix } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import BAIProgress from './BAIProgress';
@@ -13,7 +13,7 @@ import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex, BAISkeleton } from 'backend.ai-ui';
+import { BAIFlex, BAISkeleton, convertToDecimalUnit } from 'backend.ai-ui';
 import { toFinite, toString } from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';

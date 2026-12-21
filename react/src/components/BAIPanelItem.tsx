@@ -73,9 +73,8 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
            segmented bar) -> Astryx `ProgressBar`, a continuous track.
            MAPPING §3.11 grades `steps` as NONE — it is a self-build — and
            `strokeColor` as NONE (P5, the variant enum is closed). NO live call
-           site passes `percent` today (grepped: `StorageStatusPanelCard`,
-           `BulkCreateUserFromCSVModal`, `SessionCountDashboardItem` pass only
-           title/value/unit/color/style), so the segmented look has no render to
+           site passes `percent` today (grepped: `BulkCreateUserFromCSVModal` passes
+           only title/value/unit/color/style), so the segmented look has no render to
            regress; rebuilding 12 pills to keep an unused branch pixel-identical
            is exactly what the simplicity policy rules out. The `.ant-progress-
            steps-item` radius rule in `BAIPanelItem.css` died with it (P6), so

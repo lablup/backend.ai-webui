@@ -4,7 +4,6 @@
  */
 import { SFTPConnectionInfoModalFragment$key } from '../../__generated__/SFTPConnectionInfoModalFragment.graphql';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
 import SourceCodeView from '../SourceCodeView';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -14,6 +13,7 @@ import {
   BAIMetadataList,
   BAIModal,
   BAIModalProps,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { isEmpty } from 'lodash-es';
 import { useTranslation, Trans } from 'react-i18next';

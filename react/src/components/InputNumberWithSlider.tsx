@@ -15,10 +15,14 @@
  to assistive tech.
 */
 import { FormItemInputContext } from '../form-engine';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import './InputNumberWithSlider.css';
 import { InputGroup } from '@lablup/ui-common/InputGroup';
-import { BAIFlex, BAINumberInput, BAISlider } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  BAINumberInput,
+  BAISlider,
+  useControllableValue,
+} from 'backend.ai-ui';
 import {
   clamp,
   filter,
@@ -28,6 +32,7 @@ import {
   isString,
   map,
   max as lodashMax,
+  omit,
   sortBy,
   toNumber,
 } from 'lodash-es';
@@ -161,7 +166,10 @@ const InputNumberWithSlider: React.FC<InputNumberWithSliderProps> = ({
   const { t } = useTranslation();
   const { errors = [], warnings = [] } = useContext(FormItemInputContext);
   const hasStatusMessages = errors.length > 0 || warnings.length > 0;
-  const [value, setValue] = useControllableState_deprecated(otherProps);
+  // An undefined `value` leaves the input uncontrolled.
+  const [value, setValue] = useControllableValue(
+    otherProps.value === undefined ? omit(otherProps, 'value') : otherProps,
+  );
 
   // `'empty'` renders the control as disabled with no value, handle, or marks.
   const isEmptyMode = disableMode === 'empty';

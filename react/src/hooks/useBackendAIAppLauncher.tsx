@@ -1323,11 +1323,13 @@ export async function sendRequest(request: SendRequestConfig) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
       throw new Error(
         `Request timed out after ${PROXY_REQUEST_TIMEOUT_MS}ms: ${request.uri}`,
+        { cause: e },
       );
     }
     // Network errors or other exceptions
     throw new Error(
       `Request failed: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      { cause: e },
     );
   }
 }

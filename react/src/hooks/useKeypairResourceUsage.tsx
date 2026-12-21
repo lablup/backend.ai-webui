@@ -2,11 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../helper';
 import { useResourceSlotsDetails } from './backendai';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
-import { convertToNumber } from 'backend.ai-ui';
+import { convertToNumber, convertToBinaryUnit } from 'backend.ai-ui';
 import { map, toString } from 'lodash-es';
 
 export type KeypairResourceUsageRow = {

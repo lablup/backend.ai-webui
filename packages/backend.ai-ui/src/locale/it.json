@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Impossibile attivare {{count}} artefatto/i",
     "SuccessfullyActivated": "Artefatti attivati con successo."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Seleziona registro container"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Seleziona politica delle risorse keypair"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Si è verificato un errore imprevisto. Riprova più tardi o contatta l'assistenza se il problema persiste."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Seleziona registro container"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Sei sicuro di voler disattivare {{name}}?",

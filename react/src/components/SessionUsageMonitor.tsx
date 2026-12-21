@@ -3,13 +3,17 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { SessionUsageMonitorFragment$key } from '../__generated__/SessionUsageMonitorFragment.graphql';
-import { convertToBinaryUnit, convertToDecimalUnit } from '../helper';
 import { ResourceSlotName, useResourceSlotsDetails } from '../hooks/backendai';
 import { useSessionLiveStat } from '../hooks/useSessionNodeLiveStat';
 import SimpleProgressWithLabel from './SimpleProgressWithLabel';
 import { Grid, GridSpan } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
-import { filterOutEmpty, BAIFlex } from 'backend.ai-ui';
+import {
+  filterOutEmpty,
+  BAIFlex,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+} from 'backend.ai-ui';
 import {
   find,
   includes,

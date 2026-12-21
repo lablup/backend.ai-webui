@@ -9,7 +9,6 @@ import { SharedFolderPermissionInfoModalV2ProjectLeaversQuery } from '../__gener
 import { SharedFolderPermissionInfoModalV2ProjectSharesQuery } from '../__generated__/SharedFolderPermissionInfoModalV2ProjectSharesQuery.graphql';
 import { App } from '../app-shim';
 import { useCurrentUserInfo } from '../hooks/backendai';
-import { useTanMutation, useTanQuery } from '../hooks/reactQueryAlias';
 import { useIsPersonalProject } from '../hooks/useAccessibleProjects';
 import type { ProjectContextOrNull } from '../types/projectContext';
 import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
@@ -30,6 +29,8 @@ import {
   BAIText,
   useErrorMessageResolver,
   useMutationWithPromise,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import { includes } from 'lodash-es';
 import { UserIcon, UsersIcon, LogOutIcon } from 'lucide-react';

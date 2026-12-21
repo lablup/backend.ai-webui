@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../../../helper';
 import type { WebUISizeSetting } from '../../../helper/webuiSettings';
+import { convertToBinaryUnit } from 'backend.ai-ui';
 import { clamp, includes, isEmpty, round } from 'lodash-es';
 
 /** A size string (`"512m"`) as the setting's stored number; bytes and MiB are whole. */

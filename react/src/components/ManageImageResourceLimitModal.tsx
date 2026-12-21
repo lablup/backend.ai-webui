@@ -6,7 +6,6 @@ import { ManageImageResourceLimitModalMutation } from '../__generated__/ManageIm
 import { ManageImageResourceLimitModal_image$key } from '../__generated__/ManageImageResourceLimitModal_image.graphql';
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
-import { compareNumberWithUnits } from '../helper';
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
@@ -19,6 +18,7 @@ import {
   BAINumberInput,
   toLocalId,
   useErrorMessageResolver,
+  compareNumberWithUnits,
 } from 'backend.ai-ui';
 import {
   chunk,

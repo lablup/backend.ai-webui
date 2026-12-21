@@ -127,10 +127,11 @@ test.describe(
         await dialog
           .getByRole('button', { name: 'Apply', exact: true })
           .click();
-        await expect(
-          dialog.getByText('There are validation issues'),
-        ).toBeVisible();
         const issues = dialog.getByTestId('webui-settings-json-issues');
+        // The dialog's live region repeats the title for screen readers.
+        await expect(
+          issues.getByText('There are validation issues'),
+        ).toBeVisible();
         await expect(issues).toContainText(
           'domain.maxCPUCoresPerContainer: wrong type or value',
         );

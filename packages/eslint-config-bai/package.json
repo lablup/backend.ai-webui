@@ -1,7 +1,7 @@
 {
   "name": "eslint-config-bai",
   "version": "1.0.0",
-  "description": "Shared ESLint 9 flat config for Backend.AI WebUI",
+  "description": "Shared ESLint 10 flat config for Backend.AI WebUI",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -14,8 +14,8 @@
     "eslint": "catalog:",
     "@eslint/js": "catalog:",
     "typescript-eslint": "catalog:",
-    "eslint-plugin-react": "catalog:",
+    "@eslint-react/eslint-plugin": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
-    "eslint-plugin-import": "catalog:"
+    "eslint-plugin-import-x": "catalog:"
   }
 }

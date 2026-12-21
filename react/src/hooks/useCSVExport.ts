@@ -1,10 +1,10 @@
 import { downloadCSV } from '../helper/csv-util';
 import { useCurrentUserRole } from './backendai';
-import { useSuspenseTanQuery } from './reactQueryAlias';
 import {
   ErrorResponse,
   useBAISignedRequestWithPromise,
   useErrorMessageResolver,
+  useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import { map } from 'lodash-es';
 import { useTranslation } from 'react-i18next';

@@ -3,8 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
-import useControllableState_deprecated from '../hooks/useControllableState';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIFlex,
@@ -12,6 +10,8 @@ import {
   BAISelectProps,
   StorageUsageBadge,
   BAITextHighlighter,
+  useSuspenseTanQuery,
+  useControllableValue,
 } from 'backend.ai-ui';
 import { map, minBy } from 'lodash-es';
 import React, { useEffect } from 'react';
@@ -66,19 +66,22 @@ const StorageSelect: React.FC<Props> = ({
       },
     });
 
-  const [controllableState, setControllableState] =
-    useControllableState_deprecated({
-      value,
-      onChange,
-      defaultValue,
-    });
+  // An undefined `value` (or search value) leaves that state uncontrolled.
+  const [controllableState, setControllableState] = useControllableValue(
+    value === undefined
+      ? { onChange, defaultValue }
+      : { value, onChange, defaultValue },
+  );
+  const searchValue =
+    typeof showSearch === 'boolean' ? undefined : showSearch?.searchValue;
+  const onSearch =
+    typeof showSearch === 'boolean' ? undefined : showSearch?.onSearch;
   const [controllableSearchValue, setControllableSearchValue] =
-    useControllableState_deprecated({
-      value:
-        typeof showSearch === 'boolean' ? undefined : showSearch?.searchValue,
-      onChange:
-        typeof showSearch === 'boolean' ? undefined : showSearch?.onSearch,
-    });
+    useControllableValue(
+      searchValue === undefined
+        ? { onChange: onSearch }
+        : { value: searchValue, onChange: onSearch },
+    );
   useEffect(() => {
     if (!autoSelectType || !vhostInfo) return; // Return early if vhostInfo is null
     let nextHost = vhostInfo?.default ?? vhostInfo?.allowed[0] ?? '';

@@ -6,6 +6,7 @@ on:
     paths:
       - packages/backend.ai-ui/src/**
       - packages/backend.ai-ui/package.json
+      - packages/backend.ai-ui/eslint-suppressions.json
       - packages/backend.ai-ui/vitest.config.ts
       - .github/workflows/vitest-backend-ai-ui.yml
       # Config-only edits must run the i18n schema cache-tripwire test, and a

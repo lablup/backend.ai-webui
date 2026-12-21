@@ -2,7 +2,6 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { addNumberWithUnits } from '../helper';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { usePainKiller } from '../hooks/usePainKiller';
 import { useSessionCreationNotification } from '../hooks/useStartSession';
@@ -21,6 +20,7 @@ import {
   BAIModalProps,
   BAIProjectResourceGroupSelect,
   generateRandomString,
+  addNumberWithUnits,
 } from 'backend.ai-ui';
 import {
   assign,
