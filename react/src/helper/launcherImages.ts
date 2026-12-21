@@ -88,13 +88,12 @@ const toLauncherImage = (
 
 /**
  * The images the user can pick for a session: the public ones and those of the
- * registry namespaces of the domain and the project, every page.
+ * registry namespaces of the project, every page.
  */
 // TODO(needs-backend): the image filters have no "installed on an agent" condition, so
 // `showNonInstalledImages` has no effect and every image is listed.
 export const fetchLauncherImages = async (
   env: Environment,
-  domainId: string,
   projectId: string | undefined,
 ): Promise<Image[]> => {
   const images: Image[] = [];
@@ -130,23 +129,22 @@ export const fetchLauncherImages = async (
   }
 
   const namespaceIds: string[] = [];
-  for (let offset = 0; ; offset += NAMESPACE_LIMIT) {
+  for (let offset = 0; projectId; offset += NAMESPACE_LIMIT) {
     const page = await fetchQuery<launcherImagesNamespacesQuery>(
       env,
       graphql`
         query launcherImagesNamespacesQuery(
-          $domainIds: [UUID!]
           $projectIds: [UUID!]
           $offset: Int!
           $limit: Int!
         ) {
           scopedContainerRegistryNamespaces(
             orderBy: [{ namespace: ASC }]
-            scope: { domainIds: $domainIds, projectIds: $projectIds }
+            scope: { projectIds: $projectIds }
             filter: { isGlobal: false }
             offset: $offset
             limit: $limit
-          ) {
+          ) @catch(to: RESULT) {
             totalCount
             items {
               entityId
@@ -155,23 +153,19 @@ export const fetchLauncherImages = async (
         }
       `,
       {
-        domainIds: [domainId],
-        projectIds: projectId ? [projectId] : null,
+        projectIds: [projectId],
         offset,
         limit: NAMESPACE_LIMIT,
       },
       { fetchPolicy: 'network-only' },
     ).toPromise();
-    namespaceIds.push(
-      ..._.map(
-        page?.scopedContainerRegistryNamespaces.items,
-        (item) => item.entityId,
-      ),
-    );
-    if (
-      offset + NAMESPACE_LIMIT >=
-      (page?.scopedContainerRegistryNamespaces.totalCount ?? 0)
-    ) {
+    // A user without the namespace read permission still launches from the
+    // public images.
+    const namespaces = page?.scopedContainerRegistryNamespaces.ok
+      ? page.scopedContainerRegistryNamespaces.value
+      : undefined;
+    namespaceIds.push(..._.map(namespaces?.items, (item) => item.entityId));
+    if (offset + NAMESPACE_LIMIT >= (namespaces?.totalCount ?? 0)) {
       break;
     }
   }
@@ -219,6 +213,6 @@ export const launcherImagesQueryOptions = (
   projectId: string | undefined,
 ) => ({
   queryKey: ['launcherImages', domainId, projectId ?? null],
-  queryFn: () => fetchLauncherImages(env, domainId, projectId),
+  queryFn: () => fetchLauncherImages(env, projectId),
   staleTime: LAUNCHER_IMAGES_STALE_TIME_MS,
 });
