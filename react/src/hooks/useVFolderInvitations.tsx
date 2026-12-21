@@ -48,6 +48,8 @@ export interface RecipientShare {
   permissions: ReadonlyArray<string>;
   targetEntityType: string;
   targetEntityId: string;
+  /** The folder name, readable without the READ of the folder. */
+  targetName?: string | null;
   createdAt: string;
   recipientEntityType?: string | null;
   recipientEntityId?: string | null;
@@ -82,10 +84,11 @@ export const toInvitationItems = (
         id: share.entityId,
         vfolderId: share.targetEntityId,
         vfolderName:
-          share.targetEntity?.__typename === 'VFolder' &&
+          share.targetName ??
+          (share.targetEntity?.__typename === 'VFolder' &&
           'name' in share.targetEntity
             ? share.targetEntity.name
-            : null,
+            : null),
         sharerEmail: share.sharer?.email ?? null,
         permissions: share.permissions,
         createdAt: share.createdAt,
@@ -102,7 +105,8 @@ export const toInvitationItems = (
     'desc',
   );
 
-// `sharer` and `targetEntity` are null when the caller may not read them.
+// `sharer` and `targetEntity` are null when the caller may not read them;
+// `targetName` is readable with the share.
 const invitationsQuery = graphql`
   query useVFolderInvitationsQuery {
     myEntityShares(
@@ -117,6 +121,7 @@ const invitationsQuery = graphql`
         permissions
         targetEntityType
         targetEntityId
+        targetName
         createdAt
         sharer {
           email
@@ -161,6 +166,7 @@ const projectSharesQuery = graphql`
         permissions
         targetEntityType
         targetEntityId
+        targetName
         createdAt
         recipientEntityType
         recipientEntityId

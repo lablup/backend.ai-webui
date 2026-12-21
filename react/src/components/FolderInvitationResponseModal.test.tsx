@@ -102,11 +102,12 @@ describe('FolderInvitationResponseModal (#10329)', () => {
     ).toBeInTheDocument();
   });
 
-  it('names the folder by its id when the caller may not read it', () => {
+  it('shows a dash, not the folder id, when the folder has no name', () => {
     invitations.push(invitation({ id: 'share-3', vfolderName: null }));
     render(<FolderInvitationResponseModal open project={PROJECT} />);
 
-    expect(screen.getByText('vf-1')).toBeInTheDocument();
+    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.queryByText('vf-1')).not.toBeInTheDocument();
   });
 
   it('names the project of an invitation listed across projects', () => {

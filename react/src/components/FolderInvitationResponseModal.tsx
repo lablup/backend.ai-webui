@@ -68,8 +68,7 @@ const FolderInvitationResponseModal: React.FC<
   }, [updateInvitations]);
 
   const renderInvitationItem = (item: InvitationItem) => {
-    // A folder the caller may not read yet is named by its id.
-    const folderName = item.vfolderName ?? item.vfolderId;
+    const folderName = item.vfolderName ?? '-';
     return (
       <HStack key={item.id} gap={4} align="start">
         <BAIMetadataList

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<091a9cfa87c7083e8eb79c766b9596dd>>
+ * @generated SignedSource<<bd336410e7071ff8a4fbef292d31b054>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,6 +32,7 @@ export type useVFolderInvitationsQuery$data = {
       } | null | undefined;
       readonly targetEntityId: string;
       readonly targetEntityType: string;
+      readonly targetName: string | null | undefined;
     }>;
   };
 };
@@ -112,24 +113,31 @@ v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "createdAt",
+  "name": "targetName",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "email",
+  "name": "createdAt",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "__typename",
+  "name": "email",
   "storageKey": null
 },
 v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "__typename",
+  "storageKey": null
+},
+v10 = {
   "kind": "InlineFragment",
   "selections": [
     {
@@ -143,7 +151,7 @@ v9 = {
   "type": "VFolder",
   "abstractKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -179,6 +187,7 @@ return {
               (v4/*: any*/),
               (v5/*: any*/),
               (v6/*: any*/),
+              (v7/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -187,7 +196,7 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/)
+                  (v8/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -199,8 +208,8 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v8/*: any*/),
-                  (v9/*: any*/)
+                  (v9/*: any*/),
+                  (v10/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -242,6 +251,7 @@ return {
               (v4/*: any*/),
               (v5/*: any*/),
               (v6/*: any*/),
+              (v7/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -250,8 +260,8 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
-                  (v10/*: any*/)
+                  (v8/*: any*/),
+                  (v11/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -263,13 +273,13 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v8/*: any*/),
                   (v9/*: any*/),
-                  (v10/*: any*/)
+                  (v10/*: any*/),
+                  (v11/*: any*/)
                 ],
                 "storageKey": null
               },
-              (v10/*: any*/)
+              (v11/*: any*/)
             ],
             "storageKey": null
           }
@@ -279,16 +289,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1d98c40e338dcfc8e4b24ab9c383157d",
+    "cacheID": "76ff60892b156e43732e70629f90ceb5",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsQuery",
     "operationKind": "query",
-    "text": "query useVFolderInvitationsQuery {\n  myEntityShares(sides: [RECIPIENT], filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      createdAt\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query useVFolderInvitationsQuery {\n  myEntityShares(sides: [RECIPIENT], filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3aa43ffb078b06200fdae020597f0b0d";
+(node as any).hash = "5d8636988edca052e0ffec383a3db7e8";
 
 export default node;
