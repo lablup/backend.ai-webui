@@ -19,10 +19,15 @@ const UserSettingsSaveFailureNotifier: React.FC = () => {
   'use memo';
   const { t } = useTranslation();
   const baiClient = useSuspendedBackendaiClient();
-  const { upsertNotification } = useSetBAINotification();
+  const { upsertNotification, clearNotification } = useSetBAINotification();
   const hasFailed = useAtomValue(userSettingsSaveFailedState);
 
-  const notify = useEffectEvent(() => {
+  const syncNotification = useEffectEvent(() => {
+    // A new sign-in resets the state; the previous account's warning goes with it.
+    if (!hasFailed) {
+      clearNotification(NOTIFICATION_KEY);
+      return;
+    }
     upsertNotification({
       key: NOTIFICATION_KEY,
       type: 'warning',
@@ -40,7 +45,7 @@ const UserSettingsSaveFailureNotifier: React.FC = () => {
   });
 
   useEffect(() => {
-    if (hasFailed) notify();
+    syncNotification();
   }, [hasFailed]);
 
   return null;

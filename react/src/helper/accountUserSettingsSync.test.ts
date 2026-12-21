@@ -117,6 +117,26 @@ describe('startAccountUserSettingsSync', () => {
     expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
   });
 
+  it("does not show the previous sign-in's failed write to the next one", async () => {
+    signIn({ settings: {} });
+    let reject: (error: Error) => void = () => {};
+    const onError = start(
+      () => new Promise<void>((_resolve, r) => (reject = r)),
+    );
+    changeSetting('compact_sidebar', true);
+    await vi.advanceTimersByTimeAsync(USER_SETTINGS_WRITE_DELAY_MS);
+    stop();
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    reject(new Error('refused'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onError).toHaveBeenCalledWith(
+      'Failed to save user settings',
+      expect.any(Error),
+    );
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
+  });
+
   it('starts a new sign-in without the previous session state', () => {
     jotaiStore.set(userSettingsSaveFailedState, true);
     jotaiStore.set(

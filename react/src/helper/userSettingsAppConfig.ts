@@ -122,10 +122,12 @@ const queue = createWriteQueue<string, unknown>({
   delay: USER_SETTINGS_WRITE_DELAY_MS,
   // Reported here, once per failed batch; the waiters of that batch reject with it too.
   write: async (batch) => {
+    // The sign-in that queued the batch owns its failure, even if another started meanwhile.
+    const report = onWriteError;
     try {
       await writer?.(batch);
     } catch (error) {
-      onWriteError(error);
+      report(error);
       throw error;
     }
   },

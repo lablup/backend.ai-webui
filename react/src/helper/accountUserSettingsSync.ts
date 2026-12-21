@@ -47,7 +47,8 @@ export const startAccountUserSettingsSync = ({
   store.set(userSettingsSaveFailedState, false);
   store.set(sessionOpenedToursState, new Set<string>());
   const reportError = (message: string, error: unknown) => {
-    store.set(userSettingsSaveFailedState, true);
+    // A failure that settles after the next sign-in is logged, not shown to that account.
+    if (isCurrent) store.set(userSettingsSaveFailedState, true);
     onError(message, error);
   };
   const { status, configs } = store.get(myAppConfigState);
