@@ -136,6 +136,8 @@ const DeploymentEventList: React.FC<DeploymentEventListProps> = ({
       />
       {/* TODO(needs-backend): the history records no auto-scaling rule changes,
           access token expiry or the revision a row applied, so none is shown (#12029). */}
+      {/* TODO(needs-backend): a Related column (revision drawer, replica session) needs
+          `revisionId` and `routeId` on `DeploymentHistory`; it carries no id to link (#12029). */}
       {/* No sideways scroll in a card that shares its row: the other columns
           get fixed widths and the message wraps in the rest. */}
       <BAIDeploymentSchedulingHistoryTable
