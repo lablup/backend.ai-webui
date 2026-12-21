@@ -7,6 +7,7 @@ import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
   useEventListener,
+  useEventNotStable,
   preserveDotStartCase,
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
@@ -15,7 +16,7 @@ import type { SingleParserBuilder } from 'nuqs';
 import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
 import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 // eslint-disable-next-line no-restricted-imports
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 /**
  * Thin wrapper around `useNavigate` from react-router-dom.
@@ -171,6 +172,41 @@ export const useBrowserPopstateEffect = (onSettled: () => void) => {
     },
     [nuqsSearchParams],
   );
+};
+
+export const useEventWhileMounted = <Args extends unknown[]>(
+  handler: (...args: Args) => void,
+) => {
+  'use memo';
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  return useEventNotStable((...args: Args) => {
+    if (isMountedRef.current) handler(...args);
+  });
+};
+
+export const useLoadOnNavigation = (load: (search: string) => void) => {
+  'use memo';
+  const handleLoad = useEffectEvent(load);
+  const { key, search } = useWebUILocation();
+  const navigationType = useNavigationType();
+  const handledKeyRef = useRef(key);
+
+  const loadOnMount = useEffectEvent(() => load(search));
+  useEffect(() => {
+    loadOnMount();
+  }, []);
+
+  useEffect(() => {
+    if (key === handledKeyRef.current) return;
+    handledKeyRef.current = key;
+    if (navigationType !== 'REPLACE') handleLoad(search);
+  }, [key, navigationType, search]);
 };
 
 export const useBackendAIConnectedState = () => {

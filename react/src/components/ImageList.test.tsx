@@ -4,16 +4,23 @@
  */
 import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
+import type { ImageListQuery as ImageListQueryType } from '../__generated__/ImageListQuery.graphql';
 import ImageList, {
   ALL_IMAGE_STATUSES,
   filterByStatusesFor,
+  ImageListQuery,
 } from './ImageList';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useEventNotStable } from 'backend.ai-ui';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { Suspense, useState } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { type ComponentProps, Suspense, useEffect } from 'react';
+import {
+  RelayEnvironmentProvider,
+  useQueryLoader,
+  useRelayEnvironment,
+} from 'react-relay';
 import type { OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
@@ -21,11 +28,9 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
 /**
  * Contract tests for the explicit project prop (ADR-0001, FR-3415).
  *
- * The image list is scoped by a `ScopeField` argument. With no project it
- * scopes to the whole DOMAIN — the list always loads, there is no "pick a
- * project first" empty state — and a chosen project narrows it. The scope must
- * come from the props the Environments page passes, never from the ambient
- * current project.
+ * With no project the list covers the whole DOMAIN — it always loads, there is
+ * no "pick a project first" empty state. The Environments page loads the query,
+ * so its scope is tested in `EnvironmentPage.test.tsx`.
  *
  * The project selector lives HERE rather than in the page's card header: it
  * filters what this list shows, which makes it a content-scoped control
@@ -33,7 +38,7 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
  * itself — the value arrives by prop and every change (including clearing the
  * filter) is reported upward.
  *
- * External behavior only: props in → query variables and callbacks out.
+ * External behavior only: props in → callbacks out.
  */
 
 /** The superadmin-only row actions read this; flipped per test. */
@@ -169,6 +174,36 @@ vi.mock('./ProjectSelectForAdminPage', async () => {
   };
 });
 
+/** Stand-in for the page, which owns the query loader. */
+const PreloadedImageList = (
+  props: Omit<ComponentProps<typeof ImageList>, 'queryRef' | 'onReload'>,
+) => {
+  const environment = useRelayEnvironment() as unknown as RelayMockEnvironment;
+  const [queryRef, loadQuery] =
+    useQueryLoader<ImageListQueryType>(ImageListQuery);
+  // `loadQuery` reaches the network before the mock environment knows the
+  // operation, so it is announced for the queued resolvers.
+  const load = useEventNotStable(
+    (...args: Parameters<ComponentProps<typeof ImageList>['onReload']>) => {
+      environment.mock.queuePendingOperation(ImageListQuery, args[0]);
+      loadQuery(...args);
+    },
+  );
+  useEffect(() => {
+    load({
+      scopeId: 'domain:default',
+      first: 20,
+      offset: 0,
+      filter: null,
+      order: null,
+      filterByStatuses: null,
+    });
+  }, [load]);
+  return queryRef ? (
+    <ImageList {...props} queryRef={queryRef} onReload={load} />
+  ) : null;
+};
+
 const renderList = (
   project: { id: string; name: string } | null,
   onChangeProject = vi.fn(),
@@ -185,7 +220,10 @@ const renderList = (
       <NuqsTestingAdapter searchParams="">
         <>
           <Suspense fallback={null}>
-            <ImageList project={project} onChangeProject={onChangeProject} />
+            <PreloadedImageList
+              project={project}
+              onChangeProject={onChangeProject}
+            />
           </Suspense>
         </>
       </NuqsTestingAdapter>
@@ -195,25 +233,6 @@ const renderList = (
 };
 
 describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
-  it('scopes the image query to exactly the project it was given', async () => {
-    const { environment } = renderList({
-      id: 'chosen-project-id',
-      name: 'chosen-project-name',
-    });
-
-    await waitFor(() => {
-      expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
-    });
-    const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.node.params.name).toBe('ImageListQuery');
-    expect(operation.request.variables.scopeId).toBe(
-      'project:chosen-project-id',
-    );
-    expect(operation.request.variables.scopeId).not.toContain(
-      'ambient-project-id',
-    );
-  });
-
   it('offers the project selector inside its own control row, reflecting the given project', async () => {
     renderList(
       { id: 'chosen-project-id', name: 'chosen-project-name' },
@@ -241,22 +260,6 @@ describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
       id: 'p2',
       name: 'project-two',
     });
-  });
-
-  it('defaults to the whole domain when no project is selected', async () => {
-    const { environment } = renderList(null);
-
-    await waitFor(() => {
-      expect(environment.mock.getAllOperations().length).toBeGreaterThan(0);
-    });
-    const operation = environment.mock.getMostRecentOperation();
-    expect(operation.request.node.params.name).toBe('ImageListQuery');
-    // `domain:` and not `system:`: the manager computes `system:` from the
-    // caller's own project memberships and crashes for an admin with none.
-    expect(operation.request.variables.scopeId).toBe('domain:default');
-    expect(operation.request.variables.scopeId).not.toContain(
-      'ambient-project-id',
-    );
   });
 
   it('renders the list — not an empty state — with no project selected', async () => {
@@ -298,50 +301,6 @@ describe('ImageList project scope contract (ADR-0001, FR-3415)', () => {
 
     expect(onChangeProject).toHaveBeenCalledWith(null);
   });
-
-  it('switches the scope back to the domain when the filter is cleared', async () => {
-    const environment: RelayMockEnvironment = createMockEnvironment();
-    // A queued resolver is consumed by ONE operation, so queue several and
-    // record the scope each fetch actually asked for.
-    const observedScopes: string[] = [];
-    Array.from({ length: 4 }).forEach(() => {
-      environment.mock.queueOperationResolver((operation) => {
-        observedScopes.push(String(operation.request.variables.scopeId));
-        return MockPayloadGenerator.generate(operation);
-      });
-    });
-    // Stand-in for the page: it owns the value and applies whatever the list
-    // reports, exactly as `EnvironmentPage`'s URL state does.
-    const Harness = () => {
-      const [project, setProject] = useState<{
-        id: string;
-        name: string;
-      } | null>({ id: 'chosen-project-id', name: 'chosen-project-name' });
-      return <ImageList project={project} onChangeProject={setProject} />;
-    };
-    const user = userEvent.setup();
-    render(
-      <RelayEnvironmentProvider environment={environment}>
-        <NuqsTestingAdapter searchParams="">
-          <>
-            <Suspense fallback={null}>
-              <Harness />
-            </Suspense>
-          </>
-        </NuqsTestingAdapter>
-      </RelayEnvironmentProvider>,
-    );
-
-    await waitFor(() => {
-      expect(observedScopes).toContain('project:chosen-project-id');
-    });
-
-    await user.click(await screen.findByTestId('mock-project-clear'));
-
-    await waitFor(() => {
-      expect(observedScopes).toContain('domain:default');
-    });
-  });
 });
 
 /**
@@ -378,7 +337,7 @@ describe('ImageList private marker (FR-70)', () => {
       <RelayEnvironmentProvider environment={environment}>
         <NuqsTestingAdapter searchParams="">
           <Suspense fallback={null}>
-            <ImageList project={null} onChangeProject={vi.fn()} />
+            <PreloadedImageList project={null} onChangeProject={vi.fn()} />
           </Suspense>
         </NuqsTestingAdapter>
       </RelayEnvironmentProvider>,
@@ -515,7 +474,7 @@ describe('ImageList rescan row action (FR-3948)', () => {
       <RelayEnvironmentProvider environment={environment}>
         <NuqsTestingAdapter searchParams="">
           <Suspense fallback={null}>
-            <ImageList project={null} onChangeProject={vi.fn()} />
+            <PreloadedImageList project={null} onChangeProject={vi.fn()} />
           </Suspense>
         </NuqsTestingAdapter>
       </RelayEnvironmentProvider>,
@@ -558,7 +517,6 @@ describe('ImageList rescan row action (FR-3948)', () => {
         `environment.RescanImageSuccess:${CANONICAL}`,
       ),
     );
-    // The fetch key is bumped on success, so the list re-runs its query.
     await waitFor(() => expect(getFetchCount()).toBeGreaterThan(1));
     expect(mockMessageError).not.toHaveBeenCalled();
   });
