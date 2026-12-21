@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11945-use-memo-lint-rule",
+  "baseSha": "84dbc77d128f99a9e94ab14731ad78559a7f1ed9",
+  "headSha": "1a74d6b8775d3bfcbe9285b3862d08acf69438db",
+  "adrs": [
+    {
+      "id": "0056",
+      "status": "added",
+      "title": "'use memo' directive required by a lint rule",
+      "files": {
+        "en": {
+          "path": "adr/0056-use-memo-directive-required-by-lint.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0056-use-memo-directive-required-by-lint.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}

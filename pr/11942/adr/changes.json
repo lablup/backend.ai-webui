@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-11940-restrict-lodash-and-ui-common-imports",
+  "baseSha": "a5ba29f0b25f2bb949ed907ae43bcdc543c0d6c1",
+  "headSha": "c9f5dc079322ced2ac6b6e89c4e5b790f13388ad",
+  "adrs": [
+    {
+      "id": "0053",
+      "status": "added",
+      "title": "Lint-enforced lodash-es and BUI wrapper imports",
+      "files": {
+        "en": {
+          "path": "adr/0053-lint-enforced-lodash-es-and-bui-wrapper-imports.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0053-lint-enforced-lodash-es-and-bui-wrapper-imports.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}

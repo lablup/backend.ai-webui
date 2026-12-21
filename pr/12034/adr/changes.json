@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "feat/gh-12029-deployment-events-tab",
+  "baseSha": "4d23010883c0375bff70de9ebd4127ee0fce698f",
+  "headSha": "f7f7e35fb562a6ac9b7eedf2216f743708e90442",
+  "adrs": [
+    {
+      "id": "0020",
+      "status": "modified",
+      "title": "Container-driven grids and one breakpoint hook",
+      "files": {
+        "en": {
+          "path": "adr/0020-container-driven-grids-and-one-breakpoint-hook.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0020-container-driven-grids-and-one-breakpoint-hook.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}

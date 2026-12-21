@@ -1,0 +1,42 @@
+{
+  "base": "main",
+  "head": "chore/gh-11909-adr-click-opened-modal-query",
+  "baseSha": "e1f130eb45937624175d1ac2f319d3fc8c853602",
+  "headSha": "394ed9a20f035dd91f50d54d2a6abbb4b0465435",
+  "adrs": [
+    {
+      "id": "0051",
+      "status": "modified",
+      "title": "Suspense boundary placed by the caller",
+      "files": {
+        "en": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0051-suspense-boundary-placed-by-the-caller.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0053",
+      "status": "added",
+      "title": "Preloaded queries for click-opened modals",
+      "files": {
+        "en": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0053-preloaded-queries-for-click-opened-modals.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
