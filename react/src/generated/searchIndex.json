@@ -3400,6 +3400,7 @@
         "credential.validation.CSVNoRows",
         "credential.validation.CSVParseFailed",
         "credential.validation.CSVPasswordRequired",
+        "credential.validation.CSVResourcePolicyIgnored",
         "credential.validation.CSVRoleAdminRemoved",
         "credential.validation.CSVUnknownProject",
         "credential.validation.CSVUnknownResourcePolicy",
