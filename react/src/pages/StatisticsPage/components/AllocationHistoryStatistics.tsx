@@ -81,6 +81,7 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
   'use memo';
   const { token } = useTheme();
   const { isDarkMode } = useThemeMode();
+  const { i18n } = useTranslation();
 
   const formatValue = (value: number) => {
     if (unitType === 'count') {
@@ -105,7 +106,9 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
     .map((d, i) => {
       const m = dayjs(d.date * 1000);
       // dayjs `MMM DD` drops the Korean day suffix ("12월 14"); Intl adds it.
-      const monthDay = m.toDate().toLocaleDateString(dayjs.locale(), {
+      // i18n.language re-renders on a language change; the global dayjs.locale()
+      // is not React state and still read "en" here.
+      const monthDay = m.toDate().toLocaleDateString(i18n.language, {
         month: 'short',
         day: 'numeric',
       });
