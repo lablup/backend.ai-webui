@@ -4,17 +4,21 @@
  */
 import type { DeploymentReplicaStartupQuery } from '../../../__generated__/DeploymentReplicaStartupQuery.graphql';
 import ContainerLogModalWithLazyQueryLoader from '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader';
+import { useSuspendedBackendaiClient } from '../../../hooks';
+import { matchStartupHints, type StartupHintId } from '../helper/startupHints';
 import {
   diagnoseReplicaStartup,
   STARTUP_STAGES,
   type StartupStage,
   type StartupStageState,
 } from '../helper/startupStages';
+import { startupLogTailQueryOptions } from '../hooks/startupLogTailQuery';
 import DeploymentStartupLogTail from './DeploymentStartupLogTail';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { Heading } from '@lablup/ui-common/Heading';
+import { List, ListItem } from '@lablup/ui-common/List';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
 import { Text } from '@lablup/ui-common/Text';
 import {
@@ -24,6 +28,7 @@ import {
   INITIAL_FETCH_KEY,
   badgeVariantForStatus,
   toGlobalId,
+  useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import React, { Suspense, useState, useTransition } from 'react';
@@ -40,12 +45,17 @@ interface DeploymentReplicaStartupProps {
   revisionNumber: number;
   fetchKey: string;
   logFetchKey: string;
+  /** The revision-level entries of "Things to try", listed after the hints. */
+  thingsToTry?: React.ReactNode;
+  /** Opens the settings editor on the revision; absent when there is none. */
+  onEditSettings?: () => void;
+  editSettingsDisabledReason?: string;
 }
 
 /**
  * How far the newest replica of a revision got through startup, what the
- * history recorded about the stage it stopped in, and its last log lines once
- * the user loads them.
+ * history recorded about the stage it stopped in, its last log lines once the
+ * user loads them, and what to try.
  */
 const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   routeId,
@@ -54,9 +64,13 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   revisionNumber,
   fetchKey,
   logFetchKey,
+  thingsToTry,
+  onEditSettings,
+  editSettingsDisabledReason,
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const baiClient = useSuspendedBackendaiClient();
   const [logSessionId, setLogSessionId] = useState<string | null>(null);
   const [isPendingLogOpen, startLogOpenTransition] = useTransition();
   // The log API sends the whole log, tens of MB for a model server, so the
@@ -146,6 +160,26 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
     firstUnfinished === -1 ? STARTUP_STAGES.length : firstUnfinished;
   const hasContainer = !!session && stages?.container !== 'waiting';
   const isTailRequested = hasContainer && tailSessionId === session.entityId;
+  // Reads what the tail below loaded, without fetching on its own.
+  const { data: logTail } = useTanQuery({
+    ...startupLogTailQueryOptions(baiClient, {
+      sessionId: session?.entityId ?? '',
+      ownerAccessKey: session?.ownerAccessKey ?? '',
+      fetchKey: logFetchKey,
+    }),
+    enabled: false,
+  });
+  const hints =
+    outcome === 'running'
+      ? []
+      : matchStartupHints({
+          lines:
+            isTailRequested && logTail && 'lines' in logTail
+              ? logTail.lines
+              : [],
+          message: detail?.message,
+          errorCode: detail?.errorCode,
+        });
 
   const stageLabels: Record<StartupStage, string> = {
     allocation: t('deployment.startupDiagnosis.StageAllocation'),
@@ -158,6 +192,49 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
     failed: t('deployment.startupDiagnosis.StateFailed'),
     inProgress: t('general.InProgress'),
     waiting: t('deployment.startupDiagnosis.StateWaiting'),
+  };
+  const hintTexts: Record<
+    StartupHintId,
+    { label: string; description: string }
+  > = {
+    gpuOutOfMemory: {
+      label: t('deployment.startupDiagnosis.hint.GpuOutOfMemory'),
+      description: t(
+        'deployment.startupDiagnosis.hint.GpuOutOfMemoryDescription',
+      ),
+    },
+    outOfMemory: {
+      label: t('deployment.startupDiagnosis.hint.OutOfMemory'),
+      description: t('deployment.startupDiagnosis.hint.OutOfMemoryDescription'),
+    },
+    portInUse: {
+      label: t('deployment.startupDiagnosis.hint.PortInUse'),
+      description: t('deployment.startupDiagnosis.hint.PortInUseDescription'),
+    },
+    fileNotFound: {
+      label: t('deployment.startupDiagnosis.hint.FileNotFound'),
+      description: t(
+        'deployment.startupDiagnosis.hint.FileNotFoundDescription',
+      ),
+    },
+    missingPackage: {
+      label: t('deployment.startupDiagnosis.hint.MissingPackage'),
+      description: t(
+        'deployment.startupDiagnosis.hint.MissingPackageDescription',
+      ),
+    },
+    invalidArguments: {
+      label: t('deployment.startupDiagnosis.hint.InvalidArguments'),
+      description: t(
+        'deployment.startupDiagnosis.hint.InvalidArgumentsDescription',
+      ),
+    },
+    huggingFaceAccess: {
+      label: t('deployment.startupDiagnosis.hint.HuggingFaceAccess'),
+      description: t(
+        'deployment.startupDiagnosis.hint.HuggingFaceAccessDescription',
+      ),
+    },
   };
 
   return (
@@ -286,6 +363,36 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
           </BAIFlex>
         )}
       </BAIFlex>
+      {(hints.length > 0 || thingsToTry) && (
+        <BAIFlex direction="column" align="stretch" gap="xs">
+          <Heading level={6}>
+            {t('deployment.startupDiagnosis.ThingsToTry')}
+          </Heading>
+          <List hasDividers density="compact" edge="flush">
+            {hints.map((hint) => (
+              <ListItem
+                key={hint}
+                label={hintTexts[hint].label}
+                description={
+                  <Text type="supporting">{hintTexts[hint].description}</Text>
+                }
+                endContent={
+                  onEditSettings && (
+                    <Button
+                      size="sm"
+                      label={t('deployment.startupDiagnosis.EditSettings')}
+                      isDisabled={!!editSettingsDisabledReason}
+                      tooltip={editSettingsDisabledReason}
+                      onClick={onEditSettings}
+                    />
+                  )
+                }
+              />
+            ))}
+            {thingsToTry}
+          </List>
+        </BAIFlex>
+      )}
       <Suspense fallback={null}>
         <ContainerLogModalWithLazyQueryLoader
           open={!!logSessionId || isPendingLogOpen}
