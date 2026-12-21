@@ -68,6 +68,7 @@ flowchart LR
 
 - **Order**: BUI에 필요한데 ui-common에 없는 컴포넌트는 먼저 ui-common에 추가한다([`bui-component-home.md`](../../.claude/rules/bui-component-home.md) 규칙 1). BUI는 ui-common이 그 컴포넌트를 지원할 수 없을 때만, 예를 들어 ui-common이 export하지 않는 Astryx 내부가 필요할 때만 `@astryxdesign/*`를 직접 import한다.
 - **Exemption**: 그런 파일은 `packages/backend.ai-ui/eslint.config.js`에서 자기 block에 경로로 적고, 그 block은 완화하는 block들 뒤에 둔다. 그 block은 파일의 원래 block이 가진 `no-restricted-imports` option을 `astryxImportBan` 없이 되풀이하고, 주석에 파일, ui-common에 없는 것, 그 필요를 없앨 ui-common issue를 적는다. 이 용도로 `eslint-disable` 주석은 쓰지 않는다.
+- **Replaced item of ADR 0009**: 이 절은 이 경우에 한해 ADR 0009 Decision 2절의 **Exempt files** 항목을 대신한다. Astryx CLI가 만들거나 읽는 파일은 그 항목대로 예외다.
 - **Removal**: ui-common이 빠진 것을 내면 그 파일은 ui-common import로 옮기고 block에서 빠진다.
 
 ## 대안과 기각 사유

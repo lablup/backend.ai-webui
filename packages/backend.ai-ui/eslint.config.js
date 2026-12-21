@@ -141,12 +141,27 @@ export default [
     },
   },
 
-  // The files the block above exempts from the react-i18next ban still get
-  // the Astryx ban (a later block's rule config replaces an earlier one's).
+  // The files the src block exempts from the react-i18next ban keep the other
+  // bans (a later block's rule config replaces an earlier one's).
+  {
+    files: ["src/hooks/useBAIi18n.ts", "src/components/BAITrans.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            astryxImportBan,
+            ...lodashImportBans,
+            ...buiWrapperImportBans,
+          ],
+        },
+      ],
+    },
+  },
+
+  // Tests and stories may render the ui-common component a wrapper replaces (ADR 0053).
   {
     files: [
-      "src/hooks/useBAIi18n.ts",
-      "src/components/BAITrans.tsx",
       "**/*.test.*",
       "**/*.stories.*",
       "**/__test__/**",

@@ -587,9 +587,6 @@ const ResourceAllocationFormItems: React.FC<
           />
         </Form.Item>
       ) : null}
-      {/* MAPPING §5.1: antd `Card` -> Astryx `Card`, a bare container. This
-          call site passes no `title`/`extra`/`tabList`, so nothing needs
-          composing around it — only the bottom margin, which stays. */}
       <BAICard padding={3} style={{ marginBottom: token('--spacing-4') }}>
         <Form.Item
           shouldUpdate={(prev, cur) =>
@@ -600,7 +597,8 @@ const ResourceAllocationFormItems: React.FC<
           {() => {
             return (
               // getFieldValue('allocationPreset') === 'custom' && (
-              <>
+              // One column: BAICard gaps its children; these items keep their margin.
+              <BAIFlex direction="column" align="stretch">
                 {resourceSlotsInRG?.cpu && (
                   <Form.Item
                     name={['resource', 'cpu']}
@@ -1302,7 +1300,7 @@ const ResourceAllocationFormItems: React.FC<
                     );
                   }}
                 </Form.Item>
-              </>
+              </BAIFlex>
             );
           }}
         </Form.Item>
