@@ -11,7 +11,7 @@ export const STARTUP_STAGES = [
 ] as const;
 export type StartupStage = (typeof STARTUP_STAGES)[number];
 export type StartupStageState = 'done' | 'failed' | 'inProgress' | 'waiting';
-export type StartupStageStates = Record<StartupStage, StartupStageState>;
+type StartupStageStates = Record<StartupStage, StartupStageState>;
 
 /** A session or route scheduling-history record, as GraphQL returns it. */
 export interface StartupHistoryRecord {
