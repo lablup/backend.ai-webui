@@ -62,7 +62,7 @@ const queryParsers = {
   filter: parseAsString,
   order: parseAsString,
   current: parseAsInteger.withDefault(1),
-  pageSize: parseAsInteger.withDefault(AGENT_LIST_DEFAULT_PAGE_SIZE),
+  pageSize: parseAsInteger,
 };
 const resourceGroupFilterParser = parseAsJson<ResourceGroupFilter>(
   (value) => value as ResourceGroupFilter,
@@ -72,6 +72,13 @@ const loadSearch = createLoader(queryParsers);
 type TabKey = typeof tabParser.defaultValue;
 type TabSnapshot = AgentListState;
 
+const defaultPageSizeOf = (tab: TabKey) =>
+  tab === 'agents'
+    ? AGENT_LIST_DEFAULT_PAGE_SIZE
+    : tab === 'storages'
+      ? STORAGE_PROXY_LIST_DEFAULT_PAGE_SIZE
+      : RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE;
+
 const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
   queryParams: {
     status: statusParser.defaultValue,
@@ -80,10 +87,7 @@ const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
   },
   tablePaginationOption: {
     current: 1,
-    pageSize:
-      tab === 'storages'
-        ? STORAGE_PROXY_LIST_DEFAULT_PAGE_SIZE
-        : AGENT_LIST_DEFAULT_PAGE_SIZE,
+    pageSize: defaultPageSizeOf(tab),
   },
 });
 
@@ -99,7 +103,10 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     pageSize,
     ...queryParams
   } = loadSearch(useWebUILocation().search);
-  const tablePaginationOption = { current, pageSize };
+  const tablePaginationOption = {
+    current,
+    pageSize: pageSize ?? defaultPageSizeOf(urlTab),
+  };
   const [, setQueryParams] = useQueryStates(queryParsers, {
     history: 'replace',
   });
@@ -159,8 +166,14 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     snapshot: TabSnapshot,
     history: 'push' | 'replace',
   ) => {
+    const { current, pageSize } = snapshot.tablePaginationOption;
     setQueryParams(
-      { tab, ...snapshot.queryParams, ...snapshot.tablePaginationOption },
+      {
+        tab,
+        ...snapshot.queryParams,
+        current,
+        pageSize: pageSize === defaultPageSizeOf(tab) ? null : pageSize,
+      },
       { history },
     );
   };
@@ -189,7 +202,10 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     if (variables === storagesQueryRef?.variables) return;
     setQueryParams({
       current: Math.floor(variables.offset / variables.limit) + 1,
-      pageSize: variables.limit,
+      pageSize:
+        variables.limit === defaultPageSizeOf('storages')
+          ? null
+          : variables.limit,
     });
   };
 
@@ -209,7 +225,8 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
       order: convertFirstOrderByToString(variables.orderBy),
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
-      pageSize,
+      pageSize:
+        pageSize === defaultPageSizeOf('resourceGroup') ? null : pageSize,
     });
   };
 
@@ -219,7 +236,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       queryParams: params,
       tablePaginationOption: {
         current,
-        pageSize,
+        pageSize: pageSize ?? defaultPageSizeOf(tab),
       },
     });
   });
