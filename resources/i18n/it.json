@@ -3309,7 +3309,7 @@
     "FailToUpdatePriority": "Impossibile aggiornare la priorità della sessione.",
     "FailToUpdateTier": "Impossibile aggiornare il livello della sessione.",
     "Finished": "Finito",
-    "FolderStillCreating": "La cartella è ancora in fase di creazione. Selezionala di nuovo quando è pronta.",
+    "FolderStillCreating": "La cartella è ancora in fase di creazione.",
     "ForceTerminateWarningMsg": "Questa azione terminerà o annullerà la sessione indipendentemente dal suo stato attuale. \nSei sicuro?",
     "ForceTerminateWarningMsg2": "Eseguire solo quando lo stato non cambia per un periodo di tempo irragionevolmente lungo.",
     "ForceTerminateWarningMsg3": "Questa azione non elimina i contenitori effettivi sugli agenti. \nPotrebbe essere necessaria la pulizia manuale.",
