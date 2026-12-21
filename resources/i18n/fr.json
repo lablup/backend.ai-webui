@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Contrôle de santé et avancé",
       "NoMatchingSettings": "Aucun paramètre ne correspond à « {{keyword}} »",
       "SearchSettings": "Rechercher dans les paramètres",
-      "SearchSettingsPlaceholder": "Rechercher dans les paramètres (ex. max-model-len, GPU)",
       "SetDirectly": "Définie directement (avancé)",
       "SettingsSource": "Origine des paramètres",
       "SettingsSourceTooltip": "Le preset à partir duquel la revision a été créée, sous son nom actuel. « Définie directement » signifie qu’aucun preset n’est lié : la revision a été créée en Mode Avancé, ou son preset a depuis été supprimé.",

@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "健康检查与高级设置",
       "NoMatchingSettings": "没有与“{{keyword}}”匹配的设置",
       "SearchSettings": "搜索设置",
-      "SearchSettingsPlaceholder": "搜索设置（例如 max-model-len、GPU）",
       "SetDirectly": "直接设置（高级）",
       "SettingsSource": "设置来源",
       "SettingsSourceTooltip": "创建该 Revision 时所用的预设，显示其当前名称。“直接设置”表示没有关联的预设：该 Revision 是在高级模式下创建的，或其预设之后已被删除。",

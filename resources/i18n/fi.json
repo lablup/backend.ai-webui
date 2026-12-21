@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Kuntotarkistus ja lisäasetukset",
       "NoMatchingSettings": "Mikään asetus ei vastaa hakua ”{{keyword}}”",
       "SearchSettings": "Hae asetuksista",
-      "SearchSettingsPlaceholder": "Hae asetuksista (esim. max-model-len, GPU)",
       "SetDirectly": "Asetettu suoraan (edistynyt)",
       "SettingsSource": "Asetusten lähde",
       "SettingsSourceTooltip": "Esiasetus, josta revision luotiin, nykyisellä nimellään. ”Asetettu suoraan” tarkoittaa, ettei esiasetusta ole linkitetty: revision tehtiin edistyneessä tilassa tai sen esiasetus on sittemmin poistettu.",

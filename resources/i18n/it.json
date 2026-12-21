@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Controllo di integrità e avanzate",
       "NoMatchingSettings": "Nessuna impostazione corrisponde a «{{keyword}}»",
       "SearchSettings": "Cerca impostazioni",
-      "SearchSettingsPlaceholder": "Cerca impostazioni (es. max-model-len, GPU)",
       "SetDirectly": "Impostata direttamente (avanzata)",
       "SettingsSource": "Origine delle impostazioni",
       "SettingsSourceTooltip": "Il preset da cui è stata creata la revision, con il suo nome attuale. «Impostata direttamente» significa che non è collegato alcun preset: la revision è stata creata in Modalità Avanzata oppure il suo preset è stato eliminato in seguito.",

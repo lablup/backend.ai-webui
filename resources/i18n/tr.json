@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Sağlık Kontrolü ve Gelişmiş",
       "NoMatchingSettings": "“{{keyword}}” ile eşleşen ayar yok",
       "SearchSettings": "Ayarlarda ara",
-      "SearchSettingsPlaceholder": "Ayarlarda ara (ör. max-model-len, GPU)",
       "SetDirectly": "Doğrudan ayarlandı (gelişmiş)",
       "SettingsSource": "Ayarların Kaynağı",
       "SettingsSourceTooltip": "Revision’ın oluşturulduğu ön ayar, güncel adıyla. “Doğrudan ayarlandı”, bağlı bir ön ayar olmadığı anlamına gelir: revision Gelişmiş Mod’da oluşturuldu ya da ön ayarı daha sonra silindi.",

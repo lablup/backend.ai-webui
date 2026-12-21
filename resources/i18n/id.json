@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Pemeriksaan Kesehatan & Lanjutan",
       "NoMatchingSettings": "Tidak ada pengaturan yang cocok dengan “{{keyword}}”",
       "SearchSettings": "Cari pengaturan",
-      "SearchSettingsPlaceholder": "Cari pengaturan (mis. max-model-len, GPU)",
       "SetDirectly": "Diatur langsung (lanjutan)",
       "SettingsSource": "Sumber Pengaturan",
       "SettingsSourceTooltip": "Preset yang dipakai saat revision dibuat, dengan namanya saat ini. “Diatur langsung” berarti tidak ada preset yang terhubung: revision dibuat di Mode Lanjutan, atau presetnya sudah dihapus setelahnya.",

@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Semakan Kesihatan & Lanjutan",
       "NoMatchingSettings": "Tiada tetapan sepadan dengan “{{keyword}}”",
       "SearchSettings": "Cari tetapan",
-      "SearchSettingsPlaceholder": "Cari tetapan (cth. max-model-len, GPU)",
       "SetDirectly": "Ditetapkan secara langsung (lanjutan)",
       "SettingsSource": "Sumber Tetapan",
       "SettingsSourceTooltip": "Praset yang digunakan untuk mencipta revision, dengan namanya sekarang. “Ditetapkan secara langsung” bermaksud tiada praset dipautkan: revision dibuat dalam Mod Lanjutan, atau prasetnya telah dipadam selepas itu.",

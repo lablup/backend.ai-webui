@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "ヘルスチェックと詳細設定",
       "NoMatchingSettings": "「{{keyword}}」に一致する設定はありません",
       "SearchSettings": "設定を検索",
-      "SearchSettingsPlaceholder": "設定を検索 (例: max-model-len, GPU)",
       "SetDirectly": "直接設定 (高度な設定)",
       "SettingsSource": "設定の出所",
       "SettingsSourceTooltip": "Revision の作成に使ったプリセットです (名前は現在の名前)。「直接設定」はプリセットが紐付いていないことを表します。高度な設定モードで作成したか、元のプリセットがその後削除された Revision です。",

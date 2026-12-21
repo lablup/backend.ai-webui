@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "헬스 체크와 고급 설정",
       "NoMatchingSettings": "‘{{keyword}}’에 맞는 설정이 없습니다",
       "SearchSettings": "설정 검색",
-      "SearchSettingsPlaceholder": "설정 검색 (예: max-model-len, GPU)",
       "SetDirectly": "직접 설정 (고급)",
       "SettingsSource": "설정 출처",
       "SettingsSourceTooltip": "리비전을 만들 때 쓴 프리셋이며, 이름은 지금 이름으로 보입니다. ‘직접 설정’은 연결된 프리셋이 없다는 뜻입니다. 고급 모드로 만들었거나, 기반이 된 프리셋이 그 뒤에 삭제된 리비전입니다.",

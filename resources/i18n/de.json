@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Health Check & Erweitert",
       "NoMatchingSettings": "Keine Einstellung passt zu „{{keyword}}“",
       "SearchSettings": "Einstellungen durchsuchen",
-      "SearchSettingsPlaceholder": "Einstellungen durchsuchen (z. B. max-model-len, GPU)",
       "SetDirectly": "Direkt festgelegt (erweitert)",
       "SettingsSource": "Herkunft der Einstellungen",
       "SettingsSourceTooltip": "Das Preset, aus dem die Revision erstellt wurde, unter seinem aktuellen Namen. „Direkt festgelegt“ bedeutet, dass kein Preset verknüpft ist: Die Revision wurde im erweiterten Modus erstellt, oder ihr Preset wurde inzwischen gelöscht.",

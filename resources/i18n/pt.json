@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Verificação de integridade e avançado",
       "NoMatchingSettings": "Nenhuma definição corresponde a “{{keyword}}”",
       "SearchSettings": "Pesquisar definições",
-      "SearchSettingsPlaceholder": "Pesquisar definições (ex.: max-model-len, GPU)",
       "SetDirectly": "Definida diretamente (avançado)",
       "SettingsSource": "Origem das definições",
       "SettingsSourceTooltip": "O preset a partir do qual a revision foi criada, com o nome atual. “Definida diretamente” significa que nenhum preset está associado: a revision foi criada no Modo Avançado ou o respetivo preset foi eliminado depois.",

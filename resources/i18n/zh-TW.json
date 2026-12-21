@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "健康檢查與進階設定",
       "NoMatchingSettings": "沒有符合「{{keyword}}」的設定",
       "SearchSettings": "搜尋設定",
-      "SearchSettingsPlaceholder": "搜尋設定（例如 max-model-len、GPU）",
       "SetDirectly": "直接設定（進階）",
       "SettingsSource": "設定來源",
       "SettingsSourceTooltip": "建立此 Revision 時所用的預設，顯示其目前名稱。「直接設定」表示沒有關聯的預設：此 Revision 是在進階模式下建立的，或其預設之後已被刪除。",

@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Kiểm tra tình trạng và nâng cao",
       "NoMatchingSettings": "Không có cài đặt nào khớp với “{{keyword}}”",
       "SearchSettings": "Tìm cài đặt",
-      "SearchSettingsPlaceholder": "Tìm cài đặt (vd: max-model-len, GPU)",
       "SetDirectly": "Thiết lập trực tiếp (nâng cao)",
       "SettingsSource": "Nguồn cài đặt",
       "SettingsSourceTooltip": "Preset được dùng để tạo revision, hiển thị theo tên hiện tại. “Thiết lập trực tiếp” nghĩa là không có preset nào được liên kết: revision được tạo ở Chế độ nâng cao, hoặc preset của nó đã bị xóa sau đó.",

@@ -1369,7 +1369,6 @@
       "HealthCheckAndAdvanced": "Проверка работоспособности и расширенные",
       "NoMatchingSettings": "Нет настроек, подходящих под «{{keyword}}»",
       "SearchSettings": "Поиск по настройкам",
-      "SearchSettingsPlaceholder": "Поиск по настройкам (например, max-model-len, GPU)",
       "SetDirectly": "Задана напрямую (расширенный режим)",
       "SettingsSource": "Источник настроек",
       "SettingsSourceTooltip": "Пресет, из которого создана revision, под его текущим именем. «Задана напрямую» означает, что пресет не привязан: revision создана в расширенном режиме, или её пресет позже удалён.",
