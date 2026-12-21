@@ -984,6 +984,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // user transitions Preset → Custom with a preset selected.
   const [presetTransferPrefill, setPresetTransferPrefill] =
     useState<Partial<FormValues> | null>(null);
+  // The preset carried into Custom mode, kept until the user edits a field:
+  // an untouched carry-over is still that preset, so the revision records it.
+  const [untouchedPresetId, setUntouchedPresetId] = useState<string | null>(
+    null,
+  );
 
   // One-shot carry-over consumed by the Preset body on mount. Set when the
   // user transitions Custom → Preset; carries the selected model folder so
@@ -1286,6 +1291,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       setPresetTransferPrefill(
         Object.keys(prefill).length > 0 ? prefill : null,
       );
+      setUntouchedPresetId(
+        selectedPresetId && Object.keys(prefill).length > 0
+          ? selectedPresetId
+          : null,
+      );
       setMode('custom');
       return;
     }
@@ -1308,6 +1318,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     customForm.resetFields();
     setInitialRuntimeCustomArgs(undefined);
     setPresetTransferPrefill(null);
+    setUntouchedPresetId(null);
     setCustomTransferPrefill(
       Object.keys(carryOver).length > 0 ? carryOver : null,
     );
@@ -1317,6 +1328,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Push a revision's settings (the current one for "Load current revision",
   // or the source revision) into the custom form and the runtime section.
   const applyRevisionToCustomForm = (rev: RevisionPrefillData) => {
+    setUntouchedPresetId(null);
     const prefill = revisionFormValuesOf(rev, hideModelDefinitionPath);
     const { variant } = prefill;
     if (variant) {
@@ -1832,6 +1844,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       variables: {
         input: {
           deploymentId: deployment?.entityId ?? '',
+          revisionPresetId: isEditFlow ? null : untouchedPresetId,
           clusterConfig: {
             mode: clusterMode,
             size: values.cluster_size,
@@ -2183,6 +2196,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       style={{ marginTop: token('--spacing-2') }}
       onFinish={handleCustomFinish}
       onFinishFailed={handleFinishFailed}
+      onValuesChange={() => setUntouchedPresetId(null)}
       initialValues={customFormInitialValues}
     >
       <div
