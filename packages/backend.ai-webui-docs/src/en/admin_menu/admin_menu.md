@@ -1880,7 +1880,7 @@ settings as JSON, and can export them to a file or import one.
 The **Menu** group includes **Hide links to external sites**, which is off by default. Turn it on
 for an installation without internet access: links that lead to sites outside this installation,
 such as the runtime documentation link next to runtime parameters in the deployment revision form
-and on the deployment preset page, are hidden for every user.
+and on the deployment preset page, are hidden for every user in the domain.
 
 On the **Configurations** tab, you can see main settings of Backend.AI server.
 Currently, it provides several controls which can change and list settings.
