@@ -114,17 +114,88 @@ export interface WrappedError {
   [extra: string]: unknown;
 }
 
+/** `status` of a `LoginStep`: `authenticated` ends the login, the others ask for input. */
+export type LoginStatus =
+  | 'authenticated'
+  | 'second_factor_required'
+  | 'second_factor_setup_required'
+  | 'input_required'
+  | 'password_change_required'
+  | 'link_required'
+  | 'session_limit';
+
+/** A login session of the user, listed by the `session_limit` step. */
+export interface LoginSessionSummary {
+  id: string;
+  client_type: string | null;
+  client_ip: string | null;
+  created_at: string;
+  last_accessed_at: string | null;
+}
+
+/** A TOTP key to enroll. */
+export interface TotpEnrollment {
+  secret: string;
+  uri: string;
+}
+
+/** The answer to every login request (`/api/v2/auth/login`, `login/continue`, `login/state`). */
+export interface LoginStep {
+  status: LoginStatus;
+  challenge: string | null;
+  expires_at: string | null;
+  fields?: Array<{ name: string; label: string; secret: boolean }>;
+  link?: { issuer: string; account_name: string | null } | null;
+  prompt?: string | null;
+  sessions?: LoginSessionSummary[];
+  totp?: TotpEnrollment | null;
+}
+
+/** The input of `login/continue`; the status of the step says which field is read. */
+export interface LoginContinueInput {
+  challenge: string;
+  code?: string;
+  confirm_link?: boolean;
+  end_session_ids?: string[];
+  inputs?: Record<string, string>;
+  new_password?: string;
+}
+
+/** A login method instance of `/api/v2/auth/login-options`. */
+export interface LoginOption {
+  slug: string;
+  name: string;
+  form: 'credential' | 'redirect';
+  username_label: string | null;
+  password_label: string | null;
+}
+
+/** Where the browser goes to log in at the IdP: exactly one of the two is set. */
+export interface RedirectStart {
+  redirect_url: string | null;
+  post_form: { action: string; fields: Record<string, string> } | null;
+}
+
 /**
- * The "envelope" shape that the WebUI web proxy wraps around a failed
- * login response so the SDK can surface a structured error. See
- * `client.ts:loginWithCredentials` for the recovery path.
+ * What `Client.login` and `Client.continueLogin` throw while a login still
+ * needs the user, or when it is refused. `data.type` is one of:
+ * `auth-failed`, `login-blocked`, `bad-gateway`, `invalid-totp`,
+ * `require-totp-authentication`, `require-totp-registration`,
+ * `password-expired`, `active-login-session-exists`, `unsupported-login-step`.
  */
-export interface LoginEnvelope {
-  authenticated: false;
+export interface LoginFlowError {
+  isLoginError: true;
+  title?: string;
+  message?: string;
   data: {
     type: string;
     title?: string;
     details?: string;
+    challenge?: string;
+    totp_key?: string;
+    totp_uri?: string;
+    sessions?: LoginSessionSummary[];
+    status?: LoginStatus;
   };
 }
 

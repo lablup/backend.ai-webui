@@ -17,6 +17,7 @@ import {
   escapeLoginProbe,
   probeLoginSessionForLogin,
   probeManager,
+  redirectToLoginProvider,
 } from './loginSessionAuth';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -740,5 +741,55 @@ describe('connectViaGQL — act-as tab (FR-4111)', () => {
       LoginBootstrapIncompleteError,
     );
     expect(client.logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('redirectToLoginProvider', () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('navigates to the address of a redirect_url answer', () => {
+    const navigate = vi.fn();
+
+    redirectToLoginProvider(
+      {
+        redirect_url: 'https://idp.example.com/authorize?state=s',
+        post_form: null,
+      },
+      navigate,
+    );
+
+    expect(navigate).toHaveBeenCalledWith(
+      'https://idp.example.com/authorize?state=s',
+    );
+  });
+
+  it('submits the post_form answer by POST with every field', () => {
+    const submit = vi
+      .spyOn(HTMLFormElement.prototype, 'submit')
+      .mockImplementation(() => {});
+
+    redirectToLoginProvider({
+      redirect_url: null,
+      post_form: {
+        action: 'https://idp.example.com/sso',
+        fields: { SAMLRequest: 'abc', RelayState: 'xyz' },
+      },
+    });
+
+    const form = document.querySelector('form') as HTMLFormElement;
+    expect(form.method).toBe('post');
+    expect(form.getAttribute('action')).toBe('https://idp.example.com/sso');
+    expect(
+      Object.fromEntries(
+        [...form.querySelectorAll('input')].map((input) => [
+          input.name,
+          input.value,
+        ]),
+      ),
+    ).toEqual({ SAMLRequest: 'abc', RelayState: 'xyz' });
+    expect(submit).toHaveBeenCalledTimes(1);
+    submit.mockRestore();
   });
 });

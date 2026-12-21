@@ -2360,9 +2360,6 @@
     "LoginWithE-mailOrUsername": "電子メールまたはユーザー名でログイン",
     "LoginWithIAM": "IAMでログイン",
     "MinCompatibleBackendAIVersion": "互換性のある最小 Backend.AI バージョン",
-    "MonitorRoleLoginForbidden": "モニターロールのユーザーはログインできません。",
-    "NewPasswordMayNotBeApplied": "新しいパスワードが適用されていない可能性があります",
-    "NewPasswordMayNotBeAppliedDesc": "新しいパスワードでログインできませんでした。パスワードの変更がサーバーに保存されていない可能性があります。以前のパスワードでログインするか、管理者にお問い合わせください。ログインの失敗を繰り返すと、アカウントが一時的にロックされることがあります。",
     "NoEndpointSaved": "エンドポイントは保存されません。",
     "NotAUser": "ユーザーではありませんか？",
     "Password": "パスワード",
@@ -2372,7 +2369,6 @@
     "SecretKey": "シークレットキー",
     "ServerMaintenance": "サーバーは現在メンテナンス中です。後でもう一度お試しください。",
     "ServerUnreachable": "サーバーに接続できません。APIエンドポイントを確認して再試行してください。",
-    "SessionExpired": "ログインセッションの有効期限が切れました。再度ログインしてください。",
     "SessionMode": "セッション",
     "SignUp": "サインアップ",
     "SignoutFinished": "サインアウトが終了しました。",
@@ -2382,7 +2378,6 @@
     "singleSignOn": {
       "LoginWithRealm": "{{ realmName }}ログイン",
       "LoginWithRealmFailed": "{{ realmName }} でのログインに失敗しました",
-      "LoginWithSAML": "SAMLログイン",
       "OpenIDAccessDenied": "ログインがキャンセルされたか、要求された権限が許可されませんでした。もう一度ログインし、認証プロバイダーの画面ですべての手順を完了してください。組織でこのアプリに管理者の承認が必要な場合は、管理者に連絡してください。",
       "OpenIDDomainNotFound": "お使いのグループは存在しない Backend.AI ドメインに紐づいています。管理者に連絡してください。",
       "OpenIDGroupNotAllowed": "お使いのアカウントは Backend.AI の利用が許可されたグループに所属していません。管理者にグループの所属を確認してください。",
@@ -4151,11 +4146,9 @@
     "InvalidTotpCode": "正しくない二要素認証コードです、",
     "OTP": "二要素認証",
     "RegistrationTokenExpired": "二要素認証の設定リンクの有効期限が切れました。再度ログインして新しいリンクを受け取ってください。",
-    "RegistrationTokenInvalid": "この二要素認証の設定リンクは有効ではありません。再度ログインして新しいリンクを受け取ってください。",
     "RequireOTP": "OTPを書き込みます。",
     "ScanQRToEnable": "二要素認証プログラムで下部のQRコードをスキャンして二要素認証を認証機に登録してください。",
     "TotpSetupCompleted": "二要素認証が有効になりました。",
-    "TotpSetupNotAvailable": "二要素認証の設定ができません。",
     "TypeInAuthKey": "または、下の認証コードを入力して直接二要素認証を有効にすることもできます。"
   },
   "tourGuide": {

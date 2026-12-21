@@ -2358,9 +2358,6 @@
     "LoginWithE-mailOrUsername": "E-posta veya Kullanıcı Adıyla Giriş Yapın",
     "LoginWithIAM": "IAM ile Giriş Yap",
     "MinCompatibleBackendAIVersion": "Uyumlu en düşük Backend.AI sürümü",
-    "MonitorRoleLoginForbidden": "İzleyici rolündeki kullanıcıların oturum açmasına izin verilmiyor.",
-    "NewPasswordMayNotBeApplied": "Yeni parolanız uygulanmamış olabilir",
-    "NewPasswordMayNotBeAppliedDesc": "Yeni parolayla oturum açılamadı; parola değişikliği sunucuya kaydedilmemiş olabilir. Önceki parolanızla oturum açmayı deneyin veya yöneticinize başvurun. Tekrarlanan başarısız denemeler hesabınızı geçici olarak kilitleyebilir.",
     "NoEndpointSaved": "Kaydedilmiş uç nokta yok.",
     "NotAUser": "Kullanıcı değil misiniz?",
     "Password": "Parola",
@@ -2370,7 +2367,6 @@
     "SecretKey": "Gizli anahtar",
     "ServerMaintenance": "Sunucu şu anda bakımda. Lütfen daha sonra tekrar deneyin.",
     "ServerUnreachable": "Sunucuya bağlanılamıyor. Lütfen API uç noktasını kontrol edin ve tekrar deneyin.",
-    "SessionExpired": "Oturum açma oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
     "SessionMode": "Oturum",
     "SignUp": "kaydol",
     "SignoutFinished": "Oturum kapatma işlemi tamamlandı.",
@@ -2380,7 +2376,6 @@
     "singleSignOn": {
       "LoginWithRealm": "{{realmName }} ile giriş yapın",
       "LoginWithRealmFailed": "{{ realmName }} ile giriş başarısız oldu",
-      "LoginWithSAML": "SAML ile Oturum Açma",
       "OpenIDAccessDenied": "Giriş iptal edildi veya istenen izinler verilmedi. Lütfen tekrar giriş yapın ve kimlik sağlayıcının sayfasındaki tüm adımları tamamlayın. Kuruluşunuz bu uygulama için yönetici onayı gerektiriyorsa yöneticinize başvurun.",
       "OpenIDDomainNotFound": "Grubunuz, mevcut olmayan bir Backend.AI etki alanına bağlı. Yöneticinize başvurun.",
       "OpenIDGroupNotAllowed": "Hesabınız, Backend.AI kullanımına izin verilen hiçbir gruba ait değil. Grup üyeliğinizi kontrol etmesi için yöneticinize başvurun.",
@@ -4149,11 +4144,9 @@
     "InvalidTotpCode": "Geçersiz OTP",
     "OTP": "Tek kullanımlık şifre",
     "RegistrationTokenExpired": "İki faktörlü kimlik doğrulama kurulum bağlantınızın süresi doldu. Yeni bir bağlantı almak için tekrar oturum açın.",
-    "RegistrationTokenInvalid": "Bu iki faktörlü kimlik doğrulama kurulum bağlantısı geçerli değil. Yeni bir bağlantı almak için tekrar oturum açın.",
     "RequireOTP": "OTP'yi yazın.",
     "ScanQRToEnable": "İki faktörlü kimlik doğrulamayı ayarlamaya başlamak için kimlik doğrulayıcınızla QR kodunu tarayın.",
     "TotpSetupCompleted": "Etkinleştirilmiş 2FA",
-    "TotpSetupNotAvailable": "İki faktörlü kimlik doğrulama ayarlanamaz.",
     "TypeInAuthKey": "Alternatif olarak, aşağıdaki kimlik doğrulama kodunu manuel olarak yazabilirsiniz."
   },
   "tourGuide": {

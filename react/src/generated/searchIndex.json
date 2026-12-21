@@ -3439,7 +3439,6 @@
         "login.SessionMode",
         "login.SignUp",
         "login.singleSignOn.LoginWithRealm",
-        "login.singleSignOn.LoginWithSAML",
         "loginSession.ClientType",
         "loginSession.CreatedAt",
         "loginSession.Ended",

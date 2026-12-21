@@ -2359,9 +2359,6 @@
     "LoginWithE-mailOrUsername": "Zaloguj się za pomocą adresu e-mail lub nazwy użytkownika",
     "LoginWithIAM": "Zaloguj się przez IAM",
     "MinCompatibleBackendAIVersion": "Minimalna zgodna wersja Backend.AI",
-    "MonitorRoleLoginForbidden": "Użytkownicy z rolą monitora nie mogą się zalogować.",
-    "NewPasswordMayNotBeApplied": "Nowe hasło mogło nie zostać zastosowane",
-    "NewPasswordMayNotBeAppliedDesc": "Logowanie nowym hasłem nie powiodło się, więc zmiana hasła mogła nie zostać zapisana na serwerze. Spróbuj zalogować się poprzednim hasłem lub skontaktuj się z administratorem. Powtarzające się nieudane próby mogą tymczasowo zablokować konto.",
     "NoEndpointSaved": "Nie zapisano żadnego punktu końcowego.",
     "NotAUser": "Nie jesteś użytkownikiem?",
     "Password": "Hasło",
@@ -2371,7 +2368,6 @@
     "SecretKey": "Sekretny klucz",
     "ServerMaintenance": "Serwer jest obecnie w trybie konserwacji. Proszę spróbować ponownie później.",
     "ServerUnreachable": "Nie można połączyć się z serwerem. Sprawdź punkt końcowy API i spróbuj ponownie.",
-    "SessionExpired": "Twoja sesja logowania wygasła. Proszę zalogować się ponownie.",
     "SessionMode": "Sesja",
     "SignUp": "Zapisz się",
     "SignoutFinished": "Wylogowanie zakończone.",
@@ -2381,7 +2377,6 @@
     "singleSignOn": {
       "LoginWithRealm": "Zaloguj się za pomocą {{ realmName }}.",
       "LoginWithRealmFailed": "Logowanie przez {{ realmName }} nie powiodło się",
-      "LoginWithSAML": "Logowanie za pomocą SAML",
       "OpenIDAccessDenied": "Logowanie zostało anulowane lub żądane uprawnienia nie zostały przyznane. Zaloguj się ponownie i wykonaj wszystkie kroki na stronie dostawcy tożsamości. Jeśli Twoja organizacja wymaga zgody administratora na tę aplikację, skontaktuj się z administratorem.",
       "OpenIDDomainNotFound": "Twoja grupa jest powiązana z domeną Backend.AI, która nie istnieje. Skontaktuj się z administratorem.",
       "OpenIDGroupNotAllowed": "Twoje konto nie należy do żadnej grupy, która może korzystać z Backend.AI. Poproś administratora o sprawdzenie przynależności do grup.",
@@ -4152,11 +4147,9 @@
     "InvalidTotpCode": "Nieprawidłowy OTP",
     "OTP": "Hasło jednorazowe",
     "RegistrationTokenExpired": "Twój link konfiguracyjny uwierzytelniania dwuskładnikowego wygasł. Zaloguj się ponownie, aby otrzymać nowy.",
-    "RegistrationTokenInvalid": "Ten link konfiguracyjny uwierzytelniania dwuskładnikowego jest nieprawidłowy. Zaloguj się ponownie, aby otrzymać nowy.",
     "RequireOTP": "Napisz OTP.",
     "ScanQRToEnable": "Zeskanuj kod QR za pomocą narzędzia uwierzytelniającego, aby rozpocząć konfigurację uwierzytelniania dwuskładnikowego.",
     "TotpSetupCompleted": "Włączone 2FA",
-    "TotpSetupNotAvailable": "Nie można skonfigurować uwierzytelniania dwuskładnikowego.",
     "TypeInAuthKey": "Alternatywnie, możesz wpisać poniższy kod uwierzytelniający ręcznie."
   },
   "tourGuide": {

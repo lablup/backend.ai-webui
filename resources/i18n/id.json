@@ -2361,9 +2361,6 @@
     "LoginWithE-mailOrUsername": "Masuk Dengan Email atau Nama Pengguna",
     "LoginWithIAM": "Masuk dengan IAM",
     "MinCompatibleBackendAIVersion": "Versi Backend.AI minimum yang kompatibel",
-    "MonitorRoleLoginForbidden": "Pengguna dengan peran monitor tidak diizinkan untuk masuk.",
-    "NewPasswordMayNotBeApplied": "Kata sandi baru Anda mungkin belum diterapkan",
-    "NewPasswordMayNotBeAppliedDesc": "Gagal masuk dengan kata sandi baru, sehingga perubahan kata sandi mungkin tidak tersimpan di server. Coba masuk dengan kata sandi sebelumnya, atau hubungi administrator Anda. Percobaan gagal berulang kali dapat mengunci akun Anda sementara.",
     "NoEndpointSaved": "Tidak ada titik akhir yang disimpan.",
     "NotAUser": "Bukan pengguna?",
     "Password": "Kata sandi",
@@ -2373,7 +2370,6 @@
     "SecretKey": "Kunci Rahasia",
     "ServerMaintenance": "Server sedang dalam pemeliharaan. Silakan coba lagi nanti.",
     "ServerUnreachable": "Tidak dapat terhubung ke server. Silakan periksa titik akhir API dan coba lagi.",
-    "SessionExpired": "Sesi login Anda telah kedaluwarsa. Silakan masuk kembali.",
     "SessionMode": "Sesi",
     "SignUp": "Daftar",
     "SignoutFinished": "Keluar selesai.",
@@ -2383,7 +2379,6 @@
     "singleSignOn": {
       "LoginWithRealm": "Masuk dengan {{ namaRealm }}",
       "LoginWithRealmFailed": "Gagal masuk dengan {{ realmName }}",
-      "LoginWithSAML": "Masuk dengan SAML",
       "OpenIDAccessDenied": "Proses masuk dibatalkan, atau izin yang diminta tidak diberikan. Silakan masuk lagi dan selesaikan semua langkah di halaman penyedia identitas. Jika organisasi Anda mewajibkan persetujuan administrator untuk aplikasi ini, hubungi administrator Anda.",
       "OpenIDDomainNotFound": "Grup Anda terhubung ke domain Backend.AI yang tidak ada. Hubungi administrator Anda.",
       "OpenIDGroupNotAllowed": "Akun Anda tidak termasuk dalam grup mana pun yang diizinkan menggunakan Backend.AI. Minta administrator Anda untuk memeriksa keanggotaan grup Anda.",
@@ -4153,11 +4148,9 @@
     "InvalidTotpCode": "OTP tidak valid",
     "OTP": "Kata sandi satu kali",
     "RegistrationTokenExpired": "Tautan penyiapan autentikasi dua faktor Anda telah kedaluwarsa. Masuk kembali untuk menerima tautan baru.",
-    "RegistrationTokenInvalid": "Tautan penyiapan autentikasi dua faktor ini tidak valid. Masuk kembali untuk menerima tautan baru.",
     "RequireOTP": "Tulis OTP.",
     "ScanQRToEnable": "Pindai kode QR dengan autentikator Anda untuk mulai menyiapkan autentikasi dua faktor.",
     "TotpSetupCompleted": "Mengaktifkan 2FA",
-    "TotpSetupNotAvailable": "Autentikasi dua faktor tidak dapat diatur.",
     "TypeInAuthKey": "Sebagai alternatif, Anda dapat mengetikkan kode autentikasi di bawah ini secara manual."
   },
   "tourGuide": {

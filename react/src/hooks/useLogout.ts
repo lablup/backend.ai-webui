@@ -28,18 +28,26 @@ function clearLoginStorage() {
 
 /**
  * Logs out the backendaiclient in SESSION mode and nullifies the global
- * reference either way. Resolves false when the server-side logout failed.
+ * reference either way. `ok` is false when the server-side logout failed;
+ * `logoutUrl` is the address of the IdP that ends the session there, or null.
  */
-async function logoutBackendAIClient(): Promise<boolean> {
+async function logoutBackendAIClient(): Promise<{
+  ok: boolean;
+  logoutUrl: string | null;
+}> {
   const client = globalThis.backendaiclient;
-  if (typeof client === 'undefined' || client === null) return true;
+  if (typeof client === 'undefined' || client === null) {
+    return { ok: true, logoutUrl: null };
+  }
   try {
+    let logoutUrl: string | null = null;
     if (client._config.connectionMode === 'SESSION') {
-      await client.logout();
+      const answer = await client.logout();
+      logoutUrl = typeof answer === 'string' && answer !== '' ? answer : null;
     }
-    return true;
+    return { ok: true, logoutUrl };
   } catch {
-    return false;
+    return { ok: false, logoutUrl: null };
   } finally {
     globalThis.backendaiclient = null;
   }
@@ -69,10 +77,13 @@ export const SERVER_LOGOUT_FAILED_FLAG = 'backendai_server_logout_failed';
  * A failed server-side logout still completes steps 4-5 locally and marks
  * the failure for the next page load to report.
  *
- * Returns true if cleanup was performed, false if there was no client to
+ * Returns the address of the IdP that ends the session there (null when the
+ * method has none) if cleanup was performed, false if there was no client to
  * clean up.
  */
-async function performLogoutCleanup(notificationMessage: string) {
+async function performLogoutCleanup(
+  notificationMessage: string,
+): Promise<false | { logoutUrl: string | null }> {
   // Delete recent project group info.
   // Tolerate failure: backendaiutils or backendaiclient may not be
   // initialized yet, in which case there is nothing to delete.
@@ -98,7 +109,7 @@ async function performLogoutCleanup(notificationMessage: string) {
 
     // Send the debounced account settings while the client can still write.
     await flushUserSettingsSyncWithin();
-    const serverLoggedOut = await logoutBackendAIClient();
+    const { ok: serverLoggedOut, logoutUrl } = await logoutBackendAIClient();
     clearLoginStorage();
 
     // Set the flags AFTER clearLoginStorage() so its sessionStorage.clear()
@@ -108,7 +119,7 @@ async function performLogoutCleanup(notificationMessage: string) {
       sessionStorage.setItem(SERVER_LOGOUT_FAILED_FLAG, '1');
     }
 
-    return true;
+    return { logoutUrl };
   }
   return false;
 }
@@ -136,7 +147,7 @@ async function performAppCloseCleanup(
 
     clearLoginStorage();
     await flushUserSettingsSyncWithin();
-    const serverLoggedOut = await logoutBackendAIClient();
+    const { ok: serverLoggedOut } = await logoutBackendAIClient();
     if (!serverLoggedOut) {
       document.dispatchEvent(
         new CustomEvent('add-bai-notification', {
@@ -183,6 +194,9 @@ export function useLogout() {
     if (didCleanup) {
       if (performClose) {
         // Do nothing. The window will be closed (Electron).
+      } else if (didCleanup.logoutUrl) {
+        // The IdP ends its own session, then returns to the app.
+        globalThis.location.href = didCleanup.logoutUrl;
       } else if (globalThis.isElectron) {
         globalThis.location.href = globalThis.electronInitialHref;
       } else {

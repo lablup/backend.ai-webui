@@ -8,55 +8,39 @@ import {
 } from './totpErrorType';
 import { Client, ClientConfig } from 'backend.ai-client';
 
-/**
- * The shape `Client._wrapWithPromise` actually rejects with: its catch block
- * overwrites `type` with a blanket `server-error` and keeps the manager's
- * problem document on `response`. The stubbed-fetch cases below pin this
- * against the real client so the two cannot drift.
- */
-const clientRejection = (problemType: string) => ({
-  isError: true,
-  type: 'https://api.backend.ai/probs/server-error',
-  response: { type: problemType, title: 'failure' },
-});
-
-const stubFetchWithProblem = (problemType: string, status = 400) => {
+const stubFetchWithStatus = (status: number) => {
   vi.stubGlobal(
     'fetch',
     vi.fn(
       async () =>
-        new Response(JSON.stringify({ type: problemType, title: 'failure' }), {
-          status,
-          statusText: 'Bad Request',
-          headers: { 'Content-Type': 'application/problem+json' },
-        }),
+        new Response(
+          JSON.stringify({
+            type: 'https://api.backend.ai/probs/auth_continue_failed',
+            title: 'failure',
+            error_code: 'auth_continue_failed',
+          }),
+          {
+            status,
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        ),
     ),
   );
 };
 
-/**
- * Drive the real client's TOTP activation against the stubbed fetch and
- * capture the rejection — the exact value the `onError` handlers see.
- */
-const activateTotpRejection = async (problemType: string): Promise<unknown> => {
-  stubFetchWithProblem(problemType);
+/** Drive the real client's `login/continue` against the stubbed fetch and capture the rejection. */
+const continueRejection = async (status: number): Promise<unknown> => {
+  stubFetchWithStatus(status);
   const client = new Client(
-    new ClientConfig(
-      'AKIADUMMYACCESSKEY',
-      'dummy-secret',
-      'http://mock-manager',
-    ),
+    new ClientConfig('user', 'password', 'http://mock-manager', 'SESSION'),
     'test-agent',
   );
   try {
-    await client.activate_totp_anon({
-      otp: '123456',
-      registration_token: 'dummy-registration-token',
-    });
+    await client.continueLogin({ challenge: 'c', code: '123456' });
   } catch (err) {
     return err;
   }
-  throw new Error('expected activate_totp_anon to reject');
+  throw new Error('expected continueLogin to reject');
 };
 
 afterEach(() => {
@@ -64,142 +48,54 @@ afterEach(() => {
 });
 
 describe('getTotpActivationErrorMessageKey', () => {
-  it('maps an expired registration token to the reissue message', () => {
-    expect(
-      getTotpActivationErrorMessageKey(
-        clientRejection('https://api.backend.ai/probs/expired-token'),
-      ),
-    ).toBe('totp.RegistrationTokenExpired');
+  it.each([400, 404, 409])(
+    'maps a %i answer to the reissue message',
+    (statusCode) => {
+      expect(getTotpActivationErrorMessageKey({ statusCode })).toBe(
+        'totp.RegistrationTokenExpired',
+      );
+    },
+  );
+
+  it('maps a code that does not verify to the invalid-code message', () => {
+    expect(getTotpActivationErrorMessageKey({ statusCode: 401 })).toBe(
+      'totp.InvalidTotpCode',
+    );
   });
 
-  it('maps a malformed registration token to the invalid-link message', () => {
-    expect(
-      getTotpActivationErrorMessageKey(
-        clientRejection('https://api.backend.ai/probs/invalid-token'),
-      ),
-    ).toBe('totp.RegistrationTokenInvalid');
-  });
-
-  it('maps a rejected OTP to the invalid-code message', () => {
-    expect(
-      getTotpActivationErrorMessageKey(
-        clientRejection('https://api.backend.ai/probs/totp-auth-failed'),
-      ),
-    ).toBe('totp.InvalidTotpCode');
-  });
-
-  it('still reads a bare `type` when there is no response body', () => {
-    // Not a shape the client produces today, but the classifier must not
-    // depend on `response` existing.
-    expect(
-      getTotpActivationErrorMessageKey({
-        isError: true,
-        type: 'https://api.backend.ai/probs/expired-token',
-      }),
-    ).toBe('totp.RegistrationTokenExpired');
-  });
-
-  it('falls back for unrelated, malformed or missing errors', () => {
-    expect(
-      getTotpActivationErrorMessageKey(
-        clientRejection('https://api.backend.ai/probs/invalid-api-params'),
-      ),
-    ).toBe('totp.InvalidTotpCode');
+  it('falls back to the invalid-code message for an error with no status', () => {
     expect(getTotpActivationErrorMessageKey(new Error('network'))).toBe(
       'totp.InvalidTotpCode',
     );
     expect(getTotpActivationErrorMessageKey(undefined)).toBe(
       'totp.InvalidTotpCode',
     );
-    expect(getTotpActivationErrorMessageKey({ type: 404 })).toBe(
-      'totp.InvalidTotpCode',
-    );
-    // A non-JSON body leaves a Blob on `response`, whose `type` is a MIME type.
-    expect(
-      getTotpActivationErrorMessageKey({
-        isError: true,
-        type: 'https://api.backend.ai/probs/server-error',
-        response: new Blob(['boom'], { type: 'text/plain' }),
-      }),
-    ).toBe('totp.InvalidTotpCode');
-  });
-
-  it('honours a caller-supplied fallback key', () => {
-    expect(
-      getTotpActivationErrorMessageKey(
-        new Error('network'),
-        'totp.TotpSetupNotAvailable',
-      ),
-    ).toBe('totp.TotpSetupNotAvailable');
-    // A recognized type still wins over the fallback.
-    expect(
-      getTotpActivationErrorMessageKey(
-        clientRejection('https://api.backend.ai/probs/expired-token'),
-        'totp.TotpSetupNotAvailable',
-      ),
-    ).toBe('totp.RegistrationTokenExpired');
   });
 });
 
 describe('isTotpRegistrationTokenError', () => {
-  it('is true only when the registration token is at fault', () => {
-    expect(
-      isTotpRegistrationTokenError(
-        clientRejection('https://api.backend.ai/probs/expired-token'),
-      ),
-    ).toBe(true);
-    expect(
-      isTotpRegistrationTokenError(
-        clientRejection('https://api.backend.ai/probs/invalid-token'),
-      ),
-    ).toBe(true);
-    expect(
-      isTotpRegistrationTokenError(
-        clientRejection('https://api.backend.ai/probs/totp-auth-failed'),
-      ),
-    ).toBe(false);
+  it('is true only when the challenge is at fault', () => {
+    expect(isTotpRegistrationTokenError({ statusCode: 400 })).toBe(true);
+    expect(isTotpRegistrationTokenError({ statusCode: 401 })).toBe(false);
     expect(isTotpRegistrationTokenError(new Error('network'))).toBe(false);
   });
 });
 
 describe('classification of real client rejections', () => {
-  it('the client clobbers `type`, so the raw field alone is useless', async () => {
-    const err = await activateTotpRejection(
-      'https://api.backend.ai/probs/expired-token',
-    );
+  it('classifies a 401 of login/continue as a wrong code', async () => {
+    const err = await continueRejection(401);
 
     expect(err).toMatchObject({
-      type: 'https://api.backend.ai/probs/server-error',
-      response: { type: 'https://api.backend.ai/probs/expired-token' },
+      isLoginError: true,
+      data: { type: 'invalid-totp' },
     });
+    expect(getTotpActivationErrorMessageKey(err)).toBe('totp.InvalidTotpCode');
+    expect(isTotpRegistrationTokenError(err)).toBe(false);
   });
 
-  it.each([
-    ['expired-token', 'totp.RegistrationTokenExpired'],
-    ['invalid-token', 'totp.RegistrationTokenInvalid'],
-    ['totp-auth-failed', 'totp.InvalidTotpCode'],
-  ])('classifies a %s rejection as %s', async (problem, expected) => {
-    const err = await activateTotpRejection(
-      `https://api.backend.ai/probs/${problem}`,
-    );
+  it('classifies a 400 of login/continue as a dead challenge', async () => {
+    const err = await continueRejection(400);
 
-    expect(getTotpActivationErrorMessageKey(err)).toBe(expected);
-  });
-
-  it('sends the user back to the login form only for token failures', async () => {
-    expect(
-      isTotpRegistrationTokenError(
-        await activateTotpRejection(
-          'https://api.backend.ai/probs/expired-token',
-        ),
-      ),
-    ).toBe(true);
-    expect(
-      isTotpRegistrationTokenError(
-        await activateTotpRejection(
-          'https://api.backend.ai/probs/totp-auth-failed',
-        ),
-      ),
-    ).toBe(false);
+    expect(isTotpRegistrationTokenError(err)).toBe(true);
   });
 });

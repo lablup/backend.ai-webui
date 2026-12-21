@@ -4,7 +4,18 @@ import { ClientConfig } from './client-config';
 
 export { Client } from './client';
 export { ClientConfig } from './client-config';
-export type { SessionResources, requestInfo } from './types';
+export type {
+  LoginContinueInput,
+  LoginFlowError,
+  LoginOption,
+  LoginSessionSummary,
+  LoginStatus,
+  LoginStep,
+  RedirectStart,
+  SessionResources,
+  TotpEnrollment,
+  requestInfo,
+} from './types';
 export * from './resources';
 export {
   MIN_SUPPORTED_MANAGER_LINE,

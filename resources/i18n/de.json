@@ -2360,9 +2360,6 @@
     "LoginWithE-mailOrUsername": "Melden Sie sich mit E-Mail oder Benutzernamen an",
     "LoginWithIAM": "Mit IAM anmelden",
     "MinCompatibleBackendAIVersion": "Mindestens kompatible Backend.AI-Version",
-    "MonitorRoleLoginForbidden": "Benutzer mit der Monitor-Rolle dürfen sich nicht anmelden.",
-    "NewPasswordMayNotBeApplied": "Ihr neues Passwort wurde möglicherweise nicht übernommen",
-    "NewPasswordMayNotBeAppliedDesc": "Die Anmeldung mit dem neuen Passwort ist fehlgeschlagen. Die Passwortänderung wurde möglicherweise nicht auf dem Server gespeichert. Versuchen Sie, sich mit Ihrem bisherigen Passwort anzumelden, oder wenden Sie sich an Ihren Administrator. Wiederholte Fehlversuche können Ihr Konto vorübergehend sperren.",
     "NoEndpointSaved": "Kein Endpunkt gespeichert.",
     "NotAUser": "Kein Benutzer?",
     "Password": "Passwort",
@@ -2372,7 +2369,6 @@
     "SecretKey": "Geheimer Schlüssel",
     "ServerMaintenance": "Der Server befindet sich derzeit in Wartung. Bitte versuchen Sie es später erneut.",
     "ServerUnreachable": "Verbindung zum Server nicht möglich. Bitte überprüfen Sie den API-Endpunkt und versuchen Sie es erneut.",
-    "SessionExpired": "Ihre Anmeldesitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
     "SessionMode": "Sitzung",
     "SignUp": "Anmelden",
     "SignoutFinished": "Abmeldung abgeschlossen.",
@@ -2382,7 +2378,6 @@
     "singleSignOn": {
       "LoginWithRealm": "Anmeldung mit {{ realmName }}",
       "LoginWithRealmFailed": "Anmeldung mit {{ realmName }} fehlgeschlagen",
-      "LoginWithSAML": "Anmeldung mit SAML",
       "OpenIDAccessDenied": "Die Anmeldung wurde abgebrochen, oder die angeforderten Berechtigungen wurden nicht erteilt. Bitte melden Sie sich erneut an und schließen Sie alle Schritte auf der Seite des Identitätsanbieters ab. Wenn Ihre Organisation für diese App die Genehmigung eines Administrators verlangt, wenden Sie sich an Ihren Administrator.",
       "OpenIDDomainNotFound": "Ihre Gruppe ist mit einer Backend.AI-Domain verknüpft, die nicht existiert. Wenden Sie sich an Ihren Administrator.",
       "OpenIDGroupNotAllowed": "Ihr Konto gehört keiner Gruppe an, die Backend.AI verwenden darf. Bitten Sie Ihren Administrator, Ihre Gruppenzugehörigkeit zu prüfen.",
@@ -4151,11 +4146,9 @@
     "InvalidTotpCode": "Ungültiges OTP",
     "OTP": "Einmaliges Passwort",
     "RegistrationTokenExpired": "Ihr Einrichtungslink für die Zwei-Faktor-Authentifizierung ist abgelaufen. Melden Sie sich erneut an, um einen neuen zu erhalten.",
-    "RegistrationTokenInvalid": "Dieser Einrichtungslink für die Zwei-Faktor-Authentifizierung ist ungültig. Melden Sie sich erneut an, um einen neuen zu erhalten.",
     "RequireOTP": "Schreiben Sie OTP.",
     "ScanQRToEnable": "Scannen Sie den QR-Code mit Ihrem Authenticator, um die Zwei-Faktor-Authentifizierung einzurichten.",
     "TotpSetupCompleted": "Aktivierte 2FA",
-    "TotpSetupNotAvailable": "Die Zwei-Faktor-Authentifizierung kann nicht eingerichtet werden.",
     "TypeInAuthKey": "Alternativ können Sie den nachstehenden Authentifizierungscode auch manuell eingeben."
   },
   "tourGuide": {

@@ -34,6 +34,7 @@ import {
 import {
   MIN_SUPPORTED_MANAGER_LINE,
   isSupportedManagerVersion,
+  type RedirectStart,
 } from 'backend.ai-client';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
@@ -364,7 +365,7 @@ export async function connectViaGQL(
   );
 
   // TODO(needs-backend): v2 has no keypair, so the access key of the target
-  // user under act-as is not read; `check_login` supplies the session's own.
+  // user under act-as is not read.
 
   const role = (me.role ?? '').toLowerCase();
   const domainName = me.domain?.name ?? '';
@@ -683,35 +684,28 @@ export async function loadConfigFromWebServer(
 }
 
 /**
- * SAML login via form submit.
+ * Send the browser to the IdP of a redirect login: navigate to `redirect_url`
+ * or submit `post_form` by POST.
  */
-export function loginWithSAML(client: any): void {
-  const rqst = client.newUnsignedRequest('POST', '/saml/login', null);
+export function redirectToLoginProvider(
+  start: RedirectStart,
+  navigate: (url: string) => void = (url) => window.location.assign(url),
+): void {
+  if (start.redirect_url) {
+    navigate(start.redirect_url);
+    return;
+  }
+  if (!start.post_form) return;
   const form = document.createElement('form');
-  const redirectTo = document.createElement('input');
-  form.appendChild(redirectTo);
-  document.body.appendChild(form);
   form.setAttribute('method', 'POST');
-  form.setAttribute('action', rqst?.uri as string);
-  redirectTo.setAttribute('type', 'hidden');
-  redirectTo.setAttribute('name', 'redirect_to');
-  redirectTo.setAttribute('value', window.location.href);
-  form.submit();
-}
-
-/**
- * OpenID login via form submit.
- */
-export function loginWithOpenID(client: any): void {
-  const rqst = client.newUnsignedRequest('POST', '/openid/login', null);
-  const form = document.createElement('form');
-  const redirectTo = document.createElement('input');
-  form.appendChild(redirectTo);
+  form.setAttribute('action', start.post_form.action);
+  Object.entries(start.post_form.fields).forEach(([name, value]) => {
+    const input = document.createElement('input');
+    input.setAttribute('type', 'hidden');
+    input.setAttribute('name', name);
+    input.setAttribute('value', value);
+    form.appendChild(input);
+  });
   document.body.appendChild(form);
-  form.setAttribute('method', 'POST');
-  form.setAttribute('action', rqst?.uri as string);
-  redirectTo.setAttribute('type', 'hidden');
-  redirectTo.setAttribute('name', 'redirect_to');
-  redirectTo.setAttribute('value', window.location.href);
   form.submit();
 }

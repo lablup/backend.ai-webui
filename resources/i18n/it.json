@@ -2358,9 +2358,6 @@
     "LoginWithE-mailOrUsername": "Accedi con e-mail o nome utente",
     "LoginWithIAM": "Accedi con IAM",
     "MinCompatibleBackendAIVersion": "Versione minima compatibile di Backend.AI",
-    "MonitorRoleLoginForbidden": "Gli utenti con ruolo monitor non sono autorizzati ad accedere.",
-    "NewPasswordMayNotBeApplied": "La nuova password potrebbe non essere stata applicata",
-    "NewPasswordMayNotBeAppliedDesc": "L'accesso con la nuova password non è riuscito, quindi la modifica potrebbe non essere stata salvata sul server. Prova ad accedere con la password precedente oppure contatta l'amministratore. Tentativi falliti ripetuti possono bloccare temporaneamente l'account.",
     "NoEndpointSaved": "Nessun endpoint salvato.",
     "NotAUser": "Non sei un utente?",
     "Password": "Parola d'ordine",
@@ -2370,7 +2367,6 @@
     "SecretKey": "Chiave segreta",
     "ServerMaintenance": "Il server è attualmente in manutenzione. Per favore riprova più tardi.",
     "ServerUnreachable": "Impossibile connettersi al server. Verificare l'endpoint API e riprovare.",
-    "SessionExpired": "La sessione di accesso è scaduta. Effettua nuovamente l'accesso.",
     "SessionMode": "Sessione",
     "SignUp": "Iscriviti",
     "SignoutFinished": "Disconnessione completata.",
@@ -2380,7 +2376,6 @@
     "singleSignOn": {
       "LoginWithRealm": "Accesso con {{ realmName }}",
       "LoginWithRealmFailed": "Accesso con {{ realmName }} non riuscito",
-      "LoginWithSAML": "Accesso con SAML",
       "OpenIDAccessDenied": "L'accesso è stato annullato oppure le autorizzazioni richieste non sono state concesse. Accedi di nuovo e completa tutti i passaggi nella pagina del provider di identità. Se la tua organizzazione richiede l'approvazione di un amministratore per questa app, contatta l'amministratore.",
       "OpenIDDomainNotFound": "Il tuo gruppo è collegato a un dominio Backend.AI che non esiste. Contatta l'amministratore.",
       "OpenIDGroupNotAllowed": "Il tuo account non appartiene a nessun gruppo autorizzato a usare Backend.AI. Chiedi all'amministratore di verificare l'appartenenza ai gruppi.",
@@ -4149,11 +4144,9 @@
     "InvalidTotpCode": "OTP non valido",
     "OTP": "Password unica",
     "RegistrationTokenExpired": "Il link di configurazione dell'autenticazione a due fattori è scaduto. Accedi di nuovo per riceverne uno nuovo.",
-    "RegistrationTokenInvalid": "Questo link di configurazione dell'autenticazione a due fattori non è valido. Accedi di nuovo per riceverne uno nuovo.",
     "RequireOTP": "Scrivi OTP.",
     "ScanQRToEnable": "Scansionate il codice QR con il vostro autenticatore per iniziare a impostare l'autenticazione a due fattori.",
     "TotpSetupCompleted": "Abilitato 2FA",
-    "TotpSetupNotAvailable": "Non è possibile impostare l'autenticazione a due fattori.",
     "TypeInAuthKey": "In alternativa, è possibile digitare manualmente il codice di autenticazione qui sotto."
   },
   "tourGuide": {

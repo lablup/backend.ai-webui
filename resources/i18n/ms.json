@@ -2358,9 +2358,6 @@
     "LoginWithE-mailOrUsername": "Log masuk Dengan E-mel atau Nama Pengguna",
     "LoginWithIAM": "Log Masuk Dengan IAM",
     "MinCompatibleBackendAIVersion": "Versi Backend.AI serasi minimum",
-    "MonitorRoleLoginForbidden": "Pengguna dengan peranan pemantau tidak dibenarkan log masuk.",
-    "NewPasswordMayNotBeApplied": "Kata laluan baharu anda mungkin belum digunakan",
-    "NewPasswordMayNotBeAppliedDesc": "Log masuk dengan kata laluan baharu gagal, jadi perubahan kata laluan mungkin tidak disimpan di pelayan. Cuba log masuk dengan kata laluan terdahulu anda, atau hubungi pentadbir anda. Percubaan gagal yang berulang boleh mengunci akaun anda buat sementara.",
     "NoEndpointSaved": "Tiada titik akhir disimpan.",
     "NotAUser": "Bukan pengguna?",
     "Password": "Kata Laluan",
@@ -2370,7 +2367,6 @@
     "SecretKey": "Kunci Rahsia",
     "ServerMaintenance": "Pelayan sedang dalam penyelenggaraan. Sila cuba lagi kemudian.",
     "ServerUnreachable": "Tidak dapat menyambung ke pelayan. Sila semak titik akhir API dan cuba lagi.",
-    "SessionExpired": "Sesi log masuk anda telah tamat tempoh. Sila log masuk semula.",
     "SessionMode": "Sesi",
     "SignUp": "Mendaftar",
     "SignoutFinished": "Log keluar selesai.",
@@ -2380,7 +2376,6 @@
     "singleSignOn": {
       "LoginWithRealm": "Log masuk dengan {{ realmName }}",
       "LoginWithRealmFailed": "Gagal log masuk dengan {{ realmName }}",
-      "LoginWithSAML": "Log masuk dengan SAML",
       "OpenIDAccessDenied": "Log masuk telah dibatalkan, atau kebenaran yang diminta tidak diberikan. Sila log masuk semula dan lengkapkan setiap langkah di halaman pembekal identiti. Jika organisasi anda memerlukan kelulusan pentadbir untuk aplikasi ini, hubungi pentadbir anda.",
       "OpenIDDomainNotFound": "Kumpulan anda dipautkan dengan domain Backend.AI yang tidak wujud. Hubungi pentadbir anda.",
       "OpenIDGroupNotAllowed": "Akaun anda bukan ahli mana-mana kumpulan yang dibenarkan menggunakan Backend.AI. Minta pentadbir anda menyemak keahlian kumpulan anda.",
@@ -4149,11 +4144,9 @@
     "InvalidTotpCode": "OTP tidak sah",
     "OTP": "Kata laluan sekali sahaja",
     "RegistrationTokenExpired": "Pautan persediaan pengesahan dua faktor anda telah tamat tempoh. Log masuk semula untuk menerima pautan baharu.",
-    "RegistrationTokenInvalid": "Pautan persediaan pengesahan dua faktor ini tidak sah. Log masuk semula untuk menerima pautan baharu.",
     "RequireOTP": "Tulis OTP.",
     "ScanQRToEnable": "Imbas kod QR dengan pengesah anda untuk mula menyediakan pengesahan dua faktor.",
     "TotpSetupCompleted": "Didayakan 2FA",
-    "TotpSetupNotAvailable": "Pengesahan dua faktor tidak boleh disediakan.",
     "TypeInAuthKey": "Sebagai alternatif, anda boleh menaip kod pengesahan di bawah secara manual."
   },
   "tourGuide": {

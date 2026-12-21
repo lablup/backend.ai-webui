@@ -2361,9 +2361,6 @@
     "LoginWithE-mailOrUsername": "使用電子郵件或使用者名稱登入",
     "LoginWithIAM": "使用 IAM 登錄",
     "MinCompatibleBackendAIVersion": "最低相容 Backend.AI 版本",
-    "MonitorRoleLoginForbidden": "監控角色使用者不允許登入。",
-    "NewPasswordMayNotBeApplied": "新密碼可能未生效",
-    "NewPasswordMayNotBeAppliedDesc": "使用新密碼登入失敗，密碼變更可能未儲存到伺服器。請嘗試使用先前的密碼登入，或聯絡管理員。多次登入失敗可能會導致帳戶被暫時鎖定。",
     "NoEndpointSaved": "沒有保存端點。",
     "NotAUser": "不是用戶？",
     "Password": "密碼",
@@ -2373,7 +2370,6 @@
     "SecretKey": "密鑰",
     "ServerMaintenance": "伺服器目前正在維護中。請稍後再試。",
     "ServerUnreachable": "無法連線至伺服器。請檢查 API 端點並重試。",
-    "SessionExpired": "您的登入工作階段已過期。請重新登入。",
     "SessionMode": "工作階段",
     "SignUp": "註冊",
     "SignoutFinished": "註銷完畢。",
@@ -2383,7 +2379,6 @@
     "singleSignOn": {
       "LoginWithRealm": "使用 {{ realmName }} 登录",
       "LoginWithRealmFailed": "使用 {{ realmName }} 登入失敗",
-      "LoginWithSAML": "使用 SAML 登录",
       "OpenIDAccessDenied": "登入已取消，或要求的權限未獲授予。請重新登入，並在身分提供者頁面上完成所有步驟。如果您的組織要求管理員核准此應用程式，請聯絡管理員。",
       "OpenIDDomainNotFound": "您的群組連結到一個不存在的 Backend.AI 網域。請聯絡管理員。",
       "OpenIDGroupNotAllowed": "您的帳戶不屬於任何允許使用 Backend.AI 的群組。請聯絡管理員確認您的群組成員資格。",
@@ -4153,11 +4148,9 @@
     "InvalidTotpCode": "无效的 OTP",
     "OTP": "一次性密码",
     "RegistrationTokenExpired": "您的雙因素驗證設定連結已過期。請重新登入以取得新連結。",
-    "RegistrationTokenInvalid": "此雙因素驗證設定連結無效。請重新登入以取得新連結。",
     "RequireOTP": "寫入一次性密碼。",
     "ScanQRToEnable": "使用身份验证器扫描二维码，开始设置双因素身份验证。",
     "TotpSetupCompleted": "已启用 2FA",
-    "TotpSetupNotAvailable": "无法设置双因素身份验证。",
     "TypeInAuthKey": "或者，您也可以在下面手动输入验证码。"
   },
   "tourGuide": {
