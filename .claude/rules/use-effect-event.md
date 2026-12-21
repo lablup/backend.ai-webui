@@ -50,7 +50,11 @@ of the surrounding `useEffect` only needs the values that actually represent
    comment itself (`@eslint-community/eslint-comments/no-restricted-disable`
    in `packages/eslint-config-bai/react.js`). The sites that predate the rule
    are in the packages' `eslint-suppressions.json`
-   (`eslint-bulk-suppressions.md`); that list only shrinks.
+   (`eslint-bulk-suppressions.md`); that list only shrinks. Removing one
+   from a body that carries `'use memo'` also turns the React Compiler on for
+   it, because the compiler skips a function with a React rule suppression.
+   Check what the compiled body caches before you remove it: a read such as
+   `form.getFieldValue(…)` is cached on `form`, which never changes.
 4. `useEffectEvent` callbacks are **not** safe to call outside of effects.
    Treat them as effect-internal helpers, not as event handlers passed to JSX
    (use a plain function under `'use memo'` for that — see

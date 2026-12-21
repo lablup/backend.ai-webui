@@ -147,6 +147,9 @@ export const react = [
         "error",
         "react-hooks/exhaustive-deps",
       ],
+      // A disable that names no rule covers exhaustive-deps too; its own id
+      // keeps it out of the count above (ADR 0054, Rule id).
+      "@eslint-community/eslint-comments/no-unlimited-disable": "error",
     },
   },
 

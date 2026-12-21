@@ -65,9 +65,11 @@ over time.
 7. **A restriction with a baseline has its own rule id.** ESLint counts per
    rule id, and `no-restricted-syntax` / `no-restricted-imports` carry many
    unrelated restrictions, so a count on them would hide violations of the
-   others. Do not record an entry for any `no-restricted-*` rule; give the
-   restriction its own rule (for example a custom rule in
-   `packages/eslint-config-bai`).
+   others. Do not record an entry for either of them; give the restriction
+   its own rule (for example a custom rule in `packages/eslint-config-bai`).
+   A rule whose id carries one restriction may hold entries whatever its
+   name, as `@eslint-community/eslint-comments/no-restricted-disable` does
+   for `react-hooks/exhaustive-deps`.
 8. **A rule enters the baseline only when it is turned on.** Record a rule the
    baseline did not hold only in the PR that turns it on in
    `<package>/eslint.config.js` or `packages/eslint-config-bai/`. Do not
