@@ -124,7 +124,7 @@ const renderCard = (onViewAll = vi.fn()) => {
     operation.request.node.params.name ===
     'DeploymentRecentReplicasCardTestQuery'
       ? MockPayloadGenerator.generate(operation, countsResolver(1, 3))
-      : undefined,
+      : null,
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
