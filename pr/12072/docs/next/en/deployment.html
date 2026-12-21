@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Deployments" />
   <meta name="twitter:description" content="Backend.AI lets you deploy AI models as inference services through the Deployments feature." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-21T15:32:57.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Deployments","inLanguage":"en","description":"Backend.AI lets you deploy AI models as inference services through the Deployments feature.","dateModified":"2026-12-21T16:11:42.000Z","url":"https://webui.docs.backend.ai/next/en/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -343,7 +343,7 @@
 <ol>
 <li data-bai-block="88">In the <strong>Add parameter</strong> input, search by flag, name, or description and pick a parameter from the list. The list shows each parameter&#39;s category and default value.</li>
 <li data-bai-block="89">Alternatively, type a flag followed by its value (for example <code>--max-model-len 8192</code>) and press Enter, or paste several arguments at once and click <code>Apply</code>.</li>
-<li data-bai-block="90">Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter.</li>
+<li data-bai-block="90">Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter. Required parameters have no remove button, and a reset keeps them with their values cleared.</li>
 </ol>
 <p data-bai-block="91">The <strong>Resulting arguments</strong> box below the input shows the command-line arguments the rows add up to, and <strong>Resulting environment variables</strong> shows the values passed as environment variables.</p>
 <div class="admonition admonition-note">
@@ -361,7 +361,7 @@
 <div data-bai-block="97" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>Required parameters</div>
 <div class="admonition-content">
 
-<p data-bai-block="98">Administrators can mark individual parameters as required. A required parameter is added to the list automatically, starts empty, and is indicated by a red asterisk (★) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.</p>
+<p data-bai-block="98">Administrators can mark individual parameters as required. A required parameter is added to the list automatically, starts empty, and is indicated by a red asterisk (<code>*</code>) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.</p>
 </div></div>
 
 

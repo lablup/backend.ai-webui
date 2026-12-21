@@ -166,7 +166,7 @@ Parameters are added one at a time:
 
 1. In the **Add parameter** input, search by flag, name, or description and pick a parameter from the list. The list shows each parameter's category and default value.
 2. Alternatively, type a flag followed by its value (for example `--max-model-len 8192`) and press Enter, or paste several arguments at once and click `Apply`.
-3. Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter.
+3. Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter. Required parameters have no remove button, and a reset keeps them with their values cleared.
 
 The **Resulting arguments** box below the input shows the command-line arguments the rows add up to, and **Resulting environment variables** shows the values passed as environment variables.
 
@@ -181,7 +181,7 @@ A flag the server does not define for the runtime is added as a **Custom** argum
 When you switch from **Preset Mode** to **Advanced Mode** with a preset selected, the preset's `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` value appears as **Custom** rows in this section instead of an environment variable row. The same happens when you load the current revision.
 
 :::note[Required parameters]
-Administrators can mark individual parameters as required. A required parameter is added to the list automatically, starts empty, and is indicated by a red asterisk (★) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.
+Administrators can mark individual parameters as required. A required parameter is added to the list automatically, starts empty, and is indicated by a red asterisk (`*`) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.
 :::
 
 **Enable Health Check**

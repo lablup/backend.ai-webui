@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="デプロイ" />
   <meta name="twitter:description" content="Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-21T15:32:57.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイ","inLanguage":"ja","description":"Backend.AI では、デプロイ（Deployments） 機能を通じて AI モデルを推論サービスとしてデプロイできます。","dateModified":"2026-12-21T16:11:42.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -343,7 +343,7 @@
 <ol>
 <li data-bai-block="88"><strong>パラメータを追加</strong> 入力欄でフラグ、名前、説明から検索し、一覧からパラメータを選びます。一覧には各パラメータのカテゴリとデフォルト値も表示されます。</li>
 <li data-bai-block="89">または、フラグと値をまとめて入力（例: <code>--max-model-len 8192</code>）して Enter キーを押すか、複数の引数を一度に貼り付けて <code>適用</code> をクリックします。</li>
-<li data-bai-block="90">追加したパラメータごとに表示される行で値を設定します。行の削除ボタンでパラメータを取り除くか、セクション見出しの初期化ボタンで追加したパラメータをすべて取り除けます。</li>
+<li data-bai-block="90">追加したパラメータごとに表示される行で値を設定します。行の削除ボタンでパラメータを取り除くか、セクション見出しの初期化ボタンで追加したパラメータをすべて取り除けます。必須パラメータには削除ボタンがなく、初期化しても値が空になった状態で残ります。</li>
 </ol>
 <p data-bai-block="91">入力欄の下の <strong>適用される引数</strong> ボックスには行から組み立てられるコマンドライン引数が、<strong>適用される環境変数</strong> ボックスには環境変数として渡される値が表示されます。</p>
 <div class="admonition admonition-note">
@@ -361,7 +361,7 @@
 <div data-bai-block="97" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>必須パラメータ</div>
 <div class="admonition-content">
 
-<p data-bai-block="98">管理者は個々のパラメータを必須としてマークできます。必須パラメータは一覧に自動的に追加され、空の状態で始まり、名前の横に赤いアスタリスク（★）で示されます。必須パラメータが空のままフォームを送信しようとするとブロックされ、そのフィールドにインラインバリデーションエラーが表示されます。</p>
+<p data-bai-block="98">管理者は個々のパラメータを必須としてマークできます。必須パラメータは一覧に自動的に追加され、空の状態で始まり、名前の横に赤いアスタリスク（<code>*</code>）で示されます。必須パラメータが空のままフォームを送信しようとするとブロックされ、そのフィールドにインラインバリデーションエラーが表示されます。</p>
 </div></div>
 
 

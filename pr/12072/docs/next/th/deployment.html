@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-21T15:32:57.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-21T16:11:42.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -343,7 +343,7 @@
 <ol>
 <li data-bai-block="88">ในช่อง <strong>เพิ่มพารามิเตอร์</strong> ให้ค้นหาด้วย แฟล็ก ชื่อ หรือคำอธิบาย แล้วเลือกพารามิเตอร์จากรายการ รายการจะแสดงหมวดหมู่และค่าเริ่มต้นของแต่ละพารามิเตอร์</li>
 <li data-bai-block="89">หรือพิมพ์ แฟล็ก ตามด้วยค่า (เช่น <code>--max-model-len 8192</code>) แล้วกด Enter หรือวางอาร์กิวเมนต์หลายตัวพร้อมกันแล้วคลิก <code>นำไปใช้</code></li>
-<li data-bai-block="90">กรอกค่าในแถวที่ปรากฏขึ้นสำหรับพารามิเตอร์แต่ละตัวที่เพิ่ม คลิกปุ่มลบของแถวเพื่อนำพารามิเตอร์ออก หรือคลิกปุ่มรีเซ็ตที่หัวของส่วนเพื่อนำพารามิเตอร์ที่เพิ่มไว้ออกทั้งหมด</li>
+<li data-bai-block="90">กรอกค่าในแถวที่ปรากฏขึ้นสำหรับพารามิเตอร์แต่ละตัวที่เพิ่ม คลิกปุ่มลบของแถวเพื่อนำพารามิเตอร์ออก หรือคลิกปุ่มรีเซ็ตที่หัวของส่วนเพื่อนำพารามิเตอร์ที่เพิ่มไว้ออกทั้งหมด พารามิเตอร์ที่จำเป็นจะไม่มีปุ่มลบ และเมื่อรีเซ็ตจะยังคงอยู่โดยล้างค่าออก</li>
 </ol>
 <p data-bai-block="91">กล่อง <strong>อาร์กิวเมนต์ที่จะถูกใช้</strong> ใต้ช่องกรอกจะแสดงอาร์กิวเมนต์บรรทัดคำสั่งที่ได้จากแถวทั้งหมด และกล่อง <strong>ตัวแปรสภาพแวดล้อมที่จะถูกใช้</strong> จะแสดงค่าที่ส่งเป็นตัวแปรสภาพแวดล้อม</p>
 <div class="admonition admonition-note">
@@ -361,7 +361,7 @@
 <div data-bai-block="97" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>พารามิเตอร์ที่จำเป็น</div>
 <div class="admonition-content">
 
-<p data-bai-block="98">ผู้ดูแลระบบสามารถกำหนดให้พารามิเตอร์แต่ละตัวเป็นแบบจำเป็น พารามิเตอร์ที่จำเป็นจะถูกเพิ่มลงในรายการโดยอัตโนมัติ เริ่มต้นด้วยค่าว่าง และแสดงด้วยเครื่องหมายดอกจัน (★) สีแดงถัดจากชื่อ การส่งฟอร์มโดยมีพารามิเตอร์ที่จำเป็นว่างเปล่าจะถูกปิดกั้น และฟิลด์จะแสดงข้อผิดพลาดการตรวจสอบ</p>
+<p data-bai-block="98">ผู้ดูแลระบบสามารถกำหนดให้พารามิเตอร์แต่ละตัวเป็นแบบจำเป็น พารามิเตอร์ที่จำเป็นจะถูกเพิ่มลงในรายการโดยอัตโนมัติ เริ่มต้นด้วยค่าว่าง และแสดงด้วยเครื่องหมายดอกจัน (<code>*</code>) สีแดงถัดจากชื่อ การส่งฟอร์มโดยมีพารามิเตอร์ที่จำเป็นว่างเปล่าจะถูกปิดกั้น และฟิลด์จะแสดงข้อผิดพลาดการตรวจสอบ</p>
 </div></div>
 
 
