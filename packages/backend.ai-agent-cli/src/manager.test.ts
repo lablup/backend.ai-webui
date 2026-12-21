@@ -81,7 +81,7 @@ describe('gqlRequest', () => {
       .calls[0] as [string, RequestInit];
     expect(url).toBe(`${SESSION.endpoint}/api/admin/gql`);
     const headers = init.headers as Record<string, string>;
-    expect(headers.Cookie).toBe(`session_id=${SESSION.sessionId}`);
+    expect(headers.Cookie).toBe(`bai_session=${SESSION.sessionId}`);
     expect(headers['X-BackendAI-SessionID']).toBeUndefined();
     expect(headers['X-BackendAI-Version']).toBeUndefined();
     expect(headers['X-BackendAI-Date']).toBeUndefined();
@@ -183,11 +183,15 @@ describe('fetchPublicManagerVersion', () => {
     await expect(
       fetchPublicManagerVersion(SESSION.endpoint, {
         fetchImpl: jsonResponse(200, {
-          version: 'v8.20240915',
-          manager: '26.9.0',
+          version: '26.9.0',
+          commit: 'abc1234',
         }),
       }),
-    ).resolves.toMatchObject({ manager: '26.9.0', source: '/api/v2/version' });
+    ).resolves.toMatchObject({
+      manager: '26.9.0',
+      commit: 'abc1234',
+      source: '/api/v2/manager/version',
+    });
   });
 
   it('points at login when the manager refuses an anonymous caller', async () => {

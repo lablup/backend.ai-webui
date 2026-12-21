@@ -424,14 +424,13 @@ Each command narrows the comparison to what it touched: `schema show` and
 field its document names — including the fields inside a `--var` value, since a
 filter input usually carries no marker of its own while its fields do. `query`
 runs the gate **before** the request, so `--strict` refuses a document the
-manager cannot answer instead of sending it. The v2 manager documents no
-version endpoint yet, so today the check does not run against it: `--strict`
-prints a warning that the alignment was not checked and lets the command go on.
+manager cannot answer instead of sending it. When the manager version cannot
+be read, `--strict` prints a warning that the alignment was not checked and
+lets the command go on.
 
-The manager version is read from `GET <endpoint>/api/v2/version`, which should
-answer `{ version, manager }` (the v2 manager documents no version endpoint
-yet, so a manager that does not answer reports no version and the gate stays
-silent). A manager that answers only a signed-in session makes `init` and
+The manager version is read from `GET <endpoint>/api/v2/manager/version`, which
+answers `{ version, commit }` (a manager that does not answer reports no version
+and the gate stays silent). A manager that answers only a signed-in session makes `init` and
 `doctor` report that the version needs `login`. Every request goes out unsigned
 with the session cookie (`POST <endpoint>/api/admin/gql` for GraphQL, ADR 0055). The answer is cached per
 process, so a run asks once. Introspection is attempted **opportunistically**
@@ -926,7 +925,7 @@ Cloning https://github.com/lablup/backend.ai-webui.git (v26.8.1, data paths only
 1. **Endpoint** — asked for (the recorded one is the default); `--endpoint`
    skips the question. Saved to `config.json` even when nothing else runs,
    so `login`, `whoami` and `doctor` find it later.
-2. **Manager version** — `GET <endpoint>/api/v2/version`, read without a session when the manager allows it.
+2. **Manager version** — `GET <endpoint>/api/v2/manager/version`, read without a session when the manager allows it.
 3. **Ref** — the highest WebUI tag sharing the manager's `major.minor`
    (`26.8.1` → `v26.8.1`, `26.9.0rc1` → `v26.9.0-rc.3`), listed with
    `git ls-remote`; no such tag, or no manager version, means `main` with a

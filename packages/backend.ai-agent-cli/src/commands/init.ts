@@ -144,7 +144,7 @@ export function renderSetup(
       blocks.push(
         section('Manager'),
         record([
-          ['apiVersion', data.manager.apiVersion],
+          ['commit', data.manager.commit],
           ['source', data.manager.source],
         ]),
       );

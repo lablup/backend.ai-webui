@@ -119,7 +119,7 @@ export const whoamiCommand = defineCommand<WhoamiData>({
           ? ([
               ['fullName', data.fullName],
               ['status', data.status],
-              ['apiVersion', data.manager?.apiVersion],
+              ['commit', data.manager?.commit],
               ['versionSource', data.manager?.source],
               [
                 'introspection',

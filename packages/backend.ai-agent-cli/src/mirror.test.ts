@@ -36,8 +36,8 @@ const SAMPLE_DATA: Record<string, unknown> = {
     endpointSource: 'flag',
     manager: {
       manager: '26.8.1',
-      apiVersion: 'v8.20240915',
-      source: '/api/v2/version',
+      commit: 'abc1234',
+      source: '/api/v2/manager/version',
     },
     ref: { ref: 'v26.8.1', source: 'manager', reason: 'highest v26.8.* tag' },
     checkout: {

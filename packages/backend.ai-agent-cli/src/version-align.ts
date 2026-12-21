@@ -291,7 +291,7 @@ export function versionMismatchError(alignment: VersionAlignment): CliError {
 
 export interface ManagerReachability {
   managerVersion: string;
-  apiVersion?: string;
+  commit?: string;
   source: string;
   /** `undefined` when the manager has introspection disabled. */
   introspection?: boolean;
@@ -390,7 +390,7 @@ export async function applyVersionAlignmentGate(
   );
   const manager: ManagerReachability = {
     managerVersion: version.manager,
-    ...(version.apiVersion ? { apiVersion: version.apiVersion } : {}),
+    ...(version.commit ? { commit: version.commit } : {}),
     source: version.source,
     ...(await probeIntrospection(session, {
       fetchImpl: options.fetchImpl,
