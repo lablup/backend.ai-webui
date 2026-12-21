@@ -102,8 +102,11 @@ function prune(node) {
     out[key] = prune(value);
   }
   if (node.type === 'Literal') out.loc = node.loc;
-  // import-x reads `callee.type` of every call it visits.
-  if (node.type === 'CallExpression') out.callee = { type: node.callee.type };
+  // import-x reads `callee.type` of every call it visits, and visits the callee.
+  if (node.type === 'CallExpression')
+    out.callee = {
+      type: node.callee.type === 'Import' ? 'Import' : 'PrunedCallee',
+    };
   return out;
 }
 

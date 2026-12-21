@@ -79,6 +79,8 @@ it("gives import-x the same module facts as the full parse", async () => {
     "const L = lazy(() => import('./routes'));\nexport default memo(L);",
     "import x from './routes';\nexport default { limit: 10n, re: /a/, x };",
     "export default 10n;",
+    "const L = () => import('./routes');\nexport default connect(L)(memo)(L);",
+    "export default [f(a)(b), import('./routes')];",
     "export const a = wrap(() => import(`./${name}`));\nexport * as ns from './routes';",
     "import type { A } from './routes';\nexport const { b, c: [d] } = make(A);",
   ];
