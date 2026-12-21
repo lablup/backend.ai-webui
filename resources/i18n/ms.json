@@ -2326,8 +2326,10 @@
     "4to64chars": "(4~64 aksara)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Alamat kembali ini tidak dibenarkan. Hanya alamat di tapak yang sama dengan pelayan ini boleh digunakan.",
     "ConfirmLoginMessage": "Adakah anda ingin melog masuk dengan akaun {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Log masuk dengan akaun Backend.AI anda",
+    "RedirectDestination": "Destinasi ubah hala",
     "ServiceName": "Nama perkhidmatan",
     "UseAnotherAccount": "Log masuk dengan akaun lain"
   },
@@ -4365,6 +4367,8 @@
     "SSHKeypairEnterManually": "Pasangan Kunci SSH",
     "SSHKeypairEnterManuallyFinished": "SSH Keypair telah berjaya didaftarkan.",
     "SSHKeypairManagement": "Pengurusan Keypair SSH",
+    "SaveFailed": "Tetapan anda tidak dapat disimpan",
+    "SaveFailedDesc": "Perubahan tetapan anda mungkin tidak disimpan. Lawatan panduan yang anda tutup kekal tertutup sehingga anda memuat semula halaman.",
     "SessionMonitor": "Pemantau sesi",
     "SessionResourceGrid": "Paparan grid sumber sesi",
     "SessionTerminationDialog": "Penamatan sesi tidak boleh dibuat asal. Adakah anda mahu meneruskan untuk menamatkan sesi?",
@@ -4522,6 +4526,7 @@
       "NoChangesToUpdate": "Tiada perubahan untuk dikemas kini.",
       "Notifications": "Pemberitahuan",
       "OriginalPassword": "Kata laluan asal",
+      "PasswordChangeLogoutConfirm": "Menukar kata laluan akan melog keluar anda, dan anda perlu log masuk semula dengan kata laluan baharu. Adakah anda mahu teruskan?",
       "PasswordChangePlace": "Klik ikon orang pada bar atas dan pergi ke menu \"Akaun Saya\".",
       "PasswordMismatch": "Ketidakcocokan kata laluan",
       "PasswordUpdated": "Kata laluan berjaya dikemas kini.",

@@ -2326,8 +2326,10 @@
     "4to64chars": "(4~64 caratteri)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Questo indirizzo di ritorno non è consentito. Si possono usare solo indirizzi dello stesso sito di questo server.",
     "ConfirmLoginMessage": "Vuoi accedere con l'account {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Accedere con il proprio account Backend.AI",
+    "RedirectDestination": "Destinazione del reindirizzamento",
     "ServiceName": "Nome del servizio",
     "UseAnotherAccount": "Accedere con un altro account"
   },
@@ -4365,6 +4367,8 @@
     "SSHKeypairEnterManually": "Coppia di chiavi SSH",
     "SSHKeypairEnterManuallyFinished": "La coppia di chiavi SSH è stata registrata con successo.",
     "SSHKeypairManagement": "Gestione delle coppie di chiavi SSH",
+    "SaveFailed": "Impossibile salvare le impostazioni",
+    "SaveFailedDesc": "Le modifiche alle impostazioni potrebbero non essere mantenute. I tour guidati chiusi restano chiusi fino al ricaricamento della pagina.",
     "SessionMonitor": "Monitor sessioni",
     "SessionResourceGrid": "Vista griglia risorse sessione",
     "SessionTerminationDialog": "La chiusura della sessione non può essere annullata. Vuoi procedere per terminare la sessione?",
@@ -4522,6 +4526,7 @@
       "NoChangesToUpdate": "Non ci sono modifiche da aggiornare.",
       "Notifications": "Notifiche",
       "OriginalPassword": "Password originale",
+      "PasswordChangeLogoutConfirm": "La modifica della password comporta la disconnessione e dovrai accedere di nuovo con la nuova password. Vuoi continuare?",
       "PasswordChangePlace": "Fare clic sull'icona della persona nella barra superiore e accedere al menu \"Il mio account\".",
       "PasswordMismatch": "Mancata corrispondenza della password",
       "PasswordUpdated": "La password è stata aggiornata con successo.",

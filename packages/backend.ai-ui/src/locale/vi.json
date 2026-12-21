@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "Không thể kích hoạt {{count}} artifact",
     "SuccessfullyActivated": "Cổ vật được kích hoạt thành công."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Chọn kho lưu trữ container"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Chọn chính sách tài nguyên Keypair"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Đã xảy ra lỗi bất ngờ. Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ nếu vấn đề vẫn tiếp diễn."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Chọn kho lưu trữ container"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Bạn có chắc bạn muốn hủy kích hoạt {{name}}?",

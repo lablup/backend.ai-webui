@@ -2329,8 +2329,10 @@
     "4to64chars": "（4 至 64 个字符）"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "不允許使用此返回位址。只能使用與此伺服器同站點的位址。",
     "ConfirmLoginMessage": "您想用 {{username}} 登录吗？({{email}})账户登录？",
     "InteractiveLoginWithBackendAI": "使用 Backend.AI 账户登录",
+    "RedirectDestination": "跳轉目標",
     "ServiceName": "服務名稱",
     "UseAnotherAccount": "使用其他账户登录"
   },
@@ -4369,6 +4371,8 @@
     "SSHKeypairEnterManually": "SSH 密钥对",
     "SSHKeypairEnterManuallyFinished": "SSH 密钥对已成功注册。",
     "SSHKeypairManagement": "SSH 密鑰對管理",
+    "SaveFailed": "無法儲存您的設定",
+    "SaveFailedDesc": "您的設定變更可能不會保留。已關閉的導覽教學在重新載入頁面前會保持關閉。",
     "SessionMonitor": "會話監控",
     "SessionResourceGrid": "會話資源網格檢視",
     "SessionTerminationDialog": "會話終止無法撤消。您要繼續終止會話嗎？",
@@ -4526,6 +4530,7 @@
       "NoChangesToUpdate": "沒有需要更新的變更。",
       "Notifications": "通知",
       "OriginalPassword": "原始密碼",
+      "PasswordChangeLogoutConfirm": "變更密碼後您將被登出，需要使用新密碼重新登入。是否繼續？",
       "PasswordChangePlace": "点击顶部栏上的个人图标，进入 \"我的账户 \"菜单。",
       "PasswordMismatch": "密碼不匹配",
       "PasswordUpdated": "密碼更新成功。",

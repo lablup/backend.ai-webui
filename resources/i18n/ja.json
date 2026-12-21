@@ -2328,8 +2328,10 @@
     "4to64chars": "(4～64文字)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "この戻り先アドレスは許可されていません。このサーバーと同じサイトのアドレスのみ使用できます。",
     "ConfirmLoginMessage": "ユーザー名}}でサインインしますか？({{email}}) アカウントでサインインしますか？",
     "InteractiveLoginWithBackendAI": "Backend.AIのアカウントでログイン",
+    "RedirectDestination": "リダイレクト先",
     "ServiceName": "サービス名",
     "UseAnotherAccount": "別のアカウントでサインインする"
   },
@@ -4367,6 +4369,8 @@
     "SSHKeypairEnterManually": "SSHキーペア入力",
     "SSHKeypairEnterManuallyFinished": "SSHキーフェア登録が正常に完了しました。",
     "SSHKeypairManagement": "SSHキーペア管理",
+    "SaveFailed": "設定を保存できませんでした",
+    "SaveFailedDesc": "設定の変更が保持されない可能性があります。閉じたガイドツアーは、ページを再読み込みするまで閉じたままになります。",
     "SessionMonitor": "セッションモニター",
     "SessionResourceGrid": "セッションリソースグリッド表示",
     "SessionTerminationDialog": "セッションの終了は元に戻せません。セッションの終了に進みますか？",
@@ -4524,6 +4528,7 @@
       "NoChangesToUpdate": "更新する変更はありません。",
       "Notifications": "お知らせ",
       "OriginalPassword": "元のパスワード",
+      "PasswordChangeLogoutConfirm": "パスワードを変更するとログアウトされ、新しいパスワードで再度ログインする必要があります。続行しますか？",
       "PasswordChangePlace": "トップバーの人物アイコンをクリックして「ユーザー情報の変更」メニューに移動してください。",
       "PasswordMismatch": "パスワード",
       "PasswordUpdated": "パスワードが正常に更新されました。",

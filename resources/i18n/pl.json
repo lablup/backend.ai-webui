@@ -2327,8 +2327,10 @@
     "4to64chars": "(4~64 znaki)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Ten adres powrotu jest niedozwolony. Można używać tylko adresów z tej samej witryny co ten serwer.",
     "ConfirmLoginMessage": "Czy chcesz zalogować się przy użyciu konta {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Zaloguj się za pomocą konta Backend.AI",
+    "RedirectDestination": "Cel przekierowania",
     "ServiceName": "Nazwa usługi",
     "UseAnotherAccount": "Zaloguj się przy użyciu innego konta"
   },
@@ -4368,6 +4370,8 @@
     "SSHKeypairEnterManually": "Para kluczy SSH",
     "SSHKeypairEnterManuallyFinished": "Para kluczy SSH została pomyślnie zarejestrowana.",
     "SSHKeypairManagement": "Zarządzanie parami kluczy SSH",
+    "SaveFailed": "Nie udało się zapisać ustawień",
+    "SaveFailedDesc": "Zmiany ustawień mogą nie zostać zachowane. Zamknięte przewodniki pozostają zamknięte do ponownego załadowania strony.",
     "SessionMonitor": "Monitor sesji",
     "SessionResourceGrid": "Widok siatki zasobów sesji",
     "SessionTerminationDialog": "Zakończenia sesji nie można cofnąć. Czy chcesz kontynuować, aby zakończyć sesję?",
@@ -4525,6 +4529,7 @@
       "NoChangesToUpdate": "Brak zmian do zaktualizowania.",
       "Notifications": "Powiadomienia",
       "OriginalPassword": "Oryginalne hasło",
+      "PasswordChangeLogoutConfirm": "Zmiana hasła spowoduje wylogowanie i konieczne będzie ponowne zalogowanie się przy użyciu nowego hasła. Czy chcesz kontynuować?",
       "PasswordChangePlace": "Kliknij ikonę osoby na górnym pasku i przejdź do menu \"Moje konto\".",
       "PasswordMismatch": "Hasło różni się",
       "PasswordUpdated": "Hasło zostało pomyślnie zaktualizowane.",

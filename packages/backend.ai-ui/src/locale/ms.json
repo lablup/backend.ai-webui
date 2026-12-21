@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artifak gagal diaktifkan",
     "SuccessfullyActivated": "Artifak yang berjaya diaktifkan."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Pilih Registri Kontena"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Pilih Dasar Sumber Keypair"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Ralat tidak dijangka berlaku. Sila cuba lagi nanti atau hubungi sokongan jika masalah berterusan."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Pilih Registri Kontena"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Adakah anda pasti mahu menyahaktifkan {{name}}?",

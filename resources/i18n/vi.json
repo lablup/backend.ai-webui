@@ -2328,8 +2328,10 @@
     "4to64chars": "(4~64 ký tự)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Địa chỉ trả về này không được phép. Chỉ có thể dùng địa chỉ cùng trang với máy chủ này.",
     "ConfirmLoginMessage": "Bạn có muốn đăng nhập bằng tài khoản {{username}} ({{email}}) không?",
     "InteractiveLoginWithBackendAI": "Đăng nhập bằng tài khoản Backend.AI của bạn",
+    "RedirectDestination": "Đích chuyển hướng",
     "ServiceName": "Tên dịch vụ",
     "UseAnotherAccount": "Đăng nhập bằng tài khoản khác"
   },
@@ -4367,6 +4369,8 @@
     "SSHKeypairEnterManually": "Cặp khóa SSH",
     "SSHKeypairEnterManuallyFinished": "Cặp khóa SSH đã được đăng ký thành công.",
     "SSHKeypairManagement": "Quản lý cặp khóa SSH",
+    "SaveFailed": "Không thể lưu cài đặt của bạn",
+    "SaveFailedDesc": "Các thay đổi cài đặt của bạn có thể không được giữ lại. Các hướng dẫn bạn đã đóng sẽ vẫn đóng cho đến khi bạn tải lại trang.",
     "SessionMonitor": "Giám sát phiên",
     "SessionResourceGrid": "Xem lưới tài nguyên phiên",
     "SessionTerminationDialog": "Không thể hoàn tác việc kết thúc phiên. Bạn có muốn tiếp tục kết thúc phiên này không?",
@@ -4524,6 +4528,7 @@
       "NoChangesToUpdate": "Không có thay đổi nào cần cập nhật.",
       "Notifications": "Thông báo",
       "OriginalPassword": "Mật khẩu ban đầu",
+      "PasswordChangeLogoutConfirm": "Đổi mật khẩu sẽ đăng xuất bạn và bạn cần đăng nhập lại bằng mật khẩu mới. Bạn có muốn tiếp tục không?",
       "PasswordChangePlace": "Nhấp vào biểu tượng hình người ở thanh trên cùng và chuyển đến menu \"Tài khoản của tôi\".",
       "PasswordMismatch": "Mật khẩu không khớp",
       "PasswordUpdated": "Mật khẩu được cập nhật thành công.",

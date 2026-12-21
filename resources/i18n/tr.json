@@ -2326,8 +2326,10 @@
     "4to64chars": "(4~64 karakter)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Bu dönüş adresine izin verilmiyor. Yalnızca bu sunucuyla aynı sitedeki adresler kullanılabilir.",
     "ConfirmLoginMessage": "{{kullanıcı adı}} ile giriş yapmak ister misiniz? ({{email}}) hesabınız var mı?",
     "InteractiveLoginWithBackendAI": "Backend.AI hesabınızla giriş yapın",
+    "RedirectDestination": "Yönlendirme hedefi",
     "ServiceName": "Hizmet adı",
     "UseAnotherAccount": "Farklı bir hesapla oturum açın"
   },
@@ -4365,6 +4367,8 @@
     "SSHKeypairEnterManually": "SSH Anahtar Çifti",
     "SSHKeypairEnterManuallyFinished": "SSH Anahtar Çifti başarıyla kaydedildi.",
     "SSHKeypairManagement": "SSH Anahtar Çifti Yönetimi",
+    "SaveFailed": "Ayarlarınız kaydedilemedi",
+    "SaveFailedDesc": "Ayar değişiklikleriniz korunmayabilir. Kapattığınız rehber turları sayfayı yeniden yükleyene kadar kapalı kalır.",
     "SessionMonitor": "Oturum monitörü",
     "SessionResourceGrid": "Oturum kaynak ızgarası görünümü",
     "SessionTerminationDialog": "Oturum sonlandırma geri alınamaz. Oturumu sonlandırmak için devam etmek istiyor musunuz?",
@@ -4522,6 +4526,7 @@
       "NoChangesToUpdate": "Güncellenecek değişiklik yok.",
       "Notifications": "Bildirimler",
       "OriginalPassword": "Orijinal şifre",
+      "PasswordChangeLogoutConfirm": "Parolanızı değiştirdiğinizde oturumunuz kapatılır ve yeni parolayla tekrar giriş yapmanız gerekir. Devam etmek istiyor musunuz?",
       "PasswordChangePlace": "Üst çubuktaki kişi simgesine tıklayın ve \"Hesabım\" menüsüne gidin.",
       "PasswordMismatch": "Şifre eşleşmiyor",
       "PasswordUpdated": "Şifre başarıyla güncellendi.",

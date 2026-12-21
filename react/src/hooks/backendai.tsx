@@ -5,20 +5,18 @@
 import { useSuspendedBackendaiClient } from '.';
 import { maskUserIdentity } from '../helper';
 import { roleFromV2, type UserRole } from '../helper/userRole';
-import {
-  useSuspenseTanQuery,
-  useTanMutation,
-  useTanQuery,
-} from './reactQueryAlias';
+import { imageMetadataQueryOptions } from './imageMetadataQuery';
 import { useBAISettingUserState, UserSettings } from './useBAISetting';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
-  ImageMetaData,
   ResourceSlotDetail,
   type ResourceSlotName,
   useBAISignedRequestWithPromise,
   useUpdatableState,
   useViewer,
+  useSuspenseTanQuery,
+  useTanMutation,
+  useTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
@@ -76,19 +74,8 @@ export const useDeviceMetaData = (key = 'first') => {
 };
 
 export const useImageMetaData = () => {
-  return useTanQuery<ImageMetaData>({
-    // Share the cache entry with the legacy `useBackendAIImageMetaData`
-    // (react/src/hooks/index.tsx) so `image_metadata.json` is fetched only
-    // once while both hooks coexist. Keep queryKey/retry in sync with it.
-    queryKey: ['backendai-metadata-for-suspense'],
-    queryFn: () => {
-      return fetch('resources/image_metadata.json').then((response) =>
-        response.json(),
-      );
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 60 * 24,
-  });
+  'use memo';
+  return useTanQuery(imageMetadataQueryOptions());
 };
 
 /**

@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} 件のアーティファクトを有効化できませんでした",
     "SuccessfullyActivated": "正常にアクティブ化されたアーティファクト。"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "コンテナレジストリを選択"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "キーペアリソースポリシーを選択"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "予期しないエラーが発生しました。しばらくしてから再度お試しください。それでも問題が解決しない場合はサポートにお問い合わせください。"
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "コンテナレジストリを選択"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "{{name}}を無効にしたいですか？",

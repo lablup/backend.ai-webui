@@ -4,7 +4,6 @@
  */
 import type { DashboardResourceGroupsQuery } from '../../__generated__/DashboardResourceGroupsQuery.graphql';
 import { useSuspendedBackendaiClient } from '../../hooks';
-import { useSuspenseTanQuery } from '../../hooks/reactQueryAlias';
 import {
   type AllowedResourceGroups,
   defaultResourceGroupOf,
@@ -16,6 +15,7 @@ import type {
   BAIScopedResourceGroupSelectFilter,
   BAIScopedResourceGroupSelectProps,
 } from 'backend.ai-ui';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { createContext, use } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';

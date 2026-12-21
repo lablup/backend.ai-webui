@@ -2327,8 +2327,10 @@
     "4to64chars": "(4~64 caractères)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Cette adresse de retour n'est pas autorisée. Seules les adresses du même site que ce serveur peuvent être utilisées.",
     "ConfirmLoginMessage": "Souhaitez-vous vous connecter avec le compte {{nom d'utilisateur}} ({{email}}) ?",
     "InteractiveLoginWithBackendAI": "Connectez-vous avec votre compte Backend.AI",
+    "RedirectDestination": "Destination de redirection",
     "ServiceName": "Nom de service",
     "UseAnotherAccount": "Se connecter avec un autre compte"
   },
@@ -4368,6 +4370,8 @@
     "SSHKeypairEnterManually": "Couple de clés SSH",
     "SSHKeypairEnterManuallyFinished": "La paire de clés SSH a été enregistrée avec succès.",
     "SSHKeypairManagement": "Gestion des paires de clés SSH",
+    "SaveFailed": "Vos paramètres n'ont pas pu être enregistrés",
+    "SaveFailedDesc": "Les modifications de vos paramètres risquent de ne pas être conservées. Les visites guidées fermées restent fermées jusqu'au rechargement de la page.",
     "SessionMonitor": "Moniteur de sessions",
     "SessionResourceGrid": "Vue de la grille de ressources de session",
     "SessionTerminationDialog": "L'arrêt de la session ne peut pas être annulé. Voulez-vous continuer pour terminer la session ?",
@@ -4525,6 +4529,7 @@
       "NoChangesToUpdate": "Il n'y a aucune modification à mettre à jour.",
       "Notifications": "Notifications",
       "OriginalPassword": "Mot de passe d'origine",
+      "PasswordChangeLogoutConfirm": "La modification du mot de passe vous déconnecte et vous devrez vous reconnecter avec le nouveau mot de passe. Voulez-vous continuer ?",
       "PasswordChangePlace": "Cliquez sur l'icône de la personne dans la barre supérieure et accédez au menu \"Mon compte\".",
       "PasswordMismatch": "Non concordance des mots de passe",
       "PasswordUpdated": "Le mot de passe a été mis à jour avec succès.",

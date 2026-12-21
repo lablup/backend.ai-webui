@@ -2318,8 +2318,10 @@
     "4to64chars": "(4~64 ตัวอักษร)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "ไม่อนุญาตที่อยู่ส่งกลับนี้ ใช้ได้เฉพาะที่อยู่ในไซต์เดียวกับเซิร์ฟเวอร์นี้เท่านั้น",
     "ConfirmLoginMessage": "คุณต้องการเข้าสู่ระบบด้วยบัญชี {{username}} ({{email}}) หรือไม่?",
     "InteractiveLoginWithBackendAI": "เข้าสู่ระบบด้วยบัญชี Backend.AI ของคุณ",
+    "RedirectDestination": "ปลายทางการเปลี่ยนเส้นทาง",
     "ServiceName": "ชื่อบริการ",
     "UseAnotherAccount": "เข้าสู่ระบบด้วยบัญชีอื่น"
   },
@@ -4352,6 +4354,8 @@
     "SSHKeypairEnterManually": "คู่คีย์ SSH",
     "SSHKeypairEnterManuallyFinished": "ลงทะเบียนคู่คีย์ SSH สำเร็จแล้ว",
     "SSHKeypairManagement": "การจัดการคู่คีย์ SSH",
+    "SaveFailed": "ไม่สามารถบันทึกการตั้งค่าของคุณได้",
+    "SaveFailedDesc": "การเปลี่ยนแปลงการตั้งค่าของคุณอาจไม่ถูกเก็บไว้ ทัวร์แนะนำที่คุณปิดไปจะยังคงปิดอยู่จนกว่าคุณจะโหลดหน้าใหม่",
     "SessionMonitor": "ตัวตรวจสอบเซสชัน",
     "SessionResourceGrid": "มุมมองกริดทรัพยากรเซสชัน",
     "SessionTerminationDialog": "การยุติเซสชันไม่สามารถยกเลิกได้ คุณต้องการดำเนินการต่อเพื่อยุติเซสชันหรือไม่?",
@@ -4509,6 +4513,7 @@
       "NoChangesToUpdate": "ไม่มีการเปลี่ยนแปลงที่ต้องอัปเดต",
       "Notifications": "การแจ้งเตือน",
       "OriginalPassword": "รหัสผ่านเดิม",
+      "PasswordChangeLogoutConfirm": "การเปลี่ยนรหัสผ่านจะทำให้คุณออกจากระบบ และต้องเข้าสู่ระบบอีกครั้งด้วยรหัสผ่านใหม่ ต้องการดำเนินการต่อหรือไม่",
       "PasswordChangePlace": "คลิกที่ไอคอนบุคคลบนแถบด้านบนและไปที่เมนู \"บัญชีของฉัน\"",
       "PasswordMismatch": "รหัสผ่านไม่ตรงกัน",
       "PasswordUpdated": "อัปเดตรหัสผ่านเรียบร้อยแล้ว",

@@ -11,8 +11,10 @@ import {
 import { startAccountUserSettingsSync } from './accountUserSettingsSync';
 import {
   queueUserSettingWrite,
+  sessionOpenedToursState,
   USER_SETTING_STORAGE_PREFIX,
   USER_SETTINGS_WRITE_DELAY_MS,
+  userSettingsSaveFailedState,
 } from './userSettingsAppConfig';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,6 +49,7 @@ describe('startAccountUserSettingsSync', () => {
     vi.useFakeTimers();
     localStorage.clear();
     clearMyAppConfigs(jotaiStore);
+    jotaiStore.set(userSettingsSaveFailedState, false);
     actAs.target = null;
   });
   afterEach(() => {
@@ -89,6 +92,63 @@ describe('startAccountUserSettingsSync', () => {
     );
   });
 
+  it('keeps a copied tour dismissal for the session when the copy fails', async () => {
+    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+    signIn({});
+    start(vi.fn().mockRejectedValue(new Error('refused')));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(
+      jotaiStore
+        .get(sessionOpenedToursState)
+        .has('has_opened_tour_back_to_user_view'),
+    ).toBe(true);
+  });
+
+  it('drops a failed copy that settles after the next sign-in', async () => {
+    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+    signIn({});
+    let reject: (error: Error) => void = () => {};
+    start(() => new Promise<void>((_resolve, r) => (reject = r)));
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    reject(new Error('refused'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(jotaiStore.get(sessionOpenedToursState).size).toBe(0);
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
+  });
+
+  it("does not show the previous sign-in's failed write to the next one", async () => {
+    signIn({ settings: {} });
+    let reject: (error: Error) => void = () => {};
+    const onError = start(
+      () => new Promise<void>((_resolve, r) => (reject = r)),
+    );
+    changeSetting('compact_sidebar', true);
+    await vi.advanceTimersByTimeAsync(USER_SETTINGS_WRITE_DELAY_MS);
+    stop();
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    reject(new Error('refused'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onError).toHaveBeenCalledWith(
+      'Failed to save user settings',
+      expect.any(Error),
+    );
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
+  });
+
+  it('starts a new sign-in without the previous session state', () => {
+    jotaiStore.set(userSettingsSaveFailedState, true);
+    jotaiStore.set(
+      sessionOpenedToursState,
+      new Set(['has_opened_tour_back_to_user_view']),
+    );
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
+    expect(jotaiStore.get(sessionOpenedToursState).size).toBe(0);
+  });
+
   it("drops this browser's pre-0035 values when the account has settings", () => {
     localStorage.setItem(P + 'compact_sidebar', 'true');
     localStorage.setItem(P + 'desktop_notification', 'true');
@@ -116,11 +176,13 @@ describe('startAccountUserSettingsSync', () => {
     signIn({ settings: {} });
     const onError = start(vi.fn().mockRejectedValue(new Error('refused')));
     changeSetting('compact_sidebar', true);
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
     await vi.advanceTimersByTimeAsync(USER_SETTINGS_WRITE_DELAY_MS);
     expect(onError).toHaveBeenCalledWith(
       'Failed to save user settings',
       expect.any(Error),
     );
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(true);
   });
 
   it("saves to the target's account in an act-as tab without copying this browser's values", async () => {

@@ -2326,8 +2326,10 @@
     "4to64chars": "(4~64 merkkiä)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Tämä paluuosoite ei ole sallittu. Vain tämän palvelimen kanssa samalla sivustolla olevia osoitteita voi käyttää.",
     "ConfirmLoginMessage": "Haluatko kirjautua sisään {{käyttäjätunnus}} ({{email}}) tilille?",
     "InteractiveLoginWithBackendAI": "Kirjaudu sisään Backend.AI-tililläsi",
+    "RedirectDestination": "Uudelleenohjauksen kohde",
     "ServiceName": "Palvelunimi",
     "UseAnotherAccount": "Kirjaudu sisään eri tilillä"
   },
@@ -4365,6 +4367,8 @@
     "SSHKeypairEnterManually": "SSH-avainpari",
     "SSHKeypairEnterManuallyFinished": "SSH-avainpari on rekisteröity onnistuneesti.",
     "SSHKeypairManagement": "SSH-avainparin hallinta",
+    "SaveFailed": "Asetuksiasi ei voitu tallentaa",
+    "SaveFailedDesc": "Asetusmuutoksiasi ei ehkä säilytetä. Sulkemasi opastetut kierrokset pysyvät suljettuina, kunnes lataat sivun uudelleen.",
     "SessionMonitor": "Istuntovalvonta",
     "SessionResourceGrid": "Istunnon resurssiruudukkonäkymä",
     "SessionTerminationDialog": "Istunnon lopettamista ei voi peruuttaa. Haluatko jatkaa istunnon lopettamista?",
@@ -4522,6 +4526,7 @@
       "NoChangesToUpdate": "Ei muutoksia päivitettäväksi.",
       "Notifications": "Ilmoitukset",
       "OriginalPassword": "Alkuperäinen salasana",
+      "PasswordChangeLogoutConfirm": "Salasanan vaihtaminen kirjaa sinut ulos, ja sinun on kirjauduttava uudelleen uudella salasanalla. Haluatko jatkaa?",
       "PasswordChangePlace": "Napsauta yläpalkin henkilö-kuvaketta ja siirry \"Oma tili\" -valikkoon.",
       "PasswordMismatch": "Salasana ei täsmää",
       "PasswordUpdated": "Salasana on päivitetty onnistuneesti.",

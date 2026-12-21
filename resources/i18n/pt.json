@@ -2328,8 +2328,10 @@
     "4to64chars": "(4~64 caracteres)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Este endereço de retorno não é permitido. Só podem ser usados endereços do mesmo site deste servidor.",
     "ConfirmLoginMessage": "Gostaria de iniciar sessão com a conta {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Inicie sessão com a sua conta Backend.AI",
+    "RedirectDestination": "Destino do redirecionamento",
     "ServiceName": "Nome do serviço",
     "UseAnotherAccount": "Iniciar sessão com uma conta diferente"
   },
@@ -4367,6 +4369,8 @@
     "SSHKeypairEnterManually": "Par de chaves SSH",
     "SSHKeypairEnterManuallyFinished": "O par de chaves SSH foi registado com sucesso.",
     "SSHKeypairManagement": "Gerenciamento de par de chaves SSH",
+    "SaveFailed": "Não foi possível guardar as suas definições",
+    "SaveFailedDesc": "As alterações às suas definições podem não ser mantidas. As visitas guiadas que fechou ficam fechadas até recarregar a página.",
     "SessionMonitor": "Monitor de sessões",
     "SessionResourceGrid": "Vista de grelha de recursos da sessão",
     "SessionTerminationDialog": "O encerramento da sessão não pode ser desfeito. Você deseja prosseguir para encerrar a sessão?",
@@ -4524,6 +4528,7 @@
       "NoChangesToUpdate": "Não há alterações para atualizar.",
       "Notifications": "Notificações",
       "OriginalPassword": "Senha original",
+      "PasswordChangeLogoutConfirm": "Ao alterar a palavra-passe, a sua sessão será terminada e terá de iniciar sessão novamente com a nova palavra-passe. Pretende continuar?",
       "PasswordChangePlace": "Clique no ícone da pessoa na barra superior e aceda ao menu \"A minha conta\".",
       "PasswordMismatch": "Senha incorreta",
       "PasswordUpdated": "A senha foi atualizada com sucesso.",

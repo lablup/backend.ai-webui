@@ -2327,8 +2327,10 @@
     "4to64chars": "(4~64 тэмдэгт)"
   },
   "interactiveLogin": {
+    "CallbackNotAllowed": "Энэ буцах хаягийг зөвшөөрөхгүй. Зөвхөн энэ сервертэй ижил сайтын хаягийг ашиглах боломжтой.",
     "ConfirmLoginMessage": "Та {{username}} ({{email}}) бүртгэлээр нэвтрэхийг хүсэж байна уу?",
     "InteractiveLoginWithBackendAI": "Backend.AI бүртгэлээрээ нэвтэрнэ үү",
+    "RedirectDestination": "Шилжих хаяг",
     "ServiceName": "С УНKЦны нэр",
     "UseAnotherAccount": "Өөр бүртгэлээр нэвтэрнэ үү"
   },
@@ -4367,6 +4369,8 @@
     "SSHKeypairEnterManually": "SSH товчлуурын хослол",
     "SSHKeypairEnterManuallyFinished": "SSH Keypair амжилттай бүртгэгдлээ.",
     "SSHKeypairManagement": "SSH товчлуурын менежмент",
+    "SaveFailed": "Таны тохиргоог хадгалж чадсангүй",
+    "SaveFailedDesc": "Таны тохиргооны өөрчлөлт хадгалагдахгүй байж магадгүй. Хаасан заавар аялал хуудсыг дахин ачаалах хүртэл хаалттай хэвээр байна.",
     "SessionMonitor": "Сессийн хяналт",
     "SessionResourceGrid": "Сессийн нөөцийн тор харагдац",
     "SessionTerminationDialog": "Session дуусахыг цуцлах боломжгүй. Та хуралдааныг зогсоохыг хүсч байна уу?",
@@ -4524,6 +4528,7 @@
       "NoChangesToUpdate": "Шинэчлэх өөрчлөлт байхгүй байна.",
       "Notifications": "Мэдэгдэл",
       "OriginalPassword": "Одоо хэрэглэж буй нууц үг",
+      "PasswordChangeLogoutConfirm": "Нууц үгээ өөрчилбөл та системээс гарах бөгөөд шинэ нууц үгээр дахин нэвтрэх шаардлагатай. Үргэлжлүүлэх үү?",
       "PasswordChangePlace": "Дээд талбар дээрх хүний дүрс дээр товшоод \"Миний данс\" цэс рүү очно уу.",
       "PasswordMismatch": "Нууц үг таарахгүй байна",
       "PasswordUpdated": "Нууц амжилттай шинэчлэгдлээ.",
