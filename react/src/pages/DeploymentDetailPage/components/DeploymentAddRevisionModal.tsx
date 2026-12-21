@@ -1419,6 +1419,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       groups,
       stringValues,
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
 
