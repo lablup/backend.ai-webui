@@ -72,8 +72,6 @@ import {
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -89,7 +87,7 @@ export const formatBinarySizeInfo = (
 ) => (size ? convertToDecimalUnit(size.expr, 'auto', 2)?.displayValue : null);
 
 // V2 `VFolderOrderField` enum values. Legacy fields not present in V2
-// (last_used, cloneable, ownership_type, quota_scope_id, max_files, max_size)
+// (last_used, cloneable, quota_scope_id, max_files, max_size)
 // are intentionally omitted and kept as unsortable columns. See FR-2573 for the
 // V2 migration scope.
 const availableVFolderSorterKeys = [
@@ -832,27 +830,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             ),
             sorter: isEnableSorter('host'),
           },
-          {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            dataIndex: ['accessControl', 'ownershipType'],
-            render: (type: string) => {
-              return type === 'USER' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              );
-            },
-            // V2 `VFolderOrderField` does not expose ownership_type.
-            sorter: isEnableSorter('ownership_type'),
-          },
-
           {
             key: 'owner',
             title: t('data.folders.Owner'),
