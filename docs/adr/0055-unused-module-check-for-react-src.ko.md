@@ -5,7 +5,7 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - `react/src`에는 app이 한 번도 load하지 않는 module이 29개 있었다. [entry point](#용어)에서 이 module들로 이어지는 import가 없었고, 그중 6개는 자기 unit test가 유일한 importer였다. TypeScript, ESLint, Vitest는 이 module들이 tree에 있어도 모두 통과했다.
-- `scripts/check-unused-modules.mjs`는 `react/src/index.tsx`에서 import를 따라가고, `react/src` 아래의 [checked module](#용어)이 [reached](#용어) 상태가 아니면 실패한다. 이 script는 `scripts/verify.sh`의 `Unused modules` lane과 `.github/workflows/typecheck.yml`의 한 step으로 실행된다.
+- `scripts/check-unused-modules.mjs`는 `react/src/index.tsx`에서 import를 따라가고, `react/src` 아래의 [checked module](#용어)이 [reached](#용어) 상태가 아니면 실패한다. 이 script는 `scripts/verify.sh`의 `Unused modules` lane으로 실행된다. CI workflow는 이 script를 실행하지 않는다.
 - `react/src`의 [test-only file](#용어)에 적힌 import는 세지 않는다. 그런 파일만 import하는 module은 [unused module](#용어)이고, 작성자는 그 module을 해당 test와 함께 삭제한다.
 - `scripts/unused-modules.allowlist.json`은 import 없이 load되는 파일을 이유와 함께 나열한다.
 - 이 검사는 `react/src`의 파일만 다룬다. reached module 안에서 아무도 import하지 않는 export와 다른 package는 범위 밖이다.
@@ -75,7 +75,7 @@ flowchart LR
 ### 5. 검사가 실행되는 곳
 
 - **verify.sh**: `scripts/verify.sh`가 `node scripts/check-unused-modules.mjs`를 gate lane `Unused modules`로 실행한다.
-- **CI**: `.github/workflows/typecheck.yml`이 같은 명령을 마지막 step으로 실행한다. 이 workflow는 `react/**`, script, allowlist를 바꾸는 PR에서 시작하고, `e2e/`나 `e2e-agent/`만 바꾸는 PR에서는 시작하지 않는다.
+- **CI**: 어떤 workflow도 이 검사를 실행하지 않는다. unused module은 어느 bundle에도 들어 있지 않고 build나 test를 깨지 않으므로, merge를 막지 않는다.
 - **Dependencies**: script는 `react/`가 이미 설치하는 `typescript` package를 load하며, dependency를 추가하지 않는다.
 - **Tests**: `scripts/check-unused-modules.test.ts`가 export된 `findUnusedModules` 함수를 임시 tree에 대해 실행하며, root Vitest suite에 속한다.
 
@@ -85,14 +85,16 @@ flowchart LR
 - **ESLint `import/no-unused-modules`**: `eslint-plugin-import`는 이미 설치되어 있고, 이 규칙을 켜면 editor에서 보고하게 된다. 기각했다. `scripts/verify.sh`의 Lint lane은 lint config나 dependency가 바뀌지 않는 한 branch가 바꾼 파일을 lint하는데, unused가 되는 파일은 바뀐 파일이 아니다. 또 이 규칙은 module별로 importer를 세므로, 다른 unused module만 import하는 module은 보고하지 않는다.
 - **Importer count per file**: module마다 몇 개 파일이 import하는지 세는 script는 더 짧다. 기각했다. unused module만 import하는 module은 importer가 하나라서 통과한다. entry point에서 import를 따라가면 한 번의 실행이 둘을 모두 보고한다.
 - **Test imports that count**: 자기 test가 있는 module은 통과하게 된다. 기각했다. 삭제한 29개 module 중 6개는 test가 유일한 importer였다.
-- **Report-only lane**: Astryx token gate처럼 목록만 출력하고 실패하지 않는 lane은 PR을 전혀 막지 않는다. 기각했다. #11941 이후 `react/src`에는 unused module이 없으므로 gate는 새로 추가된 것에서만 실패하고, report-only lane은 목록이 다시 늘어나게 둔다.
+- **CI step**: Typecheck workflow의 step으로 넣으면 module을 unused로 남기는 PR이 모두 실패하고, `ci-gate`가 그 PR의 merge를 막게 된다. 기각했다. unused module은 사용자나 build가 의존하는 것을 깨지 않는다. 작성자와 agent가 PR 전에 실행하는 `scripts/verify.sh`의 lane이 unused module을 보고한다.
+- **Report-only lane**: Astryx token gate처럼 목록만 출력하고 실패하지 않는 lane이다. 기각했다. #11941 이후 `react/src`에는 unused module이 없으므로 gate는 새로 추가된 것에서만 실패하고, report-only lane은 목록이 다시 늘어나게 둔다.
 
 ## Consequences
 
-- **Last import removed**: module을 삭제하지 않고 그 module의 마지막 import를 지운 PR은 `scripts/verify.sh`에서 실패하고, Typecheck workflow가 그 PR에서 시작하면 그 workflow에서도 실패한다. `main`의 required check인 `ci-gate`는 `pull_request` workflow가 실패하면 실패하므로, 그 PR은 merge되지 않는다.
+- **Last import removed**: module을 삭제하지 않고 그 module의 마지막 import를 지운 PR은 그 branch의 `scripts/verify.sh`에서 실패한다. 이 lane을 실행하는 required check는 없으므로, 그 PR은 그래도 merge될 수 있다.
+- **Unused module on `main`**: 그런 PR이 merge되면, 그 merge를 포함하는 모든 branch에서 `scripts/verify.sh`가 그 branch가 바꾸지 않은 module 때문에 실패한다. 보고가 그 module을 알려 주며, 그 module을 삭제하거나 import하는 PR이 모든 branch를 고친다.
 - **Module without an importer**: 어떤 code도 import하기 전에 module을 추가한 PR은 검사에서 실패한다. 작성자는 그 module을 처음 import하는 PR에서 module을 추가한다.
 - **Unrendered component**: component는 reached module이 import하는 동안, 어떤 route도 render하지 않더라도 reached로 남는다. import한 이름을 그 파일이 쓰지 않으면 ESLint의 unused-variable 규칙이 그 import를 보고한다.
-- **Last import in the e2e trees**: 다른 것은 바꾸지 않는 PR이 `e2e/`나 `e2e-agent/`에서 `react/src` module의 마지막 import를 지우면, 어떤 CI step도 검사를 실행하지 않는다. 그 branch의 `scripts/verify.sh`는 실패하고, `react/`를 바꾸는 다음 PR의 Typecheck 실행도 실패한다.
+- **Last import in the e2e trees**: `e2e/`나 `e2e-agent/`에서 `react/src` module의 마지막 import를 지운 PR은 `react/` 아래를 전혀 바꾸지 않아도 그 module을 unused로 만든다.
 
 ## 출처
 

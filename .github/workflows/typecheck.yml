@@ -30,8 +30,6 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
-      - "scripts/check-unused-modules.mjs"
-      - "scripts/unused-modules.allowlist.json"
       - ".github/workflows/typecheck.yml"
   push:
     branches: [main]
@@ -52,8 +50,6 @@ on:
       - "relay-base.config.js"
       - "package.json"
       - "resources/i18n/en.json"
-      - "scripts/check-unused-modules.mjs"
-      - "scripts/unused-modules.allowlist.json"
 
 permissions:
   contents: read
@@ -151,7 +147,3 @@ jobs:
       - name: Check the ui-common pin is released
         if: ${{ !cancelled() }}
         run: node scripts/ui-common-pin.mjs --check
-      # Mirrors the "Unused modules" lane in scripts/verify.sh (ADR 0055).
-      - name: Check for unused modules in react/src
-        if: ${{ !cancelled() }}
-        run: node scripts/check-unused-modules.mjs

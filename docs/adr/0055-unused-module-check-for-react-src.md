@@ -5,7 +5,7 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - `react/src` held 29 modules that the app never loaded: no import led to them from the [entry point](#glossary), and for six of them the only importer was their own unit test. TypeScript, ESLint and Vitest all passed with those modules in the tree.
-- `scripts/check-unused-modules.mjs` follows imports from `react/src/index.tsx` and fails when a [checked module](#glossary) under `react/src` is not [reached](#glossary). It runs as the `Unused modules` lane of `scripts/verify.sh` and as a step of `.github/workflows/typecheck.yml`.
+- `scripts/check-unused-modules.mjs` follows imports from `react/src/index.tsx` and fails when a [checked module](#glossary) under `react/src` is not [reached](#glossary). It runs as the `Unused modules` lane of `scripts/verify.sh`. No CI workflow runs it.
 - An import written in a [test-only file](#glossary) of `react/src` does not count. A module that only such files import is an [unused module](#glossary), and the author deletes it together with those tests.
 - `scripts/unused-modules.allowlist.json` lists, each with a reason, the files that something loads without an import.
 - The check covers the files of `react/src` only. Exports that nothing imports inside a reached module, and the other packages, are out of scope.
@@ -75,7 +75,7 @@ The check reports a file only when it is a checked file and none of the three ro
 ### 5. Where the check runs
 
 - **verify.sh**: `scripts/verify.sh` runs `node scripts/check-unused-modules.mjs` as the gate lane `Unused modules`.
-- **CI**: `.github/workflows/typecheck.yml` runs the same command as its last step. The workflow starts for a PR that changes `react/**`, the script or the allowlist; it does not start for a PR that changes only `e2e/` or `e2e-agent/`.
+- **CI**: No workflow runs the check. An unused module is in no bundle and breaks no build or test, so it does not block a merge.
 - **Dependencies**: The script loads the `typescript` package that `react/` already installs and adds no dependency.
 - **Tests**: `scripts/check-unused-modules.test.ts` runs the exported `findUnusedModules` function against temporary trees, in the root Vitest suite.
 
@@ -85,14 +85,16 @@ The check reports a file only when it is a checked file and none of the three ro
 - **ESLint `import/no-unused-modules`**: `eslint-plugin-import` is already installed, and the rule would report in the editor. Rejected, because the Lint lane of `scripts/verify.sh` lints the files a branch changed unless the lint config or the dependencies changed, and the file that becomes unused is not the file that changed. The rule also counts importers per module, so it does not report a module that only another unused module imports.
 - **Importer count per file**: A script that counts how many files import each module is shorter. Rejected, because a module that only an unused module imports has one importer and passes. Following imports from the entry point reports both in one run.
 - **Test imports that count**: A module with its own test would pass. Rejected, because six of the 29 deleted modules had a test as their only importer.
-- **Report-only lane**: A lane that prints the list without failing, as the Astryx token gate does, never blocks a PR. Rejected, because `react/src` has no unused module after #11941, so a gate fails only on a newly added one, and a report-only lane lets the list grow again.
+- **CI step**: A step in the Typecheck workflow would fail every PR that leaves a module unused, and `ci-gate` would keep it from merging. Rejected, because an unused module breaks nothing a user or a build depends on; the lane of `scripts/verify.sh`, which authors and agents run before a PR, reports it.
+- **Report-only lane**: A lane that prints the list without failing, as the Astryx token gate does. Rejected, because `react/src` has no unused module after #11941, so a gate fails only on a newly added one, and a report-only lane lets the list grow again.
 
 ## Consequences
 
-- **Last import removed**: A PR that removes the last import of a module without deleting the module fails `scripts/verify.sh`, and the Typecheck workflow when it starts for the PR. `ci-gate`, the required check on `main`, fails when a `pull_request` workflow fails, so the PR does not merge.
+- **Last import removed**: A PR that removes the last import of a module without deleting the module fails `scripts/verify.sh` on its branch. No required check runs the lane, so the PR can still merge.
+- **Unused module on `main`**: After such a PR merges, `scripts/verify.sh` fails on every branch that contains the merge, on a module that branch did not change. The report names the module, and a PR that deletes or imports it fixes every branch.
 - **Module without an importer**: A PR that adds a module before any code imports it fails the check. The author adds the module in the PR that first imports it.
 - **Unrendered component**: A component stays reached while a reached module imports it, even when no route renders it. ESLint's unused-variable rule reports an import whose name the importing file never uses.
-- **Last import in the e2e trees**: When the last import of a `react/src` module is removed from `e2e/` or `e2e-agent/` in a PR that changes nothing else, no CI step runs the check. `scripts/verify.sh` on that branch fails, and so does the Typecheck run of the next PR that changes `react/`.
+- **Last import in the e2e trees**: A PR that removes the last import of a `react/src` module from `e2e/` or `e2e-agent/` makes that module unused, although the PR changes nothing under `react/`.
 
 ## Sources
 
