@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2c770154c8c79cbef8deacc2363ce963>>
+ * @generated SignedSource<<676b6f2276972638cc02212eba03da6b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -36,6 +36,7 @@ export type useVFolderInvitationsProjectSharesQuery$data = {
       } | null | undefined;
       readonly targetEntityId: string;
       readonly targetEntityType: string;
+      readonly targetName: string | null | undefined;
     }>;
   };
 };
@@ -127,38 +128,45 @@ v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "createdAt",
+  "name": "targetName",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "recipientEntityType",
+  "name": "createdAt",
   "storageKey": null
 },
 v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "recipientEntityId",
+  "name": "recipientEntityType",
   "storageKey": null
 },
 v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "email",
+  "name": "recipientEntityId",
   "storageKey": null
 },
 v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "__typename",
+  "name": "email",
   "storageKey": null
 },
 v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "__typename",
+  "storageKey": null
+},
+v13 = {
   "kind": "InlineFragment",
   "selections": [
     {
@@ -172,7 +180,7 @@ v12 = {
   "type": "VFolder",
   "abstractKey": null
 },
-v13 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -210,6 +218,7 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -218,7 +227,7 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v10/*: any*/)
+                  (v11/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -230,8 +239,8 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v11/*: any*/),
-                  (v12/*: any*/)
+                  (v12/*: any*/),
+                  (v13/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -275,6 +284,7 @@ return {
               (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -283,8 +293,8 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v10/*: any*/),
-                  (v13/*: any*/)
+                  (v11/*: any*/),
+                  (v14/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -296,13 +306,13 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v11/*: any*/),
                   (v12/*: any*/),
-                  (v13/*: any*/)
+                  (v13/*: any*/),
+                  (v14/*: any*/)
                 ],
                 "storageKey": null
               },
-              (v13/*: any*/)
+              (v14/*: any*/)
             ],
             "storageKey": null
           }
@@ -312,16 +322,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a448c2e98eedabf87ad1eb9b036958f3",
+    "cacheID": "a70a2be5c6991997e59c0ac88e6f06e0",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsProjectSharesQuery",
     "operationKind": "query",
-    "text": "query useVFolderInvitationsProjectSharesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedEntityShares(scope: {recipientProjectIds: $projectIds}, filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      createdAt\n      recipientEntityType\n      recipientEntityId\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query useVFolderInvitationsProjectSharesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedEntityShares(scope: {recipientProjectIds: $projectIds}, filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      recipientEntityType\n      recipientEntityId\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e92164a26b7c62ce1006d663356f324e";
+(node as any).hash = "968a81073e7556544597cb1644b0e27f";
 
 export default node;

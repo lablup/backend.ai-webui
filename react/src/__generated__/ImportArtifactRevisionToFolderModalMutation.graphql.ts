@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<24c8987b7bd36588dd3ce61b082d8030>>
+ * @generated SignedSource<<dbb2c6460aa7274802142b3eb7a35b43>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,7 @@ export type PartialBulkImportArtifactRevisionItemInput = {
   input: ImportArtifactRevisionInput;
 };
 export type ImportArtifactRevisionInput = {
+  credentialId?: string | null | undefined;
   force?: boolean | null | undefined;
   storagePrefix?: string | null | undefined;
   targetVfolderId?: string | null | undefined;

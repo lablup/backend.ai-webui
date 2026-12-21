@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<70fdb4910ff9ab7b3096d59f6eea3c23>>
+ * @generated SignedSource<<fe0b2768ce026079136da5bd7b072cca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,8 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type StorageVolumePermission = "CREATE" | "DELETE" | "DOWNLOAD_FILE" | "INVITE_OTHERS" | "MODIFY" | "MOUNT_IN_SESSION" | "SET_USER_PERM" | "UPLOAD_FILE" | "%future added value";
 export type UpdateStoragePolicyInput = {
+  isProjectDefault?: boolean | null | undefined;
+  isUserDefault?: boolean | null | undefined;
   maxQuotaScopeSize?: number | null | undefined;
   maxVfolderCount?: number | null | undefined;
   permissions?: ReadonlyArray<StorageVolumePermission> | null | undefined;

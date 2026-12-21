@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3be00facabaa33ea9952b62a9955ec18>>
+ * @generated SignedSource<<97512d58647b1d5b2f924a1670226c9b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type AdminArtifactStorageFilter = {
   createdAt?: DateTimeFilter | null | undefined;
   credentialId?: UUIDFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
+  isDefault?: boolean | null | undefined;
   labels?: EntityLabelRelationFilter | null | undefined;
   name?: StringFilter | null | undefined;
   namespaces?: StorageNamespaceRelationFilter | null | undefined;

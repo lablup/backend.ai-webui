@@ -47,6 +47,18 @@ describe('toInvitationItems (#10329)', () => {
     expect(item.vfolderId).toBe('vf-1');
   });
 
+  it('names the folder by targetName even when the folder is not readable', () => {
+    const [item] = toInvitationItems([
+      share({ targetName: 'shared-data', targetEntity: null }),
+    ]);
+    expect(item.vfolderName).toBe('shared-data');
+  });
+
+  it('prefers targetName over the name of the target entity', () => {
+    const [item] = toInvitationItems([share({ targetName: 'renamed' })]);
+    expect(item.vfolderName).toBe('renamed');
+  });
+
   it('lists a share once when both the user and a project query return it', () => {
     const items = toInvitationItems([
       share({ entityId: 'same' }),

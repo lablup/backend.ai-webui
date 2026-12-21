@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<94ca50772c7a832756c574bb3c1d6e18>>
+ * @generated SignedSource<<0b959e18bb5c5455f0a4b498c4b9a5ab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,7 @@ export type UpdateResourceGroupInput = {
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
+  networkDriver?: string | null | undefined;
   schedulingProfileId?: string | null | undefined;
   sessionProfileId?: string | null | undefined;
   useHostNetwork?: boolean | null | undefined;

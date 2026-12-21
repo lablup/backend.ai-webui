@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9f91db3b0d5eab52c32f42b4bd2fe213>>
+ * @generated SignedSource<<54dded6d3267ae9120619d17dcebbbfb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,7 @@ export type UpdateSchedulingProfileInput = {
   agentSelector?: string | null | undefined;
   agentSelectorSettings?: unknown | null | undefined;
   allowFractionalResourceFragmentation?: boolean | null | undefined;
+  cudaShareUnitMemory?: number | null | undefined;
   defaultAgentSelectionPolicy?: AgentSelectionPolicy | null | undefined;
   defaultIsPreemptible?: boolean | null | undefined;
   defaultPriority?: number | null | undefined;

@@ -49,7 +49,9 @@ input AddDeploymentRevisionInput {
   """The resources of the revision."""
   resourceSlots: [ResourceSlotQuantityInput!] = null
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON = null
 
   """Environment variables, names and text values."""
@@ -115,7 +117,7 @@ input AdminAgentFilter {
   """
   labels: EntityLabelRelationFilter = null
 
-  """The sessions that have a kernel on the agent."""
+  """The sessions that have a current kernel on the agent."""
   sessions: SessionRelationFilter = null
 
   """The kernels on the agent."""
@@ -358,6 +360,7 @@ input AdminArtifactStorageFilter {
   type: StringFilter = null
   storageProxyName: StringFilter = null
   credentialId: UUIDFilter = null
+  isDefault: Boolean = null
 
   """
   Equality on the query keys of the settings, an object such as `{"region": "us-east-1"}`: each key is declared by an entity extension with the type of its value, and the keys apply together. An undeclared key, a value of another type and an empty object are rejected.
@@ -837,6 +840,27 @@ input AdminErrorLogFilter {
 
   """None of these conditions applies. At least one condition."""
   NOT: [AdminErrorLogFilter!] = null
+}
+
+"""
+Added in 27.01.0. Filter for the top-level execution environment search: the fields of `ExecutionEnvironmentFilter` and `AND`, `OR`, `NOT`.
+"""
+input AdminExecutionEnvironmentFilter {
+  entityId: UUIDFilter = null
+  name: StringFilter = null
+  kind: StringFilter = null
+  namespace: StringFilter = null
+  createdAt: DateTimeFilter = null
+  updatedAt: DateTimeFilter = null
+
+  """All of these conditions apply. At least one condition."""
+  AND: [AdminExecutionEnvironmentFilter!] = null
+
+  """At least one of these conditions applies. At least one condition."""
+  OR: [AdminExecutionEnvironmentFilter!] = null
+
+  """None of these conditions applies. At least one condition."""
+  NOT: [AdminExecutionEnvironmentFilter!] = null
 }
 
 """
@@ -3480,6 +3504,11 @@ type ArtifactRegistryScan implements Node {
   """The state of the scan. Read only."""
   state: ArtifactRegistryScanState!
 
+  """
+  UUID of the revision a scan from the import of a model settled on. `null` before the scan succeeds and for a scan that does not import.
+  """
+  artifactRevisionId: UUID
+
   """Time the scan was requested."""
   createdAt: DateTime!
 
@@ -3856,6 +3885,11 @@ type ArtifactStorage implements Node {
   """UUID of the credential. Only `object_storage` takes one."""
   credentialId: UUID
 
+  """
+  Whether an artifact import with no vfolder goes to this storage. At most one storage is the default.
+  """
+  isDefault: Boolean!
+
   """Time the artifact storage was created."""
   createdAt: DateTime!
 
@@ -3928,6 +3962,7 @@ input ArtifactStorageFilter {
   type: StringFilter = null
   storageProxyName: StringFilter = null
   credentialId: UUIDFilter = null
+  isDefault: Boolean = null
 
   """
   Equality on the query keys of the settings, an object such as `{"region": "us-east-1"}`: each key is declared by an entity extension with the type of its value, and the keys apply together. An undeclared key, a value of another type and an empty object are rejected.
@@ -5563,6 +5598,11 @@ input CreateArtifactStorageInput {
   UUID of the credential. A credential type the entity extension does not take is rejected.
   """
   credentialId: UUID = null
+
+  """
+  Make this the default storage of an artifact import with no vfolder. The mark of the former default goes. Left out, it is `false`.
+  """
+  isDefault: Boolean! = false
 }
 
 """
@@ -5782,7 +5822,9 @@ input CreateDeploymentRevisionPresetInput {
   """Number of nodes, 1 or more. Default 1."""
   clusterSize: Int = null
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON = null
 
   """The resources."""
@@ -5863,6 +5905,101 @@ input CreateErrorLogInput {
 
   """The traceback, at most 65536 characters."""
   traceback: String = null
+}
+
+"""Added in 27.01.0. Input for registering an execution environment."""
+input CreateExecutionEnvironmentInput {
+  """
+  Name, a DNS label of 1 to 63 characters, unique. A taken name answers a conflict.
+  """
+  name: String!
+
+  """Kind of the environment: `kubernetes` or `fake`."""
+  kind: String!
+
+  """
+  Address of the kube API, an https URL of at most 2048 characters. A `kubernetes` environment needs it.
+  """
+  apiAddress: String = null
+
+  """
+  PEM bundle of the CA certificates that sign the kube API certificate, at most 65536 bytes.
+  """
+  caBundle: String = null
+
+  """
+  UUID of the credential that holds the token of the cluster. A `kubernetes` environment needs it.
+  """
+  credentialId: UUID = null
+
+  """
+  Kubernetes namespace of the kernels, a DNS label. A `kubernetes` environment needs it.
+  """
+  namespace: String = null
+
+  """UUID of the resource group the agents of its nodes join."""
+  resourceGroupId: UUID!
+
+  """Group id of the files of the vfolders on the cluster."""
+  dataGid: Int = null
+
+  """
+  Label that selects the nodes of the node pool the kernels run on, 1 to 253 characters.
+  """
+  nodePoolLabel: String = null
+
+  """
+  DRA driver whose ResourceSlices give the GPU capacity of a node, a DNS subdomain such as `gpu.nvidia.com`. Default `gpu.nvidia.com`.
+  """
+  gpuDriver: String = null
+
+  """
+  DeviceClass of the GPU slot `cuda.mem`, a DNS subdomain. Default `gpu.nvidia.com`.
+  """
+  gpuDeviceClass: String = null
+
+  """
+  Name of the capacity of a device that holds its memory: a C identifier of at most 32 characters (a name of the driver), or `subdomain/name` (the subdomain has at most 63 characters). Default `memory`.
+  """
+  gpuMemoryCapacity: String = null
+
+  """
+  String attributes a device of the driver has to have to be a GPU, a JSON object of strings: a name of the driver (a C identifier of at most 32 characters), or `subdomain/name` (the subdomain has at most 63 characters), to its value of at most 64 characters. At most 64 entries. Default none.
+  """
+  gpuDeviceAttributes: JSON = null
+
+  """
+  Image whose initContainer copies the kernel entrypoint, at most 1024 characters without a space. Without it a kernel Pod starts the command of its image and has no readiness probe. The runtime makes no pull Secret for it, and the ServiceAccount of the kernel Pod adds no Secret when the kernel image has one. The image has to be public or pullable with the credentials of the node, or in the same registry as the kernel image.
+  """
+  entrypointImage: String = null
+
+  """
+  ServiceAccount of a kernel Pod, a DNS subdomain. Default the default ServiceAccount of the namespace.
+  """
+  kernelServiceAccount: String = null
+
+  """
+  Text put before the id of a volume in the name of its PVC (the PVC of a volume made with another prefix is not found, so change it only with the PVCs renamed), at most 200 lower case letters, digits, hyphens and dots, starting with a letter or a digit. Default `bai-volume-`.
+  """
+  volumePvcPrefix: String = null
+
+  """DNS domain of the cluster, a DNS subdomain. Default `cluster.local`."""
+  clusterDomain: String = null
+
+  """
+  A cluster without the PodGroup API: it accepts only sessions of a single kernel. Default false.
+  """
+  disablePodGroups: Boolean = null
+
+  """
+  Isolate the kernel Pods with NetworkPolicy: a kernel Pod accepts the connections of its network (and of its project, by the allowed scope of the network) and of Envoy Gateway only. Set false for a cluster whose CNI does not enforce NetworkPolicy; the runtime then makes no policy and deletes the ones it made. Default true.
+  """
+  networkIsolation: Boolean = null
+
+  """
+  Namespace of the Pods of Envoy Gateway, which may connect to a kernel Pod when the network isolation is on. A namespace name. Default `envoy-gateway-system`.
+  """
+  gatewayNamespace: String = null
 }
 
 """Added in 27.01.0. Input for creating an idle checker."""
@@ -6014,6 +6151,16 @@ input CreateNetworkInput {
 
   """Name of the network. 1 to 128 characters."""
   name: String!
+
+  """
+  UUID of the resource group whose default network driver the network is made with. It must be an active resource group related to the project and its domain that has a network driver. With none, the first such resource group of the project (the default one first, then by name).
+  """
+  resourceGroupId: UUID = null
+
+  """
+  Whose connections the Pods of the network accept. With none, `ISOLATED`.
+  """
+  allowedScope: NetworkAllowedScope = null
 }
 
 """
@@ -6122,6 +6269,11 @@ input CreateResourceGroupInput {
   Whether a session of the group uses the network of the host. The default is `false`.
   """
   useHostNetwork: Boolean = null
+
+  """
+  Name of the default network driver of the group, 1 to 64 characters of lowercase letters, digits, dot, underscore and hyphen, starting with a letter or digit. With none, a session of the group makes no network of its own.
+  """
+  networkDriver: String = null
 
   """
   UUID of the scheduling profile. With none, the default scheduling profile.
@@ -6282,7 +6434,7 @@ input CreateRolePresetInput {
   name: String!
 
   """
-  Type of the scope the preset makes roles for: `domain`, `project` or `user`.
+  Type of the scope the preset makes roles for: `domain`, `project`, `user` or `public`. A `public` preset makes its role in the public scope when it is created, and is stored with the type `global` and the id of the public scope as `scopeId`.
   """
   scopeType: String!
 
@@ -6408,6 +6560,11 @@ input CreateSchedulingProfileInput {
   """The policy of a session that names an agent and gives none."""
   defaultAgentSelectionPolicy: AgentSelectionPolicy = null
 
+  """
+  Memory in bytes that one `cuda.shares` of a session request stands for. Default 2147483648 (2 GiB).
+  """
+  cudaShareUnitMemory: BigInt = null
+
   """The timeout and the number of retries of each step of a session."""
   handlerOptions: JSON = null
 
@@ -6458,7 +6615,9 @@ input CreateSessionInput {
   """UUID of the image."""
   imageId: UUID = null
 
-  """Requested resource slots."""
+  """
+  Requested resource slots. The GPU is asked as one of `cuda.mem` (bytes, a whole number), `cuda.shares` (becomes `cuda.mem` of the number times the `cuda_share_unit_memory` of the scheduling profile, rounded up to a byte) or `cuda.device` (a whole number of GPU devices, each kernel takes the whole devices of a node); a request that gives more than one of them is rejected.
+  """
   resources: [KernelGroupResourceSlotInput!] = null
 
   """Shared memory size."""
@@ -6501,7 +6660,7 @@ input CreateSessionInput {
   interpolation: ServiceArgumentInterpolationInput = null
 
   """
-  UUID of the resource group. Left out picks one the project, the domain and the user may use.
+  UUID of the resource group. Left out picks one the project and the domain may use.
   """
   resourceGroupId: UUID = null
 
@@ -6547,7 +6706,9 @@ input CreateSessionKernelGroupInput {
   """UUID of the image."""
   imageId: UUID = null
 
-  """Requested resource slots."""
+  """
+  Requested resource slots. The GPU is asked as one of `cuda.mem` (bytes, a whole number), `cuda.shares` (becomes `cuda.mem` of the number times the `cuda_share_unit_memory` of the scheduling profile, rounded up to a byte) or `cuda.device` (a whole number of GPU devices, each kernel takes the whole devices of a node); a request that gives more than one of them is rejected.
+  """
   resources: [KernelGroupResourceSlotInput!] = null
 
   """Shared memory size."""
@@ -7596,7 +7757,9 @@ type DeploymentRevision implements Node {
   """Number of nodes."""
   clusterSize: Int!
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON!
 
   """The resources of the revision."""
@@ -7765,7 +7928,9 @@ type DeploymentRevisionPreset implements Node {
   """Number of nodes of the cluster, 1 or more."""
   clusterSize: Int!
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON!
 
   """The resources of the revision."""
@@ -8680,7 +8845,7 @@ type EffectiveResourceLimitsBreakdown {
   user: ScopeResourceUsage!
 
   """
-  Limits of the project. `null` when the project resources are not visible.
+  Limits of the project. `null` when the project resources are not visible, and when the resource group is not usable for the project and the user.
   """
   project: ScopeResourceUsage
 
@@ -8688,7 +8853,7 @@ type EffectiveResourceLimitsBreakdown {
   domain: ScopeResourceUsage!
 
   """
-  Physical resources of the resource group. `null` when the agents are hidden.
+  Physical resources of the resource group. `null` when the agents are hidden, and when the resource group is not usable for the project and the user.
   """
   resourceGroup: ResourceGroupUsage
 }
@@ -8830,6 +8995,11 @@ type EntityShare implements Node {
 
   """UUID of the shared entity."""
   targetEntityId: UUID!
+
+  """
+  Added in 27.01.0. Name of the shared entity, shown to a user who can read the share, even without the READ of the entity. `null` when the entity is deleted or its type is one of: app_config_allow_list_item, app_config_fragment, auto_generated_file, client_ip_masking_policy, entity_share, retention_policy, session_group, system_session_environ, vfolder_auto_mount.
+  """
+  targetName: String
 
   """
   UUID of the user who offered the share. `null` after the user is purged.
@@ -9136,6 +9306,151 @@ input ExecuteMetricPresetInput {
 
   """Time window, in the Prometheus duration format."""
   timeWindow: String = null
+}
+
+"""
+Added in 27.01.0. An environment the worker runs sessions on: a registered Kubernetes cluster, or a fake runtime for tests and local runs. A superadmin manages it. The token of the cluster is held by the credential entity named by `credentialId` and is never returned.
+"""
+type ExecutionEnvironment implements Node {
+  """The Globally Unique ID of this object"""
+  id: ID!
+
+  """UUID of the execution environment."""
+  entityId: UUID!
+
+  """
+  Name of the environment, a DNS label of 1 to 63 characters, unique. The agents of its nodes are named `<name>_<node name>`.
+  """
+  name: String!
+
+  """Kind of the environment: `kubernetes` or `fake`."""
+  kind: String!
+
+  """Address of the kube API, an https URL. Null for a `fake` environment."""
+  apiAddress: String
+
+  """
+  PEM bundle of the CA certificates that sign the kube API certificate. Null uses the system roots.
+  """
+  caBundle: String
+
+  """
+  UUID of the credential that holds the token of the cluster. The token is not part of the answer.
+  """
+  credentialId: UUID
+
+  """Kubernetes namespace of the kernels. Null for a `fake` environment."""
+  namespace: String
+
+  """UUID of the resource group the agents of its nodes join."""
+  resourceGroupId: UUID!
+
+  """Group id of the files of the vfolders on the cluster."""
+  dataGid: Int
+
+  """Label that selects the nodes of the node pool the kernels run on."""
+  nodePoolLabel: String
+
+  """
+  DRA driver whose ResourceSlices give the GPU capacity of a node, a DNS subdomain such as `gpu.nvidia.com`. Default `gpu.nvidia.com`.
+  """
+  gpuDriver: String
+
+  """
+  DeviceClass of the GPU slot `cuda.mem`, a DNS subdomain. Default `gpu.nvidia.com`.
+  """
+  gpuDeviceClass: String
+
+  """
+  Name of the capacity of a device that holds its memory: a C identifier of at most 32 characters (a name of the driver), or `subdomain/name` (the subdomain has at most 63 characters). Default `memory`.
+  """
+  gpuMemoryCapacity: String
+
+  """
+  String attributes a device of the driver has to have to be a GPU, a JSON object of strings: a name of the driver (a C identifier of at most 32 characters), or `subdomain/name` (the subdomain has at most 63 characters), to its value of at most 64 characters. At most 64 entries. Default none.
+  """
+  gpuDeviceAttributes: JSON
+
+  """
+  Image whose initContainer copies the kernel entrypoint, at most 1024 characters without a space. Without it a kernel Pod starts the command of its image and has no readiness probe. The runtime makes no pull Secret for it, and the ServiceAccount of the kernel Pod adds no Secret when the kernel image has one. The image has to be public or pullable with the credentials of the node, or in the same registry as the kernel image.
+  """
+  entrypointImage: String
+
+  """
+  ServiceAccount of a kernel Pod, a DNS subdomain. Default the default ServiceAccount of the namespace.
+  """
+  kernelServiceAccount: String
+
+  """
+  Text put before the id of a volume in the name of its PVC (the PVC of a volume made with another prefix is not found, so change it only with the PVCs renamed), at most 200 lower case letters, digits, hyphens and dots, starting with a letter or a digit. Default `bai-volume-`.
+  """
+  volumePvcPrefix: String
+
+  """DNS domain of the cluster, a DNS subdomain. Default `cluster.local`."""
+  clusterDomain: String
+
+  """
+  A cluster without the PodGroup API: it accepts only sessions of a single kernel. Default false.
+  """
+  disablePodGroups: Boolean!
+
+  """
+  Isolate the kernel Pods with NetworkPolicy: a kernel Pod accepts the connections of its network (and of its project, by the allowed scope of the network) and of Envoy Gateway only. Set false for a cluster whose CNI does not enforce NetworkPolicy; the runtime then makes no policy and deletes the ones it made. Default true.
+  """
+  networkIsolation: Boolean!
+
+  """
+  Namespace of the Pods of Envoy Gateway, which may connect to a kernel Pod when the network isolation is on. Default `envoy-gateway-system`.
+  """
+  gatewayNamespace: String
+
+  """Time the execution environment was created."""
+  createdAt: DateTime!
+
+  """Time the execution environment was last updated."""
+  updatedAt: DateTime!
+
+  """
+  The credential that holds the token of the cluster. `null` where the environment has none or the caller may not read it. No secret value is returned.
+  """
+  credential: Credential
+
+  """
+  The resource group the agents of its nodes join. `null` where the caller may not read it.
+  """
+  resourceGroup: ResourceGroup
+}
+
+"""
+Added in 27.01.0. Filter on the fields of an execution environment. The conditions that are set apply together.
+"""
+input ExecutionEnvironmentFilter {
+  entityId: UUIDFilter = null
+  name: StringFilter = null
+  kind: StringFilter = null
+  namespace: StringFilter = null
+  createdAt: DateTimeFilter = null
+  updatedAt: DateTimeFilter = null
+}
+
+"""
+Added in 27.01.0. Order of the execution environment search. Set exactly one field. In a list of these, the list order is the priority.
+"""
+input ExecutionEnvironmentOrderBy @oneOf {
+  name: OrderDirection = null
+  createdAt: OrderDirection = null
+  updatedAt: OrderDirection = null
+}
+
+"""Added in 27.01.0. One page of execution environments."""
+type ExecutionEnvironmentPage {
+  """The execution environments of the page."""
+  items: [ExecutionEnvironment!]!
+
+  """
+  Number of execution environments that match the filter, not only those of the page.
+  """
+  totalCount: Int!
 }
 
 """Added in 27.01.0. The result the worker calculated for a fair share."""
@@ -9825,11 +10140,34 @@ input ImageTypeEnumFilter {
 }
 
 """
+Added in 27.01.0. Input for the import of one model of an artifact registry. The files go into the default artifact storage, which every reader of the artifact shares, unless `targetVfolderId` is given.
+"""
+input ImportArtifactModelInput {
+  """ID of the model in the registry. At least 1 character."""
+  modelId: String!
+
+  """
+  Revision of the model. At least 1 character. Left out for the default revision.
+  """
+  revision: String = null
+
+  """
+  UUID of the credential the model is read and pulled with. The credential type must be one the registry type takes, and the caller needs the read permission on it, checked when the import is requested. Left out, the credential of the artifact registry is used.
+  """
+  credentialId: UUID = null
+
+  """
+  UUID of the vfolder to import into. The caller needs the update permission on it. Left out, the files go to the storage namespace of the default artifact storage.
+  """
+  targetVfolderId: UUID = null
+}
+
+"""
 Added in 27.01.0. Input for requesting the import of an artifact revision.
 """
 input ImportArtifactRevisionInput {
   """
-  UUID of the vfolder to import into. Left out, the files go to the storage namespace of the configured storage.
+  UUID of the vfolder to import into. Left out, the files go to the storage namespace of the default artifact storage.
   """
   targetVfolderId: UUID = null
 
@@ -9837,6 +10175,11 @@ input ImportArtifactRevisionInput {
   Path prefix to store the files under. Left out, the files go under `<name>/<version>/`.
   """
   storagePrefix: String = null
+
+  """
+  UUID of the credential to pull with. The credential type must be one the registry type takes, and the caller needs the read permission on it, checked when the import is requested. Left out, the import uses the credential of the artifact registry.
+  """
+  credentialId: UUID = null
 
   """Import again a revision that is `AVAILABLE`. `false` when left out."""
   force: Boolean = null
@@ -9887,7 +10230,9 @@ input InitialDeploymentRevisionInput {
   """The resources of the revision."""
   resourceSlots: [ResourceSlotQuantityInput!] = null
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON = null
 
   """Environment variables, names and text values."""
@@ -10103,6 +10448,11 @@ type KernelGroup implements Node {
 
   """Ports opened before the kernel runs."""
   preopenPorts: [Int!]!
+
+  """
+  Number of whole GPU devices each kernel of the group asks for. 0 is a request of the memory of the slot `cuda.mem`.
+  """
+  cudaDevices: Int!
 
   """Time the group was created."""
   createdAt: DateTime!
@@ -10470,7 +10820,8 @@ enum LoginAttemptResult {
   FAILED_USER_INACTIVE
   FAILED_BLOCKED
   FAILED_PASSWORD_EXPIRED
-  FAILED_REJECTED_BY_HOOK
+  FAILED_REJECTED_BY_POLICY
+  FAILED_REJECTED_BY_CONFLICT
   FAILED_SESSION_ALREADY_EXISTS
   LOGOUT
   REVOKED_BY_ADMIN
@@ -10805,6 +11156,21 @@ input LoginSessionStatusEnumFilter {
 
   """At least one value."""
   notIn: [LoginSessionStatus!] = null
+}
+
+"""
+Added in 27.01.0. The version of the manager that answers. It is not a node.
+"""
+type ManagerVersion {
+  """
+  The release version the binary was built with. `devel` for a binary built without one.
+  """
+  version: String!
+
+  """
+  The commit the binary was built from. `unknown` when the build does not know it.
+  """
+  commit: String!
 }
 
 """
@@ -11606,6 +11972,11 @@ type Mutation {
   """
   scanArtifactRegistry(id: UUID!, input: ScanArtifactRegistryInput!): ArtifactRegistryScan!
 
+  """
+  Added in 27.01.0. Request the import of one model of an artifact registry. The caller needs the read permission on the registry, not the update permission `scanArtifactRegistry` needs, so a caller needs a role that grants it. The request does not wait for the worker: poll the scan; its `artifactRevisionId` is the revision once the scan succeeds. The model is read with the credential given, else the credential of the registry, and the import of its revision is requested when the revision is scanned and has no request; a revision that is available, being imported or waiting for an approval is left as it is and the scan still succeeds. A disabled entity extension (`artifact-registry_update_conflict`) and an import of the same model that has not finished (`artifact-registry-scan_create_conflict`) answer a conflict; a scan of the whole registry and an import of another model, by any user, do not block it. The model is read with the credential given, and what it reads (the model id, the readme and the metadata) is written to the artifact, which every reader of the artifact registry sees, so a gated or private model is shown to them; the scan is listed under the registry too. Without a vfolder the files go to the default artifact storage, which every reader of the artifact shares.
+  """
+  importArtifactModel(id: UUID!, input: ImportArtifactModelInput!): ArtifactRegistryScan!
+
   """Added in 27.01.0. Create an artifact storage (superadmin only)."""
   adminCreateArtifactStorage(input: CreateArtifactStorageInput!): ArtifactStorage!
 
@@ -11983,6 +12354,21 @@ type Mutation {
   Added in 27.01.0. Clear or restore several error logs. Each item is answered for separately.
   """
   partialBulkUpdateErrorLog(input: PartialBulkUpdateErrorLogInput!): PartialBulkErrorLogPayload!
+
+  """
+  Added in 27.01.0. Register an execution environment (a superadmin, or a role with the global create permission).
+  """
+  adminCreateExecutionEnvironment(input: CreateExecutionEnvironmentInput!): ExecutionEnvironment!
+
+  """
+  Added in 27.01.0. Update an execution environment. Only the fields sent are changed.
+  """
+  updateExecutionEnvironment(id: UUID!, input: UpdateExecutionEnvironmentInput!): ExecutionEnvironment!
+
+  """
+  Added in 27.01.0. Delete an execution environment. The request deletes the row itself and does not wait for a worker. An environment that agents still name answers a conflict.
+  """
+  purgeExecutionEnvironment(id: UUID!): ExecutionEnvironment!
 
   """
   Added in 27.01.0. Set the weight of a domain in a resource group. The row is created if it does not exist. The permission is the update permission on the resource group.
@@ -13533,6 +13919,11 @@ type Network implements Node {
   """
   driver: String!
 
+  """
+  Whose connections the Pods of the network accept. `ISOLATED` by default.
+  """
+  allowedScope: NetworkAllowedScope!
+
   """UUID of the project."""
   projectId: UUID!
 
@@ -13561,6 +13952,14 @@ type Network implements Node {
 
   """The labels on the entity."""
   entityLabels(filter: EntityLabelFilter = null, orderBy: [EntityLabelOrderBy!] = null, limit: Int = null, offset: Int = null): EntityLabelPage!
+}
+
+"""
+Added in 27.01.0. Whose connections the Pods of a network accept: `ISOLATED` (the members of the network) or `PROJECT` (the members of the network and the other kernels of its project). A change reaches the cluster at the next repair poll, one minute at most.
+"""
+enum NetworkAllowedScope {
+  ISOLATED
+  PROJECT
 }
 
 """
@@ -17351,6 +17750,16 @@ type Project implements Node {
   resourceGroups(filter: ResourceGroupFilter = null, orderBy: [ResourceGroupOrderBy!] = null, limit: Int = null, offset: Int = null): ResourceGroupPage!
 
   """
+  Added in 27.01.0. The images the project may use: the images of the public container registry namespaces and of the namespaces related to the project and to its domain. The caller needs the read permission on the project, and no permission on the namespaces. Without a condition on `state`, only the ready images are returned, and a customized image only to the user who made it (a superadmin and a monitor read them all). With no `limit` the page has 10 images.
+  """
+  images(filter: ImageFilter = null, orderBy: [ImageOrderBy!] = null, limit: Int = null, offset: Int = null): ImagePage!
+
+  """
+  Added in 27.01.0. The resource groups a session of the project may be created in: the active resource groups assigned to both the project and the domain of the project. The caller needs the read permission of the project. The default order is `createdAt` descending, not the default group first: get the default group with the filter `isDefault`. `filter` selects resource groups; with no `limit` the page has 10 resource groups.
+  """
+  usableResourceGroups(filter: ResourceGroupFilter = null, orderBy: [ResourceGroupOrderBy!] = null, limit: Int = null, offset: Int = null): ResourceGroupPage!
+
+  """
   Added in 27.01.0. The deployments of the project. `filter` selects deployments; with no `limit` the page has 10 deployments.
   """
   deployments(filter: DeploymentFilter = null, orderBy: [DeploymentOrderBy!] = null, limit: Int = null, offset: Int = null): DeploymentPage!
@@ -18587,6 +18996,16 @@ type Query {
   scopedErrorLogs(scope: ErrorLogScope!, filter: ScopedErrorLogFilter = null, orderBy: [ErrorLogOrderBy!] = null, limit: Int = null, offset: Int = null): ErrorLogPage!
 
   """
+  Added in 27.01.0. Get an execution environment by its UUID. The caller needs the read permission on the execution environment.
+  """
+  executionEnvironment(id: UUID!): ExecutionEnvironment
+
+  """
+  Added in 27.01.0. Search execution environments (a superadmin, a monitor, or a role with the global read of execution environments). With no `limit` the page has 10 rows. `orderBy` lists the order keys, the first key first; leaving it out is the default order.
+  """
+  adminExecutionEnvironments(filter: AdminExecutionEnvironmentFilter = null, orderBy: [ExecutionEnvironmentOrderBy!] = null, limit: Int = null, offset: Int = null): ExecutionEnvironmentPage!
+
+  """
   Added in 27.01.0. Search domain fair shares (a superadmin or a monitor). With no `limit` the page has 10 domain fair shares. `orderBy` lists the order keys, the first key first; the search frame rejects an empty list as invalid input, and leaving it out is the default order. Only the rows that exist.
   """
   adminDomainFairShares(filter: AdminDomainFairShareFilter = null, orderBy: [DomainFairShareOrderBy!] = null, limit: Int = null, offset: Int = null): DomainFairSharePage!
@@ -18740,6 +19159,11 @@ type Query {
   Added in 27.01.0. Search the login sessions of the caller. With no `limit` the page has 10 rows. It is refused with 403 while the caller acts as another user.
   """
   myLoginSessions(filter: ScopedLoginSessionFilter = null, orderBy: [LoginSessionOrderBy!] = null, limit: Int = null, offset: Int = null): LoginSessionPage!
+
+  """
+  Added in 27.01.0. Read the version and the commit of the manager. It reads no database. The GraphQL endpoint needs a logged-in caller; a client before the login reads the same values with `GET /v2/manager/version`.
+  """
+  managerVersion: ManagerVersion!
 
   """
   Added in 27.01.0. Get a metric preset by its UUID (any signed-in user).
@@ -18950,12 +19374,12 @@ type Query {
   scopedResourceAllocationAggregates(scope: [ResourceAllocationAggregateScope!]!, filter: ScopedResourceAllocationFilter = null, groupBy: ResourceAllocationGroupBy = null, orderBy: [ResourceAllocationAggregateOrderBy!] = null, limit: Int = null): [ScopedResourceAllocationAggregate!]!
 
   """
-  Added in 27.01.0. Get the resources the caller can assign, with every scope constraint applied.
+  Added in 27.01.0. Get the resources the caller can assign, with every scope constraint applied. When the resource group exists but is not usable for the project and the user, the result is empty: every list of the breakdown is empty, `resourceGroup` is null, and an empty `assignable` means nothing can be assigned.
   """
   effectiveResourceLimits(input: EffectiveResourceLimitsInput!): EffectiveResourceLimits!
 
   """
-  Added in 27.01.0. Get the resources a user can assign (superadmin only).
+  Added in 27.01.0. Get the resources a user can assign (superadmin only). When the resource group exists but is not usable for the project and the user, the result is empty: every list of the breakdown is empty, `resourceGroup` is null, and an empty `assignable` means nothing can be assigned.
   """
   adminEffectiveResourceLimits(input: AdminEffectiveResourceLimitsInput!): EffectiveResourceLimits!
 
@@ -19869,7 +20293,7 @@ type ResourceAllocation implements Node {
   """Name of the resource slot."""
   slotName: String!
 
-  """Requested quantity."""
+  """Requested quantity. After the reservation it is the settled quantity."""
   requested: Decimal!
 
   """Quantity held while the session waits for a preemption."""
@@ -20064,6 +20488,11 @@ type ResourceGroup implements Node {
 
   """Whether a session of the group uses the network of the host."""
   useHostNetwork: Boolean!
+
+  """
+  Name of the default network driver of the group. `null` is none: a session of the group makes no network of its own.
+  """
+  networkDriver: String
 
   """UUID of the scheduling profile."""
   schedulingProfileId: UUID!
@@ -20428,7 +20857,7 @@ type ResourceInfo {
 Added in 27.01.0. A limit on one resource slot. A slot with no limit has a null `quantity`.
 """
 type ResourceLimit {
-  """Name of the resource slot, such as `cpu`, `mem` or `cuda.device`."""
+  """Name of the resource slot, such as `cpu`, `mem` or `cuda.mem`."""
   slotName: String!
 
   """Limit of the slot, in the unit of its slot type. `null` is no limit."""
@@ -20461,6 +20890,16 @@ type ResourcePolicy implements Node {
 
   """How a slot that is not in the lists of limits is handled."""
   defaultForUnspecified: DefaultForUnspecified!
+
+  """
+  Whether a user made with no resource policy takes this policy. At most one policy is the user default.
+  """
+  isUserDefault: Boolean!
+
+  """
+  Whether a project made with no resource policy takes this policy. At most one policy is the project default.
+  """
+  isProjectDefault: Boolean!
 
   """Limit of each slot. A `quantity` of `null` is no limit."""
   totalResourceSlots: [ResourceLimit!]!
@@ -20790,10 +21229,10 @@ input ResourceSlotKindEnumFilter {
 }
 
 """
-Added in 27.01.0. An amount of one resource slot, such as `cpu`, `mem` or `cuda.device`.
+Added in 27.01.0. An amount of one resource slot, such as `cpu`, `mem` or `cuda.mem`.
 """
 type ResourceSlotQuantity {
-  """Name of the resource slot, such as `cpu`, `mem` or `cuda.device`."""
+  """Name of the resource slot, such as `cpu`, `mem` or `cuda.mem`."""
   slotName: String!
 
   """Amount of the slot, in the unit of its slot type."""
@@ -20812,7 +21251,7 @@ input ResourceSlotQuantityInput {
 }
 
 """
-Added in 27.01.0. A resource slot type, the kind and the display information of a resource such as `cpu`, `mem` or `cuda.device`.
+Added in 27.01.0. A resource slot type, the kind and the display information of a resource such as `cpu`, `mem` or `cuda.mem`.
 """
 type ResourceSlotType implements Node {
   """The Globally Unique ID of this object"""
@@ -21342,7 +21781,7 @@ type RolePreset implements Node {
   name: String!
 
   """
-  Type of the scope the preset makes roles for: `domain`, `project`, `user` or `global`.
+  Type of the scope the preset makes roles for: `domain`, `project`, `user` or `global`. A preset made with the scope type `public` has the type `global` and the id of the public scope as `scopeId`.
   """
   scopeType: String!
 
@@ -22128,6 +22567,11 @@ type SchedulingProfile implements Node {
   """
   defaultAgentSelectionPolicy: AgentSelectionPolicy!
 
+  """
+  Memory in bytes that one `cuda.shares` of a session request stands for.
+  """
+  cudaShareUnitMemory: BigInt!
+
   """The timeout and the number of retries of each step of a session."""
   handlerOptions: JSON!
 
@@ -22294,10 +22738,14 @@ input ScopedAgentFilter {
   """
   labels: EntityLabelRelationFilter = null
 
-  """The sessions that have a kernel on the agent."""
+  """
+  The sessions that have a current kernel on the agent. A session the caller may not read is not related, so `none`, `every` and `exists: false` also match an agent whose only sessions are unreadable.
+  """
   sessions: SessionRelationFilter = null
 
-  """The kernels on the agent."""
+  """
+  The kernels on the agent. A kernel of a session the caller may not read is not related, so `none`, `every` and `exists: false` also match an agent whose only kernels are unreadable.
+  """
   kernels: KernelRelationFilter = null
 
   """All of these conditions apply. At least one condition."""
@@ -22387,7 +22835,9 @@ input ScopedAppConfigFragmentFilter {
   """None of these conditions applies. At least one condition."""
   NOT: [ScopedAppConfigFragmentFilter!] = null
 
-  """The definition of the fragment."""
+  """
+  The definition of the fragment. Only the definitions the caller may read are seen.
+  """
   definition: AppConfigDefinitionRelationFilter = null
 }
 
@@ -23334,7 +23784,9 @@ input ScopedSessionGroupFilter {
   """
   labels: EntityLabelRelationFilter = null
 
-  """The sessions of the group."""
+  """
+  The sessions of the group. A session the caller may not read is not related, so `none`, `every` and `exists: false` also match a session group whose only sessions are unreadable.
+  """
   sessions: SessionRelationFilter = null
 
   """All of these conditions apply. At least one condition."""
@@ -25244,6 +25696,16 @@ type StoragePolicy implements Node {
   """The operations the policy allows. An empty list allows none."""
   permissions: [StorageVolumePermission!]!
 
+  """
+  Whether a user made with no storage policy takes this policy. At most one policy is the user default.
+  """
+  isUserDefault: Boolean!
+
+  """
+  Whether a project made with no storage policy takes this policy. At most one policy is the project default.
+  """
+  isProjectDefault: Boolean!
+
   """Time the storage policy was created."""
   createdAt: DateTime!
 
@@ -26259,7 +26721,9 @@ type UnlinkedUserResourceGroup {
 Added in 27.01.0. What to change so a kernel that does not fit would fit.
 """
 type UnschedulableReasonHint {
-  """Slots to subtract to fit the best fitting node."""
+  """
+  Slots to subtract to fit the best fitting node. The entry `cuda_devices` is a number of whole GPU devices, not a slot, and the best fitting node is chosen by the shortage of the slots and then by that of the devices.
+  """
   requiredReduction: [ResourceSlotQuantity!]
 }
 
@@ -26372,6 +26836,11 @@ input UpdateArtifactStorageInput {
 
   """UUID of the credential. `null` detaches it."""
   credentialId: UUID = null
+
+  """
+  `true` makes this the default storage of an artifact import with no vfolder and takes the mark from the former default. `false` removes the mark. Setting it needs the global permission to create an artifact storage beside the permission to update this one.
+  """
+  isDefault: Boolean = null
 }
 
 """
@@ -26534,7 +27003,9 @@ input UpdateDeploymentRevisionPresetInput {
   """Number of nodes, 1 or more."""
   clusterSize: Int = null
 
-  """Resource options, names and values."""
+  """
+  Resource options. The only key is `shmem`, the shared memory of a kernel as text: a number of bytes, or a number with the unit k, m, g, t or p (1024 based), such as `64m`.
+  """
   resourceOpts: JSON = null
 
   """The resources."""
@@ -26578,6 +27049,89 @@ Added in 27.01.0. Input for clearing or restoring an error log in the list.
 input UpdateErrorLogInput {
   """Whether the log is cleared from the list."""
   isCleared: Boolean!
+}
+
+"""
+Added in 27.01.0. Input for updating an execution environment. A field left out stays as it is. The CA bundle, the data gid, the node pool label and each GPU and Pod setting except `disablePodGroups` and `networkIsolation` are cleared by `null`; the other fields cannot be cleared. The name and the kind do not change.
+"""
+input UpdateExecutionEnvironmentInput {
+  """New address of the kube API, an https URL of at most 2048 characters."""
+  apiAddress: String = null
+
+  """PEM bundle of the CA certificates, at most 65536 bytes."""
+  caBundle: String = null
+
+  """UUID of the credential that holds the token of the cluster."""
+  credentialId: UUID = null
+
+  """Kubernetes namespace of the kernels, a DNS label."""
+  namespace: String = null
+
+  """UUID of the resource group the agents of its nodes join."""
+  resourceGroupId: UUID = null
+
+  """
+  Group id of the files of the vfolders on the cluster, 0 to 2147483647. `null` clears it.
+  """
+  dataGid: Int = null
+
+  """Label that selects the nodes of the node pool the kernels run on."""
+  nodePoolLabel: String = null
+
+  """
+  DRA driver whose ResourceSlices give the GPU capacity of a node, a DNS subdomain such as `gpu.nvidia.com`. Default `gpu.nvidia.com`. `null` clears it to the default.
+  """
+  gpuDriver: String = null
+
+  """
+  DeviceClass of the GPU slot `cuda.mem`, a DNS subdomain. Default `gpu.nvidia.com`. `null` clears it to the default.
+  """
+  gpuDeviceClass: String = null
+
+  """
+  Name of the capacity of a device that holds its memory: a C identifier of at most 32 characters (a name of the driver), or `subdomain/name` (the subdomain has at most 63 characters). Default `memory`. `null` clears it to the default.
+  """
+  gpuMemoryCapacity: String = null
+
+  """
+  String attributes a device of the driver has to have to be a GPU, a JSON object of strings: a name of the driver (a C identifier of at most 32 characters), or `subdomain/name` (the subdomain has at most 63 characters), to its value of at most 64 characters. At most 64 entries. Default none. `null` clears it to the default.
+  """
+  gpuDeviceAttributes: JSON = null
+
+  """
+  Image whose initContainer copies the kernel entrypoint, at most 1024 characters without a space. Without it a kernel Pod starts the command of its image and has no readiness probe. The runtime makes no pull Secret for it, and the ServiceAccount of the kernel Pod adds no Secret when the kernel image has one. The image has to be public or pullable with the credentials of the node, or in the same registry as the kernel image. `null` clears it to the default.
+  """
+  entrypointImage: String = null
+
+  """
+  ServiceAccount of a kernel Pod, a DNS subdomain. Default the default ServiceAccount of the namespace. `null` clears it to the default.
+  """
+  kernelServiceAccount: String = null
+
+  """
+  Text put before the id of a volume in the name of its PVC (the PVC of a volume made with another prefix is not found, so change it only with the PVCs renamed), at most 200 lower case letters, digits, hyphens and dots, starting with a letter or a digit. Default `bai-volume-`. `null` clears it to the default.
+  """
+  volumePvcPrefix: String = null
+
+  """
+  DNS domain of the cluster, a DNS subdomain. Default `cluster.local`. `null` clears it to the default.
+  """
+  clusterDomain: String = null
+
+  """
+  A cluster without the PodGroup API: it accepts only sessions of a single kernel. Default false.
+  """
+  disablePodGroups: Boolean = null
+
+  """
+  Isolate the kernel Pods with NetworkPolicy: a kernel Pod accepts the connections of its network (and of its project, by the allowed scope of the network) and of Envoy Gateway only. Set false for a cluster whose CNI does not enforce NetworkPolicy; the runtime then makes no policy and deletes the ones it made. Default true.
+  """
+  networkIsolation: Boolean = null
+
+  """
+  Namespace of the Pods of Envoy Gateway, which may connect to a kernel Pod when the network isolation is on. A namespace name. Default `envoy-gateway-system`. `null` clears it to the default.
+  """
+  gatewayNamespace: String = null
 }
 
 """
@@ -26755,6 +27309,11 @@ Added in 27.01.0. Input for updating a network. A field left out stays as it is.
 input UpdateNetworkInput {
   """New name. 1 to 128 characters."""
   name: String = null
+
+  """
+  New allowed scope. The runtime applies it at the next repair poll, one minute at most.
+  """
+  allowedScope: NetworkAllowedScope = null
 }
 
 """
@@ -26867,7 +27426,7 @@ input UpdateReplicaGroupInput {
 }
 
 """
-Added in 27.01.0. Input for updating a resource group. A field left out stays as it is, and `description` and `sessionProfileId` sent as `null` are cleared. `schedulingProfileId` and `sessionProfileId` need a superadmin. `name` cannot be changed.
+Added in 27.01.0. Input for updating a resource group. A field left out stays as it is, and `description`, `networkDriver` and `sessionProfileId` sent as `null` are cleared. `schedulingProfileId` and `sessionProfileId` need a superadmin. `name` cannot be changed.
 """
 input UpdateResourceGroupInput {
   """Description, at most 512 characters. `null` clears it."""
@@ -26884,6 +27443,11 @@ input UpdateResourceGroupInput {
 
   """Whether a session of the group uses the network of the host."""
   useHostNetwork: Boolean = null
+
+  """
+  Name of the default network driver, 1 to 64 characters of lowercase letters, digits, dot, underscore and hyphen, starting with a letter or digit. `null` clears it.
+  """
+  networkDriver: String = null
 
   """UUID of the scheduling profile (superadmin only)."""
   schedulingProfileId: UUID = null
@@ -26917,6 +27481,16 @@ Added in 27.01.0. Input for updating a resource policy. A field left out stays a
 input UpdateResourcePolicyInput {
   """How a slot that is not in the lists of limits is handled."""
   defaultForUnspecified: DefaultForUnspecified = null
+
+  """
+  `true` makes this the user default and takes the mark from the former default. `false` is rejected: the default changes by setting another policy to `true`. Setting it needs the superadmin beside the permission to update this policy.
+  """
+  isUserDefault: Boolean = null
+
+  """
+  `true` makes this the project default and takes the mark from the former default. `false` is rejected: the default changes by setting another policy to `true`. Setting it needs the superadmin beside the permission to update this policy.
+  """
+  isProjectDefault: Boolean = null
 
   """Limit of each slot. The list replaces the limits of the policy."""
   totalResourceSlots: [ResourceLimitInput!] = null
@@ -27185,6 +27759,11 @@ input UpdateSchedulingProfileInput {
   """The policy of a session that names an agent and gives none."""
   defaultAgentSelectionPolicy: AgentSelectionPolicy = null
 
+  """
+  Memory in bytes that one `cuda.shares` of a session request stands for. Default 2147483648 (2 GiB).
+  """
+  cudaShareUnitMemory: BigInt = null
+
   """The timeout and the number of retries of each step of a session."""
   handlerOptions: JSON = null
 
@@ -27331,6 +27910,16 @@ input UpdateStoragePolicyInput {
 
   """The operations the policy allows. The list replaces the permissions."""
   permissions: [StorageVolumePermission!] = null
+
+  """
+  `true` makes this the user default and takes the mark from the former default. `false` is rejected: the default changes by setting another policy to `true`. Setting it needs the superadmin beside the permission to update this policy.
+  """
+  isUserDefault: Boolean = null
+
+  """
+  `true` makes this the project default and takes the mark from the former default. `false` is rejected: the default changes by setting another policy to `true`. Setting it needs the superadmin beside the permission to update this policy.
+  """
+  isProjectDefault: Boolean = null
 }
 
 """
@@ -28103,11 +28692,11 @@ input UserResourceGroupRelationFilter {
 }
 
 """
-Added in 27.01.0. The system role of a user: `SUPERADMIN`, `ADMIN`, `USER` or `MONITOR`.
+Added in 27.01.0. The system role of a user: `SUPERADMIN`, `USER` or `MONITOR`. `ADMIN` is deprecated: no user has it, a create or an update with it is invalid input and a filter on it matches no user.
 """
 enum UserRole {
   SUPERADMIN
-  ADMIN
+  ADMIN @deprecated(reason: "No user has the role ADMIN. The rights of an administrator come from the role domain_admin or project_admin of its scope.")
   USER
   MONITOR
 }
@@ -28448,7 +29037,7 @@ type VFolder implements Node {
   creator: User
 
   """
-  The storage volume of the vfolder. `null` for an unmanaged vfolder or where the caller may not read it.
+  The storage volume of the vfolder. `null` for an unmanaged vfolder or where the caller may not use the volume.
   """
   storageVolume: StorageVolume
 
