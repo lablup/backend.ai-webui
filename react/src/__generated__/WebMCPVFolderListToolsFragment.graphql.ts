@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1457d85f35571337e608f909d4f735f0>>
+ * @generated SignedSource<<918c6a433de7a4754f974517932d833b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,6 +25,7 @@ export type WebMCPVFolderListToolsFragment$data = ReadonlyArray<{
     readonly name: string;
     readonly type: ProjectType;
   } | null | undefined;
+  readonly quotaScopeId: string;
   readonly storageVolume: {
     readonly name: string;
   } | null | undefined;
@@ -92,6 +93,13 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "quotaScopeId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "StorageVolume",
       "kind": "LinkedField",
       "name": "storageVolume",
@@ -144,6 +152,6 @@ return {
 };
 })();
 
-(node as any).hash = "df2b1ff00f30e04e1361c32ef5279ace";
+(node as any).hash = "961c186668a5608cd2d69a1ee8b4ff5a";
 
 export default node;

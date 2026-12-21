@@ -86,8 +86,16 @@ type MountPermission = 'READ_ONLY' | 'READ_WRITE' | 'NONE';
 const renderDescription = async ({
   ownerUserId,
   mountPermission = 'READ_ONLY',
+  project = {
+    type: 'PERSONAL',
+    name: 'owner-project',
+    creatorId: ownerUserId,
+    creator: { email: 'owner@example.com' },
+  },
 }: {
   ownerUserId: string;
+  /** `null` where the caller may not read the owning project. */
+  project?: Record<string, unknown> | null;
   /** The level the server resolves for the caller, `VFolder.mountPermission`. */
   mountPermission?: MountPermission;
 }) => {
@@ -114,12 +122,7 @@ const renderDescription = async ({
           creatorId: ownerUserId,
           mountPermission,
           storageVolume: { name: 'volume1' },
-          project: {
-            type: 'PERSONAL',
-            name: 'owner-project',
-            creatorId: ownerUserId,
-            creator: { email: 'owner@example.com' },
-          },
+          project,
         }),
       }),
     );
@@ -167,5 +170,15 @@ describe('VFolderNodeDescriptionV2 mount permission row (#10647)', () => {
     expect(
       screen.getByText('data.folders.NoMountPermission'),
     ).toBeInTheDocument();
+  });
+
+  it('shows no project row for a shared personal folder with an unreadable project', async () => {
+    await renderDescription({ ownerUserId: OWNER, project: null });
+
+    expect(screen.getByText('data.User')).toBeInTheDocument();
+    expect(screen.queryByText('data.Project')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('data.folders.UnknownProject'),
+    ).not.toBeInTheDocument();
   });
 });

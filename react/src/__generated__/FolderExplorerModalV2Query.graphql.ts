@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bcf9a62ec870fa211bf152e367ec0f7f>>
+ * @generated SignedSource<<3368e96e16aff3cc4527e2110cd4c4c2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -305,6 +305,13 @@ return {
             "storageKey": null
           },
           (v9/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "quotaScopeId",
+            "storageKey": null
+          },
           (v10/*: any*/),
           {
             "alias": null,
@@ -377,13 +384,6 @@ return {
               }
             ],
             "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "quotaScopeId",
-            "storageKey": null
           }
         ],
         "storageKey": null
@@ -391,12 +391,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "d48eb7375695e495c5bdf6fe3f221d70",
+    "cacheID": "1d3f45713ada223667d2d6a27e9aac56",
     "id": null,
     "metadata": {},
     "name": "FolderExplorerModalV2Query",
     "operationKind": "query",
-    "text": "query FolderExplorerModalV2Query(\n  $vfolderId: UUID!\n) {\n  vfolderNode: vfolder(id: $vfolderId) {\n    unmanagedPath\n    storageVolumeId\n    id\n    entityId\n    name\n    permissions\n    projectId\n    ...FolderExplorerModalV2OwnershipFragment\n    ...FolderExplorerHeaderV2Fragment\n    ...VFolderAutoMountMetadataSectionFragment\n    ...VFolderNodeDescriptionV2Fragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  state\n  name\n  projectId\n  project {\n    type\n    creatorId\n    id\n  }\n}\n\nfragment FileBrowserButtonV2Fragment on VFolder {\n  id\n  entityId\n  name\n  storageVolumeId\n}\n\nfragment FolderExplorerHeaderV2Fragment on VFolder {\n  id\n  unmanagedPath\n  ...VFolderNodeIdenticonV2Fragment\n  ...EditableVFolderNameV2Fragment\n  ...FileBrowserButtonV2Fragment\n  ...SFTPServerButtonV2Fragment\n}\n\nfragment FolderExplorerModalV2OwnershipFragment on VFolder {\n  project {\n    name\n    type\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  name\n  projectId\n  project {\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  autoMounts(limit: 1) {\n    items {\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n      ...VFolderAutoMountSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
+    "text": "query FolderExplorerModalV2Query(\n  $vfolderId: UUID!\n) {\n  vfolderNode: vfolder(id: $vfolderId) {\n    unmanagedPath\n    storageVolumeId\n    id\n    entityId\n    name\n    permissions\n    projectId\n    ...FolderExplorerModalV2OwnershipFragment\n    ...FolderExplorerHeaderV2Fragment\n    ...VFolderAutoMountMetadataSectionFragment\n    ...VFolderNodeDescriptionV2Fragment\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment EditableVFolderNameV2Fragment on VFolder {\n  id\n  entityId\n  state\n  name\n  projectId\n  project {\n    type\n    creatorId\n    id\n  }\n}\n\nfragment FileBrowserButtonV2Fragment on VFolder {\n  id\n  entityId\n  name\n  storageVolumeId\n}\n\nfragment FolderExplorerHeaderV2Fragment on VFolder {\n  id\n  unmanagedPath\n  ...VFolderNodeIdenticonV2Fragment\n  ...EditableVFolderNameV2Fragment\n  ...FileBrowserButtonV2Fragment\n  ...SFTPServerButtonV2Fragment\n}\n\nfragment FolderExplorerModalV2OwnershipFragment on VFolder {\n  project {\n    name\n    type\n    id\n  }\n}\n\nfragment SFTPServerButtonV2Fragment on VFolder {\n  id\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  name\n  projectId\n  project {\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  autoMounts(limit: 1) {\n    items {\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n      ...VFolderAutoMountSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  quotaScopeId\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
   }
 };
 })();

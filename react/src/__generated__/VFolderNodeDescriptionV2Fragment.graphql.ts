@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1a15b3bb3b8b91c02e34a8163e83abed>>
+ * @generated SignedSource<<8b5976571a0b8c5e4532263d480242ab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -36,6 +36,7 @@ export type VFolderNodeDescriptionV2Fragment$data = {
     readonly type: ProjectType;
   } | null | undefined;
   readonly projectId: string;
+  readonly quotaScopeId: string;
   readonly state: VFolderState;
   readonly storageVolume: {
     readonly name: string;
@@ -120,6 +121,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "projectId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "quotaScopeId",
       "storageKey": null
     },
     {
@@ -240,6 +248,6 @@ return {
 };
 })();
 
-(node as any).hash = "ecd48f881bc7776c087ae51c02c045dd";
+(node as any).hash = "50868c275d3a31c400fd9177bb8bef37";
 
 export default node;

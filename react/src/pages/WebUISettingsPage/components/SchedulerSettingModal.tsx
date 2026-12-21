@@ -38,7 +38,7 @@ interface SchedulerSettingFormValues {
 
 const SchedulerSettingModalContent = ({
   onRequestClose,
-  open,
+  ...modalProps
 }: SchedulerSettingModalProps) => {
   'use memo';
   const { t } = useTranslation();
@@ -128,6 +128,7 @@ const SchedulerSettingModalContent = ({
 
   return (
     <BAIModal
+      {...modalProps}
       title={
         <BAIFlex align="center" gap="xxs">
           {t('settings.ConfigPerJobSchduler')}
@@ -137,7 +138,6 @@ const SchedulerSettingModalContent = ({
         </BAIFlex>
       }
       confirmLoading={isInFlightUpdate}
-      open={open}
       centered
       width={'auto'}
       onCancel={onRequestClose}

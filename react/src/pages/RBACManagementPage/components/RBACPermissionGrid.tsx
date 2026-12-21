@@ -337,7 +337,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       key: 'entityType',
       title: t('rbac.PermissionType'),
       // Pixel widths on every column but Write: proportional widths split the
-      // row equally, which starves Write and wraps its checkboxes.
+      // row equally, which starves Write.
       width: ENTITY_COLUMN_WIDTH,
       render: (_value, row) => <Text>{rbacTypeLabel(row.entityType)}</Text>,
     },

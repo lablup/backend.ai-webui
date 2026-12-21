@@ -632,7 +632,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       key: 'ownership_type',
       title: t('data.folders.Type'),
       render: (__, vfolder) => (
-        <VFolderOwnershipTypeCell projectType={vfolder.project?.type} />
+        <VFolderOwnershipTypeCell quotaScopeId={vfolder.quotaScopeId} />
       ),
       sorter: false,
     },

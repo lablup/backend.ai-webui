@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPVFolderListToolsFragment$key } from '../../../__generated__/WebMCPVFolderListToolsFragment.graphql';
+import { getVFolderOwnership } from '../../../components/VFolderOwnershipTypeCell';
 import {
   openedItem,
   pathWithSearchParam,
@@ -29,7 +30,12 @@ const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
 
 /** `VFolderNodesV2` columns that render a reported field, with their defaults. */
-export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+export const ownershipTypeOf = (quotaScopeId: string) => {
+  const ownership = getVFolderOwnership(quotaScopeId);
+  return ownership === null ? null : ownership === 'USER' ? 'USER' : 'GROUP';
+};
+
+const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
@@ -73,6 +79,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
         usageMode
         cloneable
         createdAt
+        quotaScopeId
         storageVolume {
           name
         }
@@ -95,7 +102,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       name: vfolder.name,
       status: vfolder.vfolderState,
       host: vfolder.storageVolume?.name ?? null,
-      ownershipType: vfolder.project?.type === 'PERSONAL' ? 'USER' : 'GROUP',
+      ownershipType: ownershipTypeOf(vfolder.quotaScopeId),
       owner:
         (vfolder.project?.type === 'PERSONAL'
           ? vfolder.project.creator?.email

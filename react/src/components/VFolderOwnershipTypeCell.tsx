@@ -7,21 +7,30 @@ import { Text } from '@lablup/ui-common/Text';
 import { UserIcon, UsersIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * `quotaScopeId` is `user:<UUID>` or `project:<UUID>`. The owning project is
+ * not readable by a share recipient, so the scope id decides the kind.
+ */
+export const getVFolderOwnership = (
+  quotaScopeId?: string | null,
+): 'USER' | 'PROJECT' | null => {
+  if (quotaScopeId?.startsWith('user:')) return 'USER';
+  if (quotaScopeId?.startsWith('project:')) return 'PROJECT';
+  return null;
+};
+
 interface VFolderOwnershipTypeCellProps {
-  /**
-   * `type` of the owning project; null where the caller may not read the
-   * project (a personal folder shared with the caller).
-   */
-  projectType?: string | null;
+  quotaScopeId?: string | null;
 }
 
 const VFolderOwnershipTypeCell: React.FC<VFolderOwnershipTypeCellProps> = ({
-  projectType,
+  quotaScopeId,
 }) => {
   'use memo';
   const { t } = useTranslation();
-  if (!projectType) return <>-</>;
-  return projectType === 'PERSONAL' ? (
+  const ownership = getVFolderOwnership(quotaScopeId);
+  if (!ownership) return <>-</>;
+  return ownership === 'USER' ? (
     <HStack gap={2}>
       <Text>{t('data.User')}</Text>
       <UserIcon size="1em" />

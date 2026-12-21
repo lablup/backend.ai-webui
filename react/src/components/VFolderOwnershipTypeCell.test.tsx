@@ -11,19 +11,19 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('VFolderOwnershipTypeCell', () => {
-  it('shows User for a personal project', () => {
-    render(<VFolderOwnershipTypeCell projectType="PERSONAL" />);
+  it('shows User for a user quota scope', () => {
+    render(<VFolderOwnershipTypeCell quotaScopeId="user:0000" />);
     expect(screen.getByText('data.User')).toBeInTheDocument();
   });
 
-  it('shows Project for any other project type', () => {
-    render(<VFolderOwnershipTypeCell projectType="GENERAL" />);
+  it('shows Project for a project quota scope', () => {
+    render(<VFolderOwnershipTypeCell quotaScopeId="project:0000" />);
     expect(screen.getByText('data.Project')).toBeInTheDocument();
   });
 
-  it('shows a dash, not Project, where the project is unreadable', () => {
+  it('shows a dash, not Project, without a quota scope', () => {
     const { container } = render(
-      <VFolderOwnershipTypeCell projectType={null} />,
+      <VFolderOwnershipTypeCell quotaScopeId={null} />,
     );
     expect(container).toHaveTextContent('-');
     expect(screen.queryByText('data.Project')).toBeNull();
