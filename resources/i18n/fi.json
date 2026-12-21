@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Ota käyttöön revisiota #{{failedRevisionNumber}} edeltävä revisio sillä aikaa, kun korjaat sen.",
       "LastLogLines": "Viimeiset lokirivit",
       "LastRecorded": "Tallennettu {{time}}",
+      "LoadLastLogLines": "Lataa viimeiset lokirivit",
+      "LoadLastLogLinesNote": "Lataa kontin koko lokin, joka voi olla mallipalvelimella suuri.",
       "LogUnavailable": "Lokia ei voitu ladata: {{reason}}",
       "NoContainerYet": "Yhtään konttia ei ole vielä käynnistetty, joten lokia ei ole.",
       "NoLogRecorded": "Kontti ei ole vielä kirjoittanut lokia.",

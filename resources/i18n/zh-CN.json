@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "在修复修订版 #{{failedRevisionNumber}} 期间，先应用它之前的修订版。",
       "LastLogLines": "最近的日志行",
       "LastRecorded": "记录于{{time}}",
+      "LoadLastLogLines": "加载最近的日志行",
+      "LoadLastLogLinesNote": "将下载完整的容器日志，模型服务器的日志可能很大。",
       "LogUnavailable": "无法加载日志：{{reason}}",
       "NoContainerYet": "尚未启动任何容器，因此没有日志。",
       "NoLogRecorded": "容器尚未写入任何日志。",

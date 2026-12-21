@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Примените ревизию, предшествующую #{{failedRevisionNumber}}, пока вы её исправляете.",
       "LastLogLines": "Последние строки журнала",
       "LastRecorded": "Записано {{time}}",
+      "LoadLastLogLines": "Загрузить последние строки журнала",
+      "LoadLastLogLinesNote": "Загружает журнал контейнера целиком; у сервера модели он может быть большим.",
       "LogUnavailable": "Не удалось загрузить журнал: {{reason}}",
       "NoContainerYet": "Контейнер ещё не запущен, поэтому журнала нет.",
       "NoLogRecorded": "Контейнер ещё не записал ни одной строки журнала.",

@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Appliquez la révision précédant la #{{failedRevisionNumber}} le temps de la corriger.",
       "LastLogLines": "Dernières lignes du journal",
       "LastRecorded": "Enregistré {{time}}",
+      "LoadLastLogLines": "Charger les dernières lignes du journal",
+      "LoadLastLogLinesNote": "Télécharge le journal complet du conteneur, qui peut être volumineux pour un serveur de modèle.",
       "LogUnavailable": "Impossible de charger le journal : {{reason}}",
       "NoContainerYet": "Aucun conteneur n'a encore démarré, il n'y a donc pas de journal.",
       "NoLogRecorded": "Le conteneur n'a encore écrit aucun journal.",

@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Áp dụng bản sửa đổi trước #{{failedRevisionNumber}} trong khi bạn sửa nó.",
       "LastLogLines": "Các dòng nhật ký cuối",
       "LastRecorded": "Ghi lại {{time}}",
+      "LoadLastLogLines": "Tải các dòng nhật ký cuối",
+      "LoadLastLogLinesNote": "Tải xuống toàn bộ nhật ký của container, có thể rất lớn với máy chủ mô hình.",
       "LogUnavailable": "Không thể tải nhật ký: {{reason}}",
       "NoContainerYet": "Chưa có container nào được khởi động nên chưa có nhật ký.",
       "NoLogRecorded": "Container chưa ghi nhật ký nào.",

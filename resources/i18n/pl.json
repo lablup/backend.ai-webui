@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Zastosuj rewizję poprzedzającą #{{failedRevisionNumber}}, dopóki jej nie poprawisz.",
       "LastLogLines": "Ostatnie wiersze logu",
       "LastRecorded": "Zapisano {{time}}",
+      "LoadLastLogLines": "Wczytaj ostatnie wiersze logu",
+      "LoadLastLogLinesNote": "Pobiera cały log kontenera, który w przypadku serwera modelu może być duży.",
       "LogUnavailable": "Nie udało się wczytać logu: {{reason}}",
       "NoContainerYet": "Żaden kontener nie został jeszcze uruchomiony, więc nie ma logu.",
       "NoLogRecorded": "Kontener nie zapisał jeszcze żadnego logu.",

@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "리비전 #{{failedRevisionNumber}} 문제를 고치는 동안 바로 이전 리비전을 적용합니다.",
       "LastLogLines": "마지막 로그",
       "LastRecorded": "{{time}} 기록",
+      "LoadLastLogLines": "마지막 로그 불러오기",
+      "LoadLastLogLinesNote": "컨테이너 로그 전체를 내려받습니다. 모델 서버는 로그가 클 수 있습니다.",
       "LogUnavailable": "로그를 불러올 수 없습니다: {{reason}}",
       "NoContainerYet": "아직 실행된 컨테이너가 없어 로그가 없습니다.",
       "NoLogRecorded": "컨테이너가 아직 로그를 남기지 않았습니다.",

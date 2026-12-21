@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Terapkan revisi sebelum #{{failedRevisionNumber}} selama Anda memperbaikinya.",
       "LastLogLines": "Baris log terakhir",
       "LastRecorded": "Dicatat {{time}}",
+      "LoadLastLogLines": "Muat baris log terakhir",
+      "LoadLastLogLinesNote": "Mengunduh seluruh log kontainer, yang bisa berukuran besar untuk server model.",
       "LogUnavailable": "Log tidak dapat dimuat: {{reason}}",
       "NoContainerYet": "Belum ada kontainer yang dimulai, jadi belum ada log.",
       "NoLogRecorded": "Kontainer belum menulis log apa pun.",

@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "リビジョン #{{failedRevisionNumber}} を修正する間、その前のリビジョンを適用します。",
       "LastLogLines": "最新のログ",
       "LastRecorded": "{{time}}に記録",
+      "LoadLastLogLines": "最新のログを読み込む",
+      "LoadLastLogLinesNote": "コンテナのログ全体をダウンロードします。モデルサーバーではログが大きくなることがあります。",
       "LogUnavailable": "ログを読み込めませんでした: {{reason}}",
       "NoContainerYet": "まだコンテナが起動していないため、ログはありません。",
       "NoLogRecorded": "コンテナはまだログを出力していません。",

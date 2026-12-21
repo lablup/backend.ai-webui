@@ -1371,6 +1371,8 @@
       "GoBackToRevisionDescription": "ใช้รีวิชันก่อน #{{failedRevisionNumber}} ระหว่างที่คุณแก้ไข",
       "LastLogLines": "บรรทัดล่าสุดของล็อก",
       "LastRecorded": "บันทึกเมื่อ {{time}}",
+      "LoadLastLogLines": "โหลดบรรทัดล่าสุดของล็อก",
+      "LoadLastLogLinesNote": "ดาวน์โหลดล็อกทั้งหมดของคอนเทนเนอร์ ซึ่งอาจมีขนาดใหญ่สำหรับเซิร์ฟเวอร์โมเดล",
       "LogUnavailable": "โหลดล็อกไม่ได้: {{reason}}",
       "NoContainerYet": "ยังไม่มีคอนเทนเนอร์ที่เริ่มทำงาน จึงยังไม่มีล็อก",
       "NoLogRecorded": "คอนเทนเนอร์ยังไม่ได้เขียนล็อกใดๆ",

@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "在修正修訂版 #{{failedRevisionNumber}} 期間，先套用它之前的修訂版。",
       "LastLogLines": "最近的日誌行",
       "LastRecorded": "記錄於{{time}}",
+      "LoadLastLogLines": "載入最近的日誌行",
+      "LoadLastLogLinesNote": "將下載完整的容器日誌，模型伺服器的日誌可能很大。",
       "LogUnavailable": "無法載入日誌：{{reason}}",
       "NoContainerYet": "尚未啟動任何容器，因此沒有日誌。",
       "NoLogRecorded": "容器尚未寫入任何日誌。",

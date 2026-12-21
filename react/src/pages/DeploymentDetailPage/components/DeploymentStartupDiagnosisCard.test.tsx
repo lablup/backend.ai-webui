@@ -52,6 +52,8 @@ vi.mock('../../../app-shim', async (importOriginal) => {
 
 vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
   const React = await import('react');
+  // Every press hands out a new key, as the real button does.
+  let presses = 0;
   return {
     default: (props: any) =>
       React.createElement(
@@ -61,7 +63,8 @@ vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
           'button',
           {
             type: 'button',
-            onClick: () => props.onChange('auto-tick', { isAuto: true }),
+            onClick: () =>
+              props.onChange(`auto-tick-${++presses}`, { isAuto: true }),
           },
           'auto-refresh',
         ),
@@ -69,7 +72,8 @@ vi.mock('../../../components/AutoUpdateFetchKeyButton', async () => {
           'button',
           {
             type: 'button',
-            onClick: () => props.onChange('manual-click', { isAuto: false }),
+            onClick: () =>
+              props.onChange(`manual-click-${++presses}`, { isAuto: false }),
           },
           'manual-refresh',
         ),
@@ -130,6 +134,8 @@ interface Scenario {
   currentRevisionId?: string;
   deployingRevisionId?: string;
   replicaStatus: string;
+  /** Defaults to `session-1`. */
+  sessionEntityId?: string;
   sessionStatus: string;
   sessionHistory: Array<ReturnType<typeof historyEdge>>;
   routeHistory: Array<ReturnType<typeof historyEdge>>;
@@ -185,6 +191,10 @@ const WAITING_FOR_RESOURCES: Scenario = {
   routeHistory: [],
 };
 
+const LOAD_LOG = 'deployment.startupDiagnosis.LoadLastLogLines';
+const loadLog = async () =>
+  userEvent.click(await screen.findByRole('button', { name: LOAD_LOG }));
+
 let environment: RelayMockEnvironment;
 let operations: Array<{ name: string; variables: Record<string, any> }>;
 
@@ -217,8 +227,10 @@ const renderCard = (
               fieldId: 'replica-1',
               status: scenario.replicaStatus,
               sessionV2: {
-                id: btoa('SessionV2:session-1'),
-                entityId: 'session-1',
+                id: btoa(
+                  `SessionV2:${scenario.sessionEntityId ?? 'session-1'}`,
+                ),
+                entityId: scenario.sessionEntityId ?? 'session-1',
                 metadata: { accessKey: 'AKIAOWNER' },
                 lifecycle: { status: scenario.sessionStatus },
               },
@@ -302,10 +314,19 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     expect(screen.getByText('route-session-gone')).toBeInTheDocument();
   });
 
-  it("shows the last log lines, read with the session owner's key, and opens the full log", async () => {
+  it("loads the last log lines only when asked, with the session owner's key, and opens the full log", async () => {
     renderCard(FAILED_CONTAINER);
 
+    expect(
+      await screen.findByText(
+        'deployment.startupDiagnosis.LoadLastLogLinesNote',
+      ),
+    ).toBeInTheDocument();
+    expect(getLogs).not.toHaveBeenCalled();
+
+    await loadLog();
     expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
     expect(getLogs).toHaveBeenCalledWith(
       'session-1',
       'AKIAOWNER',
@@ -324,11 +345,8 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     );
   });
 
-  it('fetches the log again on a click, not on a timer tick', async () => {
-    renderCard(FAILED_CONTAINER, { answeredOperations: 6 });
-    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
-    expect(getLogs).toHaveBeenCalledTimes(1);
-
+  it('after loading, fetches the log again on a manual refresh only', async () => {
+    renderCard(FAILED_CONTAINER, { answeredOperations: 8 });
     const countRuns = (name: string) =>
       operations.filter((operation) => operation.name === name).length;
     const waitForRuns = (count: number) =>
@@ -336,39 +354,66 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
         expect(countRuns('DeploymentStartupDiagnosisQuery')).toBe(count);
         expect(countRuns('DeploymentReplicaStartupQuery')).toBe(count);
       });
+    await screen.findByRole('button', { name: LOAD_LOG });
+
+    await userEvent.click(screen.getByText('manual-refresh'));
+    await waitForRuns(2);
+    expect(getLogs).not.toHaveBeenCalled();
+
+    await loadLog();
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
 
     await userEvent.click(screen.getByText('auto-refresh'));
-    await waitForRuns(2);
+    await waitForRuns(3);
     expect(await screen.findByText(/OOM/)).toBeInTheDocument();
     expect(getLogs).toHaveBeenCalledTimes(1);
 
     await userEvent.click(screen.getByText('manual-refresh'));
-    await waitForRuns(3);
+    await waitForRuns(4);
     await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
   });
 
-  it('fetches the log again when a timer tick brings a new replica status', async () => {
+  it('does not fetch the log again when a timer tick brings a new status', async () => {
     const scenario = { ...HEALTH_CHECKING };
-    renderCard(scenario, { answeredOperations: 6 });
+    renderCard(scenario, { answeredOperations: 4 });
+    await loadLog();
     expect(await screen.findByText(/OOM/)).toBeInTheDocument();
     expect(getLogs).toHaveBeenCalledTimes(1);
 
     scenario.replicaStatus = 'TERMINATING';
-    getLogs.mockResolvedValue({
-      result: { logs: 'loading model\nhealth check failed\n' },
-    });
     await userEvent.click(screen.getByText('auto-refresh'));
 
-    expect(await screen.findByText(/health check failed/)).toBeInTheDocument();
-    expect(getLogs).toHaveBeenCalledTimes(2);
     expect(
-      screen.getByText('deployment.startupDiagnosis.RevisionDidNotStart:7'),
+      await screen.findByText(
+        'deployment.startupDiagnosis.RevisionDidNotStart:7',
+      ),
     ).toBeInTheDocument();
+    expect(screen.getByText(/OOM/)).toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again before loading a newer replica's log", async () => {
+    const scenario = { ...FAILED_CONTAINER };
+    renderCard(scenario, { answeredOperations: 4 });
+    await loadLog();
+    expect(await screen.findByText(/OOM/)).toBeInTheDocument();
+
+    scenario.sessionEntityId = 'session-2';
+    await userEvent.click(screen.getByText('auto-refresh'));
+
+    expect(
+      await screen.findByRole('button', { name: LOAD_LOG }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/OOM/)).not.toBeInTheDocument();
+    expect(getLogs).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the diagnosis on screen while a timer tick is on its way', async () => {
     renderCard(FAILED_CONTAINER, { answeredOperations: 2 });
     expect(await screen.findByText('Session terminated')).toBeVisible();
+    await loadLog();
+    expect(await screen.findByText(/OOM/)).toBeVisible();
 
     await userEvent.click(screen.getByText('auto-refresh'));
 
@@ -385,6 +430,7 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
       message: 'Kernel not ready',
     });
     renderCard(FAILED_CONTAINER);
+    await loadLog();
 
     expect(
       await screen.findByText(
@@ -396,6 +442,7 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
   it('says so when the container wrote no log', async () => {
     getLogs.mockResolvedValue({ result: { logs: '' } });
     renderCard(FAILED_CONTAINER);
+    await loadLog();
 
     expect(
       await screen.findByText('deployment.startupDiagnosis.NoLogRecorded'),
@@ -418,6 +465,9 @@ describe('DeploymentStartupDiagnosisCard (#12030)', () => {
     expect(
       screen.getByText('deployment.startupDiagnosis.NoContainerYet'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: LOAD_LOG }),
+    ).not.toBeInTheDocument();
     expect(getLogs).not.toHaveBeenCalled();
   });
 

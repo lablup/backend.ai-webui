@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Gunakan revisi sebelum #{{failedRevisionNumber}} semasa anda membaikinya.",
       "LastLogLines": "Baris log terakhir",
       "LastRecorded": "Direkodkan {{time}}",
+      "LoadLastLogLines": "Muatkan baris log terakhir",
+      "LoadLastLogLinesNote": "Memuat turun keseluruhan log kontena, yang boleh menjadi besar bagi pelayan model.",
       "LogUnavailable": "Log tidak dapat dimuatkan: {{reason}}",
       "NoContainerYet": "Belum ada kontena yang dimulakan, jadi tiada log.",
       "NoLogRecorded": "Kontena belum menulis sebarang log.",

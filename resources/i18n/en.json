@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Apply the revision before #{{failedRevisionNumber}} while you fix it.",
       "LastLogLines": "Last log lines",
       "LastRecorded": "Recorded {{time}}",
+      "LoadLastLogLines": "Load last log lines",
+      "LoadLastLogLinesNote": "Downloads the whole container log, which can be large for a model server.",
       "LogUnavailable": "The log could not be loaded: {{reason}}",
       "NoContainerYet": "No container has started yet, so there is no log.",
       "NoLogRecorded": "The container has not written any log yet.",

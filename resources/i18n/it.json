@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Applica la revisione precedente alla #{{failedRevisionNumber}} mentre la correggi.",
       "LastLogLines": "Ultime righe del log",
       "LastRecorded": "Registrato {{time}}",
+      "LoadLastLogLines": "Carica le ultime righe del log",
+      "LoadLastLogLinesNote": "Scarica l'intero log del container, che può essere grande per un server di modelli.",
       "LogUnavailable": "Impossibile caricare il log: {{reason}}",
       "NoContainerYet": "Nessun container è ancora stato avviato, quindi non c'è alcun log.",
       "NoLogRecorded": "Il container non ha ancora scritto alcun log.",

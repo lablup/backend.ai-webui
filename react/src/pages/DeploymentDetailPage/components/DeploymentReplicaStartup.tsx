@@ -44,7 +44,8 @@ interface DeploymentReplicaStartupProps {
 
 /**
  * How far the newest replica of a revision got through startup, what the
- * history recorded about the stage it stopped in, and its last log lines.
+ * history recorded about the stage it stopped in, and its last log lines once
+ * the user loads them.
  */
 const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   routeId,
@@ -58,6 +59,9 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   const { t } = useTranslation();
   const [logSessionId, setLogSessionId] = useState<string | null>(null);
   const [isPendingLogOpen, startLogOpenTransition] = useTransition();
+  // The log API sends the whole log, tens of MB for a model server, so the
+  // tail loads only for the session the user asked it for.
+  const [tailSessionId, setTailSessionId] = useState<string | null>(null);
 
   const histories = useLazyLoadQuery<DeploymentReplicaStartupQuery>(
     graphql`
@@ -141,6 +145,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
   const activeStep =
     firstUnfinished === -1 ? STARTUP_STAGES.length : firstUnfinished;
   const hasContainer = !!session && stages?.container !== 'waiting';
+  const isTailRequested = hasContainer && tailSessionId === session.entityId;
 
   const stageLabels: Record<StartupStage, string> = {
     allocation: t('deployment.startupDiagnosis.StageAllocation'),
@@ -256,20 +261,29 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
             />
           )}
         </BAIFlex>
-        {hasContainer ? (
+        {!hasContainer ? (
+          <Text color="secondary">
+            {t('deployment.startupDiagnosis.NoContainerYet')}
+          </Text>
+        ) : isTailRequested ? (
           <Suspense fallback={<BAISkeleton rows={3} />}>
             <DeploymentStartupLogTail
               sessionId={session.entityId}
               ownerAccessKey={session.ownerAccessKey}
-              sessionStatus={session.status}
-              replicaStatus={replicaStatus}
               fetchKey={logFetchKey}
             />
           </Suspense>
         ) : (
-          <Text color="secondary">
-            {t('deployment.startupDiagnosis.NoContainerYet')}
-          </Text>
+          <BAIFlex align="center" gap="sm" wrap="wrap">
+            <Button
+              size="sm"
+              label={t('deployment.startupDiagnosis.LoadLastLogLines')}
+              onClick={() => setTailSessionId(session.entityId)}
+            />
+            <Text type="supporting">
+              {t('deployment.startupDiagnosis.LoadLastLogLinesNote')}
+            </Text>
+          </BAIFlex>
         )}
       </BAIFlex>
       <Suspense fallback={null}>

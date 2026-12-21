@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Düzeltirken #{{failedRevisionNumber}} öncesindeki revizyonu uygulayın.",
       "LastLogLines": "Son günlük satırları",
       "LastRecorded": "{{time}} kaydedildi",
+      "LoadLastLogLines": "Son günlük satırlarını yükle",
+      "LoadLastLogLinesNote": "Konteynerin tüm günlüğünü indirir; bir model sunucusunda bu günlük büyük olabilir.",
       "LogUnavailable": "Günlük yüklenemedi: {{reason}}",
       "NoContainerYet": "Henüz başlatılmış bir konteyner yok, bu yüzden günlük de yok.",
       "NoLogRecorded": "Konteyner henüz günlük yazmadı.",

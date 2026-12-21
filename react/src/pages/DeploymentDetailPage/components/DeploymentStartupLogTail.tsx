@@ -24,9 +24,6 @@ interface DeploymentStartupLogTailProps {
   sessionId: string;
   /** The session's access key, so a log of another user's session loads. */
   ownerAccessKey: string;
-  /** A new session or replica status fetches the log again. */
-  sessionStatus: string;
-  replicaStatus: string;
   fetchKey: string;
 }
 
@@ -34,8 +31,6 @@ interface DeploymentStartupLogTailProps {
 const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   sessionId,
   ownerAccessKey,
-  sessionStatus,
-  replicaStatus,
   fetchKey,
 }) => {
   'use memo';
@@ -44,14 +39,7 @@ const DeploymentStartupLogTail: React.FC<DeploymentStartupLogTailProps> = ({
   const { getErrorMessage } = useErrorMessageResolver();
 
   const { data } = useSuspenseTanQuery<LogResult>({
-    queryKey: [
-      'deploymentStartupLogTail',
-      sessionId,
-      ownerAccessKey,
-      sessionStatus,
-      replicaStatus,
-      fetchKey,
-    ],
+    queryKey: ['deploymentStartupLogTail', sessionId, ownerAccessKey, fetchKey],
     // A session without a container, or one the user cannot read, answers
     // with an error the card explains instead of failing. Only the tail is cached.
     queryFn: () =>

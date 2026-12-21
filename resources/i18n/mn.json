@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Хувилбар #{{failedRevisionNumber}}-ыг засах хооронд түүний өмнөх хувилбарыг хэрэглэнэ.",
       "LastLogLines": "Сүүлийн логийн мөрүүд",
       "LastRecorded": "{{time}} бүртгэсэн",
+      "LoadLastLogLines": "Сүүлийн логийн мөрүүдийг ачаалах",
+      "LoadLastLogLinesNote": "Контейнерийн логийг бүтнээр нь татна. Загварын серверийн лог том байж болно.",
       "LogUnavailable": "Логийг ачаалж чадсангүй: {{reason}}",
       "NoContainerYet": "Контейнер хараахан эхлээгүй тул лог байхгүй.",
       "NoLogRecorded": "Контейнер хараахан лог бичээгүй байна.",

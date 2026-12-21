@@ -1374,6 +1374,8 @@
       "GoBackToRevisionDescription": "Aplique a revisão anterior à #{{failedRevisionNumber}} enquanto a corrige.",
       "LastLogLines": "Últimas linhas do registo",
       "LastRecorded": "Registado {{time}}",
+      "LoadLastLogLines": "Carregar as últimas linhas do registo",
+      "LoadLastLogLinesNote": "Transfere o registo completo do contentor, que pode ser grande num servidor de modelos.",
       "LogUnavailable": "Não foi possível carregar o registo: {{reason}}",
       "NoContainerYet": "Ainda não arrancou nenhum contentor, pelo que não há registo.",
       "NoLogRecorded": "O contentor ainda não escreveu nenhum registo.",
