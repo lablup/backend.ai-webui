@@ -17,6 +17,7 @@ import {
   escapeLoginProbe,
   probeLoginSessionForLogin,
   probeManager,
+  redirectToLoginProvider,
 } from './loginSessionAuth';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -240,7 +241,6 @@ describe('connectViaGQL', () => {
     ['SUPERADMIN', true, true],
     ['ADMIN', true, false],
     ['USER', false, false],
-    ['MONITOR', false, false],
     [null, false, false],
   ])(
     'maps role %s to is_admin=%s / is_superadmin=%s',
@@ -739,6 +739,114 @@ describe('connectViaGQL — act-as tab (FR-4111)', () => {
     await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
       LoginBootstrapIncompleteError,
     );
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('redirectToLoginProvider', () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('navigates to the address of a redirect_url answer', () => {
+    const navigate = vi.fn();
+
+    redirectToLoginProvider(
+      {
+        redirect_url: 'https://idp.example.com/authorize?state=s',
+        post_form: null,
+      },
+      navigate,
+    );
+
+    expect(navigate).toHaveBeenCalledWith(
+      'https://idp.example.com/authorize?state=s',
+    );
+  });
+
+  it.each([
+    { redirect_url: 'javascript:alert(1)', post_form: null },
+    {
+      redirect_url: null,
+      post_form: { action: 'data:text/html,x', fields: {} },
+    },
+  ])('refuses an address that is not http(s): %j', (start) => {
+    const navigate = vi.fn();
+    const submit = vi
+      .spyOn(HTMLFormElement.prototype, 'submit')
+      .mockImplementation(() => {});
+
+    expect(() => redirectToLoginProvider(start, navigate)).toThrow();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(submit).not.toHaveBeenCalled();
+    submit.mockRestore();
+  });
+
+  it('submits the post_form answer by POST with every field', () => {
+    const submit = vi
+      .spyOn(HTMLFormElement.prototype, 'submit')
+      .mockImplementation(() => {});
+
+    redirectToLoginProvider({
+      redirect_url: null,
+      post_form: {
+        action: 'https://idp.example.com/sso',
+        fields: { SAMLRequest: 'abc', RelayState: 'xyz' },
+      },
+    });
+
+    const form = document.querySelector('form') as HTMLFormElement;
+    expect(form.method).toBe('post');
+    expect(form.getAttribute('action')).toBe('https://idp.example.com/sso');
+    expect(
+      Object.fromEntries(
+        [...form.querySelectorAll('input')].map((input) => [
+          input.name,
+          input.value,
+        ]),
+      ),
+    ).toEqual({ SAMLRequest: 'abc', RelayState: 'xyz' });
+    expect(submit).toHaveBeenCalledTimes(1);
+    submit.mockRestore();
+  });
+});
+
+describe('connectViaGQL — monitor account', () => {
+  const g = globalThis as any;
+  const cfg = getDefaultLoginConfig();
+
+  beforeEach(() => {
+    g.backendaiutils = fakeUtils(null);
+    g.backendaioptions = { get: vi.fn(() => null), set: vi.fn() };
+  });
+
+  afterEach(() => {
+    delete g.backendaiclient;
+    delete g.backendaiutils;
+    delete g.backendaioptions;
+  });
+
+  it('ends the session and throws a login error', async () => {
+    const previous = { ready: true };
+    g.backendaiclient = previous;
+    queueResponses([meWith({}, { role: 'MONITOR' })]);
+    const client = makeClient();
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toMatchObject({
+      isLoginError: true,
+      data: { type: 'monitor-role-login-forbidden' },
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(g.backendaiclient).toBe(previous);
+  });
+
+  it('never logs out the session an act-as tab shares', async () => {
+    queueResponses([meWith({}, { role: 'MONITOR' })]);
+    const client = { ...makeClient(), actAsUserId: USER_UUID };
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toMatchObject({
+      data: { type: 'monitor-role-login-forbidden' },
+    });
     expect(client.logout).not.toHaveBeenCalled();
   });
 });

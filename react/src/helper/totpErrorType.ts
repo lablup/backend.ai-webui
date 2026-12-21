@@ -2,49 +2,28 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { extractErrorType } from '.';
 
 export type TotpActivationErrorMessageKey =
-  | 'totp.RegistrationTokenExpired'
-  | 'totp.RegistrationTokenInvalid'
-  | 'totp.InvalidTotpCode'
-  | 'totp.TotpSetupNotAvailable';
+  'totp.RegistrationTokenExpired' | 'totp.InvalidTotpCode';
 
-const TOTP_ERROR_MESSAGE_KEY_BY_TYPE: Record<
-  string,
-  TotpActivationErrorMessageKey
-> = {
-  'expired-token': 'totp.RegistrationTokenExpired',
-  'invalid-token': 'totp.RegistrationTokenInvalid',
-  'totp-auth-failed': 'totp.InvalidTotpCode',
-};
+/** The statuses of `login/continue` that say the challenge, not the code, is dead. */
+const CHALLENGE_GONE_STATUSES = [400, 404, 409];
 
 /**
- * Tell a dead 2FA registration token apart from a mistyped OTP: the manager's
- * TOTP webapp raises `expired-token` / `invalid-token` for the token it parses
- * and `totp-auth-failed` for the code the user typed.
+ * Tell a dead login challenge apart from a mistyped code: `login/continue`
+ * answers 401 for a code that does not verify and 400 for a challenge that is
+ * unknown, expired or used.
  */
 export const getTotpActivationErrorMessageKey = (
   err: unknown,
-  fallbackKey: TotpActivationErrorMessageKey = 'totp.InvalidTotpCode',
 ): TotpActivationErrorMessageKey => {
-  const rejection = err as
-    { type?: unknown; response?: { type?: unknown } | null } | null | undefined;
-  // `_wrapWithPromise` overwrites the thrown `type` with a blanket
-  // `server-error`; the manager's own problem type survives on `response`.
-  for (const rawType of [rejection?.response?.type, rejection?.type]) {
-    if (typeof rawType !== 'string') continue;
-    const key = TOTP_ERROR_MESSAGE_KEY_BY_TYPE[extractErrorType(rawType)];
-    if (key) return key;
-  }
-  return fallbackKey;
+  const { statusCode } = (err ?? {}) as { statusCode?: unknown };
+  return typeof statusCode === 'number' &&
+    CHALLENGE_GONE_STATUSES.includes(statusCode)
+    ? 'totp.RegistrationTokenExpired'
+    : 'totp.InvalidTotpCode';
 };
 
-/** True when the registration token is at fault, so retyping the OTP is futile. */
-export const isTotpRegistrationTokenError = (err: unknown): boolean => {
-  const key = getTotpActivationErrorMessageKey(err);
-  return (
-    key === 'totp.RegistrationTokenExpired' ||
-    key === 'totp.RegistrationTokenInvalid'
-  );
-};
+/** True when the challenge is at fault, so retyping the code is futile. */
+export const isTotpRegistrationTokenError = (err: unknown): boolean =>
+  getTotpActivationErrorMessageKey(err) === 'totp.RegistrationTokenExpired';

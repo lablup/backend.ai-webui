@@ -17,7 +17,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type TOTPActivateFormData = {
-  otp: number;
+  otp: string;
 };
 
 interface TOTPActiveFormProps {

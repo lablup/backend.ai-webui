@@ -16,14 +16,17 @@ import { App } from '../app-shim';
 // and its visual layer is BAI's (`Form.Item` IS `BAIFormItem`); the controls
 // are the Astryx form-control adapters.
 import { Form, type FormInstance } from '../form-engine';
-import { baiSignedRequestWithPromise } from '../helper';
 import type { LoginConfigState } from '../helper/loginConfig';
+import {
+  credentialLabels,
+  credentialMethods,
+  pickCredentialMethod,
+} from '../helper/loginMethod';
 import { resolveDetailLogoSrc } from '../helper/logoSource';
 import {
   getTotpActivationErrorMessageKey,
   isTotpRegistrationTokenError,
 } from '../helper/totpErrorType';
-import { useAnonymousBackendaiClient } from '../hooks';
 import { useTanMutation } from '../hooks/reactQueryAlias';
 import { useCustomThemeConfig } from '../hooks/useCustomThemeConfig';
 import { useThemeMode } from '../hooks/useThemeMode';
@@ -31,10 +34,12 @@ import BAIFormItem from './BAIFormItem';
 import EndpointHistoryField, {
   type EndpointHistoryEntry,
 } from './EndpointHistoryField';
+import LoginMethodPicker from './LoginMethodPicker';
 import SanitizedHtml from './SanitizedHtml';
 import type { TOTPActivateFormData } from './TOTPActivateModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
@@ -42,6 +47,7 @@ import { Spinner } from '@lablup/ui-common/Spinner';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
+import type { LoginOption } from 'backend.ai-client';
 import {
   BAI_Z_INDEX,
   BAIModal,
@@ -92,7 +98,8 @@ interface LoginFormPanelProps {
   apiEndpoint: string;
   otpRequired: boolean;
   needsOtpRegistration: boolean;
-  totpRegistrationToken: string;
+  /** The key to enroll, from the `second_factor_setup_required` step. */
+  totpEnrollment: { key: string; uri: string } | null;
   needToResetPassword: boolean;
   expiredCredentials: { username: string; password: string } | null;
   showSignupModal: boolean;
@@ -105,14 +112,19 @@ interface LoginFormPanelProps {
   onDeleteEndpoint: (ep: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onLogin: () => void;
-  /** The single automatic login right after a forced password change. */
-  onReloginAfterPasswordChange: () => void;
+  /** Continues the login with the new password; rejects with the refusal to show. */
+  onSubmitNewPassword: (newPassword: string) => Promise<void>;
+  /** Continues the login with the one-time code of the enrolled key; rejects with the refusal to show. */
+  onSubmitTotpCode: (code: string) => Promise<void>;
   onConnectionModeChange: (mode: ConnectionMode) => void;
   onShowSignupDialog: (token?: string) => void;
-  onSAMLLogin: () => void;
-  onOpenIDLogin: () => void;
+  /** The login methods of the server: a credential form and a button per redirect method. */
+  loginOptions: LoginOption[] | null;
+  /** The credential method the form signs in with. */
+  credentialMethodSlug: string | null;
+  onCredentialMethodChange: (slug: string) => void;
+  onRedirectLogin: (slug: string) => void;
   onSetApiEndpoint: (ep: string) => void;
-  onSetOtpRequired: (v: boolean) => void;
   onSetNeedsOtpRegistration: (v: boolean) => void;
   onSetNeedToResetPassword: (v: boolean) => void;
   onSetShowSignupModal: (v: boolean) => void;
@@ -136,7 +148,7 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   apiEndpoint,
   otpRequired,
   needsOtpRegistration,
-  totpRegistrationToken,
+  totpEnrollment,
   needToResetPassword,
   expiredCredentials,
   showSignupModal,
@@ -149,13 +161,15 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   onDeleteEndpoint,
   onKeyDown,
   onLogin,
-  onReloginAfterPasswordChange,
+  onSubmitNewPassword,
+  onSubmitTotpCode,
   onConnectionModeChange,
   onShowSignupDialog,
-  onSAMLLogin,
-  onOpenIDLogin,
+  loginOptions,
+  credentialMethodSlug,
+  onCredentialMethodChange,
+  onRedirectLogin,
   onSetApiEndpoint,
-  onSetOtpRequired,
   onSetNeedsOtpRegistration,
   onSetNeedToResetPassword,
   onSetShowSignupModal,
@@ -185,6 +199,24 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
 
   // TODO(needs-backend): the forgot-password link is hidden; v2 has no password reset mail API.
   const hasBottomLinks = loginConfig.signup_support;
+
+  const credentialMethodList = credentialMethods(loginOptions);
+  const credentialOption = pickCredentialMethod(
+    credentialMethodList,
+    credentialMethodSlug,
+    null,
+  );
+  const redirectOptions =
+    loginOptions?.filter((option) => option.form === 'redirect') ?? [];
+  // A server that answered with no credential method signs in by redirect only.
+  const hasCredentialForm = loginOptions === null || !!credentialOption;
+  const { username: usernameLabel, password: passwordLabel } = credentialLabels(
+    credentialOption,
+    {
+      username: t('login.E-mailOrUsername', { postProcess: [] }),
+      password: t('login.Password', { postProcess: [] }),
+    },
+  );
 
   const modalWidth = 400;
   const helpPanelWidth = 280;
@@ -320,37 +352,49 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                   native `<input>`, so the adapter only had to declare them.
                   `autoComplete` in particular is what lets a password manager
                   recognise this as a login form. */}
-                <BAIFormItem
-                  name="user_id"
-                  style={{ marginBottom: token('--spacing-3') }}
-                >
-                  <BAITextInput
-                    aria-label={t('login.E-mailOrUsername', {
-                      postProcess: [],
-                    })}
-                    placeholder={t('login.E-mailOrUsername', {
-                      postProcess: [],
-                    })}
-                    maxLength={64}
-                    autoComplete="username"
-                    // Focus the first field when the login form opens. When OTP is
-                    // later required, the OTP input mounts with its own autoFocus
-                    // and takes over.
-                    hasAutoFocus={!otpRequired}
-                    disabled={isLoading}
-                  />
-                </BAIFormItem>
-                <BAIFormItem
-                  name="password"
-                  style={{ marginBottom: token('--spacing-3') }}
-                >
-                  <BAIPasswordInput
-                    aria-label={t('login.Password', { postProcess: [] })}
-                    placeholder={t('login.Password', { postProcess: [] })}
-                    autoComplete="current-password"
-                    disabled={isLoading}
-                  />
-                </BAIFormItem>
+                {hasCredentialForm && (
+                  <>
+                    {credentialOption && credentialMethodList.length > 1 && (
+                      <BAIFormItem
+                        style={{ marginBottom: token('--spacing-3') }}
+                      >
+                        <LoginMethodPicker
+                          methods={credentialMethodList}
+                          value={credentialOption.slug}
+                          onChange={onCredentialMethodChange}
+                          disabled={isLoading || otpRequired}
+                        />
+                      </BAIFormItem>
+                    )}
+                    <BAIFormItem
+                      name="user_id"
+                      style={{ marginBottom: token('--spacing-3') }}
+                    >
+                      <BAITextInput
+                        aria-label={usernameLabel}
+                        placeholder={usernameLabel}
+                        maxLength={64}
+                        autoComplete="username"
+                        // Focus the first field when the login form opens. When OTP is
+                        // later required, the OTP input mounts with its own autoFocus
+                        // and takes over.
+                        hasAutoFocus={!otpRequired}
+                        disabled={isLoading}
+                      />
+                    </BAIFormItem>
+                    <BAIFormItem
+                      name="password"
+                      style={{ marginBottom: token('--spacing-3') }}
+                    >
+                      <BAIPasswordInput
+                        aria-label={passwordLabel}
+                        placeholder={passwordLabel}
+                        autoComplete="current-password"
+                        disabled={isLoading}
+                      />
+                    </BAIFormItem>
+                  </>
+                )}
                 {otpRequired && (
                   <BAIFormItem
                     name="otp"
@@ -411,36 +455,50 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
             )}
 
             {/* Login button */}
-            <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
-              <Button
-                variant="primary"
-                width="100%"
-                onClick={onLogin}
-                isLoading={isLoading}
-                label={t('login.Login')}
-              />
-            </BAIFormItem>
-            {/* SSO buttons */}
-            {loginConfig.singleSignOnVendors.includes('saml') && (
+            {(connectionMode === 'API' || hasCredentialForm || otpRequired) && (
               <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
                 <Button
+                  variant="primary"
                   width="100%"
-                  onClick={onSAMLLogin}
-                  label={t('login.singleSignOn.LoginWithSAML')}
+                  onClick={onLogin}
+                  isLoading={isLoading}
+                  label={t('login.Login')}
                 />
               </BAIFormItem>
             )}
-            {loginConfig.singleSignOnVendors.includes('openid') && (
-              <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
+            {/* One button per redirect method (single sign-on) */}
+            {hasCredentialForm &&
+              redirectOptions.length > 0 &&
+              connectionMode === 'SESSION' && (
+                <>
+                  <Divider />
+                  <Text
+                    size="sm"
+                    color="secondary"
+                    style={{
+                      display: 'block',
+                      margin: token('--spacing-3') + ' 0',
+                    }}
+                  >
+                    {t('login.Or')}
+                  </Text>
+                </>
+              )}
+            {redirectOptions.map((option) => (
+              <BAIFormItem
+                key={option.slug}
+                style={{ marginBottom: token('--spacing-3') }}
+              >
                 <Button
                   width="100%"
-                  onClick={onOpenIDLogin}
+                  onClick={() => onRedirectLogin(option.slug)}
+                  isDisabled={isLoading}
                   label={t('login.singleSignOn.LoginWithRealm', {
-                    realmName: loginConfig.ssoRealmName || 'OpenID',
+                    realmName: option.name,
                   })}
                 />
               </BAIFormItem>
-            )}
+            ))}
 
             {onChangeEndpoint && (
               <BAIFlex
@@ -665,26 +723,21 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
       {/* Child modals rendered outside login panel */}
       <ResetPasswordRequiredInline
         open={needToResetPassword}
-        username={expiredCredentials?.username || ''}
         currentPassword={expiredCredentials?.password || ''}
-        apiEndpoint={apiEndpoint}
         onCancel={() => onSetNeedToResetPassword(false)}
-        onOk={(newPassword) => {
+        onSubmit={async (newPassword) => {
+          await onSubmitNewPassword(newPassword);
           onSetNeedToResetPassword(false);
-          form.setFieldValue('password', newPassword);
-          // Deferred so the login handler reads the new password, not the expired one.
-          setTimeout(() => onReloginAfterPasswordChange(), 0);
         }}
       />
 
       <TOTPActivateInline
         open={needsOtpRegistration}
-        totpRegistrationToken={totpRegistrationToken}
-        apiEndpoint={apiEndpoint}
+        totpEnrollment={totpEnrollment}
         onCancel={() => onSetNeedsOtpRegistration(false)}
-        onOk={() => {
+        onSubmit={async (code) => {
+          await onSubmitTotpCode(code);
           onSetNeedsOtpRegistration(false);
-          onSetOtpRequired(true);
         }}
       />
 
@@ -713,20 +766,16 @@ export const passwordPattern = /^(?=.*\d)(?=.*[a-zA-Z])(?=.*[_\W]).{8,}$/;
 
 const ResetPasswordRequiredInline: React.FC<{
   open: boolean;
-  username: string;
   currentPassword: string;
-  apiEndpoint: string;
   onCancel: () => void;
-  onOk: (newPassword: string) => void;
-}> = ({ open, username, currentPassword, apiEndpoint, onCancel, onOk }) => {
+  onSubmit: (newPassword: string) => Promise<void>;
+}> = ({ open, currentPassword, onCancel, onSubmit: submitNewPassword }) => {
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
   const { logger } = useBAILogger();
+  const { message } = App.useApp();
   const [form] = Form.useForm<{ newPassword: string; confirm: string }>();
-  const anonymousBaiClient = useAnonymousBackendaiClient({
-    api_endpoint: apiEndpoint,
-  });
 
   useEffect(() => {
     if (open) {
@@ -735,39 +784,22 @@ const ResetPasswordRequiredInline: React.FC<{
   }, [open, form]);
 
   const mutation = useTanMutation({
-    mutationFn: (body: {
-      username: string;
-      current_password: string;
-      new_password: string;
-    }) => {
-      return baiSignedRequestWithPromise({
-        method: 'POST',
-        url: '/server/update-password-no-auth',
-        body,
-        client: anonymousBaiClient,
-      });
-    },
+    mutationFn: (newPassword: string) => submitNewPassword(newPassword),
   });
 
   const onSubmit = () => {
     form
       .validateFields()
       .then((values) => {
-        mutation.mutate(
-          {
-            username,
-            current_password: currentPassword,
-            new_password: values.newPassword,
+        mutation.mutate(values.newPassword, {
+          onError(error) {
+            const { msg, description } = (error ?? {}) as {
+              msg?: string;
+              description?: string;
+            };
+            message.error(msg || description || t('error.UnknownError'));
           },
-          {
-            onSuccess() {
-              onOk(values.newPassword);
-            },
-            onError() {
-              // Error handled by mutation state
-            },
-          },
-        );
+        });
       })
       .catch((e) => {
         logger.warn('validation errors', e);
@@ -882,84 +914,41 @@ const ResetPasswordRequiredInline: React.FC<{
  */
 const TOTPActivateInline: React.FC<{
   open: boolean;
-  totpRegistrationToken: string;
-  apiEndpoint: string;
+  totpEnrollment: { key: string; uri: string } | null;
   onCancel: () => void;
-  onOk: () => void;
-}> = ({ open, totpRegistrationToken, apiEndpoint, onCancel, onOk }) => {
+  onSubmit: (code: string) => Promise<void>;
+}> = ({ open, totpEnrollment, onCancel, onSubmit: submitCode }) => {
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const formRef = useRef<FormInstance<TOTPActivateFormData>>(null);
-  const anonBaiClient = useAnonymousBackendaiClient({
-    api_endpoint: apiEndpoint,
-  });
 
-  const {
-    data: initializedTotp,
-    isSuccess,
-    isError,
-    error: initError,
-    mutate,
-  } = useTanMutation<
-    { totp_key: string; totp_uri: string },
-    unknown,
-    { registration_token: string }
-  >({
-    mutationFn: ({ registration_token }) => {
-      return anonBaiClient.initialize_totp_anon({ registration_token });
-    },
-  });
-
-  useEffect(() => {
-    if (open) {
-      mutate({ registration_token: totpRegistrationToken });
-    }
-  }, [open, mutate, totpRegistrationToken]);
-
-  const activateMutation = useTanMutation<
-    NonNullable<unknown>,
-    unknown,
-    { registration_token: string; otp: number }
-  >({
-    mutationFn: (values: TOTPActivateFormData) => {
-      return anonBaiClient.activate_totp_anon(values);
-    },
+  const activateMutation = useTanMutation<void, unknown, string>({
+    mutationFn: (code) => submitCode(code),
   });
 
   const handleOk = () => {
     formRef.current
       ?.validateFields()
       .then((values) => {
-        activateMutation.mutate(
-          {
-            otp: values.otp,
-            registration_token: totpRegistrationToken,
+        activateMutation.mutate(values.otp, {
+          onSuccess: () => {
+            message.success(t('totp.TotpSetupCompleted'));
           },
-          {
-            onSuccess: () => {
-              message.success(t('totp.TotpSetupCompleted'));
-              onOk();
-            },
-            onError: (error) => {
-              message.error(t(getTotpActivationErrorMessageKey(error)));
-              // A dead registration token cannot be retried here: send the
-              // user back to the login form to get a fresh one.
-              if (isTotpRegistrationTokenError(error)) {
-                onCancel();
-              }
-            },
+          onError: (error) => {
+            message.error(t(getTotpActivationErrorMessageKey(error)));
+            // A dead login cannot be retried here: send the user back to the
+            // login form to start again.
+            if (isTotpRegistrationTokenError(error)) {
+              onCancel();
+            }
           },
-        );
+        });
       })
       .catch(() => {
         // Validation failed - errors shown by form
       });
   };
-
-  const isInitPending = !isSuccess && !isError;
-  const isInitFailed =
-    isError || !initializedTotp?.totp_uri || !initializedTotp?.totp_key;
 
   return (
     <BAIModal
@@ -968,21 +957,9 @@ const TOTPActivateInline: React.FC<{
       confirmLoading={activateMutation.isPending}
       open={open}
       onCancel={onCancel}
-      // Nothing to submit once initialization failed, so OK returns to the
-      // login form — the only place a fresh setup link comes from.
-      onOk={!isInitPending && isInitFailed ? onCancel : handleOk}
-      loading={isInitPending}
+      onOk={handleOk}
     >
-      {isInitFailed ? (
-        <BAIFlex>
-          {t(
-            getTotpActivationErrorMessageKey(
-              initError,
-              'totp.TotpSetupNotAvailable',
-            ),
-          )}
-        </BAIFlex>
-      ) : (
+      {totpEnrollment && (
         <Suspense
           fallback={
             <BAIFlex justify="center">
@@ -992,8 +969,8 @@ const TOTPActivateInline: React.FC<{
         >
           <TOTPActivateForm
             ref={formRef}
-            totp_uri={initializedTotp.totp_uri}
-            totp_key={initializedTotp.totp_key}
+            totp_uri={totpEnrollment.uri}
+            totp_key={totpEnrollment.key}
           />
         </Suspense>
       )}

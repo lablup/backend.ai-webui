@@ -37,9 +37,14 @@ import { safeStorage } from './safe-storage';
 import type {
   FeatureSet,
   GraphQLVariables,
-  LoginEnvelope,
+  LoginContinueInput,
+  LoginFlowError,
+  LoginOption,
+  LoginStep,
+  RedirectStart,
   RequestBody,
   SessionResources,
+  TotpEnrollment,
   requestInfo,
 } from './types';
 // Subpath imports: the package's default export is an object that aggregates
@@ -71,7 +76,7 @@ const SENSITIVE_LOG_KEY_STEMS = [
 
 const REDACTED_PLACEHOLDER = '********';
 
-/** The path prefix of the login endpoints; `apiURL` sends them without a prefix. */
+/** The path prefix of the webserver endpoints; `apiURL` sends them without a prefix. */
 const SERVER_PATH_PREFIX = '/server';
 
 /** The GraphQL path; `apiURL` serves it at `/api/admin/gql`. */
@@ -127,6 +132,12 @@ export function redactRequestParameters(params: unknown): unknown {
   }
   return redactSensitiveValues(params);
 }
+
+/**
+ * What a login request sends: `start` the credential, `code` a one-time code,
+ * `continue` any other input of a step. A 401 is a wrong code only for `code`.
+ */
+type LoginRequestKind = 'start' | 'code' | 'continue';
 
 export class Client {
   public code: string | null;
@@ -735,123 +746,242 @@ export class Client {
   }
 
   /**
-   * Ask the webserver whether it holds a session for this browser; the
-   * fallback when `adoptLoginSession` has no session id to adopt.
+   * Ask the manager whether the login session cookie of this browser is live:
+   * a read of the signed-in user answers or is refused.
    */
-  async check_login() {
-    let rqst = this.newSignedRequest('POST', `/server/login-check`, null, null);
-    let result;
+  async check_login(): Promise<boolean> {
     try {
-      result = await this._wrapWithPromise(rqst);
-      if (result.authenticated === true) {
-        this._config._accessKey = result.data.access_key;
-        this._config._session_id = result.session_id;
-        // A cookie-only login never sees the X-BackendAI-SessionID header, so
-        // adopt the id from the body to keep later requests and SSE carrying it.
-        if (result.session_id) {
-          this._loginSessionId = result.session_id;
-          safeStorage.setItem('backendaiwebui.sessionid', result.session_id);
-        }
-        //console.log("login succeed");
-      } else {
-        //console.log("login failed");
-      }
-    } catch (err) {
-      // console.log(err);
-      return Promise.resolve(false);
+      await this.query('query { myUser { id } }', null);
+      return true;
+    } catch {
+      return false;
     }
-    return result.authenticated;
   }
 
   /**
-   * Login into webserver with given ID/Password. This requires additional webserver package.
-   *
+   * The login methods an anonymous caller may use, in the order of the
+   * instances.
    */
-  async login(otp?: string, force?: boolean) {
-    let body: Record<string, unknown> = {
-      username: this._config.userId,
-      password: this._config.password,
-    };
-    if (otp) body['otp'] = otp;
-    if (force) body['force'] = true;
-    let rqst = this.newSignedRequest('POST', `/server/login`, body, '', true);
-    let result;
-    try {
-      result = await this._wrapWithPromise(rqst, false, null, 0, 0, {
-        log: JSON.stringify({
+  async getLoginOptions(
+    signal: AbortSignal | null = null,
+  ): Promise<LoginOption[]> {
+    const result = await this._wrapWithPromise(
+      this.newPublicRequest('POST', '/auth/login-options', null),
+      false,
+      signal,
+    );
+    return result?.items ?? [];
+  }
+
+  /**
+   * Start a login with a redirect method. The login-start cookie is issued
+   * with the answer; the caller sends the browser to `redirect_url` or submits
+   * `post_form` (see `redirectToLoginProvider`).
+   *
+   * @param {string} slug - slug of the login method instance
+   * @param {string} redirectTo - the address to return to after the login
+   */
+  async startRedirectLogin(
+    slug: string,
+    redirectTo?: string,
+  ): Promise<RedirectStart> {
+    return this._wrapWithPromise(
+      this.newPublicRequest(
+        'POST',
+        `/auth/redirect/${encodeURIComponent(slug)}/start`,
+        redirectTo ? { redirect_to: redirectTo } : {},
+      ),
+    ).catch((err: unknown) => {
+      throw this._toLoginError(err, 'start');
+    });
+  }
+
+  /**
+   * Login into the manager with the given ID/Password.
+   *
+   * The steps of the login are driven here: a one-time code is sent when `otp`
+   * is given. A step that needs the user throws a `LoginFlowError`; its
+   * `data.challenge` is what `continueLogin` takes. Resolves `true` once the
+   * session cookie is issued.
+   *
+   * @param {string} otp - the one-time code of the second factor
+   * @param {string} slug - slug of the credential method the screen read from
+   *   `getLoginOptions`; read again when it is left out
+   */
+  async login(otp?: string, slug?: string): Promise<true> {
+    slug ??= await this._credentialLoginSlug();
+    return this._driveLogin(
+      () =>
+        this._loginRequest('/auth/login', {
+          slug,
           username: this._config.userId,
-          password: '********',
+          password: this._config.password,
         }),
-      });
+      otp,
+    );
+  }
+
+  /**
+   * Continue a login with the input of the step the challenge came with: a new
+   * password, the one-time code of a TOTP enrollment, the sessions to end.
+   * Resolves `true` once the session cookie is issued; a further step that
+   * needs the user throws a `LoginFlowError` as `login` does.
+   */
+  async continueLogin(input: LoginContinueInput, otp?: string): Promise<true> {
+    return this._driveLogin(
+      () =>
+        this._loginRequest(
+          '/auth/login/continue',
+          { ...input },
+          input.code === undefined ? 'continue' : 'code',
+        ),
+      otp,
+    );
+  }
+
+  /**
+   * Continue the login a redirect method left with steps remaining, read from
+   * the login-start cookie. A 404, no login in progress, is thrown as it is.
+   */
+  async resumeLogin(): Promise<true> {
+    return this._driveLogin(() =>
+      this._loginRequest('/auth/login/state', null),
+    );
+  }
+
+  /** Slug of the first credential method of the login options. */
+  private async _credentialLoginSlug(): Promise<string> {
+    const options = await this.getLoginOptions();
+    const credential = options.find((option) => option.form === 'credential');
+    if (!credential) {
+      throw {
+        isLoginError: true,
+        data: { type: 'auth-failed', details: 'No password login method.' },
+      } satisfies LoginFlowError;
+    }
+    return credential.slug;
+  }
+
+  private async _loginRequest(
+    path: string,
+    body: RequestBody,
+    kind: LoginRequestKind = 'start',
+  ): Promise<LoginStep> {
+    try {
+      return await this._wrapWithPromise(
+        this.newPublicRequest('POST', path, body),
+        false,
+        null,
+        0,
+        0,
+        { log: JSON.stringify({ path, body: body ? '********' : null }) },
+      );
     } catch (err) {
-      // _wrapWithPromise throws on non-2xx responses. For 401 responses,
-      // the web proxy wraps the error in an envelope { authenticated: false,
-      // data: { type, title, details } }. Recover that envelope and throw
-      // it as a login error so the caller can classify by data.type.
-      const responseBody = (err as { response?: LoginEnvelope } | null)
-        ?.response;
-      if (
-        responseBody &&
-        typeof responseBody === 'object' &&
-        'authenticated' in responseBody &&
-        responseBody.data
-      ) {
-        safeStorage.removeItem('backendaiwebui.sessionid');
-        throw {
-          isLoginError: true,
-          data: responseBody.data,
-          title: responseBody.data.title,
-          message: responseBody.data.details,
-        };
-      }
-      // Non-envelope errors (429, 502, 503, network, etc.): re-throw as-is.
-      // The caller can use err.type, err.title, err.statusCode, etc.
-      throw err;
+      throw this._toLoginError(err, kind);
     }
+  }
 
-    if (result.authenticated === true) {
-      if (result.data.role === 'monitor') {
-        await this.logout();
-        throw {
-          isLoginError: true,
-          data: {
-            type: 'monitor-role-login-forbidden',
-          },
-        };
-      }
-      if (this._loginSessionId !== null && this._loginSessionId !== '') {
-        safeStorage.setItem('backendaiwebui.sessionid', this._loginSessionId);
-      }
-      if (this.adoptLoginSession(result.data.access_key)) {
-        return true;
-      }
-      return this.check_login();
+  /**
+   * Turn a refused login request into the `LoginFlowError` the login screen
+   * classifies. An answer that is not a login refusal (5xx, no answer) is
+   * thrown as it is.
+   */
+  private _toLoginError(err: unknown, kind: LoginRequestKind): unknown {
+    const e = err as {
+      statusCode?: unknown;
+      title?: string;
+      msg?: string;
+      description?: string;
+    } | null;
+    const details = e?.msg ?? e?.description ?? '';
+    const refusal = (type: string): LoginFlowError => ({
+      isLoginError: true,
+      title: e?.title,
+      message: details,
+      data: { type, title: e?.title, details },
+    });
+    switch (e?.statusCode) {
+      case 401:
+        return refusal(kind === 'code' ? 'invalid-totp' : 'auth-failed');
+      case 403:
+        // An inactive account, a policy refusal or an origin check.
+        return refusal('login-rejected');
+      case 409:
+        return refusal('login-session-limit');
+      case 429:
+        return refusal('login-blocked');
+      case 502:
+        return refusal('bad-gateway');
+      default:
+        return err;
     }
+  }
 
-    // HTTP 200 but authenticated === false (TOTP required, etc.)
-    safeStorage.removeItem('backendaiwebui.sessionid');
+  private async _driveLogin(
+    request: () => Promise<LoginStep>,
+    otp?: string,
+  ): Promise<true> {
+    let step = await request();
+    // A step either ends the login, asks for input or is answered here with
+    // the code; the rounds bound a server that keeps asking for the code.
+    for (let round = 0; round < 3; round++) {
+      const challenge = step.challenge ?? '';
+      const fail = (
+        type: string,
+        extra: Partial<LoginFlowError['data']> = {},
+      ): LoginFlowError => ({
+        isLoginError: true,
+        data: { type, status: step.status, challenge, ...extra },
+      });
+      switch (step.status) {
+        case 'authenticated':
+          return true;
+        case 'second_factor_required':
+          if (!otp) throw fail('require-totp-authentication');
+          step = await this._loginRequest(
+            '/auth/login/continue',
+            { challenge, code: otp },
+            'code',
+          );
+          otp = undefined;
+          break;
+        case 'second_factor_setup_required':
+          throw fail('require-totp-registration', {
+            totp_key: step.totp?.secret,
+            totp_uri: step.totp?.uri,
+          });
+        case 'password_change_required':
+          throw fail('password-expired');
+        case 'session_limit':
+          throw fail('active-login-session-exists', {
+            sessions: step.sessions,
+          });
+        case 'input_required':
+        case 'link_required':
+          throw fail('unsupported-login-step');
+      }
+    }
     throw {
       isLoginError: true,
-      data: result.data || {},
-      title: result.data?.title,
-      message: result.data?.details,
-    };
+      data: { type: 'unsupported-login-step' },
+    } satisfies LoginFlowError;
   }
 
   /**
-   * Logout from webserver. This requires additional webserver package.
-   *
+   * End the login session of the cookie. Resolves the address of the IdP that
+   * ends the session there, or `null` when the method has none.
    */
-  logout() {
-    let body = {};
-    let rqst = this.newSignedRequest('POST', `/server/logout`, body, null);
+  async logout(): Promise<string | null> {
     // clean up log msg for security reason
     const currentLogs = safeStorage.getItem('backendaiwebui.logs');
     if (currentLogs) {
       safeStorage.removeItem('backendaiwebui.logs');
     }
     safeStorage.removeItem('backendaiwebui.sessionid');
-    return this._wrapWithPromise(rqst);
+    const result = await this._wrapWithPromise(
+      this.newPublicRequest('POST', '/auth/logout', null),
+    );
+    return result?.logout_url ?? null;
   }
 
   /**
@@ -979,56 +1109,35 @@ export class Client {
     return this._wrapWithPromise(rqst);
   }
 
-  async initialize_totp(): Promise<any> {
-    let rqst = this.newSignedRequest('POST', '/totp', {}, null);
-    return this._wrapWithPromise(rqst);
-  }
-
-  async initialize_totp_anon({
-    registration_token,
-  }: {
-    registration_token: string;
-  }): Promise<any> {
-    let rqst = this.newSignedRequest(
-      'POST',
-      '/totp/anon',
-      {
-        registration_token,
-      },
-      null,
+  /**
+   * Begin the enrollment of a TOTP key for the signed-in user. The key is not
+   * active until `activate_totp` takes a code of it.
+   *
+   * @param {string} password - the current password; leave it out for a user with no password
+   */
+  async enroll_totp(password?: string): Promise<TotpEnrollment> {
+    return this._wrapWithPromise(
+      this.newSignedRequest(
+        'POST',
+        '/auth/totp/enroll',
+        password ? { password } : {},
+        null,
+      ),
     );
-    return this._wrapWithPromise(rqst);
   }
 
-  async activate_totp(otp: string): Promise<any> {
-    let rqst = this.newSignedRequest('POST', '/totp/verify', { otp }, null);
-    return this._wrapWithPromise(rqst);
-  }
-  async activate_totp_anon({
-    otp,
-    registration_token,
-  }: {
-    otp: string;
-    registration_token: string;
-  }): Promise<any> {
-    let rqst = this.newSignedRequest(
-      'POST',
-      '/totp/anon/verify',
-      { otp, registration_token },
-      null,
+  /** Activate the key `enroll_totp` began with a code of it. */
+  async activate_totp(code: string): Promise<{ activated: boolean }> {
+    return this._wrapWithPromise(
+      this.newSignedRequest('POST', '/auth/totp/activate', { code }, null),
     );
-    return this._wrapWithPromise(rqst);
   }
 
-  async remove_totp(email = null): Promise<any> {
-    let rqstUrl = '/totp';
-    if (email) {
-      const params = { email: email };
-      const q = new URLSearchParams(params).toString();
-      rqstUrl += `?${q}`;
-    }
-    let rqst = this.newSignedRequest('DELETE', rqstUrl, {}, null);
-    return this._wrapWithPromise(rqst);
+  /** Remove the activated TOTP key of the signed-in user with a code of it. */
+  async disable_totp(code: string): Promise<{ activated: boolean }> {
+    return this._wrapWithPromise(
+      this.newSignedRequest('POST', '/auth/totp/disable', { code }, null),
+    );
   }
 
   /**
@@ -1580,7 +1689,7 @@ export class Client {
 
   /**
    * The URL of a manager request: GraphQL is `POST /api/admin/gql`, a
-   * `/server` path (the login endpoints) goes to the endpoint as it is, and
+   * `/server` path (the webserver endpoints) goes to the endpoint as it is, and
    * every other path is REST below `/api/v2`.
    */
   apiURL(queryString: string): string {

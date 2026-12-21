@@ -45,7 +45,12 @@ import {
   refreshConfigFromToml,
   type LoginConfigState,
 } from '../helper/loginConfig';
-import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
+import {
+  credentialMethods,
+  pickCredentialMethod,
+  readRememberedLoginMethod,
+  rememberLoginMethod,
+} from '../helper/loginMethod';
 import {
   LoginProbeCancelledError,
   UnsupportedManagerVersionError,
@@ -53,11 +58,15 @@ import {
   createBackendAIClient,
   escapeLoginProbe,
   loadConfigFromWebServer,
-  loginWithOpenID,
-  loginWithSAML,
   probeLoginSessionForLogin,
   probeManager,
+  redirectToLoginProvider,
 } from '../helper/loginSessionAuth';
+import {
+  challengeAfterLoginError,
+  releasesStepOnUserIdChange,
+  type LoginStepOrigin,
+} from '../helper/loginStepChallenge';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
@@ -77,6 +86,7 @@ import LoginFormPanel, { type EndpointHistoryEntry } from './LoginFormPanel';
 import { Button } from '@lablup/ui-common/Button';
 import { Spinner } from '@lablup/ui-common/Spinner';
 import { Text } from '@lablup/ui-common/Text';
+import type { LoginFlowError, LoginOption } from 'backend.ai-client';
 import {
   BAIAlert,
   BAIButton,
@@ -108,8 +118,17 @@ interface SessionProbe {
   managerVersion: Promise<unknown>;
 }
 
-// Only echo code-shaped `bai_error` values, so a crafted link cannot put prose in the banner.
-const DISPLAYABLE_OPENID_ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
+// The `data.type` of the login steps that open a dialog of their own.
+const LOGIN_STEP_TYPES = [
+  'password-expired',
+  'require-totp-registration',
+  'require-totp-authentication',
+  'active-login-session-exists',
+];
+
+// Marks the address a redirect login returns to, so the screen reads the steps
+// the callback left (`login/state`).
+const REDIRECT_RETURN_PARAM = 'bai_sso';
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
 // Electron: the webserver the endpoint step confirmed. API-mode sign-in stores a
@@ -185,8 +204,19 @@ const LoginView: React.FC<{
     () => readStored(STORED_SERVER_ENDPOINT_KEY) || apiEndpoint,
   );
   const [otpRequired, setOtpRequired] = useState(false);
+  const [chosenMethodSlug, setChosenMethodSlug] = useState<string | null>(null);
+  const [rememberedMethodSlug] = useState(readRememberedLoginMethod);
   const [needsOtpRegistration, setNeedsOtpRegistration] = useState(false);
-  const [totpRegistrationToken, setTotpRegistrationToken] = useState('');
+  const [totpEnrollment, setTotpEnrollment] = useState<{
+    key: string;
+    uri: string;
+  } | null>(null);
+  // The login methods of the server; fetched for the endpoint the form signs in to.
+  // What the server of `endpoint` answered; none until it did.
+  const [loginOptionsOf, setLoginOptionsOf] = useState<{
+    endpoint: string;
+    items: LoginOption[];
+  } | null>(null);
   const [needToResetPassword, setNeedToResetPassword] = useState(false);
   // Use useRef instead of useState to avoid exposing plaintext credentials
   // in React DevTools and to prevent unnecessary re-renders.
@@ -218,10 +248,6 @@ const LoginView: React.FC<{
     message: string;
     description?: string;
   } | null>(null);
-  const [, setOpenIDLoginErrorParam] = useQueryState(
-    'bai_error',
-    parseAsString,
-  );
   const [endpoints, setEndpoints] = useState<string[]>(() => {
     return (globalThis as any).backendaioptions?.get('endpoints', []) ?? [];
   });
@@ -275,25 +301,23 @@ const LoginView: React.FC<{
     useRef<(showError?: boolean, endpointOverride?: string) => Promise<void>>(
       null,
     );
-  // Remembers that the user approved force-login (concurrent session override).
-  // Persists across retries (e.g., TOTP expiration after force approval) so
-  // the next login attempt automatically includes force=true.
-  // Reset when credentials or endpoint change to prevent unintended force-login
-  // against a different user/endpoint.
-  const forceLoginApprovedRef = useRef(false);
-  // One-shot: marks the automatic login fired right after a forced password change.
-  const reloginAfterPasswordChangeRef = useRef(false);
+  // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
+  const endSessionsAndContinueRef = useRef<
+    | ((
+        challenge: string,
+        sessionIds: string[],
+        userId: string,
+        password: string,
+      ) => Promise<void>)
+    | null
+  >(null);
+  // The challenge of the login step that waits for the user (a new password,
+  // the code of a TOTP enrollment, a one-time code after a redirect login).
+  const stepChallengeRef = useRef<string | null>(null);
   const sessionProbeRef = useRef<SessionProbe | null>(null);
   // Dev-only Backspace bumps this to cancel the login in flight; each step compares
   // the value it started with after every await and drops a stale result.
   const loginAttemptRef = useRef(0);
-
-  // Reset force-login approval when credentials or endpoint change
-  const watchedUserId = Form.useWatch('user_id', form);
-  const watchedPassword = Form.useWatch('password', form);
-  useEffect(() => {
-    forceLoginApprovedRef.current = false;
-  }, [apiEndpoint, watchedUserId, watchedPassword]);
 
   // Trigger config loading on mount
   useEffect(() => {
@@ -442,52 +466,7 @@ const LoginView: React.FC<{
       setSignupPreloadedToken(tokenParam);
       setShowSignupModal(true);
     }
-
-    // The manager's OpenID plugin reports a failed login as `?bai_error=`;
-    // drop it once shown so a reload does not repeat the message.
-    const openIDLoginError = urlParams.get('bai_error')?.trim();
-    if (openIDLoginError !== undefined) {
-      const descriptions: Record<string, string> = {
-        'openid-access-denied': t('login.singleSignOn.OpenIDAccessDenied'),
-        'invalid-openid-session': t('login.singleSignOn.OpenIDSessionInvalid'),
-        'openid-not-authenticated': t(
-          'login.singleSignOn.OpenIDNotAuthenticated',
-        ),
-        'openid-group-not-allowed': t(
-          'login.singleSignOn.OpenIDGroupNotAllowed',
-        ),
-        'openid-domain-not-found': t('login.singleSignOn.OpenIDDomainNotFound'),
-        'openid-provider-misconfigured': t(
-          'login.singleSignOn.OpenIDProviderMisconfigured',
-        ),
-        'openid-provider-unavailable': t(
-          'login.singleSignOn.OpenIDProviderUnavailable',
-        ),
-        'internal-server-error': t(
-          'login.singleSignOn.OpenIDInternalServerError',
-        ),
-      };
-      setLoginError({
-        message: t('login.singleSignOn.LoginWithRealmFailed', {
-          realmName: loginConfig.ssoRealmName || 'OpenID',
-        }),
-        description: Object.hasOwn(descriptions, openIDLoginError)
-          ? descriptions[openIDLoginError]
-          : DISPLAYABLE_OPENID_ERROR_CODE.test(openIDLoginError)
-            ? t('login.singleSignOn.OpenIDUnknownErrorWithCode', {
-                code: openIDLoginError,
-              })
-            : t('login.singleSignOn.OpenIDUnknownError'),
-      });
-      setOpenIDLoginErrorParam(null);
-    }
-  }, [
-    loginConfig.signup_support,
-    loginConfig.ssoRealmName,
-    apiEndpoint,
-    setOpenIDLoginErrorParam,
-    t,
-  ]);
+  }, [loginConfig.signup_support, apiEndpoint]);
 
   const close = useCallback(() => {
     // Cancel any pending block timer so a delayed timer from block()
@@ -593,7 +572,7 @@ const LoginView: React.FC<{
           once: true,
         });
       }
-      forceLoginApprovedRef.current = false;
+      stepChallengeRef.current = null;
       clearSavedLoginInfo();
       // Read the endpoint from the connected client to avoid stale closure
       // values. When handleLogin calls setApiEndpoint(ep) then immediately
@@ -641,11 +620,12 @@ const LoginView: React.FC<{
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
         // No `backend-ai-connected`: the app stays closed behind this notice.
         showUnsupportedManager(err);
-        return;
+        return false;
       }
       setEndpoints(updatedEndpoints);
 
       postConnectSetup(client);
+      return true;
     },
     [endpoints, postConnectSetup, waitForMainLayout],
   );
@@ -673,13 +653,18 @@ const LoginView: React.FC<{
         message?: string;
         description?: string;
         statusCode?: number;
-        data?: Record<string, unknown>;
+        data?: LoginFlowError['data'];
       };
 
-      // --- Login errors (envelope responses from /server/login) ---
+      // --- Login steps and refusals (thrown by client.login / continueLogin) ---
       if (e.isLoginError && e.data) {
-        const errorType = extractErrorType(e.data.type as string);
-        const details = ((e.data.details as string) || '') as string;
+        const errorType = extractErrorType(e.data.type);
+        const details = e.data.details || '';
+        stepChallengeRef.current = challengeAfterLoginError(
+          errorType,
+          e.data,
+          stepChallengeRef.current,
+        );
 
         switch (errorType) {
           case 'password-expired':
@@ -688,9 +673,10 @@ const LoginView: React.FC<{
             return 'keep-open';
 
           case 'require-totp-registration':
-            setTotpRegistrationToken(
-              e.data.two_factor_registration_token as string,
-            );
+            setTotpEnrollment({
+              key: e.data.totp_key ?? '',
+              uri: e.data.totp_uri ?? '',
+            });
             setNeedsOtpRegistration(true);
             return 'keep-open';
 
@@ -702,30 +688,19 @@ const LoginView: React.FC<{
             setIsLoading(false);
             return 'reopen';
 
-          case 'rejected-by-hook':
-            if (
-              details.includes('Invalid TOTP code provided') ||
-              details.includes('Failed to validate OTP')
-            ) {
-              setOtpRequired(true);
-              form.setFieldValue('otp', '');
-              setIsLoading(false);
-              if (showError) {
-                notification(t('totp.InvalidTotpCode'));
-              }
-            } else if (showError) {
-              notification(t('error.LoginFailed'), details);
+          case 'invalid-totp':
+            setOtpRequired(true);
+            form.setFieldValue('otp', '');
+            setIsLoading(false);
+            if (showError) {
+              notification(t('totp.InvalidTotpCode'));
             }
             return 'reopen';
 
           case 'active-login-session-exists':
-            if (forceLoginApprovedRef.current) {
-              // Force-login was already approved but server still returned 409.
-              logger.error(
-                'Force login failed: server returned 409 after force approval',
-              );
-            }
             if (showError) {
+              const challenge = e.data.challenge ?? '';
+              const sessionIds = (e.data.sessions ?? []).map(({ id }) => id);
               modal.confirm({
                 title: t('login.ConcurrentSessionTitle'),
                 content: t('login.ConcurrentSessionDetected'),
@@ -733,27 +708,40 @@ const LoginView: React.FC<{
                 cancelText: t('button.Cancel'),
                 centered: true,
                 onOk: () => {
-                  forceLoginApprovedRef.current = true;
                   setIsLoading(true);
-                  connectUsingSessionRef.current?.();
+                  endSessionsAndContinueRef.current?.(
+                    challenge,
+                    sessionIds,
+                    userId,
+                    password,
+                  );
                 },
               });
             }
             return 'reopen';
 
-          case 'login-session-expired':
+          case 'auth-failed':
             if (showError) {
-              notification(t('login.SessionExpired'));
+              notification(t('error.LoginInformationMismatch'));
             }
             return 'reopen';
 
-          case 'auth-failed':
+          case 'login-rejected':
             if (showError) {
               if (details.toLowerCase().includes('email verification')) {
                 notification(t('login.EmailVerificationRequired'));
               } else {
-                notification(t('error.LoginInformationMismatch'));
+                notification(t('error.LoginFailed'), details || undefined);
               }
+            }
+            return 'reopen';
+
+          case 'login-session-limit':
+            if (showError) {
+              notification(
+                t('login.ConcurrentSessionTitle'),
+                details || undefined,
+              );
             }
             return 'reopen';
 
@@ -763,54 +751,25 @@ const LoginView: React.FC<{
             }
             return 'reopen';
 
-          default:
-            // Legacy string-based fallbacks for backward compatibility
-            // with older backends that may not send a `type` field.
-            if (details.includes('User credential mismatch.')) {
-              if (showError) {
-                notification(t('error.LoginInformationMismatch'));
-              }
-            } else if (
-              details.includes('You must register Two-Factor Authentication.')
-            ) {
-              setTotpRegistrationToken(
-                e.data.two_factor_registration_token as string,
+          case 'login-blocked':
+            if (showError) {
+              notification(t('error.TooManyLoginFailures'));
+            }
+            return 'reopen';
+
+          case 'bad-gateway':
+            // The manager answered 502: the server of the login method is down.
+            if (showError) {
+              notification(
+                t('login.LoginMethodUnreachable'),
+                details || undefined,
               );
-              setNeedsOtpRegistration(true);
-              return 'keep-open';
-            } else if (
-              details.includes(
-                'You must authenticate using Two-Factor Authentication.',
-              ) ||
-              details.includes('OTP not provided')
-            ) {
-              if (showError && otpRequired) {
-                notification(t('login.PleaseInputOTPCode'));
-              }
-              setOtpRequired(true);
-              setIsLoading(false);
-              return 'reopen';
-            } else if (
-              details.includes('Invalid TOTP code provided') ||
-              details.includes('Failed to validate OTP')
-            ) {
-              setOtpRequired(true);
-              form.setFieldValue('otp', '');
-              setIsLoading(false);
-              if (showError) {
-                notification(t('totp.InvalidTotpCode'));
-              }
-              return 'reopen';
-            } else if (details.indexOf('Password expired on ') === 0) {
-              expiredCredentialsRef.current = { username: userId, password };
-              setNeedToResetPassword(true);
-              return 'keep-open';
-            } else if (showError) {
-              const fallbackMessage =
-                (typeof e.title === 'string' && e.title.trim()) ||
-                (typeof e.message === 'string' && e.message.trim()) ||
-                t('error.UnknownError');
-              notification(fallbackMessage);
+            }
+            return 'reopen';
+
+          default:
+            if (showError) {
+              notification(t('error.LoginFailed'), details || undefined);
             }
             return 'reopen';
         }
@@ -868,7 +827,7 @@ const LoginView: React.FC<{
       }
       return 'reopen';
     },
-    [notification, t, otpRequired, form, modal, logger],
+    [notification, t, otpRequired, form, modal],
   );
 
   const handleGQLError = (err: unknown, showError: boolean) => {
@@ -883,8 +842,11 @@ const LoginView: React.FC<{
         message?: string;
         status?: number;
       };
-      // connectViaGQL rethrows the app environment's AuthorizationError as is.
-      if (
+      // connectViaGQL refuses a monitor account as a login error.
+      if ((err as { isLoginError?: boolean } | null)?.isLoginError) {
+        handleLoginError(err, true, '', '');
+        // connectViaGQL rethrows the app environment's AuthorizationError as is.
+      } else if (
         err instanceof SessionAuthFailureError ||
         (err as Error | null)?.name === 'AuthorizationError'
       ) {
@@ -945,12 +907,38 @@ const LoginView: React.FC<{
     sessionProbeRef.current = startSessionProbe(endpoint);
   };
 
+  // Another account name starts the login over, so the method can be chosen again.
+  const stepOriginRef = useRef<LoginStepOrigin | null>(null);
+  const watchedUserId = Form.useWatch('user_id', form);
+  const previousUserIdRef = useRef(watchedUserId);
+  useEffect(() => {
+    if (previousUserIdRef.current === watchedUserId) return;
+    previousUserIdRef.current = watchedUserId;
+    if (!releasesStepOnUserIdChange(stepOriginRef.current, otpRequired)) return;
+    setOtpRequired(false);
+    stepChallengeRef.current = null;
+  }, [watchedUserId, otpRequired]);
+
+  const credentialMethodList = credentialMethods(
+    loginOptionsOf?.endpoint === apiEndpoint.trim()
+      ? loginOptionsOf.items
+      : null,
+  );
+  const selectedCredentialMethod = pickCredentialMethod(
+    credentialMethodList,
+    chosenMethodSlug,
+    rememberedMethodSlug,
+  );
+  // The method of the login in progress, remembered once the session exists.
+  const pendingMethodRef = useRef<string | null>(null);
+  const rememberPendingMethod = useCallback(() => {
+    if (pendingMethodRef.current === null) return;
+    rememberLoginMethod(pendingMethodRef.current);
+    pendingMethodRef.current = null;
+  }, []);
+
   const connectUsingSession = useCallback(
-    async (
-      showError = true,
-      endpointOverride?: string,
-      isReloginAfterPasswordChange = false,
-    ) => {
+    async (showError = true, endpointOverride?: string) => {
       const ep = (endpointOverride ?? apiEndpoint).trim();
       if (ep === '') {
         setIsBlockPanelOpen(false);
@@ -959,6 +947,11 @@ const LoginView: React.FC<{
       }
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
+      // The options may come from another server than the one logged in to.
+      const credentialSlug =
+        loginOptionsOf?.endpoint === ep
+          ? selectedCredentialMethod?.slug
+          : undefined;
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
@@ -1048,11 +1041,24 @@ const LoginView: React.FC<{
       // All failure cases throw: login errors carry `isLoginError: true` with
       // `data.type` for classification; server errors carry `isError: true`
       // with structured info from _wrapWithPromise.
+      stepChallengeRef.current = null;
       try {
-        await client.login(otp, forceLoginApprovedRef.current);
-        await doGQLConnect(client, undefined, attempt);
+        pendingMethodRef.current = credentialSlug ?? null;
+        stepOriginRef.current = 'password';
+        await client.login(otp, credentialSlug);
+        if (await doGQLConnect(client, undefined, attempt)) {
+          rememberPendingMethod();
+        }
         return;
       } catch (err: unknown) {
+        // A step response keeps the method until the step ends the login.
+        if (
+          !LOGIN_STEP_TYPES.includes(
+            (err as Partial<LoginFlowError> | null)?.data?.type ?? '',
+          )
+        ) {
+          pendingMethodRef.current = null;
+        }
         if (isCancelled()) return;
         if (err instanceof LoginBootstrapIncompleteError) {
           showSessionLoadError(err);
@@ -1060,25 +1066,12 @@ const LoginView: React.FC<{
         }
         setIsBlockPanelOpen(false);
 
-        // The server can report a password change as applied when it was not
-        // (BA-8218); retrying the unapplied password only burns the lockout budget.
-        if (
-          isReloginAfterPasswordChange &&
-          isCredentialMismatchLoginError(err)
-        ) {
-          form.setFieldValue('password', '');
-          notification(
-            t('login.NewPasswordMayNotBeApplied'),
-            t('login.NewPasswordMayNotBeAppliedDesc'),
-          );
-        } else {
-          const handled = handleLoginError(err, showError, userId, password);
-          if (handled === 'keep-open') {
-            // A dedicated modal (password reset, TOTP registration) was opened.
-            // Keep the login panel open to preserve form values for child modals.
-            setIsLoading(false);
-            return;
-          }
+        const handled = handleLoginError(err, showError, userId, password);
+        if (handled === 'keep-open') {
+          // A dedicated modal (password reset, TOTP registration) was opened.
+          // Keep the login panel open to preserve form values for child modals.
+          setIsLoading(false);
+          return;
         }
       }
 
@@ -1087,14 +1080,43 @@ const LoginView: React.FC<{
       setIsLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
+    [
+      apiEndpoint,
+      form,
+      endpoints,
+      doGQLConnect,
+      block,
+      open,
+      notification,
+      loginOptionsOf,
+      selectedCredentialMethod,
+      rememberPendingMethod,
+      t,
+    ],
   );
-  // The concurrent-session modal's onOk (in handleLoginError) calls this ref.
   useEffect(
     function syncConnectUsingSessionRef() {
       connectUsingSessionRef.current = connectUsingSession;
     },
     [connectUsingSession],
+  );
+
+  // The login methods of the endpoint the form signs in to.
+  useEffect(
+    function loadLoginOptions() {
+      const endpoint = apiEndpoint.trim();
+      if (!isLoginPanelOpen || endpoint === '') return;
+      const controller = new AbortController();
+      const { client } = createBackendAIClient('', '', endpoint, 'SESSION');
+      client
+        .getLoginOptions(controller.signal)
+        .then((items: LoginOption[]) => setLoginOptionsOf({ endpoint, items }))
+        .catch(() => {
+          if (!controller.signal.aborted) setLoginOptionsOf(null);
+        });
+      return () => controller.abort();
+    },
+    [apiEndpoint, isLoginPanelOpen],
   );
 
   const connectUsingAPI = useCallback(
@@ -1122,10 +1144,161 @@ const LoginView: React.FC<{
     [apiEndpoint, form, doGQLConnect, notification, t],
   );
 
+  /**
+   * Continue a login that waits for the user (`run` sends the input of its
+   * step) and bring the app up. A further step is shown the way
+   * `connectUsingSession` shows it; any other refusal is thrown to the caller.
+   */
+  const continueSteppedLogin = useCallback(
+    async (
+      run: (
+        client: ReturnType<typeof createBackendAIClient>['client'],
+      ) => Promise<unknown>,
+      userId = '',
+      password = '',
+    ): Promise<void> => {
+      const { client } = createBackendAIClient(
+        userId,
+        password,
+        apiEndpoint.trim(),
+        'SESSION',
+      );
+      const attempt = loginAttemptRef.current;
+      try {
+        await run(client);
+      } catch (err) {
+        const type = (err as Partial<LoginFlowError> | null)?.data?.type;
+        if (!(err as Partial<LoginFlowError> | null)?.isLoginError) throw err;
+        if (!LOGIN_STEP_TYPES.includes(type ?? '')) throw err;
+        if (handleLoginError(err, true, userId, password) === 'reopen') {
+          setIsBlockPanelOpen(false);
+          open();
+        }
+        setIsLoading(false);
+        return;
+      }
+      clientRef.current = client;
+      block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
+      try {
+        if (await doGQLConnect(client, undefined, attempt)) {
+          rememberPendingMethod();
+        }
+      } catch (err) {
+        if (attempt !== loginAttemptRef.current) return;
+        handleGQLError(err, true);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [apiEndpoint, doGQLConnect, handleLoginError, block, open, t],
+  );
+
+  // Shows the refusal of a step input that no dialog of its own shows.
+  const showLoginRefusal = useCallback(
+    (err: unknown, userId = '', password = '') => {
+      if (err instanceof LoginBootstrapIncompleteError) {
+        showSessionLoadError(err);
+        return;
+      }
+      handleLoginError(err, true, userId, password);
+      setIsBlockPanelOpen(false);
+      open();
+      setIsLoading(false);
+    },
+    [handleLoginError, open],
+  );
+
+  // The callback of a redirect login left steps to finish (a one-time code, a
+  // new password): read them from the login-start cookie once the form shows.
+  const [isRedirectReturn] = useState(() =>
+    new URLSearchParams(window.location.search).has(REDIRECT_RETURN_PARAM),
+  );
+  const [, setRedirectReturnParam] = useQueryState(
+    REDIRECT_RETURN_PARAM,
+    parseAsString,
+  );
+  const isRedirectResumedRef = useRef(false);
+  useEffect(
+    function clearRedirectReturnParam() {
+      if (!isRedirectReturn) return;
+      setRedirectReturnParam(null);
+    },
+    [isRedirectReturn, setRedirectReturnParam],
+  );
+  useEffect(
+    function resumeRedirectLoginSteps() {
+      if (!isRedirectReturn || !isLoginPanelOpen) return;
+      if (isRedirectResumedRef.current) return;
+      isRedirectResumedRef.current = true;
+      stepOriginRef.current = 'redirect';
+      continueSteppedLogin((client) => client.resumeLogin()).catch((err) => {
+        // 404: no login is in progress, so the callback issued the session or failed.
+        if ((err as { statusCode?: unknown } | null)?.statusCode === 404)
+          return;
+        showLoginRefusal(err);
+      });
+    },
+    [
+      isRedirectReturn,
+      isLoginPanelOpen,
+      continueSteppedLogin,
+      showLoginRefusal,
+    ],
+  );
+
+  useEffect(
+    function syncEndSessionsAndContinueRef() {
+      endSessionsAndContinueRef.current = async (
+        challenge,
+        sessionIds,
+        userId,
+        password,
+      ) => {
+        try {
+          await continueSteppedLogin(
+            (client) =>
+              client.continueLogin({
+                challenge,
+                end_session_ids: sessionIds,
+              }),
+            userId,
+            password,
+          );
+        } catch (err) {
+          showLoginRefusal(err, userId, password);
+        }
+      };
+    },
+    [continueSteppedLogin, showLoginRefusal],
+  );
+
+  const submitNewPassword = useCallback(
+    async (newPassword: string) => {
+      const challenge = stepChallengeRef.current ?? '';
+      const credentials = expiredCredentialsRef.current;
+      await continueSteppedLogin(
+        (client) =>
+          client.continueLogin({ challenge, new_password: newPassword }),
+        credentials?.username,
+        newPassword,
+      );
+      // A further step (the one-time code) signs in with the new password.
+      form.setFieldValue('password', newPassword);
+    },
+    [continueSteppedLogin, form],
+  );
+
+  const submitTotpCode = useCallback(
+    (code: string) => {
+      const challenge = stepChallengeRef.current ?? '';
+      return continueSteppedLogin((client) =>
+        client.continueLogin({ challenge, code }),
+      );
+    },
+    [continueSteppedLogin],
+  );
+
   const handleLogin = useCallback(async () => {
     setLoginError(null);
-    const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
-    reloginAfterPasswordChangeRef.current = false;
 
     // Electron signs in by session against the confirmed webserver; the form
     // field is the manager for API mode.
@@ -1153,6 +1326,40 @@ const LoginView: React.FC<{
         const userId = (form.getFieldValue('user_id') || '').trim();
         const password = form.getFieldValue('password') || '';
 
+        // A redirect login that left the one-time code to enter: only the code
+        // is typed in, and it continues the login the challenge belongs to.
+        const challenge = stepChallengeRef.current;
+        const otp = form.getFieldValue('otp') || '';
+        if (!userId && !password && challenge && otp) {
+          try {
+            await continueSteppedLogin((client) =>
+              client.continueLogin({ challenge, code: otp }),
+            );
+          } catch (err) {
+            if ((err as { statusCode?: unknown } | null)?.statusCode === 400) {
+              // The challenge died (expired or used): read the step again.
+              stepChallengeRef.current = null;
+              await continueSteppedLogin((client) =>
+                client.resumeLogin(),
+              ).catch((resumeErr) => {
+                if (
+                  (resumeErr as { statusCode?: unknown } | null)?.statusCode ===
+                  404
+                ) {
+                  // No login is in progress: leave the code step.
+                  setOtpRequired(false);
+                  notification(t('login.RestartSingleSignOn'));
+                  return;
+                }
+                showLoginRefusal(resumeErr);
+              });
+            } else {
+              showLoginRefusal(err);
+            }
+          }
+          return;
+        }
+
         if (
           !userId ||
           userId === 'undefined' ||
@@ -1163,7 +1370,7 @@ const LoginView: React.FC<{
           setIsLoading(false);
           return;
         }
-        await connectUsingSession(true, ep, isReloginAfterPasswordChange);
+        await connectUsingSession(true, ep);
       } else {
         const apiKey = form.getFieldValue('api_key') || '';
         const secretKey = form.getFieldValue('secret_key') || '';
@@ -1194,6 +1401,8 @@ const LoginView: React.FC<{
     effectiveConnectionMode,
     connectUsingSession,
     connectUsingAPI,
+    continueSteppedLogin,
+    showLoginRefusal,
     notification,
     open,
     logger,
@@ -1423,17 +1632,34 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = useCallback(() => {
-    const ep = apiEndpoint.trim();
-    const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithSAML(client);
-  }, [apiEndpoint]);
-
-  const handleOpenIDLogin = useCallback(() => {
-    const ep = apiEndpoint.trim();
-    const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithOpenID(client);
-  }, [apiEndpoint]);
+  const handleRedirectLogin = useCallback(
+    async (slug: string) => {
+      const { client } = createBackendAIClient(
+        '',
+        '',
+        apiEndpoint.trim(),
+        'SESSION',
+      );
+      const returnTo = new URL(window.location.href);
+      returnTo.searchParams.set(REDIRECT_RETURN_PARAM, '1');
+      // The page leaves for the IdP on success, so the form stays locked.
+      setIsLoading(true);
+      try {
+        redirectToLoginProvider(
+          await client.startRedirectLogin(slug, returnTo.toString()),
+        );
+      } catch (err) {
+        logger.error('[LoginView] redirect login failed to start', err);
+        if ((err as Partial<LoginFlowError> | null)?.isLoginError) {
+          handleLoginError(err, true, '', '');
+        } else {
+          notification(t('error.LoginFailed'));
+        }
+        setIsLoading(false);
+      }
+    },
+    [apiEndpoint, handleLoginError, logger, notification, t],
+  );
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext
   // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
@@ -1461,7 +1687,7 @@ const LoginView: React.FC<{
         apiEndpoint={apiEndpoint}
         otpRequired={otpRequired}
         needsOtpRegistration={needsOtpRegistration}
-        totpRegistrationToken={totpRegistrationToken}
+        totpEnrollment={totpEnrollment}
         needToResetPassword={needToResetPassword}
         expiredCredentials={expiredCredentials}
         showSignupModal={showSignupModal}
@@ -1474,16 +1700,19 @@ const LoginView: React.FC<{
         onDeleteEndpoint={deleteEndpoint}
         onKeyDown={handleKeyDown}
         onLogin={handleLogin}
-        onReloginAfterPasswordChange={() => {
-          reloginAfterPasswordChangeRef.current = true;
-          handleLogin();
-        }}
+        onSubmitNewPassword={submitNewPassword}
+        onSubmitTotpCode={submitTotpCode}
         onConnectionModeChange={handleConnectionModeChange}
         onShowSignupDialog={showSignupDialog}
-        onSAMLLogin={handleSAMLLogin}
-        onOpenIDLogin={handleOpenIDLogin}
+        loginOptions={
+          loginOptionsOf?.endpoint === apiEndpoint.trim()
+            ? loginOptionsOf.items
+            : null
+        }
+        credentialMethodSlug={selectedCredentialMethod?.slug ?? null}
+        onCredentialMethodChange={setChosenMethodSlug}
+        onRedirectLogin={handleRedirectLogin}
         onSetApiEndpoint={setApiEndpoint}
-        onSetOtpRequired={setOtpRequired}
         onSetNeedsOtpRegistration={setNeedsOtpRegistration}
         onSetNeedToResetPassword={(v: boolean) => {
           setNeedToResetPassword(v);
