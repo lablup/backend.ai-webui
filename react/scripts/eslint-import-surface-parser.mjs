@@ -10,8 +10,11 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { parser } = require('typescript-eslint');
 
+// This file's own content too: a change to `prune` must not read old trees.
 const VERSION = [
-  'surface-1',
+  createHash('sha1')
+    .update(fs.readFileSync(import.meta.filename))
+    .digest('base64url'),
   require('typescript-eslint/package.json').version,
   require('eslint-plugin-import-x/package.json').version,
 ].join(':');
@@ -92,14 +95,15 @@ function prune(node) {
     // A regex or bigint literal's value does not survive JSON.
     if (
       key === 'value' &&
-      value !== null &&
-      typeof value === 'object' &&
-      !('type' in value)
+      (typeof value === 'bigint' ||
+        (value !== null && typeof value === 'object' && !('type' in value)))
     )
       continue;
     out[key] = prune(value);
   }
   if (node.type === 'Literal') out.loc = node.loc;
+  // import-x reads `callee.type` of every call it visits.
+  if (node.type === 'CallExpression') out.callee = { type: node.callee.type };
   return out;
 }
 

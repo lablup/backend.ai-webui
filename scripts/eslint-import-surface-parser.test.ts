@@ -64,12 +64,23 @@ it("gives import-x the same module facts as the full parse", async () => {
   );
   expect(files.length).toBeGreaterThan(1000);
 
-  const differing = files.filter((file) => {
-    const content = fs.readFileSync(file, "utf8");
+  const differs = (file: string, content: string) => {
     const docs = hasDeprecationMarker(content, config.settings);
     const facts = (ctx: object) =>
       serialize(analyzeAstModule(file, content, { ...ctx, path: file }, docs));
     return facts(cached) !== facts(full);
-  });
-  expect(differing).toEqual([]);
+  };
+  expect(
+    files.filter((file) => differs(file, fs.readFileSync(file, "utf8"))),
+  ).toEqual([]);
+
+  // Shapes the tree may not hold today.
+  const snippets = [
+    "const L = lazy(() => import('./routes'));\nexport default memo(L);",
+    "import x from './routes';\nexport default { limit: 10n, re: /a/, x };",
+    "export default 10n;",
+    "export const a = wrap(() => import(`./${name}`));\nexport * as ns from './routes';",
+    "import type { A } from './routes';\nexport const { b, c: [d] } = make(A);",
+  ];
+  expect(snippets.filter((content) => differs(anchor, content))).toEqual([]);
 }, 120_000);

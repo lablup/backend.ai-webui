@@ -143,11 +143,15 @@ stamped() {
     shift
   done
   shift
-  if [ -n "${VERIFY_FRESH:-}" ] || [ -z "$ENV_ID" ] || ! key=$(stamp_key "${paths[@]}"); then
+  if [ -z "$ENV_ID" ] || ! key=$(stamp_key "${paths[@]}"); then
+    rm -f "$STAMP_DIR/$id"
     "$@"
     return
   fi
-  if [ "$(cat "$STAMP_DIR/$id" 2> /dev/null)" = "$key" ]; then
+  if [ -n "${VERIFY_FRESH:-}" ]; then
+    # Dropped first, so a failure here is not skipped by the next plain run.
+    rm -f "$STAMP_DIR/$id"
+  elif [ "$(cat "$STAMP_DIR/$id" 2> /dev/null)" = "$key" ]; then
     note "$id: inputs unchanged since the last pass — skipped (VERIFY_FRESH=1 runs it)"
     return 0
   fi
@@ -273,7 +277,12 @@ check_format() {
   # the pre-existing drift fixed first.
   # One prettier process for both; the glob is the root `format` script's.
   local root_glob='src/**/*.{js,ts}'
-  local prettier="node_modules/.bin/prettier --check --cache --cache-location node_modules/.cache/prettier/verify"
+  # The cache is per installed-package set (prettier does not key it on plugin
+  # versions) and unused under VERIFY_FRESH.
+  local prettier="node_modules/.bin/prettier --check"
+  if [ -z "${VERIFY_FRESH:-}" ] && [ -n "$ENV_ID" ]; then
+    prettier="$prettier --cache --cache-location node_modules/.cache/prettier/verify-$(printf '%s' "$ENV_ID" | git hash-object --stdin | cut -c1-12)"
+  fi
   if [ -z "$HAVE_BASE" ]; then
     note "no merge-base with main — changed-file format check skipped"
     $prettier "$root_glob"
@@ -400,15 +409,21 @@ check_ui_common_agents() {
   bin react ui-common agents --check --write ../AGENTS.md
 }
 
+dist_hash() {
+  cat "$1"/dist/*.js "$1"/dist/*.d.ts 2> /dev/null | git hash-object --stdin
+}
+
 check_agent_mappings() {
   # `mappings/<Type>.yaml` references types, fields, enum values, terminology
   # concepts and manual headings that other changes can orphan; `doctor
   # --mappings` re-resolves all of them. The build is the CLI's own tsup run.
-  # No declarations: only dist/cli.js runs here, and they are most of the build.
   local pkg=packages/backend.ai-agent-cli
-  [ -f "$pkg/dist/cli.js" ] || rm -f "$STAMP_DIR/agent-cli-build"
+  # A build outside this script (another branch's) replaces dist/ under the stamp.
+  [ "$(dist_hash "$pkg")" = "$(cat "$STAMP_DIR/agent-cli-dist" 2> /dev/null)" ] \
+    || rm -f "$STAMP_DIR/agent-cli-build"
   stamped agent-cli-build "$pkg/src" "$pkg/tsup.config.ts" "$pkg/package.json" "$pkg/tsconfig.json" -- \
-    bin "$pkg" tsup --no-dts --silent || return 1
+    bin "$pkg" tsup --silent || return 1
+  dist_hash "$pkg" > "$STAMP_DIR/agent-cli-dist"
   node "$pkg/dist/cli.js" doctor --mappings
 }
 
