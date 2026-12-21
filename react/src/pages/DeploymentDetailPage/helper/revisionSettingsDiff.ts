@@ -56,7 +56,7 @@ const FIELD_GROUP = {
 export type RevisionSettingField = keyof typeof FIELD_GROUP;
 
 /** One setting as the editor shows it; `value` is `''` when it is left unset. */
-export interface RevisionSetting {
+interface RevisionSetting {
   key: string;
   field: RevisionSettingField;
   /** The variable, flag, folder or slot an entry of a repeated field is about. */
@@ -67,7 +67,7 @@ export interface RevisionSetting {
   isSecret?: boolean;
 }
 
-export type RevisionSettingStatus = 'added' | 'removed' | 'changed' | 'same';
+type RevisionSettingStatus = 'added' | 'removed' | 'changed' | 'same';
 
 export interface RevisionSettingChange {
   key: string;
