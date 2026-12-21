@@ -238,7 +238,27 @@ export type LoginOptions = {
    * the subject under test and before a logout, which ends the session.
    */
   fresh?: boolean;
+  /**
+   * Boot straight into this app path instead of the dashboard, so a test
+   * that works on another page pays for one app boot, not two.
+   */
+  path?: string;
+  /**
+   * Leave the boot to the next `navigateTo`, which signs in on the way. For
+   * a `beforeEach` login whose tests each open their own page first.
+   */
+  defer?: boolean;
 };
+
+type PendingLogin = {
+  request: APIRequestContext;
+  username: string;
+  password: string;
+  endpoint: string;
+  options: LoginOptions;
+};
+/** Logins asked for with `defer`, waiting for the page's first `navigateTo`. */
+const pendingLogins = new WeakMap<Page, PendingLogin>();
 
 export async function login(
   page: Page,
@@ -248,6 +268,11 @@ export async function login(
   endpoint: string,
   options: LoginOptions = {},
 ) {
+  if (options.defer) {
+    pendingLogins.set(page, { request, username, password, endpoint, options });
+    return;
+  }
+  pendingLogins.delete(page);
   // Modify config.toml to enable session-based login with manual endpoint input
   await modifyConfigToml(page, request, {
     general: {
@@ -265,7 +290,14 @@ export async function login(
       : loginStateFile(endpoint, username);
   if (
     stateFile &&
-    (await restoreLogin(page, stateFile, endpoint, username, password))
+    (await restoreLogin(
+      page,
+      stateFile,
+      endpoint,
+      username,
+      password,
+      options.path,
+    ))
   ) {
     return;
   }
@@ -278,6 +310,12 @@ export async function login(
   if (stateFile) {
     await saveLoginState(page, stateFile, username, password, before);
   }
+  if (options.path) await gotoAppPath(page, options.path);
+}
+
+async function gotoAppPath(page: Page, path: string) {
+  await page.goto(new URL(path, webuiEndpoint).toString());
+  await removeDevServerOverlay(page);
 }
 
 function removeDevServerOverlay(page: Page) {
@@ -325,6 +363,7 @@ async function restoreLogin(
   endpoint: string,
   username: string,
   password: string,
+  path?: string,
 ): Promise<boolean> {
   const saved = readLoginState(stateFile, password);
   if (!saved) return false;
@@ -346,7 +385,9 @@ async function restoreLogin(
   try {
     await applyLoginState(page, stateFile, state, appOrigin);
     page.on('response', onResponse);
-    await page.goto(webuiEndpoint);
+    await page.goto(
+      path ? new URL(path, webuiEndpoint).toString() : webuiEndpoint,
+    );
     await removeDevServerOverlay(page);
     const signedIn = page.getByTestId('user-dropdown-button');
     const loginForm = page
@@ -611,10 +652,14 @@ export async function loginAsCreatedAccount(
   request: APIRequestContext,
   email: string,
   password: string,
+  options: LoginOptions = {},
 ) {
-  // A created account is the subject under test, never a shared session.
+  // Fresh by default: the login is usually the subject under test. A spec
+  // that only needs to act as the account passes `fresh: false` to reuse
+  // the worker's saved login (never before a logout or a password change).
   await login(page, request, email, password, webServerEndpoint, {
     fresh: true,
+    ...options,
   });
 }
 
@@ -622,7 +667,7 @@ export async function logout(page: Page) {
   forgetSharedSession(page);
   await page.getByTestId('user-dropdown-button').click();
   await page.getByRole('menuitem', { name: 'Log Out' }).click();
-  await page.waitForTimeout(1000);
+  await expect(page.getByTestId('user-dropdown-button')).toBeHidden();
 }
 
 /**
@@ -662,18 +707,18 @@ export function forbiddenPageHeading(page: Page) {
 }
 
 export async function navigateTo(page: Page, path: string) {
-  //merge the base url with the path
-  const url = new URL(path, webuiEndpoint);
-  await page.goto(url.toString());
-  // Remove webpack-dev-server overlay iframe that can intercept pointer events
-  await page
-    .evaluate(() => {
-      const overlay = document.getElementById(
-        'webpack-dev-server-client-overlay',
-      );
-      if (overlay) overlay.remove();
-    })
-    .catch(() => {});
+  const pending = pendingLogins.get(page);
+  if (pending) {
+    // A deferred login boots here, straight into the requested path.
+    const { request, username, password, endpoint, options } = pending;
+    await login(page, request, username, password, endpoint, {
+      ...options,
+      defer: false,
+      path,
+    });
+    return;
+  }
+  await gotoAppPath(page, path);
 }
 
 export async function fillOutVaadinGridCellFilter(
@@ -1819,6 +1864,20 @@ async function routeAppConfigSettings(
  * route handlers). `undefined` when the server could not be reached.
  */
 export async function fetchConfigToml(
+  page: Page,
+): Promise<Record<string, any> | undefined> {
+  // The file is static during a run: one fetch per worker, not one per login.
+  workerConfigToml ??= fetchConfigTomlUncached(page).then((config) => {
+    if (!config) workerConfigToml = undefined;
+    return config;
+  });
+  const config = await workerConfigToml;
+  return config && structuredClone(config);
+}
+
+let workerConfigToml: Promise<Record<string, any> | undefined> | undefined;
+
+async function fetchConfigTomlUncached(
   page: Page,
 ): Promise<Record<string, any> | undefined> {
   const browser = page.context().browser();
