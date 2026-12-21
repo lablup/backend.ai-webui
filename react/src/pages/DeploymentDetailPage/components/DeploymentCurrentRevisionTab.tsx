@@ -234,9 +234,7 @@ const DeploymentCurrentRevisionTab: React.FC<
             <BAIFlex gap="xs" align="center" wrap="wrap">
               <BAITextInput
                 aria-label={t('deployment.revisionSettings.SearchSettings')}
-                placeholder={t(
-                  'deployment.revisionSettings.SearchSettingsPlaceholder',
-                )}
+                placeholder={t('deployment.revisionSettings.SearchSettings')}
                 startIcon={Search}
                 hasClear
                 width={280}
