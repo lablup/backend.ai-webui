@@ -2185,6 +2185,7 @@
     "RemainingLoginSessionTime": "自动注销前的时间",
     "ResourceGroup": "資源組",
     "Role": "角色",
+    "SchemaValidationSkipped": "未能依結構描述驗證此文字。",
     "SecretKey": "密鑰",
     "Session": "會話",
     "ShellScript": "Shell 指令稿",

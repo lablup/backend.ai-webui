@@ -2182,6 +2182,7 @@
     "RemainingLoginSessionTime": "Время до автоматического выхода из системы",
     "ResourceGroup": "Группа ресурсов",
     "Role": "Роль",
+    "SchemaValidationSkipped": "Текст не был проверен по схеме.",
     "SecretKey": "Секретный ключ",
     "Session": "Сессия",
     "ShellScript": "Shell-скрипт",

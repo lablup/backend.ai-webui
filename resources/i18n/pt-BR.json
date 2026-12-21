@@ -2182,6 +2182,7 @@
     "RemainingLoginSessionTime": "Tempo até ao encerramento automático da sessão",
     "ResourceGroup": "Grupo de Recursos",
     "Role": "Função",
+    "SchemaValidationSkipped": "O texto não foi verificado em relação ao seu esquema.",
     "SecretKey": "Chave secreta",
     "Session": "Sessão",
     "ShellScript": "Script Shell",
