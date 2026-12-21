@@ -2362,6 +2362,7 @@
     "MonitorRoleLoginForbidden": "Хяналтын үүрэг бүхий хэрэглэгчид нэвтрэх боломжгүй.",
     "NoEndpointSaved": "Төгсгөлийн цэгийг хадгалаагүй.",
     "NotAUser": "Хэрэглэгч биш үү?",
+    "Or": "эсвэл",
     "Password": "Нууц үг",
     "PleaseInputLoginInfo": "Нэвтрэхийн тулд ID болон нууц үгээ оруулна уу.",
     "PleaseInputOTPCode": "Нэвтрэхийн тулд 2FA кодоо оруулна уу.",

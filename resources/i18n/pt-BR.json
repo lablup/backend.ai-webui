@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "Usuários com função de monitor não têm permissão para fazer login.",
     "NoEndpointSaved": "Nenhum endpoint salvo.",
     "NotAUser": "Não é um usuário?",
+    "Or": "ou",
     "Password": "Senha",
     "PleaseInputLoginInfo": "Por favor, insira ID e senha para login.",
     "PleaseInputOTPCode": "Por favor, digite seu código 2FA para login.",

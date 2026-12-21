@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "Pengguna dengan peranan pemantau tidak dibenarkan log masuk.",
     "NoEndpointSaved": "Tiada titik akhir disimpan.",
     "NotAUser": "Bukan pengguna?",
+    "Or": "atau",
     "Password": "Kata Laluan",
     "PleaseInputLoginInfo": "Sila masukkan ID dan kata laluan untuk log masuk.",
     "PleaseInputOTPCode": "Sila masukkan kod 2FA anda untuk log masuk.",

@@ -2363,6 +2363,7 @@
     "MonitorRoleLoginForbidden": "モニターロールのユーザーはログインできません。",
     "NoEndpointSaved": "エンドポイントは保存されません。",
     "NotAUser": "ユーザーではありませんか？",
+    "Or": "または",
     "Password": "パスワード",
     "PleaseInputLoginInfo": "ログイン用のIDとパスワードを入力してください。",
     "PleaseInputOTPCode": "ログインのために2FAコードを入力してください。",

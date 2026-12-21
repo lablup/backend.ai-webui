@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "Los usuarios con rol de monitor no pueden iniciar sesión.",
     "NoEndpointSaved": "No se ha guardado ningún punto final.",
     "NotAUser": "¿No es usuario?",
+    "Or": "o",
     "Password": "Contraseña",
     "PleaseInputLoginInfo": "Introduzca su nombre de usuario y contraseña para iniciar sesión.",
     "PleaseInputOTPCode": "Ingrese su código 2FA para iniciar sesión.",

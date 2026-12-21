@@ -2362,6 +2362,7 @@
     "MonitorRoleLoginForbidden": "Les utilisateurs avec le rôle moniteur ne sont pas autorisés à se connecter.",
     "NoEndpointSaved": "Aucun point de terminaison enregistré.",
     "NotAUser": "Vous n'êtes pas utilisateur ?",
+    "Or": "ou",
     "Password": "Mot de passe",
     "PleaseInputLoginInfo": "Veuillez saisir l'identifiant et le mot de passe pour vous connecter.",
     "PleaseInputOTPCode": "Veuillez saisir votre code 2FA pour la connexion.",

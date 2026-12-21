@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "İzleyici rolündeki kullanıcıların oturum açmasına izin verilmiyor.",
     "NoEndpointSaved": "Kaydedilmiş uç nokta yok.",
     "NotAUser": "Kullanıcı değil misiniz?",
+    "Or": "veya",
     "Password": "Parola",
     "PleaseInputLoginInfo": "Lütfen giriş için ID ve şifreyi giriniz.",
     "PleaseInputOTPCode": "Lütfen giriş için 2FA kodunuzu girin.",

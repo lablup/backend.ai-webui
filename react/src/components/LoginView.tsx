@@ -46,6 +46,12 @@ import {
   type LoginConfigState,
 } from '../helper/loginConfig';
 import {
+  credentialMethods,
+  pickCredentialMethod,
+  readRememberedLoginMethod,
+  rememberLoginMethod,
+} from '../helper/loginMethod';
+import {
   LoginProbeCancelledError,
   UnsupportedManagerVersionError,
   connectViaGQL,
@@ -194,6 +200,8 @@ const LoginView: React.FC<{
     () => readStored(STORED_SERVER_ENDPOINT_KEY) || apiEndpoint,
   );
   const [otpRequired, setOtpRequired] = useState(false);
+  const [chosenMethodSlug, setChosenMethodSlug] = useState<string | null>(null);
+  const [rememberedMethodSlug] = useState(readRememberedLoginMethod);
   const [needsOtpRegistration, setNeedsOtpRegistration] = useState(false);
   const [totpEnrollment, setTotpEnrollment] = useState<{
     key: string;
@@ -890,6 +898,24 @@ const LoginView: React.FC<{
     sessionProbeRef.current = startSessionProbe(endpoint);
   };
 
+  const credentialMethodList = credentialMethods(
+    loginOptionsOf?.endpoint === apiEndpoint.trim()
+      ? loginOptionsOf.items
+      : null,
+  );
+  const selectedCredentialMethod = pickCredentialMethod(
+    credentialMethodList,
+    chosenMethodSlug,
+    rememberedMethodSlug,
+  );
+  // The method of the login in progress, remembered once the session exists.
+  const pendingMethodRef = useRef<string | null>(null);
+  const rememberPendingMethod = useCallback(() => {
+    if (pendingMethodRef.current === null) return;
+    rememberLoginMethod(pendingMethodRef.current);
+    pendingMethodRef.current = null;
+  }, []);
+
   const connectUsingSession = useCallback(
     async (showError = true, endpointOverride?: string) => {
       const ep = (endpointOverride ?? apiEndpoint).trim();
@@ -900,11 +926,7 @@ const LoginView: React.FC<{
       }
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
-      const credentialSlug =
-        loginOptionsOf?.endpoint === ep
-          ? loginOptionsOf.items.find((option) => option.form === 'credential')
-              ?.slug
-          : undefined;
+      const credentialSlug = selectedCredentialMethod?.slug;
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
@@ -996,7 +1018,9 @@ const LoginView: React.FC<{
       // with structured info from _wrapWithPromise.
       stepChallengeRef.current = null;
       try {
+        pendingMethodRef.current = credentialSlug ?? null;
         await client.login(otp, credentialSlug);
+        rememberPendingMethod();
         await doGQLConnect(client, undefined, attempt);
         return;
       } catch (err: unknown) {
@@ -1029,7 +1053,8 @@ const LoginView: React.FC<{
       block,
       open,
       notification,
-      loginOptionsOf,
+      selectedCredentialMethod,
+      rememberPendingMethod,
       t,
     ],
   );
@@ -1117,6 +1142,7 @@ const LoginView: React.FC<{
         return;
       }
       clientRef.current = client;
+      rememberPendingMethod();
       block(t('login.PleaseWait'), t('login.ConnectingToCluster'));
       try {
         await doGQLConnect(client, undefined, attempt);
@@ -1641,6 +1667,8 @@ const LoginView: React.FC<{
             ? loginOptionsOf.items
             : null
         }
+        credentialMethodSlug={selectedCredentialMethod?.slug ?? null}
+        onCredentialMethodChange={setChosenMethodSlug}
         onRedirectLogin={handleRedirectLogin}
         onSetApiEndpoint={setApiEndpoint}
         onSetNeedsOtpRegistration={setNeedsOtpRegistration}

@@ -2362,6 +2362,7 @@
     "MonitorRoleLoginForbidden": "Użytkownicy z rolą monitora nie mogą się zalogować.",
     "NoEndpointSaved": "Nie zapisano żadnego punktu końcowego.",
     "NotAUser": "Nie jesteś użytkownikiem?",
+    "Or": "lub",
     "Password": "Hasło",
     "PleaseInputLoginInfo": "Wprowadź identyfikator i hasło, aby się zalogować.",
     "PleaseInputOTPCode": "Wprowadź swój kod 2FA do logowania.",

@@ -2348,6 +2348,7 @@
     "MonitorRoleLoginForbidden": "Monitor role users are not allowed to log in.",
     "NoEndpointSaved": "No endpoint saved.",
     "NotAUser": "Not a user?",
+    "Or": "or",
     "Password": "Password",
     "PleaseInputLoginInfo": "Please input ID and password for login.",
     "PleaseInputOTPCode": "Please enter your 2FA code for login.",

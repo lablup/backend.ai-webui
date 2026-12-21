@@ -2363,6 +2363,7 @@
     "MonitorRoleLoginForbidden": "Người dùng có vai trò giám sát không được phép đăng nhập.",
     "NoEndpointSaved": "Không có điểm cuối nào được lưu.",
     "NotAUser": "Không phải là người dùng?",
+    "Or": "hoặc",
     "Password": "Mật khẩu",
     "PleaseInputLoginInfo": "Vui lòng nhập ID và mật khẩu để đăng nhập.",
     "PleaseInputOTPCode": "Vui lòng nhập mã 2FA của bạn để đăng nhập.",

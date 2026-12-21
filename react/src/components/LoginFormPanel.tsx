@@ -17,6 +17,11 @@ import { App } from '../app-shim';
 // are the Astryx form-control adapters.
 import { Form, type FormInstance } from '../form-engine';
 import type { LoginConfigState } from '../helper/loginConfig';
+import {
+  credentialLabels,
+  credentialMethods,
+  pickCredentialMethod,
+} from '../helper/loginMethod';
 import { resolveDetailLogoSrc } from '../helper/logoSource';
 import {
   getTotpActivationErrorMessageKey,
@@ -29,10 +34,12 @@ import BAIFormItem from './BAIFormItem';
 import EndpointHistoryField, {
   type EndpointHistoryEntry,
 } from './EndpointHistoryField';
+import LoginMethodPicker from './LoginMethodPicker';
 import SanitizedHtml from './SanitizedHtml';
 import type { TOTPActivateFormData } from './TOTPActivateModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
+import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Link } from '@lablup/ui-common/Link';
@@ -113,6 +120,9 @@ interface LoginFormPanelProps {
   onShowSignupDialog: (token?: string) => void;
   /** The login methods of the server: a credential form and a button per redirect method. */
   loginOptions: LoginOption[] | null;
+  /** The credential method the form signs in with. */
+  credentialMethodSlug: string | null;
+  onCredentialMethodChange: (slug: string) => void;
   onRedirectLogin: (slug: string) => void;
   onSetApiEndpoint: (ep: string) => void;
   onSetNeedsOtpRegistration: (v: boolean) => void;
@@ -156,6 +166,8 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   onConnectionModeChange,
   onShowSignupDialog,
   loginOptions,
+  credentialMethodSlug,
+  onCredentialMethodChange,
   onRedirectLogin,
   onSetApiEndpoint,
   onSetNeedsOtpRegistration,
@@ -188,19 +200,23 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   // TODO(needs-backend): the forgot-password link is hidden; v2 has no password reset mail API.
   const hasBottomLinks = loginConfig.signup_support;
 
-  const credentialOption = loginOptions?.find(
-    (option) => option.form === 'credential',
+  const credentialMethodList = credentialMethods(loginOptions);
+  const credentialOption = pickCredentialMethod(
+    credentialMethodList,
+    credentialMethodSlug,
+    null,
   );
   const redirectOptions =
     loginOptions?.filter((option) => option.form === 'redirect') ?? [];
   // A server that answered with no credential method signs in by redirect only.
   const hasCredentialForm = loginOptions === null || !!credentialOption;
-  const usernameLabel =
-    credentialOption?.username_label ??
-    t('login.E-mailOrUsername', { postProcess: [] });
-  const passwordLabel =
-    credentialOption?.password_label ??
-    t('login.Password', { postProcess: [] });
+  const { username: usernameLabel, password: passwordLabel } = credentialLabels(
+    credentialOption,
+    {
+      username: t('login.E-mailOrUsername', { postProcess: [] }),
+      password: t('login.Password', { postProcess: [] }),
+    },
+  );
 
   const modalWidth = 400;
   const helpPanelWidth = 280;
@@ -338,6 +354,18 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                   recognise this as a login form. */}
                 {hasCredentialForm && (
                   <>
+                    {credentialOption && credentialMethodList.length > 1 && (
+                      <BAIFormItem
+                        style={{ marginBottom: token('--spacing-3') }}
+                      >
+                        <LoginMethodPicker
+                          methods={credentialMethodList}
+                          value={credentialOption.slug}
+                          onChange={onCredentialMethodChange}
+                          disabled={isLoading || otpRequired}
+                        />
+                      </BAIFormItem>
+                    )}
                     <BAIFormItem
                       name="user_id"
                       style={{ marginBottom: token('--spacing-3') }}
@@ -439,6 +467,23 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
               </BAIFormItem>
             )}
             {/* One button per redirect method (single sign-on) */}
+            {hasCredentialForm &&
+              redirectOptions.length > 0 &&
+              connectionMode === 'SESSION' && (
+                <>
+                  <Divider />
+                  <Text
+                    size="sm"
+                    color="secondary"
+                    style={{
+                      display: 'block',
+                      margin: token('--spacing-3') + ' 0',
+                    }}
+                  >
+                    {t('login.Or')}
+                  </Text>
+                </>
+              )}
             {redirectOptions.map((option) => (
               <BAIFormItem
                 key={option.slug}

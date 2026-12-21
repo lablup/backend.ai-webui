@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "Tarkkailijan roolissa olevat käyttäjät eivät saa kirjautua sisään.",
     "NoEndpointSaved": "Päätepistettä ei ole tallennettu.",
     "NotAUser": "Etkö ole käyttäjä?",
+    "Or": "tai",
     "Password": "Salasana",
     "PleaseInputLoginInfo": "Syötä tunnus ja salasana kirjautumista varten.",
     "PleaseInputOTPCode": "Anna 2FA -koodisi kirjautumista varten.",

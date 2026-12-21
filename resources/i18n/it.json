@@ -2361,6 +2361,7 @@
     "MonitorRoleLoginForbidden": "Gli utenti con ruolo monitor non sono autorizzati ad accedere.",
     "NoEndpointSaved": "Nessun endpoint salvato.",
     "NotAUser": "Non sei un utente?",
+    "Or": "oppure",
     "Password": "Parola d'ordine",
     "PleaseInputLoginInfo": "Si prega di inserire ID e password per il login.",
     "PleaseInputOTPCode": "Inserisci il codice 2FA per l'accesso.",
