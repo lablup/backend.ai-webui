@@ -2358,6 +2358,7 @@
     "LoginWithE-mailOrUsername": "E-posta veya Kullanıcı Adıyla Giriş Yapın",
     "LoginWithIAM": "IAM ile Giriş Yap",
     "MinCompatibleBackendAIVersion": "Uyumlu en düşük Backend.AI sürümü",
+    "MonitorRoleLoginForbidden": "İzleyici rolündeki kullanıcıların oturum açmasına izin verilmiyor.",
     "NoEndpointSaved": "Kaydedilmiş uç nokta yok.",
     "NotAUser": "Kullanıcı değil misiniz?",
     "Password": "Parola",
@@ -2374,18 +2375,7 @@
     "UnsupportedManagerVersionDesc": "Bu WebUI sürümü Backend.AI {{minVersion}} veya sonraki sürümlerle uyumludur. Backend.AI sürümünüzü kontrol edin.",
     "WebUIVersion": "WebUI sürümü",
     "singleSignOn": {
-      "LoginWithRealm": "{{realmName }} ile giriş yapın",
-      "LoginWithRealmFailed": "{{ realmName }} ile giriş başarısız oldu",
-      "OpenIDAccessDenied": "Giriş iptal edildi veya istenen izinler verilmedi. Lütfen tekrar giriş yapın ve kimlik sağlayıcının sayfasındaki tüm adımları tamamlayın. Kuruluşunuz bu uygulama için yönetici onayı gerektiriyorsa yöneticinize başvurun.",
-      "OpenIDDomainNotFound": "Grubunuz, mevcut olmayan bir Backend.AI etki alanına bağlı. Yöneticinize başvurun.",
-      "OpenIDGroupNotAllowed": "Hesabınız, Backend.AI kullanımına izin verilen hiçbir gruba ait değil. Grup üyeliğinizi kontrol etmesi için yöneticinize başvurun.",
-      "OpenIDInternalServerError": "Giriş sırasında bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin. Sorun devam ederse yöneticinize başvurun.",
-      "OpenIDNotAuthenticated": "Backend.AI, kimlik sağlayıcıdan gelen giriş yanıtını doğrulayamadı. Lütfen tekrar deneyin. Sorun devam ederse yöneticinize başvurun.",
-      "OpenIDProviderMisconfigured": "Backend.AI ile kimlik sağlayıcı arasındaki giriş doğru şekilde yapılandırılmamış. Yöneticinize başvurun.",
-      "OpenIDProviderUnavailable": "Kimlik sağlayıcı geçici olarak kullanılamıyor veya kimlik sağlayıcıya ulaşılamadı. Lütfen birkaç dakika sonra tekrar deneyin.",
-      "OpenIDSessionInvalid": "Giriş isteğinizin süresi doldu veya istek zaten kullanıldı. Bu durum, giriş çok uzun sürdüğünde veya tarayıcının geri düğmesini kullandığınızda oluşabilir. Lütfen giriş sayfasından yeniden başlayın.",
-      "OpenIDUnknownError": "Giriş sırasında beklenmeyen bir hata oluştu. Lütfen tekrar deneyin. Sorun devam ederse yöneticinize başvurun.",
-      "OpenIDUnknownErrorWithCode": "Giriş sırasında beklenmeyen bir hata oluştu (hata kodu: {{ code }}). Lütfen tekrar deneyin. Sorun devam ederse yöneticinize başvurun."
+      "LoginWithRealm": "{{realmName }} ile giriş yapın"
     }
   },
   "loginHistory": {

@@ -56,6 +56,7 @@ import {
   probeManager,
   redirectToLoginProvider,
 } from '../helper/loginSessionAuth';
+import { challengeAfterLoginError } from '../helper/loginStepChallenge';
 import { resolvePluginScriptUrl } from '../helper/pluginPath';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
 import { useElectronEndpointStep } from '../hooks/useElectronEndpointStep';
@@ -106,9 +107,6 @@ interface SessionProbe {
   bootstrap: Promise<LoginBootstrap | null>;
   managerVersion: Promise<unknown>;
 }
-
-// Only echo code-shaped `bai_error` values, so a crafted link cannot put prose in the banner.
-const DISPLAYABLE_OPENID_ERROR_CODE = /^[A-Za-z0-9_-]{1,64}$/;
 
 // The `data.type` of the login steps that open a dialog of their own.
 const LOGIN_STEP_TYPES = [
@@ -202,7 +200,11 @@ const LoginView: React.FC<{
     uri: string;
   } | null>(null);
   // The login methods of the server; fetched for the endpoint the form signs in to.
-  const [loginOptions, setLoginOptions] = useState<LoginOption[]>([]);
+  // What the server of `endpoint` answered; none until it did.
+  const [loginOptionsOf, setLoginOptionsOf] = useState<{
+    endpoint: string;
+    items: LoginOption[];
+  } | null>(null);
   const [needToResetPassword, setNeedToResetPassword] = useState(false);
   // Use useRef instead of useState to avoid exposing plaintext credentials
   // in React DevTools and to prevent unnecessary re-renders.
@@ -234,10 +236,6 @@ const LoginView: React.FC<{
     message: string;
     description?: string;
   } | null>(null);
-  const [, setOpenIDLoginErrorParam] = useQueryState(
-    'bai_error',
-    parseAsString,
-  );
   const [endpoints, setEndpoints] = useState<string[]>(() => {
     return (globalThis as any).backendaioptions?.get('endpoints', []) ?? [];
   });
@@ -456,52 +454,7 @@ const LoginView: React.FC<{
       setSignupPreloadedToken(tokenParam);
       setShowSignupModal(true);
     }
-
-    // The manager's OpenID plugin reports a failed login as `?bai_error=`;
-    // drop it once shown so a reload does not repeat the message.
-    const openIDLoginError = urlParams.get('bai_error')?.trim();
-    if (openIDLoginError !== undefined) {
-      const descriptions: Record<string, string> = {
-        'openid-access-denied': t('login.singleSignOn.OpenIDAccessDenied'),
-        'invalid-openid-session': t('login.singleSignOn.OpenIDSessionInvalid'),
-        'openid-not-authenticated': t(
-          'login.singleSignOn.OpenIDNotAuthenticated',
-        ),
-        'openid-group-not-allowed': t(
-          'login.singleSignOn.OpenIDGroupNotAllowed',
-        ),
-        'openid-domain-not-found': t('login.singleSignOn.OpenIDDomainNotFound'),
-        'openid-provider-misconfigured': t(
-          'login.singleSignOn.OpenIDProviderMisconfigured',
-        ),
-        'openid-provider-unavailable': t(
-          'login.singleSignOn.OpenIDProviderUnavailable',
-        ),
-        'internal-server-error': t(
-          'login.singleSignOn.OpenIDInternalServerError',
-        ),
-      };
-      setLoginError({
-        message: t('login.singleSignOn.LoginWithRealmFailed', {
-          realmName: loginConfig.ssoRealmName || 'OpenID',
-        }),
-        description: Object.hasOwn(descriptions, openIDLoginError)
-          ? descriptions[openIDLoginError]
-          : DISPLAYABLE_OPENID_ERROR_CODE.test(openIDLoginError)
-            ? t('login.singleSignOn.OpenIDUnknownErrorWithCode', {
-                code: openIDLoginError,
-              })
-            : t('login.singleSignOn.OpenIDUnknownError'),
-      });
-      setOpenIDLoginErrorParam(null);
-    }
-  }, [
-    loginConfig.signup_support,
-    loginConfig.ssoRealmName,
-    apiEndpoint,
-    setOpenIDLoginErrorParam,
-    t,
-  ]);
+  }, [loginConfig.signup_support, apiEndpoint]);
 
   const close = useCallback(() => {
     // Cancel any pending block timer so a delayed timer from block()
@@ -694,16 +647,19 @@ const LoginView: React.FC<{
       if (e.isLoginError && e.data) {
         const errorType = extractErrorType(e.data.type);
         const details = e.data.details || '';
+        stepChallengeRef.current = challengeAfterLoginError(
+          errorType,
+          e.data,
+          stepChallengeRef.current,
+        );
 
         switch (errorType) {
           case 'password-expired':
-            stepChallengeRef.current = e.data.challenge ?? null;
             expiredCredentialsRef.current = { username: userId, password };
             setNeedToResetPassword(true);
             return 'keep-open';
 
           case 'require-totp-registration':
-            stepChallengeRef.current = e.data.challenge ?? null;
             setTotpEnrollment({
               key: e.data.totp_key ?? '',
               uri: e.data.totp_uri ?? '',
@@ -712,7 +668,6 @@ const LoginView: React.FC<{
             return 'keep-open';
 
           case 'require-totp-authentication':
-            stepChallengeRef.current = e.data.challenge ?? null;
             if (showError && otpRequired) {
               notification(t('login.PleaseInputOTPCode'));
             }
@@ -721,7 +676,6 @@ const LoginView: React.FC<{
             return 'reopen';
 
           case 'invalid-totp':
-            stepChallengeRef.current = null;
             setOtpRequired(true);
             form.setFieldValue('otp', '');
             setIsLoading(false);
@@ -755,11 +709,32 @@ const LoginView: React.FC<{
 
           case 'auth-failed':
             if (showError) {
+              notification(t('error.LoginInformationMismatch'));
+            }
+            return 'reopen';
+
+          case 'login-rejected':
+            if (showError) {
               if (details.toLowerCase().includes('email verification')) {
                 notification(t('login.EmailVerificationRequired'));
               } else {
-                notification(t('error.LoginInformationMismatch'));
+                notification(t('error.LoginFailed'), details || undefined);
               }
+            }
+            return 'reopen';
+
+          case 'login-session-limit':
+            if (showError) {
+              notification(
+                t('login.ConcurrentSessionTitle'),
+                details || undefined,
+              );
+            }
+            return 'reopen';
+
+          case 'monitor-role-login-forbidden':
+            if (showError) {
+              notification(t('login.MonitorRoleLoginForbidden'));
             }
             return 'reopen';
 
@@ -850,8 +825,11 @@ const LoginView: React.FC<{
         message?: string;
         status?: number;
       };
-      // connectViaGQL rethrows the app environment's AuthorizationError as is.
-      if (
+      // connectViaGQL refuses a monitor account as a login error.
+      if ((err as { isLoginError?: boolean } | null)?.isLoginError) {
+        handleLoginError(err, true, '', '');
+        // connectViaGQL rethrows the app environment's AuthorizationError as is.
+      } else if (
         err instanceof SessionAuthFailureError ||
         (err as Error | null)?.name === 'AuthorizationError'
       ) {
@@ -922,6 +900,11 @@ const LoginView: React.FC<{
       }
       const attempt = loginAttemptRef.current;
       const isCancelled = () => attempt !== loginAttemptRef.current;
+      const credentialSlug =
+        loginOptionsOf?.endpoint === ep
+          ? loginOptionsOf.items.find((option) => option.form === 'credential')
+              ?.slug
+          : undefined;
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
@@ -1013,7 +996,7 @@ const LoginView: React.FC<{
       // with structured info from _wrapWithPromise.
       stepChallengeRef.current = null;
       try {
-        await client.login(otp);
+        await client.login(otp, credentialSlug);
         await doGQLConnect(client, undefined, attempt);
         return;
       } catch (err: unknown) {
@@ -1038,7 +1021,17 @@ const LoginView: React.FC<{
       setIsLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [apiEndpoint, form, endpoints, doGQLConnect, block, open, notification, t],
+    [
+      apiEndpoint,
+      form,
+      endpoints,
+      doGQLConnect,
+      block,
+      open,
+      notification,
+      loginOptionsOf,
+      t,
+    ],
   );
   useEffect(
     function syncConnectUsingSessionRef() {
@@ -1056,9 +1049,9 @@ const LoginView: React.FC<{
       const { client } = createBackendAIClient('', '', endpoint, 'SESSION');
       client
         .getLoginOptions(controller.signal)
-        .then(setLoginOptions)
+        .then((items: LoginOption[]) => setLoginOptionsOf({ endpoint, items }))
         .catch(() => {
-          if (!controller.signal.aborted) setLoginOptions([]);
+          if (!controller.signal.aborted) setLoginOptionsOf(null);
         });
       return () => controller.abort();
     },
@@ -1279,7 +1272,15 @@ const LoginView: React.FC<{
               client.continueLogin({ challenge, code: otp }),
             );
           } catch (err) {
-            showLoginRefusal(err);
+            if ((err as { statusCode?: unknown } | null)?.statusCode === 400) {
+              // The challenge died (expired or used): read the step again.
+              stepChallengeRef.current = null;
+              await continueSteppedLogin((client) =>
+                client.resumeLogin(),
+              ).catch(showLoginRefusal);
+            } else {
+              showLoginRefusal(err);
+            }
           }
           return;
         }
@@ -1566,6 +1567,8 @@ const LoginView: React.FC<{
       );
       const returnTo = new URL(window.location.href);
       returnTo.searchParams.set(REDIRECT_RETURN_PARAM, '1');
+      // The page leaves for the IdP on success, so the form stays locked.
+      setIsLoading(true);
       try {
         redirectToLoginProvider(
           await client.startRedirectLogin(slug, returnTo.toString()),
@@ -1573,6 +1576,7 @@ const LoginView: React.FC<{
       } catch (err) {
         logger.error('[LoginView] redirect login failed to start', err);
         notification(t('error.LoginFailed'));
+        setIsLoading(false);
       }
     },
     [apiEndpoint, logger, notification, t],
@@ -1621,7 +1625,11 @@ const LoginView: React.FC<{
         onSubmitTotpCode={submitTotpCode}
         onConnectionModeChange={handleConnectionModeChange}
         onShowSignupDialog={showSignupDialog}
-        loginOptions={loginOptions}
+        loginOptions={
+          loginOptionsOf?.endpoint === apiEndpoint.trim()
+            ? loginOptionsOf.items
+            : null
+        }
         onRedirectLogin={handleRedirectLogin}
         onSetApiEndpoint={setApiEndpoint}
         onSetNeedsOtpRegistration={setNeedsOtpRegistration}

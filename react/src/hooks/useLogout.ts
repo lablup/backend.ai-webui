@@ -5,6 +5,7 @@
 import { useWebUINavigate } from '.';
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import { exitActAs, getActAsTarget } from '../helper/actAs';
+import { toHttpUrl } from '../helper/httpUrl';
 import { flushUserSettingsSyncWithin } from '../helper/userSettingsAppConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import React, { useEffect, useEffectEvent } from 'react';
@@ -43,11 +44,13 @@ async function logoutBackendAIClient(): Promise<{
     let logoutUrl: string | null = null;
     if (client._config.connectionMode === 'SESSION') {
       const answer = await client.logout();
-      logoutUrl = typeof answer === 'string' && answer !== '' ? answer : null;
+      logoutUrl = typeof answer === 'string' ? toHttpUrl(answer) : null;
     }
     return { ok: true, logoutUrl };
-  } catch {
-    return { ok: false, logoutUrl: null };
+  } catch (err) {
+    // 401: the session is gone already, which is what the logout wants.
+    const { statusCode } = (err ?? {}) as { statusCode?: unknown };
+    return { ok: statusCode === 401, logoutUrl: null };
   } finally {
     globalThis.backendaiclient = null;
   }
@@ -194,11 +197,11 @@ export function useLogout() {
     if (didCleanup) {
       if (performClose) {
         // Do nothing. The window will be closed (Electron).
+      } else if (globalThis.isElectron) {
+        globalThis.location.href = globalThis.electronInitialHref;
       } else if (didCleanup.logoutUrl) {
         // The IdP ends its own session, then returns to the app.
         globalThis.location.href = didCleanup.logoutUrl;
-      } else if (globalThis.isElectron) {
-        globalThis.location.href = globalThis.electronInitialHref;
       } else {
         // Use React Router navigate directly instead of dispatching
         // react-navigate CustomEvent through the Lit shell

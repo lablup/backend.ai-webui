@@ -183,7 +183,8 @@ describe('login', () => {
 
   it.each([
     [401, 'auth-failed'],
-    [403, 'auth-failed'],
+    [403, 'login-rejected'],
+    [409, 'login-session-limit'],
     [429, 'login-blocked'],
     [502, 'bad-gateway'],
   ])('classifies a %i answer as %s', async (status, type) => {
@@ -212,7 +213,29 @@ describe('login', () => {
   });
 });
 
+describe('login with the slug of the screen', () => {
+  it('does not read the login options again', async () => {
+    const fetchMock = answer({ body: step('authenticated') });
+
+    await expect(makeClient().login(undefined, 'ldap')).resolves.toBe(true);
+
+    expect(sent(fetchMock)).toHaveLength(1);
+    expect(sent(fetchMock)[0].body).toMatchObject({ slug: 'ldap' });
+  });
+});
+
 describe('continueLogin', () => {
+  it('reports a 401 of a step that takes no code as a refusal, not a wrong code', async () => {
+    answer({
+      status: 401,
+      body: { type: 'about:blank', title: 'Unauthorized', msg: 'expired' },
+    });
+
+    await expect(
+      makeClient().continueLogin({ challenge: 'c', new_password: 'x' }),
+    ).rejects.toMatchObject({ data: { type: 'auth-failed' } });
+  });
+
   it('sends the new password with the challenge', async () => {
     const fetchMock = answer({ body: step('authenticated') });
 

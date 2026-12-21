@@ -112,7 +112,7 @@ interface LoginFormPanelProps {
   onConnectionModeChange: (mode: ConnectionMode) => void;
   onShowSignupDialog: (token?: string) => void;
   /** The login methods of the server: a credential form and a button per redirect method. */
-  loginOptions: LoginOption[];
+  loginOptions: LoginOption[] | null;
   onRedirectLogin: (slug: string) => void;
   onSetApiEndpoint: (ep: string) => void;
   onSetNeedsOtpRegistration: (v: boolean) => void;
@@ -188,12 +188,13 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
   // TODO(needs-backend): the forgot-password link is hidden; v2 has no password reset mail API.
   const hasBottomLinks = loginConfig.signup_support;
 
-  const credentialOption = loginOptions.find(
+  const credentialOption = loginOptions?.find(
     (option) => option.form === 'credential',
   );
-  const redirectOptions = loginOptions.filter(
-    (option) => option.form === 'redirect',
-  );
+  const redirectOptions =
+    loginOptions?.filter((option) => option.form === 'redirect') ?? [];
+  // A server that answered with no credential method signs in by redirect only.
+  const hasCredentialForm = loginOptions === null || !!credentialOption;
   const usernameLabel =
     credentialOption?.username_label ??
     t('login.E-mailOrUsername', { postProcess: [] });
@@ -335,33 +336,37 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
                   native `<input>`, so the adapter only had to declare them.
                   `autoComplete` in particular is what lets a password manager
                   recognise this as a login form. */}
-                <BAIFormItem
-                  name="user_id"
-                  style={{ marginBottom: token('--spacing-3') }}
-                >
-                  <BAITextInput
-                    aria-label={usernameLabel}
-                    placeholder={usernameLabel}
-                    maxLength={64}
-                    autoComplete="username"
-                    // Focus the first field when the login form opens. When OTP is
-                    // later required, the OTP input mounts with its own autoFocus
-                    // and takes over.
-                    hasAutoFocus={!otpRequired}
-                    disabled={isLoading}
-                  />
-                </BAIFormItem>
-                <BAIFormItem
-                  name="password"
-                  style={{ marginBottom: token('--spacing-3') }}
-                >
-                  <BAIPasswordInput
-                    aria-label={passwordLabel}
-                    placeholder={passwordLabel}
-                    autoComplete="current-password"
-                    disabled={isLoading}
-                  />
-                </BAIFormItem>
+                {hasCredentialForm && (
+                  <>
+                    <BAIFormItem
+                      name="user_id"
+                      style={{ marginBottom: token('--spacing-3') }}
+                    >
+                      <BAITextInput
+                        aria-label={usernameLabel}
+                        placeholder={usernameLabel}
+                        maxLength={64}
+                        autoComplete="username"
+                        // Focus the first field when the login form opens. When OTP is
+                        // later required, the OTP input mounts with its own autoFocus
+                        // and takes over.
+                        hasAutoFocus={!otpRequired}
+                        disabled={isLoading}
+                      />
+                    </BAIFormItem>
+                    <BAIFormItem
+                      name="password"
+                      style={{ marginBottom: token('--spacing-3') }}
+                    >
+                      <BAIPasswordInput
+                        aria-label={passwordLabel}
+                        placeholder={passwordLabel}
+                        autoComplete="current-password"
+                        disabled={isLoading}
+                      />
+                    </BAIFormItem>
+                  </>
+                )}
                 {otpRequired && (
                   <BAIFormItem
                     name="otp"
@@ -422,15 +427,17 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
             )}
 
             {/* Login button */}
-            <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
-              <Button
-                variant="primary"
-                width="100%"
-                onClick={onLogin}
-                isLoading={isLoading}
-                label={t('login.Login')}
-              />
-            </BAIFormItem>
+            {(connectionMode === 'API' || hasCredentialForm || otpRequired) && (
+              <BAIFormItem style={{ marginBottom: token('--spacing-3') }}>
+                <Button
+                  variant="primary"
+                  width="100%"
+                  onClick={onLogin}
+                  isLoading={isLoading}
+                  label={t('login.Login')}
+                />
+              </BAIFormItem>
+            )}
             {/* One button per redirect method (single sign-on) */}
             {redirectOptions.map((option) => (
               <BAIFormItem

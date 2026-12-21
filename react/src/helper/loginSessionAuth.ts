@@ -15,6 +15,7 @@ import {
   fetchAppConfigOnce,
 } from '../hooks/useWebUIConfig';
 import { getActAsTarget } from './actAs';
+import { toHttpUrl } from './httpUrl';
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
@@ -368,6 +369,16 @@ export async function connectViaGQL(
   // user under act-as is not read.
 
   const role = (me.role ?? '').toLowerCase();
+  // The webui does not open for a monitor account. An act-as tab shares the
+  // super admin's session, so it is never logged out.
+  if (role === 'monitor') {
+    (globalThis as any).backendaiclient = previousClient;
+    if (!isActingAs) await client.logout().catch(() => {});
+    throw {
+      isLoginError: true,
+      data: { type: 'monitor-role-login-forbidden' },
+    };
+  }
   const domainName = me.domain?.name ?? '';
 
   (globalThis as any).backendaiclient.email = me.email;
@@ -685,20 +696,25 @@ export async function loadConfigFromWebServer(
 
 /**
  * Send the browser to the IdP of a redirect login: navigate to `redirect_url`
- * or submit `post_form` by POST.
+ * or submit `post_form` by POST. Only an http or https address is followed;
+ * anything else throws.
  */
 export function redirectToLoginProvider(
   start: RedirectStart,
   navigate: (url: string) => void = (url) => window.location.assign(url),
 ): void {
   if (start.redirect_url) {
-    navigate(start.redirect_url);
+    const url = toHttpUrl(start.redirect_url);
+    if (!url) throw new Error('The login redirect address is not http(s).');
+    navigate(url);
     return;
   }
   if (!start.post_form) return;
+  const action = toHttpUrl(start.post_form.action);
+  if (!action) throw new Error('The login form address is not http(s).');
   const form = document.createElement('form');
   form.setAttribute('method', 'POST');
-  form.setAttribute('action', start.post_form.action);
+  form.setAttribute('action', action);
   Object.entries(start.post_form.fields).forEach(([name, value]) => {
     const input = document.createElement('input');
     input.setAttribute('type', 'hidden');

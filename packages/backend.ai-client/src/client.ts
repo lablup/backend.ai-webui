@@ -133,6 +133,12 @@ export function redactRequestParameters(params: unknown): unknown {
   return redactSensitiveValues(params);
 }
 
+/**
+ * What a login request sends: `start` the credential, `code` a one-time code,
+ * `continue` any other input of a step. A 401 is a wrong code only for `code`.
+ */
+type LoginRequestKind = 'start' | 'code' | 'continue';
+
 export class Client {
   public code: string | null;
   public sessionId: string | null;
@@ -795,9 +801,13 @@ export class Client {
    * is given. A step that needs the user throws a `LoginFlowError`; its
    * `data.challenge` is what `continueLogin` takes. Resolves `true` once the
    * session cookie is issued.
+   *
+   * @param {string} otp - the one-time code of the second factor
+   * @param {string} slug - slug of the credential method the screen read from
+   *   `getLoginOptions`; read again when it is left out
    */
-  async login(otp?: string): Promise<true> {
-    const slug = await this._credentialLoginSlug();
+  async login(otp?: string, slug?: string): Promise<true> {
+    slug ??= await this._credentialLoginSlug();
     return this._driveLogin(
       () =>
         this._loginRequest('/auth/login', {
@@ -818,7 +828,11 @@ export class Client {
   async continueLogin(input: LoginContinueInput, otp?: string): Promise<true> {
     return this._driveLogin(
       () =>
-        this._loginRequest('/auth/login/continue', { ...input }, 'continue'),
+        this._loginRequest(
+          '/auth/login/continue',
+          { ...input },
+          input.code === undefined ? 'continue' : 'code',
+        ),
       otp,
     );
   }
@@ -849,7 +863,7 @@ export class Client {
   private async _loginRequest(
     path: string,
     body: RequestBody,
-    kind: 'start' | 'continue' = 'start',
+    kind: LoginRequestKind = 'start',
   ): Promise<LoginStep> {
     try {
       return await this._wrapWithPromise(
@@ -870,7 +884,7 @@ export class Client {
    * classifies. An answer that is not a login refusal (5xx, no answer) is
    * thrown as it is.
    */
-  private _toLoginError(err: unknown, kind: 'start' | 'continue'): unknown {
+  private _toLoginError(err: unknown, kind: LoginRequestKind): unknown {
     const e = err as {
       statusCode?: unknown;
       title?: string;
@@ -886,9 +900,12 @@ export class Client {
     });
     switch (e?.statusCode) {
       case 401:
-        return refusal(kind === 'continue' ? 'invalid-totp' : 'auth-failed');
+        return refusal(kind === 'code' ? 'invalid-totp' : 'auth-failed');
       case 403:
-        return refusal('auth-failed');
+        // An inactive account, a policy refusal or an origin check.
+        return refusal('login-rejected');
+      case 409:
+        return refusal('login-session-limit');
       case 429:
         return refusal('login-blocked');
       case 502:
@@ -922,7 +939,7 @@ export class Client {
           step = await this._loginRequest(
             '/auth/login/continue',
             { challenge, code: otp },
-            'continue',
+            'code',
           );
           otp = undefined;
           break;

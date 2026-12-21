@@ -311,6 +311,19 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
   });
 
+  it('counts a 401 of the server logout as done, as the session is gone', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue({ isError: true, statusCode: 401 });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
+    expect(sessionStorage.getItem(SERVER_LOGOUT_FAILED_FLAG)).toBeNull();
+  });
+
   it('finishes the logout locally when the server logout fails', async () => {
     const { logoutFn } = makeFakeClient();
     logoutFn.mockRejectedValue(new Error('manager unreachable'));

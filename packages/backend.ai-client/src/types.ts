@@ -179,7 +179,8 @@ export interface RedirectStart {
 /**
  * What `Client.login` and `Client.continueLogin` throw while a login still
  * needs the user, or when it is refused. `data.type` is one of:
- * `auth-failed`, `login-blocked`, `bad-gateway`, `invalid-totp`,
+ * `auth-failed`, `login-rejected`, `login-session-limit`, `login-blocked`,
+ * `bad-gateway`, `invalid-totp`,
  * `require-totp-authentication`, `require-totp-registration`,
  * `password-expired`, `active-login-session-exists`, `unsupported-login-step`.
  */
