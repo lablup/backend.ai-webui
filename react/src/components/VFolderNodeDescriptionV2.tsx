@@ -14,10 +14,12 @@ import { VFolderNodeDescriptionV2LabelsRefreshQuery } from '../__generated__/VFo
 import { useCurrentUserInfo } from '../hooks/backendai';
 import { useVirtualFolderPathV2 } from '../hooks/useVirtualFolderNodePathV2';
 import { variantForVFolderState } from './VFolderNodesV2';
+import VFolderOwnershipTypeCell, {
+  getVFolderOwnership,
+} from './VFolderOwnershipTypeCell';
 import VirtualFolderPathV2 from './VirtualFolderNodeItems/VirtualFolderPathV2';
 import { Badge } from '@lablup/ui-common/Badge';
 import { HStack } from '@lablup/ui-common/Stack';
-import { Text } from '@lablup/ui-common/Text';
 import {
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
@@ -29,12 +31,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import {
-  CircleCheckIcon,
-  CircleXIcon,
-  UserIcon,
-  UsersIcon,
-} from 'lucide-react';
+import { CircleCheckIcon, CircleXIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -84,6 +81,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
         createdAt
         creatorId
         projectId
+        quotaScopeId
         unmanagedPath
         permissions
         # The level the caller mounts at, resolved by the server.
@@ -96,7 +94,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
           ...BAIEntityLabelSettingModalFragment
         }
         # Null where the caller may not read the owning project (a share
-        # recipient): named "Unknown project" below (#10647).
+        # recipient). The ownership kind comes from quotaScopeId.
         project {
           name
           type
@@ -113,9 +111,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
 
   const { vfolderPath } = useVirtualFolderPathV2(vfolderNode);
 
-  // A folder is owned by a project; a user's own folders belong to the
-  // personal project, whose creator is the owner.
-  const isPersonal = vfolderNode.project?.type === 'PERSONAL';
+  const isPersonal = getVFolderOwnership(vfolderNode.quotaScopeId) === 'USER';
   const isOwner =
     isPersonal && vfolderNode.project?.creatorId === currentUser?.uuid;
 
@@ -169,16 +165,8 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
     {
       key: 'ownership_type',
       label: t('data.folders.Ownership'),
-      children: isPersonal ? (
-        <HStack gap={2} align="center">
-          <Text>{t('data.User')}</Text>
-          <UserIcon size="1em" />
-        </HStack>
-      ) : (
-        <HStack gap={2} align="center">
-          <Text>{t('data.Project')}</Text>
-          <UsersIcon size="1em" />
-        </HStack>
+      children: (
+        <VFolderOwnershipTypeCell quotaScopeId={vfolderNode.quotaScopeId} />
       ),
     },
     // The owner always mounts read & write, so the row is for everyone else.

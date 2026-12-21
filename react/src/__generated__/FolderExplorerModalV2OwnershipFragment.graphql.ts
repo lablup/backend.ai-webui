@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f1e41de94b3361b9b236a56f54a7498a>>
+ * @generated SignedSource<<a0d58053b9110e4ba31e5fa3ade49db8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,7 @@ export type FolderExplorerModalV2OwnershipFragment$data = {
     readonly name: string;
     readonly type: ProjectType;
   } | null | undefined;
+  readonly quotaScopeId: string;
   readonly " $fragmentType": "FolderExplorerModalV2OwnershipFragment";
 };
 export type FolderExplorerModalV2OwnershipFragment$key = {
@@ -29,6 +30,13 @@ const node: ReaderFragment = {
   "metadata": null,
   "name": "FolderExplorerModalV2OwnershipFragment",
   "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "quotaScopeId",
+      "storageKey": null
+    },
     {
       "kind": "CatchField",
       "field": {
@@ -63,6 +71,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "d5c09a8b1da582594e1274e32a77af46";
+(node as any).hash = "fa5c8b5938bd0b738124805647defc52";
 
 export default node;

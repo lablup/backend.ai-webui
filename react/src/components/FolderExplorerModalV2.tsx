@@ -38,6 +38,7 @@ import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import VFolderNodeDescriptionV2 from './VFolderNodeDescriptionV2';
+import { getVFolderOwnership } from './VFolderOwnershipTypeCell';
 import VFolderTextFileEditorModal from './VFolderTextFileEditorModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { ResizeHandle, useResizable } from '@lablup/ui-common/Resizable';
@@ -130,9 +131,10 @@ const OwnershipProjectBanner: React.FC<{
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
   // that field error into a failed node — Relay 20 lets an inner catch's
   // errors bubble, marked handled, into the outer result (#10647).
-  const { project } = useFragment(
+  const { project, quotaScopeId } = useFragment(
     graphql`
       fragment FolderExplorerModalV2OwnershipFragment on VFolder {
+        quotaScopeId
         project @catch(to: NULL) {
           name
           type
@@ -144,7 +146,8 @@ const OwnershipProjectBanner: React.FC<{
 
   // The header never offers a personal project, so a folder in one is not
   // "in another project" — the mismatch is structural, not a user choice.
-  if (project?.type === 'PERSONAL') {
+  // `quotaScopeId` tells it where the project is unreadable (a share recipient).
+  if (getVFolderOwnership(quotaScopeId) === 'USER') {
     return null;
   }
   return (

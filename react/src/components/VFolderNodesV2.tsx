@@ -28,9 +28,12 @@ import InviteFolderSettingModal from './InviteFolderSettingModal';
 import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModalV2';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
+import VFolderOwnershipTypeCell, {
+  getVFolderOwnership,
+} from './VFolderOwnershipTypeCell';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
-import { HStack, VStack } from '@lablup/ui-common/Stack';
+import { VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -60,8 +63,6 @@ import {
   Share2Icon,
   Trash2Icon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
 } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -632,20 +633,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     {
       key: 'ownership_type',
       title: t('data.folders.Type'),
-      // A folder is owned by a project; a user's own folders belong to
-      // the personal project.
-      render: (__, vfolder) =>
-        vfolder.project?.type === 'PERSONAL' ? (
-          <HStack gap={2}>
-            <Text>{t('data.User')}</Text>
-            <UserIcon size="1em" />
-          </HStack>
-        ) : (
-          <HStack gap={2}>
-            <Text>{t('data.Project')}</Text>
-            <UsersIcon size="1em" />
-          </HStack>
-        ),
+      render: (__, vfolder) => (
+        <VFolderOwnershipTypeCell quotaScopeId={vfolder.quotaScopeId} />
+      ),
       sorter: false,
     },
 
@@ -653,9 +643,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       key: 'owner',
       title: t('data.folders.Owner'),
       render: (__, vfolder) =>
-        vfolder.project?.type === 'PERSONAL'
-          ? vfolder.project.creator?.email
-          : vfolder.project?.name,
+        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
+          ? vfolder.project?.creator?.email
+          : vfolder.project?.name) ?? '-',
     },
     {
       key: 'auto_mount',

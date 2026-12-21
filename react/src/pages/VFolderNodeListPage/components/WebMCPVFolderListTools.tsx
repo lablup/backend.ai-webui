@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPVFolderListToolsFragment$key } from '../../../__generated__/WebMCPVFolderListToolsFragment.graphql';
+import { getVFolderOwnership } from '../../../components/VFolderOwnershipTypeCell';
 import {
   openedItem,
   pathWithSearchParam,
@@ -27,6 +28,11 @@ import { useLocation } from 'react-router-dom';
 /** `FolderExplorerOpener`'s params. */
 const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
+
+const ownershipTypeOf = (quotaScopeId: string) => {
+  const ownership = getVFolderOwnership(quotaScopeId);
+  return ownership === null ? null : ownership === 'USER' ? 'USER' : 'GROUP';
+};
 
 /** `VFolderNodesV2` columns that render a reported field, with their defaults. */
 export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
@@ -73,6 +79,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
         usageMode
         cloneable
         createdAt
+        quotaScopeId
         storageVolume {
           name
         }
@@ -95,10 +102,10 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       name: vfolder.name,
       status: vfolder.vfolderState,
       host: vfolder.storageVolume?.name ?? null,
-      ownershipType: vfolder.project?.type === 'PERSONAL' ? 'USER' : 'GROUP',
+      ownershipType: ownershipTypeOf(vfolder.quotaScopeId),
       owner:
-        (vfolder.project?.type === 'PERSONAL'
-          ? vfolder.project.creator?.email
+        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
+          ? vfolder.project?.creator?.email
           : vfolder.project?.name) ?? null,
       usageMode: vfolder.usageMode,
       cloneable: vfolder.cloneable,
@@ -122,7 +129,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     noun: 'vfolder',
     plural: 'folders',
     rowFields:
-      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP), owner, usageMode, cloneable, createdAt.',
+      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP, null where unknown), owner, usageMode, cloneable, createdAt.',
     currentMeaning:
       'the folder open in the file explorer, with folderPath being the directory shown inside it',
     readRows: () => list,

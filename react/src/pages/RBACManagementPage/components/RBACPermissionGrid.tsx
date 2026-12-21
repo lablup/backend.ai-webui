@@ -40,7 +40,7 @@ const PERMISSION_BITS: ReadonlyArray<RBACPermissionBit> = [
   'HARD_DELETE',
 ];
 
-const ENTITY_COLUMN_WIDTH = 300;
+const ENTITY_COLUMN_WIDTH = 240;
 
 /** The most items one partial bulk permission mutation takes. */
 export const PERMISSION_BULK_MAX_ITEMS = 100;
@@ -325,7 +325,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
         );
       }
       return (
-        <BAIFlex gap="md" align="center" wrap="nowrap">
+        <BAIFlex gap="md" align="center" wrap="wrap">
           {group.bits.map((bit) => renderBitCheckbox(row, bit))}
         </BAIFlex>
       );
@@ -337,7 +337,7 @@ const RBACPermissionGrid: React.FC<RBACPermissionGridProps> = ({
       key: 'entityType',
       title: t('rbac.PermissionType'),
       // Pixel widths on every column but Write: proportional widths split the
-      // row equally, which starves Write and wraps its checkboxes.
+      // row equally, which starves Write.
       width: ENTITY_COLUMN_WIDTH,
       render: (_value, row) => <Text>{rbacTypeLabel(row.entityType)}</Text>,
     },
