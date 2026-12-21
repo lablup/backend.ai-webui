@@ -4,9 +4,13 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import {
+  SERVING_METRICS,
+  pickServingMetricPreset,
+} from '../helper/servingMetrics';
 import DeploymentMetricsCard from './DeploymentMetricsCard';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -24,6 +28,31 @@ vi.mock('react-i18next', async () => {
     }),
     Trans: (props: any) => React.createElement('span', null, props.i18nKey),
     initReactI18next: { type: '3rdParty', init: () => {} },
+  };
+});
+
+let currentUserRole = 'superadmin';
+vi.mock('../../../hooks/backendai', () => ({
+  useCurrentUserRole: () => currentUserRole,
+}));
+
+vi.mock('../../../components/PrometheusQueryPresetEditorModal', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      props.open
+        ? React.createElement(
+            'button',
+            {
+              'data-testid': 'preset-editor',
+              'data-metric': props.initialValues?.metricName,
+              'data-template': props.initialValues?.queryTemplate,
+              'data-filter-labels': props.initialValues?.filterLabels?.join(),
+              onClick: () => props.onRequestClose(true),
+            },
+            'save preset',
+          )
+        : null,
   };
 });
 
@@ -151,6 +180,7 @@ const resultVariables = async () => {
 
 describe('DeploymentMetricsCard (#12052)', () => {
   beforeEach(() => {
+    currentUserRole = 'superadmin';
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
     vi.stubGlobal('ResizeObserver', SizedResizeObserver);
   });
@@ -313,4 +343,75 @@ describe('DeploymentMetricsCard (#12052)', () => {
       screen.queryByText('deployment.metrics.KvCacheUsage'),
     ).not.toBeInTheDocument();
   });
+
+  it('lets a superadmin create the missing preset, prefilled, and charts it once saved', async () => {
+    renderCard({
+      presets: SEEDED_PRESETS.filter(
+        ({ node }) => node.metricName !== KV_CACHE,
+      ),
+    });
+    // The list refetch after the save, and the result query that follows it.
+    environment.mock.queueOperationResolver(() => ({
+      data: { prometheusQueryPresets: { edges: SEEDED_PRESETS } },
+    }));
+    environment.mock.queueOperationResolver((operation) => {
+      resultQueryVariables = operation.request.variables;
+      return {
+        data: Object.fromEntries(ALIASES.map((alias) => [alias, NO_SERIES])),
+      } as any;
+    });
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'prometheusQueryPreset.CreatePreset',
+      }),
+    );
+    const editor = await screen.findByTestId('preset-editor');
+    expect(editor).toHaveAttribute('data-metric', KV_CACHE);
+    expect(editor).toHaveAttribute('data-filter-labels', 'deployment_id');
+
+    fireEvent.click(editor);
+
+    await waitFor(() =>
+      expect(resultQueryVariables).toMatchObject({ kvCacheOn: true }),
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: 'prometheusQueryPreset.CreatePreset',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers no create button to a viewer who is not a superadmin', async () => {
+    currentUserRole = 'admin';
+    renderCard({
+      presets: SEEDED_PRESETS.filter(
+        ({ node }) => node.metricName !== KV_CACHE,
+      ),
+    });
+
+    expect(
+      await screen.findByText(`deployment.metrics.NoPresetFor: ${KV_CACHE}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: 'prometheusQueryPreset.CreatePreset',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(Object.entries(SERVING_METRICS))(
+    'prefills a %s preset that its own chart picks',
+    (_key, metric) => {
+      const { metricName, queryTemplate, filterLabels } = metric.presetPrefill;
+      const created = {
+        rank: 0,
+        metricName,
+        queryTemplate,
+        options: { filterLabels: filterLabels ?? [] },
+      };
+
+      expect(pickServingMetricPreset([created], metric)).toBe(created);
+    },
+  );
 });

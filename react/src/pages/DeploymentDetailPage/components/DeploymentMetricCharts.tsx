@@ -14,7 +14,9 @@ import {
 } from '../../../components/DashboardPanels/cards/nodeGpuUtilizationData';
 import { permissionDeniedCode } from '../../../components/DashboardPanels/panelPermission';
 import { rangeToDateTimeFilter } from '../../../components/DashboardPanels/timeRange';
+import PrometheusQueryPresetEditorModal from '../../../components/PrometheusQueryPresetEditorModal';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
+import { useCurrentUserRole } from '../../../hooks/backendai';
 import {
   DEPLOYMENT_ID_LABEL,
   SERVING_METRICS,
@@ -25,6 +27,7 @@ import {
   toServingMetricLines,
 } from '../helper/servingMetrics';
 import { ChartTooltipSurface } from '@lablup/ui-common';
+import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Icon } from '@lablup/ui-common/Icon';
@@ -39,12 +42,21 @@ import {
   useChartColors,
 } from '@lablup/ui-common/lab';
 import * as stylex from '@stylexjs/stylex';
-import { filterOutNullAndUndefined } from 'backend.ai-ui';
+import {
+  BAIUnmountAfterClose,
+  filterOutNullAndUndefined,
+  useFetchKey,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import type { GraphQLFormattedError } from 'graphql';
 import * as _ from 'lodash-es';
-import { ChartLine as ChartLineIcon, Lock, TriangleAlert } from 'lucide-react';
-import React from 'react';
+import {
+  ChartLine as ChartLineIcon,
+  Lock,
+  Plus,
+  TriangleAlert,
+} from 'lucide-react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -56,6 +68,7 @@ const styles = stylex.create({
 });
 
 interface MetricSource {
+  key: ServingMetricKey;
   name: string;
   metricName: string;
   hasPreset: boolean;
@@ -75,7 +88,9 @@ const DeploymentMetricChart: React.FC<{
   /** The y-axis reaches at least this far. */
   yMax?: number;
   formatValue: (value: number) => string;
-}> = ({ title, sources, xDomain, yMax, formatValue }) => {
+  /** Opens the create modal for a metric without a preset; absent when the viewer cannot create one. */
+  onCreatePreset?: (key: ServingMetricKey) => void;
+}> = ({ title, sources, xDomain, yMax, formatValue, onCreatePreset }) => {
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
@@ -95,6 +110,15 @@ const DeploymentMetricChart: React.FC<{
   const missingText = t('deployment.metrics.NoPresetFor', {
     metric: missing.map(({ metricName }) => metricName).join(', '),
   });
+  // One at a time: the list refetches after each, and the next missing metric takes the button.
+  const createPresetButton = onCreatePreset && missing[0] && (
+    <Button
+      size="sm"
+      icon={<Plus size="1em" />}
+      label={t('prometheusQueryPreset.CreatePreset')}
+      onClick={() => onCreatePreset(missing[0].key)}
+    />
+  );
 
   let body: React.ReactNode;
   if (missing.length === sources.length) {
@@ -105,6 +129,7 @@ const DeploymentMetricChart: React.FC<{
         icon={<Icon icon={ChartLineIcon} size="lg" color="secondary" />}
         title={t('deployment.metrics.NoPreset')}
         description={missingText}
+        actions={createPresetButton}
       />
     );
   } else if (failed.length > 0) {
@@ -192,9 +217,12 @@ const DeploymentMetricChart: React.FC<{
           />
         )}
         {missing.length > 0 && (
-          <Text type="supporting" color="secondary">
-            {missingText}
-          </Text>
+          <HStack align="center" gap={2} wrap="wrap">
+            <Text type="supporting" color="secondary">
+              {missingText}
+            </Text>
+            {createPresetButton}
+          </HStack>
         )}
       </>
     );
@@ -222,7 +250,8 @@ const DeploymentMetricChartGrid: React.FC<{
   now: number;
   fetchKey: string;
   presets: Readonly<Record<ServingMetricKey, ServingMetricPresetPick>>;
-}> = ({ deploymentId, range, now, fetchKey, presets }) => {
+  onCreatePreset?: (key: ServingMetricKey) => void;
+}> = ({ deploymentId, range, now, fetchKey, presets, onCreatePreset }) => {
   'use memo';
   const { t } = useTranslation();
   const { kvCache, running, waiting, successRate, latency } = presets;
@@ -402,12 +431,14 @@ const DeploymentMetricChartGrid: React.FC<{
         sources={[
           {
             name: t('deployment.metrics.KvCacheUsage'),
+            key: 'kvCache',
             metricName: SERVING_METRICS.kvCache.metricName,
             hasPreset: !!kvCache,
             result: data.kvCache,
           },
         ]}
         xDomain={xDomain}
+        onCreatePreset={onCreatePreset}
         // A ratio of 0 to 1.
         yMax={1}
         formatValue={(value) => `${_.round(value * 100, 1)}%`}
@@ -417,18 +448,21 @@ const DeploymentMetricChartGrid: React.FC<{
         sources={[
           {
             name: t('deployment.metrics.Running'),
+            key: 'running',
             metricName: SERVING_METRICS.running.metricName,
             hasPreset: !!running,
             result: data.running,
           },
           {
             name: t('deployment.metrics.Waiting'),
+            key: 'waiting',
             metricName: SERVING_METRICS.waiting.metricName,
             hasPreset: !!waiting,
             result: data.waiting,
           },
         ]}
         xDomain={xDomain}
+        onCreatePreset={onCreatePreset}
         formatValue={count}
       />
       <DeploymentMetricChart
@@ -436,12 +470,14 @@ const DeploymentMetricChartGrid: React.FC<{
         sources={[
           {
             name: t('deployment.metrics.SuccessfulRequestsPerSecond'),
+            key: 'successRate',
             metricName: SERVING_METRICS.successRate.metricName,
             hasPreset: !!successRate,
             result: data.successRate,
           },
         ]}
         xDomain={xDomain}
+        onCreatePreset={onCreatePreset}
         formatValue={count}
       />
       <DeploymentMetricChart
@@ -449,12 +485,14 @@ const DeploymentMetricChartGrid: React.FC<{
         sources={[
           {
             name: t('deployment.metrics.RequestLatency'),
+            key: 'latency',
             metricName: SERVING_METRICS.latency.metricName,
             hasPreset: !!latency,
             result: data.latency,
           },
         ]}
         xDomain={xDomain}
+        onCreatePreset={onCreatePreset}
         formatValue={formatSeconds}
       />
     </HStack>
@@ -475,6 +513,12 @@ const DeploymentMetricCharts: React.FC<{
   fetchKey: string;
 }> = ({ deploymentId, range, now, fetchKey }) => {
   'use memo';
+  const [creatingPresetFor, setCreatingPresetFor] =
+    useState<ServingMetricKey | null>(null);
+  // A created preset is a new list member the store cannot know about, so the list refetches.
+  const [presetsFetchKey, updatePresetsFetchKey] = useFetchKey();
+  // Only a superadmin may create a preset.
+  const canCreatePreset = useCurrentUserRole() === 'superadmin';
   const { prometheusQueryPresets } =
     useLazyLoadQuery<DeploymentMetricChartsPresetsQuery>(
       graphql`
@@ -496,7 +540,10 @@ const DeploymentMetricCharts: React.FC<{
         }
       `,
       { limit: CATALOG_FETCH_LIMIT },
-      { fetchPolicy: 'store-and-network', fetchKey },
+      {
+        fetchPolicy: 'store-and-network',
+        fetchKey: `${fetchKey}-${presetsFetchKey}`,
+      },
     );
   if (!prometheusQueryPresets.ok) {
     throw new Error(
@@ -510,19 +557,36 @@ const DeploymentMetricCharts: React.FC<{
   const pick = (key: ServingMetricKey) =>
     pickServingMetricPreset(presets, SERVING_METRICS[key]);
   return (
-    <DeploymentMetricChartGrid
-      deploymentId={deploymentId}
-      range={range}
-      now={now}
-      fetchKey={fetchKey}
-      presets={{
-        kvCache: pick('kvCache'),
-        running: pick('running'),
-        waiting: pick('waiting'),
-        successRate: pick('successRate'),
-        latency: pick('latency'),
-      }}
-    />
+    <>
+      <DeploymentMetricChartGrid
+        deploymentId={deploymentId}
+        range={range}
+        now={now}
+        fetchKey={fetchKey}
+        presets={{
+          kvCache: pick('kvCache'),
+          running: pick('running'),
+          waiting: pick('waiting'),
+          successRate: pick('successRate'),
+          latency: pick('latency'),
+        }}
+        onCreatePreset={canCreatePreset ? setCreatingPresetFor : undefined}
+      />
+      <BAIUnmountAfterClose>
+        <PrometheusQueryPresetEditorModal
+          open={!!creatingPresetFor}
+          initialValues={
+            creatingPresetFor
+              ? SERVING_METRICS[creatingPresetFor].presetPrefill
+              : undefined
+          }
+          onRequestClose={(success) => {
+            setCreatingPresetFor(null);
+            if (success) updatePresetsFetchKey();
+          }}
+        />
+      </BAIUnmountAfterClose>
+    </>
   );
 };
 
