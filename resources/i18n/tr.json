@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Replika trafik durumu",
       "ResourceGroup": "Kaynak Grubu"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV önbellek kullanımı",
+      "LoadFailed": "Bu metrik yüklenemedi",
+      "NoData": "Bu dönemde veri yok",
+      "NoDataDescription": "Bu grafikler vLLM metriklerini okur. Başka bir çalışma zamanındaki ya da henüz istek sunmamış bir dağıtım bunları bildirmez.",
+      "NoPermission": "Sunum metriklerini görüntüleme izni yok",
+      "NoPermissionDescription": "Metrikleri okumak için superadmin rolü veya monitor rolü gerekir.",
+      "NoPreset": "Bu grafik için sorgu ön ayarı yok",
+      "NoPresetFor": "Hiçbir Prometheus sorgu ön ayarı {{metric}} değerini deployment_id filtresiyle okumuyor.",
+      "RequestLatency": "Uçtan uca istek gecikmesi",
+      "Requests": "Çalışan ve bekleyen istekler",
+      "Running": "Çalışan",
+      "SuccessfulRequestsPerSecond": "Saniye başına başarılı istek",
+      "Waiting": "Bekleyen"
+    },
     "status": {
       "Deploying": "Dağıtılıyor",
       "Pending": "Bekliyor",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Erişim Jetonları",
       "AutoScaling": "Otomatik Ölçeklendirme",
+      "Metrics": "Metrikler",
       "Replicas": "Replikalar",
       "description": {
         "AccessTokens": "Bu dağıtımın uç noktasına yapılan API isteklerini doğrulamak için erişim jetonlarını yönetin.",
         "AutoScaling": "Trafik ölçütlerine göre replika sayısını otomatik olarak ayarlamak için otomatik ölçeklendirme kurallarını yapılandırın.",
+        "Metrics": "Bu dağıtımın vLLM çalışma zamanının seçilen dönemdeki sunum metrikleri, Prometheus sorgu ön ayarları üzerinden okunur.",
         "Replicas": "Bu dağıtım için çalışan tüm replikaları sağlık durumları ve kaynak statüleriyle birlikte görüntüleyin."
       }
     }

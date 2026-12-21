@@ -155,6 +155,16 @@ vi.mock('./components/DeploymentReplicasCard', async () => {
       }),
   };
 });
+vi.mock('./components/DeploymentMetricsCard', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      React.createElement('div', {
+        'data-testid': 'mock-metrics-card',
+        'data-deployment-id': props.deploymentId,
+      }),
+  };
+});
 let mockAutoScalingCardError: Error | null = null;
 vi.mock('./components/DeploymentAutoScalingCard', async () => {
   const React = await import('react');
@@ -356,6 +366,25 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
       await screen.findByTestId('mock-basic-info-card'),
     ).toBeInTheDocument();
     expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+  });
+
+  it('opens the Metrics tab, after Replicas, on the deployment UUID (#12052)', async () => {
+    renderPage({}, null, { search: '?tab=metrics' });
+
+    expect(await screen.findByTestId('mock-metrics-card')).toHaveAttribute(
+      'data-deployment-id',
+      'deployment-0000',
+    );
+    expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
+    const tab = (name: string) => screen.getByRole('button', { name });
+    const metricsTab = tab('deployment.tab.Metrics');
+    expect(metricsTab).toHaveAttribute('aria-current', 'true');
+    expect(
+      tab('deployment.tab.Replicas').compareDocumentPosition(metricsTab),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      metricsTab.compareDocumentPosition(tab('deployment.tab.AutoScaling')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('opens the Access Tokens tab for an `#access-tokens` link', async () => {

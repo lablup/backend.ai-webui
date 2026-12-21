@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Status trafik replika",
       "ResourceGroup": "Kumpulan Sumber"
     },
+    "metrics": {
+      "KvCacheUsage": "Penggunaan cache KV GPU",
+      "LoadFailed": "Tidak dapat memuatkan metrik ini",
+      "NoData": "Tiada data dalam tempoh ini",
+      "NoDataDescription": "Carta ini membaca metrik vLLM. Pelaksanaan pada masa jalan lain, atau yang belum melayan sebarang permintaan, tidak melaporkannya.",
+      "NoPermission": "Tiada kebenaran untuk melihat metrik penyajian",
+      "NoPermissionDescription": "Membaca metrik memerlukan peranan superadmin atau peranan monitor.",
+      "NoPreset": "Tiada pratetap pertanyaan untuk carta ini",
+      "NoPresetFor": "Tiada pratetap pertanyaan Prometheus yang membaca {{metric}} dengan penapis deployment_id.",
+      "RequestLatency": "Kependaman permintaan hujung ke hujung",
+      "Requests": "Permintaan yang sedang berjalan dan menunggu",
+      "Running": "Sedang berjalan",
+      "SuccessfulRequestsPerSecond": "Permintaan berjaya sesaat",
+      "Waiting": "Menunggu"
+    },
     "status": {
       "Deploying": "Sedang Digunakan",
       "Pending": "Menunggu",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Token Akses",
       "AutoScaling": "Penskalaan Automatik",
+      "Metrics": "Metrik",
       "Replicas": "Replika",
       "description": {
         "AccessTokens": "Urus token akses untuk mengesahkan permintaan API ke titik akhir deployment ini.",
         "AutoScaling": "Konfigurasikan peraturan penskalaan automatik untuk melaraskan bilangan replika secara automatik berdasarkan metrik trafik.",
+        "Metrics": "Metrik penyajian masa jalan vLLM pelaksanaan ini dalam tempoh yang dipilih, dibaca melalui pratetap pertanyaan Prometheus.",
         "Replicas": "Lihat semua replika yang sedang berjalan untuk deployment ini beserta status kesihatan dan sumber dayanya."
       }
     }

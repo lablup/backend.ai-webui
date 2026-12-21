@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "副本流量狀態",
       "ResourceGroup": "資源群組"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV 快取使用率",
+      "LoadFailed": "無法載入此指標",
+      "NoData": "此期間內沒有資料",
+      "NoDataDescription": "這些圖表讀取 vLLM 指標。使用其他執行環境或尚未處理過請求的部署不會回報這些指標。",
+      "NoPermission": "沒有檢視服務指標的權限",
+      "NoPermissionDescription": "讀取這些指標需要 superadmin 角色或 monitor 角色。",
+      "NoPreset": "此圖表沒有查詢預設",
+      "NoPresetFor": "沒有以 deployment_id 篩選讀取 {{metric}} 的 Prometheus 查詢預設。",
+      "RequestLatency": "端對端請求延遲",
+      "Requests": "處理中與等待中的請求",
+      "Running": "處理中",
+      "SuccessfulRequestsPerSecond": "每秒成功請求數",
+      "Waiting": "等待中"
+    },
     "status": {
       "Deploying": "部署中",
       "Pending": "等待中",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "存取令牌",
       "AutoScaling": "自動擴縮容",
+      "Metrics": "指標",
       "Replicas": "副本",
       "description": {
         "AccessTokens": "管理用於向此部署端點驗證 API 請求的存取令牌。",
         "AutoScaling": "設定自動擴縮容規則，根據流量指標自動調整副本數量。",
+        "Metrics": "此部署的 vLLM 執行環境在所選期間內的服務指標，透過 Prometheus 查詢預設讀取。",
         "Replicas": "檢視此部署所有正在執行的副本及其健康狀態和資源狀況。"
       }
     }

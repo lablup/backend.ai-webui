@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Replica Traffic Status",
       "ResourceGroup": "Resource Group"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV cache usage",
+      "LoadFailed": "Could not load this metric",
+      "NoData": "No data in this period",
+      "NoDataDescription": "These charts read vLLM metrics. A deployment on another runtime, or one that has not served a request yet, reports none.",
+      "NoPermission": "No permission to view serving metrics",
+      "NoPermissionDescription": "Reading the metrics needs the superadmin role or the monitor role.",
+      "NoPreset": "No query preset for this chart",
+      "NoPresetFor": "No Prometheus query preset reads {{metric}} with a deployment_id filter.",
+      "RequestLatency": "End-to-end request latency",
+      "Requests": "Running and waiting requests",
+      "Running": "Running",
+      "SuccessfulRequestsPerSecond": "Successful requests per second",
+      "Waiting": "Waiting"
+    },
     "status": {
       "Deploying": "Deploying",
       "Pending": "Pending",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Access Tokens",
       "AutoScaling": "Auto-scaling",
+      "Metrics": "Metrics",
       "Replicas": "Replicas",
       "description": {
         "AccessTokens": "Manage access tokens for authenticating API requests to this deployment's endpoint.",
         "AutoScaling": "Configure auto-scaling rules to automatically adjust replica count based on traffic metrics.",
+        "Metrics": "Serving metrics of this deployment's vLLM runtime over the chosen period, read through the Prometheus query presets.",
         "Replicas": "View all running replicas for this deployment with their health and resource status."
       }
     }

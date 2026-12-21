@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Estado de tráfico de la réplica",
       "ResourceGroup": "Grupo de recursos"
     },
+    "metrics": {
+      "KvCacheUsage": "Uso de la caché KV de la GPU",
+      "LoadFailed": "No se pudo cargar esta métrica",
+      "NoData": "No hay datos en este periodo",
+      "NoDataDescription": "Estos gráficos leen métricas de vLLM. Un despliegue con otro entorno de ejecución, o uno que aún no ha atendido ninguna solicitud, no informa ninguna.",
+      "NoPermission": "Sin permiso para ver las métricas de servicio",
+      "NoPermissionDescription": "Para leer las métricas se necesita el rol superadmin o el rol monitor.",
+      "NoPreset": "No hay preajuste de consulta para este gráfico",
+      "NoPresetFor": "Ningún preajuste de consulta de Prometheus lee {{metric}} con un filtro deployment_id.",
+      "RequestLatency": "Latencia de extremo a extremo de las solicitudes",
+      "Requests": "Solicitudes en curso y en espera",
+      "Running": "En curso",
+      "SuccessfulRequestsPerSecond": "Solicitudes correctas por segundo",
+      "Waiting": "En espera"
+    },
     "status": {
       "Deploying": "Desplegando",
       "Pending": "Pendiente",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Tokens de acceso",
       "AutoScaling": "Escalado automático",
+      "Metrics": "Métricas",
       "Replicas": "Réplicas",
       "description": {
         "AccessTokens": "Gestione los tokens de acceso para autenticar las solicitudes de API al endpoint de este despliegue.",
         "AutoScaling": "Configure reglas de escalado automático para ajustar automáticamente el número de réplicas según las métricas de tráfico.",
+        "Metrics": "Métricas de servicio del entorno de ejecución vLLM de este despliegue en el periodo elegido, leídas mediante los preajustes de consulta de Prometheus.",
         "Replicas": "Vea todas las réplicas en ejecución de este despliegue con su estado de salud y recursos."
       }
     }

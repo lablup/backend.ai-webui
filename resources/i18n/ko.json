@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "복제본 트래픽 상태",
       "ResourceGroup": "자원 그룹"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU KV 캐시 사용률",
+      "LoadFailed": "이 메트릭을 불러오지 못했습니다",
+      "NoData": "이 기간에 데이터가 없습니다",
+      "NoDataDescription": "이 차트는 vLLM 메트릭을 읽습니다. 다른 런타임을 쓰는 배포나 아직 요청을 처리하지 않은 배포에는 메트릭이 없습니다.",
+      "NoPermission": "서빙 메트릭을 볼 권한이 없습니다",
+      "NoPermissionDescription": "메트릭을 읽으려면 superadmin 역할이나 monitor 역할이 필요합니다.",
+      "NoPreset": "이 차트의 쿼리 프리셋이 없습니다",
+      "NoPresetFor": "{{metric}}을(를) deployment_id 필터로 읽는 Prometheus 쿼리 프리셋이 없습니다.",
+      "RequestLatency": "엔드투엔드 요청 지연 시간",
+      "Requests": "처리 중인 요청과 대기 중인 요청",
+      "Running": "처리 중",
+      "SuccessfulRequestsPerSecond": "초당 성공 요청 수",
+      "Waiting": "대기 중"
+    },
     "status": {
       "Deploying": "배포 중",
       "Pending": "대기 중",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "액세스 토큰",
       "AutoScaling": "오토스케일링",
+      "Metrics": "메트릭",
       "Replicas": "복제본",
       "description": {
         "AccessTokens": "이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다.",
         "AutoScaling": "트래픽 지표에 따라 복제본 수를 자동으로 조정하는 오토스케일링 규칙을 설정합니다.",
+        "Metrics": "선택한 기간 동안 이 배포의 vLLM 런타임이 보고한 서빙 메트릭입니다. Prometheus 쿼리 프리셋으로 읽습니다.",
         "Replicas": "현재 실행 중인 복제본의 상태 및 리소스 현황을 확인합니다."
       }
     }

@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "État du trafic de la réplique",
       "ResourceGroup": "Groupe de ressources"
     },
+    "metrics": {
+      "KvCacheUsage": "Utilisation du cache KV du GPU",
+      "LoadFailed": "Impossible de charger cette métrique",
+      "NoData": "Aucune donnée sur cette période",
+      "NoDataDescription": "Ces graphiques lisent les métriques vLLM. Un déploiement sur un autre runtime, ou qui n'a encore servi aucune requête, n'en rapporte aucune.",
+      "NoPermission": "Aucune autorisation d'afficher les métriques de service",
+      "NoPermissionDescription": "La lecture des métriques nécessite le rôle superadmin ou le rôle monitor.",
+      "NoPreset": "Aucun préréglage de requête pour ce graphique",
+      "NoPresetFor": "Aucun préréglage de requête Prometheus ne lit {{metric}} avec un filtre deployment_id.",
+      "RequestLatency": "Latence de bout en bout des requêtes",
+      "Requests": "Requêtes en cours et en attente",
+      "Running": "En cours",
+      "SuccessfulRequestsPerSecond": "Requêtes réussies par seconde",
+      "Waiting": "En attente"
+    },
     "status": {
       "Deploying": "Déploiement en cours",
       "Pending": "En attente",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Jetons d'accès",
       "AutoScaling": "Mise à l'échelle automatique",
+      "Metrics": "Métriques",
       "Replicas": "Répliques",
       "description": {
         "AccessTokens": "Gérez les jetons d'accès pour authentifier les requêtes API vers le point de terminaison de ce déploiement.",
         "AutoScaling": "Configurez des règles de mise à l'échelle automatique pour ajuster automatiquement le nombre de répliques en fonction des métriques de trafic.",
+        "Metrics": "Métriques de service du runtime vLLM de ce déploiement sur la période choisie, lues via les préréglages de requête Prometheus.",
         "Replicas": "Affichez toutes les répliques en cours d'exécution pour ce déploiement avec leur état de santé et leurs ressources."
       }
     }

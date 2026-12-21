@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Status lalu lintas replika",
       "ResourceGroup": "Grup Sumber Daya"
     },
+    "metrics": {
+      "KvCacheUsage": "Penggunaan cache KV GPU",
+      "LoadFailed": "Tidak dapat memuat metrik ini",
+      "NoData": "Tidak ada data dalam periode ini",
+      "NoDataDescription": "Grafik ini membaca metrik vLLM. Deployment dengan runtime lain, atau yang belum melayani permintaan, tidak melaporkannya.",
+      "NoPermission": "Tidak ada izin untuk melihat metrik penyajian",
+      "NoPermissionDescription": "Membaca metrik memerlukan peran superadmin atau peran monitor.",
+      "NoPreset": "Tidak ada preset kueri untuk grafik ini",
+      "NoPresetFor": "Tidak ada preset kueri Prometheus yang membaca {{metric}} dengan filter deployment_id.",
+      "RequestLatency": "Latensi permintaan ujung ke ujung",
+      "Requests": "Permintaan yang berjalan dan menunggu",
+      "Running": "Berjalan",
+      "SuccessfulRequestsPerSecond": "Permintaan berhasil per detik",
+      "Waiting": "Menunggu"
+    },
     "status": {
       "Deploying": "Menerapkan",
       "Pending": "Menunggu",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Token Akses",
       "AutoScaling": "Skala Otomatis",
+      "Metrics": "Metrik",
       "Replicas": "Replika",
       "description": {
         "AccessTokens": "Kelola token akses untuk mengautentikasi permintaan API ke endpoint deployment ini.",
         "AutoScaling": "Konfigurasikan aturan penskalaan otomatis untuk menyesuaikan jumlah replika secara otomatis berdasarkan metrik lalu lintas.",
+        "Metrics": "Metrik penyajian runtime vLLM deployment ini selama periode yang dipilih, dibaca melalui preset kueri Prometheus.",
         "Replicas": "Lihat semua replika yang berjalan untuk deployment ini beserta status kesehatan dan sumber dayanya."
       }
     }

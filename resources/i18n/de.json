@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Replikat-Datenverkehrsstatus",
       "ResourceGroup": "Ressourcengruppe"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU-KV-Cache-Auslastung",
+      "LoadFailed": "Diese Metrik konnte nicht geladen werden",
+      "NoData": "Keine Daten in diesem Zeitraum",
+      "NoDataDescription": "Diese Diagramme lesen vLLM-Metriken. Eine Bereitstellung mit einer anderen Laufzeit oder eine, die noch keine Anfrage bedient hat, meldet keine.",
+      "NoPermission": "Keine Berechtigung zum Anzeigen der Serving-Metriken",
+      "NoPermissionDescription": "Zum Lesen der Metriken ist die Rolle superadmin oder monitor erforderlich.",
+      "NoPreset": "Keine Abfragevorlage für dieses Diagramm",
+      "NoPresetFor": "Keine Prometheus-Abfragevorlage liest {{metric}} mit einem deployment_id-Filter.",
+      "RequestLatency": "End-to-End-Anfragelatenz",
+      "Requests": "Laufende und wartende Anfragen",
+      "Running": "Laufend",
+      "SuccessfulRequestsPerSecond": "Erfolgreiche Anfragen pro Sekunde",
+      "Waiting": "Wartend"
+    },
     "status": {
       "Deploying": "Wird bereitgestellt",
       "Pending": "Ausstehend",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Zugriffstoken",
       "AutoScaling": "Automatische Skalierung",
+      "Metrics": "Metriken",
       "Replicas": "Replikate",
       "description": {
         "AccessTokens": "Verwalten Sie Zugriffstoken zur Authentifizierung von API-Anfragen an den Endpunkt dieses Deployments.",
         "AutoScaling": "Konfigurieren Sie Regeln zur automatischen Skalierung, um die Anzahl der Replikate basierend auf Verkehrsmetriken automatisch anzupassen.",
+        "Metrics": "Serving-Metriken der vLLM-Laufzeit dieser Bereitstellung im gewählten Zeitraum, gelesen über die Prometheus-Abfragevorlagen.",
         "Replicas": "Zeigen Sie alle laufenden Replikate dieses Deployments mit ihrem Gesundheitszustand und Ressourcenstatus an."
       }
     }

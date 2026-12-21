@@ -1334,6 +1334,21 @@
       "ReplicaTrafficStatus": "Replikan liikennetila",
       "ResourceGroup": "Resurssiryhmä"
     },
+    "metrics": {
+      "KvCacheUsage": "GPU:n KV-välimuistin käyttöaste",
+      "LoadFailed": "Tätä mittaria ei voitu ladata",
+      "NoData": "Tältä jaksolta ei ole tietoja",
+      "NoDataDescription": "Nämä kaaviot lukevat vLLM-mittareita. Toista ajoympäristöä käyttävä käyttöönotto tai sellainen, joka ei ole vielä palvellut pyyntöä, ei raportoi niitä.",
+      "NoPermission": "Ei oikeutta tarkastella palvelumittareita",
+      "NoPermissionDescription": "Mittareiden lukeminen vaatii superadmin- tai monitor-roolin.",
+      "NoPreset": "Tälle kaaviolle ei ole kyselyn esiasetusta",
+      "NoPresetFor": "Mikään Prometheus-kyselyn esiasetus ei lue mittaria {{metric}} deployment_id-suodattimella.",
+      "RequestLatency": "Pyyntöjen päästä päähän -viive",
+      "Requests": "Käsittelyssä ja jonossa olevat pyynnöt",
+      "Running": "Käsittelyssä",
+      "SuccessfulRequestsPerSecond": "Onnistuneet pyynnöt sekunnissa",
+      "Waiting": "Jonossa"
+    },
     "status": {
       "Deploying": "Otetaan käyttöön",
       "Pending": "Odottaa",
@@ -1361,10 +1376,12 @@
     "tab": {
       "AccessTokens": "Pääsytunnukset",
       "AutoScaling": "Automaattinen skaalaus",
+      "Metrics": "Mittarit",
       "Replicas": "Replikat",
       "description": {
         "AccessTokens": "Hallitse käyttöoikeustunnuksia, joilla todennetaan API-pyynnöt tämän käyttöönoton päätepisteeseen.",
         "AutoScaling": "Määritä automaattisen skaalauksen säännöt, joiden avulla replikoiden määrää säädetään automaattisesti liikennemittareiden perusteella.",
+        "Metrics": "Tämän käyttöönoton vLLM-ajoympäristön palvelumittarit valitulta jaksolta, luettuna Prometheus-kyselyn esiasetusten kautta.",
         "Replicas": "Tarkastele kaikkia tämän käyttöönoton käynnissä olevia replikoita niiden terveys- ja resurssitiloineen."
       }
     }
