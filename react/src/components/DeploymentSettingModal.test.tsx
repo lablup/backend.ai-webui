@@ -2,14 +2,20 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentSettingModalTestQuery } from '../__generated__/DeploymentSettingModalTestQuery.graphql';
 import DeploymentSettingModal, {
   type DeploymentFirstRevisionModalProps,
 } from './DeploymentSettingModal';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { RelayEnvironmentProvider } from 'react-relay';
-import { createMockEnvironment } from 'relay-test-utils';
+import { Suspense } from 'react';
+import {
+  graphql,
+  RelayEnvironmentProvider,
+  useLazyLoadQuery,
+} from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
 /**
@@ -239,5 +245,46 @@ describe('DeploymentSettingModal deployment name length', () => {
     expect(
       environment.mock.getMostRecentOperation().request.variables.input.name,
     ).toBe('a'.repeat(91));
+  });
+});
+
+const EditModalRenderer = () => {
+  const data = useLazyLoadQuery<DeploymentSettingModalTestQuery>(
+    graphql`
+      query DeploymentSettingModalTestQuery @relay_test_operation {
+        deployment(id: "00000000-0000-0000-0000-000000000001") {
+          ...DeploymentSettingModal_deployment
+        }
+      }
+    `,
+    {},
+  );
+  return data.deployment ? (
+    <DeploymentSettingModal
+      open
+      deploymentFrgmt={data.deployment}
+      onRequestClose={vi.fn()}
+    />
+  ) : null;
+};
+
+describe('DeploymentSettingModal edit mode', () => {
+  it('renders the current values without a project', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        Deployment: () => ({ name: 'existing-deployment' }),
+      }),
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <EditModalRenderer />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    expect(
+      await screen.findByDisplayValue('existing-deployment'),
+    ).toBeInTheDocument();
   });
 });
