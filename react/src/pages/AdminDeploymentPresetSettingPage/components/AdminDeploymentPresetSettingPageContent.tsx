@@ -771,10 +771,8 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
-      // Edit mode: `initialValues` is computed from the Relay fragment and
-      // passed as the Form's `initialValues` prop, which antd
-      // applies on mount. resetFields() re-applies those values when the
-      // preset data changes (e.g. after a Relay store update from a mutation).
+      // Edit mode: the Form applies `initialValues` on mount; resetFields()
+      // re-applies them when the preset changes (e.g. a Relay store update).
       if (!preset) return;
       form.resetFields();
     } else {
