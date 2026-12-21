@@ -78,6 +78,12 @@ test.describe(
       // nuqs `startTransition` and, on the buggy build, the discarded render.
       const folderLink = page.getByRole('link', { name: folderName }).first();
       await expect(folderLink).toBeVisible({ timeout: 15000 });
+      // The heading renders from this query, which a loaded server answers late.
+      const detailAnswered = page.waitForResponse(
+        (response) =>
+          (response.request().postData() ?? '').includes(MODAL_DETAIL_QUERY),
+        { timeout: 60_000 },
+      );
       await folderLink.click();
 
       // The URL updates immediately regardless of the bug — nuqs pushes the param
@@ -89,6 +95,7 @@ test.describe(
       // exactly the regression this test guards.
       const modal = new FolderExplorerModal(page);
       await modal.waitForOpen();
+      await detailAnswered;
       await modal.verifyFolderName(folderName);
       await modal.verifyFileExplorerLoaded();
 

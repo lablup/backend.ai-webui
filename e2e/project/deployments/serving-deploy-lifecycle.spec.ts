@@ -21,6 +21,7 @@ import {
 } from '../../utils/deployment-fixtures';
 import { createTestResources } from '../../utils/test-resources';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { getFormItemControlByLabel } from '../../utils/test-util-antd';
 import { readEffectiveWebUISetting } from '../../utils/webui-settings-util';
 import {
   test,
@@ -112,11 +113,16 @@ async function addAdvancedRevision(
     .first()
     .click();
   await expect(presetSelect).toContainText('Minimum requirements');
-  // While the preset select still loads, Add sends a `mem` slot without a
-  // quantity and the manager rejects the revision.
   await expect(
     presetSelect.locator('xpath=..').getByRole('progressbar'),
   ).toHaveCount(0, { timeout: 30000 });
+  // CPU and Memory mount only once the group's resource slots load; Add
+  // before that sends no `mem` quantity and the manager rejects the revision.
+  for (const label of ['CPU', 'Memory']) {
+    await expect(
+      getFormItemControlByLabel(page, label).getByRole('spinbutton').first(),
+    ).not.toHaveValue('', { timeout: 60000 });
+  }
 
   await expect(
     dialog.getByRole('checkbox', { name: 'Apply immediately after adding' }),
@@ -168,7 +174,7 @@ async function addAdvancedRevision(
 
 test.describe(
   'Serving -- Model Service Deploy Lifecycle',
-  { tag: ['@integration', '@serving'] },
+  { tag: ['@integration', '@serving', '@long-running'] },
   () => {
     // Serial: the tests walk one deployment through its lifecycle.
     test.describe.configure({ mode: 'serial' });

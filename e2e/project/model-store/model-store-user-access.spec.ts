@@ -21,18 +21,28 @@ test.describe(
       page,
       request,
     }) => {
-      const projectQueryResponse = page.waitForResponse(
-        (response) =>
+      // Read each body as it lands: a boot that reloads the page discards the
+      // earlier document's bodies, so a later `response.json()` can fail.
+      const projectQueryBodies: any[] = [];
+      page.on('response', (response) => {
+        if (
           response.url().includes('/gql') &&
           (response.request().postData() ?? '').includes(
             'useModelStoreProjectQuery',
-          ),
-      );
+          )
+        ) {
+          response.json().then(
+            (body) => projectQueryBodies.push(body),
+            () => {},
+          );
+        }
+      });
 
       await loginAsUser(page, request, { path: 'model-store' });
       await expect(page).toHaveURL(/\/model-store(\?|$)/);
 
-      const projectQueryBody = await (await projectQueryResponse).json();
+      await expect.poll(() => projectQueryBodies.length).toBeGreaterThan(0);
+      const projectQueryBody = projectQueryBodies.at(-1);
       expect(projectQueryBody.errors).toBeUndefined();
       expect(
         projectQueryBody.data?.scopedProjectsV2?.edges?.length ?? 0,

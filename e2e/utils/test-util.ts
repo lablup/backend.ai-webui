@@ -955,6 +955,14 @@ async function retryWithTableRefresh(
       return;
     } catch (error) {
       if (attempt >= attempts - 1 || Date.now() >= deadline) throw error;
+      // A busy Refresh button is a list fetch already in flight (it is
+      // aria-disabled until it lands), so wait for it instead of failing the click.
+      const refreshButton = getTableRefreshButton(page);
+      await expect(refreshButton)
+        .not.toHaveAttribute('aria-busy', 'true', {
+          timeout: Math.max(1000, deadline - Date.now()),
+        })
+        .catch(() => {});
       // One failed click is tolerated (a closing modal's mask or a toast can
       // intercept it); two in a row means the page is in the wrong state.
       const listResponse = page
@@ -962,7 +970,7 @@ async function retryWithTableRefresh(
           timeout: Math.max(1000, deadline - Date.now()),
         })
         .catch(() => null);
-      const refreshed = await getTableRefreshButton(page)
+      const refreshed = await refreshButton
         .click({ timeout: 2000 })
         .then(() => true)
         .catch(() => false);
@@ -1337,27 +1345,47 @@ export async function acceptAllInvitationAndVerifySpecificFolder(
     !!folderId &&
     id.replace(/-/g, '').toLowerCase() ===
       folderId.replace(/-/g, '').toLowerCase();
-  const invitations = page
-    .waitForResponse(
-      (response) =>
-        (response.request().postData() ?? '').includes(
-          'useVFolderInvitationsQuery',
-        ),
-      { timeout: 30_000 },
-    )
-    .then((response) => response.json())
-    .catch(() => null);
-  await navigateTo(page, `${dataPath}?invitation=true`);
-
+  // Read each body as it lands: the deferred sign-in boots the page again,
+  // and a body read after its document is gone fails.
+  const invitationEdges: any[][] = [];
+  const onResponse = (response: Response) => {
+    if (
+      (response.request().postData() ?? '').includes(
+        'useVFolderInvitationsQuery',
+      )
+    ) {
+      response.json().then(
+        (body) => invitationEdges.push(body?.data?.myEntityShares?.edges ?? []),
+        () => {},
+      );
+    }
+  };
+  const findShare = () =>
+    invitationEdges
+      .flat()
+      .find(
+        ({ node }) =>
+          node?.targetEntity?.metadata?.name === folderName ||
+          sameId(node?.targetEntityId),
+      )?.node;
+  page.on('response', onResponse);
+  let share: any;
+  try {
+    await navigateTo(page, `${dataPath}?invitation=true`);
+    await expect(
+      page.getByRole('dialog', { name: 'Invited Folders' }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(findShare, {
+        message: `pending share of ${folderName}`,
+        timeout: 30_000,
+      })
+      .toBeTruthy();
+    share = findShare();
+  } finally {
+    page.off('response', onResponse);
+  }
   const invitationModal = page.getByRole('dialog', { name: 'Invited Folders' });
-  await expect(invitationModal).toBeVisible({ timeout: 15_000 });
-  const edges: any[] = (await invitations)?.data?.myEntityShares?.edges ?? [];
-  const share = edges.find(
-    ({ node }) =>
-      node?.targetEntity?.metadata?.name === folderName ||
-      sameId(node?.targetEntityId),
-  )?.node;
-  expect(share, `pending share of ${folderName}`).toBeTruthy();
   const shownName: string =
     share.targetEntity?.metadata?.name ?? share.targetEntityId;
   const invitationItem = invitationModal

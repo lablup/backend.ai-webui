@@ -208,11 +208,19 @@ test.describe(
           MINIMUM_REQUIRED_LABEL,
           { timeout: LAUNCHER_RENDER_TIMEOUT },
         );
-        // The pre-fix rewrite landed only after the restore.
+        // Memory mounts (and joins the URL mirror) once the group's resource
+        // slots load; only then can the pre-fix rewrite land.
+        const memOfUrl = () =>
+          (
+            readFormValuesFromUrl(page)?.resource as
+              ResourceFormValues | undefined
+          )?.mem;
+        await expect(
+          page.getByRole('spinbutton', { name: 'Select Select' }),
+        ).toBeVisible({ timeout: LAUNCHER_RENDER_TIMEOUT });
+        await expect.poll(memOfUrl, { timeout: 10000 }).toBeDefined();
         await sampleOverTime(async () => {
-          const resource = readFormValuesFromUrl(page)?.resource as
-            ResourceFormValues | undefined;
-          expect(resource?.mem).toBe(memInMiB);
+          expect(memOfUrl()).toBe(memInMiB);
         });
         await expect(
           page.getByRole('spinbutton', { name: 'Select Select' }),

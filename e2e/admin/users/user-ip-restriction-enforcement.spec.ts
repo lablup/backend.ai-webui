@@ -37,6 +37,18 @@ async function addIpTag(adminPage: Page, modal: Locator, ip: string) {
   ).toBeVisible();
 }
 
+/**
+ * Each navigation is a full app boot, which takes the login helpers' 60 s on a
+ * loaded server; it ends on the app shell or, when refused, the login form.
+ */
+async function expectBootedSignedIn(page: Page) {
+  const userMenu = page.getByTestId('user-dropdown-button');
+  await expect(
+    userMenu.or(page.getByLabel('Email or Username')).first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(userMenu).toBeVisible();
+}
+
 /** Opens the user's Edit modal on the admin page and saves the IP allow-list `edit` makes. */
 async function editAllowedIps(
   adminPage: Page,
@@ -130,14 +142,10 @@ test.describe(
             (modal) => addIpTag(page, modal, currentClientIp),
             [currentClientIp],
           );
-          await navigateTo(userPage, 'summary');
-          await expect(
-            userPage.getByTestId('user-dropdown-button'),
-          ).toBeVisible({ timeout: 15000 });
-          await navigateTo(userPage, 'job');
-          await expect(
-            userPage.getByTestId('user-dropdown-button'),
-          ).toBeVisible({ timeout: 15000 });
+          for (const path of ['summary', 'job']) {
+            await navigateTo(userPage, path);
+            await expectBootedSignedIn(userPage);
+          }
         });
 
         await test.step('User is denied access after admin revokes their IP and sets an arbitrary IP', async () => {

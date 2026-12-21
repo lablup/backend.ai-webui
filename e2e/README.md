@@ -85,9 +85,17 @@ pnpm exec playwright test --grep @vfolder
 pnpm exec playwright test --grep @serving
 ```
 
+### Projects and `@long-running`
+
+A test that spends minutes waiting on the server (a model service becoming
+healthy) is tagged `@long-running`. Such tests run in the
+`chromium-long-running` project, which is queued before `chromium`, so the
+wait overlaps the rest of the run instead of outlasting it. Select both with
+`--project 'chromium*'`; `--project chromium` alone leaves the tagged tests out.
+
 ### Run one part (admin or user server)
 
-`E2E_PART` narrows the `chromium` project to folders of the suite, and
+`E2E_PART` narrows the `chromium` projects to folders of the suite, and
 `E2E_ENV_FILE` picks the env file, so the admin console specs can run against
 their own server with their own accounts. One `playwright test` run talks to one
 server (the endpoints and accounts in `utils/test-util.ts` are read once), so run
@@ -114,9 +122,9 @@ running the parts one after another keeps both results. `--output`,
 
 ```bash
 cp e2e/envs/.env.playwright.admin.sample e2e/envs/.env.playwright.admin  # admin server values
-E2E_PART=user  pnpm exec playwright test --project chromium
-E2E_PART=admin pnpm exec playwright test --project chromium
-E2E_PART=admin E2E_ENV_FILE=e2e/envs/.env.other pnpm exec playwright test --project chromium
+E2E_PART=user  pnpm exec playwright test --project 'chromium*'
+E2E_PART=admin pnpm exec playwright test --project 'chromium*'
+E2E_PART=admin E2E_ENV_FILE=e2e/envs/.env.other pnpm exec playwright test --project 'chromium*'
 ```
 
 When `E2E_PART` or `E2E_ENV_FILE` is set, the config prints one

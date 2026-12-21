@@ -53,7 +53,16 @@ async function fillLabelAndSave(
   await expect(modal).toBeVisible();
   await modal.getByRole('textbox', { name: 'Key' }).fill(key);
   await modal.getByRole('textbox', { name: 'Value' }).fill(value);
+  // The toast follows the upsert's answer, which a loaded server gives late.
+  const saved = page.waitForResponse(
+    (response) =>
+      (response.request().postData() ?? '').includes(
+        'BAIEntityLabelSettingModalUpsertMutation',
+      ),
+    { timeout: 60_000 },
+  );
   await modal.getByRole('button', { name: 'Save' }).click();
+  await saved;
   await expect(page.getByText('Labels saved.').first()).toBeVisible();
   await expect(modal).toBeHidden({ timeout: 30000 });
 }
@@ -166,7 +175,16 @@ test.describe(
           }
           await route.fulfill({ response, json: body });
         });
+        // The notice waits for this permission check, slow on a loaded server.
+        const permissionChecked = page.waitForResponse(
+          (response) =>
+            (response.request().postData() ?? '').includes(
+              'FolderCreateModalPermissionQuery',
+            ),
+          { timeout: 60_000 },
+        );
         const folderCreationModal = await openCreateFolderModal(page);
+        await permissionChecked;
         const folderName = newFolderName();
         const currentProject = (
           await page.getByRole('button', { name: 'Select Project' }).innerText()
@@ -198,9 +216,18 @@ test.describe(
 
         const folderRow = getVFolderRow(page, folderName);
         await expect(folderRow).toBeVisible({ timeout: 20000 });
+        // The explorer's heading renders from this query.
+        const detailAnswered = page.waitForResponse(
+          (response) =>
+            (response.request().postData() ?? '').includes(
+              'FolderExplorerModalV2Query',
+            ),
+          { timeout: 60_000 },
+        );
         await folderRow
           .getByRole('link', { name: folderName, exact: true })
           .click();
+        await detailAnswered;
         const folderInfo = page.getByRole('dialog').filter({
           has: page.getByRole('heading', { name: folderName }),
         });

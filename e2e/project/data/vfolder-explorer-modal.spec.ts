@@ -179,6 +179,8 @@ test.describe(
       const modal = new FolderExplorerModal(page);
       await modal.waitForOpen();
       await modal.verifyFolderName(folderName);
+      // The body (file table, then Metadata) suspends apart from the header.
+      await modal.verifyFileExplorerLoaded();
       const dialog = page
         .getByRole('dialog')
         .filter({ has: page.getByRole('heading', { name: folderName }) });

@@ -54,11 +54,14 @@ async function applyRoleFilter(page: Page, fieldLabel: string, value: string) {
   await page.getByRole('option', { name: fieldLabel, exact: true }).click();
 
   const valueTextbox = page.getByRole('textbox', { name: 'Value' });
-  if (await valueTextbox.isVisible({ timeout: 3000 }).catch(() => false)) {
+  const valueCombobox = page.getByRole('combobox', { name: 'Value' });
+  // `isVisible` does not wait, so let the edit popover render before choosing.
+  await expect(valueTextbox.or(valueCombobox).first()).toBeVisible();
+  if (await valueTextbox.isVisible()) {
     await valueTextbox.fill(value);
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
   } else {
-    await page.getByRole('combobox', { name: 'Value' }).click();
+    await valueCombobox.click();
     await page.getByRole('option', { name: value, exact: true }).click();
   }
 }

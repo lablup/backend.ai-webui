@@ -5,17 +5,32 @@
 // - hidden when the deployments feature is disabled via menu blocklist
 // - client-side validation of the model URL/ID input
 // The setting is read live (off -> on in one boot) and again at boot (reload).
-import { createAdminApiContext } from '../../utils/admin-api';
-import { loginAsAdmin, modifyConfigToml } from '../../utils/test-util';
+import {
+  createAccountApiContext,
+  createAdminApiContext,
+  createUserViaApi,
+  purgeUserViaApi,
+} from '../../utils/admin-api';
+import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
+import { loginAsCreatedAccount, modifyConfigToml } from '../../utils/test-util';
 import {
   waitForAccountSettingsSync,
   waitForAccountSettingWrite,
   writeAccountSettingViaApi,
 } from '../../utils/user-settings-util';
 import { test, expect, Page } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
 
 const HF_TAB_NAME = /Import Hugging Face Model/i;
 const HF_SETTING = 'experimental_import_from_huggingface';
+
+// The flag lives in the account's userConfig; on the shared admin it would
+// add the tab to start-page.spec.ts's modal, so a disposable user holds it.
+const runId = `${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
+const FIXTURE = {
+  email: `e2e-hf-import-${runId}@lablup.com`,
+  password: `e2e-${randomBytes(12).toString('hex')}@Pw`,
+};
 
 const openStartFromURLModal = async (page: Page) => {
   const card = page
@@ -74,13 +89,28 @@ test.describe(
   'Start From URL Modal - Hugging Face Import Tab',
   { tag: ['@regression', '@start', '@functional'] },
   () => {
-    // The flag is one value per shared account, so these tests cannot run in parallel.
-    test.describe.configure({ mode: 'serial' });
-    // The shared account keeps the flag, so every test starts from it unset.
-    test.afterEach(async ({ page }) => {
-      // Before sign-in nothing syncs, so there is nothing to restore.
-      if (await page.getByTestId('user-dropdown-button').isVisible()) {
-        await setHuggingFaceImportSetting(page, undefined);
+    test.beforeAll(async () => {
+      const api = await createAdminApiContext();
+      try {
+        await createUserViaApi(api, {
+          ...FIXTURE,
+          domainName: await getE2EDomainName(api),
+          projectName: await getE2EProjectName(api),
+        });
+      } finally {
+        await api.dispose();
+      }
+    });
+
+    // Best effort: the global teardown sweeps leftover `e2e-` users.
+    test.afterAll(async () => {
+      const api = await createAdminApiContext();
+      try {
+        await purgeUserViaApi(api, FIXTURE.email);
+      } catch (error) {
+        console.warn(`[hf-import] could not purge ${FIXTURE.email}:`, error);
+      } finally {
+        await api.dispose();
       }
     });
 
@@ -88,7 +118,13 @@ test.describe(
       page,
       request,
     }) => {
-      await loginAsAdmin(page, request, { path: 'dashboard' });
+      await loginAsCreatedAccount(
+        page,
+        request,
+        FIXTURE.email,
+        FIXTURE.password,
+        { fresh: false, path: 'dashboard' },
+      );
       await setHuggingFaceImportSetting(page, undefined);
 
       await test.step('the tab is hidden by default', async () => {
@@ -151,13 +187,19 @@ test.describe(
       await modifyConfigToml(page, request, {
         menu: { blocklist: 'deployments' },
       });
-      const api = await createAdminApiContext();
+      const api = await createAccountApiContext(FIXTURE);
       try {
         await writeAccountSettingViaApi(api, HF_SETTING, true);
       } finally {
         await api.dispose();
       }
-      await loginAsAdmin(page, request, { path: 'dashboard' });
+      await loginAsCreatedAccount(
+        page,
+        request,
+        FIXTURE.email,
+        FIXTURE.password,
+        { fresh: false, path: 'dashboard' },
+      );
 
       // Proves this boot holds the flag, so the hidden tab below is the blocklist's doing.
       await page.getByTestId('user-dropdown-button').click();

@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
  * FR-3813 — the review overlay's deep link, against a dev server started with
  * `VITE_DEV_REVIEW_OVERLAY=1`. CI has no such server, so the whole file is
  * opt-in: `E2E_REVIEW_OVERLAY_SMOKE=1 pnpm exec playwright test
- * e2e/review-overlay-deeplink.spec.ts --project chromium`.
+ * e2e/review-overlay-deeplink.spec.ts --project 'chromium*'`.
  *
  * No backend session is needed: whatever the dev server renders — the login
  * form, or the app shell when a session is already live — the test picks a
