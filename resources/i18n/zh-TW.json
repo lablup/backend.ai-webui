@@ -833,6 +833,7 @@
       "CSVNoRows": "CSV 檔案不包含使用者資料列。",
       "CSVParseFailed": "無法讀取 CSV 檔案。",
       "CSVPasswordRequired": "密碼為必填欄位。",
+      "CSVRoleAdminRemoved": "admin 角色已不存在。請在角色管理中授予 domain_admin 角色。",
       "CSVUnknownProject": "在此域中未找到專案：{{project}}",
       "CSVUnknownResourcePolicy": "找不到資源原則: {{policy}}",
       "CSVUserNameRequired": "使用者名稱為必填欄位。",

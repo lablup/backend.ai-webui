@@ -833,6 +833,7 @@
       "CSVNoRows": "Fail CSV tidak mengandungi baris pengguna.",
       "CSVParseFailed": "Gagal membaca fail CSV.",
       "CSVPasswordRequired": "Kata laluan diperlukan.",
+      "CSVRoleAdminRemoved": "Peranan admin sudah tidak wujud. Berikan peranan domain_admin melalui Pengurusan Peranan.",
       "CSVUnknownProject": "Projek tidak ditemui dalam domain ini: {{project}}",
       "CSVUnknownResourcePolicy": "Dasar sumber tidak ditemui: {{policy}}",
       "CSVUserNameRequired": "Nama pengguna diperlukan.",

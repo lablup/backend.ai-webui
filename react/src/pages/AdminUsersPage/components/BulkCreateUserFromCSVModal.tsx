@@ -103,7 +103,6 @@ const statusToFields: Record<
 
 const roleToV2: Record<string, UserRole> = {
   user: 'USER',
-  admin: 'ADMIN',
   superadmin: 'SUPERADMIN',
   monitor: 'MONITOR',
 };
@@ -429,7 +428,10 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       fieldErrors.password = t('webui.menu.InvalidPasswordMessage');
     }
 
-    if (!(role in roleToV2)) {
+    if (role === 'admin') {
+      // The server refuses ADMIN; a domain admin is a domain_admin role.
+      fieldErrors.role = t('credential.validation.CSVRoleAdminRemoved');
+    } else if (!(role in roleToV2)) {
       fieldErrors.role = t('credential.validation.CSVInvalidRole', { role });
     }
     if (!(status in statusToFields)) {

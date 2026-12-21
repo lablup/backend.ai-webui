@@ -20,10 +20,10 @@ import SessionNodes, {
 import { handleRowSelectionChange } from '../../../helper';
 import { SESSION_V2_STATUS_BUCKETS } from '../../../helper/sessionStatusBuckets';
 import { useWebUINavigate } from '../../../hooks';
-import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
+import { useEffectiveUserRole } from '../../../hooks/useIsDomainAdmin';
 import { useSessionStatusPolling } from '../../../hooks/useSessionStatusPolling';
 import WebMCPSessionListTools from '../../ComputeSessionListPage/components/WebMCPSessionListTools';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -66,7 +66,7 @@ const toSessionType = (type: Exclude<TypeFilterType, 'all'>) =>
 const AdminComputeSessionList = () => {
   'use memo';
 
-  const userRole = useCurrentUserRole();
+  const userRole = useEffectiveUserRole();
 
   const { t } = useTranslation();
   const { message } = App.useApp();

@@ -9,10 +9,10 @@ import { convertToBinaryUnit } from '../helper';
 import { getUnifiedSlotNameFromTag } from '../helper/unifiedAcceleratorSlot';
 import {
   useCurrentUserInfo,
-  useCurrentUserRole,
   useResourceSlotsDetails,
 } from '../hooks/backendai';
 import { useBAIOffsetPageState } from '../hooks/reactPaginationQueryOptions';
+import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
 import { ProjectContextOrNull } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import ConnectedKernelList from './ComputeSessionNodeItems/ConnectedKernelList';
@@ -126,7 +126,7 @@ const SessionDetailContent: React.FC<{
   const location = useLocation();
 
   const [currentUser] = useCurrentUserInfo();
-  const userRole = useCurrentUserRole();
+  const userRole = useEffectiveUserRole();
 
   const [openIdleCheckDescriptionModal, setOpenIdleCheckDescriptionModal] =
     useState<boolean>(false);

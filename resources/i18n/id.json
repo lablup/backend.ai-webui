@@ -833,6 +833,7 @@
       "CSVNoRows": "File CSV tidak mengandung baris pengguna.",
       "CSVParseFailed": "Gagal membaca file CSV.",
       "CSVPasswordRequired": "Kata sandi wajib diisi.",
+      "CSVRoleAdminRemoved": "Peran admin sudah tidak ada. Berikan peran domain_admin melalui Manajemen Peran.",
       "CSVUnknownProject": "Proyek tidak ditemukan di domain ini: {{project}}",
       "CSVUnknownResourcePolicy": "Kebijakan sumber daya tidak ditemukan: {{policy}}",
       "CSVUserNameRequired": "Nama pengguna wajib diisi.",

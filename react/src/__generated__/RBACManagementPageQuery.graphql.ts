@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab12e30650a44a3ec079d545d3d11070>>
+ * @generated SignedSource<<daeea73aff2b636e264882664e36b28a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -454,6 +454,33 @@ return {
                   (v5/*: any*/)
                 ],
                 "storageKey": null
+              },
+              {
+                "alias": "scopeAdminPermissions",
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "filter",
+                    "value": {
+                      "entityType": {
+                        "iEquals": "scope_admin"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "Literal",
+                    "name": "limit",
+                    "value": 1
+                  }
+                ],
+                "concreteType": "PermissionPage",
+                "kind": "LinkedField",
+                "name": "permissions",
+                "plural": false,
+                "selections": [
+                  (v6/*: any*/)
+                ],
+                "storageKey": "permissions(filter:{\"entityType\":{\"iEquals\":\"scope_admin\"}},limit:1)"
               }
             ],
             "storageKey": null
@@ -465,12 +492,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fc32aebbbdebb670dce25cbdc21e703f",
+    "cacheID": "fe4963c1713f331d8b4afe9e3d337a70",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageQuery",
     "operationKind": "query",
-    "text": "query RBACManagementPageQuery(\n  $filter: AdminRoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      ...RoleNodesFragment\n      ...WebMCPRoleListToolsFragment\n      ...RoleDetailDrawerV2Fragment\n    }\n    totalCount\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
+    "text": "query RBACManagementPageQuery(\n  $filter: AdminRoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      ...RoleNodesFragment\n      ...WebMCPRoleListToolsFragment\n      ...RoleDetailDrawerV2Fragment\n    }\n    totalCount\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n  scopeAdminPermissions: permissions(filter: {entityType: {iEquals: \"scope_admin\"}}, limit: 1) {\n    totalCount\n  }\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
   }
 };
 })();

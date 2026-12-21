@@ -6,12 +6,14 @@ import { useSuspendedBackendaiClient } from '.';
 import { RelayEnvironment } from '../RelayEnvironment';
 import type { backendaiCurrentUserInfoQuery } from '../__generated__/backendaiCurrentUserInfoQuery.graphql';
 import type { useCurrentProjectResourceGroupsQuery } from '../__generated__/useCurrentProjectResourceGroupsQuery.graphql';
+import type { useIsDomainAdminQuery } from '../__generated__/useIsDomainAdminQuery.graphql';
 import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes';
 import {
   currentUserInfoQuery,
   useCurrentUserInfo,
   useRecentProjectGroup,
 } from './backendai';
+import { holdsDomainAdmin, isDomainAdminQuery } from './useIsDomainAdmin';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
@@ -209,7 +211,20 @@ const resourceGroupsForCurrentProjectAtom = atom(
       return emptyResourceGroupsResult;
     }
     const { entityId: userId, domainId, role } = viewer.myUser;
-    const isAdmin = role === 'SUPERADMIN' || role === 'ADMIN';
+    // A superadmin, or a user holding `scope_admin` on the own domain. A failed
+    // permission query reads as not an admin.
+    const isDomainAdmin =
+      role !== 'SUPERADMIN' &&
+      (await fetchQuery<useIsDomainAdminQuery>(
+        RelayEnvironment,
+        isDomainAdminQuery,
+        { domainId },
+        { fetchPolicy: 'store-or-network' },
+      )
+        .toPromise()
+        .then((result) => holdsDomainAdmin(result?.domainAdminPermissions))
+        .catch(() => false));
+    const isAdmin = role === 'SUPERADMIN' || isDomainAdmin;
 
     // The groups reached through the domain, the project or the user, as the
     // legacy list merged them; a non-admin sees only the public ones.

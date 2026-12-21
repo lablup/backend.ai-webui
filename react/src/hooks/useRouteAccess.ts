@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useEffectiveAdminRole } from './useCurrentUserProjectRoles';
+import { useIsDomainAdmin } from './useIsDomainAdmin';
 import { useUrlProjectValidity } from './useUrlProjectValidity';
 import { useWebUIMenuItems } from './useWebUIMenuItems';
 import { useMatches } from 'react-router-dom';
@@ -13,9 +14,9 @@ import { useMatches } from 'react-router-dom';
  * overridden per leaf where a page needs more:
  *
  *   - 'superadmin':   superadmin only
- *   - 'admin':        superadmin or domain admin
- *   - 'projectAdmin': superadmin, domain admin, or project admin of the
- *                     project the URL names
+ *   - 'admin':        superadmin, or `scope_admin` on the user's own domain
+ *   - 'projectAdmin': superadmin, or `scope_admin` on the project the URL
+ *                     names. A domain admin does not qualify.
  *
  * Routes without an `access` handle (own or inherited) are open to every
  * authenticated user.
@@ -54,6 +55,7 @@ export const useRouteAccessDecision = (): RouteAccessDecision => {
   'use memo';
   const matches = useMatches();
   const effectiveAdminRole = useEffectiveAdminRole();
+  const isDomainAdmin = useIsDomainAdmin();
   const { isInvalid: isUrlProjectInvalid } = useUrlProjectValidity();
   const { isCurrentPageBlocked } = useWebUIMenuItems();
 
@@ -76,10 +78,13 @@ export const useRouteAccessDecision = (): RouteAccessDecision => {
   }
 
   if (access) {
+    const isSuperAdmin = effectiveAdminRole === 'superadmin';
     const allowed =
-      access === 'superadmin' || access === 'admin'
-        ? effectiveAdminRole === 'superadmin'
-        : effectiveAdminRole !== 'none';
+      access === 'superadmin'
+        ? isSuperAdmin
+        : access === 'admin'
+          ? isSuperAdmin || isDomainAdmin
+          : effectiveAdminRole !== 'none';
     if (!allowed) {
       return 'unauthorized';
     }

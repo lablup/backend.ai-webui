@@ -833,6 +833,7 @@
       "CSVNoRows": "CSV-файл не содержит строк пользователей.",
       "CSVParseFailed": "Не удалось прочитать CSV-файл.",
       "CSVPasswordRequired": "Пароль обязателен.",
+      "CSVRoleAdminRemoved": "Роли admin больше нет. Назначьте роль domain_admin в управлении ролями.",
       "CSVUnknownProject": "Проект не найден в этом домене: {{project}}",
       "CSVUnknownResourcePolicy": "Политика ресурсов не найдена: {{policy}}",
       "CSVUserNameRequired": "Имя пользователя обязательно.",

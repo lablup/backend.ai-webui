@@ -18,6 +18,7 @@ import { describe, expect, it, vi } from 'vitest';
 let mockUserRole: string = 'user';
 let mockEffectiveAdminRole: EffectiveAdminRole = 'none';
 let mockIsCurrentProjectAdmin = false;
+let mockIsDomainAdmin = false;
 let mockCurrentMenuKey = 'session';
 
 vi.mock('react-i18next', () => ({
@@ -27,6 +28,10 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('./backendai', () => ({
   useCurrentUserRole: () => mockUserRole,
+}));
+
+vi.mock('./useIsDomainAdmin', () => ({
+  useIsDomainAdmin: () => mockIsDomainAdmin,
 }));
 
 vi.mock('./useCurrentUserProjectRoles', () => ({
@@ -70,10 +75,17 @@ const renderMenu = (
   adminRole: EffectiveAdminRole,
   {
     isCurrentProjectAdmin = adminRole === 'currentProjectAdmin',
+    isDomainAdmin = false,
     path = '/project/alpha/session',
     menuKey = 'session',
-  }: { isCurrentProjectAdmin?: boolean; path?: string; menuKey?: string } = {},
+  }: {
+    isCurrentProjectAdmin?: boolean;
+    isDomainAdmin?: boolean;
+    path?: string;
+    menuKey?: string;
+  } = {},
 ) => {
+  mockIsDomainAdmin = isDomainAdmin;
   mockUserRole = userRole;
   mockEffectiveAdminRole = adminRole;
   mockIsCurrentProjectAdmin = isCurrentProjectAdmin;
@@ -148,5 +160,29 @@ describe('useWebUIMenuItems dashboard entry', () => {
     expect(adminMenu).toEqual([]);
     expect(firstAvailableAdminMenuItem).toBeNull();
     expect(firstAvailableProjectAdminMenuItem).toBeUndefined();
+  });
+
+  it('lists the non-superadmin admin pages, and no project admin pages, for a domain admin', () => {
+    const { adminMenu, firstAvailableProjectAdminMenuItem } = renderMenu(
+      'user',
+      'none',
+      { isDomainAdmin: true },
+    );
+    expect(adminMenu.map((item) => item.key)).toEqual([
+      'credential',
+      'admin-session',
+      'environment',
+      'resource-policy',
+    ]);
+    expect(firstAvailableProjectAdminMenuItem).toBeUndefined();
+  });
+
+  it('adds the project admin pages to the domain admin pages for a user holding both', () => {
+    const { adminMenu } = renderMenu('user', 'currentProjectAdmin', {
+      isDomainAdmin: true,
+    });
+    const keys = adminMenu.map((item) => item.key);
+    expect(keys).toContain('credential');
+    expect(keys).toContain('project-admin-users');
   });
 });

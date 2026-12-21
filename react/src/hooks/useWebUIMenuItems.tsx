@@ -16,6 +16,7 @@ import {
   useIsCurrentProjectAdmin,
 } from './useCurrentUserProjectRoles';
 import { useCustomThemeConfig } from './useCustomThemeConfig';
+import { useIsDomainAdmin } from './useIsDomainAdmin';
 import {
   getRouteScopeAndKey,
   useActiveProjectName,
@@ -155,6 +156,16 @@ const SUPERADMIN_SHARED_PAGE_KEY_SET: ReadonlySet<string> = new Set([
   'admin-chat',
 ]);
 
+// The admin pages a domain admin reaches: the leaves of the `/admin` subtree
+// that do not require `access: 'superadmin'`.
+const DOMAIN_ADMIN_PAGE_KEY_SET: ReadonlySet<string> = new Set([
+  'credential',
+  'admin-session',
+  'environment',
+  'reservoir',
+  'resource-policy',
+]);
+
 // Legacy flat path for a menu key (the pre-scope-aware URL, e.g. `/session`,
 // `/project-admin-users`, `/admin-session`). These flat paths are still mounted as
 // backward-compat redirect shims (`legacyRedirects.tsx`), so emitting one is a
@@ -246,6 +257,7 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   const currentUserRole = useCurrentUserRole();
   const effectiveAdminRole = useEffectiveAdminRole();
   const isCurrentProjectAdmin = useIsCurrentProjectAdmin();
+  const isDomainAdmin = useIsDomainAdmin();
 
   // Scope-aware current menu key (legacy hyphenated key, e.g. 'admin-session',
   // 'project-admin-users', 'session'). Derived from the matched route `handle.menuKey`
@@ -387,25 +399,28 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     isSuperAdmin && createAdminMenuItem('system-settings', 'admin-system'),
   ]);
 
-  // 3-tier admin gating:
-  // - 'none': no admin items
-  // - 'currentProjectAdmin': only PROJECT_ADMIN_PAGE_KEYS
-  // - 'superadmin': full admin menu MINUS project-admin-only pages, which
-  //   their broader equivalents (e.g. `credential`) already cover, except
-  //   the keys a superadmin shares at its own route.
+  // Admin gating by the held permission:
+  // - superadmin (`is_superadmin`): full admin menu MINUS project-admin-only
+  //   pages, which their broader equivalents (e.g. `credential`) already
+  //   cover, except the keys a superadmin shares at its own route.
+  // - `scope_admin` on the current project: PROJECT_ADMIN_PAGE_KEYS.
+  // - `scope_admin` on the own domain: DOMAIN_ADMIN_PAGE_KEYS.
+  // A user holding both project and domain tiers sees the union.
   const adminMenu: Array<WebUIAdminMenuItemType> =
-    effectiveAdminRole === 'none'
-      ? []
-      : effectiveAdminRole === 'currentProjectAdmin'
-        ? fullAdminMenu.filter((item) =>
-            PROJECT_ADMIN_PAGE_KEY_SET.has(item.key as string),
-          )
-        : fullAdminMenu.filter(
-            (item) =>
-              !PROJECT_ADMIN_PAGE_KEY_SET.has(item.key as string) ||
-              (isSuperAdmin &&
-                SUPERADMIN_SHARED_PAGE_KEY_SET.has(item.key as string)),
-          );
+    effectiveAdminRole === 'superadmin'
+      ? fullAdminMenu.filter(
+          (item) =>
+            !PROJECT_ADMIN_PAGE_KEY_SET.has(item.key as string) ||
+            (isSuperAdmin &&
+              SUPERADMIN_SHARED_PAGE_KEY_SET.has(item.key as string)),
+        )
+      : fullAdminMenu.filter(
+          (item) =>
+            (effectiveAdminRole === 'currentProjectAdmin' &&
+              PROJECT_ADMIN_PAGE_KEY_SET.has(item.key as string)) ||
+            (isDomainAdmin &&
+              DOMAIN_ADMIN_PAGE_KEY_SET.has(item.key as string)),
+        );
 
   // The project-admin pages' sider menu: every admin tier can open them. A key
   // with a route per role always leads to its project-admin route here.

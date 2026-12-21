@@ -99,6 +99,7 @@ describe('useCurrentScope', () => {
   const resolveViewer = async (
     environment: ReturnType<typeof createMockEnvironment>,
     role: string,
+    domainPermissions: string[] = [],
   ) => {
     await waitFor(() =>
       expect(
@@ -117,6 +118,26 @@ describe('useCurrentScope', () => {
               fullName: 'User',
               domainId: 'domain-1',
               role,
+            },
+          },
+        },
+      );
+    });
+    // A superadmin is decided by the role; any other user asks `scope_admin`
+    // on the own domain.
+    if (role === 'SUPERADMIN') return;
+    await waitFor(() =>
+      expect(
+        operationNamed(environment, 'useIsDomainAdminQuery'),
+      ).toBeDefined(),
+    );
+    await act(async () => {
+      environment.mock.resolve(
+        operationNamed(environment, 'useIsDomainAdminQuery')!,
+        {
+          data: {
+            domainAdminPermissions: {
+              items: [{ scopeId: 'domain-1', permissions: domainPermissions }],
             },
           },
         },
@@ -212,14 +233,37 @@ describe('useCurrentScope', () => {
     return probe as Required<typeof probe>;
   };
 
-  it('reads every active resource group for an admin', async () => {
+  it('reads every active resource group for a superadmin', async () => {
+    const environment = environmentRef.current!;
+    await mountScope();
+    await resolveViewer(environment, 'SUPERADMIN');
+    const read = await resolveResourceGroups(environment, 'project-a-uuid', [
+      'rg-1',
+    ]);
+    expect(read.request.variables.filter).toEqual({ isActive: true });
+  });
+
+  it('reads every active resource group for a user holding scope_admin on the domain', async () => {
+    const environment = environmentRef.current!;
+    await mountScope();
+    await resolveViewer(environment, 'USER', ['UPDATE']);
+    const read = await resolveResourceGroups(environment, 'project-a-uuid', [
+      'rg-1',
+    ]);
+    expect(read.request.variables.filter).toEqual({ isActive: true });
+  });
+
+  it('reads only public resource groups for the ADMIN role without the domain scope_admin', async () => {
     const environment = environmentRef.current!;
     await mountScope();
     await resolveViewer(environment, 'ADMIN');
     const read = await resolveResourceGroups(environment, 'project-a-uuid', [
       'rg-1',
     ]);
-    expect(read.request.variables.filter).toEqual({ isActive: true });
+    expect(read.request.variables.filter).toEqual({
+      isActive: true,
+      isPublic: true,
+    });
   });
 
   it('reads the user again on the next project after the user read failed', async () => {

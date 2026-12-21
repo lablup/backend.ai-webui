@@ -833,6 +833,7 @@
       "CSVNoRows": "O ficheiro CSV não contém linhas de utilizadores.",
       "CSVParseFailed": "Falha ao ler o ficheiro CSV.",
       "CSVPasswordRequired": "A palavra-passe é obrigatória.",
+      "CSVRoleAdminRemoved": "O papel admin já não existe. Atribua o papel domain_admin na gestão de papéis.",
       "CSVUnknownProject": "Projeto não encontrado neste domínio: {{project}}",
       "CSVUnknownResourcePolicy": "Política de recursos não encontrada: {{policy}}",
       "CSVUserNameRequired": "O nome de utilizador é obrigatório.",

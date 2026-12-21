@@ -51,6 +51,19 @@ interface RevocationFailure {
   message: string;
 }
 
+/**
+ * A system role on a project scope carrying `scope_admin` is a project admin
+ * role, managed from the project page (FR-3424).
+ */
+export const isProjectAdminSystemRole = (role: {
+  source: string | null | undefined;
+  scopeType: string | null | undefined;
+  scopeAdminPermissionCount: number;
+}): boolean =>
+  role.source === 'SYSTEM' &&
+  role.scopeType?.toLowerCase() === 'project' &&
+  role.scopeAdminPermissionCount > 0;
+
 interface RoleAssignmentTabProps {
   roleNodeFrgmt: RoleAssignmentTabFragment$key;
 }
@@ -97,6 +110,12 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
         source
         scopeType
         scopeId
+        scopeAdminPermissions: permissions(
+          filter: { entityType: { iEquals: "scope_admin" } }
+          limit: 1
+        ) {
+          totalCount
+        }
       }
     `,
     roleNodeFrgmt,
@@ -104,11 +123,11 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
 
   const roleId = data.entityId;
 
-  // System project admin roles are managed from the project page (FR-3424).
-  const isReadOnly =
-    data.source === 'SYSTEM' &&
-    data.scopeType?.toLowerCase() === 'project' &&
-    !!data.name?.toLowerCase().includes('admin');
+  const isReadOnly = isProjectAdminSystemRole({
+    source: data.source,
+    scopeType: data.scopeType,
+    scopeAdminPermissionCount: data.scopeAdminPermissions.totalCount,
+  });
 
   const mutateBulkRevokeRole =
     useMutationWithPromise<RoleAssignmentTabBulkRevokeMutation>(graphql`
