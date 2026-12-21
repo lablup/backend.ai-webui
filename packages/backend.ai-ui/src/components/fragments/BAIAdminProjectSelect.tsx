@@ -23,7 +23,10 @@
   - This wrapper's antd original had no `optionRender`/`labelRender`, so
     there is no rich-content-to-`description` migration to record here.
 */
-import { BAIAdminProjectSelectPaginatedQuery } from '../../__generated__/BAIAdminProjectSelectPaginatedQuery.graphql';
+import {
+  BAIAdminProjectSelectPaginatedQuery,
+  ScopedProjectFilter,
+} from '../../__generated__/BAIAdminProjectSelectPaginatedQuery.graphql';
 import { BAIAdminProjectSelectValueQuery } from '../../__generated__/BAIAdminProjectSelectValueQuery.graphql';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
 import { useControllableValue, useFetchKey } from '../../hooks';
@@ -72,11 +75,18 @@ export interface BAIAdminProjectSelectProps extends Omit<
     NonNullable<BAIAdminProjectSelectPaginatedQuery['variables']['filter']>,
     'name'
   >;
+  /**
+   * UUID of a domain. When set, the list reads `scopedProjects` of that domain
+   * instead of `adminProjects`, for a caller (a domain admin) that the admin
+   * search refuses.
+   */
+  scopeDomainId?: string;
   ref?: React.Ref<BAIAdminProjectSelectRef>;
 }
 
 const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
   filter: filterFromProps,
+  scopeDomainId,
   multiple = false,
   isLoading,
   ref,
@@ -115,15 +125,30 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
    * trigger reads its text from the VALUE, and a value chosen on page 1 is
    * not in `options` after `loadNext` has paged past it).
    */
-  const { adminProjects: selectedProjects } =
+  const isScoped = !!scopeDomainId;
+  const scope = { domainIds: scopeDomainId ? [scopeDomainId] : [] };
+  const selectedProjectsData =
     useLazyLoadQuery<BAIAdminProjectSelectValueQuery>(
       graphql`
         query BAIAdminProjectSelectValueQuery(
           $projectIds: [UUID!]!
-          $skipSelected: Boolean!
+          $skipAdmin: Boolean!
+          $skipScoped: Boolean!
+          $scope: ProjectScope!
         ) {
           adminProjects(filter: { entityId: { in: $projectIds } }, limit: 100)
-            @skip(if: $skipSelected) {
+            @skip(if: $skipAdmin) {
+            items {
+              id
+              entityId
+              name
+            }
+          }
+          scopedProjects(
+            scope: $scope
+            filter: { entityId: { in: $projectIds } }
+            limit: 100
+          ) @skip(if: $skipScoped) {
             items {
               id
               entityId
@@ -134,13 +159,24 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       `,
       {
         projectIds: selectedIds,
-        skipSelected: selectedIds.length === 0,
+        skipAdmin: selectedIds.length === 0 || isScoped,
+        skipScoped: selectedIds.length === 0 || !isScoped,
+        scope,
       },
       {
         fetchPolicy: selectedIds.length > 0 ? 'store-or-network' : 'store-only',
         fetchKey: deferredFetchKey,
       },
     );
+  const selectedProjects =
+    selectedProjectsData.scopedProjects ?? selectedProjectsData.adminProjects;
+
+  const pageFilter = {
+    ...(filterFromProps ?? {}),
+    ...(debouncedDeferredValue
+      ? { name: { contains: debouncedDeferredValue } }
+      : {}),
+  };
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyOffsetPageQuery<
@@ -152,13 +188,30 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
           $offset: Int!
           $limit: Int!
           $filter: AdminProjectFilter
+          $scopedFilter: ScopedProjectFilter
+          $scope: ProjectScope!
+          $isScoped: Boolean!
         ) {
           adminProjects(
             offset: $offset
             limit: $limit
             filter: $filter
             orderBy: [{ name: ASC }]
-          ) {
+          ) @skip(if: $isScoped) {
+            totalCount
+            items {
+              id
+              entityId
+              name
+            }
+          }
+          scopedProjects(
+            scope: $scope
+            offset: $offset
+            limit: $limit
+            filter: $scopedFilter
+            orderBy: [{ name: ASC }]
+          ) @include(if: $isScoped) {
             totalCount
             items {
               id
@@ -170,19 +223,20 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       `,
       { limit: 10 },
       {
-        filter: {
-          ...(filterFromProps ?? {}),
-          ...(debouncedDeferredValue
-            ? { name: { contains: debouncedDeferredValue } }
-            : {}),
-        },
+        filter: pageFilter,
+        scopedFilter: pageFilter as ScopedProjectFilter,
+        scope,
+        isScoped,
       },
       {
         // P26-6: the open state comes back out of the Astryx popup.
         fetchPolicy: deferredOpen ? 'network-only' : 'store-only',
         fetchKey: deferredFetchKey,
       },
-      { getPage: (r) => r.adminProjects, getId: (item) => item?.entityId },
+      {
+        getPage: (r) => r.scopedProjects ?? r.adminProjects,
+        getId: (item) => item?.entityId,
+      },
     );
 
   useImperativeHandle(
@@ -244,7 +298,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
         isPendingRefetch
       }
       isLoadingNext={isLoadingNext}
-      total={result.adminProjects?.totalCount}
+      total={(result.scopedProjects ?? result.adminProjects)?.totalCount}
       options={options}
       value={labeledValue}
       onChange={(next) => {

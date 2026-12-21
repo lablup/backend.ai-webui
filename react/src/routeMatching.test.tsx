@@ -11,8 +11,9 @@
  * inspection and regresses silently when routes are added or moved, so we
  * pin it here with `matchRoutes` (the exact matcher the data router uses).
  */
+import { DOMAIN_ADMIN_PAGE_KEY_SET } from './hooks/useWebUIMenuItems';
 import { mainLayoutChildRoutes } from './routes';
-import { matchRoutes } from 'react-router-dom';
+import { matchRoutes, type RouteObject } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -88,13 +89,17 @@ describe('route-handle access declarations (FR-3383)', () => {
     ['/admin', 'admin'],
     // Global admin subtree default.
     ['/admin/session', 'admin'],
-    ['/admin/environment', 'admin'],
     ['/admin/users', 'admin'],
     // Superadmin-only leaves override the subtree default.
     ['/admin/settings', 'superadmin'],
     ['/admin/deployments', 'superadmin'],
     ['/admin/dashboard', 'superadmin'],
     ['/admin/rbac', 'superadmin'],
+    // A domain admin reaches only Users and Sessions; these read admin searches.
+    ['/admin/environment', 'superadmin'],
+    ['/admin/resource-policy', 'superadmin'],
+    ['/admin/reservoir', 'superadmin'],
+    ['/admin/reservoir/artifact-1', 'superadmin'],
     ['/admin/agent', 'superadmin'],
     // Project-admin subtree.
     ['/project/foo/admin/users', 'projectAdmin'],
@@ -124,5 +129,34 @@ describe('unicode project names match :projectName', () => {
     expect(
       matchSignature(`/project/${encodeURIComponent('한글 프로젝트')}/session`),
     ).toBe('project/:projectName > session > [index]');
+  });
+});
+
+describe('the admin pages of a domain admin', () => {
+  // The `/admin` leaves whose effective access is `admin` (no `superadmin`
+  // override): the ones the domain admin menu lists.
+  const collectAdminAccessMenuKeys = (
+    routes: ReadonlyArray<RouteObject>,
+    inherited: string | undefined,
+    keys: Set<string>,
+  ) => {
+    routes.forEach((route) => {
+      const handle = route.handle as
+        { access?: string; menuKey?: string; notFound?: boolean } | undefined;
+      const access = handle?.access ?? inherited;
+      if (handle?.menuKey && access === 'admin' && !handle.notFound) {
+        keys.add(handle.menuKey);
+      }
+      collectAdminAccessMenuKeys(route.children ?? [], access, keys);
+    });
+  };
+
+  it('lists exactly the /admin leaves that are not superadmin only', () => {
+    const adminRoute = mainLayoutChildRoutes.find(
+      (route) => route.path === 'admin',
+    );
+    const keys = new Set<string>();
+    collectAdminAccessMenuKeys(adminRoute?.children ?? [], 'admin', keys);
+    expect([...keys].sort()).toEqual([...DOMAIN_ADMIN_PAGE_KEY_SET].sort());
   });
 });

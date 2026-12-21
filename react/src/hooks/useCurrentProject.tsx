@@ -12,6 +12,7 @@ import {
   useCurrentUserInfo,
   useRecentProjectGroup,
 } from './backendai';
+import { fetchIsDomainAdmin } from './useIsDomainAdmin';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { atomWithDefault } from 'jotai/utils';
@@ -209,7 +210,12 @@ const resourceGroupsForCurrentProjectAtom = atom(
       return emptyResourceGroupsResult;
     }
     const { entityId: userId, domainId, role } = viewer.myUser;
-    const isAdmin = role === 'SUPERADMIN' || role === 'ADMIN';
+    // A superadmin, or a user holding `scope_admin` on the own domain. A failed
+    // permission query reads as not an admin.
+    const isDomainAdmin =
+      role !== 'SUPERADMIN' &&
+      (await fetchIsDomainAdmin(RelayEnvironment, domainId));
+    const isAdmin = role === 'SUPERADMIN' || isDomainAdmin;
 
     // The groups reached through the domain, the project or the user, as the
     // legacy list merged them; a non-admin sees only the public ones.

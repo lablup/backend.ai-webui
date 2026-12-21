@@ -833,6 +833,8 @@
       "CSVNoRows": "Le fichier CSV ne contient aucune ligne d'utilisateur.",
       "CSVParseFailed": "Impossible de lire le fichier CSV.",
       "CSVPasswordRequired": "Le mot de passe est obligatoire.",
+      "CSVResourcePolicyIgnored": "Un administrateur de domaine ne peut pas choisir de politique de ressources. L'utilisateur est créé avec la politique par défaut.",
+      "CSVRoleAdminRemoved": "Le rôle admin n'est plus utilisé. Un superadmin accorde l'autorisation d'administrateur de domaine dans la gestion des rôles.",
       "CSVUnknownProject": "Projet introuvable dans ce domaine : {{project}}",
       "CSVUnknownResourcePolicy": "Politique de ressources introuvable : {{policy}}",
       "CSVUserNameRequired": "Le nom d'utilisateur est obligatoire.",

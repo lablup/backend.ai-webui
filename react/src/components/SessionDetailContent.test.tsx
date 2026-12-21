@@ -54,6 +54,9 @@ vi.mock('../hooks', async (importOriginal) => {
   };
 });
 
+vi.mock('../hooks/useIsDomainAdmin', () => ({
+  useEffectiveUserRole: () => 'user',
+}));
 vi.mock('../hooks/backendai', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/backendai')>();

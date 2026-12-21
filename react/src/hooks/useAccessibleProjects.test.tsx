@@ -20,18 +20,26 @@ const logger: TestLogger = {
 };
 
 let queryData: Record<string, unknown> = {};
+let queryVariables: Record<string, unknown> = {};
+let mockIsDomainAdmin = false;
 
 vi.mock('backend.ai-ui', () => ({
   useBAILogger: () => ({ logger }),
 }));
 vi.mock('react-relay', () => ({
   graphql: () => ({}),
-  useLazyLoadQuery: () => queryData,
+  useLazyLoadQuery: (_query: unknown, variables: Record<string, unknown>) => {
+    queryVariables = variables;
+    return queryData;
+  },
 }));
 vi.mock('.', () => ({
   useCurrentDomain: () => ({ name: 'default', id: 'domain-id' }),
 }));
 vi.mock('./backendai', () => ({ useCurrentUserRole: () => 'user' }));
+vi.mock('./useIsDomainAdmin', () => ({
+  useIsDomainAdmin: () => mockIsDomainAdmin,
+}));
 vi.mock('./useWebUIConfig', () => ({
   useEffectiveLoginConfig: () => ({ blockList: [] }),
 }));
@@ -47,6 +55,33 @@ const project = (name: string, type = 'GENERAL') => ({
 describe('useAccessibleProjects', () => {
   beforeEach(() => {
     logger.calls = [];
+    mockIsDomainAdmin = false;
+    queryVariables = {};
+  });
+
+  it('lists the own domain through scopedProjects for a domain admin', () => {
+    mockIsDomainAdmin = true;
+    queryData = {
+      scoped0: {
+        ok: true,
+        value: { totalCount: 1, items: [project('team')] },
+      },
+    };
+    const { result } = renderHook(() => useAccessibleProjects());
+    expect(queryVariables).toMatchObject({
+      isDomainAdmin: true,
+      isSuperAdmin: false,
+      domainId: 'domain-id',
+    });
+    expect(result.current.groups.map((p) => p.name)).toEqual(['team']);
+  });
+
+  it('does not read scopedProjects for a user without the domain scope_admin', () => {
+    queryData = {
+      my0: { ok: true, value: { totalCount: 1, items: [project('a')] } },
+    };
+    renderHook(() => useAccessibleProjects());
+    expect(queryVariables).toMatchObject({ isDomainAdmin: false });
   });
 
   it('lists no project and logs when a field fails, without throwing', () => {

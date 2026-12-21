@@ -7,6 +7,7 @@ import { useAccessibleProjectsDomainQuery } from '../__generated__/useAccessible
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
 import { isPermissionDenied } from '../components/DashboardPanels/panelPermission';
 import { useCurrentUserRole } from './backendai';
+import { useIsDomainAdmin } from './useIsDomainAdmin';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -60,6 +61,7 @@ export const useAccessibleProjects = (
   const loginConfig = useEffectiveLoginConfig();
   const { name: currentDomainName, id: currentDomainId } = useCurrentDomain();
   const userRole = useCurrentUserRole();
+  const isDomainAdminRole = useIsDomainAdmin();
   const blockList = loginConfig.blockList ?? null;
 
   const domainName = options?.domain ?? currentDomainName;
@@ -98,7 +100,7 @@ export const useAccessibleProjects = (
   const hasDomain = !!domainId;
   const domainLookupError = needsDomainLookup && !hasDomain;
   // A domain admin lists the projects of the own domain through its UUID.
-  const isDomainAdmin = userRole === 'admin' && isCurrentDomain && hasDomain;
+  const isDomainAdmin = isDomainAdminRole && isCurrentDomain && hasDomain;
   const listsAdminProjects = isSuperAdmin && hasDomain;
   // `myProjects` is the membership. A superadmin lists every project of the
   // domain through `adminProjects`, a domain admin through `scopedProjects`;
@@ -500,8 +502,7 @@ export const useAccessibleProjects = (
   }, [problemKey]);
 
   const hiddenTypes: ReadonlyArray<string> =
-    (userRole === 'admin' || userRole === 'superadmin') &&
-    _.includes(blockList, 'model-store')
+    (isDomainAdminRole || isSuperAdmin) && _.includes(blockList, 'model-store')
       ? ['PERSONAL', 'MODEL_STORE']
       : ['PERSONAL'];
   const toAccessibleProject = (project: AccessibleProjectNode) => ({

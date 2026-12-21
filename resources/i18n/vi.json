@@ -833,6 +833,8 @@
       "CSVNoRows": "Tệp CSV không chứa dòng người dùng nào.",
       "CSVParseFailed": "Không thể đọc tệp CSV.",
       "CSVPasswordRequired": "Mật khẩu là bắt buộc.",
+      "CSVResourcePolicyIgnored": "Quản trị viên miền không thể chọn chính sách tài nguyên. Người dùng được tạo với chính sách mặc định.",
+      "CSVRoleAdminRemoved": "Vai trò admin không còn được sử dụng. Quyền quản trị miền do superadmin cấp trong phần Quản lý vai trò.",
       "CSVUnknownProject": "Không tìm thấy dự án trong miền này: {{project}}",
       "CSVUnknownResourcePolicy": "Không tìm thấy chính sách tài nguyên: {{policy}}",
       "CSVUserNameRequired": "Tên người dùng là bắt buộc.",

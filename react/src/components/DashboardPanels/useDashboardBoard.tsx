@@ -4,9 +4,9 @@
  */
 import { App } from '../../app-shim';
 import { generateUUID } from '../../helper/uuid';
-import { useCurrentUserRole } from '../../hooks/backendai';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useIsCurrentProjectAdmin } from '../../hooks/useCurrentUserProjectRoles';
+import { useEffectiveUserRole } from '../../hooks/useIsDomainAdmin';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import DashboardPanelContent from './DashboardPanelContent';
 import DashboardPreviewMark from './DashboardPreviewMark';
@@ -191,7 +191,7 @@ export const useDashboardBoard = ({
 }: UseDashboardBoardOptions): UseDashboardBoardResult => {
   'use memo';
   const { t } = useTranslation();
-  const role = useCurrentUserRole();
+  const role = useEffectiveUserRole();
   const isProjectAdmin = useIsCurrentProjectAdmin();
   const loginConfig = useEffectiveLoginConfig();
   const [gridEnabled] = useBAISettingUserState(

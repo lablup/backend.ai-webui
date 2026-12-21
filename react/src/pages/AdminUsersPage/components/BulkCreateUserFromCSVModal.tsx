@@ -27,6 +27,7 @@ import {
 } from '../../../helper/bulkUserCSV';
 import { downloadBlob, parseCSV } from '../../../helper/csv-util';
 import { useCurrentDomain } from '../../../hooks';
+import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
@@ -103,7 +104,6 @@ const statusToFields: Record<
 
 const roleToV2: Record<string, UserRole> = {
   user: 'USER',
-  admin: 'ADMIN',
   superadmin: 'SUPERADMIN',
   monitor: 'MONITOR',
 };
@@ -141,6 +141,8 @@ interface ValidatedRow {
   projectName: string;
   fromDefaults: Record<string, true>;
   fieldErrors: Record<string, string>;
+  /** Shown on the row; the row is still created. */
+  fieldWarnings: Record<string, string>;
   isValid: boolean;
 }
 
@@ -166,6 +168,9 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const { id: currentDomainId } = useCurrentDomain();
+  // The resource policy list is an admin search. A domain admin reads the
+  // projects of the own domain, and the policy names are not validated.
+  const isSuperAdmin = useIsSuperAdmin();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -247,13 +252,28 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       $domainId: UUID!
       $limit: Int!
       $offset: Int!
+      $isSuperAdmin: Boolean!
+      $scope: ProjectScope!
     ) {
       adminProjects(
         filter: { domainId: { equals: $domainId }, type: { equals: GENERAL } }
         orderBy: [{ name: ASC }]
         limit: $limit
         offset: $offset
-      ) {
+      ) @include(if: $isSuperAdmin) {
+        totalCount
+        items {
+          entityId
+          name
+        }
+      }
+      scopedProjects(
+        scope: $scope
+        filter: { type: { equals: GENERAL } }
+        orderBy: [{ name: ASC }]
+        limit: $limit
+        offset: $offset
+      ) @skip(if: $isSuperAdmin) {
         totalCount
         items {
           entityId
@@ -299,10 +319,16 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       const result = await fetchQuery<BulkCreateUserFromCSVModalProjectsQuery>(
         relayEnvironment,
         projectsQuery,
-        { domainId: currentDomainId, limit: PAGE_LIMIT, offset },
+        {
+          domainId: currentDomainId,
+          limit: PAGE_LIMIT,
+          offset,
+          isSuperAdmin,
+          scope: { domainIds: [currentDomainId] },
+        },
         { fetchPolicy: 'store-or-network' },
       ).toPromise();
-      return result?.adminProjects ?? null;
+      return result?.adminProjects ?? result?.scopedProjects ?? null;
     })
       .then((projects) => {
         setProjectList(
@@ -321,6 +347,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
   });
 
   const loadPolicies = useEffectEvent(() => {
+    if (!isSuperAdmin) return;
     fetchAllPages(async (offset) => {
       const result = await fetchQuery<BulkCreateUserFromCSVModalPoliciesQuery>(
         relayEnvironment,
@@ -408,6 +435,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     }
 
     const fieldErrors: Record<string, string> = {};
+    const fieldWarnings: Record<string, string> = {};
 
     if (!email) {
       fieldErrors.email = t('credential.validation.CSVEmailRequired');
@@ -429,13 +457,23 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       fieldErrors.password = t('webui.menu.InvalidPasswordMessage');
     }
 
-    if (!(role in roleToV2)) {
+    if (role === 'admin') {
+      // The server refuses ADMIN; a domain admin is a domain_admin role.
+      fieldErrors.role = t('credential.validation.CSVRoleAdminRemoved');
+    } else if (!(role in roleToV2)) {
       fieldErrors.role = t('credential.validation.CSVInvalidRole', { role });
     }
     if (!(status in statusToFields)) {
       fieldErrors.status = t('credential.validation.CSVInvalidStatus', {
         status,
       });
+    }
+
+    // A domain admin cannot pick a policy; the server default applies.
+    if (!isSuperAdmin && raw.resource_policy.trim()) {
+      fieldWarnings.resourcePolicy = t(
+        'credential.validation.CSVResourcePolicyIgnored',
+      );
     }
 
     // A policy named in the CSV must exist.
@@ -476,6 +514,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       projectName,
       fromDefaults,
       fieldErrors,
+      fieldWarnings,
       isValid: Object.keys(fieldErrors).length === 0,
     };
   });
@@ -906,11 +945,26 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
       width: 140,
       onCell: (record: ValidatedRow) => cellStyle(record, 'resourcePolicy'),
       render: (val: string, record: ValidatedRow) => (
-        <BAIText
-          type={record.fromDefaults.resourcePolicy ? 'secondary' : undefined}
-        >
-          {val || '—'}
-        </BAIText>
+        <Tooltip content={record.fieldWarnings.resourcePolicy}>
+          <BAIFlex gap="xs" align="center">
+            {record.fieldWarnings.resourcePolicy && (
+              <CircleAlert
+                role="img"
+                aria-label={record.fieldWarnings.resourcePolicy}
+                style={{ color: token('--color-warning'), flexShrink: 0 }}
+                size="1em"
+              />
+            )}
+            <BAIText
+              type={
+                record.fromDefaults.resourcePolicy ? 'secondary' : undefined
+              }
+              delete={!!record.fieldWarnings.resourcePolicy}
+            >
+              {val || '—'}
+            </BAIText>
+          </BAIFlex>
+        </Tooltip>
       ),
     },
     showDescription && {
@@ -1167,6 +1221,7 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
             >
               <Suspense fallback={<BAISkeleton />}>
                 <BAIAdminProjectSelect
+                  scopeDomainId={isSuperAdmin ? undefined : currentDomainId}
                   multiple
                   label={t('session.launcher.Project')}
                   isLabelHidden
@@ -1186,26 +1241,28 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
               </Suspense>
             </BAIFormItem>
 
-            <BAIFormItem
-              label={t('credential.UserResourcePolicy')}
-              style={{ marginBottom: token('--spacing-3') }}
-            >
-              <Suspense fallback={<BAISkeleton />}>
-                <UserResourcePolicySelect
-                  value={globalDefaults.resourcePolicyId}
-                  onChange={(v) =>
-                    setGlobalDefaults((prev) => ({
-                      ...prev,
-                      // Defensive: keep it empty rather than storing the
-                      // string "undefined" if no value comes through.
-                      resourcePolicyId: v ? String(v) : '',
-                    }))
-                  }
-                  placeholder={t('credential.NoDefaultPlaceholder')}
-                  style={{ width: '100%' }}
-                />
-              </Suspense>
-            </BAIFormItem>
+            {isSuperAdmin && (
+              <BAIFormItem
+                label={t('credential.UserResourcePolicy')}
+                style={{ marginBottom: token('--spacing-3') }}
+              >
+                <Suspense fallback={<BAISkeleton />}>
+                  <UserResourcePolicySelect
+                    value={globalDefaults.resourcePolicyId}
+                    onChange={(v) =>
+                      setGlobalDefaults((prev) => ({
+                        ...prev,
+                        // Defensive: keep it empty rather than storing the
+                        // string "undefined" if no value comes through.
+                        resourcePolicyId: v ? String(v) : '',
+                      }))
+                    }
+                    placeholder={t('credential.NoDefaultPlaceholder')}
+                    style={{ width: '100%' }}
+                  />
+                </Suspense>
+              </BAIFormItem>
+            )}
 
             <BAIFormItem
               label={t('general.Password')}

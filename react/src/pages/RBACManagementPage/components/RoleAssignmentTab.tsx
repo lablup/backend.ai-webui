@@ -51,6 +51,19 @@ interface RevocationFailure {
   message: string;
 }
 
+/**
+ * A system role on a project scope carrying `scope_admin` is a project admin
+ * role, managed from the project page (FR-3424).
+ */
+export const isProjectAdminSystemRole = (role: {
+  source: string | null | undefined;
+  scopeType: string | null | undefined;
+  scopeAdminPermissionCount: number;
+}): boolean =>
+  role.source === 'SYSTEM' &&
+  role.scopeType?.toLowerCase() === 'project' &&
+  role.scopeAdminPermissionCount > 0;
+
 interface RoleAssignmentTabProps {
   roleNodeFrgmt: RoleAssignmentTabFragment$key;
 }
@@ -104,12 +117,6 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
 
   const roleId = data.entityId;
 
-  // System project admin roles are managed from the project page (FR-3424).
-  const isReadOnly =
-    data.source === 'SYSTEM' &&
-    data.scopeType?.toLowerCase() === 'project' &&
-    !!data.name?.toLowerCase().includes('admin');
-
   const mutateBulkRevokeRole =
     useMutationWithPromise<RoleAssignmentTabBulkRevokeMutation>(graphql`
       mutation RoleAssignmentTabBulkRevokeMutation(
@@ -138,13 +145,23 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
   // purpose instead of a scoped search (ADR 0011's system-management
   // exception). The role-user filter has no user condition and no order is
   // served for it, so the list is not searched or sorted by user.
-  const { adminRoleUsers } = useLazyLoadQuery<RoleAssignmentTabQuery>(
+  const { adminRoleUsers, role } = useLazyLoadQuery<RoleAssignmentTabQuery>(
     graphql`
       query RoleAssignmentTabQuery(
         $filter: AdminRoleUserFilter
         $limit: Int!
         $offset: Int!
+        $roleId: UUID!
       ) {
+        # Read with the drawer, not with every row of the role list.
+        role(id: $roleId) {
+          scopeAdminPermissions: permissions(
+            filter: { entityType: { iEquals: "scope_admin" } }
+            limit: 1
+          ) {
+            totalCount
+          }
+        }
         adminRoleUsers(filter: $filter, limit: $limit, offset: $offset) {
           items {
             id
@@ -166,9 +183,19 @@ const RoleAssignmentTab: React.FC<RoleAssignmentTabProps> = ({
       filter: deferredQueryVariables.filter,
       limit: deferredQueryVariables.limit,
       offset: deferredQueryVariables.offset,
+      roleId,
     },
     queryOptions,
   );
+  // A role the query did not return is not edited.
+  const isReadOnly =
+    !role ||
+    isProjectAdminSystemRole({
+      source: data.source,
+      scopeType: data.scopeType,
+      scopeAdminPermissionCount: role.scopeAdminPermissions.totalCount,
+    });
+
   const isPendingRefetch =
     !_.isEqual(deferredQueryVariables, queryVariables) ||
     queryOptions.fetchKey !== fetchKey;

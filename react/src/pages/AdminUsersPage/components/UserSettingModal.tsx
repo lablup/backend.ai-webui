@@ -19,6 +19,7 @@ import { isValidIPOrCidr } from '../../../helper';
 import { roleFromV2 } from '../../../helper/userRole';
 import { useCurrentDomain } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
+import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
@@ -68,6 +69,17 @@ const permissionRangeOfRoleChanges: RoleRange = {
     // 'monitor'
   ],
 };
+
+/**
+ * The resource policy of an update. The field is shown to a superadmin only; for
+ * anyone else the form value is undefined, which must not read as clearing the
+ * policy.
+ */
+export const resourcePolicyForUpdate = (
+  isSuperAdmin: boolean,
+  initialPolicyId: string | null | undefined,
+  formPolicyId: string | null | undefined,
+) => (isSuperAdmin ? formPolicyId : initialPolicyId);
 
 // The three statuses of the form as the fields a user has.
 const statusToFields = (status: FormValues['status'] | undefined) => {
@@ -203,6 +215,8 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
 
   const currentUserRole = useCurrentUserRole();
+  // The resource policy list is an admin search; a domain admin does not pick it.
+  const isSuperAdmin = useIsSuperAdmin();
   const { id: currentDomainId } = useCurrentDomain();
   const deferredOpen = useDeferredValue(baiModalProps.open);
 
@@ -516,7 +530,11 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           ? undefined
           : values.allowed_client_ip,
         needPasswordChange: values.need_password_change || false,
-        resourcePolicyId: values.resource_policy_id,
+        resourcePolicyId: resourcePolicyForUpdate(
+          isSuperAdmin,
+          initialValues.resourcePolicyId,
+          values.resource_policy_id,
+        ),
         containerUid: values.container_uid,
         containerMainGid: values.container_main_gid,
       } as Parameters<typeof buildUpdateInput>[1]);
@@ -946,12 +964,14 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               <BAISwitch aria-label={t('webui.menu.TotpActivated')} disabled />
             </BAIFormItem>
           )}
-          <BAIFormItem
-            name="resource_policy_id"
-            label={t('resourcePolicy.ResourcePolicy')}
-          >
-            <UserResourcePolicySelect />
-          </BAIFormItem>
+          {isSuperAdmin && (
+            <BAIFormItem
+              name="resource_policy_id"
+              label={t('resourcePolicy.ResourcePolicy')}
+            >
+              <UserResourcePolicySelect />
+            </BAIFormItem>
+          )}
           <Suspense
             fallback={
               <BAIFormItem label={t('credential.Projects')}>
@@ -968,6 +988,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               })}
             >
               <BAIAdminProjectSelect
+                scopeDomainId={isSuperAdmin ? undefined : currentDomainId}
                 multiple
                 label={t('credential.Projects')}
                 isLabelHidden

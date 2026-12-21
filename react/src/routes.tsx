@@ -643,13 +643,15 @@ export const mainLayoutChildRoutes: RouteObject[] = [
   {
     path: 'admin',
     element: <AdminScopeLayout />,
-    // Subtree default (FR-3383): global admin pages need superadmin.
-    // Superadmin-only leaves override with `access: 'superadmin'`.
+    // Subtree default (FR-3383): the pages a domain admin reaches (Users,
+    // Sessions) need a superadmin or `scope_admin` on the own domain. Every
+    // other leaf overrides with `access: 'superadmin'`.
     handle: { access: 'admin' },
     children: [
       // Bare `/admin` -> first admin menu item. Inherits the subtree's
       // 'admin' requirement, so the /admin namespace (including its root) is
-      // superadmin only — project admins get the forbidden page.
+      // for a superadmin or a domain admin — project admins get the forbidden
+      // page.
       { index: true, element: <ScopeIndexRedirect scope="admin" /> },
       // Router-owned 404: any URL unmatched within this scope falls here
       // (plugin-aware — see UnknownRoutePage).
@@ -818,6 +820,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'environment',
+          access: 'superadmin',
           labelKey: 'webui.menu.Environments',
         },
       },
@@ -831,6 +834,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'resource-policy',
+          access: 'superadmin',
           labelKey: 'webui.menu.ResourcePolicies',
         },
       },
@@ -839,6 +843,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
         handle: {
           scope: 'admin',
           menuKey: 'reservoir',
+          access: 'superadmin',
           labelKey: 'webui.menu.Reservoir',
         },
         children: [

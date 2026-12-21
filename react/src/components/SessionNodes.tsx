@@ -6,7 +6,7 @@ import {
   SessionNodesFragment$data,
   SessionNodesFragment$key,
 } from '../__generated__/SessionNodesFragment.graphql';
-import { useCurrentUserRole } from '../hooks/backendai';
+import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
 import {
   getUtilizationMetricName,
   SessionUtilizationContext,
@@ -94,7 +94,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const userRole = useCurrentUserRole();
+  const userRole = useEffectiveUserRole();
   const loginConfig = useEffectiveLoginConfig();
   const [terminateTarget, setTerminateTarget] =
     useState<SessionNodeInList | null>(null);

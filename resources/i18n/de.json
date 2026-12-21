@@ -833,6 +833,8 @@
       "CSVNoRows": "Die CSV-Datei enthält keine Benutzerzeilen.",
       "CSVParseFailed": "Die CSV-Datei konnte nicht gelesen werden.",
       "CSVPasswordRequired": "Passwort ist erforderlich.",
+      "CSVResourcePolicyIgnored": "Ein Domänenadministrator kann keine Ressourcenrichtlinie wählen. Der Benutzer wird mit der Standardrichtlinie erstellt.",
+      "CSVRoleAdminRemoved": "Die Rolle admin wird nicht mehr verwendet. Domänenadministrator-Rechte vergibt ein Superadmin in der Rollenverwaltung.",
       "CSVUnknownProject": "Projekt in dieser Domain nicht gefunden: {{project}}",
       "CSVUnknownResourcePolicy": "Ressourcenrichtlinie nicht gefunden: {{policy}}",
       "CSVUserNameRequired": "Benutzername ist erforderlich.",

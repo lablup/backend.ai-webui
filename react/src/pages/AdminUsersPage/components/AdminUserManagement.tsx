@@ -468,10 +468,6 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           value: 'SUPERADMIN',
         },
         {
-          label: 'admin',
-          value: 'ADMIN',
-        },
-        {
           label: 'user',
           value: 'USER',
         },

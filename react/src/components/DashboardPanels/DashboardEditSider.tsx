@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useCurrentUserRole } from '../../hooks/backendai';
+import { useEffectiveUserRole } from '../../hooks/useIsDomainAdmin';
 import './DashboardEditSider.css';
 import { useDashboardResourceGroups } from './DashboardResourceGroups';
 import { panelTitleKey, type CatalogEntry } from './boardModel';
@@ -96,7 +96,7 @@ const DashboardEditSider: React.FC<DashboardEditSiderProps> = ({
   const resourceGroups = useDashboardResourceGroups();
   const { t } = useTranslation();
   const { token } = useTheme();
-  const role = useCurrentUserRole();
+  const role = useEffectiveUserRole();
   const [search, setSearch] = useState('');
 
   const normalizedSearch = search.trim().toLowerCase();

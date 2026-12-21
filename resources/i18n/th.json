@@ -831,6 +831,8 @@
       "CSVNoRows": "ไฟล์ CSV ไม่มีแถวข้อมูลผู้ใช้",
       "CSVParseFailed": "ไม่สามารถอ่านไฟล์ CSV ได้",
       "CSVPasswordRequired": "จำเป็นต้องระบุรหัสผ่าน",
+      "CSVResourcePolicyIgnored": "ผู้ดูแลโดเมนไม่สามารถเลือกนโยบายทรัพยากรได้ ผู้ใช้จะถูกสร้างด้วยนโยบายเริ่มต้น",
+      "CSVRoleAdminRemoved": "ไม่ใช้บทบาท admin อีกต่อไป สิทธิ์ผู้ดูแลโดเมนมอบโดย superadmin ในการจัดการบทบาท",
       "CSVUnknownProject": "ไม่พบโปรเจกต์ในโดเมนนี้: {{project}}",
       "CSVUnknownResourcePolicy": "ไม่พบนโยบายทรัพยากร: {{policy}}",
       "CSVUserNameRequired": "จำเป็นต้องระบุชื่อผู้ใช้",

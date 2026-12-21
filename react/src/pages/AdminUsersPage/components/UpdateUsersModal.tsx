@@ -12,6 +12,7 @@ import BAIFormItem from '../../../components/BAIFormItem';
 import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form, FormInstance } from '../../../form-engine';
 import { useCurrentDomain } from '../../../hooks';
+import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIAdminProjectSelect,
@@ -55,6 +56,8 @@ const UpdateUsersModal = ({
   'use memo';
   const { t } = useTranslation();
   const { id: currentDomainId } = useCurrentDomain();
+  // The resource policy list and the admin project search are superadmin reads.
+  const isSuperAdmin = useIsSuperAdmin();
   const { token } = useTheme();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
@@ -133,8 +136,23 @@ const UpdateUsersModal = ({
       const res = await fetchQuery<UpdateUsersModalProjectNamesQuery>(
         relayEnvironment,
         graphql`
-          query UpdateUsersModalProjectNamesQuery($ids: [UUID!]!) {
-            adminProjects(filter: { entityId: { in: $ids } }, limit: 100) {
+          query UpdateUsersModalProjectNamesQuery(
+            $ids: [UUID!]!
+            $isSuperAdmin: Boolean!
+            $scope: ProjectScope!
+          ) {
+            adminProjects(filter: { entityId: { in: $ids } }, limit: 100)
+              @include(if: $isSuperAdmin) {
+              items {
+                entityId
+                name
+              }
+            }
+            scopedProjects(
+              scope: $scope
+              filter: { entityId: { in: $ids } }
+              limit: 100
+            ) @skip(if: $isSuperAdmin) {
               items {
                 entityId
                 name
@@ -142,11 +160,14 @@ const UpdateUsersModal = ({
             }
           }
         `,
-        { ids: projectIds },
+        {
+          ids: projectIds,
+          isSuperAdmin,
+          scope: { domainIds: [currentDomainId] },
+        },
       ).toPromise();
-      return _.fromPairs(
-        _.map(res?.adminProjects.items, (p) => [p.entityId, p.name]),
-      );
+      const projects = res?.adminProjects ?? res?.scopedProjects;
+      return _.fromPairs(_.map(projects?.items, (p) => [p.entityId, p.name]));
     } catch (error) {
       logger.error(error);
       return {};
@@ -328,6 +349,7 @@ const UpdateUsersModal = ({
           >
             <BAIFormItem name="project_ids" label={t('credential.Projects')}>
               <BAIAdminProjectSelect
+                scopeDomainId={isSuperAdmin ? undefined : currentDomainId}
                 multiple
                 label={t('credential.Projects')}
                 isLabelHidden
@@ -356,20 +378,22 @@ const UpdateUsersModal = ({
               ]}
             />
           </BAIFormItem>
-          <Suspense
-            fallback={
-              <BAIFormItem label={t('resourcePolicy.ResourcePolicy')}>
-                <BAISelect loading disabled />
-              </BAIFormItem>
-            }
-          >
-            <BAIFormItem
-              name="resource_policy_id"
-              label={t('resourcePolicy.ResourcePolicy')}
+          {isSuperAdmin && (
+            <Suspense
+              fallback={
+                <BAIFormItem label={t('resourcePolicy.ResourcePolicy')}>
+                  <BAISelect loading disabled />
+                </BAIFormItem>
+              }
             >
-              <UserResourcePolicySelect allowClear />
-            </BAIFormItem>
-          </Suspense>
+              <BAIFormItem
+                name="resource_policy_id"
+                label={t('resourcePolicy.ResourcePolicy')}
+              >
+                <UserResourcePolicySelect allowClear />
+              </BAIFormItem>
+            </Suspense>
+          )}
           <BAIFormItem
             name="container_uid"
             label={t('credential.ContainerUID')}

@@ -833,6 +833,8 @@
       "CSVNoRows": "CSV файлд хэрэглэгчийн мөр байхгүй байна.",
       "CSVParseFailed": "CSV файлыг уншиж чадсангүй.",
       "CSVPasswordRequired": "Нууц үг заавал шаардлагатай.",
+      "CSVResourcePolicyIgnored": "Домэйн админ нөөцийн бодлогыг сонгох боломжгүй. Хэрэглэгч өгөгдмөл бодлогоор үүснэ.",
+      "CSVRoleAdminRemoved": "admin үүргийг ашиглахаа больсон. Домэйн админы эрхийг superadmin Үүргийн удирдлагаас олгоно.",
       "CSVUnknownProject": "Энэ домэйнд төсөл олдсонгүй: {{project}}",
       "CSVUnknownResourcePolicy": "Нөөцийн бодлого олдсонгүй: {{policy}}",
       "CSVUserNameRequired": "Хэрэглэгчийн нэр заавал шаардлагатай.",
