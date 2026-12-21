@@ -46,7 +46,11 @@ of the surrounding `useEffect` only needs the values that actually represent
    `useEffectEvent` callback instead.
 3. Do **not** disable `react-hooks/exhaustive-deps` to omit deps. Either:
    include the value in deps (because the effect should re-react to it), or
-   move the access into a `useEffectEvent` callback.
+   move the access into a `useEffectEvent` callback. Lint fails on the disable
+   comment itself (`@eslint-community/eslint-comments/no-restricted-disable`
+   in `packages/eslint-config-bai/react.js`). The sites that predate the rule
+   are in the packages' `eslint-suppressions.json`
+   (`eslint-bulk-suppressions.md`); that list only shrinks.
 4. `useEffectEvent` callbacks are **not** safe to call outside of effects.
    Treat them as effect-internal helpers, not as event handlers passed to JSX
    (use a plain function under `'use memo'` for that — see
@@ -144,8 +148,8 @@ After editing a file that uses `useEffect`, ensure:
 
 - No `useMemoizedFn`-style stable-callback helper is used outside BUI's own
   ported hooks (project-wide convention).
-- No `// eslint-disable-next-line react-hooks/exhaustive-deps` introduced just
-  to drop a callback dep — convert to `useEffectEvent` instead.
+- No `eslint-disable` comment for `react-hooks/exhaustive-deps` introduced —
+  lint reports it. Convert to `useEffectEvent` instead.
 - `bash scripts/verify.sh` passes; `react-hooks/exhaustive-deps` lint should be
   satisfied without disable comments.
 
