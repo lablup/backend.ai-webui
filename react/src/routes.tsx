@@ -26,7 +26,7 @@ import { useMyAppConfig } from './hooks/useAppConfig';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
 import { LogoutEventHandler } from './hooks/useLogout';
-import { useSToken } from './hooks/useSToken';
+import { useLauncherSToken, useSToken } from './hooks/useSToken';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
 import Page404 from './pages/Page404/Page404';
 import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
@@ -1659,7 +1659,7 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorView />,
     Component: () => {
       'use memo';
-      const [sToken] = useSToken();
+      const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values
@@ -1681,14 +1681,10 @@ export const routes: RouteObject[] = [
             <STokenLoginBoundary
               sToken={sToken ?? ''}
               extraParams={extraParams}
-              // URL is intentionally NOT stripped on success here —
-              // EduAppLauncher's `_createEduSession` still reads
-              // `sToken` (for the customer-specific
-              // `eduApp.get_user_credential` call) and other URL params
-              // drive the launch sequence. The edu token URL is issued
-              // by the integrating LMS, so leaking it into browser
-              // history is considered acceptable in this flow.
-              onSuccess={persistPostLoginState}
+              onSuccess={(client) => {
+                persistPostLoginState(client);
+                clearSToken(null);
+              }}
             >
               <Suspense fallback={<BAISkeleton rows={4} />}>
                 <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
@@ -1704,7 +1700,7 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorView />,
     Component: () => {
       'use memo';
-      const [sToken] = useSToken();
+      const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values
@@ -1726,8 +1722,10 @@ export const routes: RouteObject[] = [
             <STokenLoginBoundary
               sToken={sToken ?? ''}
               extraParams={extraParams}
-              // URL retained — see comment on `/edu-applauncher`.
-              onSuccess={persistPostLoginState}
+              onSuccess={(client) => {
+                persistPostLoginState(client);
+                clearSToken(null);
+              }}
             >
               <Suspense fallback={<BAISkeleton rows={4} />}>
                 <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
