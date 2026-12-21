@@ -44,6 +44,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   or its file adds a twin, helper or render function that does it for it, or a return is reshaped
   to slip past `suspenseRootRestriction`, or a new `eslint-disable` for that restriction appears.
   The caller places the boundary. (`.claude/rules/suspense-boundary-at-caller.md`, ADR 0051.)
+- **An `eslint-disable` for `react-hooks/exhaustive-deps` the code did not need.** It hides a
+  stale closure or a missing re-sync key, and lint does not report the comment. Report a new one
+  that the right dependency list or a `useEffectEvent` would replace, and one with no reason
+  after `--`. (`.claude/rules/use-effect-event.md`.)
 - **A permission or scope leak.** Admin-only UI or an `admin*` query reachable by a user who
   cannot use it, a leaf component reading the ambient project instead of its `project` prop, or
   the wrong `scope` / `project` passed to a query. (`docs/adr/0001-explicit-project-prop-contract.md`,
