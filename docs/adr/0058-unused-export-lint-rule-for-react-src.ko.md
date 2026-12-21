@@ -8,11 +8,11 @@
 - ESLint 규칙 `import-x/no-unused-modules`는 `react/eslint.config.js`에서 error다. 이 규칙은 type export를 포함해 [unused export](#용어)를 보고한다.
 - 이 규칙은 `eslint-plugin-import-x`에 들어 있고, 이 plugin이 workspace의 모든 package에서 `eslint-plugin-import`를 대체한다. `eslint-plugin-import`에는 ESLint 10용 release가 없고, 같은 이름의 규칙이 ESLint 10에서 throw한다.
 - 기존 위반 497건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록한다(ADR 0054). #12055가 이 위반들을 제거한다.
-- test에 적힌 import는 export의 사용으로 센다. test의 import를 세지 않는 ADR 0055의 module 검사는 그대로 둔다.
+- test에 적힌 import는 export의 사용으로 세므로, 규칙은 test만 import하는 module을 보고하지 않는다.
 
 ## Context
 
-- **Unused exports**: ADR 0055의 module 검사는 어떤 import도 닿지 않는 파일을 보고한다. 이 검사는 reached module의 안을 보지 않으므로, 아무도 import하지 않는 export는 보고되지 않은 채 남았다.
+- **Unused code on `main`**: #11941이 `react/src/index.tsx`에서 어떤 import도 닿지 않는 `react/src`의 module 29개를 삭제했고, 그중 6개는 자기 unit test만 import하고 있었다. 사용 중인 module에는 다른 어떤 파일도 import하지 않는 export가 497개 있었다.
 - **Checks that pass**: `tsc --noEmit`은 importer가 없는 export를 보고하지 않는다. ESLint의 unused-variable 규칙은 쓰지 않는 import나 local을 보고하고, 쓰지 않는 export는 보고하지 않는다.
 - **`eslint-plugin-import`**: 최신 release인 2.32.0은 peer 범위로 ESLint 2부터 9까지를 선언하고, workspace는 ESLint 10을 쓴다. 이 plugin의 `import/no-unused-modules` 규칙은 ESLint의 내부 API인 `FileEnumerator`로 project의 파일 목록을 만드는데, ESLint 10은 이 API를 더 export하지 않으므로 ESLint가 파일에 규칙을 실행할 때 규칙이 throw한다. workspace는 이 plugin의 규칙 가운데 `import/no-duplicates` 하나를 쓰고 있었다.
 - **`eslint-plugin-import-x`**: `eslint-plugin-import`의 fork이고, peer 범위로 ESLint 8.57, 9, 10을 선언한다. 이 plugin의 `no-unused-modules` 규칙은 directory를 직접 순회해 파일 목록을 만든다.
@@ -58,7 +58,7 @@ flowchart LR
 - **Whole-module imports**: `import()`, `import * as`, `export * as`는 가리키는 module의 모든 export를 사용한 것으로 세고, `export * from`은 default를 뺀 모든 export를 사용한 것으로 센다. `react/src/routes.tsx`가 `import()`로 load하는 page의 export는 하나도 보고되지 않는다.
 - **Resolution**: plugin의 `createNodeResolver`가 확장자 `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`로 specifier를 해석한다. `react/src`는 자기 파일을 상대 경로로 import하므로, 해석해야 할 path alias가 없다.
 - **Absolute paths**: 규칙은 `src` glob을 ESLint process의 working directory에서 해석하므로, `react/eslint.config.js`가 자기 directory를 기준으로 각 glob을 만든다.
-- **New tree**: `react/src` 밖의 tree가 `react/src`에서 import하기 시작하면, 그 tree를 `src`에 추가하고 `scripts/check-unused-modules.mjs`의 `outsideImporters`에도 추가한다(ADR 0055).
+- **New tree**: `react/src` 밖의 tree가 `react/src`에서 import하기 시작하면, 그 tree를 `src`에 추가한다.
 
 ### 4. Baseline
 
@@ -84,7 +84,8 @@ flowchart LR
 
 - **`eslint-plugin-import` kept beside `eslint-plugin-import-x`**: 기존의 `import/no-duplicates` 줄을 바꾸지 않아도 된다. 기각했다. 두 plugin이 같은 규칙을 두 prefix로 갖게 되고, `eslint-plugin-import`는 사용 중인 ESLint version을 지원하지 않는다.
 - **knip**: knip은 unused 파일, export, dependency를 한 번의 실행으로 보고한다. 기각했다. knip은 자기 configuration과 CI에서의 자기 자리가 필요한 도구를 추가하는 반면, ESLint 규칙은 editor, commit, 기존 lint job에서 보고한다.
-- **Test imports that do not count**: 규칙이 ADR 0055를 따라 test만 import하는 export를 보고하게 되고, 497건보다 194건이 더 나온다. 기각했다. 함수를 import하는 unit test는 그 함수를 쓰는 것이고, 함수를 export를 통해 test할지는 test에 대한 질문이지 unused code에 대한 질문이 아니다.
+- **Reachability script**: script가 `react/src/index.tsx`에서 import를 따라가고, 어떤 import도 닿지 않는 파일이 있으면 `scripts/verify.sh`의 lane으로서 실패한다. 이 script는 test만 import하는 module, unused module만 import하는 module, 아무도 import하지 않는 stylesheet를 보고하고, 규칙은 이 셋을 보고하지 않는다. 기각했다. `scripts/verify.sh`가 이미 실행하는 lint 옆에 자기 script, allowlist, lane을 가진 두 번째 검사가 된다.
+- **Test imports that do not count**: 규칙이 test만 import하는 export를 보고하고 그와 함께 test만 import하는 module도 보고하게 되어, 497건보다 위반이 194건 더 나온다. 기각했다. 함수를 import하는 unit test는 그 함수를 쓰는 것이고, 함수를 export를 통해 test할지는 test에 대한 질문이지 unused code에 대한 질문이 아니다.
 - **`ignoreUnusedTypeExports`**: baseline이 497건 대신 196건을 담게 된다. 기각했다. 아무도 import하지 않는 export된 type은 export된 함수와 같은 방식으로 읽는 사람을 잘못 이끈다.
 - **Uncached lint in CI for this rule**: `--cache` 없는 두 번째 lint 실행은 export의 마지막 import를 지우는 PR을 보고한다. 기각했다. 어떤 build도 깨뜨리지 않는 위반 때문에 모든 PR에서 `react`를 두 번 lint하게 되고, export가 있는 파일을 다음에 lint할 때 그 위반이 보고된다.
 - **Rule in the shared config**: `packages/eslint-config-bai`가 모든 package에 규칙을 켜게 된다. 기각했다. `packages/backend.ai-ui`와 `packages/backend.ai-client`의 export는 다른 package가 import하는 public API다.
@@ -96,7 +97,9 @@ flowchart LR
 - **Last import removed elsewhere**: 위반은 export가 있는 파일을 바꾸는 나중 PR에서, lint config나 dependency가 바뀐 뒤의 첫 전체 lint에서, 또는 cache를 복원하지 못한 CI 실행에서 나타난다.
 - **First import added elsewhere**: baseline에 기록된 export의 첫 import를 추가하면서 export가 있는 파일을 바꾸지 않는 PR은 그 파일의 개수를 하나 많게 남긴다. 그 파일의 다음 lint는 "There are suppressions left that do not occur anymore"와 함께 exit 2로 끝나고, 그 lint의 작성자가 `lint:prune`을 실행한다. 이 규칙에서는 CI의 전체 `lint:ci` 실행이 cache에 그 파일이 있는 동안 그런 개수를 보고하지 않는다(ADR 0054, 3절).
 - **Re-exporting index file**: index 파일이 re-export하는 이름 가운데 그 파일을 거쳐 import하는 곳이 없는 것은 보고된다.
-- **Module only tests import**: 규칙은 이 module을 보고하지 않는다. `scripts/check-unused-modules.mjs`가 `scripts/verify.sh`의 `Unused modules` lane에서 보고한다.
+- **Module only tests import**: 아무것도 이 module을 보고하지 않는다. test 밖에서 module의 마지막 import를 지우는 작성자가 그 module과 해당 test를 삭제한다.
+- **Module only an unused module imports**: 규칙은 unused module의 export를 보고하고, 그 module이 import하는 module의 export는 보고하지 않는다. 앞의 module을 삭제하면 규칙이 뒤의 module을 보고한다.
+- **Stylesheets**: 규칙은 script를 읽는다. 아무도 import하지 않는 stylesheet는 보고되지 않는다.
 - **Native dependency**: `eslint-plugin-import-x`는 `unrs-resolver`에 의존하고, `unrs-resolver`는 platform용 prebuilt binary를 설치한다. `eslint-plugin-import`에는 native dependency가 없었다.
 - **Other packages**: `packages/backend.ai-ui`와 `packages/backend.ai-review-overlay`에는 `import-x/no-duplicates`만 적용된다. 다른 package는 이 plugin의 규칙을 load하지 않는다.
 
@@ -105,10 +108,10 @@ flowchart LR
 - #11941 — 이 규칙을 켠 issue.
 - #12055 — baseline에 기록된 export를 제거한다.
 - [eslint-plugin-import-x](https://github.com/un-ts/eslint-plugin-import-x) — plugin과 그 `no-unused-modules` 규칙.
-- `.claude/rules/no-unused-modules.md` — 작업 절차.
+- `.claude/rules/no-unused-exports.md` — 작업 절차.
 - 2026-12-21 결정.
 
-관련: [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)(위반을 기록하는 baseline), [ADR 0055](0055-unused-module-check-for-react-src.ko.md)(어떤 import도 닿지 않는 module을 찾는 검사).
+관련: [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)(위반을 기록하는 baseline).
 
 ## 용어
 
