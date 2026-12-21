@@ -305,16 +305,26 @@ export function collectTouchedRuntimePresetParams(
  *
  * An argument value loses its outer pair of quotes: the manager joins preset
  * arguments into the command as they are, without splitting them (#12022).
+ * A value still equal to the stored one (`storedValues`) is sent as stored,
+ * so saving without editing it never rewrites a value that is itself quoted.
  */
 export function buildRuntimeVariantPresetValues(
   groups: RuntimeParameterGroup[],
   values: Record<string, string>,
   touchedKeys: Set<string>,
+  storedValues: ReadonlyArray<RuntimeVariantPresetValueEntry> = [],
 ): RuntimeVariantPresetValueEntry[] {
+  const storedById = new Map(
+    storedValues.map((entry) => [entry.presetId, entry.value]),
+  );
   return collectTouchedRuntimePresetParams(groups, values, touchedKeys).map(
     ({ param, value }) => ({
       presetId: param.entityId,
-      value: param.presetTarget === 'ARGS' ? stripOuterQuotes(value) : value,
+      value:
+        param.presetTarget === 'ARGS' &&
+        value !== storedById.get(param.entityId)
+          ? stripOuterQuotes(value)
+          : value,
     }),
   );
 }

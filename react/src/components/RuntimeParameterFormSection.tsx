@@ -171,7 +171,9 @@ const plainValueOf = (param: RuntimeVariantPresetDef, text: string): string =>
 
 /**
  * A stored argument value as row text that gives the same value back on
- * submit: one that is itself quoted gets a pair of quotes around it.
+ * submit: one that is itself quoted gets a pair of quotes around it. One that
+ * holds both quote characters cannot be wrapped and stays as stored; the
+ * submit sends an unchanged value as stored.
  */
 const storedPresetText = (
   param: RuntimeVariantPresetDef,

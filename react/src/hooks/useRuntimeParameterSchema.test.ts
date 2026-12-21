@@ -57,4 +57,28 @@ describe('buildRuntimeVariantPresetValues', () => {
       { presetId: 'HF_TOKEN', value: `'abc'` },
     ]);
   });
+
+  it('sends an argument still equal to its stored value as stored', () => {
+    const groups = [
+      {
+        category: 'general',
+        params: [param({ key: '--a' }), param({ key: '--b' })],
+      },
+    ];
+    const stored = `'{"a": 1}'`;
+    expect(
+      buildRuntimeVariantPresetValues(
+        groups,
+        { '--a': stored, '--b': `'{"b": 2}'` },
+        new Set(['--a', '--b']),
+        [
+          { presetId: '--a', value: stored },
+          { presetId: '--b', value: `'{"b": 1}'` },
+        ],
+      ),
+    ).toEqual([
+      { presetId: '--a', value: stored },
+      { presetId: '--b', value: '{"b": 2}' },
+    ]);
+  });
 });
