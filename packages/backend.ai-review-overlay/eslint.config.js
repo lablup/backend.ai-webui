@@ -1,5 +1,5 @@
 import { base } from 'eslint-config-bai';
-import importPlugin from 'eslint-plugin-import';
+import { importX } from 'eslint-plugin-import-x';
 import globals from 'globals';
 
 const astryxMessage =
@@ -18,10 +18,10 @@ export default [
       },
     },
     plugins: {
-      import: importPlugin,
+      'import-x': importX,
     },
     rules: {
-      'import/no-duplicates': 'error',
+      'import-x/no-duplicates': 'error',
     },
   },
 
