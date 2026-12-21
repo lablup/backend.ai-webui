@@ -394,7 +394,7 @@ describe('DeploymentDetailPage tabs (#12028, #12029)', () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens the Replicas tab from the replica list's View all", async () => {
+  it("opens the Monitoring tab from the replica list's View all", async () => {
     renderPage();
 
     fireEvent.click(await screen.findByTestId('mock-recent-replicas-card'));
