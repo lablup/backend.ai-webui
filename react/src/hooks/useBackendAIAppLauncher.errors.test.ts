@@ -367,12 +367,16 @@ describe('stage 0 — network-level failures (no HTTP response at all)', () => {
   it('sendRequest path: a malformed JSON body keeps its parse error in the message', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(
-        async () =>
+      vi.fn(async () =>
+        Object.assign(
           new Response('<html>', {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           }),
+          // Under vmForks Response.json() throws Node's SyntaxError, which this
+          // realm's `instanceof` checks do not match; parse here instead (#12069).
+          { json: async () => JSON.parse('<html>') },
+        ),
       ),
     );
 
