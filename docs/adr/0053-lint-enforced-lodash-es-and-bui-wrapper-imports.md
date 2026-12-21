@@ -53,11 +53,11 @@ flowchart LR
 
 ### 2. A BUI wrapper replaces its ui-common component
 
-| ui-common subpath | Banned component names | Use instead |
-|---|---|---|
-| `@lablup/ui-common/Card` | `Card` | `BAICard` |
+| ui-common subpath                | Banned component names             | Use instead                              |
+| -------------------------------- | ---------------------------------- | ---------------------------------------- |
+| `@lablup/ui-common/Card`         | `Card`                             | `BAICard`                                |
 | `@lablup/ui-common/MetadataList` | `MetadataList`, `MetadataListItem` | `BAIMetadataList`, `BAIMetadataListItem` |
-| `@lablup/ui-common/TabList` | `TabList` | `BAITabList` |
+| `@lablup/ui-common/TabList`      | `TabList`                          | `BAITabList`                             |
 
 - **Table**: `buiWrappers` in `packages/eslint-config-bai/imports.js` holds this table. Each row becomes one pattern entry whose `regex` matches the subpath and the ui-common root, and whose `importNames` lists only the component names. Types and other names of the same subpath (`CardProps`, `Tab`) stay importable.
 - **Which wrappers belong**: A row is added when the wrapper takes the ui-common component's props, or a superset of them, so a call site switches by changing the import and the element name. A wrapper with a different prop shape (`BAIAlert` over `Banner`, `BAIModal` over `Modal`, `BAIDrawer` over `Drawer`) is added only after its call sites are converted.
@@ -89,9 +89,10 @@ flowchart LR
 - GitHub: #11940, part of #11852.
 - Decided 2026-12-16.
 - Related: [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.md) (ui-common as the only path to Astryx, BUI adapters), [ADR 0014](0014-bai-names-for-ui-common-form-controls.md) (the form-control ban).
+- Rule: [`lodash-and-bui-wrapper-imports.md`](../../.claude/rules/lodash-and-bui-wrapper-imports.md), the working rules for this decision.
 
 ## Glossary
 
-| Term | Meaning |
-|---|---|
+| Term    | Meaning                                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | wrapper | A wrapper is a `BAI*` component in `packages/backend.ai-ui/src/components/` that renders one ui-common component with the project's defaults, such as `BAICard` over `Card`. |

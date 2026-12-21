@@ -28,7 +28,7 @@ import {
   useControllableValue,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import { isEmpty, keys, map, omitBy, pickBy, toNumber } from 'lodash-es';
+import { isEmpty, keys, map, omit, omitBy, pickBy, toNumber } from 'lodash-es';
 import { Info, SquarePen } from 'lucide-react';
 import React, { useEffect, useTransition, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -194,9 +194,7 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   const [isPendingUpdate, _startTransition] = useTransition();
   // An undefined `value` leaves the select uncontrolled.
   const [controllableValue, setControllableValue] = useControllableValue(
-    selectProps.value === undefined
-      ? _.omit(selectProps, 'value')
-      : selectProps,
+    selectProps.value === undefined ? omit(selectProps, 'value') : selectProps,
   );
   const updateFetchKeyUnderTransition = () => {
     _startTransition(() => {

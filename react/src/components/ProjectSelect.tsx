@@ -17,6 +17,7 @@ import {
   groupBy,
   isArray,
   map,
+  omit,
   size,
   some,
   sortBy,
@@ -65,9 +66,7 @@ const ProjectSelect: React.FC<ProjectSelectProps> = ({
 
   // An undefined `value` leaves the select uncontrolled.
   const [value, setValue] = useControllableValue(
-    selectProps.value === undefined
-      ? _.omit(selectProps, 'value')
-      : selectProps,
+    selectProps.value === undefined ? omit(selectProps, 'value') : selectProps,
   );
   const { projectAdminIds } = useCurrentUserProjectRoles();
   // Shared accessible-project source (FR-3388): the same hook backs

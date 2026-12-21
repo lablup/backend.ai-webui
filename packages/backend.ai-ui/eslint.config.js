@@ -161,6 +161,17 @@ export default [
     },
   },
 
+  // The Astryx-exempt files keep the lodash and wrapper bans (ADR 0053).
+  {
+    files: astryxImportBanExempt,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [...lodashImportBans, ...buiWrapperImportBans] },
+      ],
+    },
+  },
+
   {
     files: [
       "src/**/*.{ts,tsx,js,jsx,mjs,cjs}",

@@ -53,11 +53,11 @@ flowchart LR
 
 ### 2. BUI wrapper가 그 ui-common 컴포넌트를 대신한다
 
-| ui-common subpath | 금지하는 컴포넌트 이름 | 대신 쓰는 것 |
-|---|---|---|
-| `@lablup/ui-common/Card` | `Card` | `BAICard` |
+| ui-common subpath                | 금지하는 컴포넌트 이름             | 대신 쓰는 것                             |
+| -------------------------------- | ---------------------------------- | ---------------------------------------- |
+| `@lablup/ui-common/Card`         | `Card`                             | `BAICard`                                |
 | `@lablup/ui-common/MetadataList` | `MetadataList`, `MetadataListItem` | `BAIMetadataList`, `BAIMetadataListItem` |
-| `@lablup/ui-common/TabList` | `TabList` | `BAITabList` |
+| `@lablup/ui-common/TabList`      | `TabList`                          | `BAITabList`                             |
 
 - **Table**: `packages/eslint-config-bai/imports.js`의 `buiWrappers`가 이 표를 갖는다. 각 행은 pattern 항목 하나가 되고, 그 항목의 `regex`는 subpath와 ui-common root에 맞고 `importNames`는 컴포넌트 이름만 적는다. 같은 subpath의 type과 다른 이름(`CardProps`, `Tab`)은 계속 import할 수 있다.
 - **Which wrappers belong**: wrapper가 ui-common 컴포넌트의 props나 그 상위 집합을 받아서, call site가 import와 element 이름만 바꾸면 전환되는 경우에 행을 추가한다. prop 모양이 다른 wrapper(`Banner` 위의 `BAIAlert`, `Modal` 위의 `BAIModal`, `Drawer` 위의 `BAIDrawer`)는 그 call site를 전환한 뒤에만 추가한다.
@@ -89,9 +89,10 @@ flowchart LR
 - GitHub: #11940, #11852의 일부.
 - 2026-12-16 결정.
 - 관련: [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.ko.md)(Astryx로 가는 유일한 경로인 ui-common, BUI adapter), [ADR 0014](0014-bai-names-for-ui-common-form-controls.ko.md)(form control 금지).
+- 규칙: [`lodash-and-bui-wrapper-imports.md`](../../.claude/rules/lodash-and-bui-wrapper-imports.md), 이 결정을 따르는 작업 규칙.
 
 ## 용어
 
-| Term | Meaning |
-|---|---|
+| Term    | Meaning                                                                                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | wrapper | wrapper는 `packages/backend.ai-ui/src/components/`에 있는 `BAI*` 컴포넌트로, `Card` 위의 `BAICard`처럼 ui-common 컴포넌트 하나를 프로젝트 기본값과 함께 render한다. |
