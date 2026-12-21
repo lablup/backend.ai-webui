@@ -430,8 +430,8 @@ lets the command go on.
 
 The manager version is read from `GET <endpoint>/api/v2/manager/version`, which
 answers `{ version, commit }` (a manager that does not answer reports no version
-and the gate stays silent). A manager that answers only a signed-in session makes `init` and
-`doctor` report that the version needs `login`. Every request goes out unsigned
+and the gate stays silent). A `version` that is not a release (`devel`) skips the
+alignment check, and a `commit` of `unknown` is left out. Every request goes out unsigned
 with the session cookie (`POST <endpoint>/api/admin/gql` for GraphQL, ADR 0055). The answer is cached per
 process, so a run asks once. Introspection is attempted **opportunistically**
 (`{ __schema { queryType { name } } }`, once) purely to confirm the GraphQL

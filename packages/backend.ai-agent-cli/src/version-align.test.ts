@@ -346,6 +346,39 @@ describe('the version gate', () => {
     expect(alignment?.managerVersion).toBe('25.6.0');
   });
 
+  it('skips the alignment check for a non-release version such as devel', async () => {
+    const manager = fakeManager('devel');
+    const notices: string[] = [];
+    const result = await applyVersionAlignmentGate({
+      cwd: repoCwd,
+      schemaCtx: { schema: fakeSchema() },
+      notify: (message) => notices.push(message),
+      fetchImpl: manager.impl,
+      endpointFlag: ENDPOINT,
+    });
+    expect(notices).toEqual([]);
+    expect(result.alignment).toBeUndefined();
+    expect(result.manager?.managerVersion).toBe('devel');
+  });
+
+  it('only says the check was skipped for devel under --strict', async () => {
+    const manager = fakeManager('devel');
+    const notices: string[] = [];
+    await expect(
+      applyVersionAlignmentGate({
+        cwd: repoCwd,
+        schemaCtx: { schema: fakeSchema() },
+        strict: true,
+        notify: (message) => notices.push(message),
+        fetchImpl: manager.impl,
+        endpointFlag: ENDPOINT,
+      }),
+    ).resolves.toBeDefined();
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain('not checked');
+    expect(notices[0]).not.toContain('schema sync --tag');
+  });
+
   it('refuses with version_mismatch under --strict', async () => {
     await expect(
       applyVersionAlignmentGate({

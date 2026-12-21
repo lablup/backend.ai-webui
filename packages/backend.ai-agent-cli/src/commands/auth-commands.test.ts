@@ -1,4 +1,5 @@
 import { EXIT } from '../errors.js';
+import { clearManagerVersionCache } from '../manager.js';
 import { runCli } from '../run.js';
 import { loadSession, saveSession, sessionPath } from '../session.js';
 import { mkdtempSync } from 'node:fs';
@@ -73,6 +74,33 @@ describe('whoami', () => {
     expect(text).toContain(ENDPOINT);
     expect(text).toContain('abcd…2345');
     expect(text).not.toContain(SESSION_ID);
+  });
+
+  it('prints the manager commit in --json', async () => {
+    clearManagerVersionCache();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: Parameters<typeof fetch>[0]) =>
+        String(input).endsWith('/api/v2/manager/version')
+          ? new Response(
+              JSON.stringify({ version: '26.9.0', commit: 'abc1234' }),
+              { status: 200 },
+            )
+          : new Response(JSON.stringify(LIVE_USER_BODY), { status: 200 }),
+      ),
+    );
+
+    await expect(
+      runCli({
+        argv: ['whoami', '--endpoint', ENDPOINT, '--json'],
+        cwd: process.cwd(),
+        io,
+      }),
+    ).resolves.toBe(EXIT.ok);
+    expect(JSON.parse(out.join('')).data.manager).toMatchObject({
+      managerVersion: '26.9.0',
+      commit: 'abc1234',
+    });
   });
 
   it('deletes the session and exits 3 when the manager rejects it', async () => {

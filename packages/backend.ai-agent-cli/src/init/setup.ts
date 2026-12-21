@@ -15,6 +15,7 @@ import { syncSchema } from '../schema-sync.js';
 import { normalizeEndpoint } from '../session.js';
 import type { SkillInstallData } from '../skill-install.js';
 import { installSkill, installedSkillDir } from '../skill-install.js';
+import { isReleaseVersion } from '../version-order.js';
 import type { RefChoice } from '../webui-refs.js';
 import { listWebUiTags, pickRefForManager } from '../webui-refs.js';
 import { CLAUDE_MD } from './block.js';
@@ -219,7 +220,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
     const refFlag = flag(context, 'ref');
     if (refFlag) {
       ref = { ref: refFlag, source: 'flag', reason: '--ref' };
-    } else if ('manager' in manager) {
+    } else if ('manager' in manager && isReleaseVersion(manager.manager)) {
       try {
         ref = pickRefForManager(manager.manager, listWebUiTags(deps.git));
       } catch (error) {
@@ -250,7 +251,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
     schemaSync = {
       skipped: 'inside a checkout; its committed SDL is left alone',
     };
-  } else if (!('manager' in manager)) {
+  } else if (!('manager' in manager) || !isReleaseVersion(manager.manager)) {
     schemaSync = { skipped: 'manager version unknown' };
   } else {
     try {

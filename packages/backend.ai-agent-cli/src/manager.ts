@@ -215,7 +215,9 @@ function readVersionPayload(
   }
   return {
     manager: payload.version,
-    ...(typeof payload.commit === 'string' && payload.commit.length > 0
+    ...(typeof payload.commit === 'string' &&
+    payload.commit.length > 0 &&
+    payload.commit !== 'unknown'
       ? { commit: payload.commit }
       : {}),
     source,

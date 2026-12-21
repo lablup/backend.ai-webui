@@ -179,6 +179,24 @@ describe('fetchWhoAmI', () => {
 describe('fetchPublicManagerVersion', () => {
   beforeEach(() => clearManagerVersionCache());
 
+  it.each([
+    ['an empty string', ''],
+    ['"unknown"', 'unknown'],
+  ])('leaves the commit out when it is %s', async (_name, commit) => {
+    const version = await fetchPublicManagerVersion(SESSION.endpoint, {
+      fetchImpl: jsonResponse(200, { version: '26.9.0', commit }),
+    });
+    expect(version).not.toHaveProperty('commit');
+  });
+
+  it('rejects the old `{ manager }` shape', async () => {
+    await expect(
+      fetchPublicManagerVersion(SESSION.endpoint, {
+        fetchImpl: jsonResponse(200, { manager: '26.9.0' }),
+      }),
+    ).rejects.toMatchObject({ code: 'internal' });
+  });
+
   it('reads a manager that answers the version path anonymously', async () => {
     await expect(
       fetchPublicManagerVersion(SESSION.endpoint, {
