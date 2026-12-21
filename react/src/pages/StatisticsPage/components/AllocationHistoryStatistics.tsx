@@ -106,7 +106,6 @@ const UsageBarChart: React.FC<UsageBarChartProps> = ({
       const m = dayjs(d.date * 1000);
       return {
         index: i,
-        // `Do` (advancedFormat) carries the locale's day suffix: "12월 14일".
         axisLabel: m.format(period === '1D' ? 'HH:mm' : 'MMM Do'),
         tooltipLabel: m.format('MMM Do HH:mm'),
         value: formatValue(d[dataKey].value),
