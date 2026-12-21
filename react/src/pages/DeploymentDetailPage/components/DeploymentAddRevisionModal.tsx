@@ -556,7 +556,7 @@ const VariantDefaultModelDefinitionLoader: React.FC<{
  */
 const SettingGroupHeader: React.FC<{
   label: string;
-  /** Set in the editor only. */
+  /** Set when the groups are laid out one at a time. */
   changedCount?: number;
 }> = ({ label, changedCount }) => {
   const { t } = useTranslation();
@@ -957,6 +957,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   );
   // The editor edits every setting, so it is always the advanced form.
   const effectiveMode = isEditFlow ? 'custom' : (mode ?? 'preset');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  // Full screen, the advanced form is laid out as the editor: groups in a sidebar, then a review.
+  const isStepLayout =
+    isEditFlow || (effectiveMode === 'custom' && isFullscreen);
   const [editStep, setEditStep] = useState<RevisionEditStep>(
     initialGroup ?? 'modelAndRuntime',
   );
@@ -1574,7 +1578,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       messageKey: string,
     ) => {
       customForm.setFields([{ name, errors: [t(messageKey)] }]);
-      if (isEditFlow) {
+      if (isStepLayout) {
         showEditField('modelAndRuntime', name);
         return;
       }
@@ -2046,7 +2050,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     try {
       await activeForm.validateFields();
     } catch (error) {
-      if (isEditFlow) {
+      if (isStepLayout) {
         setReviewIssues(reviewIssuesOf(error));
         return;
       }
@@ -2070,7 +2074,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     },
   );
   const watchedEditValues = Form.useWatch(
-    (values: FormValues) => (isEditFlow ? values : null),
+    (values: FormValues) => (isStepLayout ? values : null),
     { form: customForm, preserve: true },
   );
   const sourcePrefill = sourceRevision
@@ -2122,33 +2126,40 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             value: watchedEditValues?.runtimeCustomParams?.[row.id] ?? '',
           })),
         ];
-  const settingChanges =
-    isEditFlow && hasAppliedSourcePrefill && sourcePrefill && watchedEditValues
-      ? diffRevisionSettings(
-          revisionSettingsOf(
-            _.merge({}, customFormInitialValues, sourcePrefill.values),
-            {
-              modelFolderName:
-                sourceRevision?.modelMountConfig?.vfolder?.name ?? undefined,
-              runtimeVariantName: sourcePrefill.variant?.name,
-              readsVfolderConfigFiles:
-                !!sourcePrefill.variant?.readsVfolderConfigFiles,
-              isDefinitionPathHidden: hideModelDefinitionPath,
-              runtimeArgs: sourceRuntimeArgs,
-            },
-          ),
-          revisionSettingsOf(watchedEditValues, {
-            modelFolderName: editedModelFolderUuid
-              ? (pickedModelFolderNames[editedModelFolderUuid] ??
-                revisionFolderFallbackLabels[editedModelFolderUuid])
-              : undefined,
-            runtimeVariantName: watchedVariant?.name,
-            readsVfolderConfigFiles,
-            isDefinitionPathHidden: hideModelDefinitionPath,
-            runtimeArgs: editedRuntimeArgs,
-          }),
-        )
-      : [];
+  const editedSettings = watchedEditValues
+    ? revisionSettingsOf(watchedEditValues, {
+        modelFolderName: editedModelFolderUuid
+          ? (pickedModelFolderNames[editedModelFolderUuid] ??
+            revisionFolderFallbackLabels[editedModelFolderUuid])
+          : undefined,
+        runtimeVariantName: watchedVariant?.name,
+        readsVfolderConfigFiles,
+        isDefinitionPathHidden: hideModelDefinitionPath,
+        runtimeArgs: editedRuntimeArgs,
+      })
+    : null;
+  // A new revision has nothing to compare with, so every setting it has is listed.
+  const settingChanges = !editedSettings
+    ? []
+    : !isEditFlow
+      ? diffRevisionSettings([], editedSettings)
+      : hasAppliedSourcePrefill && sourcePrefill
+        ? diffRevisionSettings(
+            revisionSettingsOf(
+              _.merge({}, customFormInitialValues, sourcePrefill.values),
+              {
+                modelFolderName:
+                  sourceRevision?.modelMountConfig?.vfolder?.name ?? undefined,
+                runtimeVariantName: sourcePrefill.variant?.name,
+                readsVfolderConfigFiles:
+                  !!sourcePrefill.variant?.readsVfolderConfigFiles,
+                isDefinitionPathHidden: hideModelDefinitionPath,
+                runtimeArgs: sourceRuntimeArgs,
+              },
+            ),
+            editedSettings,
+          )
+        : [];
   const changedSettings = settingChanges.filter(
     (change) => change.status !== 'same',
   );
@@ -2176,12 +2187,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     >
       <div
         data-revision-setting-group="modelAndRuntime"
-        hidden={isEditFlow && editStep !== 'modelAndRuntime'}
+        hidden={isStepLayout && editStep !== 'modelAndRuntime'}
       >
         <SettingGroupHeader
           label={editGroupLabels.modelAndRuntime}
           changedCount={
-            isEditFlow ? (changedCountByGroup.modelAndRuntime ?? 0) : undefined
+            isEditFlow
+              ? (changedCountByGroup.modelAndRuntime ?? 0)
+              : isStepLayout
+                ? 0
+                : undefined
           }
         />
         <BAIFormItem
@@ -2427,14 +2442,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       </div>
       <div
         data-revision-setting-group="environmentAndResources"
-        hidden={isEditFlow && editStep !== 'environmentAndResources'}
+        hidden={isStepLayout && editStep !== 'environmentAndResources'}
       >
         <SettingGroupHeader
           label={editGroupLabels.environmentAndResources}
           changedCount={
             isEditFlow
               ? (changedCountByGroup.environmentAndResources ?? 0)
-              : undefined
+              : isStepLayout
+                ? 0
+                : undefined
           }
         />
         <BAIFormItem label={t('deployment.Environ')}>
@@ -2462,14 +2479,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       </div>
       <div
         data-revision-setting-group="healthCheckAndAdvanced"
-        hidden={isEditFlow && editStep !== 'healthCheckAndAdvanced'}
+        hidden={isStepLayout && editStep !== 'healthCheckAndAdvanced'}
       >
         <SettingGroupHeader
           label={editGroupLabels.healthCheckAndAdvanced}
           changedCount={
             isEditFlow
               ? (changedCountByGroup.healthCheckAndAdvanced ?? 0)
-              : undefined
+              : isStepLayout
+                ? 0
+                : undefined
           }
         />
         {/* Health check is shown for every runtime variant and definition
@@ -2587,6 +2606,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       // Custom (advanced) mode carries many more fields than Preset mode.
       variant={isEditFlow ? 'fullscreen' : undefined}
       windowActions={isEditFlow ? undefined : ['fullscreen']}
+      onWindowStateChange={(state) => setIsFullscreen(state === 'fullscreen')}
       width={
         effectiveMode === 'custom'
           ? CUSTOM_MODE_MODAL_WIDTH
@@ -2602,17 +2622,26 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         disabled:
           (effectiveMode === 'preset' && hasNoPresets) ||
           !deploymentProject ||
-          (isEditFlow &&
-            (changedSettings.length === 0 ||
-              !reviewIssues ||
-              reviewIssues.length > 0)),
+          (isEditFlow && changedSettings.length === 0) ||
+          (isStepLayout && (!reviewIssues || reviewIssues.length > 0)),
       }}
       onOk={handleOk}
       footer={(_originNode, { OkBtn, CancelBtn }) =>
-        isEditFlow ? (
+        isStepLayout ? (
           <BAIFlex direction="row" align="center" justify="between" gap="sm">
-            <CancelBtn />
+            {isEditFlow ? (
+              <CancelBtn />
+            ) : (
+              <BAICheckboxInput
+                value={autoActivate}
+                onChange={(next) => setAutoActivate(next)}
+                disabled={effectiveMode === 'preset' && hasNoPresets}
+              >
+                {t('deployment.AutoApply')}
+              </BAICheckboxInput>
+            )}
             <BAIFlex direction="row" align="center" gap="xs">
+              {isEditFlow ? null : <CancelBtn />}
               {editStepIndex > 0 ? (
                 <Button
                   label={t('deployment.nav.Previous')}
@@ -3075,32 +3104,29 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
           </Form>
         )
-      ) : isEditFlow ? (
-        <BAIFlex direction="row" align="start" gap="xl" wrap="nowrap">
-          <div
-            style={{
-              position: 'sticky',
-              top: 0,
-              flexShrink: 0,
-              width: EDIT_NAV_WIDTH,
-            }}
-          >
-            <DeploymentRevisionEditNav
-              activeStep={editStep}
-              onSelect={goToEditStep}
-              steps={EDIT_STEPS.map((step) => ({
-                key: step,
-                label:
-                  step === 'review'
-                    ? t('deployment.editSettings.ReviewAndApply')
-                    : editGroupLabels[step],
-                changedCount:
-                  step === 'review'
-                    ? changedSettings.length
-                    : (changedCountByGroup[step] ?? 0),
-              }))}
-            />
+      ) : isStepLayout ? (
+        <BAIFlex direction="row" align="stretch" gap="xl" wrap="nowrap">
+          <div style={{ flexShrink: 0, width: EDIT_NAV_WIDTH }}>
+            <div style={{ position: 'sticky', top: 0 }}>
+              <DeploymentRevisionEditNav
+                activeStep={editStep}
+                onSelect={goToEditStep}
+                steps={EDIT_STEPS.map((step) => ({
+                  key: step,
+                  label:
+                    step === 'review'
+                      ? t('deployment.editSettings.ReviewAndApply')
+                      : editGroupLabels[step],
+                  changedCount: !isEditFlow
+                    ? 0
+                    : step === 'review'
+                      ? changedSettings.length
+                      : (changedCountByGroup[step] ?? 0),
+                }))}
+              />
+            </div>
           </div>
+          <Divider orientation="vertical" style={{ height: 'auto' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             {editStep === 'review' ? (
               <DeploymentRevisionEditReview
