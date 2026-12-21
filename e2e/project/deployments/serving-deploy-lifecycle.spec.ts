@@ -8,6 +8,7 @@ import {
 } from '../../utils/admin-api';
 import {
   createModelFolderWithFixturesViaApi,
+  listReplicaStatesViaApi,
   uniqueSuffix,
   uploadFilesViaApi,
 } from '../../utils/api/project-deployments';
@@ -21,7 +22,13 @@ import {
 import { createTestResources } from '../../utils/test-resources';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { readEffectiveWebUISetting } from '../../utils/webui-settings-util';
-import { test, expect, Page, type Request } from '@playwright/test';
+import {
+  test,
+  expect,
+  Page,
+  type APIRequestContext,
+  type Request,
+} from '@playwright/test';
 
 // Deleted through the admin API in afterAll, however far the group got.
 const resources = createTestResources();
@@ -47,34 +54,26 @@ async function resolveDefaultImage(page: Page): Promise<string> {
   return (typeof image === 'string' && image) || DEFAULT_PYTHON_IMAGE;
 }
 
-// Max time to wait for a replica to report HEALTHY
-const SERVICE_READY_TIMEOUT = 300_000; // 5 minutes
-const HEALTH_CHECK_INTERVAL = 10_000; // 10 seconds
+const SERVICE_READY_TIMEOUT = 300_000;
+const API_POLL_INTERVAL = 2_000;
 
 /** The agent-side errors that ended this deployment's replica sessions. */
-async function replicaStartFailures(): Promise<string[]> {
-  const api = await createAdminApiContext();
-  try {
-    const data = await gqlAdmin<{
-      compute_session_list: {
-        items: Array<{ status_data: string | null }>;
-      };
-    }>(
-      api,
-      `query($filter: String) {
-        compute_session_list(limit: 5, offset: 0, status: "TERMINATED,ERROR,CANCELLED", filter: $filter) {
-          items { status_data }
-        }
-      }`,
-      { filter: `name ilike "${DEPLOYMENT_NAME}%"` },
-    );
-    return data.compute_session_list.items
-      .map(({ status_data }) => JSON.parse(status_data ?? '{}')?.error)
-      .filter((error) => error?.name === 'KernelCreationFailedOnAgents')
-      .map((error) => String(error.repr));
-  } finally {
-    await api.dispose();
-  }
+async function replicaStartFailures(api: APIRequestContext): Promise<string[]> {
+  const data = await gqlAdmin<{
+    compute_session_list: { items: Array<{ status_data: string | null }> };
+  }>(
+    api,
+    `query($filter: String) {
+      compute_session_list(limit: 5, offset: 0, status: "TERMINATED,ERROR,CANCELLED", filter: $filter) {
+        items { status_data }
+      }
+    }`,
+    { filter: `name ilike "${DEPLOYMENT_NAME}%"` },
+  );
+  return data.compute_session_list.items
+    .map(({ status_data }) => JSON.parse(status_data ?? '{}')?.error)
+    .filter((error) => error?.name === 'KernelCreationFailedOnAgents')
+    .map((error) => String(error.repr));
 }
 
 /**
@@ -113,6 +112,11 @@ async function addAdvancedRevision(
     .first()
     .click();
   await expect(presetSelect).toContainText('Minimum requirements');
+  // While the preset select still loads, Add sends a `mem` slot without a
+  // quantity and the manager rejects the revision.
+  await expect(
+    presetSelect.locator('xpath=..').getByRole('progressbar'),
+  ).toHaveCount(0, { timeout: 30000 });
 
   await expect(
     dialog.getByRole('checkbox', { name: 'Apply immediately after adding' }),
@@ -181,15 +185,13 @@ test.describe(
       }
     });
 
-    test.afterAll(async ({}, testInfo) => {
-      testInfo.setTimeout(240_000);
-      // Deployment first: its revision mounts the model folder, which stays
-      // mounted while the terminating replica winds down.
+    test.afterAll(async () => {
       await resources.cleanup();
-      await expect(() => purgeVFoldersByNameViaApi([VFOLDER_NAME])).toPass({
-        timeout: 180_000,
-        intervals: [5_000, 15_000],
-      });
+      // A terminating replica keeps the folder mounted for about a minute; the
+      // global teardown's e2e-* folder sweep purges it then, so do not wait.
+      await purgeVFoldersByNameViaApi([VFOLDER_NAME]).catch((error) =>
+        console.warn(`[lifecycle] left ${VFOLDER_NAME} to the sweep:`, error),
+      );
     });
 
     test('Admin can deploy a model service from the Deployments page', async ({
@@ -222,16 +224,8 @@ test.describe(
       await createDeploymentShell(page, DEPLOYMENT_NAME);
       deploymentDetailPath = new URL(page.url()).pathname;
 
+      // The list row is checked by the terminate test's delete flow.
       await addAdvancedRevision(page, VFOLDER_NAME, image);
-
-      await expect(async () => {
-        await navigateTo(page, 'deployments');
-        await expect(
-          page.getByRole('row', {
-            name: new RegExp(escapeForRegExp(DEPLOYMENT_NAME)),
-          }),
-        ).toBeVisible({ timeout: 15000 });
-      }).toPass({ timeout: 60_000 });
     });
 
     test('Deployed service reaches HEALTHY status', async ({
@@ -251,37 +245,54 @@ test.describe(
       const healthyRow = replicaRows.filter({
         has: page.getByText('Healthy', { exact: true }),
       });
-      const deadline = Date.now() + SERVICE_READY_TIMEOUT;
-      let reachedHealthy = false;
+      // Poll the API, which is cheap, and reload the page once it says HEALTHY.
+      const api = await createAdminApiContext();
+      let states: Array<{ status: string; healthStatus: string }> = [];
       let failures: string[] = [];
-      while (!reachedHealthy && Date.now() < deadline) {
-        await page.reload();
-        reachedHealthy = await healthyRow
-          .first()
-          .waitFor({ state: 'visible', timeout: HEALTH_CHECK_INTERVAL })
-          .then(() => true)
-          .catch(() => false);
-        if (reachedHealthy) break;
-        // Only the agent's broken socket is infrastructure; any other kernel
-        // creation failure stays a test failure.
-        failures = await replicaStartFailures();
-        const infra = failures.find((repr) => repr.includes('InvalidSocket'));
-        test.skip(!!infra, `the agent could not start the replica: ${infra}`);
+      try {
+        const deadline = Date.now() + SERVICE_READY_TIMEOUT;
+        for (let i = 1; Date.now() < deadline; i++) {
+          states = await listReplicaStatesViaApi(api, DEPLOYMENT_NAME);
+          if (states.some(({ healthStatus }) => healthStatus === 'HEALTHY')) {
+            break;
+          }
+          if (i % 5 === 0) {
+            // Only the agent's broken socket is infrastructure; any other
+            // kernel creation failure stays a test failure.
+            failures = await replicaStartFailures(api);
+            const infra = failures.find((repr) =>
+              repr.includes('InvalidSocket'),
+            );
+            test.skip(
+              !!infra,
+              `the agent could not start the replica: ${infra}`,
+            );
+          }
+          await new Promise((r) => setTimeout(r, API_POLL_INTERVAL));
+        }
+        if (!states.some(({ healthStatus }) => healthStatus === 'HEALTHY')) {
+          failures = await replicaStartFailures(api);
+        }
+      } finally {
+        await api.dispose();
       }
 
-      if (!reachedHealthy) {
+      if (!states.some(({ healthStatus }) => healthStatus === 'HEALTHY')) {
         // A replica still Provisioning was never scheduled; any other state
         // is a real failure.
-        const rowTexts = await replicaRows.allInnerTexts();
         test.skip(
-          rowTexts.length > 0 &&
-            rowTexts.every((text) => /Provisioning/.test(text)),
+          states.length > 0 &&
+            states.every(({ status }) => status === 'PROVISIONING'),
           `no replica left Provisioning within ${SERVICE_READY_TIMEOUT / 60_000} min: the environment did not schedule the replica session`,
         );
         throw new Error(
-          `Replica did not become Healthy; replica rows: ${rowTexts.join(' | ')}; kernel failures: ${failures.join(' | ') || 'none'}`,
+          `Replica did not become Healthy; replicas: ${JSON.stringify(states)}; kernel failures: ${failures.join(' | ') || 'none'}`,
         );
       }
+      await expect(async () => {
+        await page.reload();
+        await expect(healthyRow.first()).toBeVisible({ timeout: 15000 });
+      }).toPass({ timeout: 60_000 });
     });
 
     test('Admin can terminate a deployed service', async ({

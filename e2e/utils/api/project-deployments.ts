@@ -354,6 +354,42 @@ export async function createDeploymentWithRevisionViaApi(
   return result!;
 }
 
+/** `status` / `healthStatus` of each replica of the live deployment named `name`. */
+export async function listReplicaStatesViaApi(
+  api: APIRequestContext,
+  name: string,
+): Promise<Array<{ status: string; healthStatus: string }>> {
+  const data = await gqlAdmin<{
+    adminDeployments: {
+      edges: Array<{
+        node: {
+          replicas: {
+            edges: Array<{ node: { status: string; healthStatus: string } }>;
+          } | null;
+        };
+      }>;
+    } | null;
+  }>(
+    api,
+    `query($filter: DeploymentFilter) {
+      adminDeployments(filter: $filter, limit: 5, offset: 0) {
+        edges { node { replicas(limit: 20, offset: 0) {
+          edges { node { status healthStatus } }
+        } } }
+      }
+    }`,
+    {
+      filter: {
+        name: { equals: name },
+        status: { notIn: ['STOPPING', 'STOPPED'] },
+      },
+    },
+  );
+  return (data.adminDeployments?.edges ?? []).flatMap(
+    ({ node }) => node.replicas?.edges.map((edge) => edge.node) ?? [],
+  );
+}
+
 /**
  * Deletes the deployments by id, then purges the folders; a soft-deleted
  * deployment can hold its mounts for a moment, so the purge retries.

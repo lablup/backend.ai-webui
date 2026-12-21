@@ -5,11 +5,12 @@
 import { createAdminApiContext } from '../../utils/admin-api';
 import { createDeploymentShellViaApi } from '../../utils/api/admin-deployments';
 import { listLabelableEntityTypesViaApi } from '../../utils/api/admin-users';
+import { uniqueSuffix } from '../../utils/api/project-deployments';
 import { escapeForRegExp } from '../../utils/deployment-fixtures';
 import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
 import { createTestResources } from '../../utils/test-resources';
 import { loginAsAdmin, userInfo, webuiEndpoint } from '../../utils/test-util';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Response } from '@playwright/test';
 
 const ADMIN_DEPLOYMENTS_PATH = 'admin/deployments?tab=deployments';
 // The filters and status tab live in the URL, so a plain reload keeps them.
@@ -18,12 +19,19 @@ const ADMIN_DEPLOYMENTS_URL = new URL(
   webuiEndpoint,
 ).toString();
 
-// The `e2e-plan-` prefix is what `sweepLeftoverDeploymentsViaApi` (global
-// teardown) removes, so an interrupted run cannot leak this deployment.
-const DEPLOYMENT_PREFIX = 'e2e-plan-owner';
+// `e2e-plan-` keeps them in the global teardown's sweep.
+const TABS_DEPLOYMENT_PREFIX = 'e2e-plan-tabs';
+const OWNER_DEPLOYMENT_PREFIX = 'e2e-plan-owner';
 const LABEL_DEPLOYMENT_PREFIX = 'e2e-plan-label';
 
 const resources = createTestResources();
+// Workers start tests in the same millisecond, so a `Date.now()` name collides
+// and one test's cleanup (delete by name) removes the other's deployment.
+const uniqueDeploymentName = (prefix: string) =>
+  resources.declare('deployment', `${prefix}-${uniqueSuffix()}`);
+
+const isListQuery = (response: Response) =>
+  (response.request().postData() ?? '').includes('AdminDeploymentQuery');
 
 /** An admin-owned deployment with no revision; 0 replicas lists it as Paused, 1 as Serving. */
 async function createDeployment(
@@ -62,12 +70,28 @@ async function applyOwnerFilter(page: Page, email: string): Promise<void> {
   await page
     .getByRole('option', { name: new RegExp(`^${escapeForRegExp(email)}`) })
     .click();
+  // Not the refetch of a chip removed just before, which has no owner.
+  const refetch = page.waitForResponse(
+    (response) =>
+      isListQuery(response) &&
+      (response.request().postData() ?? '').includes('createdUserId'),
+    { timeout: 30000 },
+  );
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  const response = await refetch;
+  const body = await response.json().catch(() => null);
+  expect(
+    response.ok() && !body?.errors,
+    `owner-filtered list query: ${response.status()} ${JSON.stringify(body?.errors ?? body).slice(0, 300)}`,
+  ).toBe(true);
   await expect(page).toHaveURL(/createdUserId/);
   // Committing hands focus back to the search bar, which reopens the field
   // typeahead over the table; close it so it does not cover the rows.
   await page.keyboard.press('Escape');
   await expect(typeahead).toBeHidden();
+  await expect(
+    page.locator('.uic-data-grid__body[aria-busy="true"]'),
+  ).toHaveCount(0, { timeout: 30000 });
 }
 
 // Adds a free-text condition from the PowerSearch typeahead; its edit popover
@@ -92,11 +116,7 @@ async function applyTextFilter(
   }).toPass({ timeout: 15000 });
   await typeahead.getByRole('option', { name: field, exact: true }).click();
   await page.getByRole('textbox', { name: 'Value' }).fill(value);
-  const refetch = page.waitForResponse(
-    (response) =>
-      (response.request().postData() ?? '').includes('AdminDeploymentQuery'),
-    { timeout: 20000 },
-  );
+  const refetch = page.waitForResponse(isListQuery, { timeout: 20000 });
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await refetch;
   await page.keyboard.press('Escape');
@@ -139,7 +159,7 @@ test.describe(
       { tag: ['@functional', '@requires-manager-v26.10'] },
       async ({ page, request }) => {
         // Arrange: a Serving deployment, paused from its detail page.
-        const deploymentName = resources.name('deployment', DEPLOYMENT_PREFIX);
+        const deploymentName = uniqueDeploymentName(TABS_DEPLOYMENT_PREFIX);
         const deploymentId = await createDeployment(deploymentName, 1);
         await loginAsAdmin(page, request, {
           path: `admin/deployments/${deploymentId}`,
@@ -159,13 +179,9 @@ test.describe(
         const switchTab = async (
           label: 'Serving' | 'Paused' | 'Terminated',
         ) => {
-          const refetch = page.waitForResponse(
-            (response) =>
-              (response.request().postData() ?? '').includes(
-                'AdminDeploymentQuery',
-              ),
-            { timeout: 30000 },
-          );
+          const refetch = page.waitForResponse(isListQuery, {
+            timeout: 30000,
+          });
           await statusTab(label).click();
           await refetch;
           await expect(statusTab(label)).toBeChecked();
@@ -200,7 +216,7 @@ test.describe(
 
     test('Admin can filter deployments by owner', async ({ page, request }) => {
       // Arrange: a Serving deployment owned by the admin account.
-      const deploymentName = resources.name('deployment', DEPLOYMENT_PREFIX);
+      const deploymentName = uniqueDeploymentName(OWNER_DEPLOYMENT_PREFIX);
       await createDeployment(deploymentName, 1);
       await loginAsAdmin(page, request, { path: ADMIN_DEPLOYMENTS_PATH });
       const createdRow = page.getByRole('row', {
@@ -248,9 +264,11 @@ test.describe(
       await applyOwnerFilter(page, userInfo.user.email);
       await expect(filterGroup).toContainText(userInfo.user.email);
       await expect(createdRow).toBeHidden({ timeout: 30000 });
-      for (const owner of await ownerCells.allTextContents()) {
-        expect(owner.trim()).not.toBe(userInfo.admin.email);
-      }
+      await expect(async () => {
+        for (const owner of await ownerCells.allTextContents()) {
+          expect(owner.trim()).not.toBe(userInfo.admin.email);
+        }
+      }).toPass({ timeout: 30000 });
     });
 
     test(
@@ -266,11 +284,10 @@ test.describe(
           'Deployment labels require a manager that accepts deployment labels (#10166)',
         );
         // Arrange: a deployment with a label no other deployment carries.
-        const labelDeploymentName = resources.name(
-          'deployment',
+        const labelDeploymentName = uniqueDeploymentName(
           LABEL_DEPLOYMENT_PREFIX,
         );
-        const labelKey = `e2e-env-${labelDeploymentName.split('-').pop()}`;
+        const labelKey = `e2e-env-${labelDeploymentName.split('-').slice(-2).join('-')}`;
         const labelValue = 'prod';
         const labelText = `${labelKey}=${labelValue}`;
         const deploymentId = await createDeployment(labelDeploymentName, 1);
