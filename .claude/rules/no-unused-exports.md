@@ -9,7 +9,7 @@ The decision is ADR 0058
 
 `tsc` and ESLint passed with exports nothing imported, and with whole modules
 nothing imported. #11941 deleted 29 such modules, about 4,100 lines, and the
-rule found 497 more exports in modules that are in use.
+rule found 496 more exports in modules that are in use.
 
 ## Rules
 

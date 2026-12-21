@@ -709,11 +709,6 @@
       "count": 1
     }
   },
-  "src/helper/schemaValidator.ts": {
-    "import-x/no-unused-modules": {
-      "count": 1
-    }
-  },
   "src/helper/sessionExportFilter.ts": {
     "import-x/no-unused-modules": {
       "count": 1

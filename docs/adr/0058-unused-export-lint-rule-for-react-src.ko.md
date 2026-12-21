@@ -4,15 +4,15 @@
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
-- `react/src`에는 다른 어떤 파일도 import하지 않는 export가 497개 있었다. TypeScript와 ESLint는 이 export들이 tree에 있어도 통과했다.
+- `react/src`에는 다른 어떤 파일도 import하지 않는 export가 496개 있었다. TypeScript와 ESLint는 이 export들이 tree에 있어도 통과했다.
 - ESLint 규칙 `import-x/no-unused-modules`는 `react/eslint.config.js`에서 error다. 이 규칙은 type export를 포함해 [unused export](#용어)를 보고한다.
 - 이 규칙은 `eslint-plugin-import-x`에 들어 있고, 이 plugin이 workspace의 모든 package에서 `eslint-plugin-import`를 대체한다. `eslint-plugin-import`에는 ESLint 10용 release가 없고, 같은 이름의 규칙이 ESLint 10에서 throw한다.
-- 기존 위반 497건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록한다(ADR 0054). #12055가 이 위반들을 제거한다.
+- 기존 위반 496건은 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)인 `react/eslint-suppressions.json`에 기록한다(ADR 0054). #12055가 이 위반들을 제거한다.
 - test에 적힌 import는 export의 사용으로 세므로, 규칙은 test만 import하는 module을 보고하지 않는다.
 
 ## Context
 
-- **Unused code on `main`**: #11941이 `react/src/index.tsx`에서 어떤 import도 닿지 않는 `react/src`의 module 29개를 삭제했고, 그중 6개는 자기 unit test만 import하고 있었다. 사용 중인 module에는 다른 어떤 파일도 import하지 않는 export가 497개 있었다.
+- **Unused code on `main`**: #11941이 `react/src/index.tsx`에서 어떤 import도 닿지 않는 `react/src`의 module 29개를 삭제했고, 그중 6개는 자기 unit test만 import하고 있었다. 사용 중인 module에는 다른 어떤 파일도 import하지 않는 export가 496개 있었다.
 - **Checks that pass**: `tsc --noEmit`은 importer가 없는 export를 보고하지 않는다. ESLint의 unused-variable 규칙은 쓰지 않는 import나 local을 보고하고, 쓰지 않는 export는 보고하지 않는다.
 - **`eslint-plugin-import`**: 최신 release인 2.32.0은 peer 범위로 ESLint 2부터 9까지를 선언하고, workspace는 ESLint 10을 쓴다. 이 plugin의 `import/no-unused-modules` 규칙은 ESLint의 내부 API인 `FileEnumerator`로 project의 파일 목록을 만드는데, ESLint 10은 이 API를 더 export하지 않으므로 ESLint가 파일에 규칙을 실행할 때 규칙이 throw한다. workspace는 이 plugin의 규칙 가운데 `import/no-duplicates` 하나를 쓰고 있었다.
 - **`eslint-plugin-import-x`**: `eslint-plugin-import`의 fork이고, peer 범위로 ESLint 8.57, 9, 10을 선언한다. 이 plugin의 `no-unused-modules` 규칙은 directory를 직접 순회해 파일 목록을 만든다.
@@ -62,7 +62,7 @@ flowchart LR
 
 ### 4. Baseline
 
-- **Recorded violations**: `react/eslint-suppressions.json`은 250개 파일의 위반 497건을 담는다.
+- **Recorded violations**: `react/eslint-suppressions.json`은 249개 파일의 위반 496건을 담는다.
 - **Rules**: ADR 0054를 따른다. 합계는 늘지 않고, 고친 파일은 `pnpm --prefix react run lint:prune`으로 prune하며, `eslint-disable` 주석으로 위반을 넘기지 않는다.
 - **Fix**: 작성자는 그 파일이 이름을 쓰면 `export` keyword를 지우고, 아무도 쓰지 않으면 선언을 지운다. 작성자는 규칙을 통과시키려고 import를 추가하지 않는다.
 - **File loaded without an import**: 두 번째 entry 파일이나 build input처럼 무언가가 import 없이 export를 읽는 파일은, `src/index.tsx`와 같이 `react/eslint.config.js`에 있는 이 규칙 block의 `ignores`에 추가한다.
@@ -85,8 +85,8 @@ flowchart LR
 - **`eslint-plugin-import` kept beside `eslint-plugin-import-x`**: 기존의 `import/no-duplicates` 줄을 바꾸지 않아도 된다. 기각했다. 두 plugin이 같은 규칙을 두 prefix로 갖게 되고, `eslint-plugin-import`는 사용 중인 ESLint version을 지원하지 않는다.
 - **knip**: knip은 unused 파일, export, dependency를 한 번의 실행으로 보고한다. 기각했다. knip은 자기 configuration과 CI에서의 자기 자리가 필요한 도구를 추가하는 반면, ESLint 규칙은 editor, commit, 기존 lint job에서 보고한다.
 - **Reachability script**: script가 `react/src/index.tsx`에서 import를 따라가고, 어떤 import도 닿지 않는 파일이 있으면 `scripts/verify.sh`의 lane으로서 실패한다. 이 script는 test만 import하는 module, unused module만 import하는 module, 아무도 import하지 않는 stylesheet를 보고하고, 규칙은 이 셋을 보고하지 않는다. 기각했다. `scripts/verify.sh`가 이미 실행하는 lint 옆에 자기 script, allowlist, lane을 가진 두 번째 검사가 된다.
-- **Test imports that do not count**: 규칙이 test만 import하는 export를 보고하고 그와 함께 test만 import하는 module도 보고하게 되어, 497건보다 위반이 194건 더 나온다. 기각했다. 함수를 import하는 unit test는 그 함수를 쓰는 것이고, 함수를 export를 통해 test할지는 test에 대한 질문이지 unused code에 대한 질문이 아니다.
-- **`ignoreUnusedTypeExports`**: baseline이 497건 대신 196건을 담게 된다. 기각했다. 아무도 import하지 않는 export된 type은 export된 함수와 같은 방식으로 읽는 사람을 잘못 이끈다.
+- **Test imports that do not count**: 규칙이 test만 import하는 export를 보고하고 그와 함께 test만 import하는 module도 보고하게 되어, 496건보다 위반이 193건 더 나온다. 기각했다. 함수를 import하는 unit test는 그 함수를 쓰는 것이고, 함수를 export를 통해 test할지는 test에 대한 질문이지 unused code에 대한 질문이 아니다.
+- **`ignoreUnusedTypeExports`**: baseline이 496건 대신 196건을 담게 된다. 기각했다. 아무도 import하지 않는 export된 type은 export된 함수와 같은 방식으로 읽는 사람을 잘못 이끈다.
 - **Uncached lint in CI for this rule**: `--cache` 없는 두 번째 lint 실행은 export의 마지막 import를 지우는 PR을 보고한다. 기각했다. 어떤 build도 깨뜨리지 않는 위반 때문에 모든 PR에서 `react`를 두 번 lint하게 되고, export가 있는 파일을 다음에 lint할 때 그 위반이 보고된다.
 - **Rule in the shared config**: `packages/eslint-config-bai`가 모든 package에 규칙을 켜게 된다. 기각했다. `packages/backend.ai-ui`와 `packages/backend.ai-client`의 export는 다른 package가 import하는 public API다.
 
