@@ -54,6 +54,7 @@ export interface RevisionEditIssue {
 interface DeploymentRevisionEditReviewProps {
   changes: ReadonlyArray<RevisionSettingChange>;
   groupLabels: Record<RevisionSettingGroup, string>;
+  /** Absent for a new revision: the review then lists only the values to apply. */
   sourceRevisionNumber?: number | null;
   /** `undefined` while the settings are being validated. */
   issues: ReadonlyArray<RevisionEditIssue> | undefined;
@@ -138,6 +139,7 @@ const DeploymentRevisionEditReview: React.FC<
   const [showsUnchanged, setShowsUnchanged] = useState(false);
   const [revealsSecrets, setRevealsSecrets] = useState(false);
 
+  const hasSource = sourceRevisionNumber != null;
   const changedCount = changes.filter((c) => c.status !== 'same').length;
   const visibleChanges = showsUnchanged
     ? changes
@@ -214,7 +216,9 @@ const DeploymentRevisionEditReview: React.FC<
       width: 200,
       render: (_value, change) => (
         <BAIFlex gap="xs" align="start" wrap="nowrap">
-          <RevisionChangeStatusIcon status={change.status} />
+          {hasSource ? (
+            <RevisionChangeStatusIcon status={change.status} />
+          ) : null}
           <BAIFlex
             direction="column"
             align="start"
@@ -238,7 +242,7 @@ const DeploymentRevisionEditReview: React.FC<
     },
     {
       key: 'before',
-      title: sourceRevisionNumber ? `#${sourceRevisionNumber}` : '-',
+      title: `#${sourceRevisionNumber}`,
       minWidth: 120,
       render: (_value, change) => (
         <RevisionSettingValue
@@ -317,7 +321,9 @@ const DeploymentRevisionEditReview: React.FC<
       ) : null}
       <BAIFlex gap="md" align="center" justify="between" wrap="wrap">
         <Text color="secondary">
-          {t('deployment.CompareChangedCount', { count: changedCount })}
+          {hasSource
+            ? t('deployment.CompareChangedCount', { count: changedCount })
+            : null}
         </Text>
         <BAIFlex gap="md" align="center" wrap="wrap">
           {hasSecretRows ? (
@@ -325,9 +331,11 @@ const DeploymentRevisionEditReview: React.FC<
               {t('deployment.CompareRevealValues')}
             </BAISwitch>
           ) : null}
-          <BAISwitch value={showsUnchanged} onChange={setShowsUnchanged}>
-            {t('deployment.CompareShowUnchanged')}
-          </BAISwitch>
+          {hasSource ? (
+            <BAISwitch value={showsUnchanged} onChange={setShowsUnchanged}>
+              {t('deployment.CompareShowUnchanged')}
+            </BAISwitch>
+          ) : null}
         </BAIFlex>
       </BAIFlex>
       {visibleChanges.length === 0 ? (
@@ -339,7 +347,9 @@ const DeploymentRevisionEditReview: React.FC<
           pagination={false}
           textOverflow="wrap"
           dataSource={visibleChanges as RevisionSettingChange[]}
-          columns={columns}
+          columns={
+            hasSource ? columns : columns.filter((c) => c.key !== 'before')
+          }
         />
       )}
     </BAIFlex>
