@@ -518,6 +518,13 @@ describe('RuntimeParameterFormSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('puts a required flag found in the extra-args string into its required row', async () => {
+    const { values, customRows } = setup({ initialCustomArgs: '--model a b' });
+
+    await waitFor(() => expect(values().runtimeParams['--model']).toBe('a b'));
+    expect(customRows.current).toHaveLength(0);
+  });
+
   it('restores custom arguments from the stored extra-args string', async () => {
     const { values, customRows } = setup({
       initialCustomArgs: '--api-server-count 4 --headless',

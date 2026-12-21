@@ -404,11 +404,13 @@ const RuntimeParameterFormSection: React.FC<
     const values: RuntimeParameterValues = {};
     const nextRaw = new Set<string>();
     const idToParam = new Map(params.map((param) => [param.entityId, param]));
+    const storedKeys = new Set<string>();
     for (const { presetId, value } of initialPresetValues ?? []) {
       const param = idToParam.get(presetId);
       if (!param) continue;
       const converted = toFormValue(param, storedPresetText(param, value));
       values[param.key] = converted.value;
+      storedKeys.add(param.key);
       if (converted.raw) nextRaw.add(param.key);
       if (!nextRows.some((r) => r.type === 'param' && r.key === param.key)) {
         nextRows.push({ type: 'param', key: param.key });
@@ -430,19 +432,27 @@ const RuntimeParameterFormSection: React.FC<
         // defined row, so adding it again cannot send the flag twice.
         // A value that needs the shell split stays a custom row: a defined
         // row would send it as one value, quotes and backslashes included.
-        const param = isSingleLiteralValue(arg.value)
-          ? paramByKey.get(arg.name)
-          : undefined;
+        // A required parameter always has its row, so the value goes there.
+        const defined = paramByKey.get(arg.name);
+        const param =
+          defined && (defined.required || isSingleLiteralValue(arg.value))
+            ? defined
+            : undefined;
         const text = param ? arg.value : '';
         if (
           param &&
           (text !== '' || isBooleanParam(param)) &&
-          !nextRows.some((r) => r.type === 'param' && r.key === param.key)
+          !storedKeys.has(param.key)
         ) {
           const converted = toFormValue(param, text === '' ? 'true' : text);
           values[param.key] = converted.value;
+          storedKeys.add(param.key);
           if (converted.raw) nextRaw.add(param.key);
-          nextRows.push({ type: 'param', key: param.key });
+          if (
+            !nextRows.some((r) => r.type === 'param' && r.key === param.key)
+          ) {
+            nextRows.push({ type: 'param', key: param.key });
+          }
           continue;
         }
         const id = nextCustomId();
