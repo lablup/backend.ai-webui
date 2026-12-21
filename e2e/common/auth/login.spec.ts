@@ -132,9 +132,14 @@ test.describe(
         // Use random email to avoid block due to too many requests
         .fill(`nonexistent-${new Date().getTime()}@example.com`);
       await page.getByLabel('Password', { exact: true }).fill('somepassword');
+      const rejected = page.waitForResponse(
+        (response) =>
+          response.url().includes('/server/login') &&
+          response.request().method() === 'POST',
+      );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
+      await rejected;
 
-      // Wait for and verify the error notification appears
       await expect(
         page.getByText('Login information mismatch. Check your information'),
       ).toBeVisible();
@@ -149,9 +154,14 @@ test.describe(
       await page
         .getByLabel('Password', { exact: true })
         .fill(userInfo.admin.password + 'wrong');
+      const rejected = page.waitForResponse(
+        (response) =>
+          response.url().includes('/server/login') &&
+          response.request().method() === 'POST',
+      );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
+      await rejected;
 
-      // Wait for and verify the error notification appears
       await expect(
         page.getByText('Login information mismatch. Check your information'),
       ).toBeVisible();

@@ -273,12 +273,13 @@ test.describe(
         await countsAnswered;
 
         await test.step('the donut legend lists the four session types', async () => {
-          await expect(sessions.getByText('Interactive')).toBeVisible();
-          await expect(sessions.getByText('Batch')).toBeVisible();
-          await expect(sessions.getByText('Inference')).toBeVisible();
+          // A type with sessions is also named in the chart's data table.
+          for (const type of ['Interactive', 'Batch', 'Inference']) {
+            await expect(sessions.getByText(type).first()).toBeVisible();
+          }
           // The SYSTEM session type is labelled "Upload".
           await expect(
-            sessions.getByText('Upload', { exact: true }),
+            sessions.getByText('Upload', { exact: true }).first(),
           ).toBeVisible();
         });
 
