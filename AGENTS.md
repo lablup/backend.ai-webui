@@ -31,6 +31,7 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 
 1. **Dev Server**: Run `pnpm run dev` (TypeScript watch + Relay watch + React dev server under [Portless](https://github.com/vercel-labs/portless)). Portless is a `devDependency`, no global install needed; `dev.mjs` auto-starts the daemon on port 1355 (HTTPS by default).
 2. **URL**: For branches matching `FR-XXXX` the dev URL is `https://fr-XXXX.localhost:1355` (`gh-N` → `https://gh-N.localhost:1355` for a GitHub-native issue, see below); otherwise Portless derives a branch-based subdomain (printed on startup). See `DEV_ENVIRONMENT.md` for theme color and troubleshooting.
+3. **Parallel sessions**: several agent sessions often share one checkout, so code changes happen in a worktree, never in the shared checkout; investigation, Q&A and review may stay there. Do not `checkout`, `stash`, `reset` or commit in a checkout another session is using. A fresh worktree has no git-ignored config: run `pnpm install`, then `pnpm run dev-env use` (`dev-server` section 2f), or list the files in a local `.worktreeinclude` so Claude Code copies them when it creates the worktree.
 
 # Additional Workflow Description
 
