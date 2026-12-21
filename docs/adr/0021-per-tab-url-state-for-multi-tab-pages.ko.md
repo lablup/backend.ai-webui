@@ -101,7 +101,7 @@ flowchart TD
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 
-- **Scope**: tab body가 Relay 목록을 읽는 모든 page-level tab set이 이 모양이다. tab body는 자기 목록에 `useLazyLoadQuery`를 부르지 않는다. page가 `useQueryLoader`를 부르고, body는 `usePreloadedQuery`로 `queryRef`를 읽는다.
+- **Scope**: tab body가 Relay 목록을 읽는 모든 page-level tab set이 이 모양이다. `RBACManagementPage`는 tab의 query를 이렇게 load하지만 snapshot은 두지 않는다(2절). tab body는 자기 목록에 `useLazyLoadQuery`를 부르지 않는다. page가 `useQueryLoader`를 부르고, body는 `usePreloadedQuery`로 `queryRef`를 읽는다.
 - **State owner**: page는 `tab`, 목록 key, `current`, `pageSize`를 담은 parser group 하나를 선언한다. 값은 router location에서 `createLoader(group)(useWebUILocation().search)`로 읽고, 쓸 때는 `useQueryStates(group)`를 쓰되 nuqs state는 읽지 않는다. 버튼 action(`clickAction`, `BAIButton` `action`)이 진행 중이면 nuqs는 자기 URL 사본을 붙잡아 두고, 어떤 key를 빼고 쓰면 그 key를 붙잡힌 사본에서 다시 읽는다. 다른 tab에서 정렬했을 때 `tab`을 이전 tab으로 되읽은 것이 그 예다. `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`는 아직 nuqs state를 읽고 `useBAIPaginationOptionStateOnSearchParam`을 쓴다. page가 목록을 load하는 child tab은 `queryRef`와 `onReload(variables, options)` callback을 받고 URL key를 선언하지 않는다. `MaintenancePage`의 `maintenance` tab처럼 page가 load하는 목록이 없는 tab은 둘 다 받지 않는다.
 - **State the variables do not carry**: child는 filter, order, page를 `queryRef.variables`에서 되읽는다. `AgentList`와 `AdminComputeSessionList`처럼 variables가 사용자의 filter를 다른 조건과 합치면, child는 tab의 상태를 `listState`로도 받는다. 이런 child는 상태를 variables로 바꾸는 함수를 export하고 `onReload(listState, options)`를 부른다.
 - **Variables unknown at the click**: `PendingSessionNodeList`가 요청하는 resource group은 활성 group 목록과 대조해야 유효하므로, variables가 다른 응답에서 나온다. 이 component는 `useLazyLoadQuery`와 자기 URL key를 유지하고, page는 저장하고 되살리는 데만 쓰려고 같은 key를 선언한다.
