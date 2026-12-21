@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "Replicas that are not terminated, newest first.",
       "ReplicaCreated": "Created {{time}}",
       "ReplicaLogs": "Logs",
-      "ReplicaRevisionCreated": "Revision #{{revisionNumber}}, created {{time}}",
       "SearchMessages": "Search messages"
     },
     "filter": {

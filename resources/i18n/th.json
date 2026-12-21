@@ -1327,7 +1327,6 @@
       "RecentReplicasDescription": "เรพลิกาที่ยังไม่สิ้นสุด เรียงจากล่าสุด",
       "ReplicaCreated": "สร้างเมื่อ {{time}}",
       "ReplicaLogs": "บันทึก",
-      "ReplicaRevisionCreated": "รีวิชัน #{{revisionNumber}} สร้างเมื่อ {{time}}",
       "SearchMessages": "ค้นหาข้อความ"
     },
     "filter": {

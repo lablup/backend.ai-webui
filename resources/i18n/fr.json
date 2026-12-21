@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "Répliques non terminées, les plus récentes en premier.",
       "ReplicaCreated": "Créée {{time}}",
       "ReplicaLogs": "Journaux",
-      "ReplicaRevisionCreated": "Révision #{{revisionNumber}}, créée {{time}}",
       "SearchMessages": "Rechercher dans les messages"
     },
     "filter": {

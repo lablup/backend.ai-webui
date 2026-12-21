@@ -6,7 +6,13 @@ import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import DeploymentRecentReplicasCard from './DeploymentRecentReplicasCard';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -59,6 +65,16 @@ vi.mock('../../../components/SessionDetailDrawer', async () => {
   };
 });
 
+vi.mock('../../../components/DeploymentRevisionDetailDrawer', async () => {
+  const React = await import('react');
+  return {
+    default: (props: any) =>
+      props.open
+        ? React.createElement('div', { 'data-testid': 'revision-drawer' })
+        : null,
+  };
+});
+
 vi.mock(
   '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader',
   async () => {
@@ -81,7 +97,11 @@ const REPLICA = {
   status: 'RUNNING',
   healthStatus: 'HEALTHY',
   createdAt: '2026-12-18T00:00:00Z',
-  revision: { id: btoa('ModelRevision:revision-7'), revisionNumber: 7 },
+  revision: {
+    id: btoa('ModelRevision:revision-7'),
+    fieldId: 'revision-7',
+    revisionNumber: 7,
+  },
   sessionV2: { id: btoa('SessionV2:session-1'), entityId: 'session-1' },
 };
 
@@ -178,9 +198,13 @@ describe('DeploymentRecentReplicasCard (#12029)', () => {
     const replica = await screen.findByRole('listitem');
     expect(replica).toHaveTextContent('replica-1');
     expect(replica).toHaveTextContent('replicaStatus.Healthy');
-    expect(replica).toHaveTextContent(
-      'deployment.events.ReplicaRevisionCreated:7',
-    );
+    expect(replica).toHaveTextContent('#7');
+    expect(replica).toHaveTextContent('revision-7');
+    expect(screen.queryByTestId('revision-drawer')).not.toBeInTheDocument();
+
+    fireEvent.click(within(replica).getByText('#7'));
+
+    expect(await screen.findByTestId('revision-drawer')).toBeInTheDocument();
     // A running replica is described by its health alone.
     expect(replica).not.toHaveTextContent('replicaStatus.Running');
   });

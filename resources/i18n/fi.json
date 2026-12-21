@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "Replikat, joita ei ole lopetettu, uusimmat ensin.",
       "ReplicaCreated": "Luotu {{time}}",
       "ReplicaLogs": "Lokit",
-      "ReplicaRevisionCreated": "Revisio #{{revisionNumber}}, luotu {{time}}",
       "SearchMessages": "Hae viesteistä"
     },
     "filter": {

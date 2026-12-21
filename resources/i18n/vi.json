@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "Các bản sao chưa kết thúc, mới nhất trước.",
       "ReplicaCreated": "Tạo {{time}}",
       "ReplicaLogs": "Nhật ký",
-      "ReplicaRevisionCreated": "Bản sửa đổi #{{revisionNumber}}, tạo {{time}}",
       "SearchMessages": "Tìm kiếm tin nhắn"
     },
     "filter": {

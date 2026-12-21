@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRecentReplicaListQuery } from '../../../__generated__/DeploymentRecentReplicaListQuery.graphql';
+import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import ContainerLogModalWithLazyQueryLoader from '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader';
+import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import SessionDetailDrawer from '../../../components/SessionDetailDrawer';
 import { ProjectContextOrNull } from '../../../types/projectContext';
 import ReplicaStatusBadge, { type ReplicaStatus } from './ReplicaStatusBadge';
@@ -43,6 +45,8 @@ const DeploymentRecentReplicaList: React.FC<
     null,
   );
   const [logSessionId, setLogSessionId] = useState<string | null>(null);
+  const [drawerRevisionFrgmt, setDrawerRevisionFrgmt] =
+    useState<DeploymentRevisionDetail_revision$key | null>(null);
   const [isPendingLogOpen, startLogOpenTransition] = useTransition();
 
   const { deployment } = useLazyLoadQuery<DeploymentRecentReplicaListQuery>(
@@ -65,7 +69,9 @@ const DeploymentRecentReplicaList: React.FC<
                 createdAt
                 revision {
                   id
+                  fieldId
                   revisionNumber
+                  ...DeploymentRevisionDetail_revision
                 }
                 sessionV2 {
                   id
@@ -99,6 +105,7 @@ const DeploymentRecentReplicaList: React.FC<
           {replicas.map((replica) => {
             const createdAt = dayjs(replica.createdAt).fromNow();
             const session = replica.sessionV2;
+            const revision = replica.revision;
             return (
               <BAICard key={replica.id} size="small" role="listitem">
                 <BAIFlex justify="between" align="center" gap="sm">
@@ -110,15 +117,22 @@ const DeploymentRecentReplicaList: React.FC<
                   >
                     <BAIFlex gap="xs" align="center" wrap="wrap">
                       <BAIId uuid={replica.fieldId} />
+                      {revision && (
+                        <BAIText type="secondary" size="sm">
+                          <Link
+                            size="sm"
+                            onClick={() => setDrawerRevisionFrgmt(revision)}
+                          >
+                            {`#${revision.revisionNumber}`}
+                          </Link>
+                          &nbsp;(
+                          <BAIId uuid={revision.fieldId} type="secondary" />)
+                        </BAIText>
+                      )}
                       <BAIText type="secondary" size="sm">
-                        {replica.revision
-                          ? t('deployment.events.ReplicaRevisionCreated', {
-                              revisionNumber: replica.revision.revisionNumber,
-                              time: createdAt,
-                            })
-                          : t('deployment.events.ReplicaCreated', {
-                              time: createdAt,
-                            })}
+                        {t('deployment.events.ReplicaCreated', {
+                          time: createdAt,
+                        })}
                       </BAIText>
                     </BAIFlex>
                     {session && (
@@ -176,6 +190,13 @@ const DeploymentRecentReplicaList: React.FC<
           sessionId={selectedSessionId ?? undefined}
           project={project}
           onClose={() => setSelectedSessionId(null)}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <DeploymentRevisionDetailDrawer
+          open={!!drawerRevisionFrgmt}
+          revisionFrgmt={drawerRevisionFrgmt}
+          onClose={() => setDrawerRevisionFrgmt(null)}
         />
       </BAIUnmountAfterClose>
       <Suspense fallback={null}>

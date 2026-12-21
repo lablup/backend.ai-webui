@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "終了していないレプリカを新しい順に表示します。",
       "ReplicaCreated": "{{time}}に作成",
       "ReplicaLogs": "ログ",
-      "ReplicaRevisionCreated": "リビジョン #{{revisionNumber}}、{{time}}に作成",
       "SearchMessages": "メッセージを検索"
     },
     "filter": {

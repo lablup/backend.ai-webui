@@ -1330,7 +1330,6 @@
       "RecentReplicasDescription": "未终止的副本，按最新排序。",
       "ReplicaCreated": "创建于{{time}}",
       "ReplicaLogs": "日志",
-      "ReplicaRevisionCreated": "修订版 #{{revisionNumber}}，创建于{{time}}",
       "SearchMessages": "搜索消息"
     },
     "filter": {
