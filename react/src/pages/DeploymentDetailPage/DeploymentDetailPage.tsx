@@ -34,6 +34,7 @@ import DeploymentAddRevisionModal, {
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentHeaderActions from './components/DeploymentHeaderActions';
+import DeploymentMetricsCard from './components/DeploymentMetricsCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import DeploymentSummaryCard from './components/DeploymentSummaryCard';
@@ -85,6 +86,7 @@ const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 const tabParser = parseAsStringLiteral([
   'revision',
   'replicas',
+  'metrics',
   'auto-scaling',
   'access-tokens',
   'basic-info',
@@ -664,6 +666,7 @@ const DeploymentDetailPage: React.FC = () => {
       >
         <Tab value="revision" label={t('deployment.tab.Revision')} />
         <Tab value="replicas" label={t('deployment.tab.Replicas')} />
+        <Tab value="metrics" label={t('deployment.tab.Metrics')} />
         <Tab value="auto-scaling" label={t('deployment.tab.AutoScaling')} />
         <Tab value="access-tokens" label={t('deployment.tab.AccessTokens')} />
         <Tab value="basic-info" label={t('deployment.BasicInformation')} />
@@ -686,6 +689,9 @@ const DeploymentDetailPage: React.FC = () => {
               replicaFetchKey={replicaFetchKey}
               project={pageProject}
             />
+          )}
+          {currentTab === 'metrics' && (
+            <DeploymentMetricsCard deploymentId={deploymentId} />
           )}
           {currentTab === 'auto-scaling' && (
             <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
