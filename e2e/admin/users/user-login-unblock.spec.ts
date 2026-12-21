@@ -177,15 +177,19 @@ test.describe(
       const userContext = await browser.newContext();
       try {
         const userPage = await userContext.newPage();
-        // The correct password is refused while the block is in place.
-        await submitLoginForm(userPage, request, email, password);
-        await expect(
-          userPage
-            .getByRole('alert')
-            .getByText('Too many failed login attempts', { exact: true }),
-        ).toBeVisible({ timeout: 10000 });
-
-        await loginAsAdmin(page, request, { path: 'credential' });
+        // The admin page boots meanwhile; it unblocks only after the refusal.
+        await Promise.all([
+          (async () => {
+            // The correct password is refused while the block is in place.
+            await submitLoginForm(userPage, request, email, password);
+            await expect(
+              userPage
+                .getByRole('alert')
+                .getByText('Too many failed login attempts', { exact: true }),
+            ).toBeVisible({ timeout: 10000 });
+          })(),
+          loginAsAdmin(page, request, { path: 'credential' }),
+        ]);
         await unblockLoginFromUserList(page, email);
 
         await loginAsCreatedAccount(userPage, request, email, password);

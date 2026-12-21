@@ -16,7 +16,7 @@ import {
 } from '../../utils/api/rbac';
 import { getE2EDomainName, getE2EProjectName } from '../../utils/e2e-scope';
 import { createTestResources } from '../../utils/test-resources';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, {
   expect,
   Locator,
@@ -320,44 +320,32 @@ test.describe(
       request,
     }) => {
       const role = await createRole('e2e-detail-role');
-      const api = await createAdminApiContext();
-      try {
-        const ids = await getUserIdsByEmail(api, [ASSIGN_FIXTURE_EMAIL]);
-        await assignRoleViaApi(api, role.id, [ids[ASSIGN_FIXTURE_EMAIL]]);
-      } finally {
-        await api.dispose();
-      }
-      const drawerPath = rbacRolesPath(role.name, {
-        roleDetail: role.globalId,
-      });
-      const drawer = await openRoleDrawerAt(page, request, role);
-      await drawerTab(page, 'Role Assignments').click();
+      const drawer = roleDrawer(page);
       const userRow = drawer
         .getByRole('row')
         .filter({ hasText: ASSIGN_FIXTURE_EMAIL });
-      await expect(userRow).toBeVisible({ timeout: 10000 });
-
-      // 1. Revoke the same user from a second tab, leaving this tab's list stale
-      const otherPage = await page.context().newPage();
+      const api = await createAdminApiContext();
       try {
-        await navigateTo(otherPage, drawerPath);
-        const otherDrawer = roleDrawer(otherPage);
-        await expect(otherDrawer).toBeVisible({ timeout: SLOW_PAGE_TIMEOUT });
-        await drawerTab(otherPage, 'Role Assignments').click();
-        const otherRow = otherDrawer
-          .getByRole('row')
-          .filter({ hasText: ASSIGN_FIXTURE_EMAIL });
-        await otherRow.hover();
-        await otherRow
-          .getByRole('button', { name: 'Revoke User', exact: true })
-          .click();
-        await otherPage
-          .getByRole('dialog', { name: 'Revoke User' })
-          .getByRole('button', { name: 'Revoke User' })
-          .click();
-        await expect(otherRow).toBeHidden({ timeout: 10000 });
+        const ids = await getUserIdsByEmail(api, [ASSIGN_FIXTURE_EMAIL]);
+        const userId = ids[ASSIGN_FIXTURE_EMAIL];
+        await assignRoleViaApi(api, role.id, [userId]);
+        await openRoleDrawerAt(page, request, role);
+        await drawerTab(page, 'Role Assignments').click();
+        await expect(userRow).toBeVisible({ timeout: 10000 });
+
+        // 1. Revoke the user behind the page's back, leaving its list stale
+        const { adminBulkRevokeRole } = await gqlAdmin<{
+          adminBulkRevokeRole: { failed: Array<unknown> } | null;
+        }>(
+          api,
+          `mutation($input: BulkRevokeRoleInput!) {
+            adminBulkRevokeRole(input: $input) { failed { userId } }
+          }`,
+          { input: { roleId: role.id, userIds: [userId] } },
+        );
+        expect(adminBulkRevokeRole?.failed ?? []).toEqual([]);
       } finally {
-        await otherPage.close();
+        await api.dispose();
       }
 
       // 2. Revoke the already-revoked user from the stale list

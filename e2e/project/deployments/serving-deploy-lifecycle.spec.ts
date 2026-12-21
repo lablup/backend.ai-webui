@@ -21,7 +21,7 @@ import {
 import { createTestResources } from '../../utils/test-resources';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { readEffectiveWebUISetting } from '../../utils/webui-settings-util';
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, type Request } from '@playwright/test';
 
 // Deleted through the admin API in afterAll, however far the group got.
 const resources = createTestResources();
@@ -117,7 +117,33 @@ async function addAdvancedRevision(
   await expect(
     dialog.getByRole('checkbox', { name: 'Apply immediately after adding' }),
   ).toBeChecked();
-  await dialog.getByRole('button', { name: 'Add Revision' }).click();
+  // A click whose validation races a settling field sends nothing; click
+  // again only until the mutation leaves, so the revision is added once.
+  const isAddMutation = (request: Request) =>
+    (request.postData() ?? '').includes(
+      'mutation DeploymentAddRevisionModalAddMutation',
+    );
+  let sent = false;
+  const onRequest = (request: Request) => {
+    if (isAddMutation(request)) sent = true;
+  };
+  // A loaded manager can take minutes; the test timeout bounds it.
+  const answered = page.waitForResponse(
+    (response) => isAddMutation(response.request()),
+    { timeout: 0 },
+  );
+  page.on('request', onRequest);
+  try {
+    await expect(async () => {
+      if (!sent)
+        await dialog.getByRole('button', { name: 'Add Revision' }).click();
+      await expect.poll(() => sent, { timeout: 3000 }).toBe(true);
+    }).toPass({ timeout: 30000 });
+  } finally {
+    page.off('request', onRequest);
+  }
+  const { errors } = await (await answered).json();
+  expect(errors, 'addModelRevision errors').toBeUndefined();
   await expect(dialog).toBeHidden({ timeout: 20000 });
 
   const revisionDetailDialog = page.getByRole('dialog', {

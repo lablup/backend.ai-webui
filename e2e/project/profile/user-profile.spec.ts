@@ -394,10 +394,19 @@ test.describe(
           await expect(
             page.getByText(/Changing your password logs you out/),
           ).toBeVisible();
+          const updated = page.waitForResponse(
+            (response) =>
+              (response.request().postData() ?? '').includes(
+                'mutation UserProfileSettingModalBodyUpdateUserMutation',
+              ),
+            { timeout: 30_000 },
+          );
           await page.getByRole('button', { name: 'Confirm' }).click();
+          await updated;
+          // The logout reboots the app; the login helpers allow a boot 60 s.
           await expect(
             page.getByRole('button', { name: 'Login', exact: true }),
-          ).toBeVisible({ timeout: 20000 });
+          ).toBeVisible({ timeout: 60_000 });
 
           const api = await createAdminApiContext();
           try {

@@ -54,24 +54,35 @@ async function mockUserConfig(
 }
 
 /**
- * Deletes a custom panel from the account's saved board, if it is on it, and
- * waits for the debounced write that drops it. A no-op when it is not there.
+ * Answers the `userConfig` writes in the browser, so a board edit never
+ * overwrites the shared account's whole document while other specs write it.
  */
-async function deletePanelIfPresent(page: Page, panelTitle: string) {
-  const boardItem = page
-    .locator('.uic-board-item')
-    .filter({ hasText: panelTitle });
-  if ((await boardItem.count()) === 0) return;
-  // A failed step can leave the panel modal open over the board.
-  const modal = page.getByRole('dialog').filter({ hasText: 'Add panel' });
-  if (await modal.isVisible()) await page.keyboard.press('Escape');
-  const addButton = page.getByRole('button', { name: 'Add', exact: true });
-  if (!(await addButton.isVisible())) {
-    await page
-      .getByTestId('dashboard-filter-bar')
-      .getByRole('button', { name: 'Edit' })
-      .click();
-  }
+async function mockUserConfigWrites(page: Page) {
+  await page.route('**/admin/gql', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (!body.includes('mutation useAppConfigMyUpsertMutation')) {
+      await route.fallback();
+      return;
+    }
+    const { variables } = JSON.parse(body);
+    await route.fulfill({
+      json: {
+        data: {
+          myAtomicBulkUpsertAppConfigFragments: {
+            items: variables.input.items.map(
+              (item: { configName: string; config: unknown }) => ({
+                id: `e2e-mocked-${item.configName}`,
+                ...item,
+              }),
+            ),
+          },
+        },
+      },
+    });
+  });
+}
+
+async function deletePanel(page: Page, panelTitle: string) {
   await page
     .getByText(panelTitle, { exact: true })
     // The board item renders the title first; the sider row comes last.
@@ -79,23 +90,21 @@ async function deletePanelIfPresent(page: Page, panelTitle: string) {
     .locator('xpath=ancestor::*[.//button[@aria-label="Delete"]][1]')
     .getByRole('button', { name: 'Delete' })
     .click();
-  // The board hides the panel before the debounced write: wait for the
-  // upsert that no longer carries it, so the context does not close first.
-  const deletePersisted = page.waitForResponse(
-    (response) => {
-      const body = response.request().postData() ?? '';
-      return (
-        body.includes('useAppConfigMyUpsertMutation') &&
-        !body.includes(panelTitle) &&
-        response.ok()
-      );
-    },
-    { timeout: WIDGET_TIMEOUT },
-  );
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-  await expect(boardItem).toHaveCount(0);
-  await deletePersisted;
+  await expect(
+    page.locator('.uic-board-item').filter({ hasText: panelTitle }),
+  ).toHaveCount(0);
 }
+
+// The session list modal renders its table once its own query answers.
+const sessionListAnswered = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      (response.request().postData() ?? '').includes(
+        'query resourceRegistrySessionQuery(',
+      ) && response.ok(),
+    { timeout: 0 },
+  );
 
 const boardItem = (page: Page, text: string) =>
   page.locator('.uic-board-item').filter({ hasText: text }).first();
@@ -223,9 +232,10 @@ test.describe(
           .click();
         await expect(modal).toBeHidden();
         await expect(page).toHaveURL(/\/session\/start\?/);
+        // The launcher's review step waits on its queries like an app boot.
         await expect(
           page.getByRole('button', { name: /Confirm and Launch/i }),
-        ).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        ).toBeVisible({ timeout: 60_000 });
 
         // The launcher carries the session's settings under a fresh name.
         const launched = JSON.parse(
@@ -244,6 +254,15 @@ test.describe(
         page,
         request,
       }) => {
+        // The legend renders only once the card's own count query answers.
+        const countsAnswered = page.waitForResponse(
+          (response) =>
+            (response.request().postData() ?? '').includes(
+              'query SessionStatusPanelMineQuery(',
+            ) && response.ok(),
+          // Bounded by the test: it starts before the app boot.
+          { timeout: 0 },
+        );
         await loginAsAdmin(page, request, { path: 'dashboard' });
 
         const sessions = page.locator('.uic-board-item').filter({
@@ -251,6 +270,7 @@ test.describe(
         });
         const resources = boardItem(page, 'My Total Resource Usage');
         await expect(sessions).toBeVisible({ timeout: WIDGET_TIMEOUT });
+        await countsAnswered;
 
         await test.step('the donut legend lists the four session types', async () => {
           await expect(sessions.getByText('Interactive')).toBeVisible();
@@ -279,27 +299,27 @@ test.describe(
         });
 
         await test.step('the Running count opens own sessions by status', async () => {
+          const listAnswered = sessionListAnswered(page);
           await sessions.getByRole('button', { name: /^Running/ }).click();
           const statusModal = page.getByRole('dialog', {
             name: 'Status: Running',
           });
           await expect(statusModal).toBeVisible();
-          await expect(statusModal.getByRole('table')).toBeVisible({
-            timeout: WIDGET_TIMEOUT,
-          });
+          await listAnswered;
+          await expect(statusModal.getByRole('table')).toBeVisible();
           await statusModal.getByRole('button', { name: 'Close' }).click();
           await expect(statusModal).toBeHidden();
         });
 
         await test.step('the Interactive legend row opens own sessions by type', async () => {
+          const listAnswered = sessionListAnswered(page);
           await sessions.getByRole('button', { name: /^Interactive/ }).click();
           const typeModal = page.getByRole('dialog', {
             name: 'Active by type: Interactive',
           });
           await expect(typeModal).toBeVisible();
-          await expect(typeModal.getByRole('table')).toBeVisible({
-            timeout: WIDGET_TIMEOUT,
-          });
+          await listAnswered;
+          await expect(typeModal.getByRole('table')).toBeVisible();
           await typeModal.getByRole('button', { name: 'Close' }).click();
           await expect(typeModal).toBeHidden();
         });
@@ -436,19 +456,12 @@ test.describe(
     });
 
     test.describe('Board Layout', () => {
-      // The panel tests write the shared admin account's board; one worker, in order.
-      test.describe.configure({ mode: 'default' });
-      let addedPanelTitle: string | undefined;
       test.beforeEach(async ({ page, request }) => {
-        addedPanelTitle = undefined;
+        await mockUserConfigWrites(page);
         await loginAsAdmin(page, request, { path: 'dashboard' });
         await expect(
           page.getByRole('heading', { name: 'My Sessions' }),
         ).toBeVisible({ timeout: WIDGET_TIMEOUT });
-      });
-      // Removes a panel left on the board when a test fails before its own cleanup.
-      test.afterEach(async ({ page }) => {
-        if (addedPanelTitle) await deletePanelIfPresent(page, addedPanelTitle);
       });
 
       test('Admin can rearrange the board and add a custom table panel from the edit sider', async ({
@@ -477,7 +490,6 @@ test.describe(
           // Project-scoped, available to every role.
           await pickDataSource(page, modal, 'Sessions');
           const panelTitle = `e2e-panel-${Date.now()}`;
-          addedPanelTitle = panelTitle;
           await modal
             .getByRole('textbox', { name: 'Title', exact: true })
             .fill(panelTitle);
@@ -487,8 +499,7 @@ test.describe(
           await expect(
             page.locator('.uic-board-item').filter({ hasText: panelTitle }),
           ).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          // The board is saved in the account's app config.
-          await deletePanelIfPresent(page, panelTitle);
+          await deletePanel(page, panelTitle);
         });
 
         await test.step('closing the edit sider hides it', async () => {
@@ -567,7 +578,6 @@ test.describe(
           const modal = await openAddPanelModal(page);
           await pickDataSource(page, modal, 'Audit Log');
           const panelTitle = `e2e-audit-panel-${Date.now()}`;
-          addedPanelTitle = panelTitle;
           await modal
             .getByRole('textbox', { name: 'Title', exact: true })
             .fill(panelTitle);
@@ -583,7 +593,7 @@ test.describe(
               panel.getByRole('columnheader', { name: column, exact: true }),
             ).toBeVisible({ timeout: WIDGET_TIMEOUT });
           }
-          await deletePanelIfPresent(page, panelTitle);
+          await deletePanel(page, panelTitle);
         });
       });
     });

@@ -57,6 +57,27 @@ async function expectRootSkipsDashboard(page: Page) {
   expect(new URL(page.url()).pathname).not.toMatch(PROJECT_DASHBOARD_PATH);
 }
 
+/** Two animation frames: enough for a router update to commit its render. */
+async function settleFrames(page: Page) {
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+}
+
+/**
+ * Opens `path` through the router (the same guard as a typed URL) without
+ * rebooting the app; config.toml changes still need a real load.
+ */
+async function openInApp(page: Page, path: string) {
+  await page.evaluate((target) => {
+    window.history.pushState(null, '', target);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, `/${path}`);
+  await settleFrames(page);
+}
+
 async function clearLogoHref(page: Page, request: APIRequestContext) {
   await modifyThemeJson(page, request, {
     branding: { logo: { href: undefined } },
@@ -86,7 +107,7 @@ test.describe(
 
         // Resolve the project through a non-blocked shim, then enter the
         // canonical session URL directly: the guard must 404 it too.
-        await page.goto(`${webuiEndpoint}/dashboard`);
+        await openInApp(page, 'dashboard');
         await expect(page).toHaveURL(/\/project\/[^/]+\/dashboard/, {
           timeout: 15_000,
         });
@@ -97,7 +118,7 @@ test.describe(
         });
 
         // /job is a legacy alias for sessions.
-        await page.goto(`${webuiEndpoint}/job`);
+        await openInApp(page, 'job');
         await expect(notFoundPageHeading(page)).toBeVisible({
           timeout: 15_000,
         });
@@ -121,7 +142,7 @@ test.describe(
 
         const dashboardMenuItem = getSideNavItem(page, 'Dashboard');
         await test.step('Dashboard is disabled and clicking it does nothing', async () => {
-          await page.goto(`${webuiEndpoint}/${USER_SCOPE_PATH}`);
+          await openInApp(page, USER_SCOPE_PATH);
           await expectUserScope(page);
           await expect(dashboardMenuItem).toBeVisible();
           await expect(dashboardMenuItem).toBeDisabled();
@@ -133,7 +154,7 @@ test.describe(
         await test.step('the inactive page still opens by URL', async () => {
           // Wait for real dashboard content: a missing 404 heading alone
           // would pass before the route resolves.
-          await page.goto(`${webuiEndpoint}/dashboard`);
+          await openInApp(page, 'dashboard');
           await expect(page.getByText('Start Interactive Session')).toBeVisible(
             { timeout: 15_000 },
           );
@@ -183,13 +204,13 @@ test.describe(
           timeout: 15_000,
         });
         const projectName = projectNameOf(page);
-        await page.goto(`${webuiEndpoint}/project/${projectName}/admin/users`);
+        await openInApp(page, `project/${projectName}/admin/users`);
         await expect(forbiddenPageHeading(page)).toBeVisible({
           timeout: 15_000,
         });
 
         for (const path of ['environment', 'agent', 'settings']) {
-          await page.goto(`${webuiEndpoint}/${path}`);
+          await openInApp(page, path);
           await expect(forbiddenPageHeading(page)).toBeVisible({
             timeout: 15_000,
           });
@@ -245,9 +266,11 @@ test.describe(
           if (index === 0) {
             await loginAsAdmin(page, request, { path });
           } else {
-            await page.goto(`${webuiEndpoint}/${path}`);
+            await openInApp(page, path);
           }
           await expect(page).toHaveURL(canonical, { timeout: BOOT_TIMEOUT });
+          // The shim's redirect renders the target route a frame later.
+          await settleFrames(page);
           await expect(breadcrumb).toBeVisible({ timeout: 15_000 });
           await expect(forbiddenPageHeading(page)).toBeHidden();
         }
@@ -282,7 +305,7 @@ test.describe(
         await expect(notFoundPageHeading(page)).toBeHidden();
 
         for (const path of ['invalid-page', 'random-route-123']) {
-          await page.goto(`${webuiEndpoint}/${path}`);
+          await openInApp(page, path);
           await expect(notFoundPageHeading(page)).toBeVisible({
             timeout: 15_000,
           });
@@ -307,13 +330,13 @@ test.describe(
         });
         const projectName = projectNameOf(page);
 
-        await page.goto(`${webuiEndpoint}/project/${projectName}/admin/users`);
+        await openInApp(page, `project/${projectName}/admin/users`);
         await expect(notFoundPageHeading(page)).toBeVisible({
           timeout: 15_000,
         });
         await expect(forbiddenPageHeading(page)).toBeHidden();
 
-        await page.goto(`${webuiEndpoint}/project-admin-users`);
+        await openInApp(page, 'project-admin-users');
         await expect(notFoundPageHeading(page)).toBeVisible({
           timeout: 15_000,
         });
@@ -385,13 +408,13 @@ test.describe(
         await expect(dashboardMenuItem).toBeVisible();
         await expect(dashboardMenuItem).toBeDisabled();
 
-        await page.goto(`${webuiEndpoint}/statistics`);
+        await openInApp(page, 'statistics');
         await expect(notFoundPageHeading(page)).toBeVisible({
           timeout: BOOT_TIMEOUT,
         });
 
         // Wait for the shim's redirect to settle before reading the URL.
-        await page.goto(`${webuiEndpoint}/dashboard`);
+        await openInApp(page, 'dashboard');
         await expect(page).toHaveURL(/\/project\/[^/]+\/dashboard/, {
           timeout: 15_000,
         });
@@ -443,7 +466,7 @@ test.describe(
         ).toBeVisible({ timeout: 15_000 });
 
         // Wait for real Statistics content, not just a missing 404 heading.
-        await page.goto(`${webuiEndpoint}/statistics`);
+        await openInApp(page, 'statistics');
         await expect(
           page
             .getByRole('navigation', { name: 'Tabs' })

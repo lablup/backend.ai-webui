@@ -115,7 +115,10 @@ test.describe(
         await folderCreationModal.fillFolderName(newFolderName());
         // A host the user is actually allowed (not `local` on every cluster).
         const host = await getE2EVFolderHost(userInfo.user);
-        await folderCreationModal.fillLocationSelector(host);
+        // A click on the selector's disabled Suspense fallback opens nothing.
+        await expect(async () => {
+          await folderCreationModal.fillLocationSelector(host);
+        }).toPass({ timeout: 20_000 });
         await folderCreationModal.selectLocationOptionByText(host);
         await folderCreationModal.submit();
         await folderCreationModal.waitForClosed();

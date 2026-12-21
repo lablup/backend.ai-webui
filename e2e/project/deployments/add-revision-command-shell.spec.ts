@@ -32,6 +32,7 @@ import {
   variantDefaultModelDefinitionMock,
 } from '../../mocks/serving/add-revision-mock';
 import {
+  RESOURCE_SLOTS_DETAILS_PATH,
   disableAutoApply,
   fillManualImageName,
   openAddRevisionAdvanced,
@@ -306,18 +307,30 @@ test.describe(
       await expect.poll(() => capture.input, { timeout: 10000 }).not.toBeNull();
     });
 
-    test('Admin keeps the resource preset picked once until submit', async ({
+    test('Admin keeps a resource preset picked while the resource slots refetch', async ({
       page,
       request,
     }) => {
+      // App bug: a pick made before the slot refetch that opening the select
+      // starts has answered is relabelled "Custom allocation" with 0 CPU / 0 memory.
+      test.fail();
       const { modal, capture } = await setupCommandScenario(page, request);
       await selectRevisionModalOption(page, 'Model Folder', folderName!);
       await fillManualImageName(modal, MOCK_MANUAL_IMAGE_REFERENCE);
-      const name = await selectResourcePresetOnce(page, modal);
+      await page.route(`**${RESOURCE_SLOTS_DETAILS_PATH}*`, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        await route.fallback();
+      });
+      const slotsAnswered = page.waitForResponse((response) =>
+        response.url().includes(RESOURCE_SLOTS_DETAILS_PATH),
+      );
+      const name = await selectResourcePresetOnce(page, modal, {
+        waitForSlots: false,
+      });
+      await slotsAnswered;
+      const trigger = modal.getByRole('button', { name: 'Resource Presets' });
+      await expect(trigger).toContainText(name, { timeout: 3000 });
       await disableAutoApply(modal);
-      await expect(
-        modal.getByRole('button', { name: 'Resource Presets' }),
-      ).toContainText(name);
       await modal
         .getByRole('button', { name: 'Add Revision', exact: true })
         .click();

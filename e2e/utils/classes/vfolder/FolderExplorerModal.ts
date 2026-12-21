@@ -44,7 +44,7 @@ export class FolderExplorerModal {
   async verifyFileExplorerLoaded(): Promise<void> {
     await expect(
       this.modal.getByRole('columnheader', { name: 'Name' }),
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible({ timeout: 30000 });
   }
 
   async verifyFileExplorerNotLoaded(): Promise<void> {

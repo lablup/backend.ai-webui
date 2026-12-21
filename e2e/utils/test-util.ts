@@ -907,6 +907,31 @@ export function getSortableColumnHeader(scope: Page | Locator, label: string) {
     .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
+/**
+ * `navigateTo(dataPath)` unless the page already shows that Data page with no
+ * dialog open; the vfolder helpers chain on one page instead of rebooting it.
+ */
+async function openDataPage(page: Page, dataPath: string) {
+  if (!pendingLogins.has(page) && page.url().startsWith(`${webuiEndpoint}/`)) {
+    const pathname = decodeURIComponent(new URL(page.url()).pathname).replace(
+      /\/$/,
+      '',
+    );
+    const target = `/${decodeURIComponent(dataPath).replace(/^\/|\/$/g, '')}`;
+    const onTarget =
+      target === '/data'
+        ? /^(\/project\/[^/]+)?\/data$/.test(pathname)
+        : pathname === target;
+    if (
+      onTarget &&
+      (await page.getByRole('dialog').filter({ visible: true }).count()) === 0
+    ) {
+      return;
+    }
+  }
+  await navigateTo(page, dataPath);
+}
+
 const isVFolderListQuery = (response: Response) =>
   (response.request().postData() ?? '').includes('VFolderNodeListPageQuery');
 
@@ -974,8 +999,7 @@ export async function verifyVFolder(
   statusTab: 'Active' | 'Trash' = 'Active',
   dataPath: string = 'data',
 ) {
-  // Use navigateTo for reliable navigation regardless of current page state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   // The Active/Trash tabs render a count Badge in their endContent when any
   // folder exists, which joins the tab's accessible name ("Active 3") — so a
   // whole-string name match fails exactly when there is something to clean
@@ -1002,7 +1026,7 @@ export async function createVFolderAndVerify(
   folderName: string,
   usageMode: 'general' | 'model' = 'general',
 ) {
-  await navigateTo(page, 'data');
+  await openDataPage(page, 'data');
   // VFolderNodeListPage's BAICard extra renders a single "Create Folder" button.
   // The previous `.nth(1)` assumed an older layout with a second header CTA and
   // breaks against the current React build, so use the first match.
@@ -1033,13 +1057,13 @@ export async function moveToTrashAndVerify(
   folderName: string,
   dataPath: string = 'data',
 ) {
-  // Use navigateTo to ensure a clean navigation to the data page regardless of current state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Active/ })
     .or(page.getByRole('button', { name: /^Active/ }))
     .first()
     .click();
+  await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
 
   // Fail fast (with a bounded wait) if the folder is not in Active — for example,
@@ -1119,8 +1143,7 @@ export async function deleteForeverAndVerifyFromTrash(
     skipIfAlreadyDeleted?: boolean;
   } = {},
 ) {
-  // Use navigateTo to ensure a clean navigation to the data page regardless of current state
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Trash/ })
     .or(page.getByRole('button', { name: /^Trash/ }))
@@ -1247,7 +1270,8 @@ export async function shareVFolderAndVerify(
   invitedUser: string,
   dataPath: string = 'data',
 ) {
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
+  await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
   const folderRow = getVFolderRow(page, folderName);
   await retryWithTableRefresh(page, () =>
@@ -1378,7 +1402,7 @@ export async function leaveSharedFolderAndVerify(
   folderName: string,
   dataPath: string = 'data',
 ) {
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
   const folderRow = getVFolderRow(page, folderName);
@@ -1421,7 +1445,7 @@ export async function restoreVFolderAndVerify(
   folderName: string,
   dataPath: string = 'data',
 ) {
-  await navigateTo(page, dataPath);
+  await openDataPage(page, dataPath);
   await page
     .getByRole('tab', { name: /^Trash/ })
     .or(page.getByRole('button', { name: /^Trash/ }))

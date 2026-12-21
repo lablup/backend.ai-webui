@@ -13,15 +13,32 @@ import test, { expect, type Page } from '@playwright/test';
 // sessions other specs launch are scheduled.
 const RESOURCE_GROUP_PREFIX = 'e2e-rg-detail-';
 
+// The drawer and each options panel suspend on their own query; under load
+// that answer is the signal, not a fixed assertion timeout.
+function gqlAnswered(page: Page, operation: string) {
+  return page.waitForResponse(
+    (response) =>
+      (response.request().postData() ?? '').includes(`query ${operation}(`) &&
+      response.ok(),
+  );
+}
+
 async function openResourceGroupDrawer(page: Page, name: string) {
   // The list pages at 10 groups; a bare search term filters it by name.
   const searchFilter = page.getByRole('combobox', { name: 'Search filters' });
   await searchFilter.fill(name);
   await searchFilter.press('Enter');
+  const drawerAnswered = gqlAnswered(page, 'ResourceGroupDetailDrawerQuery');
+  const panelAnswered = gqlAnswered(
+    page,
+    'ResourceGroupDefaultSessionOptionsPanelQuery',
+  );
   await page.getByRole('button', { name, exact: true }).click();
   const drawer = page.getByRole('dialog', { name: 'Resource Group Info' });
   await expect(drawer).toBeVisible();
+  await drawerAnswered;
   await expect(drawer.getByText(name, { exact: true })).toBeVisible();
+  await panelAnswered;
   return drawer;
 }
 
@@ -111,7 +128,12 @@ test.describe(
           drawer.getByRole('heading', { name: 'Scheduler Options' }),
         ).toBeVisible();
 
+        const deploymentAnswered = gqlAnswered(
+          page,
+          'ResourceGroupDefaultDeploymentOptionsPanelQuery',
+        );
         await deploymentTab.click();
+        await deploymentAnswered;
         await expect(deploymentTab).toHaveAttribute('aria-current', 'true');
         await expect(
           drawer.getByRole('heading', { name: 'Session Execution Options' }),

@@ -123,8 +123,12 @@ export async function gqlAdmin<T = any>(
   query: string,
   variables?: Record<string, unknown>,
 ): Promise<T> {
-  const res = await api.post('/func/admin/gql', {
-    data: { query, variables },
+  const send = () =>
+    api.post('/func/admin/gql', { data: { query, variables } });
+  // A failed DNS lookup never reached the server, so one retry is safe.
+  const res = await send().catch((error) => {
+    if (!/ENOTFOUND|EAI_AGAIN/.test(String(error))) throw error;
+    return send();
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok() || json?.errors) {

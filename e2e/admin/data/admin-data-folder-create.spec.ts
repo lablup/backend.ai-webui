@@ -64,6 +64,13 @@ test.describe(
       // place a project can be (and must be) chosen.
       await expect(page.getByTestId('selector-project')).toHaveCount(0);
 
+      // The selector suspends on its own network-only project query.
+      const projectsAnswered = page.waitForResponse(
+        (response) =>
+          (response.request().postData() ?? '').includes(
+            'query useAccessibleProjectsQuery(',
+          ) && response.ok(),
+      );
       await page.getByRole('button', { name: 'Create Folder' }).click();
 
       const folderCreationModal = new FolderCreationModal(page);
@@ -74,6 +81,7 @@ test.describe(
       // role="listbox"/"option" popup) — no `.ant-select-dropdown` wrapper
       // exists any more.
       const projectSelect = page.getByTestId('folder-create-project-select');
+      await projectsAnswered;
       await expect(projectSelect).toBeVisible();
       await projectSelect.click();
       const targetProject =
