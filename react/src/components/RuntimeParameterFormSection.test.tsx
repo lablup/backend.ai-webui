@@ -14,7 +14,14 @@ import RuntimeParameterFormSection, {
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const effective = vi.hoisted(() => ({ hideExternalLinks: false }));
+
+vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
+  useEffectiveLoginConfig: () => effective,
+}));
 
 vi.mock('react-i18next', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-i18next')>();
@@ -126,6 +133,25 @@ const setup = (
 };
 
 describe('RuntimeParameterFormSection', () => {
+  afterEach(() => {
+    effective.hideExternalLinks = false;
+  });
+
+  it('links an argument row to the runtime documentation', () => {
+    setup();
+    expect(
+      screen.getByRole('link', { name: 'modelService.RuntimeParamDocs' }),
+    ).toHaveAttribute('href', expect.stringContaining('docs.vllm.ai'));
+  });
+
+  it('renders no documentation link when external links are hidden', () => {
+    effective.hideExternalLinks = true;
+    setup();
+    expect(
+      screen.queryByRole('link', { name: 'modelService.RuntimeParamDocs' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('starts with the required parameters only', () => {
     setup();
     expect(screen.getByRole('textbox', { name: 'Model' })).toBeInTheDocument();

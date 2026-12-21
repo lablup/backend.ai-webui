@@ -3,8 +3,8 @@
 **Import lodash functions by name from `lodash-es`, and import a ui-common
 component through its BUI wrapper when one exists.** Both are
 `no-restricted-imports` errors in `react/` and `packages/backend.ai-ui/`. The
-decision is ADR 0053
-(`docs/adr/0053-lint-enforced-lodash-es-and-bui-wrapper-imports.md`).
+decision is ADR 0059
+(`docs/adr/0059-lint-enforced-lodash-es-and-bui-wrapper-imports.md`).
 
 ## Why
 
@@ -52,7 +52,7 @@ component that looks different from its neighbours.
 7. **Add a ban entry to every block.** A flat-config block that declares
    `no-restricted-imports` replaces earlier options for its files: add react entries to
    `baseRestrictedImportPatterns`, and BUI entries to each of its blocks. BUI tests and stories
-   skip only the wrapper ban; they keep the Astryx and lodash bans (ADR 0053, section 2,
+   skip only the wrapper ban; they keep the Astryx and lodash bans (ADR 0059, section 2,
    Scope).
 
 ## Pattern
@@ -78,10 +78,10 @@ import { BAICard } from "backend.ai-ui";
   the wrapper's own file.
 - No new `eslint-disable` for `no-restricted-imports`. The one recorded exception is
   `AstryxStylexProbePage.tsx`, which probes the ui-common `Card`'s `xstyle` prop that
-  `BAICard` does not take (ADR 0053, Consequences).
+  `BAICard` does not take (ADR 0059, Consequences).
 - `bash scripts/verify.sh` passes.
 
 ## Related
 
-- ADR 0053, ADR 0009 (ui-common as the only path to Astryx), ADR 0014 (form controls).
+- ADR 0059, ADR 0009 (ui-common as the only path to Astryx), ADR 0014 (form controls).
 - `bui-component-home.md`, `use-bai-card.md`, `component-props-extension.md`.

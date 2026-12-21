@@ -1,5 +1,5 @@
 // `no-restricted-imports` pattern entries (object form) shared by react/ and
-// backend.ai-ui (ADR 0053).
+// backend.ai-ui (ADR 0059).
 
 export const lodashImportBans = [
   {

@@ -159,7 +159,7 @@ export default [
     },
   },
 
-  // Tests and stories may render the ui-common component a wrapper replaces (ADR 0053).
+  // Tests and stories may render the ui-common component a wrapper replaces (ADR 0059).
   {
     files: [
       "**/*.test.*",
@@ -176,7 +176,7 @@ export default [
     },
   },
 
-  // The Astryx-exempt files keep the lodash and wrapper bans (ADR 0053).
+  // The Astryx-exempt files keep the lodash and wrapper bans (ADR 0059).
   {
     files: astryxImportBanExempt,
     rules: {
