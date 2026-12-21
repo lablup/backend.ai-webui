@@ -190,6 +190,7 @@ export const WEBUI_SETTING_ROWS: ReadonlyArray<WebUISettingRow> = [
   ]),
   row('manualUrl', 'public', 'string', 'menu', null),
   row('isManualUrlFixed', 'public', 'boolean', 'menu'),
+  row('hideExternalLinks', 'domain', 'boolean', 'menu', null),
 
   // Downloads.
   row('allowAppDownloadPanel', 'domain', 'boolean', 'downloads'),

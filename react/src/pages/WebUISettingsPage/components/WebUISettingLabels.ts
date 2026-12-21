@@ -220,6 +220,10 @@ export const useWebUISettingLabels = (): {
           assistant: t('userSettings.WebUIAssistant'),
         }),
       },
+      hideExternalLinks: {
+        title: t('webuiSettings.HideExternalLinks'),
+        description: t('webuiSettings.DescHideExternalLinks'),
+      },
       allowAppDownloadPanel: {
         title: t('webuiSettings.AllowAppDownloadPanel'),
         description: t('webuiSettings.DescAllowAppDownloadPanel'),

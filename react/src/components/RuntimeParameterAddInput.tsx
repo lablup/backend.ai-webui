@@ -9,6 +9,7 @@ import {
   parseRuntimeArgs,
 } from '../helper/runtimeParameterArgs';
 import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { Link } from '@lablup/ui-common/Link';
 import { usePopover } from '@lablup/ui-common/Popover';
 import { Token } from '@lablup/ui-common/Token';
@@ -157,6 +158,7 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { hideExternalLinks } = useEffectiveLoginConfig();
   const listboxId = useId();
   const [innerQuery, setInnerQuery] = useState('');
   const query = value ?? innerQuery;
@@ -268,7 +270,7 @@ const RuntimeParameterAddInput: React.FC<RuntimeParameterAddInputProps> = ({
 
   const renderParamOption = (param: RuntimeVariantPresetDef) => {
     const docUrl =
-      param.presetTarget === 'ARGS'
+      !hideExternalLinks && param.presetTarget === 'ARGS'
         ? getRuntimeParamDocUrl(runtimeVariant, param.key)
         : undefined;
     const defaultText = param.defaultValue
