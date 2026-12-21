@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-11946-ban-usememo-usecallback",
+  "baseSha": "d71dd9ad5d75f96dc66491c62e418ba4ccf31ac9",
+  "headSha": "52f58e688679b779fd1f04d932054d63c996b10d",
+  "adrs": [
+    {
+      "id": "0060",
+      "status": "added",
+      "title": "Lint rule for manual memoization hooks",
+      "files": {
+        "en": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
