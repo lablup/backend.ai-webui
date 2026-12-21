@@ -102,10 +102,10 @@ flowchart TD
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
 
 - **Scope**: tab body가 Relay 목록을 읽는 모든 page-level tab set이 이 모양이다. tab body는 자기 목록에 `useLazyLoadQuery`를 부르지 않는다. page가 `useQueryLoader`를 부르고, body는 `usePreloadedQuery`로 `queryRef`를 읽는다.
-- **State owner**: page는 `tab`을 포함한 nuqs `useQueryStates` group 하나와 `useBAIPaginationOptionStateOnSearchParam`을 선언한다. page가 목록을 load하는 child tab은 `queryRef`와 `onReload(variables, options)` callback을 받고 URL key를 선언하지 않는다. `MaintenancePage`의 `maintenance` tab처럼 page가 load하는 목록이 없는 tab은 둘 다 받지 않는다.
+- **State owner**: page는 `tab`, 목록 key, `current`, `pageSize`를 담은 parser group 하나를 선언한다. 값은 router location에서 `createLoader(group)(useWebUILocation().search)`로 읽고, 쓸 때는 `useQueryStates(group)`를 쓰되 nuqs state는 읽지 않는다. 버튼 action(`clickAction`, `BAIButton` `action`)이 진행 중이면 nuqs는 자기 URL 사본을 붙잡아 두고, 어떤 key를 빼고 쓰면 그 key를 붙잡힌 사본에서 다시 읽는다. 다른 tab에서 정렬했을 때 `tab`을 이전 tab으로 되읽은 것이 그 예다. `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`는 아직 nuqs state를 읽고 `useBAIPaginationOptionStateOnSearchParam`을 쓴다. page가 목록을 load하는 child tab은 `queryRef`와 `onReload(variables, options)` callback을 받고 URL key를 선언하지 않는다. `MaintenancePage`의 `maintenance` tab처럼 page가 load하는 목록이 없는 tab은 둘 다 받지 않는다.
 - **State the variables do not carry**: child는 filter, order, page를 `queryRef.variables`에서 되읽는다. `AgentList`와 `AdminComputeSessionList`처럼 variables가 사용자의 filter를 다른 조건과 합치면, child는 tab의 상태를 `listState`로도 받는다. 이런 child는 상태를 variables로 바꾸는 함수를 export하고 `onReload(listState, options)`를 부른다.
 - **Variables unknown at the click**: `PendingSessionNodeList`가 요청하는 resource group은 활성 group 목록과 대조해야 유효하므로, variables가 다른 응답에서 나온다. 이 component는 `useLazyLoadQuery`와 자기 URL key를 유지하고, page는 저장하고 되살리는 데만 쓰려고 같은 key를 선언한다.
-- **Snapshot**: `useKeyedSnapshot<TabKey, TabSnapshot>(queryParams.tab, currentSnapshot)`은 `[currentTab, setCurrentTab, peekTabSnapshot]`을 돌려준다. 각 page는 `tab`이 빠진 `{ queryParams, tablePaginationOption }` 모양으로 자기 `TabSnapshot` type을 정의한다.
+- **Snapshot**: `useKeyedSnapshot<TabKey, TabSnapshot>(urlTab, currentSnapshot)`(`urlTab`과 `currentSnapshot`은 router location에서 읽음)은 `[currentTab, setCurrentTab, peekTabSnapshot]`을 돌려준다. 각 page는 `tab`이 빠진 `{ queryParams, tablePaginationOption }` 모양으로 자기 `TabSnapshot` type을 정의한다.
 - **Tab click**: handler는 `peekTabSnapshot(tab) ?? <defaults>`를 읽고, `setCurrentTab(tab)`을 부르고, `useQueryLoader`의 load 함수로 tab의 query를 시작하고, snapshot을 `history: 'push'`로 URL에 쓴다.
 - **Reload inside a tab**: child의 `onReload`는 query를 load하고 variables를 `history: 'replace'`로 URL에 다시 반영한다. 같은 variables로 하는 새로고침은 사용자가 tab을 떠난 뒤에 끝날 수 있으므로 URL에 아무것도 쓰지 않는다. 비동기 호출 뒤의 새로고침은 `useEventNotStable`로 최신 variables를 읽는다.
 - **Mount, back/forward and links**: `useLoadOnNavigation`은 mount 때, 뒤로 가기나 앞으로 가기 뒤, page 자신의 sidebar 항목처럼 page를 mount된 채 두는 link 뒤에 router의 query string으로 page를 부른다. page는 `useQueryStates`에 넘기는 parser를 nuqs `createLoader`에도 넘겨 이 문자열을 parse한다. 여기서 자기 nuqs state는 읽지 않는다. nuqs가 외부 URL 변경을 transition 안에서 적용하므로 state가 아직 이전 entry를 가리킬 수 있기 때문이다. hook은 page 자신의 URL 쓰기를 건너뛴다. nuqs는 이 쓰기를 router에 `REPLACE`로 보낸다. `history: 'push'`일 때도 같다. nuqs가 `history.pushState`로 history entry를 직접 더한 뒤 router에는 replace로 알리기 때문이다. `StatisticsPage`는 `navigate`로 tab을 바꿔 `PUSH`가 되므로, query가 이미 load되어 있으면 load를 건너뛴다. `AdminSessionPage`, `EnvironmentPage`, `RBACManagementPage`, `ResourcesPage`, `StatisticsPage`가 이 hook을 부른다. 새 page도 부른다.
@@ -124,7 +124,8 @@ flowchart TD
 ### 6. router가 바꾸는 tab은 router location에서 읽는다
 
 - **Rule**: `navigate`로 tab이 바뀌는 host는 `useTabQuerySnapshot`처럼 `useWebUILocation().search`에서 `currentTab`을 얻는다. nuqs로 읽으면 nuqs가 변경을 transition 안에서 적용한다(Context 참고).
-- **nuqs-driven hosts**: 4절과 5절의 host는 click handler에서 자기 nuqs setter로 `tab`을 쓰고 nuqs에서 다시 읽는다. 이 절이 피하는 멈춤은 nuqs 밖에서 만든 URL 변경(`navigate`)에서 생기고, 이 host들은 tab 전환에 `navigate`를 쓰지 않는다.
+- **Section 4 hosts**: `AdminSessionPage`, `EnvironmentPage`, `ResourcesPage`도 tab을 router location에서 읽고, nuqs로 쓴다. nuqs의 쓰기는 transition이므로 버튼 action이 진행 중이면 그 업데이트는 action이 끝날 때까지 기다린다. 그때 뒤로 가기나 앞으로 가기를 누르면 transition 없이 render되어, action이 끝날 때까지 page 수준 fallback이 보인다.
+- **nuqs-driven hosts**: 5절 component와 `AdminUsersPage`, `MaintenancePage`, `ResourcePolicyPage`는 click handler에서 자기 nuqs setter로 `tab`을 쓰고 nuqs에서 다시 읽는다.
 
 ### 7. 화면에 있는 page의 다른 tab으로 가는 link는 document를 다시 load한다
 
