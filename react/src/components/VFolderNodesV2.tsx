@@ -38,6 +38,7 @@ import {
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
   BAIBooleanToken,
+  type BAIColumnsType,
   BAIIconWithTooltip,
   BAINameActionCell,
   BAITable,
@@ -511,6 +512,247 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     });
   };
 
+  const columns: BAIColumnsType<VFolderNodeInList> = [
+    {
+      key: 'name',
+      title: t('data.folders.Name'),
+      dataIndex: 'name',
+      required: true,
+      render: (_name, vfolder) => {
+        return (
+          <VFolderNameCell
+            vfolder={vfolder}
+            noDeployTooltip={noDeployTooltip}
+            onShare={() => {
+              // Whoever may edit the folder's sharing (its owner, a
+              // superadmin, an admin of its project) gets the share
+              // modal; a recipient sees their own share.
+              const canManageShares =
+                (vfolder?.project?.type === 'PERSONAL' &&
+                  vfolder.project.creatorId === currentUser?.uuid) ||
+                isSuperAdmin ||
+                projectAdminIds.includes(vfolder.projectId);
+              canManageShares
+                ? setInviteVFolder(vfolder)
+                : setCurrentSharedVFolder(vfolder);
+            }}
+            onDelete={() => {
+              const folderId = vfolder?.id;
+              if (!folderId) return;
+              commitDeleteMutation({
+                variables: { vfolderId: vfolder.entityId },
+                onCompleted: (_data, errors) => {
+                  if (errors && errors.length > 0) {
+                    handleDeleteError(
+                      vfolder,
+                      new Error(errors[0]?.message ?? ''),
+                    );
+                    return;
+                  }
+                  onRemoveRow?.(folderId);
+                  message.success(
+                    t('data.folders.MovedToTrashBin', {
+                      folderName: vfolder?.name,
+                    }),
+                  );
+                },
+                onError: (error) => handleDeleteError(vfolder, error),
+              });
+            }}
+            onRestore={() => {
+              const folderId = vfolder?.id;
+              if (!folderId) return;
+              const handleError = (error: Error) => {
+                upsertNotification({
+                  key: `vfolder-error-${folderId}`,
+                  node: vfolder.notificationFrgmt,
+                  description: getErrorMessage(error),
+                  open: true,
+                });
+              };
+              commitRestoreMutation({
+                variables: { vfolderId: vfolder.entityId },
+                onCompleted: (_data, errors) => {
+                  if (errors && errors.length > 0) {
+                    handleError(new Error(errors[0]?.message ?? ''));
+                    return;
+                  }
+                  onRemoveRow?.(folderId);
+                  message.success(
+                    t('data.folders.FolderRestored', {
+                      folderName: vfolder?.name,
+                    }),
+                  );
+                },
+                onError: handleError,
+              });
+            }}
+            onDeleteForever={() => {
+              setPurgingVFolders(vfolder ? [vfolder] : []);
+            }}
+            onStartServiceFallback={(id) => {
+              // Render-as-you-fetch: start the request in the open event.
+              // The modal needs a project; without one it never mounts.
+              if (!project) return;
+              loadDeployQuery(
+                { vfolderId: id, projectId: project.id },
+                { fetchPolicy: 'store-and-network' },
+              );
+              setDeployVfolderId(id);
+              setIsDeployModalOpen(true);
+            }}
+          />
+        );
+      },
+      sorter: isEnableSorter('name'),
+    },
+    {
+      key: 'status',
+      title: t('data.folders.Status'),
+      dataIndex: 'vfolderState',
+      sortKey: 'status',
+      render: (state: VFolderNodeInList['vfolderState']) => (
+        <Badge variant={variantForVFolderState(state)} label={state} />
+      ),
+      sorter: isEnableSorter('status'),
+    },
+    {
+      key: 'host',
+      title: t('data.Host'),
+      // TODO(needs-backend): the host quota modal and the usage badge are gone; the v2 API has no host quota or usage.
+      // An unmanaged folder has no storage volume.
+      render: (__, vfolder) =>
+        vfolder.storageVolume?.name ? (
+          <Text>{vfolder.storageVolume.name}</Text>
+        ) : (
+          '-'
+        ),
+      sorter: false,
+    },
+    {
+      key: 'ownership_type',
+      title: t('data.folders.Type'),
+      // A folder is owned by a project; a user's own folders belong to
+      // the personal project.
+      render: (__, vfolder) =>
+        vfolder.project?.type === 'PERSONAL' ? (
+          <HStack gap={2}>
+            <Text>{t('data.User')}</Text>
+            <UserIcon size="1em" />
+          </HStack>
+        ) : (
+          <HStack gap={2}>
+            <Text>{t('data.Project')}</Text>
+            <UsersIcon size="1em" />
+          </HStack>
+        ),
+      sorter: false,
+    },
+
+    {
+      key: 'owner',
+      title: t('data.folders.Owner'),
+      render: (__, vfolder) =>
+        vfolder.project?.type === 'PERSONAL'
+          ? vfolder.project.creator?.email
+          : vfolder.project?.name,
+    },
+    {
+      key: 'auto_mount',
+      title: t('autoMount.AutoMount'),
+      render: (__, vfolder) => <VFolderAutoMountCell vfolderFrgmt={vfolder} />,
+    },
+    {
+      key: 'usage_mode',
+      title: t('data.UsageMode'),
+      dataIndex: 'usageMode',
+      sortKey: 'usage_mode',
+      defaultHidden: true,
+      sorter: isEnableSorter('usage_mode'),
+      render: (mode: string) => {
+        switch (mode) {
+          case 'GENERAL':
+            return t('data.General');
+          case 'DATA':
+            return t('webui.menu.Data');
+          case 'MODEL':
+            return t('data.Models');
+          default:
+            return mode;
+        }
+      },
+    },
+    {
+      key: 'cloneable',
+      title: t('data.folders.Cloneable'),
+      dataIndex: 'cloneable',
+      defaultHidden: true,
+      sorter: false,
+      render: (value: boolean) => (value ? t('button.Yes') : t('button.No')),
+    },
+    {
+      key: 'quota_scope_id',
+      title: t('data.QuotaScopeId'),
+      dataIndex: 'quotaScopeId',
+      defaultHidden: true,
+      sorter: false,
+      render: (value: string) =>
+        value ? <BAIText copyable>{value}</BAIText> : '-',
+    },
+    {
+      key: 'created_at',
+      title: t('data.folders.CreatedAt'),
+      dataIndex: 'createdAt',
+      sortKey: 'created_at',
+      defaultHidden: true,
+      sorter: isEnableSorter('created_at'),
+      render: (value: string) => (value ? dayjs(value).format('ll LT') : '-'),
+    },
+    {
+      key: 'updated_at',
+      title: t('general.UpdatedAt'),
+      dataIndex: 'updatedAt',
+      sortKey: 'updated_at',
+      defaultHidden: true,
+      sorter: isEnableSorter('updated_at'),
+      render: (value: string) => (value ? dayjs(value).format('ll LT') : '-'),
+    },
+    ...(isLabelable
+      ? [
+          {
+            key: 'labels',
+            title: t('entityLabel.Labels'),
+            defaultHidden: !showLabelsByDefault,
+            render: (_value: unknown, vfolder: VFolderNodeInList) => (
+              <BAIEntityLabelCell
+                entityLabelsFrgmt={vfolder.entityLabels}
+                onEdit={
+                  isDeletedCategory(vfolder.vfolderState)
+                    ? undefined
+                    : () => setLabelingVFolder(vfolder)
+                }
+                editDisabledReason={
+                  _.includes(vfolder.permissions, 'UPDATE')
+                    ? undefined
+                    : t('entityLabel.NoPermissionToEditLabels')
+                }
+                onLabelClick={onLabelClick}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+  // A caller who may not read the storage volume gets no host name on any row.
+  const hasHost = _.some(
+    filteredVFolders,
+    (vfolder) => !!vfolder.storageVolume?.name,
+  );
+  const visibleColumns = _.filter(
+    columns,
+    (column) => column.key !== 'host' || hasHost,
+  );
+
   return (
     <>
       <BAITable
@@ -519,240 +761,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         rowKey={(record) => record.id}
         size="small"
         dataSource={filteredVFolders}
-        columns={[
-          {
-            key: 'name',
-            title: t('data.folders.Name'),
-            dataIndex: 'name',
-            required: true,
-            render: (_name, vfolder) => {
-              return (
-                <VFolderNameCell
-                  vfolder={vfolder}
-                  noDeployTooltip={noDeployTooltip}
-                  onShare={() => {
-                    // Whoever may edit the folder's sharing (its owner, a
-                    // superadmin, an admin of its project) gets the share
-                    // modal; a recipient sees their own share.
-                    const canManageShares =
-                      (vfolder?.project?.type === 'PERSONAL' &&
-                        vfolder.project.creatorId === currentUser?.uuid) ||
-                      isSuperAdmin ||
-                      projectAdminIds.includes(vfolder.projectId);
-                    canManageShares
-                      ? setInviteVFolder(vfolder)
-                      : setCurrentSharedVFolder(vfolder);
-                  }}
-                  onDelete={() => {
-                    const folderId = vfolder?.id;
-                    if (!folderId) return;
-                    commitDeleteMutation({
-                      variables: { vfolderId: vfolder.entityId },
-                      onCompleted: (_data, errors) => {
-                        if (errors && errors.length > 0) {
-                          handleDeleteError(
-                            vfolder,
-                            new Error(errors[0]?.message ?? ''),
-                          );
-                          return;
-                        }
-                        onRemoveRow?.(folderId);
-                        message.success(
-                          t('data.folders.MovedToTrashBin', {
-                            folderName: vfolder?.name,
-                          }),
-                        );
-                      },
-                      onError: (error) => handleDeleteError(vfolder, error),
-                    });
-                  }}
-                  onRestore={() => {
-                    const folderId = vfolder?.id;
-                    if (!folderId) return;
-                    const handleError = (error: Error) => {
-                      upsertNotification({
-                        key: `vfolder-error-${folderId}`,
-                        node: vfolder.notificationFrgmt,
-                        description: getErrorMessage(error),
-                        open: true,
-                      });
-                    };
-                    commitRestoreMutation({
-                      variables: { vfolderId: vfolder.entityId },
-                      onCompleted: (_data, errors) => {
-                        if (errors && errors.length > 0) {
-                          handleError(new Error(errors[0]?.message ?? ''));
-                          return;
-                        }
-                        onRemoveRow?.(folderId);
-                        message.success(
-                          t('data.folders.FolderRestored', {
-                            folderName: vfolder?.name,
-                          }),
-                        );
-                      },
-                      onError: handleError,
-                    });
-                  }}
-                  onDeleteForever={() => {
-                    setPurgingVFolders(vfolder ? [vfolder] : []);
-                  }}
-                  onStartServiceFallback={(id) => {
-                    // Render-as-you-fetch: start the request in the open event.
-                    // The modal needs a project; without one it never mounts.
-                    if (!project) return;
-                    loadDeployQuery(
-                      { vfolderId: id, projectId: project.id },
-                      { fetchPolicy: 'store-and-network' },
-                    );
-                    setDeployVfolderId(id);
-                    setIsDeployModalOpen(true);
-                  }}
-                />
-              );
-            },
-            sorter: isEnableSorter('name'),
-          },
-          {
-            key: 'status',
-            title: t('data.folders.Status'),
-            dataIndex: 'vfolderState',
-            sortKey: 'status',
-            render: (state: VFolderNodeInList['vfolderState']) => (
-              <Badge variant={variantForVFolderState(state)} label={state} />
-            ),
-            sorter: isEnableSorter('status'),
-          },
-          {
-            key: 'host',
-            title: t('data.Host'),
-            // TODO(needs-backend): the host quota modal and the usage badge are gone; the v2 API has no host quota or usage.
-            // An unmanaged folder has no storage volume.
-            render: (__, vfolder) =>
-              vfolder.storageVolume?.name ? (
-                <Text>{vfolder.storageVolume.name}</Text>
-              ) : null,
-            sorter: false,
-          },
-          {
-            key: 'ownership_type',
-            title: t('data.folders.Type'),
-            // A folder is owned by a project; a user's own folders belong to
-            // the personal project.
-            render: (__, vfolder) =>
-              vfolder.project?.type === 'PERSONAL' ? (
-                <HStack gap={2}>
-                  <Text>{t('data.User')}</Text>
-                  <UserIcon size="1em" />
-                </HStack>
-              ) : (
-                <HStack gap={2}>
-                  <Text>{t('data.Project')}</Text>
-                  <UsersIcon size="1em" />
-                </HStack>
-              ),
-            sorter: false,
-          },
-
-          {
-            key: 'owner',
-            title: t('data.folders.Owner'),
-            render: (__, vfolder) =>
-              vfolder.project?.type === 'PERSONAL'
-                ? vfolder.project.creator?.email
-                : vfolder.project?.name,
-          },
-          {
-            key: 'auto_mount',
-            title: t('autoMount.AutoMount'),
-            render: (__, vfolder) => (
-              <VFolderAutoMountCell vfolderFrgmt={vfolder} />
-            ),
-          },
-          {
-            key: 'usage_mode',
-            title: t('data.UsageMode'),
-            dataIndex: 'usageMode',
-            sortKey: 'usage_mode',
-            defaultHidden: true,
-            sorter: isEnableSorter('usage_mode'),
-            render: (mode: string) => {
-              switch (mode) {
-                case 'GENERAL':
-                  return t('data.General');
-                case 'DATA':
-                  return t('webui.menu.Data');
-                case 'MODEL':
-                  return t('data.Models');
-                default:
-                  return mode;
-              }
-            },
-          },
-          {
-            key: 'cloneable',
-            title: t('data.folders.Cloneable'),
-            dataIndex: 'cloneable',
-            defaultHidden: true,
-            sorter: false,
-            render: (value: boolean) =>
-              value ? t('button.Yes') : t('button.No'),
-          },
-          {
-            key: 'quota_scope_id',
-            title: t('data.QuotaScopeId'),
-            dataIndex: 'quotaScopeId',
-            defaultHidden: true,
-            sorter: false,
-            render: (value: string) =>
-              value ? <BAIText copyable>{value}</BAIText> : '-',
-          },
-          {
-            key: 'created_at',
-            title: t('data.folders.CreatedAt'),
-            dataIndex: 'createdAt',
-            sortKey: 'created_at',
-            defaultHidden: true,
-            sorter: isEnableSorter('created_at'),
-            render: (value: string) =>
-              value ? dayjs(value).format('ll LT') : '-',
-          },
-          {
-            key: 'updated_at',
-            title: t('general.UpdatedAt'),
-            dataIndex: 'updatedAt',
-            sortKey: 'updated_at',
-            defaultHidden: true,
-            sorter: isEnableSorter('updated_at'),
-            render: (value: string) =>
-              value ? dayjs(value).format('ll LT') : '-',
-          },
-          ...(isLabelable
-            ? [
-                {
-                  key: 'labels',
-                  title: t('entityLabel.Labels'),
-                  defaultHidden: !showLabelsByDefault,
-                  render: (_value: unknown, vfolder: VFolderNodeInList) => (
-                    <BAIEntityLabelCell
-                      entityLabelsFrgmt={vfolder.entityLabels}
-                      onEdit={
-                        isDeletedCategory(vfolder.vfolderState)
-                          ? undefined
-                          : () => setLabelingVFolder(vfolder)
-                      }
-                      editDisabledReason={
-                        _.includes(vfolder.permissions, 'UPDATE')
-                          ? undefined
-                          : t('entityLabel.NoPermissionToEditLabels')
-                      }
-                      onLabelClick={onLabelClick}
-                    />
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        columns={visibleColumns}
         {...tableProps}
       />
       <DeleteForeverVFolderModalV2
