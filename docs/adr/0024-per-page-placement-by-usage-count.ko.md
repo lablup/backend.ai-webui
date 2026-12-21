@@ -95,7 +95,7 @@ component·hook·helper 모두 같은 규칙을 따른다. 페이지 폴더 안�
 - `react/src/components`에 있던 route component `Information.tsx`를 `InformationPage/InformationPage.tsx`로 옮겼다.
 - route가 없는 `AdminComputeSessionListPage`는 `AdminSessionPage/components/AdminComputeSessionList.tsx`로, 공용 `RouteErrorBoundary`만 쓰는 `ForbiddenPage`는 `react/src/components`로 옮겼다.
 
-사용 페이지가 2곳 이상인 기존 모듈과
+사용 페이지가 2곳 이상인 기존 모듈(예: `DashboardPage`와 `AdminDashboardPage`가 쓰는 `AgentStats`)과
 페이지 전용인 기존 hook·helper는 그 코드를 고치는 PR에서 3절대로 옮긴다.
 
 ### 5. 페이지 `CLAUDE.md`

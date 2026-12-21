@@ -3,18 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import {
-  AgentListQuery,
+  AgentListQuery as AgentListQueryType,
   AgentListQuery$data,
-  AgentListQuery$variables,
-} from '../__generated__/AgentListQuery.graphql';
-import { AGENT_NETWORK_STAT_KEYS } from '../helper/webuiSettings';
-import { useBAIPaginationOptionStateOnSearchParam } from '../hooks/reactPaginationQueryOptions';
-import { useBAISettingUserState } from '../hooks/useBAISetting';
-import { useThemeMode } from '../hooks/useThemeMode';
-import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import AgentDetailDrawer from './AgentDetailDrawer';
-import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
-import WebMCPAgentListTools from './WebMCPAgentListTools';
+} from '../../../__generated__/AgentListQuery.graphql';
+import AgentDetailDrawer from '../../../components/AgentDetailDrawer';
+import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
+import WebMCPAgentListTools from '../../../components/WebMCPAgentListTools';
+import { AGENT_NETWORK_STAT_KEYS } from '../../../helper/webuiSettings';
+import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { useThemeMode } from '../../../hooks/useThemeMode';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import { Token } from '@lablup/ui-common/Token';
 import {
   AgentNodeInList,
@@ -22,136 +20,121 @@ import {
   BAIColumnType,
   BAIDoubleToken,
   BAIFlex,
-  BAIFlexProps,
   BAIPropertyFilter,
   BAISegmentedControl,
   BAISegmentedControlItem,
-  BAITableProps,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
   tokenColorForStatus,
   filterOutEmpty,
   mergeFilterValues,
-  useControllableValue,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { parseAsString, useQueryStates } from 'nuqs';
 import React, { useState, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
 type Agent = NonNullable<
   NonNullable<AgentListQuery$data['agent_nodes']>['edges'][number]
 >['node'];
 
+export const AgentListQuery = graphql`
+  query AgentListQuery(
+    $filter: String
+    $order: String
+    $offset: Int
+    $first: Int
+    $before: String
+    $after: String
+    $last: Int
+  ) {
+    agent_nodes(
+      filter: $filter
+      order: $order
+      offset: $offset
+      first: $first
+      after: $after
+      before: $before
+      last: $last
+    ) {
+      edges {
+        node {
+          id
+          ...BAIAgentTableFragment
+          ...WebMCPAgentListToolsFragment
+          ...AgentDetailModalFragment
+          ...AgentDetailDrawerFragment
+        }
+      }
+      count
+    }
+  }
+`;
+
+export const AGENT_LIST_DEFAULT_PAGE_SIZE = 10;
+
+export type AgentListState = {
+  queryParams: {
+    status: string;
+    filter: string | null;
+    order: string | null;
+  };
+  tablePaginationOption: { current: number; pageSize: number };
+};
+
+// Any value other than ALIVE (including the old `status=TERMINATED` links)
+// opens the second tab, which lists LOST, RESTARTING and TERMINATED agents.
+const statusTabOf = (status: string) =>
+  status === 'ALIVE' ? 'ALIVE' : 'INACTIVE';
+
+export const agentListVariablesOf = ({
+  queryParams,
+  tablePaginationOption: { current, pageSize },
+}: AgentListState): AgentListQueryType['variables'] => ({
+  offset: current > 1 ? (current - 1) * pageSize : 0,
+  first: pageSize,
+  order: queryParams.order || '-first_contact',
+  filter: mergeFilterValues([
+    queryParams.filter,
+    statusTabOf(queryParams.status) === 'ALIVE'
+      ? 'status == "ALIVE"'
+      : 'status != "ALIVE"',
+  ]),
+});
+
 interface AgentListProps {
-  // `BAITableProps` keeps the antd-SHAPED contract (`dataSource`, not Astryx's
-  // `data`) on purpose — that is the ticket-25 migration seam. Since ticket
-  // 30-D it is an alias of the Astryx engine's own props type, and no antd
-  // declaration is reached (MAPPING §6).
-  tableProps?: Omit<BAITableProps<AgentNodeInList>, 'dataSource'>;
-  headerProps?: BAIFlexProps;
-  fetchKey?: string;
-  onChangeFetchKey?: (key: string) => void;
-  /** Register the WebMCP agent tools; only the agent page owns them. */
-  registerWebMCPTools?: boolean;
+  queryRef: PreloadedQuery<AgentListQueryType>;
+  listState: AgentListState;
+  onReload: (
+    listState: AgentListState,
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
 }
 
 const AgentList: React.FC<AgentListProps> = ({
-  tableProps,
-  headerProps,
-  registerWebMCPTools,
-  ...otherProps
+  queryRef,
+  listState,
+  onReload,
 }) => {
   'use memo';
   const { t } = useTranslation();
   const { isDarkMode } = useThemeMode();
   const { showAgentNetworkStats } = useEffectiveLoginConfig();
   const [currentAgentInfo, setCurrentAgentInfo] = useState<Agent | null>();
-  const [queryParams, setQueryParams] = useQueryStates({
-    status: parseAsString.withDefault('ALIVE'),
-    filter: parseAsString,
-    order: parseAsString,
-  });
+  const { queryParams, tablePaginationOption } = listState;
 
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
-
-  const [fetchKey, setFetchKey] = useControllableValue(otherProps, {
-    valuePropName: 'fetchKey',
-    trigger: 'onChangeFetchKey',
-    defaultValue: INITIAL_FETCH_KEY,
-  });
-
-  // Any value other than ALIVE (including the old `status=TERMINATED` links)
-  // opens the second tab, which lists LOST, RESTARTING and TERMINATED agents.
-  const statusTab = queryParams.status === 'ALIVE' ? 'ALIVE' : 'INACTIVE';
-  const statusFilter =
-    statusTab === 'ALIVE' ? 'status == "ALIVE"' : 'status != "ALIVE"';
-
-  const queryVariables: AgentListQuery$variables = {
-    offset: baiPaginationOption.offset,
-    first: baiPaginationOption.limit,
-    order: queryParams.order || '-first_contact',
-    filter: mergeFilterValues([queryParams.filter, statusFilter]),
-  };
-
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-
-  const updateFetchKey = () => {
-    setFetchKey(() => new Date().toISOString());
-  };
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
 
   // TODO(needs-backend): #11077 AgentV2 has no live_stat or hardware metadata, and agentsV2
   // cannot filter or order by addr, region, version or the timestamps this list offers.
-  const { agent_nodes } = useLazyLoadQuery<AgentListQuery>(
-    graphql`
-      query AgentListQuery(
-        $filter: String
-        $order: String
-        $offset: Int
-        $first: Int
-        $before: String
-        $after: String
-        $last: Int
-      ) {
-        agent_nodes(
-          filter: $filter
-          order: $order
-          offset: $offset
-          first: $first
-          after: $after
-          before: $before
-          last: $last
-        ) {
-          edges {
-            node {
-              id
-              ...BAIAgentTableFragment
-              ...WebMCPAgentListToolsFragment
-              ...AgentDetailModalFragment
-              ...AgentDetailDrawerFragment
-            }
-          }
-          count
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchKey: deferredFetchKey,
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-    },
+  const { agent_nodes } = usePreloadedQuery<AgentListQueryType>(
+    AgentListQuery,
+    deferredQueryRef,
   );
 
   const regionColumn: BAIColumnType<AgentNodeInList> = {
@@ -219,7 +202,7 @@ const AgentList: React.FC<AgentListProps> = ({
       gap="sm"
       data-testid="agent-list"
     >
-      <BAIFlex justify="between" align="start" wrap="wrap" {...headerProps}>
+      <BAIFlex justify="between" align="start" wrap="wrap">
         <BAIFlex
           direction="row"
           gap={'sm'}
@@ -228,10 +211,12 @@ const AgentList: React.FC<AgentListProps> = ({
           wrap="wrap"
         >
           <BAISegmentedControl
-            value={statusTab}
+            value={statusTabOf(queryParams.status)}
             onChange={(value) => {
-              setQueryParams({ status: value });
-              setTablePaginationOption({ current: 1 });
+              onReload({
+                queryParams: { ...queryParams, status: value },
+                tablePaginationOption: { ...tablePaginationOption, current: 1 },
+              });
             }}
           >
             <BAISegmentedControlItem
@@ -304,8 +289,10 @@ const AgentList: React.FC<AgentListProps> = ({
             ]}
             value={queryParams.filter || undefined}
             onChange={(value) => {
-              setQueryParams({ filter: value || null });
-              setTablePaginationOption({ current: 1 });
+              onReload({
+                queryParams: { ...queryParams, filter: value || null },
+                tablePaginationOption: { ...tablePaginationOption, current: 1 },
+              });
             }}
           />
         </BAIFlex>
@@ -316,29 +303,24 @@ const AgentList: React.FC<AgentListProps> = ({
             // fastest option instead of the default set's 5s/10s.
             autoUpdateDelayOptions={[15_000, 30_000, 60_000, 300_000]}
             defaultAutoUpdateDelay={15_000}
-            loading={
-              deferredFetchKey !== fetchKey ||
-              deferredQueryVariables !== queryVariables
-            }
-            value={fetchKey}
+            loading={isPending}
+            value=""
             onChange={() => {
-              updateFetchKey();
+              onReload(listState, { fetchPolicy: 'network-only' });
             }}
           />
         </BAIFlex>
       </BAIFlex>
-      {registerWebMCPTools && (
-        <WebMCPAgentListTools
-          agentsFrgmt={agentNodes}
-          columnOverrides={columnOverrides}
-          page={tablePaginationOption.current}
-          pageSize={tablePaginationOption.pageSize}
-          total={agent_nodes?.count}
-          pending={deferredQueryVariables !== queryVariables}
-          viewParams={{ tab: 'agents', ...queryParams }}
-          openedAgentId={currentAgentInfo?.id}
-        />
-      )}
+      <WebMCPAgentListTools
+        agentsFrgmt={agentNodes}
+        columnOverrides={columnOverrides}
+        page={tablePaginationOption.current}
+        pageSize={tablePaginationOption.pageSize}
+        total={agent_nodes?.count}
+        pending={isPending}
+        viewParams={{ tab: 'agents', ...queryParams }}
+        openedAgentId={currentAgentInfo?.id}
+      />
       <BAIAgentTable
         resizable
         agentsFragment={agentNodes}
@@ -363,26 +345,25 @@ const AgentList: React.FC<AgentListProps> = ({
           current: tablePaginationOption.current,
           onChange: (current, pageSize) => {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
-                current,
-                pageSize,
+              onReload({
+                queryParams,
+                tablePaginationOption: { current, pageSize },
               });
             }
           },
         }}
         order={queryParams.order}
         onChangeOrder={(order) => {
-          setQueryParams({ order });
+          onReload({
+            queryParams: { ...queryParams, order: order ?? null },
+            tablePaginationOption,
+          });
         }}
-        loading={
-          deferredQueryVariables !== queryVariables ||
-          deferredFetchKey !== fetchKey
-        }
+        loading={isPending}
         tableSettings={{
           columnOverrides: columnOverrides,
           onColumnOverridesChange: setColumnOverrides,
         }}
-        {...tableProps}
       />
       <BAIUnmountAfterClose>
         <AgentDetailDrawer

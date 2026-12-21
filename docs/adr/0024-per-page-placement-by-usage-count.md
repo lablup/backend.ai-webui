@@ -97,8 +97,9 @@ New code follows this rule from the start. The PR that landed this decision did 
 - It moved the route component `Information.tsx` in `react/src/components` to `InformationPage/InformationPage.tsx`.
 - It moved `AdminComputeSessionListPage`, which has no route, to `AdminSessionPage/components/AdminComputeSessionList.tsx`, and `ForbiddenPage`, which only the shared `RouteErrorBoundary` uses, to `react/src/components`.
 
-An existing module that two or more pages use and an existing page-specific hook or helper move per section 3 in the
-PR that next edits that code.
+An existing module that two or more pages use (for example `AgentStats`, which `DashboardPage` and
+`AdminDashboardPage` use) and an existing page-specific hook or helper move per section 3 in the PR that next edits
+that code.
 
 ### 5. Page `CLAUDE.md`
 
