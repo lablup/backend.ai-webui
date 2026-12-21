@@ -695,11 +695,6 @@ test.describe(
         page,
         request,
       }) => {
-        // Until the manager clears need_password_change on a self password
-        // change (backend issue BA-8671), this is an expected failure.
-        // Remove this line once the fixed manager is deployed.
-        test.fail();
-
         await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
         const banner = page.getByText('Please change your password.');
         await expect(banner).toBeVisible({ timeout: 20000 });
@@ -707,15 +702,24 @@ test.describe(
         await openProfileModal(page);
         const modal = profileModal(page);
         await modal
+          .getByRole('textbox', { name: 'Original password', exact: true })
+          .fill(PASSWORD);
+        await modal
           .getByRole('textbox', { name: 'New Password', exact: true })
           .fill(NEW_PASSWORD);
         await modal
           .getByRole('textbox', { name: 'New password (again)' })
           .fill(NEW_PASSWORD);
         await modal.getByRole('button', { name: 'Update' }).click();
+
+        // A password change logs the user out once it is confirmed (#12017).
         await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
+          page.getByText(/Changing your password logs you out/),
+        ).toBeVisible();
+        await page.getByRole('button', { name: 'Confirm' }).click();
+        await expect(
+          page.getByRole('button', { name: 'Login', exact: true }),
+        ).toBeVisible({ timeout: 20000 });
 
         const api = await createAdminApiContext();
         try {
@@ -733,7 +737,7 @@ test.describe(
           await api.dispose();
         }
 
-        await page.reload();
+        await loginAsCreatedAccount(page, request, PW_EMAIL, NEW_PASSWORD);
         await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
           timeout: 20000,
         });
