@@ -168,7 +168,11 @@ export const useResourceSlotsDetails = (resourceGroupName?: string) => {
             human_readable_name: slot.displayName,
             display_unit: slot.displayUnit,
             number_format: {
-              binary: slot.numberFormatBinary,
+              // A bytes slot is always shown in binary units, even when the server's
+              // format flag is false.
+              binary:
+                slot.numberFormatBinary ||
+                slot.slotType.toLowerCase() === 'bytes',
               round_length: slot.numberFormatRoundLength,
             },
             display_icon: slot.displayIcon,
