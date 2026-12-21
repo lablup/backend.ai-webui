@@ -4,9 +4,8 @@
 // folder must land in exactly the project chosen inside the modal.
 import { createAdminApiContext, gqlAdmin } from '../../utils/admin-api';
 import { FolderCreationModal } from '../../utils/classes/vfolder/FolderCreationModal';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import { getE2EProjectName } from '../../utils/e2e-scope';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import { test, expect } from '@playwright/test';
 
 // The project chosen inside the modal. Without an override, the admin's own
@@ -27,13 +26,11 @@ test.describe(
         Date.now() +
         '-' +
         Math.random().toString(36).slice(2, 6);
-      await loginAsAdmin(page, request);
+      await loginAsAdmin(page, request, { path: 'admin/data' });
     });
 
-    test.afterEach(async ({ page }) => {
-      await cleanupVFolderSafely(page, folderName, 'admin-data');
-      // The row's trash action can be disabled for project folders (lts), so
-      // purge whatever the UI left behind over REST.
+    // Over REST: the row's trash action can be disabled for project folders (lts).
+    test.afterEach(async () => {
       let api: Awaited<ReturnType<typeof createAdminApiContext>> | undefined;
       try {
         api = await createAdminApiContext();
@@ -63,8 +60,6 @@ test.describe(
     test('folder created from the admin Data page lands in the project chosen in the modal', async ({
       page,
     }) => {
-      await navigateTo(page, 'admin/data');
-
       // The header project selector must be absent — the modal is the only
       // place a project can be (and must be) chosen.
       await expect(page.getByTestId('selector-project')).toHaveCount(0);

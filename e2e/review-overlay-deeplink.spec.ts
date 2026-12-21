@@ -14,12 +14,10 @@ import { expect, test } from '@playwright/test';
  * hand-written fixture that can drift from the encoder.
  */
 test.describe('@review-overlay @integration Review overlay - deep link', () => {
-  test.beforeEach(() => {
-    test.skip(
-      !!process.env.CI || !process.env.E2E_REVIEW_OVERLAY_SMOKE,
-      'Needs a dev server with VITE_DEV_REVIEW_OVERLAY=1 (set E2E_REVIEW_OVERLAY_SMOKE=1)',
-    );
-  });
+  test.skip(
+    !!process.env.CI || !process.env.E2E_REVIEW_OVERLAY_SMOKE,
+    'Needs a dev server with VITE_DEV_REVIEW_OVERLAY=1 (set E2E_REVIEW_OVERLAY_SMOKE=1)',
+  );
 
   test('a self-contained link pins the element and names it', async ({
     page,

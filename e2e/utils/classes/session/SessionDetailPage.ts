@@ -37,7 +37,8 @@ export class SessionDetailPage extends BasePage {
     // error. `BAITabList` / Astryx `TabList` renders a `nav[aria-label="Tabs"]`
     // of plain `<button>`s — `role="tablist"` is never emitted.
     const tabNav = this.page.getByRole('navigation', { name: 'Tabs' });
-    await this.waitForVisible(tabNav, 10000);
+    // The first render after an app boot can take ~20 s on a busy server.
+    await this.waitForVisible(tabNav, 60000);
   }
 
   /**
@@ -88,7 +89,11 @@ export class SessionDetailPage extends BasePage {
           const currentStatus = await this.getSessionStatus(sessionId);
 
           // Check for error states
-          if (currentStatus === 'ERROR' || currentStatus === 'CANCELLED') {
+          if (
+            currentStatus === 'ERROR' ||
+            currentStatus === 'CANCELLED' ||
+            (currentStatus === 'TERMINATED' && expectedStatus !== 'TERMINATED')
+          ) {
             throw new Error(
               `Session entered ${currentStatus} state while waiting for ${expectedStatus}`,
             );
@@ -139,20 +144,18 @@ export class SessionDetailPage extends BasePage {
       }
     }
 
-    // Fallback: If no notification alert, try to find session in table and use row actions
-    // This handles cases where the notification might have been closed
+    // Otherwise the session row carries its own Terminate Session action.
     const sessionRow = this.page.getByRole('row', {
       name: new RegExp(sessionId),
     });
     await this.waitForVisible(sessionRow);
-
-    // Sessions table doesn't have action buttons in rows - they appear in notification alerts
-    // If we reach here, the session exists but we can't terminate it via UI
-    // This likely means the notification was closed and we need to refresh the page
-    throw new Error(
-      `Cannot terminate session ${sessionId} - session notification not found. ` +
-        'Session action buttons only appear in notification alerts.',
-    );
+    await sessionRow.getByRole('button', { name: 'Terminate Session' }).click();
+    const confirmModal = this.page.getByRole('dialog', {
+      name: 'Terminate Session',
+    });
+    await expect(confirmModal).toBeVisible({ timeout: 5000 });
+    await confirmModal.getByRole('button', { name: 'Terminate' }).click();
+    await expect(confirmModal).toBeHidden({ timeout: 10000 });
   }
 
   /**
@@ -189,21 +192,15 @@ export class SessionDetailPage extends BasePage {
     await logsButton.waitFor({ state: 'visible', timeout: 5000 });
     await logsButton.click();
 
-    // Wait for logs modal/dialog to be visible
-    // The modal contains the react-lazylog component
-    const logsModal = this.page.locator('.ant-modal:has(.react-lazylog)');
+    const logsModal = this.page.getByRole('dialog', {
+      name: new RegExp(`Container Logs.*${sessionId}`),
+    });
     await logsModal.waitFor({ state: 'visible', timeout: 5000 });
-
-    // Wait for log lines to be rendered in the lazylog component
-    // Lazylog renders logs as spans with specific classes
     const logLines = logsModal.locator(
       '.react-lazylog span, .react-lazylog div[class*="line"]',
     );
     await logLines.first().waitFor({ state: 'visible', timeout: 5000 });
-
-    // Get all text content from the modal body
-    const modalBody = logsModal.locator('.ant-modal-body');
-    const logsText = await modalBody.textContent();
+    const logsText = await logsModal.textContent();
 
     // Close the logs modal by clicking the close button
     // Find the dialog role that contains the logs modal and click its close button
@@ -272,14 +269,10 @@ export class SessionDetailPage extends BasePage {
     const filterLabel = this.page.getByText(displayCategory, { exact: true });
     await filterLabel.click();
 
-    // Wait for the table data to finish updating after switching categories
+    // Wait for the table to show data rows for the new category.
     await this.page
-      .locator('.ant-spin-spinning')
-      .first()
-      .waitFor({ state: 'detached', timeout: 10000 })
-      .catch(() => {});
-    await this.page
-      .locator('tbody tr:not(.ant-table-measure-row)')
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('cell') })
       .first()
       .waitFor({ state: 'visible', timeout: 10000 })
       .catch(() => {});

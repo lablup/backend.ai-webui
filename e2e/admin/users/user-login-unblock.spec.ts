@@ -11,12 +11,11 @@ import {
   fillLoginEndpoint,
   loginAsAdmin,
   loginAsCreatedAccount,
-  logout,
   modifyConfigToml,
   webServerEndpoint,
   webuiEndpoint,
 } from '../../utils/test-util';
-import { navigateToUsersPage } from '../../utils/user-profile-util';
+import { usersTabButton } from '../../utils/user-profile-util';
 import test, {
   expect,
   request as apiRequest,
@@ -84,7 +83,7 @@ async function unblockLoginFromUserList(
   page: Page,
   email: string,
 ): Promise<void> {
-  await navigateToUsersPage(page);
+  await expect(usersTabButton(page)).toBeVisible({ timeout: 20000 });
   await filterUsersByEmail(page, email);
   const userRow = page.getByRole('row').filter({ hasText: email });
   await expect(userRow).toBeVisible({ timeout: 15000 });
@@ -168,35 +167,34 @@ test.describe(
       await adminApi.dispose();
     });
 
-    test("Admin can unblock a user's failed-login lock from the user list", async ({
-      page,
-      request,
-    }) => {
-      await blockLoginWithWrongPasswords(email);
-      await loginAsAdmin(page, request);
-      await unblockLoginFromUserList(page, email);
-    });
-
     test('User can log in again after admin unblocks their failed-login lock', async ({
       page,
       request,
+      browser,
     }) => {
       await blockLoginWithWrongPasswords(email);
+      // The user's own context, so the admin's saved login stays signed in.
+      const userContext = await browser.newContext();
+      try {
+        const userPage = await userContext.newPage();
+        // The correct password is refused while the block is in place.
+        await submitLoginForm(userPage, request, email, password);
+        await expect(
+          userPage
+            .getByRole('alert')
+            .getByText('Too many failed login attempts', { exact: true }),
+        ).toBeVisible({ timeout: 10000 });
 
-      // The correct password is refused while the block is in place.
-      await submitLoginForm(page, request, email, password);
-      await expect(
-        page.getByRole('alert').getByText('Too many failed login attempts', {
-          exact: true,
-        }),
-      ).toBeVisible({ timeout: 10000 });
+        await loginAsAdmin(page, request, { path: 'credential' });
+        await unblockLoginFromUserList(page, email);
 
-      await loginAsAdmin(page, request, { fresh: true });
-      await unblockLoginFromUserList(page, email);
-
-      await logout(page);
-      await loginAsCreatedAccount(page, request, email, password);
-      await expect(page.getByTestId('user-dropdown-button')).toBeVisible();
+        await loginAsCreatedAccount(userPage, request, email, password);
+        await expect(
+          userPage.getByTestId('user-dropdown-button'),
+        ).toBeVisible();
+      } finally {
+        await userContext.close();
+      }
     });
   },
 );

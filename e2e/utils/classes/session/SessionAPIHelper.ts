@@ -13,6 +13,8 @@ export interface SessionAPICreateOptions {
   startupCommand?: string;
   /** Session dependency IDs */
   dependencies?: string[];
+  /** `registry/name:tag@arch`; defaults to the defaultImportEnvironment setting. */
+  image?: string;
 }
 
 /**
@@ -66,10 +68,9 @@ export class SessionAPIHelper {
   async create(
     options: SessionAPICreateOptions,
   ): Promise<SessionAPICreateResult> {
-    const defaultImage = await readEffectiveWebUISetting(
-      this.page,
-      'defaultImportEnvironment',
-    );
+    const defaultImage =
+      options.image ??
+      (await readEffectiveWebUISetting(this.page, 'defaultImportEnvironment'));
     if (typeof defaultImage !== 'string' || !defaultImage) {
       throw new Error('The defaultImportEnvironment System Setting is empty');
     }
@@ -153,44 +154,36 @@ export class SessionAPIHelper {
     }
   }
 
-  /**
-   * Wait for a session to reach one of the target statuses by polling the API
-   *
-   * @param sessionName - Session name to check
-   * @param targetStatuses - Array of status strings to match (case-insensitive)
-   * @param timeoutMs - Maximum time to wait (default: 120000ms)
-   */
+  /** The session's status, `TERMINATED` once it is gone, or `ERROR:<message>`. */
+  async getStatus(sessionName: string): Promise<string> {
+    return this.page
+      .evaluate(async (name) => {
+        const client = (globalThis as any).backendaiclient;
+        try {
+          const info = await client.get_info(name);
+          return info?.result?.status || info?.status || 'UNKNOWN';
+        } catch (e: any) {
+          const msg = e?.message || '';
+          if (msg.includes('404') || msg.includes('No matching'))
+            return 'TERMINATED';
+          return `ERROR:${msg}`;
+        }
+      }, sessionName)
+      .catch(() => 'POLL_ERROR');
+  }
+
+  /** Polls the API until the session reaches one of `targetStatuses` (case-insensitive). */
   async waitForStatus(
     sessionName: string,
     targetStatuses: string[],
     timeoutMs = 120000,
   ): Promise<void> {
     await expect
-      .poll(
-        async () => {
-          const status = await this.page
-            .evaluate(async (name) => {
-              const client = (globalThis as any).backendaiclient;
-              try {
-                const info = await client.get_info(name);
-                return info?.result?.status || info?.status || 'UNKNOWN';
-              } catch (e: any) {
-                const msg = e?.message || '';
-                // Session not found usually means it's terminated
-                if (msg.includes('404') || msg.includes('No matching'))
-                  return 'TERMINATED';
-                return `ERROR:${msg}`;
-              }
-            }, sessionName)
-            .catch(() => 'POLL_ERROR');
-          return status;
-        },
-        {
-          message: `Waiting for session "${sessionName}" to reach ${targetStatuses.join('/')}`,
-          timeout: timeoutMs,
-          intervals: [5000, 10000, 10000],
-        },
-      )
+      .poll(() => this.getStatus(sessionName), {
+        message: `Waiting for session "${sessionName}" to reach ${targetStatuses.join('/')}`,
+        timeout: timeoutMs,
+        intervals: [5000, 10000, 10000],
+      })
       .toMatch(new RegExp(targetStatuses.join('|'), 'i'));
   }
 }

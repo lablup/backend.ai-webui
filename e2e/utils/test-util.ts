@@ -310,7 +310,12 @@ export async function login(
   if (stateFile) {
     await saveLoginState(page, stateFile, username, password, before);
   }
-  if (options.path) await gotoAppPath(page, options.path);
+  if (options.path) {
+    await gotoAppPath(page, options.path);
+    await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+      timeout: 60_000,
+    });
+  }
 }
 
 async function gotoAppPath(page: Page, path: string) {
@@ -667,7 +672,9 @@ export async function logout(page: Page) {
   forgetSharedSession(page);
   await page.getByTestId('user-dropdown-button').click();
   await page.getByRole('menuitem', { name: 'Log Out' }).click();
-  await expect(page.getByTestId('user-dropdown-button')).toBeHidden();
+  await expect(page.getByTestId('user-dropdown-button')).toBeHidden({
+    timeout: 15_000,
+  });
 }
 
 /**
@@ -900,36 +907,46 @@ export function getSortableColumnHeader(scope: Page | Locator, label: string) {
     .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
+const isVFolderListQuery = (response: Response) =>
+  (response.request().postData() ?? '').includes('VFolderNodeListPageQuery');
+
 /**
- * Runs `assertion` up to `attempts` times, clicking the table refresh button
- * between failures. The vfolder list never refetches on its own after the
- * initial (filtered) response, so when the backend lags a mutation the ONLY
- * way a row can appear/disappear/change is a new request — waiting longer on
- * the DOM is pure dead time. Short assertion windows + an explicit refetch
- * converge much faster than the old 10s visibility windows (FR-3361).
+ * Runs `assertion` up to `attempts` times, refetching the vfolder list between
+ * failures: the list never refetches on its own, so only a new response can
+ * change a row. Each retry waits for that response, so a slow query is not
+ * mistaken for a missing row; the whole loop stays within `budgetMs`.
  */
 async function retryWithTableRefresh(
   page: Page,
   assertion: () => Promise<void>,
   attempts = 6,
+  budgetMs = 60_000,
 ) {
+  const deadline = Date.now() + budgetMs;
   let refreshFailures = 0;
   for (let attempt = 0; ; attempt++) {
     try {
       await assertion();
       return;
     } catch (error) {
-      if (attempt >= attempts - 1) throw error;
-      // A single click failure is tolerated: a closing modal's mask or a
-      // toast can briefly intercept pointer events, and mutation-driven
-      // refetches (updateFetchKey) may still land during the next window.
-      // But if the button is unavailable twice in a row the loop would just
-      // poll stale DOM, so fail fast with the real page-state problem
-      // instead of burning the remaining budget on a foregone conclusion.
+      if (attempt >= attempts - 1 || Date.now() >= deadline) throw error;
+      // One failed click is tolerated (a closing modal's mask or a toast can
+      // intercept it); two in a row means the page is in the wrong state.
+      const listResponse = page
+        .waitForResponse(isVFolderListQuery, {
+          timeout: Math.max(1000, deadline - Date.now()),
+        })
+        .catch(() => null);
       const refreshed = await getTableRefreshButton(page)
         .click({ timeout: 2000 })
         .then(() => true)
         .catch(() => false);
+      if (refreshed) {
+        await listResponse;
+        await expect(page.locator('.uic-data-grid__body[aria-busy="true"]'))
+          .toHaveCount(0, { timeout: Math.max(1000, deadline - Date.now()) })
+          .catch(() => {});
+      }
       refreshFailures = refreshed ? 0 : refreshFailures + 1;
       if (refreshFailures >= 2) {
         throw new Error(
@@ -1195,269 +1212,225 @@ export async function deleteForeverAndVerifyFromTrash(
   await removeSearchButton(page, folderName);
 }
 
+/** Waits for the GraphQL operation `name` sent while `action` runs; throws on its errors. */
+async function expectGraphQLOperation(
+  page: Page,
+  name: string,
+  action: () => Promise<void>,
+  timeout = 30_000,
+) {
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      (response.request().postData() ?? '').includes(name),
+    { timeout },
+  );
+  await action();
+  const response = await responsePromise;
+  const body = await response.json().catch(() => null);
+  if (!response.ok() || body?.errors?.length) {
+    throw new Error(
+      `${name} failed (${response.status()}): ${JSON.stringify(body?.errors ?? body).slice(0, 300)}`,
+    );
+  }
+  return body;
+}
+
+/**
+ * Shares the caller's own folder with `invitedUser` from the Share Folder
+ * modal, which only a folder the caller manages opens (a user folder lives on
+ * the personal project's Data page, `dataPath`).
+ */
 export async function shareVFolderAndVerify(
   page: Page,
   folderName: string,
   invitedUser: string,
+  dataPath: string = 'data',
 ) {
-  await navigateTo(page, 'data');
+  await navigateTo(page, dataPath);
   await selectPropertyFilter(page, 'Name', folderName);
-
-  // Click the share button inside the BAINameActionCell of the folder row.
-  // Action buttons (share/trash) are embedded in the Name cell; locate the
-  // button by its accessible name "Share" rather than by td index.
   const folderRow = getVFolderRow(page, folderName);
-  await expect(folderRow).toBeVisible({ timeout: 10000 });
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeVisible({ timeout: 2500 }),
+  );
   await folderRow.getByRole('button', { name: 'Share' }).first().click();
 
-  // Fill in invited user's email in the share modal
   const shareModal = page.getByRole('dialog', { name: 'Share Folder' });
   await expect(shareModal).toBeVisible();
-  await shareModal.getByRole('textbox', { name: 'Email' }).fill(invitedUser);
-
-  // Set up the response promise before clicking Add to avoid a race condition
-  // where the response fires before we start listening.
-  // URL pattern: POST /folders/{id}/invite → 200 or 201
-  const inviteResponsePromise = page.waitForResponse(
-    (response) =>
-      response.url().includes('/invite') &&
-      response.request().method() === 'POST',
-    { timeout: 15000 },
+  await expect(
+    shareModal.getByRole('radio', { name: 'Share with user' }),
+  ).toBeChecked();
+  const recipientSelect = shareModal.getByRole('combobox', {
+    name: 'Email',
+    exact: true,
+  });
+  const recipientPopup = page.getByRole('dialog', { name: 'Email' });
+  // A click while the modal still animates in does not open the popup.
+  await expect(async () => {
+    if (!(await recipientPopup.isVisible())) await recipientSelect.click();
+    await expect(recipientPopup).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+  await recipientPopup
+    .getByRole('combobox', { name: 'Search options' })
+    .fill(invitedUser.split('@')[0]);
+  await recipientPopup
+    .getByRole('option', { name: new RegExp(`^${invitedUser}`) })
+    .click({ timeout: 30_000 });
+  await expect(recipientSelect).toHaveText(invitedUser);
+  await expectGraphQLOperation(
+    page,
+    'InviteFolderSettingModalCreateShareMutation',
+    () => shareModal.getByRole('button', { name: 'Invite' }).click(),
   );
-  await shareModal.getByRole('button', { name: 'Add' }).click();
-  const inviteResponse = await inviteResponsePromise;
-  if (!inviteResponse.ok()) {
-    throw new Error(
-      `POST /folders/.../invite returned ${inviteResponse.status()}: ${await inviteResponse.text()}`,
-    );
-  }
+  await expect(page.getByText('Successfully invited').first()).toBeVisible();
+  await expect(
+    shareModal
+      .getByRole('row')
+      .filter({ hasText: invitedUser })
+      .filter({ hasText: 'Pending' }),
+  ).toBeVisible({ timeout: 20_000 });
 
   await shareModal.getByRole('button', { name: 'Close', exact: true }).click();
-
+  await expect(shareModal).toBeHidden();
   await removeSearchButton(page, folderName);
 }
 
+/**
+ * Accepts the pending share of a folder from the Invited Folders modal of the
+ * invitee's personal project (`dataPath`), where the accepted folder lands.
+ * Before accepting, the invitee may not read the folder, so the modal names it
+ * by its id: pass `folderId` for that case.
+ */
 export async function acceptAllInvitationAndVerifySpecificFolder(
   page: Page,
   folderName: string,
   inviterEmail?: string,
+  options: { dataPath?: string; folderId?: string } = {},
 ) {
-  // When the caller wants to assert the inviter email, register a listener
-  // for the invitations/list response BEFORE navigation so we can inspect
-  // whether the backend actually populates `inviter_user_email`. Some manager
-  // RC builds (e.g. v26.4.4rc6) do not yet return this field even though the
-  // version-compatibility check passes; the email assertion is skipped in that
-  // case rather than producing a spurious failure unrelated to the frontend fix.
-  const firstInvitationsResponse = inviterEmail
-    ? page
-        .waitForResponse(
-          (resp) =>
-            resp.url().includes('/folders/invitations/list') &&
-            resp.status() === 200,
-          { timeout: 30_000 },
-        )
-        .catch(() => null)
-    : null;
-
-  // Open the FolderInvitationResponseModal directly via its query param.
-  // The notification-based "See Detail" entry was replaced by an Invited
-  // Folders badge + modal; using the query param avoids a brittle click path.
-  await navigateTo(page, 'data');
-  await page.evaluate(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('invitation', 'true');
-    window.history.pushState({}, '', url.toString());
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
+  const { dataPath = 'data', folderId } = options;
+  const sameId = (id?: string) =>
+    !!id &&
+    !!folderId &&
+    id.replace(/-/g, '').toLowerCase() ===
+      folderId.replace(/-/g, '').toLowerCase();
+  const invitations = page
+    .waitForResponse(
+      (response) =>
+        (response.request().postData() ?? '').includes(
+          'useVFolderInvitationsQuery',
+        ),
+      { timeout: 30_000 },
+    )
+    .then((response) => response.json())
+    .catch(() => null);
+  await navigateTo(page, `${dataPath}?invitation=true`);
 
   const invitationModal = page.getByRole('dialog', { name: 'Invited Folders' });
-  await expect(invitationModal.first()).toBeVisible({ timeout: 15000 });
+  await expect(invitationModal).toBeVisible({ timeout: 15_000 });
+  const edges: any[] = (await invitations)?.data?.myEntityShares?.edges ?? [];
+  const share = edges.find(
+    ({ node }) =>
+      node?.targetEntity?.metadata?.name === folderName ||
+      sameId(node?.targetEntityId),
+  )?.node;
+  expect(share, `pending share of ${folderName}`).toBeTruthy();
+  const shownName: string =
+    share.targetEntity?.metadata?.name ?? share.targetEntityId;
+  const invitationItem = invitationModal
+    .locator('div')
+    .filter({ has: page.getByText(shownName, { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: 'Accept' }) })
+    .last();
+  await expect(invitationItem).toBeVisible({ timeout: 15_000 });
 
-  // Verify the inviter's email is rendered in the "From" field only if the
-  // backend actually returned `inviter_user_email` in the response. Catches
-  // regressions in the `invitation-inviter-email` capability check and
-  // `item.inviter_user_email` rendering without failing on backends that
-  // predate the field.
-  if (inviterEmail && firstInvitationsResponse) {
-    let backendReturnsInviterEmail = false;
-    try {
-      const resp = await firstInvitationsResponse;
-      if (resp) {
-        const body = await resp.json();
-        const inv = (body.invitations ?? []).find(
-          (i: any) => i.vfolder_name === folderName,
-        );
-        backendReturnsInviterEmail =
-          typeof inv?.inviter_user_email === 'string' &&
-          inv.inviter_user_email.length > 0;
-      }
-    } catch {
-      // JSON parse failed or response was not captured; skip the assertion
-    }
-    if (backendReturnsInviterEmail) {
-      await expect(invitationModal.first()).toContainText(inviterEmail, {
-        timeout: 10000,
-      });
-    }
+  // `sharer` is null on managers before 26.10.0.
+  const sharerEmail = share.sharer?.basicInfo?.email;
+  if (inviterEmail && sharerEmail) {
+    expect(sharerEmail).toBe(inviterEmail);
+    await expect(invitationItem).toContainText(inviterEmail);
   }
 
-  // Accept the pending invitation for this specific folder. The modal renders
-  // one List.Item per invitation; scope to the item whose text contains the
-  // folder name so a stale invitation left over from a prior failed run is never
-  // accepted by mistake. The list shrinks as each acceptance resolves and the
-  // clicked button detaches mid-click, so re-query each iteration and tolerate
-  // detach races.
-  let folderInvitationAccepted = false;
-  for (let i = 0; i < 20; i++) {
-    const invitationItem = invitationModal
-      .getByRole('listitem')
-      .filter({ hasText: folderName })
-      .first();
-    const isItemVisible = await invitationItem
-      .isVisible({ timeout: 1000 })
-      .catch(() => false);
-
-    if (!isItemVisible) {
-      // Invitation not yet propagated into the list; wait briefly and retry.
-      await page.waitForTimeout(500);
-      continue;
-    }
-
-    // Click the Accept button inside this specific invitation item.
-    const acceptBtn = invitationItem.getByRole('button', { name: /^Accept$/i });
-    await expect(acceptBtn).toBeVisible({ timeout: 5000 });
-
-    const acceptResponsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes('/invitations/accept') &&
-        response.request().method() === 'POST',
-      { timeout: 10000 },
-    );
-    await acceptBtn.click();
-    const acceptResponse = await acceptResponsePromise.catch(() => null);
-    if (acceptResponse && !acceptResponse.ok()) {
-      const body = await acceptResponse.text().catch(() => '<unreadable>');
-      throw new Error(
-        `POST /invitations/accept returned HTTP ${acceptResponse.status()} — ` +
-          `folder "${folderName}" invitation acceptance failed.\nResponse body: ${body}`,
-      );
-    }
-
-    // Wait for the invitation item to be removed from the modal list (success).
-    // If it stays visible (error case), we'll still proceed and verify.
-    await invitationItem
-      .waitFor({ state: 'detached', timeout: 8000 })
-      .catch(() => {});
-
-    folderInvitationAccepted = true;
-    break;
-  }
-
-  if (!folderInvitationAccepted) {
-    throw new Error(
-      `Invitation for folder "${folderName}" not found in modal after 20 attempts.`,
-    );
-  }
-
-  // Close the modal if still open.
+  await expectGraphQLOperation(
+    page,
+    'useVFolderInvitationsAcceptMutation',
+    () => invitationItem.getByRole('button', { name: 'Accept' }).click(),
+  );
+  await expect(
+    page.getByText('Successfully accepted invitation').first(),
+  ).toBeVisible();
+  await expect(
+    invitationModal.getByText(shownName, { exact: true }),
+  ).toBeHidden({ timeout: 15_000 });
   await invitationModal
     .getByRole('button', { name: 'Close', exact: true })
-    .click({ timeout: 5000 })
-    .catch(() => {});
+    .click();
+  await expect(invitationModal).toBeHidden();
 
-  // Verify the shared folder now appears in the user's Active data page.
-  await verifyVFolder(page, folderName, 'Active');
+  await verifyVFolder(page, folderName, 'Active', dataPath);
 }
 
 /**
- * Leave a shared (invited) vfolder via SharedFolderPermissionInfoModal, which
- * looks the recipient's share up in `myEntityShares` and calls
- * `leaveEntityShare` on it.
- *
- * Caller must already be logged in as the invitee and have accepted the
- * invitation (see acceptAllInvitationAndVerifySpecificFolder).
+ * Leaves an accepted share from the recipient's Shared Folder Permission
+ * modal (the Share action on a folder the caller does not manage).
  */
 export async function leaveSharedFolderAndVerify(
   page: Page,
   folderName: string,
+  dataPath: string = 'data',
 ) {
-  await navigateTo(page, 'data');
-  await page
-    .getByRole('tab', { name: /^Active/ })
-    .or(page.getByRole('button', { name: /^Active/ }))
-    .first()
-    .click();
+  await navigateTo(page, dataPath);
   await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
-
-  // For folders the user does not own, the "share" action button opens the
-  // SharedFolderPermissionInfoModal instead of the invite modal (see
-  // VFolderNodesV2.tsx onShare); its accessible name is still "Share".
   const folderRow = getVFolderRow(page, folderName);
-  await expect(folderRow).toBeVisible({ timeout: 10000 });
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeVisible({ timeout: 2500 }),
+  );
   await folderRow.getByRole('button', { name: 'Share' }).first().click();
 
   const sharedFolderModal = page
     .getByRole('dialog', { name: 'Shared Folder Permission' })
     .filter({ hasText: folderName });
-  await expect(sharedFolderModal.first()).toBeVisible({ timeout: 10000 });
-  await sharedFolderModal
-    .getByRole('button', { name: 'Leave the shared folder' })
-    .first()
-    .click();
-
-  // Confirm leaving in the anchored popover (role="dialog").
-  await page
-    .getByRole('dialog', { name: /Do you want to leave the shared folder/ })
-    .getByRole('button', { name: 'Confirm', exact: true })
-    .click();
-
-  // Success toast should appear (no 400) and the folder should disappear from
-  // the user's Active list.
+  await expect(sharedFolderModal).toBeVisible({ timeout: 10_000 });
+  const leaveButton = sharedFolderModal.getByRole('button', {
+    name: 'Leave the shared folder',
+  });
+  await expect(leaveButton).toBeEnabled({ timeout: 15_000 });
+  await leaveButton.click();
+  await expectGraphQLOperation(
+    page,
+    'SharedFolderPermissionInfoModalV2LeaveMutation',
+    () =>
+      page
+        .getByRole('dialog', { name: /Do you want to leave the shared folder/ })
+        .getByRole('button', { name: 'Confirm', exact: true })
+        .click(),
+  );
   await expect(
-    page.getByText('Successfully left the shared folder'),
-  ).toBeVisible({ timeout: 15000 });
+    page.getByText('Successfully left the shared folder').first(),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(sharedFolderModal).toBeHidden();
 
-  // Re-navigate for a fresh server-side fetch: leaving does not refetch the
-  // in-place vfolder list, so the row can linger in the cached Active view.
-  // This mirrors how the other *AndVerify helpers force a clean reload before
-  // asserting a row's disappearance.
-  await navigateTo(page, 'data');
-  await page
-    .getByRole('tab', { name: /^Active/ })
-    .or(page.getByRole('button', { name: /^Active/ }))
-    .first()
-    .click();
-  await clearAllFilters(page);
-  await selectPropertyFilter(page, 'Name', folderName);
-  await expect(
-    page.locator('tbody tr').filter({ hasText: folderName }),
-  ).toHaveCount(0, { timeout: 10000 });
+  await retryWithTableRefresh(page, () =>
+    expect(folderRow).toBeHidden({ timeout: 2500 }),
+  );
   await removeSearchButton(page, folderName);
 }
 
-export async function restoreVFolderAndVerify(page: Page, folderName: string) {
-  await navigateTo(page, 'data');
+export async function restoreVFolderAndVerify(
+  page: Page,
+  folderName: string,
+  dataPath: string = 'data',
+) {
+  await navigateTo(page, dataPath);
   await page
     .getByRole('tab', { name: /^Trash/ })
     .or(page.getByRole('button', { name: /^Trash/ }))
     .first()
     .click();
-
-  // Clear any existing filters before searching
   await clearAllFilters(page);
   await selectPropertyFilter(page, 'Name', folderName);
 
-  // Find the folder row and wait for it (poll with refetches — the Trash tab
-  // may lag the move-to-trash mutation).
   const folderRowToRestore = getVFolderRow(page, folderName);
-  await retryWithTableRefresh(page, () =>
-    expect(folderRowToRestore).toBeVisible({ timeout: 2500 }),
-  );
-
-  // Wait for the Restore button (aria-label from its action title) to be
-  // enabled — the folder must reach DELETE_PENDING status, which may require
-  // a refetch to observe.
   const restoreButton = folderRowToRestore.getByRole('button', {
     name: 'Restore',
   });
@@ -1466,15 +1439,16 @@ export async function restoreVFolderAndVerify(page: Page, folderName: string) {
   );
   await restoreButton.click();
 
-  // The Restore action confirms in an anchored popover (role="dialog").
   const popconfirmOkButton = page
     .getByRole('dialog', { name: 'Restore' })
     .filter({ hasText: folderName })
     .getByRole('button', { name: 'Confirm', exact: true });
-  await expect(popconfirmOkButton).toBeVisible({ timeout: 5000 });
-  await popconfirmOkButton.click();
+  // Navigating away before the answer cancels the restore in flight.
+  await expectGraphQLOperation(page, 'VFolderNodesV2RestoreMutation', () =>
+    popconfirmOkButton.click(),
+  );
 
-  await verifyVFolder(page, folderName, 'Active');
+  await verifyVFolder(page, folderName, 'Active', dataPath);
 }
 
 export async function createSession(page: Page, sessionName: string) {

@@ -3,29 +3,12 @@
  * (add-revision-command-shell.spec.ts / add-revision-runtime-defaults.spec.ts).
  *
  * These specs are "hybrid" mock specs: a real deployment shell is created on
- * the live backend (so the real page + modal render) while the modal-internal
+ * the live backend through the API (so the real page + modal render) while the modal-internal
  * runtime-variant / mutation GraphQL ops are stubbed by operation name. This
  * module hosts the reusable UI drivers so both specs share one set of robust,
  * i18n-label-based locators.
  */
-import { createDeploymentShell } from '../../utils/deployment-fixtures';
-import { navigateTo } from '../../utils/test-util';
-import { expect, type Locator, type Page } from '@playwright/test';
-
-/**
- * Create a fresh no-revision deployment shell and land on its detail page. The
- * detail page renders the top-level "No revision is deployed" alert whose
- * "Add Revision" button opens the modal with `currentRevision = null` (a clean
- * form, no prefill), which is what the command/variant scenarios need.
- */
-export async function createDeploymentAndOpenPage(
-  page: Page,
-  name: string,
-): Promise<void> {
-  await navigateTo(page, 'serving');
-  await navigateTo(page, 'deployments');
-  await createDeploymentShell(page, name);
-}
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * Open the Add-Revision modal from the deployment detail page and switch it to
@@ -126,13 +109,14 @@ export async function fillManualImageName(
 }
 
 /**
- * Pick the first preset the account can use: the form selects none on its own,
- * and the presets a shared server offers differ (unavailable ones are disabled).
+ * Pick the first preset the account can use, once: the form selects none on its
+ * own, and the presets a shared server offers differ (unavailable ones are
+ * disabled). Returns the picked preset's name.
  */
-export async function selectAvailableResourcePreset(
+export async function selectResourcePresetOnce(
   page: Page,
   modal: Locator,
-): Promise<void> {
+): Promise<string> {
   const trigger = modal.getByRole('button', { name: 'Resource Presets' });
   // Opening the select refetches availability; rows are enabled until it lands.
   const refetched = page
@@ -144,6 +128,9 @@ export async function selectAvailableResourcePreset(
       { timeout: 15000 },
     )
     .catch(() => undefined);
+  await expect(trigger).not.toHaveAttribute('aria-busy', 'true', {
+    timeout: 15000,
+  });
   await trigger.click();
   await refetched;
   const listbox = page.getByRole('listbox').filter({ visible: true });
@@ -155,7 +142,30 @@ export async function selectAvailableResourcePreset(
   const name = (await option.innerText()).split('\n')[0].trim();
   await option.click();
   await expect(listbox).toHaveCount(0);
-  await expect(trigger).toContainText(name);
+  await expect(trigger).toContainText(name, { timeout: 3000 });
+  return name;
+}
+
+/**
+ * `selectResourcePresetOnce`, repeated until the pick sticks: a late
+ * allocation update can relabel an early pick "Custom allocation" (see the
+ * single-pick test in add-revision-command-shell.spec.ts).
+ */
+export async function selectAvailableResourcePreset(
+  page: Page,
+  modal: Locator,
+): Promise<void> {
+  let attempts = 0;
+  await expect(async () => {
+    attempts++;
+    await selectResourcePresetOnce(page, modal);
+  }).toPass({ timeout: 60000 });
+  if (attempts > 1) {
+    test.info().annotations.push({
+      type: 'app-bug',
+      description: `the resource preset had to be picked ${attempts} times before it stuck`,
+    });
+  }
 }
 
 /** Uncheck "Apply immediately after adding" so no replica is spun up. */

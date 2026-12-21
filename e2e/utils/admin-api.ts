@@ -721,7 +721,22 @@ export async function createDeploymentWithRevisionViaApi(
         images: Array<{ id: string; name: string; installed: boolean }>;
       }>(api, `query { images(is_operation: false) { id name installed } }`),
     ]);
-  const resourceGroup = resourceGroups.map((g) => g.name).sort()[0];
+  // A project with no resource group of its own uses its domain's.
+  const candidates = resourceGroups.length
+    ? resourceGroups
+    : (
+        await gqlAdmin<{ scaling_groups_for_domain: Array<{ name: string }> }>(
+          api,
+          `query($d: String!) {
+            scaling_groups_for_domain(domain: $d, is_active: true) { name }
+          }`,
+          { d: options.domainName },
+        )
+      ).scaling_groups_for_domain;
+  const groupNames = candidates.map((g) => g.name).sort();
+  const resourceGroup = groupNames.includes('default')
+    ? 'default'
+    : groupNames[0];
   const variant = rv.runtimeVariants.edges.find(
     (e) => e.node.name === 'custom',
   )?.node;
@@ -940,6 +955,44 @@ export async function purgeVFoldersByNameViaApi(
   if (failures.length > 0) {
     throw new Error(`Folder cleanup failed:\n${failures.join('\n')}`);
   }
+}
+
+/**
+ * Permanently deletes every folder named `e2e-*` or `.e2e-*` that is not
+ * already purged, as the admin, whoever owns it. Best-effort: a folder the
+ * manager refuses to delete (still mounted) is logged and skipped. No age
+ * gate, so only the global teardown may call it.
+ */
+export async function sweepE2EVFoldersViaApi(
+  api: APIRequestContext,
+): Promise<number> {
+  const data = await gqlAdmin<{
+    vfolder_list: { items: Array<{ name: string }> };
+  }>(
+    api,
+    `query($filter: String) {
+      vfolder_list(limit: 500, offset: 0, filter: $filter) {
+        items { name }
+      }
+    }`,
+    {
+      filter:
+        '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
+    },
+  );
+  const names = [...new Set(data.vfolder_list.items.map(({ name }) => name))];
+  let removed = 0;
+  for (const name of names) {
+    try {
+      await purgeVFolderViaApi(api, name);
+      removed++;
+    } catch (error) {
+      console.warn(
+        `[sweepE2EVFolders] could not remove "${name}" (skipping): ${String(error).slice(0, 300)}`,
+      );
+    }
+  }
+  return removed;
 }
 
 interface PrometheusQueryPresetRow {

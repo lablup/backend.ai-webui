@@ -2,7 +2,7 @@
 // `scopedProjectsV2` instead of the domain-admin-only
 // `domainV2.projects`, so the Model Store page no longer falls back to the
 // "Model Store project not found" banner.
-import { loginAsUser, navigateTo } from '../../utils/test-util';
+import { loginAsUser } from '../../utils/test-util';
 import { test, expect } from '@playwright/test';
 
 test.describe(
@@ -17,12 +17,9 @@ test.describe(
     ],
   },
   () => {
-    test.beforeEach(async ({ page, request }) => {
-      await loginAsUser(page, request);
-    });
-
     test('User can open the Model Store page without a project error', async ({
       page,
+      request,
     }) => {
       const projectQueryResponse = page.waitForResponse(
         (response) =>
@@ -32,7 +29,7 @@ test.describe(
           ),
       );
 
-      await navigateTo(page, 'model-store');
+      await loginAsUser(page, request, { path: 'model-store' });
       await expect(page).toHaveURL(/\/model-store(\?|$)/);
 
       const projectQueryBody = await (await projectQueryResponse).json();

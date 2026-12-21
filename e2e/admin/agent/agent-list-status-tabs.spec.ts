@@ -1,6 +1,6 @@
 // The admin Agents page status tabs. Split from
 // e2e/project/agent-summary/agent-summary.spec.ts.
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, { expect, type Page } from '@playwright/test';
 
 const MOCK_INACTIVE_AGENTS = [
@@ -90,9 +90,8 @@ test.describe(
       });
       const mockState = { filters: [] as string[], templateMissing: false };
       await mockInactiveAgentList(page, mockState);
-      await loginAsAdmin(page, request);
       // An old `?status=TERMINATED` link still opens the second tab.
-      await navigateTo(page, 'agent?status=TERMINATED');
+      await loginAsAdmin(page, request, { path: 'agent?status=TERMINATED' });
 
       const agentList = page.getByTestId('agent-list');
       const statusTabs = agentList.getByRole('radiogroup');
@@ -125,16 +124,17 @@ test.describe(
       await expect(connectedTab).toBeChecked();
       // ALIVE is the default, so it is dropped from the URL.
       await expect(page).not.toHaveURL(/[?&]status=/);
+      // The previous tab's rows stay on screen until the Connected list loads.
       await expect(
         agentList.getByRole('row').filter({ hasText: 'e2e-lost-agent' }),
-      ).toHaveCount(0);
+      ).toHaveCount(0, { timeout: 30000 });
 
       await inactiveTab.click();
       await expect(inactiveTab).toBeChecked();
       await expect(page).toHaveURL(/[?&]status=INACTIVE\b/);
       await expect(
         agentList.getByRole('row').filter({ hasText: 'e2e-restarting-agent' }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 30000 });
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     });
   },
