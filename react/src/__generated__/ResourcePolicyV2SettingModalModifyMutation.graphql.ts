@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a4baf6f3f51e0e859b2bb7d3542029d8>>
+ * @generated SignedSource<<0c5bb3013ff8467992416d518acd2fbb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,8 @@ export type UpdateResourcePolicyInput = {
   containerUidMax?: number | null | undefined;
   containerUidMin?: number | null | undefined;
   defaultForUnspecified?: DefaultForUnspecified | null | undefined;
+  isProjectDefault?: boolean | null | undefined;
+  isUserDefault?: boolean | null | undefined;
   maxConcurrentLogins?: number | null | undefined;
   maxConcurrentSessions?: number | null | undefined;
   maxConcurrentSftpSessions?: number | null | undefined;

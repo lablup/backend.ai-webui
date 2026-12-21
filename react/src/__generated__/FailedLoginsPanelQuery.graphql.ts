@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<65abb4f7b8c029bc5afd2320ea71d652>>
+ * @generated SignedSource<<b840a9ccfdee5ca099ad37deb20af4da>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { Result } from "relay-runtime";
-export type LoginAttemptResult = "EVICTED" | "EXPIRED" | "FAILED_BLOCKED" | "FAILED_INVALID_CREDENTIALS" | "FAILED_PASSWORD_EXPIRED" | "FAILED_REJECTED_BY_HOOK" | "FAILED_SESSION_ALREADY_EXISTS" | "FAILED_USER_INACTIVE" | "LOGOUT" | "REVOKED_BY_ADMIN" | "REVOKED_BY_USER" | "SUCCESS" | "%future added value";
+export type LoginAttemptResult = "EVICTED" | "EXPIRED" | "FAILED_BLOCKED" | "FAILED_INVALID_CREDENTIALS" | "FAILED_PASSWORD_EXPIRED" | "FAILED_REJECTED_BY_CONFLICT" | "FAILED_REJECTED_BY_POLICY" | "FAILED_SESSION_ALREADY_EXISTS" | "FAILED_USER_INACTIVE" | "LOGOUT" | "REVOKED_BY_ADMIN" | "REVOKED_BY_USER" | "SUCCESS" | "%future added value";
 export type AdminLoginHistoryFilter = {
   AND?: ReadonlyArray<AdminLoginHistoryFilter> | null | undefined;
   NOT?: ReadonlyArray<AdminLoginHistoryFilter> | null | undefined;

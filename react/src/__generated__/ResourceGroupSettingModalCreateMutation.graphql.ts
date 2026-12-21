@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b0f87678ffbf1c1e5a301a0bdc64026f>>
+ * @generated SignedSource<<b11d6eb3a07ac7ae302c7c8816510afe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type CreateResourceGroupInput = {
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
   name: string;
+  networkDriver?: string | null | undefined;
   schedulingProfileId?: string | null | undefined;
   sessionProfileId?: string | null | undefined;
   useHostNetwork?: boolean | null | undefined;
