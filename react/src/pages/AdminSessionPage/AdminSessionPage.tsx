@@ -5,8 +5,11 @@
 import { AdminComputeSessionListQuery as AdminComputeSessionListQueryType } from '../../__generated__/AdminComputeSessionListQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
-import { useKeyedSnapshot, useLoadOnNavigation } from '../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import {
+  useKeyedSnapshot,
+  useLoadOnNavigation,
+  useWebUILocation,
+} from '../../hooks';
 import AdminComputeSessionList, {
   ADMIN_SESSION_LIST_DEFAULT_PAGE_SIZE,
   AdminComputeSessionListQuery,
@@ -41,12 +44,10 @@ const queryParsers = {
   ...adminSessionListParsers,
   resourceGroup: parseAsString,
   sessionDetail: parseAsString,
+  current: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(ADMIN_SESSION_LIST_DEFAULT_PAGE_SIZE),
 };
-const loadSearch = createLoader({
-  ...queryParsers,
-  current: parseAsInteger,
-  pageSize: parseAsInteger,
-});
+const loadSearch = createLoader(queryParsers);
 
 type TabKey = typeof tabParser.defaultValue;
 type TabSnapshot = {
@@ -77,14 +78,16 @@ const AdminSessionPage: React.FC = () => {
   'use memo';
 
   const { t } = useTranslation();
-  const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    queryParsers,
-    { history: 'replace' },
-  );
-  const { tablePaginationOption, setTablePaginationOption } =
-    useBAIPaginationOptionStateOnSearchParam(
-      defaultSnapshot.tablePaginationOption,
-    );
+  const {
+    tab: urlTab,
+    current,
+    pageSize,
+    ...queryParams
+  } = loadSearch(useWebUILocation().search);
+  const tablePaginationOption = { current, pageSize };
+  const [, setQueryParams] = useQueryStates(queryParsers, {
+    history: 'replace',
+  });
 
   const [sessionsQueryRef, loadSessionsQuery] =
     useQueryLoader<AdminComputeSessionListQueryType>(
@@ -115,10 +118,10 @@ const AdminSessionPage: React.FC = () => {
       ...options,
     });
     if (_.isEqual(listState, currentSnapshot)) return;
-    setQueryParams(
-      _.omit(listState.queryParams, ['resourceGroup', 'sessionDetail']),
-    );
-    setTablePaginationOption(listState.tablePaginationOption);
+    setQueryParams({
+      ..._.omit(listState.queryParams, ['resourceGroup', 'sessionDetail']),
+      ...listState.tablePaginationOption,
+    });
   };
 
   useLoadOnNavigation((search) => {
@@ -126,8 +129,8 @@ const AdminSessionPage: React.FC = () => {
     const snapshot: TabSnapshot = {
       queryParams: params,
       tablePaginationOption: {
-        current: current ?? defaultSnapshot.tablePaginationOption.current,
-        pageSize: pageSize ?? defaultSnapshot.tablePaginationOption.pageSize,
+        current,
+        pageSize,
       },
     };
     if (
@@ -152,8 +155,10 @@ const AdminSessionPage: React.FC = () => {
           const snapshot = peekTabSnapshot(tab) ?? defaultSnapshot;
           setCurrentTab(tab);
           loadTabQuery(tab, snapshot);
-          setQueryParams({ tab, ...snapshot.queryParams }, { history: 'push' });
-          setTablePaginationOption(snapshot.tablePaginationOption);
+          setQueryParams(
+            { tab, ...snapshot.queryParams, ...snapshot.tablePaginationOption },
+            { history: 'push' },
+          );
         }}
         tabList={filterOutEmpty([
           {

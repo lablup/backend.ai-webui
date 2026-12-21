@@ -17,8 +17,11 @@ import AgentList, {
 } from '../../components/AgentList';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
-import { useKeyedSnapshot, useLoadOnNavigation } from '../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import {
+  useKeyedSnapshot,
+  useLoadOnNavigation,
+  useWebUILocation,
+} from '../../hooks';
 import ResourceGroupList, {
   availableResourceGroupSorterValues,
   RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE,
@@ -58,15 +61,13 @@ const queryParsers = {
   status: statusParser,
   filter: parseAsString,
   order: parseAsString,
+  current: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(AGENT_LIST_DEFAULT_PAGE_SIZE),
 };
 const resourceGroupFilterParser = parseAsJson<ResourceGroupFilter>(
   (value) => value as ResourceGroupFilter,
 );
-const loadSearch = createLoader({
-  ...queryParsers,
-  current: parseAsInteger,
-  pageSize: parseAsInteger,
-});
+const loadSearch = createLoader(queryParsers);
 
 type TabKey = typeof tabParser.defaultValue;
 type TabSnapshot = AgentListState;
@@ -92,14 +93,16 @@ const defaultSnapshotOf = (tab: TabKey): TabSnapshot => ({
 const ResourcesPage: React.FC<ResourcesPageProps> = () => {
   'use memo';
   const { t } = useTranslation();
-  const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    queryParsers,
-    { history: 'replace' },
-  );
-  const { tablePaginationOption, setTablePaginationOption } =
-    useBAIPaginationOptionStateOnSearchParam(
-      defaultSnapshotOf(urlTab).tablePaginationOption,
-    );
+  const {
+    tab: urlTab,
+    current,
+    pageSize,
+    ...queryParams
+  } = loadSearch(useWebUILocation().search);
+  const tablePaginationOption = { current, pageSize };
+  const [, setQueryParams] = useQueryStates(queryParsers, {
+    history: 'replace',
+  });
 
   const [agentsQueryRef, loadAgentsQuery] =
     useQueryLoader<AgentListQueryType>(AgentListQuery);
@@ -156,8 +159,10 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
     snapshot: TabSnapshot,
     history: 'push' | 'replace',
   ) => {
-    setQueryParams({ tab, ...snapshot.queryParams }, { history });
-    setTablePaginationOption(snapshot.tablePaginationOption);
+    setQueryParams(
+      { tab, ...snapshot.queryParams, ...snapshot.tablePaginationOption },
+      { history },
+    );
   };
 
   const handleAgentsReload = (
@@ -182,7 +187,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       ...options,
     });
     if (variables === storagesQueryRef?.variables) return;
-    setTablePaginationOption({
+    setQueryParams({
       current: Math.floor(variables.offset / variables.limit) + 1,
       pageSize: variables.limit,
     });
@@ -203,8 +208,6 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       status: variables.filter?.isActive === false ? 'INACTIVE' : null,
       filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
       order: convertFirstOrderByToString(variables.orderBy),
-    });
-    setTablePaginationOption({
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize,
     });
@@ -212,12 +215,11 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
 
   useLoadOnNavigation((search) => {
     const { tab, current, pageSize, ...params } = loadSearch(search);
-    const defaults = defaultSnapshotOf(tab);
     loadTabQuery(tab, {
       queryParams: params,
       tablePaginationOption: {
-        current: current ?? defaults.tablePaginationOption.current,
-        pageSize: pageSize ?? defaults.tablePaginationOption.pageSize,
+        current,
+        pageSize,
       },
     });
   });

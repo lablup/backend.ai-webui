@@ -22,8 +22,8 @@ import {
   useKeyedSnapshot,
   useLoadOnNavigation,
   useSuspendedBackendaiClient,
+  useWebUILocation,
 } from '../../hooks';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { toProjectContext } from '../../types/projectContext';
 import ContainerRegistryList, {
@@ -62,12 +62,10 @@ const queryParsers = {
   project: parseAsString,
   filter: parseAsString,
   order: parseAsString,
+  current: parseAsInteger.withDefault(1),
+  pageSize: parseAsInteger.withDefault(IMAGE_LIST_DEFAULT_PAGE_SIZE),
 };
-const loadSearch = createLoader({
-  ...queryParsers,
-  current: parseAsInteger,
-  pageSize: parseAsInteger,
-});
+const loadSearch = createLoader(queryParsers);
 const registryFilterParser = parseAsJson<ContainerRegistryV2Filter>(
   (value) => value as ContainerRegistryV2Filter,
 );
@@ -111,14 +109,16 @@ const EnvironmentPage = () => {
   // bug this epic removes. With nothing picked the list is domain-wide, so the
   // project is a pure OPTIONAL FILTER — an absent param means "all projects of
   // the domain", never "nothing to show".
-  const [{ tab: urlTab, ...queryParams }, setQueryParams] = useQueryStates(
-    queryParsers,
-    { history: 'replace' },
-  );
-  const { tablePaginationOption, setTablePaginationOption } =
-    useBAIPaginationOptionStateOnSearchParam(
-      defaultSnapshotOf(urlTab).tablePaginationOption,
-    );
+  const {
+    tab: urlTab,
+    current,
+    pageSize,
+    ...queryParams
+  } = loadSearch(useWebUILocation().search);
+  const tablePaginationOption = { current, pageSize };
+  const [, setQueryParams] = useQueryStates(queryParsers, {
+    history: 'replace',
+  });
 
   const [imagesQueryRef, loadImagesQuery] =
     useQueryLoader<ImageListQueryType>(ImageListQuery);
@@ -215,8 +215,6 @@ const EnvironmentPage = () => {
         variables.order === DEFAULT_IMAGE_ORDER
           ? null
           : (variables.order ?? null),
-    });
-    setTablePaginationOption({
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize,
     });
@@ -253,8 +251,6 @@ const EnvironmentPage = () => {
         ? null
         : JSON.stringify(variables.filter),
       order: convertFirstOrderByToString(variables.orderBy),
-    });
-    setTablePaginationOption({
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize,
     });
@@ -262,12 +258,11 @@ const EnvironmentPage = () => {
 
   useLoadOnNavigation((search) => {
     const { tab, current, pageSize, ...params } = loadSearch(search);
-    const defaults = defaultSnapshotOf(tab);
     loadTabQuery(tab, {
       queryParams: params,
       tablePaginationOption: {
-        current: current ?? defaults.tablePaginationOption.current,
-        pageSize: pageSize ?? defaults.tablePaginationOption.pageSize,
+        current,
+        pageSize,
       },
     });
   });
@@ -281,8 +276,10 @@ const EnvironmentPage = () => {
         const snapshot = peekTabSnapshot(tab) ?? defaultSnapshotOf(tab);
         setCurrentTab(tab);
         loadTabQuery(tab, snapshot);
-        setQueryParams({ tab, ...snapshot.queryParams }, { history: 'push' });
-        setTablePaginationOption(snapshot.tablePaginationOption);
+        setQueryParams(
+          { tab, ...snapshot.queryParams, ...snapshot.tablePaginationOption },
+          { history: 'push' },
+        );
       }}
       tabList={filterOutEmpty([
         { key: 'image', label: t('environment.Images') },
