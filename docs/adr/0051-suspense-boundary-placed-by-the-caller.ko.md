@@ -1,5 +1,7 @@
 # 0051 — Suspense boundary placed by the caller
 
+> Decision 1절의 **Caller** 항목은 button의 action이 query를 preload하는 modal에 한해 [ADR 0053](0053-preloaded-queries-for-click-opened-modals.ko.md)이 좁힌다. boundary는 여전히 caller가 두지만, click 전에 mount해 두고 modal과 함께 mount하지 않는다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
