@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1710f6a4ac2c3893498686d694ec46c8>>
+ * @generated SignedSource<<799a42f08c50fdb08277b0337b73157c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,10 +25,12 @@ export type DeploymentSummaryCard_deployment$data = {
       } | null | undefined;
     };
     readonly revisionNumber: number;
+    readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionDetail_revision">;
   } | null | undefined;
   readonly deployingRevision: {
     readonly id: string;
     readonly revisionNumber: number;
+    readonly " $fragmentSpreads": FragmentRefs<"DeploymentRevisionDetail_revision">;
   } | null | undefined;
   readonly expiredAccessTokens: {
     readonly count: number;
@@ -78,6 +80,11 @@ v2 = {
   "kind": "ScalarField",
   "name": "revisionNumber",
   "storageKey": null
+},
+v3 = {
+  "args": null,
+  "kind": "FragmentSpread",
+  "name": "DeploymentRevisionDetail_revision"
 };
 return {
   "argumentDefinitions": [
@@ -198,7 +205,8 @@ return {
             }
           ],
           "storageKey": null
-        }
+        },
+        (v3/*: any*/)
       ],
       "storageKey": null
     },
@@ -211,7 +219,8 @@ return {
       "plural": false,
       "selections": [
         (v1/*: any*/),
-        (v2/*: any*/)
+        (v2/*: any*/),
+        (v3/*: any*/)
       ],
       "storageKey": null
     },
@@ -333,6 +342,6 @@ return {
 };
 })();
 
-(node as any).hash = "aaa7e3731a0b163c6ec48c6091b91a8d";
+(node as any).hash = "84cdf51e8ca4ef8c4d68ce1ec760bae7";
 
 export default node;
