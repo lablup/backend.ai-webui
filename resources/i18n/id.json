@@ -1315,6 +1315,7 @@
       "Created": "Token akses telah dibuat.",
       "CustomExpiration": "Kedaluwarsa Kustom",
       "Delete": "Hapus Token Akses",
+      "DeleteRevokesNow": "Permintaan yang memakai token ini ditolak begitu token dihapus, bahkan sebelum kedaluwarsa.",
       "Deleted": "Token akses telah dihapus.",
       "EndpointNotIssuedYet": "Endpoint jaringan belum diterbitkan.",
       "Expiration": "Kedaluwarsa",

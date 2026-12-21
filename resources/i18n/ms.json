@@ -1315,6 +1315,7 @@
       "Created": "Token akses telah dicipta.",
       "CustomExpiration": "Tamat Tempoh Tersuai",
       "Delete": "Padam Token Akses",
+      "DeleteRevokesNow": "Permintaan yang menggunakan token ini ditolak sebaik sahaja ia dipadam, walaupun sebelum tamat tempoh.",
       "Deleted": "Token akses telah dipadam.",
       "EndpointNotIssuedYet": "Titik akhir rangkaian belum dikeluarkan.",
       "Expiration": "Tamat Tempoh",

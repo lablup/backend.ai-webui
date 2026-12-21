@@ -1315,6 +1315,7 @@
       "Created": "Access token has been created.",
       "CustomExpiration": "Custom Expiration",
       "Delete": "Delete Access Token",
+      "DeleteRevokesNow": "Requests that use this token are rejected as soon as it is deleted, even before it expires.",
       "Deleted": "Access token has been deleted.",
       "EndpointNotIssuedYet": "The network endpoint has not been issued yet.",
       "Expiration": "Expiration",

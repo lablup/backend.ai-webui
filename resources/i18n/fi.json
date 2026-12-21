@@ -1315,6 +1315,7 @@
       "Created": "Pääsytunnus on luotu.",
       "CustomExpiration": "Mukautettu vanhentuminen",
       "Delete": "Poista pääsytunnus",
+      "DeleteRevokesNow": "Tätä tunnusta käyttävät pyynnöt hylätään heti, kun se poistetaan, jo ennen sen vanhenemista.",
       "Deleted": "Pääsytunnus on poistettu.",
       "EndpointNotIssuedYet": "Verkkopäätepistettä ei ole vielä myönnetty.",
       "Expiration": "Vanhentuminen",

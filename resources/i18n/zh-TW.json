@@ -1315,6 +1315,7 @@
       "Created": "存取令牌已建立。",
       "CustomExpiration": "自訂到期時間",
       "Delete": "刪除存取令牌",
+      "DeleteRevokesNow": "刪除後，使用此權杖的請求會立即被拒絕，即使尚未到期。",
       "Deleted": "存取令牌已刪除。",
       "EndpointNotIssuedYet": "網路端點尚未發行。",
       "Expiration": "到期時間",

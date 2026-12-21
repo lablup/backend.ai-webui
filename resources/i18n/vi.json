@@ -1315,6 +1315,7 @@
       "Created": "Mã thông báo truy cập đã được tạo.",
       "CustomExpiration": "Hạn hết hạn tùy chỉnh",
       "Delete": "Xóa mã thông báo truy cập",
+      "DeleteRevokesNow": "Các yêu cầu dùng token này bị từ chối ngay khi token bị xóa, kể cả trước khi hết hạn.",
       "Deleted": "Mã thông báo truy cập đã được xóa.",
       "EndpointNotIssuedYet": "Endpoint mạng chưa được phát hành.",
       "Expiration": "Hạn hết hạn",

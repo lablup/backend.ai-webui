@@ -512,6 +512,7 @@ const DeploymentAccessTokensTable: React.FC<
         open={!!deletingToken}
         title={t('deployment.accessToken.Delete')}
         target={t('deployment.AccessToken')}
+        description={t('deployment.accessToken.DeleteRevokesNow')}
         items={
           deletingToken
             ? [{ key: deletingToken.id, label: deletingToken.id }]

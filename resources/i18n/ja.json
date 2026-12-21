@@ -1315,6 +1315,7 @@
       "Created": "アクセストークンが作成されました。",
       "CustomExpiration": "カスタム有効期限",
       "Delete": "アクセストークンを削除",
+      "DeleteRevokesNow": "削除するとすぐに、このトークンを使うリクエストは拒否されます。有効期限前でも同様です。",
       "Deleted": "アクセストークンが削除されました。",
       "EndpointNotIssuedYet": "ネットワークエンドポイントはまだ発行されていません。",
       "Expiration": "有効期限",

@@ -1315,6 +1315,7 @@
       "Created": "Zugriffstoken wurde erstellt.",
       "CustomExpiration": "Benutzerdefiniertes Ablaufdatum",
       "Delete": "Zugriffstoken löschen",
+      "DeleteRevokesNow": "Anfragen mit diesem Token werden abgelehnt, sobald es gelöscht ist, auch vor seinem Ablauf.",
       "Deleted": "Zugriffstoken wurde gelöscht.",
       "EndpointNotIssuedYet": "Der Netzwerk-Endpoint wurde noch nicht ausgegeben.",
       "Expiration": "Ablaufdatum",

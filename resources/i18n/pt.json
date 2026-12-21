@@ -1315,6 +1315,7 @@
       "Created": "O token de acesso foi criado.",
       "CustomExpiration": "Expiração personalizada",
       "Delete": "Eliminar token de acesso",
+      "DeleteRevokesNow": "Os pedidos que usam este token são recusados assim que é eliminado, mesmo antes de expirar.",
       "Deleted": "O token de acesso foi eliminado.",
       "EndpointNotIssuedYet": "O endpoint de rede ainda não foi emitido.",
       "Expiration": "Expiração",

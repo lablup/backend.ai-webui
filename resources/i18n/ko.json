@@ -1315,6 +1315,7 @@
       "Created": "액세스 토큰이 생성되었습니다.",
       "CustomExpiration": "만료일 직접 설정",
       "Delete": "액세스 토큰 삭제",
+      "DeleteRevokesNow": "삭제하는 즉시 이 토큰을 쓰는 요청이 거부됩니다. 만료 시각 전이어도 마찬가지입니다.",
       "Deleted": "액세스 토큰이 삭제되었습니다.",
       "EndpointNotIssuedYet": "아직 네트워크 엔드포인트가 발급되지 않았습니다.",
       "Expiration": "만료일",

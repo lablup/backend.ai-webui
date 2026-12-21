@@ -1315,6 +1315,7 @@
       "Created": "Le jeton d'accès a été créé.",
       "CustomExpiration": "Expiration personnalisée",
       "Delete": "Supprimer le jeton d'accès",
+      "DeleteRevokesNow": "Les requêtes qui utilisent ce jeton sont refusées dès sa suppression, même avant son expiration.",
       "Deleted": "Le jeton d'accès a été supprimé.",
       "EndpointNotIssuedYet": "Le point d'accès réseau n'a pas encore été émis.",
       "Expiration": "Expiration",

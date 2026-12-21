@@ -1315,6 +1315,7 @@
       "Created": "Token dostępu został utworzony.",
       "CustomExpiration": "Niestandardowe wygaśnięcie",
       "Delete": "Usuń token dostępu",
+      "DeleteRevokesNow": "Żądania używające tego tokenu są odrzucane zaraz po jego usunięciu, nawet przed jego wygaśnięciem.",
       "Deleted": "Token dostępu został usunięty.",
       "EndpointNotIssuedYet": "Punkt końcowy sieci nie został jeszcze wydany.",
       "Expiration": "Wygaśnięcie",
