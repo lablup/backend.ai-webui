@@ -11,31 +11,20 @@ import {
 import { getActAsTarget } from './actAs';
 import {
   flushUserSettingsSync,
+  sessionOpenedToursState,
+  TOUR_FLAG_PREFIX,
+  userSettingsSaveFailedState,
   readLocalAccountUserSettings,
   removeLocalAccountUserSettings,
   startUserSettingsSync,
   stopUserSettingsSync,
   USER_SETTINGS_CONFIG_KEY,
 } from './userSettingsAppConfig';
-import { atom } from 'jotai';
 import * as _ from 'lodash-es';
 
 type JotaiStore = typeof jotaiStore;
 
 let stopRunning: (() => void) | null = null;
-
-/** Turns true when a write of account settings fails in this page session. */
-export const userSettingsSaveFailedState = atom(false);
-
-/**
- * Guide tour flags set in this page session. A failed save rolls the account
- * value back, and a dismissed tour must not reopen because of that (#12039).
- */
-export const sessionOpenedToursState = atom<ReadonlySet<string>>(
-  new Set<string>(),
-);
-
-const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
 /**
  * Runs at sign-in, after `setMyAppConfigs` (ADR 0035): copies this browser's
@@ -53,6 +42,7 @@ export const startAccountUserSettingsSync = ({
   onError: (message: string, error: unknown) => void;
 }): (() => void) => {
   stopRunning?.();
+  let isCurrent = true;
   // Another account may sign in to the same page without a reload.
   store.set(userSettingsSaveFailedState, false);
   store.set(sessionOpenedToursState, new Set<string>());
@@ -87,6 +77,8 @@ export const startAccountUserSettingsSync = ({
     send()
       .then(() => removeLocalAccountUserSettings(localStorage))
       .catch((error) => {
+        // A later sign-in owns the session state now.
+        if (!isCurrent) return;
         const tours = Object.keys(local).filter(
           (name) => name.startsWith(TOUR_FLAG_PREFIX) && local[name] === true,
         );
@@ -104,6 +96,7 @@ export const startAccountUserSettingsSync = ({
   document.addEventListener('visibilitychange', flushWhenHidden);
   window.addEventListener('pagehide', flushUserSettingsSync);
   const stop = () => {
+    isCurrent = false;
     document.removeEventListener('visibilitychange', flushWhenHidden);
     window.removeEventListener('pagehide', flushUserSettingsSync);
     stopUserSettingsSync();

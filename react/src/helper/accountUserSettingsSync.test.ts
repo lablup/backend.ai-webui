@@ -8,15 +8,13 @@ import {
   myAppConfigState,
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
-import {
-  sessionOpenedToursState,
-  startAccountUserSettingsSync,
-  userSettingsSaveFailedState,
-} from './accountUserSettingsSync';
+import { startAccountUserSettingsSync } from './accountUserSettingsSync';
 import {
   queueUserSettingWrite,
+  sessionOpenedToursState,
   USER_SETTING_STORAGE_PREFIX,
   USER_SETTINGS_WRITE_DELAY_MS,
+  userSettingsSaveFailedState,
 } from './userSettingsAppConfig';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -104,6 +102,19 @@ describe('startAccountUserSettingsSync', () => {
         .get(sessionOpenedToursState)
         .has('has_opened_tour_back_to_user_view'),
     ).toBe(true);
+  });
+
+  it('drops a failed copy that settles after the next sign-in', async () => {
+    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+    signIn({});
+    let reject: (error: Error) => void = () => {};
+    start(() => new Promise<void>((_resolve, r) => (reject = r)));
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    reject(new Error('refused'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(jotaiStore.get(sessionOpenedToursState).size).toBe(0);
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
   });
 
   it('starts a new sign-in without the previous session state', () => {

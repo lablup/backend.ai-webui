@@ -6,6 +6,7 @@ import {
   createWriteQueue,
   type WriteBatch,
 } from '../components/DashboardPanels/writeQueue';
+import { atom } from 'jotai';
 import * as _ from 'lodash-es';
 
 /**
@@ -174,3 +175,16 @@ export const queueUserSettingWrite = (name: string, value: unknown): void => {
   // The queue's write already reported a failure.
   queue.schedule(name, value).catch(() => {});
 };
+
+export const TOUR_FLAG_PREFIX = 'has_opened_tour_';
+
+/**
+ * Guide tour flags set since the last sign-in. A failed save rolls the account
+ * value back, and a dismissed tour must not reopen because of that (#12039).
+ */
+export const sessionOpenedToursState = atom<ReadonlySet<string>>(
+  new Set<string>(),
+);
+
+/** Turns true when a write of account settings fails after the last sign-in. */
+export const userSettingsSaveFailedState = atom(false);

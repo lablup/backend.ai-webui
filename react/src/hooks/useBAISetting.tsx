@@ -6,13 +6,14 @@ import type { ChatParameters } from '../components/Chat/ChatModel';
 import { jotaiStore } from '../components/DefaultProviders';
 import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
-import { sessionOpenedToursState } from '../helper/accountUserSettingsSync';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
 import {
   isAccountUserSetting,
   queueUserSettingWrite,
   rawToSetting,
+  sessionOpenedToursState,
   settingToRaw,
+  TOUR_FLAG_PREFIX,
   USER_SETTING_STORAGE_PREFIX,
   USER_SETTINGS_CONFIG_KEY,
 } from '../helper/userSettingsAppConfig';
@@ -142,8 +143,6 @@ const isAccountParam = (param: string) => {
   const { namespace, name } = splitParam(param);
   return namespace === 'user' && isAccountUserSetting(name);
 };
-
-const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
 const accountSettingAtom = (name: string) =>
   atom(

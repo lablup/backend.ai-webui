@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { jotaiStore } from '../components/DefaultProviders';
-import { sessionOpenedToursState } from '../helper/accountUserSettingsSync';
+import { sessionOpenedToursState } from '../helper/userSettingsAppConfig';
 import {
   clearMyAppConfigs,
   myAppConfigState,
@@ -50,7 +50,7 @@ describe('account tour flags', () => {
     expect(readTourFlag()).toBe(true);
   });
 
-  it('stays dismissed for the session when the saved value is rolled back', () => {
+  it('stays dismissed when the account document returns to the server value', () => {
     const unsaved = [{ configName: 'userConfig', config: { settings: {} } }];
     setMyAppConfigs(jotaiStore, unsaved);
     const { result } = renderHook(
@@ -62,7 +62,6 @@ describe('account tour flags', () => {
     act(() => result.current[1](true));
     expect(result.current[0]).toBe(true);
 
-    // The account document goes back to the server value, as a rollback leaves it.
     act(() => {
       clearMyAppConfigs(jotaiStore);
       setMyAppConfigs(jotaiStore, unsaved);
