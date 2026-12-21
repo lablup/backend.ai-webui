@@ -86,18 +86,79 @@ const toLauncherImage = (
   };
 };
 
+type NamespaceScope = {
+  domainId?: string;
+  projectId?: string;
+};
+
+/**
+ * The ids of the non-global registry namespaces of a scope, every page. A scope
+ * the caller may not read counts as empty: the server answers with `data: null`,
+ * which Relay throws.
+ */
+const fetchNamespaceIds = async (
+  env: Environment,
+  { domainId, projectId }: NamespaceScope,
+): Promise<string[]> => {
+  const namespaceIds: string[] = [];
+  for (let offset = 0; ; offset += NAMESPACE_LIMIT) {
+    const page = await fetchQuery<launcherImagesNamespacesQuery>(
+      env,
+      graphql`
+        query launcherImagesNamespacesQuery(
+          $domainIds: [UUID!]
+          $projectIds: [UUID!]
+          $offset: Int!
+          $limit: Int!
+        ) {
+          scopedContainerRegistryNamespaces(
+            orderBy: [{ namespace: ASC }]
+            scope: { domainIds: $domainIds, projectIds: $projectIds }
+            filter: { isGlobal: false }
+            offset: $offset
+            limit: $limit
+          ) {
+            totalCount
+            items {
+              entityId
+            }
+          }
+        }
+      `,
+      {
+        domainIds: domainId ? [domainId] : null,
+        projectIds: projectId ? [projectId] : null,
+        offset,
+        limit: NAMESPACE_LIMIT,
+      },
+      { fetchPolicy: 'network-only' },
+    )
+      .toPromise()
+      .catch(() => undefined);
+    const namespaces = page?.scopedContainerRegistryNamespaces;
+    namespaceIds.push(..._.map(namespaces?.items, (item) => item.entityId));
+    if (offset + NAMESPACE_LIMIT >= (namespaces?.totalCount ?? 0)) {
+      break;
+    }
+  }
+  return namespaceIds;
+};
+
 /**
  * The images the user can pick for a session: the public ones and those of the
- * registry namespaces of the project, every page.
+ * registry namespaces of the domain and the project, every page.
  */
 // TODO(needs-backend): the image filters have no "installed on an agent" condition, so
 // `showNonInstalledImages` has no effect and every image is listed.
 export const fetchLauncherImages = async (
   env: Environment,
+  domainId: string,
   projectId: string | undefined,
 ): Promise<Image[]> => {
   const images: Image[] = [];
   for (let offset = 0; ; offset += IMAGE_PAGE_LIMIT) {
+    // A user the public image search refuses still launches from the images
+    // of the scope's namespaces.
     const page = await fetchQuery<launcherImagesPublicQuery>(
       env,
       graphql`
@@ -106,7 +167,7 @@ export const fetchLauncherImages = async (
             orderBy: [{ name: ASC }]
             offset: $offset
             limit: $limit
-          ) @catch(to: RESULT) {
+          ) {
             totalCount
             items {
               ...launcherImagesImageFragment
@@ -116,59 +177,21 @@ export const fetchLauncherImages = async (
       `,
       { offset, limit: IMAGE_PAGE_LIMIT },
       { fetchPolicy: 'network-only' },
-    ).toPromise();
-    // A user the public image search refuses still launches from the images
-    // of the scope's namespaces.
-    const publicImages = page?.publicImages.ok
-      ? page.publicImages.value
-      : undefined;
+    )
+      .toPromise()
+      .catch(() => undefined);
+    const publicImages = page?.publicImages;
     images.push(..._.map(publicImages?.items, (item) => toLauncherImage(item)));
     if (offset + IMAGE_PAGE_LIMIT >= (publicImages?.totalCount ?? 0)) {
       break;
     }
   }
 
-  const namespaceIds: string[] = [];
-  for (let offset = 0; projectId; offset += NAMESPACE_LIMIT) {
-    const page = await fetchQuery<launcherImagesNamespacesQuery>(
-      env,
-      graphql`
-        query launcherImagesNamespacesQuery(
-          $projectIds: [UUID!]
-          $offset: Int!
-          $limit: Int!
-        ) {
-          scopedContainerRegistryNamespaces(
-            orderBy: [{ namespace: ASC }]
-            scope: { projectIds: $projectIds }
-            filter: { isGlobal: false }
-            offset: $offset
-            limit: $limit
-          ) @catch(to: RESULT) {
-            totalCount
-            items {
-              entityId
-            }
-          }
-        }
-      `,
-      {
-        projectIds: [projectId],
-        offset,
-        limit: NAMESPACE_LIMIT,
-      },
-      { fetchPolicy: 'network-only' },
-    ).toPromise();
-    // A user without the namespace read permission still launches from the
-    // public images.
-    const namespaces = page?.scopedContainerRegistryNamespaces.ok
-      ? page.scopedContainerRegistryNamespaces.value
-      : undefined;
-    namespaceIds.push(..._.map(namespaces?.items, (item) => item.entityId));
-    if (offset + NAMESPACE_LIMIT >= (namespaces?.totalCount ?? 0)) {
-      break;
-    }
-  }
+  // The domain scope is refused to a regular user, the project scope is not.
+  const namespaceIds = _.uniq([
+    ...(await fetchNamespaceIds(env, { domainId })),
+    ...(projectId ? await fetchNamespaceIds(env, { projectId }) : []),
+  ]);
   for (let offset = 0; !_.isEmpty(namespaceIds); offset += IMAGE_PAGE_LIMIT) {
     const page = await fetchQuery<launcherImagesScopedQuery>(
       env,
@@ -213,6 +236,6 @@ export const launcherImagesQueryOptions = (
   projectId: string | undefined,
 ) => ({
   queryKey: ['launcherImages', domainId, projectId ?? null],
-  queryFn: () => fetchLauncherImages(env, projectId),
+  queryFn: () => fetchLauncherImages(env, domainId, projectId),
   staleTime: LAUNCHER_IMAGES_STALE_TIME_MS,
 });

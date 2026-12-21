@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aab1e3db6cc51c8095d557435e156b88>>
+ * @generated SignedSource<<fdfbd2620253d3f3481afb9a8d82b3f2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,18 +9,18 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { FragmentRefs, Result } from "relay-runtime";
+import { FragmentRefs } from "relay-runtime";
 export type launcherImagesPublicQuery$variables = {
   limit: number;
   offset: number;
 };
 export type launcherImagesPublicQuery$data = {
-  readonly publicImages: Result<{
+  readonly publicImages: {
     readonly items: ReadonlyArray<{
       readonly " $fragmentSpreads": FragmentRefs<"launcherImagesImageFragment">;
     }>;
     readonly totalCount: number;
-  }, unknown>;
+  };
 };
 export type launcherImagesPublicQuery = {
   response: launcherImagesPublicQuery$data;
@@ -183,48 +183,44 @@ return {
     "name": "launcherImagesPublicQuery",
     "selections": [
       {
-        "kind": "CatchField",
-        "field": {
-          "alias": null,
-          "args": (v2/*: any*/),
-          "concreteType": "ImagePage",
-          "kind": "LinkedField",
-          "name": "publicImages",
-          "plural": false,
-          "selections": [
-            (v3/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "Image",
-              "kind": "LinkedField",
-              "name": "items",
-              "plural": true,
-              "selections": [
-                {
-                  "kind": "InlineDataFragmentSpread",
-                  "name": "launcherImagesImageFragment",
-                  "selections": [
-                    (v4/*: any*/),
-                    (v5/*: any*/),
-                    (v6/*: any*/),
-                    (v7/*: any*/),
-                    (v8/*: any*/),
-                    (v9/*: any*/),
-                    (v10/*: any*/),
-                    (v11/*: any*/),
-                    (v12/*: any*/)
-                  ],
-                  "args": null,
-                  "argumentDefinitions": []
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        "to": "RESULT"
+        "alias": null,
+        "args": (v2/*: any*/),
+        "concreteType": "ImagePage",
+        "kind": "LinkedField",
+        "name": "publicImages",
+        "plural": false,
+        "selections": [
+          (v3/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Image",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              {
+                "kind": "InlineDataFragmentSpread",
+                "name": "launcherImagesImageFragment",
+                "selections": [
+                  (v4/*: any*/),
+                  (v5/*: any*/),
+                  (v6/*: any*/),
+                  (v7/*: any*/),
+                  (v8/*: any*/),
+                  (v9/*: any*/),
+                  (v10/*: any*/),
+                  (v11/*: any*/),
+                  (v12/*: any*/)
+                ],
+                "args": null,
+                "argumentDefinitions": []
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "type": "Query",
@@ -291,6 +287,6 @@ return {
 };
 })();
 
-(node as any).hash = "357ffd55c8ab4a90b34d1b5576e31c4c";
+(node as any).hash = "d34724949f340fb3bc2d496eb67b83bf";
 
 export default node;
