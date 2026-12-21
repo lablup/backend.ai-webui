@@ -2,7 +2,7 @@
 
 > ADR 0014 supersedes the form-control part of the "New code" item in Decision 1.
 >
-> [ADR 0053](0053-lint-enforced-lodash-es-and-bui-wrapper-imports.md) replaces the **Exempt files** item of Decision 2 for one case: a BUI file that needs an Astryx component ui-common cannot support is exempt by path in its own block of `packages/backend.ai-ui/eslint.config.js`, which names the ui-common issue. The files the Astryx CLI generates or reads stay exempt as before.
+> [ADR 0059](0059-lint-enforced-lodash-es-and-bui-wrapper-imports.md) replaces the **Exempt files** item of Decision 2 for one case: a BUI file that needs an Astryx component ui-common cannot support is exempt by path in its own block of `packages/backend.ai-ui/eslint.config.js`, which names the ui-common issue. The files the Astryx CLI generates or reads stay exempt as before.
 
 ## Summary
 
