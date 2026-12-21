@@ -30,6 +30,8 @@ flowchart LR
   end
   subgraph buicfg["packages/backend.ai-ui/eslint.config.js"]
     src["src block"]
+    i18n["i18n source block"]
+    exempt["Astryx 예외 파일 block"]
     tests["tests와 stories block"]
     wrapper["wrapper 파일 block"]
   end
@@ -38,6 +40,10 @@ flowchart LR
   base -- "patterns에 spread" --> blocks
   lodash -- "spread" --> src
   wrap -- "spread" --> src
+  lodash -- "spread" --> i18n
+  wrap -- "spread" --> i18n
+  lodash -- "spread" --> exempt
+  wrap -- "spread" --> exempt
   lodash -- "spread" --> tests
   lodash -- "spread" --> wrapper
   files -- "files glob" --> wrapper
