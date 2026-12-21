@@ -26,6 +26,7 @@ import {
   RuntimeVariantPresetValueEntry,
   useRuntimeParameterSchema,
 } from '../hooks/useRuntimeParameterSchema';
+import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import RuntimeParameterAddInput, {
   type RuntimeParamBatchPreviewEntry,
 } from './RuntimeParameterAddInput';
@@ -860,6 +861,7 @@ const ParameterRow: React.FC<ParameterRowProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const { hideExternalLinks } = useEffectiveLoginConfig();
   return (
     <div {...stylex.props(styles.row)}>
       <div {...stylex.props(styles.rowInfo)}>
@@ -875,7 +877,7 @@ const ParameterRow: React.FC<ParameterRowProps> = ({
           {isCustom ? (
             <Token size="sm" label={t('modelService.RuntimeParamCustom')} />
           ) : null}
-          {docUrl ? (
+          {docUrl && !hideExternalLinks ? (
             <Link
               href={docUrl}
               target="_blank"
