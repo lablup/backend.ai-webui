@@ -336,14 +336,14 @@ const ConfigurationsSettingList = () => {
         showSearchBar
         showChangedOptionFilter
       />
-      <BAIUnmountAfterClose>
-        <Suspense fallback={null}>
+      <Suspense fallback={null}>
+        <BAIUnmountAfterClose>
           <SchedulerSettingModal
             onRequestClose={toggleSchedulerModal}
             open={isOpenSchedulerModal}
           />
-        </Suspense>
-      </BAIUnmountAfterClose>
+        </BAIUnmountAfterClose>
+      </Suspense>
     </>
   );
 };

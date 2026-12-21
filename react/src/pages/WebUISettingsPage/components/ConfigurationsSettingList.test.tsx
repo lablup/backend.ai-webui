@@ -5,7 +5,7 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -59,7 +59,11 @@ vi.mock('relay-runtime', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('./SchedulerSettingModal', () => ({ default: () => null }));
+// Renders only while `open`, as the real modal does.
+vi.mock('./SchedulerSettingModal', () => ({
+  default: ({ open }: { open?: boolean }) =>
+    open ? <div role="dialog">scheduler modal</div> : null,
+}));
 
 // Mirrors the tab in WebUISettingsPage: Suspense outside an error boundary.
 const Tab = ({ children }: { children: ReactNode }) => (
@@ -160,5 +164,17 @@ describe('ConfigurationsSettingList', () => {
     expect(general.queryByText('settings.ImagePullBehavior')).toBeNull();
     expect(general.queryByText('settings.OverlayNetwork')).toBeNull();
     expect(screen.queryByTestId('settings-sso')).toBeNull();
+  });
+
+  it('opens the scheduler modal from the Config button', async () => {
+    getResourceSlots.mockResolvedValue({});
+    renderTab();
+
+    await findCheckbox('ROCMGPUSupport');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'settings.Config' }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent(
+      'scheduler modal',
+    );
   });
 });
