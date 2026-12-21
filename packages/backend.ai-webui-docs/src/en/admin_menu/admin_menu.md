@@ -720,7 +720,7 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`). The name cannot contain whitespace.
       * **Description**: A short summary of the preset's intended use.
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
-      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values.
+      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values. Values are saved as you type them: **Custom** arguments keep their quotes and are stored in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS`, and they load as saved when you edit the preset. A server-defined parameter's value loses only its outer pair of quotes when it is sent, and a value that needs to be split into several arguments is added as a **Custom** argument instead of the parameter's own row. An unclosed quote or a trailing backslash is shown as an error under the input and blocks saving; JSON without quotes is shown as a warning. For details, see [Runtime parameters](#runtime-parameters) on the Deployments page. When **Hide links to external sites** is turned on in [System settings](#system-settings), the runtime documentation link next to each parameter is not shown.
       * **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
       * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When you turn it on, the health check fields appear: Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period. Each field is optional — a field left blank keeps its default value.
       * **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
@@ -733,7 +733,7 @@ Additional columns are hidden by default and can be shown using the column-setti
 
    The **Model & Execution** step contains the following cards:
 
-   - **Model & Execution**: **Startup Command**, bootstrap script, and environment variables. The Startup Command field shows a shell-syntax hint (`Shell syntax: /bin/bash -c "cmd1; cmd2"`) because the command is executed as `/bin/bash -c <command>`. This means you can use shell operators such as `;`, `|`, and `&&` directly in the field.
+   - **Model & Execution**: **Startup Command**, bootstrap script, and environment variables. The Startup Command field shows a shell-syntax hint (`Shell syntax: /bin/bash -c "cmd1; cmd2"`) because the command is executed as `/bin/bash -c <command>`. This means you can use shell operators such as `;`, `|`, and `&&` directly in the field. Environment variable values are sent as typed; when a value is wrapped in quotes, a notice says the quotes are part of the value.
    - **Model Definition** (optional): A switch in the card header turns the model definition on. When it is on, fill in **Model Name** and **Model Path** — both required — and, optionally, expand the **Metadata** section for the served model's title, author, version, license, description, task, category, architecture, framework, and labels.
 
    ![=800px](../images/deployment_preset_create_modal.webp)
@@ -1876,6 +1876,11 @@ saved for the domain, returning each setting to its default. **JSON Config** sho
 settings as JSON, and can export them to a file or import one.
 
 ![](../images/system_settings_page.webp)
+
+The **Menu** group includes **Hide links to external sites**, which is off by default. Turn it on
+for an installation without internet access: links that lead to sites outside this installation,
+such as the runtime documentation link next to runtime parameters in the deployment revision form
+and on the deployment preset page, are hidden for every user.
 
 On the **Configurations** tab, you can see main settings of Backend.AI server.
 Currently, it provides several controls which can change and list settings.
