@@ -168,6 +168,20 @@ The section starts out empty, and parameters you do not add keep the runtime's d
 
 For `vLLM` and `SGLang`, a name the server does not define is added as a **Custom** argument and passed to the runtime as typed.
 
+Values are read the way a terminal reads them, so quote a value that contains spaces or JSON — for example, `--default-chat-template-kwargs '{"thinking": true}'`.
+
+- A **Custom** argument is passed in `VLLM_EXTRA_ARGS` / `SGLANG_EXTRA_ARGS` exactly as you typed it, quotes included, and the runtime splits it as a terminal would: `--lora-modules a=b c=d` passes two values.
+- For a parameter the server defines, only one pair of surrounding quotes is removed before the value is sent.
+- When a value has to be split like a terminal command line (several values, or escapes), it is added as a **Custom** argument instead of filling the defined parameter's row.
+
+The input checks each value as you type:
+
+- *"A quotation mark is not closed."* and *"The value ends with a backslash that escapes nothing."* are errors: fix the value before you create the revision.
+- *"Wrap JSON in single quotes; otherwise the runtime receives it split and without its quotes."* warns about JSON typed without quotes.
+- *"Sent as one value: spaces do not split it, and quotes or backslashes inside it are kept."* appears when you type several values into a defined parameter's row. To have the value read as in a terminal, add the flag with that value again from the **Add parameter** input.
+
+For `vLLM`, each parameter row and each option in the **Add parameter** list links to the vLLM documentation for that parameter. These links are not shown when an administrator turns on **Hide links to external sites** in the **Menu** group of [System Settings](#system-settings), for example on an installation without internet access.
+
 :::note[Required parameters]
 Administrators can mark individual parameters as required. A required parameter is added to the section for you, and the revision cannot be created until you give it a value.
 :::
@@ -191,7 +205,7 @@ The **Environments** section is present for all runtime variants.
 
 - **Environment / Version**: The container image used for the inference server. Selecting a runtime variant filters this list to images that are compatible with that runtime.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
-- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
+- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`. Each value is passed exactly as you type it. When the whole value is wrapped in quotation marks, the field warns *"The quotation marks are part of the value."* — remove them unless the program reading the variable expects them.
 
 ##### Entering an image name manually
 
@@ -544,7 +558,7 @@ The following fields are displayed:
 - **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.
 - **Image**: The container image used to run the replica.
 - **Cluster Mode**: The clustering layout of each replica's compute session (mode / size).
-- **Environment Variables**: Key-value pairs injected into the container, displayed as a shell script block.
+- **Environment Variables**: Key-value pairs injected into the container, shown one per line as `KEY=VALUE` with each value exactly as it was saved.
 
 When the model definition file defines a model, the following fields are also shown:
 
