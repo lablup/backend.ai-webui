@@ -85,8 +85,7 @@ const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 
 const tabParser = parseAsStringLiteral([
   'revision',
-  'replicas',
-  'metrics',
+  'monitoring',
   'auto-scaling',
   'access-tokens',
   'basic-info',
@@ -665,8 +664,8 @@ const DeploymentDetailPage: React.FC = () => {
         aria-label={t('deployment.DetailSections')}
       >
         <Tab value="revision" label={t('deployment.tab.Revision')} />
-        <Tab value="replicas" label={t('deployment.tab.Replicas')} />
-        <Tab value="metrics" label={t('deployment.tab.Metrics')} />
+        {/* TODO(needs-decision): who may see the serving metrics, hejo FR-5 */}
+        <Tab value="monitoring" label={t('deployment.tab.Monitoring')} />
         <Tab value="auto-scaling" label={t('deployment.tab.AutoScaling')} />
         <Tab value="access-tokens" label={t('deployment.tab.AccessTokens')} />
         <Tab value="basic-info" label={t('deployment.BasicInformation')} />
@@ -682,16 +681,16 @@ const DeploymentDetailPage: React.FC = () => {
               addRevisionDisabledReason={addRevisionDisabledReason}
             />
           )}
-          {currentTab === 'replicas' && (
-            <DeploymentReplicasCard
-              deploymentFrgmt={deployment}
-              deploymentId={deploymentGlobalId}
-              replicaFetchKey={replicaFetchKey}
-              project={pageProject}
-            />
-          )}
-          {currentTab === 'metrics' && (
-            <DeploymentMetricsCard deploymentId={deploymentId} />
+          {currentTab === 'monitoring' && (
+            <BAIFlex direction="column" align="stretch" gap="md">
+              <DeploymentReplicasCard
+                deploymentFrgmt={deployment}
+                deploymentId={deploymentGlobalId}
+                replicaFetchKey={replicaFetchKey}
+                project={pageProject}
+              />
+              <DeploymentMetricsCard deploymentId={deploymentId} />
+            </BAIFlex>
           )}
           {currentTab === 'auto-scaling' && (
             <DeploymentAutoScalingCard deploymentFrgmt={deployment} />
