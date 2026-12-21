@@ -1337,7 +1337,6 @@
       "RecentReplicasDescription": "Незавершённые реплики, сначала новые.",
       "ReplicaCreated": "Создана {{time}}",
       "ReplicaLogs": "Журналы",
-      "ReplicaRevisionCreated": "Ревизия #{{revisionNumber}}, создана {{time}}",
       "SearchMessages": "Поиск по сообщениям"
     },
     "filter": {

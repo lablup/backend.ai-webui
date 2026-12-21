@@ -1337,7 +1337,6 @@
       "RecentReplicasDescription": "Sonlandırılmamış replikalar, en yeniden eskiye.",
       "ReplicaCreated": "{{time}} oluşturuldu",
       "ReplicaLogs": "Günlükler",
-      "ReplicaRevisionCreated": "Revizyon #{{revisionNumber}}, {{time}} oluşturuldu",
       "SearchMessages": "Mesajlarda ara"
     },
     "filter": {

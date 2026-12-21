@@ -1337,7 +1337,6 @@
       "RecentReplicasDescription": "Repliki, które nie zostały zakończone, od najnowszych.",
       "ReplicaCreated": "Utworzona {{time}}",
       "ReplicaLogs": "Dzienniki",
-      "ReplicaRevisionCreated": "Rewizja #{{revisionNumber}}, utworzona {{time}}",
       "SearchMessages": "Szukaj w wiadomościach"
     },
     "filter": {
