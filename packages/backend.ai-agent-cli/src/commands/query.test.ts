@@ -54,7 +54,9 @@ const stubManager = (version: string, body: unknown) => {
   fetchMock = vi.fn(async (input: Parameters<typeof fetch>[0]) =>
     isGql(input)
       ? new Response(JSON.stringify(body), { status: 200 })
-      : new Response(JSON.stringify({ manager: version }), { status: 200 }),
+      : new Response(JSON.stringify({ version, commit: 'abc1234' }), {
+          status: 200,
+        }),
   );
   vi.stubGlobal('fetch', fetchMock);
 };
