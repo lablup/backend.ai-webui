@@ -973,9 +973,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     null,
   );
 
+  // The preset-mode choice kept while the user is in Custom mode, restored on the way back.
+  const [lastPresetSelection, setLastPresetSelection] =
+    useState<Partial<PresetFormValues> | null>(null);
   // One-shot carry-over consumed by the Preset body on mount. Set when the
-  // user transitions Custom → Preset; carries the selected model folder so
-  // the user does not have to re-pick it after switching modes.
+  // user transitions Custom → Preset; carries the preset choice and the model
+  // folder so the user does not have to re-pick them after switching modes.
   const [customTransferPrefill, setCustomTransferPrefill] =
     useState<Partial<PresetFormValues> | null>(null);
 
@@ -1293,6 +1296,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       // which page the select scrolled to.
       const presetValues = presetForm.getFieldsValue();
       const selectedPresetId = presetValues.revisionPresetId;
+      setLastPresetSelection({
+        presetModelSource: presetValues.presetModelSource,
+        modelCardId: presetValues.modelCardId,
+        revisionPresetId: selectedPresetId,
+      });
       let prefill: Partial<FormValues> = {};
       let customArgsSeed: { envName: string; value: string } | undefined;
       if (selectedPresetId) {
@@ -1330,12 +1338,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       return;
     }
 
-    // Custom → Preset: discard custom edits (spec line 206), but carry over
-    // the model folder the user picked in Custom mode so the selection is
-    // not lost across mode switches (parallel to Preset → Custom carry-over).
+    // Custom → Preset: discard custom edits (spec line 206), but restore the
+    // preset choice and carry over the model folder picked in Custom mode.
     const customValues = customForm.getFieldsValue();
-    const carryOver: Partial<PresetFormValues> = {};
+    const carryOver: Partial<PresetFormValues> = { ...lastPresetSelection };
     if (customValues.modelFolderId) {
+      // A preset picked for a model card may not fit the folder carried back.
+      if (carryOver.presetModelSource === 'card') {
+        carryOver.revisionPresetId = undefined;
+      }
       carryOver.modelFolderId = customValues.modelFolderId;
       // Custom mode only has a model folder, so force the Preset source back to
       // 'folder' and drop any leftover card selection. Otherwise a prior
