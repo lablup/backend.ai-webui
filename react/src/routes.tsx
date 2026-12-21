@@ -26,7 +26,7 @@ import { useMyAppConfig } from './hooks/useAppConfig';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
 import { LogoutEventHandler } from './hooks/useLogout';
-import { useSToken } from './hooks/useSToken';
+import { readSTokenCookieOnReload, useSToken } from './hooks/useSToken';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
 import Page404 from './pages/Page404/Page404';
 import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
@@ -1657,8 +1657,8 @@ export const routes: RouteObject[] = [
     Component: () => {
       'use memo';
       const [urlSToken, clearSToken] = useSToken();
-      // Held in state: the launcher still needs the token after it leaves the URL.
-      const [sToken] = useState(urlSToken);
+      // The token leaves the URL after login; a reload or Back re-reads it from the login cookie (ADR 0057).
+      const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values
@@ -1700,8 +1700,8 @@ export const routes: RouteObject[] = [
     Component: () => {
       'use memo';
       const [urlSToken, clearSToken] = useSToken();
-      // Held in state: the launcher still needs the token after it leaves the URL.
-      const [sToken] = useState(urlSToken);
+      // The token leaves the URL after login; a reload or Back re-reads it from the login cookie (ADR 0057).
+      const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values

@@ -18,7 +18,8 @@ const EduAppLauncherLazy = React.lazy(
  * `routes.tsx` by `STokenLoginBoundary`. The route captures `sToken` /
  * `extraParams` from the URL via nuqs and passes them down as props.
  * On successful login, the route strips the token from the URL and keeps
- * passing the captured value, which `_createEduSession` needs for
+ * passing the captured value (on a reload, read back from the login cookie;
+ * ADR 0057), which `_createEduSession` needs for
  * `eduApp.get_user_credential(sToken)`. This page is only responsible
  * for resolving the API endpoint via `useResolvedApiEndpoint` (suspends
  * until `config.toml` load completes) and threading the captured values

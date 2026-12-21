@@ -64,3 +64,25 @@ export const useSToken = (): [
   const effective = sToken ?? stoken;
   return [effective, clear];
 };
+
+/**
+ * The token `STokenLoginBoundary` wrote to its `sToken` cookie, read only when
+ * this document was loaded by a reload or Back/Forward; `null` otherwise.
+ */
+export const readSTokenCookieOnReload = (): string | null => {
+  const navigation = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
+    return null;
+  }
+  const value = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith('sToken='))
+    ?.slice('sToken='.length);
+  if (!value) return null;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+};
