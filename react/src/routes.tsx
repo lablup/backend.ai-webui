@@ -26,7 +26,7 @@ import { useMyAppConfig } from './hooks/useAppConfig';
 import { useBAISettingUserState } from './hooks/useBAISetting';
 import { useCurrentProjectValue } from './hooks/useCurrentProject';
 import { LogoutEventHandler } from './hooks/useLogout';
-import { readSTokenCookieOnReload, useSToken } from './hooks/useSToken';
+import { useLauncherSToken, useSToken } from './hooks/useSToken';
 import { pluginApiEndpointState } from './hooks/useWebUIPluginState';
 import Page404 from './pages/Page404/Page404';
 import UnknownRoutePage from './pages/UnknownRoutePage/UnknownRoutePage';
@@ -36,7 +36,7 @@ import { useTheme } from '@lablup/ui-common/theme';
 import { BAISkeleton, BAIFlex, BAICard } from 'backend.ai-ui';
 import { useSetAtom } from 'jotai';
 import { parseAsString, useQueryStates } from 'nuqs';
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { RouteObject, useParams } from 'react-router-dom';
@@ -1656,9 +1656,7 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorView />,
     Component: () => {
       'use memo';
-      const [urlSToken, clearSToken] = useSToken();
-      // The token leaves the URL after login; a reload or Back re-reads it from the login cookie (ADR 0057).
-      const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+      const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values
@@ -1699,9 +1697,7 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorView />,
     Component: () => {
       'use memo';
-      const [urlSToken, clearSToken] = useSToken();
-      // The token leaves the URL after login; a reload or Back re-reads it from the login cookie (ADR 0057).
-      const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+      const [sToken, clearSToken] = useLauncherSToken();
       const [rawExtraParams] = useQueryStates(eduAppExtraParamSpec);
       // Narrow via type-guard reducer so `extraParams` is inferred as
       // `Record<string, string>` without a type assertion. Non-string values

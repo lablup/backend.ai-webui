@@ -8,7 +8,7 @@
 
 - `/edu-applauncher` and `/applauncher` remove the [sToken](0022-stoken-login-boundary-for-token-url-entry-points.md#glossary) from the URL after a successful login, as the generic login routes already do. The token no longer stays in the address bar or the browser history of the launcher tab.
 - Each launcher route keeps the token it captured in React state, because `EduAppLauncher` sends it again to `eduApp.get_user_credential` when it creates a session.
-- When the launcher document is loaded by a reload or by Back/Forward and the URL has no token, the route reads the token from the `sToken` cookie that `STokenLoginBoundary` already writes. No new place stores the token.
+- When the launcher document is loaded by a reload or by Back/Forward and the URL has no token, the route reads the token from the `sToken` cookie that `STokenLoginBoundary` already writes. It accepts the cookie only when the history entry carries a fingerprint of the same token, written when the token left that entry's URL. No new place stores the token.
 
 ## Context
 
@@ -31,11 +31,12 @@ sequenceDiagram
   Boundary->>Boundary: document.cookie sToken=T
   Boundary-->>Route: onSuccess(client)
   Route->>Route: clearSToken(null) removes T from the URL
+  Route->>Route: history.state gets fingerprint(T)
   Route->>Launcher: sToken prop T
   Launcher->>Launcher: get_user_credential(T)
   Note over Route: the launch fails, the user reloads
   Route->>Route: URL has no token, navigation type is reload
-  Route->>Route: readSTokenCookieOnReload() returns T
+  Route->>Route: readSTokenCookieOnReload() returns T when fingerprint(cookie) matches history.state
   Route->>Boundary: sToken prop T
 ```
 
@@ -53,11 +54,15 @@ sequenceDiagram
 
 ### 2. The route holds the captured token
 
-- **Captured once**: Each launcher route computes its token once, with `useState(() => urlSToken ?? readSTokenCookieOnReload())`, and passes that value to `STokenLoginBoundary` and `EduAppLauncherPage`. Clearing the URL does not change it.
+- **Hook**: Both launcher routes call `useLauncherSToken()` in `react/src/hooks/useSToken.ts` instead of `useSToken()`. It returns the token and the `useSToken` setter.
+- **Captured once**: The hook computes its token once, with `useState(() => urlSToken ?? readSTokenCookieOnReload())`. The route passes that value to `STokenLoginBoundary` and `EduAppLauncherPage`. Clearing the URL does not change it.
+- **History entry marker**: Once the hook holds a token and the URL has none, an effect in the hook writes `baiSTokenFingerprint` into `history.state` with `history.replaceState`, keeping the existing state fields. The value is a 32-bit FNV-1a hash of the token in hex, not the token. The effect runs after the router has committed the URL change, so the router's own `replace` does not overwrite it.
 
 ### 3. A reloaded document reads the login cookie
 
-- **Reader**: `readSTokenCookieOnReload()` in `react/src/hooks/useSToken.ts` returns the decoded value of the `sToken` cookie when the document's `PerformanceNavigationTiming.type` is `reload` or `back_forward`, and `null` otherwise.
+- **Reader**: `readSTokenCookieOnReload()` in `react/src/hooks/useSToken.ts` returns the decoded value of the `sToken` cookie only when the document's `PerformanceNavigationTiming.type` is `reload` or `back_forward` and the fingerprint of that value equals `history.state.baiSTokenFingerprint`. It returns `null` otherwise.
+- **Other launches**: Every sToken login in the browser overwrites the single `sToken` cookie. A reload in a tab whose launch used another token finds a different fingerprint and gets `null`, so it never logs in or fetches credentials with another launch's token.
+- **Entries without a token**: A history entry whose URL never carried a token has no marker, so a reload of it never reads the cookie.
 - **URL wins**: A token in the URL is always used first. The cookie is read only when the URL has none.
 - **First visit**: A document opened from a link (`navigate`) never reads the cookie, so a launcher URL without a token behaves as ADR 0022 section 1 describes.
 - **Refresh button**: The launch error card's Refresh button calls `window.location.reload()`, so it takes the same path as the browser's reload.
@@ -72,7 +77,8 @@ sequenceDiagram
 ## Consequences
 
 - **History exposure**: The launcher tab's address bar and history no longer carry the token after a successful login.
-- **No new storage**: The token lives in the same cookie as before. A script that can read the cookie could already read the token.
+- **No new storage**: The token lives in the same cookie as before. A script that can read the cookie could already read the token. `history.state` holds only the 32-bit fingerprint.
+- **Overwritten cookie**: When another launch has overwritten the cookie, a reload in the earlier tab has no token and behaves as a launcher URL without one.
 - **Blocked cookie**: When the browser does not store the cookie, for example a launcher in a cross-site iframe with third-party cookies blocked, a reload has no token and behaves as a launcher URL without one.
 - **Single-use tokens**: A reload sends the same token again, as it did when the token stayed in the URL. A token the issuer accepts only once fails on the reload either way.
 

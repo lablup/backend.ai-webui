@@ -8,7 +8,7 @@
 
 - `/edu-applauncher`와 `/applauncher`는 login이 성공하면 URL에서 [sToken](0022-stoken-login-boundary-for-token-url-entry-points.ko.md#용어)을 지운다. 일반 login route가 이미 하는 방식과 같다. 이제 launcher tab의 주소창과 browser history에 token이 남지 않는다.
 - 각 launcher route는 읽어 둔 token을 React state에 보관한다. `EduAppLauncher`가 session을 만들 때 그 token을 `eduApp.get_user_credential`에 다시 보내기 때문이다.
-- launcher document가 reload나 Back/Forward로 열렸는데 URL에 token이 없으면, route는 `STokenLoginBoundary`가 이미 써 두는 `sToken` cookie에서 token을 읽는다. token을 저장하는 곳은 새로 생기지 않는다.
+- launcher document가 reload나 Back/Forward로 열렸는데 URL에 token이 없으면, route는 `STokenLoginBoundary`가 이미 써 두는 `sToken` cookie에서 token을 읽는다. 단, history 항목에 같은 token의 fingerprint가 있을 때만 cookie를 받아들인다. 이 fingerprint는 token이 그 항목의 URL에서 지워질 때 기록된다. token을 저장하는 곳은 새로 생기지 않는다.
 
 ## Context
 
@@ -31,11 +31,12 @@ sequenceDiagram
   Boundary->>Boundary: document.cookie sToken=T
   Boundary-->>Route: onSuccess(client)
   Route->>Route: clearSToken(null)이 URL에서 T를 지움
+  Route->>Route: history.state에 fingerprint(T) 기록
   Route->>Launcher: sToken prop T
   Launcher->>Launcher: get_user_credential(T)
   Note over Route: launch가 실패하고 사용자가 새로고침
   Route->>Route: URL에 token 없음, navigation type은 reload
-  Route->>Route: readSTokenCookieOnReload()가 T를 반환
+  Route->>Route: fingerprint(cookie)가 history.state와 같으면 readSTokenCookieOnReload()가 T를 반환
   Route->>Boundary: sToken prop T
 ```
 
@@ -53,11 +54,15 @@ sequenceDiagram
 
 ### 2. The route holds the captured token
 
-- **Captured once**: 각 launcher route는 `useState(() => urlSToken ?? readSTokenCookieOnReload())`로 token을 한 번만 정하고, 그 값을 `STokenLoginBoundary`와 `EduAppLauncherPage`에 넘긴다. URL을 지워도 이 값은 바뀌지 않는다.
+- **Hook**: 두 launcher route는 `useSToken()` 대신 `react/src/hooks/useSToken.ts`의 `useLauncherSToken()`을 부른다. 이 hook은 token과 `useSToken`의 setter를 돌려준다.
+- **Captured once**: hook은 `useState(() => urlSToken ?? readSTokenCookieOnReload())`로 token을 한 번만 정한다. route는 그 값을 `STokenLoginBoundary`와 `EduAppLauncherPage`에 넘긴다. URL을 지워도 이 값은 바뀌지 않는다.
+- **History entry marker**: hook이 token을 가지고 있고 URL에는 token이 없으면, hook 안의 effect가 기존 state field를 유지한 채 `history.replaceState`로 `history.state`에 `baiSTokenFingerprint`를 쓴다. 값은 token이 아니라 token의 32-bit FNV-1a hash를 hex로 쓴 것이다. 이 effect는 router가 URL 변경을 commit한 뒤에 실행되므로, router 자신의 `replace`가 이 값을 덮어쓰지 않는다.
 
 ### 3. A reloaded document reads the login cookie
 
-- **Reader**: `react/src/hooks/useSToken.ts`의 `readSTokenCookieOnReload()`는 document의 `PerformanceNavigationTiming.type`이 `reload`나 `back_forward`일 때 `sToken` cookie를 decode한 값을 돌려주고, 그 밖에는 `null`을 돌려준다.
+- **Reader**: `react/src/hooks/useSToken.ts`의 `readSTokenCookieOnReload()`는 document의 `PerformanceNavigationTiming.type`이 `reload`나 `back_forward`이고 그 값의 fingerprint가 `history.state.baiSTokenFingerprint`와 같을 때만 `sToken` cookie를 decode한 값을 돌려준다. 그 밖에는 `null`을 돌려준다.
+- **Other launches**: browser 안의 모든 sToken login은 하나뿐인 `sToken` cookie를 덮어쓴다. 다른 token으로 launch한 tab을 새로고침하면 fingerprint가 달라 `null`을 받는다. 그래서 다른 launch의 token으로 login하거나 credential을 가져오는 일이 없다.
+- **Entries without a token**: URL에 token이 한 번도 없었던 history 항목에는 marker가 없다. 그래서 그 항목을 새로고침해도 cookie를 읽지 않는다.
 - **URL wins**: route는 URL에 token이 있으면 항상 그것을 먼저 쓴다. cookie는 URL에 token이 없을 때만 읽는다.
 - **First visit**: link로 연 document(`navigate`)는 cookie를 읽지 않는다. 그래서 token 없는 launcher URL은 ADR 0022 section 1에 적힌 대로 동작한다.
 - **Refresh button**: launch error card의 Refresh 버튼은 `window.location.reload()`를 부른다. 그래서 browser의 새로고침과 같은 경로를 탄다.
@@ -72,7 +77,8 @@ sequenceDiagram
 ## Consequences
 
 - **History exposure**: login이 성공한 뒤에는 launcher tab의 주소창과 history에 token이 남지 않는다.
-- **No new storage**: token은 이전과 같은 cookie에 있다. cookie를 읽을 수 있는 script는 이전에도 token을 읽을 수 있었다.
+- **No new storage**: token은 이전과 같은 cookie에 있다. cookie를 읽을 수 있는 script는 이전에도 token을 읽을 수 있었다. `history.state`에는 32-bit fingerprint만 들어 있다.
+- **Overwritten cookie**: 다른 launch가 cookie를 덮어쓴 뒤에는 이전 tab을 새로고침해도 token이 없다. 이때는 token 없는 launcher URL처럼 동작한다.
 - **Blocked cookie**: browser가 cookie를 저장하지 않으면 새로고침할 때 token이 없다. 예를 들어 cross-site iframe 안의 launcher에서 third-party cookie가 막힌 경우다. 이때 새로고침은 token 없는 launcher URL처럼 동작한다.
 - **Single-use tokens**: 새로고침은 token이 URL에 남아 있던 때와 마찬가지로 같은 token을 다시 보낸다. 발급처가 한 번만 받아 주는 token이라면 어느 쪽이든 새로고침에서 실패한다.
 

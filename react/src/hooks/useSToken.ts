@@ -4,7 +4,7 @@
  */
 import { useBAILogger } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 /**
  * Read and clear the sToken URL query parameter using nuqs.
@@ -65,16 +65,18 @@ export const useSToken = (): [
   return [effective, clear];
 };
 
-/**
- * The token `STokenLoginBoundary` wrote to its `sToken` cookie, read only when
- * this document was loaded by a reload or Back/Forward; `null` otherwise.
- */
-export const readSTokenCookieOnReload = (): string | null => {
-  const navigation = performance.getEntriesByType('navigation')[0] as
-    PerformanceNavigationTiming | undefined;
-  if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
-    return null;
+const HISTORY_STATE_KEY = 'baiSTokenFingerprint';
+
+// FNV-1a: a short fingerprint, so history.state never holds the token itself.
+const fingerprint = (token: string) => {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < token.length; i++) {
+    hash = Math.imul(hash ^ token.charCodeAt(i), 0x01000193);
   }
+  return (hash >>> 0).toString(16);
+};
+
+const readSTokenCookie = () => {
   const value = document.cookie
     .split('; ')
     .find((entry) => entry.startsWith('sToken='))
@@ -85,4 +87,43 @@ export const readSTokenCookieOnReload = (): string | null => {
   } catch {
     return null;
   }
+};
+
+/**
+ * The `sToken` cookie, but only on a reload or Back/Forward of a history entry
+ * whose URL carried that same token (marked by `useLauncherSToken`); `null` otherwise.
+ */
+export const readSTokenCookieOnReload = (): string | null => {
+  const navigation = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined;
+  if (navigation?.type !== 'reload' && navigation?.type !== 'back_forward') {
+    return null;
+  }
+  const marked = window.history.state?.[HISTORY_STATE_KEY];
+  const token = readSTokenCookie();
+  return marked && token && fingerprint(token) === marked ? token : null;
+};
+
+/**
+ * The launcher routes' token (ADR 0057): read once from the URL, or on a reload
+ * from the login cookie. Once the URL no longer carries it, the history entry
+ * is marked with its fingerprint so a reload of this entry can read it back.
+ */
+export const useLauncherSToken = (): [
+  string | null,
+  (next: string | null) => Promise<URLSearchParams>,
+] => {
+  'use memo';
+  const [urlSToken, setSToken] = useSToken();
+  const [sToken] = useState(() => urlSToken ?? readSTokenCookieOnReload());
+
+  useEffect(() => {
+    if (!sToken || urlSToken) return;
+    window.history.replaceState(
+      { ...window.history.state, [HISTORY_STATE_KEY]: fingerprint(sToken) },
+      '',
+    );
+  }, [sToken, urlSToken]);
+
+  return [sToken, setSToken];
 };
