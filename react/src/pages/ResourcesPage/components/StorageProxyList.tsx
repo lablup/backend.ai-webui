@@ -31,7 +31,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Server } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -69,13 +69,10 @@ const StorageProxyList = () => {
     pageSize: 10,
   });
   const [fetchKey, updateFetchKey] = useFetchKey();
-  const queryVariables = useMemo(
-    () => ({
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-    }),
-    [baiPaginationOption.offset, baiPaginationOption.limit],
-  );
+  const queryVariables = {
+    offset: baiPaginationOption.offset,
+    limit: baiPaginationOption.limit,
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
   const deferredFetchKey = useDeferredValue(fetchKey);
   const { storage_volume_list } = useLazyLoadQuery<StorageProxyListQuery>(

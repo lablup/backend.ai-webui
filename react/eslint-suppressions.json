@@ -149,52 +149,7 @@
       "count": 1
     }
   },
-  "src/pages/AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetSettingPageContent.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/AdminSessionPage/components/PendingSessionNodeList.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/AgentSummaryPage/components/AgentSummaryList.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/DeploymentDetailPage/components/AutoScalingRuleEditorModal.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 3
-    }
-  },
-  "src/pages/DiagnosticsPage/DiagnosticsPage.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 5
-    }
-  },
-  "src/pages/ReservoirPage/ReservoirPage.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/ResourcesPage/components/StorageProxyList.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
   "src/pages/SessionLauncherPage/SessionLauncherPage.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/SessionLauncherPage/components/SessionLauncherFormIncompatibleValueChecker.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/StatisticsPage/components/SessionMetricGraph.tsx": {
     "bai/no-manual-memoization": {
       "count": 1
     }

@@ -58,7 +58,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import React, { useMemo, useDeferredValue, useState } from 'react';
+import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -136,29 +136,20 @@ const ReservoirPage: React.FC = () => {
   );
   const jsonStringFilter = JSON.stringify(queryParams.filter);
 
-  const queryVariables: ReservoirPageQuery$variables = useMemo(
-    () => ({
-      offset: baiPaginationOption.offset,
-      limit: baiPaginationOption.limit,
-      order:
-        convertToOrderBy<ArtifactOrderBy>(
-          queryParams.order,
-          artifactOrderFieldMap,
-        ) ?? DEFAULT_ARTIFACT_ORDER,
-      filter: _.merge(
-        {},
-        JSON.parse(jsonStringFilter || '{}'),
-        getStatusFilter(queryParams.mode),
-      ),
-    }),
-    [
-      baiPaginationOption.offset,
-      baiPaginationOption.limit,
-      jsonStringFilter,
-      queryParams.mode,
-      queryParams.order,
-    ],
-  );
+  const queryVariables: ReservoirPageQuery$variables = {
+    offset: baiPaginationOption.offset,
+    limit: baiPaginationOption.limit,
+    order:
+      convertToOrderBy<ArtifactOrderBy>(
+        queryParams.order,
+        artifactOrderFieldMap,
+      ) ?? DEFAULT_ARTIFACT_ORDER,
+    filter: _.merge(
+      {},
+      JSON.parse(jsonStringFilter || '{}'),
+      getStatusFilter(queryParams.mode),
+    ),
+  };
   const deferredQueryVariables = useDeferredValue(queryVariables);
 
   const [fetchKey, updateFetchKey] = useUpdatableState(INITIAL_FETCH_KEY);
