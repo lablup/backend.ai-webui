@@ -263,7 +263,7 @@ describe('DeploymentAccessTokensCard — table state in the URL (#12028)', () =>
 });
 
 describe('DeploymentAccessTokensCard — the page learns of a deleted token (#12028)', () => {
-  it('calls onTokensChange once the delete succeeds', async () => {
+  it('says the token stops working at once, and calls onTokensChange once the delete succeeds', async () => {
     const onTokensChange = vi.fn();
     renderCard({ tokenEdges: [TOKEN_ROW], onTokensChange });
     await flushPendingOperations();
@@ -274,6 +274,9 @@ describe('DeploymentAccessTokensCard — the page learns of a deleted token (#12
       }),
     );
     const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByText('deployment.accessToken.DeleteRevokesNow'),
+    ).toBeInTheDocument();
     await userEvent.type(
       within(dialog).getByRole('textbox'),
       'data.folders.DeleteForeverConfirmText',

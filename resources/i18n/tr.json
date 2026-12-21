@@ -1322,6 +1322,7 @@
       "Created": "Erişim jetonu oluşturuldu.",
       "CustomExpiration": "Özel Son Kullanma Tarihi",
       "Delete": "Erişim Jetonunu Sil",
+      "DeleteRevokesNow": "Bu belirteci kullanan istekler, belirteç silinir silinmez reddedilir; süresi dolmamış olsa bile.",
       "Deleted": "Erişim jetonu silindi.",
       "EndpointNotIssuedYet": "Ağ uç noktası henüz oluşturulmadı.",
       "Expiration": "Son Kullanma Tarihi",
