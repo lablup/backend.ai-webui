@@ -11,7 +11,7 @@ export const DEPLOYMENT_ID_LABEL = 'deployment_id';
 export type ServingMetricKey =
   'kvCache' | 'running' | 'waiting' | 'successRate' | 'latency';
 
-export interface ServingMetric {
+interface ServingMetric {
   readonly metricName: string;
   /** How the chart combines the replicas; a preset that aggregates otherwise is a fallback. */
   readonly aggregation: 'sum' | 'max' | 'avg';
@@ -178,7 +178,7 @@ interface MetricResult {
 }
 
 /** One line of a serving metric chart; timestamps in epoch ms. */
-export interface ServingMetricLine {
+interface ServingMetricLine {
   name: string;
   points: Array<{ timestamp: number; value: number }>;
 }
