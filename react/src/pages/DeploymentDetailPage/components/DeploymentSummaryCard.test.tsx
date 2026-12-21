@@ -7,6 +7,7 @@ import '../../../../__test__/resizeObserver.mock.js';
 import DeploymentSummaryCard from './DeploymentSummaryCard';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 import { Suspense } from 'react';
 import {
@@ -23,6 +24,21 @@ vi.mock('react-i18next', () => ({
       options?.count === undefined ? key : `${key}:${options.count}`,
   }),
 }));
+
+// The stub shows which revision record the drawer was opened with.
+vi.mock('../../../components/DeploymentRevisionDetailDrawer', async () => {
+  const React = await import('react');
+  return {
+    default: ({ open, revisionFrgmt, status, title }: any) =>
+      open
+        ? React.createElement(
+            'div',
+            { role: 'dialog', 'aria-label': title ?? 'revision-detail' },
+            `${revisionFrgmt?.__id}:${status}`,
+          )
+        : null,
+  };
+});
 
 const Harness: React.FC = () => {
   const data = useLazyLoadQuery<any>(
@@ -88,6 +104,34 @@ describe('DeploymentSummaryCard (#12028)', () => {
     expect(
       screen.getByText('deployment.summary.ValidTokens:0'),
     ).toBeInTheDocument();
+  });
+
+  it('opens the current revision in the detail drawer from its number', async () => {
+    renderSummary({});
+
+    await userEvent.click(await screen.findByRole('button', { name: '#7' }));
+
+    expect(
+      screen.getByRole('dialog', { name: 'revision-detail' }),
+    ).toHaveTextContent('revision-7:current');
+  });
+
+  it('opens the revision being applied in the detail drawer', async () => {
+    renderSummary({
+      deployingRevision: { id: 'revision-8', revisionNumber: 8 },
+    });
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'deployment.summary.ApplyingRevisionNumber',
+      }),
+    );
+
+    expect(
+      screen.getByRole('dialog', {
+        name: 'deployment.ApplyingRevisionDetail',
+      }),
+    ).toHaveTextContent('revision-8:deploying');
   });
 
   it('says the endpoint is not open yet when no URL is issued', async () => {

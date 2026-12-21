@@ -2,8 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentRevisionDetail_revision$key } from '../../../__generated__/DeploymentRevisionDetail_revision.graphql';
 import type { DeploymentSummaryCard_deployment$key } from '../../../__generated__/DeploymentSummaryCard_deployment.graphql';
+import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import { Badge } from '@lablup/ui-common/Badge';
+import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import { Stat } from '@lablup/ui-common/lab';
 import {
@@ -11,9 +14,10 @@ import {
   BAIFlex,
   BAIRowWrapWithDividers,
   BAIText,
+  BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -29,6 +33,10 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const [drawerRevision, setDrawerRevision] = useState<{
+    revisionFrgmt: DeploymentRevisionDetail_revision$key;
+    status: 'current' | 'deploying';
+  } | null>(null);
 
   const deployment = useFragment(
     graphql`
@@ -58,10 +66,12 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
               name
             }
           }
+          ...DeploymentRevisionDetail_revision
         }
         deployingRevision {
           id
           revisionNumber
+          ...DeploymentRevisionDetail_revision
         }
         # A NULL expiresAt never expires, and no DateTimeFilter matches NULL, so
         # valid tokens are all tokens minus the expired ones.
@@ -155,13 +165,41 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
           label={t('deployment.CurrentRevision')}
           value={
             <BAIFlex gap="xs" align="center" wrap="wrap">
-              {currentRevision ? `#${currentRevision.revisionNumber}` : '-'}
+              {currentRevision ? (
+                <Link
+                  type="inherit"
+                  onClick={() =>
+                    setDrawerRevision({
+                      revisionFrgmt: currentRevision,
+                      status: 'current',
+                    })
+                  }
+                >
+                  {`#${currentRevision.revisionNumber}`}
+                </Link>
+              ) : (
+                '-'
+              )}
               {deployingRevision && (
                 <Badge
                   variant="warning"
-                  label={t('deployment.summary.ApplyingRevisionNumber', {
-                    revisionNumber: deployingRevision.revisionNumber,
-                  })}
+                  label={
+                    <Link
+                      type="inherit"
+                      color="inherit"
+                      hasUnderline
+                      onClick={() =>
+                        setDrawerRevision({
+                          revisionFrgmt: deployingRevision,
+                          status: 'deploying',
+                        })
+                      }
+                    >
+                      {t('deployment.summary.ApplyingRevisionNumber', {
+                        revisionNumber: deployingRevision.revisionNumber,
+                      })}
+                    </Link>
+                  }
                 />
               )}
             </BAIFlex>
@@ -184,6 +222,19 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
           description={accessDescription}
         />
       </BAIRowWrapWithDividers>
+      <BAIUnmountAfterClose>
+        <DeploymentRevisionDetailDrawer
+          open={!!drawerRevision}
+          revisionFrgmt={drawerRevision?.revisionFrgmt}
+          status={drawerRevision?.status}
+          title={
+            drawerRevision?.status === 'deploying'
+              ? t('deployment.ApplyingRevisionDetail')
+              : undefined
+          }
+          onClose={() => setDrawerRevision(null)}
+        />
+      </BAIUnmountAfterClose>
     </BAICard>
   );
 };
