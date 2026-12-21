@@ -1,5 +1,7 @@
 # 0022 — sToken login boundary for token URL entry points
 
+> launcher route의 URL 처리(section 1의 행, section 4)는 [ADR 0057](0057-launcher-route-token-removal-from-the-url.ko.md)이 대체했다
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
