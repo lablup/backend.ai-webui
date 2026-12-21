@@ -59,7 +59,6 @@ const ErrorLogList: React.FC<{
   const [logSearch, setLogSearch] = useState('');
   const [storageLogData, setStorageLogData] =
     useState<LogType[]>(readStorageLogs);
-  const reloadStorageLogs = () => setStorageLogData(readStorageLogs());
   const [isPendingRefreshTransition, startRefreshTransition] = useTransition();
   const [isPendingSearchTransition, startSearchTransition] = useTransition();
   const [isPendingReset, startResetTransition] = useTransition();
@@ -238,7 +237,9 @@ const ErrorLogList: React.FC<{
               isLoading={isPendingRefreshTransition}
               label={t('button.Refresh')}
               onClick={() => {
-                startRefreshTransition(reloadStorageLogs);
+                startRefreshTransition(() =>
+                  setStorageLogData(readStorageLogs()),
+                );
               }}
             />
             <Button
@@ -294,7 +295,7 @@ const ErrorLogList: React.FC<{
         onOk={() => {
           startResetTransition(() => {
             localStorage.removeItem('backendaiwebui.logs');
-            reloadStorageLogs();
+            setStorageLogData(readStorageLogs());
             setIsOpenClearLogsModal(false);
           });
         }}

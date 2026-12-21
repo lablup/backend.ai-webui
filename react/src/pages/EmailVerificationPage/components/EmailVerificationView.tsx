@@ -8,7 +8,7 @@ import BAIFormItem from '../../../components/BAIFormItem';
 import { Form } from '../../../form-engine';
 import { useAnonymousBackendaiClient } from '../../../hooks';
 import { BAIFlex, BAIModal, BAITextInput } from 'backend.ai-ui';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type VerificationState = 'loading' | 'success' | 'failed';
@@ -38,7 +38,7 @@ const EmailVerificationView: React.FC<EmailVerificationViewProps> = ({
     api_endpoint: apiEndpoint,
   });
 
-  const verifyEmailToken = useEffectEvent(() => {
+  useEffect(() => {
     if (!active) return;
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -59,13 +59,10 @@ const EmailVerificationView: React.FC<EmailVerificationViewProps> = ({
           setVerificationState('failed');
         });
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- missing-token failure state kept per review
       setVerificationState('failed');
     }
-  });
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- missing-token failure state kept per review
-    verifyEmailToken();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   const redirectToLoginPage = () => {

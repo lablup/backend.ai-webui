@@ -369,6 +369,11 @@
       "count": 1
     }
   },
+  "src/components/FileUploadManager.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 2
+    }
+  },
   "src/components/FluentEmojiIcon.tsx": {
     "import-x/no-unused-modules": {
       "count": 2
@@ -414,8 +419,18 @@
       "count": 2
     }
   },
+  "src/components/ImageEnvironmentSelectFormItems.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  },
   "src/components/ImportImageModal.tsx": {
     "import-x/no-unused-modules": {
+      "count": 1
+    }
+  },
+  "src/components/InputNumberWithSlider.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
       "count": 1
     }
   },
@@ -1077,6 +1092,11 @@
   "src/pages/DeploymentListPage/components/WebMCPDeploymentTools.tsx": {
     "import-x/no-unused-modules": {
       "count": 3
+    }
+  },
+  "src/pages/EmailVerificationPage/components/EmailVerificationView.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
     }
   },
   "src/pages/EnvironmentPage/components/ContainerRegistryList.tsx": {

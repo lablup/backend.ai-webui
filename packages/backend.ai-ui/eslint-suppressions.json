@@ -1,4 +1,14 @@
 {
+  "src/components/BAIModal.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  },
+  "src/components/baiClient/FileExplorer/BAIFileExplorer.tsx": {
+    "@eslint-community/eslint-comments/no-restricted-disable": {
+      "count": 1
+    }
+  },
   "src/hooks/usePaginatedQuery.ts": {
     "@eslint-community/eslint-comments/no-restricted-disable": {
       "count": 1
