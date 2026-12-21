@@ -76,7 +76,9 @@ import { BAICard } from "backend.ai-ui";
 - No `lodash` / `lodash/*` import, no `lodash-es` default or namespace import.
 - No `Card`, `MetadataList`, `MetadataListItem` or `TabList` import from ui-common outside
   the wrapper's own file.
-- No new `eslint-disable` for `no-restricted-imports`.
+- No new `eslint-disable` for `no-restricted-imports`. The one recorded exception is
+  `AstryxStylexProbePage.tsx`, which probes the ui-common `Card`'s `xstyle` prop that
+  `BAICard` does not take (ADR 0053, Consequences).
 - `bash scripts/verify.sh` passes.
 
 ## Related
