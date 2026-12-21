@@ -89,7 +89,7 @@ flowchart LR
 - **Write**: `startUserSettingsSync`가 설치한 writer는 `sendMyUserConfig`(ADR 0033)를 부른다. 이 함수는 settings 변경을 포함한 atom의 `userConfig` 전체를, 이 탭의 다른 `userConfig` 쓰기(대시보드, 테마 family) 뒤에 줄 세워 보낸다. setter가 `undefined`를 받으면 atom에서 키를 지우므로, 쓰는 `settings`에도 그 키가 없다.
 - **One read**: 로그인이 페이지 로드마다 `userConfig`를 한 번 읽는다. `startAccountUserSettingsSync`는 `myAppConfigState`에서 읽고 query를 보내지 않는다.
 - **Lifetime**: `startAccountUserSettingsSync`가 queue를 시작하기 전에는 queue가 아무것도 보내지 않는다. 로그인이 `setMyAppConfigs` 뒤에 이 함수를 부르고, 두 번째 로그인은 앞의 sync를 먼저 멈추며, 다른 서버에 접속하면 멈춘다(`stopAccountUserSettingsSync`). 탭이 숨겨질 때와 `pagehide` 때 queue를 flush하고, `useLogout`은 로그아웃과 Electron 창 닫기에서 client를 지우기 전에 최대 3초까지 기다리며 flush한다.
-- **Failure**: 실패한 쓰기는 `[user settings]` 접두어를 붙여 `console.error`로 기록한다. `sendMyUserConfig`는 그 쓰기가 실어 보낸 경로 중 그 뒤에 바뀌지 않은 경로를 되돌리므로, 설정은 이전 값을 다시 보여 준다.
+- **Failure**: 실패한 쓰기는 `[user settings]` 접두어를 붙여 `console.error`로 기록한다. `sendMyUserConfig`는 그 쓰기가 실어 보낸 경로 중 그 뒤에 바뀌지 않은 경로를 되돌리므로, 설정은 이전 값을 다시 보여 준다. 예외가 둘 있다: 페이지 세션에서 설정한 가이드 투어 플래그(`has_opened_tour_*`)는 새로 고칠 때까지 유지되어 닫은 투어가 다시 열리지 않고, 페이지 세션의 첫 실패는 경고 알림으로도 사용자에게 보여 준다.
 
 ### 6. An act-as tab writes the target's app config, not the super admin's localStorage
 

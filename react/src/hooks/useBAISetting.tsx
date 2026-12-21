@@ -6,6 +6,7 @@ import type { ChatParameters } from '../components/Chat/ChatModel';
 import { jotaiStore } from '../components/DefaultProviders';
 import type { RecentSearchHit } from '../components/GlobalSearchPalette/types';
 import { backendaiOptions } from '../global-stores';
+import { sessionOpenedToursState } from '../helper/accountUserSettingsSync';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
 import {
   isAccountUserSetting,
@@ -144,10 +145,6 @@ const isAccountParam = (param: string) => {
 
 const TOUR_FLAG_PREFIX = 'has_opened_tour_';
 
-// Tours opened in this page session. A failed save rolls the account value
-// back, and the tour must not reopen because of that (#12039).
-const sessionOpenedToursAtom = atom<ReadonlySet<string>>(new Set<string>());
-
 const accountSettingAtom = (name: string) =>
   atom(
     (get) => {
@@ -156,7 +153,7 @@ const accountSettingAtom = (name: string) =>
         // reads as already opened and never shows.
         if (
           get(myAppConfigState).status !== 'loaded' ||
-          get(sessionOpenedToursAtom).has(name)
+          get(sessionOpenedToursState).has(name)
         )
           return true;
       }
@@ -169,10 +166,10 @@ const accountSettingAtom = (name: string) =>
           ? newValueOrUpdater(current[name] ?? null)
           : newValueOrUpdater;
       if (name.startsWith(TOUR_FLAG_PREFIX)) {
-        const opened = new Set(get(sessionOpenedToursAtom));
+        const opened = new Set(get(sessionOpenedToursState));
         if (newValue === true) opened.add(name);
         else opened.delete(name);
-        set(sessionOpenedToursAtom, opened);
+        set(sessionOpenedToursState, opened);
       }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (

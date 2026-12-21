@@ -89,7 +89,7 @@ flowchart LR
 - **Write**: `startUserSettingsSync` installs a writer that calls `sendMyUserConfig` (ADR 0033), which sends the atom's whole `userConfig`, the settings changes included, behind this tab's other `userConfig` writes (the dashboard, the theme family). A setter given `undefined` removes the key from the atom, so the written `settings` no longer has it.
 - **One read**: sign-in reads `userConfig` once per page load. `startAccountUserSettingsSync` reads it from `myAppConfigState` and sends no query.
 - **Lifetime**: The queue sends nothing before `startAccountUserSettingsSync` started it. Sign-in starts it after `setMyAppConfigs`, a second sign-in stops the previous one first, and joining another server stops it (`stopAccountUserSettingsSync`). It flushes the queue when the tab is hidden and on `pagehide`, and `useLogout` flushes it before it clears the client, on logout and on an Electron window close, waiting at most 3 seconds.
-- **Failure**: A failed write is logged with `console.error` under a `[user settings]` prefix, and `sendMyUserConfig` rolls back the paths it carried that nothing changed since, so the setting shows its previous value again.
+- **Failure**: A failed write is logged with `console.error` under a `[user settings]` prefix, and `sendMyUserConfig` rolls back the paths it carried that nothing changed since, so the setting shows its previous value again. Two exceptions: a guide tour flag (`has_opened_tour_*`) set in the page session stays set until a reload, so a dismissed tour does not reopen, and the first failure of a page session is also shown to the user as a warning notification.
 
 ### 6. An act-as tab writes the target's app config, not the super admin's localStorage
 

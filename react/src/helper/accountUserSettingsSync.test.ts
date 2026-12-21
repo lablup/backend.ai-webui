@@ -9,6 +9,7 @@ import {
   setMyAppConfigs,
 } from '../hooks/useAppConfig';
 import {
+  sessionOpenedToursState,
   startAccountUserSettingsSync,
   userSettingsSaveFailedState,
 } from './accountUserSettingsSync';
@@ -91,6 +92,30 @@ describe('startAccountUserSettingsSync', () => {
       'Failed to copy user settings to userConfig',
       expect.any(Error),
     );
+  });
+
+  it('keeps a copied tour dismissal for the session when the copy fails', async () => {
+    localStorage.setItem(P + 'has_opened_tour_back_to_user_view', 'true');
+    signIn({});
+    start(vi.fn().mockRejectedValue(new Error('refused')));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(
+      jotaiStore
+        .get(sessionOpenedToursState)
+        .has('has_opened_tour_back_to_user_view'),
+    ).toBe(true);
+  });
+
+  it('starts a new sign-in without the previous session state', () => {
+    jotaiStore.set(userSettingsSaveFailedState, true);
+    jotaiStore.set(
+      sessionOpenedToursState,
+      new Set(['has_opened_tour_back_to_user_view']),
+    );
+    signIn({ settings: {} });
+    start(vi.fn().mockResolvedValue(undefined));
+    expect(jotaiStore.get(userSettingsSaveFailedState)).toBe(false);
+    expect(jotaiStore.get(sessionOpenedToursState).size).toBe(0);
   });
 
   it("drops this browser's pre-0035 values when the account has settings", () => {

@@ -4371,7 +4371,7 @@
     "SSHKeypairEnterManuallyFinished": "Para kluczy SSH została pomyślnie zarejestrowana.",
     "SSHKeypairManagement": "Zarządzanie parami kluczy SSH",
     "SaveFailed": "Nie udało się zapisać ustawień",
-    "SaveFailedDesc": "Zmiany, takie jak zamknięte przewodniki czy kompaktowy pasek boczny, obowiązują tylko do ponownego załadowania strony.",
+    "SaveFailedDesc": "Zmiany ustawień mogą nie zostać zachowane. Zamknięte przewodniki pozostają zamknięte do ponownego załadowania strony.",
     "SessionMonitor": "Monitor sesji",
     "SessionResourceGrid": "Widok siatki zasobów sesji",
     "SessionTerminationDialog": "Zakończenia sesji nie można cofnąć. Czy chcesz kontynuować, aby zakończyć sesję?",

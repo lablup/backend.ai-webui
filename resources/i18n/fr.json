@@ -4371,7 +4371,7 @@
     "SSHKeypairEnterManuallyFinished": "La paire de clés SSH a été enregistrée avec succès.",
     "SSHKeypairManagement": "Gestion des paires de clés SSH",
     "SaveFailed": "Vos paramètres n'ont pas pu être enregistrés",
-    "SaveFailedDesc": "Les modifications comme les visites guidées fermées ou la barre latérale compacte ne durent que jusqu'au rechargement de la page.",
+    "SaveFailedDesc": "Les modifications de vos paramètres risquent de ne pas être conservées. Les visites guidées fermées restent fermées jusqu'au rechargement de la page.",
     "SessionMonitor": "Moniteur de sessions",
     "SessionResourceGrid": "Vue de la grille de ressources de session",
     "SessionTerminationDialog": "L'arrêt de la session ne peut pas être annulé. Voulez-vous continuer pour terminer la session ?",

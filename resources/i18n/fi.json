@@ -4368,7 +4368,7 @@
     "SSHKeypairEnterManuallyFinished": "SSH-avainpari on rekisteröity onnistuneesti.",
     "SSHKeypairManagement": "SSH-avainparin hallinta",
     "SaveFailed": "Asetuksiasi ei voitu tallentaa",
-    "SaveFailedDesc": "Muutokset, kuten suljetut opastetut kierrokset tai tiivis sivupalkki, säilyvät vain sivun uudelleenlataukseen asti.",
+    "SaveFailedDesc": "Asetusmuutoksiasi ei ehkä säilytetä. Sulkemasi opastetut kierrokset pysyvät suljettuina, kunnes lataat sivun uudelleen.",
     "SessionMonitor": "Istuntovalvonta",
     "SessionResourceGrid": "Istunnon resurssiruudukkonäkymä",
     "SessionTerminationDialog": "Istunnon lopettamista ei voi peruuttaa. Haluatko jatkaa istunnon lopettamista?",

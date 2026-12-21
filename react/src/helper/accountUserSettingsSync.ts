@@ -28,6 +28,16 @@ let stopRunning: (() => void) | null = null;
 export const userSettingsSaveFailedState = atom(false);
 
 /**
+ * Guide tour flags set in this page session. A failed save rolls the account
+ * value back, and a dismissed tour must not reopen because of that (#12039).
+ */
+export const sessionOpenedToursState = atom<ReadonlySet<string>>(
+  new Set<string>(),
+);
+
+const TOUR_FLAG_PREFIX = 'has_opened_tour_';
+
+/**
  * Runs at sign-in, after `setMyAppConfigs` (ADR 0035): copies this browser's
  * pre-ADR 0035 localStorage values up once when the account has no
  * `settings` (never in an act-as tab), and sends account setting changes
@@ -43,6 +53,9 @@ export const startAccountUserSettingsSync = ({
   onError: (message: string, error: unknown) => void;
 }): (() => void) => {
   stopRunning?.();
+  // Another account may sign in to the same page without a reload.
+  store.set(userSettingsSaveFailedState, false);
+  store.set(sessionOpenedToursState, new Set<string>());
   const reportError = (message: string, error: unknown) => {
     store.set(userSettingsSaveFailedState, true);
     onError(message, error);
@@ -73,9 +86,16 @@ export const startAccountUserSettingsSync = ({
     // The local copies stay until the write succeeds, so a failure retries at the next sign-in.
     send()
       .then(() => removeLocalAccountUserSettings(localStorage))
-      .catch((error) =>
-        reportError('Failed to copy user settings to userConfig', error),
-      );
+      .catch((error) => {
+        const tours = Object.keys(local).filter(
+          (name) => name.startsWith(TOUR_FLAG_PREFIX) && local[name] === true,
+        );
+        store.set(
+          sessionOpenedToursState,
+          new Set([...store.get(sessionOpenedToursState), ...tours]),
+        );
+        reportError('Failed to copy user settings to userConfig', error);
+      });
   }
 
   const flushWhenHidden = () => {
