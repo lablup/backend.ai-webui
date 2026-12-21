@@ -121,7 +121,7 @@
     "@vueless/storybook-dark-mode": "^10.0.8",
     "eslint": "catalog:",
     "eslint-config-bai": "workspace:*",
-    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
     "eslint-plugin-json-schema-validator": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-storybook": "10.6.2",

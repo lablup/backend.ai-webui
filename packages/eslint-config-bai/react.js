@@ -1,7 +1,7 @@
 import eslintCommentsPlugin from "@eslint-community/eslint-plugin-eslint-comments";
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
-import importPlugin from "eslint-plugin-import";
+import { importX } from "eslint-plugin-import-x";
 
 // Without `to`, or with `type="disabled"`, BAILink renders a <button> whose text
 // sits in an inner Text, so root `textOverflow` never reaches it (FR-3686).
@@ -152,10 +152,10 @@ export const react = [
 
   {
     plugins: {
-      import: importPlugin,
+      "import-x": importX,
     },
     rules: {
-      "import/no-duplicates": "error",
+      "import-x/no-duplicates": "error",
     },
   },
 

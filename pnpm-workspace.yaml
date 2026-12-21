@@ -49,7 +49,7 @@ catalog:
   dayjs: ^1.11.21
   dompurify: ^3.5.0
   eslint: ^10.16.0
-  eslint-plugin-import: ^2.32.0
+  eslint-plugin-import-x: ^4.20.1
   eslint-plugin-json-schema-validator: ^6.3.2
   eslint-plugin-react-hooks: ^7.1.1
   globals: ^16.5.0

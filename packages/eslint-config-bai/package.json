@@ -16,7 +16,7 @@
     "typescript-eslint": "catalog:",
     "@eslint-react/eslint-plugin": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
-    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
     "@eslint-community/eslint-plugin-eslint-comments": "catalog:"
   }
 }

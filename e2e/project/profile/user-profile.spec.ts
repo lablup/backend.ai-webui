@@ -486,7 +486,7 @@ test.describe(
     // Password
     // =========================================================================
     test.describe('Password', () => {
-      test('Password fields are present without original password field', async ({
+      test('Password fields are present including the original password field', async ({
         page,
         request,
       }) => {
@@ -495,17 +495,23 @@ test.describe(
 
         const modal = profileModal(page);
 
+        // Changing the password requires the current one (#12017), so the
+        // "Original password" field must be present exactly once.
+        await expect(
+          modal.getByRole('textbox', { name: /original password/i }),
+        ).toHaveCount(1);
+        await expect(
+          modal.getByRole('textbox', {
+            name: 'Original password',
+            exact: true,
+          }),
+        ).toBeVisible();
         await expect(
           modal.getByRole('textbox', { name: 'New Password', exact: true }),
         ).toBeVisible();
         await expect(
           modal.getByRole('textbox', { name: 'New password (again)' }),
         ).toBeVisible();
-
-        // "Original password" field should NOT be present
-        await expect(
-          modal.getByRole('textbox', { name: /original password/i }),
-        ).toHaveCount(0);
 
         await modal.getByRole('button', { name: 'Cancel' }).click();
       });
@@ -685,54 +691,59 @@ test.describe(
         }
       });
 
-      test('Changing own password clears the password-change banner', async ({
-        page,
-        request,
-      }) => {
-        // Until the manager clears need_password_change on a self password
-        // change (backend issue BA-8671), this is an expected failure.
-        // Remove this line once the fixed manager is deployed.
-        test.fail();
+      test(
+        'Changing own password clears the password-change banner',
+        { tag: ['@requires-manager-v26.10'] },
+        async ({ page, request }) => {
+          await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
+          const banner = page.getByText('Please change your password.');
+          await expect(banner).toBeVisible({ timeout: 20000 });
 
-        await loginAsCreatedAccount(page, request, PW_EMAIL, PASSWORD);
-        const banner = page.getByText('Please change your password.');
-        await expect(banner).toBeVisible({ timeout: 20000 });
+          await openProfileModal(page);
+          const modal = profileModal(page);
+          await modal
+            .getByRole('textbox', { name: 'Original password', exact: true })
+            .fill(PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New Password', exact: true })
+            .fill(NEW_PASSWORD);
+          await modal
+            .getByRole('textbox', { name: 'New password (again)' })
+            .fill(NEW_PASSWORD);
+          await modal.getByRole('button', { name: 'Update' }).click();
 
-        await openProfileModal(page);
-        const modal = profileModal(page);
-        await modal
-          .getByRole('textbox', { name: 'New Password', exact: true })
-          .fill(NEW_PASSWORD);
-        await modal
-          .getByRole('textbox', { name: 'New password (again)' })
-          .fill(NEW_PASSWORD);
-        await modal.getByRole('button', { name: 'Update' }).click();
-        await expect(
-          toastRegion(page).getByText('Profile has been successfully updated.'),
-        ).toBeVisible({ timeout: 10000 });
+          // A password change logs the user out once it is confirmed (#12017).
+          await expect(
+            page.getByText(/Changing your password logs you out/),
+          ).toBeVisible();
+          await page.getByRole('button', { name: 'Confirm' }).click();
+          await expect(
+            page.getByRole('button', { name: 'Login', exact: true }),
+          ).toBeVisible({ timeout: 20000 });
 
-        const api = await createAdminApiContext();
-        try {
-          const data = await gqlAdmin<{
-            user?: { need_password_change?: boolean | null };
-          }>(
-            api,
-            `query($email: String) {
+          const api = await createAdminApiContext();
+          try {
+            const data = await gqlAdmin<{
+              user?: { need_password_change?: boolean | null };
+            }>(
+              api,
+              `query($email: String) {
               user(email: $email) { need_password_change }
             }`,
-            { email: PW_EMAIL },
-          );
-          expect(data.user?.need_password_change).toBe(false);
-        } finally {
-          await api.dispose();
-        }
+              { email: PW_EMAIL },
+            );
+            expect(data.user?.need_password_change).toBe(false);
+          } finally {
+            await api.dispose();
+          }
 
-        await page.reload();
-        await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
-          timeout: 20000,
-        });
-        await expect(banner).toBeHidden();
-      });
+          await loginAsCreatedAccount(page, request, PW_EMAIL, NEW_PASSWORD);
+          await expect(page.getByTestId('user-dropdown-button')).toBeVisible({
+            timeout: 20000,
+          });
+          await expect(banner).toBeHidden();
+        },
+      );
     });
   },
 );

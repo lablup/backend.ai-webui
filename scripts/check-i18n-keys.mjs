@@ -38,10 +38,7 @@ const SOURCES = [
  * Files left out on purpose, with the reason. An entry whose file is gone
  * fails the check, so the list cannot outlive what it excuses.
  */
-const SKIPPED_FILES = {
-  // Dead module whose two keys never existed; #11941 deletes it.
-  "react/src/components/ActiveAgents.tsx": "#11941 removes this file",
-};
+const SKIPPED_FILES = {};
 
 const SKIPPED_DIRS = new Set([
   "node_modules",

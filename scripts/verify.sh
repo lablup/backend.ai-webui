@@ -129,7 +129,8 @@ check_search_index_drift() {
 
 # lint_changed <package dir> <path regex>: the package's `lint:files` on the
 # changed files under it. Nothing to lint is a pass — an untouched file's
-# result cannot differ from main's, which CI linted in full.
+# result is main's, except for `import-x/no-unused-modules`, which reports on
+# the file that holds the export (ADR 0058).
 lint_changed() {
   local dir="$1" list
   list=$(printf '%s\n' "$CHANGED_FILES" \
@@ -145,10 +146,10 @@ lint_changed() {
 }
 
 check_lint() {
-  # react, backend.ai-ui and backend.ai-review-overlay: every rule is
-  # per-file, so linting only the files this branch changed is as exact as
-  # `lint:ci`'s content cache — and the cache does not exist in a fresh
-  # worktree. A lint-config or dependency change invalidates every file, hence
+  # react, backend.ai-ui and backend.ai-review-overlay: every rule but react's
+  # `import-x/no-unused-modules` (ADR 0058) is per-file, so linting only the
+  # files this branch changed is as exact as `lint:ci`'s content cache — and
+  # the cache does not exist in a fresh worktree. A lint-config or dependency change invalidates every file, hence
   # the full run. backend.ai-client and backend.ai-agent-cli stay full: their
   # type-aware no-floating-promises rule can flag a caller whose own content
   # is unchanged.
