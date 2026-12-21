@@ -1377,6 +1377,7 @@
       "AccessTokens": "Zugriffstoken",
       "AutoScaling": "Automatische Skalierung",
       "Metrics": "Metriken",
+      "Monitoring": "Überwachung",
       "Replicas": "Replikate",
       "description": {
         "AccessTokens": "Verwalten Sie Zugriffstoken zur Authentifizierung von API-Anfragen an den Endpunkt dieses Deployments.",

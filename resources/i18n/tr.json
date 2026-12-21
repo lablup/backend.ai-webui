@@ -1377,6 +1377,7 @@
       "AccessTokens": "Erişim Jetonları",
       "AutoScaling": "Otomatik Ölçeklendirme",
       "Metrics": "Metrikler",
+      "Monitoring": "İzleme",
       "Replicas": "Replikalar",
       "description": {
         "AccessTokens": "Bu dağıtımın uç noktasına yapılan API isteklerini doğrulamak için erişim jetonlarını yönetin.",

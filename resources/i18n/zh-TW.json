@@ -1377,6 +1377,7 @@
       "AccessTokens": "存取令牌",
       "AutoScaling": "自動擴縮容",
       "Metrics": "指標",
+      "Monitoring": "監控",
       "Replicas": "副本",
       "description": {
         "AccessTokens": "管理用於向此部署端點驗證 API 請求的存取令牌。",

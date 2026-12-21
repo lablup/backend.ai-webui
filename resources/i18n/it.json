@@ -1377,6 +1377,7 @@
       "AccessTokens": "Token di accesso",
       "AutoScaling": "Scalabilità automatica",
       "Metrics": "Metriche",
+      "Monitoring": "Monitoraggio",
       "Replicas": "Repliche",
       "description": {
         "AccessTokens": "Gestisci i token di accesso per autenticare le richieste API all'endpoint di questo deployment.",

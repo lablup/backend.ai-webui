@@ -1377,6 +1377,7 @@
       "AccessTokens": "アクセストークン",
       "AutoScaling": "自動スケーリング",
       "Metrics": "メトリクス",
+      "Monitoring": "モニタリング",
       "Replicas": "レプリカ",
       "description": {
         "AccessTokens": "このデプロイメントのエンドポイントへの API リクエストを認証するためのアクセストークンを管理します。",

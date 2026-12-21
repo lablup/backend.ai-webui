@@ -1377,6 +1377,7 @@
       "AccessTokens": "Token Akses",
       "AutoScaling": "Penskalaan Automatik",
       "Metrics": "Metrik",
+      "Monitoring": "Pemantauan",
       "Replicas": "Replika",
       "description": {
         "AccessTokens": "Urus token akses untuk mengesahkan permintaan API ke titik akhir deployment ini.",

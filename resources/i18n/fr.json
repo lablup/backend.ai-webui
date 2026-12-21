@@ -1377,6 +1377,7 @@
       "AccessTokens": "Jetons d'accès",
       "AutoScaling": "Mise à l'échelle automatique",
       "Metrics": "Métriques",
+      "Monitoring": "Surveillance",
       "Replicas": "Répliques",
       "description": {
         "AccessTokens": "Gérez les jetons d'accès pour authentifier les requêtes API vers le point de terminaison de ce déploiement.",

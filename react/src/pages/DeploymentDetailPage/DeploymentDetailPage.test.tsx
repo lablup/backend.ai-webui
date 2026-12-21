@@ -299,7 +299,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
 
   it('admin URL space (null): the replica drawer gets no project either', async () => {
     mockIsProjectAgnosticPage = true;
-    renderPage({}, null, { search: '?tab=replicas' });
+    renderPage({}, null, { search: '?tab=monitoring' });
 
     expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
@@ -324,7 +324,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
   });
 
   it('general URL space: the replica drawer gets the ambient project', async () => {
-    renderPage({}, null, { search: '?tab=replicas' });
+    renderPage({}, null, { search: '?tab=monitoring' });
 
     expect(await screen.findByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
@@ -368,22 +368,23 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
     expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
   });
 
-  it('opens the Metrics tab, after Replicas, on the deployment UUID (#12052)', async () => {
-    renderPage({}, null, { search: '?tab=metrics' });
+  it('shows the replicas and the serving metrics together in the Monitoring tab (#12052)', async () => {
+    renderPage({}, null, { search: '?tab=monitoring' });
 
-    expect(await screen.findByTestId('mock-metrics-card')).toHaveAttribute(
+    expect(await screen.findByTestId('mock-replicas-card')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-metrics-card')).toHaveAttribute(
       'data-deployment-id',
       'deployment-0000',
     );
     expect(screen.queryByTestId('mock-revision-card')).not.toBeInTheDocument();
     const tab = (name: string) => screen.getByRole('button', { name });
-    const metricsTab = tab('deployment.tab.Metrics');
-    expect(metricsTab).toHaveAttribute('aria-current', 'true');
+    const monitoringTab = tab('deployment.tab.Monitoring');
+    expect(monitoringTab).toHaveAttribute('aria-current', 'true');
     expect(
-      tab('deployment.tab.Replicas').compareDocumentPosition(metricsTab),
+      tab('deployment.tab.Revision').compareDocumentPosition(monitoringTab),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(
-      metricsTab.compareDocumentPosition(tab('deployment.tab.AutoScaling')),
+      monitoringTab.compareDocumentPosition(tab('deployment.tab.AutoScaling')),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -402,14 +403,16 @@ describe('DeploymentDetailPage tabs (#12028)', () => {
     try {
       renderPage({}, null, { search: '?tab=auto-scaling' });
       expect(
-        await screen.findByRole('button', { name: 'deployment.tab.Replicas' }),
+        await screen.findByRole('button', {
+          name: 'deployment.tab.Monitoring',
+        }),
       ).toBeInTheDocument();
       expect(
         screen.queryByTestId('mock-auto-scaling-card'),
       ).not.toBeInTheDocument();
 
       fireEvent.click(
-        screen.getByRole('button', { name: 'deployment.tab.Replicas' }),
+        screen.getByRole('button', { name: 'deployment.tab.Monitoring' }),
       );
 
       expect(

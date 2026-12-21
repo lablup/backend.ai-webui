@@ -1377,6 +1377,7 @@
       "AccessTokens": "Mã thông báo truy cập",
       "AutoScaling": "Tự động mở rộng",
       "Metrics": "Số liệu",
+      "Monitoring": "Giám sát",
       "Replicas": "Bản sao",
       "description": {
         "AccessTokens": "Quản lý mã thông báo truy cập để xác thực các yêu cầu API đến điểm cuối của deployment này.",

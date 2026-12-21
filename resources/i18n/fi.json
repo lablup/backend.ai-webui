@@ -1377,6 +1377,7 @@
       "AccessTokens": "Pääsytunnukset",
       "AutoScaling": "Automaattinen skaalaus",
       "Metrics": "Mittarit",
+      "Monitoring": "Valvonta",
       "Replicas": "Replikat",
       "description": {
         "AccessTokens": "Hallitse käyttöoikeustunnuksia, joilla todennetaan API-pyynnöt tämän käyttöönoton päätepisteeseen.",

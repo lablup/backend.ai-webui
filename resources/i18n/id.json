@@ -1377,6 +1377,7 @@
       "AccessTokens": "Token Akses",
       "AutoScaling": "Skala Otomatis",
       "Metrics": "Metrik",
+      "Monitoring": "Pemantauan",
       "Replicas": "Replika",
       "description": {
         "AccessTokens": "Kelola token akses untuk mengautentikasi permintaan API ke endpoint deployment ini.",

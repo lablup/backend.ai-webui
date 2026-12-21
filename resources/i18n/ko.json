@@ -1377,6 +1377,7 @@
       "AccessTokens": "액세스 토큰",
       "AutoScaling": "오토스케일링",
       "Metrics": "메트릭",
+      "Monitoring": "모니터링",
       "Replicas": "복제본",
       "description": {
         "AccessTokens": "이 배포의 엔드포인트에 API 요청을 인증하기 위한 액세스 토큰을 관리합니다.",
