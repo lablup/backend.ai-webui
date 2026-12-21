@@ -49,6 +49,7 @@ import {
   SESSION_FILE_MODE,
 } from '../session.js';
 import { alignmentSession, checkVersionAlignment } from '../version-align.js';
+import { isReleaseVersion } from '../version-order.js';
 import { join } from 'node:path';
 
 export type CheckStatus = 'ok' | 'warn' | 'fail';
@@ -664,6 +665,16 @@ const alignmentGroup: CheckGroup = {
       status: 'ok',
       detail: `${version.manager} at ${endpoint} (via ${version.source}${session ? '' : ', no session'})`,
     });
+
+    if (!isReleaseVersion(version.manager)) {
+      checks.push({
+        group: 'alignment',
+        check: 'verdict',
+        status: 'ok',
+        detail: `skipped: the manager version "${version.manager}" is not a release, so there is nothing to compare`,
+      });
+      return checks;
+    }
 
     // A tag whose sha256 no longer hashes the SDL describes some other file:
     // forwarding it would let `schemaTag === managerVersion` declare the SDL

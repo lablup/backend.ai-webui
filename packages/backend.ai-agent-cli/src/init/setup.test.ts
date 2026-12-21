@@ -66,8 +66,8 @@ function fakeDeps(env: ReturnType<typeof freshEnv>): {
       calls.push('version');
       return {
         manager: '26.8.1',
-        apiVersion: 'v8.20240915',
-        source: '/api/v2/version',
+        commit: 'abc1234',
+        source: '/api/v2/manager/version',
       };
     },
     sync: (options) => {
@@ -353,6 +353,29 @@ describe('init setup', () => {
     expect(data.schemaSync).toMatchObject({ skipped: expect.any(String) });
     expect(data.block).toMatchObject({ outcome: 'inserted' });
     expect(calls).toEqual(['version']);
+  });
+
+  it('syncs main and skips the schema sync for a non-release manager version', async () => {
+    const env = freshEnv();
+    const { deps, calls } = fakeDeps(env);
+    deps.fetchVersion = async () => ({
+      manager: 'devel',
+      source: '/api/v2/manager/version',
+    });
+    const data = await runSetup({
+      context: context({
+        endpoint: 'https://m.example.com',
+        'no-login': true,
+        'no-skill': true,
+      }),
+      env,
+      deps,
+    });
+    expect(data.ref).toMatchObject({ ref: 'main', source: 'default' });
+    expect(data.schemaSync).toEqual({
+      skipped: 'manager version "devel" is not a release',
+    });
+    expect(calls.some((call) => call.startsWith('schema'))).toBe(false);
   });
 
   it('reports a CLAUDE.md it cannot write as a skipped step, keeping the other outcomes', async () => {

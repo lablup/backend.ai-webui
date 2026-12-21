@@ -4,12 +4,8 @@ import { CLI_NAME, cliVersion } from './meta.js';
 /** The v2 manager serves GraphQL at `POST /api/admin/gql` (ADR 0055). */
 export const GQL_PATH = '/api/admin/gql';
 
-/**
- * The login session cookie.
- * TODO(needs-backend): the v2 manager has not fixed the cookie name; the
- * session id the login flow stores is sent under this one.
- */
-export const SESSION_COOKIE_NAME = 'session_id';
+/** The login session cookie. */
+export const SESSION_COOKIE_NAME = 'bai_session';
 
 /** The v2 requests carry the session as a cookie, never a header (ADR 0055). */
 function sessionHeaders(session: ManagerSession): Record<string, string> {
@@ -187,13 +183,8 @@ export async function fetchWhoAmI(
 /* Manager version                                                             */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Where the manager version is read from.
- * TODO(needs-backend): the v2 manager documents no version endpoint, so this
- * path is a placeholder; a manager that does not answer it reports no version
- * and the alignment gate stays silent.
- */
-export const VERSION_PATHS = ['/api/v2/version'] as const;
+/** Where the manager version is read from. */
+export const VERSION_PATHS = ['/api/v2/manager/version'] as const;
 
 /** Reachability probe only; the SDL is never rebuilt from introspection. */
 export const INTROSPECTION_PROBE = '{ __schema { queryType { name } } }';
@@ -201,8 +192,8 @@ export const INTROSPECTION_PROBE = '{ __schema { queryType { name } } }';
 export interface ManagerVersion {
   /** e.g. `26.4.10`. */
   manager: string;
-  /** The API version the manager advertises, e.g. `v8.20240915`. */
-  apiVersion?: string;
+  /** The commit the manager was built from. */
+  commit?: string;
   /** The path the answer came from. */
   source: string;
 }
@@ -218,14 +209,16 @@ function readVersionPayload(
   source: string,
 ): ManagerVersion | undefined {
   if (!body || typeof body !== 'object') return undefined;
-  const payload = body as { manager?: unknown; version?: unknown };
-  if (typeof payload.manager !== 'string' || payload.manager.length === 0) {
+  const payload = body as { version?: unknown; commit?: unknown };
+  if (typeof payload.version !== 'string' || payload.version.length === 0) {
     return undefined;
   }
   return {
-    manager: payload.manager,
-    ...(typeof payload.version === 'string'
-      ? { apiVersion: payload.version }
+    manager: payload.version,
+    ...(typeof payload.commit === 'string' &&
+    payload.commit.length > 0 &&
+    payload.commit !== 'unknown'
+      ? { commit: payload.commit }
       : {}),
     source,
   };

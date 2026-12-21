@@ -15,6 +15,7 @@ import { syncSchema } from '../schema-sync.js';
 import { normalizeEndpoint } from '../session.js';
 import type { SkillInstallData } from '../skill-install.js';
 import { installSkill, installedSkillDir } from '../skill-install.js';
+import { isReleaseVersion } from '../version-order.js';
 import type { RefChoice } from '../webui-refs.js';
 import { listWebUiTags, pickRefForManager } from '../webui-refs.js';
 import { CLAUDE_MD } from './block.js';
@@ -112,6 +113,13 @@ async function decide(
     `${question[0].toUpperCase()}${question.slice(1)}?`,
     fallback,
   );
+}
+
+/** Why a manager version cannot pick a ref or a schema tag. */
+function unusableVersionReason(manager: SetupData['manager']): string {
+  return 'manager' in manager
+    ? `manager version "${manager.manager}" is not a release`
+    : 'manager version unknown';
 }
 
 /**
@@ -219,7 +227,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
     const refFlag = flag(context, 'ref');
     if (refFlag) {
       ref = { ref: refFlag, source: 'flag', reason: '--ref' };
-    } else if ('manager' in manager) {
+    } else if ('manager' in manager && isReleaseVersion(manager.manager)) {
       try {
         ref = pickRefForManager(manager.manager, listWebUiTags(deps.git));
       } catch (error) {
@@ -233,7 +241,7 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
       ref = {
         ref: 'main',
         source: 'default',
-        reason: 'manager version unknown',
+        reason: unusableVersionReason(manager),
       };
     }
     if (ref.source === 'default')
@@ -250,8 +258,8 @@ export async function runSetup(options: SetupOptions): Promise<SetupData> {
     schemaSync = {
       skipped: 'inside a checkout; its committed SDL is left alone',
     };
-  } else if (!('manager' in manager)) {
-    schemaSync = { skipped: 'manager version unknown' };
+  } else if (!('manager' in manager) || !isReleaseVersion(manager.manager)) {
+    schemaSync = { skipped: unusableVersionReason(manager) };
   } else {
     try {
       // Resolved from the directory just synced, never from cwd again — an

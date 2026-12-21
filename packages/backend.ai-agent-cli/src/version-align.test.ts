@@ -284,7 +284,7 @@ describe('checkVersionAlignment', () => {
   });
 });
 
-/** `/api/v2/version` answers the version; the gql endpoint answers the probe. */
+/** `/api/v2/manager/version` answers the version; the gql endpoint answers the probe. */
 function fakeManager(managerVersion: string) {
   const calls: string[] = [];
   return {
@@ -292,9 +292,9 @@ function fakeManager(managerVersion: string) {
     impl: vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
       calls.push(url);
-      if (url.endsWith('/api/v2/version')) {
+      if (url.endsWith('/api/v2/manager/version')) {
         return new Response(
-          JSON.stringify({ version: 'v8.20240915', manager: managerVersion }),
+          JSON.stringify({ version: managerVersion, commit: 'abc1234' }),
           { status: 200 },
         );
       }
@@ -344,6 +344,39 @@ describe('the version gate', () => {
     expect(notices[0]).toContain('warning:');
     expect(notices[0]).toContain('bai-agent schema sync --tag 25.6.0');
     expect(alignment?.managerVersion).toBe('25.6.0');
+  });
+
+  it('skips the alignment check for a non-release version such as devel', async () => {
+    const manager = fakeManager('devel');
+    const notices: string[] = [];
+    const result = await applyVersionAlignmentGate({
+      cwd: repoCwd,
+      schemaCtx: { schema: fakeSchema() },
+      notify: (message) => notices.push(message),
+      fetchImpl: manager.impl,
+      endpointFlag: ENDPOINT,
+    });
+    expect(notices).toEqual([]);
+    expect(result.alignment).toBeUndefined();
+    expect(result.manager?.managerVersion).toBe('devel');
+  });
+
+  it('only says the check was skipped for devel under --strict', async () => {
+    const manager = fakeManager('devel');
+    const notices: string[] = [];
+    await expect(
+      applyVersionAlignmentGate({
+        cwd: repoCwd,
+        schemaCtx: { schema: fakeSchema() },
+        strict: true,
+        notify: (message) => notices.push(message),
+        fetchImpl: manager.impl,
+        endpointFlag: ENDPOINT,
+      }),
+    ).resolves.toBeDefined();
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toContain('not checked');
+    expect(notices[0]).not.toContain('schema sync --tag');
   });
 
   it('refuses with version_mismatch under --strict', async () => {
@@ -459,8 +492,8 @@ describe('the version gate', () => {
   it('skips introspection silently when the manager has it disabled', async () => {
     const impl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = String(input);
-      if (url.endsWith('/api/v2/version')) {
-        return new Response(JSON.stringify({ manager: '25.6.0' }), {
+      if (url.endsWith('/api/v2/manager/version')) {
+        return new Response(JSON.stringify({ version: '25.6.0' }), {
           status: 200,
         });
       }
@@ -689,16 +722,16 @@ describe('doctor schema alignment', () => {
     expect(data.summary.fail).toBe(0);
   });
 
-  /** Any URL answers; only `/api/v2/version` carries a version. */
+  /** Any URL answers; only `/api/v2/manager/version` carries a version. */
   const stubManager = (managerVersion: string) =>
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: Parameters<typeof fetch>[0]) =>
-        String(input).endsWith('/api/v2/version')
+        String(input).endsWith('/api/v2/manager/version')
           ? new Response(
               JSON.stringify({
-                version: 'v8.20240915',
-                manager: managerVersion,
+                version: managerVersion,
+                commit: 'abc1234',
               }),
               { status: 200 },
             )
@@ -757,7 +790,7 @@ describe('doctor schema alignment', () => {
     ) as { status: string; detail: string; hint?: string };
     expect(probe.status).toBe('warn');
     expect(probe.detail).toContain('does not answer the version path');
-    expect(probe.detail).toContain('/api/v2/version');
+    expect(probe.detail).toContain('/api/v2/manager/version');
     expect(probe.hint).not.toContain('login');
   });
 

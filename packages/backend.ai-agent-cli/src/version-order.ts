@@ -40,6 +40,11 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+/** A release-form version (`26.4.10`, `25.6.0rc1`); `devel` and the like are not. */
+export function isReleaseVersion(version: string): boolean {
+  return /^\d+\.\d+/.test(version.trim());
+}
+
 /**
  * The release a pre-release belongs to: `26.8.0rc1` -> `26.8.0`. A version
  * with no trailing pre-release run comes back unchanged.
