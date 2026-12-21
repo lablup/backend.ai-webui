@@ -94,7 +94,7 @@ const VFolderNodeDescriptionV2: React.FC<VFolderNodeDescriptionV2Props> = ({
           ...BAIEntityLabelSettingModalFragment
         }
         # Null where the caller may not read the owning project (a share
-        # recipient): named "Unknown project" below (#10647).
+        # recipient). The ownership kind comes from quotaScopeId.
         project {
           name
           type

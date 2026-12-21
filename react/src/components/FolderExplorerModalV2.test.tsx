@@ -324,6 +324,10 @@ const renderModal = ({
             unmanagedPath: null,
             permissions: permissionBits ?? ['READ', 'UPDATE', 'SOFT_DELETE'],
             projectId: ownershipProjectId,
+            quotaScopeId:
+              ownershipProjectType === 'PERSONAL'
+                ? 'user:owner-id'
+                : 'project:folder-project-id',
             project:
               ownershipProjectId && !projectFieldError
                 ? {
@@ -505,6 +509,24 @@ describe('FolderExplorerModalV2 project context (ADR-0001, FR-3413)', () => {
     expect(
       screen.queryByText('data.BelongsToDifferentProject'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('FolderExplorerModalV2 shared personal folder', () => {
+  it('shows no ownership banner where the owning project is unreadable', async () => {
+    mockIsProjectAgnosticPage = false;
+    renderModal({
+      ownershipProjectId: 'folder-project-id',
+      ownershipProjectType: 'PERSONAL',
+      projectFieldError: true,
+    });
+
+    await screen.findByTestId('mock-file-explorer');
+
+    expect(
+      screen.queryByText('data.BelongsToDifferentProject'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('data.NotInProject')).not.toBeInTheDocument();
   });
 });
 

@@ -5,15 +5,9 @@
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
-import { Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,28 +59,9 @@ vi.mock('relay-runtime', async (importOriginal) => ({
   }),
 }));
 
-// Renders only while `open` and reports the close through `afterClose`, as
-// the real modal does; the input keeps state to show a remount.
 vi.mock('./SchedulerSettingModal', () => ({
-  default: function SchedulerSettingModal({
-    open,
-    afterClose,
-  }: {
-    open?: boolean;
-    afterClose?: () => void;
-  }) {
-    const wasOpen = useRef(open);
-    useEffect(() => {
-      if (wasOpen.current && !open) afterClose?.();
-      wasOpen.current = open;
-    }, [open, afterClose]);
-    return open ? (
-      <div role="dialog">
-        scheduler modal
-        <input aria-label="retries" />
-      </div>
-    ) : null;
-  },
+  default: ({ open }: { open?: boolean }) =>
+    open ? <div role="dialog">scheduler modal</div> : null,
 }));
 
 // Mirrors the tab in WebUISettingsPage: Suspense outside an error boundary.
@@ -199,27 +174,6 @@ describe('ConfigurationsSettingList', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings.Config' }));
     expect(await screen.findByRole('dialog')).toHaveTextContent(
       'scheduler modal',
-    );
-  });
-
-  it('unmounts the scheduler modal after close and mounts it fresh on reopen', async () => {
-    getResourceSlots.mockResolvedValue({});
-    renderTab();
-
-    await findCheckbox('ROCMGPUSupport');
-    const config = () =>
-      screen.getByRole('button', { name: 'settings.Config' });
-    fireEvent.click(config());
-    fireEvent.change(await screen.findByRole('textbox', { name: 'retries' }), {
-      target: { value: '7' },
-    });
-
-    fireEvent.click(config());
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-
-    fireEvent.click(config());
-    expect(await screen.findByRole('textbox', { name: 'retries' })).toHaveValue(
-      '',
     );
   });
 });

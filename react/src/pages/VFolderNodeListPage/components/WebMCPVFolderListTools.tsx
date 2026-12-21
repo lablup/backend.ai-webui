@@ -29,13 +29,13 @@ import { useLocation } from 'react-router-dom';
 const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
 
-/** `VFolderNodesV2` columns that render a reported field, with their defaults. */
-export const ownershipTypeOf = (quotaScopeId: string) => {
+const ownershipTypeOf = (quotaScopeId: string) => {
   const ownership = getVFolderOwnership(quotaScopeId);
   return ownership === null ? null : ownership === 'USER' ? 'USER' : 'GROUP';
 };
 
-const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
+/** `VFolderNodesV2` columns that render a reported field, with their defaults. */
+export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'name', fields: ['name'], required: true },
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
@@ -104,8 +104,8 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       host: vfolder.storageVolume?.name ?? null,
       ownershipType: ownershipTypeOf(vfolder.quotaScopeId),
       owner:
-        (vfolder.project?.type === 'PERSONAL'
-          ? vfolder.project.creator?.email
+        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
+          ? vfolder.project?.creator?.email
           : vfolder.project?.name) ?? null,
       usageMode: vfolder.usageMode,
       cloneable: vfolder.cloneable,
@@ -129,7 +129,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     noun: 'vfolder',
     plural: 'folders',
     rowFields:
-      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP), owner, usageMode, cloneable, createdAt.',
+      'Row fields: id (folder UUID), name, status, host, ownershipType (USER or GROUP, null where unknown), owner, usageMode, cloneable, createdAt.',
     currentMeaning:
       'the folder open in the file explorer, with folderPath being the directory shown inside it',
     readRows: () => list,

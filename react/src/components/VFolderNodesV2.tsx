@@ -28,7 +28,9 @@ import InviteFolderSettingModal from './InviteFolderSettingModal';
 import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModalV2';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
-import VFolderOwnershipTypeCell from './VFolderOwnershipTypeCell';
+import VFolderOwnershipTypeCell, {
+  getVFolderOwnership,
+} from './VFolderOwnershipTypeCell';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
 import { VStack } from '@lablup/ui-common/Stack';
@@ -641,8 +643,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       key: 'owner',
       title: t('data.folders.Owner'),
       render: (__, vfolder) =>
-        (vfolder.project?.type === 'PERSONAL'
-          ? vfolder.project.creator?.email
+        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
+          ? vfolder.project?.creator?.email
           : vfolder.project?.name) ?? '-',
     },
     {
