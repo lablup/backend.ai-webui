@@ -20,12 +20,8 @@ async function navigateToClusterModeSection(
   await expect(page.getByText('Cluster mode')).toBeVisible({ timeout: 10000 });
 }
 
-/**
- * The size-1 warning the user sees right under the cluster size input. Since
- * #11543 InputNumberWithSlider copies its Form.Item's messages there, and the
- * item keeps its own list (clipped to 1px, for assistive tech), so a page-wide
- * text match resolves to both.
- */
+// The visible copy under the cluster size input; the Form.Item also keeps a
+// clipped copy for assistive tech, so a page-wide text match finds two.
 function visibleSizeOneWarning(page: Page) {
   return page
     .locator('.bai-input-slider__explain')
