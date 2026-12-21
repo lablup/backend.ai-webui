@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "Der Server definiert diesen Parameter als ganze Zahl.",
     "RuntimeParamWarnNotAnOption": "Keine der auf dem Server definierten Optionen: {{options}}",
     "RuntimeParamWarnOutOfRange": "Außerhalb des auf dem Server definierten Bereichs ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Wird als ein Wert gesendet: Leerzeichen trennen ihn nicht, und Anführungszeichen oder Backslashes darin bleiben erhalten.",
+    "RuntimeParamWarnSentAsOneValueFix": "Damit er wie in einem Terminal gelesen wird, fügen Sie das Flag mit diesem Wert über das Eingabefeld unten erneut hinzu.",
     "RuntimeParamWarnUnquotedJson": "Setzen Sie JSON in einfache Anführungszeichen, sonst erhält die Runtime es aufgeteilt und ohne seine Anführungszeichen.",
     "RuntimeParamWillSet": "Setzt {{value}}",
     "RuntimeVariant": "Inferenz Laufzeitvariante",

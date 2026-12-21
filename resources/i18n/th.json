@@ -2606,6 +2606,8 @@
     "RuntimeParamWarnNotAnInteger": "เซิร์ฟเวอร์กำหนดพารามิเตอร์นี้เป็นจำนวนเต็ม",
     "RuntimeParamWarnNotAnOption": "ไม่ใช่ตัวเลือกที่กำหนดไว้บนเซิร์ฟเวอร์: {{options}}",
     "RuntimeParamWarnOutOfRange": "อยู่นอกช่วงที่กำหนดไว้บนเซิร์ฟเวอร์ ({{range}})",
+    "RuntimeParamWarnSentAsOneValue": "ส่งเป็นค่าเดียว: ช่องว่างจะไม่แยกค่า และเครื่องหมายคำพูดหรือแบ็กสแลชด้านในจะคงอยู่",
+    "RuntimeParamWarnSentAsOneValueFix": "หากต้องการให้อ่านเหมือนในเทอร์มินัล ให้เพิ่มแฟล็กพร้อมค่านี้อีกครั้งจากช่องป้อนข้อมูลด้านล่าง",
     "RuntimeParamWarnUnquotedJson": "ใส่ JSON ในเครื่องหมายคำพูดเดี่ยว มิฉะนั้นรันไทม์จะได้รับค่าที่ถูกแยกและไม่มีเครื่องหมายคำพูด",
     "RuntimeParamWillSet": "ตั้งค่าเป็น {{value}}",
     "RuntimeVariant": "ตัวแปรรันไทม์การอนุมาน",

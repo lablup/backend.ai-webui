@@ -2617,6 +2617,8 @@
     "RuntimeParamWarnNotAnInteger": "Server mendefinisikan parameter ini sebagai bilangan bulat.",
     "RuntimeParamWarnNotAnOption": "Bukan salah satu opsi yang didefinisikan di server: {{options}}",
     "RuntimeParamWarnOutOfRange": "Di luar rentang yang didefinisikan di server ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Dikirim sebagai satu nilai: spasi tidak memisahkannya, dan tanda kutip atau garis miring terbalik di dalamnya tetap ada.",
+    "RuntimeParamWarnSentAsOneValueFix": "Agar dibaca seperti di terminal, tambahkan lagi flag dengan nilai ini dari kolom input di bawah.",
     "RuntimeParamWarnUnquotedJson": "Apit JSON dengan tanda kutip tunggal; jika tidak, runtime menerimanya terpecah dan tanpa tanda kutipnya.",
     "RuntimeParamWillSet": "Mengatur {{value}}",
     "RuntimeVariant": "Varian Runtime Inferensi",

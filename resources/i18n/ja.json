@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "サーバーではこのパラメータが整数として定義されています。",
     "RuntimeParamWarnNotAnOption": "サーバーで定義されたオプションではありません: {{options}}",
     "RuntimeParamWarnOutOfRange": "サーバーで定義された範囲（{{range}}）を超えています。",
+    "RuntimeParamWarnSentAsOneValue": "1 つの値として渡されます。空白で分割されず、内側の引用符やバックスラッシュもそのまま残ります。",
+    "RuntimeParamWarnSentAsOneValueFix": "ターミナルと同じように解釈させるには、下の入力欄からフラグと値をまとめて追加し直してください。",
     "RuntimeParamWarnUnquotedJson": "JSON はシングルクォートで囲んでください。囲まないと引用符が外れ、分割されたままランタイムに渡されます。",
     "RuntimeParamWillSet": "{{value}} に設定",
     "RuntimeVariant": "推論ランタイム・バリアント",

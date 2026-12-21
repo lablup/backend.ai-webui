@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "Le serveur définit ce paramètre comme un nombre entier.",
     "RuntimeParamWarnNotAnOption": "Ne fait pas partie des options définies sur le serveur : {{options}}",
     "RuntimeParamWarnOutOfRange": "En dehors de la plage définie sur le serveur ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Envoyé comme une seule valeur : les espaces ne la découpent pas, et les guillemets ou barres obliques inverses qu’elle contient sont conservés.",
+    "RuntimeParamWarnSentAsOneValueFix": "Pour qu’elle soit lue comme dans un terminal, ajoutez de nouveau l’option avec cette valeur depuis le champ ci-dessous.",
     "RuntimeParamWarnUnquotedJson": "Entourez le JSON de guillemets simples ; sinon le runtime le reçoit découpé et sans ses guillemets.",
     "RuntimeParamWillSet": "Définit {{value}}",
     "RuntimeVariant": "Variante d'exécution de l'inférence",

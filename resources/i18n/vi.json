@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "Máy chủ định nghĩa tham số này là số nguyên.",
     "RuntimeParamWarnNotAnOption": "Không thuộc các tùy chọn được định nghĩa trên máy chủ: {{options}}",
     "RuntimeParamWarnOutOfRange": "Nằm ngoài phạm vi được định nghĩa trên máy chủ ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Được gửi như một giá trị duy nhất: dấu cách không tách nó, và dấu nháy hoặc dấu gạch chéo ngược bên trong được giữ nguyên.",
+    "RuntimeParamWarnSentAsOneValueFix": "Để nó được đọc như trong terminal, hãy thêm lại cờ cùng giá trị này từ ô nhập bên dưới.",
     "RuntimeParamWarnUnquotedJson": "Hãy đặt JSON trong dấu nháy đơn, nếu không runtime sẽ nhận nó bị tách ra và mất dấu nháy.",
     "RuntimeParamWillSet": "Đặt thành {{value}}",
     "RuntimeVariant": "Biến thể thời gian chạy suy luận",

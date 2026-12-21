@@ -12,6 +12,7 @@ import {
   hasUnbalancedQuotes,
   isBlockingArgSyntaxIssue,
   isQuotedEnvValue,
+  isSingleLiteralValue,
   matchRuntimeParams,
   mergeExtraArgsEnv,
   parseRuntimeArgs,
@@ -361,5 +362,23 @@ describe('extra-args env var', () => {
     expect(
       mergeExtraArgsEnv(environ, undefined, [{ name: '--a', value: '1' }]),
     ).toEqual(environ);
+  });
+});
+
+describe('isSingleLiteralValue', () => {
+  it('accepts one bare word or one wholly quoted word without escapes', () => {
+    expect(isSingleLiteralValue('')).toBe(true);
+    expect(isSingleLiteralValue('fp8')).toBe(true);
+    expect(isSingleLiteralValue('a=b')).toBe(true);
+    expect(isSingleLiteralValue(`'{"a": "x y"}'`)).toBe(true);
+    expect(isSingleLiteralValue('"my file.jinja"')).toBe(true);
+  });
+
+  it('rejects text only a shell split delivers as meant', () => {
+    expect(isSingleLiteralValue('a=b c=d')).toBe(false);
+    expect(isSingleLiteralValue(`'a b' 'c d'`)).toBe(false);
+    expect(isSingleLiteralValue(String.raw`"{\"a\": 1}"`)).toBe(false);
+    expect(isSingleLiteralValue(String.raw`my\ file.jinja`)).toBe(false);
+    expect(isSingleLiteralValue(`a'b'c`)).toBe(false);
   });
 });

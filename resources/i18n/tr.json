@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "Sunucu bu parametreyi tam sayı olarak tanımlıyor.",
     "RuntimeParamWarnNotAnOption": "Sunucuda tanımlı seçeneklerden biri değil: {{options}}",
     "RuntimeParamWarnOutOfRange": "Sunucuda tanımlı aralığın ({{range}}) dışında.",
+    "RuntimeParamWarnSentAsOneValue": "Tek bir değer olarak gönderilir: boşluklar onu bölmez, içindeki tırnaklar ve ters eğik çizgiler korunur.",
+    "RuntimeParamWarnSentAsOneValueFix": "Terminaldeki gibi okunması için bayrağı bu değerle aşağıdaki alandan yeniden ekleyin.",
     "RuntimeParamWarnUnquotedJson": "JSON’u tek tırnak içine alın; aksi halde çalışma ortamı onu bölünmüş ve tırnaksız alır.",
     "RuntimeParamWillSet": "{{value}} olarak ayarlar",
     "RuntimeVariant": "Çıkarım Çalışma Zamanı Varyantı",

@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "Serwer definiuje ten parametr jako liczbę całkowitą.",
     "RuntimeParamWarnNotAnOption": "Nie jest jedną z opcji zdefiniowanych na serwerze: {{options}}",
     "RuntimeParamWarnOutOfRange": "Poza zakresem zdefiniowanym na serwerze ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Wysyłane jako jedna wartość: spacje jej nie dzielą, a cudzysłowy i ukośniki odwrotne w środku pozostają.",
+    "RuntimeParamWarnSentAsOneValueFix": "Aby została odczytana jak w terminalu, dodaj flagę z tą wartością ponownie w polu poniżej.",
     "RuntimeParamWarnUnquotedJson": "Ujmij JSON w apostrofy, w przeciwnym razie środowisko uruchomieniowe otrzyma go podzielonego i bez cudzysłowów.",
     "RuntimeParamWillSet": "Ustawia {{value}}",
     "RuntimeVariant": "Wariant środowiska uruchomieniowego wnioskowania",

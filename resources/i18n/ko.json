@@ -2616,6 +2616,8 @@
     "RuntimeParamWarnNotAnInteger": "서버에는 이 파라미터가 정수로 정의되어 있습니다.",
     "RuntimeParamWarnNotAnOption": "서버에 정의된 옵션이 아닙니다: {{options}}",
     "RuntimeParamWarnOutOfRange": "서버에 정의된 범위({{range}})를 벗어났습니다.",
+    "RuntimeParamWarnSentAsOneValue": "값 하나로 전달됩니다. 공백으로 나뉘지 않고, 안쪽의 따옴표와 역슬래시도 그대로 남습니다.",
+    "RuntimeParamWarnSentAsOneValueFix": "터미널처럼 해석되게 하려면 아래 입력란에서 플래그와 값을 함께 다시 추가하세요.",
     "RuntimeParamWarnUnquotedJson": "JSON은 작은따옴표로 묶어 주세요. 묶지 않으면 따옴표가 빠지고 나뉜 채로 런타임에 전달됩니다.",
     "RuntimeParamWillSet": "{{value}}(으)로 설정",
     "RuntimeVariant": "인퍼런스 런타임 종류",

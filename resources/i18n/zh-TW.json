@@ -2618,6 +2618,8 @@
     "RuntimeParamWarnNotAnInteger": "伺服器將此參數定義為整數。",
     "RuntimeParamWarnNotAnOption": "不是伺服器上定義的選項：{{options}}",
     "RuntimeParamWarnOutOfRange": "超出伺服器上定義的範圍（{{range}}）。",
+    "RuntimeParamWarnSentAsOneValue": "將作為一個值傳遞：不會依空白拆開，其中的引號和反斜線也會保留。",
+    "RuntimeParamWarnSentAsOneValueFix": "若要像在終端機中那樣解析，請在下方輸入框中連同旗標和值重新新增。",
     "RuntimeParamWarnUnquotedJson": "請用單引號括住 JSON，否則執行環境收到的內容會被拆開且遺失引號。",
     "RuntimeParamWillSet": "設定為 {{value}}",
     "RuntimeVariant": "推理運行時變量",

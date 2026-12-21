@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "O servidor define este parâmetro como um número inteiro.",
     "RuntimeParamWarnNotAnOption": "Não é uma das opções definidas no servidor: {{options}}",
     "RuntimeParamWarnOutOfRange": "Fora do intervalo definido no servidor ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Enviado como um único valor: os espaços não o dividem e as aspas ou barras invertidas dentro dele são mantidas.",
+    "RuntimeParamWarnSentAsOneValueFix": "Para que seja lido como em um terminal, adicione novamente a opção com este valor no campo abaixo.",
     "RuntimeParamWarnUnquotedJson": "Coloque o JSON entre aspas simples; caso contrário, o runtime o recebe dividido e sem as aspas.",
     "RuntimeParamWillSet": "Define {{value}}",
     "RuntimeVariant": "Variante de tempo de execução de inferência",

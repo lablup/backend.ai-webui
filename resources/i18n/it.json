@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "Il server definisce questo parametro come numero intero.",
     "RuntimeParamWarnNotAnOption": "Non è una delle opzioni definite sul server: {{options}}",
     "RuntimeParamWarnOutOfRange": "Fuori dall'intervallo definito sul server ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Inviato come un unico valore: gli spazi non lo dividono e le virgolette o le barre rovesciate al suo interno restano.",
+    "RuntimeParamWarnSentAsOneValueFix": "Per farlo leggere come in un terminale, aggiungi di nuovo il flag con questo valore dal campo qui sotto.",
     "RuntimeParamWarnUnquotedJson": "Racchiudi il JSON tra virgolette singole, altrimenti il runtime lo riceve diviso e senza le sue virgolette.",
     "RuntimeParamWillSet": "Imposta {{value}}",
     "RuntimeVariant": "Variante di runtime dell'inferenza",

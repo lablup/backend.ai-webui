@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "Pelayan mentakrifkan parameter ini sebagai nombor bulat.",
     "RuntimeParamWarnNotAnOption": "Bukan salah satu pilihan yang ditakrifkan pada pelayan: {{options}}",
     "RuntimeParamWarnOutOfRange": "Di luar julat yang ditakrifkan pada pelayan ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Dihantar sebagai satu nilai: ruang tidak memisahkannya, dan petikan atau garis condong belakang di dalamnya dikekalkan.",
+    "RuntimeParamWarnSentAsOneValueFix": "Supaya ia dibaca seperti dalam terminal, tambah semula flag dengan nilai ini daripada ruang input di bawah.",
     "RuntimeParamWarnUnquotedJson": "Balut JSON dengan petikan tunggal; jika tidak, runtime menerimanya berpecah dan tanpa petikannya.",
     "RuntimeParamWillSet": "Menetapkan {{value}}",
     "RuntimeVariant": "Varian Masa Jalan Inferens",

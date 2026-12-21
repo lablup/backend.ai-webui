@@ -131,6 +131,19 @@ export function stripOuterQuotes(value: string): string {
   return value;
 }
 
+/**
+ * True when a defined argument row delivers this text as a terminal would:
+ * one bare word, or one word wholly inside a pair of quotes with no escape.
+ * Any other text needs the agent's shell split, which custom arguments get.
+ */
+export function isSingleLiteralValue(value: string): boolean {
+  const text = value.trim();
+  if (tokenizeArgs(text).length > 1) return false;
+  const inner = stripOuterQuotes(text);
+  if (inner === text) return !/['"\\]/.test(text);
+  return text[0] === "'" || !inner.includes('\\');
+}
+
 /** True when an env var value is wrapped in a pair of quotes, which it keeps. */
 export function isQuotedEnvValue(value: string): boolean {
   const text = value.trim();

@@ -2601,6 +2601,8 @@
     "RuntimeParamWarnNotAnInteger": "The server defines this parameter as a whole number.",
     "RuntimeParamWarnNotAnOption": "Not one of the options defined on the server: {{options}}",
     "RuntimeParamWarnOutOfRange": "Outside the range defined on the server ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Sent as one value: spaces do not split it, and quotes or backslashes inside it are kept.",
+    "RuntimeParamWarnSentAsOneValueFix": "To have it read as in a terminal, add the flag with this value from the input below.",
     "RuntimeParamWarnUnquotedJson": "Wrap JSON in single quotes; otherwise the runtime receives it split and without its quotes.",
     "RuntimeParamWillSet": "Sets {{value}}",
     "RuntimeVariant": "Inference Runtime Variant",

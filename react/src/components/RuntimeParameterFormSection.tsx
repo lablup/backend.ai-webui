@@ -14,10 +14,10 @@ import {
   getRuntimeParamDocUrl,
   isBlockingArgSyntaxIssue,
   isQuotedEnvValue,
+  isSingleLiteralValue,
   parseRuntimeArgs,
   parseStoredExtraArgs,
   stripOuterQuotes,
-  tokenizeArgs,
 } from '../helper/runtimeParameterArgs';
 import {
   PresetUIType,
@@ -426,12 +426,11 @@ const RuntimeParameterFormSection: React.FC<
       for (const arg of parseStoredExtraArgs(initialCustomArgs)) {
         // A defined flag written into the variable by hand becomes its
         // defined row, so adding it again cannot send the flag twice.
-        // A value of several words stays a custom row: the agent splits it
-        // into several arguments, a defined row would send it as one.
-        const param =
-          tokenizeArgs(arg.value).length <= 1
-            ? paramByKey.get(arg.name)
-            : undefined;
+        // A value that needs the shell split stays a custom row: a defined
+        // row would send it as one value, quotes and backslashes included.
+        const param = isSingleLiteralValue(arg.value)
+          ? paramByKey.get(arg.name)
+          : undefined;
         const text = param ? arg.value : '';
         if (
           param &&
@@ -478,6 +477,26 @@ const RuntimeParameterFormSection: React.FC<
     ]);
   };
 
+  // A defined flag goes to its own row unless a custom row already holds it,
+  // or its value needs the agent's shell split, which only a custom row gets.
+  const definedParamFor = (
+    arg: RuntimeArg,
+    current: ReadonlyArray<Row>,
+  ): RuntimeVariantPresetDef | undefined => {
+    const param = paramByKey.get(arg.name);
+    if (
+      !param ||
+      current.some((row) => row.type === 'custom' && row.name === arg.name)
+    ) {
+      return undefined;
+    }
+    const needsShellSplit =
+      param.presetTarget === 'ARGS' && !isSingleLiteralValue(arg.value);
+    return needsShellSplit && allowCustom && !param.required
+      ? undefined
+      : param;
+  };
+
   const applyArgs = (args: ReadonlyArray<RuntimeArg>) => {
     const nextRows = [...rows];
     const nextRaw = new Set(rawKeys);
@@ -486,12 +505,7 @@ const RuntimeParameterFormSection: React.FC<
     let updated = 0;
 
     for (const arg of args) {
-      // A defined flag loaded as a custom row is updated there, never added twice.
-      const param = nextRows.some(
-        (row) => row.type === 'custom' && row.name === arg.name,
-      )
-        ? undefined
-        : paramByKey.get(arg.name);
+      const param = definedParamFor(arg, nextRows);
       if (param) {
         const namePath: [string, string] = [
           RUNTIME_PARAMS_NAMESPACE,
@@ -536,10 +550,21 @@ const RuntimeParameterFormSection: React.FC<
         );
         if (!existing) {
           const id = nextCustomId();
-          nextRows.push({ type: 'custom', id, name: arg.name });
+          const definedAt = nextRows.findIndex(
+            (row) => row.type === 'param' && row.key === arg.name,
+          );
+          if (definedAt >= 0) {
+            // Takes the defined row's place, so the flag is not sent twice.
+            nextRows[definedAt] = { type: 'custom', id, name: arg.name };
+            form.setFieldValue([RUNTIME_PARAMS_NAMESPACE, arg.name], undefined);
+            nextRaw.delete(arg.name);
+            updated += 1;
+          } else {
+            nextRows.push({ type: 'custom', id, name: arg.name });
+            added += 1;
+          }
           form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id], typed);
           toValidate.push([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id]);
-          added += 1;
         } else if (existing.type === 'custom') {
           const namePath: [string, string] = [
             RUNTIME_CUSTOM_PARAMS_NAMESPACE,
@@ -570,16 +595,19 @@ const RuntimeParameterFormSection: React.FC<
     // Values earlier entries of this batch would leave, so a flag named twice
     // reads as new, then update, as applying it does.
     const pending = new Map<string, string>();
+    // Flags an earlier entry of this batch turns into a custom row.
+    const customInBatch = new Set<string>();
     return args.map((arg) => {
-      const param = rows.some(
-        (row) => row.type === 'custom' && row.name === arg.name,
-      )
+      const param = customInBatch.has(arg.name)
         ? undefined
-        : paramByKey.get(arg.name);
+        : definedParamFor(arg, rows);
+      if (!param) customInBatch.add(arg.name);
+      // A custom argument replaces the defined row of the same flag.
       const existing = param
         ? rows.find((row) => row.type === 'param' && row.key === param.key)
-        : rows.find((row) => row.type === 'custom' && row.name === arg.name);
-      const pendingKey = `${param ? 'param' : 'custom'}:${arg.name}`;
+        : (rows.find((row) => row.type === 'custom' && row.name === arg.name) ??
+          rows.find((row) => row.type === 'param' && row.key === arg.name));
+      const pendingKey = arg.name;
       const exists = !!existing || pending.has(pendingKey);
       const stored = !existing
         ? ''
@@ -599,6 +627,7 @@ const RuntimeParameterFormSection: React.FC<
         : undefined;
       if (param) {
         if (param.presetTarget === 'ENV') {
+          const envIssue = checkRuntimeParamValue(param, text);
           return {
             name: arg.name,
             label: param.description ?? undefined,
@@ -607,7 +636,9 @@ const RuntimeParameterFormSection: React.FC<
             isCustom: false,
             warning: isQuotedEnvValue(text)
               ? t('session.launcher.EnvironmentVariableValueQuoted')
-              : undefined,
+              : envIssue
+                ? issueMessage(envIssue)
+                : undefined,
           };
         }
         const issue = checkRuntimeParamValue(param, plainValueOf(param, text));
@@ -617,7 +648,13 @@ const RuntimeParameterFormSection: React.FC<
           change,
           tag: !exists ? 'new' : changes ? 'update' : 'noChange',
           isCustom: false,
-          warning: syntaxWarning ?? (issue ? issueMessage(issue) : undefined),
+          warning:
+            syntaxWarning ??
+            (issue
+              ? issueMessage(issue)
+              : isSingleLiteralValue(text)
+                ? undefined
+                : t('modelService.RuntimeParamWarnSentAsOneValue')),
         };
       }
       return {
@@ -725,6 +762,7 @@ const RuntimeParameterFormSection: React.FC<
             key={row.key}
             param={param}
             runtimeVariant={runtimeVariant}
+            allowCustom={allowCustom}
             isRaw={rawKeys.has(row.key)}
             onToggleRaw={() => toggleRaw(param)}
             onRemove={() => removeRow(row)}
@@ -987,6 +1025,8 @@ const SliderWithValue: React.FC<SliderWithValueProps> = ({
 interface DefinedParameterRowProps {
   param: RuntimeVariantPresetDef;
   runtimeVariant: string;
+  /** Whether the runtime takes custom arguments, which the agent shell-splits. */
+  allowCustom: boolean;
   isRaw: boolean;
   onToggleRaw: () => void;
   onRemove: () => void;
@@ -995,6 +1035,7 @@ interface DefinedParameterRowProps {
 const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   param,
   runtimeVariant,
+  allowCustom,
   isRaw,
   onToggleRaw,
   onRemove,
@@ -1045,7 +1086,27 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
             },
           },
         ]
-      : argSyntaxRules),
+      : [
+          ...argSyntaxRules,
+          // Typed here, the text is one value; only the add input reroutes it.
+          {
+            warningOnly: true,
+            validator: async (_rule: unknown, current: unknown) => {
+              const text = valueToText(current);
+              if (checkArgSyntax(text) || isSingleLiteralValue(text)) return;
+              throw new Error(
+                [
+                  t('modelService.RuntimeParamWarnSentAsOneValue'),
+                  allowCustom && !param.required
+                    ? t('modelService.RuntimeParamWarnSentAsOneValueFix')
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' '),
+              );
+            },
+          },
+        ]),
   ];
 
   const renderControl = () => {

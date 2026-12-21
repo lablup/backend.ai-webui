@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "Palvelin määrittelee tämän parametrin kokonaisluvuksi.",
     "RuntimeParamWarnNotAnOption": "Ei kuulu palvelimella määriteltyihin vaihtoehtoihin: {{options}}",
     "RuntimeParamWarnOutOfRange": "Palvelimella määritellyn alueen ({{range}}) ulkopuolella.",
+    "RuntimeParamWarnSentAsOneValue": "Lähetetään yhtenä arvona: välilyönnit eivät jaa sitä, ja sen sisällä olevat lainausmerkit ja kenoviivat säilyvät.",
+    "RuntimeParamWarnSentAsOneValueFix": "Jotta se luetaan kuten päätteessä, lisää lippu tällä arvolla uudelleen alla olevasta kentästä.",
     "RuntimeParamWarnUnquotedJson": "Ympäröi JSON heittomerkeillä, muuten ajoympäristö saa sen pilkottuna ja ilman lainausmerkkejä.",
     "RuntimeParamWillSet": "Asettaa arvon {{value}}",
     "RuntimeVariant": "Päättelyn suoritusaikamuunnos",

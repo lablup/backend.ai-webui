@@ -2614,6 +2614,8 @@
     "RuntimeParamWarnNotAnInteger": "На сервере этот параметр определён как целое число.",
     "RuntimeParamWarnNotAnOption": "Не входит в число вариантов, определённых на сервере: {{options}}",
     "RuntimeParamWarnOutOfRange": "Вне диапазона, определённого на сервере ({{range}}).",
+    "RuntimeParamWarnSentAsOneValue": "Передаётся как одно значение: пробелы его не разделяют, а кавычки и обратные косые черты внутри сохраняются.",
+    "RuntimeParamWarnSentAsOneValueFix": "Чтобы оно читалось как в терминале, добавьте флаг с этим значением заново через поле ввода ниже.",
     "RuntimeParamWarnUnquotedJson": "Заключите JSON в одинарные кавычки, иначе среда выполнения получит его разделённым и без кавычек.",
     "RuntimeParamWillSet": "Устанавливает {{value}}",
     "RuntimeVariant": "Вариант времени выполнения вывода",

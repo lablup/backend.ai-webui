@@ -449,6 +449,75 @@ describe('RuntimeParameterFormSection', () => {
     expect(values().runtimeParams['--dtype']).toBeUndefined();
   });
 
+  it('adds a defined flag pasted with several values as a custom argument', async () => {
+    const { values, touched, customRows, user } = setup();
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--dtype half float16{Enter}',
+    );
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(customRows.current[0].name).toBe('--dtype');
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+      'half float16',
+    );
+    expect(touched.current.has('--dtype')).toBe(false);
+  });
+
+  it('adds a defined flag pasted with an escaped value as a custom argument', async () => {
+    const { values, customRows, user } = setup();
+
+    await user.click(screen.getByRole('combobox', { name: ADD_LABEL }));
+    await user.paste(String.raw`--dtype "{\"a\": 1}"`);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(values().runtimeCustomParams[customRows.current[0].id]).toBe(
+      String.raw`"{\"a\": 1}"`,
+    );
+  });
+
+  it('replaces the defined row when its flag is pasted with several values', async () => {
+    const { values, touched, customRows, user } = setup();
+    const input = screen.getByRole('combobox', { name: ADD_LABEL });
+    await user.type(input, '--dtype half{Enter}');
+    await waitFor(() => expect(touched.current.has('--dtype')).toBe(true));
+
+    await user.type(input, '--dtype half float16{Enter}');
+
+    await waitFor(() => expect(customRows.current).toHaveLength(1));
+    expect(touched.current.has('--dtype')).toBe(false);
+    expect(values().runtimeParams['--dtype']).toBeUndefined();
+  });
+
+  it('keeps a quoted value of a defined flag in its defined row', async () => {
+    const { values, touched, customRows, user } = setup();
+
+    await user.click(screen.getByRole('combobox', { name: ADD_LABEL }));
+    await user.paste(`--dtype '{"a": 1}'`);
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(touched.current.has('--dtype')).toBe(true));
+    expect(values().runtimeParams['--dtype']).toBe(`'{"a": 1}'`);
+    expect(customRows.current).toHaveLength(0);
+  });
+
+  it('keeps several values of a required flag in its row, with a warning', async () => {
+    const { values, customRows, user } = setup();
+
+    await user.type(
+      screen.getByRole('combobox', { name: ADD_LABEL }),
+      '--model a b{Enter}',
+    );
+
+    await waitFor(() => expect(values().runtimeParams['--model']).toBe('a b'));
+    expect(customRows.current).toHaveLength(0);
+    expect(
+      await screen.findByText('modelService.RuntimeParamWarnSentAsOneValue'),
+    ).toBeInTheDocument();
+  });
+
   it('restores custom arguments from the stored extra-args string', async () => {
     const { values, customRows } = setup({
       initialCustomArgs: '--api-server-count 4 --headless',

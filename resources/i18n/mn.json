@@ -2615,6 +2615,8 @@
     "RuntimeParamWarnNotAnInteger": "Сервер энэ параметрийг бүхэл тоо гэж тодорхойлсон.",
     "RuntimeParamWarnNotAnOption": "Серверт тодорхойлогдсон сонголтуудын нэг биш: {{options}}",
     "RuntimeParamWarnOutOfRange": "Серверт тодорхойлогдсон мужаас ({{range}}) гадуур байна.",
+    "RuntimeParamWarnSentAsOneValue": "Нэг утга болж илгээгдэнэ: хоосон зайгаар хуваагдахгүй, доторх хашилт болон урвуу ташуу зураас хэвээр үлдэнэ.",
+    "RuntimeParamWarnSentAsOneValueFix": "Терминал дээрх шиг уншуулахын тулд доорх талбараас туг болон энэ утгыг дахин нэмнэ үү.",
     "RuntimeParamWarnUnquotedJson": "JSON-ийг дан хашилтад хийнэ үү, эс бөгөөс runtime түүнийг хуваагдсан, хашилтгүй хүлээн авна.",
     "RuntimeParamWillSet": "{{value}} гэж тохируулна",
     "RuntimeVariant": "Дүгнэлт Runtime Variant",

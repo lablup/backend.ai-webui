@@ -1928,6 +1928,8 @@
         "modelService.RuntimeParamWarnNotAnInteger",
         "modelService.RuntimeParamWarnNotAnOption",
         "modelService.RuntimeParamWarnOutOfRange",
+        "modelService.RuntimeParamWarnSentAsOneValue",
+        "modelService.RuntimeParamWarnSentAsOneValueFix",
         "modelService.RuntimeParamWarnUnquotedJson",
         "modelService.RuntimeParamWillSet",
         "modelService.ServiceConfiguration",
