@@ -51,8 +51,9 @@ component that looks different from its neighbours.
    block. Never an `eslint-disable` comment.
 7. **Add a ban entry to every block.** A flat-config block that declares
    `no-restricted-imports` replaces earlier options for its files: add react entries to
-   `baseRestrictedImportPatterns`, and BUI entries to each of its blocks. BUI tests and
-   stories take the lodash ban only (ADR 0053, section 2, Scope).
+   `baseRestrictedImportPatterns`, and BUI entries to each of its blocks. BUI tests and stories
+   skip only the wrapper ban; they keep the Astryx and lodash bans (ADR 0053, section 2,
+   Scope).
 
 ## Pattern
 

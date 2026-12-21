@@ -30,6 +30,8 @@ flowchart LR
   end
   subgraph buicfg["packages/backend.ai-ui/eslint.config.js"]
     src["src block"]
+    i18n["i18n source block"]
+    exempt["Astryx-exempt files block"]
     tests["tests and stories block"]
     wrapper["wrapper files block"]
   end
@@ -38,6 +40,10 @@ flowchart LR
   base -- "spread into patterns" --> blocks
   lodash -- "spread" --> src
   wrap -- "spread" --> src
+  lodash -- "spread" --> i18n
+  wrap -- "spread" --> i18n
+  lodash -- "spread" --> exempt
+  wrap -- "spread" --> exempt
   lodash -- "spread" --> tests
   lodash -- "spread" --> wrapper
   files -- "files glob" --> wrapper
