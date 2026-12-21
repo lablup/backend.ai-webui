@@ -4361,6 +4361,8 @@
     "SSHKeypairEnterManually": "Par de chaves SSH",
     "SSHKeypairEnterManuallyFinished": "O par de chaves SSH foi registado com sucesso.",
     "SSHKeypairManagement": "Gerenciamento de par de chaves SSH",
+    "SaveFailed": "Não foi possível salvar suas configurações",
+    "SaveFailedDesc": "As alterações nas suas configurações podem não ser mantidas. Os tours guiados que você fechou ficam fechados até você recarregar a página.",
     "SessionMonitor": "Monitor de sessões",
     "SessionResourceGrid": "Visualização de grade de recursos da sessão",
     "SessionTerminationDialog": "O encerramento da sessão não pode ser desfeito. Você deseja prosseguir para encerrar a sessão?",

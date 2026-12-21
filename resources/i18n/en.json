@@ -4348,6 +4348,8 @@
     "SSHKeypairEnterManually": "SSH Keypair",
     "SSHKeypairEnterManuallyFinished": "SSH Keypair has been successfully registered.",
     "SSHKeypairManagement": "SSH Keypair Management",
+    "SaveFailed": "Your settings could not be saved",
+    "SaveFailedDesc": "Changes to your settings may not be kept. Guide tours you closed stay closed until you reload the page.",
     "SessionMonitor": "Session monitor",
     "SessionResourceGrid": "Session resource grid view",
     "SessionTerminationDialog": "Session termination cannot be undone. Do you want to proceed to terminate the session?",
