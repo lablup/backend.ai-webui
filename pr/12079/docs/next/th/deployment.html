@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="การปรับใช้" />
   <meta name="twitter:description" content="Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-21T17:01:40.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การปรับใช้","inLanguage":"th","description":"Backend.AI ให้คุณปรับใช้โมเดล AI เป็นบริการ inference ผ่านฟีเจอร์ การปรับใช้ (Deployments) การปรับใช้แต่ละรายการจะเปิดให้โมเดลเข้าถึงได้ผ่าน URL ของ…","dateModified":"2026-12-21T17:05:09.000Z","url":"https://webui.docs.backend.ai/next/th/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (a064e07)">v26.11.0-alpha.0 (a064e07)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c76ea08)">v26.11.0-alpha.0 (c76ea08)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -352,7 +352,7 @@
 <ul>
 <li data-bai-block="95"><em>&quot;มีเครื่องหมายคำพูดที่ยังไม่ได้ปิด&quot;</em> และ <em>&quot;ค่าลงท้ายด้วยแบ็กสแลชที่ไม่ได้ escape อะไรเลย&quot;</em> เป็นข้อผิดพลาด ต้องแก้ไขค่าก่อนจึงจะสร้าง Revision ได้</li>
 <li data-bai-block="96"><em>&quot;ใส่ JSON ในเครื่องหมายคำพูดเดี่ยว มิฉะนั้นรันไทม์จะได้รับค่าที่ถูกแยกและไม่มีเครื่องหมายคำพูด&quot;</em> เป็นคำเตือนสำหรับ JSON ที่พิมพ์โดยไม่มีเครื่องหมายคำพูด</li>
-<li data-bai-block="97"><em>&quot;ส่งเป็นค่าเดียว: ช่องว่างจะไม่แยกค่า และเครื่องหมายคำพูดหรือแบ็กสแลชด้านในจะคงอยู่&quot;</em> จะแสดงเมื่อคุณพิมพ์หลายค่าลงในแถวของพารามิเตอร์ที่กำหนดไว้ หากต้องการให้อ่านค่าเหมือนในเทอร์มินัล ให้เพิ่มแฟล็กพร้อมค่านั้นอีกครั้งจากช่อง <strong>เพิ่มพารามิเตอร์</strong></li>
+<li data-bai-block="97"><em>&quot;ส่งเป็นค่าเดียว: ช่องว่างจะไม่แยกค่า และเครื่องหมายคำพูดหรือแบ็กสแลชด้านในจะคงอยู่&quot;</em> จะแสดงเมื่อคุณพิมพ์หลายค่าลงในแถวของพารามิเตอร์ที่กำหนดไว้ สำหรับพารามิเตอร์ที่ไม่บังคับ คำเตือนจะบอกวิธีแก้ไขด้วย: หากต้องการให้อ่านค่าเหมือนในเทอร์มินัล ให้เพิ่มแฟล็กพร้อมค่านั้นอีกครั้งจากช่อง <strong>เพิ่มพารามิเตอร์</strong></li>
 </ul>
 <p data-bai-block="98">สำหรับ <code>vLLM</code> แต่ละแถวพารามิเตอร์และแต่ละตัวเลือกในรายการ <strong>เพิ่มพารามิเตอร์</strong> จะมีลิงก์ไปยังเอกสาร vLLM ของพารามิเตอร์นั้น ลิงก์เหล่านี้จะไม่แสดงเมื่อผู้ดูแลระบบเปิด <strong>ซ่อนลิงก์ไปยังเว็บไซต์ภายนอก</strong> ในกลุ่ม <strong>เมนู</strong> ของ <a href="./admin_menu.html#system-settings">การตั้งค่าระบบ</a> ซึ่งใช้กับการติดตั้งที่ไม่มีการเชื่อมต่ออินเทอร์เน็ต</p>
 <div class="admonition admonition-note">
