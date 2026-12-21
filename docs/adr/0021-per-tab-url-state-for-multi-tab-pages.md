@@ -83,6 +83,7 @@ flowchart TD
 - **One mounted tab**: The host renders only the active tab body (`currentTab === '<key>' && …`). Sibling tabs may therefore use the same generic keys, such as `filter`, `order`, `current`, and `pageSize`.
 - **No shared declarations**: Two sibling tabs never read or write the same URL key through separate declarations that are mounted at the same time.
 - **Exception**: `RBACManagementPage` sets every key other than `tab` to `null` on a tab switch, with `history: 'push'`, and keeps no snapshot. It loads its tabs' queries as section 4 describes. A tab the user returns to opens with its defaults. It does not meet the invariant above.
+- **Exception, pending**: `DeploymentDetailPage` (#12028) is a page-level tab set built before #11906 on the earlier section 3 shape: it calls `useTabQuerySnapshot`, and each tab body loads its own list and writes prefixed URL keys (`DeploymentReplicasCard` `r*`, `DeploymentAutoScalingCard` `as*`, `DeploymentAccessTokensCard` `at*`, `DeploymentMetricsCard` `mtRange`). Moving it to section 4 is not decided yet.
 
 ### 3. A host whose tab requests do not come from the URL calls `useTabQuerySnapshot`
 
