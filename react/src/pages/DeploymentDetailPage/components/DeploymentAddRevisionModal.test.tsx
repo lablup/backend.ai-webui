@@ -631,6 +631,28 @@ const navItem = (label: string) =>
   ).getByText(label);
 
 describe('DeploymentAddRevisionModal settings editor (#12032)', () => {
+  it('lays the advanced form out by group with a review when the Add Revision modal goes full screen', async () => {
+    mockMode = 'custom';
+    renderModal(DEPLOYMENT_METADATA);
+    await screen.findByTestId('mock-resource-allocation-form');
+    expect(
+      screen.queryByRole('navigation', {
+        name: 'deployment.editSettings.SettingSections',
+      }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /fullscreen/i }));
+
+    expect(
+      navItem('deployment.step.ModelAndRuntime').closest('[aria-current]'),
+    ).not.toBeNull();
+    expect(
+      screen.getByTestId('mock-resource-allocation-form'),
+    ).not.toBeVisible();
+    // A new revision keeps its "apply after adding" choice.
+    expect(screen.getByText('deployment.AutoApply')).toBeInTheDocument();
+  });
+
   it('opens on the group it was asked for', async () => {
     renderModal(DEPLOYMENT_METADATA, {
       sourceRevision: SOURCE_REVISION,
