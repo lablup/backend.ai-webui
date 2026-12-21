@@ -61,6 +61,9 @@ An export that no other file imports is a lint error:
 4. **The existing violations are in `react/eslint-suppressions.json`.** That
    baseline only shrinks (`eslint-bulk-suppressions.md`): fix a new violation,
    do not record it and do not add an `eslint-disable` comment.
+5. **A file whose exports something reads without an import** (an entry
+   file, a build input) goes in the `ignores` of the rule's block in
+   `react/eslint.config.js`, not in the baseline.
 
 ## How to fix a failure
 

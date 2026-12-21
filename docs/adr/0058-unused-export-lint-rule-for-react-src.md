@@ -6,22 +6,22 @@
 
 - `react/src` held 497 exports that no other file imported. TypeScript and ESLint passed with them in the tree.
 - The ESLint rule `import-x/no-unused-modules` is an error in `react/eslint.config.js`. It reports an [unused export](#glossary), type exports included.
-- The rule comes from `eslint-plugin-import-x`, which replaces `eslint-plugin-import` in every package of the workspace. `eslint-plugin-import` has no release for ESLint 10, and its rule of the same name does not load there.
-- The 497 existing violations are recorded in the [baseline](#glossary), `react/eslint-suppressions.json` (ADR 0054). #12055 removes them.
+- The rule comes from `eslint-plugin-import-x`, which replaces `eslint-plugin-import` in every package of the workspace. `eslint-plugin-import` has no release for ESLint 10, and its rule of the same name throws there.
+- The 497 existing violations are recorded in the [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.md#glossary), `react/eslint-suppressions.json` (ADR 0054). #12055 removes them.
 - An import written in a test counts as a use of an export. The module check of ADR 0055, which does not count a test's import, stays as it is.
 
 ## Context
 
 - **Unused exports**: The module check of ADR 0055 reports a file that no import reaches. It does not look inside a reached module, so an export that nothing imports stayed unreported.
 - **Checks that pass**: `tsc --noEmit` does not report an export without an importer. ESLint's unused-variable rule reports an unused import or local, not an unused export.
-- **`eslint-plugin-import`**: Its latest release, 2.32.0, declares ESLint 2 to 9 as its peer range, and the workspace runs ESLint 10. Its `import/no-unused-modules` rule lists the project's files with `FileEnumerator`, an internal ESLint API that ESLint 10 no longer exports, so the rule fails when ESLint loads it. The workspace used one rule of the plugin, `import/no-duplicates`.
+- **`eslint-plugin-import`**: Its latest release, 2.32.0, declares ESLint 2 to 9 as its peer range, and the workspace runs ESLint 10. Its `import/no-unused-modules` rule lists the project's files with `FileEnumerator`, an internal ESLint API that ESLint 10 no longer exports, so the rule throws when ESLint runs it on a file. The workspace used one rule of the plugin, `import/no-duplicates`.
 - **`eslint-plugin-import-x`**: A fork of `eslint-plugin-import` that declares ESLint 8.57, 9 and 10 as its peer range. Its `no-unused-modules` rule lists files with its own directory walk.
 
 ## Diagram
 
 ```mermaid
 flowchart LR
-  list["Importer files<br/>react/src without __generated__, e2e/, e2e-agent/"] -- "import, export from, import()" --> map["Names each file imports from each module"]
+  list["Importer files<br/>e2e/, e2e-agent/, react/src without __generated__"] -- "import, export from, import()" --> map["Names each file imports from each module"]
   linted["Linted file of react/src"] -- "its exports" --> check["import-x/no-unused-modules"]
   map -- "importers of each export" --> check
   check -- "another file imports the export" --> pass["No report"]
@@ -48,55 +48,57 @@ flowchart LR
 | Type exports    | Reported. The option `ignoreUnusedTypeExports` is not set.                                                                                                                                                                          |
 | Linted files    | Scripts under `react/src`.                                                                                                                                                                                                          |
 | Not linted      | `src/index.tsx`, `src/setupTests.ts`, `src/astryx-theme/built/**`, `*.d.ts`, `*.test.*`, `*.spec.*`, `*.stories.*`, and files under `__test__/`, `__tests__/` or `__fixtures__/`. The base config already ignores `__generated__/`. |
-| Use in own file | Does not count. An export that only its own file uses is reported, and the fix is to delete the `export` keyword.                                                                                                                   |
+| Use in own file | Does not count. An export that only its own file uses is reported.                                                                                                                                                                  |
 
 ### 3. Importer files
 
-- **List**: The rule's `src` option names the files whose imports count: the scripts of `react/src` outside `__generated__/`, and the trees `e2e/` and `e2e-agent/`, which import helpers from `react/src` by relative path.
-- **Tests**: The list includes the tests of `react/src`, so an export that only a test imports is used. The rule is not run on a test, because a test exports nothing another file imports.
+- **List**: The rule's `src` option names the [importer files](#glossary), the files whose imports count: the scripts of `react/src` outside `__generated__/`, and the trees `e2e/` and `e2e-agent/`, which import helpers from `react/src` by relative path.
+- **Tests**: The list includes the tests of `react/src`, so an export that only a test imports is used.
 - **Counted imports**: `import` and `export … from` declarations, type-only ones included, and `import()` with a string literal.
+- **Whole-module imports**: `import()`, `import * as` and `export * as` count as a use of every export of the module they name, and `export * from` as a use of every export but the default. No export of a page that `react/src/routes.tsx` loads with `import()` is reported.
 - **Resolution**: `createNodeResolver` of the plugin resolves a specifier with the extensions `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs` and `.cjs`. `react/src` imports its own files by relative path, so no path alias has to be resolved.
 - **Absolute paths**: The rule resolves the `src` globs from the working directory of the ESLint process, so `react/eslint.config.js` builds each one from its own directory.
 - **New tree**: A tree outside `react/src` that starts importing from it is added to `src`, and to `outsideImporters` of `scripts/check-unused-modules.mjs` (ADR 0055).
 
 ### 4. Baseline
 
-- **Recorded violations**: `react/eslint-suppressions.json` holds 497 violations in 250 files: 344 type exports and 153 value exports.
+- **Recorded violations**: `react/eslint-suppressions.json` holds 497 violations in 250 files.
 - **Rules**: ADR 0054 applies. The total does not grow, a fixed file is pruned with `pnpm --prefix react run lint:prune`, and no `eslint-disable` comment excuses a violation.
 - **Fix**: The author deletes the `export` keyword when the file itself uses the name, and the declaration when nothing does. The author does not add an import to make the rule pass.
-- **Removal**: #12055 removes the recorded exports.
+- **File loaded without an import**: A file whose exports something reads without an import, such as a second entry file or a build input, is added to the `ignores` of the rule's block in `react/eslint.config.js`, as `src/index.tsx` is.
 
 ### 5. Where the rule runs
 
 | Place               | Command                                                         | Files linted                                                                       |
 | ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Editor              | The ESLint extension.                                           | The open file.                                                                     |
-| Commit              | `lint-staged` runs the `lint` script of `react` with `--cache`. | Files whose content changed since the cached run.                                  |
+| Commit              | `lint-staged` runs the `lint` script of `react` with `--cache`. | Files whose modification time or size changed since the cached run.                |
 | `scripts/verify.sh` | The `Lint` lane runs `lint:files`.                              | Files the branch changed; every file when the lint config or dependencies changed. |
 | CI                  | `lint:ci` in `.github/workflows/vitest-react.yml`.              | Files whose content changed since the restored cache.                              |
 
-- **Cached result**: The rule reports on the file that holds the export, and a cached run skips a file whose content did not change. A PR that removes the last import of an export without changing the exporting file passes every place above. The violation is reported when that file is next linted.
+- **Cached result**: The rule reports on the file that holds the export, and a cached run skips a file that did not change. A PR that removes the last import of an export without changing the exporting file passes every place above. The violation is reported when that file is next linted.
+- **Workflow paths**: The CI workflow runs for a PR that changes `react/src/**`, `react/vite-plugins/**`, `react/package.json` or `react/eslint-suppressions.json`. A PR that changes only `react/eslint.config.js`, `packages/eslint-config-bai/` or the e2e trees does not run this lint in CI.
 - **Cost**: The rule reads every importer file once per ESLint worker. On the development box a full lint of `react` took 45 s with the rule and 32 s without it, and a lint of three files took 17 s and 4.5 s.
 
 ## Rejected alternatives
 
 - **`eslint-plugin-import` kept beside `eslint-plugin-import-x`**: The existing `import/no-duplicates` line would stay unchanged. Rejected, because the two plugins hold the same rules under two prefixes, and `eslint-plugin-import` does not support the ESLint version in use.
 - **knip**: knip reports unused files, exports and dependencies in one run. Rejected, because it adds a tool with its own configuration and its own place in CI, while an ESLint rule reports in the editor, at commit and in the existing lint job.
-- **Test imports that do not count**: The rule would follow ADR 0055 and report an export only a test imports, 193 more than the 497. Rejected, because a unit test that imports a function uses it, and whether a function is tested through its export is a question about tests, not about unused code. A module that only tests import is reported by the module check.
-- **`ignoreUnusedTypeExports`**: The baseline would hold about 150 violations instead of 497. Rejected, because an exported type that nothing imports misleads a reader the same way an exported function does.
+- **Test imports that do not count**: The rule would follow ADR 0055 and report an export only a test imports, 194 more than the 497. Rejected, because a unit test that imports a function uses it, and whether a function is tested through its export is a question about tests, not about unused code.
+- **`ignoreUnusedTypeExports`**: The baseline would hold 196 violations instead of 497. Rejected, because an exported type that nothing imports misleads a reader the same way an exported function does.
 - **Uncached lint in CI for this rule**: A second lint run without `--cache` would report the PR that removes the last import of an export. Rejected, because it lints `react` twice in every PR for a violation that breaks no build, and the next lint of the exporting file reports it.
 - **Rule in the shared config**: `packages/eslint-config-bai` would turn the rule on for every package. Rejected, because the exports of `packages/backend.ai-ui` and `packages/backend.ai-client` are their public API, imported from other packages.
 
 ## Consequences
 
-- **New unused export**: A PR that adds an export nothing imports, or adds one to a file in the baseline, fails lint.
+- **New unused export**: A PR that adds an export nothing imports fails lint, also in a file that has a baseline entry.
 - **Export added ahead of its use**: An export added for a later PR fails lint. The author adds it in the PR that first imports it.
-- **Last import removed elsewhere**: The violation appears in a later PR that changes the exporting file, or in the first full lint after the lint config or the dependencies change. That PR's author deletes the `export` keyword or the declaration.
-- **Re-exporting index file**: A name re-exported from an index file that nothing imports through that file is reported. 56 of the baseline entries are such re-exports, 37 of them in `react/src/form-engine/index.ts` and `react/src/app-shim/index.tsx`.
+- **Last import removed elsewhere**: The violation appears in a later PR that changes the exporting file, in the first full lint after the lint config or the dependencies change, or in a CI run that restores no cache.
+- **First import added elsewhere**: A PR that adds the first import of an export recorded in the baseline, without changing the exporting file, leaves that file's count one too high. The next lint of that file exits 2 with "There are suppressions left that do not occur anymore", and its author runs `lint:prune`. For this rule the full `lint:ci` run of CI does not report such a count while its cache holds the file (ADR 0054, section 3).
+- **Re-exporting index file**: A name re-exported from an index file that nothing imports through that file is reported.
 - **Module only tests import**: The rule does not report it. `scripts/check-unused-modules.mjs` does, in the `Unused modules` lane of `scripts/verify.sh`.
-- **Lint time**: Every ESLint run that lints a file of `react/src` takes about 13 s longer on the development box.
 - **Native dependency**: `eslint-plugin-import-x` depends on `unrs-resolver`, which installs a prebuilt binary for the platform. `eslint-plugin-import` had no native dependency.
-- **Other packages**: `packages/backend.ai-ui` and the other packages get `import-x/no-duplicates` only.
+- **Other packages**: `packages/backend.ai-ui` and `packages/backend.ai-review-overlay` get `import-x/no-duplicates` only. The other packages load no rule of the plugin.
 
 ## Sources
 
@@ -110,8 +112,7 @@ Related: [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.md) (th
 
 ## Glossary
 
-| Term          | Meaning                                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| unused export | A name a file exports that no other importer file imports. The file may still use the name itself.                                                                      |
-| importer file | A file whose imports the rule counts: a script of `react/src` outside `__generated__/`, tests included, or a script under `e2e/` or `e2e-agent/`.                       |
-| baseline      | The package's `eslint-suppressions.json`. It records, per file and rule, how many existing violations ESLint skips, and ESLint fails on any violation above that count. |
+| Term          | Meaning                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unused export | A name a file exports that no other importer file imports. The file may still use the name itself.                                                |
+| importer file | A file whose imports the rule counts: a script of `react/src` outside `__generated__/`, tests included, or a script under `e2e/` or `e2e-agent/`. |
