@@ -2,7 +2,7 @@
   "base": "main",
   "head": "chore/gh-12082-verify-speedup",
   "baseSha": "d71dd9ad5d75f96dc66491c62e418ba4ccf31ac9",
-  "headSha": "c34b931b654c57c9ad3dba58115f0b20a7d4ed25",
+  "headSha": "3c8ccb6e915b4b99f119efa447b230a1beedb0aa",
   "adrs": [
     {
       "id": "0011",
