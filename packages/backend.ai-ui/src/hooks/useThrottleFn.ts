@@ -1,5 +1,5 @@
 import { useLatest } from './internal/useLatest';
-import { throttle } from 'lodash-es';
+import { throttle, type DebouncedFunc } from 'lodash-es';
 import { useEffect, useState } from 'react';
 
 /**
@@ -18,10 +18,16 @@ export interface ThrottleOptions {
 
 type AnyFn = (...args: any[]) => any;
 
-// The return type is inferred rather than annotated: `DebouncedFuncLeading`
-// lives in `@types/lodash`, which is not a dependency of this package
-// (`@types/lodash-es` only re-exports `DebouncedFunc`).
-function useThrottleFn<T extends AnyFn>(fn: T, options?: ThrottleOptions) {
+// Annotated: the inferred `DebouncedFuncLeading` lives in `@types/lodash`, which this
+// package cannot name in its declarations (TS2883 in `vite:dts`).
+function useThrottleFn<T extends AnyFn>(
+  fn: T,
+  options?: ThrottleOptions,
+): {
+  run: DebouncedFunc<(...args: Parameters<T>) => ReturnType<T>>;
+  cancel: () => void;
+  flush: () => ReturnType<T> | undefined;
+} {
   const fnRef = useLatest(fn);
   const wait = options?.wait ?? 1000;
 
