@@ -266,3 +266,5 @@ Runs behind Portless on a fixed internal port 6006. Open the printed `*.localhos
 | `pnpm exec portless list`                                    | Show active Portless routes                                         |
 | `pnpm exec portless proxy stop` / `start -p 1355 [--no-tls]` | Daemon control (project-local binary)                               |
 | `pnpm run dev-env list` / `use <server> [account]`           | Pick a dev API server and test account from the board catalog       |
+
+<!-- gh-12099 measurement -->
