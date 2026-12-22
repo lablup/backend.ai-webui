@@ -41,25 +41,18 @@ export const useKeypairResourceUsage = (fetchKey: string) => {
   const currentProject = useCurrentProjectValue();
   const currentResourceGroup = useCurrentResourceGroupValue();
   const { resourceSlotsInRG } = useResourceSlotsDetails();
-  const [{ limitInfo, resourceLimitsWithoutResourceGroup }] =
-    useResourceLimitAndRemaining({
-      currentProjectId: currentProject.id ?? '',
-      currentResourceGroup: currentResourceGroup ?? undefined,
-      ignorePerContainerConfig: true,
-      fetchKey,
-    });
+  const [{ limitInfo }] = useResourceLimitAndRemaining({
+    currentProjectId: currentProject.id ?? '',
+    currentResourceGroup: currentResourceGroup ?? undefined,
+    ignorePerContainerConfig: true,
+    fetchKey,
+  });
 
   const using = limitInfo?.user.used ?? {};
   const rows: KeypairResourceUsageRow[] = _.map(
     resourceSlotsInRG ?? {},
     (slot, key) => {
-      const rawLimit =
-        key === 'cpu'
-          ? resourceLimitsWithoutResourceGroup.cpu?.max
-          : key === 'mem'
-            ? resourceLimitsWithoutResourceGroup.mem?.max
-            : resourceLimitsWithoutResourceGroup.accelerators[key]?.max;
-      const limit = toDisplay(key, rawLimit);
+      const limit = toDisplay(key, limitInfo?.user.limits[key]);
       return {
         key,
         name: slot?.human_readable_name ?? key,
