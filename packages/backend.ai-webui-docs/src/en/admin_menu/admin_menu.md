@@ -22,7 +22,9 @@ Boards, card settings, and the refresh control work the same way as on the user 
 
 ![](../images/admin_dashboard.webp)
 
-The **GPU Utilization by Node** card draws one line per node showing how busy its GPUs actually were (%) over the card's time range. Unlike allocated resources, a GPU held by a session that runs nothing shows 0%. Only superadmins can use this card. It is on this Dashboard by default, and superadmins can add it to other dashboards from the edit sidebar. The card reads its data from a [Prometheus query preset](#prometheus-query-presets) that charts GPU utilization. If no such preset exists, the card offers **Create Preset**, which opens the preset creation dialog pre-filled with a GPU utilization query; save it to start charting. Only CUDA GPUs are supported.
+### Admin-only dashboard card
+
+The **GPU Utilization by Node** card displays one line per node showing the actual GPU utilization (%) over the time range set on the card. The card gets its data from a [Prometheus query preset](#prometheus-query-presets) that queries GPU utilization. Only CUDA GPUs are currently supported.
 
 ![=775px](../images/admin_dashboard_gpu_utilization_card.webp)
 
