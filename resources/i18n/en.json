@@ -3115,6 +3115,7 @@
     "TimeoutSeconds": "s",
     "TimeoutSecondsShort": "s",
     "TypeResourceGroupNameToDelete": "Type resource group name to delete",
+    "UnavailableWithoutResourceGroup": "Unavailable because no resource group is assigned to this project.",
     "UpdateResourceGroups": "Bulk Edit Resource Groups"
   },
   "resourcePolicy": {

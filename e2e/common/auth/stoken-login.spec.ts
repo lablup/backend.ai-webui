@@ -158,7 +158,7 @@ test.describe(
       await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0);
     });
 
-    test('invalid sToken on `/` surfaces the boundary error card with a Retry button', async ({
+    test('invalid sToken on `/` surfaces the boundary error card with a Retry button and keeps the token in the URL', async ({
       page,
     }) => {
       // Mock config.toml + backend probes so the boundary can resolve the
@@ -184,27 +184,8 @@ test.describe(
       await expect(
         page.getByRole('button', { name: /copy error details/i }),
       ).toBeVisible();
-    });
-
-    test('invalid sToken on `/` does not strip the token from the URL', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(AUTH_FAILED_INERT_RESPONSE),
-        });
-      });
-
-      await page.goto(`${webuiEndpoint}/?sToken=invalid-token-for-e2e`);
-      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
-        timeout: 15_000,
-      });
-      // The boundary only calls `clearSToken(null)` from `onSuccess`.
-      // On failure the token stays in the URL so the user can read it,
-      // report it, or Retry which re-consumes the same value.
+      // `clearSToken(null)` runs only on success: the token stays in the URL
+      // so the user can read it, report it, or Retry with the same value.
       expect(page.url()).toContain('sToken=invalid-token-for-e2e');
     });
 
@@ -243,40 +224,7 @@ test.describe(
      * of the authentication outcome.
      */
 
-    test('TOTP-required response swaps the action area for an OTP form (no Retry button)', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(TOTP_REQUIRED_RESPONSE),
-        });
-      });
-
-      await page.goto(`${webuiEndpoint}/?sToken=${FIXTURE_STOKEN}`);
-
-      // Inline OTP input + Submit, per design "no separate modal, only
-      // the lower half of the card changes". Input.OTP exposes an
-      // aria-label on its root; individual slots are queryable via
-      // `locator('input')`.
-      await expect(
-        page.getByRole('textbox', { name: 'Authenticator code' }),
-      ).toBeVisible({
-        timeout: 15_000,
-      });
-      await expect(
-        page.getByRole('button', { name: /^submit$/i }),
-      ).toBeVisible();
-      // The OTP kind replaces Retry — it must NOT co-exist with the
-      // generic retry button (would be a design regression).
-      await expect(
-        page.getByRole('button', { name: /retry/i }),
-      ).not.toBeVisible();
-    });
-
-    test('submitting the OTP folds `otp` into the next token_login body', async ({
+    test('TOTP-required response swaps the action area for an OTP form (no Retry), and its submit folds `otp` into the next token_login body', async ({
       page,
     }) => {
       await installBoundaryProbeMocks(page);
@@ -305,6 +253,14 @@ test.describe(
         name: 'Authenticator code',
       });
       await expect(otpInput).toBeVisible({ timeout: 15_000 });
+      // Inline OTP input + Submit: only the lower half of the card changes,
+      // and the OTP kind replaces Retry.
+      await expect(
+        page.getByRole('button', { name: /^submit$/i }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /retry/i }),
+      ).not.toBeVisible();
       await otpInput.fill('123456');
       await page.getByRole('button', { name: /^submit$/i }).click();
 

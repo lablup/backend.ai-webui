@@ -1,8 +1,15 @@
 // e2e/project/chat/mocking/chat-mock-data.ts
 // Shared mock helpers and data for chat E2E tests.
-import { setupGraphQLMocks } from '../../../mocks/session/graphql-interceptor';
-import { loginAsAdmin, navigateTo } from '../../../utils/test-util';
-import { type APIRequestContext, type Page } from '@playwright/test';
+import {
+  setupGraphQLMocks,
+  type GraphQLMockMap,
+} from '../../../mocks/session/graphql-interceptor';
+import { loginAsAdmin } from '../../../utils/test-util';
+import {
+  type APIRequestContext,
+  type Page,
+  type Route,
+} from '@playwright/test';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mock constants
@@ -246,10 +253,15 @@ export function deploymentSelectValueQueryMockResponse(deploymentId: string) {
  * root field (including ChatCardQuery's `@catch`).
  */
 export function deploymentTokenSelectQueryMockResponse(deploymentId: string) {
+  const { metadata } =
+    deploymentSelectValueQueryMockResponse(deploymentId).deployment;
   return {
     deployment: {
       id: deploymentId,
       entityId: entityIdOf(deploymentId),
+      // The query selects `metadata { projectId }`; a missing `metadata`
+      // nulls it on the shared record and crashes the deployment select.
+      metadata,
       accessTokens: { edges: [] },
     },
   };
@@ -328,72 +340,29 @@ export function makeSseResponse(content: string): string {
 // Page setup helper
 // ─────────────────────────────────────────────────────────────────────────────
 
+type RouteHandler = (route: Route) => Promise<void>;
+
+export type ChatPageOptions = {
+  /** Offer both mock deployments; each answers with its own model and reply. */
+  twoEndpoints?: boolean;
+  /** GraphQL handlers that replace the defaults by operation name. */
+  graphql?: GraphQLMockMap;
+  /** Replaces the `/v1/models` mock. */
+  models?: RouteHandler;
+  /** Replaces the `/v1/chat/completions` mock. */
+  completions?: RouteHandler;
+};
+
 /**
- * Full chat page setup:
- * 1. Login as admin.
- * 2. Clear chat history from localStorage.
- * 3. Install GraphQL mocks (must be before navigation).
- * 4. Install models API mock.
- * 5. Install chat completions mock.
- * 6. Navigate to /chat.
+ * Clears the chat history on every page load, installs the GraphQL, models
+ * and completions mocks, then signs in as admin straight into `/chat`.
  */
 export async function setupChatPage(
   page: Page,
   request: APIRequestContext,
+  options: ChatPageOptions = {},
 ): Promise<void> {
-  await loginAsAdmin(page, request);
-
-  // Clear chat history so each test starts from a blank state.
-  // loginAsAdmin has already navigated to webuiEndpoint, so localStorage is accessible here.
-  await page.evaluate(() => {
-    localStorage.removeItem('backendaiwebui.cache.chat_history');
-  });
-
-  // GraphQL mocks — variable names must match the wire-format query variables
-  await setupGraphQLMocks(page, {
-    ChatPageQuery: () => chatPageQueryMockResponse(),
-    ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
-    MyDeploymentSelectQuery: () => deploymentSelectQueryMockResponse(),
-    DeploymentSelectValueQuery: (vars) =>
-      deploymentSelectValueQueryMockResponse(vars.deploymentId),
-    DeploymentTokenSelectQuery: (vars) =>
-      deploymentTokenSelectQueryMockResponse(vars.deploymentId),
-  });
-
-  // Models API mock
-  await page.route('**/v1/models', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(modelsApiMockResponse(MOCK_MODEL_ID)),
-    });
-  });
-
-  // Chat completions mock — standard successful streaming response
-  await page.route('**/v1/chat/completions', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'text/event-stream',
-      body: makeSseResponse('Hello from mock!'),
-    });
-  });
-
-  // Navigate to chat page
-  await navigateTo(page, 'chat');
-}
-
-/**
- * Setup variant for two-endpoint multi-pane tests.
- * MyDeploymentSelectQuery returns both deployments; completions requests are
- * differentiated by URL (alpha vs beta prefix).
- */
-export async function setupChatPageWithTwoEndpoints(
-  page: Page,
-  request: APIRequestContext,
-): Promise<void> {
-  await loginAsAdmin(page, request);
-
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
     localStorage.removeItem('backendaiwebui.cache.chat_history');
   });
 
@@ -401,41 +370,64 @@ export async function setupChatPageWithTwoEndpoints(
     ChatPageQuery: () => chatPageQueryMockResponse(),
     ChatCardQuery: (vars) => chatCardQueryMockResponse(vars.deploymentId),
     MyDeploymentSelectQuery: () =>
-      deploymentSelectQueryTwoEndpointsMockResponse(),
+      options.twoEndpoints
+        ? deploymentSelectQueryTwoEndpointsMockResponse()
+        : deploymentSelectQueryMockResponse(),
     DeploymentSelectValueQuery: (vars) =>
       deploymentSelectValueQueryMockResponse(vars.deploymentId),
     DeploymentTokenSelectQuery: (vars) =>
       deploymentTokenSelectQueryMockResponse(vars.deploymentId),
+    ...options.graphql,
   });
 
-  // Models API mock — both endpoints respond with their respective model IDs
-  // Differentiate by URL path/host since models endpoint is a GET request
-  await page.route('**/v1/models', async (route) => {
-    const url = route.request().url();
-    const isEndpointB = url.includes('mock-chat-endpoint-b');
-    const modelId = isEndpointB ? MOCK_MODEL_ID_B : MOCK_MODEL_ID;
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(modelsApiMockResponse(modelId)),
-    });
-  });
+  await page.route(
+    '**/v1/models',
+    options.models ??
+      (async (route) => {
+        const isEndpointB = route
+          .request()
+          .url()
+          .includes('mock-chat-endpoint-b');
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(
+            modelsApiMockResponse(
+              isEndpointB ? MOCK_MODEL_ID_B : MOCK_MODEL_ID,
+            ),
+          ),
+        });
+      }),
+  );
 
-  // Completions mock — differentiate by model ID in request body
-  await page.route('**/v1/chat/completions', async (route) => {
-    const postData = route.request().postData();
-    const body = postData ? JSON.parse(postData) : {};
-    // streamText sends `model` field; DefaultChatTransport sends `modelId`
-    const model = body.model || body.modelId || '';
-    const content = model.includes(MOCK_MODEL_ID_B)
-      ? 'Response from endpoint B'
-      : 'Response from endpoint A';
-    await route.fulfill({
-      status: 200,
-      contentType: 'text/event-stream',
-      body: makeSseResponse(content),
-    });
-  });
+  await page.route(
+    '**/v1/chat/completions',
+    options.completions ??
+      (async (route) => {
+        let content = 'Hello from mock!';
+        if (options.twoEndpoints) {
+          const body = JSON.parse(route.request().postData() || '{}');
+          // streamText sends `model`; DefaultChatTransport sends `modelId`.
+          const model: string = body.model || body.modelId || '';
+          content = model.includes(MOCK_MODEL_ID_B)
+            ? 'Response from endpoint B'
+            : 'Response from endpoint A';
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/event-stream',
+          body: makeSseResponse(content),
+        });
+      }),
+  );
 
-  await navigateTo(page, 'chat');
+  await loginAsAdmin(page, request, { path: 'chat' });
+}
+
+/** `setupChatPage` with both mock deployments offered. */
+export async function setupChatPageWithTwoEndpoints(
+  page: Page,
+  request: APIRequestContext,
+): Promise<void> {
+  await setupChatPage(page, request, { twoEndpoints: true });
 }

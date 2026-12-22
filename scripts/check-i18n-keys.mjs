@@ -19,10 +19,16 @@
  *
  *   node scripts/check-i18n-keys.mjs   # exit 1 and file:line per missing key
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+
+// Loaded on the first file that has to be parsed: a run whose files are all
+// in the cache does not pay for it.
+const require = createRequire(import.meta.url);
+let ts;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -128,6 +134,7 @@ function translateNames(source) {
 export function collectKeys(fileName, text) {
   // Parsing is the cost; a file with neither token has nothing to find.
   if (!/\bt\b|i18nKey/.test(text)) return [];
+  ts ??= require("typescript");
   const source = ts.createSourceFile(
     fileName,
     text,
@@ -196,7 +203,43 @@ function sourceFiles(dir) {
   return files.sort();
 }
 
+// The keys of each file as last collected, by content hash, so a run parses
+// only the files that changed. Dropped when this script or TypeScript changes.
+const CACHE_FILE = path.join(
+  ROOT,
+  "node_modules/.cache/check-i18n-keys/keys.json",
+);
+const hash = (text) => createHash("sha1").update(text).digest("base64url");
+
+function readCache(version) {
+  try {
+    const stored = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
+    if (stored.version === version) return stored.files;
+  } catch {
+    // no cache yet
+  }
+  return {};
+}
+
+function writeCache(version, files) {
+  try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+    const tmp = `${CACHE_FILE}.${process.pid}`;
+    fs.writeFileSync(tmp, JSON.stringify({ version, files }));
+    fs.renameSync(tmp, CACHE_FILE);
+  } catch {
+    // a lost write only costs a parse next run
+  }
+}
+
 function main() {
+  const version = hash(
+    fs.readFileSync(fileURLToPath(import.meta.url), "utf8") +
+      require("typescript/package.json").version,
+  );
+  const cached = readCache(version);
+  const seen = {};
+  let parsed = 0;
   const problems = [];
   let keyCount = 0;
   let fileCount = 0;
@@ -213,10 +256,12 @@ function main() {
       fs.readFileSync(path.join(ROOT, catalog), "utf8"),
     );
     for (const file of sourceFiles(dir)) {
-      const keys = collectKeys(
-        file,
-        fs.readFileSync(path.join(ROOT, file), "utf8"),
-      );
+      const text = fs.readFileSync(path.join(ROOT, file), "utf8");
+      const digest = hash(text);
+      const hit = cached[file]?.hash === digest;
+      const keys = hit ? cached[file].keys : collectKeys(file, text);
+      if (!hit) parsed += 1;
+      seen[file] = { hash: digest, keys };
       if (keys.length > 0) fileCount += 1;
       keyCount += keys.length;
       for (const { key, line } of keys) {
@@ -226,6 +271,9 @@ function main() {
       }
     }
   }
+
+  if (parsed > 0 || Object.keys(cached).length !== Object.keys(seen).length)
+    writeCache(version, seen);
 
   if (problems.length > 0) {
     console.error(problems.join("\n"));

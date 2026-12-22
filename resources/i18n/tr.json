@@ -3128,6 +3128,7 @@
     "TimeoutSeconds": "saniye",
     "TimeoutSecondsShort": "sn",
     "TypeResourceGroupNameToDelete": "Silmek için kaynak grubu adını yazın",
+    "UnavailableWithoutResourceGroup": "Bu projeye atanmış bir kaynak grubu olmadığından kullanılamıyor.",
     "UpdateResourceGroups": "Kaynak Gruplarını Güncelle"
   },
   "resourcePolicy": {

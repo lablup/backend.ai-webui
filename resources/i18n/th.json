@@ -3120,6 +3120,7 @@
     "TimeoutSeconds": "วินาที",
     "TimeoutSecondsShort": "วิ",
     "TypeResourceGroupNameToDelete": "พิมพ์ชื่อกลุ่มทรัพยากรเพื่อลบ",
+    "UnavailableWithoutResourceGroup": "ใช้งานไม่ได้เนื่องจากโปรเจกต์นี้ไม่ได้รับการกำหนดกลุ่มทรัพยากร",
     "UpdateResourceGroups": "อัปเดตกลุ่มทรัพยากร"
   },
   "resourcePolicy": {

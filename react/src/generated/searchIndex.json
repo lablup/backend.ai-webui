@@ -5600,6 +5600,7 @@
         "modelStore.ModelPath",
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePreset.SharedMemory"
       ]
     },
@@ -5750,6 +5751,7 @@
         "modelStore.SortByNameAsc",
         "modelStore.SortByNameDesc",
         "modelStore.Version",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "session.GoToUploadSessionList",
         "webui.menu.Data"
       ]
@@ -5867,6 +5869,7 @@
         "kernel.Kernels",
         "kernel.Status",
         "notification.SeeSummary",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "session.Agent",
         "session.AllocatedLessThanRequested",
         "session.AllowedMultipleClientsIps",

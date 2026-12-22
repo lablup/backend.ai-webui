@@ -1,5 +1,5 @@
 // spec: Information page tests
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import test, { expect } from '@playwright/test';
 
 test.describe('Information', { tag: ['@functional', '@information'] }, () => {
@@ -7,14 +7,13 @@ test.describe('Information', { tag: ['@functional', '@information'] }, () => {
     page,
     request,
   }) => {
-    await loginAsAdmin(page, request);
-    await navigateTo(page, 'information');
+    await loginAsAdmin(page, request, { path: 'information' });
 
     // Verify page title in breadcrumb
     await expect(page.getByText('Information').first()).toBeVisible();
 
-    // Verify Core section
-    await expect(page.getByText('Core')).toBeVisible();
+    // The lazy page and its version queries land after the shell boots.
+    await expect(page.getByText('Core')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText('Manager version')).toBeVisible();
     await expect(page.getByText('API version')).toBeVisible();
 
