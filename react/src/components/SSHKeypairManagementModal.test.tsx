@@ -8,7 +8,7 @@ import SSHKeypairManagementModal from './SSHKeypairManagementModal';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
@@ -41,7 +41,14 @@ const onRequestClose = vi.fn();
 
 const KEY_ID = '11111111-1111-1111-1111-111111111111';
 
-const OuterFallback = vi.fn(() => null);
+// Counts commits, not renders: React may render a fallback it never shows.
+const outerFallbackShown = vi.fn();
+const OuterFallback = () => {
+  useLayoutEffect(() => {
+    outerFallbackShown();
+  }, []);
+  return null;
+};
 
 const renderPendingModal = () => {
   const environment = createMockEnvironment();
@@ -128,7 +135,7 @@ describe('SSHKeypairManagementModal', () => {
     ]);
 
     expect(await screen.findByText('ssh-rsa EXISTING')).toBeInTheDocument();
-    expect(OuterFallback).not.toHaveBeenCalled();
+    expect(outerFallbackShown).not.toHaveBeenCalled();
   });
 
   it('refreshes the list in the open dialog after adding a key', async () => {
@@ -158,7 +165,7 @@ describe('SSHKeypairManagementModal', () => {
 
     expect(await screen.findByText('ssh-ed25519 NEW')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(OuterFallback).not.toHaveBeenCalled();
+    expect(outerFallbackShown).not.toHaveBeenCalled();
     expect(onRequestClose).not.toHaveBeenCalled();
   });
 
@@ -181,7 +188,7 @@ describe('SSHKeypairManagementModal', () => {
       expect(screen.queryByText('ssh-rsa EXISTING')).not.toBeInTheDocument(),
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(OuterFallback).not.toHaveBeenCalled();
+    expect(outerFallbackShown).not.toHaveBeenCalled();
     expect(onRequestClose).not.toHaveBeenCalled();
   });
 
