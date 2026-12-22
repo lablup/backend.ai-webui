@@ -25,7 +25,7 @@ import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
 import {
   useCurrentProjectValue,
-  useIsResourceGroupMissingForCurrentProject,
+  useResourceGroupStatusForCurrentProject,
 } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { toProjectContext } from '../../types/projectContext';
@@ -525,10 +525,13 @@ const DeploymentListPage: React.FC = () => {
   // flag has to be owned here, above the Suspense boundary.
   const [isCreating, { setLeft: closeCreate, setRight: openCreate }] =
     useToggle(false);
-  const isResourceGroupMissing = useIsResourceGroupMissingForCurrentProject();
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isCreateBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   useCreateActionArrival(() => {
     if (!isResourceGroupMissing) openCreate();
-  });
+  }, !resourceGroupStatus.isLoading);
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAICard
@@ -539,7 +542,7 @@ const DeploymentListPage: React.FC = () => {
             variant="primary"
             label={t('deployment.CreateDeployment')}
             onClick={openCreate}
-            isDisabled={isResourceGroupMissing}
+            isDisabled={isCreateBlocked}
             tooltip={
               isResourceGroupMissing
                 ? t('resourceGroup.UnavailableWithoutResourceGroup')

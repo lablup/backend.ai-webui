@@ -225,24 +225,24 @@ const resourceGroupsForCurrentProjectLoadableAtom = loadable(
   resourceGroupsForCurrentProjectAtom,
 );
 
-// True only once the list has loaded and holds no resource group a session or
-// deployment can use. Never suspends; while loading or after a failed request
-// it is false, so callers do not block actions on an unknown list.
-export const useIsResourceGroupMissingForCurrentProject = () => {
+// `isMissing`: the loaded list has no resource group a session or deployment can
+// use. Both flags stay false after a failed request.
+export const useResourceGroupStatusForCurrentProject = () => {
   'use memo';
+  useSuspendedBackendaiClient();
   const currentProject = useCurrentProjectValue();
   const resourceGroups = useAtomValue(
     resourceGroupsForCurrentProjectLoadableAtom,
   );
-  return (
-    !!currentProject.id &&
-    resourceGroups.state === 'hasData' &&
-    Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
-    resourceGroups.data.nonSftpResourceGroups.length === 0
-  );
+  return {
+    isLoading: resourceGroups.state === 'loading',
+    isMissing:
+      !!currentProject.id &&
+      resourceGroups.state === 'hasData' &&
+      Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
+      resourceGroups.data.nonSftpResourceGroups.length === 0,
+  };
 };
-
-export const useAllowedStorageHostsForCurrentProject = () => {};
 
 export const useSetCurrentProject = () => {
   const set = useSetAtom(currentProjectAtom);
