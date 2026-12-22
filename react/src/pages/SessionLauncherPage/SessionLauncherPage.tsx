@@ -262,8 +262,10 @@ const SessionLauncherPageContent: React.FC<{
   // not resolvable (general pages always have one once login completes).
   const currentProject = useCurrentProjectValue();
   const currentProjectContext = toProjectContext(currentProject);
-  const isResourceGroupMissing =
-    useResourceGroupStatusForCurrentProject().isMissing;
+  const resourceGroupStatus = useResourceGroupStatusForCurrentProject();
+  const isResourceGroupMissing = resourceGroupStatus.isMissing;
+  const isLaunchBlocked =
+    resourceGroupStatus.isLoading || resourceGroupStatus.isMissing;
   if (!currentProjectContext) {
     throw new Error('Project ID is required for ResourceAllocationFormItems');
   }
@@ -1351,7 +1353,7 @@ const SessionLauncherPageContent: React.FC<{
                           <Button
                             variant="primary"
                             icon={<CirclePlay size="1em" />}
-                            isDisabled={hasError || isResourceGroupMissing}
+                            isDisabled={hasError || isLaunchBlocked}
                             label={t('session.launcher.Launch')}
                             clickAction={() => performLaunch(1)}
                           />
@@ -1361,7 +1363,7 @@ const SessionLauncherPageContent: React.FC<{
                               variant: 'primary',
                               icon: <Ellipsis size="1em" />,
                               isIconOnly: true,
-                              isDisabled: hasError || isResourceGroupMissing,
+                              isDisabled: hasError || isLaunchBlocked,
                               label: t(
                                 'session.launcher.LaunchMultipleSessions',
                               ),
