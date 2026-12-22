@@ -49,13 +49,10 @@ export class AppLauncherModal {
     // Open session detail drawer
     const sessionDetailDrawer = await sessionLauncher.openSessionDetailDrawer();
 
-    // Click the app launcher button (has BAIAppIcon with aria-label="app")
-    const appLauncherButton = sessionDetailDrawer
-      .getByRole('button')
-      .filter({ has: page.getByLabel('app') })
-      .first();
-
-    await expect(appLauncherButton).toBeVisible({ timeout: 5000 });
+    const appLauncherButton = sessionDetailDrawer.getByRole('button', {
+      name: 'See App Dialog',
+    });
+    await expect(appLauncherButton).toBeVisible({ timeout: 10000 });
     await appLauncherButton.click();
 
     const modal = new AppLauncherModal(page);
@@ -91,8 +88,9 @@ export class AppLauncherModal {
    * Verifies the modal title contains the session name
    */
   async verifyModalTitle(sessionName: string): Promise<void> {
-    const titleText = this.modal.locator('.ant-modal-title');
-    await expect(titleText).toContainText(sessionName);
+    await expect(
+      this.modal.getByText(`App: ${sessionName}`, { exact: true }),
+    ).toBeVisible();
   }
 
   /**
@@ -190,12 +188,11 @@ export class AppLauncherModal {
     await portInput.fill(port.toString());
   }
 
-  /**
-   * Verifies the modal footer is not visible (footer={null})
-   */
+  /** The modal has no footer (`footer={null}`), so no OK / Cancel buttons. */
   async verifyNoFooter(): Promise<void> {
-    const footer = this.modal.locator('.ant-modal-footer');
-    await expect(footer).not.toBeVisible();
+    await expect(
+      this.modal.getByRole('button', { name: /^(OK|Cancel)$/ }),
+    ).toHaveCount(0);
   }
 
   /**
@@ -214,17 +211,13 @@ export class AppLauncherModal {
     return appNames;
   }
 
-  /**
-   * Verifies apps are displayed in grid layout (Row with Cols)
-   */
+  /** Apps render under at least one category heading, each in a grid cell. */
   async verifyGridLayout(): Promise<void> {
-    // Verify the Row container with apps exists
-    const appGrid = this.modal.locator('.ant-row').first();
-    await expect(appGrid).toBeVisible();
-
-    // Verify at least one Col (app container) exists
-    const appCols = this.modal.locator('.ant-col');
-    const count = await appCols.count();
-    expect(count).toBeGreaterThan(0);
+    await expect(
+      this.modal.locator('[data-testid^="category-"]').first(),
+    ).toBeVisible();
+    await expect(
+      this.modal.locator('[data-testid^="app-"]').first(),
+    ).toBeVisible();
   }
 }

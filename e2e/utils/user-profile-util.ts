@@ -1,7 +1,3 @@
-import {
-  KeyPairModal,
-  UserSettingModal,
-} from './classes/user/UserSettingModal';
 import { navigateTo } from './test-util';
 import { expect, type Page, type Locator } from '@playwright/test';
 
@@ -145,14 +141,19 @@ export function getAllowedClientIpFormItem(container: Locator) {
 
 /**
  * Adds IP tags to the Allowed Client IP select field within a container.
+ * Enter before the "Create" option renders adds nothing, so pick the option.
  */
 export async function addIpTags(container: Locator, ips: string[]) {
   const formItem = getAllowedClientIpFormItem(container);
   const selectInput = formItem.getByRole('combobox');
+  const page = container.page();
   for (const ip of ips) {
     await selectInput.click();
     await selectInput.fill(ip);
-    await selectInput.press('Enter');
+    await page.getByRole('option').filter({ hasText: ip }).first().click();
+    await expect(
+      formItem.getByRole('button', { name: `Remove ${ip}`, exact: true }),
+    ).toBeVisible();
   }
   await selectInput.press('Tab');
 }
@@ -180,36 +181,6 @@ export async function removeAllIpTags(container: Locator) {
   }
   // Press Tab to blur the combobox without closing the modal (Escape would close it)
   await selectInput.press('Tab');
-}
-
-/**
- * Creates a fresh, disposable user through the admin credential UI.
- *
- * Used so profile-editing / allowed-client-IP tests never mutate a shared
- * account (e.g. `admin@lablup.com`). The caller must be logged in as an admin
- * on `adminPage` before invoking this. See FR-3138.
- */
-export async function createDisposableUser(
-  adminPage: Page,
-  email: string,
-  username: string,
-  password: string,
-): Promise<void> {
-  await navigateToUsersPage(adminPage);
-
-  await adminPage.getByRole('button', { name: 'Create User' }).click();
-  const userSettingModal = UserSettingModal.forCreate(adminPage);
-  await userSettingModal.createUser(email, username, password);
-
-  // A key pair is generated on creation — acknowledge and close the modal.
-  const keyPairModal = new KeyPairModal(adminPage);
-  await keyPairModal.waitForVisible();
-  await keyPairModal.close();
-  await userSettingModal.waitForHidden();
-
-  await expect(adminPage.getByRole('cell', { name: email })).toBeVisible({
-    timeout: 10000,
-  });
 }
 
 /**
