@@ -61,9 +61,15 @@ describe('DashboardPanelModal folder condition', () => {
       await user.click(
         await screen.findByRole('option', { name: /data.folders.Location/ }),
       );
-      // The token editor: its value picker lists the volumes by name.
-      await user.click(screen.getByRole('option', { name: 'nfs-main' }));
-      await user.click(screen.getByRole('button', { name: /Apply/ }));
+      // The value picker lists the volumes by name; picking one commits the token.
+      await user.click(
+        screen
+          .getAllByRole('combobox', { hidden: true })
+          .find((element) => element.textContent?.includes('Select'))!,
+      );
+      await user.click(
+        screen.getByRole('option', { name: 'nfs-main', hidden: true }),
+      );
       await user.click(screen.getByRole('button', { name: 'button.Add' }));
 
       expect(onSubmit).toHaveBeenCalledWith(
