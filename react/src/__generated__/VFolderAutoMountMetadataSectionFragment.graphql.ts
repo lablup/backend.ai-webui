@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<622374e5ab71689a09086e7804df9248>>
+ * @generated SignedSource<<6a1bf05dc92227446f6ef43a46661d9e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,10 +26,8 @@ export type VFolderAutoMountMetadataSectionFragment$data = {
   };
   readonly entityId: string;
   readonly name: string;
+  readonly ownerUserEmail: string | null | undefined;
   readonly project: {
-    readonly creator: {
-      readonly email: string;
-    } | null | undefined;
     readonly creatorId: string | null | undefined;
     readonly type: ProjectType;
   } | null | undefined;
@@ -74,6 +72,13 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "ownerUserEmail",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "Project",
       "kind": "LinkedField",
       "name": "project",
@@ -91,24 +96,6 @@ return {
           "args": null,
           "kind": "ScalarField",
           "name": "creatorId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "User",
-          "kind": "LinkedField",
-          "name": "creator",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
           "storageKey": null
         }
       ],
@@ -183,6 +170,6 @@ return {
 };
 })();
 
-(node as any).hash = "c514a7706481a78302f557753373426e";
+(node as any).hash = "cfa59632ccf653b2295099109a353a45";
 
 export default node;

@@ -12,6 +12,10 @@ import { useCurrentUserInfo } from '../hooks/backendai';
 import { useTanMutation, useTanQuery } from '../hooks/reactQueryAlias';
 import { useIsPersonalProject } from '../hooks/useAccessibleProjects';
 import type { ProjectContextOrNull } from '../types/projectContext';
+import {
+  getVFolderOwner,
+  getVFolderOwnership,
+} from './VFolderOwnershipTypeCell';
 import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -230,15 +234,9 @@ const SharedFolderPermissionInfoModalV2: React.FC<
         entityId
         name
         quotaScopeId
-        # null where the caller may not read the owning project, as a share recipient may not.
-        project {
-          creator {
-            email
-          }
-        }
-        creator {
-          email
-        }
+        ownerUserEmail
+        ownerProjectName
+        ownerProjectType
         ...VFolderPermissionCellV2Fragment
       }
     `,
@@ -257,9 +255,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
       `,
     );
 
-  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`; the project is not
-  // readable by a share recipient.
-  const isUserOwned = !!vfolder?.quotaScopeId.startsWith('user:');
+  const isUserOwned = !!vfolder && getVFolderOwnership(vfolder) === 'USER';
   const folderId = vfolder?.entityId;
   const userId = currentUser.uuid;
   // On the caller's personal project the folder is reached through their own
@@ -374,7 +370,7 @@ const SharedFolderPermissionInfoModalV2: React.FC<
               )}
             </MetadataListItem>
             <MetadataListItem label={t('data.folders.Owner')}>
-              {vfolder?.creator?.email || vfolder?.project?.creator?.email}
+              {vfolder ? getVFolderOwner(vfolder) : null}
             </MetadataListItem>
           </BAIMetadataList>
 

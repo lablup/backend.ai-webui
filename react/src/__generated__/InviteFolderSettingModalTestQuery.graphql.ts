@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4ae19180a891085ae9a1b603144dd2a3>>
+ * @generated SignedSource<<2e60ba2bdbd05a2d22a32537ac1cd2cf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -132,6 +132,13 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "ownerProjectType",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "permissions",
             "storageKey": null
           }
@@ -141,12 +148,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "be2ccc7453a20e834bf0f726aa3f8f65",
+    "cacheID": "398aa915f90a8fa2b1cbbf23b1a82322",
     "id": null,
     "metadata": {},
     "name": "InviteFolderSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query InviteFolderSettingModalTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...InviteFolderSettingModalFragment\n    id\n  }\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  permissions\n}\n"
+    "text": "query InviteFolderSettingModalTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...InviteFolderSettingModalFragment\n    id\n  }\n}\n\nfragment InviteFolderSettingModalFragment on VFolder {\n  id\n  entityId\n  name\n  usageMode\n  defaultMountPermission\n  projectId\n  quotaScopeId\n  ownerProjectType\n  permissions\n}\n"
   }
 };
 })();

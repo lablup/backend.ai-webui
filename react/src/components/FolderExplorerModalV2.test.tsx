@@ -328,6 +328,7 @@ const renderModal = ({
               ownershipProjectType === 'PERSONAL'
                 ? 'user:owner-id'
                 : 'project:folder-project-id',
+            ownerProjectType: ownershipProjectType ?? 'GENERAL',
             project:
               ownershipProjectId && !projectFieldError
                 ? {

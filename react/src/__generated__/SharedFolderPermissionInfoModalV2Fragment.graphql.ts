@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<475ae9d0fa9771042e8a657da165bfeb>>
+ * @generated SignedSource<<78421473a289db183017ad57174519a0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,19 +9,15 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SharedFolderPermissionInfoModalV2Fragment$data = {
-  readonly creator: {
-    readonly email: string;
-  } | null | undefined;
   readonly entityId: string;
   readonly id: string;
   readonly name: string;
-  readonly project: {
-    readonly creator: {
-      readonly email: string;
-    } | null | undefined;
-  } | null | undefined;
+  readonly ownerProjectName: string | null | undefined;
+  readonly ownerProjectType: ProjectType | null | undefined;
+  readonly ownerUserEmail: string | null | undefined;
   readonly quotaScopeId: string;
   readonly " $fragmentSpreads": FragmentRefs<"VFolderPermissionCellV2Fragment">;
   readonly " $fragmentType": "SharedFolderPermissionInfoModalV2Fragment";
@@ -31,26 +27,7 @@ export type SharedFolderPermissionInfoModalV2Fragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"SharedFolderPermissionInfoModalV2Fragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "User",
-  "kind": "LinkedField",
-  "name": "creator",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "email",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -87,16 +64,24 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "Project",
-      "kind": "LinkedField",
-      "name": "project",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/)
-      ],
+      "kind": "ScalarField",
+      "name": "ownerUserEmail",
       "storageKey": null
     },
-    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectType",
+      "storageKey": null
+    },
     {
       "args": null,
       "kind": "FragmentSpread",
@@ -106,8 +91,7 @@ return {
   "type": "VFolder",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "7d49d2c8c857d82fd52eabed41032675";
+(node as any).hash = "b5d0a745ea33adc3671beef12e6f7290";
 
 export default node;

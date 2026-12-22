@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a0d58053b9110e4ba31e5fa3ade49db8>>
+ * @generated SignedSource<<9c735e2138983c66992b06c6da73410e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ReaderFragment } from 'relay-runtime';
 export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type FolderExplorerModalV2OwnershipFragment$data = {
+  readonly ownerProjectType: ProjectType | null | undefined;
   readonly project: {
     readonly name: string;
     readonly type: ProjectType;
@@ -35,6 +36,13 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "quotaScopeId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectType",
       "storageKey": null
     },
     {
@@ -71,6 +79,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "fa5c8b5938bd0b738124805647defc52";
+(node as any).hash = "12559111de66023d14e942061a0d4ebf";
 
 export default node;

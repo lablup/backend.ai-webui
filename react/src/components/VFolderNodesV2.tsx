@@ -29,7 +29,7 @@ import SharedFolderPermissionInfoModalV2 from './SharedFolderPermissionInfoModal
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
 import VFolderNodeIdenticonV2 from './VFolderNodeIdenticonV2';
 import VFolderOwnershipTypeCell, {
-  getVFolderOwnership,
+  getVFolderOwner,
 } from './VFolderOwnershipTypeCell';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Link } from '@lablup/ui-common/Link';
@@ -418,6 +418,9 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         usageMode
         cloneable
         quotaScopeId
+        ownerUserEmail
+        ownerProjectName
+        ownerProjectType
         projectId
         permissions
         createdAt
@@ -427,12 +430,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
         }
         # null where the caller may not read the owning project.
         project {
-          name
           type
           creatorId
-          creator {
-            email
-          }
         }
         entityLabels(orderBy: [{ key: ASC }], limit: 100) {
           ...BAIEntityLabelTokensFragment
@@ -634,7 +633,10 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       key: 'ownership_type',
       title: t('data.folders.Type'),
       render: (__, vfolder) => (
-        <VFolderOwnershipTypeCell quotaScopeId={vfolder.quotaScopeId} />
+        <VFolderOwnershipTypeCell
+          quotaScopeId={vfolder.quotaScopeId}
+          ownerProjectType={vfolder.ownerProjectType}
+        />
       ),
       sorter: false,
     },
@@ -642,10 +644,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
     {
       key: 'owner',
       title: t('data.folders.Owner'),
-      render: (__, vfolder) =>
-        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
-          ? vfolder.project?.creator?.email
-          : vfolder.project?.name) ?? '-',
+      render: (__, vfolder) => getVFolderOwner(vfolder) ?? '-',
     },
     {
       key: 'auto_mount',

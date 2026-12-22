@@ -131,10 +131,11 @@ const OwnershipProjectBanner: React.FC<{
   // not its owning project, and the query's `@catch(to: RESULT)` would turn
   // that field error into a failed node — Relay 20 lets an inner catch's
   // errors bubble, marked handled, into the outer result (#10647).
-  const { project, quotaScopeId } = useFragment(
+  const { project, quotaScopeId, ownerProjectType } = useFragment(
     graphql`
       fragment FolderExplorerModalV2OwnershipFragment on VFolder {
         quotaScopeId
+        ownerProjectType
         project @catch(to: NULL) {
           name
           type
@@ -147,7 +148,7 @@ const OwnershipProjectBanner: React.FC<{
   // The header never offers a personal project, so a folder in one is not
   // "in another project" — the mismatch is structural, not a user choice.
   // `quotaScopeId` tells it where the project is unreadable (a share recipient).
-  if (getVFolderOwnership(quotaScopeId) === 'USER') {
+  if (getVFolderOwnership({ quotaScopeId, ownerProjectType }) === 'USER') {
     return null;
   }
   return (
