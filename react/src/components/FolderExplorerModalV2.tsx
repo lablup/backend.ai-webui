@@ -18,7 +18,6 @@
  - `BAIFileExplorer` / `ScopedAuditLog` / `BAILink` stay BUI (frontier:
    tickets 25/28 own their internals).
 */
-import { FolderExplorerHeaderV2Fragment$key } from '../__generated__/FolderExplorerHeaderV2Fragment.graphql';
 import { FolderExplorerModalV2OwnershipFragment$key } from '../__generated__/FolderExplorerModalV2OwnershipFragment.graphql';
 import { FolderExplorerModalV2OwnershipProjectQuery } from '../__generated__/FolderExplorerModalV2OwnershipProjectQuery.graphql';
 import { FolderExplorerModalV2Query } from '../__generated__/FolderExplorerModalV2Query.graphql';
@@ -27,14 +26,11 @@ import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
 import { useSetBAINotification } from '../hooks/useBAINotification';
-import {
-  useCurrentProjectValue,
-  useResourceGroupStatusForCurrentProject,
-} from '../hooks/useCurrentProject';
+import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMergedAllowedStorageHostPermission } from '../hooks/useMergedAllowedStorageHostPermission';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
-import { type ProjectContext, toProjectContext } from '../types/projectContext';
+import { toProjectContext } from '../types/projectContext';
 import BAIErrorBoundary from './BAIErrorBoundary';
 import BAITabs from './BAITabs';
 import { useFileUploadManager } from './FileUploadManager';
@@ -255,13 +251,13 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
 
-  if (!vfolderNode) return <span />;
-  return isProjectAgnosticPage || !pageProject ? (
+  return vfolderNode ? (
     <FolderExplorerHeaderV2
       vfolderNodeFrgmt={vfolderNode}
       // ADR-0001: on super-admin routes `pageProject` is `null` — the
-      // FileBrowser/SFTP buttons render disabled with the tooltip below.
-      project={null}
+      // FileBrowser/SFTP buttons render disabled with the tooltip
+      // below, and rename gating falls back to owner/super-admin.
+      project={pageProject}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
@@ -269,32 +265,7 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
       }
     />
   ) : (
-    <ProjectFolderExplorerHeader
-      vfolderNodeFrgmt={vfolderNode}
-      project={pageProject}
-    />
-  );
-};
-
-// Split out so the resource-group read never runs on project-agnostic routes.
-const ProjectFolderExplorerHeader: React.FC<{
-  vfolderNodeFrgmt: FolderExplorerHeaderV2Fragment$key;
-  project: ProjectContext;
-}> = ({ vfolderNodeFrgmt, project }) => {
-  'use memo';
-  const { t } = useTranslation();
-  const isResourceGroupMissing =
-    useResourceGroupStatusForCurrentProject().isMissing;
-  return (
-    <FolderExplorerHeaderV2
-      vfolderNodeFrgmt={vfolderNodeFrgmt}
-      project={project}
-      fileBrowserDisabledReason={
-        isResourceGroupMissing
-          ? t('resourceGroup.UnavailableWithoutResourceGroup')
-          : undefined
-      }
-    />
+    <span />
   );
 };
 

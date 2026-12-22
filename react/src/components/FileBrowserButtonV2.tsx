@@ -46,8 +46,6 @@ interface FileBrowserButtonV2Props extends BAIButtonProps {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
-  /** When set, the button renders disabled with this as its tooltip. */
-  disabledReason?: string;
 }
 
 const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
@@ -55,16 +53,14 @@ const FileBrowserButtonV2: React.FC<FileBrowserButtonV2Props> = ({
   vfolderNodeFrgmt,
   project,
   noProjectTooltip,
-  disabledReason,
   ...buttonProps
 }) => {
   'use memo';
   const { t } = useTranslation();
 
-  if (project === null || disabledReason) {
-    const tooltip = disabledReason ?? noProjectTooltip;
+  if (project === null) {
     return (
-      <Tooltip content={tooltip} isEnabled={!!tooltip}>
+      <Tooltip content={noProjectTooltip} isEnabled={!!noProjectTooltip}>
         <ButtonGroup label={t('data.explorer.ExecuteFileBrowser')}>
           <BAIButton
             icon={

@@ -946,6 +946,7 @@
         "registry.RegistryName",
         "registry.RegistryURL",
         "registry.Type",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePolicy.KeypairResourcePolicy",
         "resourcePolicy.ProjectResourcePolicy",
         "resourcePolicy.UserResourcePolicy",
@@ -4285,6 +4286,7 @@
         "registry.RegistryName",
         "registry.RegistryURL",
         "registry.Type",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePolicy.KeypairResourcePolicy",
         "resourcePolicy.ProjectResourcePolicy",
         "resourcePolicy.UserResourcePolicy",
@@ -5074,6 +5076,7 @@
         "registry.RegistryName",
         "registry.RegistryURL",
         "registry.Type",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePolicy.KeypairResourcePolicy",
         "resourcePolicy.ProjectResourcePolicy",
         "resourcePolicy.UserResourcePolicy",
@@ -5510,6 +5513,7 @@
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
         "projectSelect.ProjectAdminBadge",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "session.GoToUploadSessionList",
         "storageHost.QuotaDoesNotSupported",
         "storageHost.quotaSettings.SelectProject"
@@ -5600,6 +5604,7 @@
         "modelStore.ModelPath",
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePreset.SharedMemory"
       ]
     },
@@ -5750,6 +5755,7 @@
         "modelStore.SortByNameAsc",
         "modelStore.SortByNameDesc",
         "modelStore.Version",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "session.GoToUploadSessionList",
         "webui.menu.Data"
       ]
@@ -5867,6 +5873,7 @@
         "kernel.Kernels",
         "kernel.Status",
         "notification.SeeSummary",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "session.Agent",
         "session.AllocatedLessThanRequested",
         "session.AllowedMultipleClientsIps",
@@ -6210,6 +6217,7 @@
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
         "projectSelect.ProjectAdminBadge",
+        "resourceGroup.UnavailableWithoutResourceGroup",
         "resourcePreset.ExceedsAllocatableResources",
         "resourcePreset.OnlyAvailableInResourceGroup",
         "resourcePreset.PresetOnlyAvailableInResourceGroup",
