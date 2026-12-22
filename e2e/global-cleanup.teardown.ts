@@ -4,8 +4,9 @@
  * best-effort and can be cut short by a test timeout; this is the safety net.
  *
  * Every sweep goes through the admin API, is best-effort and never fails the
- * run. The folder sweep has no age gate, which is safe only because nothing
- * else of this run is still using an `e2e-*` folder when the teardown starts.
+ * run. The folder sweep removes what this run created (`utils/run-registry.ts`)
+ * and, like the other sweeps, leftovers past an age gate, so a run sharing the
+ * server keeps its live fixtures.
  */
 import {
   createAdminApiContext,

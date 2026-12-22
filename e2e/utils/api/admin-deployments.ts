@@ -20,10 +20,15 @@ export async function getModelStoreProjectId(
     groups: Array<{ id: string; name: string }>;
   }>(
     api,
-    `query { groups(is_active: true, type: ["MODEL_STORE"]) { id name } }`,
+    `query($domain: String) {
+      groups(domain_name: $domain, is_active: true, type: ["MODEL_STORE"]) { id name }
+    }`,
+    { domain: await getE2EDomainName(api) },
   );
   const project = groups[0];
-  if (!project) throw new Error('No active MODEL_STORE project on the server');
+  if (!project) {
+    throw new Error('No active MODEL_STORE project in the e2e domain');
+  }
   return project.id;
 }
 
@@ -93,6 +98,7 @@ export async function createModelCardViaApi(
         name: options.name,
         vfolderId,
         modelStoreProjectId: projectId,
+        domainName: await getE2EDomainName(api),
         title: options.title ?? null,
         accessLevel: options.accessLevel ?? 'INTERNAL',
       },
@@ -226,9 +232,11 @@ export async function deleteModelCardsByNameViaApi(
         await purgeVFoldersByNameViaApi(folderNames);
         break;
       } catch (error) {
-        if (Date.now() < deadline) continue;
-        failures.push(error instanceof Error ? error.message : String(error));
-        break;
+        if (Date.now() >= deadline) {
+          failures.push(error instanceof Error ? error.message : String(error));
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 3000));
       }
     }
   }

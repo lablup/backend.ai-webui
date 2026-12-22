@@ -10,6 +10,11 @@ import {
   readLoginState,
   writeLoginState,
 } from './login-state';
+import {
+  normalizeVFolderId,
+  readCreatedVFolders,
+  trackVFoldersCreatedBy,
+} from './run-registry';
 import { userInfo, webServerEndpoint } from './test-util';
 import { request, type APIRequestContext } from '@playwright/test';
 
@@ -66,7 +71,7 @@ export async function createAccountApiContext(
     });
     const check = await api.post('/server/login-check').catch(() => undefined);
     const checked = check?.ok() ? await check.json().catch(() => ({})) : {};
-    if (checked?.authenticated === true) return api;
+    if (checked?.authenticated === true) return trackVFoldersCreatedBy(api);
     await api.dispose();
     // Only a definite "not signed in" drops the state; a failed check retries.
     if (checked?.authenticated === false) dropLoginState(stateFile);
@@ -111,7 +116,7 @@ export async function createAccountApiContext(
   if (stateFile) {
     writeLoginState(stateFile, await api.storageState(), account.password);
   }
-  return api;
+  return trackVFoldersCreatedBy(api);
 }
 
 /**
@@ -962,21 +967,24 @@ export async function purgeVFoldersByNameViaApi(
 }
 
 /**
- * Permanently deletes every folder named `e2e-*` or `.e2e-*` that is not
- * already purged, as the admin, whoever owns it. Best-effort: a folder the
- * manager refuses to delete (still mounted) is logged and skipped. No age
- * gate, so only the global teardown may call it.
+ * Permanently deletes the `e2e-*` / `.e2e-*` folders this run created (the
+ * run registry), plus any older than `minAgeMs`: the leftovers of a run that
+ * never reached its teardown. Another run's live folders are neither.
+ * Best-effort: a folder the manager refuses (still mounted) is skipped.
  */
 export async function sweepE2EVFoldersViaApi(
   api: APIRequestContext,
+  minAgeMs = 60 * 60 * 1000,
 ): Promise<number> {
   const data = await gqlAdmin<{
-    vfolder_list: { items: Array<{ name: string }> };
+    vfolder_list: {
+      items: Array<{ id: string; name: string; created_at: string }>;
+    };
   }>(
     api,
     `query($filter: String) {
       vfolder_list(limit: 500, offset: 0, filter: $filter) {
-        items { name }
+        items { id name created_at }
       }
     }`,
     {
@@ -984,7 +992,13 @@ export async function sweepE2EVFoldersViaApi(
         '((name ilike "e2e-%") | (name ilike ".e2e-%")) & (status != "delete-complete")',
     },
   );
-  const names = [...new Set(data.vfolder_list.items.map(({ name }) => name))];
+  const ours = readCreatedVFolders();
+  const names = new Set<string>();
+  for (const { id, name, created_at } of data.vfolder_list.items) {
+    const created = new Date(created_at).getTime();
+    const stale = Number.isFinite(created) && Date.now() - created > minAgeMs;
+    if (ours.has(normalizeVFolderId(id)) || stale) names.add(name);
+  }
   let removed = 0;
   for (const name of names) {
     try {

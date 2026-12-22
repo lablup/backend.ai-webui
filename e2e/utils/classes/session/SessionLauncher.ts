@@ -17,7 +17,10 @@ export async function selectEnvironmentAndVersion(
   image: string,
 ): Promise<void> {
   const [reference, architecture = 'x86_64'] = image.split('@');
-  const [path, tag = ''] = reference.split(':');
+  // The tag starts at the first ':' after the last '/': a registry may carry a port.
+  const tagAt = reference.indexOf(':', reference.lastIndexOf('/'));
+  const path = tagAt < 0 ? reference : reference.slice(0, tagAt);
+  const tag = tagAt < 0 ? '' : reference.slice(tagAt + 1);
   const segments = path.split('/');
   const key = segments[segments.length - 1];
   const namespace = segments.slice(1, -1).join('/');

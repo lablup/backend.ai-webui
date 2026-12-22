@@ -238,6 +238,32 @@ export async function listVFolderAutoMountsViaApi(
 }
 
 /**
+ * Trashes and permanently deletes folders by id as their owner, without the
+ * admin account: for `@smoke-user` specs, which have one role's credentials.
+ */
+export async function purgeOwnVFoldersViaApi(
+  ids: string[],
+  account: { email: string; password: string } = userInfo.user,
+): Promise<void> {
+  const api = await createAccountApiContext(account);
+  try {
+    for (const id of ids) {
+      await api.delete('/func/folders', { data: { vfolder_id: id } });
+      const res = await api.post('/func/folders/delete-from-trash-bin', {
+        data: { vfolder_id: id },
+      });
+      if (!res.ok()) {
+        throw new Error(
+          `Could not delete folder ${id} (${res.status()}): ${(await res.text()).slice(0, 300)}`,
+        );
+      }
+    }
+  } finally {
+    await api.dispose();
+  }
+}
+
+/**
  * `purgeVFoldersByNameViaApi`, retried once: the shared manager answers a
  * trash request with a transient 500 now and then, which a later call clears.
  */

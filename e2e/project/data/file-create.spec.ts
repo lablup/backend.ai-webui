@@ -1,6 +1,6 @@
 import {
   createVFolderViaApi,
-  purgeFixtureVFoldersViaApi,
+  purgeOwnVFoldersViaApi,
 } from '../../utils/api/vfolder';
 import { openFolderExplorerAsUser } from '../../utils/classes/vfolder/FolderExplorerModal';
 import { test, expect, Page } from '@playwright/test';
@@ -26,11 +26,12 @@ test.describe(
     let folderId: string;
 
     test.beforeAll(async () => {
-      folderId = await createVFolderViaApi(testFolderName, { project: true });
+      // A personal folder: a `@smoke-user` run has no admin credentials.
+      folderId = await createVFolderViaApi(testFolderName);
     });
 
     test.afterAll(async () => {
-      await purgeFixtureVFoldersViaApi([testFolderName]);
+      if (folderId) await purgeOwnVFoldersViaApi([folderId]);
     });
 
     test(

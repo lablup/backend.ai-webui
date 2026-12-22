@@ -184,6 +184,7 @@ export class SessionAPIHelper {
         timeout: timeoutMs,
         intervals: [5000, 10000, 10000],
       })
-      .toMatch(new RegExp(targetStatuses.join('|'), 'i'));
+      // Anchored: `ERROR:<message>` and `POLL_ERROR` are failed reads, not statuses.
+      .toMatch(new RegExp(`^(${targetStatuses.join('|')})$`, 'i'));
   }
 }
