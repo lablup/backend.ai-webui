@@ -1031,8 +1031,10 @@ test.describe('Chat Parameters', { tag: ['@chat', '@functional'] }, () => {
       timeout: 10000,
     });
 
-    // Close the popover by clicking somewhere outside of it (e.g., the chat message area)
-    await page.getByLabel('Type your message here...').click();
+    // Close the popover by clicking somewhere outside of it. The popover now
+    // lists every parameter slider and covers the composer, so click the page
+    // breadcrumb, which always sits above the chat card.
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).click();
 
     // Verify the popover closed — the native popover leaves the subtree in the
     // DOM, so assert it left the accessibility tree instead.
