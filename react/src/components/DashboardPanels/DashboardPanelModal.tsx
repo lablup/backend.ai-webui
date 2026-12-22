@@ -3,11 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DashboardPanelModalEntityTypesQuery } from '../../__generated__/DashboardPanelModalEntityTypesQuery.graphql';
+import type { DashboardPanelModalStorageVolumesQuery } from '../../__generated__/DashboardPanelModalStorageVolumesQuery.graphql';
 import { Form } from '../../form-engine';
 import {
   DEFAULT_SESSION_GRID_VIEW,
   type SessionGridViewParams,
 } from '../../helper/sessionResourceGridData';
+import { useCurrentUserRole } from '../../hooks/backendai';
 import { AuditLogNodesPanelContent } from './AuditLogNodesPanel';
 import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelRangeSelect, { NO_PERIOD } from './PanelRangeSelect';
@@ -145,6 +147,42 @@ const AuditLogConditionFilter: React.FC<ConditionFilterProps> = ({
   );
 };
 
+/** A folder condition picks its location from the storage volumes. */
+const VFolderConditionFilter: React.FC<ConditionFilterProps> = ({
+  source,
+  ...filterProps
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  const data = useLazyLoadQuery<DashboardPanelModalStorageVolumesQuery>(
+    graphql`
+      query DashboardPanelModalStorageVolumesQuery {
+        adminStorageVolumes(orderBy: [{ name: ASC }], limit: 100)
+          @catch(to: NULL) {
+          items {
+            id
+            entityId
+            name
+          }
+        }
+      }
+    `,
+    {},
+    { fetchPolicy: 'store-or-network' },
+  );
+  return (
+    <BAIGraphQLPropertyFilter
+      style={{ width: '100%' }}
+      {...filterProps}
+      filterProperties={[
+        ...(resourceRegistry[source].getFilterProperties?.(t, {
+          storageVolumes: data.adminStorageVolumes?.items ?? [],
+        }) ?? []),
+      ]}
+    />
+  );
+};
+
 /** The condition filter of a V2 source. */
 const ConditionFilter: React.FC<ConditionFilterProps> = ({
   source,
@@ -152,12 +190,18 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  return source === 'auditLog' ? (
-    // eslint-disable-next-line no-restricted-syntax -- grandfathered; new code places the boundary at the caller (ADR 0051)
-    <Suspense fallback={<BAISkeleton />}>
-      <AuditLogConditionFilter source={source} {...filterProps} />
-    </Suspense>
-  ) : (
+  const userRole = useCurrentUserRole();
+  if (source === 'auditLog') {
+    return <AuditLogConditionFilter source={source} {...filterProps} />;
+  }
+  // The server refuses the volume list to other roles, which would throw.
+  if (
+    source === 'vfolder' &&
+    (userRole === 'superadmin' || userRole === 'monitor')
+  ) {
+    return <VFolderConditionFilter source={source} {...filterProps} />;
+  }
+  return (
     <BAIGraphQLPropertyFilter
       style={{ width: '100%' }}
       {...filterProps}
@@ -527,9 +571,21 @@ const DashboardPanelModal: React.FC<DashboardPanelModalProps> = ({
             </Form.Item>
           </BAIFlex>
         ) : null}
-        <Form.Item name="filter" label={t('dashboard.panelModal.Condition')}>
-          <ConditionFilter source={resourceType} />
-        </Form.Item>
+        <Suspense
+          // The field stays registered while its options load.
+          fallback={
+            <Form.Item
+              name="filter"
+              label={t('dashboard.panelModal.Condition')}
+            >
+              <BAISkeleton />
+            </Form.Item>
+          }
+        >
+          <Form.Item name="filter" label={t('dashboard.panelModal.Condition')}>
+            <ConditionFilter source={resourceType} />
+          </Form.Item>
+        </Suspense>
       </Form>
       <BAIFlex direction="column" align="stretch" gap="xs">
         {panelType === 'resourceChart' ? (

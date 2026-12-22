@@ -40,6 +40,14 @@ const FAILURE_GROUPS: ReadonlyArray<FailureGroup> = [
   'other',
 ];
 
+/** Every failed attempt of `window`, whatever state it was moving the session to. */
+const failureFilter = (window: DateTimeWindow): GraphQLFilter => ({
+  ...withinWindow('createdAt', window),
+  targetType: { equals: 'session' },
+  category: { equals: 'STATE' },
+  result: { equals: 'FAILURE' },
+});
+
 /** The failed attempts of `window` that were moving a session to the group's state. */
 const groupFilter = (
   window: DateTimeWindow,
@@ -49,10 +57,7 @@ const groupFilter = (
     (group): group is SchedulingFailureState => group !== 'other',
   );
   return {
-    ...withinWindow('createdAt', window),
-    targetType: { equals: 'session' },
-    category: { equals: 'STATE' },
-    result: { equals: 'FAILURE' },
+    ...failureFilter(window),
     ...(groups.includes('other')
       ? { toState: { notIn: [...SCHEDULING_FAILURE_STATES] } }
       : { toState: { in: states } }),
@@ -128,7 +133,9 @@ const SchedulingFailures: React.FC<{
   });
   useResetPageOn(range, setTablePaginationOption);
   const variables: SchedulingFailuresPanelQuery['variables'] = {
-    filter: groupFilter(timeRange, listedGroups ?? FAILURE_GROUPS),
+    filter: listedGroups
+      ? groupFilter(timeRange, listedGroups)
+      : failureFilter(timeRange),
     pending: groupFilter(timeRange, ['pending']),
     preparing: groupFilter(timeRange, ['preparing']),
     creating: groupFilter(timeRange, ['creating']),
