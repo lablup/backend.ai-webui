@@ -1,34 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAdminContainerRegistrySelect — ticket-27 Astryx sibling of
- `BAIAdminContainerRegistrySelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 / CONVERSION-BRIEF §2.A): the antd
- `BAIAdminContainerRegistrySelect` is NOT touched by this file and keeps
- serving every unmigrated call site until ticket 27 moves them. This is the
- Astryx-native sibling; its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes today —
- `labelInValue` lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS: B (id-valued) when `valuePropName === 'id'` (default); A
- (name-valued, on the `row_id` field) when `valuePropName === 'row_id'`.
- Both branches echo the antd original's field selection verbatim, including
- its quirk of NOT `toLocalId`-normalizing the exposed `id`-mode value (only
- the filter-building step does that conversion) — preserved as-is per the
- "do not change which field is the key" rule.
-
- PILOT-DECISIONs:
-  - The antd original passed the raw rc-select `option` object as a second
-    `onChange` argument; `BAIComplexSelect.onChange` only emits the
-    labelInValue-derived value, so that second argument is dropped — no
-    consumer of this wrapper used it.
-  - `notFoundContent={<Skeleton.Input/>}` first-load placeholder dropped
-    (P26-7); the shared "No results" text is used instead.
-  - This wrapper never used `optionRender`/`labelRender`; the antd version
-    already composed a single formatted string label
-    (`"registry_name - project"`), which carries over unchanged.
 */
 import { BAIAdminContainerRegistrySelectPaginatedQuery } from '../../__generated__/BAIAdminContainerRegistrySelectPaginatedQuery.graphql';
 import { BAIAdminContainerRegistrySelectValueQuery } from '../../__generated__/BAIAdminContainerRegistrySelectValueQuery.graphql';

@@ -1,92 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- The one select of webui and BUI for a list the client already holds (ADR 0017).
- The prop surface stays antd `Select`-SHAPED and translates internally, and
- this file is the only one in `backend.ai-ui` that imports ui-common `Selector`.
-
- Internals:
-
-   `mode="multiple"`  -> `MultiSelector` (`value: string[]`, required)
-   everything else    -> `Selector`
-   `showSearch`       -> `hasSearch` (on unless `false`, as antd's composed default)
-   `allowClear`       -> `hasClear`
-   `loading`          -> `isLoading`
-   `optionRender`     -> `renderOption`
-   `labelRender`      -> `renderValue` (single mode)
-   `style.width`      -> `width`
-   `variant`          -> `variant` (`outlined` input, `filled` secondary, `borderless` ghost)
-
- PILOT-DECISION — **ReactNode option labels survive via `renderOption`.**
- Astryx's `SelectorOptionData.label` is a plain `string`, but real call sites
- pass JSX (`StorageSelect`'s usage badge + `TextHighlighter`,
- `BAIVFolderPathPicker`'s path rows). Casting the node `as string` compiles and
- renders `[object Object]` into `aria-label` (P2). So each option is SPLIT: the
- flattened text becomes `label` (the accessible name and the search key) and
- the original node is looked up by value in `renderOption`. `optionRender` from
- the call site still wins when present.
-
- PILOT-DECISION — **no popup `header`; `footer` is rebuilt on `Selector`'s
- option model.** Astryx has no arbitrary popup-body escape hatch. A title above
- the list comes only from an option group (`{ label, options }` or
- `BAISelectOptionGroup`), which becomes a `{type: 'section', title, options}`.
- A string `footer` becomes a trailing divider + disabled option; a node footer
- is dropped.
-
- PILOT-DECISION — **`mode="tags"` routes to `MultiSelector`, losing free
- entry.** MAPPING §3.1 sends antd's tags mode to `Tokenizer`, whose whole point
- is entering values that are not in the option list. `BAISelect` has ONE live
- `tags` call site — `BAIProjectSettingModal`'s "Allowed Resource Groups", whose
- options are the server's resource-group list, so a hand-typed name was never a
- valid selection there in the first place. Routing it to `MultiSelector` keeps
- multi-select, keeps `allowClear`, and drops an affordance that could only
- produce an invalid value. The genuine free-entry sites use ui-common's
- `TagsInput`.
-
- PILOT-DECISION — **`searchAction` is accepted and inert.** It ran a
- caller-supplied async search in a transition and surfaced it as `loading`.
- Astryx's `Selector` filters its own options client-side and exposes no
- `onSearch` at all — server-driven search is `Typeahead` / `ComplexSelector`
- territory by design (MAPPING §3.1). Measured live usage: ONE call site
- (`LegacyCreatePermissionModal`, over a static in-memory option list where
- client-side filtering is equivalent) plus a story. The prop stays in the
- signature so the 12 extenders keep compiling.
-
- PILOT-DECISION — **`endReached` / `atBottomStateChange` / `bottomLoading` are
- accepted and inert.** They implemented cursor pagination by watching
- `onPopupScroll`; Astryx `Selector` owns its popup and emits no scroll event
- (MAPPING §3.1 is explicit that a scroll-driven source is a `ComplexSelector`
- rebuild, not a `Selector` prop). Every paginated consumer already moved to
- `BAIComplexSelect` in wave 1 (ticket p3-c retired all 19 legacy paginated
- wrappers), so no live call site reaches these: measured, `endReached` appears
- once and `atBottomStateChange` never. They stay in the signature so the 12
- extenders keep compiling, and the scroll bookkeeping is deleted.
-
- PILOT-DECISION — **`ghost` keeps its co-located CSS, re-pointed.** It exists
- for exactly one placement — the select sitting on the header's brand-accent
- band — and the reasoning for `--color-on-dark` (recorded at length in
- `BAISelect.css`) is unchanged. What changed is the selector: the antd
- internals (`.ant-select-suffix`, `.ant-select-status-error`, the
- `.ant-select-content*` dimming rules) match nothing on Astryx (P6), so they
- are deleted and the ghost treatment is expressed against the wrapper class
- alone.
-
- PILOT-DECISION (QA2-B-1) — **the multiple-mode trigger shows LABELS, not a
- count.** Astryx `MultiSelector` defaults `triggerDisplay` to `'count'`, which
- renders "3 selected" where antd rendered the selected tags. That is a
- regression the call sites cannot see (they never passed the prop), so the
- default is flipped here, in the wrapper, and every `mode="multiple"` /
- `mode="tags"` call site inherits it untouched. Overflow policy comes from
- Astryx: the first THREE labels, comma-joined, then `, +N` — the count is
- hardcoded in `MultiSelector`, so antd's `maxTagCount` stays inert. `'badges'`
- (Astryx `Badge` chips, `maxBadges` deep) remains available per call site for
- anywhere the tag-pill look is worth the extra trigger height.
-
- PILOT-DECISION — **`label` is required by Astryx and defaults to hidden.**
- No antd call site passes one. The wrapper accepts `label` and otherwise
- takes the accessible name from `aria-label`, then the Form.Item label, then
- `placeholder`, before falling back to the translated generic.
 */
 import { FormItemInputContext } from '../form-engine';
 import {
@@ -187,10 +101,7 @@ export interface BAISelectProps<ValueType = any, OptionType = BAISelectOption> {
   'aria-label'?: string;
   /** Accepted and inert: ui-common's controls never render their own label. */
   isLabelHidden?: boolean;
-  /**
-   * Accepted and inert on Astryx — each names an antd popup mechanism the
-   * design system owns internally now. See the PILOT-DECISIONs above.
-   */
+  /** Accepted and ignored. */
   popupMatchSelectWidth?: boolean | number;
   popupRender?: (menu: ReactNode) => ReactNode;
   notFoundContent?: ReactNode;
@@ -366,22 +277,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
           });
           return;
         }
-        // FR-3499 — the option label is the DISPLAY text, never the search key.
-        // Astryx's `Selector` spends `SelectorOptionData.label` twice: the
-        // dropdown filters on it AND the closed trigger renders it
-        // (`selectedItem?.label`). There is no separate search field on the
-        // option model. Folding `filterValue` in therefore printed the
-        // synthetic search key onto the control itself — measured live on the
-        // Session Launcher and the deployment Add-Revision modal, the trigger
-        // read `PyTorch PyTorch` and
-        // `2.1.0 x86_64 2.1.0\tPython 3.10\tx86_64\tGPU\tCUDA12.1\tUbuntu 22.04`,
-        // tab separators and all. Search now filters on the text the user is
-        // reading, which is exactly what the `optionFilterProp` PILOT-DECISION
-        // above already specifies for the `options`-prop path; this makes the
-        // two option APIs agree instead of only one of them corrupting itself.
-        //
-        // FR-3544 — rich rows keep their key facts in Badge/tag PROPS the
-        // flattener cannot see, so an explicit `label` wins when provided.
         const displayLabel =
           nodeToAccessibleLabel(childProps.label) ||
           nodeToAccessibleLabel(childProps.children) ||
@@ -611,7 +506,6 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
         {...shared}
         options={optionsWithSlots}
         value={selected}
-        // QA2-B-1: labels, not "N selected". See the PILOT-DECISION above.
         triggerDisplay={triggerDisplay}
         maxBadges={maxBadges}
         showSelectedOptionsTooltip={showSelectedOptionsTooltip}

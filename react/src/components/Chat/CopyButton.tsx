@@ -9,13 +9,6 @@ import React, { useEffect, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useTranslation } from 'react-i18next';
 
-// PILOT-DECISION: antd `ButtonProps` -> Astryx `ButtonProps` (MAPPING.md
-// §3.3). Two call-site shapes exist: icon-only (Chat message/code-block
-// actions, no children) and icon+visible-text (ImportNotebookForm's
-// "Copy HTML"/"Copy Markdown" badges). Astryx `Button.isIconOnly` covers
-// both from one component instead of splitting into IconButton/Button.
-// `copyable`/`text` is a local prop, not an antd `Typography.Text`
-// copyable config passthrough.
 interface CopyButtonProps extends Omit<
   ButtonProps,
   'icon' | 'label' | 'children' | 'isIconOnly'

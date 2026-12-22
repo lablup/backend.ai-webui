@@ -64,9 +64,6 @@ const QuotaPerStorageVolumeDashboardItem: React.FC = () => {
       {defaultVolumeInfo ? (
         <QuotaPerStorageVolumePanelCard defaultVolumeInfo={defaultVolumeInfo} />
       ) : (
-        // PILOT-DECISION: antd Empty PRESENTED_IMAGE_SIMPLE -> Astryx
-        // EmptyState (DIRECT); the simple-image variant has no counterpart and
-        // is dropped — EmptyState's compact variant fits the board-item slot.
         <EmptyState title={t('storageHost.QuotaDoesNotSupported')} isCompact />
       )}
     </BAIFlex>

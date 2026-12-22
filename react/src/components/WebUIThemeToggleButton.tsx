@@ -8,11 +8,6 @@ import { Moon, Sun } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-// PILOT-DECISION: antd `Button type="text" icon` with no children → Astryx
-// `IconButton variant="ghost"` (MAPPING §3.3, icon-only branch). P1 grep: the
-// only consumer (WebUIHeader) passes `data-testid` alone, so the interface no
-// longer `extends ButtonProps` — it declares exactly that surface.
-// P8: an icon-only control needs a real accessible name; antd allowed none.
 interface WebUIThemeToggleButtonProps {
   'data-testid'?: string;
 }

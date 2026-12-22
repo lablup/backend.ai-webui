@@ -23,10 +23,6 @@ import { useTranslation } from 'react-i18next';
 // PresetReviewSummary — read-only summary of all form fields on the review step
 // ---------------------------------------------------------------------------
 
-// PILOT-DECISION: antd `Descriptions column={n} size="small"` converts to
-// `MetadataList columns={n}`; `size="small"` has no MetadataList equivalent
-// and is DROPPED everywhere below — the Astryx default density is the design.
-
 const BASIC_INFO_FIELDS = ['name', 'runtimeVariantId', 'imageId'] as const;
 const RESOURCES_FIELDS = [
   'cpu',

@@ -77,12 +77,6 @@ export const RBAC_ELEMENT_TYPES: ReadonlyArray<string> = [
   // 'NOTIFICATION_RULE',
 ];
 
-/**
- * PILOT-DECISION P3C-4: this used to `extend SelectProps` (antd) and spread the
- * whole antd prop bag into ten different selects. The Astryx siblings do not
- * take antd props, so the router now declares the narrow contract its two call
- * sites actually use — the rest is what `Form.Item` injects.
- */
 interface ScopeIdSelectProps {
   scopeType?: string;
   /** Injected by `Form.Item`. */

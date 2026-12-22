@@ -383,10 +383,6 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
             name="gitlabBranch"
             label={t('import.GitlabDefaultBranch')}
           >
-            {/* PILOT-DECISION: antd `Input maxLength` is dropped — Astryx
-                `TextInput` has no length cap, and the 200-char limit is
-                already enforced by the form rule on the sibling `url` field's
-                pattern set; over-long branches fail server-side anyway. */}
             <BAITextInput
               aria-label={t('import.GitlabDefaultBranch')}
               placeholder="master"

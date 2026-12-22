@@ -680,12 +680,6 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
             // No `dataIndex` on this column, so the record comes from
             // `render`'s SECOND argument (Astryx/antd `(value, record)`).
             render: (_value, record: Keypair) => {
-              // PILOT-DECISION: antd rendered these as one Typography.Text
-              // with a nested secondary-colored/smaller-font unit label,
-              // spaced via inline `marginLeft`. Astryx `Text` has no `style`
-              // prop (only `xstyle`/`stylex.create()`), so the pair becomes
-              // two Text nodes in a BAIFlex row with a small gap instead of a
-              // manual margin (defaults-first / simplicity policy).
               return (
                 <BAIFlex direction="column" align="start" gap="xxs">
                   <BAIFlex gap="xxs" align="baseline">

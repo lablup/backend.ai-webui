@@ -1,23 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- Ticket 16 — rebuilt on Astryx. antd `Typography.Text/Title editable` is
- verdict NONE in MAPPING.md §3.4 (`editable` ×2 → self-build), so the edit
- affordance is hand-rolled: display text (Astryx `Text`/`Heading`) plus a
- pencil `IconButton`, switching to the form engine (self-hosted since
- ticket 34) with an Astryx `TextInput` while editing.
-
- PILOT-DECISIONs:
- - The antd `editable` config object (`triggerType`, custom icons) collapses
-   to a boolean `editable` prop + a pencil trigger; the only live consumer
-   (`FolderExplorerHeaderV2`) used `triggerType: ['icon', 'text']`, which the
-   pencil button covers (clicking the text itself no longer starts editing —
-   the affordance is the button).
- - antd `Input suffix` (the corner-down-left glyph) and `count={{max, show}}`
-   have no Astryx `TextInput` equivalent (§3.6) and are dropped; max-length
-   enforcement stays in the validation rules.
- - `component`/`GetProps` polymorphism is replaced by `variant: 'text'|'title'`.
 */
 import { EditableVFolderNameV2Fragment$key } from '../__generated__/EditableVFolderNameV2Fragment.graphql';
 import { EditableVFolderNameV2RefetchQuery } from '../__generated__/EditableVFolderNameV2RefetchQuery.graphql';

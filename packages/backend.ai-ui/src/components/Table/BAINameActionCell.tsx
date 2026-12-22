@@ -149,20 +149,6 @@ const MORE_BUTTON_WIDTH = 24;
 const ACTIONS_GAP = 2;
 const DEFAULT_MIN_TITLE_WIDTH = 40;
 
-/**
- * The anchored confirmation an antd `Popconfirm` used to provide.
- *
- * PILOT-DECISION (to-astryx W2-D): MAPPING §2 grades `Popconfirm` as **NONE** —
- * "compose `Popover` + buttons, or escalate to `AlertDialog`". This is the
- * compose branch — the same shape the pilot
- * cell shipped before it was folded onto this component.
- * What changes against antd: the confirm/cancel pair is a real `HStack` of
- * `Button`s inside the popover body rather than antd's built-in footer, and
- * `okButtonProps.danger` maps onto `variant="destructive"`. What is preserved:
- * the anchored placement, light dismiss, and the fact that the destructive
- * action still needs two clicks (the contract
- * `.claude/rules/destructive-confirmation.md` cares about).
- */
 const ConfirmPopoverButton: React.FC<{
   action: BAINameActionCellAction;
   confirm: BAIPopconfirmConfig;

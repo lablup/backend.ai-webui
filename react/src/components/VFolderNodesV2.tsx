@@ -477,9 +477,6 @@ const HostQuotaModal: React.FC<HostQuotaModalProps> = ({ open, onCancel }) => {
   'use memo';
   const { t } = useTranslation();
 
-  // PILOT-DECISION: the antd modal put a help-tooltip icon INSIDE the title
-  // JSX; Astryx `DialogHeader.title` is a plain string (P2), so the help icon
-  // moves next to the body content instead.
   return (
     <BAIModal
       isOpen={open}

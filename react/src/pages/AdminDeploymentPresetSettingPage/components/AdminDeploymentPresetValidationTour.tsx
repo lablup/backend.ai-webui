@@ -9,14 +9,6 @@ import { TourStep } from '@lablup/ui-common/lab';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-/**
- * PILOT-DECISION: public props narrowed from antd's
- * `Omit<TourProps, 'steps'>` to the two props the sole consumer
- * (`AdminDeploymentPresetSettingPageContent`) actually passes (`open`,
- * `onClose`). The lab Tour's surface is entirely different, so the blanket
- * antd-prop passthrough (`{...otherProps}`) had nothing left to carry.
- * `onClose` loses antd's mouse-event argument — the consumer ignores it.
- */
 interface PresetValidationTourProps {
   open?: boolean;
   onClose?: () => void;
@@ -38,16 +30,6 @@ const PresetValidationTour: React.FC<PresetValidationTourProps> = ({
     'has_opened_tour_deployment_preset_validation',
   );
 
-  // PILOT-DECISION: antd Tour took lazy function targets
-  // (`target: () => HTMLElement`); lab `TourStep` anchors through a
-  // `targetRef` whose element must already exist when the step renders, so the
-  // DOM queries run in an effect and the resolved elements are handed to the
-  // steps as literal ref objects. Each target contains a real `<button>` (the
-  // review card's Modify link / the footer nav buttons), satisfying the
-  // Popover anchor contract.
-  // The action-slot anchor is `.bai-card__extra` — `BAICard` emits a
-  // BAI-namespaced class for exactly this purpose (see the comment on its
-  // header row).
   const isActive = !!open && !hasOpened;
 
   const targets = useTourTargets<TourTargets>(isActive, () => {

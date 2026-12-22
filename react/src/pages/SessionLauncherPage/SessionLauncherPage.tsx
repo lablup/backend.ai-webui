@@ -1295,11 +1295,6 @@ const SessionLauncherPageContent: React.FC<{
                       okText={t('button.Reset')}
                       isDanger
                     >
-                      {/* PILOT-DECISION: antd `Button danger type="link"` (red
-                          text link) -> Astryx ghost Button. A ghost+destructive
-                          combination is inexpressible in the closed variant
-                          enum (P5); the danger signal moves to the confirm
-                          popover. */}
                       <Button variant="ghost" label={t('button.Reset')} />
                     </BAIPopconfirm>
                     {/* {currentStep === steps.length - 1 && (
@@ -1375,20 +1370,6 @@ const SessionLauncherPageContent: React.FC<{
                         </ButtonGroup>
                       </Tooltip>
                     ) : (
-                      // PILOT-DECISION: antd `type="primary" ghost` (outlined
-                      // primary) has no Astryx variant; `secondary` is the
-                      // closest closed-enum destination (P5).
-                      //
-                      // The trailing chevron goes in `endContent`, NOT in
-                      // `children`. Astryx `Button` lays out
-                      // `icon | label | endContent` as three slots and renders
-                      // `children` INSIDE the label slot — a truncating text
-                      // span. An `<svg>` dropped in there is an inline
-                      // replaced element inside that span, so the chevron
-                      // broke onto a second line inside a 32px-tall button
-                      // (measured: 55x32 box, glyph clipped below the text).
-                      // `endContent` is the documented slot for "trailing
-                      // icon or badge" and inherits the variant's color.
                       <Button
                         variant="secondary"
                         label={t('button.Next')}

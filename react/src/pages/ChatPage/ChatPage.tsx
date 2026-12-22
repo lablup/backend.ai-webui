@@ -185,9 +185,6 @@ const ChatHistoryPanel = ({
               dataIndex: 'title',
               render: (title, record) => (
                 <BAIFlex direction="column" gap="xs" align="start">
-                  {/* PILOT-DECISION: antd `Badge dot` (selected-row marker) has
-                      no Astryx overlay destination (MAPPING.md §3.8) —
-                      self-built inline dot. */}
                   <HStack gap={1} align="center">
                     {selectedHistoryId === record.id && (
                       <span
@@ -245,14 +242,6 @@ interface EditableChatTitleProps {
   onChange: (value: string) => void;
 }
 
-// PILOT-DECISION: antd `Typography.Text editable` (click-to-rename in place)
-// has no Astryx destination (MAPPING.md §3.4 — `editable` is NONE, self-build).
-// Rebuilt as a minimal toggle between a `Heading` + edit `IconButton` and a
-// controlled `TextInput` that commits on blur/Enter and reverts on Escape.
-// `level={5}` = 16px on the restored antd type ramp — this is a BAICard title
-// slot, so it matches every other card title (`BAICard` renders its own string
-// titles at the same level). It was `level={3}` while Astryx's own ramp put
-// 17px there; on the antd ramp heading-3 is 24px, which read as a page title.
 const EditableChatTitle: React.FC<EditableChatTitleProps> = ({
   label,
   editable,
@@ -378,10 +367,6 @@ const PureChatPage = ({ id }: { id: string }) => {
             onDismiss={() => setChatIntroAlertDismissed(true)}
           />
         )}
-        {/* PILOT-DECISION: Astryx `Card` is a bare container (MAPPING.md
-            §5.1) — the header/body split is hand-composed (BAICardAstryx's
-            generic recipe assumes a padded body, which collides with this
-            page's full-bleed chat body). */}
         <Card
           padding={6}
           variant="default"

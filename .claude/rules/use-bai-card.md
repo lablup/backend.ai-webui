@@ -14,7 +14,7 @@ Reaching for Astryx `Card` directly loses all three and produces visibly inconsi
 
 ### `styles={{ body: { paddingTop: 0 } }}` is inert
 
-Some existing call sites pass it. `BAICard` renders Astryx `Card`, whose single `padding` step covers header and body together, so the flush-body look is structural; `BAICardProps` accepts `styles` only for source compatibility and ignores it (PILOT-DECISION in `BAICard.tsx`).
+Some existing call sites pass it. `BAICard` renders Astryx `Card`, whose single `padding` step covers header and body together, so the flush-body look is structural; `BAICardProps` accepts `styles` only for source compatibility and ignores it.
 
 So: do not add `styles={{ body: { paddingTop: 0 } }}` to new call sites, and drop it from files you are editing anyway. Do not go on a dedicated sweep for it — it is inert, not wrong. If you need a per-card inset, use `padding` or `size="small"`, which are the supported knobs.
 
@@ -123,7 +123,7 @@ After editing a file that touches card containers, confirm:
 
 ## Related
 
-- `comment-density.md` — `BAICard.tsx`'s accepted-and-ignored props are a
-  **list**, not an essay; keep them that way when you add one.
-- `component-props-extension.md` — the wrapper-component prop-extension pattern. `BAICard` is that rule's documented **escape hatch**, not an exception to it: because it composes several Astryx primitives rather than wrapping one, `BAICardProps` extends no library props type at all — only `Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'color' | 'children'>` — and hand-restates the antd-`Card`-SHAPED surface inline, so the ~200 `<BAICard>` call sites carried over from the antd era need no edit and the module stays out of the antd import graph. Each accepted-and-ignored prop is documented as a PILOT-DECISION in `BAICard.tsx`.
+- `comment-density.md` — an accepted-and-ignored prop of `BAICard` says so in
+  its one-line JSDoc, not in a file header.
+- `component-props-extension.md` — the wrapper-component prop-extension pattern. `BAICard` is that rule's documented **escape hatch**, not an exception to it: because it composes several Astryx primitives rather than wrapping one, `BAICardProps` extends no library props type at all — only `Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'color' | 'children'>` — and hand-restates the antd-`Card`-SHAPED surface inline, so the ~200 `<BAICard>` call sites carried over from the antd era need no edit and the module stays out of the antd import graph.
 - `BAICard` source: `packages/backend.ai-ui/src/components/BAICard.tsx`

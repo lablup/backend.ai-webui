@@ -176,17 +176,6 @@ export const useSchedulingHistoryExpandable = <
       // Center the trigger in the header cell so it lines up with the per-row
       // expand icons, which the table centers in their column.
       <HStack justify="center">
-        {/* PILOT-DECISION (to-astryx final-B): antd `Dropdown` + `Tooltip` +
-            hand-rolled bare `<button>` -> Astryx `DropdownMenu` with a `button`
-            config, the same composition `BAINameActionCell` already uses for
-            its overflow kebab. The bare button carried its own reset styles and
-            a `colorTextSecondary` fix-up; the ghost icon-only `Button` Astryx
-            renders supplies focus ring, hit area and hover/pressed states that
-            the hand-rolled trigger never had. `trigger={['click']}` is dropped
-            because click IS DropdownMenu's only trigger. The tooltip moves onto
-            `button.tooltip` (and doubles as the accessible name via `label`),
-            so `comp:BAITable.ExpandOptions` and its locale entries stay in
-            use. `hasChevron={false}` keeps the kebab from growing a caret. */}
         <DropdownMenu
           items={menuItems}
           button={{

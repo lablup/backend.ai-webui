@@ -96,21 +96,6 @@ const PortSelectFormItem: React.FC<Props> = ({
       ]}
       {...formItemProps}
     >
-      {/*
-        PILOT-DECISION: this used to paint an individual chip red (`tagRender`
-        + `PortToken`) when the port string was malformed, out of range, or
-        duplicated. Astryx advises against per-token colors ("Avoid applying
-        custom colors to individual tokens inside a Tokenizer"), and the four
-        `rules` above already surface every one of those conditions as a
-        field-level error message — so the red chip is dropped rather than
-        reproduced. `PortToken` itself stays exported for
-        `SessionLauncherPreview`. `open={false}` / `suffixIcon={null}` map to
-        nothing: the empty search source yields no dropdown and no suffix
-        affordance.
-
-        `tokenSeparators` matches the `extra` line above, which tells the user
-        to separate values with a comma or a space.
-      */}
       <BAITagsInput
         tokenSeparators={[',', ' ']}
         aria-label={t('session.launcher.PreOpenPortTitle')}

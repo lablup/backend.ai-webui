@@ -14,15 +14,6 @@ const isDisplayedNetworkStatusState = atom(false);
 const REACHABILITY_PROBE_INTERVAL_MS = 5_000;
 const REACHABILITY_PROBE_TIMEOUT_MS = 5_000;
 
-// PILOT-DECISION: antd `Alert banner` → Astryx `Banner container="section"`
-// (MAPPING §4: `type`→`status`, `banner`→`container="section"`,
-// `closable={{onClose}}`→`isDismissable`+`onDismiss`). The `createStyles`
-// block that painted a coloured bottom border and the header's horizontal
-// padding is DELETED, not translated: `container="section"` already renders
-// the full-bleed page-level shape, and Astryx status colours are closed
-// enums with no border escape hatch (P5). Dropping it also removes a P6
-// hazard — the block's `!important` border override targeted antd's own
-// alert box.
 const NetworkStatusBanner = () => {
   'use memo';
   const { t } = useTranslation();

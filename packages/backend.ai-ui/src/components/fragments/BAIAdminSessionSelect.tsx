@@ -1,30 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAdminSessionSelect — ticket-27 Astryx sibling of the antd
- `BAIAdminSessionSelect` (Relay-paginated, id-valued select pattern B,
- following the recipe used across the Astryx migration).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIAdminSessionSelect` is NOT touched by this file. It keeps serving every
- unmigrated call site until a later ticket moves them over. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes — labelInValue
- lives strictly between the wrapper and `BAIComplexSelect`.
-
- PILOT-DECISIONs:
-  - P26-6 The `open ? 'network-only' : 'store-only'` fetchPolicy switch is
-    kept — `BAIComplexSelect.onOpenChange` re-exposes the open state that
-    `ComplexSelector` otherwise keeps private.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped: the empty state is the shared "No results" text.
-  - The antd original's explicit `onChange?: (value, option: any) => void`
-    override is dropped in favor of the single-argument plain-key contract
-    used by every other Astryx sibling (`BAIUserSelect` included) — no
-    call site of this new component can rely on the antd `option` argument.
-  - This wrapper's antd original had no `optionRender`/`labelRender`, so
-    there is no rich-content-to-`description` migration to record here.
 */
 import { BAIAdminSessionSelectPaginatedQuery } from '../../__generated__/BAIAdminSessionSelectPaginatedQuery.graphql';
 import { BAIAdminSessionSelectValueQuery } from '../../__generated__/BAIAdminSessionSelectValueQuery.graphql';

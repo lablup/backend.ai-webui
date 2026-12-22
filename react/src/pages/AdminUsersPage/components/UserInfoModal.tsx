@@ -82,11 +82,6 @@ const UserInfoModal: React.FC<Props> = ({
     userInfoFrgmt ?? null,
   );
 
-  // PILOT-DECISION: antd Descriptions `size="small"`, the responsive
-  // `column` breakpoint map (all forced to 1), and `labelStyle` have no
-  // MetadataList destination — MetadataList's single-column defaults already
-  // match (defaults-first / simplicity policy); `label={{ width: '50%' }}`
-  // reproduces the label column width.
   return (
     <BAIModal
       centered
@@ -125,10 +120,6 @@ const UserInfoModal: React.FC<Props> = ({
         </MetadataListItem>
         {isTOTPSupported && (
           <MetadataListItem label={t('webui.menu.TotpActivated')}>
-            {/* PILOT-DECISION: antd `Spin spinning` overlays a dimmed
-                spinner on top of existing content; Astryx `Spinner` has no
-                wrap/overlay mode, so the loading state replaces the value
-                outright instead of dimming it. */}
             {isLoadingManagerSupportingTOTP ? (
               <Spinner size="sm" />
             ) : user?.security.totpActivated ? (

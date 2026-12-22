@@ -526,13 +526,6 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   }, [setMessages, chat.messages]);
 
   return (
-    // PILOT-DECISION: Astryx `Card` is a bare container (MAPPING.md §5.1) —
-    // antd's `title`/`styles.header`/`styles.body` header-vs-body split is
-    // hand-composed below instead of routed through a generic BAICard
-    // wrapper (this page's exact anatomy — a full-bleed body, no card
-    // padding — doesn't fit the standard padded-header recipe). `ref` moves
-    // from the antd Card root to the Astryx Card root; both are plain
-    // `HTMLDivElement`s, so `getDropContainer` keeps working unchanged.
     <Card
       ref={dropContainerRef}
       padding={0}

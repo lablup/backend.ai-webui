@@ -534,10 +534,6 @@ const DeploymentAccessTokensTable: React.FC<
 // Create Access Token modal — presets (7/30/90 days, custom, no expiration).
 // ---------------------------------------------------------------------------
 
-// PILOT-DECISION: antd Select carried number values (7 | 30 | 90) directly;
-// Astryx Selector option values are strings, so the day presets become string
-// literals and are converted with `Number()` at the submit boundary. The
-// public `onRequestClose({ expiresAt })` contract is unchanged.
 type ExpiryOption = '7' | '30' | '90' | 'custom' | 'none';
 
 interface CreateAccessTokenFormValues {
@@ -545,16 +541,6 @@ interface CreateAccessTokenFormValues {
   datetime: dayjs.Dayjs;
 }
 
-/**
- * Inline value adapter between the antd form (which stores `datetime` as a
- * dayjs instance — the submit boundary calls `.toISOString()`) and Astryx
- * `DateTimeInput`, which speaks ISO strings. Conversion happens here so the
- * form values keep their existing shape.
- *
- * PILOT-DECISION: antd DatePicker's explicit `format="YYYY-MM-DD HH:mm:ss"`
- * display format is dropped — DateTimeInput renders its own locale-aware
- * date + time fields; `hasSeconds` keeps second precision.
- */
 const DayjsDateTimeInput: React.FC<{
   value?: dayjs.Dayjs;
   onChange?: (value: dayjs.Dayjs | undefined) => void;

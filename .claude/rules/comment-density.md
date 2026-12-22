@@ -16,10 +16,8 @@ from the code, the types, and the surrounding names. If they could, delete it.
 
 ## Why
 
-Several rules ask for the reason behind a decision to be written down
-(`component-props-extension.md`, `react.instructions.md`, `use-bai-card.md`);
-this rule is the budget that bounds them. The comment mass in this tree is
-dominated by one genre, the migration-justification essay.
+The comment mass in this tree is dominated by one genre, the
+migration-justification essay.
 
 The cost is not disk space. Long blocks push the code they describe off the
 screen, they rot silently (nothing type-checks prose), and they train the next
@@ -135,8 +133,7 @@ the pointer.
 
 ## Related
 
-- `component-props-extension.md` — the wrapper escape hatch: its justification
-  is a short note plus a pointer, not a restated design history.
-- `use-bai-card.md` — same; `BAICard`'s accepted-and-ignored props are recorded
-  as a list, not an essay.
+- `component-props-extension.md` — the wrapper escape hatch: no header note;
+  an accepted-and-ignored prop says so in its one-line JSDoc.
+- `use-bai-card.md` — same, for `BAICard`.
 - `.github/instructions/react.instructions.md` — the project's React deltas.

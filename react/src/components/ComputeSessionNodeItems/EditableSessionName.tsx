@@ -24,16 +24,6 @@ import {
   useRelayEnvironment,
 } from 'react-relay';
 
-/**
- * PILOT-DECISION (ticket 17): the antd `Typography.Text/Title editable
- * copyable` surface (P11 — behaviour delivered by antd Typography itself) is
- * rebuilt with Astryx primitives: `Heading`/`Text` + ghost `IconButton`s for
- * copy and rename. The props are Astryx-shaped (`level`, `editable`,
- * `dimmed`) instead of forwarding antd Typography props; the terminated /
- * pending "tertiary" text colour maps to the closed `disabled` TextColor.
- * The after-edit focus restore of the old implementation is dropped
- * (defaults-first; the edit affordance is a real focusable button now).
- */
 type EditableSessionNameProps = {
   sessionFrgmt: EditableSessionNameFragment$key;
   /** Render as a Heading of this level; body text when omitted. */
@@ -204,11 +194,6 @@ const EditableSessionName: React.FC<EditableSessionNameProps> = ({
           }}
         >
           <Form.Item name="sessionName" rules={validationRules}>
-            {/* PILOT-DECISION (kept): the antd
-                `suffix={<CornerDownLeftIcon/>}` "press Enter" hint is DROPPED
-                — MAPPING §3.6 gives `suffix` no `TextInput` destination, and
-                the only route (`InputGroup`) welds a bordered addon box that
-                reads as a button, not as the faint inline hint this was. */}
             <BAITextInput
               aria-label={t('session.SessionName')}
               size="lg"

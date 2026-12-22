@@ -59,13 +59,6 @@ const ServiceConfigurationFormItems: React.FC<
   const { token } = useTheme();
 
   return (
-    // PILOT-DECISION: antd `Collapse` (single bordered panel, size="small",
-    // defaultActiveKey open, forceRender) → Astryx `Collapsible`. The boxed
-    // panel chrome is dropped (Collapsible is a flat "ghost" trigger +
-    // content — the design's default) and `defaultIsOpen` matches
-    // `defaultActiveKey`. `forceRender` needs no equivalent: Collapsible
-    // keeps its children MOUNTED while collapsed (CSS-hidden), so the
-    // command fields stay registered and validate on submit (FR-3205).
     <Collapsible
       className="bai-collapsible-section"
       defaultIsOpen
@@ -120,13 +113,6 @@ const ServiceConfigurationFormItems: React.FC<
                 required
                 rules={[{ required: true, whitespace: true }]}
               >
-                {/* PILOT-DECISION: antd `AutoComplete` →
-                    `TextInput` (free-text AutoComplete
-                    does NOT map to `Typeahead`, which commits
-                    `T | null` and cannot keep a typed string). The
-                    suggestion dropdown is dropped; the known shells
-                    are surfaced in the placeholder instead.
-                    `allowClear` → `hasClear`. */}
                 <BAITextInput
                   aria-label={t('modelService.Shell')}
                   placeholder={COMMAND_SHELL_OPTIONS.map((o) => o.value).join(
@@ -182,9 +168,6 @@ const ServiceConfigurationFormItems: React.FC<
                   placeholder={placeholders?.command}
                 />
               ) : (
-                // PILOT-DECISION: antd `autoSize={{ minRows: 2 }}`
-                // (grow-with-content) has no Astryx TextArea
-                // equivalent — fixed `rows={2}` instead.
                 <BAITextArea
                   aria-label={commandLabel}
                   placeholder={placeholders?.command}

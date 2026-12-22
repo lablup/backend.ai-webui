@@ -87,7 +87,6 @@ const BAIVirtualFolderNodeNotificationItemV2: React.FC<
         </BAIText>
       }
       description={
-        /* PILOT-DECISION: nested `List.Item` dropped — see above. */
         <BAIFlex direction="column" align="stretch" gap={'xxs'}>
           <BAIFlex direction="row" align="end" gap={'xxs'} justify="between">
             {_.isString(notification.description) ? (

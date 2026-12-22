@@ -41,8 +41,6 @@ type CheckboxSettingItemProps = BaseSettingItemProps & {
   defaultValue?: boolean;
   value?: boolean;
   onChange?: (value?: boolean) => void;
-  // PILOT-DECISION: narrowed from `Omit<CheckboxProps,...>` to the one field
-  // every call site in this area actually passes (grepped, P1) — `disabled`.
   checkboxProps?: { disabled?: boolean };
   selectProps?: never;
 };
@@ -52,10 +50,6 @@ export type SettingSelectOption = SelectorOptionData;
 
 type SelectSettingItemProps = BaseSettingItemProps & {
   type: 'select';
-  // PILOT-DECISION: antd's `Select` tolerated a `number` value/option (the
-  // "max concurrent uploads" 2|3|4|5 picker); Astryx `Selector.value` is
-  // `string`-only (P3/P4). Narrowed to `string` here — the one numeric call
-  // site converts at its own boundary (`String(n)` in / `_.toNumber(v)` out).
   defaultValue?: string;
   value?: string;
   onChange?: (value?: string) => void;
@@ -145,11 +139,6 @@ const SettingItem: React.FC<SettingItemProps> = ({
               />
             )}
           {isEnabled && showResetButton && (
-            // PILOT-DECISION: antd's `Dropdown` wrapping a single "Reset"
-            // menu item (with `danger` red tint, dropped separately per
-            // ticket-18 precedent) collapses to a direct reset action — a
-            // one-item menu is pure indirection (simplicity policy,
-            // MIGRATION-SPEC §0).
             <IconButton
               icon={<Settings size="1em" />}
               label={t('button.Reset')}
@@ -177,25 +166,6 @@ const SettingItem: React.FC<SettingItemProps> = ({
         </BAIFlex>
       )}
       {type === 'checkbox' && (
-        // PILOT-DECISION: antd rendered `description` (often rich JSX with
-        // conditional extra lines) AS the checkbox's own clickable label
-        // (P2: label is a required string here). The row's `title` above
-        // already supplies an accessible name, so the checkbox reuses it
-        // (`isLabelHidden`) and `description` renders as plain auxiliary
-        // text below — clicking the description no longer toggles the
-        // checkbox, a minor interaction loss traded for keeping the rich
-        // JSX content intact.
-        // ROW, not column (sweep defect: "boolean settings render as plain
-        // gray squares"). antd rendered `<Checkbox>{description}</Checkbox>`,
-        // so the box and its text shared one line and the box read as a
-        // labelled control. Stacking them put a bare 24px box on a line of its
-        // own between the row title and the description — an anonymous grey
-        // square. `CheckboxInput` itself is fine (measured 24x24, radius 6px,
-        // 1px border, disabled fill `--color-overlay-hover`), and its
-        // `value`/`isDisabled` binding is correct; only the adjacency was
-        // lost. `align="start"` keeps the box aligned to the first text line
-        // when the description wraps, which is what antd's `.ant-checkbox
-        // { align-self: flex-start }` rule did.
         <BAIFlex direction="row" gap="sm" align="start">
           <BAICheckboxInput
             aria-label={title}

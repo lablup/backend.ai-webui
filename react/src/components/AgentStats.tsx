@@ -198,9 +198,6 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
         tooltip={t('agentStats.AgentStatsDescription')}
         extra={
           <BAIFlex gap={'xs'} wrap="wrap">
-            {/* PILOT-DECISION: SegmentedControl.label is aria-only and required;
-                composed from the two existing option labels to avoid adding new
-                i18n keys while page tickets run in parallel. */}
             <BAISegmentedControl
               size="sm"
               aria-label={`${t('dashboard.Used')}/${t('dashboard.Free')}`}

@@ -1,17 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `DragAndDrop` — the upload overlay shown while files are dragged over the
- folder explorer. Astryx `FileInput mode="dropzone"` is a file PICKER here, not
- a transport: it hands the `File[]` to `uploadFiles` (tus) through `onChange`.
-
- PILOT-DECISION — antd's `directory` is DROPPED; `FileInput` has no equivalent.
- Multi-FILE drag-and-drop and dropping a folder still work (both go through
- `DataTransfer`); picking a folder from the file dialog does not.
-
- The overlay's z-index is a context-local literal, not a rung on `BAI_Z_INDEX`
- (`src/styles/zIndexLadder.ts`): it stacks over the explorer body, not the window.
 */
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import BAIFileInput from '../../BAIFileInput';

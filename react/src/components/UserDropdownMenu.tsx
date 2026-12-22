@@ -55,20 +55,6 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-// PILOT-DECISION: antd `Dropdown menu={{items}} trigger={['click']}` →
-// Astryx `DropdownMenu items` (MAPPING §3.7 — the `menu={{items}}` branch;
-// `placement="bottomRight"` splits into `placement="below" alignment="end"`).
-// Astryx `DropdownMenu` OWNS its trigger button (`button` prop), so the
-// `buttonRender` escape hatch — whose only caller wrapped the trigger in
-// `ReverseThemeProvider` — is dropped: the trigger carries the band's on-dark
-// media context on itself (`button['data-astryx-media']`), which is also what
-// keeps the panel out of it — see the call site.
-// P7: the per-item `data-testid`s are dropped (Astryx `DropdownMenuItemData`
-// has no passthrough). The e2e suite clicks these rows by TEXT
-// (`getByText('My Account')`, `getByText('Log Out')`) and only anchors on
-// `user-dropdown-button`, which rides on `DropdownMenu`'s own `data-testid`
-// prop — see the call site for why it cannot go inside `button`.
-// Overlays load on first open; the tour only for superadmins.
 const AdminViewSwitchTour = React.lazy(() => import('./AdminViewSwitchTour'));
 const DownloadModal = React.lazy(() => import('./DownloadModal'));
 const [UserProfileSettingModal, preloadUserProfileSettingModal] =

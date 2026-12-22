@@ -1,16 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- antd `Select` → Astryx `Selector` (MAPPING §3.1, "everything else" branch:
- static options, `showSearch`, no `mode`, no scroll source).
-
- PILOT-DECISION: the `extends SelectProps` prop surface is gone. P1 says never
- narrow a wrapper's interface from memory, so the replacement was grepped: the
- component has exactly ONE call site (`KeypairSettingModal`, inside a
- `BAIFormItem`) and it passes NO props at all — the Form injects `value` and
- `onChange`. The interface below is that measured surface plus the antd
- spellings the adapter layer uses elsewhere.
 */
 import { KeypairResourcePolicySelectQuery } from '../../../__generated__/KeypairResourcePolicySelectQuery.graphql';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';

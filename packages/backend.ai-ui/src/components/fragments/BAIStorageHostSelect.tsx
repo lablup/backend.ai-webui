@@ -1,32 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIStorageHostSelect — ticket-27 Astryx sibling of
- `BAIStorageHostSelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIStorageHostSelect` is NOT touched. It keeps serving every unmigrated call
- site until this wrapper's last consumer is converted. This file's OUTER
- value contract is deliberately the same plain key(s) (`string | string[] |
- undefined`) the antd wrapper exposes today — `labelInValue` lives strictly
- between this wrapper and `BAIComplexSelect`.
-
- `mode="multiple"` support is kept: the antd original's `onChange` already
- branches on `selectProps.mode === 'multiple' || 'tags'` and its value prop is
- typed `string | string[] | undefined`, so `multiple` is passed straight
- through to `BAIComplexSelect` (inherited, not `Omit`-ed, from
- `BAIComplexSelectProps`).
-
- PILOT-DECISIONs:
-  - The antd original rendered both the trigger label and each option's label
-    in `BAIText monospace` via `labelRender`/`optionRender`. `label` must be a
-    plain string for `BAIComplexSelect` (P26-3 — it is the trigger text, the
-    accessible name, and the live-region text), so the monospace styling is
-    dropped; the storage host id string itself (already a plain, readable
-    identifier) is used verbatim as the label.
-  - antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder is
-    dropped (P26-7); the empty state is the shared "No results" text.
 */
 import { BAIStorageHostSelectPaginatedQuery } from '../../__generated__/BAIStorageHostSelectPaginatedQuery.graphql';
 import { BAIStorageHostSelectValueQuery } from '../../__generated__/BAIStorageHostSelectValueQuery.graphql';

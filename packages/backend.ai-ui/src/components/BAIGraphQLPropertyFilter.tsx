@@ -1,44 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- to-astryx TICKET 28 — `BAIGraphQLPropertyFilter` rebuilt on Astryx
- `PowerSearch`, alongside its DSL sibling `BAIPropertyFilter`.
-
- ## The contract that must NOT move
-
- This filter's `value` is a **GraphQL filter object** (`{ name: { iContains:
- 'x' } }`, `{ AND: [...] }`), which pages keep in the URL and hand straight to
- a Relay variable. The two pure functions that define that shape —
- `convertConditionsToGraphQLFilter` (out) and `convertGraphQLFilterToConditions`
- (in) — are UNCHANGED from the antd implementation, so what a shared link
- encoded still decodes to the same conditions and re-encodes byte-identically.
-
- What ticket 28 replaced is only the layer above them:
-
-   GraphQL object  <->  FilterCondition[]  <->  PowerSearchFilter[]
-                        ^^^^ unchanged ^^^^     ^^^^^ new ^^^^^^^^
-
- `conditionToTokenValue` / `tokenValueToConditionValue` are exact inverses, so
- the round trip through the UI is lossless for every property type the call
- sites use (string, number, boolean, enum, uuid, datetime, and the `in` /
- `notIn` list operators).
-
- ## PILOT-DECISIONs
-
- - **Per-property `placeholder`** is dropped: PowerSearch has ONE placeholder
-   for the whole control, shown before any token exists — there is no
-   per-field input to place it in. The component-level `placeholder` prop
-   remains.
- - **`rule.validate` is advisory** — reported through the control's error
-   status rather than refusing the value (PowerSearch owns its editor).
- - **`datetime` values round-trip at second precision.** PowerSearch stores
-   absolute dates as `unixSeconds`; the antd `DatePicker` produced an ISO
-   string. Sub-second components of a hand-written link are lost on the first
-   edit. The picker never produced any.
- - **The bespoke "reset filters" button** is gone; PowerSearch ships `hasClear`.
- - `renderInput` controls stage their value and are committed by the popover's
-   Apply button (see `BAIPowerSearchAdapters`).
 */
 import { useControllableValue } from '../hooks';
 import { useBAIi18n } from '../hooks/useBAIi18n';
@@ -166,10 +128,7 @@ export type FilterOperator =
 type BaseFilterProperty = {
   key: string;
   propertyLabel: string;
-  /**
-   * Kept for source compatibility; PowerSearch has a single control-level
-   * placeholder, so this is no longer rendered (see the PILOT-DECISIONs).
-   */
+  /** Accepted and ignored. */
   placeholder?: string;
   type: FilterPropertyType;
   operators?: FilterOperator[];

@@ -135,21 +135,20 @@ export interface BAIListAlertProps extends Omit<BAIAlertProps, 'description'> {
 
 ## Escape hatch — a deliberately hand-restated surface
 
-A wrapper may declare its props **standalone**, restating a frozen antd-SHAPED surface inline instead of inheriting one, when its file header says so — the migration marks these with a `PILOT-DECISION` / `FRONTIER COMPONENT` note. Two live cases:
+A wrapper may declare its props **standalone**, restating a frozen antd-SHAPED surface inline instead of inheriting one. Two live cases:
 
 - `BAICard.tsx` — the antd-`Card`-shaped props (`tabList`, `bordered`,
   `type="inner"`, the `styles` slot map, …) are restated inline so the module
   drops out of the antd import graph (policy P15) while its ~200 call sites
-  keep compiling untouched. Each accepted-and-ignored prop is documented as a
-  `PILOT-DECISION` in the file header.
+  keep compiling untouched.
 - `BAIBadge.tsx` — `BAIBadgeProps` is fully standalone (`color`, `processing`,
   `text`, `className`, `style`). The component renders Astryx `StatusDot` +
   `Text`, and `StatusDot`'s props are not the surface consumers pass, so there
   is nothing useful to inherit.
 
-Two conditions make this legitimate rather than the ❌ pattern above: the surface is **frozen** (it exists to keep existing call sites compiling, not to grow), and the reason is **written down in the file header**. If neither holds, extend a base type.
+What makes this legitimate rather than the ❌ pattern above is that the surface is **frozen**: it exists to keep existing call sites compiling, not to grow. If it is not frozen, extend a base type.
 
-"Written down" means a **short** note — the constraint and a pointer, not a design history. See `comment-density.md`: the reasoning behind the decision belongs in the commit body and the PR that made it; the file header carries the one sentence a reader needs to not undo it.
+The file carries no header note about it. A prop that is accepted and ignored says so in its own one-line JSDoc (`/** Accepted and ignored. */`), so the editor shows it at the call site; the reasoning behind the decision belongs in the commit body and the PR that made it (`comment-density.md`).
 
 ## Frozen antd-v6-shaped prop vocabulary
 
@@ -200,8 +199,8 @@ the render before writing that a capability is lost.
   exported `BAI*Props`, or the props type of whatever third-party component it
   renders. No `import … from 'antd'`.
 - `...rest` reaches the wrapped component.
-- If the interface is standalone, the file header carries the
-  `PILOT-DECISION` / `FRONTIER COMPONENT` note that justifies it.
+- If the interface is standalone, its surface is frozen, and each prop it
+  accepts and ignores says so in its JSDoc.
 - `bash scripts/verify.sh` passes.
 
 ## Related

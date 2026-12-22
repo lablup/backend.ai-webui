@@ -6,7 +6,7 @@ applyTo: "react/**/*.tsx,react/**/*.ts,packages/backend.ai-ui/src/**/*.tsx,packa
 
 Project-specific deltas only. Generic React 19 / TypeScript practice is assumed and not
 repeated here. For anything deeper, read the source: existing sibling components are the
-canonical reference, and each BAI wrapper's file header documents its deliberate quirks.
+canonical reference.
 
 ## React Compiler — `'use memo'`
 
@@ -88,8 +88,7 @@ inherited call sites needed no edit when their internals were rebuilt on Astryx.
   `title` (not `message`); steps take `orientation` (not `direction`).
 - When a wrapper's props `Omit<>` a name, that Omit targets the **v6** name.
 - Some props describe a mechanism Astryx does not have and are accepted-and-ignored; each
-  such case is recorded in the wrapper's own file header — check there before assuming a prop
-  does something.
+  such prop says so in its JSDoc — check there before assuming a prop does something.
 - Conventions for extending a wrapped component's props (`Omit<>` + `...rest`):
   `.claude/rules/component-props-extension.md`.
 - Those file-header notes are for **reading**, not a template to match when you write. New

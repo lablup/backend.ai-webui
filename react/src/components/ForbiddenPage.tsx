@@ -55,12 +55,6 @@ const ForbiddenPage = () => {
       segments={segments.length ? segments : undefined}
       description={t('webui.AdminOnlyPage')}
       extra={
-        // PILOT-DECISION: antd `Button type="primary" size="large"` with a
-        // trailing icon (`iconPosition="end"`) → Astryx `Button
-        // variant="primary" size="lg"` + `endContent` (MAPPING §3.3). Astryx
-        // has no `iconPosition`; the trailing slot is `endContent`, which is
-        // typed for Icon/Badge elements, so the lucide glyph is wrapped in
-        // Astryx `Icon`.
         <Button
           variant="primary"
           size="lg"

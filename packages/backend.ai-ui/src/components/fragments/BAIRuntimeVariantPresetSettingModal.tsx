@@ -659,15 +659,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
             'comp:BAIRuntimeVariantPresetSettingModal.CategoryTooltip',
           )}
         >
-          {/* PILOT-DECISION: antd `AutoComplete` -> `TextInput`.
-              MAPPING §3.15 — free-text AutoComplete does not map to
-              `Typeahead` (it commits `T | null` and cannot keep a typed
-              string), and category must stay free text so a new category
-              can be created here. Following the AutoScalingRuleEditorModal
-              precedent, the suggestion dropdown is dropped and the known
-              categories (`categoryOptions`) are surfaced in the
-              placeholder instead; the client-side `filterOption` goes
-              with it. */}
           <BAITextInput
             aria-label={t('comp:BAIRuntimeVariantPresetSettingModal.Category')}
             placeholder={
@@ -1113,9 +1104,6 @@ const BAIRuntimeVariantPresetSettingModal: React.FC<
             name="rank"
             tooltip={t('comp:BAIRuntimeVariantPresetSettingModal.RankTooltip')}
           >
-            {/* PILOT-DECISION (to-astryx final-B): antd `InputNumber
-                precision={0}` -> `NumberInput step={1}`: Astryx has no
-                display-precision knob, and rank is an `Int` ordinal. */}
             <BAINumberInput
               width="100%"
               hasClear={false}

@@ -287,17 +287,6 @@ const AutoScalingRuleEditorModalContent: React.FC<{
         />
       </Form.Item>
 
-      {/* Metric Name (KERNEL / INFERENCE_FRAMEWORK) — always mounted so validateFields includes it.
-          PILOT-DECISION: antd `AutoComplete` -> `TextInput`.
-          MAPPING §3.15 is explicit that free-text AutoComplete does NOT map to
-          `Typeahead` (which commits `T | null` and cannot keep a typed
-          string), and free text is REQUIRED here: `METRIC_NAMES_MAP` has an
-          EMPTY list for `INFERENCE_FRAMEWORK`, so a `Selector` would leave that
-          source unfillable. The suggestion dropdown is therefore dropped; the
-          known names are surfaced in the placeholder instead of being rebuilt
-          as `TextInput` + `Popover`, so nothing is lost from view and no new
-          i18n string is introduced. The `onSearch` client-side filter goes with
-          it. */}
       <Form.Item
         label={t('autoScalingRule.MetricName')}
         name={'metricName'}
@@ -533,14 +522,6 @@ const AutoScalingRuleEditorModalContent: React.FC<{
       </Form.Item>
 
       {/* Step Size */}
-      {/* PILOT-DECISION: antd `InputNumber prefix` (the ±/+/− sign) has no
-          `NumberInput` destination — `startIcon` takes an icon COMPONENT, not
-          text (MAPPING §3.17). The sign moves next to the field as its own
-          `Text`, the same shape the threshold rows above already use, so the
-          information stays on screen without a per-component CSS block. The
-          field's `name`/`rules` move to a `noStyle` inner item (antd's own
-          pattern for a decorated control, already used by Condition above);
-          errors still surface on the outer item through `NoStyleItemContext`. */}
       <Form.Item
         label={t('autoScalingRule.StepSize')}
         required

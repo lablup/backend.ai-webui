@@ -105,13 +105,6 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
     >
       <BAIFlex direction="column" align="stretch" gap="sm">
         <Text>{t('session.launcher.YouCanStartWithHistory')}</Text>
-        {/* PILOT-DECISION (ticket 30-D): this table used antd `rowSelection`
-            with `columnWidth: 0` + `hideSelectAll` + `renderCell: () => null`
-            purely to borrow antd's selected-row background for pinned rows —
-            an invisible checkbox column with no `onChange`.
-            Astryx owns its checkbox column and has no such hook, so the
-            highlight is applied directly through `onRow` instead, which is
-            what the hack was emulating. */}
         <BAITable<ParsedSessionHistory>
           scroll={{ x: 'max-content' }}
           dataSource={parsedSessionHistory}
@@ -186,10 +179,6 @@ const SessionTemplateModal: React.FC<SessionTemplateModalProps> = ({
                   }
                   setEditingRow(null);
                 };
-                // PILOT-DECISION: antd `Typography.Text editable` (inline
-                // pencil rename) rebuilt with Astryx TextInput + ghost
-                // IconButton — antd Typography's editable behaviour has no
-                // Astryx destination (MAPPING.md §3.4).
                 return editingRow?.id === record.id ? (
                   <BAITextInput
                     aria-label={t('data.folders.Rename')}

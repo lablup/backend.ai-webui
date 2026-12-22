@@ -1,38 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `EditableFileName` on Astryx (to-astryx phase 3, wave 2 / ticket W2-D).
-
- This is the one production inline-edit surface in the repo — the reason
- wave 1's `BAIText` could DROP antd's `editable` prop outright (decision D1
- recorded that this file "calls antd `Typography.Text` directly and is out of
- scope"). It is in scope now.
-
- PILOT-DECISION — **`Typography.Text editable` is rebuilt as an explicit
- pencil button.** Astryx has no inline-edit affordance at all, and antd's was
- an `<a class="ant-typography-edit">` injected into the text flow, revealed on
- hover by `EditableFileName.css`. The rebuild keeps exactly that behaviour —
- same hover-reveal, same `triggerType: ['icon']` semantics (the text itself was
- never click-to-edit) — with an Astryx `IconButton`, so the control now has a
- real accessible name and a focus ring. `EditableFileName.css` is re-pointed
- from `.ant-typography-edit` to the button's own class (P6: a selector that
- matches nothing must go). Ticket 35 applied the same rule to its
- `.ant-form-item` margin reset — the form engine is self-hosted now, so the
- item root is `.uic-form-item`.
-
- PILOT-DECISION — **the `component` prop is dropped.** It let a caller swap
- `Typography.Text` for `Typography.Title`, typed through antd's `GetProps` —
- which has no Astryx analog (MAPPING §6 rule 2) and was the last antd specifier
- here. The component has exactly ONE consumer (`BAIFileExplorer`'s name cell)
- and it never passed `component`, so the polymorphism had no user; removing it
- collapses a two-branch discriminated union into a plain props interface.
-
- PILOT-DECISION — **the ⏎ hint in the rename field is dropped.** Same call as
- `BAIUncontrolledInput` in this ticket: Astryx `TextInput` has no suffix slot,
- and `InputGroup` would weld a permanent box next to a field that appears for
- two seconds. Enter still submits (the form's `onFinish`), and Escape still
- cancels.
 */
 import { App } from '../../../app-shim';
 import { Form } from '../../../form-engine';

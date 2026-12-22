@@ -1,14 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `BAICheckbox` keeps antd's `Checkbox` surface (`checked`, `children` as the
- inline label, `disabled`) over ui-common's `CheckboxInput`, which reads the
- enclosing `Form.Item`'s status itself.
-
- PILOT-DECISION — an unlabelled checkbox (a permission-matrix cell) falls back
- to the translated `general.Select` as its `aria-label`, as `BAIButton`'s
- icon-only fallback does.
 */
 import { nodeToAccessibleLabel } from '../helper/astryxLabel';
 import { useBAIi18n } from '../hooks/useBAIi18n';

@@ -11,15 +11,6 @@ import { useBAIBreakpoint } from 'backend.ai-ui';
 import { useAtomValue } from 'jotai';
 import React from 'react';
 
-// PILOT-DECISION: antd `Layout.Content` (MAPPING §5 `Layout` → COMPOSITION)
-// carried no behaviour here — it is a `<main>`-ish block that this component
-// only uses to hang a className on. It becomes a plain block element, and the
-// props interface drops `antd/lib/layout/layout`'s `BasicProps` for the
-// grepped surface (P1: MainLayout passes `drawerWidth` + `children` only).
-//
-// Ticket 33 retired the `createGlobalStyle` block that used to live here; the
-// rules moved to BAIContentWithDrawerArea.css, which explains how the two
-// dynamic inputs (`drawerWidth`, `drawerStyle`) survive the move.
 interface Props {
   drawerWidth?: number;
   className?: string;

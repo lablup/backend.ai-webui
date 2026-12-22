@@ -20,13 +20,6 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
-// PILOT-DECISION (matches ticket-16 precedent DeleteForeverVFolderModalV2):
-// full component swap to BUI `BAIDeleteConfirmModal` rather than a
-// piecemeal Form/Checkbox rename. Purge is the permanent-delete flow
-// (`.claude/rules/destructive-confirmation.md`), and BAIDeleteConfirmModal
-// (BUI) has no Astryx equivalent to extend in place. The public prop
-// contract (`usersFrgmt`/`open`/`onOk`/`onCancel`) is kept unchanged so
-// AdminUserManagement.tsx's 2 call sites don't need to change.
 interface PurgeFailure {
   key: string;
   email: string;
@@ -72,10 +65,6 @@ const PurgeUsersModal: React.FC<PurgeUsersModalProps> = ({
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const [isPending, setIsPending] = useState(false);
-  // The two purge options are independent booleans, not a validated form —
-  // per BAIDeleteConfirmModal's own PILOT-DECISION 1, a form STATE
-  // ENGINE is only warranted when there's something to validate. Plain state
-  // is the whole mechanism here too.
   const [purgeSharedVfolders, setPurgeSharedVfolders] = useState(false);
   const [deleteModelServices, setDeleteModelServices] = useState(false);
   // Per-user failures of the last request; `total` is what the request

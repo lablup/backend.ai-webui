@@ -141,17 +141,7 @@ interface EnvVarNameInputProps {
   suggestions: ReadonlyArray<string>;
 }
 
-/**
- * Free-text env var name input with inline suggestions.
- *
- * PILOT-DECISION: `Typeahead`/`BaseTypeahead` commit a selected item and
- * clear their internal query on selection (`handleSelect` -> `setQuery('')`)
- * — they cannot hold a value the user is still free-typing, which is
- * mandatory here since env var names are arbitrary. `Selector` is likewise
- * closed to values outside its option list. Built directly on `usePopover`
- * (the same primitive `BaseTypeahead` composes) so the form's own controlled
- * string stays the single source of truth for both typing and picking.
- */
+/** Free-text env var name input with inline suggestions. */
 const EnvVarNameInput: React.FC<EnvVarNameInputProps> = ({
   id,
   value,

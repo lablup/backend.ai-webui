@@ -337,12 +337,6 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
               label={t('modelStore.ResourceGroup')}
               tooltip={t('modelStore.ResourceGroupTooltip')}
               required
-              // PILOT-DECISION: the extra note used antd
-              // `Typography.Text type="warning"` — Astryx Text has no warning
-              // TextColor, and BAIFormItem's `extra` slot already renders in
-              // secondary color, so the warning tint is dropped and the plain
-              // string is passed (defaults-first; a Banner would over-signal a
-              // static informational note).
               extra={t('deployment.ResourceGroupCannotBeChanged')}
             >
               {currentResourceGroup ? (

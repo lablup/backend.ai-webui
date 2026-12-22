@@ -61,9 +61,6 @@ const AIAgentCard: React.FC<AIAgentCardProps> = ({
   const tags = agent.tags || [];
   const { token } = useTheme();
 
-  // PILOT-DECISION: antd `danger` (red text on "Delete Agent") has no
-  // destination on Astryx `DropdownMenuItemData` (P5, closed shape, no
-  // colour field) — dropped.
   const menuItems: DropdownMenuOption[] = _.compact([
     onEdit && {
       label: t('button.Edit'),
@@ -223,12 +220,6 @@ const AIAgentPage: React.FC = () => {
             }}
           />
         </BAIFlex>
-        {/* PILOT-DECISION (ADR 0020 R1): antd `Row/Col
-            xs={24} sm={24} md={24} lg={12} xl={12} xxl={8} xxxl={6}` — a
-            uniform card grid that first goes 2-up at `lg` (992px) — becomes
-            `Grid columns={{minWidth: 496, max: 4}}` (992/2 ≈ 496; max 4 from
-            `xxxl={6}` = 24/6). Same recipe as ModelStoreListPageV2 (both
-            flagged in the census as the repo's two `xxxl` sites). */}
         <Grid columns={{ minWidth: 496, max: 4 }} gap={4}>
           {agents.map((agent) => {
             const isOverridden = !agent.isCustom

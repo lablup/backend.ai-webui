@@ -117,14 +117,6 @@ const LoginSessionExtendButton: React.FC<LoginSessionExtendButtonProps> = ({
           );
         }}
       />
-      {/* PILOT-DECISION: antd `Tooltip` + icon-only `Button type="primary"`
-          → Astryx `IconButton variant="primary"` with its own `tooltip`
-          (MAPPING §3.3 / §4). The `ConfigProvider` `colorPrimaryHover`
-          "hack to change the primary hover color for header" is DROPPED —
-          Astryx has no per-instance colour escape hatch (P5/P11), and a
-          wrapper that existed only to re-theme antd has nowhere to land.
-          Astryx also forbids wrapping a disabled control in a Tooltip
-          (P18), which `IconButton`'s own `tooltip` prop sidesteps. */}
       <IconButton
         variant="primary"
         tooltip={t('general.ExtendLoginSession')}

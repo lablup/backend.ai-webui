@@ -182,16 +182,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     notifyCurrentPath();
   }, [currentPath]);
 
-  // to-astryx W2-D: antd `Breadcrumb items={[{title, onClick, menu}]}` ->
-  // Astryx `Breadcrumbs` + `BreadcrumbItem` children (MAPPING §4).
-  //
-  // PILOT-DECISION: the sibling-folder dropdown moves onto `BreadcrumbItem`'s
-  // NATIVE `menu` prop, which takes `DropdownMenuOption[]` — `{label: string,
-  // onClick}` rows. antd's rows carried a JSX label whose own `onClick` did
-  // the navigating (a click handler on a `<div>` inside a menu row, reachable
-  // by mouse only). The Astryx rows are real menu items: the label is the
-  // folder name, the icon is the folder glyph, and `onClick` belongs to the
-  // ITEM — so keyboard selection works, which it did not before.
   const breadCrumbItems = useMemo(() => {
     const pathParts = currentPath === '.' ? [] : currentPath.split('/');
 

@@ -208,11 +208,6 @@ const BAIMultiStepNotificationItem: React.FC<{
   const outgoingStepDef = outgoing != null ? steps[outgoing] : null;
 
   return (
-    // PILOT-DECISION: antd `List.Item` -> a plain block carrying the 16px
-    // vertical padding and row hairline it supplied, moved into
-    // `BAINotificationListItem.css`. Astryx `ListItem` is a fixed
-    // label/description/start/end row and cannot hold this multi-row body
-    // (MAPPING §4 `List`).
     <div className="bai-notification-list-item">
       <BAIFlex direction="column" align="stretch" gap={'xxs'}>
         {/* Header: icon + message */}

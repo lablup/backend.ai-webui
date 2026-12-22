@@ -53,11 +53,6 @@ const KeypairInfoModal: React.FC<KeypairInfoModalProps> = ({
     <BAIModal
       title={
         <HStack gap={1} align="center">
-          {/* PILOT-DECISION: antd used `Typography.Text
-              style={{fontSize: token.fontSizeHeading5}}` to bump the title
-              past BAIModal's default title size. Astryx `Text` takes no
-              inline `style`/fontSize override (P5) — dropped, BAIModal's own
-              title styling is accepted as-is (defaults-first). */}
           <Text>{t('credential.KeypairDetail')}</Text>
           {isMainAccessKey && (
             <Token
@@ -71,8 +66,6 @@ const KeypairInfoModal: React.FC<KeypairInfoModalProps> = ({
       footer={null}
       {...modalProps}
     >
-      {/* PILOT-DECISION: `<br />` between the two Descriptions blocks →
-          VStack gap (MetadataList has no built-in inter-list spacing). */}
       <VStack align="stretch" gap={4}>
         <BAIMetadataList
           title={t('credential.Information')}

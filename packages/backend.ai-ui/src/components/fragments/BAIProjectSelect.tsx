@@ -1,30 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIProjectSelect — ticket-27 Astryx sibling of `BAIProjectSelect`,
- built on `BAIComplexSelect` (ticket 26), following pattern B of the
- recipe used across the Astryx migration (copy of `BAIUserSelect.tsx`,
- the worked example).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIProjectSelect` is NOT touched by this change. It keeps serving every
- unmigrated call site until ticket 27 moves them. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes — labelInValue
- lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS B (id-valued): the key is the project's raw GraphQL `id` (matching the
- antd original — `toLocalId` is used ONLY when building the `id == "..."`
- filter clause for the value-resolution query, never as the stored key
- itself; this file preserves that exact split).
-
- PILOT-DECISIONs:
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped (see `BAIComplexSelect` header, general policy).
-  - None of this wrapper's other antd affordances (`optionRender`,
-    `labelRender`, `tagRender`) were used by the original, so there is
-    nothing else to record.
 */
 import { BAIProjectSelectPaginatedQuery } from '../../__generated__/BAIProjectSelectPaginatedQuery.graphql';
 import { BAIProjectSelectValueQuery } from '../../__generated__/BAIProjectSelectValueQuery.graphql';

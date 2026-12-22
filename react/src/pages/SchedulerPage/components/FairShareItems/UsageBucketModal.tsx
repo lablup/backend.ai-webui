@@ -168,14 +168,6 @@ const UsageBucketModal: React.FC<UsageBucketModalProps> = ({
     >
       <BAIFlex direction="column" gap="md" align="stretch">
         <BAIFlex justify="between" align="center">
-          {/* antd `DatePicker.RangePicker` → Astryx `DateRangeInput`
-              (MAPPING §3.13). The dayjs↔ISO boundary lives here so the rest of
-              the modal keeps its `[Dayjs, Dayjs]` state.
-              PILOT-DECISION: `needConfirm` (antd's explicit OK step) has no
-              equivalent — DateRangeInput commits on the second click; the
-              `onChange` guard already ignores half-picked ranges.
-              PILOT-DECISION: `allowClear={false}` → `hasClear={false}`, and
-              `maxDate` → `max`. */}
           <BAIDateRangeInput
             aria-label={t('fairShare.UsageHistory')}
             hasClear={false}

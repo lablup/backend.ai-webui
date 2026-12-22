@@ -49,11 +49,6 @@ const BAIGeneralNotificationItem: React.FC<{
 
   return (
     <>
-      {/* PILOT-DECISION: antd `List.Item` -> a plain block carrying the two
-          things it actually supplied here (16px vertical padding + the row
-          hairline), moved into `BAINotificationListItem.css`. Astryx
-          `ListItem` is a fixed label/description/start/end row and cannot hold
-          a multi-row notification body (MAPPING §4 `List`). */}
       <div className="bai-notification-list-item">
         <BAIFlex direction="column" align="stretch" gap={'xxs'}>
           <BAIFlex

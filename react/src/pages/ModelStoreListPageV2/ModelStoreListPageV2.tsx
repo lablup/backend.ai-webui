@@ -127,10 +127,6 @@ const ModelCardV2Card: React.FC<{
   const hasNoPresets = modelCard.availablePresets?.count === 0;
 
   return (
-    // PILOT-DECISION: antd `Card hoverable` (shadow-on-hover affordance) has
-    // no direct Astryx prop equivalent (no `isHoverable`) — `cursor: pointer`
-    // preserves the "this is clickable" affordance; the elevation change on
-    // hover is dropped (simplicity policy).
     <Card
       onClick={onClick}
       padding={3}
@@ -306,9 +302,6 @@ const ModelCardV2Grid: React.FC<{
     );
   }
 
-  // PILOT-DECISION (ADR 0020 R1): identical recipe to
-  // AIAgentPage's grid — `xs={24} sm={24} lg={12} xl={12} xxl={8} xxxl={6}`
-  // first goes 2-up at `lg` (992px) -> `minWidth: 496`; `xxxl={6}` -> `max: 4`.
   return (
     <>
       {webMCPTools}
@@ -523,12 +516,6 @@ const ModelStoreListPageV2: React.FC = () => {
         />
       </div>
       {total > 0 && (
-        // PILOT-DECISION: antd's `ConfigProvider` Pagination component-token
-        // override (transparent item background) has no equivalent — Astryx
-        // `Pagination` has no per-instance background token (MAPPING.md §5.6
-        // notes Astryx theming is semantic-key, not per-call-site CSS).
-        // `variant="count"` replaces `showTotal` (ticket-19 idiom, see
-        // ImageInstallModal).
         <BAIFlex justify="end" gap="xs">
           <Pagination
             size="sm"

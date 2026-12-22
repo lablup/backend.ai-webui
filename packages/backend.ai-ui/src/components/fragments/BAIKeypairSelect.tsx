@@ -1,31 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIKeypairSelect — ticket-27 Astryx sibling of `BAIKeypairSelect`,
- built on `BAIComplexSelect` (ticket 26), following pattern A of the
- recipe used across the Astryx migration (copy of `BAIUserSelect.tsx`,
- the worked example).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIKeypairSelect` is NOT touched by this change. It keeps serving every
- unmigrated call site until ticket 27 moves them. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes — labelInValue
- lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS A (name-valued): the key is `access_key` (a display value in its own
- right), matching the antd original.
-
- PILOT-DECISIONs:
-  - P26-3 antd's `labelRender`/`optionRender` rendered the access key in
-    monospace (`<BAIText monospace>{label}</BAIText>`). `BAIComplexSelect`
-    requires `label` to be a plain string (it is the trigger text, the
-    accessible name and the live-region text), so the monospace styling is
-    dropped — the label prints as plain text. No information is lost, only
-    the font treatment.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped (see `BAIComplexSelect` header, general policy).
 */
 import {
   BAIKeypairSelectPaginatedQuery,

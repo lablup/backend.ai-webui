@@ -16,7 +16,7 @@ import { useState } from 'react';
  * - Warning/error type variants
  * - Window controls: minimize, maximize, fullscreen
  *
- * @see BAIModal.tsx for implementation details and the recorded PILOT-DECISIONs
+ * @see BAIModal.tsx for implementation details
  */
 const meta: Meta<typeof BAIModal> = {
   title: 'Modal/BAIModal',
@@ -488,8 +488,8 @@ export const MinimizedState: Story = {
 - The dialog collapses to its title bar and parks at \`minimizedPlacement\`
 - Body and footer are unmounted; only the header row renders
 - Use the restore control in the header (or Escape) to bring the modal back
-- PILOT-DECISION: the portal always paints a mask, so — unlike the antd
-  version — the page behind is not reachable while minimized`,
+- The portal always paints a mask, so the page behind is not reachable while
+  minimized`,
       },
     },
   },

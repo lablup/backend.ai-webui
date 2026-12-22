@@ -197,9 +197,6 @@ const KeypairSettingModal: React.FC<KeypairSettingModalProps> = ({
             </BAIFormItem>
           </Suspense>
         )}
-        {/* PILOT-DECISION: antd `Row gutter={16}` + `Col span={12}` (no
-            breakpoint props) → `Grid columns={24}` + `GridSpan columns={12}`
-            per MAPPING.md §3.9 (gutter 16px = spacing step 4). */}
         <Grid columns={24} gap={4}>
           <GridSpan columns={12}>
             {/* Same Suspense shape as the user field: `KeypairResourcePolicySelect`

@@ -525,20 +525,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                               handleSwitchMainKey(record.accessKey ?? '')
                             }
                           >
-                            {/* PILOT-DECISION: antd's `color: token('--color-info')`
-                                icon tint has no ghost-`IconButton` colour
-                                escape hatch (P5, closed variant enum) —
-                                dropped, default ghost styling.
-                                QA-FINDINGS Q-37 — SUPERSEDED. The escape hatch
-                                is `className`, not `variant`: legacy was
-                                `BAIButton type="text" style={{ color:
-                                token('--color-info') }}`, and `--color-text-accent`
-                                carries that hue per route without a token read.
-                                This control is one of two identical-looking
-                                glyphs in the row (the other is the disabled
-                                `BanIcon` on the main key), so an accented,
-                                obviously-actionable one also separates them.
-                                See `packages/backend.ai-ui/src/styles/actionAccent.css`. */}
                             <IconButton
                               className="bai-action-accent"
                               icon={<KeyRoundIcon size="1em" />}
@@ -550,11 +536,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                           </BAIPopconfirm>
                         )}
                         {isMain ? (
-                          // PILOT-DECISION (P18, ticket-18 precedent): antd's
-                          // `Tooltip` wrapping a `disabled` icon button has no
-                          // Astryx destination — `IconButton` has no
-                          // `disabledMessage`. The hover explanation is
-                          // dropped; the disabled state itself is preserved.
                           <IconButton
                             icon={<BanIcon size="1em" />}
                             label={t('credential.MainKeyCannotDeactivate')}

@@ -9,16 +9,6 @@ import { TourStep } from '@lablup/ui-common/lab';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-/**
- * PILOT-DECISION: public props narrowed from antd's
- * `Omit<TourProps, 'steps'>` to the two the sole consumer
- * (`SessionLauncherPage`) actually reads (`open`, `onClose`). The lab Tour's
- * surface is entirely different, so the blanket antd-prop passthrough
- * (`{...otherProps}`) had nothing left to carry. `onClose` loses antd's mouse
- * event — the consumer ignores it. antd's `scrollIntoViewOptions` (passed as a
- * bare boolean at the call site) is handled per step by `BAITour`
- * (FR-3526), matching the preset tour.
- */
 interface SessionLauncherValidationTourProps {
   open?: boolean;
   onClose?: () => void;

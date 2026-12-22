@@ -1,68 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- to-astryx ticket 24 — the sider shell.
-
- PILOT-DECISION: antd `Layout.Sider` → Astryx `SideNav` (MAPPING §5:
- `Layout`/`Sider` → `AppShell` + `SideNav`, "richer than antd"). The sibling
- half of that recipe — `AppShell` — was adopted in FR-3612; this shell now
- mounts inside AppShell's `sideNav` slot (see `MainLayout.tsx`).
-
- Mapping applied:
-   width={240}          -> theme default `components['side-nav'].width`.
-                           Ticket 24 originally took SideNav's own 260px on
-                           the visual-values policy; users read the 20px
-                           difference immediately, and a rail width is a
-                           page-layout metric the app owns rather than a
-                           component look, so it is pinned in the theme.
-   collapsedWidth={74}  -> `.bai-sider--collapsed` in BAISider.css (SideNav's
-                           own collapsed rail is `--spacing-12`, 48px, and the
-                           collapsed state is not theme-addressable)
-   collapsed/onCollapse -> collapsible={{isCollapsed, onCollapsedChange,
-                           hasButton: false}} (controlled; the app already
-                           owns the state, incl. the `[` shortcut, and draws
-                           its own hover-revealed toggle)
-   breakpoint="md"      -> the caller's `useBAIBreakpoint()` effect
-                           (ADR 0020 R3; Astryx has no breakpoint
-                           system)
-   trigger={null}       -> `hasButton: false`
-   children             -> split into SideNav's `header` / `children` /
-                           `footer` slots, which is what the hand-rolled
-                           sticky logo band + scroll column + footer were
-                           approximating.
-
- DROPPED:
- - The nested `ConfigProvider algorithm={darkAlgorithm}` that gave the sider
-   an independent light/dark polarity: the Astryx equivalent is a nested
-   `<Theme mode>`, and the caller (`WebUISider`) owns that decision via
-   `WebUIThemeProvider mode="invert"`, so this shell no longer re-themes anything (P11).
- - `boxShadow: '0px 0px 10px rgba(0,0,0,0.10)'` on the rail — kept, because
-   it is the only thing separating the sider from the content column in the
-   light theme, and it is a plain CSS value, not an antd token.
- - `xs ? 0 : collapsedWidth` (the phone-width "collapse to nothing" rule):
-   `SideNav` has no zero-width state, so the caller hides the whole rail
-   instead — see `WebUISider`.
-
- THE SHELL WRAPPER (regression fix, 2026-08-08)
- ----------------------------------------------
- `SideNav`'s own StyleX rule is only `width: 260` — no `flex-shrink: 0` — so
- as a flex item next to a wide content column the rail SHRANK (measured 117px
- against the declared 260px, truncating every menu label). antd `Layout.Sider`
- emitted `flex: 0 0 <width>px` for exactly this reason; this wrapper keeps
- that contract. Since FR-3612 the rail mounts inside AppShell's `sideNav`
- panel (itself `flex-shrink: 0`), so this is now defence in depth, and the
- heights are `100%` — the shell fills the panel, which the AppShell `banner`
- slot may shorten below the viewport.
-
- It also un-clips the hover-revealed collapse toggle. `SideNav`'s root sets
- `overflow: hidden` and its scrollable column adds `overflow-x: hidden`, so
- the toggle — which by design protrudes `translateX(12px)` past the rail's
- right edge — had its outer half cut off while it was rendered as a `SideNav`
- CHILD (i.e. inside the scroll column). `overlay` renders it as a SIBLING of
- `SideNav` inside this `position: relative` shell, which is where antd's
- Sider used to put it: outside every clipping context, positioned against the
- rail's own box.
 */
 import './BAISider.css';
 import { SideNav } from '@lablup/ui-common/SideNav';
