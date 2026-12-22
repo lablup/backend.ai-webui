@@ -16,6 +16,7 @@ import { FolderCreateModalStorageVolumeQuery } from '../__generated__/FolderCrea
 // `Form.Item` IS `BAIFormItem` — the visual shell plus the engine binding.
 import { Form, FormInstance } from '../form-engine';
 import { buildPath } from '../helper/pathBuilder';
+import { waitForReadyVFolder } from '../helper/waitForReadyVFolder';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useMyAppConfig } from '../hooks/useAppConfig';
@@ -48,7 +49,7 @@ import {
 import * as _ from 'lodash-es';
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay';
 
 const SKIP_PROJECT_FOLDER_CONFIRM_KEY = 'skip_project_folder_confirm';
 const FOLDER_NAME_MAX_LENGTH = 64;
@@ -139,6 +140,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
   const formRef = useRef<FormInstance>(null);
   const baiClient = useSuspendedBackendaiClient();
+  const relayEnv = useRelayEnvironment();
   // ADR-0001: the target project comes exclusively from the `project` prop;
   // when it is `null`, the in-modal selector's choice is tracked here so
   // model-store gating follows it, never the ambient project.
@@ -311,38 +313,47 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       return;
     }
 
+    let isAutoMountFailed = false;
     let autoMountError: string | undefined;
     let autoMountResults: FolderAutoMountCreationResponse | undefined;
     if (wantsAutoMountSetting && vfolderResults && autoMountTarget) {
-      // The folder exists by now; a refused auto-mount is reported, not undone.
-      await commitCreateAutoMountMutation({
-        input: {
-          ...(autoMountTarget.scopeType === 'user'
-            ? { userId: autoMountTarget.scopeId }
-            : { projectId: autoMountTarget.scopeId }),
-          vfolderId: vfolderResults.entityId,
-          mountDestination: (values.auto_mount_destination ?? '').trim(),
-          subpath: values.auto_mount_subpath?.trim() || '.',
-          mountPermission: values.auto_mount_permission ?? 'READ_WRITE',
-        },
-      })
-        .then((res) => {
-          autoMountResults = res?.createVFolderAutoMount;
+      // The folder exists by now; a failed auto-mount is reported, not undone.
+      if (
+        (await waitForReadyVFolder(relayEnv, vfolderResults.entityId)) !==
+        'ready'
+      ) {
+        isAutoMountFailed = true;
+      } else {
+        await commitCreateAutoMountMutation({
+          input: {
+            ...(autoMountTarget.scopeType === 'user'
+              ? { userId: autoMountTarget.scopeId }
+              : { projectId: autoMountTarget.scopeId }),
+            vfolderId: vfolderResults.entityId,
+            mountDestination: (values.auto_mount_destination ?? '').trim(),
+            subpath: values.auto_mount_subpath?.trim() || '.',
+            mountPermission: values.auto_mount_permission ?? 'READ_WRITE',
+          },
         })
-        .catch((error) => {
-          logger.error(error);
-          autoMountError = getErrorMessage(error);
-        });
+          .then((res) => {
+            autoMountResults = res?.createVFolderAutoMount;
+          })
+          .catch((error) => {
+            logger.error(error);
+            isAutoMountFailed = true;
+            autoMountError = getErrorMessage(error);
+          });
+      }
     }
 
     if (vfolderResults) {
-      // A refused auto-mount rides on the creation notice instead of a second one.
+      // A failed auto-mount rides on the creation notice instead of a second one.
       upsertNotification({
         key: `folder-create-success-${vfolderResults.entityId}`,
         icon: 'folder',
         node: vfolderResults.notificationFrgmt,
         message: `${t('general.Folder')}: ${vfolderResults.name}`,
-        ...(autoMountError !== undefined
+        ...(isAutoMountFailed
           ? {
               type: 'warning' as const,
               description: t('autoMount.AutoMountFailedAfterCreation'),

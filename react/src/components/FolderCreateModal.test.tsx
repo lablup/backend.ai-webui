@@ -84,14 +84,14 @@ vi.mock('../hooks/reactQueryAlias', async (importOriginal) => {
   };
 });
 
+const upsertNotification = vi.hoisted(() => vi.fn());
+
 vi.mock('../hooks/useBAINotification', async (importOriginal) => {
   const originalModule =
     await importOriginal<typeof import('../hooks/useBAINotification')>();
   return {
     ...originalModule,
-    useSetBAINotification: () => ({
-      upsertNotification: vi.fn(),
-    }),
+    useSetBAINotification: () => ({ upsertNotification }),
   };
 });
 
@@ -433,6 +433,8 @@ describe('FolderCreateModal project prop contract (ADR-0001)', () => {
 });
 
 describe('FolderCreateModal auto-mount', () => {
+  beforeEach(() => upsertNotification.mockClear());
+
   const VFOLDER_UUID = '00000000-0000-0000-0000-000000000001';
 
   const findOperation = (environment: RelayMockEnvironment, name: string) =>
@@ -440,12 +442,20 @@ describe('FolderCreateModal auto-mount', () => {
       .getAllOperations()
       .find((op) => op.request.node.params.name === name);
 
-  const createWithAutoMount = async (
+  const countOperations = (environment: RelayMockEnvironment, name: string) =>
+    environment.mock
+      .getAllOperations()
+      .filter((op) => op.request.node.params.name === name).length;
+
+  const createFolder = async (
     project: { id: string; name: string },
-    autoMountScopeType?: 'USER' | 'PROJECT',
+    {
+      autoMount,
+      autoMountScopeType,
+    }: { autoMount: boolean; autoMountScopeType?: 'USER' | 'PROJECT' },
   ) => {
     const user = userEvent.setup();
-    const { environment } = renderModal(
+    const { environment, onRequestClose } = renderModal(
       project,
       vi.fn(),
       undefined,
@@ -462,19 +472,21 @@ describe('FolderCreateModal auto-mount', () => {
       { data: { myHeldPermissions: { items: [{ permissions: ['CREATE'] }] } } },
     );
 
-    const autoMountSwitch = screen.getByRole('switch', {
-      name: 'autoMount.AutoMountSettings',
-    });
-    await waitFor(() =>
-      expect(autoMountSwitch).not.toHaveAttribute('aria-disabled', 'true'),
-    );
-    await user.click(autoMountSwitch);
-    await user.type(
-      await screen.findByRole('textbox', {
-        name: 'autoMount.MountDestination',
-      }),
-      '/home/work/data',
-    );
+    if (autoMount) {
+      const autoMountSwitch = screen.getByRole('switch', {
+        name: 'autoMount.AutoMountSettings',
+      });
+      await waitFor(() =>
+        expect(autoMountSwitch).not.toHaveAttribute('aria-disabled', 'true'),
+      );
+      await user.click(autoMountSwitch);
+      await user.type(
+        await screen.findByRole('textbox', {
+          name: 'autoMount.MountDestination',
+        }),
+        '/home/work/data',
+      );
+    }
     await fillFolderNameAndSubmit(user, 'auto-mount-folder');
 
     await waitFor(() =>
@@ -492,7 +504,40 @@ describe('FolderCreateModal auto-mount', () => {
         VFolder: () => ({ entityId: VFOLDER_UUID }),
       }),
     );
+    return { environment, onRequestClose };
+  };
 
+  // Answers the next state poll; the poll runs once a second.
+  const answerStatePoll = async (
+    environment: RelayMockEnvironment,
+    state: string,
+  ) => {
+    await waitFor(
+      () =>
+        expect(
+          findOperation(environment, 'waitForReadyVFolderQuery'),
+        ).toBeDefined(),
+      { timeout: 3000 },
+    );
+    const operation = findOperation(environment, 'waitForReadyVFolderQuery')!;
+    expect(operation.request.variables.id).toBe(VFOLDER_UUID);
+    environment.mock.resolve(
+      operation,
+      MockPayloadGenerator.generate(operation, {
+        VFolder: () => ({ entityId: VFOLDER_UUID, state }),
+      }),
+    );
+  };
+
+  const createWithAutoMount = async (
+    project: { id: string; name: string },
+    autoMountScopeType?: 'USER' | 'PROJECT',
+  ) => {
+    const { environment } = await createFolder(project, {
+      autoMount: true,
+      autoMountScopeType,
+    });
+    await answerStatePoll(environment, 'READY');
     await waitFor(() =>
       expect(
         findOperation(environment, 'FolderCreateModalAutoMountMutation'),
@@ -501,6 +546,84 @@ describe('FolderCreateModal auto-mount', () => {
     return findOperation(environment, 'FolderCreateModalAutoMountMutation')!
       .request.variables.input;
   };
+
+  const PROJECT = { id: 'fixed-project-id', name: 'fixed-project-name' };
+
+  const expectWarningWithoutAutoMount = async (
+    environment: RelayMockEnvironment,
+    onRequestClose: ReturnType<typeof vi.fn>,
+  ) => {
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalledTimes(1), {
+      timeout: 3000,
+    });
+    expect(onRequestClose.mock.calls[0][0]).toBeTruthy();
+    expect(
+      countOperations(environment, 'FolderCreateModalAutoMountMutation'),
+    ).toBe(0);
+    expect(upsertNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'warning',
+        description: 'autoMount.AutoMountFailedAfterCreation',
+      }),
+    );
+  };
+
+  it('asks for the auto-mount once, only after the folder is READY', async () => {
+    const { environment } = await createFolder(PROJECT, { autoMount: true });
+
+    await answerStatePoll(environment, 'CREATING');
+    expect(
+      countOperations(environment, 'FolderCreateModalAutoMountMutation'),
+    ).toBe(0);
+    await answerStatePoll(environment, 'READY');
+
+    await waitFor(() =>
+      expect(
+        countOperations(environment, 'FolderCreateModalAutoMountMutation'),
+      ).toBe(1),
+    );
+  });
+
+  it('keeps the folder and warns without an auto-mount when the folder is FAILED', async () => {
+    const { environment, onRequestClose } = await createFolder(PROJECT, {
+      autoMount: true,
+    });
+
+    await answerStatePoll(environment, 'FAILED');
+
+    await expectWarningWithoutAutoMount(environment, onRequestClose);
+  });
+
+  it('keeps the folder and warns without an auto-mount when READY takes too long', async () => {
+    const { environment, onRequestClose } = await createFolder(PROJECT, {
+      autoMount: true,
+    });
+    const afterDeadline = Date.now() + 60 * 1000;
+    await waitFor(() =>
+      expect(
+        findOperation(environment, 'waitForReadyVFolderQuery'),
+      ).toBeDefined(),
+    );
+    const now = vi.spyOn(Date, 'now').mockReturnValue(afterDeadline);
+    try {
+      await answerStatePoll(environment, 'CREATING');
+      await expectWarningWithoutAutoMount(environment, onRequestClose);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('does not wait for the folder when auto-mount is off', async () => {
+    const { environment, onRequestClose } = await createFolder(PROJECT, {
+      autoMount: false,
+    });
+
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalledTimes(1));
+    expect(countOperations(environment, 'waitForReadyVFolderQuery')).toBe(0);
+    expect(
+      countOperations(environment, 'FolderCreateModalAutoMountMutation'),
+    ).toBe(0);
+  });
 
   it('auto-mounts on the user scope when the caller passes USER', async () => {
     const input = await createWithAutoMount(
