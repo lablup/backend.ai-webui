@@ -263,8 +263,8 @@ applications:
   # console "App root" must be set to `react` to match this entry.
   #
   # The repo's root `package.json#scripts.build` orchestrates the
-  # full webui build (clean, copy static assets, tsc, workspace
-  # builds). It must be invoked from the workspace root, NOT from
+  # full webui build (clean, copy static assets, the `react/`
+  # build). It must be invoked from the workspace root, NOT from
   # `react/` (running `pnpm run build` inside `react/` would execute
   # `react/package.json#build` which assumes `../build/web/` already
   # exists). We therefore `cd ..` into the workspace root for the

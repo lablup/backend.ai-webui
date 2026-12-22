@@ -17,7 +17,7 @@ sudo pnpm exec portless hosts sync   # one-time
 In two terminals:
 
 ```bash
-# Terminal 1 — TypeScript watch + Relay watch + CRA dev server (via Portless)
+# Terminal 1 — Relay watch + Vite dev server (via Portless)
 pnpm run dev
 
 # Terminal 2 — WebSocket proxy (plain, fixed port 5050)
@@ -259,7 +259,7 @@ Runs behind Portless on a fixed internal port 6006. Open the printed `*.localhos
 
 | Command                                                      | Description                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `pnpm run dev`                                               | TypeScript watch + Relay watch + CRA dev server, all under Portless |
+| `pnpm run dev`                                               | Relay watch + Vite dev server, all under Portless                   |
 | `PORT=9081 pnpm run dev`                                     | Same, but pin CRA to port 9081                                      |
 | `pnpm run wsproxy`                                           | WebSocket proxy on fixed port 5050 (not wrapped by Portless)        |
 | `pnpm --filter backend.ai-ui run storybook`                  | Storybook under Portless                                            |

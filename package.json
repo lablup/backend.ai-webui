@@ -12,8 +12,6 @@
   "scripts": {
     "e2e:smoke": "playwright test -c e2e/playwright.smoke.config.ts",
     "e2e:agent": "E2E_TELEMETRY_DISABLED=1 e2e run",
-    "lint": "eslint src --quiet; exit 0",
-    "lint-fix": "eslint src --quiet --fix; exit 0",
     "format": "prettier --check 'src/**/*.{js,ts}'",
     "format-fix": "prettier --write 'src/**/*.{js,jsx,ts,tsx,json,css,scss,md}'",
     "format-fix:all": "prettier --write 'src/**/*.{js,jsx,ts,tsx,json,css,scss,md}' 'react/src/**/*.{js,jsx,ts,tsx,json,css,scss,md}'",
@@ -25,7 +23,7 @@
     "vitest": "vitest run",
     "vitest:watch": "vitest",
     "wsproxy": "node ./src/wsproxy/local_proxy.js",
-    "build": "rm -rf build/web dist && mkdir -p build/web && pnpm run copyindex && pnpm run copyresource && pnpm run copyconfig && tsc && pnpm run -r --stream build",
+    "build": "rm -rf build/web && mkdir -p build/web && pnpm run copyindex && pnpm run copyresource && pnpm run copyconfig && pnpm --prefix ./react run build",
     "build:react-only": "pnpm run --prefix ./react build:only",
     "server:p": "serve build/web",
     "adr": "serve docs",
