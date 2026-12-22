@@ -44,7 +44,7 @@ export interface WebMCPRoleListToolsProps {
   pending?: boolean;
   /** The list's URL params (`status`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
-  /** UUID of the role whose detail drawer is open. */
+  /** UUID of the listed role whose detail drawer is open. */
   selectedRoleId?: string | null;
 }
 
@@ -117,7 +117,8 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
     plural: 'roles',
     rowFields:
       'Row fields: id (role UUID), name, description, scopeType, scopeId, source, state, autoAssign, createdAt, updatedAt, path (pass it to bai_navigate to open the role).',
-    currentMeaning: 'the role whose detail drawer is open',
+    currentMeaning:
+      'the role on the current list page whose detail drawer is open (null for an open role that is not on that page)',
     readRows: () => list,
     readViewState: () =>
       viewStateResult(
