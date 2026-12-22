@@ -136,6 +136,7 @@ The **Basic Info** card summarizes, in the order the fields appear on step 1:
 - **Runtime Parameters** (only for a non-Custom runtime with configured values): The parameters you added, shown by their display names, followed by the custom arguments, shown by their flags (for example `--swap-space: 8`). Each is shown with its value.
 - **Shell**, **Command**, and **Port**: The service configuration values, shown only for a runtime that reads its configuration from the model folder. **Shell** is omitted in Exec mode, because no shell is used then.
 - **Enable Health Check**, followed by the configured health check values when it is enabled.
+- **Pre-Start Actions** (only when configured): The configured actions, each with its arguments.
 - **Image**: In `<canonicalName>@<architecture>` format.
 
 The remaining cards summarize **Resources** (resource slots, resource options, cluster mode, cluster size), **Deployment** (replica count, revision history limit, Open to Public), and **Model & Execution** (startup command, bootstrap script, environment variables, and the model definition when enabled).
@@ -218,7 +219,7 @@ The modal contains the following fields, in the order they appear:
    * **Slider** (Integer, Float): **Minimum** and **Maximum** (both required, and the maximum must be greater than the minimum) and **Step**, the increment the slider moves by (defaults to `1`).
 - **Key**: The environment variable name or command-line argument the value is passed as, for example `TENSOR_PARALLEL_SIZE`. Required.
 - **Default Value**: The value the runtime uses when the user leaves the parameter unchanged. It is shown as the field's placeholder in the deployment form rather than pre-filled, so a required parameter still asks for an explicit value.
-- **Requirement**: Select the **Required** checkbox to make users supply this parameter when they build a revision. Required parameters show a red asterisk (★) in the deployment form.
+- **Requirement**: Select the **Required** checkbox to make users supply this parameter when they build a revision. Required parameters show a red asterisk (`*`) in the deployment form.
 - **Rank** *(edit only)*: Display ordering among parameters of the same runtime. Lower values are shown first.
 
 :::note
