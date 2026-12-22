@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fbef1fe26177f5c847f8d00ff07fb962>>
+ * @generated SignedSource<<e97294e5326008f5719190d7635cb126>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,19 +12,19 @@ import { ConcreteRequest } from 'relay-runtime';
 export type UpdateSSHKeyInput = {
   isDefault: boolean;
 };
-export type SSHKeypairManagementModalSetDefaultMutation$variables = {
+export type SSHKeyListSetDefaultMutation$variables = {
   id: string;
   input: UpdateSSHKeyInput;
 };
-export type SSHKeypairManagementModalSetDefaultMutation$data = {
+export type SSHKeyListSetDefaultMutation$data = {
   readonly updateSshKey: {
     readonly id: string;
     readonly isDefault: boolean;
   };
 };
-export type SSHKeypairManagementModalSetDefaultMutation = {
-  response: SSHKeypairManagementModalSetDefaultMutation$data;
-  variables: SSHKeypairManagementModalSetDefaultMutation$variables;
+export type SSHKeyListSetDefaultMutation = {
+  response: SSHKeyListSetDefaultMutation$data;
+  variables: SSHKeyListSetDefaultMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -83,7 +83,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "SSHKeypairManagementModalSetDefaultMutation",
+    "name": "SSHKeyListSetDefaultMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -92,20 +92,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "SSHKeypairManagementModalSetDefaultMutation",
+    "name": "SSHKeyListSetDefaultMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "831c16be00a7551f8510e9367b42b565",
+    "cacheID": "52b934c5124f5dc474b13ce692d4bd05",
     "id": null,
     "metadata": {},
-    "name": "SSHKeypairManagementModalSetDefaultMutation",
+    "name": "SSHKeyListSetDefaultMutation",
     "operationKind": "mutation",
-    "text": "mutation SSHKeypairManagementModalSetDefaultMutation(\n  $id: UUID!\n  $input: UpdateSSHKeyInput!\n) {\n  updateSshKey(id: $id, input: $input) {\n    id\n    isDefault\n  }\n}\n"
+    "text": "mutation SSHKeyListSetDefaultMutation(\n  $id: UUID!\n  $input: UpdateSSHKeyInput!\n) {\n  updateSshKey(id: $id, input: $input) {\n    id\n    isDefault\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9ca45b5c7325571da89bfabc46497998";
+(node as any).hash = "8d729ff6140243bb10ce96bedd685e68";
 
 export default node;
