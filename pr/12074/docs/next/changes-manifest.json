@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-21T16:18:02.269Z",
+  "generatedAt": "2026-12-22T01:48:56.191Z",
   "languages": [
     "en",
     "ja",
@@ -13,8 +13,8 @@
     "en": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 2,
+        "changes": 5,
+        "added": 3,
         "modified": 2,
         "removed": 0,
         "images": 2,
@@ -29,15 +29,16 @@
           "url": "next/en/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
           "counts": {
-            "added": 2,
+            "added": 3,
             "modified": 2,
             "removed": 0,
             "images": 2,
-            "total": 4
+            "total": 5
           },
           "fingerprints": [
             "2783a8c44750",
-            "b64c35c77603",
+            "840009c02fcf",
+            "a6499f1ecc7e",
             "aa2ff4d8b5c6",
             "a2ea2116de74"
           ]
@@ -47,8 +48,8 @@
     "ja": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 2,
+        "changes": 5,
+        "added": 3,
         "modified": 2,
         "removed": 0,
         "images": 2,
@@ -63,15 +64,16 @@
           "url": "next/ja/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
           "counts": {
-            "added": 2,
+            "added": 3,
             "modified": 2,
             "removed": 0,
             "images": 2,
-            "total": 4
+            "total": 5
           },
           "fingerprints": [
             "c9463437d0b8",
-            "6e61e832e94f",
+            "eb205eae0e43",
+            "5bace524d9ac",
             "0d4ba0c27076",
             "1b32fe85b0b4"
           ]
@@ -81,8 +83,8 @@
     "ko": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 2,
+        "changes": 5,
+        "added": 3,
         "modified": 2,
         "removed": 0,
         "images": 2,
@@ -97,15 +99,16 @@
           "url": "next/ko/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
           "counts": {
-            "added": 2,
+            "added": 3,
             "modified": 2,
             "removed": 0,
             "images": 2,
-            "total": 4
+            "total": 5
           },
           "fingerprints": [
             "ad42952e962e",
-            "bebe6b4e61be",
+            "52d573903e8d",
+            "ac43aed47140",
             "f1f607be4557",
             "33685d9a4d10"
           ]
@@ -115,8 +118,8 @@
     "th": {
       "totals": {
         "pages": 1,
-        "changes": 4,
-        "added": 2,
+        "changes": 5,
+        "added": 3,
         "modified": 2,
         "removed": 0,
         "images": 2,
@@ -131,15 +134,16 @@
           "url": "next/th/admin_menu.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
           "counts": {
-            "added": 2,
+            "added": 3,
             "modified": 2,
             "removed": 0,
             "images": 2,
-            "total": 4
+            "total": 5
           },
           "fingerprints": [
             "b32405877e73",
-            "5f832793a2d7",
+            "55b94fd44aba",
+            "df2a43e6016d",
             "22b7d06888dd",
             "ff9d9997ec05"
           ]
