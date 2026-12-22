@@ -676,7 +676,7 @@ When a deployment is created from a preset, the preset's values pre-populate the
 Each preset stores the following deployment defaults:
 
 - **Basic Info**: Name, description, runtime variant, and image.
-- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes (not shown for the Custom runtime).
+- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes, including custom arguments the server does not define (not shown for the Custom runtime).
 - **Resources**: Resource slots (CPU, memory, GPU), shared memory (SHM), and resource options.
 - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
 - **Model & Execution**: Startup command, bootstrap script, and environment variables.
@@ -710,7 +710,7 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Name** (required): A unique preset name (for example, `vLLM-GPU-Large`).
       * **Description**: A short summary of the preset's intended use.
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
-      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values.
+      * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description in the **Add parameter** input to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values. A flag the server does not define is added as a **Custom** argument; when you save the preset, custom arguments are stored in `VLLM_EXTRA_ARGS` (vLLM) or `SGLANG_EXTRA_ARGS` (SGLang), after any value you entered in that environment variable yourself. The **Review** step lists the custom arguments together with the runtime parameters.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
    - **Resources**: Resource slots (CPU, memory, GPU), shared memory, and resource options (key/value pairs).
    - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
@@ -736,7 +736,7 @@ If a required field is missing or invalid, the **Create Preset** button stays di
 #### Edit a deployment preset
 
 1. From the preset list, open the action menu on the preset row (or open the preset's detail view) and select **Edit Preset**.
-2. The *Edit Preset* dialog opens with the preset's current values pre-filled. The available sections are identical to the *Create Preset* dialog.
+2. The *Edit Preset* dialog opens with the preset's current values pre-filled. The available sections are identical to the *Create Preset* dialog. Custom arguments saved in `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` appear as **Custom** rows under **Runtime Parameters** rather than in the environment variable list.
 3. Adjust the fields as needed, then click **Edit Preset** to save your changes.
 
 ![](../images/deployment_preset_edit_wizard.webp)

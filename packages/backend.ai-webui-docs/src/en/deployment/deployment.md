@@ -162,14 +162,26 @@ The path to the model definition file itself lives in the **Advanced Settings** 
 
 When you select the `vLLM` or `SGLang` runtime variant, a **Runtime Parameters** section appears in place of the Service Configuration section. This section lets you configure the serving framework without editing configuration files manually.
 
-Parameters are organized into tab-separated categories. The available tabs vary by runtime variant.
+You can add parameters one at a time, or type or paste several of them into the **Add parameter** input and add them together:
+
+1. In the **Add parameter** input, search by flag, name, or description and pick a parameter from the list. The list shows each parameter's category and default value.
+2. Alternatively, type a flag followed by its value (for example `--max-model-len 8192`) and press Enter. To add several parameters at once, type or paste them into the same input (for example `--max-model-len 8192 --gpu-memory-utilization 0.9`). A list shows whether each argument is new or updates an added parameter; press Enter or click `Apply` to add them all.
+3. Set the value in the row that appears for each added parameter. Click the remove button on a row to drop it, or the reset button in the section header to remove every added parameter. Required parameters have no remove button, and a reset keeps them with their values cleared.
+
+The **Resulting arguments** box below the input shows the command-line arguments the rows add up to, and **Resulting environment variables** shows the values passed as environment variables.
 
 :::note
-Unchanged parameters use the runtime's default values.
+Parameters you do not add use the runtime's default values.
 :::
 
+**Custom arguments**
+
+A flag the server does not define for the runtime is added as a **Custom** argument. Its row carries a **Custom** tag and the caption *"Not defined on the server. Passed to the runtime as typed."* Custom arguments are passed in the runtime's extra-arguments environment variable — `VLLM_EXTRA_ARGS` for vLLM, `SGLANG_EXTRA_ARGS` for SGLang. If you also set that variable yourself in **Environment Variables**, the custom arguments are appended after your value.
+
+When you switch from **Preset Mode** to **Advanced Mode** with a preset selected, the preset's `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` value appears as **Custom** rows in this section instead of an environment variable row. The same happens when you load the current revision.
+
 :::note[Required parameters]
-Administrators can mark individual parameters as required. Required parameters are indicated by a red asterisk (★) next to the label. Submitting the form with an empty required parameter is blocked — the field shows an inline validation error even if the parameter is on an unvisited tab.
+Administrators can mark individual parameters as required. A required parameter is added to the list automatically and starts empty, except a slider parameter, which starts at its default value (or at its minimum when it has none). It is indicated by a red asterisk (`*`) next to its name. Submitting the form with an empty required parameter is blocked, and the field shows an inline validation error.
 :::
 
 **Enable Health Check**
@@ -178,11 +190,7 @@ The **Enable Health Check** and **Pre-Start Actions** fields sit below the Runti
 
 **vLLM Runtime Parameters**
 
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
+vLLM parameters span categories such as **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, and **Tool Reasoning**. Commonly added parameters include:
 
 - **Model**: The name or path of the model to use.
 - **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
@@ -193,11 +201,7 @@ Key fields in the **Model Loading** tab:
 
 **SGLang Runtime Parameters**
 
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang provides the following tabs: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning**, and others.
-
-Key fields in the **Model Loading** tab:
+SGLang parameters span categories such as **Model Loading**, **Resource Memory**, **Serving Performance**, and **Tool Reasoning**. Commonly added parameters include:
 
 - **Model**: The name or path of the model to use.
 - **DType**: The data type for model weights and computation (for example, `Auto`, `float16`, `bfloat16`).
@@ -206,10 +210,10 @@ Key fields in the **Model Loading** tab:
 - **Served Model Name**: The model name to expose at the API endpoint.
 - **Trust Remote Code**: Allows execution of custom model code from the model repository.
 
-In addition to runtime parameters, the `vLLM` and `SGLang` runtime variants pre-populate specific environment variables in the **Environments** section:
+The `vLLM` and `SGLang` runtimes also read the following environment variables, which you can set in the **Environments** section:
 
-- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE` (tensor parallelism), `VLLM_PP_SIZE` (pipeline parallelism), `VLLM_EXTRA_ARGS` (extra CLI arguments)
-- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE` (tensor parallelism), `SGLANG_PP_SIZE` (pipeline parallelism), `SGLANG_EXTRA_ARGS` (extra CLI arguments)
+- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE` (tensor parallelism), `VLLM_PP_SIZE` (pipeline parallelism), `VLLM_EXTRA_ARGS` (extra CLI arguments; the custom arguments of the Runtime Parameters section are added here)
+- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE` (tensor parallelism), `SGLANG_PP_SIZE` (pipeline parallelism), `SGLANG_EXTRA_ARGS` (extra CLI arguments; the custom arguments of the Runtime Parameters section are added here)
 
 #### Environments
 
@@ -217,7 +221,7 @@ The **Environments** section is present for all runtime variants.
 
 - **Environment / Version**: The container image used for the inference server. Selecting a runtime variant filters this list to images that are compatible with that runtime.
 - **Image Name (Manual)**: A free-text image reference, shown only when your administrator has enabled manual image names on the server. Typing here clears the **Environment / Version** selection, and vice versa — the two are alternative ways of choosing the same image.
-- **Environment Variables**: Key/value pairs passed to the inference server container. For `vLLM` and `SGLang`, a set of runtime-specific variables (listed above) are pre-populated. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` — alongside the ones the selected runtime variant defines. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
+- **Environment Variables**: Key/value pairs passed to the inference server container. You can add, edit, or remove entries freely. As you type a variable name, the field suggests common environment variable names — `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY`. A name already used by another row is left out of the list. Once a known name is set, the value field shows a matching hint, for example *"Your Hugging Face access token"* for `HF_TOKEN`.
 
 ##### Entering an image name manually
 

@@ -162,19 +162,31 @@ chmod +x /setup.sh; vllm serve /models
 
 `vLLM` 또는 `SGLang` 런타임 변형을 선택하면, 서비스 구성 섹션 대신 **런타임 파라미터** 섹션이 나타납니다. 이 섹션에서는 구성 파일을 수동으로 편집하지 않고도 서빙 프레임워크를 구성할 수 있습니다.
 
-파라미터는 탭으로 구분된 카테고리별로 구성됩니다. 사용 가능한 탭 목록은 런타임 변형에 따라 다릅니다.
+파라미터는 하나씩 추가하거나, 여러 개를 **파라미터 추가** 입력란에 한꺼번에 입력하거나 붙여 넣어 추가할 수 있습니다.
+
+1. **파라미터 추가** 입력란에서 플래그, 이름, 설명으로 검색한 뒤 목록에서 파라미터를 고릅니다. 목록에는 각 파라미터의 카테고리와 기본값이 함께 표시됩니다.
+2. 또는 플래그와 값을 함께 입력(예: `--max-model-len 8192`)하고 Enter 키를 누릅니다. 여러 파라미터를 한 번에 추가하려면 같은 입력란에 이어서 입력하거나 붙여 넣습니다(예: `--max-model-len 8192 --gpu-memory-utilization 0.9`). 각 인자가 새로 추가되는지, 이미 추가한 파라미터를 변경하는지가 목록으로 표시되며, Enter 키를 누르거나 `적용` 을 클릭하면 한꺼번에 추가됩니다.
+3. 추가한 파라미터마다 나타나는 행에서 값을 입력합니다. 행의 삭제 버튼으로 파라미터를 제거하거나, 섹션 제목의 초기화 버튼으로 추가한 파라미터를 모두 제거할 수 있습니다. 필수 파라미터에는 삭제 버튼이 없으며, 초기화해도 값만 비워진 채 남습니다.
+
+입력란 아래의 **적용될 인자** 상자에는 행들이 만들어 내는 명령행 인자가, **적용될 환경 변수** 상자에는 환경 변수로 전달되는 값이 표시됩니다.
 
 :::note
-변경하지 않은 파라미터는 런타임의 기본값이 사용됩니다.
+추가하지 않은 파라미터는 런타임의 기본값이 사용됩니다.
+:::
+
+**커스텀 인자**
+
+서버가 해당 런타임에 정의하지 않은 플래그는 **커스텀** 인자로 추가됩니다. 이 행에는 **커스텀** 태그와 *"서버에 정의되지 않았습니다. 입력한 그대로 런타임에 전달됩니다."* 라는 설명이 표시됩니다. 커스텀 인자는 런타임의 추가 인자 환경 변수로 전달됩니다. vLLM은 `VLLM_EXTRA_ARGS`, SGLang은 `SGLANG_EXTRA_ARGS` 입니다. **환경 변수** 에서 같은 변수에 직접 값을 입력했다면, 커스텀 인자는 그 값 뒤에 이어 붙습니다.
+
+프리셋을 선택한 상태에서 **프리셋 모드** 에서 **고급 모드** 로 전환하면, 프리셋의 `VLLM_EXTRA_ARGS` 또는 `SGLANG_EXTRA_ARGS` 값은 환경 변수 행이 아니라 이 섹션의 **커스텀** 행으로 표시됩니다. 현재 리비전을 불러올 때도 마찬가지입니다.
+
+:::note[필수 파라미터]
+관리자는 개별 파라미터를 필수로 지정할 수 있습니다. 필수 파라미터는 목록에 자동으로 추가되고 빈 값으로 시작합니다. 단, 슬라이더 파라미터는 기본값(기본값이 없으면 최솟값)으로 시작합니다. 필수 파라미터는 이름 옆에 빨간색 별표(`*`)가 표시됩니다. 필수 파라미터가 비어 있으면 폼을 제출할 수 없으며, 해당 필드에 인라인 검증 오류가 표시됩니다.
 :::
 
 **vLLM 런타임 파라미터**
 
-![](../images/service_launcher_runtime_params_vllm.webp)
-
-vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning** 등.
-
-**Model Loading** 탭의 주요 필드:
+vLLM 파라미터는 **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning** 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.
 
 - **Model**: 사용할 모델의 이름 또는 경로입니다.
 - **DType**: 모델 가중치 및 연산의 데이터 타입입니다 (예: `Auto`, `float16`, `bfloat16`).
@@ -185,11 +197,7 @@ vLLM은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resourc
 
 **SGLang 런타임 파라미터**
 
-![](../images/service_launcher_runtime_params_sglang.webp)
-
-SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등.
-
-**Model Loading** 탭의 주요 필드:
+SGLang 파라미터는 **Model Loading**, **Resource Memory**, **Serving Performance**, **Tool Reasoning** 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.
 
 - **Model**: 사용할 모델의 이름 또는 경로입니다.
 - **DType**: 모델 가중치 및 연산의 데이터 타입입니다 (예: `Auto`, `float16`, `bfloat16`).
@@ -202,10 +210,10 @@ SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resou
 
 **헬스 체크 활성화** 와 **시작 전 작업** 필드는 런타임 파라미터 섹션 아래에 위치하며, [헬스 체크 및 시작 전 작업](#health-check-and-pre-start-actions) 에서 설명한 것과 동일하게 동작합니다. `Custom` 변형과 마찬가지로 `vLLM` 및 `SGLang` 에서도 표시됩니다.
 
-런타임 파라미터 외에도 `vLLM` 및 `SGLang` 런타임 변형은 **환경** 섹션에 다음 환경 변수를 미리 채웁니다.
+`vLLM` 및 `SGLang` 런타임은 다음 환경 변수도 읽으며, 이 변수들은 **환경** 섹션에서 설정할 수 있습니다.
 
-- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE`(텐서 병렬화), `VLLM_PP_SIZE`(파이프라인 병렬화), `VLLM_EXTRA_ARGS`(추가 CLI 인자)
-- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE`(텐서 병렬화), `SGLANG_PP_SIZE`(파이프라인 병렬화), `SGLANG_EXTRA_ARGS`(추가 CLI 인자)
+- **vLLM**: `BACKEND_MODEL_NAME`, `VLLM_QUANTIZATION`, `VLLM_TP_SIZE`(텐서 병렬화), `VLLM_PP_SIZE`(파이프라인 병렬화), `VLLM_EXTRA_ARGS`(추가 CLI 인자. 런타임 파라미터 섹션의 커스텀 인자가 여기에 추가됩니다)
+- **SGLang**: `BACKEND_MODEL_NAME`, `SGLANG_QUANTIZATION`, `SGLANG_TP_SIZE`(텐서 병렬화), `SGLANG_PP_SIZE`(파이프라인 병렬화), `SGLANG_EXTRA_ARGS`(추가 CLI 인자. 런타임 파라미터 섹션의 커스텀 인자가 여기에 추가됩니다)
 
 #### 환경
 
@@ -213,7 +221,7 @@ SGLang은 다음 파라미터 탭을 제공합니다: **Model Loading**, **Resou
 
 - **실행 환경 / 버전**: 추론 서버에 사용할 컨테이너 이미지입니다. 런타임 변형을 선택하면 해당 런타임과 호환되는 이미지로 목록이 필터링됩니다.
 - **환경 이름 (수동)**: 이미지 참조를 직접 입력하는 필드로, 서버에서 이미지 이름 직접 입력을 허용한 경우에만 표시됩니다. 이 필드에 값을 입력하면 **실행 환경 / 버전** 선택이 해제되고, 반대로 목록에서 이미지를 선택하면 이 필드가 비워집니다. 두 방식은 같은 이미지를 지정하는 두 가지 방법입니다.
-- **환경 변수**: 추론 서버 컨테이너에 전달되는 키/값 쌍입니다. `vLLM` 및 `SGLang` 의 경우 위에 나열한 런타임 전용 변수가 미리 채워집니다. 항목을 자유롭게 추가, 편집, 삭제할 수 있습니다. 변수 이름을 입력하면 `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` 등 자주 사용하는 환경 변수 이름이 선택한 런타임 변형의 변수와 함께 추천 목록으로 표시됩니다. 다른 행에서 이미 사용 중인 이름은 목록에서 제외됩니다. 알려진 이름을 입력하면 값 입력란에 해당 변수에 맞는 안내 문구가 표시됩니다. 예를 들어 `HF_TOKEN` 에는 *"Hugging Face 액세스 토큰"* 이 표시됩니다.
+- **환경 변수**: 추론 서버 컨테이너에 전달되는 키/값 쌍입니다. 항목을 자유롭게 추가, 편집, 삭제할 수 있습니다. 변수 이름을 입력하면 `HF_TOKEN`, `WANDB_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` 등 자주 사용하는 환경 변수 이름이 추천 목록으로 표시됩니다. 다른 행에서 이미 사용 중인 이름은 목록에서 제외됩니다. 알려진 이름을 입력하면 값 입력란에 해당 변수에 맞는 안내 문구가 표시됩니다. 예를 들어 `HF_TOKEN` 에는 *"Hugging Face 액세스 토큰"* 이 표시됩니다.
 
 ##### 이미지 이름을 직접 입력하는 경우
 

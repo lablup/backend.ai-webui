@@ -24,7 +24,7 @@ Each preset stores the following deployment defaults:
 
 - **Basic Info**: Name, description, runtime variant, rank (display ordering).
 - **Image**: The container image to deploy, shown in `<canonicalName>@<architecture>` format.
-- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes (not shown for the Custom runtime).
+- **Runtime Parameters**: Serving-framework parameters for vLLM or SGLang runtimes, including custom arguments the server does not define (not shown for the Custom runtime).
 - **Resources**: Resource slots (CPU, memory, GPU), shared memory (SHM), and resource options.
 - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
 - **Execution**: Startup command, environment variables, and bootstrap script.
@@ -78,7 +78,9 @@ Older flat links such as `/admin-deployments/deployment-presets/new` still work 
       * **Runtime**: The runtime variant (for example, vLLM, SGLang, or Custom).
       * **Rank**: Display ordering among presets of the same runtime. Lower values appear first.
    - **Image**: The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`). This format helps distinguish images by CPU architecture on mixed-architecture clusters. The same format appears on the Review step.
-   - **Runtime Parameters** (appears when a non-Custom runtime such as vLLM or SGLang is selected): Configure the serving framework parameters for this preset. Parameters are organized in tabs — for example, **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, and **Tool Reasoning** for vLLM. Saved parameter values are applied when a deployment is created from this preset; parameters you leave unchanged will use the runtime's defaults when the deployment runs.
+   - **Runtime Parameters** (appears when a non-Custom runtime such as vLLM or SGLang is selected): Configure the serving framework parameters for this preset. You can add parameters one at a time — search the **Add parameter** input by flag, name, or description and pick a parameter, or type a flag and its value (for example `--max-model-len 8192`) and press Enter — or type or paste several arguments into the same input and add them together with Enter or `Apply`. Each added parameter appears as a row where you set its value; click the remove button on a row to drop it (required parameters cannot be removed). Parameters you do not add use the runtime's default values when the deployment runs.
+
+      A flag the server does not define is added as a **Custom** argument: its row carries a **Custom** tag and the value is passed to the runtime as typed. When you save the preset, custom arguments are stored in the runtime's extra-arguments environment variable — `VLLM_EXTRA_ARGS` for vLLM, `SGLANG_EXTRA_ARGS` for SGLang. If you also entered that variable yourself under **Environment Variables**, the custom arguments are appended after your value. The **Resulting arguments** box below the input shows the arguments the rows add up to.
    - **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
 
       :::note[Where the section appears]
@@ -112,6 +114,10 @@ Older flat links such as `/admin-deployments/deployment-presets/new` still work 
 
 3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
 
+:::note[Reloading the create form]
+While you fill in a new preset, the page address keeps the form's layout, such as the selected runtime and the names of the parameters and custom arguments you added. The values themselves — environment variable values, runtime parameter values, and custom argument values — are kept only in the current browser tab. Reloading the tab restores them, but a copied link opens the form without them, so a value that holds a secret is not shared through the link.
+:::
+
 :::tip
 If a required field is missing or invalid, the submit button on the Review step stays disabled until the error is resolved. The Review card that contains the offending field is outlined in red with an error icon next to its **Edit** link, and the step it belongs to is marked as failed in the step list on the right — so you can see which step to go back to even for a field on a step you have not visited. Required fields show inline validation messages as you type.
 :::
@@ -127,10 +133,10 @@ The **Basic Info** card summarizes, in the order the fields appear on step 1:
 - **Name**
 - **Description** (only when the preset has one)
 - **Runtime**: The runtime variant the preset uses, shown as its display name.
-- **Image**: In `<canonicalName>@<architecture>` format.
-- **Runtime Parameters** (only for a non-Custom runtime with configured values)
+- **Runtime Parameters** (only for a non-Custom runtime with configured values): The parameters you added, shown by their display names, followed by the custom arguments, shown by their flags (for example `--swap-space: 8`). Each is shown with its value.
 - **Shell**, **Command**, and **Port**: The service configuration values, shown only for a runtime that reads its configuration from the model folder. **Shell** is omitted in Exec mode, because no shell is used then.
 - **Enable Health Check**, followed by the configured health check values when it is enabled.
+- **Image**: In `<canonicalName>@<architecture>` format.
 
 The remaining cards summarize **Resources** (resource slots, resource options, cluster mode, cluster size), **Deployment** (replica count, revision history limit, Open to Public), and **Model & Execution** (startup command, bootstrap script, environment variables, and the model definition when enabled).
 
@@ -139,7 +145,7 @@ The remaining cards summarize **Resources** (resource slots, resource options, c
 ![=800px](../images/deployment_preset_review_step.webp)
 
 :::note[Required parameters in presets]
-Administrators can mark individual Runtime Parameters as required. Required parameters display a red asterisk (★) next to the label. The save button stays disabled until all required parameters are filled in. Required parameter validation applies even to parameters on unvisited tabs.
+Administrators can mark individual Runtime Parameters as required. A required parameter is added to the list automatically and starts empty, except a slider parameter, which starts at its default value (or at its minimum when it has none). It displays a red asterisk (`*`) next to its name. The save button stays disabled until all required parameters are filled in.
 :::
 
 :::note
@@ -149,7 +155,7 @@ The **Enable Health Check** toggle also applies to the vLLM/SGLang Advanced Mode
 ### Edit a deployment preset
 
 1. From the preset list, open the action menu on the preset row (or open the preset's detail view) and select **Edit Preset**.
-2. The preset form opens at `/admin/deployments/deployment-presets/{presetId}/edit` with the preset's current values pre-filled. The steps and sections are identical to the create flow, including the **Runtime Parameters** section for vLLM and SGLang runtimes.
+2. The preset form opens at `/admin/deployments/deployment-presets/{presetId}/edit` with the preset's current values pre-filled. The steps and sections are identical to the create flow, including the **Runtime Parameters** section for vLLM and SGLang runtimes. Custom arguments saved in the preset's `VLLM_EXTRA_ARGS` or `SGLANG_EXTRA_ARGS` variable are shown as **Custom** rows in the **Runtime Parameters** section, and that variable is left out of the **Environment Variables** list. The same applies when you create a preset from a revision with the **Create preset from this** action on a row of the **Revision History** tab.
 3. Adjust the fields as needed. On the **Review** step, confirm the summary — including the **Runtime** row — and click `Save` to store your changes.
 
 ![](../images/deployment_preset_edit_wizard.webp)
@@ -170,7 +176,7 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 
 ## Runtime parameters
 
-The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the **Runtime Parameters** tabs that users fill in when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
+The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the parameters that users can add in the **Runtime Parameters** section when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
 
 ![](../images/runtime_variant_preset_list.webp)
 
@@ -200,7 +206,7 @@ The modal contains the following fields, in the order they appear:
 - **Runtime Variant**: The runtime this parameter belongs to. Required.
 - **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
 - **Description**: What the parameter controls and how it affects inference behavior. Shown as the field's tooltip in the deployment form.
-- **Category**: The UI category used to organize related parameters together. Categories become the tabs of the **Runtime Parameters** section, so parameters sharing a category are shown on the same tab. The field is free text; categories already in use are listed in its placeholder as a hint.
+- **Category**: The UI category used to organize related parameters together. The category is shown next to each parameter in the list of the **Add parameter** input. The field is free text; categories already in use are listed in its placeholder as a hint.
 - **Display Name**: The human-readable label shown in place of the parameter name in the deployment form.
 - **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
 - **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**. Required. Choose the value type before the **UI Type** below: changing it clears the selected control, because a control picked for the previous type may no longer be able to render the new one.
