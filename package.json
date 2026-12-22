@@ -117,19 +117,19 @@
       "prettier --write"
     ],
     "react/src/**/*.{js,jsx,ts,tsx,json,css,scss,md}": [
-      "pnpm run --prefix ./react lint --cache",
+      "pnpm run --prefix ./react lint:files --pass-on-unpruned-suppressions",
       "prettier --write"
     ],
     "react/vite-plugins/**/*.ts": [
-      "pnpm run --prefix ./react lint --cache",
+      "pnpm run --prefix ./react lint:files --pass-on-unpruned-suppressions",
       "prettier --write"
     ],
     "packages/backend.ai-review-overlay/**/*.{js,mjs,ts,json,md}": [
-      "pnpm run --prefix ./packages/backend.ai-review-overlay lint --cache",
+      "pnpm run --prefix ./packages/backend.ai-review-overlay lint:files",
       "prettier --write"
     ],
     "packages/backend.ai-ui/src/**/*.{js,jsx,ts,tsx,json,css,scss,md}": [
-      "pnpm run --prefix ./packages/backend.ai-ui lint --cache",
+      "pnpm run --prefix ./packages/backend.ai-ui lint:files --pass-on-unpruned-suppressions",
       "prettier --write"
     ],
     "e2e/**/*.ts": [
