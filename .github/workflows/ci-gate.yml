@@ -49,7 +49,7 @@ jobs:
                   | group_by(.path) | map(max_by(.created_at))'
           }
           # Workflows triggered by the same push register a moment after this one.
-          sleep 30
+          sleep 10
           deadline=$(( $(date +%s) + 70 * 60 ))
           previous=
           while :; do
@@ -88,5 +88,5 @@ jobs:
               echo "::error title=ci-gate::other workflows did not finish within 70 minutes"
               exit 1
             fi
-            sleep 45
+            sleep 10
           done
