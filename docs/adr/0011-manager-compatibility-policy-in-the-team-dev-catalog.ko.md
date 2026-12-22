@@ -125,7 +125,7 @@ flowchart TD
 
 ### 4. 검증은 report-only다
 
-- **verify.sh lane**: `scripts/verify.sh`의 `Compat floor` lane은 `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=4000`으로 `node scripts/dev-env.mjs compat`을 돌려 출력을 그대로 찍고, `=== ALL PASS ===`에 영향을 주지 않는다. Astryx token gate lane과 같은 `report` 종류다.
+- **verify.sh lane**: `scripts/verify.sh`의 `Compat floor` lane은 `WEBUI_DEV_ENV_FETCH_TIMEOUT_MS=1500`으로 `node scripts/dev-env.mjs compat`을 돌려 출력을 그대로 찍고, `=== ALL PASS ===`에 영향을 주지 않는다. Astryx token gate lane과 같은 `report` 종류다.
 - **Skip rule**: lane은 `WEBUI_DEV_ENV_CATALOG`와 `WEBUI_DEV_ENV_CATALOG_URL`이 모두 없고 `${DEV_GW_CONFIG:-~/.config/fw/dev-gw.json}` 파일도 없으면 한 줄로 건너뛴다. CI runner가 그 경우다. board는 dev VPN 안에서만 열리므로 CI는 floor를 강제하지 않고, 리뷰어가 lane의 출력으로 floor 이하 gate를 본다.
 
 ## 대안과 기각 사유
