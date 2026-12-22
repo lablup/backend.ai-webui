@@ -333,11 +333,6 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   'use memo';
-  // PILOT-DECISION: antd `Divider titlePlacement="left"` with a hand-styled
-  // secondary/small Text label → Astryx `Divider label`. Astryx renders divider
-  // labels centered with small secondary styling built in; there is no
-  // placement prop, so the left placement (and the manual fontSizeSM Text) is
-  // dropped per defaults-first.
   return <Divider label={children} />;
 };
 
@@ -1996,10 +1991,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           style={{ paddingRight: token('--spacing-6') }}
         >
           <span>{t('deployment.AddRevision')}</span>
-          {/* PILOT-DECISION: antd's `style={{fontWeight: 'normal'}}` counter-
-              acted the modal title's bold leaking into the Segmented — Astryx
-              SegmentedControl styles its own items, so the override is
-              dropped. The `label` is aria-only; reuses an existing key. */}
           <BAISegmentedControl
             value={effectiveMode}
             onChange={(next) => {
@@ -2382,11 +2373,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           const { getFieldValue: getPresetId } =
                             presetIdForm as FormInstance<PresetFormValues>;
                           const selectedId = getPresetId('revisionPresetId');
-                          // PILOT-DECISION: antd `Space.Compact` around a
-                          // SINGLE button carried no grouping — dropped, plain
-                          // IconButton. The external antd Tooltip becomes the
-                          // Button's built-in `tooltip` prop (Astryx forbids
-                          // wrapping a disabled control in Tooltip).
                           return (
                             <IconButton
                               icon={<Info size="1em" />}
@@ -2696,11 +2682,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </Suspense>
           ) : null}
 
-          {/* PILOT-DECISION: antd Collapse (single bordered panel) → Astryx
-              Collapsible: the boxed/bordered panel chrome is dropped (Astryx
-              Collapsible is a flat "ghost" trigger + content — the design's
-              default). `defaultIsOpen={false}` is required: antd panels start
-              collapsed, Astryx Collapsible defaults to open. */}
           <Collapsible
             className="bai-collapsible-section"
             trigger={t('session.launcher.AdvancedSettings')}

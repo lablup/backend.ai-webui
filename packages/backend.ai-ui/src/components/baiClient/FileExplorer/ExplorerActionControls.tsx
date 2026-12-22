@@ -243,25 +243,6 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             </BAIButton>
           </Tooltip>
         )}
-        {/* PILOT-DECISION (to-astryx W2-D): antd `Dropdown popupRender` +
-            two `Upload` pickers -> `DropdownMenu items` + two HIDDEN native
-            `<input type="file">` elements.
-
-            MAPPING §3.12 records that this repo already uses `Upload` as a
-            file PICKER (`beforeUpload` returning `false`,
-            `showUploadList={false}`), so what it actually contributed was the
-            hidden input and the click proxy — both one line of DOM.
-            `FileInput` was rejected HERE (unlike `DragAndDrop`, which is a
-            real dropzone) for two reasons: it renders its own control, which
-            cannot live inside a menu row, and `webkitdirectory` — the whole
-            point of "Upload Folder" — has no `FileInput` prop (§3.12 lists
-            `directory` as NONE). Driving the inputs directly keeps folder
-            upload working AND makes the rows real `menuitem`s, so the menu is
-            keyboard-operable, which antd's button-inside-a-popup was not.
-
-            `popupRender`'s hand-built surface (elevated background, radius,
-            shadow from antd tokens) goes with it — `DropdownMenu` owns its own
-            surface, which is the defaults-first answer. */}
         {mode !== 'directoryPicker' && (
           <>
             <input

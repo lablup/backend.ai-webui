@@ -262,13 +262,6 @@ const UserSettingsGeneralPane = () => {
           title: t('userSettings.Language'),
           description: t('userSettings.DescLanguage'),
           selectProps: {
-            // PILOT-DECISION: antd's JSX option label (name + a grey
-            // `Typography.Text type="secondary"` "(Default)" suffix) is
-            // dropped for a plain string (Selector's `SelectorOptionData.
-            // label` is `string`-only, P2) — baked directly into the text
-            // instead of styled separately. `optionFilterProp: 'filterValue'`
-            // always targeted the same text as the label, so it's a no-op
-            // once search runs against the option label directly.
             options: languageOptions.map((item) =>
               item.value === defaultLanguage
                 ? {
@@ -348,11 +341,6 @@ const UserSettingsGeneralPane = () => {
           title: t('userSettings.MaxConcurrentUploads'),
           description: t('userSettings.DescMaxConcurrentUploads'),
           selectProps: {
-            // PILOT-DECISION: option `value` narrows number -> string
-            // (Selector, P3/P4); the item's own `value`/`onChange` narrows
-            // to `string` too (SettingItem.tsx), so the numeric type is
-            // recovered at THIS boundary via `_.toNumber` on the way out
-            // (was already doing that) and `String(num)` on the way in.
             options: _.map([2, 3, 4, 5], (num) =>
               num === 2
                 ? {

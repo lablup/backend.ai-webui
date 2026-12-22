@@ -1,49 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- to-astryx TICKET 28 — `BAIPropertyFilter` rebuilt on Astryx `PowerSearch`,
- generalising the Data/VFolder pilot (ticket 16) to every consumer.
-
- ## The contract that must NOT move
-
- This component's `value` is a **Backend.AI queryfilter minilang string**
- (`name ilike "%foo%" & status == "READY"`) — see
- https://github.com/lablup/backend.ai/blob/main/src/ai/backend/manager/models/minilang/queryfilter.py
- It is simultaneously the GraphQL `filter` variable AND the page's URL state.
- Shared links therefore depend on this file being able to parse back exactly
- what it emitted, and on emitting exactly what the previous antd
- implementation emitted:
-
-   - `` `${property} ${operator} ${value}` ``, values of `string` properties
-     double-quoted, `boolean` properties bare;
-   - `ilike` / `like` values wrapped in `%…%`;
-   - conditions joined with `` ` & ` ``.
-
- `parseFilterString` / `serializeFilters` below are exact inverses, and the
- component derives its tokens from `value` on EVERY render — there is no local
- copy of the filter to drift.
-
- Two round-trip hazards are handled explicitly rather than approximated:
-
- 1. **Unknown fields / operators.** A hand-written or older link can name a
-    property that is not in `filterProperties`, or an operator this build does
-    not offer (`>=`, `in`, …). Those are synthesised into the config from the
-    inbound string instead of being dropped, so the token stays visible,
-    removable and byte-identical on re-serialisation.
- 2. **Asymmetric wildcards.** `ilike "%foo"` (suffix match) unwraps to `foo`
-    for display; naively re-wrapping would emit `"%foo%"` and silently widen
-    the query. `parseFilterString` records the original raw fragment per
-    token so `serializeFilters` can re-emit it verbatim.
-
- ## PILOT-DECISIONs
-
- - `rule.validate` no longer BLOCKS a value — PowerSearch owns its editor, so
-   there is no keystroke seam to reject on. Violations now surface as the
-   component's `status` message instead (feedback kept, gate dropped).
- - `renderInput` controls stage their value and are committed by the popover's
-   Apply button (see `BAIPowerSearchAdapters`).
- - The bespoke "reset filters" button is gone; PowerSearch ships `hasClear`.
 */
 import { filterOutEmpty } from '../helper';
 import { useControllableValue } from '../hooks';

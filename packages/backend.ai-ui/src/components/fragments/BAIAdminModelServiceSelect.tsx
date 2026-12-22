@@ -1,22 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAdminModelServiceSelect — ticket-27 Astryx sibling of
- `BAIAdminModelServiceSelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE: the antd `BAIAdminModelServiceSelect` is NOT touched by this
- file and keeps serving every unmigrated call site until ticket 27 moves
- them. The OUTER value contract stays the same plain key (`string` /
- `string[]`, the deployment UUID) the antd wrapper exposes today —
- `labelInValue` lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS: B (id-valued) — stored value is always the node's `entityId`.
-
- PILOT-DECISIONs:
-  - `notFoundContent={<Skeleton.Input/>}` first-load placeholder dropped
-    (P26-7).
-  - This wrapper never used `optionRender`/`labelRender`.
 */
 import { BAIAdminModelServiceSelectPaginatedQuery } from '../../__generated__/BAIAdminModelServiceSelectPaginatedQuery.graphql';
 import { BAIAdminModelServiceSelectValueQuery } from '../../__generated__/BAIAdminModelServiceSelectValueQuery.graphql';

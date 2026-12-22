@@ -25,11 +25,6 @@ const [WEBUINotificationDrawer, loadDrawer] = lazyWithPreload(
 // Pure UI: badge + drawer toggle. Notification event handling and toast
 // rendering live in the app-wide <NotificationHost /> (DefaultProviders),
 // which stays mounted regardless of authentication state.
-/**
- * PILOT-DECISION: the props no longer extend antd `ButtonProps` (P1 grep — the
- * single consumer, `WebUIHeader`, passes only `data-testid`). Astryx's
- * `IconButton` props are the natural base now that the render is one.
- */
 type BAINotificationButtonProps = Pick<
   React.ComponentProps<typeof IconButton>,
   'style' | 'className' | 'isDisabled'

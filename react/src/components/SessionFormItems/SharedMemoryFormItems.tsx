@@ -94,18 +94,6 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
 
         return (
           <BAIFlex direction="column" align="stretch" gap="xs">
-            {/* PILOT-DECISION: this was never an input. It was an antd
-                `Slider` with its handle hidden, `cursor: default`, and a
-                `ConfigProvider` block repainting rail/track — i.e. a two-tone
-                READ-ONLY bar showing the application-memory / shared-memory
-                split. MAPPING §3.11 gives `ProgressBar`, but its track colour
-                is theme-owned and cannot carry the warning hue that the legend
-                directly below names ("yellow = shared memory"), so flattening
-                to a ProgressBar would break the legend's contract.
-                It becomes two plain boxes sized by the same numbers, painted
-                from the SAME theme-shim tokens the legend swatches already
-                use — no antd, no per-component CSS file, and the light/dark
-                pairs come from the shim. */}
             <BAIFlex direction="row" gap={'sm'}>
               <div
                 role="img"
@@ -269,13 +257,6 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                     name={'enabledAutomaticShmem'}
                     valuePropName="checked"
                   >
-                    {/* MAPPING §4: `checked` -> `value`, `size="small"` ->
-                        `sm`. PILOT-DECISION: `checkedChildren` /
-                        `unCheckedChildren` (the "Auto"/"Manual" text INSIDE
-                        the track) have no Astryx counterpart and become the
-                        Switch's own `label`, rendered beside it — the same two
-                        words, now also the accessible name the antd version
-                        lacked (it only had a `title` attribute). */}
                     <AutomaticShmemSwitch
                       autoLabel={t('general.Auto')}
                       manualLabel={t('general.Manual')}

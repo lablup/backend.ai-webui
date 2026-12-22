@@ -84,10 +84,6 @@ const DeploymentOverviewContent: React.FC<{
     deployment?.metadata.projectV2?.basicInfo?.name ??
     deployment?.metadata.projectId;
 
-  // PILOT-DECISION: antd Descriptions `bordered` and its responsive column
-  // map ({xs:1..xxl:2}) have no MetadataList equivalent — Astryx's flat list
-  // is the design, and the container-driven layout handles narrow widths.
-  // Rendered with the wide-case `columns={2}`.
   return (
     <BAIMetadataList columns={2}>
       <MetadataListItem label={t('deployment.Lifecycle')}>

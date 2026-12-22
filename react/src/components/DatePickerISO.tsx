@@ -1,32 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- antd `DatePicker showTime` -> Astryx `DateTimeInput` (MAPPING §3.13, which
- CORRECTS ticket 04's "no Date family" — `DateInput` / `DateTimeInput` /
- `DateRangeInput` / `TimeInput` / `Calendar` all ship in core 0.3.0).
-
- FRONTIER: this component exists precisely to be the dayjs<->string boundary,
- and that is now also the dayjs<->`ISODateTimeString` boundary. The PUBLIC prop
- surface stays what the single consumer (`SessionLauncherPage`, inside a
- `Form.Item name={['batch','scheduleDate']}`) already passes — `disabled`,
- `showTime`, `localFormat`, `disabledDate(dayjs)` — so that file stays at zero
- diff. antd's `PickerProps<Dayjs>` / `GetRef` type imports are gone with the
- render (§6: a type-only antd import is still an antd import).
-
- PILOT-DECISIONs:
-  - `showTime` becomes a NO-OP prop. `DateTimeInput` always renders the time
-    portion; the antd picker needed telling. Kept for source compatibility
-    rather than editing the consumer (frontier rule).
-  - `localFormat` keeps its meaning — it selects between `dayjs().format()`
-    (local, with offset) and `.tz().toISOString()` (UTC) on the way OUT. On the
-    way IN the ISO string is parsed by dayjs either way.
-  - antd's `ref` (a `GetRef<typeof DatePicker>` imperative handle) is DROPPED.
-    Astryx uses a `handleRef` convention rather than `ref` + `GetRef`
-    (MAPPING §6.2), and no consumer holds this ref.
-  - `disabledDate(dayjs)` returns `true` to DISABLE a date, while an Astryx
-    `dateConstraints` entry returns `true` to ALLOW it, so the predicate is
-    negated (and the native `Date` wrapped back into a `dayjs`).
 */
 import type { ISODateTimeString } from '@lablup/ui-common/DateTimeInput';
 import { BAIDateTimeInput, useControllableValue } from 'backend.ai-ui';

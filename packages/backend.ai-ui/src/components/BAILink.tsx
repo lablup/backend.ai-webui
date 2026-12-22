@@ -1,25 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `BAILink` on Astryx (to-astryx phase 3, ticket A).
-
- FRONTIER COMPONENT — the public surface is unchanged (`to`, `type`, `icon`,
- `ellipsis`, plus react-router `LinkProps`), 71 call sites in 32 files stay at
- zero diff. Internals:
-
-   `to` present, not disabled   -> react-router `Link` (UNCHANGED). Astryx's
-                                   `Link as=` contract is href-first ("only
-                                   used when href is provided") and cannot take
-                                   a react-router `To` object, so routing keeps
-                                   its own element; the `.bai-link-*` classes
-                                   already carry the visuals from tokens.
-   otherwise                    -> Astryx `Link` (MAPPING §3.16). With no
-                                   `href` it renders a `<button>` with link
-                                   styling — the correct semantics for the 25
-                                   pure-`onClick` sites, which antd rendered as
-                                   an `<a>` with no destination.
-   `type="disabled"`            -> `isDisabled` + the existing class.
 */
 import './BAILink.css';
 import BAIText from './BAIText';

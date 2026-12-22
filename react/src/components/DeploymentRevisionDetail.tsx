@@ -43,11 +43,6 @@ const styles = stylex.create({
   statusBadge: { flexShrink: 0 },
 });
 
-/**
- * MetadataList item descriptor. Mirrors the antd `DescriptionsItemType`
- * shape this file used before conversion, minus `span` (items flow in
- * order — see the PILOT-DECISION at the render site).
- */
 interface RevisionDetailItem {
   key: string;
   label: string;
@@ -239,12 +234,6 @@ const DeploymentRevisionDetail: React.FC<{
       />
     ) : null;
 
-  // PILOT-DECISION: antd Descriptions `bordered`, per-item `span`, and the
-  // `styles.label/content` word-break objects have no MetadataList
-  // destination. `bordered` is dropped (Astryx's flat list is the design),
-  // items flow in source order without spanning, and the content wrapping
-  // rules moved to the co-located CSS file. Label width survives via the
-  // `label={{ position, width }}` prop.
   const baseItems: RevisionDetailItem[] = filterOutEmpty([
     mergeRevisionInfo
       ? {

@@ -261,15 +261,6 @@ const SignupModal: React.FC<SignupModalProps> = ({
               },
             ]}
           >
-            {/* PILOT-DECISION: antd let a `Checkbox` take arbitrary JSX
-                children, which is how the policy sentence carried two inline
-                links. Astryx `CheckboxInput` has a REQUIRED STRING `label`
-                (§1 contract 1) and no slot for trailing content, so the
-                sentence becomes the label (plain text — the accessible name
-                is now complete, which it was not before) and the two policy
-                links move to the field's `extra` row, where they are real
-                links instead of anchors nested inside a `<label>` that
-                swallowed their clicks. */}
             <BAICheckboxInput>
               {`${t('signUp.PolicyAgreement_1')}${t('signUp.TermsOfService')}${t('signUp.PolicyAgreement_2')}${t('signUp.PrivacyPolicy')}${t('signUp.PolicyAgreement_3')}`}
             </BAICheckboxInput>

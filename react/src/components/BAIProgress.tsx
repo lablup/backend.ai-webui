@@ -8,14 +8,6 @@ import { BAIFlex } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { ReactNode } from 'react';
 
-/**
- * PILOT-DECISION: the props no longer extend antd `ProgressProps` (P1 grep —
- * the only consumer, `QuotaPerStorageVolumePanelCard`, passes
- * `title`/`percent`/`used`/`total`). This component never rendered an antd
- * `Progress` in the first place: the bar is two hand-built `BAIFlex` boxes, so
- * `ProgressProps` only ever supplied the three field TYPES read below. They are
- * restated here and the antd import disappears with no render change.
- */
 interface BAIProgressProps {
   title?: ReactNode;
   used?: number | string;

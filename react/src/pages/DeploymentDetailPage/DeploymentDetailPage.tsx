@@ -706,9 +706,6 @@ const DeploymentInaccessibleResult: React.FC = () => {
     firstAvailableMenuItem?.labelText ?? t('webui.menu.FirstPageNameAlias');
   return (
     <BAIFlex style={{ margin: 'auto' }} justify="center" align="center">
-      {/* PILOT-DECISION: antd `Result status="warning"` → `EmptyState` with a
-          lucide TriangleAlert as the status icon (Astryx has no Result
-          equivalent; `extra` → `actions`). */}
       <EmptyState
         icon={<TriangleAlert size={48} />}
         title={t('deployment.NotAccessibleOrDeleted')}

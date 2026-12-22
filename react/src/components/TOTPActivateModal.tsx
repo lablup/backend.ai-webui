@@ -18,13 +18,6 @@ import {
   useTanMutation,
   useTanQuery,
 } from 'backend.ai-ui';
-// PILOT-DECISION (p3-w3b): antd `QRCode` was the last antd RENDER in this
-// file. MAPPING.md §2 grades it **NONE** — neither Astryx core nor lab ships
-// a QR renderer — so closing it meant adopting a dependency. `qrcode.react`
-// is the one taken: 4.2.0, ISC, ZERO runtime dependencies, 115 KB unpacked,
-// published 2024-12-11 and therefore already past `minimumReleaseAge`
-// (no `minimumReleaseAgeExclude` entry needed). Catalogued in
-// `pnpm-workspace.yaml` like every other shared dep.
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -157,13 +150,7 @@ export const TOTPActivateForm: React.FC<TOTPActiveFormProps> = ({
         justify="center"
         style={{ margin: token('--spacing-3'), gap: token('--spacing-4') }}
       >
-        {/* PILOT-DECISION: the QR is pinned to literal black-on-white in
-            BOTH modes rather than themed. That is a scanner-contrast
-            requirement, not a styling choice — antd's `QRCode` defaulted to a
-            TRANSPARENT background, which over the dark-mode dialog surface
-            renders black modules on near-black and is unreadable by a phone
-            camera. `marginSize` keeps the mandatory quiet zone. Size 160
-            matches antd's default so the modal's layout is unchanged. */}
+        {/* Black on white in both modes: a phone camera cannot read a themed QR. */}
         <QRCodeSVG
           value={totp_uri}
           size={160}
@@ -200,17 +187,6 @@ export const TOTPActivateForm: React.FC<TOTPActiveFormProps> = ({
               },
             ]}
           >
-            {/* PILOT-DECISION (kept from wave 2): antd `Input.OTP` is
-                MAPPING §3.6 **NONE** — Astryx has no segmented
-                one-time-code control, and rebuilding the six-box widget
-                (per-box focus movement, paste splitting, backspace
-                traversal) is precisely the antd-equivalence reflex the
-                simplicity policy forbids. It becomes one `TextInput`, and
-                its `inputMode="numeric"` / `maxLength` /
-                `autoComplete="one-time-code"` hints are dropped because
-                `TextInputProps` is a closed surface with no raw-attribute
-                passthrough; the `Form.Item` rules above already enforce
-                required + digits-only. */}
             <BAITextInput
               aria-label={t('totp.EnterConfirmationCode')}
               size="lg"

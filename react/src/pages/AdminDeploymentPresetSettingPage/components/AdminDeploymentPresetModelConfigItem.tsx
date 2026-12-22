@@ -93,12 +93,6 @@ const ModelConfigItem: React.FC = () => {
         </BAIFormItem>
       </BAIFlex>
 
-      {/* PILOT-DECISION: antd Collapse (items API) → Astryx Collapsible.
-          `size="small"` from the antd side is dropped — Collapsible has no
-          density axis (same decision as ServiceConfigurationFormItems).
-          `label`→`trigger`, `defaultActiveKey={['metadata']}`→`defaultIsOpen`;
-          the single-panel accordion frame (bordered antd panel chrome) is
-          replaced by Collapsible's flat default. */}
       <Collapsible
         className="bai-collapsible-section"
         trigger={t('adminDeploymentPreset.modelDef.EnableMetadata')}

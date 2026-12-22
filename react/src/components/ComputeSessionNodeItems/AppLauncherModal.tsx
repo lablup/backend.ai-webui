@@ -51,9 +51,6 @@ const SFTPConnectionInfoModal = React.lazy(
   () => import('./SFTPConnectionInfoModal'),
 );
 
-// PILOT-DECISION: antd `ModalProps` -> BUI `BAIModalProps` (§6 — a type-only
-// antd import is still an antd import). The render was already `BAIModal`, so
-// this only removes the mismatch between the declared and the actual surface.
 interface AppLauncherModalProps extends BAIModalProps {
   onRequestClose: () => void;
   sessionFrgmt: AppLauncherModalFragment$key | null;

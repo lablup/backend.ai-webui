@@ -23,11 +23,6 @@ export type BAISkeletonVariant = 'block' | 'paragraph' | 'input' | 'button';
 /** antd's `size` on `Skeleton.Input` / `Skeleton.Button`. */
 export type BAISkeletonSize = 'small' | 'default' | 'large';
 
-/**
- * PILOT-DECISION: antd resolved these to its control heights (24 / 32 / 40).
- * Astryx's element-size tokens are 28 / 32 / 40, so `small` drifts +4px —
- * deliberate, so a skeleton matches the Astryx control it stands in for.
- */
 const ELEMENT_HEIGHT: Record<BAISkeletonSize, string> = {
   small: 'var(--size-element-sm)',
   default: 'var(--size-element-md)',

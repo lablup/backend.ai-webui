@@ -124,9 +124,6 @@ const SessionDetailContent: React.FC<{
 
   const [openIdleCheckDescriptionModal, setOpenIdleCheckDescriptionModal] =
     useState<boolean>(false);
-  // PILOT-DECISION (ticket 17): the usage-target antd Select rendered with
-  // `display: 'none'` (dead UI); it is removed instead of being ported to an
-  // Astryx Selector, and the display target stays at its only reachable value.
   const usageMonitorDisplayTarget = 'current' as const;
   const [activeTabKey, setActiveTabKey] = useState<'kernels' | 'auditLog'>(
     'kernels',

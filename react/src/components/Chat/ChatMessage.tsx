@@ -101,12 +101,6 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
             />
           </BAIFlex>
         ) : (
-          // PILOT-DECISION: `@ant-design/x`'s `FileCard` (icon + name +
-          // description + download link) has no Astryx card equivalent — the
-          // closest primitive is `Token`, which carries the same three
-          // affordances (leading icon, file name, `href` to the attachment)
-          // in a smaller, list-friendly shape. The redundant `description`
-          // (it repeated the file name) is dropped.
           <Token
             key={`${message?.id}-${index}`}
             label={filename}

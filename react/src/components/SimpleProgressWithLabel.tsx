@@ -84,9 +84,6 @@ const SimpleProgressWithLabel: React.FC<SimpleProgressWithLabelProps> = ({
             backgroundColor: token('--color-text-quaternary'),
           }}
         ></BAIFlex>
-        {/* PILOT-DECISION: the tight `lineHeight: fontSizeSM` is dropped —
-            Astryx's `supporting` type owns its line-height, and the row is
-            already vertically centred by BAIFlex. */}
         <Text type="supporting" color="primary">
           {_.toNumber(percent).toFixed(0) + '%'}
         </Text>

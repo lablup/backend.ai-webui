@@ -18,11 +18,6 @@ import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-// PILOT-DECISION: antd `Progress strokeColor`/`status="exception"` (P5,
-// closed variant enum) collapses into one threshold function feeding
-// ProgressBar's semantic `variant`. Thresholds match the dropped
-// `usageIndicatorColor` helper exactly (<70 success, <90 warning, else
-// error/exception).
 const usageProgressVariant = (
   percent: number,
 ): 'success' | 'warning' | 'error' => {
@@ -60,10 +55,6 @@ const StorageHostResourcePanel: React.FC<{
   };
 
   return (
-    // antd Descriptions size="small" bordered column={2} → MetadataList
-    // (MAPPING §4). `size`/`bordered` drop; per-item `span={2}` on the Usage
-    // item also drops (PILOT-DECISION, project-wide) — it now shares the
-    // 2-column flow with Backend Type instead of spanning both columns.
     <BAICard>
       <BAIMetadataList columns={2}>
         <MetadataListItem label={t('storageHost.Usage')}>

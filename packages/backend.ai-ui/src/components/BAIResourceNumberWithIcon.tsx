@@ -1,17 +1,3 @@
-/*
- to-astryx W2-D: antd `Tooltip` -> Astryx `Tooltip` (`title` -> `content`,
- compound `placement` split into `placement` + `alignment` — MAPPING §4).
-
- PILOT-DECISION: `ResourceTypeIcon.tooltipProps` is re-typed from the full antd
- `TooltipProps` to the two keys its call sites pass (`title`, `placement`).
- Keeping the antd type was the one thing holding this module in the antd import
- graph, and the wide type advertised knobs Astryx cannot honour (`color`,
- `overlayStyle`, `getPopupContainer`).
-
- The theme-shim `token.fontSizeSM` read becomes `var(--font-size-sm)`, which is
- the SAME value (0.75rem = 12px, checked against the built theme — P9/P19) and
- is declared by the brand theme, so no `var(--x, literal)` fallback is needed.
-*/
 import { convertToBinaryUnit } from '../helper';
 import {
   splitAntdPlacement,

@@ -28,11 +28,6 @@ const SessionNameFormItem: React.FC<SessionNameFormItemProps> = ({
       rules={validationRules}
       {...formItemProps}
     >
-      {/* PILOT-DECISION: antd's `count={{max, show}}` character counter has
-          no Astryx counterpart (`TextInput` exposes no counter slot) and is
-          dropped — the 64-char bound is already enforced by
-          `useValidateSessionName`'s rules, which surface the same limit as a
-          validation message. */}
       <BAITextInput aria-label={t('session.launcher.SessionName')} hasClear />
     </Form.Item>
   );

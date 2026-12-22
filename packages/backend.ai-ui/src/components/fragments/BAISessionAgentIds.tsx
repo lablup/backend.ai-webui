@@ -1,16 +1,3 @@
-/*
- to-astryx W2-D: antd `Popover` -> Astryx `Popover` (MAPPING §4),
- `Typography.Text`/`Typography.Link` -> Astryx `Text`/`Link`,
- antd `Button` -> `BAIButton` (already Astryx-backed).
-
- PILOT-DECISION — **antd's `Popover title` slot is folded into `content`.**
- Astryx `Popover` has `content` plus a `label` that is the popover's ACCESSIBLE
- name (a plain string), not a rendered header — antd's `title` was a rendered
- row that here also carries the "Copy All" action. So the header row moves to
- the top of `content`, and `label` gets the plain-text agent count so the
- dialog announces itself. `trigger="click"` is dropped: click is Astryx
- `Popover`'s only trigger (hover is `HoverCard`).
-*/
 import { BAISessionAgentIdsFragment$key } from '../../__generated__/BAISessionAgentIdsFragment.graphql';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAIButton from '../BAIButton';

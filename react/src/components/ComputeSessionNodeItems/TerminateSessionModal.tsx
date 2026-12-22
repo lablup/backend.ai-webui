@@ -378,9 +378,6 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
     >
       <BAIFlex direction="column" align="stretch" gap={'xs'}>
         <Text>{t('userSettings.SessionTerminationDialog')}</Text>
-        {/* PILOT-DECISION: antd `Typography.Text mark` (yellow highlight) has
-            no Astryx destination (MAPPING.md §3.4 — NONE); emphasis is kept
-            via semibold weight instead. */}
         <Text weight="semibold">
           {sessions?.length === 1
             ? sessions?.[0]?.name

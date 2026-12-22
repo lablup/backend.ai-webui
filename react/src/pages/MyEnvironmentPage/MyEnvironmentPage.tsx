@@ -8,12 +8,6 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// QA2-A: folded the hand-inlined `Card` + `VStack` + `TabList` copy back onto
-// `BAICard tabList`, which now renders the strip as the card's header chrome.
-// See `AgentSummaryPage` for the same note.
-// PILOT-DECISION (kept): the FlexActivityIndicator (antd Spin) suspense
-// fallback is replaced with BAISkeleton, matching the loading idiom used
-// by the other converted tab hosts (ticket 15).
 const MyEnvironmentPage = () => {
   'use memo';
   const { t } = useTranslation();

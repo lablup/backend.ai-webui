@@ -209,16 +209,6 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAIFlex align="stretch" justify="between">
-        {/* MAPPING §3.13: antd `DatePicker.RangePicker` -> `DateRangeInput`,
-            which speaks ISO DATE strings (`{start, end}`), not dayjs. The
-            dayjs boundary is the `toDayRange` bridge below.
-            PILOT-DECISION: `showTime={{format:'HH:mm'}}` is dropped —
-            Astryx has `DateTimeInput` but no date-TIME range input, and this
-            filter's presets were already whole-day/relative spans. A picked
-            range now covers whole days (00:00:00 -> 23:59:59), which is what
-            the URL defaults already were. `maxDate={dayjs()}` -> `max`;
-            `allowClear={false}` -> `hasClear={false}`; the six antd presets
-            keep their labels, expressed as day-granular ranges. */}
         <BAIDateRangeInput
           aria-label={t('statistics.SelectPeriod')}
           hasClear={false}

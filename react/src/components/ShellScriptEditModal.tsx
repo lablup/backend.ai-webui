@@ -211,12 +211,6 @@ const ShellScriptEditModal: React.FC<BootstrapScriptEditModalProps> = ({
                   setIsDeleteConfirmOpen(true);
                 }}
               />
-              {/* PILOT-DECISION: antd's `Popconfirm` wrapping a single-item
-                  `Dropdown` (menu -> confirm, both anchored to one chevron
-                  trigger) collapses into one confirm popover directly on the
-                  chevron — a one-item menu behind a confirm dialog is pure
-                  indirection (simplicity policy, same precedent as
-                  SettingItem.tsx's Reset control). */}
               <BAIPopconfirm
                 title={t('dialog.title.LetsDouble-Check')}
                 description={t('dialog.ask.DoYouWantToResetChanges')}

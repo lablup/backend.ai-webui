@@ -104,14 +104,6 @@ const BAIHuggingFaceRegistrySettingModal: React.FC<
           name="token"
           label={t('comp:BAIHuggingFaceRegistrySettingModal.Token')}
         >
-          {/* PILOT-DECISION (to-astryx W2-D): `Input.Password addonAfter` ->
-              an `InputGroup` with the Edit action as a sibling. Astryx's
-              `TextInput` has no addon slot at all (MAPPING §3.6 routes
-              `addonAfter` to `InputGroup`), and the affordance was an `<a>`
-              with an `onClick` and no `href` — i.e. a button wearing a link,
-              with no keyboard access. It is now an Astryx `Link`, which
-              renders a real button when it has no `href` (the same call
-              `BAILink` made in wave 1, decision D3). */}
           {hasExistingToken && !isEditing ? (
             <InputGroup
               label={t('comp:BAIHuggingFaceRegistrySettingModal.Token')}

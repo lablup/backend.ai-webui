@@ -264,9 +264,6 @@ const ErrorLogList: React.FC<{
         pagination={{
           showSizeChanger: false,
         }}
-        // PILOT-DECISION (ticket 25 §4): the Astryx engine dims the rows while
-        // a refetch is in flight but has no spinner slot, so the antd
-        // `{ indicator }` object collapses to a boolean.
         loading={isPendingSearchTransition}
         dataSource={
           checkedShowOnlyError

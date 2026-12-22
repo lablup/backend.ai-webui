@@ -395,8 +395,6 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
           rules={[{ type: 'string', max: 512 }]}
           extra={t('import.HuggingFaceTokenAdminVisibleWarning')}
         >
-          {/* PILOT-DECISION: antd `Input.Password`'s reveal toggle has no
-              Astryx counterpart and is dropped. */}
           <BAITextInput
             aria-label={t('import.HuggingFaceToken')}
             type="password"

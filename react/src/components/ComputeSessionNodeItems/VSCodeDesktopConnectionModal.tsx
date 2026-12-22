@@ -124,9 +124,6 @@ const VSCodeDesktopConnectionModal: React.FC<
         <Text>{t('session.VSCodeRemoteNoticeSSHConfig')}</Text>
         <SourceCodeView language="shell">{sshConfig}</SourceCodeView>
 
-        {/* PILOT-DECISION: antd Button `href`/`target` (anchor-button) has no
-            Astryx Button equivalent; the vscode:// deep link opens via
-            window.open instead. */}
         <Button
           variant="primary"
           size="lg"

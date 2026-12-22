@@ -1,32 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIProjectVfolderSelect — ticket-27 Astryx sibling of
- `BAIProjectVfolderSelect`, built on `BAIComplexSelect` (ticket 26).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIProjectVfolderSelect` is NOT touched. It keeps serving every unmigrated
- call site until this wrapper's last consumer is converted. This file's OUTER
- value contract is deliberately the same plain key (`string | undefined`) the
- antd wrapper exposes today — `labelInValue` lives strictly between this
- wrapper and `BAIComplexSelect`.
-
- Single-value only: the antd original never handled `mode="multiple"` in its
- `onChange` (its own comment says "Single-value select only"), so this
- sibling keeps that same single-value assumption rather than inventing
- multi-select support that never existed.
-
- PILOT-DECISIONs:
-  - antd `onClickVFolder` made the TRIGGER's rendered label a clickable
-    `BAILink`. `BAIComplexSelect`'s trigger only prints `value.label` as plain
-    text (P26-3/P26-4), so `onClickVFolder` is dropped entirely from the
-    props interface.
-  - The secondary monospace "(id)" suffix that `optionRender`/`labelRender`
-    appended next to each label moves into each option's `description` slot
-    (P26-3 — rich per-row content can no longer live in `label` itself).
-  - antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder is
-    dropped (P26-7); the empty state is the shared "No results" text.
 */
 import { BAIProjectVfolderSelectPaginatedQuery } from '../../__generated__/BAIProjectVfolderSelectPaginatedQuery.graphql';
 import { BAIProjectVfolderSelectValueQuery } from '../../__generated__/BAIProjectVfolderSelectValueQuery.graphql';

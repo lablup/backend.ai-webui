@@ -266,18 +266,6 @@ const ReservoirPage: React.FC = () => {
           max 6, gutter 16 -> gap 4. W2A-17: grid children take `width: 100%`
           and `minWidth: 0` so a filled track cannot push past its column. */}
       <Grid columns={{ minWidth: 200, max: 6 }} gap={4} width="100%">
-        {/* antd `Statistic` -> lab `Stat` (MAPPING §2 LAB; the canary is
-            already in the graph for Drawer/Stepper/Tour).
-            PILOT-DECISION: `Stat` has no `prefix` slot and no per-value color,
-            so the `Brain` glyph moves INTO the ReactNode `value` beside the
-            number, and the primary tint on both the number and the card border
-            is DROPPED (P19 theme-defaults-first — `Stat` already gives the
-            value display emphasis, and a hand-painted `1px solid colorPrimary`
-            was antd-era chrome).
-            `hoverable` + `cursor: 'pointer'` also go: the click handler that
-            justified them (`handleStatisticCardClick`) is commented out, so
-            the affordance was promising an interaction the card does not
-            have. */}
         <Card style={{ minWidth: 0 }}>
           <Stat
             label="MODEL"

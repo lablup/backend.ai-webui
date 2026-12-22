@@ -46,14 +46,6 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
       )}
       data-testid="webui-breadcrumb"
     >
-      {/* PILOT-DECISION: antd `Breadcrumb items + itemRender` → Astryx
-          `Breadcrumbs` + `BreadcrumbItem` children (MAPPING §4). `itemRender`
-          becomes `as={AstryxRouterLink}` on the navigable items; the last crumb is
-          `isCurrent` and renders as plain text, which is what `itemRender`
-          hand-rolled with a `<span>`. The trailing empty "dummy_tail" item
-          existed only to force antd to draw one more `/` separator — dropped
-          (Astryx draws separators between items only). Font sizing comes from
-          `variant="supporting"` instead of an inline `fontSizeSM`. */}
       <Breadcrumbs variant="supporting">
         {_.map(breadcrumbMatches, (match, index) => {
           const isLast = index === breadcrumbMatches.length - 1;

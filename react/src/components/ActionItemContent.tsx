@@ -44,19 +44,6 @@ const ActionItemContent: React.FC<StartItemContentProps> = ({
   const accentColor = themeColor ?? token('--color-accent');
   const accentColorWithAlpha = `rgba(${parseInt(accentColor.slice(1, 3), 16)}, ${parseInt(accentColor.slice(3, 5), 16)}, ${parseInt(accentColor.slice(5, 7), 16)}, 0.15)`;
 
-  // PILOT-DECISION: antd `Button type="primary"` hand-painted with
-  // `backgroundColor` (accent for user items, info blue for admin items) →
-  // Astryx `Button variant="primary"` (MAPPING §3.3). The per-instance
-  // background is inexpressible (P5: closed variant enum, no colour escape
-  // hatch), so the admin/`themeColor` tint is DROPPED and every action button
-  // takes the theme accent. The nested `Typography.Text` that only resized
-  // and whitened the label goes away too — `label` is the button's own text.
-  //
-  // POLISH-3 item 6 — the SIZE comes back. Legacy hand-set `height: 40` on
-  // the button and `fontSize: token('--font-size-lg')` (16px) on its label;
-  // the conversion took the default `md` (32px tall, 14px label), which is
-  // the size difference the user reads on these cards. Astryx's `lg` step is
-  // that metric as a prop, so no hand-set height or font-size returns.
   const actionButton = (
     <Button
       variant="primary"

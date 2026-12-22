@@ -73,13 +73,7 @@ export interface ModalShimFuncProps {
   width?: number | string;
   /** Forwarded to ui-common `Modal`'s `zIndex`, a request inside the modal band. */
   zIndex?: number;
-  /**
-   * PILOT-DECISION: the following antd props are accepted for call-site
-   * compatibility but have no Astryx destination and are ignored:
-   * - `centered` — Astryx dialogs are always centered.
-   * - `icon` — the dialog has no icon slot; severity reads from the action
-   *   button variant instead.
-   */
+  /** Accepted and ignored. */
   centered?: boolean;
   icon?: ReactNode;
   /** Whether a backdrop click cancels. Default `false` (antd's confirm). */

@@ -8,11 +8,6 @@ import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
-/**
- * PILOT-DECISION: the props no longer `extend SelectProps` (antd); they are
- * the union of what the three call sites pass (UpdateUsersModal,
- * UserSettingModal, BulkCreateUserFromCSVModal) plus what `Form.Item` injects.
- */
 interface Props {
   /** Injected by `Form.Item`. */
   value?: string;

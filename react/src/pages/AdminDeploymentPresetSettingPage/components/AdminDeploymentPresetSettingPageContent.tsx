@@ -949,11 +949,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
     reviewHasError,
   ];
 
-  // PILOT-DECISION: antd Steps item titles could be ReactNodes, which let the
-  // review step tint its title `colorError` without an error icon. Astryx
-  // `Step.label` is a plain string, so the review step now reports errors the
-  // same way as the other steps — `status="error"` on the Step (color + glyph;
-  // note the *current* step always keeps its current-step indicator).
   const stepTitles: string[] = [
     t('adminDeploymentPreset.step.BasicInfo'),
     t('adminDeploymentPreset.step.ModelAndExecution'),
@@ -1536,10 +1531,6 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
               )
             ) : (
               <>
-                {/* PILOT-DECISION: antd `type="primary" ghost` (outlined
-                    primary) has no Astryx variant; `variant="primary"` is the
-                    nearest expression — Next is the main action on non-final
-                    steps, so solid primary reads correctly. */}
                 <Button
                   variant="primary"
                   label={t('button.Next')}

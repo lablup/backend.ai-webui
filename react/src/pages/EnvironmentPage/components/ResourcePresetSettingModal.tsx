@@ -305,10 +305,6 @@ const ResourcePresetSettingModal: React.FC<ResourcePresetSettingModalProps> = ({
                         defaultUnit="g"
                       />
                     ) : (
-                      // PILOT-DECISION: antd InputNumber `stringMode`
-                      // (big-number safety) has no NumberInput equivalent
-                      // (MAPPING.md §3.17) and is dropped — slot counts stay
-                      // well inside float precision. `suffix` -> `units`.
                       <BAINumberInput
                         width="100%"
                         aria-label={

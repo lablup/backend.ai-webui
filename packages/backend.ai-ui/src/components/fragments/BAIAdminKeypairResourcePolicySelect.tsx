@@ -1,31 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAdminKeypairResourcePolicySelect — ticket-27 Astryx sibling of
- `BAIAdminKeypairResourcePolicySelect`, built on `BAIComplexSelect`
- (ticket 26).
-
- FRONTIER RULE: the antd `BAIAdminKeypairResourcePolicySelect` is NOT
- touched by this file and keeps serving every unmigrated call site until
- ticket 27 moves them. The OUTER value contract stays the same plain key
- (`string` / `string[]`, the policy name) the antd wrapper exposes today —
- `labelInValue` lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS: A (name-valued) — `name` is both the identifier and the display
- label.
-
- PILOT-DECISIONs:
-  - No selected-value resolution query, unlike every other converted
-    wrapper. This mirrors the antd original exactly: KRP `name` IS the
-    label, so `{ label: key, value: key }` is correct for every key, not
-    just a fallback — adding a query here would be pure round-trip churn
-    with no label it could ever improve on.
-  - `notFoundContent={<Skeleton.Input/>}` first-load placeholder dropped
-    (P26-7).
-  - This wrapper never used `optionRender`/`labelRender`.
-  - Supports `multiple` (`UserFolderPermissionPanel` uses `mode="multiple"`
-    on the antd original today).
 */
 import { BAIAdminKeypairResourcePolicySelectPaginatedQuery } from '../../__generated__/BAIAdminKeypairResourcePolicySelectPaginatedQuery.graphql';
 import useDebouncedDeferredValue from '../../helper/useDebouncedDeferredValue';
@@ -165,9 +140,8 @@ const BAIAdminKeypairResourcePolicySelect: React.FC<
     ),
   );
 
-  // KRP `name` is both the identifier and the display label (see the header
-  // comment), so labels resolve without a query — no fallback needed since
-  // the key IS the label.
+  // KRP `name` is both the identifier and the display label, so labels
+  // resolve without a query.
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
       label: key,

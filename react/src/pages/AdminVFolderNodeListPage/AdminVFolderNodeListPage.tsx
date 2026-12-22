@@ -290,9 +290,6 @@ const AdminVFolderNodeListPage: React.FC = (props) => {
                   label,
                   endContent:
                     count > 0 ? (
-                      // PILOT-DECISION: antd's Badge took an arbitrary `color`
-                      // (brand accent when selected, disabled grey otherwise).
-                      // Astryx's Badge exposes only a closed `variant` set.
                       <Badge
                         label={count}
                         variant={

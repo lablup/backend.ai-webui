@@ -1,27 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `BAIText` — the antd `Typography.Text` structure on Astryx tokens (FR-3726).
-
- FRONTIER COMPONENT. The prop surface is the frozen antd-shaped vocabulary
- (`type`, `strong`, `italic`, `underline`, `delete`, `mark`, `code`, `keyboard`,
- `ellipsis`, `copyable`, `monospace`, …) and the DOM is the one the antd-era
- component rendered, so call sites and their layout assumptions stay put:
-
-   plain          <span.bai-text>children</span>
-   ellipsis/copy  <span.bai-text.bai-text-row>
-                    <span.bai-text-content>children</span>
-                    [Tooltip]  [Copy]
-                  </span>
-
- `ellipsis` clamps in CSS only — one line, or `rows` lines. antd's
- `expandable` expand/collapse link is deliberately not offered (FR-3733).
-
- The component owns its span rather than rendering Astryx `Text`: `Text`
- paints its own type scale and colour, turns `display: block` under
- `maxLines`, and brings its own truncation tooltip — none of which the
- antd-era layout expects. Styles live in BAIText.css (tokens only).
 */
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import './BAIText.css';

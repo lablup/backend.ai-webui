@@ -787,11 +787,6 @@ const TotpInlineForm: React.FC<{
         onSubmit(trimmed);
       }}
     >
-      {/* PILOT-DECISION: antd `Input.OTP` (six segmented boxes) is MAPPING
-          §3.6's explicit NONE — "self-build". Per the simplicity policy the
-          segmented widget is DROPPED rather than rebuilt: the field becomes a
-          plain `TextInput`, keeping the same `^\d{6}$` rule, the same
-          required message and the same submit path. */}
       <BAIFormItem
         name="otp"
         label={t('sTokenLoginBoundary.TotpPlaceholder')}

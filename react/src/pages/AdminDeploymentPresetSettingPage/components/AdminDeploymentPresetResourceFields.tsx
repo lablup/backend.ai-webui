@@ -18,18 +18,6 @@ import { CircleMinus } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-// ---------------------------------------------------------------------------
-// InputNumberWithUnit — NumberInput with a trailing unit.
-// Form.Item injects value/onChange into this component directly.
-//
-// PILOT-DECISION: the antd `Space.Compact` + `Space.Addon` composition is
-// gone — Astryx `NumberInput` renders unit text natively via `units`, so the
-// former `unit` prop maps straight onto it. antd's `precision` (decimal-place
-// rounding) has no Astryx equivalent: `precision === 0` becomes
-// `isIntegerOnly`; fractional precisions are dropped (the `step` increment
-// still guides fractional entry).
-// ---------------------------------------------------------------------------
-
 export interface InputNumberWithUnitProps extends Omit<
   BAINumberInputProps,
   'units' | 'isIntegerOnly'
@@ -152,10 +140,6 @@ export const FixedResourceSlotField: React.FC<{
   return (
     <BAIFlex direction="row" align="baseline" gap="xs">
       <BAIFormItem style={{ marginBottom: 0, flex: 1 }}>
-        {/* PILOT-DECISION: antd `Input readOnly` with a dashed border showed
-            the fixed slot name as an uneditable input. Astryx TextInput has no
-            readOnly mode, so `isDisabled` carries the "not editable" state;
-            the dashed-border decoration is dropped (defaults-first). */}
         <BAITextInput
           aria-label={t('adminDeploymentPreset.ResourceSlots')}
           value={slotName.toUpperCase()}

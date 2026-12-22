@@ -1,34 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIDeploymentSelect — ticket-27 Astryx sibling of `BAIDeploymentSelect`,
- built on `BAIComplexSelect` (ticket 26), following pattern A of the
- recipe used across the Astryx migration (copy of `BAIUserSelect.tsx`,
- the worked example).
-
- FRONTIER RULE (MIGRATION-SPEC §0 "번역 프런티어" / 래퍼 정책): the antd
- `BAIDeploymentSelect` is NOT touched by this change. It keeps serving every
- unmigrated call site until ticket 27 moves them. This file is the
- Astryx-native sibling, and its OUTER value contract is deliberately the same
- plain key (`string` / `string[]`) the antd wrapper exposes — labelInValue
- lives strictly between this wrapper and `BAIComplexSelect`.
-
- CLASS B (id-valued): the key is the deployment's raw GraphQL `id` (no
- `toLocalId` conversion — the antd original used the raw id directly as both
- the option value and the `deployment(id: ID!)` lookup key, and this file
- preserves that exactly).
-
- PILOT-DECISIONs:
-  - Carries over the antd original's own TODO/limitation verbatim: the
-    selected-value resolution query is a single-item `deployment(id: ID!)`
-    lookup (there is no `adminDeployments(filter: { id: { in: [...] } })`-
-    style batch lookup available), so in `multiple` mode only the FIRST
-    selected key resolves to a real label — the rest fall back to printing
-    their own key. This is an existing backend limitation, not something
-    introduced by this migration.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped (see `BAIComplexSelect` header, general policy).
 */
 import { BAIDeploymentSelectPaginatedQuery } from '../../__generated__/BAIDeploymentSelectPaginatedQuery.graphql';
 import { BAIDeploymentSelectValueQuery } from '../../__generated__/BAIDeploymentSelectValueQuery.graphql';

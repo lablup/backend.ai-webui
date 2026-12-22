@@ -53,11 +53,6 @@ interface AgentFormValues {
   apiKey: string;
 }
 
-// PILOT-DECISION: antd `Select mode="tags"` (free-entry chip input, no
-// dropdown — `open={false}`) maps to Astryx `Tokenizer` (MAPPING.md §3.1),
-// which is a real composition (`SearchSource`, `tokenSeparators` has no
-// equivalent). Simplified to a comma-separated `TextInput` for this single
-// low-stakes field (agent catalog tags) — simplicity policy.
 const AgentTagsInput: React.FC<{
   value?: string[];
   onChange?: (value: string[]) => void;
@@ -321,10 +316,6 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
           />
         </BAIFormItem>
 
-        {/* PILOT-DECISION: antd `Divider titlePlacement="left"` — the label
-            position (as opposed to centered) has no destination on Astryx
-            `Divider` (MAPPING.md §4 — `orientation="left"|"right"` is NONE).
-            The label itself (`children`) survives. */}
         <Divider>{t('aiAgent.Connection')}</Divider>
 
         <BAIFormItem label={t('aiAgent.ConnectionType')} name="connectionType">
@@ -398,12 +389,6 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
           description={t('aiAgent.ToolCallingComingSoonDescription')}
         />
 
-        {/* PILOT-DECISION: these fields are all `disabled` in the original —
-            non-editable catalog display, not real form-bound inputs (no
-            `name`). Simplified to plain read-only `ReadOnlyField` rows
-            instead of disabled Select/InputNumber/Switch controls
-            (simplicity policy — a disabled interactive control that can
-            never be interacted with is just a styled label). */}
         <ReadOnlyField
           label={t('aiAgent.EnabledTools')}
           value={

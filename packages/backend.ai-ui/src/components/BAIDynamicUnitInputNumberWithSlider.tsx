@@ -1,13 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- PILOT-DECISION — `extraMarks` keeps the antd-shaped position-keyed map so call
- sites keep passing it; `toAstryxMarks` turns it into Astryx's string-labelled
- array, flattening a JSX label to its text (no text, or `null`: a bare tick).
-
- PILOT-DECISION — Astryx `Slider` has no slot or per-mark styling, so a mark's
- `style` and the `warn` track tint are accepted and ignored.
 */
 import {
   convertToBinaryUnit,

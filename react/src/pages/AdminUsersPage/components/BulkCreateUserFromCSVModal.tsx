@@ -710,12 +710,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
     mask?: boolean,
   ) => {
     if (errorMsg) {
-      // PILOT-DECISION: the red tooltip surface is DROPPED. antd took `color`
-      // + `styles.container`; Astryx `Tooltip` owns its surface and exposes no
-      // colour knob (the inverted media surface is the whole point of its
-      // design). Nothing is lost semantically — the cell already carries the
-      // error in two other channels: the `colorError` `CircleAlert` icon and
-      // the `type="danger"` text.
       return (
         <Tooltip content={errorMsg}>
           <BAIFlex gap="xs" align="center" style={{ cursor: 'default' }}>
@@ -1349,11 +1343,6 @@ const BulkCreateUserFromCSVModal: React.FC<BulkCreateUserFromCSVModalProps> = ({
             )}
 
             {/* Preview table */}
-            {/* PILOT-DECISION (ticket 30-D): the `rowClassName` that tagged
-                invalid rows with `bulk-csv-error-row` is dropped — no rule
-                for that class exists anywhere in the repo, and the invalid
-                state is already carried by the validity icon column plus the
-                per-cell error background that `onCell` paints. */}
             <BAITable<ValidatedRow>
               scroll={{ x: 'max-content' }}
               size="small"

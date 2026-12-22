@@ -191,10 +191,6 @@ const FileBrowserButtonWithProject: React.FC<
       <ButtonGroup label={t('data.explorer.ExecuteFileBrowser')}>
         <BAIButton
           icon={
-            // antd `Image preview={false}` was a plain 18px raster with the
-            // lightbox switched off; Astryx's Image family (Thumbnail /
-            // Lightbox) is for previewable media, so a bare <img> is the
-            // faithful mapping here (PILOT-DECISION).
             <img
               width="18px"
               src="/resources/icons/filebrowser.svg"

@@ -69,9 +69,6 @@ const LogoPreviewer: React.FC<LogoPreviewerProps> = ({ mode }) => {
     <BAIFlex align="stretch" direction="column">
       <BAIFlex gap="sm">
         <Text color="secondary">{pathLabel}</Text>
-        {/* PILOT-DECISION: the path field and the picker are two different
-            field types, so they sit side by side rather than fused; the
-            picker is a hidden native file input behind an IconButton. */}
         <BAIUncontrolledInput
           defaultValue={logoSrc ?? ''}
           onCommit={commitLogoSrc}
@@ -104,9 +101,6 @@ const LogoPreviewer: React.FC<LogoPreviewerProps> = ({ mode }) => {
           align="center"
           justify="center"
         >
-          {/* PILOT-DECISION: a plain <img> keeps the logo's arbitrary aspect
-              ratio (Thumbnail would square-crop it); a broken path swaps in
-              a 1x1 placeholder via onError. */}
           <img
             height={100}
             style={{ width: 'auto', maxWidth: 250 }}

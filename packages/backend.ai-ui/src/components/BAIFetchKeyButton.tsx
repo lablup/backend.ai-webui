@@ -353,19 +353,6 @@ const BAIFetchKeyButton: React.FC<BAIFetchKeyButtonProps> = ({
     );
   }
 
-  // Feature enabled: a `ButtonGroup` welding the refresh button to a chevron
-  // dropdown trigger that picks the auto-refresh interval (or turns it off).
-  // The trigger shows the selected interval ("Ns") next to the chevron.
-  //
-  // PILOT-DECISION (to-astryx W2-D): the hand-rolled check mark is DELETED.
-  // antd's `Dropdown menu={{items}}` has no single-choice semantics, so the
-  // active interval was faked with a `<Check>` icon plus a
-  // `visibility: hidden` copy on every other row to keep them aligned.
-  // `DropdownMenuRadioGroup` + `DropdownMenuRadioItem` is native single-choice:
-  // it emits `role="menuitemradio"` with `aria-checked`, draws the selected
-  // state itself, and aligns the rows — strictly better than the original,
-  // which announced nothing (MAPPING §5.3 makes exactly this call).
-
   // Render an interval (ms) as a compact label, using the largest whole unit:
   // "30s" / "5m" / "1h". `dayjs.duration` only picks the unit; the unit text
   // itself is localized via i18n (e.g. ko "5분", ja "5分"), consistent with the

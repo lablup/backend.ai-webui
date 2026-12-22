@@ -1,34 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- Phase 3 (wave 2 A) — rebuilt on `BAIComplexSelect` (ticket 26).
-
- MAPPING §3.1 routes this call site to `ComplexSelector`, not `Selector`: the
- source is a Relay-backed connection with SERVER-side search and rich (icon)
- option rows, and Astryx's `Selector` mounts every option into the DOM even
- while closed. `BAIComplexSelect` is the repo's single implementation of that
- popup, so this wrapper only maps agents to options and back.
-
- FRONTIER: the PUBLIC prop surface stays antd-shaped — plain `string` /
- `string[]` values, `mode="multiple"`, and the `labelRender` /
- `fallbackToAuto` props the single consumer (`ResourceAllocationFormItems`,
- inside `Form.Item name="agent"`) passes today. `labelInValue` lives strictly
- between this file and `BAIComplexSelect`, exactly as the 19 wrappers flipped
- in wave 1 do, so the form's stored value and the launcher's mutation payload
- are unchanged.
-
- PILOT-DECISIONs:
-  - `labelRender` becomes a NO-OP prop. It existed to force the TRIGGER to show
-    the agent id rather than the rich option node; `BAIComplexSelect` reads the
-    trigger text from the value's `label`, which IS the agent id (P26-3
-    requires a string label), so the override has nothing left to do. Kept in
-    the interface rather than edited out of the consumer (frontier rule).
-  - The per-option resource figures (`BAIResourceNumberWithIcon` ×N) move from
-    the antd `label` ReactNode to `BAIComplexSelect`'s `extra` slot — the
-    split P26-3 prescribes: `label` is the string, rich content goes beside it.
-  - `allowClear` is not offered (P26-8); the field always holds a value, and
-    `fallbackToAuto` is what resets it.
 */
 import { AgentSelectPaginatedQuery } from '../__generated__/AgentSelectPaginatedQuery.graphql';
 import {
@@ -76,10 +48,7 @@ interface Props {
   isLabelHidden?: boolean;
   placeholder?: string;
   disabled?: boolean;
-  /**
-   * Accepted and ignored — see the PILOT-DECISION in the header. The signature
-   * mirrors antd's so the consumer's inline callback still type-checks.
-   */
+  /** Accepted and ignored. */
   labelRender?: (props: {
     label?: React.ReactNode;
     value?: string | number | null;

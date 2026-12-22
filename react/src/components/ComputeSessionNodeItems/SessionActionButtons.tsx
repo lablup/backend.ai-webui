@@ -45,13 +45,6 @@ type SessionActionButtonKey =
   | 'sftp'
   | 'terminate';
 
-/**
- * FRONTIER (ticket 17): the antd-shaped `size` union is RESTATED here instead
- * of imported from `antd` (§6 — a type-only antd import still blocks the
- * zero-antd gate). Both consumers — `SessionDetailContent` (`"large"`) and
- * `BAIComputeSessionNodeNotificationItem` (`"small"`) — stay at zero diff, and
- * the translation to the Astryx enum below is unchanged.
- */
 export type SessionActionButtonSize = 'small' | 'middle' | 'large';
 
 export type PrimaryAppOption = {
@@ -211,11 +204,6 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     });
   };
 
-  // PILOT-DECISION (ticket 17): antd icon-only `Button`s in a `Space.Compact`
-  // -> Astryx `IconButton`s in a `ButtonGroup` (compact) / `HStack` (loose).
-  // The small-size "native title instead of Tooltip" special case collapses
-  // into IconButton's own `tooltip` prop; every icon-only control now carries
-  // a real accessible `label` (P8).
   const buttons = session
     ? filterOutEmpty([
         primaryAppOption && primaryAppOption.appName === 'jupyter' && (

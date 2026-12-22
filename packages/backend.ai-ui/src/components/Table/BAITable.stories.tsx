@@ -472,7 +472,7 @@ export const Loading: Story = {
     docs: {
       description: {
         story:
-          'Rows dim while `loading` is true. Unlike antd there is no centred spinner (ticket 25 PILOT-DECISION 4).',
+          'Rows dim while `loading` is true. Unlike antd there is no centred spinner.',
       },
     },
   },

@@ -313,17 +313,6 @@ const LoginFormPanel: React.FC<LoginFormPanelProps> = ({
             {/* SESSION login fields */}
             {connectionMode === 'SESSION' && (
               <>
-                {/* PILOT-DECISION: antd `Input prefix={<icon/>}` (MAPPING
-                  §3.6) -> `TextInput startIcon`; the leading glyphs stay
-                  dropped — the placeholder already carries the field meaning,
-                  and the `label` (hidden, supplied for a11y) carries the
-                  accessible name that antd's `aria-label` used to.
-
-                  RESTORED (input-parity pass): `maxLength` and `autoComplete`
-                  DO have a destination — Astryx spreads unknown props onto the
-                  native `<input>`, so the adapter only had to declare them.
-                  `autoComplete` in particular is what lets a password manager
-                  recognise this as a login form. */}
                 <BAIFormItem
                   name="user_id"
                   style={{ marginBottom: token('--spacing-3') }}
@@ -815,11 +804,6 @@ const ResetPasswordRequiredInline: React.FC<{
   };
 
   return (
-    // PILOT-DECISION: the bare antd `Modal` becomes BUI `BAIModal` — the
-    // frontier wrapper this file already uses everywhere else — rather than a
-    // second dialog vocabulary. `BAIModal` is rebased on Astryx `Dialog` by
-    // ticket 30; converting this one call site to the pilot dialog now would
-    // split the login screen across two dialog implementations.
     <BAIModal
       open={open}
       centered

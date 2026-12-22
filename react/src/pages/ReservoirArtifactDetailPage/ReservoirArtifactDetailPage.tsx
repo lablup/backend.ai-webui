@@ -364,14 +364,6 @@ const ReservoirArtifactDetailPage = () => {
         }
         style={{ marginBottom: token('--spacing-5') }}
       >
-        {/* antd `Descriptions column={2} bordered` -> `MetadataList
-            columns={2}` (MAPPING §4: `bordered` has no destination and is
-            DROPPED — Astryx renders label/value pairs, not a table grid).
-            PILOT-DECISION: `Descriptions.Item span={2}` (a full-width row) has
-            no `MetadataListItem` counterpart either, so the two long fields —
-            Last updated and Description — move OUT of the 2-column list into
-            their own single-column list below it. That keeps them full width
-            without a span mechanism, and keeps the short fields paired. */}
         <BAIMetadataList columns={2}>
           <MetadataListItem label={t('reservoirPage.Name')}>
             {artifact?.name}

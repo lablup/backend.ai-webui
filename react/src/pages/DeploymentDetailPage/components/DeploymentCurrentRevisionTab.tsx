@@ -111,10 +111,6 @@ const DeploymentCurrentRevisionTab: React.FC<
           status="current"
         />
       ) : !isDeployingDifferentRevision ? (
-        // PILOT-DECISION: antd `Empty image={PRESENTED_IMAGE_SIMPLE}` →
-        // `EmptyState`. The former `description` string becomes the required
-        // `title`; the simple placeholder illustration is dropped (EmptyState
-        // renders fine without an icon; no icon carries equivalent meaning).
         <EmptyState title={t('deployment.NoCurrentRevisionDeployed')} />
       ) : null}
       <BAIUnmountAfterClose>

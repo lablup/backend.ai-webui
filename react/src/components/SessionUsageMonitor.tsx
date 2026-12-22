@@ -18,9 +18,6 @@ import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
-// PILOT-DECISION (ticket 17): the interface no longer extends antd
-// `ProgressProps` — no consumer passed any Progress prop through (grepped:
-// SessionDetailContent only passes sessionFrgmt/displayTarget).
 interface SessionUsageMonitorProps {
   sessionFrgmt: SessionUsageMonitorFragment$key;
   size?: 'small' | 'default';

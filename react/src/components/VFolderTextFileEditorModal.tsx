@@ -1,13 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- Ticket 16 — modal shell converted to BUI `BAIModal` (the unsaved-changes
- dialog below was already Astryx from the app-shim migration). PILOT-DECISION:
- the antd modal's JSX title ("Edit File — name (size)") splits into the
- Astryx `DialogHeader`'s string `title` + `subtitle` (P2). `keyboard={false}`
- is replaced by the dirty-check on `onOpenChange` — Escape now routes through
- the same unsaved-changes confirmation instead of being disabled outright.
 */
 import { App } from '../app-shim';
 import { BAIFormItem, Form, type FormInstance } from '../form-engine';

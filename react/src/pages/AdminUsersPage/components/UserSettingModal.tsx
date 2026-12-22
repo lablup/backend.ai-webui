@@ -154,18 +154,6 @@ const EMPTY_TAG_SEARCH_SOURCE: SearchSource<SearchableItem> = {
   bootstrap: () => [],
 };
 
-// antd `Select mode="tags"` → Astryx Tokenizer bridge for the antd form
-// engine: the form field holds `string[]`, the Tokenizer works on
-// `SearchableItem[]` ({id, label}), so the shapes are translated here.
-// PILOT-DECISION: antd's `tokenSeparators={[',', ' ']}` (splitting pasted
-// comma/space-separated text into multiple tags) has no Tokenizer
-// equivalent and is dropped — tags are committed one at a time with Enter
-// (`hasCreate`). The per-tag red highlight for invalid IPs (the antd
-// `tagRender`) is also dropped: `ui-common component Tokenizer` best practices
-// explicitly discourage custom per-token colors, and the field's own
-// `rules` validator (kept unchanged below) already surfaces every invalid
-// IP in the BAIFormItem's error text under the control, so the same
-// information still reaches the user without per-chip coloring.
 const AllowedClientIpInput: React.FC<{
   value?: string[];
   onChange?: (next: string[]) => void;
@@ -775,10 +763,6 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                     { max: 30 },
                   ]}
                 >
-                  {/* PILOT-DECISION: antd `Input prefix="@"` rendered a static
-                      "@" glyph inline before the text; Astryx TextInput only
-                      supports an icon `startIcon`, not arbitrary prefix text
-                      (no equivalent), so the "@" adornment is dropped. */}
                   <BAITextInput
                     aria-label={t('credential.EmailSuffix')}
                     placeholder={t('maxLength.30chars')}

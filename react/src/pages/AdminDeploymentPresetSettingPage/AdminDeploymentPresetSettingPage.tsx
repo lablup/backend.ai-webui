@@ -548,9 +548,6 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       style={{ paddingBottom: token('--spacing-4') }}
     >
       <BAIFlex direction="row" justify="between" align="center">
-        {/* PILOT-DECISION: antd `style={{margin: 0}}` dropped — Astryx Heading
-            has no default outer margin, so the reset is redundant. Semantic
-            level kept; the Astryx type ramp size applies (defaults-first). */}
         <Heading level={3}>
           {mode === 'edit'
             ? t('adminDeploymentPreset.EditPreset')

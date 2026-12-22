@@ -37,11 +37,7 @@ export interface MessageArgsProps {
   onClose?: () => void;
   /** antd keyed-replace; mapped to Astryx `uniqueID` + 'overwrite'. */
   key?: string | number;
-  /**
-   * PILOT-DECISION: antd's custom `icon` override has no Astryx destination
-   * (Toast has no leading-icon slot; severity is background color). Accepted
-   * and ignored so object-form call sites keep compiling.
-   */
+  /** Accepted and ignored. */
   icon?: ReactNode;
 }
 
@@ -62,14 +58,6 @@ function isArgsProps(content: JointContent): content is MessageArgsProps {
   );
 }
 
-/**
- * PILOT-DECISION: Astryx Toast is 2-way (`info` | `error`) where antd message
- * is 4-way. success/warning collapse onto `info` and get a small leading
- * glyph so the severity distinction survives; colours stay Astryx defaults
- * (defaults-first policy — restoring antd's green/amber would need a theme
- * extension, not a per-call hack). info/error carry no glyph: Astryx already
- * distinguishes them by background.
- */
 function kindGlyph(kind: MessageKind): ReactNode {
   switch (kind) {
     case 'success':

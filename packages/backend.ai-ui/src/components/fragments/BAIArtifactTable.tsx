@@ -203,14 +203,6 @@ const BAIArtifactTable = ({
       // the canonical form for every computed column in this codebase.
       render: (_value, record: Artifact) => {
         const availability = record.availability;
-        // PILOT-DECISION (to-astryx W2-D): antd v6's `color` + `variant`
-        // emphasis pair has no Astryx counterpart — `Button.variant` is a
-        // closed 4-value enum with no colour escape hatch (P5). Deactivate is
-        // the destructive half of the pair and keeps that reading via
-        // `danger`; Activate loses its blue fill and becomes the default
-        // secondary button. `title` now reaches Astryx's real `tooltip` prop
-        // AND supplies the icon-only button's accessible name (P8) — under
-        // antd it was only a native `title` attribute.
         if (availability === 'ALIVE') {
           return (
             <BAIButton

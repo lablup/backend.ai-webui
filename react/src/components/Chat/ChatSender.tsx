@@ -173,9 +173,6 @@ const ChatSender: React.FC<ChatSenderProps> = ({
           // The accessible name doubles as the composer's visible hint, so
           // screen readers and sighted users get the same instruction.
           label={resolvedPlaceholder}
-          // PILOT-DECISION: Astryx's ArrowUp/Down message recall and
-          // paste-over-200-chars-becomes-a-chip are new behaviors the legacy
-          // `Sender` never had. Both are off so this stays a plain composer.
           hasHistory={false}
           pasteAsToken={false}
           onFiles={addFiles}

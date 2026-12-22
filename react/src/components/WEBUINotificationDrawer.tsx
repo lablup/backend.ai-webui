@@ -25,9 +25,6 @@ import { useTranslation } from 'react-i18next';
 
 type NotificationCategory = 'all' | 'in progress';
 
-// PILOT-DECISION: props no longer extend antd `DrawerProps`. The only consumer
-// (`BAINotificationButton`) passes `open` + `onClose`, so that is the whole
-// public surface; the antd spellings are kept and mapped onto the lab Drawer.
 interface Props {
   /** Whether the drawer is open. antd Drawer's `open`. */
   open?: boolean;

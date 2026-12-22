@@ -512,8 +512,6 @@ const TotalResourceWithinResourceGroup: React.FC<
           }
           extra={
             <BAIFlex gap="xs" wrap="wrap" align="center">
-              {/* PILOT-DECISION: SegmentedControl.label is aria-only and required;
-                composed from the two option labels to avoid new i18n keys. */}
               <BAISegmentedControl
                 size="sm"
                 aria-label={`${t('dashboard.Used')}/${t('dashboard.Free')}`}

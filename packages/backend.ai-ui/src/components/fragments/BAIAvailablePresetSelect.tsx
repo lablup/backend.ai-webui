@@ -1,30 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAvailablePresetSelect — Relay-paginated, id-valued select (pattern B,
- the recipe used across the Astryx migration). The OUTER value contract is
- the plain key (`string` / `string[]`); labelInValue lives strictly
- between this wrapper and `BAIComplexSelect`.
-
- PILOT-DECISIONs:
-  - P26-3 the antd `optionRender` (name + secondary `description` line via
-    `BAIFlex`/`Typography.Text`) moves into `BAIComplexSelectOption.description`
-    — a `ReactNode` slot is not needed here, the description is plain text.
-  - The antd original grouped options into per-`runtimeVariant` optgroups
-    (`_.groupBy` + nested `DefaultOptionType.options`) whenever more than one
-    variant appeared on the loaded page. `BAIComplexSelectOption` has no
-    group/section concept (flat `{value,label,description,extra,disabled}[]`
-    only), so the grouping is DROPPED — options render as one flat list in
-    the server's `RANK` order, same as when only one variant was present
-    before. `runtimeVariantId` remains a filter prop that narrows the whole
-    list to one variant, which is the primary way this grouping was used by
-    callers.
-  - P26-6 The `open ? 'network-only' : 'store-only'` fetchPolicy switch is
-    kept — `BAIComplexSelect.onOpenChange` re-exposes the open state that
-    `ComplexSelector` otherwise keeps private.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load placeholder
-    is dropped: the empty state is the shared "No results" text.
 */
 import { BAIAvailablePresetSelectCardScopedQuery } from '../../__generated__/BAIAvailablePresetSelectCardScopedQuery.graphql';
 import { BAIAvailablePresetSelectPaginatedQuery } from '../../__generated__/BAIAvailablePresetSelectPaginatedQuery.graphql';
@@ -316,8 +292,6 @@ const BAIAvailablePresetSelect: React.FC<BAIAvailablePresetSelectProps> = ({
     node: { entityId: string } | null | undefined,
   ): string | undefined => node?.entityId;
 
-  // Flat list, RANK-ordered — see header PILOT-DECISION on the dropped
-  // runtime-variant optgroup grouping.
   const options = _.compact(
     _.map(paginationData, (item) => {
       const key = keyOfNode(item);

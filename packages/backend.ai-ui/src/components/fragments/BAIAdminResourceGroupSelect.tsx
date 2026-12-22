@@ -1,31 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- BAIAdminResourceGroupSelect — ticket-27 Astryx sibling of
- `BAIAdminResourceGroupSelect`.
-
- CLASS C (CONVERSION-BRIEF §2.C): the only wrapper in this repo built on
- `usePaginationFragment` (cursor pagination via a `queryRef` fragment key)
- rather than `useLazyPaginatedQuery` (offset pagination). Per the brief,
- `endReached` maps to `loadNext(pageSize)` and `isLoadingNext` to the hook's
- own flag; nothing else about the recipe changes. The `queryRef` prop is
- unchanged — parents still supply the fragment data the same way.
-
- FRONTIER RULE: the antd `BAIAdminResourceGroupSelect` is NOT touched; it
- keeps serving every unmigrated call site until callers move to this sibling.
-
- PILOT-DECISIONs:
-  - resourceGroups use `name` as BOTH their primary key and display label
-    (see the original's own comment: "since scaling group uses name as
-    primary key, use name as value"). Because label and value are always
-    identical for this domain object, there is no separate "selected value
-    -> label" resolution query to keep (unlike the Relay-offset wrappers,
-    where the display name is a different field than the key and can go
-    missing from `options` after paging). `label: key, value: key` is not a
-    fallback here, it is definitionally correct.
-  - P26-7 antd's `notFoundContent={<Skeleton.Input/>}` first-load
-    placeholder is dropped — shared "No results" text instead.
 */
 import { BAIAdminResourceGroupSelectPaginationQuery } from '../../__generated__/BAIAdminResourceGroupSelectPaginationQuery.graphql';
 import { BAIAdminResourceGroupSelect_resourceGroupsFragment$key } from '../../__generated__/BAIAdminResourceGroupSelect_resourceGroupsFragment.graphql';
@@ -112,9 +87,6 @@ const BAIAdminResourceGroupSelect: React.FC<
     ),
   );
 
-  // label === value for this domain object (see header PILOT-DECISION), so
-  // labelInValue pairs can be constructed directly from the selected keys
-  // with no separate resolution query.
   const labeledValue: BAIComplexSelectValue = (() => {
     const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
       label: key,

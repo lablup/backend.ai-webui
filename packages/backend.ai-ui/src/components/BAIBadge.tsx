@@ -1,19 +1,6 @@
 /**
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
-
- `BAIBadge` on Astryx (to-astryx phase 3, ticket A).
-
- antd `Badge status={…} text={…}` — a coloured dot with a label beside it —
- maps to Astryx **`StatusDot`** (MAPPING §3.8, "`status` + `text` ->
- `StatusDot`"). `StatusDot` renders the dot ONLY (its `label` is the
- `aria-label`, deliberately not visible), so the visible label is a sibling
- `Text`, which is also what antd's markup was.
-
- FRONTIER COMPONENT — the public surface is unchanged (`color` as a BUI
- `SemanticColor`, `processing`, plus antd `Badge`'s `text` / `style` /
- `className`), so `BAIAuditLogStatusBadge`, `BAISchedulingResultBadge`,
- `StorageUsageBadge` and `SessionSlotCell` stay at zero diff.
 */
 import { SemanticColor } from '../helper';
 import './BAIBadge.css';
@@ -37,7 +24,7 @@ const SEMANTIC_TO_STATUS_DOT = {
 
 /**
  * Props interface for BAIBadge component.
- * antd `Badge`-shaped (frontier rule) with semantic color support.
+ * antd `Badge`-shaped with semantic color support.
  */
 export interface BAIBadgeProps {
   /**

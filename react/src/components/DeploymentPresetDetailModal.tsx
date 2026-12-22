@@ -143,9 +143,6 @@ const DeploymentPresetDetailModal: React.FC<
         <Text color="secondary">{t('modelService.PresetNotFound')}</Text>
       ) : (
         <BAIFlex direction="column" align="stretch" gap="sm">
-          {/* PILOT-DECISION: antd Descriptions `size="small"` has no
-              MetadataList equivalent — dropped throughout this modal;
-              Astryx's default density is the design. */}
           <Heading level={5}>{preset.name}</Heading>
           {preset.description && (
             <Text color="secondary">{preset.description}</Text>

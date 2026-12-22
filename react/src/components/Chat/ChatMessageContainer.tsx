@@ -41,12 +41,6 @@ export const ChatMessageContainer: React.FC<ChatMessageContainerProps> = memo(
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {/* PILOT-DECISION: antd `Avatar` rendered arbitrary node children (a
-            raw emoji character). Astryx `Avatar` (MAPPING.md §4) only
-            supports `src`/`name`-derived initials, not a children slot — so
-            an emoji avatar has no direct destination. Self-built as a fixed
-            circular flex box (P10-style rebuild), same as antd's default
-            avatar size/shape. */}
         <BAIFlex
           justify="center"
           align="center"
