@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66e57cfd514a7864d56c03a687868833>>
+ * @generated SignedSource<<a5cfcc4dba13528ff7aabe19c9e7371b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -87,13 +87,18 @@ export type DateTimeFilter = {
 };
 export type useStartSessionImageIdQuery$variables = {
   filter?: ImageFilter | null | undefined;
+  projectId: string;
 };
 export type useStartSessionImageIdQuery$data = {
-  readonly publicImages: {
-    readonly items: ReadonlyArray<{
-      readonly entityId: string;
-    }>;
-  };
+  readonly project: {
+    readonly id: string;
+    readonly images: {
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+        readonly id: string;
+      }>;
+    };
+  } | null | undefined;
 };
 export type useStartSessionImageIdQuery = {
   response: useStartSessionImageIdQuery$data;
@@ -101,78 +106,56 @@ export type useStartSessionImageIdQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "filter"
-  }
-],
-v1 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  }
-],
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "filter"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "projectId"
+},
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "id",
   "storageKey": null
-};
-return {
-  "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Fragment",
-    "metadata": null,
-    "name": "useStartSessionImageIdQuery",
-    "selections": [
+},
+v3 = [
+  {
+    "alias": null,
+    "args": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ImagePage",
-        "kind": "LinkedField",
-        "name": "publicImages",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "Image",
-            "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
-            "selections": [
-              (v2/*: any*/)
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "projectId"
       }
     ],
-    "type": "Query",
-    "abstractKey": null
-  },
-  "kind": "Request",
-  "operation": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Operation",
-    "name": "useStartSessionImageIdQuery",
+    "concreteType": "Project",
+    "kind": "LinkedField",
+    "name": "project",
+    "plural": false,
     "selections": [
+      (v2/*: any*/),
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "filter"
+          },
+          {
+            "kind": "Literal",
+            "name": "limit",
+            "value": 1
+          }
+        ],
         "concreteType": "ImagePage",
         "kind": "LinkedField",
-        "name": "publicImages",
+        "name": "images",
         "plural": false,
         "selections": [
           {
@@ -188,7 +171,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "id",
+                "name": "entityId",
                 "storageKey": null
               }
             ],
@@ -197,19 +180,44 @@ return {
         ],
         "storageKey": null
       }
-    ]
+    ],
+    "storageKey": null
+  }
+];
+return {
+  "fragment": {
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "useStartSessionImageIdQuery",
+    "selections": (v3/*: any*/),
+    "type": "Query",
+    "abstractKey": null
+  },
+  "kind": "Request",
+  "operation": {
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
+    "kind": "Operation",
+    "name": "useStartSessionImageIdQuery",
+    "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "23664a777f02d319f0f18670ae69d043",
+    "cacheID": "756e94113a7fdf4172ea8b97337e0f10",
     "id": null,
     "metadata": {},
     "name": "useStartSessionImageIdQuery",
     "operationKind": "query",
-    "text": "query useStartSessionImageIdQuery(\n  $filter: ImageFilter\n) {\n  publicImages(filter: $filter, limit: 1) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query useStartSessionImageIdQuery(\n  $projectId: UUID!\n  $filter: ImageFilter\n) {\n  project(id: $projectId) {\n    id\n    images(filter: $filter, limit: 1) {\n      items {\n        id\n        entityId\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6a259dc7820f92b9af40bddd2fd3c494";
+(node as any).hash = "034e08ca9b882635f03c762c1e57cbfb";
 
 export default node;

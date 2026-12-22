@@ -1,0 +1,106 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import { useStartSession } from './useStartSession';
+import { renderHook, waitFor } from '@testing-library/react';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: '3rdParty', init: () => {} },
+}));
+vi.mock('./useBAINotification', () => ({
+  useSetBAINotification: () => ({ upsertNotification: vi.fn() }),
+}));
+vi.mock('./useCurrentProject', () => ({
+  useCurrentProjectValue: () => ({ id: 'project-id', name: 'project-name' }),
+  useCurrentResourceGroupState: () => [undefined, vi.fn()],
+}));
+vi.mock('./useDefaultImagesWithFallback', () => ({
+  useResolveImageReference: () => vi.fn(),
+}));
+vi.mock('./useWebUIConfig', () => ({
+  useEffectiveLoginConfig: () => ({ hideAgents: true }),
+}));
+
+/** Starts a session by image name and answers the image lookup with `items`. */
+const startByImageName = async (
+  manual: string,
+  items: Array<{ id: string; entityId: string }>,
+) => {
+  const environment = createMockEnvironment();
+  const { result } = renderHook(() => useStartSession(), {
+    wrapper: ({ children }) => (
+      <RelayEnvironmentProvider environment={environment}>
+        {children}
+      </RelayEnvironmentProvider>
+    ),
+  });
+
+  const started = result.current.startSessionWithDefault({
+    sessionName: 'my-session',
+    environments: { manual },
+  });
+  started.catch(() => {});
+
+  await waitFor(() =>
+    expect(environment.mock.getAllOperations()).toHaveLength(1),
+  );
+  const lookup = environment.mock.getMostRecentOperation();
+  environment.mock.resolve(
+    lookup,
+    MockPayloadGenerator.generate(lookup, {
+      ImagePage: () => ({ items }),
+    }),
+  );
+  return { environment, lookup, started };
+};
+
+describe('useStartSession image lookup by name', () => {
+  it('sends the entityId of an image the project may use, such as a domain-only one', async () => {
+    const { environment, lookup } = await startByImageName(
+      'cr.backend.ai/domain-only/python:3.9',
+      [{ id: 'image-node-id', entityId: 'image-entity-id' }],
+    );
+
+    expect(lookup.request.node.params.name).toBe('useStartSessionImageIdQuery');
+    expect(lookup.request.variables).toEqual({
+      projectId: 'project-id',
+      filter: { name: { equals: 'cr.backend.ai/domain-only/python:3.9' } },
+    });
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.input,
+      ).toMatchObject({
+        projectId: 'project-id',
+        imageId: 'image-entity-id',
+      }),
+    );
+  });
+
+  it('looks up a name with an `@architecture` suffix by that architecture', async () => {
+    const { lookup } = await startByImageName(
+      'cr.backend.ai/stable/python:3.9@aarch64',
+      [{ id: 'image-node-id', entityId: 'image-entity-id' }],
+    );
+
+    expect(lookup.request.variables.filter).toEqual({
+      name: { equals: 'cr.backend.ai/stable/python:3.9' },
+      architecture: { equals: 'aarch64' },
+    });
+  });
+
+  it('fails when no image of the project has the name', async () => {
+    const { environment, started } = await startByImageName(
+      'cr.backend.ai/stable/missing:1.0',
+      [],
+    );
+
+    await expect(started).rejects.toThrow(
+      'The image "cr.backend.ai/stable/missing:1.0" was not found.',
+    );
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+});

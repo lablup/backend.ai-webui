@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6ccd9ce374ee9437a4817b8cfcf45437>>
+ * @generated SignedSource<<70500303dc6db3ea5aa303ba19ca745f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -87,13 +87,18 @@ export type DateTimeFilter = {
 };
 export type DeploymentAddRevisionModalManualImageQuery$variables = {
   filter?: ImageFilter | null | undefined;
+  projectId: string;
 };
 export type DeploymentAddRevisionModalManualImageQuery$data = {
-  readonly publicImages: {
-    readonly items: ReadonlyArray<{
-      readonly entityId: string;
-    }>;
-  };
+  readonly project: {
+    readonly id: string;
+    readonly images: {
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+        readonly id: string;
+      }>;
+    };
+  } | null | undefined;
 };
 export type DeploymentAddRevisionModalManualImageQuery = {
   response: DeploymentAddRevisionModalManualImageQuery$data;
@@ -101,78 +106,56 @@ export type DeploymentAddRevisionModalManualImageQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "filter"
-  }
-],
-v1 = [
-  {
-    "kind": "Variable",
-    "name": "filter",
-    "variableName": "filter"
-  },
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 1
-  }
-],
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "filter"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "projectId"
+},
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "id",
   "storageKey": null
-};
-return {
-  "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Fragment",
-    "metadata": null,
-    "name": "DeploymentAddRevisionModalManualImageQuery",
-    "selections": [
+},
+v3 = [
+  {
+    "alias": null,
+    "args": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ImagePage",
-        "kind": "LinkedField",
-        "name": "publicImages",
-        "plural": false,
-        "selections": [
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "Image",
-            "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
-            "selections": [
-              (v2/*: any*/)
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
+        "kind": "Variable",
+        "name": "id",
+        "variableName": "projectId"
       }
     ],
-    "type": "Query",
-    "abstractKey": null
-  },
-  "kind": "Request",
-  "operation": {
-    "argumentDefinitions": (v0/*: any*/),
-    "kind": "Operation",
-    "name": "DeploymentAddRevisionModalManualImageQuery",
+    "concreteType": "Project",
+    "kind": "LinkedField",
+    "name": "project",
+    "plural": false,
     "selections": [
+      (v2/*: any*/),
       {
         "alias": null,
-        "args": (v1/*: any*/),
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "filter",
+            "variableName": "filter"
+          },
+          {
+            "kind": "Literal",
+            "name": "limit",
+            "value": 1
+          }
+        ],
         "concreteType": "ImagePage",
         "kind": "LinkedField",
-        "name": "publicImages",
+        "name": "images",
         "plural": false,
         "selections": [
           {
@@ -188,7 +171,7 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "id",
+                "name": "entityId",
                 "storageKey": null
               }
             ],
@@ -197,19 +180,44 @@ return {
         ],
         "storageKey": null
       }
-    ]
+    ],
+    "storageKey": null
+  }
+];
+return {
+  "fragment": {
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "DeploymentAddRevisionModalManualImageQuery",
+    "selections": (v3/*: any*/),
+    "type": "Query",
+    "abstractKey": null
+  },
+  "kind": "Request",
+  "operation": {
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
+    "kind": "Operation",
+    "name": "DeploymentAddRevisionModalManualImageQuery",
+    "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "5aeddb63c8512fea57fce8185d34076d",
+    "cacheID": "95a29bec77bd61204e70dc658f267503",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalManualImageQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalManualImageQuery(\n  $filter: ImageFilter\n) {\n  publicImages(filter: $filter, limit: 1) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalManualImageQuery(\n  $projectId: UUID!\n  $filter: ImageFilter\n) {\n  project(id: $projectId) {\n    id\n    images(filter: $filter, limit: 1) {\n      items {\n        id\n        entityId\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1c7679d74b37285c478ababa5d35cfef";
+(node as any).hash = "56f01f0d9d5a6334f75382046336bbaa";
 
 export default node;
