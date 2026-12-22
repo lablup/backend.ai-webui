@@ -1,0 +1,57 @@
+{
+  "base": "main",
+  "head": "refactor/gh-12096-adr-0024-placement",
+  "baseSha": "bc5960242299ecd1c152b077848debd09c02acd9",
+  "headSha": "10e681922ff077aaf01558189cf60567e9d8064b",
+  "adrs": [
+    {
+      "id": "0006",
+      "status": "modified",
+      "title": "Version-gated field pairs across manager versions",
+      "files": {
+        "en": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0006-version-gated-field-pairs-across-manager-versions.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0019",
+      "status": "modified",
+      "title": "Ant Design removal and its replacements",
+      "files": {
+        "en": {
+          "path": "adr/0019-ant-design-removal-and-its-replacements.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0019-ant-design-removal-and-its-replacements.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0027",
+      "status": "modified",
+      "title": "Dashboard refresh bar and per-card settings",
+      "files": {
+        "en": {
+          "path": "adr/0027-dashboard-filter-bar.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0027-dashboard-filter-bar.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
