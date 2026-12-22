@@ -174,12 +174,6 @@ Values are read the way a terminal reads them, so quote a value that contains sp
 - For a parameter the server defines, only one pair of surrounding quotes is removed before the value is sent.
 - When a value has to be split like a terminal command line (several values, or escapes), it is added as a **Custom** argument instead of filling the defined parameter's row.
 
-The input checks each value as you type:
-
-- *"A quotation mark is not closed."* and *"The value ends with a backslash that escapes nothing."* are errors: fix the value before you create the revision.
-- *"Wrap JSON in single quotes; otherwise the runtime receives it split and without its quotes."* warns about JSON typed without quotes.
-- *"Sent as one value: spaces do not split it, and quotes or backslashes inside it are kept."* appears when you type several values into a defined parameter's row. For a parameter that is not required, the warning adds the fix: to have the value read as in a terminal, add the flag with that value again from the **Add parameter** input.
-
 For `vLLM`, each parameter row and each option in the **Add parameter** list links to the vLLM documentation for that parameter. These links are not shown when an administrator turns on **Hide links to external sites** in the **Menu** group of [System Settings](#system-settings), for example on an installation without internet access.
 
 :::note[Required parameters]
