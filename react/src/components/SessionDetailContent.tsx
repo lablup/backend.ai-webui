@@ -192,6 +192,7 @@ const SessionDetailContent: React.FC<{
         terminatedAt
         project {
           entityId
+          domainId
         }
         user {
           entityId
@@ -585,6 +586,10 @@ const SessionDetailContent: React.FC<{
                 <ScopedAuditLog
                   queryRef={auditLogQueryRef}
                   onReload={reloadAuditLogQuery}
+                  targetScope={{
+                    projectId: session.project?.entityId,
+                    domainId: session.project?.domainId,
+                  }}
                   tableSettings={{}}
                 />
               </Suspense>

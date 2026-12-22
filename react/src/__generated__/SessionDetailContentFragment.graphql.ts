@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d765890fc61bee4e7aad7e046d5993bd>>
+ * @generated SignedSource<<a3cb751d0a22505d481418e6efa00ad8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -49,6 +49,7 @@ export type SessionDetailContentFragment$data = {
   } | null | undefined;
   readonly name: string;
   readonly project: {
+    readonly domainId: string;
     readonly entityId: string;
   } | null | undefined;
   readonly resourceAllocation: {
@@ -184,7 +185,14 @@ return {
       "name": "project",
       "plural": false,
       "selections": [
-        (v0/*: any*/)
+        (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "domainId",
+          "storageKey": null
+        }
       ],
       "storageKey": null
     },
@@ -460,6 +468,6 @@ return {
 };
 })();
 
-(node as any).hash = "30e8d84698dab20c9d0931dc27e20ba1";
+(node as any).hash = "8e840c71b5656fe2460eb8dad8a7b08c";
 
 export default node;

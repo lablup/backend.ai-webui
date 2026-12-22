@@ -14,6 +14,7 @@ import { useQueryLoader } from 'react-relay';
 
 interface DeploymentAuditLogTabProps {
   deploymentId: string;
+  targetScope: React.ComponentProps<typeof ScopedAuditLog>['targetScope'];
 }
 
 /**
@@ -23,6 +24,7 @@ interface DeploymentAuditLogTabProps {
  */
 const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
   deploymentId,
+  targetScope,
 }) => {
   'use memo';
   const [auditLogQueryRef, loadAuditLogQuery] =
@@ -73,6 +75,7 @@ const DeploymentAuditLogTab: React.FC<DeploymentAuditLogTabProps> = ({
           <ScopedAuditLog
             queryRef={auditLogQueryRef}
             onReload={reloadAuditLogQuery}
+            targetScope={targetScope}
             tableSettings={{}}
           />
         </Suspense>
