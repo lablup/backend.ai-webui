@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3f471f88bc10ea238fcc93c610bb98d9>>
+ * @generated SignedSource<<ad9a3405f9f089246cf292c84425a690>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,17 +9,17 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type SSHKeypairManagementModalPurgeMutation$variables = {
+export type SSHKeyListPurgeMutation$variables = {
   id: string;
 };
-export type SSHKeypairManagementModalPurgeMutation$data = {
+export type SSHKeyListPurgeMutation$data = {
   readonly purgeSshKey: {
     readonly id: string;
   };
 };
-export type SSHKeypairManagementModalPurgeMutation = {
-  response: SSHKeypairManagementModalPurgeMutation$data;
-  variables: SSHKeypairManagementModalPurgeMutation$variables;
+export type SSHKeyListPurgeMutation = {
+  response: SSHKeyListPurgeMutation$data;
+  variables: SSHKeyListPurgeMutation$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -61,7 +61,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "SSHKeypairManagementModalPurgeMutation",
+    "name": "SSHKeyListPurgeMutation",
     "selections": (v1/*: any*/),
     "type": "Mutation",
     "abstractKey": null
@@ -70,20 +70,20 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "SSHKeypairManagementModalPurgeMutation",
+    "name": "SSHKeyListPurgeMutation",
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f1cb0fe8a9de2b177b4f76a6ce84a86b",
+    "cacheID": "f2ecc2e3806722f31888693ca0dbacf8",
     "id": null,
     "metadata": {},
-    "name": "SSHKeypairManagementModalPurgeMutation",
+    "name": "SSHKeyListPurgeMutation",
     "operationKind": "mutation",
-    "text": "mutation SSHKeypairManagementModalPurgeMutation(\n  $id: UUID!\n) {\n  purgeSshKey(id: $id) {\n    id\n  }\n}\n"
+    "text": "mutation SSHKeyListPurgeMutation(\n  $id: UUID!\n) {\n  purgeSshKey(id: $id) {\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "c9223bc045534f879d1b01be8f36a9e4";
+(node as any).hash = "9c9133b1f6a117aad30f8f7def84859a";
 
 export default node;

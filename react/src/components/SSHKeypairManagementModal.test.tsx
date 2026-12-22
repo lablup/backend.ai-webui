@@ -6,7 +6,7 @@ import '../../__test__/matchMedia.mock.js';
 import '../../__test__/resizeObserver.mock.js';
 import SSHKeypairManagementModal from './SSHKeypairManagementModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -40,6 +40,48 @@ vi.mock('../app-shim', async (importOriginal) => {
 const onRequestClose = vi.fn();
 
 const KEY_ID = '11111111-1111-1111-1111-111111111111';
+
+const OuterFallback = vi.fn(() => null);
+
+const renderPendingModal = () => {
+  const environment = createMockEnvironment();
+  render(
+    <RelayEnvironmentProvider environment={environment}>
+      <Suspense fallback={<OuterFallback />}>
+        <SSHKeypairManagementModal open onRequestClose={onRequestClose} />
+      </Suspense>
+    </RelayEnvironmentProvider>,
+  );
+  return environment;
+};
+
+const resolveOperation = async (
+  environment: ReturnType<typeof createMockEnvironment>,
+  name: string,
+  publicKeys: Array<string> = [],
+) => {
+  const findOperation = () =>
+    environment.mock
+      .getAllOperations()
+      .find((op) => op.request.node.operation.name === name);
+  await waitFor(() => expect(findOperation()).toBeDefined());
+  await act(async () => {
+    const operation = findOperation()!;
+    environment.mock.resolve(
+      operation,
+      MockPayloadGenerator.generate(operation, {
+        SSHKeyPage: () => ({
+          items: publicKeys.map((publicKey) => ({
+            id: publicKey,
+            fieldId: KEY_ID,
+            publicKey,
+            isDefault: false,
+          })),
+        }),
+      }),
+    );
+  });
+};
 
 const renderModal = () => {
   const environment = createMockEnvironment();
@@ -76,6 +118,73 @@ describe('SSHKeypairManagementModal', () => {
     expect(await screen.findByText('ssh-rsa EXISTING')).toBeInTheDocument();
   });
 
+  it('loads the list inside the dialog only', async () => {
+    const environment = renderPendingModal();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    await resolveOperation(environment, 'SSHKeyListQuery', [
+      'ssh-rsa EXISTING',
+    ]);
+
+    expect(await screen.findByText('ssh-rsa EXISTING')).toBeInTheDocument();
+    expect(OuterFallback).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the list in the open dialog after adding a key', async () => {
+    const user = userEvent.setup();
+    const environment = renderPendingModal();
+    await resolveOperation(environment, 'SSHKeyListQuery', [
+      'ssh-rsa EXISTING',
+    ]);
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'userSettings.PublicKey' }),
+      'ssh-ed25519 NEW',
+    );
+    await user.click(screen.getByRole('button', { name: 'button.Add' }));
+    await resolveOperation(environment, 'SSHKeyListCreateMutation');
+
+    // The refetch is in flight: the old rows and the form stay on screen.
+    expect(screen.getByText('ssh-rsa EXISTING')).toBeVisible();
+    expect(
+      screen.getByRole('textbox', { name: 'userSettings.PublicKey' }),
+    ).toBeVisible();
+
+    await resolveOperation(environment, 'SSHKeyListQuery', [
+      'ssh-rsa EXISTING',
+      'ssh-ed25519 NEW',
+    ]);
+
+    expect(await screen.findByText('ssh-ed25519 NEW')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(OuterFallback).not.toHaveBeenCalled();
+    expect(onRequestClose).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the list in the open dialog after deleting a key', async () => {
+    const user = userEvent.setup();
+    const environment = renderPendingModal();
+    await resolveOperation(environment, 'SSHKeyListQuery', [
+      'ssh-rsa EXISTING',
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'button.Delete' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirm' }));
+    await resolveOperation(environment, 'SSHKeyListPurgeMutation');
+
+    expect(screen.getByText('ssh-rsa EXISTING')).toBeVisible();
+
+    await resolveOperation(environment, 'SSHKeyListQuery', []);
+
+    await waitFor(() =>
+      expect(screen.queryByText('ssh-rsa EXISTING')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(OuterFallback).not.toHaveBeenCalled();
+    expect(onRequestClose).not.toHaveBeenCalled();
+  });
+
   it('adds a public key with createMySshKey', async () => {
     const user = userEvent.setup();
     const { environment } = renderModal();
@@ -94,16 +203,14 @@ describe('SSHKeypairManagementModal', () => {
           .some(
             (operation) =>
               operation.request.node.operation.name ===
-              'SSHKeypairManagementModalCreateMutation',
+              'SSHKeyListCreateMutation',
           ),
       ).toBe(true),
     );
     const operation = environment.mock
       .getAllOperations()
       .find(
-        (op) =>
-          op.request.node.operation.name ===
-          'SSHKeypairManagementModalCreateMutation',
+        (op) => op.request.node.operation.name === 'SSHKeyListCreateMutation',
       )!;
     expect(operation.request.variables).toEqual({
       input: { publicKey: 'ssh-ed25519 NEW' },
@@ -125,8 +232,7 @@ describe('SSHKeypairManagementModal', () => {
           .getAllOperations()
           .find(
             (op) =>
-              op.request.node.operation.name ===
-              'SSHKeypairManagementModalSetDefaultMutation',
+              op.request.node.operation.name === 'SSHKeyListSetDefaultMutation',
           )?.request.variables,
       ).toEqual({ id: KEY_ID, input: { isDefault: true } }),
     );
