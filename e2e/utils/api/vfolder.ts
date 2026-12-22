@@ -240,6 +240,7 @@ export async function listVFolderAutoMountsViaApi(
 /**
  * Trashes and permanently deletes folders by id as their owner, without the
  * admin account: for `@smoke-user` specs, which have one role's credentials.
+ * Best-effort: a refusal is logged, and the global teardown sweeps the folder.
  */
 export async function purgeOwnVFoldersViaApi(
   ids: string[],
@@ -248,14 +249,26 @@ export async function purgeOwnVFoldersViaApi(
   const api = await createAccountApiContext(account);
   try {
     for (const id of ids) {
-      await api.delete('/func/folders', { data: { vfolder_id: id } });
-      const res = await api.post('/func/folders/delete-from-trash-bin', {
-        data: { vfolder_id: id },
-      });
-      if (!res.ok()) {
-        throw new Error(
-          `Could not delete folder ${id} (${res.status()}): ${(await res.text()).slice(0, 300)}`,
-        );
+      const steps = [
+        () => api.delete('/func/folders', { data: { vfolder_id: id } }),
+        () =>
+          api.post('/func/folders/delete-from-trash-bin', {
+            data: { vfolder_id: id },
+          }),
+      ];
+      for (const step of steps) {
+        // One retry: the shared manager answers a transient 500 now and then.
+        let res = await step();
+        if (!res.ok()) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+          res = await step();
+        }
+        if (!res.ok()) {
+          console.warn(
+            `[vfolder] could not delete folder ${id} (${res.status()}); left to the teardown sweep`,
+          );
+          break;
+        }
       }
     }
   } finally {

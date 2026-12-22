@@ -13,6 +13,7 @@ import {
 import {
   normalizeVFolderId,
   readCreatedVFolders,
+  runRegistryAvailable,
   trackVFoldersCreatedBy,
 } from './run-registry';
 import { userInfo, webServerEndpoint } from './test-util';
@@ -896,10 +897,14 @@ async function listVFoldersByName(
 async function purgeVFolderViaApi(
   api: APIRequestContext,
   name: string,
+  // Limits the purge to these (normalized) ids among the folders of that name.
+  onlyIds?: Set<string>,
 ): Promise<void> {
   const listRemaining = async () =>
     (await listVFoldersByName(api, name)).filter(
-      ({ status }) => !PURGED_VFOLDER_STATUSES.has(status),
+      ({ id, status }) =>
+        !PURGED_VFOLDER_STATUSES.has(status) &&
+        (!onlyIds || onlyIds.has(normalizeVFolderId(id))),
     );
   const deadline = Date.now() + VFOLDER_PURGE_DEADLINE_MS;
   let lastFailure = '';
@@ -993,17 +998,25 @@ export async function sweepE2EVFoldersViaApi(
     },
   );
   const ours = readCreatedVFolders();
-  const names = new Set<string>();
+  if (!runRegistryAvailable()) {
+    console.warn(
+      '[sweepE2EVFolders] no run registry (E2E_LOGIN_STATE_RUN unset or not [\\w-]+): only folders past the age gate are swept',
+    );
+  }
+  // Selected by id, purged by id: a folder of the same name may be another run's.
+  const idsByName = new Map<string, Set<string>>();
   for (const { id, name, created_at } of data.vfolder_list.items) {
     const created = new Date(created_at).getTime();
     const stale = Number.isFinite(created) && Date.now() - created > minAgeMs;
-    if (ours.has(normalizeVFolderId(id)) || stale) names.add(name);
+    if (!ours.has(normalizeVFolderId(id)) && !stale) continue;
+    const ids = idsByName.get(name) ?? new Set<string>();
+    idsByName.set(name, ids.add(normalizeVFolderId(id)));
   }
   let removed = 0;
-  for (const name of names) {
+  for (const [name, ids] of idsByName) {
     try {
-      await purgeVFolderViaApi(api, name);
-      removed++;
+      await purgeVFolderViaApi(api, name, ids);
+      removed += ids.size;
     } catch (error) {
       console.warn(
         `[sweepE2EVFolders] could not remove "${name}" (skipping): ${String(error).slice(0, 300)}`,

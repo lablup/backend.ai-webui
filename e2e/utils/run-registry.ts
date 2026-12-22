@@ -14,6 +14,11 @@ function registryFile(): string | undefined {
   return path.join(LOGIN_STATE_ROOT, run, 'created-vfolders.txt');
 }
 
+/** False when this process has no usable run id, so nothing is recorded. */
+export function runRegistryAvailable(): boolean {
+  return registryFile() !== undefined;
+}
+
 /** Notes a folder id as created by this run; a failed write only costs the note. */
 export function recordCreatedVFolder(id: unknown): void {
   const file = registryFile();

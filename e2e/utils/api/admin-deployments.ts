@@ -25,10 +25,16 @@ export async function getModelStoreProjectId(
     }`,
     { domain: await getE2EDomainName(api) },
   );
-  const project = groups[0];
-  if (!project) {
-    throw new Error('No active MODEL_STORE project in the e2e domain');
-  }
+  // A cluster may keep its only model store in another domain.
+  const project =
+    groups[0] ??
+    (
+      await gqlAdmin<{ groups: Array<{ id: string; name: string }> }>(
+        api,
+        `query { groups(is_active: true, type: ["MODEL_STORE"]) { id name } }`,
+      )
+    ).groups[0];
+  if (!project) throw new Error('No active MODEL_STORE project on the server');
   return project.id;
 }
 
@@ -98,7 +104,6 @@ export async function createModelCardViaApi(
         name: options.name,
         vfolderId,
         modelStoreProjectId: projectId,
-        domainName: await getE2EDomainName(api),
         title: options.title ?? null,
         accessLevel: options.accessLevel ?? 'INTERNAL',
       },
