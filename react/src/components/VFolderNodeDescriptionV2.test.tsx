@@ -86,14 +86,17 @@ type MountPermission = 'READ_ONLY' | 'READ_WRITE' | 'NONE';
 const renderDescription = async ({
   ownerUserId,
   mountPermission = 'READ_ONLY',
-  project = {
-    type: 'PERSONAL',
-    name: 'owner-project',
-    creatorId: ownerUserId,
-    creator: { email: 'owner@example.com' },
+  project = { creatorId: ownerUserId },
+  owner = {
+    quotaScopeId: `user:${ownerUserId}`,
+    ownerProjectType: 'PERSONAL',
+    ownerUserEmail: 'owner@example.com',
+    ownerProjectName: null,
   },
 }: {
   ownerUserId: string;
+  /** The owner fields, readable by a share recipient. */
+  owner?: Record<string, unknown>;
   /** `null` where the caller may not read the owning project. */
   project?: Record<string, unknown> | null;
   /** The level the server resolves for the caller, `VFolder.mountPermission`. */
@@ -117,7 +120,7 @@ const renderDescription = async ({
           usageMode: 'GENERAL',
           cloneable: false,
           createdAt: '2026-10-20T01:04:17.275910+00:00',
-          quotaScopeId: `user:${ownerUserId}`,
+          ...owner,
           unmanagedPath: null,
           creatorId: ownerUserId,
           mountPermission,
@@ -172,13 +175,44 @@ describe('VFolderNodeDescriptionV2 mount permission row (#10647)', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows no project row for a shared personal folder with an unreadable project', async () => {
+  it('shows the owner email of a shared personal folder with an unreadable project', async () => {
     await renderDescription({ ownerUserId: OWNER, project: null });
 
-    expect(screen.getByText('data.User')).toBeInTheDocument();
+    expect(screen.getByText('owner@example.com')).toBeInTheDocument();
     expect(screen.queryByText('data.Project')).not.toBeInTheDocument();
     expect(
       screen.queryByText('data.folders.UnknownProject'),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows the owning project name of a project folder with an unreadable project', async () => {
+    await renderDescription({
+      ownerUserId: OWNER,
+      project: null,
+      owner: {
+        quotaScopeId: 'project:project-uuid',
+        ownerProjectType: 'GENERAL',
+        ownerUserEmail: null,
+        ownerProjectName: 'team-alpha',
+      },
+    });
+
+    expect(screen.getByText('team-alpha')).toBeInTheDocument();
+    expect(screen.queryByText('owner@example.com')).not.toBeInTheDocument();
+  });
+
+  it('shows an unknown project when no owner field is set', async () => {
+    await renderDescription({
+      ownerUserId: OWNER,
+      project: null,
+      owner: {
+        quotaScopeId: null,
+        ownerProjectType: null,
+        ownerUserEmail: null,
+        ownerProjectName: null,
+      },
+    });
+
+    expect(screen.getByText('data.folders.UnknownProject')).toBeInTheDocument();
   });
 });

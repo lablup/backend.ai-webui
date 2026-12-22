@@ -24,6 +24,7 @@ import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import FolderDefaultMountPermissionModal, {
   type FolderMountLevel,
 } from './FolderDefaultMountPermissionModal';
+import { getVFolderOwnership } from './VFolderOwnershipTypeCell';
 import { Button } from '@lablup/ui-common/Button';
 import { Field, FieldLabel } from '@lablup/ui-common/Field';
 import { HStack, StackItem, VStack } from '@lablup/ui-common/Stack';
@@ -423,14 +424,14 @@ const InviteFolderSettingModal: React.FC<InviteFolderSettingModalProps> = ({
         defaultMountPermission
         projectId
         quotaScopeId
+        ownerProjectType
         permissions
       }
     `,
     vfolderFrgmt,
   );
 
-  // `quotaScopeId` is `user:<UUID>` or `project:<UUID>`.
-  const isPersonal = !!vfolder?.quotaScopeId.startsWith('user:');
+  const isPersonal = !!vfolder && getVFolderOwnership(vfolder) === 'USER';
 
   return (
     <BAIModal

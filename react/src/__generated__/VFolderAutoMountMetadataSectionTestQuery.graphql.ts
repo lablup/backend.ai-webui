@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f0571f5be85f73756d5395f9c3ed699e>>
+ * @generated SignedSource<<524579f152de1414552e2d4f463d1157>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -136,6 +136,13 @@ return {
           {
             "alias": null,
             "args": null,
+            "kind": "ScalarField",
+            "name": "ownerUserEmail",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
             "concreteType": "Project",
             "kind": "LinkedField",
             "name": "project",
@@ -153,25 +160,6 @@ return {
                 "args": null,
                 "kind": "ScalarField",
                 "name": "creatorId",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "User",
-                "kind": "LinkedField",
-                "name": "creator",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "email",
-                    "storageKey": null
-                  },
-                  (v4/*: any*/)
-                ],
                 "storageKey": null
               },
               (v4/*: any*/)
@@ -244,7 +232,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "550edc083cda4101f3301452ef6c6bf9",
+    "cacheID": "ee517c0831a4598bb8d2f8d4ccb84f77",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -285,20 +273,18 @@ return {
         "vfolder.entityId": (v5/*: any*/),
         "vfolder.id": (v6/*: any*/),
         "vfolder.name": (v7/*: any*/),
+        "vfolder.ownerUserEmail": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "String"
+        },
         "vfolder.project": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Project"
         },
-        "vfolder.project.creator": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "User"
-        },
-        "vfolder.project.creator.email": (v7/*: any*/),
-        "vfolder.project.creator.id": (v6/*: any*/),
         "vfolder.project.creatorId": (v8/*: any*/),
         "vfolder.project.id": (v6/*: any*/),
         "vfolder.project.type": {
@@ -316,7 +302,7 @@ return {
     },
     "name": "VFolderAutoMountMetadataSectionTestQuery",
     "operationKind": "query",
-    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  name\n  projectId\n  project {\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  autoMounts(limit: 1) {\n    items {\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n      ...VFolderAutoMountSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n"
+    "text": "query VFolderAutoMountMetadataSectionTestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderAutoMountMetadataSectionFragment\n    id\n  }\n}\n\nfragment VFolderAutoMountMetadataSectionFragment on VFolder {\n  entityId\n  name\n  projectId\n  ownerUserEmail\n  project {\n    type\n    creatorId\n    id\n  }\n  autoMounts(limit: 1) {\n    items {\n      entityId\n      projectId\n      userId\n      mountDestination\n      subpath\n      mountPermission\n      ...VFolderAutoMountSettingModalFragment\n      id\n    }\n  }\n}\n\nfragment VFolderAutoMountSettingModalFragment on VFolderAutoMount {\n  entityId\n  mountDestination\n  subpath\n  mountPermission\n}\n"
   }
 };
 })();

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<44ec897babd15236344142823d50d82d>>
+ * @generated SignedSource<<4b85b8e110f028accb1985ba1569d6f1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -27,13 +27,12 @@ export type VFolderNodesV2Fragment$data = ReadonlyArray<{
   readonly notificationFrgmt: {
     readonly " $fragmentSpreads": FragmentRefs<"BAINodeNotificationItemFragment">;
   };
+  readonly ownerProjectName: string | null | undefined;
+  readonly ownerProjectType: ProjectType | null | undefined;
+  readonly ownerUserEmail: string | null | undefined;
   readonly permissions: ReadonlyArray<PermissionBit>;
   readonly project: {
-    readonly creator: {
-      readonly email: string;
-    } | null | undefined;
     readonly creatorId: string | null | undefined;
-    readonly name: string;
     readonly type: ProjectType;
   } | null | undefined;
   readonly projectId: string;
@@ -127,6 +126,27 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "ownerUserEmail",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "projectId",
       "storageKey": null
     },
@@ -171,7 +191,6 @@ return {
       "name": "project",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -184,24 +203,6 @@ return {
           "args": null,
           "kind": "ScalarField",
           "name": "creatorId",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "User",
-          "kind": "LinkedField",
-          "name": "creator",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
           "storageKey": null
         }
       ],
@@ -290,6 +291,6 @@ return {
 };
 })();
 
-(node as any).hash = "3aa66b3972395e513462d80cc062027d";
+(node as any).hash = "0592f399921cd66baeafdff8125d2833";
 
 export default node;

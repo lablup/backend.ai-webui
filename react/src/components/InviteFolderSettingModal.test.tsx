@@ -103,6 +103,7 @@ const RESOLVERS = {
     defaultMountPermission: 'READ_ONLY',
     projectId: 'personal-project-id',
     quotaScopeId: 'user:owner-uuid',
+    ownerProjectType: 'PERSONAL',
     // The caller holds UPDATE on the folder, so the settings card offers Edit.
     permissions: ['READ', 'UPDATE'],
   }),

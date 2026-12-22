@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<324fd8127cbf4232493c3b8e3fbd8749>>
+ * @generated SignedSource<<b8d3beaa733f4febcdcae08565c65e02>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -156,6 +156,27 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "ownerUserEmail",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "ownerProjectName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "ownerProjectType",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "unmanagedPath",
             "storageKey": null
           },
@@ -253,34 +274,7 @@ return {
             "name": "project",
             "plural": false,
             "selections": [
-              (v3/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "type",
-                "storageKey": null
-              },
               (v4/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "User",
-                "kind": "LinkedField",
-                "name": "creator",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "email",
-                    "storageKey": null
-                  },
-                  (v2/*: any*/)
-                ],
-                "storageKey": null
-              },
               (v2/*: any*/)
             ],
             "storageKey": null
@@ -291,12 +285,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "2ab451a25117a7b0a1b4b2c2a49a9309",
+    "cacheID": "83c840ca6a40cae0efb8a327d64ea0a8",
     "id": null,
     "metadata": {},
     "name": "VFolderNodeDescriptionV2TestQuery",
     "operationKind": "query",
-    "text": "query VFolderNodeDescriptionV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderNodeDescriptionV2Fragment\n    id\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  quotaScopeId\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    name\n    type\n    creatorId\n    creator {\n      email\n      id\n    }\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
+    "text": "query VFolderNodeDescriptionV2TestQuery(\n  $vfolderId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    ...VFolderNodeDescriptionV2Fragment\n    id\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment VFolderNodeDescriptionV2Fragment on VFolder {\n  id\n  entityId\n  name\n  state\n  usageMode\n  cloneable\n  createdAt\n  creatorId\n  projectId\n  quotaScopeId\n  ownerUserEmail\n  ownerProjectName\n  ownerProjectType\n  unmanagedPath\n  permissions\n  mountPermission\n  storageVolume {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  project {\n    creatorId\n    id\n  }\n  ...useVirtualFolderNodePathV2Fragment\n}\n\nfragment useVirtualFolderNodePathV2Fragment on VFolder {\n  id\n  entityId\n  quotaScopeId\n}\n"
   }
 };
 })();

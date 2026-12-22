@@ -3,7 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { WebMCPVFolderListToolsFragment$key } from '../../../__generated__/WebMCPVFolderListToolsFragment.graphql';
-import { getVFolderOwnership } from '../../../components/VFolderOwnershipTypeCell';
+import {
+  type VFolderOwnerSource,
+  getVFolderOwner,
+  getVFolderOwnership,
+} from '../../../components/VFolderOwnershipTypeCell';
 import {
   openedItem,
   pathWithSearchParam,
@@ -29,8 +33,8 @@ import { useLocation } from 'react-router-dom';
 const FOLDER_PARAM = 'folder';
 const FOLDER_PATH_PARAM = 'path';
 
-const ownershipTypeOf = (quotaScopeId: string) => {
-  const ownership = getVFolderOwnership(quotaScopeId);
+const ownershipTypeOf = (vfolder: VFolderOwnerSource) => {
+  const ownership = getVFolderOwnership(vfolder);
   return ownership === null ? null : ownership === 'USER' ? 'USER' : 'GROUP';
 };
 
@@ -80,15 +84,11 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
         cloneable
         createdAt
         quotaScopeId
+        ownerUserEmail
+        ownerProjectName
+        ownerProjectType
         storageVolume {
           name
-        }
-        project {
-          name
-          type
-          creator {
-            email
-          }
         }
       }
     `,
@@ -102,11 +102,8 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
       name: vfolder.name,
       status: vfolder.vfolderState,
       host: vfolder.storageVolume?.name ?? null,
-      ownershipType: ownershipTypeOf(vfolder.quotaScopeId),
-      owner:
-        (getVFolderOwnership(vfolder.quotaScopeId) === 'USER'
-          ? vfolder.project?.creator?.email
-          : vfolder.project?.name) ?? null,
+      ownershipType: ownershipTypeOf(vfolder),
+      owner: getVFolderOwner(vfolder),
       usageMode: vfolder.usageMode,
       cloneable: vfolder.cloneable,
       createdAt: vfolder.createdAt,

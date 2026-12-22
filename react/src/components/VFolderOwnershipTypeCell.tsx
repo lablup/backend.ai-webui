@@ -8,27 +8,41 @@ import { UserIcon, UsersIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * `quotaScopeId` is `user:<UUID>` or `project:<UUID>`. The owning project is
- * not readable by a share recipient, so the scope id decides the kind.
+ * The owner fields are readable by a share recipient, who cannot read the
+ * `project` and `creator` nodes.
+ */
+export interface VFolderOwnerSource {
+  quotaScopeId?: string | null;
+  ownerProjectType?: string | null;
+  ownerUserEmail?: string | null;
+  ownerProjectName?: string | null;
+}
+
+/**
+ * `ownerProjectType` decides the kind: `PERSONAL` is a user's folder. Without
+ * it, `quotaScopeId` (`user:<UUID>` or `project:<UUID>`) decides.
  */
 export const getVFolderOwnership = (
-  quotaScopeId?: string | null,
+  vfolder: VFolderOwnerSource,
 ): 'USER' | 'PROJECT' | null => {
-  if (quotaScopeId?.startsWith('user:')) return 'USER';
-  if (quotaScopeId?.startsWith('project:')) return 'PROJECT';
+  if (vfolder.ownerProjectType) {
+    return vfolder.ownerProjectType === 'PERSONAL' ? 'USER' : 'PROJECT';
+  }
+  if (vfolder.quotaScopeId?.startsWith('user:')) return 'USER';
+  if (vfolder.quotaScopeId?.startsWith('project:')) return 'PROJECT';
   return null;
 };
 
-interface VFolderOwnershipTypeCellProps {
-  quotaScopeId?: string | null;
-}
+/** The owner's email for a user's folder, the project name for a project's. */
+export const getVFolderOwner = (vfolder: VFolderOwnerSource): string | null =>
+  (getVFolderOwnership(vfolder) === 'USER'
+    ? vfolder.ownerUserEmail
+    : vfolder.ownerProjectName) ?? null;
 
-const VFolderOwnershipTypeCell: React.FC<VFolderOwnershipTypeCellProps> = ({
-  quotaScopeId,
-}) => {
+const VFolderOwnershipTypeCell: React.FC<VFolderOwnerSource> = (vfolder) => {
   'use memo';
   const { t } = useTranslation();
-  const ownership = getVFolderOwnership(quotaScopeId);
+  const ownership = getVFolderOwnership(vfolder);
   if (!ownership) return <>-</>;
   return ownership === 'USER' ? (
     <HStack gap={2}>

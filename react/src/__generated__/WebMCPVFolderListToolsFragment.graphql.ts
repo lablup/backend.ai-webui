@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<918c6a433de7a4754f974517932d833b>>
+ * @generated SignedSource<<4e5266117877255eed38f16d84334000>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,13 +18,9 @@ export type WebMCPVFolderListToolsFragment$data = ReadonlyArray<{
   readonly createdAt: string;
   readonly entityId: string;
   readonly name: string;
-  readonly project: {
-    readonly creator: {
-      readonly email: string;
-    } | null | undefined;
-    readonly name: string;
-    readonly type: ProjectType;
-  } | null | undefined;
+  readonly ownerProjectName: string | null | undefined;
+  readonly ownerProjectType: ProjectType | null | undefined;
+  readonly ownerUserEmail: string | null | undefined;
   readonly quotaScopeId: string;
   readonly storageVolume: {
     readonly name: string;
@@ -100,49 +96,33 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "ownerUserEmail",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectName",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "ownerProjectType",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "StorageVolume",
       "kind": "LinkedField",
       "name": "storageVolume",
       "plural": false,
       "selections": [
         (v0/*: any*/)
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "Project",
-      "kind": "LinkedField",
-      "name": "project",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "type",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "User",
-          "kind": "LinkedField",
-          "name": "creator",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "email",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
       ],
       "storageKey": null
     }
@@ -152,6 +132,6 @@ return {
 };
 })();
 
-(node as any).hash = "961c186668a5608cd2d69a1ee8b4ff5a";
+(node as any).hash = "eff02a21e922c71c61970cc4f30d80eb";
 
 export default node;

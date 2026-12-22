@@ -56,12 +56,10 @@ const VFolderAutoMountMetadataSection: React.FC<
         entityId
         name
         projectId
+        ownerUserEmail
         project {
           type
           creatorId
-          creator {
-            email
-          }
         }
         autoMounts(limit: 1) {
           items {
@@ -225,7 +223,7 @@ const VFolderAutoMountMetadataSection: React.FC<
           vfolderAutoMountFrgmt={autoMount}
           otherUserEmail={
             scope.scopeType === 'USER' && scope.scopeId !== baiClient.user_uuid
-              ? (vfolder.project?.creator?.email ?? scope.scopeId)
+              ? (vfolder.ownerUserEmail ?? scope.scopeId)
               : null
           }
           onRequestClose={() => setIsModalOpen(false)}
