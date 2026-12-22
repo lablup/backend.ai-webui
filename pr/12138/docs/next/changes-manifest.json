@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-22T15:28:20.323Z",
+  "generatedAt": "2026-12-22T15:30:18.811Z",
   "languages": [
     "en",
     "ja",
@@ -141,7 +141,7 @@
             "d07801ca98f9",
             "631b8a585b0d",
             "d07801ca98f9-2",
-            "051d321f6e19"
+            "fe2ea2417747"
           ]
         }
       ]
