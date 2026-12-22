@@ -83,7 +83,8 @@ const BreadcrumbFolderMenu: React.FC<BreadcrumbFolderMenuProps> = ({
           value={search}
           onChange={setSearch}
           onEnter={() => {
-            if (matchedNames[0] !== undefined) selectFolder(matchedNames[0]);
+            if (keyword && matchedNames[0] !== undefined)
+              selectFolder(matchedNames[0]);
           }}
           ref={searchInputRef}
           autoComplete="off"
