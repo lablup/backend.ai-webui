@@ -25,58 +25,50 @@ const VOLUME_ID = '0b0f4a1e-6f4c-4a53-9d0e-3b1f4c7a2a11';
 
 describe('DashboardPanelModal folder condition', () => {
   // Typing through the filter editor is slow on a loaded machine.
-  it(
-    'offers the storage volumes and filters by the picked volume id',
-    { timeout: 90_000 },
-    async () => {
-      const user = userEvent.setup();
-      const environment = createMockEnvironment();
-      const onSubmit = vi.fn();
-      render(
-        <RelayEnvironmentProvider environment={environment}>
-          <DashboardPanelModal
-            open
-            onRequestClose={vi.fn()}
-            onSubmit={onSubmit}
-            availableResources={['vfolder']}
-          />
-        </RelayEnvironmentProvider>,
-      );
+  it('offers the storage volumes and filters by the picked volume id', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    const onSubmit = vi.fn();
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <DashboardPanelModal
+          open
+          onRequestClose={vi.fn()}
+          onSubmit={onSubmit}
+          availableResources={['vfolder']}
+        />
+      </RelayEnvironmentProvider>,
+    );
 
-      await act(async () => {
-        environment.mock.resolveMostRecentOperation((operation) =>
-          MockPayloadGenerator.generate(operation, {
-            StorageVolumePage: () => ({
-              items: [
-                { id: 'volume-1', entityId: VOLUME_ID, name: 'nfs-main' },
-              ],
-            }),
+    await act(async () => {
+      environment.mock.resolveMostRecentOperation((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          StorageVolumePage: () => ({
+            items: [{ id: 'volume-1', entityId: VOLUME_ID, name: 'nfs-main' }],
           }),
-        );
-      });
-
-      await user.click(
-        screen.getByRole('combobox', { name: /filter|search/i }),
-      );
-      await user.click(
-        await screen.findByRole('option', { name: /data.folders.Location/ }),
-      );
-      // The value picker lists the volumes by name; picking one commits the token.
-      await user.click(
-        screen
-          .getAllByRole('combobox', { hidden: true })
-          .find((element) => element.textContent?.includes('Select'))!,
-      );
-      await user.click(
-        screen.getByRole('option', { name: 'nfs-main', hidden: true }),
-      );
-      await user.click(screen.getByRole('button', { name: 'button.Add' }));
-
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          filter: { storageVolumeId: { equals: VOLUME_ID } },
         }),
       );
-    },
-  );
+    });
+
+    await user.click(screen.getByRole('combobox', { name: /filter|search/i }));
+    await user.click(
+      await screen.findByRole('option', { name: /data.folders.Location/ }),
+    );
+    // The value picker lists the volumes by name; picking one commits the token.
+    await user.click(
+      screen
+        .getAllByRole('combobox', { hidden: true })
+        .find((element) => element.textContent?.includes('Select'))!,
+    );
+    await user.click(
+      screen.getByRole('option', { name: 'nfs-main', hidden: true }),
+    );
+    await user.click(screen.getByRole('button', { name: 'button.Add' }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filter: { storageVolumeId: { equals: VOLUME_ID } },
+      }),
+    );
+  }, 90_000);
 });
