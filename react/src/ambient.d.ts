@@ -10,12 +10,6 @@
 // to `ambient.d.ts` after FR-2611 retired CRA, which also dropped the
 // `/// <reference types="react-scripts" />` directive that was the only
 // CRA-specific line.
-//
-// The `<reference types="vitest/globals" />` directive above pulls
-// vitest's `vi`, `describe`, `it`, `expect`, etc. into the type system
-// without forcing an explicit `"types"` list in `tsconfig.json` (which
-// would exclude `@types/jest`, breaking `@testing-library/jest-dom`'s
-// default matcher augmentation).
 
 type ArrayElement<ArrayType extends readonly unknown[]> =
   ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
