@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "chore/gh-11969-v2-changed-file-checks",
+  "baseSha": "2428ab966dd9b14dc0628e64cee695a058d57654",
+  "headSha": "ce7bc74b77c45d548e79555e489f465eb50b6304",
+  "adrs": [
+    {
+      "id": "0054",
+      "status": "modified",
+      "title": "ESLint suppressions baseline for new lint rules",
+      "files": {
+        "en": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
