@@ -3,6 +3,7 @@ import type {
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
 import type { ScopedAuditLogUserEmailsQuery } from '../__generated__/ScopedAuditLogUserEmailsQuery.graphql';
+import { useCurrentUserInfo } from '../hooks/backendai';
 import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
@@ -89,12 +90,16 @@ export interface ScopedAuditLogProps extends Omit<
   targetScope: { projectId?: string | null; domainId?: string | null };
 }
 
-/** The emails of the requesters of the page, read with a user search; a user the viewer cannot read has no entry. */
+/**
+ * The emails of the requesters of the page. The viewer's own is always there;
+ * others come from a user search, and one the viewer cannot read has no entry.
+ */
 const useAuditLogUserEmails = (
   ids: string[],
   { projectId, domainId }: ScopedAuditLogProps['targetScope'],
 ) => {
   'use memo';
+  const [currentUser] = useCurrentUserInfo();
   const userRole = useEffectiveUserRole();
   const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
   // The search needs the permission on every scope it names, so it names one.
@@ -122,9 +127,10 @@ const useAuditLogUserEmails = (
     },
   );
   const users = isAdmin ? data.adminUsers : data.scopedUsers;
-  return _.fromPairs(
-    _.map(users?.items, (user) => [user.entityId, user.email]),
-  );
+  return {
+    [currentUser.uuid]: currentUser.email,
+    ..._.fromPairs(_.map(users?.items, (user) => [user.entityId, user.email])),
+  };
 };
 
 /**

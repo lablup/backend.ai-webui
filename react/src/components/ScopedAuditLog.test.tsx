@@ -16,6 +16,10 @@ import { Suspense } from 'react';
 import { loadQuery, RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
+const { VIEWER_ID } = vi.hoisted(() => ({
+  VIEWER_ID: '22222222-2222-4222-8222-222222222222',
+}));
+
 vi.mock('react-i18next', async () => {
   const React = await import('react');
   return {
@@ -37,12 +41,19 @@ vi.mock('../hooks/useIsDomainAdmin', () => ({
 vi.mock('../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/backendai')>()),
   useCurrentUserRole: () => 'admin',
+  useCurrentUserInfo: () => [{ uuid: VIEWER_ID, email: 'viewer@example.com' }],
 }));
 vi.mock('./AutoUpdateFetchKeyButton', () => ({ default: () => null }));
 
 const REQUESTER_ID = '11111111-1111-4111-8111-111111111111';
 
-const renderAuditLog = (targetScope: ScopedAuditLogProps['targetScope']) => {
+const renderAuditLog = (
+  targetScope: ScopedAuditLogProps['targetScope'],
+  {
+    requesterIds = [REQUESTER_ID],
+    isSearchRejected = false,
+  }: { requesterIds?: string[]; isSearchRejected?: boolean } = {},
+) => {
   const environment = createMockEnvironment();
   const userQueries: any[] = [];
   const resolve = (operation: any) => {
@@ -50,9 +61,20 @@ const renderAuditLog = (targetScope: ScopedAuditLogProps['targetScope']) => {
       operation.request.node.params.name === 'ScopedAuditLogUserEmailsQuery'
     ) {
       userQueries.push(operation.request.variables);
+      if (isSearchRejected) {
+        return {
+          data: { scopedUsers: null },
+          errors: [{ message: 'Forbidden', path: ['scopedUsers'] }],
+        };
+      }
     }
     return MockPayloadGenerator.generate(operation, {
-      AuditLog: () => ({ triggeredBy: REQUESTER_ID }),
+      AuditLogPage: () => ({
+        items: requesterIds.map((triggeredBy) => ({
+          id: `log-${triggeredBy}`,
+          triggeredBy,
+        })),
+      }),
       User: () => ({
         entityId: REQUESTER_ID,
         email: 'requester@example.com',
@@ -132,6 +154,29 @@ describe('ScopedAuditLog requester search', () => {
           readScopedUsers: false,
         }),
       ]);
+    },
+  );
+
+  it.each([
+    ['the target has no scope', {}, false, 0],
+    ['the search is rejected', TARGET, true, 1],
+  ])(
+    'shows only the own email when %s',
+    async (_name, targetScope, isSearchRejected, searchCount) => {
+      mockRole = 'user';
+      const userQueries = renderAuditLog(targetScope, {
+        requesterIds: [VIEWER_ID, REQUESTER_ID],
+        isSearchRejected,
+      });
+
+      expect(
+        await screen.findByText(/viewer@example\.com/),
+      ).toBeInTheDocument();
+      expect(screen.getByText(REQUESTER_ID)).toBeInTheDocument();
+      expect(
+        screen.queryByText(/requester@example\.com/),
+      ).not.toBeInTheDocument();
+      expect(userQueries).toHaveLength(searchCount);
     },
   );
 });
