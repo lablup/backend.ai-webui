@@ -1,0 +1,76 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../../__test__/matchMedia.mock.js';
+import '../../../__test__/resizeObserver.mock.js';
+import DashboardPanelModal from './DashboardPanelModal';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RelayEnvironmentProvider } from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+// The preview table under the form has queries of its own.
+vi.mock('./ResourceTablePanel', () => ({
+  default: () => null,
+  ResourceTableContent: () => null,
+}));
+
+const VOLUME_ID = '0b0f4a1e-6f4c-4a53-9d0e-3b1f4c7a2a11';
+
+describe('DashboardPanelModal folder condition', () => {
+  // Typing through the filter editor is slow on a loaded machine.
+  it(
+    'offers the storage volumes and filters by the picked volume id',
+    { timeout: 90_000 },
+    async () => {
+      const user = userEvent.setup();
+      const environment = createMockEnvironment();
+      const onSubmit = vi.fn();
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <DashboardPanelModal
+            open
+            onRequestClose={vi.fn()}
+            onSubmit={onSubmit}
+            availableResources={['vfolder']}
+          />
+        </RelayEnvironmentProvider>,
+      );
+
+      await act(async () => {
+        environment.mock.resolveMostRecentOperation((operation) =>
+          MockPayloadGenerator.generate(operation, {
+            StorageVolumePage: () => ({
+              items: [
+                { id: 'volume-1', entityId: VOLUME_ID, name: 'nfs-main' },
+              ],
+            }),
+          }),
+        );
+      });
+
+      await user.click(
+        screen.getByRole('combobox', { name: /filter|search/i }),
+      );
+      await user.click(
+        await screen.findByRole('option', { name: /data.folders.Location/ }),
+      );
+      // The token editor: its value picker lists the volumes by name.
+      await user.click(screen.getByRole('option', { name: 'nfs-main' }));
+      await user.click(screen.getByRole('button', { name: /Apply/ }));
+      await user.click(screen.getByRole('button', { name: 'button.Add' }));
+
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          filter: { storageVolumeId: { equals: VOLUME_ID } },
+        }),
+      );
+    },
+  );
+});
