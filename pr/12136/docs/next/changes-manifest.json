@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-22T15:16:04.829Z",
+  "generatedAt": "2026-12-22T15:18:55.709Z",
   "languages": [
     "en",
     "ja",
@@ -152,10 +152,10 @@
     "ko": {
       "totals": {
         "pages": 2,
-        "changes": 25,
-        "added": 11,
+        "changes": 29,
+        "added": 13,
         "modified": 8,
-        "removed": 6,
+        "removed": 8,
         "images": 2,
         "newPages": 0,
         "deletedPages": 0
@@ -186,11 +186,11 @@
           "url": "next/ko/deployment.html",
           "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
           "counts": {
-            "added": 11,
+            "added": 13,
             "modified": 6,
-            "removed": 6,
+            "removed": 8,
             "images": 2,
-            "total": 23
+            "total": 27
           },
           "fingerprints": [
             "0cfa6b22f99a",
@@ -205,12 +205,16 @@
             "35382ae1c093",
             "dda1e14de72e",
             "3f403c351dca",
+            "116bcdc33419",
+            "68f8c265533b",
             "e011a1f1065d",
             "cf903bcff438",
             "cf0eb43e9d37",
             "045a2a8a8b83",
             "4cf1632aca81",
             "cf0eb43e9d37-2",
+            "a2b62eafd6fe",
+            "76cddd94c67c",
             "ee9269bcf1e2",
             "034329ec0b8b",
             "d27aa26d7e07",

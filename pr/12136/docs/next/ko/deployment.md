@@ -184,6 +184,10 @@ chmod +x /setup.sh; vllm serve /models
 관리자는 개별 파라미터를 필수로 지정할 수 있습니다. 필수 파라미터는 목록에 자동으로 추가되고 빈 값으로 시작합니다. 단, 슬라이더 파라미터는 기본값(기본값이 없으면 최솟값)으로 시작합니다. 필수 파라미터는 이름 옆에 빨간색 별표(`*`)가 표시됩니다. 필수 파라미터가 비어 있으면 폼을 제출할 수 없으며, 해당 필드에 인라인 검증 오류가 표시됩니다.
 :::
 
+**헬스 체크 활성화**
+
+**헬스 체크 활성화** 와 **시작 전 작업** 필드는 런타임 파라미터 섹션 아래에 위치하며, [헬스 체크 및 시작 전 작업](#health-check-and-pre-start-actions) 에서 설명한 것과 동일하게 동작합니다. `Custom` 변형과 마찬가지로 `vLLM` 및 `SGLang` 에서도 표시됩니다.
+
 **vLLM 런타임 파라미터**
 
 vLLM 파라미터는 **Model Loading**, **Resource Memory**, **Serving Performance**, **Multimodal**, **Tool Reasoning** 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.
@@ -205,10 +209,6 @@ SGLang 파라미터는 **Model Loading**, **Resource Memory**, **Serving Perform
 - **Context Length**: 모델이 처리할 수 있는 최대 컨텍스트 길이입니다.
 - **Served Model Name**: API 엔드포인트에서 노출할 모델 이름입니다.
 - **Trust Remote Code**: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.
-
-**헬스 체크 활성화**
-
-**헬스 체크 활성화** 와 **시작 전 작업** 필드는 런타임 파라미터 섹션 아래에 위치하며, [헬스 체크 및 시작 전 작업](#health-check-and-pre-start-actions) 에서 설명한 것과 동일하게 동작합니다. `Custom` 변형과 마찬가지로 `vLLM` 및 `SGLang` 에서도 표시됩니다.
 
 `vLLM` 및 `SGLang` 런타임은 다음 환경 변수도 읽으며, 이 변수들은 **환경** 섹션에서 설정할 수 있습니다.
 

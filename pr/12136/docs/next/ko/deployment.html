@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-22T15:09:17.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-22T15:17:14.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -365,28 +365,28 @@
 </div></div>
 
 
-<p data-bai-block="99"><strong>vLLM 런타임 파라미터</strong></p>
-<p data-bai-block="100">vLLM 파라미터는 <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Multimodal</strong>, <strong>Tool Reasoning</strong> 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.</p>
+<p data-bai-block="99"><strong>헬스 체크 활성화</strong></p>
+<p data-bai-block="100"><strong>헬스 체크 활성화</strong> 와 <strong>시작 전 작업</strong> 필드는 런타임 파라미터 섹션 아래에 위치하며, <a href="#health-check-and-pre-start-actions">헬스 체크 및 시작 전 작업</a> 에서 설명한 것과 동일하게 동작합니다. <code>Custom</code> 변형과 마찬가지로 <code>vLLM</code> 및 <code>SGLang</code> 에서도 표시됩니다.</p>
+<p data-bai-block="101"><strong>vLLM 런타임 파라미터</strong></p>
+<p data-bai-block="102">vLLM 파라미터는 <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Multimodal</strong>, <strong>Tool Reasoning</strong> 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.</p>
 <ul>
-<li data-bai-block="101"><strong>Model</strong>: 사용할 모델의 이름 또는 경로입니다.</li>
-<li data-bai-block="102"><strong>DType</strong>: 모델 가중치 및 연산의 데이터 타입입니다 (예: <code>Auto</code>, <code>float16</code>, <code>bfloat16</code>).</li>
-<li data-bai-block="103"><strong>Quantization</strong>: 모델 양자화 방식입니다 (예: <code>awq</code>, <code>gptq</code>, <code>fp8</code>).</li>
-<li data-bai-block="104"><strong>Max Model Length</strong>: 모델이 처리할 수 있는 최대 컨텍스트 길이(토큰 수)입니다.</li>
-<li data-bai-block="105"><strong>Served Model Name</strong>: API 엔드포인트에서 노출할 모델 이름입니다.</li>
-<li data-bai-block="106"><strong>Trust Remote Code</strong>: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.</li>
+<li data-bai-block="103"><strong>Model</strong>: 사용할 모델의 이름 또는 경로입니다.</li>
+<li data-bai-block="104"><strong>DType</strong>: 모델 가중치 및 연산의 데이터 타입입니다 (예: <code>Auto</code>, <code>float16</code>, <code>bfloat16</code>).</li>
+<li data-bai-block="105"><strong>Quantization</strong>: 모델 양자화 방식입니다 (예: <code>awq</code>, <code>gptq</code>, <code>fp8</code>).</li>
+<li data-bai-block="106"><strong>Max Model Length</strong>: 모델이 처리할 수 있는 최대 컨텍스트 길이(토큰 수)입니다.</li>
+<li data-bai-block="107"><strong>Served Model Name</strong>: API 엔드포인트에서 노출할 모델 이름입니다.</li>
+<li data-bai-block="108"><strong>Trust Remote Code</strong>: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.</li>
 </ul>
-<p data-bai-block="107"><strong>SGLang 런타임 파라미터</strong></p>
-<p data-bai-block="108">SGLang 파라미터는 <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Tool Reasoning</strong> 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.</p>
+<p data-bai-block="109"><strong>SGLang 런타임 파라미터</strong></p>
+<p data-bai-block="110">SGLang 파라미터는 <strong>Model Loading</strong>, <strong>Resource Memory</strong>, <strong>Serving Performance</strong>, <strong>Tool Reasoning</strong> 등의 카테고리로 나뉩니다. 자주 추가하는 파라미터는 다음과 같습니다.</p>
 <ul>
-<li data-bai-block="109"><strong>Model</strong>: 사용할 모델의 이름 또는 경로입니다.</li>
-<li data-bai-block="110"><strong>DType</strong>: 모델 가중치 및 연산의 데이터 타입입니다 (예: <code>Auto</code>, <code>float16</code>, <code>bfloat16</code>).</li>
-<li data-bai-block="111"><strong>Quantization</strong>: 모델 양자화 방식입니다 (예: <code>awq</code>, <code>gptq</code>, <code>fp8</code>).</li>
-<li data-bai-block="112"><strong>Context Length</strong>: 모델이 처리할 수 있는 최대 컨텍스트 길이입니다.</li>
-<li data-bai-block="113"><strong>Served Model Name</strong>: API 엔드포인트에서 노출할 모델 이름입니다.</li>
-<li data-bai-block="114"><strong>Trust Remote Code</strong>: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.</li>
+<li data-bai-block="111"><strong>Model</strong>: 사용할 모델의 이름 또는 경로입니다.</li>
+<li data-bai-block="112"><strong>DType</strong>: 모델 가중치 및 연산의 데이터 타입입니다 (예: <code>Auto</code>, <code>float16</code>, <code>bfloat16</code>).</li>
+<li data-bai-block="113"><strong>Quantization</strong>: 모델 양자화 방식입니다 (예: <code>awq</code>, <code>gptq</code>, <code>fp8</code>).</li>
+<li data-bai-block="114"><strong>Context Length</strong>: 모델이 처리할 수 있는 최대 컨텍스트 길이입니다.</li>
+<li data-bai-block="115"><strong>Served Model Name</strong>: API 엔드포인트에서 노출할 모델 이름입니다.</li>
+<li data-bai-block="116"><strong>Trust Remote Code</strong>: 모델 저장소의 커스텀 모델 코드 실행을 허용합니다.</li>
 </ul>
-<p data-bai-block="115"><strong>헬스 체크 활성화</strong></p>
-<p data-bai-block="116"><strong>헬스 체크 활성화</strong> 와 <strong>시작 전 작업</strong> 필드는 런타임 파라미터 섹션 아래에 위치하며, <a href="#health-check-and-pre-start-actions">헬스 체크 및 시작 전 작업</a> 에서 설명한 것과 동일하게 동작합니다. <code>Custom</code> 변형과 마찬가지로 <code>vLLM</code> 및 <code>SGLang</code> 에서도 표시됩니다.</p>
 <p data-bai-block="117"><code>vLLM</code> 및 <code>SGLang</code> 런타임은 다음 환경 변수도 읽으며, 이 변수들은 <strong>환경</strong> 섹션에서 설정할 수 있습니다.</p>
 <ul>
 <li data-bai-block="118"><strong>vLLM</strong>: <code>BACKEND_MODEL_NAME</code>, <code>VLLM_QUANTIZATION</code>, <code>VLLM_TP_SIZE</code>(텐서 병렬화), <code>VLLM_PP_SIZE</code>(파이프라인 병렬화), <code>VLLM_EXTRA_ARGS</code>(추가 CLI 인자. 런타임 파라미터 섹션의 커스텀 인자가 여기에 추가됩니다)</li>
