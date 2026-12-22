@@ -12,7 +12,7 @@ interface SourceCodeViewProps {
 }
 
 // Astryx's tokenizer covers every language this view is given; anything else
-// renders as plain text. shiki stays with the chat markdown renderer only.
+// renders as plain text.
 const SUPPORTED_LANGUAGES = new Set([
   'bash',
   'javascript',

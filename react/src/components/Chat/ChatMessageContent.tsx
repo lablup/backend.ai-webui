@@ -3,12 +3,16 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import './ChatMessageContent.css';
-import CopyButton from './CopyButton';
-import { SyntaxHighlighter } from './SyntaxHighlighter';
+import { CodeBlock } from '@lablup/ui-common/CodeBlock';
+import { dockerfile } from '@lablup/ui-common/CodeBlock/languages/dockerfile';
+import { graphql } from '@lablup/ui-common/CodeBlock/languages/graphql';
+import { java } from '@lablup/ui-common/CodeBlock/languages/java';
+import { lua } from '@lablup/ui-common/CodeBlock/languages/lua';
+import { powershell } from '@lablup/ui-common/CodeBlock/languages/powershell';
+import { ruby } from '@lablup/ui-common/CodeBlock/languages/ruby';
+import { toml } from '@lablup/ui-common/CodeBlock/languages/toml';
 import { Link } from '@lablup/ui-common/Link';
-import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex } from 'backend.ai-ui';
 // `rehype-katex` does not import the CSS file, so we need to import it manually.
 import 'katex/dist/katex.min.css';
 import { marked } from 'marked';
@@ -23,40 +27,15 @@ function parseMarkdownIntoBlocks(markdown: string): string[] {
   return tokens.map((token) => token.raw);
 }
 
-const CodeHead = memo<{ lang: string; extra?: React.ReactNode }>(
-  ({ lang, extra }) => {
-    const { token } = useTheme();
-
-    return (
-      <BAIFlex
-        style={{
-          margin: 0,
-          minHeight: 38,
-          padding: `0 ${token('--spacing-3')}`,
-          background: 'rgba(0, 0, 0, 0.02)',
-          width: '100%',
-        }}
-      >
-        <BAIFlex
-          style={{
-            display: 'inline-block',
-            flex: '1',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          <Text style={{ fontWeight: 'normal' }} color="secondary">
-            {lang}
-          </Text>
-        </BAIFlex>
-        <BAIFlex>{extra}</BAIFlex>
-      </BAIFlex>
-    );
-  },
-);
-
-CodeHead.displayName = 'CodeHead';
+const LANGUAGE_VALUES = [
+  dockerfile,
+  graphql,
+  java,
+  lua,
+  powershell,
+  ruby,
+  toml,
+];
 
 const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
   ({ block, isStreaming }) => {
@@ -70,53 +49,22 @@ const ChatMessageContentBlock = memo<{ block?: string; isStreaming?: boolean }>(
       const { children, className, node, ref: _ref, ...rest } = props;
       const match = /language-(\w+)/.exec(className || '');
       const content = String(children ?? '').replace(/\n$/, '');
+      const language = match?.[1].toLowerCase();
 
       const isOneLine =
         node.position?.start?.line === node.position?.end?.line || false;
 
-      return match ? (
-        <BAIFlex
-          direction={'column'}
-          style={{
-            border: `1px solid ${token('--color-border-emphasized')}`,
-            margin: '0',
-            padding: '0',
-            borderRadius: token('--radius-element'),
-            overflow: 'hidden',
-          }}
-          align="stretch"
-        >
-          <CodeHead
-            lang={match[1]}
-            extra={
-              <CopyButton
-                copyable={{ text: content ?? '' }}
-                style={{
-                  display: isStreaming ? 'none' : 'block',
-                }}
-              />
-            }
-          />
-          <BAIFlex
-            className="chat-markdown-code-block"
-            style={{
-              width: '100%',
-              paddingTop: 0,
-              borderRadius: `0 0 ${token('--radius-element')} ${token('--radius-element')}`,
-              overflow: 'auto',
-            }}
-          >
-            <SyntaxHighlighter
-              {...rest}
-              PreTag="div"
-              language={match[1]}
-              wrapLongLines
-              wrapLines
-            >
-              {content}
-            </SyntaxHighlighter>
-          </BAIFlex>
-        </BAIFlex>
+      return language ? (
+        <CodeBlock
+          code={content}
+          language={
+            LANGUAGE_VALUES.find((value) =>
+              value.identifiers.includes(language),
+            ) ?? language
+          }
+          hasCopyButton={!isStreaming}
+          width="100%"
+        />
       ) : (
         <code
           {...rest}

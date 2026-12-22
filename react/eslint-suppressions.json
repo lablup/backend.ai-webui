@@ -84,11 +84,6 @@
       "count": 1
     }
   },
-  "src/components/Chat/SyntaxHighlighter.tsx": {
-    "import-x/no-unused-modules": {
-      "count": 1
-    }
-  },
   "src/components/Chat/openAIModels.ts": {
     "import-x/no-unused-modules": {
       "count": 2
