@@ -170,6 +170,11 @@ overrides:
   # GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j, need SAFE_FOR_TEMPLATES, which
   # Monaco does not set (microsoft/monaco-editor#5454; 3.5.x: #5626 there).
   dompurify: ^3.5.0 # SAFE_FOR_TEMPLATES / IN_PLACE bypasses (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr; GHSA-hrxw-jjj6-2g2j high, <3.5.0)
+  # #12131. parse5 <8.1.1 throws on two low surrogates (GHSA-wp8c-jm64-5g84, high,
+  # alert #586). rehype-katex reaches it through hast-util-from-html, whose 2.0.x
+  # ranges parse5 ^7 and 2.1.0 ^8; jsdom ranges ^8.0.1.
+  hast-util-from-html: ^2.1.0
+  "parse5@^8": ^8.1.1
   # FR-4149. fast-uri ships in the bundle via `ajv` (latest 8.20.0 still
   # ranges ^3.0.1). Was ^3.1.2 under the dev-only block (FR-3014).
   "fast-uri@^3": ^3.1.9 # GHSA-qw65-cvwx-89v3 et al. (high, <3.1.7); host confusion, scheme spoofing (#535–538)
