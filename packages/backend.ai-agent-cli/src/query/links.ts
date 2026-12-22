@@ -9,7 +9,10 @@ import {
 } from '../webui-path.js';
 
 /** Resource kinds a GraphQL result can be deep-linked to. */
-export type LinkedResource = Extract<ResourceRef, { id: string }>['type'];
+export type LinkedResource = Extract<
+  ResourceRef,
+  { id: string }
+>['type'];
 
 /**
  * GraphQL type name -> the WebUI page its rows open on.
