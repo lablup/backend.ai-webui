@@ -3111,6 +3111,7 @@
     "TimeoutSeconds": "秒",
     "TimeoutSecondsShort": "秒",
     "TypeResourceGroupNameToDelete": "输入要删除的资源组名称",
+    "UnavailableWithoutResourceGroup": "此项目未分配资源组，因此无法使用。",
     "UpdateResourceGroups": "更新资源组"
   },
   "resourcePolicy": {

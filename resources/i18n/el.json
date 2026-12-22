@@ -3109,6 +3109,7 @@
     "TimeoutSeconds": "δευτερόλεπτα",
     "TimeoutSecondsShort": "δ",
     "TypeResourceGroupNameToDelete": "Πληκτρολογήστε όνομα ομάδας πόρων για διαγραφή",
+    "UnavailableWithoutResourceGroup": "Μη διαθέσιμο επειδή δεν έχει εκχωρηθεί ομάδα πόρων σε αυτό το έργο.",
     "UpdateResourceGroups": "Ενημέρωση ομάδων πόρων"
   },
   "resourcePolicy": {
