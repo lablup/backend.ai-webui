@@ -9,6 +9,7 @@ import {
   DEFAULT_SESSION_GRID_VIEW,
   type SessionGridViewParams,
 } from '../../helper/sessionResourceGridData';
+import { useCurrentUserRole } from '../../hooks/backendai';
 import { AuditLogNodesPanelContent } from './AuditLogNodesPanel';
 import { DeploymentNodesPanelContent } from './DeploymentNodesPanel';
 import PanelRangeSelect, { NO_PERIOD } from './PanelRangeSelect';
@@ -189,10 +190,15 @@ const ConditionFilter: React.FC<ConditionFilterProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const userRole = useCurrentUserRole();
   if (source === 'auditLog') {
     return <AuditLogConditionFilter source={source} {...filterProps} />;
   }
-  if (source === 'vfolder') {
+  // The server refuses the volume list to other roles, which would throw.
+  if (
+    source === 'vfolder' &&
+    (userRole === 'superadmin' || userRole === 'monitor')
+  ) {
     return <VFolderConditionFilter source={source} {...filterProps} />;
   }
   return (

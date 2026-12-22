@@ -21,6 +21,12 @@ vi.mock('./ResourceTablePanel', () => ({
   ResourceTableContent: () => null,
 }));
 
+let mockRole = 'superadmin';
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useCurrentUserRole: () => mockRole,
+}));
+
 const VOLUME_ID = '0b0f4a1e-6f4c-4a53-9d0e-3b1f4c7a2a11';
 
 describe('DashboardPanelModal folder condition', () => {
@@ -70,5 +76,32 @@ describe('DashboardPanelModal folder condition', () => {
         filter: { storageVolumeId: { equals: VOLUME_ID } },
       }),
     );
+  }, 90_000);
+
+  it('opens a saved folder panel without reading volumes for other roles', async () => {
+    mockRole = 'user';
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    const onSubmit = vi.fn();
+    const filter = { storageVolumeId: { equals: VOLUME_ID } };
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <DashboardPanelModal
+          open
+          onRequestClose={vi.fn()}
+          onSubmit={onSubmit}
+          availableResources={[]}
+          initialPanel={{
+            id: 'panel-1',
+            panelType: 'resourceTable',
+            descriptor: { resourceType: 'vfolder', filter },
+          }}
+        />
+      </RelayEnvironmentProvider>,
+    );
+
+    expect(environment.mock.getAllOperations()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'button.Save' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ filter }));
   }, 90_000);
 });
