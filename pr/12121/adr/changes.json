@@ -1,0 +1,72 @@
+{
+  "base": "main",
+  "head": "chore/gh-12095-agent-context",
+  "baseSha": "bc5960242299ecd1c152b077848debd09c02acd9",
+  "headSha": "ea1e39755f1d6f503a382cf70ce3ed0b5a5d5bb3",
+  "adrs": [
+    {
+      "id": "0003",
+      "status": "modified",
+      "title": "Committed search index artifact",
+      "files": {
+        "en": {
+          "path": "adr/0003-committed-search-index-artifact.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0003-committed-search-index-artifact.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0007",
+      "status": "modified",
+      "title": "Badge for live values and Token for settled values",
+      "files": {
+        "en": {
+          "path": "adr/0007-badge-for-live-values-and-token-for-settled-values.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0007-badge-for-live-values-and-token-for-settled-values.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0009",
+      "status": "modified",
+      "title": "@lablup/ui-common as the single entry point to Astryx",
+      "files": {
+        "en": {
+          "path": "adr/0009-ui-common-as-the-single-entry-point-to-astryx.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0009-ui-common-as-the-single-entry-point-to-astryx.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0015",
+      "status": "modified",
+      "title": "Risk-tiered review policy in REVIEW.md",
+      "files": {
+        "en": {
+          "path": "adr/0015-risk-tiered-review-policy-in-review-md.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0015-risk-tiered-review-policy-in-review-md.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
