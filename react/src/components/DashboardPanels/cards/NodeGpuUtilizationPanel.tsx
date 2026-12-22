@@ -39,7 +39,7 @@ import {
   useFetchKey,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { round } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Inbox, Plus } from 'lucide-react';
 import React, {
   useDeferredValue,
@@ -205,7 +205,7 @@ const GpuUtilizationChart: React.FC<{
                     ? [
                         {
                           name,
-                          value: `${round(value, 1)}%`,
+                          value: `${_.round(value, 1)}%`,
                           color: colorOf(index),
                         },
                       ]

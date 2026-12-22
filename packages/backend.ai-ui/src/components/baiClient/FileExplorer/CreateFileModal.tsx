@@ -6,7 +6,7 @@ import BAITextInput from '../../BAITextInput';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { FolderInfoContext } from './BAIFileExplorer';
 import { useMutation } from '@tanstack/react-query';
-import { some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { use, useRef, useState } from 'react';
 
 interface CreateFileModalProps extends BAIModalProps {
@@ -72,7 +72,7 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
         setIsCheckingDuplicate(true);
         const isDuplicate = await baiClient.vfolder
           .list_files(currentPath, targetVFolderId)
-          .then((res) => some(res.items, (f) => f.name === values.fileName))
+          .then((res) => _.some(res.items, (f) => f.name === values.fileName))
           .catch(() => false)
           .finally(() => setIsCheckingDuplicate(false));
 

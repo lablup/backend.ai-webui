@@ -18,7 +18,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -104,7 +104,7 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   /**
    * The selected-key -> label resolution query. Mandatory on Astryx (the
@@ -229,8 +229,8 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
       : (node.basicInfo?.email ?? undefined);
   };
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = keyOfNode(item);
       return key
         ? {
@@ -245,14 +245,14 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
     const emailByKey = new Map(
-      compact(
-        map(selectedUsers?.edges, (edge) => {
+      _.compact(
+        _.map(selectedUsers?.edges, (edge) => {
           const key = keyOfNode(edge?.node);
           return key ? ([key, edge?.node?.basicInfo?.email] as const) : null;
         }),
       ),
     );
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
       // Echoing the key as its own label is the antd fallback, made explicit.
       return { label: emailByKey.get(key) ?? key, value: key };
     });
@@ -277,8 +277,8 @@ const BAIAdminUserV2Select: React.FC<BAIAdminUserV2SelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const labeled = compact(castArray(next ?? []));
-        const keys = map(labeled, (v) => v.value);
+        const labeled = _.compact(_.castArray(next ?? []));
+        const keys = _.map(labeled, (v) => v.value);
         // P3C-1: second argument carries the labelInValue pair(s).
         setControllableValue(
           multiple ? keys : keys[0],

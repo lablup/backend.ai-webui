@@ -48,7 +48,7 @@ import {
   useIsLabelableEntityType,
   type ModelDeploymentNodeInList,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { Suspense, useDeferredValue, useState } from 'react';
@@ -177,7 +177,7 @@ const ProjectAdminDeploymentsContent: React.FC<
   );
 
   const deploymentNodes = filterOutNullAndUndefined(
-    map(data.scopedDeployments?.edges, 'node'),
+    _.map(data.scopedDeployments?.edges, 'node'),
   );
   const total = data.scopedDeployments?.count ?? 0;
   const editingDeployment =

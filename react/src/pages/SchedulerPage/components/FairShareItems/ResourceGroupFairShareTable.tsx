@@ -25,7 +25,7 @@ import {
   type BAIColumnsType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React, { useState } from 'react';
@@ -54,7 +54,7 @@ export const availableResourceGroupSorterValues = [
   ...availableResourceGroupSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return includes(availableResourceGroupSorterKeys, key);
+  return _.includes(availableResourceGroupSorterKeys, key);
 };
 
 interface ResourceGroupFairShareTableProps extends BAITableProps<ResourceGroup> {
@@ -158,11 +158,11 @@ const ResourceGroupFairShareTable: React.FC<
       render: (_value, record) => {
         const capacityEntries = record?.resourceInfo?.capacity?.entries;
         const usedEntries = record?.resourceInfo?.used?.entries;
-        return isEmpty(capacityEntries) ? (
+        return _.isEmpty(capacityEntries) ? (
           '-'
         ) : (
           <BAIFlex>
-            {map(capacityEntries, ({ resourceType, quantity }, index) => {
+            {_.map(capacityEntries, ({ resourceType, quantity }, index) => {
               return (
                 <React.Fragment key={resourceType}>
                   <BAIFlex justify="between">
@@ -209,11 +209,11 @@ const ResourceGroupFairShareTable: React.FC<
       key: 'resourceWeights',
       dataIndex: ['fairShareSpec', 'resourceWeights'],
       render: (entries) => {
-        return isEmpty(entries) ? (
+        return _.isEmpty(entries) ? (
           '-'
         ) : (
           <BAIFlex>
-            {map(
+            {_.map(
               entries,
               (
                 rw: {

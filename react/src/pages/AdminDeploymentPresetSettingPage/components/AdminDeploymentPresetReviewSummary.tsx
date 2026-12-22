@@ -19,7 +19,7 @@ import {
   BAIMetadataList,
   BAIText,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleX } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -406,7 +406,7 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
           >
             {values.environ?.length ? (
               <SourceCodeView language="shell">
-                {map(
+                {_.map(
                   values.environ,
                   (e) => `${e?.variable ?? ''}="${e?.value ?? ''}"`,
                 ).join('\n')}

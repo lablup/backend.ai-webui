@@ -39,7 +39,7 @@ import BAIComplexSelect, {
   type BAILabeledValue,
 } from '../BAIComplexSelect';
 import { mergeFilterValues } from '../BAIPropertyFilter';
-import { castArray, compact, find, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -102,7 +102,7 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   const { group_nodes: selectedGroupNodes } =
     useLazyLoadQuery<BAIProjectSelectValueQuery>(
@@ -131,7 +131,7 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
           [
             selectedKeys.length
               ? mergeFilterValues(
-                  map(selectedKeys, (value) => `id == "${toLocalId(value)}"`),
+                  _.map(selectedKeys, (value) => `id == "${toLocalId(value)}"`),
                   '|',
                 )
               : null,
@@ -205,8 +205,8 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = item?.id;
       return key
         ? {
@@ -218,8 +218,11 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
   );
 
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
-      const edge = find(selectedGroupNodes?.edges, (e) => e?.node?.id === key);
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
+      const edge = _.find(
+        selectedGroupNodes?.edges,
+        (e) => e?.node?.id === key,
+      );
       return { label: edge?.node?.name ?? key, value: key };
     });
     if (multiple) return labeled;
@@ -242,7 +245,7 @@ const BAIProjectSelect: React.FC<BAIProjectSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
+        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

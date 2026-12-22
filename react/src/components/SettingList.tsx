@@ -24,7 +24,7 @@ import {
   BAICheckboxInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import { filter, find, flatMap, map, sumBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ArrowLeft, ChevronRight, Redo2, Search } from 'lucide-react';
 import React, {
   CSSProperties,
@@ -223,10 +223,10 @@ const SettingList: React.FC<SettingPageProps> = ({
     return item.value !== item.defaultValue;
   };
 
-  const filteredSettingGroups = map(settingGroups, (group) => {
+  const filteredSettingGroups = _.map(settingGroups, (group) => {
     return {
       ...group,
-      settingItems: filter(
+      settingItems: _.filter(
         group.settingItems,
         (item) =>
           (!changedOptionFilter || changedItemValidator(item)) &&
@@ -235,7 +235,7 @@ const SettingList: React.FC<SettingPageProps> = ({
     };
   });
 
-  const totalItemCount = sumBy(
+  const totalItemCount = _.sumBy(
     filteredSettingGroups,
     (group) => group.settingItems.length,
   );
@@ -249,13 +249,13 @@ const SettingList: React.FC<SettingPageProps> = ({
   // nav view below `md` and a selected group both hide items the filter kept.
   // `hideGroupNav` has neither — every group is stacked at every width.
   const renderedSettingItems = hideGroupNav
-    ? flatMap(filteredSettingGroups, 'settingItems')
+    ? _.flatMap(filteredSettingGroups, 'settingItems')
     : isNarrow && narrowView === 'nav'
       ? []
       : activeTabKey === ALL_NAV_KEY
-        ? flatMap(filteredSettingGroups, 'settingItems')
+        ? _.flatMap(filteredSettingGroups, 'settingItems')
         : (activeGroup?.settingItems ?? []);
-  const arrivalTitle = useSettingArrival(map(renderedSettingItems, 'title'));
+  const arrivalTitle = useSettingArrival(_.map(renderedSettingItems, 'title'));
 
   const navItems = [
     {
@@ -263,14 +263,14 @@ const SettingList: React.FC<SettingPageProps> = ({
       label: t('general.All'),
       count: totalItemCount,
     },
-    ...map(filteredSettingGroups, (group, idx) => ({
+    ..._.map(filteredSettingGroups, (group, idx) => ({
       key: `index${idx}`,
       label: group.title,
       count: group.settingItems.length,
     })),
   ];
   const activeNavItem =
-    find(navItems, (item) => item.key === activeTabKey) ?? navItems[0];
+    _.find(navItems, (item) => item.key === activeTabKey) ?? navItems[0];
 
   const selectNavItem = (key: string) => {
     setActiveTabKey(key);
@@ -288,7 +288,7 @@ const SettingList: React.FC<SettingPageProps> = ({
       }
     >
       <List density="spacious">
-        {map(navItems, (item) => (
+        {_.map(navItems, (item) => (
           <ListItem
             key={item.key}
             label={item.label}
@@ -310,7 +310,7 @@ const SettingList: React.FC<SettingPageProps> = ({
   const allGroupsPane =
     totalItemCount > 0 ? (
       <BAIFlex direction="column" align="stretch" gap={'xl'}>
-        {map(filteredSettingGroups, (group) => (
+        {_.map(filteredSettingGroups, (group) => (
           <GroupSettingItems
             data-testid={group?.['data-testid']}
             key={group.title}
@@ -473,7 +473,7 @@ const SettingList: React.FC<SettingPageProps> = ({
 export default SettingList;
 
 const resetSettingItems = (settingGroups: SettingGroup[]) => {
-  flatMap(settingGroups, (item) => item.settingItems).forEach((option) => {
+  _.flatMap(settingGroups, (item) => item.settingItems).forEach((option) => {
     if (option.onReset) {
       option.onReset();
     } else {

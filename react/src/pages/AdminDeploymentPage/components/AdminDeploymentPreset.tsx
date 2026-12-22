@@ -29,7 +29,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -197,7 +197,7 @@ const AdminDeploymentPreset = ({
       <AdminDeploymentPresetTable
         onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
         presetsFrgmt={filterOutNullAndUndefined(
-          map(deploymentRevisionPresets?.edges, 'node'),
+          _.map(deploymentRevisionPresets?.edges, 'node'),
         )}
         loading={isRefetching}
         order={order}

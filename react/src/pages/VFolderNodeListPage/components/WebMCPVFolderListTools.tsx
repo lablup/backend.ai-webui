@@ -19,7 +19,7 @@ import {
   useBAIWebMCPActive,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -97,7 +97,7 @@ const VFolderListToolsRegistrar: React.FC<WebMCPVFolderListToolsProps> = ({
     vfoldersFrgmt,
   );
 
-  const rows: Array<PageToolRow> = map(
+  const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(vfolders),
     (vfolder) => ({
       id: vfolder.entityId,

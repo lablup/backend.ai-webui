@@ -20,7 +20,7 @@ import {
   stopUserSettingsSync,
   USER_SETTINGS_CONFIG_KEY,
 } from './userSettingsAppConfig';
-import { isEmpty, isPlainObject } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 type JotaiStore = typeof jotaiStore;
 
@@ -58,7 +58,7 @@ export const startAccountUserSettingsSync = ({
   // localStorage, which belongs to the super admin.
   const isActingAs = !!getActAsTarget();
 
-  const hasServerSettings = isPlainObject(
+  const hasServerSettings = _.isPlainObject(
     configs.userConfig?.[USER_SETTINGS_CONFIG_KEY],
   );
   if (hasServerSettings && !isActingAs) {
@@ -72,7 +72,7 @@ export const startAccountUserSettingsSync = ({
     hasServerSettings || isActingAs
       ? {}
       : readLocalAccountUserSettings(localStorage);
-  if (!isEmpty(local)) {
+  if (!_.isEmpty(local)) {
     applyMyUserConfig(store, [USER_SETTINGS_CONFIG_KEY], local);
     // The local copies stay until the write succeeds, so a failure retries at the next sign-in.
     send()

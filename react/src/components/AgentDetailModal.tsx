@@ -18,15 +18,7 @@ import {
   convertToDecimalUnit,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import {
-  includes,
-  keys,
-  map,
-  split,
-  toFinite,
-  toPairs,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -91,7 +83,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
               <Heading level={5}>
                 {mergedResourceSlots?.cpu?.human_readable_name}
               </Heading>
-              {map(parsedLiveStat?.devices?.cpu_util, (value, key) => (
+              {_.map(parsedLiveStat?.devices?.cpu_util, (value, key) => (
                 <BAIFlex key={key} justify="between">
                   <Text color="secondary" style={{ flex: 0.5 }}>
                     {mergedResourceSlots?.cpu?.human_readable_name}
@@ -117,10 +109,10 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                   percent={parsedLiveStat?.node?.mem?.pct || 0}
                   valueLabel={`${
                     convertToBinaryUnit(
-                      toString(parsedLiveStat?.node?.mem?.current || 0),
+                      _.toString(parsedLiveStat?.node?.mem?.current || 0),
                       'g',
                     )?.displayValue
-                  } / ${convertToBinaryUnit(toString(parsedLiveStat?.node?.mem?.capacity || 0), 'g')?.displayValue}`}
+                  } / ${convertToBinaryUnit(_.toString(parsedLiveStat?.node?.mem?.capacity || 0), 'g')?.displayValue}`}
                 />
               </BAIFlex>
             ) : null}
@@ -162,20 +154,20 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
           gap={6}
           style={{ marginBottom: token('--spacing-3') }}
         >
-          {map(keys(parsedLiveStat?.devices), (key) => {
+          {_.map(_.keys(parsedLiveStat?.devices), (key) => {
             if (['cpu_util', 'mem', 'disk', 'net_rx', 'net_tx'].includes(key)) {
               return null;
-            } else if (includes(key, '_util')) {
+            } else if (_.includes(key, '_util')) {
               const deviceName =
-                split(key, '_').slice(0, -1).join('-') + '.device';
+                _.split(key, '_').slice(0, -1).join('-') + '.device';
               return (
                 <BAIFlex key={key} direction="column" gap="xxs" align="stretch">
                   <Heading level={5}>
                     {mergedResourceSlots?.[deviceName]?.human_readable_name}{' '}
                     {t('session.Utilization')}
                   </Heading>
-                  {map(
-                    toPairs(parsedLiveStat?.devices[key]),
+                  {_.map(
+                    _.toPairs(parsedLiveStat?.devices[key]),
                     (value, index) => (
                       <BAIFlex key={index} justify="between">
                         <Text color="secondary" style={{ flex: 0.5 }}>
@@ -186,7 +178,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                           {index}
                         </Text>
                         <BAIProgressWithLabel
-                          percent={toFinite((value?.[1] as LiveStat)?.pct)}
+                          percent={_.toFinite((value?.[1] as LiveStat)?.pct)}
                           valueLabel={
                             toFixedFloorWithoutTrailingZeros(
                               (value?.[1] as LiveStat)?.pct,
@@ -199,17 +191,17 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                   )}
                 </BAIFlex>
               );
-            } else if (includes(key, '_mem')) {
+            } else if (_.includes(key, '_mem')) {
               const deviceName =
-                split(key, '_').slice(0, -1).join('-') + '.device';
+                _.split(key, '_').slice(0, -1).join('-') + '.device';
               return (
                 <BAIFlex key={key} direction="column" gap="xxs" align="stretch">
                   <Heading level={5}>
                     {mergedResourceSlots?.[deviceName]?.human_readable_name}{' '}
                     {t('session.launcher.Memory')}
                   </Heading>
-                  {map(
-                    toPairs(parsedLiveStat?.devices[key]),
+                  {_.map(
+                    _.toPairs(parsedLiveStat?.devices[key]),
                     (value, index) => (
                       <BAIFlex key={index} justify="between">
                         <Text color="secondary" style={{ flex: 0.5 }}>
@@ -220,7 +212,7 @@ const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
                           {index}
                         </Text>
                         <BAIProgressWithLabel
-                          percent={toFinite((value?.[1] as LiveStat)?.pct)}
+                          percent={_.toFinite((value?.[1] as LiveStat)?.pct)}
                           valueLabel={
                             toFixedFloorWithoutTrailingZeros(
                               (value?.[1] as LiveStat)?.pct,

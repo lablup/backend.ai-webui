@@ -23,7 +23,7 @@ import {
 import { RANGE_LABEL_KEYS, RANGE_PRESETS } from './panelSettings';
 import type { PanelInput, PanelPage } from './types';
 import type { TFunction } from 'i18next';
-import { compact, isPlainObject, omit, uniq, uniqBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** A custom panel on the (draft) board, with the input the panel modal would show. */
 export interface DashboardChatPanel {
@@ -231,7 +231,7 @@ export const parseDashboardChatReply = (
   isQuestion: boolean;
 } => {
   const values = jsonValuesOfReply(text);
-  const objects = values.filter(isPlainObject) as Array<
+  const objects = values.filter(_.isPlainObject) as Array<
     Record<string, unknown>
   >;
   // Several objects in one reply each carry part of the answer.
@@ -243,7 +243,7 @@ export const parseDashboardChatReply = (
   ];
   const actions = rawActions.flatMap(
     (value): Array<DashboardAssistantAction> => {
-      if (!isPlainObject(value)) return [];
+      if (!_.isPlainObject(value)) return [];
       const raw = value as Record<string, unknown>;
       if (LAYOUT_TYPES.includes(raw.type as string)) {
         return sanitizeAssistantActions([raw], ctx.cards);
@@ -275,9 +275,9 @@ export const parseDashboardChatReply = (
     (action) => action.type !== 'createBoard' || action === firstNewBoard,
   );
   // A model that writes two objects often repeats an action in the second.
-  const unique = uniqBy(oneBoard, (action) =>
+  const unique = _.uniqBy(oneBoard, (action) =>
     action.type === 'addPanel'
-      ? JSON.stringify({ ...omit(action.panel, 'id') })
+      ? JSON.stringify({ ..._.omit(action.panel, 'id') })
       : JSON.stringify(action),
   );
   const reply =
@@ -408,8 +408,8 @@ export const dashboardExamplesOf = (
         t('webuiAssistant.DashboardChatExampleLayout', {
           title: shownCards[0].title,
         }));
-  return uniq(
-    compact([
+  return _.uniq(
+    _.compact([
       firstExample,
       // Pages with boards show off a new board; the member page a new panel.
       ctx.canCreateBoard &&

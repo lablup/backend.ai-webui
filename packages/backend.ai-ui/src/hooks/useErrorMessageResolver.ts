@@ -1,5 +1,5 @@
 import { useBAIi18n } from './useBAIi18n';
-import { compact, includes, isEmpty, isNumber, join } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export type GraphQLErrorEntry = {
   message?: string | null;
@@ -97,7 +97,7 @@ const useErrorMessageResolver = () => {
     if (!Array.isArray(errors)) return undefined;
     const messages = errors
       .map((entry) => entry?.message)
-      .filter((message): message is string => !isEmpty(message));
+      .filter((message): message is string => !_.isEmpty(message));
     return messages.length > 0 ? messages.join('\n') : undefined;
   };
 
@@ -131,7 +131,7 @@ const useErrorMessageResolver = () => {
       errorMsg = graphQLErrorMessage;
     } else if (error.msg || error.message) {
       const integratedErrorMsg = error.msg || error.message || '';
-      errorMsg = !includes(integratedErrorMsg, 'Traceback')
+      errorMsg = !_.includes(integratedErrorMsg, 'Traceback')
         ? integratedErrorMsg
         : errorMsg;
     } else if (error.title) {
@@ -141,8 +141,8 @@ const useErrorMessageResolver = () => {
     if (verbosity === 'detail') {
       // Suffix style — aligns with the existing `(error_code)` idiom.
       // e.g. `<message> (HTTP 500, BAI_E0001)`.
-      const suffixParts = compact([
-        isNumber(error.statusCode) ? `HTTP ${error.statusCode}` : null,
+      const suffixParts = _.compact([
+        _.isNumber(error.statusCode) ? `HTTP ${error.statusCode}` : null,
         error.error_code || null,
       ]);
       return suffixParts.length > 0
@@ -151,7 +151,7 @@ const useErrorMessageResolver = () => {
     }
 
     if (error.error_code) {
-      errorMsg = join([errorMsg, `(${error.error_code})`], ' ');
+      errorMsg = _.join([errorMsg, `(${error.error_code})`], ' ');
     }
 
     return errorMsg;

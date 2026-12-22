@@ -27,7 +27,7 @@ import {
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { filter, find, isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Landmark, File } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import React, { Suspense, useDeferredValue, useState } from 'react';
@@ -189,7 +189,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     <Token label={modelCard.metadata.category} />
                   )}
                   {modelCard.metadata?.label &&
-                    map(modelCard.metadata.label, (label) => (
+                    _.map(modelCard.metadata.label, (label) => (
                       <Token key={label} label={label} />
                     ))}
                   {modelCard.metadata?.license && (
@@ -217,17 +217,17 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                     )}
                     <BAIMetadataListItem label={t('modelStore.Framework')}>
                       <BAIFlex direction="row" gap="xs">
-                        {map(
-                          filter(
+                        {_.map(
+                          _.filter(
                             modelCard.metadata?.framework,
-                            (v) => !isEmpty(v),
+                            (v) => !_.isEmpty(v),
                           ),
                           (framework, index) => {
                             const targetImageKey = framework?.replace(
                               /\s*\d+\s*$/,
                               '',
                             );
-                            const imageInfo = find(
+                            const imageInfo = _.find(
                               imageMetaData?.imageInfo,
                               (info) => info?.name === targetImageKey,
                             );
@@ -299,7 +299,7 @@ const ModelCardDrawer: React.FC<ModelCardDrawerProps> = ({
                           label={t('modelStore.MinResource')}
                         >
                           <BAIFlex gap="sm" wrap="wrap">
-                            {map(modelCard.minResource, (entry) => (
+                            {_.map(modelCard.minResource, (entry) => (
                               <BAIResourceNumberWithIcon
                                 key={entry.resourceType}
                                 type={entry.resourceType}

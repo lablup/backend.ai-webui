@@ -38,18 +38,7 @@ import type {
   PowerSearchEditorProps,
 } from '@lablup/ui-common/PowerSearch';
 import type { SearchSource } from '@lablup/ui-common/Typeahead';
-import {
-  compact,
-  filter,
-  includes,
-  isEmpty,
-  isNil,
-  isNumber,
-  isString,
-  map,
-  toLower,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -78,16 +67,17 @@ export type FilterRenderInput = (props: {
 export const optionLabelToString = (
   label: ReactNode,
   fallback: string,
-): string => (isString(label) || isNumber(label) ? toString(label) : fallback);
+): string =>
+  _.isString(label) || _.isNumber(label) ? _.toString(label) : fallback;
 
 /** BUI option list -> PowerSearch enum items (both fields are required there). */
 export function toEnumItems(
   options: ReadonlyArray<FilterPropertyOption> | undefined,
 ): Array<EnumItem> {
-  return compact(
-    map(options, (option) => {
-      if (isNil(option?.value)) return null;
-      const value = toString(option.value);
+  return _.compact(
+    _.map(options, (option) => {
+      if (_.isNil(option?.value)) return null;
+      const value = _.toString(option.value);
       return { value, label: optionLabelToString(option.label, value) };
     }),
   );
@@ -102,16 +92,16 @@ export function toSearchSource(
   options: ReadonlyArray<FilterPropertyOption> | undefined,
 ): SearchSource | undefined {
   const items = toEnumItems(options);
-  if (isEmpty(items)) return undefined;
-  const searchable = map(items, (item) => ({
+  if (_.isEmpty(items)) return undefined;
+  const searchable = _.map(items, (item) => ({
     id: item.value,
     label: item.label,
   }));
   return {
     bootstrap: () => searchable,
     search: (query: string) =>
-      filter(searchable, (item) =>
-        includes(toLower(item.label), toLower(query)),
+      _.filter(searchable, (item) =>
+        _.includes(_.toLower(item.label), _.toLower(query)),
       ),
   };
 }

@@ -17,7 +17,7 @@ import {
   useMutationWithPromise,
   type BAIColumnsType,
 } from 'backend.ai-ui';
-import { castArray, isEmpty, partition } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
@@ -126,17 +126,17 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
           ...(projectId ? { projectId } : {}),
         },
       });
-      const [skipped, failed] = partition(
+      const [skipped, failed] = _.partition(
         result.partialBulkAssignRoles.failed,
         isAlreadyAssignedFailure,
       );
-      const hasAssigned = !isEmpty(result.partialBulkAssignRoles.assigned);
-      if (!isEmpty(skipped)) {
+      const hasAssigned = !_.isEmpty(result.partialBulkAssignRoles.assigned);
+      if (!_.isEmpty(skipped)) {
         notifySkipped(skipped.map((failure) => failure.userId));
       }
-      if (isEmpty(failed)) {
+      if (_.isEmpty(failed)) {
         // Only a save where every user was skipped changed nothing.
-        const changedNothing = !hasAssigned && !isEmpty(skipped);
+        const changedNothing = !hasAssigned && !_.isEmpty(skipped);
         if (!changedNothing) {
           message.success(t('rbac.UsersAssigned'));
         }
@@ -221,13 +221,13 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
               isLabelHidden
               placeholder={t('rbac.SelectUsers')}
               onChange={(value, option) => {
-                castArray(option ?? []).forEach((o) => {
+                _.castArray(option ?? []).forEach((o) => {
                   userLabelsRef.current.set(
                     String(o.value),
                     String(o.label ?? o.value),
                   );
                 });
-                setSelectedUserIds(castArray(value ?? []));
+                setSelectedUserIds(_.castArray(value ?? []));
               }}
             />
           </Form.Item>
@@ -236,7 +236,7 @@ const AssignRoleModal: React.FC<AssignRoleModalProps> = ({
       {/* Per-user errors of a failed assignment (FR-3357). The assign modal
           (and the failed selection) stays open behind it. */}
       <BAIBulkErrorModal<FailedAssignment>
-        open={!isEmpty(failedAssignments)}
+        open={!_.isEmpty(failedAssignments)}
         alertDescription={t('rbac.UserAssignmentsPartialFailureDescription')}
         columns={failureColumns}
         dataSource={failedAssignments}

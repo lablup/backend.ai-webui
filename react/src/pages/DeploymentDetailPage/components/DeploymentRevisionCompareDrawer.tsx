@@ -31,7 +31,7 @@ import {
   type BAIColumnType,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
-import { groupBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CirclePlay, SquareDot, SquareMinus, SquarePlus } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -364,7 +364,7 @@ const DeploymentRevisionCompareDrawer: React.FC<
     },
   ];
 
-  const groupedRows = groupBy(visibleRows, 'group');
+  const groupedRows = _.groupBy(visibleRows, 'group');
 
   return (
     <BAIDrawer

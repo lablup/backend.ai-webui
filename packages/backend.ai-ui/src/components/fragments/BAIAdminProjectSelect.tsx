@@ -34,7 +34,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, find, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -110,7 +110,7 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedIds = compact(castArray(deferredControllableValue ?? []));
+  const selectedIds = _.compact(_.castArray(deferredControllableValue ?? []));
 
   /**
    * The selected-id -> label resolution query. Mandatory on Astryx (the
@@ -216,8 +216,8 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
     node: { entityId: string } | null | undefined,
   ): string | undefined => node?.entityId;
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = keyOfNode(item);
       return key
         ? {
@@ -230,8 +230,8 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedIds, (key) => {
-      const edge = find(
+    const labeled: Array<BAILabeledValue> = _.map(selectedIds, (key) => {
+      const edge = _.find(
         selectedProjects?.edges,
         (e) => keyOfNode(e?.node) === key,
       );
@@ -262,8 +262,8 @@ const BAIAdminProjectSelect: React.FC<BAIAdminProjectSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const labeled = compact(castArray(next ?? []));
-        const keys = map(labeled, (v) => v.value);
+        const labeled = _.compact(_.castArray(next ?? []));
+        const keys = _.map(labeled, (v) => v.value);
         // P3C-1: second argument carries the labelInValue pair(s).
         setControllableValue(
           multiple ? keys : keys[0],

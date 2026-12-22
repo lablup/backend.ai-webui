@@ -45,14 +45,7 @@ import {
   BAIUnmountAfterClose,
   useBAITableSettingModal,
 } from 'backend.ai-ui';
-import {
-  difference,
-  filter,
-  includes,
-  isNumber,
-  map,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   Trash2,
   RotateCw,
@@ -200,7 +193,7 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
       ContainerRegistryListQuery,
       deferredQueryRef,
     );
-  const containerRegistries = map(adminContainerRegistriesV2?.edges, 'node');
+  const containerRegistries = _.map(adminContainerRegistriesV2?.edges, 'node');
 
   const [commitPurgeMutation, isInFlightPurgeMutation] =
     useMutation<ContainerRegistryListPurgeMutation>(graphql`
@@ -392,7 +385,10 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
                 },
                 onCompleted: (_res, errors) => {
                   if (errors && errors?.length > 0) {
-                    const errorMsgList = map(errors, (error) => error.message);
+                    const errorMsgList = _.map(
+                      errors,
+                      (error) => error.message,
+                    );
                     for (const error of errorMsgList) {
                       message.error(error);
                     }
@@ -495,11 +491,11 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
       title: t('registry.AllowedProjects'),
       render: (_value, record) => {
         const projects = filterOutNullAndUndefined(
-          map(record.projects?.edges, (edge) => edge?.node),
+          _.map(record.projects?.edges, (edge) => edge?.node),
         );
         return (
           <BAITokenRow
-            items={map(projects, (project) => ({
+            items={_.map(projects, (project) => ({
               key: project.id,
               label: project.basicInfo.name,
             }))}
@@ -575,7 +571,7 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
           total: adminContainerRegistriesV2?.count ?? 0,
           current,
           onChange(current, pageSize) {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               onReload({
                 ...variables,
                 limit: pageSize,
@@ -602,9 +598,9 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
         loading={isPending}
         dataSource={filterOutNullAndUndefined(containerRegistries)}
         columns={
-          filter(
+          _.filter(
             columns,
-            (column) => !includes(hiddenColumnKeys, toString(column?.key)),
+            (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
           ) as BAIColumnType<ContainerRegistry>[]
         }
       />
@@ -681,8 +677,8 @@ const ContainerRegistryList: React.FC<ContainerRegistryListProps> = ({
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
-              difference(
-                columns.map((column) => toString(column.key)),
+              _.difference(
+                columns.map((column) => _.toString(column.key)),
                 values?.selectedColumnKeys,
               ),
             );

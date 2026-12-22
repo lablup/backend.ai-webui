@@ -6,7 +6,7 @@ import { useCurrentDomainValue } from '.';
 import { useAccessibleProjectsQuery } from '../__generated__/useAccessibleProjectsQuery.graphql';
 import { useCurrentUserRole } from './backendai';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
-import { find, includes, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import type { FetchPolicy } from 'relay-runtime';
 
@@ -86,7 +86,7 @@ export const useAccessibleProjects = (
       domain_name: domainName,
       type:
         (userRole === 'admin' || userRole === 'superadmin') &&
-        includes(blockList, 'model-store')
+        _.includes(blockList, 'model-store')
           ? ['GENERAL']
           : ['GENERAL', 'MODEL_STORE'],
     },
@@ -97,7 +97,7 @@ export const useAccessibleProjects = (
 
   // Membership filter: only projects the user actually belongs to.
   const memberProjectIds = new Set(
-    map(myUserV2?.projects?.edges, (edge) => edge.node.entityId),
+    _.map(myUserV2?.projects?.edges, (edge) => edge.node.entityId),
   );
   const accessibleProjects = groups?.filter(
     (project) => !!project?.id && memberProjectIds.has(project.id),
@@ -105,7 +105,7 @@ export const useAccessibleProjects = (
 
   // Read from the membership list rather than adding PERSONAL to the `groups`
   // type filter, which older managers reject.
-  const personalProjectNode = find(
+  const personalProjectNode = _.find(
     myUserV2?.projects?.edges,
     (edge) => edge?.node?.basicInfo?.type === 'PERSONAL',
   )?.node;

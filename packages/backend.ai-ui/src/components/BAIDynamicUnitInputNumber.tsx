@@ -25,7 +25,7 @@ import {
   getNextStepIndex,
   type StepDirection,
 } from '@lablup/ui-common/components/StepNumberInput';
-import { clamp, find, isNil, isNumber, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -128,7 +128,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
   )?.number;
 
   const handleStep = (direction: StepDirection) => {
-    const numValueNotNull = isNil(numValue) ? 0 : numValue;
+    const numValueNotNull = _.isNil(numValue) ? 0 : numValue;
     const nextIndex = getNextStepIndex(
       dynamicSteps,
       numValueNotNull,
@@ -178,15 +178,15 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     if (
       Number.isFinite(typed) &&
       typed !== numValue &&
-      (isNumber(minNumValueForCurrentUnit) ||
-        isNumber(maxNumValueForCurrentUnit))
+      (_.isNumber(minNumValueForCurrentUnit) ||
+        _.isNumber(maxNumValueForCurrentUnit))
     ) {
-      const clamped = clamp(
+      const clamped = _.clamp(
         typed,
-        isNumber(minNumValueForCurrentUnit)
+        _.isNumber(minNumValueForCurrentUnit)
           ? minNumValueForCurrentUnit
           : -Infinity,
-        isNumber(maxNumValueForCurrentUnit)
+        _.isNumber(maxNumValueForCurrentUnit)
           ? maxNumValueForCurrentUnit
           : Infinity,
       );
@@ -196,7 +196,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
       }
     }
 
-    if (!isNumber(roundStep) || roundStep <= 0) return;
+    if (!_.isNumber(roundStep) || roundStep <= 0) return;
     const nextRoundedNumValue =
       Math.round((committed ?? 0) / roundStep) * roundStep;
     if (isNaN(nextRoundedNumValue)) return;
@@ -232,7 +232,7 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     // Modifier chords are shortcuts (Ctrl+V …), never unit entry.
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key.length !== 1) return;
-    const typedUnit = find(
+    const typedUnit = _.find(
       units,
       (candidate) => candidate.toLowerCase() === event.key.toLowerCase(),
     );
@@ -256,11 +256,11 @@ const BAIDynamicUnitInputNumber: React.FC<BAIDynamicUnitInputNumberProps> = ({
     >
       {addonPrefix ? <InputGroupText>{addonPrefix}</InputGroupText> : null}
       <BAINumberInput
-        {...omit(restProps, ['value', 'onChange', 'defaultValue'])}
+        {..._.omit(restProps, ['value', 'onChange', 'defaultValue'])}
         aria-label={accessibleLabel}
         value={numValue}
         onChange={(next: number | null) =>
-          setValue(isNil(next) ? undefined : `${next}${unit}`)
+          setValue(_.isNil(next) ? undefined : `${next}${unit}`)
         }
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}

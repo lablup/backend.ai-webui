@@ -19,7 +19,7 @@ import AdminComputeSessionList, {
 } from './components/AdminComputeSessionList';
 import PendingSessionNodeList from './components/PendingSessionNodeList';
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
-import { isEqual, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   createLoader,
   parseAsInteger,
@@ -100,7 +100,7 @@ const AdminSessionPage: React.FC = () => {
     TabSnapshot
   >(urlTab, currentSnapshot);
   const listState: AdminComputeSessionListState = {
-    queryParams: omit(queryParams, ['resourceGroup', 'sessionDetail']),
+    queryParams: _.omit(queryParams, ['resourceGroup', 'sessionDetail']),
     tablePaginationOption,
   };
 
@@ -120,7 +120,7 @@ const AdminSessionPage: React.FC = () => {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    if (isEqual(nextListState, listState)) return;
+    if (_.isEqual(nextListState, listState)) return;
     setQueryParams({
       ...nextListState.queryParams,
       ...nextListState.tablePaginationOption,
@@ -138,7 +138,7 @@ const AdminSessionPage: React.FC = () => {
     };
     if (
       tab === currentTab &&
-      isEqual(
+      _.isEqual(
         sessionsQueryRef?.variables,
         adminComputeSessionListVariablesOf(snapshot),
       )

@@ -5,7 +5,7 @@
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
-import { isNaN, isNumber, isString, min } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { ReactNode } from 'react';
 
 /**
@@ -45,7 +45,7 @@ const BAIProgress: React.FC<BAIProgressProps> = ({
         <Text
           style={{
             fontSize: token('--font-size-2xl'),
-            color: isString(baiProgressProps.strokeColor)
+            color: _.isString(baiProgressProps.strokeColor)
               ? baiProgressProps.strokeColor
               : token('--primary-5'),
             alignContent: 'end',
@@ -58,7 +58,7 @@ const BAIProgress: React.FC<BAIProgressProps> = ({
         style={{
           padding: 1,
           backgroundColor: token('--color-fill'),
-          height: isNumber(baiProgressProps.size)
+          height: _.isNumber(baiProgressProps.size)
             ? baiProgressProps.size
             : token('--spacing-4'),
           ...progressStyle,
@@ -68,14 +68,14 @@ const BAIProgress: React.FC<BAIProgressProps> = ({
       >
         <BAIFlex
           style={{
-            height: isNumber(baiProgressProps.size)
+            height: _.isNumber(baiProgressProps.size)
               ? baiProgressProps.size
               : token('--spacing-4'),
-            width: `${!baiProgressProps.percent || isNaN(baiProgressProps.percent) ? 0 : min([baiProgressProps.percent, 100])}%`,
+            width: `${!baiProgressProps.percent || _.isNaN(baiProgressProps.percent) ? 0 : _.min([baiProgressProps.percent, 100])}%`,
             position: 'absolute',
             left: 0,
             top: 0,
-            backgroundColor: isString(baiProgressProps.strokeColor)
+            backgroundColor: _.isString(baiProgressProps.strokeColor)
               ? (baiProgressProps.strokeColor ?? token('--primary-5'))
               : token('--primary-5'),
             zIndex: 0,
@@ -88,7 +88,7 @@ const BAIProgress: React.FC<BAIProgressProps> = ({
           <BAIFlex gap={'xxs'}>
             <Text
               style={{
-                color: isString(baiProgressProps.strokeColor)
+                color: _.isString(baiProgressProps.strokeColor)
                   ? (baiProgressProps.strokeColor ?? token('--primary-5'))
                   : token('--primary-5'),
               }}

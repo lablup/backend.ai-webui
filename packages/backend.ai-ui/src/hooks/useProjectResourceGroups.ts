@@ -1,6 +1,6 @@
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useBAISignedRequestWithPromise } from './useBAISignedRequestWithPromise';
-import { filter, flatMap, includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export interface ScalingGroupItem {
   name: string;
@@ -82,15 +82,15 @@ export const selectProjectResourceGroups = (
   volumeInfo: StorageHostsResponse['volume_info'] | undefined,
   options?: UseProjectResourceGroupsOptions,
 ): ScalingGroupItem[] => {
-  const sftpResourceGroups = flatMap(
+  const sftpResourceGroups = _.flatMap(
     volumeInfo,
     (item) => item?.sftp_scaling_groups ?? [],
   );
 
-  return filter(scalingGroups, (item: ScalingGroupItem) => {
+  return _.filter(scalingGroups, (item: ScalingGroupItem) => {
     if (
       !options?.includeSFTPResourceGroups &&
-      includes(sftpResourceGroups, item.name)
+      _.includes(sftpResourceGroups, item.name)
     ) {
       return false;
     }

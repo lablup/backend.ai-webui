@@ -32,7 +32,7 @@ import StorageProxyList, {
   StorageProxyListQuery,
 } from './components/StorageProxyList';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
-import { find, isEmpty, isEqual, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   createLoader,
   parseAsInteger,
@@ -150,7 +150,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
           },
           orderBy:
             convertToOrderBy<ResourceGroupOrderBy>(
-              find(
+              _.find(
                 availableResourceGroupSorterValues,
                 (value) => value === order,
               ),
@@ -187,7 +187,7 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       fetchPolicy: 'store-and-network',
       ...options,
     });
-    if (isEqual(listState, currentSnapshot)) return;
+    if (_.isEqual(listState, currentSnapshot)) return;
     mirrorSnapshot('agents', listState, 'replace');
   };
 
@@ -218,11 +218,11 @@ const ResourcesPage: React.FC<ResourcesPageProps> = () => {
       ...options,
     });
     if (variables === resourceGroupsQueryRef?.variables) return;
-    const filter = omit(variables.filter ?? {}, 'isActive');
+    const filter = _.omit(variables.filter ?? {}, 'isActive');
     const pageSize = variables.limit ?? RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE;
     setQueryParams({
       status: variables.filter?.isActive === false ? 'INACTIVE' : null,
-      filter: isEmpty(filter) ? null : JSON.stringify(filter),
+      filter: _.isEmpty(filter) ? null : JSON.stringify(filter),
       order: convertFirstOrderByToString(variables.orderBy),
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize:

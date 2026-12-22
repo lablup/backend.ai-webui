@@ -28,7 +28,7 @@ import {
   type BAILabeledValue,
   useControllableValue,
 } from 'backend.ai-ui';
-import { isArray, isNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { InfoIcon, LinkIcon, PencilIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -173,7 +173,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
           total={total}
           value={labeledValue}
           onChange={(next) => {
-            const value = isArray(next) ? next[0]?.value : next?.value;
+            const value = _.isArray(next) ? next[0]?.value : next?.value;
             setControllableValue(value, undefined);
           }}
           footer={
@@ -195,7 +195,7 @@ const DeploymentSelect: React.FC<DeploymentSelectProps> = ({
                         onSelectCustomEndpoint();
                       }}
                     />
-                    {isNumber(total) && total > 0 ? (
+                    {_.isNumber(total) && total > 0 ? (
                       <Text color="secondary" size="sm">
                         {t('general.TotalItems', { total })}
                       </Text>

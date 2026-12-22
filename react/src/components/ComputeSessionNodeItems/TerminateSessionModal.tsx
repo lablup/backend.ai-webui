@@ -26,7 +26,7 @@ import {
   BAIText,
   BAICheckboxInput,
 } from 'backend.ai-ui';
-import { castArray, compact, groupBy, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -304,8 +304,8 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
       open={openTerminateModal}
       confirmLoading={pendingCount > 0}
       onOk={() => {
-        const targetSessions = filterOutEmpty(castArray(sessions));
-        const promises = map(targetSessions, (session) => {
+        const targetSessions = filterOutEmpty(_.castArray(sessions));
+        const promises = _.map(targetSessions, (session) => {
           return terminateSession(session)
             .catch((err) => {
               upsertNotification({
@@ -410,10 +410,10 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
                     <Heading level={5}>
                       {t('session.ContainerToCleanUp')}
                     </Heading>
-                    {map(
-                      groupBy(
-                        compact(
-                          map(sessions, (s) => s?.kernel_nodes?.edges)
+                    {_.map(
+                      _.groupBy(
+                        _.compact(
+                          _.map(sessions, (s) => s?.kernel_nodes?.edges)
                             .map((edges) => edges?.map((e) => e?.node))
                             .flat(),
                         ),

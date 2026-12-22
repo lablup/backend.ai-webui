@@ -22,7 +22,7 @@ import BAIDynamicUnitInputNumber, {
 } from './BAIDynamicUnitInputNumber';
 import BAIFlex from './BAIFlex';
 import BAISlider from './BAISlider';
-import { isNumber, map, omitBy, parseInt, sortBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useEffect, useMemo } from 'react';
 
 /**
@@ -38,8 +38,8 @@ export type BAISliderMarks = Record<
 const toAstryxMarks = (
   marks: BAISliderMarks,
 ): Array<{ value: number; label?: string }> =>
-  sortBy(
-    map(marks, (mark, key) => {
+  _.sortBy(
+    _.map(marks, (mark, key) => {
       const node =
         mark && typeof mark === 'object' && 'label' in mark
           ? (mark as { label?: React.ReactNode }).label
@@ -99,13 +99,13 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
   }, []);
 
   const isMinOversMaxValue =
-    isNumber(minGiB?.number) &&
-    isNumber(maxGiB?.number) &&
+    _.isNumber(minGiB?.number) &&
+    _.isNumber(maxGiB?.number) &&
     minGiB?.number > maxGiB?.number;
 
   const filterOutInvalidMarks = (marks: BAISliderMarks) =>
     toAstryxMarks(
-      omitBy({ ...marks }, (_option, key) => {
+      _.omitBy({ ...marks }, (_option, key) => {
         const markNumber = parseFloat(key);
         return (
           minGiB &&
@@ -229,7 +229,7 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
             }}
             marks={filterOutInvalidMarks({
               ...(minGiB &&
-                isNumber(minGiB?.number) && {
+                _.isNumber(minGiB?.number) && {
                   [minGiB.number]: {
                     // if 0, without unit
                     label:
@@ -241,9 +241,9 @@ const BAIDynamicUnitInputNumberWithSlider: React.FC<
                   },
                 }),
               // extra: remaining mark code should be located before max mark code to prevent overlapping when it is same value
-              ...omitBy(extraMarks, (_option, key) => {
-                return isNumber(maxGiB?.number)
-                  ? parseInt(key) > (maxGiB?.number as number)
+              ..._.omitBy(extraMarks, (_option, key) => {
+                return _.isNumber(maxGiB?.number)
+                  ? _.parseInt(key) > (maxGiB?.number as number)
                   : false;
               }),
               ...(maxGiB?.number && {

@@ -13,7 +13,7 @@ import type {
 } from '../__generated__/BAIUserResourcePolicyV2TableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import { includes, isNil, map, omit, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type UserResourcePolicyV2InList = NonNullable<
@@ -36,7 +36,7 @@ export const availableUserResourcePolicySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableUserResourcePolicySorterKeys, key);
+  return _.includes(availableUserResourcePolicySorterKeys, key);
 };
 
 /** The CSV-exportable fields — the base column keys, in column order. */
@@ -95,7 +95,7 @@ const BAIUserResourcePolicyV2Table = ({
       userResourcePoliciesFrgmt,
     );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<UserResourcePolicyV2InList>>([
       {
         title: t('comp:BAIUserResourcePolicyV2Table.Name'),
@@ -109,14 +109,14 @@ const BAIUserResourcePolicyV2Table = ({
         dataIndex: 'maxVfolderCount',
         key: 'maxVfolderCount',
         sorter: isEnableSorter('maxVfolderCount'),
-        render: (text) => (toNumber(text) === 0 ? '∞' : text),
+        render: (text) => (_.toNumber(text) === 0 ? '∞' : text),
       },
       {
         title: t('comp:BAIUserResourcePolicyV2Table.MaxConcurrentLogins'),
         dataIndex: 'maxConcurrentLogins',
         key: 'maxConcurrentLogins',
         sorter: isEnableSorter('maxConcurrentLogins'),
-        render: (text) => (isNil(text) ? '∞' : text),
+        render: (text) => (_.isNil(text) ? '∞' : text),
       },
       {
         title: t(
@@ -152,7 +152,7 @@ const BAIUserResourcePolicyV2Table = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

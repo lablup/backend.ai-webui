@@ -102,7 +102,7 @@ import {
   type SelectorOptionType,
 } from '@lablup/ui-common/Selector';
 import classNames from 'classnames';
-import { isArray, isEmpty, isFunction, isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -463,7 +463,7 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
 
   const optionsWithSlots: Array<SelectorOptionType> = [
     ...astryxOptions,
-    ...(isString(footer)
+    ...(_.isString(footer)
       ? ([
           { type: 'divider' },
           { value: '__bai_select_footer__', label: footer, disabled: true },
@@ -511,8 +511,8 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
    * `ContainerLogModal` never learned which kernel to fetch logs for.
    */
   const autoSelectedValue =
-    autoSelectOption && isEmpty(value) && rawOptions[0]
-      ? isFunction(autoSelectOption)
+    autoSelectOption && _.isEmpty(value) && rawOptions[0]
+      ? _.isFunction(autoSelectOption)
         ? autoSelectOption(options)
         : (rawOptions[0].value ?? rawOptions[0])
       : undefined;
@@ -532,7 +532,7 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   const resolvedSingleValue =
     mode === undefined && singleValue === '' && autoSelectOption
       ? toOptionKey(
-          isFunction(autoSelectOption)
+          _.isFunction(autoSelectOption)
             ? autoSelectOption(options)
             : rawOptions[0]?.value,
         )
@@ -601,9 +601,9 @@ function BAISelect<ValueType = any, OptionType = BAISelectOption>({
   };
 
   if (mode === 'multiple' || mode === 'tags') {
-    const selected = isArray(value)
+    const selected = _.isArray(value)
       ? (value as Array<unknown>).map(toOptionKey)
-      : isArray(defaultValue)
+      : _.isArray(defaultValue)
         ? (defaultValue as Array<unknown>).map(toOptionKey)
         : [];
     return (

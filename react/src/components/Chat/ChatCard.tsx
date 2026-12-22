@@ -50,7 +50,7 @@ import {
   useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isEmpty, map, maxBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -152,7 +152,7 @@ function useModels(
 
   const modelId =
     provider.modelId &&
-    includes(map(modelsResult?.data || [], 'id'), provider.modelId)
+    _.includes(_.map(modelsResult?.data || [], 'id'), provider.modelId)
       ? provider.modelId
       : (modelsResult?.data?.[0]?.id ?? 'custom');
 
@@ -302,7 +302,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !validDeploymentTokens.some((node) => node.token === chat.provider.apiKey)
       ? // '' (not undefined) when none is valid: useModels falls back on
         // `?? provider.apiKey` and would send the stale key.
-        (maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
+        (_.maxBy(validDeploymentTokens, 'createdAt')?.token ?? '')
       : chat.provider.apiKey;
   const effectiveApiKey =
     agentEndpoint?.endpoint_token ||
@@ -319,14 +319,14 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     useModels(chat.provider, fetchKey, baseURL, effectiveApiKey);
   const showCustomEndpointForm =
     isCustomFormOpen ||
-    (isCustomEndpoint && !isLoadingModels && isEmpty(models));
+    (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
   // `models` is empty while a fetch is in flight, so the form (and its "cannot
   // find model" banner) follows the last settled result: hidden on a first
   // load, kept through a refresh started from it. A deployment with no desired
   // replicas shows it at once, for its warning.
   const modelFormOwner = agentEndpointUrl || deploymentId;
   const hasNoModels =
-    !!baseURL && !!(deployment || agentEndpointUrl) && isEmpty(models);
+    !!baseURL && !!(deployment || agentEndpointUrl) && _.isEmpty(models);
   const [settledModelForm, setSettledModelForm] = useState<{
     owner?: string;
     show: boolean;
@@ -710,7 +710,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               }}
             />
           )}
-          {!isEmpty(error?.message) ? (
+          {!_.isEmpty(error?.message) ? (
             <Banner
               role="alert"
               title={error?.message ?? ''}

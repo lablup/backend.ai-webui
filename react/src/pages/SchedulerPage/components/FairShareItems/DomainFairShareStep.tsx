@@ -23,7 +23,7 @@ import {
   INITIAL_FETCH_KEY,
   useFetchKey,
 } from 'backend.ai-ui';
-import { isNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -197,7 +197,7 @@ const DomainFairShareStep: React.FC<DomainFairShareStepProps> = ({
           total: domainFairShares?.count || 0,
           current: tablePaginationOption.current,
           onChange: (current, pageSize) => {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({
                 current,
                 pageSize,

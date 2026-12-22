@@ -23,7 +23,7 @@ import {
   useBAILogger,
   BAICodeEditor,
 } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ExternalLink, Import } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -150,7 +150,7 @@ const ThemeJsonConfigModal: React.FC<ThemeJsonConfigModalProps> = ({
               icon={<ExternalLink size="1em" />}
               label={t('theme.button.ExportToJson')}
               clickAction={async () => {
-                if (isEmpty(themeConfig)) {
+                if (_.isEmpty(themeConfig)) {
                   message.error(t('userSettings.theme.NoChangesMade'));
                   return;
                 }

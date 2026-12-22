@@ -6,7 +6,11 @@ import {
   suspenseRootRestriction,
 } from 'eslint-config-bai';
 // Separate from the import above so the two lists of shared rules change independently.
-import { buiWrapperImportBans, lodashImportBans } from 'eslint-config-bai';
+import {
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
+} from 'eslint-config-bai';
 import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
@@ -439,6 +443,11 @@ export default [
         ...globals.jest,
       },
     },
+  },
+
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.{js,jsx,mjs,cjs}'],
+    ...lodashNamespaceImport,
   },
 
   {

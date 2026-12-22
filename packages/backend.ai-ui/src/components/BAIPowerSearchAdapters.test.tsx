@@ -10,7 +10,7 @@ import {
 } from './BAIPowerSearchAdapters';
 import type { PowerSearchConfig } from '@lablup/ui-common/PowerSearch';
 import { render, renderHook, screen } from '@testing-library/react';
-import { every, values } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { describe, expect, it, vi } from 'vitest';
 
 const editorFor = (renderInput: FilterRenderInput) => {
@@ -86,8 +86,8 @@ describe('BAIPowerSearchEditor', () => {
 
   it('registers that editor for every operator value type', () => {
     expect(
-      every(
-        values(baiPowerSearchComponents),
+      _.every(
+        _.values(baiPowerSearchComponents),
         (override) => override.Editor === BAIPowerSearchEditor,
       ),
     ).toBe(true);

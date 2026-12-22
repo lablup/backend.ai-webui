@@ -14,24 +14,7 @@ import {
   compareNumberWithUnits,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
-import {
-  every,
-  filter,
-  find,
-  first,
-  includes,
-  isEmpty,
-  isEqual,
-  isNil,
-  isString,
-  isUndefined,
-  omit,
-  omitBy,
-  pick,
-  pickBy,
-  some,
-  sortBy,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export interface ResourceAllocationFormValue {
   resource: {
@@ -87,13 +70,13 @@ export const pickChangedResourceValues = <T extends Record<string, unknown>>(
   next: T,
   current: Record<string, unknown> | undefined,
 ): Partial<T> =>
-  pickBy(next, (value, key) => {
+  _.pickBy(next, (value, key) => {
     const currentValue = current?.[key];
-    if (isEqual(value, currentValue)) return false;
+    if (_.isEqual(value, currentValue)) return false;
     if (
       (key === 'mem' || key === 'shmem') &&
-      isString(value) &&
-      isString(currentValue)
+      _.isString(value) &&
+      _.isString(currentValue)
     ) {
       return compareNumberWithUnits(value, currentValue) !== 0;
     }
@@ -170,8 +153,8 @@ export const NON_ACCELERATOR_SLOTS = ['cpu', 'mem', 'shmem'];
 
 export const getImageAcceleratorLimits = (image: Image | undefined) =>
   image
-    ? filter(image.resource_limits, (limit) =>
-        limit ? !includes(NON_ACCELERATOR_SLOTS, limit.key) : false,
+    ? _.filter(image.resource_limits, (limit) =>
+        limit ? !_.includes(NON_ACCELERATOR_SLOTS, limit.key) : false,
       )
     : undefined;
 
@@ -179,16 +162,19 @@ export const getImageAcceleratorLimits = (image: Image | undefined) =>
 export const getSupportedAcceleratorTypes = (
   ctx: RuleContext,
 ): string[] | undefined => {
-  if (isUndefined(ctx.slotsInRG) || (isNil(ctx.image) && !ctx.manualImage)) {
+  if (
+    _.isUndefined(ctx.slotsInRG) ||
+    (_.isNil(ctx.image) && !ctx.manualImage)
+  ) {
     return undefined;
   }
   const supported = ctx.image?.supported_accelerators;
   return ctx.acceleratorSlotsInRG.filter(
     (name) =>
-      includes(supported, '*') ||
+      _.includes(supported, '*') ||
       // Before BA-2358 the manager could return '' instead of '*'.
       (supported?.length === 1 && supported[0] === '') ||
-      some(
+      _.some(
         supported,
         (prefix) => !!prefix && name.split('.')[0].startsWith(prefix),
       ) ||
@@ -204,7 +190,7 @@ export const resolveAcceleratorType = (
 ) =>
   (current && acceleratorSlotsInRG.includes(current)
     ? current
-    : (first(supportedTypes) ?? first(acceleratorSlotsInRG))) || current;
+    : (_.first(supportedTypes) ?? _.first(acceleratorSlotsInRG))) || current;
 
 const PSEUDO_PRESET_IDS = ['custom', 'minimum-required', 'auto-select'];
 
@@ -278,12 +264,12 @@ export const getPresetResourceFields = (
   preset: ResourcePreset,
   ctx: RuleContext,
 ) => {
-  const slots = pick(preset.resource_slots, ctx.slotsInRG ?? []);
-  const acceleratorSlots: Record<string, string | undefined> = omit(
+  const slots = _.pick(preset.resource_slots, ctx.slotsInRG ?? []);
+  const acceleratorSlots: Record<string, string | undefined> = _.omit(
     slots,
     NON_ACCELERATOR_SLOTS,
   );
-  const acceleratorType = find(
+  const acceleratorType = _.find(
     ctx.acceleratorSlotsInRG,
     (name) => acceleratorSlots[name] !== undefined,
   );
@@ -331,13 +317,13 @@ export const getMinimumRequiredResourceFields = (
   const imageAcceleratorLimits = getImageAcceleratorLimits(ctx.image);
   if (imageAcceleratorLimits && imageAcceleratorLimits.length > 0) {
     // The current type when the image lists it, else the image's first type the group has.
-    const type = some(
+    const type = _.some(
       imageAcceleratorLimits,
       (limit) => limit?.key === currentType,
     )
       ? currentType
-      : find(imageAcceleratorLimits, (limit) =>
-          includes(ctx.slotsInRG, limit?.key),
+      : _.find(imageAcceleratorLimits, (limit) =>
+          _.includes(ctx.slotsInRG, limit?.key),
         )?.key;
     if (type) {
       minimum.acceleratorType = type;
@@ -378,11 +364,16 @@ const applyMinimumRequired = (draft: Draft, ctx: RuleContext) => {
 };
 
 const getAllocatablePresets = (ctx: RuleContext) =>
-  filter(ctx.presets, (preset) => ctx.allocatablePresetIds.includes(preset.id));
+  _.filter(ctx.presets, (preset) =>
+    ctx.allocatablePresetIds.includes(preset.id),
+  );
 
 /** The first allocatable preset by name, else minimum-required (free) or none (preset-only). */
 const selectFallbackPreset = (draft: Draft, ctx: RuleContext) => {
-  const firstAllocatablePreset = sortBy(getAllocatablePresets(ctx), 'name')[0];
+  const firstAllocatablePreset = _.sortBy(
+    getAllocatablePresets(ctx),
+    'name',
+  )[0];
   if (ctx.enableResourcePresets && firstAllocatablePreset) {
     draft.allocationPreset = firstAllocatablePreset.id;
     applyPreset(draft, firstAllocatablePreset, ctx);
@@ -395,7 +386,7 @@ const selectFallbackPreset = (draft: Draft, ctx: RuleContext) => {
 
 /** Preset-only has no `custom` / `minimum-required`: a restored label becomes the allocatable preset the values are on, or none, so the user picks. */
 const relabelRestoredAllocation = (draft: Draft, ctx: RuleContext) => {
-  if (ctx.keepRestoredAllocation || isUndefined(ctx.presets)) return;
+  if (ctx.keepRestoredAllocation || _.isUndefined(ctx.presets)) return;
   if (draft.allocationPreset === 'minimum-required') {
     applyMinimumRequired(draft, ctx);
   } else if (draft.allocationPreset !== 'custom') {
@@ -447,12 +438,12 @@ const matchesFields = (
   resource: ResourceFields,
   fields: ResourceFields,
 ): boolean =>
-  every(omitBy(fields, isUndefined), (expected, key) => {
+  _.every(_.omitBy(fields, _.isUndefined), (expected, key) => {
     const actual = resource[key as keyof ResourceFields];
     if (key === 'mem') {
       return (
-        isString(expected) &&
-        isString(actual) &&
+        _.isString(expected) &&
+        _.isString(actual) &&
         compareNumberWithUnits(expected, actual) === 0
       );
     }
@@ -485,7 +476,7 @@ export const matchesPreset = (
   }
   return matchesFields(
     resource,
-    omit(getPresetResourceFields(preset, ctx).resource, 'shmem'),
+    _.omit(getPresetResourceFields(preset, ctx).resource, 'shmem'),
   );
 };
 
@@ -495,7 +486,7 @@ const findPresetOn = (
   presets: ResourcePreset[],
   ctx: RuleContext,
 ) =>
-  sortBy(presets, 'name').find((preset) =>
+  _.sortBy(presets, 'name').find((preset) =>
     matchesPreset(resource, preset, ctx),
   );
 
@@ -512,7 +503,7 @@ export const deriveAllocationPreset = (
   { valueEdited = false } = {},
 ): string | null | undefined => {
   const label = values.allocationPreset;
-  if (ctx.mode !== 'free' || !label || isUndefined(ctx.slotsInRG)) {
+  if (ctx.mode !== 'free' || !label || _.isUndefined(ctx.slotsInRG)) {
     return label;
   }
   const resource = values.resource ?? {};
@@ -529,7 +520,7 @@ export const deriveAllocationPreset = (
       ? label
       : 'custom';
   }
-  const preset = find(ctx.presets, (preset) => preset.id === label);
+  const preset = _.find(ctx.presets, (preset) => preset.id === label);
   if (!preset) return label;
   return matchesPreset(resource, preset, ctx) === false ? 'custom' : label;
 };
@@ -537,7 +528,7 @@ export const deriveAllocationPreset = (
 const diff = (values: ResourceValues, draft: Draft): RulePatch => {
   const patch: RulePatch = {};
   const resource = pickChangedResourceValues(draft.resource, values.resource);
-  if (!isEmpty(resource)) patch.resource = resource;
+  if (!_.isEmpty(resource)) patch.resource = resource;
   if (draft.allocationPreset !== values.allocationPreset) {
     patch.allocationPreset = draft.allocationPreset;
   }
@@ -591,13 +582,13 @@ export const applyRule = (
         draft.enabledAutomaticShmem = true;
         applyMinimumRequired(draft, ctx);
       } else if (event.id !== 'custom') {
-        const preset = find(ctx.presets, (preset) => preset.id === event.id);
+        const preset = _.find(ctx.presets, (preset) => preset.id === event.id);
         // An id the check-presets response lacks (a deferred group) writes nothing.
         if (preset) applyPreset(draft, preset, ctx);
       }
       break;
     case 'data.changed':
-      if (isUndefined(ctx.slotsInRG)) return {};
+      if (_.isUndefined(ctx.slotsInRG)) return {};
       applyDataChanged(draft, values, ctx, supportedTypes);
       break;
   }

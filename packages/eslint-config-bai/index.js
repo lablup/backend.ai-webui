@@ -3,6 +3,7 @@ export {
   buiWrapperFiles,
   buiWrapperImportBans,
   lodashImportBans,
+  lodashNamespaceImport,
 } from "./imports.js";
 export {
   bailinkEllipsisRestriction,

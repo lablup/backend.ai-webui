@@ -18,7 +18,7 @@ import { BAILink, useConnectedBAIClient } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { atom, useAtom, useSetAtom, useStore } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { isEmpty, join, map, sumBy, throttle, zipWith } from 'lodash-es';
+import * as _ from 'lodash-es';
 import PQueue from 'p-queue';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,7 +114,7 @@ const FileUploadManager: React.FC = () => {
     if (uploadRequests.length === 0 || !baiClient) return;
 
     // Created inside the effect so its ref reads happen outside render.
-    const throttledUploadRequests = throttle(
+    const throttledUploadRequests = _.throttle(
       (vFolderId: string, fileName: string) => {
         const accumulatedDelta = pendingDeltaBytesRef.current[vFolderId] || 0;
         pendingDeltaBytesRef.current[vFolderId] = 0;
@@ -179,7 +179,7 @@ const FileUploadManager: React.FC = () => {
 
     uploadRequests.forEach((uploadRequest) => {
       const { vFolderId, vFolderName, uploadFileInfo } = uploadRequest;
-      const currUploadTotalSize = sumBy(
+      const currUploadTotalSize = _.sumBy(
         uploadFileInfo,
         (info) => info.file.size,
       );
@@ -189,7 +189,7 @@ const FileUploadManager: React.FC = () => {
         // upload that starts after the previous cycle ended, reset the
         // accumulated completed/failed/bytes/total so the new cycle starts
         // fresh. While a cycle is in progress, accumulate as before.
-        const isPreviousCycleEnded = isEmpty(prev[vFolderId]?.pendingFiles);
+        const isPreviousCycleEnded = _.isEmpty(prev[vFolderId]?.pendingFiles);
         // Use a fresh notification key for each new cycle so that the previous
         // cycle's resolved/rejected notification is not overwritten when a new
         // upload starts.
@@ -330,14 +330,14 @@ const FileUploadManager: React.FC = () => {
 
   useEffect(() => {
     Object.entries(uploadStatus).forEach(([vFolderId, status]) => {
-      if (!isEmpty(status?.pendingFiles)) return;
+      if (!_.isEmpty(status?.pendingFiles)) return;
       if (!status?.cycleKey) return;
       const cycleKey = status.cycleKey;
       // Avoid re-firing the terminal notification when this effect runs again
       // for unrelated reasons (e.g., another folder's upload updates state).
       if (notifiedCyclesRef.current.has(cycleKey)) return;
 
-      if (!isEmpty(status?.failedFiles)) {
+      if (!_.isEmpty(status?.failedFiles)) {
         upsertNotification({
           key: cycleKey,
           open: true,
@@ -353,10 +353,10 @@ const FileUploadManager: React.FC = () => {
               }),
             },
           },
-          extraDescription: join(status?.failedFiles, ', '),
+          extraDescription: _.join(status?.failedFiles, ', '),
         });
         notifiedCyclesRef.current.add(cycleKey);
-      } else if (!isEmpty(status?.completedFiles)) {
+      } else if (!_.isEmpty(status?.completedFiles)) {
         upsertNotification({
           key: cycleKey,
           open: true,
@@ -416,10 +416,10 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
     vfolderId: string,
   ) => {
     const maxPossibleFileSize = loginConfig.maxFileUploadSize;
-    const maxRequestFileSize = map(requestedFiles, (file) => file.size).reduce(
-      (max, size) => Math.max(max, size),
-      0,
-    );
+    const maxRequestFileSize = _.map(
+      requestedFiles,
+      (file) => file.size,
+    ).reduce((max, size) => Math.max(max, size), 0);
 
     if (maxPossibleFileSize > 0 && maxRequestFileSize > maxPossibleFileSize) {
       upsertNotification({
@@ -450,7 +450,7 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
     if (!validateUploadRequest(files, vfolderId)) return;
 
     const fileToUpload: Array<RcFile> = [];
-    const startUploadFunctionMap = map(files, (file) => {
+    const startUploadFunctionMap = _.map(files, (file) => {
       fileToUpload.push(file);
       return async (callbacks?: {
         onProgress?: (
@@ -527,7 +527,7 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
     const uploadRequestInfo: UploadRequest = {
       vFolderId: vfolderId,
       vFolderName: folderName ?? '',
-      uploadFileInfo: zipWith(
+      uploadFileInfo: _.zipWith(
         fileToUpload,
         startUploadFunctionMap,
         (file, startFunction) => ({

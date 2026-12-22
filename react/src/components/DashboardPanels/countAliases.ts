@@ -13,7 +13,7 @@ import {
   type BucketPlan,
   type DateTimeWindow,
 } from './timeRange';
-import { range as lodashRange, sum } from 'lodash-es';
+import * as _ from 'lodash-es';
 import type { Result } from 'relay-runtime';
 
 type BucketIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -43,7 +43,7 @@ export const countAliasVariables = <TPrefix extends string, TFilter>(
   filters: ReadonlyArray<TFilter | null>,
 ): BucketAliasVariables<TPrefix, TFilter> =>
   Object.fromEntries(
-    lodashRange(MAX_BUCKETS).flatMap((index) => {
+    _.range(MAX_BUCKETS).flatMap((index) => {
       const filter = filters[index] ?? null;
       return [
         [`${prefix}${index}`, filter],
@@ -100,7 +100,7 @@ export const countText = (count: number | null | undefined): string =>
 export const sumCounts = (
   counts: ReadonlyArray<number | null | undefined>,
 ): number | null =>
-  counts.some((count) => count === null) ? null : sum(counts);
+  counts.some((count) => count === null) ? null : _.sum(counts);
 
 /** The window of the same length that ends where `window` starts. */
 export const previousWindow = (window: DateTimeWindow): DateTimeWindow => {
@@ -277,8 +277,8 @@ export const readSuccessFailure = (
   const failureBuckets = buckets('f', 'liveF');
   const successTrend = successBuckets.map((bucket) => bucket.count);
   const failureTrend = failureBuckets.map((bucket) => bucket.count);
-  const success = sum(successTrend);
-  const failure = sum(failureTrend);
+  const success = _.sum(successTrend);
+  const failure = _.sum(failureTrend);
   const successDenied = successBuckets.some((bucket) => bucket.denied);
   const failureDenied = failureBuckets.some((bucket) => bucket.denied);
   const previous = plan.fixed ? history : live;

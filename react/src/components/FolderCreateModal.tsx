@@ -46,7 +46,7 @@ import {
   BAISwitch,
   BAITextInput,
 } from 'backend.ai-ui';
-import { includes, isEmpty, map, startsWith } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -312,7 +312,7 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
       }).then((res) => res?.createVFolderInProject?.vfolder);
     } catch (error) {
       const errorDetail = Array.isArray(error)
-        ? map(error, 'message').join('\n')
+        ? _.map(error, 'message').join('\n')
         : error instanceof Error
           ? getErrorMessage(error)
           : undefined;
@@ -580,12 +580,12 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
                 },
                 () => ({
                   validator(_rule, value) {
-                    if (isEmpty(value)) {
+                    if (_.isEmpty(value)) {
                       return Promise.reject(
                         new Error(t('data.FolderNameRequired')),
                       );
                     }
-                    if (startsWith(value, '.')) {
+                    if (_.startsWith(value, '.')) {
                       return Promise.reject(
                         new Error(t('data.FolderNameCannotStartWithDot')),
                       );
@@ -857,7 +857,7 @@ const AutoMountPermissionCheck: React.FC<{
       { scopeType, scopeId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = includes(myScopePermissions?.item.permissions, 'CREATE');
+  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {
@@ -895,7 +895,7 @@ const FolderCreatePermissionCheck: React.FC<
       { projectId },
       { fetchPolicy: 'store-and-network' },
     );
-  const canCreate = includes(myScopePermissions?.item.permissions, 'CREATE');
+  const canCreate = _.includes(myScopePermissions?.item.permissions, 'CREATE');
 
   const reportResolved = useEffectEvent(() => onResolved(canCreate));
   useEffect(() => {

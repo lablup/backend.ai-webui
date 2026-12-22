@@ -25,7 +25,7 @@ import {
   convertUnitValue,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import { find, isEmpty, isNumber, map, toFinite, toString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Server } from 'lucide-react';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -158,13 +158,13 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
           usage?.capacity_bytes > 0
             ? usage.used_bytes / usage.capacity_bytes
             : 0;
-        const percent = toFinite(
+        const percent = _.toFinite(
           toFixedFloorWithoutTrailingZeros(ratio * 100, 2),
         );
         const color =
           percent > 80 ? token('--color-error') : token('--color-success');
         const baseUnit =
-          convertUnitValue(toString(usage?.capacity_bytes), 'auto', {
+          convertUnitValue(_.toString(usage?.capacity_bytes), 'auto', {
             base: 1000,
           })?.unit || 'g';
         return (
@@ -197,7 +197,7 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
       render: (value) => {
         return (
           <BAIFlex gap="xxs" align="start" wrap="wrap">
-            {map(value, (item) => (
+            {_.map(value, (item) => (
               <Token key={item} color="blue" label={item} />
             ))}
           </BAIFlex>
@@ -207,7 +207,7 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
   ];
 
   useEffect(() => {
-    if (!isEmpty(storage_volume_list?.items)) {
+    if (!_.isEmpty(storage_volume_list?.items)) {
       // This event is being listened to by the plugin
       const event = new CustomEvent('backend-ai-storage-proxy-updated', {});
       document.dispatchEvent(event);
@@ -249,7 +249,7 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
           current: Math.floor(variables.offset / variables.limit) + 1,
           total: storage_volume_list?.total_count ?? 0,
           onChange(current, pageSize) {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               onReload({
                 limit: pageSize,
                 offset: (current - 1) * pageSize,
@@ -262,7 +262,7 @@ const StorageProxyList: React.FC<StorageProxyListProps> = ({
         <StorageHostDetailDrawer
           open={!!drawerStorageHostId}
           storageVolumeFrgmt={
-            find(
+            _.find(
               storage_volume_list?.items,
               (v) => v?.id === drawerStorageHostId,
             )?.storageVolumeFrgmt ?? null

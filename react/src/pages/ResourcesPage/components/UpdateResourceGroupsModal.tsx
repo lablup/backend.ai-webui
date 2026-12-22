@@ -21,7 +21,7 @@ import {
   BAIModalProps,
   useBAILogger,
 } from 'backend.ai-ui';
-import { difference, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -106,9 +106,9 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
         // map. Proxies deselected here drop every selected group.
         const added = target.filter(
           (proxy) =>
-            difference(resourceGroupNames, frozenMap[proxy] ?? []).length > 0,
+            _.difference(resourceGroupNames, frozenMap[proxy] ?? []).length > 0,
         );
-        const removed = difference(currentProxies, target);
+        const removed = _.difference(currentProxies, target);
 
         if (added.length === 0 && removed.length === 0) {
           onRequestClose(true);
@@ -158,7 +158,7 @@ const UpdateResourceGroupsModal: React.FC<UpdateResourceGroupsModalProps> = ({
           showIcon
           ghostInfoBg={false}
           title={t('storageProxy.FollowingResourceGroupsWillBeConfigured')}
-          items={map(resourceGroupNames, (name) => ({
+          items={_.map(resourceGroupNames, (name) => ({
             key: name,
             content: name,
           }))}

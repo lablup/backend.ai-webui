@@ -7,7 +7,7 @@ import FairShareList from './components/FairShareItems/FairShareList';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { BAISkeleton, BAICard } from 'backend.ai-ui';
-import { includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { TriangleAlertIcon } from 'lucide-react';
 import {
   parseAsString,
@@ -48,9 +48,9 @@ const SchedulerPage: React.FC<SchedulerPageProps> = () => {
               // FIXME: @required(action: THROW) can detect invalid URL params, but cannot distinguish other errors that cause null. Needs a better approach later.
               // Check for invalid query parameters causing GraphQL errors
               const isWrongParameterError =
-                includes(gqlError?.message, 'domainFairShares') ||
-                includes(gqlError?.message, 'projectFairShares') ||
-                includes(gqlError?.message, 'userFairShares');
+                _.includes(gqlError?.message, 'domainFairShares') ||
+                _.includes(gqlError?.message, 'projectFairShares') ||
+                _.includes(gqlError?.message, 'userFairShares');
 
               return (
                 <FairShareErrorFallback

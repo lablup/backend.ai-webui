@@ -7,15 +7,7 @@ import { BAIImageNodeSimpleTagV2Fragment$key } from '../../__generated__/BAIImag
 import { preserveDotStartCase } from '../../helper';
 import { useBAIImageMetaData } from '../provider/BAIMetaDataProvider';
 import ImageNodeSimpleTag, { type BAIImageTagFact } from './ImageNodeSimpleTag';
-import {
-  compact,
-  filter,
-  find,
-  includes,
-  isEmpty,
-  isEqual,
-  map,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -28,7 +20,10 @@ type KeyedTag = { key: string; value?: string | null };
 
 /** A tag with no key has nothing to alias, so it is not a token. */
 const keyedTags = (tags: ReadonlyArray<RawTag> | null | undefined) =>
-  filter(compact(tags ?? []), (tag): tag is KeyedTag => !isEmpty(tag.key));
+  _.filter(
+    _.compact(tags ?? []),
+    (tag): tag is KeyedTag => !_.isEmpty(tag.key),
+  );
 
 const toFact = (
   key: string,
@@ -41,7 +36,7 @@ const toFact = (
   const lookup = key + (value ?? '');
   const aliasedTag = tagAlias(lookup);
   const isDouble =
-    isEqual(aliasedTag, preserveDotStartCase(lookup)) || isCustomized;
+    _.isEqual(aliasedTag, preserveDotStartCase(lookup)) || isCustomized;
   return {
     key,
     value,
@@ -58,11 +53,11 @@ export const imageNodeTagFacts = (
   labels: ReadonlyArray<RawTag> | null | undefined,
   tagAlias: TagAlias,
 ): Array<BAIImageTagFact> =>
-  map(keyedTags(tags), (tag) => {
-    const isCustomized = includes(tag.key, 'customized_');
+  _.map(keyedTags(tags), (tag) => {
+    const isCustomized = _.includes(tag.key, 'customized_');
     // A customized tag's value is a hash; the readable name is in the labels.
     const value = isCustomized
-      ? find(keyedTags(labels), {
+      ? _.find(keyedTags(labels), {
           key: 'ai.backend.customized-image.name',
         })?.value
       : tag.value;

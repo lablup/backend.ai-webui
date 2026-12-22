@@ -29,7 +29,7 @@ import {
   useFetchKey,
   useResourceGroupNames,
 } from 'backend.ai-ui';
-import { first, includes, isNumber, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { SettingsIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useDeferredValue, useMemo, useState } from 'react';
@@ -57,12 +57,12 @@ const PendingSessionNodeList: React.FC = () => {
   const resourceGroupNames = useResourceGroupNames({ isActive: true });
   // A stale, inactive or empty `resourceGroup` param must not reach
   // `session_pending_queue` — fall back to the first active group.
-  const currentResourceGroup = includes(
+  const currentResourceGroup = _.includes(
     resourceGroupNames,
     selectedResourceGroup,
   )
     ? (selectedResourceGroup ?? undefined)
-    : first(resourceGroupNames);
+    : _.first(resourceGroupNames);
   const deferredCurrentResourceGroup = useDeferredValue(currentResourceGroup);
 
   const [columnOverrides, setColumnOverrides] = useBAISettingUserState(
@@ -217,7 +217,7 @@ const PendingSessionNodeList: React.FC = () => {
               setSelectedSessionList,
             );
           },
-          selectedRowKeys: map(selectedSessionList, (i) => i.id),
+          selectedRowKeys: _.map(selectedSessionList, (i) => i.id),
         }}
         onClickSessionName={(session) => {
           // Set sessionDetailDrawerFrgmt in location state via webUINavigate
@@ -248,7 +248,7 @@ const PendingSessionNodeList: React.FC = () => {
           current: tablePaginationOption.current,
           total: session_pending_queue?.count ?? 0,
           onChange: (current, pageSize) => {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
             }
           },

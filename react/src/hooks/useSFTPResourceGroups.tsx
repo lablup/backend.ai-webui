@@ -9,14 +9,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { useTanQuery } from 'backend.ai-ui';
-import {
-  difference,
-  intersection,
-  keys,
-  mapValues,
-  pickBy,
-  union,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 
 type BaiSignedRequest = ReturnType<typeof useBaiSignedRequestWithPromise>;
 
@@ -59,7 +52,7 @@ const getProxyResourceGroups = async (
     url: '/config/get',
     body: { key: PROXIES_ETCD_PREFIX, prefix: true },
   });
-  return mapValues(res?.result ?? {}, (proxyConfig) =>
+  return _.mapValues(res?.result ?? {}, (proxyConfig) =>
     parseGroups(proxyConfig?.sftp_scaling_groups),
   );
 };
@@ -88,10 +81,10 @@ export const proxiesServingGroups = (
   proxyResourceGroups: Record<string, string[]> | undefined,
   groupNames: string[],
 ): string[] =>
-  keys(
-    pickBy(
+  _.keys(
+    _.pickBy(
       proxyResourceGroups ?? {},
-      (groups) => intersection(groups, groupNames).length > 0,
+      (groups) => _.intersection(groups, groupNames).length > 0,
     ),
   );
 
@@ -105,8 +98,8 @@ export const computeProxyDelta = (
   initialProxies: string[],
   targetProxies: string[],
 ) => ({
-  added: difference(targetProxies, initialProxies),
-  removed: difference(initialProxies, targetProxies),
+  added: _.difference(targetProxies, initialProxies),
+  removed: _.difference(initialProxies, targetProxies),
 });
 
 /**
@@ -168,11 +161,11 @@ export const useSFTPResourceGroups = () => {
     const results = await Promise.allSettled([
       ...addedProxies.map(async (proxy) => {
         const existing = await getGroupsForProxy(proxy);
-        await setGroupsForProxy(proxy, union(existing, groupNames));
+        await setGroupsForProxy(proxy, _.union(existing, groupNames));
       }),
       ...removedProxies.map(async (proxy) => {
         const existing = await getGroupsForProxy(proxy);
-        await setGroupsForProxy(proxy, difference(existing, groupNames));
+        await setGroupsForProxy(proxy, _.difference(existing, groupNames));
       }),
     ]);
     queryClient.invalidateQueries({

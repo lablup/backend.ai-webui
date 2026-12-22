@@ -21,7 +21,7 @@ import {
   useFetchKey,
   BAISelect,
 } from 'backend.ai-ui';
-import { castArray, compact, isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   Suspense,
   useDeferredValue,
@@ -60,7 +60,7 @@ const UserFolderPermissionPanelV2: React.FC<
   // Keypairs column); the `equals` operator is nullable, so guard down to a
   // string.
   const rawUserId = userFilter?.keypair?.userId?.equals;
-  const selectedUserId = isString(rawUserId) ? rawUserId : undefined;
+  const selectedUserId = _.isString(rawUserId) ? rawUserId : undefined;
 
   const {
     baiPaginationOption,
@@ -179,7 +179,7 @@ const UserFolderPermissionPanelV2: React.FC<
                           // serializes into the GraphQL filter.
                           onAddCondition(
                             value as string | undefined,
-                            castArray(option ?? [])[0]?.label,
+                            _.castArray(option ?? [])[0]?.label,
                           )
                         }
                       />
@@ -196,7 +196,7 @@ const UserFolderPermissionPanelV2: React.FC<
           </BAIFlex>
           <KeypairResourcePolicyStoragePermissionTableV2
             storageVolumeFrgmt={storageVolume}
-            policiesFrgmt={compact(
+            policiesFrgmt={_.compact(
               adminKeypairResourcePoliciesV2?.edges?.map((edge) => edge?.node),
             )}
             selectedUserId={selectedUserId}

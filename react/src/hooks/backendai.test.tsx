@@ -11,13 +11,13 @@ import {
   baseResourceSlotNames,
 } from './backendai';
 import Ajv from 'ajv';
-import { cloneDeep } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 const ajv = new Ajv();
 
 describe('deviceMetadata JSON Schema Validation', () => {
   it('should include all known accelerator names and base resource names', () => {
-    const strictSchema = cloneDeep(schema);
+    const strictSchema = _.cloneDeep(schema);
 
     // @ts-ignore
     strictSchema.properties.deviceInfo.required = [

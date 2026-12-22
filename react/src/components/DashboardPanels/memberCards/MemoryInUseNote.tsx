@@ -5,7 +5,7 @@
 import type { MemoryInUseNoteMetricNamesQuery } from '../../../__generated__/MemoryInUseNoteMetricNamesQuery.graphql';
 import type { MemoryInUseNoteQuery } from '../../../__generated__/MemoryInUseNoteQuery.graphql';
 import { Text } from '@lablup/ui-common/Text';
-import { compact, filter, findLast, isFinite, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
@@ -35,10 +35,10 @@ type MetricValues =
   | undefined;
 
 const lastValue = (metric: MetricValues) =>
-  toNumber(
+  _.toNumber(
     // `_.toNumber(null)` is 0, so an empty sample must not count as a measurement.
-    findLast(metric?.metrics?.[0]?.values ?? [], (point) =>
-      point?.value ? isFinite(toNumber(point.value)) : false,
+    _.findLast(metric?.metrics?.[0]?.values ?? [], (point) =>
+      point?.value ? _.isFinite(_.toNumber(point.value)) : false,
     )?.value,
   );
 
@@ -63,8 +63,8 @@ export const useReportedMemoryMetrics = (): ReadonlySet<string> => {
       { fetchPolicy: 'store-or-network' },
     );
   return new Set(
-    filter(
-      compact(container_utilization_metric_metadata?.metric_names),
+    _.filter(
+      _.compact(container_utilization_metric_metadata?.metric_names),
       (name) => name === 'mem' || name.endsWith('_mem'),
     ),
   );
@@ -134,7 +134,7 @@ const MemoryInUseNoteContent: React.FC<MemoryInUseNoteProps> = ({
   );
   const allocated = lastValue(data.capacity);
   const used = lastValue(data.current);
-  if (!(allocated > 0) || !isFinite(used)) return null;
+  if (!(allocated > 0) || !_.isFinite(used)) return null;
 
   // A share, not GiB: the agents' measurement need not total the manager's allocation shown above it.
   const percent = Math.round(Math.min(100, (used / allocated) * 100));

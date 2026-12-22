@@ -15,7 +15,7 @@ import {
   type BAIModalProps,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { groupBy, includes, keyBy, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -84,10 +84,10 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
       }
     `);
 
-  const { deletable: folders = [], undeletable = [] } = groupBy(
+  const { deletable: folders = [], undeletable = [] } = _.groupBy(
     vfolders ?? [],
     (vfolder) =>
-      includes(vfolder.permissions, 'SOFT_DELETE')
+      _.includes(vfolder.permissions, 'SOFT_DELETE')
         ? 'deletable'
         : 'undeletable',
   );
@@ -118,7 +118,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
             onRequestClose?.(false);
             return;
           }
-          const ids = map(folders, (vfolder) => vfolder.entityId);
+          const ids = _.map(folders, (vfolder) => vfolder.entityId);
           const reportFailures = (
             failures: DeleteFailure[],
             deletedCount: number,
@@ -132,13 +132,13 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
             setFailureReport({ total: folders.length, failures });
             onRequestClose?.(
               deletedCount > 0,
-              map(failures, (f) => f.key),
+              _.map(failures, (f) => f.key),
             );
           };
           // A rejected request counts every requested folder as failed.
           const failAll = (errorMessage: string) =>
             reportFailures(
-              map(folders, (v) => ({
+              _.map(folders, (v) => ({
                 key: v.id,
                 name: v.metadata?.name ?? v.entityId,
                 message: errorMessage,
@@ -157,9 +157,9 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
               // The mutation answers per id, so a partial failure arrives as a
               // success with `failed` populated rather than as a top-level error.
               if (failed.length > 0) {
-                const folderByLocalId = keyBy(folders, (v) => v.entityId);
+                const folderByLocalId = _.keyBy(folders, (v) => v.entityId);
                 reportFailures(
-                  map(failed, (f) => ({
+                  _.map(failed, (f) => ({
                     key: folderByLocalId[f.id]?.id ?? f.id,
                     name: folderByLocalId[f.id]?.metadata?.name ?? f.id,
                     message: f.message,
@@ -198,7 +198,7 @@ const DeleteVFolderModalV2: React.FC<DeleteVFolderModalV2Props> = ({
               title={t('data.folders.ExcludedFolders', {
                 count: undeletable.length,
               })}
-              items={map(undeletable, (vfolder) => ({
+              items={_.map(undeletable, (vfolder) => ({
                 key: vfolder.id,
                 content: vfolder.metadata?.name,
               }))}

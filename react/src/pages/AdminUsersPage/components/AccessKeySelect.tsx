@@ -4,7 +4,7 @@
  */
 import { AccessKeySelectQuery } from '../../../__generated__/AccessKeySelectQuery.graphql';
 import { BAISelect, BAISelectProps } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -46,7 +46,7 @@ const AccessKeySelect: React.FC<AccessKeySelectProps> = ({
     },
   );
 
-  const options = map(adminKeypairsV2?.edges, ({ node: kp }) => ({
+  const options = _.map(adminKeypairsV2?.edges, ({ node: kp }) => ({
     value: kp.accessKey,
     label: kp.accessKey,
     disabled: kp.isActive

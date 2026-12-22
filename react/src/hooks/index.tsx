@@ -11,21 +11,7 @@ import {
   preserveDotStartCase,
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
-import {
-  filter,
-  find,
-  first,
-  includes,
-  initial,
-  isEmpty,
-  isUndefined,
-  join,
-  keys,
-  last,
-  replace,
-  split,
-  toPairs,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import type { SingleParserBuilder } from 'nuqs';
 import { useOptimisticSearchParams } from 'nuqs/adapters/react-router/v7';
 import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
@@ -487,12 +473,14 @@ export const useSuspendedBackendaiClient = () => {
 
 export const imageParser = {
   getBaseVersion: (imageName: string) => {
-    return first(split(last(split(imageName, ':')), /[^a-zA-Z\d.]+/)) || '';
+    return (
+      _.first(_.split(_.last(_.split(imageName, ':')), /[^a-zA-Z\d.]+/)) || ''
+    );
   },
   getBaseImage: (imageName: string) => {
-    const splitByColon = split(imageName, ':');
-    const beforeLastColon = join(initial(splitByColon), ':');
-    const lastItemAfterSplitBySlash = last(split(beforeLastColon, '/'));
+    const splitByColon = _.split(imageName, ':');
+    const beforeLastColon = _.join(_.initial(splitByColon), ':');
+    const lastItemAfterSplitBySlash = _.last(_.split(beforeLastColon, '/'));
     return lastItemAfterSplitBySlash || '';
   },
 };
@@ -505,7 +493,7 @@ export const useBackendAIImageMetaData = () => {
     // registry/name:tag@architecture
     // cr.backend.ai/multiarch/python:3.9-ubuntu20.04
     // key = python, tags = [3.9, ubuntu20.04]
-    if (isEmpty(imageName)) {
+    if (_.isEmpty(imageName)) {
       return {
         key: '',
         tags: [],
@@ -521,7 +509,7 @@ export const useBackendAIImageMetaData = () => {
       ).split(':');
 
       // remove architecture string and split by '-'
-      const tags = split(first(split(tag, '@')), '-');
+      const tags = _.split(_.first(_.split(tag, '@')), '-');
       return { key, tags };
     } catch {
       return {
@@ -568,32 +556,32 @@ export const useBackendAIImageMetaData = () => {
       getLang: (shortImageName: string) => {
         const names = shortImageName.split('/');
         let lang: string;
-        if (!isUndefined(names[1])) {
+        if (!_.isUndefined(names[1])) {
           lang = names.slice(1).join('');
         } else {
           lang = names[0];
         }
         const langs = lang.split('-');
-        if (!isUndefined(langs[1])) {
+        if (!_.isUndefined(langs[1])) {
           if (langs[0] === 'r') lang = langs[0];
           else lang = langs[1];
         }
         return metadata?.tagAlias[lang] || lang;
       },
       getImageTagStr: (imageName: string) => {
-        return last(split(first(split(imageName, '@')), ':'));
+        return _.last(_.split(_.first(_.split(imageName, '@')), ':'));
       },
       getFilteredRequirementsTags: (imageName: string) => {
         const { tags } = getImageMeta(imageName);
         const [, , ...requirements] = tags || ['', '', ''];
-        const filteredRequirements = filter(
+        const filteredRequirements = _.filter(
           requirements,
-          (req) => !includes(req, 'customized_'),
+          (req) => !_.includes(req, 'customized_'),
         );
         return filteredRequirements;
       },
       getCustomTag: (imageLabels: { key: string; value: string }[]) => {
-        const customizedNameLabel = find(imageLabels, {
+        const customizedNameLabel = _.find(imageLabels, {
           key: 'ai.backend.customized-image.name',
         })?.value;
         return customizedNameLabel;
@@ -604,7 +592,7 @@ export const useBackendAIImageMetaData = () => {
         labels: { key: string; value: string }[],
       ) => {
         const tags = tag.split('-');
-        if (!isUndefined(tags[1]) && !isUndefined(tag[2])) {
+        if (!_.isUndefined(tags[1]) && !_.isUndefined(tag[2])) {
           const additionalReq =
             metadata?.tagAlias[
               tags.slice(2, tags.indexOf('customized_')).join('-')
@@ -623,11 +611,12 @@ export const useBackendAIImageMetaData = () => {
         return architecture;
       },
       tagAlias: (tag: string) => {
-        const matchedPair = find(toPairs(metadata.tagReplace), ([regExpStr]) =>
-          new RegExp(regExpStr).test(tag),
+        const matchedPair = _.find(
+          _.toPairs(metadata.tagReplace),
+          ([regExpStr]) => new RegExp(regExpStr).test(tag),
         );
         const replaced = matchedPair
-          ? replace(tag, new RegExp(matchedPair[0]), matchedPair[1] as string)
+          ? _.replace(tag, new RegExp(matchedPair[0]), matchedPair[1] as string)
           : undefined;
         return metadata?.tagAlias[tag] ?? replaced ?? preserveDotStartCase(tag);
       },
@@ -663,7 +652,7 @@ export const useAppDownloadMap = () => {
   return {
     selectedOS,
     setSelectedOS,
-    OS: keys(appDownloadMap) as Array<keyof typeof appDownloadMap>,
+    OS: _.keys(appDownloadMap) as Array<keyof typeof appDownloadMap>,
     architectures: appDownloadMap[selectedOS]?.architecture || [],
     getDownloadLink,
   };
@@ -702,7 +691,7 @@ export const useCliDownloadMap = () => {
     cliDownloadUrl,
     selectedOS,
     setSelectedOS,
-    OS: keys(cliDownloadMap) as Array<keyof typeof cliDownloadMap>,
+    OS: _.keys(cliDownloadMap) as Array<keyof typeof cliDownloadMap>,
     architectures: cliDownloadMap[selectedOS]?.architectures ?? [],
     getDownloadLink,
   };

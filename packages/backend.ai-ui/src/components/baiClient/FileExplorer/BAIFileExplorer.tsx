@@ -26,15 +26,7 @@ import { Skeleton } from '@lablup/ui-common/Skeleton';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
-import {
-  endsWith,
-  filter,
-  forEach,
-  includes,
-  map,
-  some,
-  startsWith,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { File, Folder, HouseIcon } from 'lucide-react';
 import {
   Suspense,
@@ -219,7 +211,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
       },
     ];
 
-    forEach(pathParts, (part, index) => {
+    _.forEach(pathParts, (part, index) => {
       const navigatePath = pathParts.slice(0, index + 1).join('/');
       const parentPath =
         index === 0 ? '.' : pathParts.slice(0, index).join('/');
@@ -282,9 +274,12 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
 
         // true if the file is being deleted or its parent directory is being deleted
         const isPendingDelete =
-          includes(deletingFilePaths, `${currentPath}/${record.name}`) ||
-          some(deletingFilePaths, (path) =>
-            startsWith(currentPath, endsWith(path, '/') ? path : `${path}/`),
+          _.includes(deletingFilePaths, `${currentPath}/${record.name}`) ||
+          _.some(deletingFilePaths, (path) =>
+            _.startsWith(
+              currentPath,
+              _.endsWith(path, '/') ? path : `${path}/`,
+            ),
           );
 
         return (
@@ -412,11 +407,11 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               if (success) {
                 modifiedItems &&
                   setSelectedItems((prev) =>
-                    filter(
+                    _.filter(
                       prev,
                       (item: VFolderFile) =>
-                        !includes(
-                          map(
+                        !_.includes(
+                          _.map(
                             modifiedItems,
                             (modifiedItem) => modifiedItem.name,
                           ),
@@ -453,7 +448,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               ? undefined
               : {
                   type: 'checkbox',
-                  selectedRowKeys: map(selectedItems, 'name'),
+                  selectedRowKeys: _.map(selectedItems, 'name'),
                   onChange: (selectedRowKeys) => {
                     setSelectedItems(
                       files?.items?.filter((file) =>

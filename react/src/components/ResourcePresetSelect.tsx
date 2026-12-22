@@ -28,7 +28,7 @@ import {
   useControllableValue,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import { isEmpty, keys, map, omit, omitBy, pickBy, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Info, SquarePen } from 'lucide-react';
 import React, { useEffect, useTransition, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,13 +74,13 @@ export const getUnavailableSlotNames = (
   resourceSlots: Record<string, unknown> | null | undefined,
   availableSlotNames: string[],
 ): string[] =>
-  keys(
-    pickBy(
+  _.keys(
+    _.pickBy(
       resourceSlots,
       (value, key) =>
         key !== 'shmem' &&
         !availableSlotNames.includes(key) &&
-        (toNumber(value) || 0) !== 0,
+        (_.toNumber(value) || 0) !== 0,
     ),
   );
 
@@ -194,7 +194,9 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   const [isPendingUpdate, _startTransition] = useTransition();
   // An undefined `value` leaves the select uncontrolled.
   const [controllableValue, setControllableValue] = useControllableValue(
-    selectProps.value === undefined ? omit(selectProps, 'value') : selectProps,
+    selectProps.value === undefined
+      ? _.omit(selectProps, 'value')
+      : selectProps,
   );
   const updateFetchKeyUnderTransition = () => {
     _startTransition(() => {
@@ -243,16 +245,19 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   }, [autoSelectDefault, firstAvailablePresetId]);
 
   // `label` stays the plain string; the rich row is `optionRender`.
-  const presetOptions: PresetOptionType[] = map(resource_presets, (preset) => {
-    const disabledReason = disabledReasonOf(preset);
-    return {
-      // Names repeat across resource groups; the id is the option's key.
-      value: preset.id,
-      label: preset.name,
-      disabled: disabledReason ? { reason: disabledReason } : false,
-      preset,
-    };
-  })
+  const presetOptions: PresetOptionType[] = _.map(
+    resource_presets,
+    (preset) => {
+      const disabledReason = disabledReasonOf(preset);
+      return {
+        // Names repeat across resource groups; the id is the option's key.
+        value: preset.id,
+        label: preset.name,
+        disabled: disabledReason ? { reason: disabledReason } : false,
+        preset,
+      };
+    },
+  )
     .sort((a, b) => (!!a.disabled === !!b.disabled ? 0 : a.disabled ? 1 : -1))
     .sort((a, b) => localeCompare(a.label, b.label));
 
@@ -299,9 +304,9 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
           ) : null}
         </BAIFlex>
         <BAIFlex direction="row" gap={'xxs'}>
-          {map(
-            omitBy(slotsInfo, (_slot, key) =>
-              isEmpty(resourceSlots[key as ResourceSlotName]),
+          {_.map(
+            _.omitBy(slotsInfo, (_slot, key) =>
+              _.isEmpty(resourceSlots[key as ResourceSlotName]),
             ),
             (slot, key) => {
               return (

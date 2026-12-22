@@ -1,6 +1,6 @@
 import { BAIProjectResourcePolicySelectQuery } from '../../__generated__/BAIProjectResourcePolicySelectQuery.graphql';
 import BAISelect, { BAISelectProps } from '../BAISelect';
-import { map, sortBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export interface BAIProjectResourcePolicySelectProps extends Omit<
@@ -27,7 +27,7 @@ const BAIProjectResourcePolicySelect = ({
 
   return (
     <BAISelect
-      options={map(sortBy(project_resource_policies, 'name'), (policy) => {
+      options={_.map(_.sortBy(project_resource_policies, 'name'), (policy) => {
         return {
           label: policy?.name,
           value: policy?.name,

@@ -15,7 +15,7 @@ import {
   BAIModalProps,
   useFetchKey,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -244,7 +244,7 @@ const DeploymentSchedulingHistoryModal = ({
               );
             },
           }}
-          schedulingHistoryFrgmt={map(
+          schedulingHistoryFrgmt={_.map(
             data.deploymentScopedSchedulingHistories?.edges,
             'node',
           )}

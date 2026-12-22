@@ -49,7 +49,7 @@ import {
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { find, isEmpty, isNumber, map, omit, toUpper } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   BanIcon,
   Check,
@@ -200,7 +200,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   const variables = queryRef.variables;
   const activeType =
     variables.filter?.isActive === false ? 'inactive' : 'active';
-  const propertyFilterValue = omit(variables.filter ?? {}, 'isActive');
+  const propertyFilterValue = _.omit(variables.filter ?? {}, 'isActive');
   const pageSize = variables.limit ?? RESOURCE_GROUP_LIST_DEFAULT_PAGE_SIZE;
   const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
   const applyFilter = (filter: ResourceGroupFilter | undefined) => {
@@ -222,10 +222,10 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
   );
 
   const resourceGroups = filterOutNullAndUndefined(
-    map(adminResourceGroups?.edges, 'node'),
+    _.map(adminResourceGroups?.edges, 'node'),
   );
   const drawerResourceGroup = drawerResourceGroupName
-    ? find(resourceGroups, { name: drawerResourceGroupName })
+    ? _.find(resourceGroups, { name: drawerResourceGroupName })
     : null;
   // Last group the drawer showed, so it keeps its content while closing even
   // when the group has just left the list.
@@ -324,7 +324,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
                       },
                       onCompleted: (_res, errors) => {
                         if (errors && errors.length > 0) {
-                          const errorMsgList = map(
+                          const errorMsgList = _.map(
                             errors,
                             (error: PayloadError) => error.message,
                           );
@@ -418,7 +418,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
       key: 'scheduler',
       title: t('resourceGroup.Scheduler'),
       dataIndex: ['scheduler', 'type'],
-      render: (value) => toUpper(value),
+      render: (value) => _.toUpper(value),
     },
     {
       key: 'wsproxy_addr',
@@ -512,7 +512,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
                 : []),
             ]}
             value={
-              isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
+              _.isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
             }
             onChange={applyFilter}
           />
@@ -585,7 +585,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
           current,
           total: adminResourceGroups?.count ?? 0,
           onChange: (current, pageSize) => {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               onReload({
                 ...variables,
                 limit: pageSize,
@@ -654,7 +654,7 @@ const ResourceGroupList: React.FC<ResourceGroupListProps> = ({
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                const errorMsgList = map(errors, (error) => error.message);
+                const errorMsgList = _.map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }

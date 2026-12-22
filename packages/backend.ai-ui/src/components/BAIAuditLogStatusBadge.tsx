@@ -1,6 +1,6 @@
 import { SemanticColor } from '../helper';
 import BAIBadge, { BAIBadgeProps } from './BAIBadge';
-import { get } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * Status values of an audit log entry, mirroring the backend `AuditLogStatus`
@@ -39,7 +39,7 @@ const BAIAuditLogStatusBadge = ({
   ...badgeProps
 }: BAIAuditLogStatusBadgeProps) => {
   'use memo';
-  const semanticColor = status ? get(statusSemanticMap, status) : undefined;
+  const semanticColor = status ? _.get(statusSemanticMap, status) : undefined;
 
   return (
     <BAIBadge

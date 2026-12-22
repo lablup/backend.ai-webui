@@ -77,7 +77,7 @@ import {
 } from './useDashboardBoards';
 import { BAIBoardItemErrorBoundary, type BAIBoardItem } from 'backend.ai-ui';
 import { useAtom } from 'jotai';
-import { findLast, omit, omitBy, union } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 /** Where a board is kept. The next storage backend replaces `useBoardStore`, nothing else. */
@@ -106,7 +106,7 @@ export const useAppConfigBoardStore: BoardStore = (page, catalog) => {
         updateBoard(config, boards.activeBoard.id, (active) => ({
           ...active,
           panels: mergePanelEdits(base, board.panels, active.panels),
-          knownKeys: union(active.knownKeys, board.knownKeys),
+          knownKeys: _.union(active.knownKeys, board.knownKeys),
         })),
       );
     },
@@ -227,7 +227,7 @@ export const useDashboardBoard = ({
     setSettingOverrides((prev) =>
       override
         ? { ...prev, [overrideKey(panelId)]: override }
-        : omit(prev, overrideKey(panelId)),
+        : _.omit(prev, overrideKey(panelId)),
     );
 
   // A card the draft re-ranges shows the draft's range, not a header pick.
@@ -266,7 +266,7 @@ export const useDashboardBoard = ({
   // A removed card's header pick goes with it, so a re-added card starts from its saved settings.
   const clearOverrides = (panelIds: ReadonlyArray<string> | 'all') =>
     setSettingOverrides((prev) =>
-      omitBy(prev, (_override, key) =>
+      _.omitBy(prev, (_override, key) =>
         panelIds === 'all'
           ? key.startsWith(overrideKeyOf(boards.activeBoard.id, ''))
           : panelIds.some((id) => key === overrideKey(id)),
@@ -512,7 +512,7 @@ export const useDashboardBoard = ({
       if (previewItems.some((item) => item.id === entry.id)) return;
       const panel = board.panels.find((item) => item.id === entry.id);
       if (!panel) return;
-      const before = findLast(savedLayout.slice(0, index), (prior) =>
+      const before = _.findLast(savedLayout.slice(0, index), (prior) =>
         previewItems.some((item) => item.id === prior.id),
       );
       const at = before
@@ -729,7 +729,7 @@ export const useDashboardBoard = ({
                     current.panels,
                     active.panels,
                   ),
-                  knownKeys: union(active.knownKeys, current.knownKeys),
+                  knownKeys: _.union(active.knownKeys, current.knownKeys),
                 })),
             { ...empty, panels: filled.panels, knownKeys: filled.knownKeys },
           ),

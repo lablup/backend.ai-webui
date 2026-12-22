@@ -12,18 +12,7 @@ import {
   BAINotificationStack,
 } from 'backend.ai-ui';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import {
-  each,
-  findIndex,
-  includes,
-  isFunction,
-  merge,
-  remove,
-  startsWith,
-  throttle,
-  toString,
-  without,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   Key,
   ReactNode,
@@ -179,7 +168,7 @@ function _upsertDesktopNotification(
     `[Backend.AI] ${t('sidePanel.Notification')}`;
   const options: Partial<Notification> = {
     body: extractTextFromReactNode(params.description),
-    tag: toString(params.key),
+    tag: _.toString(params.key),
   };
 
   const notification = new Notification(title, options);
@@ -294,7 +283,7 @@ export const useBAINotificationEffect = () => {
             _upsertDesktopNotification(notification, t);
           }
         } else if (notification.open === false && isActive) {
-          remove(_activeNotificationKeys, (k) => k === notification.key);
+          _.remove(_activeNotificationKeys, (k) => k === notification.key);
         }
       });
     },
@@ -306,16 +295,16 @@ export const useBAINotificationEffect = () => {
 
   // Background task listeners
   useEffect(() => {
-    each(_notifications, (notification) => {
+    _.each(_notifications, (notification) => {
       if (
         notification.backgroundTask?.promise &&
-        !includes(listeningPromiseKeysRef.current, notification.key) &&
+        !_.includes(listeningPromiseKeysRef.current, notification.key) &&
         notification.backgroundTask.status === 'pending'
       ) {
         listeningPromiseKeysRef.current.push(notification.key);
         notification.backgroundTask?.promise
           .then((data) => {
-            const updatedNotification = merge({}, notification, {
+            const updatedNotification = _.merge({}, notification, {
               backgroundTask: {
                 status: 'resolved',
               },
@@ -326,12 +315,12 @@ export const useBAINotificationEffect = () => {
               updatedNotification,
               data,
             );
-            upsertNotification(merge({}, updatedNotification, overrideData), {
+            upsertNotification(_.merge({}, updatedNotification, overrideData), {
               skipOverrideByStatus: true,
             });
           })
           .catch((e) => {
-            const updatedNotification = merge({}, notification, {
+            const updatedNotification = _.merge({}, notification, {
               backgroundTask: {
                 status: 'rejected',
               },
@@ -342,22 +331,22 @@ export const useBAINotificationEffect = () => {
               updatedNotification,
               e,
             );
-            upsertNotification(merge({}, updatedNotification, overrideData), {
+            upsertNotification(_.merge({}, updatedNotification, overrideData), {
               skipOverrideByStatus: true,
             });
           })
           .finally(() => {
-            listeningPromiseKeysRef.current = without(
+            listeningPromiseKeysRef.current = _.without(
               listeningPromiseKeysRef.current,
               notification.key,
             );
           });
       }
     });
-    each(_notifications, (notification) => {
+    _.each(_notifications, (notification) => {
       if (
         notification.backgroundTask?.taskId &&
-        !includes(
+        !_.includes(
           listeningTaskIdsRef.current,
           notification.backgroundTask?.taskId,
         ) &&
@@ -371,7 +360,7 @@ export const useBAINotificationEffect = () => {
       ) {
         listeningTaskIdsRef.current.push(notification.backgroundTask?.taskId);
         const SSEEventHandler: SSEEventHandlerTypes<BackgroundTaskEvent> = {
-          onUpdated: throttle(
+          onUpdated: _.throttle(
             (data) => {
               const ratio = data.current_progress / data.total_progress;
               upsertNotification({
@@ -390,11 +379,11 @@ export const useBAINotificationEffect = () => {
             },
           ),
           onDone: () => {
-            listeningTaskIdsRef.current = without(
+            listeningTaskIdsRef.current = _.without(
               listeningTaskIdsRef.current,
               notification.backgroundTask?.taskId,
             );
-            if (startsWith(toString(notification.key), 'image-rescan:')) {
+            if (_.startsWith(_.toString(notification.key), 'image-rescan:')) {
               const event = new CustomEvent('image-rescanned');
               document.dispatchEvent(event);
             }
@@ -410,7 +399,7 @@ export const useBAINotificationEffect = () => {
             });
           },
           onTaskFailed: (data) => {
-            listeningTaskIdsRef.current = without(
+            listeningTaskIdsRef.current = _.without(
               listeningTaskIdsRef.current,
               notification.backgroundTask?.taskId,
             );
@@ -446,7 +435,7 @@ export const useBAINotificationEffect = () => {
             });
           },
           onTaskCancelled: (data) => {
-            listeningTaskIdsRef.current = without(
+            listeningTaskIdsRef.current = _.without(
               listeningTaskIdsRef.current,
               notification.backgroundTask?.taskId,
             );
@@ -501,7 +490,7 @@ export const useSetBAINotification = () => {
    * Function to hide specific notification. It remains in the drawer.
    */
   const closeNotification = (key: React.Key) => {
-    remove(_activeNotificationKeys, (k) => k === key);
+    _.remove(_activeNotificationKeys, (k) => k === key);
     setNotifications((prevList) => {
       const idx = prevList.findIndex((n) => n.key === key);
       if (idx < 0 || prevList[idx].open === false) return prevList;
@@ -515,7 +504,7 @@ export const useSetBAINotification = () => {
    * Function to remove specific notification from the list and hide it.
    */
   const clearNotification = (key: React.Key) => {
-    remove(_activeNotificationKeys, (k) => k === key);
+    _.remove(_activeNotificationKeys, (k) => k === key);
     setNotifications((prev) => prev.filter((n) => n.key !== key));
   };
 
@@ -533,11 +522,11 @@ export const useSetBAINotification = () => {
     setNotifications((prevNotifications: NotificationState[]) => {
       let nextNotifications: NotificationState[];
       const existingIndex = params.key
-        ? findIndex(prevNotifications, { key: params.key })
+        ? _.findIndex(prevNotifications, { key: params.key })
         : -1;
       const existingNotification =
         existingIndex > -1 ? prevNotifications[existingIndex] : undefined;
-      let newNotification: NotificationState<T> = merge(
+      let newNotification: NotificationState<T> = _.merge(
         {},
         existingNotification,
         params,
@@ -549,7 +538,7 @@ export const useSetBAINotification = () => {
 
       if (!skipOverrideByStatus) {
         const overrideData = generateOverrideByStatus(newNotification);
-        newNotification = merge({}, newNotification, overrideData);
+        newNotification = _.merge({}, newNotification, overrideData);
       }
 
       // For pending background tasks, default to duration: 0 (stay open) unless explicitly set
@@ -604,7 +593,7 @@ function generateOverrideByStatus<T = any>(
     ];
 
   if (currentHandler) {
-    const overrideData = isFunction(currentHandler)
+    const overrideData = _.isFunction(currentHandler)
       ? currentHandler(dataOrError, notification)
       : currentHandler;
     if (typeof overrideData === 'string') {
@@ -636,7 +625,7 @@ function generateOverrideByStatus<T = any>(
  */
 function extractTextFromReactNode(message: ReactNode): string | undefined {
   if (typeof message === 'string' || typeof message === 'number') {
-    return toString(message);
+    return _.toString(message);
   }
 
   return undefined;

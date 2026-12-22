@@ -1,5 +1,6 @@
 import { useLatest } from './internal/useLatest';
-import { throttle, type DebouncedFunc } from 'lodash-es';
+import * as _ from 'lodash-es';
+import type { DebouncedFunc } from 'lodash-es';
 import { useEffect, useState } from 'react';
 
 /**
@@ -33,7 +34,7 @@ function useThrottleFn<T extends AnyFn>(
 
   // eslint-disable-next-line react-hooks/refs -- `fnRef` is only dereferenced when the wrapper actually fires, never during render.
   const [throttled] = useState(() =>
-    throttle(
+    _.throttle(
       (...args: Parameters<T>): ReturnType<T> => fnRef.current(...args),
       wait,
       options,

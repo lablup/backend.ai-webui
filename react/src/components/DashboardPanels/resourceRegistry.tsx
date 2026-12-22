@@ -27,7 +27,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
-import { sortBy, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql } from 'react-relay';
 import type { OperationType } from 'relay-runtime';
 
@@ -430,12 +430,12 @@ const auditLogConfig: ResourceConfig<resourceRegistryAuditLogQuery, unknown> = {
       // label would be sent as the value.
       strictSelection: true,
       options: (() => {
-        const types = uniq([
+        const types = _.uniq([
           ...(context?.entityTypes ?? []),
           ...AUDIT_ENTITY_TYPES,
         ]);
         const labels = auditEntityTypeLabels(t, types);
-        return sortBy(
+        return _.sortBy(
           types.map((type) => ({ value: type, label: labels[type] })),
           (option) => option.label,
         );

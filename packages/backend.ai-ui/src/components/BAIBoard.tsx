@@ -16,7 +16,7 @@ import {
   type BoardProps,
 } from '@lablup/ui-common/components/Board';
 import classNames from 'classnames';
-import { omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 export interface BAIBoardDataType {
@@ -74,7 +74,7 @@ const BAIBoard = <T extends BAIBoardDataType = BAIBoardDataType>({
         );
         const strip = <I extends BAIBoardItem<T> | undefined>(item: I): I =>
           item && !ownDescriptionIds.has(item.id)
-            ? (omit(item, 'description') as I)
+            ? (_.omit(item, 'description') as I)
             : item;
         onItemsChange({
           detail: {

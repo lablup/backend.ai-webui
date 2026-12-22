@@ -41,7 +41,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -102,7 +102,7 @@ const BAIDeploymentSelect: React.FC<BAIDeploymentSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   // TODO: This single-item lookup does not work in multi-select mode.
   //       Multi-select support is pending backend deployment API
@@ -185,8 +185,8 @@ const BAIDeploymentSelect: React.FC<BAIDeploymentSelectProps> = ({
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = item?.id;
       return key
         ? {
@@ -198,7 +198,7 @@ const BAIDeploymentSelect: React.FC<BAIDeploymentSelectProps> = ({
   );
 
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => ({
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
       label:
         selectedDeployment?.id === key
           ? (selectedDeployment?.metadata?.name ?? key)
@@ -225,7 +225,7 @@ const BAIDeploymentSelect: React.FC<BAIDeploymentSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
+        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

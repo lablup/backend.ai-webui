@@ -49,7 +49,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import { compact, isEmpty, isNumber, map, omit, toLower } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   BanIcon,
   Ellipsis,
@@ -159,7 +159,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const isTOTPSupported = !variables.isNotSupportTotp;
   const statusValue =
     variables.filter?.status?.equals === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE';
-  const propertyFilterValue = omit(variables.filter ?? {}, [
+  const propertyFilterValue = _.omit(variables.filter ?? {}, [
     'status',
     'domainName',
   ]);
@@ -537,7 +537,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           <BAIGraphQLPropertyFilter<UserV2Filter>
             filterProperties={filterProperties}
             value={
-              isEmpty(propertyFilterValue)
+              _.isEmpty(propertyFilterValue)
                 ? undefined
                 : (propertyFilterValue as UserV2Filter)
             }
@@ -619,7 +619,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       </BAIFlex>
       <WebMCPAdminUserTools
         usersFrgmt={filterOutNullAndUndefined(
-          map(scopedUsersV2?.edges, 'node'),
+          _.map(scopedUsersV2?.edges, 'node'),
         )}
         columnOverrides={columnOverrides}
         page={current}
@@ -629,7 +629,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         viewParams={{
           tab: 'users',
           status: statusValue,
-          filter: isEmpty(propertyFilterValue)
+          filter: _.isEmpty(propertyFilterValue)
             ? null
             : JSON.stringify(propertyFilterValue),
           order: orderValue,
@@ -643,7 +643,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           applyPropertyFilter(toEntityLabelFilter(label))
         }
         usersFrgmt={filterOutNullAndUndefined(
-          map(scopedUsersV2?.edges, 'node'),
+          _.map(scopedUsersV2?.edges, 'node'),
         )}
         withProjects
         customizeColumns={(baseColumns) => {
@@ -669,7 +669,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           total: scopedUsersV2?.count || 0,
           current,
           onChange: (nextCurrent, nextPageSize) => {
-            if (isNumber(nextCurrent) && isNumber(nextPageSize)) {
+            if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload({
                 ...variables,
                 limit: nextPageSize,
@@ -682,14 +682,14 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         rowSelection={{
           type: 'checkbox',
           onChange: (keys) => {
-            const userNodes = compact(scopedUsersV2?.edges);
+            const userNodes = _.compact(scopedUsersV2?.edges);
             setSelectedUserList(() => {
               return userNodes.filter(
                 (edge) => edge.node && keys.includes(edge?.node.id),
               );
             });
           },
-          selectedRowKeys: compact(
+          selectedRowKeys: _.compact(
             selectedUserList.map((user) => user?.node?.id),
           ),
         }}
@@ -707,7 +707,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           onColumnOverridesChange: setColumnOverrides,
         }}
         exportSettings={
-          !isEmpty(supportedFields)
+          !_.isEmpty(supportedFields)
             ? {
                 supportedFields,
                 onExport: async (selectedExportKeys) => {
@@ -723,7 +723,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   }
                   await exportCSV(selectedExportKeys, {
                     ...exportFilter,
-                    status: [toLower(statusValue)],
+                    status: [_.toLower(statusValue)],
                   }).catch((err) => {
                     message.error(t('general.ErrorOccurred'));
                     logger.error(err);

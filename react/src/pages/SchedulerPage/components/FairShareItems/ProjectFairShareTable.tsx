@@ -23,7 +23,7 @@ import {
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isEmpty, isNil, map, some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +49,7 @@ export const availableProjectFairShareSorterValues = [
   ...availableProjectFairShareSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return includes(availableProjectFairShareSorterKeys, key);
+  return _.includes(availableProjectFairShareSorterKeys, key);
 };
 
 interface ProjectFairShareTableProps extends BAITableProps<ProjectFairShare> {
@@ -167,7 +167,9 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       render: (weight, record) => (
         <BAIFlex gap="xxs">
           <Text>
-            {isNil(weight) ? '-' : toFixedFloorWithoutTrailingZeros(weight, 1)}
+            {_.isNil(weight)
+              ? '-'
+              : toFixedFloorWithoutTrailingZeros(weight, 1)}
           </Text>
           <Text color="secondary" style={{ fontSize: token('--font-size-sm') }}>
             {record.spec.usesDefault ? `(${t('fairShare.UsingDefault')})` : ''}
@@ -206,12 +208,12 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
       render: (entries) => {
         const hasData =
-          !isEmpty(entries) && some(entries, (e) => e.quantity > 0);
+          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {map(
+            {_.map(
               entries,
               (entry: { resourceType: string; quantity: number }, index) => (
                 <BAIFlex key={entry.resourceType} gap="sm" align="center">
@@ -237,7 +239,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
       sortKey: 'projectIsActive',
       sorter: isEnableSorter('projectIsActive'),
       render: (isActive: boolean | null | undefined) =>
-        isNil(isActive) ? (
+        _.isNil(isActive) ? (
           '-'
         ) : (
           <BAIBadge
@@ -274,7 +276,7 @@ const ProjectFairShareTable: React.FC<ProjectFairShareTableProps> = ({
           onChange: (selectedRowKeys) => {
             onRowSelect(selectedRowKeys, projectFairShares || []);
           },
-          selectedRowKeys: map(selectedRows, (row) => row.id),
+          selectedRowKeys: _.map(selectedRows, (row) => row.id),
         }}
         order={queryParams.order}
         onChangeOrder={(order) => {

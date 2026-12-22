@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { get, isPlainObject } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * The anonymous `publicConfigByDomain` read (FR-1964): REST (`POST
@@ -71,8 +71,10 @@ const fetchSlice = async ({
   const doc = payload?.app_configs?.find(
     (c: { config_name: string }) => c.config_name === 'publicConfigByDomain',
   )?.config;
-  const slice = get(doc, [domainName]);
-  return isPlainObject(slice) ? (slice as PublicDomainConfigSlice) : undefined;
+  const slice = _.get(doc, [domainName]);
+  return _.isPlainObject(slice)
+    ? (slice as PublicDomainConfigSlice)
+    : undefined;
 };
 
 /**

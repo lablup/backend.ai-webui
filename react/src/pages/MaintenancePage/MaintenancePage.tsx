@@ -25,7 +25,7 @@ import {
   BAICard,
   availableRetentionPolicySorterValues,
 } from 'backend.ai-ui';
-import { isEmpty, omit, pick } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,7 +66,7 @@ const defaultSnapshotOf = (_tab: TabKey): TabSnapshot => ({
 });
 
 const filterParser = parseAsJson<MaintenanceFilter>((value) =>
-  pick(value as MaintenanceFilter, [
+  _.pick(value as MaintenanceFilter, [
     'category',
     'enabled',
     ...CLIENT_IP_MASKING_FILTER_KEYS,
@@ -78,7 +78,7 @@ const retentionPolicyVariablesOf = (
   filter: RetentionPolicyFilter | null,
   pagination: { current: number; pageSize: number },
 ): RetentionPolicyVariables => ({
-  filter: isEmpty(filter) ? null : filter,
+  filter: _.isEmpty(filter) ? null : filter,
   orderBy: convertToOrderBy<RetentionPolicyOrderBy>(
     (order && orderParser.parse(order)) ?? orderParser.defaultValue,
   ),
@@ -106,7 +106,7 @@ const MaintenancePage = () => {
     useQueryLoader<AdminRetentionPolicyQueryType>(AdminRetentionPolicyQuery);
 
   const currentSnapshot: TabSnapshot = {
-    queryParams: omit(queryParams, 'tab'),
+    queryParams: _.omit(queryParams, 'tab'),
     tablePaginationOption,
   };
 
@@ -126,7 +126,7 @@ const MaintenancePage = () => {
       pageSize,
     };
     const order = convertFirstOrderByToString(variables.orderBy);
-    const filter = isEmpty(variables.filter)
+    const filter = _.isEmpty(variables.filter)
       ? null
       : (variables.filter ?? null);
     loadRetentionPolicyQuery(

@@ -49,7 +49,7 @@ import type {
   PanelType,
 } from './types';
 import { BAIBoardItemErrorBoundary, BAISkeleton } from 'backend.ai-ui';
-import { fromPairs, isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -799,13 +799,13 @@ const PAGE_ORDER: Record<PanelPage, ReadonlyArray<string>> = {
 };
 
 const withPageOrder = (definition: PanelDefinition): PanelDefinition => {
-  const order = fromPairs(
+  const order = _.fromPairs(
     ALL_PAGES.flatMap((page) => {
       const index = PAGE_ORDER[page].indexOf(definition.key);
       return index === -1 ? [] : [[page, index]];
     }),
   );
-  return isEmpty(order) ? definition : { ...definition, order };
+  return _.isEmpty(order) ? definition : { ...definition, order };
 };
 
 export const PANEL_CATALOG: ReadonlyArray<PanelDefinition> = [

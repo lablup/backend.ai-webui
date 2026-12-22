@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { Big } from 'big.js';
-import { flatMap, get, has, isPlainObject, keys, set, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export interface ResourceStatItem {
   current: string;
@@ -41,7 +41,7 @@ export const parseLiveStat = (
 ): SessionLiveStats => {
   try {
     const parsed = JSON.parse(raw || '{}');
-    return isPlainObject(parsed) ? parsed : {};
+    return _.isPlainObject(parsed) ? parsed : {};
   } catch (e) {
     onError?.('Failed to parse live_stat:', e);
     return {};
@@ -57,8 +57,8 @@ export const mergeKernelLiveStats = (
   statsList: SessionLiveStats[],
   onError?: LiveStatErrorHandler,
 ): SessionLiveStats => {
-  const allKeys: Array<keyof SessionLiveStats> = uniq(
-    flatMap(statsList, (stats) => keys(stats)),
+  const allKeys: Array<keyof SessionLiveStats> = _.uniq(
+    _.flatMap(statsList, (stats) => _.keys(stats)),
   );
   const merged: SessionLiveStats = {};
   allKeys.forEach((key) => {
@@ -71,7 +71,7 @@ export const mergeKernelLiveStats = (
     const summed: ResourceStatItem = {} as ResourceStatItem;
     const totalOf = (field: string) =>
       items.reduce((acc, item) => {
-        const value = get(item, field) ?? '0';
+        const value = _.get(item, field) ?? '0';
         try {
           return acc.plus(new Big(value));
         } catch (e) {
@@ -95,7 +95,7 @@ export const mergeKernelLiveStats = (
     if (firstItem) {
       const allFieldPaths = [
         ...Object.keys(firstItem),
-        ...avgFields.filter((field) => has(firstItem, field)),
+        ...avgFields.filter((field) => _.has(firstItem, field)),
       ];
       allFieldPaths.forEach((field) => {
         if (
@@ -104,7 +104,7 @@ export const mergeKernelLiveStats = (
           field !== 'unit_hint' &&
           field !== 'pct'
         ) {
-          set(summed, field, get(firstItem, field) ?? '');
+          _.set(summed, field, _.get(firstItem, field) ?? '');
         }
       });
     }

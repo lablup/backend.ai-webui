@@ -1,7 +1,7 @@
 import BAIFlex from './BAIFlex';
 import BAIListAlert from './BAIListAlert';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { map, range } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 const meta: Meta<typeof BAIListAlert> = {
   title: 'Alert/BAIListAlert',
@@ -85,7 +85,7 @@ export const LongListWithScroll: Story = {
     type: 'warning',
     title: 'The following 30 users will be updated',
     showIcon: true,
-    items: map(range(30), (i) => ({
+    items: _.map(_.range(30), (i) => ({
       key: i,
       content: `user-${i + 1}@example.com`,
     })),
@@ -106,7 +106,7 @@ export const CustomMaxHeight: Story = {
     title: 'Custom maxHeight of 80px',
     showIcon: true,
     maxHeight: 80,
-    items: map(range(10), (i) => ({
+    items: _.map(_.range(10), (i) => ({
       key: i,
       content: `item-${i + 1}`,
     })),

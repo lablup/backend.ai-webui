@@ -6,7 +6,7 @@ import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { baseHitId } from './rank';
 import type { RecentSearchHit, SearchHit } from './types';
 import { useEventNotStable } from 'backend.ai-ui';
-import { reject, take } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export const RECENT_SEARCH_HITS_LIMIT = 5;
 
@@ -29,8 +29,8 @@ export const useRecentSearchHits = () => {
       selectedAt: new Date().toISOString(),
     };
     setRecentSearchHits(
-      take(
-        [entry, ...reject(recentSearchHits ?? [], (item) => item.id === id)],
+      _.take(
+        [entry, ..._.reject(recentSearchHits ?? [], (item) => item.id === id)],
         RECENT_SEARCH_HITS_LIMIT,
       ),
     );

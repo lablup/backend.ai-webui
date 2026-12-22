@@ -6,7 +6,7 @@ import type { WebMCPAgentListToolsTestQuery } from '../__generated__/WebMCPAgent
 import WebMCPAgentListTools, { parseSlots } from './WebMCPAgentListTools';
 import { render, waitFor } from '@testing-library/react';
 import { BAIWebMCPProvider, type WebMCPToolDescriptor } from 'backend.ai-ui';
-import { compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -44,7 +44,7 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPAgentListTools
-      agentsFrgmt={compact(map(data.agent_nodes?.edges, 'node'))}
+      agentsFrgmt={_.compact(_.map(data.agent_nodes?.edges, 'node'))}
       page={1}
       pageSize={10}
       total={1}

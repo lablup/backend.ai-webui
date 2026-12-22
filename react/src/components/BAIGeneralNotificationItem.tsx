@@ -10,7 +10,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAICard, BAIFlex, BAIText } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { isString, truncate } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, Clock, FolderIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,8 +75,8 @@ const BAIGeneralNotificationItem: React.FC<{
                 marginBottom: '1em',
               }}
             >
-              {isString(notification.message)
-                ? truncate(notification.message, {
+              {_.isString(notification.message)
+                ? _.truncate(notification.message, {
                     length: 200,
                   })
                 : notification.message}
@@ -88,8 +88,8 @@ const BAIGeneralNotificationItem: React.FC<{
               display="block"
               style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
             >
-              {isString(notification.description)
-                ? truncate(notification.description, {
+              {_.isString(notification.description)
+                ? _.truncate(notification.description, {
                     length: 300,
                   })
                 : notification.description}
@@ -150,7 +150,7 @@ const BAIGeneralNotificationItem: React.FC<{
                 marginTop: token('--spacing-3'),
               }}
             >
-              {isString(notification.extraDescription) ? (
+              {_.isString(notification.extraDescription) ? (
                 // `copyable` lives on BUI's `BAIText` (the repo's Astryx-native
                 // home for it); plain Astryx `Text` has no copy affordance.
                 <BAIText type="secondary" copyable>

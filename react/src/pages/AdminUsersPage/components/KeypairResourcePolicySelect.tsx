@@ -15,7 +15,7 @@
 import { KeypairResourcePolicySelectQuery } from '../../../__generated__/KeypairResourcePolicySelectQuery.graphql';
 import type { SelectorOptionData } from '@lablup/ui-common/Selector';
 import { BAISelect, localeCompare, useControllableValue } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -54,7 +54,7 @@ const KeypairResourcePolicySelect: React.FC<
       { fetchPolicy: 'store-and-network' },
     );
 
-  const options: SelectorOptionData[] = map(
+  const options: SelectorOptionData[] = _.map(
     keypair_resource_policies,
     (policy) => ({
       value: policy?.name ?? '',

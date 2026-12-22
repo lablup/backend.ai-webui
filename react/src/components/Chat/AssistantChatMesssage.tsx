@@ -4,7 +4,7 @@
  */
 import ChatMessage, { ChatMessageProps } from './ChatMessage';
 import CopyButton from './CopyButton';
-import { some } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export const AssistantChatMessage: React.FC<ChatMessageProps> = ({
   message,
@@ -19,7 +19,7 @@ export const AssistantChatMessage: React.FC<ChatMessageProps> = ({
       isStreaming={isStreaming}
       enableExtraHover={false}
       extra={
-        some(message.parts, (part) => part.type === 'text') && (
+        _.some(message.parts, (part) => part.type === 'text') && (
           <CopyButton
             size="sm"
             copyable={{

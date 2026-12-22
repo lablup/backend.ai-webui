@@ -28,7 +28,7 @@ import {
   filterOutEmpty,
   mergeFilterValues,
 } from 'backend.ai-ui';
-import { find, isNumber, map, split } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -155,7 +155,7 @@ const AgentList: React.FC<AgentListProps> = ({
         dgx: 'local',
         local: 'local',
       };
-      const regionData = split(value, '/');
+      const regionData = _.split(value, '/');
       const platform = regionData?.[0];
       const location = regionData?.length > 1 ? regionData[1] : '';
       const icon = platformIcon[platform] ?? 'local';
@@ -328,14 +328,14 @@ const AgentList: React.FC<AgentListProps> = ({
           showAgentNetworkStats ? undefined : AGENT_NETWORK_STAT_KEYS
         }
         onClickAgentName={(agent) => {
-          const targetAgent = find(
+          const targetAgent = _.find(
             agent_nodes?.edges,
             (e) => e?.node?.id === agent.id,
           )?.node;
           setCurrentAgentInfo(targetAgent || null);
         }}
         customizeColumns={(baseColumns) =>
-          map(baseColumns, (column) =>
+          _.map(baseColumns, (column) =>
             column.key === 'region' ? regionColumn : column,
           )
         }
@@ -344,7 +344,7 @@ const AgentList: React.FC<AgentListProps> = ({
           total: agent_nodes?.count || 0,
           current: tablePaginationOption.current,
           onChange: (current, pageSize) => {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               onReload({
                 queryParams,
                 tablePaginationOption: { current, pageSize },

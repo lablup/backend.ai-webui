@@ -15,7 +15,7 @@ import {
   BAIModalProps,
   useTanQuery,
 } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation, Trans } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -72,7 +72,7 @@ const SFTPConnectionInfoModal: React.FC<SFTPConnectionInfoModalProps> = ({
           public_host: res.public_host.replace(/^https?:\/\//, ''),
         }));
     },
-    enabled: isEmpty(host) || isEmpty(port),
+    enabled: _.isEmpty(host) || _.isEmpty(port),
   });
 
   const displayHost = host || directAccessInfo?.public_host;

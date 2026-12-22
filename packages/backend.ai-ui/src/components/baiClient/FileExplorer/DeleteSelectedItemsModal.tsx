@@ -12,7 +12,7 @@ import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useCon
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import { FolderInfoContext } from './BAIFileExplorer';
 import { useMutation } from '@tanstack/react-query';
-import { join, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { use } from 'react';
 
 export interface DeleteSelectedItemsModalProps extends BAIModalProps {
@@ -51,8 +51,8 @@ const DeleteSelectedItemsModal: React.FC<DeleteSelectedItemsModalProps> = ({
   });
 
   const handleDelete = () => {
-    const selectedFileNames = map(selectedFiles, (item) =>
-      join([currentPath, item.name], '/'),
+    const selectedFileNames = _.map(selectedFiles, (item) =>
+      _.join([currentPath, item.name], '/'),
     );
     deleteFilesMutation
       .mutateAsync({
@@ -87,7 +87,7 @@ const DeleteSelectedItemsModal: React.FC<DeleteSelectedItemsModalProps> = ({
     <BAIDeleteConfirmModal
       title={t('comp:FileExplorer.DeleteSelectedItemsDialog')}
       target={t('general.File')}
-      items={map(selectedFiles, (item) => ({
+      items={_.map(selectedFiles, (item) => ({
         key: item.name + item.created,
         label: item.name,
       }))}

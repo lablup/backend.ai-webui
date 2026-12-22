@@ -16,7 +16,7 @@ import {
   type SessionV2InList,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { takeWhile } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -61,7 +61,7 @@ const LongRunningSessionTable: React.FC<{
       >
         {({ rows }) => (
           <BAISessionNodesV2
-            sessionsFrgmt={takeWhile(
+            sessionsFrgmt={_.takeWhile(
               rows,
               (row) =>
                 !!row.lifecycle.createdAt &&

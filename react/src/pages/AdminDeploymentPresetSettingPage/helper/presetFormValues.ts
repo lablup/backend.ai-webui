@@ -15,7 +15,7 @@ import {
   mergeExtraArgsEnv,
   type RuntimeArg,
 } from '../../../helper/runtimeParameterArgs';
-import { mergeWith } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;
 
@@ -353,7 +353,7 @@ export const mergeURLFormValues = <TInitial extends object, TFromURL>(
   initialValues: TInitial,
   formValuesFromURL: TFromURL,
 ): TInitial & TFromURL =>
-  mergeWith(
+  _.mergeWith(
     {},
     initialValues,
     formValuesFromURL,

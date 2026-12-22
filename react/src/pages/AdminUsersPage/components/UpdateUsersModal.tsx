@@ -26,17 +26,7 @@ import {
   BAITagsInput,
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
-import {
-  every,
-  isEmpty,
-  isInteger,
-  isNil,
-  isNumber,
-  map,
-  omitBy,
-  toNumber,
-  uniq,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -173,21 +163,21 @@ const UpdateUsersModal = ({
 
             // v2: same field-inclusion rules as the legacy path, but with
             // camelCase keys and the UserStatusV2 enum.
-            const input = omitBy(
+            const input = _.omitBy(
               {
                 groupIds: values.group_ids,
                 status: values.status ? statusToV2[values.status] : undefined,
                 resourcePolicy: values.resource_policy,
                 containerUid: values.container_uid,
                 containerMainGid: values.container_main_gid,
-                containerGids: !isEmpty(values.container_gids)
-                  ? map(values.container_gids, (gid) => toNumber(gid))
+                containerGids: !_.isEmpty(values.container_gids)
+                  ? _.map(values.container_gids, (gid) => _.toNumber(gid))
                   : undefined,
               },
               (value) =>
-                isNil(value) ||
+                _.isNil(value) ||
                 value === '' ||
-                (!isNumber(value) && isEmpty(value)),
+                (!_.isNumber(value) && _.isEmpty(value)),
             );
 
             commitBulkUpdate({
@@ -245,7 +235,7 @@ const UpdateUsersModal = ({
           type="warning"
           showIcon
           title={t('credential.UpdateUsersWarningAlertTitle')}
-          items={map(users, (user) => ({
+          items={_.map(users, (user) => ({
             key: user.id,
             content: user.basicInfo.email,
           }))}
@@ -350,9 +340,9 @@ const UpdateUsersModal = ({
               () => ({
                 validator(_rule, values) {
                   if (
-                    isEmpty(values) ||
-                    every(values, (v) => {
-                      const num = toNumber(v);
+                    _.isEmpty(values) ||
+                    _.every(values, (v) => {
+                      const num = _.toNumber(v);
                       return num > 0 && num <= SIGNED_32BIT_MAX_INT;
                     })
                   ) {
@@ -371,9 +361,9 @@ const UpdateUsersModal = ({
               () => ({
                 validator(_rule, values) {
                   if (
-                    isEmpty(values) ||
-                    every(values, (v) => {
-                      return isInteger(toNumber(v));
+                    _.isEmpty(values) ||
+                    _.every(values, (v) => {
+                      return _.isInteger(_.toNumber(v));
                     })
                   ) {
                     return Promise.resolve();
@@ -389,8 +379,8 @@ const UpdateUsersModal = ({
               () => ({
                 validator(_rule, values) {
                   if (
-                    isEmpty(values) ||
-                    uniq(values).length === values.length
+                    _.isEmpty(values) ||
+                    _.uniq(values).length === values.length
                   ) {
                     return Promise.resolve();
                   }

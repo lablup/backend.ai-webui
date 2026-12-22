@@ -56,7 +56,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import { includes, isEmpty, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, BanIcon, PlusIcon, UndoIcon } from 'lucide-react';
 import {
   createLoader,
@@ -155,7 +155,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
   const isLabelable = useIsLabelableEntityType('role');
   const variables = queryRef.variables;
   const status = variables.filter?.status?.in?.[0] ?? 'ACTIVE';
-  const propertyFilterValue = omit(variables.filter ?? {}, 'status');
+  const propertyFilterValue = _.omit(variables.filter ?? {}, 'status');
   const order = convertFirstOrderByToString(variables.orderBy);
   const pageSize = variables.limit ?? RBAC_LIST_DEFAULT_PAGE_SIZE;
   const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
@@ -396,7 +396,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
                   : []),
               ])}
               value={
-                isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
+                _.isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
               }
               onChange={applyFilter}
             />
@@ -426,7 +426,7 @@ const RoleListTab: React.FC<RoleListTabProps> = ({ queryRef, onReload }) => {
           pending={isPending}
           viewParams={{
             status,
-            filter: isEmpty(propertyFilterValue)
+            filter: _.isEmpty(propertyFilterValue)
               ? null
               : JSON.stringify(propertyFilterValue),
             order,
@@ -635,7 +635,7 @@ const RBACManagementPage: React.FC = () => {
             ...(listState.filter as RoleFilter | null),
           },
           orderBy: convertToOrderBy<RoleOrderBy>(
-            includes(availableRoleSorterValues, listState.order)
+            _.includes(availableRoleSorterValues, listState.order)
               ? listState.order
               : null,
           ),
@@ -652,7 +652,7 @@ const RBACManagementPage: React.FC = () => {
             deleted: listState.status === 'DELETED',
           },
           orderBy: convertToOrderBy<RolePresetOrderBy>(
-            includes(availableRolePresetSorterValues, listState.order)
+            _.includes(availableRolePresetSorterValues, listState.order)
               ? listState.order
               : null,
           ),
@@ -679,7 +679,7 @@ const RBACManagementPage: React.FC = () => {
     const pageSize = variables.limit ?? defaultListState.pageSize;
     setQueryParams({
       status,
-      filter: isEmpty(filter) ? null : filter,
+      filter: _.isEmpty(filter) ? null : filter,
       order: convertFirstOrderByToString(variables.orderBy),
       current: Math.floor((variables.offset ?? 0) / pageSize) + 1,
       pageSize,
@@ -694,7 +694,7 @@ const RBACManagementPage: React.FC = () => {
     if (variables === rolesQueryRef?.variables) return;
     mirrorToUrl(
       variables.filter?.status?.in?.[0] === 'DELETED' ? 'DELETED' : 'ACTIVE',
-      omit(variables.filter ?? {}, 'status'),
+      _.omit(variables.filter ?? {}, 'status'),
       variables,
     );
   };
@@ -710,7 +710,7 @@ const RBACManagementPage: React.FC = () => {
     if (variables === presetsQueryRef?.variables) return;
     mirrorToUrl(
       variables.filter?.deleted ? 'DELETED' : 'ACTIVE',
-      omit(variables.filter ?? {}, 'deleted'),
+      _.omit(variables.filter ?? {}, 'deleted'),
       variables,
     );
   };

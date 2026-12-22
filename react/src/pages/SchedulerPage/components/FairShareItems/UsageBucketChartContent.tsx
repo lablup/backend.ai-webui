@@ -27,7 +27,7 @@ import {
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
-import { compact, flatMap, fromPairs, isEmpty, reduce, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -143,7 +143,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
         .filter((id): id is string => Boolean(id));
     }
     if (userFairShares && userFairShares.length > 0) {
-      return uniq(
+      return _.uniq(
         userFairShares
           .map((u) => u.projectId)
           .filter((id): id is string => Boolean(id)),
@@ -170,9 +170,9 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
     periodEnd: { before: rangeFilter.periodEnd.before },
     selectedResourceGroupName: selectedResourceGroupName,
     selectedProjectId: userFairShares?.[0]?.projectId || '',
-    skipDomain: isEmpty(domainFairShares) && isEmpty(projectFairShares),
-    skipProject: isEmpty(projectFairShares) && isEmpty(userFairShares),
-    skipUser: isEmpty(userFairShares),
+    skipDomain: _.isEmpty(domainFairShares) && _.isEmpty(projectFairShares),
+    skipProject: _.isEmpty(projectFairShares) && _.isEmpty(userFairShares),
+    skipUser: _.isEmpty(userFairShares),
     domainFilter: {
       OR: selectedDomainNames.map((name) => ({
         name: { equals: name },
@@ -349,9 +349,9 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       },
     );
 
-  const entityType: EntityType = !isEmpty(domainFairShares)
+  const entityType: EntityType = !_.isEmpty(domainFairShares)
     ? 'domain'
-    : !isEmpty(projectFairShares)
+    : !_.isEmpty(projectFairShares)
       ? 'project'
       : 'user';
 
@@ -362,7 +362,7 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       : entityType === 'project'
         ? projects?.edges
         : users?.edges;
-  const buckets = flatMap(
+  const buckets = _.flatMap(
     targetEdges || [],
     (edge) => edge?.node?.usageBuckets?.edges || [],
   );
@@ -370,8 +370,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
   // Build entity ID → display name mapping
   const entityNameMap: Record<string, string> = (() => {
     if (entityType === 'project') {
-      return fromPairs(
-        compact(
+      return _.fromPairs(
+        _.compact(
           projects?.edges?.map((edge) => {
             const projectId =
               edge?.node?.usageBuckets?.edges?.[0]?.node?.projectId;
@@ -382,8 +382,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       );
     }
     if (entityType === 'user') {
-      return fromPairs(
-        compact(
+      return _.fromPairs(
+        _.compact(
           users?.edges?.map((edge) => {
             const userUuid =
               edge?.node?.usageBuckets?.edges?.[0]?.node?.userUuid;
@@ -437,8 +437,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
     entityType === 'domain'
       ? selectedResourceGroupName
       : entityType === 'project'
-        ? uniq(selectedDomainNames.filter(Boolean)).join(', ')
-        : uniq(
+        ? _.uniq(selectedDomainNames.filter(Boolean)).join(', ')
+        : _.uniq(
             projects?.edges
               ?.map((e) => e?.node?.basicInfo?.name)
               .filter(Boolean),
@@ -702,7 +702,7 @@ const buildParentCapacityMap = (
   if (entityType === 'domain') {
     const entries =
       resourceGroups?.edges?.[0]?.node?.resourceInfo?.capacity?.entries ?? [];
-    return fromPairs(
+    return _.fromPairs(
       entries.map((entry) => [
         entry.resourceType,
         { '*': parseFloat(entry.quantity) },
@@ -713,13 +713,13 @@ const buildParentCapacityMap = (
   // Project → parent is domain; User → parent is project
   const parentEdges =
     entityType === 'project' ? domains?.edges : projects?.edges;
-  const bucketNodes = compact(
-    flatMap(parentEdges ?? [], (edge) =>
+  const bucketNodes = _.compact(
+    _.flatMap(parentEdges ?? [], (edge) =>
       edge?.node?.usageBuckets?.edges?.map((e) => e?.node),
     ),
   );
 
-  return reduce(
+  return _.reduce(
     bucketNodes,
     (acc, node) => {
       const periodKey = node.metadata.periodStart;
@@ -781,18 +781,18 @@ const transformToChartData = (
   const entities = Array.from(allEntities);
   const sortedPeriods = Array.from(allPeriods).sort();
 
-  return fromPairs(
+  return _.fromPairs(
     Array.from(allResourceTypes).map((resourceType) => {
       const periodsForResource = resourcePeriodMap[resourceType] ?? {};
       const capacityForResource = parentCapacityMap[resourceType];
-      const hasCapacity = !isEmpty(capacityForResource);
+      const hasCapacity = !_.isEmpty(capacityForResource);
 
       const data: ChartDataPoint[] = sortedPeriods.map((period) => {
         const entityValues = periodsForResource[period] ?? {};
         const dataPoint: ChartDataPoint = {
           periodStart: dayjs(period).format('MM/DD'),
           periodEnd: '',
-          ...fromPairs(entities.map((e) => [e, entityValues[e] ?? 0])),
+          ..._.fromPairs(entities.map((e) => [e, entityValues[e] ?? 0])),
         };
 
         if (hasCapacity) {

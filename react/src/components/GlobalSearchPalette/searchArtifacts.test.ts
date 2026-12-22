@@ -15,14 +15,14 @@ import {
 import { getSearchIndex } from './searchIndex.types';
 import type { HitTranslator, RecentSearchHit, SearchContext } from './types';
 import type { i18n as I18n } from 'i18next';
-import { compact, filter, map, take, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const index = getSearchIndex();
-const indexedMenuKeys = uniq(
-  compact(
-    map(
-      filter(index.entries, (entry) => !!entry.menuKey && !!entry.labelKey),
+const indexedMenuKeys = _.uniq(
+  _.compact(
+    _.map(
+      _.filter(index.entries, (entry) => !!entry.menuKey && !!entry.labelKey),
       'menuKey',
     ),
   ),
@@ -31,7 +31,7 @@ const indexedMenuKeys = uniq(
 const t: HitTranslator = resolveEn;
 
 const menuSources = (): Array<MenuHitSource> =>
-  map(indexedMenuKeys, (key) => ({
+  _.map(indexedMenuKeys, (key) => ({
     key,
     labelText: key,
     groupLabel: `group:${key}`,
@@ -89,7 +89,7 @@ describe('getSearchArtifacts', () => {
   it('rebuilds when the visible menu changes', () => {
     const first = getSearchArtifacts(params());
     const narrowed = params();
-    narrowed.ctx.visibleMenuKeys = new Set(take(indexedMenuKeys, 3));
+    narrowed.ctx.visibleMenuKeys = new Set(_.take(indexedMenuKeys, 3));
 
     const second = getSearchArtifacts(narrowed);
 
@@ -111,8 +111,8 @@ describe('getBootstrapRows', () => {
 
   it('returns every recent, page and action row in ONE array', () => {
     const artifacts = getSearchArtifacts(params());
-    const pages = filter(artifacts.hits, { kind: 'page' });
-    const actions = filter(artifacts.hits, { kind: 'action' });
+    const pages = _.filter(artifacts.hits, { kind: 'page' });
+    const actions = _.filter(artifacts.hits, { kind: 'action' });
     const recents: Array<RecentSearchHit> = [
       { id: pages[0]!.id, kind: 'page', selectedAt: new Date().toISOString() },
     ];

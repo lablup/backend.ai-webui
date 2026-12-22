@@ -20,7 +20,7 @@ import {
   BAIUnmountAfterClose,
   type BAITableProps,
 } from 'backend.ai-ui';
-import { compact } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleCheck, CircleX, SquarePenIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -96,7 +96,7 @@ const DomainStoragePermissionTable: React.FC<
     `,
     permissionFrgmt,
   );
-  const permissionKeys = compact(
+  const permissionKeys = _.compact(
     permission?.vfolder_host_permission_list ?? [],
   );
 

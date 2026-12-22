@@ -17,7 +17,7 @@ import {
   filterOutNullAndUndefined,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isNumber, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, SquarePenIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +39,7 @@ export const availablePrometheusQueryPresetSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availablePrometheusQueryPresetSorterKeys, key);
+  return _.includes(availablePrometheusQueryPresetSorterKeys, key);
 };
 
 interface PrometheusQueryPresetTableProps extends Omit<
@@ -204,7 +204,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
         if (!labels || labels.length === 0) return '-';
         return (
           <BAIFlex wrap="wrap" gap="xxs">
-            {map(labels, (label) => (
+            {_.map(labels, (label) => (
               <Token key={label} label={label} />
             ))}
           </BAIFlex>
@@ -222,7 +222,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
         if (!labels || labels.length === 0) return '-';
         return (
           <BAIFlex wrap="wrap" gap="xxs">
-            {map(labels, (label) => (
+            {_.map(labels, (label) => (
               <Token key={label} label={label} />
             ))}
           </BAIFlex>
@@ -236,7 +236,7 @@ const PrometheusQueryPresetTable: React.FC<PrometheusQueryPresetTableProps> = ({
       key: 'rank',
       sorter: isEnableSorter('rank'),
       render: (rank: number | null | undefined) =>
-        isNumber(rank) ? rank : '-',
+        _.isNumber(rank) ? rank : '-',
     },
     {
       title: t('prometheusQueryPreset.Description'),

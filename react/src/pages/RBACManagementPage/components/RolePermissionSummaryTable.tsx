@@ -22,7 +22,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import { compact } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -136,7 +136,7 @@ const RolePermissionSummaryTable: React.FC<RolePermissionSummaryTableProps> = ({
       }
     `);
 
-  const grants = compact(
+  const grants = _.compact(
     (data.adminRole?.permissions?.edges ?? []).map((edge) => edge?.node),
   ).map((node) => ({
     id: node.fieldId,

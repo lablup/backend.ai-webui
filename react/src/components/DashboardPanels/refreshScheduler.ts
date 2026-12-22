@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { compact, find, includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** Timer jitter tolerated when checking whether a card is due. */
 
@@ -33,13 +33,13 @@ export const refreshToMs = (
 
 /** The refresh choice for an interval in ms; `off` for null or an unoffered value. */
 export const msToRefresh = (ms: number | null | undefined): RefreshOption =>
-  find(REFRESH_OPTIONS, (option) => refreshToMs(option) === ms) ?? 'off';
+  _.find(REFRESH_OPTIONS, (option) => refreshToMs(option) === ms) ?? 'off';
 
 export const isRefreshOption = (value: unknown): value is RefreshOption =>
-  includes(REFRESH_OPTIONS, value);
+  _.includes(REFRESH_OPTIONS, value);
 
 /** The intervals the refresh control offers, in ms ("Off" is added by the control). */
-export const REFRESH_DELAY_OPTIONS: ReadonlyArray<number> = compact(
+export const REFRESH_DELAY_OPTIONS: ReadonlyArray<number> = _.compact(
   REFRESH_OPTIONS.map(refreshToMs),
 );
 

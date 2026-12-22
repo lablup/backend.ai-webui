@@ -48,7 +48,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, find, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { graphql } from 'react-relay';
 
@@ -91,7 +91,7 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
   const debouncedDeferredValue = useDebouncedDeferredValue(searchStr);
 
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   const {
     paginationData,
@@ -159,8 +159,8 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
 
   // id-valued: the raw Relay node id, exactly as the antd original used it
   // (never converted via `toLocalId`).
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = item?.node?.id;
       return key ? { value: key, label: item?.node?.namespace ?? key } : null;
     }),
@@ -173,8 +173,8 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
    * key as its own label.
    */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
-      const edge = find(paginationData, (item) => item?.node?.id === key);
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
+      const edge = _.find(paginationData, (item) => item?.node?.id === key);
       return { label: edge?.node?.namespace ?? key, value: key };
     });
     if (multiple) return labeled;
@@ -195,7 +195,7 @@ const BAIBucketSelect: React.FC<BAIBucketSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
+        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

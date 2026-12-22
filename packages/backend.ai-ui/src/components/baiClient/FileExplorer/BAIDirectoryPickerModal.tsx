@@ -8,7 +8,7 @@ import BAIFlex from '../../BAIFlex';
 import BAIModal, { BAIModalProps } from '../../BAIModal';
 import BAIText from '../../BAIText';
 import BAIFileExplorer from './BAIFileExplorer';
-import { find, includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useState } from 'react';
 import { graphql, PreloadedQuery, usePreloadedQuery } from 'react-relay';
 
@@ -95,13 +95,13 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
       BAIDirectoryPickerQuery,
       queryRef,
     );
-  const canUpdateContent = includes(vfolderV2?.permissions, 'UPDATE');
-  const hostPermissions = find(myStorageHostPermissions?.items, {
+  const canUpdateContent = _.includes(vfolderV2?.permissions, 'UPDATE');
+  const hostPermissions = _.find(myStorageHostPermissions?.items, {
     host: vfolderV2?.host,
   })?.permissions;
   const hasHostPermission = (
     permission: 'CREATE_VFOLDER' | 'MODIFY_VFOLDER' | 'DELETE_VFOLDER',
-  ) => canUpdateContent && includes(hostPermissions, permission);
+  ) => canUpdateContent && _.includes(hostPermissions, permission);
   const folderName = vfolderV2?.metadata?.name;
 
   return (

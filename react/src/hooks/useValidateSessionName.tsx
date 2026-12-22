@@ -4,7 +4,7 @@
  */
 import type { RuleObject } from '../form-engine';
 import { FormItemProps } from '../form-engine';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 export type SessionNameProblem = 'start' | 'end' | 'characters';
@@ -35,7 +35,7 @@ export const useValidateSessionName = (
     },
     {
       validator(_f: RuleObject, value: string) {
-        if (isEmpty(value)) {
+        if (_.isEmpty(value)) {
           return Promise.resolve();
         }
         const problem = findSessionNameProblem(value);

@@ -46,7 +46,7 @@ import {
   renderColumnTitle,
   type BAIColumnsType,
 } from 'backend.ai-ui';
-import { difference, map, toString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 interface FormValues {
@@ -71,8 +71,8 @@ const TableColumnsSettingModal: React.FC<TableColumnsSettingProps> = ({
   hiddenColumnKeys,
 }) => {
   'use memo';
-  const settingColumns = map(columns, (column) => {
-    const key = toString(column.key);
+  const settingColumns = _.map(columns, (column) => {
+    const key = _.toString(column.key);
     return {
       key,
       label: columnTitleToPlainText(renderColumnTitle(column)).trim() || key,
@@ -84,8 +84,8 @@ const TableColumnsSettingModal: React.FC<TableColumnsSettingProps> = ({
     <BAITableSettingModal
       open={open}
       columns={settingColumns}
-      visibleColumnKeys={difference(
-        map(settingColumns, 'key'),
+      visibleColumnKeys={_.difference(
+        _.map(settingColumns, 'key'),
         hiddenColumnKeys ?? [],
       )}
       disableReorder

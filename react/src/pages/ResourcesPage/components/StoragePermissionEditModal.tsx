@@ -18,7 +18,7 @@ import {
   BAIModal,
   type BAIModalProps,
 } from 'backend.ai-ui';
-import { intersection } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -123,7 +123,7 @@ const StoragePermissionEditModal: React.FC<Props> = ({
   // Clamp to keys that are actually columns: a stale `enabled` key from the
   // backend (not in `permissionKeys`) must not push `selectedCount` past
   // `totalCount`, which would blank the master checkbox despite selections.
-  const selectedCount = intersection(editedKeys, permissionKeys).length;
+  const selectedCount = _.intersection(editedKeys, permissionKeys).length;
   const allSelected = totalCount > 0 && selectedCount === totalCount;
   const indeterminate = selectedCount > 0 && selectedCount < totalCount;
 

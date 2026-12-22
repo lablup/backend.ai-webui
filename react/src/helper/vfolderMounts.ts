@@ -7,7 +7,7 @@ import {
   mountDestinationToInput,
   type VFolderMountConfigValue,
 } from 'backend.ai-ui';
-import { map, omit, some } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * The pre-`vfolderMounts` launcher mount fields, carrying `mount_ids` as
@@ -34,18 +34,18 @@ export const normalizeLegacyMountFields = <T extends object>(
   values: T,
 ): T & { vfolderMounts?: Array<VFolderMountConfigValue> } => {
   const legacy = values as LegacyMountFormFields;
-  if (!some(LEGACY_MOUNT_KEYS, (key) => key in values)) {
+  if (!_.some(LEGACY_MOUNT_KEYS, (key) => key in values)) {
     return values as T & { vfolderMounts?: Array<VFolderMountConfigValue> };
   }
 
-  const rest = omit(values, LEGACY_MOUNT_KEYS) as T & {
+  const rest = _.omit(values, LEGACY_MOUNT_KEYS) as T & {
     vfolderMounts?: Array<VFolderMountConfigValue>;
   };
   if (rest.vfolderMounts) return rest;
 
   return {
     ...rest,
-    vfolderMounts: map(legacy.mount_ids ?? [], (id) => {
+    vfolderMounts: _.map(legacy.mount_ids ?? [], (id) => {
       const name = legacy.vfoldersNameMap?.[id];
       return {
         vfolderId: convertToUUID(id),

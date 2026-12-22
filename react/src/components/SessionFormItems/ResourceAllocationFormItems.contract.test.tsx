@@ -10,7 +10,7 @@ import ResourceAllocationFormItems, {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
-import { times } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -141,7 +141,7 @@ const renderFormItems = ({
   }> = [];
   if (autoResolve) {
     // One resolver per query: the resource-group query, then the preset check.
-    times(2, () =>
+    _.times(2, () =>
       environment.mock.queueOperationResolver((operation) => {
         resolvedOperations.push({
           name: operation.request.node.params.name,

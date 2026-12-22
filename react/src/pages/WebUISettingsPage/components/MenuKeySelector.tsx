@@ -15,7 +15,7 @@ import {
   BAIMultiSelector,
   type BAIMultiSelectorProps,
 } from 'backend.ai-ui';
-import { countBy, fromPairs, keys as lodashKeys, pickBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 export interface MenuKeySelectorProps extends Omit<
@@ -49,14 +49,14 @@ const MenuKeySelector: React.FC<MenuKeySelectorProps> = ({
     projectAdmin: t('webuiSettings.MenuGroupProjectAdmin'),
     admin: t('webuiSettings.MenuGroupAdmin'),
   };
-  const tierOf = fromPairs(
+  const tierOf = _.fromPairs(
     catalog.map((entry) => [entry.key as string, entry.tier]),
   );
   const unknownKeys = value.filter((key) => !(key in tierOf));
   // "Sessions" is both a user and an admin menu: the trigger and its tooltip
   // name the tier.
   const sharedLabels = new Set(
-    lodashKeys(pickBy(countBy(catalog, 'labelText'), (count) => count > 1)),
+    _.keys(_.pickBy(_.countBy(catalog, 'labelText'), (count) => count > 1)),
   );
   const formatSelection = (items: Array<MultiSelectorSelectedItem>) =>
     items

@@ -16,16 +16,7 @@ import {
   ResourceTypeIcon,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
-import {
-  compact,
-  get,
-  isNumber,
-  isUndefined,
-  map,
-  omit,
-  toNumber,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -121,19 +112,19 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
   // 'accelerator' / 'unified') so React reconciles by resource across renders
   // even though `'0'` slots are dropped and the accelerator chip is
   // conditionally appended.
-  const slotChips = compact(
-    map(
-      omit(resource, 'shmem', 'accelerator', 'acceleratorType'),
+  const slotChips = _.compact(
+    _.map(
+      _.omit(resource, 'shmem', 'accelerator', 'acceleratorType'),
       (value, type) => {
         const comparedRaw = comparedResource
-          ? get(comparedResource, type)
+          ? _.get(comparedResource, type)
           : undefined;
         // A zero slot normally renders no chip, but when a non-zero compared
         // (requested) amount exists keep it so the fully-denied case renders
         // `0 / <requested>` instead of silently disappearing while the section
         // label still warns about the difference.
         const hasComparedAmount =
-          !isUndefined(comparedRaw) && toNumber(comparedRaw) !== 0;
+          !_.isUndefined(comparedRaw) && _.toNumber(comparedRaw) !== 0;
         if (value === '0' && !hasComparedAmount) {
           return null;
         }
@@ -145,7 +136,7 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
             ? (convertToBinaryUnit(raw.toString(), '')?.number || 0) *
                 containerCount +
               ''
-            : toNumber(raw) * containerCount + '';
+            : _.toNumber(raw) * containerCount + '';
         // When a compared resource is present, compare it against this slot's
         // primary value. A difference passes the compared value to the chip,
         // which appends it as a muted `/ <value>` reference and wraps the whole
@@ -155,8 +146,8 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
         // value that rounds to the same displayed number, so sub-precision
         // differences never render as `4 / 4 GiB`-style pairs.
         const isDifferent =
-          !isUndefined(comparedRaw) &&
-          toNumber(comparedRaw) !== toNumber(value);
+          !_.isUndefined(comparedRaw) &&
+          _.toNumber(comparedRaw) !== _.toNumber(value);
         return {
           key: type,
           node: (
@@ -192,19 +183,19 @@ export const ResourceNumbersOfSession: React.FC<FormOrResourceRequired> = ({
       : resource &&
           resource.accelerator &&
           resource.acceleratorType &&
-          isNumber(resource.accelerator)
+          _.isNumber(resource.accelerator)
         ? {
             key: 'accelerator',
             node: (
               <BAIResourceNumberWithIcon
                 // @ts-ignore
                 type={resource.acceleratorType}
-                value={toString(resource.accelerator * containerCount)}
+                value={_.toString(resource.accelerator * containerCount)}
               />
             ),
           }
         : null;
-  const chips = compact([...slotChips, acceleratorChip]);
+  const chips = _.compact([...slotChips, acceleratorChip]);
   return (
     <>
       {chips.map(({ key, node }, index) => (

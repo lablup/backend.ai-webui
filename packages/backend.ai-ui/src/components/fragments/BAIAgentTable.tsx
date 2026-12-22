@@ -36,18 +36,7 @@ import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
-import {
-  forEach,
-  includes,
-  isEmpty,
-  keys,
-  map,
-  split,
-  toFinite,
-  toInteger,
-  toNumber,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleCheck, CircleMinus } from 'lucide-react';
 import type { ErrorInfo } from 'react';
 import {
@@ -78,7 +67,7 @@ export const availableAgentSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableAgentSorterKeys, key);
+  return _.includes(availableAgentSorterKeys, key);
 };
 
 const CellErrorBoundary: React.FC<
@@ -121,13 +110,13 @@ const AllocationCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
   } = JSON.parse(record?.available_slots || '{}');
   return (
     <BAIFlex direction="column" gap="xxs">
-      {map(
+      {_.map(
         parsedAvailableSlots,
         (_value: string | number, key: ResourceSlotName) => {
           if (key === 'cpu') {
-            const cpuPercent = toFinite(
-              (toNumber(parsedOccupiedSlots.cpu) /
-                toNumber(parsedAvailableSlots.cpu)) *
+            const cpuPercent = _.toFinite(
+              (_.toNumber(parsedOccupiedSlots.cpu) /
+                _.toNumber(parsedAvailableSlots.cpu)) *
                 100,
             );
             return (
@@ -172,9 +161,9 @@ const AllocationCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
               </BAIFlex>
             );
           } else if (key === 'mem') {
-            const memPercent = toFinite(
-              (toNumber(parsedOccupiedSlots.mem) /
-                toNumber(parsedAvailableSlots.mem)) *
+            const memPercent = _.toFinite(
+              (_.toNumber(parsedOccupiedSlots.mem) /
+                _.toNumber(parsedAvailableSlots.mem)) *
                 100,
             );
             return (
@@ -215,9 +204,9 @@ const AllocationCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
               </BAIFlex>
             );
           } else if (parsedAvailableSlots[key]) {
-            const percent = toFinite(
-              (toNumber(parsedOccupiedSlots[key]) /
-                toNumber(parsedAvailableSlots[key])) *
+            const percent = _.toFinite(
+              (_.toNumber(parsedOccupiedSlots[key]) /
+                _.toNumber(parsedAvailableSlots[key])) *
                 100,
             );
             return (
@@ -284,41 +273,43 @@ const UtilizationCell: React.FC<{
       mem_util: { capacity: 0, current: 0, ratio: 0 },
     };
     if (parsedValue && parsedValue.node && parsedValue.devices) {
-      const numCores = keys(parsedValue.devices.cpu_util).length;
-      liveStat.cpu_util.capacity = toFinite(parsedValue.node.cpu_util.capacity);
-      liveStat.cpu_util.current = toFinite(parsedValue.node.cpu_util.current);
+      const numCores = _.keys(parsedValue.devices.cpu_util).length;
+      liveStat.cpu_util.capacity = _.toFinite(
+        parsedValue.node.cpu_util.capacity,
+      );
+      liveStat.cpu_util.current = _.toFinite(parsedValue.node.cpu_util.current);
       liveStat.cpu_util.ratio = Math.min(
-        toFinite(parsedValue.node.cpu_util.pct) / 100 / (numCores || 1),
+        _.toFinite(parsedValue.node.cpu_util.pct) / 100 / (numCores || 1),
         1,
       );
-      liveStat.mem_util.capacity = toInteger(
+      liveStat.mem_util.capacity = _.toInteger(
         available_slots.mem || parsedValue.node.mem.capacity,
       );
-      liveStat.mem_util.current = toInteger(parsedValue.node.mem.current);
+      liveStat.mem_util.current = _.toInteger(parsedValue.node.mem.current);
       liveStat.mem_util.ratio =
         liveStat.mem_util.current / liveStat.mem_util.capacity || 0;
     }
-    forEach(keys(parsedValue?.node), (statKey) => {
+    _.forEach(_.keys(parsedValue?.node), (statKey) => {
       if (['cpu_util', 'mem', 'disk', 'net_rx', 'net_tx'].includes(statKey))
         return;
-      if (includes(statKey, '_util')) {
+      if (_.includes(statKey, '_util')) {
         // core utilization
         liveStat[statKey as keyof typeof liveStat] = {
-          capacity: toFinite(parsedValue.node[statKey].capacity) || 100,
-          current: toFinite(parsedValue.node[statKey].current),
-          ratio: toFinite(parsedValue.node[statKey].current) / 100 || 0,
+          capacity: _.toFinite(parsedValue.node[statKey].capacity) || 100,
+          current: _.toFinite(parsedValue.node[statKey].current),
+          ratio: _.toFinite(parsedValue.node[statKey].current) / 100 || 0,
         };
       } else if (statKey.includes('_mem')) {
         // memory utilization
         liveStat[statKey as keyof typeof liveStat] = {
-          capacity: toFinite(parsedValue.node[statKey].capacity),
-          current: toFinite(parsedValue.node[statKey].current),
-          ratio: toFinite(parsedValue.node[statKey].pct) / 100 || 0,
+          capacity: _.toFinite(parsedValue.node[statKey].capacity),
+          current: _.toFinite(parsedValue.node[statKey].current),
+          ratio: _.toFinite(parsedValue.node[statKey].pct) / 100 || 0,
         };
       }
     });
     const baseUnit =
-      convertUnitValue(toString(liveStat.mem_util.capacity), 'auto')?.unit ||
+      convertUnitValue(_.toString(liveStat.mem_util.capacity), 'auto')?.unit ||
       'g';
     return (
       <BAIFlex direction="column" gap="xxs">
@@ -334,7 +325,7 @@ const UtilizationCell: React.FC<{
             width={120}
             valueLabel={
               toFixedFloorWithoutTrailingZeros(
-                toFinite(liveStat.cpu_util.ratio * 100),
+                _.toFinite(liveStat.cpu_util.ratio * 100),
                 1,
               ) + ' %'
             }
@@ -351,25 +342,27 @@ const UtilizationCell: React.FC<{
             percent={liveStat.mem_util.ratio * 100}
             width={120}
             valueLabel={
-              convertToBinaryUnit(toString(liveStat.mem_util.current), baseUnit)
-                ?.numberFixed +
+              convertToBinaryUnit(
+                _.toString(liveStat.mem_util.current),
+                baseUnit,
+              )?.numberFixed +
               ' / ' +
               convertToBinaryUnit(
-                toString(liveStat.mem_util.capacity),
+                _.toString(liveStat.mem_util.capacity),
                 baseUnit,
               )?.displayValue
             }
           />
         </BAIFlex>
-        {map(keys(parsedValue?.node), (statKey) => {
+        {_.map(_.keys(parsedValue?.node), (statKey) => {
           if (
             ['cpu_util', 'mem', 'disk'].includes(statKey) ||
-            includes(hiddenLiveStatKeys, statKey)
+            _.includes(hiddenLiveStatKeys, statKey)
           ) {
             return;
           }
-          if (includes(statKey, '_util')) {
-            const deviceName = split(statKey, '_')[0] + '.device';
+          if (_.includes(statKey, '_util')) {
+            const deviceName = _.split(statKey, '_')[0] + '.device';
             return (
               <BAIFlex
                 key={statKey}
@@ -390,7 +383,7 @@ const UtilizationCell: React.FC<{
                       100 || 0
                   }
                   valueLabel={
-                    toFinite(
+                    _.toFinite(
                       toFixedFloorWithoutTrailingZeros(
                         liveStat[statKey as keyof typeof liveStat].ratio * 100,
                         1,
@@ -401,11 +394,11 @@ const UtilizationCell: React.FC<{
               </BAIFlex>
             );
           }
-          if (includes(statKey, '_mem')) {
-            const deviceName = split(statKey, '_')[0] + '.device';
+          if (_.includes(statKey, '_mem')) {
+            const deviceName = _.split(statKey, '_')[0] + '.device';
             const baseUnit =
               convertUnitValue(
-                toString(liveStat[statKey as keyof typeof liveStat].capacity),
+                _.toString(liveStat[statKey as keyof typeof liveStat].capacity),
                 'auto',
               )?.unit || 'g';
             return (
@@ -429,14 +422,14 @@ const UtilizationCell: React.FC<{
                   }
                   valueLabel={
                     convertToBinaryUnit(
-                      toString(
+                      _.toString(
                         liveStat[statKey as keyof typeof liveStat].current,
                       ),
                       baseUnit,
                     )?.numberFixed +
                     ' / ' +
                     convertToBinaryUnit(
-                      toString(
+                      _.toString(
                         liveStat[statKey as keyof typeof liveStat].capacity,
                       ),
                       baseUnit,
@@ -446,9 +439,9 @@ const UtilizationCell: React.FC<{
               </BAIFlex>
             );
           }
-          if (includes(statKey, '_power')) {
+          if (_.includes(statKey, '_power')) {
             const deviceName =
-              split(statKey, '_').slice(0, -1).join('-') + '.device';
+              _.split(statKey, '_').slice(0, -1).join('-') + '.device';
             const humanReadableName =
               mergedResourceSlots[deviceName]?.human_readable_name;
             return (
@@ -464,9 +457,9 @@ const UtilizationCell: React.FC<{
               </BAIFlex>
             );
           }
-          if (includes(statKey, '_temperature')) {
+          if (_.includes(statKey, '_temperature')) {
             const deviceName =
-              split(statKey, '_').slice(0, -1).join('_') + '.device';
+              _.split(statKey, '_').slice(0, -1).join('_') + '.device';
             const humanReadableName =
               mergedResourceSlots[deviceName]?.human_readable_name;
             return (
@@ -482,7 +475,7 @@ const UtilizationCell: React.FC<{
               </BAIFlex>
             );
           }
-          if (includes(['net_rx', 'net_tx'], statKey)) {
+          if (_.includes(['net_rx', 'net_tx'], statKey)) {
             const convertedValue = convertToDecimalUnit(
               parsedValue.node[statKey]?.current,
               'auto',
@@ -526,8 +519,8 @@ const DiskPctCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
   'use memo';
   const { token } = useTheme();
   const parsedDisk = JSON.parse(record?.live_stat || '{}')?.node?.disk ?? {};
-  const pctValue = toFinite(parsedDisk.pct) || 0;
-  const pct = toFinite(toFixedFloorWithoutTrailingZeros(pctValue, 2));
+  const pctValue = _.toFinite(parsedDisk.pct) || 0;
+  const pct = _.toFinite(toFixedFloorWithoutTrailingZeros(pctValue, 2));
   const color = pct > 80 ? token('--color-error') : token('--color-success');
   const baseUnit =
     convertUnitValue(parsedDisk?.capacity, 'auto', { base: 1000 })?.unit || 'g';
@@ -539,7 +532,7 @@ const DiskPctCell: React.FC<{ record: AgentNodeInList }> = ({ record }) => {
         strokeColor={color}
         width={120}
       />
-      {!isEmpty(parsedDisk) && (
+      {!_.isEmpty(parsedDisk) && (
         <Text style={{ fontSize: token('--font-size-sm') }}>
           {convertToDecimalUnit(parsedDisk?.current, baseUnit)?.numberFixed}
           &nbsp;/&nbsp;
@@ -595,7 +588,7 @@ const StatusCell: React.FC<{
               },
             ]}
           />
-          {includes(keys(parsedAvailableSlots), 'cuda.shares') ? (
+          {_.includes(_.keys(parsedAvailableSlots), 'cuda.shares') ? (
             <Token color="blue" label="Fractional GPU™" />
           ) : null}
         </>

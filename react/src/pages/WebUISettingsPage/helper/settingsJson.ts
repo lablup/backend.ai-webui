@@ -10,7 +10,7 @@ import {
   type WebUISettingDefinition,
   type WebUISettingScope,
 } from '../../../helper/webuiSettings';
-import { isPlainObject } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** The settings as the two app config documents hold them (ADR 0028). */
 export type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
@@ -80,7 +80,7 @@ export const parseSettingsJson = (text: string): SettingsJsonParse => {
   } catch (error) {
     return { ok: false, error: (error as Error).message };
   }
-  if (!isPlainObject(doc)) {
+  if (!_.isPlainObject(doc)) {
     return { ok: false, issues: [{ path: '(root)', reason: 'invalid' }] };
   }
   const values: Array<{ definition: WebUISettingDefinition; value: unknown }> =
@@ -91,7 +91,7 @@ export const parseSettingsJson = (text: string): SettingsJsonParse => {
       issues.push({ path: scope, reason: 'unknown' });
       continue;
     }
-    if (!isPlainObject(entries)) {
+    if (!_.isPlainObject(entries)) {
       issues.push({ path: scope, reason: 'invalid' });
       continue;
     }

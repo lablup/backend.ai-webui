@@ -4,7 +4,7 @@
  *
  * Uses the `yaml` package (already a project dependency).
  */
-import { isNil, omitBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { parse as parseYaml } from 'yaml';
 
 export interface ParsedModelDefinition {
@@ -156,7 +156,7 @@ export function modelDefinitionFromGraphQL(
   // undefined-valued key would still win a spread and blank the other layer of
   // the placeholder merge, so absence has to be real absence. An empty command
   // is treated as "not defined" for the same reason — it is not a usable hint.
-  return omitBy(
+  return _.omitBy(
     {
       // Raw command string, verbatim. No shell tokenization / re-quoting.
       startCommand: service.command || undefined,
@@ -166,6 +166,6 @@ export function modelDefinitionFromGraphQL(
       initialDelay: healthCheck?.initialDelay,
       maxRetries: healthCheck?.maxRetries,
     },
-    isNil,
+    _.isNil,
   ) as Partial<ParsedModelDefinition>;
 }

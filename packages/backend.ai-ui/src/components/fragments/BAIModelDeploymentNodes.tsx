@@ -27,7 +27,7 @@ import type { BAIEntityLabel } from './BAIEntityLabelTokens';
 import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import dayjs from 'dayjs';
-import { includes, isNumber, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -96,7 +96,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
   const { t } = useBAIi18n();
 
   const isEnableSorter = (key: string) =>
-    includes(availableDeploymentSorterKeys, key);
+    _.includes(availableDeploymentSorterKeys, key);
   const isLabelable = useIsLabelableEntityType('deployment');
 
   const deployments = useFragment<BAIModelDeploymentNodesFragment$key>(
@@ -162,7 +162,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
     deploymentsFrgmt,
   );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<ModelDeploymentNodeInList>>([
       {
         key: 'name',
@@ -289,7 +289,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
         sorter: isEnableSorter('desiredReplicas'),
         render: (__, record) => {
           const desired = record.replicaState?.desiredReplicaCount;
-          if (!isNumber(desired)) {
+          if (!_.isNumber(desired)) {
             return '-';
           }
           return <span>{desired}</span>;
@@ -473,7 +473,7 @@ const BAIModelDeploymentNodes: React.FC<BAIModelDeploymentNodesProps> = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

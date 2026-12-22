@@ -23,7 +23,7 @@ import {
   type FilterProperty,
   type GraphQLFilter,
 } from 'backend.ai-ui';
-import { compact, isPlainObject, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** One condition the model states; the panel's filter format is built from these. */
 export interface PanelCondition {
@@ -65,7 +65,7 @@ const isEnum = (property: {
 
 /** The operators the session panel's minilang offers per property (`BAIPropertyFilter`). */
 const minilangOperators = (property: FilterProperty): Array<string> =>
-  uniq([
+  _.uniq([
     ...(property.defaultOperator ? [property.defaultOperator] : []),
     ...(isEnum(property)
       ? ['==', '!=']
@@ -168,7 +168,7 @@ export const sanitizeConditions = (
   source: PanelSourceSpec,
 ): Array<PanelCondition> =>
   (Array.isArray(value) ? value : []).flatMap((raw): Array<PanelCondition> => {
-    if (!isPlainObject(raw)) return [];
+    if (!_.isPlainObject(raw)) return [];
     const {
       property,
       operator,
@@ -178,8 +178,8 @@ export const sanitizeConditions = (
     if (!operatorsOf(source, property).includes(operator)) return [];
     const allowed = optionValuesOf(source.filter.properties, property);
     const values = Array.isArray(rawValue)
-      ? compact(rawValue.map(asString))
-      : compact([asString(rawValue)]);
+      ? _.compact(rawValue.map(asString))
+      : _.compact([asString(rawValue)]);
     if (!values.length) return [];
     if (allowed && values.some((v) => !allowed.includes(v))) return [];
     // A small model copies the prompt's `<placeholder>` or an id it cannot know.
@@ -245,7 +245,7 @@ const inferSource = (
 ): PanelSourceSpec | undefined => {
   const keys = (Array.isArray(reply.conditions) ? reply.conditions : [])
     .map((condition) =>
-      isPlainObject(condition)
+      _.isPlainObject(condition)
         ? (condition as Record<string, unknown>).property
         : undefined,
     )
@@ -273,7 +273,7 @@ export const panelDraftOf = (
   value: unknown,
   sources: ReadonlyArray<PanelSourceSpec>,
 ): PanelDraft | null => {
-  if (!isPlainObject(value)) return null;
+  if (!_.isPlainObject(value)) return null;
   const reply = value as Record<string, unknown>;
   const source =
     sources.find((s) => s.key === reply.resourceType) ??

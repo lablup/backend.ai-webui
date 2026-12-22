@@ -1,19 +1,22 @@
 // `no-restricted-imports` pattern entries (object form) shared by react/ and
 // backend.ai-ui (ADR 0059).
 
+import { baiPlugin } from "./plugin.js";
+
 export const lodashImportBans = [
   {
     group: ["lodash", "lodash/*"],
     message:
-      "Import lodash functions by name from 'lodash-es': import { sumBy } from 'lodash-es'.",
-  },
-  {
-    group: ["lodash-es"],
-    importNames: ["default"],
-    message:
-      "Import lodash-es functions by name (import { sumBy } from 'lodash-es'). The default export is all of lodash and cannot be tree-shaken.",
+      "Import lodash-es as a namespace instead: import * as _ from 'lodash-es'. The CommonJS lodash cannot be tree-shaken.",
   },
 ];
+
+// lodash-es itself must be a namespace import bound to `_`; that is the
+// `bai/lodash-namespace-import` rule (plugin.js), wired by this block.
+export const lodashNamespaceImport = {
+  plugins: { bai: baiPlugin },
+  rules: { "bai/lodash-namespace-import": "error" },
+};
 
 // ui-common component -> the BUI wrapper that replaces it. Types and helpers on
 // the same subpath stay importable; only the component names are banned.

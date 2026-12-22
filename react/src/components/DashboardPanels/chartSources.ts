@@ -24,7 +24,7 @@ import {
 } from './types';
 import type { GraphQLFilter } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import { compact, countBy, includes, isEmpty, orderBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** One count of a chart: a slice, a bar, a radar axis or a point in time. */
 export interface ChartCount {
@@ -224,7 +224,7 @@ export const combineFilters = (
       ? `(${filter}) & (${extra})`
       : extra;
   }
-  return filter && typeof filter === 'object' && !isEmpty(filter)
+  return filter && typeof filter === 'object' && !_.isEmpty(filter)
     ? { AND: [filter, extra] }
     : extra;
 };
@@ -260,7 +260,10 @@ export const resolveChart = (
   const groupBy = groupings.some((grouping) => grouping.key === chart?.groupBy)
     ? chart!.groupBy!
     : groupings[0].key;
-  const type: ChartType = includes(chartTypesFor(source, groupBy), chart?.type)
+  const type: ChartType = _.includes(
+    chartTypesFor(source, groupBy),
+    chart?.type,
+  )
     ? (chart!.type as ChartType)
     : chart?.type === 'radar'
       ? 'bar'
@@ -334,8 +337,8 @@ export const chartCounts = (
 export const entityTypesByFrequency = (
   rows: ReadonlyArray<{ readonly entityType?: string | null }>,
 ): Array<string> => {
-  const counts = countBy(compact(rows.map((row) => row.entityType)));
-  return orderBy(
+  const counts = _.countBy(_.compact(rows.map((row) => row.entityType)));
+  return _.orderBy(
     Object.keys(counts),
     [(type) => counts[type], (type) => type],
     ['desc', 'asc'],
@@ -373,7 +376,7 @@ export const auditEntityTypeLabels = (
   types: ReadonlyArray<string>,
 ): Record<string, string> => {
   const labels = types.map((type) => rbacTypeLabel(t, type));
-  const counts = countBy(labels);
+  const counts = _.countBy(labels);
   return Object.fromEntries(
     types.map((type, index) => [
       type,

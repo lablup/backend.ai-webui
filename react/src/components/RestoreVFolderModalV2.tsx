@@ -12,7 +12,7 @@ import {
   type BAIModalProps,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
@@ -90,7 +90,7 @@ const RestoreVFolderModalV2: React.FC<RestoreVFolderModalV2Props> = ({
       okText={t('data.folders.Restore')}
       confirmLoading={isRestoring}
       onOk={() => {
-        const promises = map(vfolders, (vfolder) =>
+        const promises = _.map(vfolders, (vfolder) =>
           restoreSingle(vfolder.entityId).catch((error) => {
             upsertNotification({
               message: getErrorMessage(error),

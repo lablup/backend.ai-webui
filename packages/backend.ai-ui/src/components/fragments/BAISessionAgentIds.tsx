@@ -18,7 +18,7 @@ import BAIFlex from '../BAIFlex';
 import { Link } from '@lablup/ui-common/Link';
 import { Popover } from '@lablup/ui-common/Popover';
 import { Text } from '@lablup/ui-common/Text';
-import { max, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Copy } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
@@ -45,13 +45,13 @@ const BAISessionAgentIds: React.FC<BAISessionAgentIdsProps> = ({
   );
 
   const agents = useMemo(
-    () => uniq(session.agent_ids ?? []),
+    () => _.uniq(session.agent_ids ?? []),
     [session.agent_ids],
   );
 
   const inline = agents.slice(0, maxInline).join(', ');
   const rest = agents.slice(maxInline);
-  const restCount = max([agents.length - maxInline, 0]) || 0;
+  const restCount = _.max([agents.length - maxInline, 0]) || 0;
   const heading = `${t('comp:BAISessionAgentIds.Agent')} (${agents.length})`;
 
   return agents.length === 0 ? (

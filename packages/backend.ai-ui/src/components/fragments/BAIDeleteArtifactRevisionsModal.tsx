@@ -20,7 +20,7 @@ import BAIUnmountAfterClose from '../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable } from '../Table';
 import BAIArtifactDescriptions from './BAIArtifactDescriptions';
 import { useTheme } from '@lablup/ui-common/theme';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
 type ArtifactRevision =
@@ -174,7 +174,7 @@ const BAIDeleteArtifactRevisionsModal = ({
           danger: true,
           loading: isInflightCleanupVersion,
           disabled:
-            isEmpty(filteredSelectedRevisions) || isInflightCleanupVersion,
+            _.isEmpty(filteredSelectedRevisions) || isInflightCleanupVersion,
         }}
         {...modalProps}
       >

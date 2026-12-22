@@ -31,7 +31,7 @@ import {
   BAINumberInput,
   BAITextInput,
 } from 'backend.ai-ui';
-import { isEmpty, isUndefined, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -254,9 +254,9 @@ const FairShareWeightSettingModal: React.FC<
     false;
 
   const editTarget =
-    !isEmpty(domainsFairShares) && domainsFairShares
+    !_.isEmpty(domainsFairShares) && domainsFairShares
       ? 'domain'
-      : !isEmpty(projectFairShares) && projectFairShares
+      : !_.isEmpty(projectFairShares) && projectFairShares
         ? 'project'
         : 'user';
 
@@ -296,9 +296,9 @@ const FairShareWeightSettingModal: React.FC<
               variables: {
                 input: {
                   resourceGroupName: response.resourceGroupName,
-                  inputs: map(domainsFairShares, (domain) => ({
+                  inputs: _.map(domainsFairShares, (domain) => ({
                     domainName: domain.domain?.basicInfo?.name || '',
-                    weight: isUndefined(response?.weight)
+                    weight: _.isUndefined(response?.weight)
                       ? domain?.spec?.weight
                       : response?.weight,
                   })),
@@ -306,7 +306,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                     logger.error(error);
@@ -332,10 +332,10 @@ const FairShareWeightSettingModal: React.FC<
               variables: {
                 input: {
                   resourceGroupName: response.resourceGroupName,
-                  inputs: map(projectFairShares, (project) => ({
+                  inputs: _.map(projectFairShares, (project) => ({
                     domainName: project.domain?.basicInfo?.name || '',
                     projectId: project.projectId,
-                    weight: isUndefined(response?.weight)
+                    weight: _.isUndefined(response?.weight)
                       ? project?.spec?.weight
                       : response?.weight,
                   })),
@@ -343,7 +343,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                     logger.error(error);
@@ -369,12 +369,12 @@ const FairShareWeightSettingModal: React.FC<
               variables: {
                 input: {
                   resourceGroupName: response.resourceGroupName,
-                  inputs: map(userFairShares, (user) => {
+                  inputs: _.map(userFairShares, (user) => {
                     return {
                       domainName: user.domain?.basicInfo?.name || '',
                       projectId: user.projectId,
                       userUuid: user.userUuid,
-                      weight: isUndefined(response?.weight)
+                      weight: _.isUndefined(response?.weight)
                         ? user?.spec?.weight
                         : response?.weight,
                     };
@@ -383,7 +383,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                     logger.error(error);
@@ -416,7 +416,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                     logger.error(error);
@@ -449,7 +449,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                     logger.error(error);
@@ -483,7 +483,7 @@ const FairShareWeightSettingModal: React.FC<
               },
               onCompleted: (res, errors) => {
                 if (errors && errors?.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                   }
@@ -594,7 +594,7 @@ const FairShareWeightSettingModal: React.FC<
           >
             {isBulkEdit ? (
               <BAITokenList
-                items={map(
+                items={_.map(
                   domainsFairShares,
                   (domain) => domain.domain?.basicInfo?.name || '',
                 )}
@@ -614,7 +614,7 @@ const FairShareWeightSettingModal: React.FC<
           >
             {isBulkEdit ? (
               <BAITokenList
-                items={map(
+                items={_.map(
                   projectFairShares,
                   (project) => project.project?.basicInfo?.name || '',
                 )}
@@ -638,7 +638,7 @@ const FairShareWeightSettingModal: React.FC<
           >
             {isBulkEdit ? (
               <BAITokenList
-                items={map(
+                items={_.map(
                   userFairShares,
                   (user) => user.user?.basicInfo?.email || '',
                 )}

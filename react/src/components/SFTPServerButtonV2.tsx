@@ -31,7 +31,7 @@ import {
   useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { includes, isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Ellipsis } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -156,7 +156,7 @@ const SFTPServerButtonWithProject: React.FC<
     vhostInfo?.volume_info[vfolderNode?.host || '']?.sftp_scaling_groups;
   // Verify that the passed project has access to the volumes in the folder.
   // Check the user has the mount-in-session permission united by domain, project, and keypair resource policy.
-  const hasAccessPermission = includes(
+  const hasAccessPermission = _.includes(
     unitedAllowedPermissionByVolume[vfolderNode?.host ?? ''],
     MOUNT_IN_SESSION_PERMISSION,
   );
@@ -164,7 +164,7 @@ const SFTPServerButtonWithProject: React.FC<
   const getTooltipTitle = () => {
     if (!hasAccessPermission) {
       return t('data.explorer.NoPermissionToMountFolder');
-    } else if (isEmpty(sftpScalingGroupsByProject)) {
+    } else if (_.isEmpty(sftpScalingGroupsByProject)) {
       return t('data.explorer.NoSFTPSupportingScalingGroup');
     } else if (!systemSSHImage) {
       return t('data.explorer.NoImagesSupportingSystemSession');
@@ -215,7 +215,7 @@ const SFTPServerButtonWithProject: React.FC<
       <ButtonGroup label={t('data.explorer.RunSSH/SFTPserver')}>
         <BAIButton
           disabled={
-            isEmpty(sftpScalingGroupsByProject) ||
+            _.isEmpty(sftpScalingGroupsByProject) ||
             !systemSSHImage ||
             !hasAccessPermission
           }
@@ -291,7 +291,7 @@ const SFTPServerButtonWithProject: React.FC<
             icon: <Ellipsis size="1em" />,
             isIconOnly: true,
             isDisabled:
-              isEmpty(sftpScalingGroupsByProject) ||
+              _.isEmpty(sftpScalingGroupsByProject) ||
               !systemSSHImage ||
               !hasAccessPermission,
           }}

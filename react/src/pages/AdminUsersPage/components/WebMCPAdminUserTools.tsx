@@ -18,7 +18,7 @@ import {
   useBAIWebMCPActive,
   type BAITableColumnOverrideRecord,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -93,7 +93,7 @@ const AdminUserToolsRegistrar: React.FC<WebMCPAdminUserToolsProps> = ({
     usersFrgmt,
   );
 
-  const rows: Array<PageToolRow> = map(
+  const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(users),
     (user) => ({
       id: toLocalId(user.id) ?? user.id,
@@ -195,7 +195,7 @@ const AdminKeypairToolsRegistrar: React.FC<WebMCPAdminKeypairToolsProps> = ({
   const { pathname } = useLocation();
 
   // The Credentials table has no column settings: every column is shown.
-  const rows: Array<PageToolRow> = map(
+  const rows: Array<PageToolRow> = _.map(
     filterOutNullAndUndefined(keypairs),
     (keypair) => ({
       id: keypair.access_key ?? '',

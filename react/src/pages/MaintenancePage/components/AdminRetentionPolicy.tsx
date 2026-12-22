@@ -26,15 +26,7 @@ import {
   type GraphQLFilter,
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
-import {
-  assign,
-  castArray,
-  forEach,
-  isEmpty,
-  isNumber,
-  keyBy,
-  map,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -127,10 +119,10 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
     useState<RetentionPolicyNode | null>(null);
 
   const policies = filterOutNullAndUndefined(
-    map(adminRetentionPolicies?.edges, (edge) => edge?.node),
+    _.map(adminRetentionPolicies?.edges, (edge) => edge?.node),
   );
 
-  const policyById = keyBy(policies, 'entityId');
+  const policyById = _.keyBy(policies, 'entityId');
   const findPolicy = (entityId: string) => policyById[entityId] ?? null;
 
   return (
@@ -143,11 +135,11 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
           value={variables.filter ?? undefined}
           onChange={(next) => {
             const filter: RetentionPolicyFilter = next?.AND
-              ? assign({}, ...castArray(next.AND))
+              ? _.assign({}, ..._.castArray(next.AND))
               : (next ?? {});
             onReload({
               ...variables,
-              filter: isEmpty(filter) ? null : filter,
+              filter: _.isEmpty(filter) ? null : filter,
               offset: 0,
             });
           }}
@@ -159,7 +151,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
               valueMode: 'scalar',
               fixedOperator: 'equals',
               strictSelection: true,
-              options: map(RETENTION_CATEGORIES, (category) => ({
+              options: _.map(RETENTION_CATEGORIES, (category) => ({
                 label: t(`retentionPolicy.categories.${category}`, {
                   defaultValue: category,
                 }),
@@ -211,7 +203,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
           total: adminRetentionPolicies?.count || 0,
           current,
           onChange: (nextCurrent, nextPageSize) => {
-            if (isNumber(nextCurrent) && isNumber(nextPageSize)) {
+            if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload({
                 ...variables,
                 limit: nextPageSize,
@@ -221,7 +213,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
           },
         }}
         customizeColumns={(columns) =>
-          map(columns, (column) => {
+          _.map(columns, (column) => {
             if (column.key === 'category') {
               return {
                 ...column,
@@ -309,7 +301,7 @@ const AdminRetentionPolicy: React.FC<AdminRetentionPolicyProps> = ({
             variables: { id: deletingPolicy.entityId },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                forEach(errors, (err) => message.error(err.message));
+                _.forEach(errors, (err) => message.error(err.message));
                 return;
               }
               setDeletingPolicy(null);

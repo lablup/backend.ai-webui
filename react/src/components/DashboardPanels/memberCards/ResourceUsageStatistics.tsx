@@ -9,7 +9,7 @@ import {
   processMemoryValue,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
-import { fromPairs, isEmpty, isNil, omitBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -63,24 +63,24 @@ const ResourceUsageStatistics: React.FC<{
   const accelerators = rows.filter((row) => row !== cpu && row !== mem);
   // Only the lines that exist, so a card with none keeps the usual spacing.
   const notes = notesOf
-    ? omitBy(
+    ? _.omitBy(
         {
           memory: mem ? notesOf('mem') : null,
-          ...fromPairs(
+          ..._.fromPairs(
             accelerators.map((row) => [
               row.resourceType,
               notesOf(row.resourceType),
             ]),
           ),
         },
-        isNil,
+        _.isNil,
       )
     : {};
   return (
     <ResourceStatistics
       displayType="used"
       progressMode="normal"
-      notes={isEmpty(notes) ? undefined : notes}
+      notes={_.isEmpty(notes) ? undefined : notes}
       resourceData={{
         cpu: cpu ? statisticOf(cpu) : null,
         memory: mem ? statisticOf(mem) : null,

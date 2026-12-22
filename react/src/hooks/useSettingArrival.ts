@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useWebUILocation, useWebUINavigate } from './index';
-import { includes, isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -40,7 +40,7 @@ export const useSettingArrival = (
     ? t(settingKey, { postProcess: [] })
     : undefined;
   const arrivalTitle =
-    isString(requestedTitle) && includes(titles, requestedTitle)
+    _.isString(requestedTitle) && _.includes(titles, requestedTitle)
       ? requestedTitle
       : null;
 

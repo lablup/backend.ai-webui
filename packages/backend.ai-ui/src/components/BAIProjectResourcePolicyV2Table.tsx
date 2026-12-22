@@ -13,7 +13,7 @@ import type {
 } from '../__generated__/BAIProjectResourcePolicyV2TableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import { includes, map, omit, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type ProjectResourcePolicyV2InList = NonNullable<
@@ -34,7 +34,7 @@ export const availableProjectResourcePolicySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableProjectResourcePolicySorterKeys, key);
+  return _.includes(availableProjectResourcePolicySorterKeys, key);
 };
 
 /** The CSV-exportable fields — the base column keys, in column order. */
@@ -90,7 +90,7 @@ const BAIProjectResourcePolicyV2Table = ({
       projectResourcePoliciesFrgmt,
     );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<ProjectResourcePolicyV2InList>>([
       {
         title: t('comp:BAIProjectResourcePolicyV2Table.Name'),
@@ -104,7 +104,7 @@ const BAIProjectResourcePolicyV2Table = ({
         dataIndex: 'maxVfolderCount',
         key: 'maxVfolderCount',
         sorter: isEnableSorter('maxVfolderCount'),
-        render: (text) => (toNumber(text) === 0 ? '∞' : text),
+        render: (text) => (_.toNumber(text) === 0 ? '∞' : text),
       },
       {
         title: t('comp:BAIProjectResourcePolicyV2Table.MaxQuotaScopeSize'),
@@ -122,7 +122,7 @@ const BAIProjectResourcePolicyV2Table = ({
         dataIndex: 'maxNetworkCount',
         key: 'maxNetworkCount',
         sorter: isEnableSorter('maxNetworkCount'),
-        render: (text) => (toNumber(text) === -1 ? '∞' : text),
+        render: (text) => (_.toNumber(text) === -1 ? '∞' : text),
       },
       {
         title: 'ID',
@@ -139,7 +139,7 @@ const BAIProjectResourcePolicyV2Table = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

@@ -51,7 +51,7 @@ import {
   BAICheckboxInput,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleAlert, PlusIcon, SquarePenIcon, Trash2 } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -566,7 +566,7 @@ const AdminModelCard: React.FC<AdminModelCardProps> = ({
               setSelectedModelCards,
             );
           },
-          selectedRowKeys: map(selectedModelCards, (i) => i.id),
+          selectedRowKeys: _.map(selectedModelCards, (i) => i.id),
         }}
         onChangeOrder={(order) => {
           onReload(

@@ -24,16 +24,7 @@ import {
   ResourceTypeIcon,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import {
-  includes,
-  isEmpty,
-  keys,
-  map,
-  split,
-  toFinite,
-  toNumber,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -86,7 +77,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                 the mapped 4: a cell is now a whole progress block, so the gap
                 separates blocks rather than a label from its own bar. */}
             <Grid columns={{ minWidth: 280, max: 2 }} gap={2}>
-              {map(
+              {_.map(
                 parsedAvailableSlots,
                 (_value: string | number, key: ResourceSlotName) => {
                   if (key === 'cpu') {
@@ -106,9 +97,9 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                             {mergedResourceSlots?.['cpu']?.human_readable_name}
                           </BAIFlex>
                         }
-                        percent={toFinite(
-                          (toNumber(parsedOccupiedSlots.cpu ?? 0) /
-                            toNumber(parsedAvailableSlots.cpu ?? 1)) *
+                        percent={_.toFinite(
+                          (_.toNumber(parsedOccupiedSlots.cpu ?? 0) /
+                            _.toNumber(parsedAvailableSlots.cpu ?? 1)) *
                             100,
                         ).toString()}
                         description={`${cpuOccupiedSlot} / ${cpuAvailableSlot} ${mergedResourceSlots?.['cpu']?.display_unit}`}
@@ -136,7 +127,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                             {mergedResourceSlots?.['mem']?.human_readable_name}
                           </BAIFlex>
                         }
-                        percent={toFinite(
+                        percent={_.toFinite(
                           ((memOccupiedSlot?.number ?? 0) /
                             (memAvailableSlot?.number ?? 1)) *
                             100,
@@ -172,9 +163,9 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                             {mergedResourceSlots?.[key]?.human_readable_name}
                           </BAIFlex>
                         }
-                        percent={toFinite(
-                          (toNumber(parsedOccupiedSlots[key] ?? 0) /
-                            toNumber(parsedAvailableSlots[key] ?? 1)) *
+                        percent={_.toFinite(
+                          (_.toNumber(parsedOccupiedSlots[key] ?? 0) /
+                            _.toNumber(parsedAvailableSlots[key] ?? 1)) *
                             100,
                         ).toString()}
                         description={`${formatSlotValue(parsedOccupiedSlots[key])} / ${formatSlotValue(parsedAvailableSlots[key])} ${mergedResourceSlots?.[key]?.display_unit}`}
@@ -185,14 +176,14 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
               )}
             </Grid>
           </BAIMetadataListItem>
-          {!isEmpty(agent?.gpu_alloc_map) && (
+          {!_.isEmpty(agent?.gpu_alloc_map) && (
             <BAIMetadataListItem label={t('agent.AcceleratorAllocations')}>
               <Grid
                 columns={{ minWidth: 280, max: 2 }}
                 columnGap={4}
                 rowGap={2}
               >
-                {map(
+                {_.map(
                   agent?.gpu_alloc_map as Record<string, number> | null,
                   (count, deviceId) => (
                     <BAIFlex key={deviceId} justify="between" gap="xxs">
@@ -231,7 +222,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
               </HStack>
             }
           >
-            {isEmpty(parsedLiveStat?.node) ? (
+            {_.isEmpty(parsedLiveStat?.node) ? (
               <BAIText type="secondary">-</BAIText>
             ) : (
               <Grid columns={{ minWidth: 280, max: 2 }} gap={2}>
@@ -241,17 +232,17 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                   title={mergedResourceSlots?.cpu?.human_readable_name}
                   percent={(
                     Math.min(
-                      toFinite(parsedLiveStat?.node?.cpu_util?.pct) /
+                      _.toFinite(parsedLiveStat?.node?.cpu_util?.pct) /
                         100 /
-                        (keys(parsedLiveStat?.devices?.cpu_util).length || 1),
+                        (_.keys(parsedLiveStat?.devices?.cpu_util).length || 1),
                       1,
                     ) * 100
                   ).toString()}
                   description={`${toFixedFloorWithoutTrailingZeros(
                     Math.min(
-                      toFinite(parsedLiveStat?.node?.cpu_util?.pct) /
+                      _.toFinite(parsedLiveStat?.node?.cpu_util?.pct) /
                         100 /
-                        (keys(parsedLiveStat?.devices?.cpu_util).length || 1),
+                        (_.keys(parsedLiveStat?.devices?.cpu_util).length || 1),
                       1,
                     ) * 100,
                     2,
@@ -272,7 +263,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                     convertToBinaryUnit(
                       parsedLiveStat?.node?.mem?.current || '0',
                       convertUnitValue(
-                        toString(parsedLiveStat?.node?.mem?.capacity),
+                        _.toString(parsedLiveStat?.node?.mem?.capacity),
                         'auto',
                       )?.unit || 'g',
                     )?.number || 0,
@@ -283,7 +274,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                         parsedLiveStat?.node?.mem?.capacity ||
                         '0',
                       convertUnitValue(
-                        toString(
+                        _.toString(
                           parsedAvailableSlots?.mem ||
                             parsedLiveStat?.node?.mem?.capacity,
                         ),
@@ -295,7 +286,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                     convertToBinaryUnit(
                       parsedLiveStat?.node?.mem?.capacity || '0',
                       convertUnitValue(
-                        toString(parsedLiveStat?.node?.mem?.capacity),
+                        _.toString(parsedLiveStat?.node?.mem?.capacity),
                         'auto',
                       )?.unit || 'g',
                     )?.displayUnit
@@ -304,7 +295,7 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                     2,
                   )}%)`}
                 />
-                {map(keys(parsedLiveStat?.node), (statKey) => {
+                {_.map(_.keys(parsedLiveStat?.node), (statKey) => {
                   if (
                     ['cpu_util', 'mem', 'disk'].includes(statKey) ||
                     (!showAgentNetworkStats &&
@@ -312,14 +303,14 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                   ) {
                     return null;
                   }
-                  if (includes(statKey, '_util')) {
+                  if (_.includes(statKey, '_util')) {
                     const deviceName =
-                      split(statKey, '_').slice(0, -1).join('-') + '.device';
-                    const current = toFinite(
+                      _.split(statKey, '_').slice(0, -1).join('-') + '.device';
+                    const current = _.toFinite(
                       parsedLiveStat?.node?.[statKey]?.current,
                     );
                     const capacity =
-                      toFinite(parsedLiveStat?.node?.[statKey]?.capacity) ||
+                      _.toFinite(parsedLiveStat?.node?.[statKey]?.capacity) ||
                       100;
                     const percent = (current / capacity) * 100 || 0;
                     return (
@@ -332,17 +323,18 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                       />
                     );
                   }
-                  if (includes(statKey, '_mem')) {
+                  if (_.includes(statKey, '_mem')) {
                     const deviceName =
-                      split(statKey, '_').slice(0, -1).join('-') + '.device';
-                    const current = toFinite(
+                      _.split(statKey, '_').slice(0, -1).join('-') + '.device';
+                    const current = _.toFinite(
                       parsedLiveStat?.node?.[statKey]?.current,
                     );
-                    const capacity = toFinite(
+                    const capacity = _.toFinite(
                       parsedLiveStat?.node?.[statKey]?.capacity,
                     );
                     const baseUnit =
-                      convertUnitValue(toString(capacity), 'auto')?.unit || 'g';
+                      convertUnitValue(_.toString(capacity), 'auto')?.unit ||
+                      'g';
                     const percent = (current / capacity) * 100 || 0;
                     return (
                       <SimpleProgressWithLabel
@@ -351,18 +343,18 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                         title={`${mergedResourceSlots?.[deviceName]?.human_readable_name}(mem)`}
                         percent={toFixedFloorWithoutTrailingZeros(percent, 1)}
                         description={`${
-                          convertToBinaryUnit(toString(current), baseUnit)
+                          convertToBinaryUnit(_.toString(current), baseUnit)
                             ?.numberFixed
                         } / ${
-                          convertToBinaryUnit(toString(capacity), baseUnit)
+                          convertToBinaryUnit(_.toString(capacity), baseUnit)
                             ?.displayValue
                         }`}
                       />
                     );
                   }
-                  if (includes(statKey, '_power')) {
+                  if (_.includes(statKey, '_power')) {
                     const deviceName =
-                      split(statKey, '_').slice(0, -1).join('-') + '.device';
+                      _.split(statKey, '_').slice(0, -1).join('-') + '.device';
                     const humanReadableName =
                       mergedResourceSlots?.[deviceName]?.human_readable_name;
                     return (
@@ -372,9 +364,9 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentNodeFrgmt }) => {
                       </BAIFlex>
                     );
                   }
-                  if (includes(statKey, '_temperature')) {
+                  if (_.includes(statKey, '_temperature')) {
                     const deviceName =
-                      split(statKey, '_').slice(0, -1).join('-') + '.device';
+                      _.split(statKey, '_').slice(0, -1).join('-') + '.device';
                     const humanReadableName =
                       mergedResourceSlots?.[deviceName]?.human_readable_name;
                     return (

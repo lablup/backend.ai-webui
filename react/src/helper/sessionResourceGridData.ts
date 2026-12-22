@@ -9,7 +9,7 @@
  */
 import { SessionLiveStats } from './mergeKernelLiveStats';
 import { utilizationBinIndex } from './utilizationThresholds';
-import { isEmpty, isPlainObject, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export const SESSION_CAP = 100;
 export const MAX_UNITS_PER_SESSION = 256;
@@ -73,7 +73,7 @@ export type SlotMap = Record<string, string>;
 const parseJSONObject = (raw?: string | null): Record<string, any> => {
   try {
     const parsed = JSON.parse(raw || '{}');
-    return isPlainObject(parsed) ? parsed : {};
+    return _.isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
   }
@@ -89,7 +89,7 @@ export const parseSlotMap = (
   requestedSlots?: string | null,
 ): { slots: SlotMap; slotsAreRequested: boolean } => {
   const occupied = parseJSONObject(occupiedSlots) as SlotMap;
-  const slotsAreRequested = isEmpty(occupied);
+  const slotsAreRequested = _.isEmpty(occupied);
   return {
     slots: slotsAreRequested
       ? (parseJSONObject(requestedSlots) as SlotMap)
@@ -279,7 +279,7 @@ export const sessionGridUnits = (
 export const availableResourceSlots = (
   sessions: ReadonlyArray<{ slots: SlotMap }>,
 ): string[] =>
-  uniq([
+  _.uniq([
     'cpu',
     'mem',
     ...sessions.flatMap((s) =>
@@ -308,7 +308,7 @@ export const availableLiveStatMetrics = (
     kernels: ReadonlyArray<{ liveStat: SessionLiveStats }>;
   }>,
 ): string[] =>
-  uniq(
+  _.uniq(
     sessions.flatMap((s) => s.kernels.flatMap((k) => Object.keys(k.liveStat))),
   ).sort((a, b) => {
     const rank = (k: string) =>

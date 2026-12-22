@@ -11,7 +11,7 @@ import {
 import { cardResourceGroup } from './DashboardPanels/dashboardScope';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIFlex, BAIScopedResourceGroupSelect } from 'backend.ai-ui';
-import { compact, isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useEffect, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -38,11 +38,11 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
   const [optimisticValue, setOptimisticValue] = useState(currentResourceGroup);
 
   const scope = {
-    project: compact([currentProject.id]).map((value) => ({ value })),
+    project: _.compact([currentProject.id]).map((value) => ({ value })),
   };
-  const filter = isEmpty(sftpResourceGroups)
+  const filter = _.isEmpty(sftpResourceGroups)
     ? undefined
-    : { name: { notIn: compact(sftpResourceGroups) } };
+    : { name: { notIn: _.compact(sftpResourceGroups) } };
   const data =
     useLazyLoadQuery<SharedResourceGroupSelectForCurrentProjectQuery>(
       graphql`
@@ -78,7 +78,7 @@ const SharedResourceGroupSelectForCurrentProject: React.FC<
   const connection = data.scopedResourceGroups?.ok
     ? data.scopedResourceGroups.value
     : null;
-  const names = compact(map(connection?.edges, (edge) => edge?.node?.name));
+  const names = _.compact(_.map(connection?.edges, (edge) => edge?.node?.name));
   // The dashboard's rule: a group the project may not use falls back to the first one it may.
   const allowedResourceGroup = cardResourceGroup(
     currentResourceGroup ? [currentResourceGroup] : undefined,

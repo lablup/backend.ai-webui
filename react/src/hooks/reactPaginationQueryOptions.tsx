@@ -4,16 +4,7 @@
  */
 // import { offset_to_cursor } from "../helper";
 import { LazyLoadQueryOptions } from '../helper/types';
-import {
-  camelCase,
-  castArray,
-  filter as lodashFilter,
-  find,
-  isEqual,
-  isNull,
-  map,
-  snakeCase,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   parseAsArrayOf,
   parseAsInteger,
@@ -46,13 +37,13 @@ export interface SorterInterface {
 export const antdSorterResultToOrder = (
   sorter: SorterInterface | SorterInterface[],
 ) => {
-  const sorterArray = castArray(sorter).filter((s) => s.field);
+  const sorterArray = _.castArray(sorter).filter((s) => s.field);
 
-  return lodashFilter(
-    map(sorterArray, (s) =>
-      isNull(s.order)
+  return _.filter(
+    _.map(sorterArray, (s) =>
+      _.isNull(s.order)
         ? undefined
-        : `${snakeCase(s.field as string).toUpperCase()}_${
+        : `${_.snakeCase(s.field as string).toUpperCase()}_${
             s.order === 'ascend' ? 'ASC' : 'DESC'
           }`,
     ),
@@ -60,10 +51,10 @@ export const antdSorterResultToOrder = (
 };
 
 export const orderToAntdSorterResult = (order: string[]) => {
-  return map(order, (o) => {
+  return _.map(order, (o) => {
     const names = o.split('_');
     const orderKey = names.pop();
-    const field = camelCase(names.join('_'));
+    const field = _.camelCase(names.join('_'));
     return {
       field,
       order: (orderKey === 'ASC' ? 'ascend' : 'descend') as
@@ -74,7 +65,7 @@ export const orderToAntdSorterResult = (order: string[]) => {
 
 export const getSortOrderByName = (order: string[], name: string) => {
   const sorterResult = orderToAntdSorterResult(order);
-  const sorter = find(sorterResult, (s) => s.field === name);
+  const sorter = _.find(sorterResult, (s) => s.field === name);
   return sorter?.order;
 };
 
@@ -359,7 +350,7 @@ export const useBAIPaginationOptionState = (
       },
       setTablePaginationOption: (pagination) => {
         if (
-          !isEqual(pagination, {
+          !_.isEqual(pagination, {
             pageSize,
             current,
           })
@@ -402,7 +393,7 @@ export const useBAIPaginationOptionStateOnSearchParam = (
       pagination: Partial<AntdBasicPaginationOption> | null,
     ) => {
       if (
-        !isEqual(pagination, {
+        !_.isEqual(pagination, {
           pageSize,
           current,
         })

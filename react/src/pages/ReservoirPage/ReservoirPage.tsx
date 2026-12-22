@@ -49,7 +49,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import { isEmpty, isNumber, map, merge } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { BanIcon, Brain, UndoIcon } from 'lucide-react';
 import {
   parseAsJson,
@@ -144,7 +144,7 @@ const ReservoirPage: React.FC = () => {
           queryParams.order,
           artifactOrderFieldMap,
         ) ?? DEFAULT_ARTIFACT_ORDER,
-      filter: merge(
+      filter: _.merge(
         {},
         JSON.parse(jsonStringFilter || '{}'),
         getStatusFilter(queryParams.mode),
@@ -365,7 +365,7 @@ const ReservoirPage: React.FC = () => {
                     valueMode: 'scalar',
                     operators: ['equals', 'in'],
                     strictSelection: true,
-                    options: map(
+                    options: _.map(
                       [
                         'MODEL',
                         // TODO: Temporarily disabled until reservoir supports other types.
@@ -533,7 +533,7 @@ const ReservoirPage: React.FC = () => {
               current: tablePaginationOption.current,
               total: artifacts?.count,
               onChange: (current, pageSize) => {
-                if (isNumber(current) && isNumber(pageSize)) {
+                if (_.isNumber(current) && _.isNumber(pageSize)) {
                   setTablePaginationOption({ current, pageSize });
                 }
               },
@@ -548,7 +548,7 @@ const ReservoirPage: React.FC = () => {
       <BAIImportArtifactModal
         selectedArtifactFrgmt={selectedArtifact}
         selectedArtifactRevisionFrgmt={selectedRevision}
-        open={!!selectedArtifact && !isEmpty(selectedRevision)}
+        open={!!selectedArtifact && !_.isEmpty(selectedRevision)}
         onOk={(_e, tasks) => {
           setSelectedArtifact(null);
           setSelectedRevision([]);

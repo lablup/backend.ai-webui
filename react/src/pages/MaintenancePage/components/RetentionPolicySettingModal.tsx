@@ -20,7 +20,7 @@ import {
   BAISwitch,
   useBAILogger,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -259,7 +259,7 @@ const RetentionPolicySettingModal: React.FC<
         >
           <BAISelect
             placeholder={t('retentionPolicy.Category')}
-            options={map(RETENTION_CATEGORIES, (category) => ({
+            options={_.map(RETENTION_CATEGORIES, (category) => ({
               value: category,
               label: t(`retentionPolicy.categories.${category}`, {
                 defaultValue: category,

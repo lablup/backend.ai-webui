@@ -23,7 +23,7 @@ import {
   BAISegmentedControlItem,
   useIsInBAIBoardItem,
 } from 'backend.ai-ui';
-import { compact, filter, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useRefetchableFragment } from 'react-relay';
@@ -128,10 +128,10 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
         }
       : null;
 
-    const accelerators = filter(
-      compact(
-        map(
-          omit(resourceSlotsDetails?.resourceSlotsInRG, ['cpu', 'mem']),
+    const accelerators = _.filter(
+      _.compact(
+        _.map(
+          _.omit(resourceSlotsDetails?.resourceSlotsInRG, ['cpu', 'mem']),
           (resourceSlot, key) => {
             if (!resourceSlot) return null;
 
@@ -177,7 +177,7 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
             }),
         ...props.style,
       }}
-      {...omit(props, ['style'])}
+      {..._.omit(props, ['style'])}
     >
       <BAIBoardItemTitle
         title={

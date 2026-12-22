@@ -15,6 +15,7 @@ import {
   buiWrapperFiles,
   buiWrapperImportBans,
   lodashImportBans,
+  lodashNamespaceImport,
 } from "eslint-config-bai";
 
 // Embedded inline (not referenced by path) so the schema CONTENT is part of
@@ -244,6 +245,11 @@ export default [
         exports: "writable",
       },
     },
+  },
+
+  {
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ...lodashNamespaceImport,
   },
 
   {

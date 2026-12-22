@@ -14,7 +14,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { compact, isArray, isEmpty, map, mapValues, toString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useEffect,
@@ -107,7 +107,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   // `runtimeVariant(id:)` point lookup. `@skip` collapses the request when
   // nothing is selected.
   const selectedUuid = deferredControllableValue
-    ? convertToUUID(toString(deferredControllableValue))
+    ? convertToUUID(_.toString(deferredControllableValue))
     : '';
   const { runtimeVariant: selectedVariant } =
     useLazyLoadQuery<BAIRuntimeVariantSelectValueQuery>(
@@ -217,19 +217,19 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
         };
       }
     }
-    if (isEmpty(variantMap)) return;
+    if (_.isEmpty(variantMap)) return;
     onResolvedVariantsChange?.(variantMap);
     // Deprecated: notify the old name-only callback too, for consumers not
     // yet migrated to `onResolvedVariantsChange`.
-    onResolvedNamesChange?.(mapValues(variantMap, (v) => v.name));
+    onResolvedNamesChange?.(_.mapValues(variantMap, (v) => v.name));
   });
 
   useEffect(() => {
     notifyResolvedVariants();
   }, [selectedVariant, paginationData]);
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = item?.entityId;
       return key
         ? {
@@ -243,8 +243,8 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   /** Plain key -> labelInValue, resolving the label where we can. */
   const labeledValue: BAIComplexSelectValue = deferredControllableValue
     ? {
-        label: selectedVariant?.name ?? toString(deferredControllableValue),
-        value: toString(deferredControllableValue),
+        label: selectedVariant?.name ?? _.toString(deferredControllableValue),
+        value: _.toString(deferredControllableValue),
       }
     : null;
 
@@ -264,7 +264,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const v = isArray(next) ? next[0] : next;
+        const v = _.isArray(next) ? next[0] : next;
         setControllableValue(v?.value, v ?? undefined);
       }}
       searchValue={searchStr}

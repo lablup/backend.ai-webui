@@ -41,7 +41,7 @@ import {
   useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { map, reject } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -320,7 +320,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
         {...modalProps}
       >
         <BAIFlex direction="column" gap={'md'} align="stretch">
-          {map(baseAppTemplate, (apps, category) => {
+          {_.map(baseAppTemplate, (apps, category) => {
             return (
               <div key={category}>
                 <Heading
@@ -332,7 +332,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                 {/* antd `Row gutter={[24,24]}` + `Col span={6}` (fixed 4-up,
                     R2 — not responsive) -> Astryx Grid columns={4}. */}
                 <Grid columns={4} gap={6}>
-                  {map(apps, (app) => {
+                  {_.map(apps, (app) => {
                     return (
                       <BAIFlex
                         key={app?.name}
@@ -400,7 +400,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                 {t('session.launcher.PreOpenPortTitle')}
               </Heading>
               <Grid columns={4} gap={3}>
-                {map(preOpenAppTemplate, (app) => {
+                {_.map(preOpenAppTemplate, (app) => {
                   return (
                     <BAIFlex
                       key={app?.name}
@@ -461,7 +461,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                       // Inert while the field is disabled, so a stale chip
                       // cannot block a launch that sends no IP restriction.
                       if (!openToPublic) return;
-                      const invalidIps = reject(
+                      const invalidIps = _.reject(
                         normalizeAllowedClientIps(
                           value as Array<string> | undefined,
                         ),

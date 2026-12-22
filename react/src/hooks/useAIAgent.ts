@@ -4,7 +4,7 @@
  */
 import { useBAISettingUserState } from './useBAISetting';
 import { useUpdatableState, useTanQuery } from 'backend.ai-ui';
-import { omit, uniqBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useEffect } from 'react';
 
 /**
@@ -219,11 +219,14 @@ export const useAIAgent = () => {
     .map((p) => ({ ...p, isCustom: true as const }));
 
   // Merge: user agents take precedence over built-in agents by ID.
-  const agents = uniqBy([...userAgents, ...builtInAgents], 'id');
+  const agents = _.uniqBy([...userAgents, ...builtInAgents], 'id');
 
   const upsertAgent = (agent: AIAgent) => {
     setExtraAgents((prev) =>
-      uniqBy([omit(agent, 'isCustom') as AgentProfile, ...(prev ?? [])], 'id'),
+      _.uniqBy(
+        [_.omit(agent, 'isCustom') as AgentProfile, ...(prev ?? [])],
+        'id',
+      ),
     );
   };
 

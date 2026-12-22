@@ -15,7 +15,7 @@ import {
   BAISchedulingHistoryTable,
   useFetchKey,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -219,7 +219,7 @@ const SessionSchedulingHistoryModal = ({
               setTablePaginationOption({ current, pageSize });
             },
           }}
-          schedulingHistoryFrgmt={map(
+          schedulingHistoryFrgmt={_.map(
             queryRef.sessionScopedSchedulingHistories?.edges,
             'node',
           )}

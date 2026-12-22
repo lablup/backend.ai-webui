@@ -19,7 +19,7 @@ import {
   BAITableProps,
 } from '../Table';
 import dayjs from 'dayjs';
-import { includes, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type DeploymentSchedulingHistoryNodeInList = NonNullable<
@@ -34,7 +34,7 @@ export const availableDeploymentHistorySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableHistorySorterKeys, key);
+  return _.includes(availableHistorySorterKeys, key);
 };
 
 export interface BAIDeploymentSchedulingHistoryNodesProps extends Omit<
@@ -82,7 +82,7 @@ const BAIDeploymentSchedulingHistoryNodes = ({
       schedulingHistoryFrgmt,
     );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<DeploymentSchedulingHistoryNodeInList>>([
       {
         dataIndex: 'updatedAt',
@@ -170,7 +170,7 @@ const BAIDeploymentSchedulingHistoryNodes = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

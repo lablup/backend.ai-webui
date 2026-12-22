@@ -22,7 +22,7 @@ import { applyMyUserConfig, myAppConfigState } from './useAppConfig';
 import { type BAIBoardItem, BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { atomFamily } from 'jotai-family';
-import { isEqual, isPlainObject } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { SetStateAction } from 'react';
 
 export interface UserSettings {
@@ -127,7 +127,7 @@ const settingAtom = atom<{
 const accountUserSettingsAtom = atom((get): Record<string, unknown> => {
   const settings =
     get(myAppConfigState).configs.userConfig?.[USER_SETTINGS_CONFIG_KEY];
-  return isPlainObject(settings) ? settings : {};
+  return _.isPlainObject(settings) ? settings : {};
 });
 
 // Split at the first dot only: a setting name may itself contain dots.
@@ -172,7 +172,7 @@ const accountSettingAtom = (name: string) =>
       }
       // An unchanged value (an absent key set to `undefined` included) writes nothing.
       if (
-        isEqual(current[name], newValue) &&
+        _.isEqual(current[name], newValue) &&
         name in current === (newValue !== undefined)
       )
         return;

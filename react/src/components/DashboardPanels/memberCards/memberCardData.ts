@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { isEqual, sortBy, sum, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** One donut slice and its legend row. */
 export interface DonutRow {
@@ -20,7 +20,7 @@ export const toDonutRows = (
   slices: ReadonlyArray<{ key: string; label: string; count?: number | null }>,
 ): Array<DonutRow> => {
   const values = slices.map((slice) => Math.max(0, slice.count ?? 0));
-  const total = sum(values);
+  const total = _.sum(values);
   return slices.map((slice, index) => ({
     key: slice.key,
     label: slice.label,
@@ -79,11 +79,11 @@ export const toUsageRows = (
   const assignableBySlot = assignables.map(
     (list) => new Map(list.map((entry) => [entry.resourceType, entry])),
   );
-  const listed = uniq([
+  const listed = _.uniq([
     ...assignableBySlot.flatMap((bySlot) => [...bySlot.keys()]),
     ...usedBySlot.keys(),
   ]).filter((slot) => !slots || slots.has(slot));
-  const ordered = sortBy(listed, [
+  const ordered = _.sortBy(listed, [
     (slot) => {
       const index = slotOrder.indexOf(slot);
       return index === -1 ? slotOrder.length : index;
@@ -167,7 +167,7 @@ export const toLimitUsageRows = (
   const limits = new Map(
     usage.limits.map((entry) => [entry.resourceType, entry]),
   );
-  const ordered = sortBy(uniq([...limits.keys(), ...used.keys()]), [
+  const ordered = _.sortBy(_.uniq([...limits.keys(), ...used.keys()]), [
     (slot) => {
       const index = slotOrder.indexOf(slot);
       return index === -1 ? slotOrder.length : index;
@@ -239,4 +239,4 @@ export const FAILURES_ONLY_FILTER = {
 };
 
 export const isFailuresOnlyFilter = (filter: unknown): boolean =>
-  isEqual(filter, FAILURES_ONLY_FILTER);
+  _.isEqual(filter, FAILURES_ONLY_FILTER);

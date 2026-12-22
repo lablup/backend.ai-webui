@@ -24,7 +24,7 @@ import {
   type ToolSet,
 } from 'ai';
 import type { WebMCPToolDescriptor } from 'backend.ai-ui';
-import { compact, fromPairs, isPlainObject, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * The page tools the assistant offers the model. A small model's context
@@ -96,7 +96,7 @@ export const languageNameOf = (lang: string): string => {
 export const offeredPageTools = (
   registered: ReadonlyArray<WebMCPToolDescriptor>,
 ): Array<WebMCPToolDescriptor> =>
-  compact(
+  _.compact(
     ASSISTANT_PAGE_TOOLS.map((name) =>
       registered.find((descriptor) => descriptor.name === name),
     ),
@@ -115,7 +115,9 @@ const BROWSER_AGENT_KEYS = ['webui_url', 'path', 'nextStep', 'draft'];
 
 /** A page tool's result as the model reads it: without what only a browser agent needs. */
 export const modelOutputOf = (output: unknown): unknown =>
-  isPlainObject(output) ? omit(output as object, BROWSER_AGENT_KEYS) : output;
+  _.isPlainObject(output)
+    ? _.omit(output as object, BROWSER_AGENT_KEYS)
+    : output;
 
 /**
  * `bai_prepare_session` away from the launcher: opens it, then calls the
@@ -169,7 +171,7 @@ export const toolSetOf = (
   ...(manualSearch
     ? { [SEARCH_MANUAL_TOOL]: manualSearchTool(manualSearch) }
     : {}),
-  ...fromPairs(
+  ..._.fromPairs(
     offeredPageTools(registry.list()).map((descriptor) => [
       descriptor.name,
       tool({

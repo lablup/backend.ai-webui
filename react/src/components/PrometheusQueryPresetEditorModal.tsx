@@ -22,7 +22,7 @@ import {
   BAITextArea,
   BAITextInput,
 } from 'backend.ai-ui';
-import { isEqual, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -203,7 +203,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
           // clears to [], we must send [] (not omit). If unchanged, omit.
           const currentFilterLabels = values.filterLabels ?? [];
           const initialFilterLabels = initial.filterLabels ?? [];
-          if (!isEqual(currentFilterLabels, initialFilterLabels)) {
+          if (!_.isEqual(currentFilterLabels, initialFilterLabels)) {
             input.options = {
               ...(input.options as object | undefined),
               filterLabels: currentFilterLabels,
@@ -211,7 +211,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
           }
           const currentGroupLabels = values.groupLabels ?? [];
           const initialGroupLabels = initial.groupLabels ?? [];
-          if (!isEqual(currentGroupLabels, initialGroupLabels)) {
+          if (!_.isEqual(currentGroupLabels, initialGroupLabels)) {
             input.options = {
               ...(input.options as object | undefined),
               groupLabels: currentGroupLabels,
@@ -225,7 +225,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                const errorMsgList = map(errors, (error) => error.message);
+                const errorMsgList = _.map(errors, (error) => error.message);
                 for (const error of errorMsgList) {
                   message.error(error);
                 }
@@ -263,7 +263,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
           },
           onCompleted: (_res, errors) => {
             if (errors && errors.length > 0) {
-              const errorMsgList = map(errors, (error) => error.message);
+              const errorMsgList = _.map(errors, (error) => error.message);
               for (const error of errorMsgList) {
                 message.error(error);
               }

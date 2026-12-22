@@ -31,7 +31,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import { camelCase, includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { LayoutGridIcon, TableIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -125,7 +125,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
     DEFAULT_SESSION_GRID_VIEW,
   );
 
-  const statusCategory = includes(
+  const statusCategory = _.includes(
     queryRef.variables.sessionFilter?.status?.in,
     'TERMINATED',
   )
@@ -146,7 +146,7 @@ const AgentSessions = ({ agentId, queryRef, onReload }: AgentSessionsProps) => {
 
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? (`${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}` as (typeof availableSessionV2SorterValues)[number])
+    ? (`${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}` as (typeof availableSessionV2SorterValues)[number])
     : null;
 
   const pageSize = queryRef.variables.limit ?? 10;

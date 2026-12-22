@@ -50,7 +50,7 @@ import {
   useLabelableEntityTypes,
 } from 'backend.ai-ui';
 import { atom, useAtomValue, useSetAtom } from 'jotai';
-import { forEach, last } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   Suspense,
   useEffect,
@@ -97,7 +97,7 @@ function MainLayout() {
 
   const matches = useMatches();
   // @ts-ignore
-  const isHiddenBreadcrumb = last(matches)?.handle?.hideBreadcrumb ?? false;
+  const isHiddenBreadcrumb = _.last(matches)?.handle?.hideBreadcrumb ?? false;
   const location = useLocation();
   const pageTestId = usePageTestId();
 
@@ -525,9 +525,9 @@ export const CSSTokenVariables = () => {
       '--token-colorBorder': colorBorder,
       '--webui-header-height': headerHeight,
     };
-    forEach(bridged, (value, name) => root.style.setProperty(name, value));
+    _.forEach(bridged, (value, name) => root.style.setProperty(name, value));
     return () => {
-      forEach(bridged, (_value, name) => root.style.removeProperty(name));
+      _.forEach(bridged, (_value, name) => root.style.removeProperty(name));
     };
   }, [colorPrimary, colorBgBase, colorBgContainer, colorBorder, headerHeight]);
 

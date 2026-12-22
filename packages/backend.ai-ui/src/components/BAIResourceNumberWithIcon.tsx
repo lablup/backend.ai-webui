@@ -38,7 +38,7 @@ import {
   useBAIResourceSlots,
 } from './provider';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { isUndefined, keys } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CpuIcon, MemoryStickIcon, MicrochipIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -112,7 +112,7 @@ const BAIResourceNumberWithIcon = ({
   // sub-display-precision difference (e.g. mem bytes 4294967296 vs 4294967295)
   // would otherwise render as a confusing `4 / 4 GiB` pair.
   const effectiveComparedValue =
-    !isUndefined(comparedValue) &&
+    !_.isUndefined(comparedValue) &&
     formatAmount(comparedValue) !== formatAmount(amount)
       ? comparedValue
       : undefined;
@@ -125,7 +125,7 @@ const BAIResourceNumberWithIcon = ({
       unitType="binary"
       comparedValue={effectiveComparedValue}
       postfix={
-        isUndefined(max)
+        _.isUndefined(max)
           ? ''
           : max === 'Infinity'
             ? '~∞'
@@ -136,13 +136,13 @@ const BAIResourceNumberWithIcon = ({
     <>
       <BAIText>
         {formatAmount(amount)}
-        {isUndefined(max)
+        {_.isUndefined(max)
           ? null
           : max === 'Infinity'
             ? '~∞'
             : `~${formatAmount(max)}`}
       </BAIText>
-      {isUndefined(effectiveComparedValue) ? null : (
+      {_.isUndefined(effectiveComparedValue) ? null : (
         <BAIText type="secondary">{`/ ${formatAmount(effectiveComparedValue)}`}</BAIText>
       )}
       <BAIText type="secondary" style={{ whiteSpace: 'nowrap' }}>
@@ -161,7 +161,7 @@ const BAIResourceNumberWithIcon = ({
       {/* When a compared value is shown, the whole number group carries a
           tooltip explaining the `value / compared` pair (allocated vs.
           requested). It is independent of the icon's description tooltip. */}
-      {isUndefined(effectiveComparedValue) ? (
+      {_.isUndefined(effectiveComparedValue) ? (
         numberGroup
       ) : (
         <Tooltip
@@ -263,7 +263,7 @@ export const ResourceTypeIcon = ({
       );
     }
 
-    if (displayIcon && keys(knownDeviceIcons).includes(displayIcon)) {
+    if (displayIcon && _.keys(knownDeviceIcons).includes(displayIcon)) {
       return (
         knownDeviceIcons[displayIcon as keyof typeof knownDeviceIcons] ?? null
       );

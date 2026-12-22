@@ -19,16 +19,7 @@ import {
   type BAIColumnsType,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import {
-  compact,
-  filter,
-  includes,
-  isEmpty,
-  isNil,
-  map,
-  reject,
-  size,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleMinus, PlusIcon } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +60,7 @@ export const toHandlerOptionsFormValue = (
     timeoutSec: info?.default.timeoutSec ?? null,
     maxRetryCount: info?.default.maxRetryCount ?? null,
   },
-  byHandler: map(info?.byHandler, (entry) => ({
+  byHandler: _.map(info?.byHandler, (entry) => ({
     handlerName: entry.handlerName,
     timeoutSec: entry.timeoutSec ?? null,
     maxRetryCount: entry.maxRetryCount ?? null,
@@ -83,7 +74,7 @@ export const toHandlerOptionsInput = (value?: HandlerOptionsFormValue) => ({
     timeoutSec: value?.default?.timeoutSec ?? null,
     maxRetryCount: value?.default?.maxRetryCount ?? null,
   },
-  byHandler: map(value?.byHandler, (entry) => ({
+  byHandler: _.map(value?.byHandler, (entry) => ({
     handlerName: entry.handlerName,
     timeoutSec: entry.timeoutSec ?? null,
     maxRetryCount: entry.maxRetryCount ?? null,
@@ -114,18 +105,18 @@ export const HandlerOptionsFormFields: React.FC<{
 
   // One override per handler: the manager rejects a duplicate name, so a
   // name chosen in another row leaves this row's list.
-  const chosenNames = map(byHandler, (entry) => entry?.handlerName);
-  const knownNames = map(handlerNameOptions, 'value');
+  const chosenNames = _.map(byHandler, (entry) => entry?.handlerName);
+  const knownNames = _.map(handlerNameOptions, 'value');
   const optionsForRow = (rowIndex: number) => {
     const ownName = chosenNames[rowIndex];
     // A stored name the list does not know still shows as this row's value.
     const ownUnknown: Array<HandlerNameOption> =
-      ownName && !includes(knownNames, ownName) ? [{ value: ownName }] : [];
+      ownName && !_.includes(knownNames, ownName) ? [{ value: ownName }] : [];
     const rowOptions: Array<HandlerNameOption> = [
-      ...reject(
+      ..._.reject(
         handlerNameOptions,
         (option) =>
-          includes(chosenNames, option.value) && ownName !== option.value,
+          _.includes(chosenNames, option.value) && ownName !== option.value,
       ),
       ...ownUnknown,
     ];
@@ -137,30 +128,31 @@ export const HandlerOptionsFormFields: React.FC<{
   };
   // A blank row has yet to claim a name, so it counts as taken.
   const hasUnchosenName =
-    size(filter(chosenNames, (name) => !name || includes(knownNames, name))) <
-    size(knownNames);
+    _.size(
+      _.filter(chosenNames, (name) => !name || _.includes(knownNames, name)),
+    ) < _.size(knownNames);
 
   // A stored spec may still carry the same handler twice.
   const validateUniqueHandler = (_rule: unknown, handlerName: string) => {
-    const names = map(
+    const names = _.map(
       form.getFieldValue([name, 'byHandler']) as
         HandlerOptionsFormValue['byHandler'] | undefined,
       (entry) => entry?.handlerName,
     );
-    return !isEmpty(handlerName) &&
-      filter(names, (n) => n === handlerName).length > 1
+    return !_.isEmpty(handlerName) &&
+      _.filter(names, (n) => n === handlerName).length > 1
       ? Promise.reject(new Error(t('resourceGroup.DuplicateHandlerOverride')))
       : Promise.resolve();
   };
   // Re-check the rows that have a name; a row still waiting for one stays quiet.
   const revalidateHandlerNames = () =>
     form.validateFields(
-      compact(
-        map(
+      _.compact(
+        _.map(
           form.getFieldValue([name, 'byHandler']) as
             HandlerOptionsFormValue['byHandler'] | undefined,
           (entry, index) =>
-            isEmpty(entry?.handlerName)
+            _.isEmpty(entry?.handlerName)
               ? null
               : [name, 'byHandler', index, 'handlerName'],
         ),
@@ -168,10 +160,10 @@ export const HandlerOptionsFormFields: React.FC<{
     );
 
   // An empty override falls back to the default, so the default is the placeholder.
-  const timeoutPlaceholder = isNil(defaults?.timeoutSec)
+  const timeoutPlaceholder = _.isNil(defaults?.timeoutSec)
     ? unlimited
     : String(defaults.timeoutSec);
-  const maxRetriesPlaceholder = isNil(defaults?.maxRetryCount)
+  const maxRetriesPlaceholder = _.isNil(defaults?.maxRetryCount)
     ? unlimited
     : String(defaults.maxRetryCount);
 
@@ -324,7 +316,7 @@ const formatSeconds = (
   value: number | null | undefined,
   unlimited: string,
   unit: string,
-) => (isNil(value) ? unlimited : `${value} ${unit}`);
+) => (_.isNil(value) ? unlimited : `${value} ${unit}`);
 
 type HandlerOverrideRow = HandlerOptionsInfo['byHandler'][number];
 
@@ -350,7 +342,7 @@ const HandlerOverridesTable: React.FC<{
       // A null override field falls back to the default (manager `resolve()`),
       // shown muted like the edit form's placeholder.
       render: (value: HandlerOverrideRow['timeoutSec']) =>
-        isNil(value) ? (
+        _.isNil(value) ? (
           <BAIText type="secondary">
             {formatSeconds(fallback?.timeoutSec, unlimited, seconds)}
           </BAIText>
@@ -363,7 +355,7 @@ const HandlerOverridesTable: React.FC<{
       title: t('modelService.MaxRetries'),
       dataIndex: 'maxRetryCount',
       render: (value: HandlerOverrideRow['maxRetryCount']) =>
-        isNil(value) ? (
+        _.isNil(value) ? (
           <BAIText type="secondary">
             {fallback?.maxRetryCount ?? unlimited}
           </BAIText>

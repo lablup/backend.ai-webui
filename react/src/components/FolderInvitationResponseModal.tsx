@@ -26,7 +26,7 @@ import {
   useEntitySharePermissionLabels,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { castArray, get, isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -105,7 +105,7 @@ const FolderInvitationResponseModal: React.FC<
               } catch (e: any) {
                 message.error(
                   getErrorMessage(
-                    get(castArray(e)[0], 'message') ||
+                    _.get(_.castArray(e)[0], 'message') ||
                       t('data.invitation.FailedToDeclineInvitation'),
                   ),
                 );
@@ -137,7 +137,7 @@ const FolderInvitationResponseModal: React.FC<
               } catch (e: any) {
                 message.error(
                   getErrorMessage(
-                    get(castArray(e)[0], 'message') ||
+                    _.get(_.castArray(e)[0], 'message') ||
                       t('data.invitation.FailedToAcceptInvitation'),
                   ),
                 );
@@ -160,7 +160,7 @@ const FolderInvitationResponseModal: React.FC<
       footer={null}
       {...baiModalProps}
     >
-      {isEmpty(invitations) ? (
+      {_.isEmpty(invitations) ? (
         <EmptyState title={t('data.invitation.NoMoreInvitation')} isCompact />
       ) : (
         <VStack gap={4}>

@@ -29,17 +29,7 @@ import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { Token } from '@lablup/ui-common/Token';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { useTheme } from '@lablup/ui-common/theme';
-import {
-  castArray,
-  compact,
-  countBy,
-  fromPairs,
-  intersection,
-  isEmpty,
-  map,
-  some,
-  values,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ArrowRight, PlusIcon, RotateCw, XIcon } from 'lucide-react';
 import React, {
   useEffect,
@@ -216,7 +206,7 @@ export const getVFolderMountConfigStatuses = (
       ),
     ),
   );
-  const destinationCounts = countBy([
+  const destinationCounts = _.countBy([
     ...Object.values(mountDestinationByVFolderId),
     ...autoMountDestinations,
   ]);
@@ -260,7 +250,7 @@ export const resolveVFolderMounts = (
   value: VFolderMountConfigValue[] | undefined,
   options?: VFolderMountConfigStatusOptions,
 ): Array<ResolvedVFolderMount> =>
-  map(value ?? [], (entry) => {
+  _.map(value ?? [], (entry) => {
     const name = entry.name || entry.vfolderId;
     const basePath = options?.aliasBasePath ?? DEFAULT_ALIAS_BASE_PATH;
     const mountDestination = inputToMountDestination(
@@ -304,7 +294,7 @@ export const toMountCreationConfig = (
     mount_id_map: Object.fromEntries(
       mounts.map((mount) => [mount.vfolderId, mount.mountDestination]),
     ),
-    ...(isEmpty(mountOptions) ? {} : { mount_options: mountOptions }),
+    ...(_.isEmpty(mountOptions) ? {} : { mount_options: mountOptions }),
   };
 };
 
@@ -320,11 +310,11 @@ export const useVFolderMountConfigFormRule = (
 
   return {
     validator: (_rule, value: VFolderMountConfigValue[] | undefined) => {
-      const statuses = values(getVFolderMountConfigStatuses(value, options));
+      const statuses = _.values(getVFolderMountConfigStatuses(value, options));
       const rejectWith = (key: string) => Promise.reject(new Error(t(key)));
       const hasAliasError = (
         kind: VFolderMountConfigEntryStatus['aliasError'],
-      ) => some(statuses, (status) => status.aliasError === kind);
+      ) => _.some(statuses, (status) => status.aliasError === kind);
 
       if (hasAliasError('invalidFormat'))
         return rejectWith('comp:BAIVFolderMountConfigInput.AliasInvalid');
@@ -334,7 +324,7 @@ export const useVFolderMountConfigFormRule = (
         );
       if (hasAliasError('overlapping'))
         return rejectWith('comp:BAIVFolderMountConfigInput.AliasOverlapping');
-      if (some(statuses, (status) => status.subpathError))
+      if (_.some(statuses, (status) => status.subpathError))
         return rejectWith('comp:BAIVFolderMountConfigInput.SubpathInvalid');
       return Promise.resolve();
     },
@@ -391,9 +381,9 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
     autoMountedFolders,
   });
 
-  const autoMountedIds = map(autoMountedFolders, 'vfolderId');
-  const autoMountedInValueKey = intersection(
-    map(mountConfigs, 'vfolderId'),
+  const autoMountedIds = _.map(autoMountedFolders, 'vfolderId');
+  const autoMountedInValueKey = _.intersection(
+    _.map(mountConfigs, 'vfolderId'),
     autoMountedIds,
   ).join();
   const removeAutoMountedFromValue = useEffectEvent(() => {
@@ -412,7 +402,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
   // project cannot mount, or carry no name. Drop the former with a warning
   // rather than letting the launch fail server side; name the latter.
   const handleResolve = ({ resolved, unresolved }: ScopedVFolderResolution) => {
-    const nameById = fromPairs(
+    const nameById = _.fromPairs(
       resolved.map((folder) => [folder.entityId, folder.name]),
     );
     const isRenamed = (entry: VFolderMountConfigValue) =>
@@ -469,7 +459,7 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           filter={mountableVFolderFilter(mountableHosts)}
           // Folders the session mounts itself are never offered.
           optionFilter={{
-            AND: compact([
+            AND: _.compact([
               { status: { equals: 'READY' } },
               notAutoMountedVFolderFilter(scope),
               filter,
@@ -477,15 +467,15 @@ const BAIVFolderMountConfigInput: React.FC<BAIVFolderMountConfigInputProps> = ({
           }}
           disableUnmountable
           value={mountConfigs.map((entry) => entry.vfolderId)}
-          fallbackLabels={fromPairs(
-            compact(
+          fallbackLabels={_.fromPairs(
+            _.compact(
               mountConfigs.map((entry) =>
                 entry.name ? [entry.vfolderId, entry.name] : null,
               ),
             ),
           )}
           onChange={(_ids, options) =>
-            handleSelectionChange(castArray(options ?? []))
+            handleSelectionChange(_.castArray(options ?? []))
           }
           onResolve={handleResolve}
         />

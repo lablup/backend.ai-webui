@@ -14,7 +14,7 @@ import type {
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import { Token } from '@lablup/ui-common/Token';
 import dayjs from 'dayjs';
-import { includes, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type LoginHistoryNodeInList = NonNullable<
@@ -58,7 +58,7 @@ export const availableLoginHistorySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableLoginHistorySorterKeys, key);
+  return _.includes(availableLoginHistorySorterKeys, key);
 };
 
 export interface BAILoginHistoryTableProps extends Omit<
@@ -108,7 +108,7 @@ const BAILoginHistoryTable = ({
     loginHistoryFrgmt,
   );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<LoginHistoryNodeInList>>([
       {
         key: 'result',
@@ -155,7 +155,7 @@ const BAILoginHistoryTable = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

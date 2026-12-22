@@ -26,7 +26,7 @@ import {
   type BAIColumnsType,
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
-import { find, isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { RotateCw, Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -144,8 +144,8 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
       dataIndex: 'resource_slots',
       render: (text) => (
         <BAIFlex gap="xxs">
-          {!isEmpty(text)
-            ? map(JSON.parse(text), (value, key) => (
+          {!_.isEmpty(text)
+            ? _.map(JSON.parse(text), (value, key) => (
                 <BAIResourceNumberWithIcon key={key} type={key} value={value} />
               ))
             : '-'}
@@ -177,7 +177,7 @@ const ResourcePresetList: React.FC<ResourcePresetListProps> = ({
   ];
 
   const deletingPresetName =
-    find(presets, (preset) => preset.id === deletingPresetId)?.name ?? '';
+    _.find(presets, (preset) => preset.id === deletingPresetId)?.name ?? '';
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">

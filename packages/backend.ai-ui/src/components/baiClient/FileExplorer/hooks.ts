@@ -3,16 +3,7 @@ import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import { useQuery } from '@tanstack/react-query';
-import {
-  difference,
-  groupBy,
-  includes,
-  isEmpty,
-  keyBy,
-  map,
-  partition,
-  reject,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
 
 /**
@@ -262,19 +253,19 @@ export const useUploadVFolderFiles = ({
   } | null>(null);
 
   const requestUpload = async (fileList: Array<RcFile>) => {
-    if (isEmpty(fileList)) return;
+    if (_.isEmpty(fileList)) return;
     const uploadPath = currentPath;
 
-    const namedFiles = map(fileList, (file) => ({
+    const namedFiles = _.map(fileList, (file) => ({
       file,
       ...resolveUploadEntry(file),
     }));
-    const entries: Array<UploadEntry> = map(
-      groupBy(namedFiles, 'name'),
+    const entries: Array<UploadEntry> = _.map(
+      _.groupBy(namedFiles, 'name'),
       (group, name) => ({
         name,
         isDirectory: group[0].isDirectory,
-        files: map(group, 'file'),
+        files: _.map(group, 'file'),
       }),
     );
 
@@ -284,14 +275,14 @@ export const useUploadVFolderFiles = ({
       .list_files(uploadPath, targetVFolderId)
       .then((res) => res.items)
       .catch(() => undefined);
-    const existingItemByName = keyBy(existingItems ?? [], 'name');
+    const existingItemByName = _.keyBy(existingItems ?? [], 'name');
 
-    const [duplicated, fresh] = partition(
+    const [duplicated, fresh] = _.partition(
       entries,
       (entry) => !!existingItemByName[entry.name],
     );
 
-    if (isEmpty(duplicated)) {
+    if (_.isEmpty(duplicated)) {
       onUpload(fileList, uploadPath);
       return;
     }
@@ -299,7 +290,7 @@ export const useUploadVFolderFiles = ({
     setPendingUpload({
       fileList,
       uploadPath,
-      duplicatedEntries: map(duplicated, (entry) => ({
+      duplicatedEntries: _.map(duplicated, (entry) => ({
         ...entry,
         existingItem: existingItemByName[entry.name],
       })),
@@ -312,14 +303,14 @@ export const useUploadVFolderFiles = ({
     overwritingNames: Array<string> = [],
   ) => {
     if (success && pendingUpload) {
-      const skippedNames = difference(
-        map(pendingUpload.duplicatedEntries, 'name'),
+      const skippedNames = _.difference(
+        _.map(pendingUpload.duplicatedEntries, 'name'),
         overwritingNames,
       );
-      const filesToUpload = reject(pendingUpload.fileList, (file) =>
-        includes(skippedNames, resolveUploadEntry(file).name),
+      const filesToUpload = _.reject(pendingUpload.fileList, (file) =>
+        _.includes(skippedNames, resolveUploadEntry(file).name),
       );
-      if (!isEmpty(filesToUpload)) {
+      if (!_.isEmpty(filesToUpload)) {
         onUpload(filesToUpload, pendingUpload.uploadPath);
       }
     }

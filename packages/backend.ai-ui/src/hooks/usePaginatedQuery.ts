@@ -1,5 +1,5 @@
 import { useEventNotStable } from './useEventNotStable';
-import { isEqual, uniqBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useState, useTransition, useMemo, useRef, useEffect } from 'react';
 import { GraphQLTaggedNode, useLazyLoadQuery } from 'react-relay';
 import { OperationType } from 'relay-runtime';
@@ -31,7 +31,7 @@ export function useLazyPaginatedQuery<
   const fetchKey = options?.fetchKey;
   const previousQueryKeyRef = useRef({ otherVariables, fetchKey });
 
-  const isNewQuery = !isEqual(
+  const isNewQuery = !_.isEqual(
     // eslint-disable-next-line react-hooks/refs -- render-phase previous-page tracking kept per review
     previousQueryKeyRef.current,
     { otherVariables, fetchKey },
@@ -56,7 +56,7 @@ export function useLazyPaginatedQuery<
       previousResult.current = [];
     }
     return items
-      ? uniqBy([...previousResult.current, ...items], getId) // eslint-disable-line react-hooks/refs
+      ? _.uniqBy([...previousResult.current, ...items], getId) // eslint-disable-line react-hooks/refs
       : undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);

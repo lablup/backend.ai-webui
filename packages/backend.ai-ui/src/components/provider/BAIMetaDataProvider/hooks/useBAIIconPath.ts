@@ -1,5 +1,5 @@
 import { BAIImagePathContext } from '../context';
-import { isUndefined, trimEnd } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { use } from 'react';
 
 /**
@@ -12,8 +12,8 @@ const useBAIIconPath = () => {
   const imagePath = use(BAIImagePathContext);
 
   return (fileName?: string | null) => {
-    if (isUndefined(imagePath) || !fileName) return undefined;
-    return `${trimEnd(imagePath, '/')}/${fileName}`;
+    if (_.isUndefined(imagePath) || !fileName) return undefined;
+    return `${_.trimEnd(imagePath, '/')}/${fileName}`;
   };
 };
 

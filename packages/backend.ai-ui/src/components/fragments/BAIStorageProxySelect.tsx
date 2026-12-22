@@ -1,7 +1,7 @@
 import { BAIStorageProxySelectQuery } from '../../__generated__/BAIStorageProxySelectQuery.graphql';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
 import BAISelect, { BAISelectProps } from '../BAISelect';
-import { compact, map, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export interface BAIStorageProxySelectProps extends Omit<
@@ -34,13 +34,13 @@ const BAIStorageProxySelect = (selectProps: BAIStorageProxySelectProps) => {
     {},
   );
 
-  const proxies = uniq(
-    compact(map(storage_volume_list?.items, (item) => item?.proxy)),
+  const proxies = _.uniq(
+    _.compact(_.map(storage_volume_list?.items, (item) => item?.proxy)),
   );
 
   return (
     <BAISelect
-      options={map(proxies, (proxy) => ({ label: proxy, value: proxy }))}
+      options={_.map(proxies, (proxy) => ({ label: proxy, value: proxy }))}
       showSearch
       placeholder={t('comp:BAIStorageProxySelect.SelectStorageProxy')}
       {...selectProps}

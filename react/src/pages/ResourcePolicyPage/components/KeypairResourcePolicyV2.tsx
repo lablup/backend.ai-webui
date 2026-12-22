@@ -33,7 +33,7 @@ import {
   SIGNED_32BIT_MAX_INT,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { camelCase, find, isEmpty, map, pick } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -112,9 +112,9 @@ type KeypairResourcePolicyExportRow = Pick<
 const formatResourceSlots = (
   entries: KeypairResourcePolicyV2Node['totalResourceSlots'] | null,
 ) =>
-  isEmpty(entries)
+  _.isEmpty(entries)
     ? '-'
-    : map(
+    : _.map(
         entries,
         (entry) =>
           `${entry.resourceType}: ${entry.unlimited ? '∞' : (entry.quantity ?? '-')}`,
@@ -165,7 +165,7 @@ const KeypairResourcePolicyV2 = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -194,7 +194,7 @@ const KeypairResourcePolicyV2 = ({
   );
 
   const handleExportCSV = (selectedExportKeys: string[]) => {
-    if (isEmpty(selectedExportKeys)) {
+    if (_.isEmpty(selectedExportKeys)) {
       message.error(t('resourcePolicy.NoDataToExport'));
       return;
     }
@@ -226,10 +226,8 @@ const KeypairResourcePolicyV2 = ({
         };
       },
       writeCSV: (policies) => {
-        const exportRows: Array<Partial<KeypairResourcePolicyExportRow>> = map(
-          policies,
-          (policy) => pick(policy, exportKeys),
-        );
+        const exportRows: Array<Partial<KeypairResourcePolicyExportRow>> =
+          _.map(policies, (policy) => _.pick(policy, exportKeys));
         exportCSVWithFormattingRules(exportRows, 'keypair_resource_policies', {
           totalResourceSlots: formatResourceSlots,
           maxConcurrentSessions: (value) => value || '∞',
@@ -238,7 +236,7 @@ const KeypairResourcePolicyV2 = ({
           idleTimeout: (value) => value || '∞',
           maxSessionLifetime: (value) => value || '∞',
           allowedVfolderHosts: (value) =>
-            isEmpty(value) ? '-' : map(value, 'host').join(', '),
+            _.isEmpty(value) ? '-' : _.map(value, 'host').join(', '),
           maxPendingSessionCount: (value) => value ?? '∞',
           maxConcurrentSftpSessions: (value) => value || '∞',
           maxPendingSessionResourceSlots: formatResourceSlots,
@@ -397,7 +395,7 @@ const KeypairResourcePolicyV2 = ({
           },
         }}
         customizeColumns={(columns) =>
-          map(columns, (column) =>
+          _.map(columns, (column) =>
             column.key === 'name'
               ? {
                   ...column,
@@ -412,7 +410,7 @@ const KeypairResourcePolicyV2 = ({
                           icon: <SquarePenIcon />,
                           onClick: () => {
                             setEditingKeypairResourcePolicy(
-                              find(keypairResourcePolicies, {
+                              _.find(keypairResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );
@@ -425,7 +423,7 @@ const KeypairResourcePolicyV2 = ({
                           type: 'danger',
                           onClick: () => {
                             setDeletingPolicy(
-                              find(keypairResourcePolicies, {
+                              _.find(keypairResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );

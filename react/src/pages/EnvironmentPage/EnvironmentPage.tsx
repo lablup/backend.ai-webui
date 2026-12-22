@@ -36,7 +36,7 @@ import ResourcePresetList, {
   ResourcePresetListQuery,
 } from './components/ResourcePresetList';
 import { BAISkeleton, BAICard, filterOutEmpty } from 'backend.ai-ui';
-import { find, isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   createLoader,
   parseAsInteger,
@@ -148,7 +148,7 @@ const EnvironmentPage = () => {
     domain: baiClient._config.domainName,
   });
   const projectOf = (projectId: string | null) =>
-    toProjectContext(find(groups, (group) => group?.id === projectId) ?? {});
+    toProjectContext(_.find(groups, (group) => group?.id === projectId) ?? {});
   const selectedProject = projectOf(queryParams.project);
 
   // `image_nodes(scope_id:)` is NON-NULL, so there is no "omit it" form. With
@@ -173,7 +173,7 @@ const EnvironmentPage = () => {
           first: pageSize,
           offset,
           order:
-            find(availableImageSorterValues, (value) => value === order) ??
+            _.find(availableImageSorterValues, (value) => value === order) ??
             DEFAULT_IMAGE_ORDER,
         },
         options,
@@ -182,7 +182,7 @@ const EnvironmentPage = () => {
       loadPresetsQuery(
         {
           filter: filter || undefined,
-          order: find(
+          order: _.find(
             availableResourcePresetSorterValues,
             (value) => value === order,
           ),
@@ -252,7 +252,7 @@ const EnvironmentPage = () => {
     const pageSize =
       variables.limit ?? CONTAINER_REGISTRY_LIST_DEFAULT_PAGE_SIZE;
     setQueryParams({
-      filter: isEmpty(variables.filter)
+      filter: _.isEmpty(variables.filter)
         ? null
         : JSON.stringify(variables.filter),
       order: convertFirstOrderByToString(variables.orderBy),

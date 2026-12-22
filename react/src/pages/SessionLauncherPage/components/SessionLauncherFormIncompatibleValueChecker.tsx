@@ -5,7 +5,7 @@
 import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import type { SessionLauncherFormValue } from '../SessionLauncherPage';
-import { isArray } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +18,7 @@ const SessionLauncherFormIncompatibleValueChecker: React.FC<{
   const { t } = useTranslation();
 
   const hasIncompatibleMountsParam = useMemo(() => {
-    return isArray(mounts) && mounts.length > 0;
+    return _.isArray(mounts) && mounts.length > 0;
   }, [mounts]);
   useEffect(() => {
     if (hasIncompatibleMountsParam) {

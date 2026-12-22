@@ -41,25 +41,7 @@ import {
   BAITextInput,
   localeCompare,
 } from 'backend.ai-ui';
-import {
-  compact,
-  filter as lodashFilter,
-  find,
-  findIndex,
-  flatMap,
-  groupBy,
-  includes,
-  isEmpty,
-  isString,
-  isUndefined,
-  last,
-  map,
-  sortBy,
-  split,
-  trim,
-  uniq,
-  uniqBy,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ArrowUpDown } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -87,9 +69,9 @@ const DEDICATED_OPTION_VALUE_PREFIX = '~accelerator-dedicated:';
 // An image's explicit `supported_accelerators`; empty for a generic image
 // (`*`, or `''` from pre-BA-2358 managers).
 const getDedicatedAccelerators = (image: Image | undefined): string[] => {
-  if (includes(image?.supported_accelerators, '*')) return [];
-  return uniq(
-    lodashFilter(
+  if (_.includes(image?.supported_accelerators, '*')) return [];
+  return _.uniq(
+    _.filter(
       image?.supported_accelerators,
       (accelerator): accelerator is string => !!accelerator,
     ),
@@ -170,10 +152,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
     },
   );
 
-  const imageGroups: ImageGroup[] = sortBy(
-    map(
-      groupBy(
-        lodashFilter(images, (image) => {
+  const imageGroups: ImageGroup[] = _.sortBy(
+    _.map(
+      _.groupBy(
+        _.filter(images, (image) => {
           return (
             (showPrivate ? true : !isPrivateImage(image)) &&
             (filter ? filter(image) : true)
@@ -191,10 +173,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
         return {
           groupName,
           groupSortKey: metadata?.groupSortKeyMap?.[groupName] || groupName,
-          environmentGroups: sortBy(
-            map(
+          environmentGroups: _.sortBy(
+            _.map(
               // sub group by using (environment) `name` property of image info
-              groupBy(images, (image) => {
+              _.groupBy(images, (image) => {
                 return (
                   // metadata?.imageInfo[
                   //   getImageMeta(getImageFullName(image) || "").key
@@ -206,7 +188,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                 const imageKey = environmentName.split('/')?.[2];
                 const displayName =
                   (imageKey && metadata?.imageInfo[imageKey]?.name) ||
-                  (last(environmentName.split('/')) as string);
+                  (_.last(environmentName.split('/')) as string);
                 const sortedImages = images.sort(
                   (a, b) =>
                     compareImageVersions(
@@ -222,19 +204,21 @@ const ImageEnvironmentSelectFormItems: React.FC<
                   prefix: environmentName.split('/').slice(1, -1).join('/'),
                   // `_.sortBy` is stable, so the version order holds within each half.
                   images: showDedicatedFirst
-                    ? sortBy(sortedImages, (image) =>
-                        isEmpty(getDedicatedAccelerators(image)) ? 1 : 0,
+                    ? _.sortBy(sortedImages, (image) =>
+                        _.isEmpty(getDedicatedAccelerators(image)) ? 1 : 0,
                       )
                     : sortedImages,
-                  dedicatedAccelerators: uniq(
-                    flatMap(images, (image) => getDedicatedAccelerators(image)),
+                  dedicatedAccelerators: _.uniq(
+                    _.flatMap(images, (image) =>
+                      getDedicatedAccelerators(image),
+                    ),
                   ),
                 };
               },
             ),
             showDedicatedFirst
               ? [
-                  (item) => (isEmpty(item.dedicatedAccelerators) ? 1 : 0),
+                  (item) => (_.isEmpty(item.dedicatedAccelerators) ? 1 : 0),
                   (item) => item.displayName,
                 ]
               : (item) => item.displayName,
@@ -248,7 +232,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
   // If not initial value, select first value
   // auto select when relative field is changed
   useEffect(() => {
-    if (!isEmpty(environments?.manual)) {
+    if (!_.isEmpty(environments?.manual)) {
       // set undefined fields related to environments when manual is set
       if (environments.environment || environments.version) {
         form.setFieldsValue({
@@ -269,11 +253,11 @@ const ImageEnvironmentSelectFormItems: React.FC<
 
     // 1. Try exact full name matching (registry/namespace:tag@arch)
     version &&
-      find(imageGroups, (group) => {
-        matchedEnvironmentByVersion = find(
+      _.find(imageGroups, (group) => {
+        matchedEnvironmentByVersion = _.find(
           group.environmentGroups,
           (environment) => {
-            matchedImageByVersion = find(
+            matchedImageByVersion = _.find(
               environment.images,
               (image) => getImageFullName(image) === version,
             );
@@ -290,11 +274,11 @@ const ImageEnvironmentSelectFormItems: React.FC<
 
       if (!hasArch && hasTag) {
         // version is "registry/namespace:tag" format without architecture
-        find(imageGroups, (group) => {
-          matchedEnvironmentByVersion = find(
+        _.find(imageGroups, (group) => {
+          matchedEnvironmentByVersion = _.find(
             group.environmentGroups,
             (environment) => {
-              matchedImageByVersion = find(environment.images, (image) => {
+              matchedImageByVersion = _.find(environment.images, (image) => {
                 const fullName = getImageFullName(image);
                 // Match by removing architecture from fullName
                 return (
@@ -309,8 +293,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
       } else if (!hasTag) {
         // version is "registry/namespace" format (no tag, no architecture)
         // Select the latest version (first image in sorted array)
-        find(imageGroups, (group) => {
-          matchedEnvironmentByVersion = find(
+        _.find(imageGroups, (group) => {
+          matchedEnvironmentByVersion = _.find(
             group.environmentGroups,
             (environment) => {
               if (environment.environmentName === registryAndNamespace) {
@@ -333,8 +317,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
       nextEnvironment = matchedEnvironmentByVersion;
       nextImage = matchedImageByVersion;
     } else if (form.getFieldValue(['environments', 'environment'])) {
-      find(imageGroups, (group) => {
-        nextEnvironment = find(group.environmentGroups, (environment) => {
+      _.find(imageGroups, (group) => {
+        nextEnvironment = _.find(group.environmentGroups, (environment) => {
           return (
             environment.environmentName ===
             form.getFieldValue(['environments', 'environment'])
@@ -350,7 +334,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
       nextImage = nextEnvironment?.images[0];
     }
 
-    const customizedImageTag = find(
+    const customizedImageTag = _.find(
       nextImage?.labels,
       (item) =>
         item !== null && item?.key === 'ai.backend.customized-image.name',
@@ -393,7 +377,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
     accelerators: string[],
     highlightKeyword?: string,
   ) =>
-    map(accelerators, (accelerator) => (
+    _.map(accelerators, (accelerator) => (
       <Token
         key={`accelerator-${accelerator}`}
         label={accelerator}
@@ -410,9 +394,9 @@ const ImageEnvironmentSelectFormItems: React.FC<
       />
     ));
 
-  const dedicatedEnvironmentGroups = lodashFilter(
-    flatMap(imageGroups, (group) => group.environmentGroups),
-    (environmentGroup) => !isEmpty(environmentGroup.dedicatedAccelerators),
+  const dedicatedEnvironmentGroups = _.filter(
+    _.flatMap(imageGroups, (group) => group.environmentGroups),
+    (environmentGroup) => !_.isEmpty(environmentGroup.dedicatedAccelerators),
   );
 
   const renderEnvironmentOption = (
@@ -440,10 +424,10 @@ const ImageEnvironmentSelectFormItems: React.FC<
       );
     }
 
-    const tagsFromMetaImageInfoLabel = map(
+    const tagsFromMetaImageInfoLabel = _.map(
       currentMetaImageInfo?.label,
       (label) => {
-        if (isUndefined(label.category) && label.tag && label.color) {
+        if (_.isUndefined(label.category) && label.tag && label.color) {
           extraFilterValues.push(label.tag);
           // `label.color` is a runtime string from the image
           // metadata JSON; unknown values fall back to default.
@@ -467,7 +451,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
         value={optionValue}
         // The prefix/meta token texts live in Token props, so
         // the accessible/search label restates them (FR-3544).
-        label={compact([
+        label={_.compact([
           environmentGroup.displayName,
           ...extraFilterValues,
         ]).join(' | ')}
@@ -559,7 +543,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
           }
           rules={[
             {
-              required: isEmpty(environments?.manual),
+              required: _.isEmpty(environments?.manual),
               message: t('general.ValueRequired', {
                 name: t('session.launcher.Environments'),
               }),
@@ -575,13 +559,13 @@ const ImageEnvironmentSelectFormItems: React.FC<
             defaultActiveFirstOption={true}
             onChange={(selectedValue) => {
               const value =
-                isString(selectedValue) &&
+                _.isString(selectedValue) &&
                 selectedValue.startsWith(DEDICATED_OPTION_VALUE_PREFIX)
                   ? selectedValue.slice(DEDICATED_OPTION_VALUE_PREFIX.length)
                   : selectedValue;
               // Write the option key (`registry/namespace`) back, not the bare namespace (FR-3499).
-              const selectedEnvironmentGroup = find(
-                flatMap(imageGroups, (group) => group.environmentGroups),
+              const selectedEnvironmentGroup = _.find(
+                _.flatMap(imageGroups, (group) => group.environmentGroups),
                 (envGroup) => envGroup.environmentName === value,
               );
               const firstInListImage: Image | undefined =
@@ -596,16 +580,16 @@ const ImageEnvironmentSelectFormItems: React.FC<
             }}
             disabled={
               loginConfig.allow_manual_image_name_for_session &&
-              !isEmpty(environments?.manual)
+              !_.isEmpty(environments?.manual)
             }
           >
             {[
-              showDedicatedFirst && !isEmpty(dedicatedEnvironmentGroups) ? (
+              showDedicatedFirst && !_.isEmpty(dedicatedEnvironmentGroups) ? (
                 <SelectOptGroup
                   key={DEDICATED_OPTION_VALUE_PREFIX}
                   label={t('session.launcher.AcceleratorDedicatedImages')}
                 >
-                  {map(dedicatedEnvironmentGroups, (environmentGroup) =>
+                  {_.map(dedicatedEnvironmentGroups, (environmentGroup) =>
                     renderEnvironmentOption(
                       environmentGroup,
                       DEDICATED_OPTION_VALUE_PREFIX +
@@ -614,9 +598,9 @@ const ImageEnvironmentSelectFormItems: React.FC<
                   )}
                 </SelectOptGroup>
               ) : null,
-              ...map(imageGroups, (group) => (
+              ..._.map(imageGroups, (group) => (
                 <SelectOptGroup key={group.groupName} label={group.groupName}>
-                  {map(group.environmentGroups, (environmentGroup) =>
+                  {_.map(group.environmentGroups, (environmentGroup) =>
                     renderEnvironmentOption(
                       environmentGroup,
                       environmentGroup.environmentName,
@@ -636,8 +620,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
           {({ getFieldValue }) => {
             let selectedEnvironmentGroup:
               ImageGroup['environmentGroups'][0] | undefined;
-            find(imageGroups, (group) => {
-              return find(group.environmentGroups, (environment) => {
+            _.find(imageGroups, (group) => {
+              return _.find(group.environmentGroups, (environment) => {
                 if (
                   environment.environmentName ===
                   getFieldValue('environments')?.environment
@@ -655,7 +639,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                 name={['environments', 'version']}
                 rules={[
                   {
-                    required: isEmpty(environments?.manual),
+                    required: _.isEmpty(environments?.manual),
                     message: t('general.ValueRequired', {
                       name: t('session.launcher.Version'),
                     }),
@@ -666,7 +650,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                   optionLabelProp="children"
                   popupMatchSelectWidth={false}
                   onChange={(value) => {
-                    const selectedImage = find(images, (image) => {
+                    const selectedImage = _.find(images, (image) => {
                       return getImageFullName(image) === value;
                     });
                     form.setFieldValue(
@@ -681,7 +665,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                   }}
                   disabled={
                     loginConfig.allow_manual_image_name_for_session &&
-                    !isEmpty(environments?.manual)
+                    !_.isEmpty(environments?.manual)
                   }
                 >
                   {/* BAISelect drops `popupRender` and its string `header` (#11508); a group title is the column header. */}
@@ -694,8 +678,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
                       t('session.launcher.Accelerator'),
                     ].join(' | ')}
                   >
-                    {map(
-                      uniqBy(selectedEnvironmentGroup?.images, 'id'),
+                    {_.map(
+                      _.uniqBy(selectedEnvironmentGroup?.images, 'id'),
 
                       (image) => {
                         const imageFullName = getImageFullName(image);
@@ -721,8 +705,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
                         }
 
                         const extraFilterValues: string[] = [];
-                        const requirementTags = map(
-                          lodashFilter(
+                        const requirementTags = _.map(
+                          _.filter(
                             requirements,
                             (requirement) =>
                               !requirement.startsWith('customized_'),
@@ -731,7 +715,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                             <BAIDoubleToken
                               key={idx}
                               highlightKeyword={versionSearch}
-                              values={split(
+                              values={_.split(
                                 metadata?.tagAlias[requirement] || requirement,
                                 ':',
                               ).map((str) => {
@@ -746,7 +730,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                         );
                         const imageLabels = image?.labels;
                         if (imageLabels) {
-                          const customizedImageNameLabelIdx = findIndex(
+                          const customizedImageNameLabelIdx = _.findIndex(
                             imageLabels,
                             (item) =>
                               item !== null &&
@@ -792,12 +776,12 @@ const ImageEnvironmentSelectFormItems: React.FC<
                         );
                         const dedicatedAccelerators =
                           getDedicatedAccelerators(image);
-                        const selectedLabel = compact([
+                        const selectedLabel = _.compact([
                           image?.version,
                           image?.architecture,
-                          ...map(tagFacts, (fact) =>
+                          ..._.map(tagFacts, (fact) =>
                             fact.isDouble
-                              ? trim(
+                              ? _.trim(
                                   `${fact.keyAlias ?? ''} ${fact.value ?? ''}`,
                                 )
                               : fact.aliasedTag,
@@ -825,7 +809,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                               <BAITextHighlighter keyword={versionSearch}>
                                 {image?.architecture}
                               </BAITextHighlighter>
-                              {!isEmpty(tagFacts) ? (
+                              {!_.isEmpty(tagFacts) ? (
                                 <>
                                   <ImageMetaDivider />
                                   <ImageTagTokens
@@ -834,7 +818,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
                                   />
                                 </>
                               ) : null}
-                              {!isEmpty(dedicatedAccelerators) ? (
+                              {!_.isEmpty(dedicatedAccelerators) ? (
                                 <>
                                   <ImageMetaDivider />
                                   {renderAcceleratorTokens(
@@ -868,7 +852,7 @@ const ImageEnvironmentSelectFormItems: React.FC<
           aria-label={t('session.launcher.ManualImageName')}
           hasClear
           onChange={(value) => {
-            if (!isEmpty(value)) {
+            if (!_.isEmpty(value)) {
               form.setFieldsValue({
                 environments: {
                   environment: undefined,

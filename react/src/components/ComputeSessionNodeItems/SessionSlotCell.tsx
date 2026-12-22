@@ -26,7 +26,7 @@ import {
   BAIFlex,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
-import { every, isNaN, map, omit, omitBy, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -136,15 +136,15 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
         </Text>
       );
     }
-    const occupiedAccelerators = omit(occupiedSlots, ['cpu', 'mem']);
+    const occupiedAccelerators = _.omit(occupiedSlots, ['cpu', 'mem']);
 
-    const filteredAccelerators = omitBy(
+    const filteredAccelerators = _.omitBy(
       occupiedAccelerators,
-      (value) => toNumber(value) <= 0 || isNaN(toNumber(value)),
+      (value) => _.toNumber(value) <= 0 || _.isNaN(_.toNumber(value)),
     );
-    return every(filteredAccelerators, (value) => parseFloat(value) === 0)
+    return _.every(filteredAccelerators, (value) => parseFloat(value) === 0)
       ? '-'
-      : map(filteredAccelerators, (value, key) => {
+      : _.map(filteredAccelerators, (value, key) => {
           const statKey = key.split('.')[0];
           const memStat = liveStat[statKey + '_mem'];
 

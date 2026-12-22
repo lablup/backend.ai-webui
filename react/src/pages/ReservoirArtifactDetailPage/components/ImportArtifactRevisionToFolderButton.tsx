@@ -5,7 +5,7 @@
 import { ImportArtifactRevisionToFolderButtonFragment$key } from '../../../__generated__/ImportArtifactRevisionToFolderButtonFragment.graphql';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIButton, BAIButtonProps } from 'backend.ai-ui';
-import { omit, some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { FolderInput } from 'lucide-react';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -30,7 +30,7 @@ const ImportArtifactRevisionToFolderButton: React.FC<
       revisionsFrgmt,
     );
 
-  const isDownloadable = some(
+  const isDownloadable = _.some(
     revisions,
     (revision) => revision.status === 'SCANNED',
   );
@@ -52,7 +52,7 @@ const ImportArtifactRevisionToFolderButton: React.FC<
           : token('--color-info-bg'),
         ...buttonProps.style,
       }}
-      {...omit(buttonProps, ['disabled', 'loading'])}
+      {..._.omit(buttonProps, ['disabled', 'loading'])}
     />
   );
 };

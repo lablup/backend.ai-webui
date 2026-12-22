@@ -1,7 +1,7 @@
 import { BAIArtifactRevisionDeleteButtonFragment$key } from '../../__generated__/BAIArtifactRevisionDeleteButtonFragment.graphql';
 import BAIButton, { BAIButtonProps } from '../BAIButton';
 import { useTheme } from '@lablup/ui-common/theme';
-import { omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2 } from 'lucide-react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -51,7 +51,7 @@ const BAIArtifactRevisionDeleteButton = ({
           : token('--color-error-bg'),
         ...buttonProps.style,
       }}
-      {...omit(buttonProps, ['style', 'disabled', 'loading'])}
+      {..._.omit(buttonProps, ['style', 'disabled', 'loading'])}
     />
   );
 };

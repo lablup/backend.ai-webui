@@ -10,7 +10,7 @@ import { PALETTE_ACTIONS } from './actions';
 import { buildActionHits } from './buildHits';
 import type { PaletteActionContext, SearchContext, SearchHit } from './types';
 import { isHitVisible } from './visibility';
-import { every, filter, find, map, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const groupLabels = {
@@ -37,8 +37,8 @@ const makeSearchContext = (
 });
 
 const visibleIds = (ctx: SearchContext) =>
-  map(
-    filter(hits(), (hit) => isHitVisible(hit, ctx)),
+  _.map(
+    _.filter(hits(), (hit) => isHitVisible(hit, ctx)),
     'id',
   );
 
@@ -66,7 +66,7 @@ const makeActionContext = (
 });
 
 const run = (id: string, ctx = makeActionContext()) => {
-  const action = find(PALETTE_ACTIONS, { id });
+  const action = _.find(PALETTE_ACTIONS, { id });
   expect(action, `no action ${id}`).toBeTruthy();
   action?.run(ctx);
 };
@@ -217,13 +217,13 @@ describe('PALETTE_ACTIONS run', () => {
 
 describe('buildActionHits', () => {
   it('builds one hit per registry entry, in the registry order', () => {
-    expect(map(hits(), 'id')).toEqual(map(PALETTE_ACTIONS, 'id'));
-    expect(every(hits(), (hit) => hit.kind === 'action')).toBe(true);
-    expect(every(hits(), (hit) => !hit.target && !!hit.run)).toBe(true);
+    expect(_.map(hits(), 'id')).toEqual(_.map(PALETTE_ACTIONS, 'id'));
+    expect(_.every(hits(), (hit) => hit.kind === 'action')).toBe(true);
+    expect(_.every(hits(), (hit) => !hit.target && !!hit.run)).toBe(true);
   });
 
   it('groups the hits into the three trailing headings', () => {
-    expect(uniq(map(hits(), (hit) => hit.auxiliaryData?.group))).toEqual([
+    expect(_.uniq(_.map(hits(), (hit) => hit.auxiliaryData?.group))).toEqual([
       'Create',
       'Appearance',
       'Panels & help',

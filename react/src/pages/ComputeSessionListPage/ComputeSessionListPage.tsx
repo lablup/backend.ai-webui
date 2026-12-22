@@ -53,7 +53,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import { isEmpty, isNumber, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { LayoutGridIcon, PowerOffIcon, TableIcon } from 'lucide-react';
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
@@ -156,14 +156,14 @@ const ComputeSessionListPage = () => {
   // restoring a tab never flips the table/grid toggle.
   const queryMapRef = useRef({
     [queryParams.type]: {
-      queryParams: omit(queryParams, ['view']),
+      queryParams: _.omit(queryParams, ['view']),
       tablePaginationOption,
     },
   });
 
   useEffect(() => {
     queryMapRef.current[queryParams.type] = {
-      queryParams: omit(queryParams, ['view']),
+      queryParams: _.omit(queryParams, ['view']),
       tablePaginationOption,
     };
   }, [queryParams, tablePaginationOption]);
@@ -430,7 +430,7 @@ const ComputeSessionListPage = () => {
             );
             setSelectedSessionList([]);
           }}
-          items={map(
+          items={_.map(
             {
               all: t('general.All'),
               interactive: t('session.Interactive'),
@@ -598,7 +598,7 @@ const ComputeSessionListPage = () => {
                 pageSize={tablePaginationOption.pageSize}
                 total={compute_session_nodes?.count}
                 pending={deferredQueryVariables !== queryVariables}
-                viewParams={omit(queryParams, 'view')}
+                viewParams={_.omit(queryParams, 'view')}
               />
               <SessionNodes
                 order={queryParams.order}
@@ -640,7 +640,7 @@ const ComputeSessionListPage = () => {
                       setSelectedSessionList,
                     );
                   },
-                  selectedRowKeys: map(selectedSessionList, (i) => i.id),
+                  selectedRowKeys: _.map(selectedSessionList, (i) => i.id),
                 }}
                 sessionsFrgmt={sessionNodes}
                 pagination={{
@@ -648,7 +648,7 @@ const ComputeSessionListPage = () => {
                   current: tablePaginationOption.current,
                   total: compute_session_nodes?.count ?? 0,
                   onChange: (current, pageSize) => {
-                    if (isNumber(current) && isNumber(pageSize)) {
+                    if (_.isNumber(current) && _.isNumber(pageSize)) {
                       setTablePaginationOption({ current, pageSize });
                     }
                   },
@@ -661,7 +661,7 @@ const ComputeSessionListPage = () => {
                   onColumnOverridesChange: setColumnOverrides,
                 }}
                 exportSettings={
-                  !isEmpty(supportedFields)
+                  !_.isEmpty(supportedFields)
                     ? {
                         supportedFields,
                         onExport: async (selectedExportKeys) => {

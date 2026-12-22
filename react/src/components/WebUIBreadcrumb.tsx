@@ -6,7 +6,7 @@ import AstryxRouterLink from './AstryxRouterLink';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAIFlexProps } from 'backend.ai-ui';
-import { filter, isEmpty, map, merge } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatches } from 'react-router-dom';
@@ -20,12 +20,12 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
   const { token } = useTheme();
 
   const { t } = useTranslation();
-  const breadcrumbMatches = filter(matches, (match) => {
+  const breadcrumbMatches = _.filter(matches, (match) => {
     return (
       // @ts-ignore
-      !isEmpty(match?.handle?.labelKey) ||
+      !_.isEmpty(match?.handle?.labelKey) ||
       // @ts-ignore
-      !isEmpty(match?.handle?.title)
+      !_.isEmpty(match?.handle?.title)
     );
   });
   return (
@@ -35,7 +35,7 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
       align="center"
       gap="sm"
       {...props}
-      style={merge(
+      style={_.merge(
         {
           height: 40,
           paddingLeft: token('--spacing-6'),
@@ -55,7 +55,7 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
           (Astryx draws separators between items only). Font sizing comes from
           `variant="supporting"` instead of an inline `fontSizeSM`. */}
       <Breadcrumbs variant="supporting">
-        {map(breadcrumbMatches, (match, index) => {
+        {_.map(breadcrumbMatches, (match, index) => {
           const isLast = index === breadcrumbMatches.length - 1;
           const href =
             // @ts-ignore

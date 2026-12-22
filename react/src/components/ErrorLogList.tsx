@@ -19,17 +19,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import {
-  escapeRegExp,
-  filter,
-  isEmpty,
-  isNil,
-  isObject,
-  isUndefined,
-  map,
-  some,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { RotateCw, Search, Trash2 } from 'lucide-react';
 import React, { useMemo, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,7 +58,7 @@ const ErrorLogList: React.FC<{
       key: 'timeStamp',
       render: (value) => (
         <div style={{ minWidth: 50 }}>
-          {isUndefined(value) ? (
+          {_.isUndefined(value) ? (
             '-'
           ) : (
             <BAITextHighlighter keyword={logSearch}>{value}</BAITextHighlighter>
@@ -83,7 +73,7 @@ const ErrorLogList: React.FC<{
       key: 'status',
       render: (value, record) => (
         <div style={{ minWidth: 50 }}>
-          {isUndefined(value) ? (
+          {_.isUndefined(value) ? (
             '-'
           ) : (
             <BAITextHighlighter keyword={logSearch}>
@@ -99,11 +89,11 @@ const ErrorLogList: React.FC<{
       key: 'errorTitle',
       render: (value) => (
         <div style={{ minWidth: 50 }}>
-          {isNil(value) || (isObject(value) && isEmpty(value)) ? (
+          {_.isNil(value) || (_.isObject(value) && _.isEmpty(value)) ? (
             '-'
           ) : (
             <BAITextHighlighter keyword={logSearch}>
-              {isObject(value) ? JSON.stringify(value) : toString(value)}
+              {_.isObject(value) ? JSON.stringify(value) : _.toString(value)}
             </BAITextHighlighter>
           )}
         </div>
@@ -189,7 +179,7 @@ const ErrorLogList: React.FC<{
     const raw: LogType[] = JSON.parse(
       localStorage.getItem('backendaiwebui.logs') || '[]',
     );
-    return map(raw, (log, index) => {
+    return _.map(raw, (log, index) => {
       return {
         ...log,
         key: index,
@@ -201,15 +191,15 @@ const ErrorLogList: React.FC<{
   }, [updateKey]);
 
   const filteredLogData = useMemo(() => {
-    if (isEmpty(logSearch)) return storageLogData;
-    const regExp = new RegExp(`${escapeRegExp(logSearch)}`, 'i');
-    return filter(storageLogData, (log) => {
-      return some(log, (value, key) => {
+    if (_.isEmpty(logSearch)) return storageLogData;
+    const regExp = new RegExp(`${_.escapeRegExp(logSearch)}`, 'i');
+    return _.filter(storageLogData, (log) => {
+      return _.some(log, (value, key) => {
         if (key === 'timestamp') {
           // timestamp is not display in table, use formattedTimestamp instead
           return false;
         }
-        return regExp.test(toString(value));
+        return regExp.test(_.toString(value));
       });
     });
   }, [logSearch, storageLogData]);
@@ -267,7 +257,7 @@ const ErrorLogList: React.FC<{
         scroll={{
           x: 'max-content',
           y:
-            filter(filteredLogData, (log) => log.isError).length === 0
+            _.filter(filteredLogData, (log) => log.isError).length === 0
               ? undefined
               : 'calc(100vh - 400px)',
         }}
@@ -280,7 +270,7 @@ const ErrorLogList: React.FC<{
         loading={isPendingSearchTransition}
         dataSource={
           checkedShowOnlyError
-            ? filter(filteredLogData, (log) => {
+            ? _.filter(filteredLogData, (log) => {
                 return log.isError;
               })
             : (filteredLogData as LogType[])

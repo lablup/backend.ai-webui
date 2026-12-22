@@ -6,7 +6,7 @@ import { App } from '../app-shim';
 import { BAIAppearanceConfig } from '../helper/customThemeConfig';
 import { useBAISettingUserState } from './useBAISetting';
 import { useRawCustomThemeConfig } from './useCustomThemeConfig';
-import { cloneDeep, get, isNil, set, unset } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -28,7 +28,7 @@ export const usePreviewThemeConfig = () => {
   const themeConfig = previewThemeConfig ?? appliedThemeConfig;
 
   const getThemeConfigValue = <T>(path: string): T | undefined =>
-    get(themeConfig, path);
+    _.get(themeConfig, path);
 
   /** Writes one path; the first edit copies the applied document. */
   const updateThemeConfigValue = (path: string, value: unknown) => {
@@ -38,11 +38,11 @@ export const usePreviewThemeConfig = () => {
         message.error(t('userSettings.FailedToLoadDefaultThemeConfig'));
         return prev;
       }
-      const next: BAIAppearanceConfig = cloneDeep(base);
+      const next: BAIAppearanceConfig = _.cloneDeep(base);
       if (value !== undefined) {
-        set(next, path, value);
+        _.set(next, path, value);
       } else {
-        unset(next, path);
+        _.unset(next, path);
       }
       return next;
     });
@@ -55,7 +55,7 @@ export const usePreviewThemeConfig = () => {
   return {
     themeConfig,
     appliedThemeConfig,
-    hasPreviewThemeConfig: !isNil(previewThemeConfig),
+    hasPreviewThemeConfig: !_.isNil(previewThemeConfig),
     getThemeConfigValue,
     updateThemeConfigValue,
     setPreviewThemeConfig,

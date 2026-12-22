@@ -15,7 +15,7 @@ import { Thumbnail } from '@lablup/ui-common/Thumbnail';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex } from 'backend.ai-ui';
-import { filter, isEmpty, map, trim } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PaperclipIcon } from 'lucide-react';
 import React, { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,21 +50,21 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   // Extract content and reasoning from parts array
-  const content = map(
-    filter(message.parts, (part) => part.type === 'text'),
+  const content = _.map(
+    _.filter(message.parts, (part) => part.type === 'text'),
     (part) => part.text,
   ).join('');
 
-  const reasoningText = map(
-    filter(message.parts, (part) => part.type === 'reasoning'),
+  const reasoningText = _.map(
+    _.filter(message.parts, (part) => part.type === 'reasoning'),
     (part) => part.text,
   ).join('');
 
   // Filter file parts from the message parts array
-  const fileParts = filter(message.parts, (part) => part.type === 'file');
+  const fileParts = _.filter(message.parts, (part) => part.type === 'file');
 
-  const hasContent = !isEmpty(trim(content));
-  const hasReasoning = !isEmpty(trim(reasoningText));
+  const hasContent = !_.isEmpty(_.trim(content));
+  const hasReasoning = !_.isEmpty(_.trim(reasoningText));
 
   return (
     <ChatMessageContainer
@@ -73,7 +73,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {map(fileParts, (part: FilePart, index) => {
+      {_.map(fileParts, (part: FilePart, index) => {
         if (part.type !== 'file') {
           return null;
         }

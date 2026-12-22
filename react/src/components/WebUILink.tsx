@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { useHasActiveErrorBoundary } from '../hooks/useActiveErrorBoundary';
-import { isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { Link, LinkProps } from 'react-router-dom';
 
@@ -14,7 +14,7 @@ interface WebUILinkProps extends LinkProps {}
  * native `<a>` element.
  */
 const resolveHref = (to: LinkProps['to']): string => {
-  if (isString(to)) {
+  if (_.isString(to)) {
     return to;
   }
   return (to.pathname ?? '') + (to.search ?? '') + (to.hash ?? '');

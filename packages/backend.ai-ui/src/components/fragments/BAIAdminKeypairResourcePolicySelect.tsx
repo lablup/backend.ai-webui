@@ -37,7 +37,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -96,7 +96,7 @@ const BAIAdminKeypairResourcePolicySelect: React.FC<
   const deferredFetchKey = useDeferredValue(fetchKey);
 
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyPaginatedQuery<
@@ -159,8 +159,8 @@ const BAIAdminKeypairResourcePolicySelect: React.FC<
     [updateFetchKey, startRefetchTransition],
   );
 
-  const options = compact(
-    map(paginationData, (item) =>
+  const options = _.compact(
+    _.map(paginationData, (item) =>
       item?.name ? { value: item.name, label: item.name } : null,
     ),
   );
@@ -169,7 +169,7 @@ const BAIAdminKeypairResourcePolicySelect: React.FC<
   // comment), so labels resolve without a query — no fallback needed since
   // the key IS the label.
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => ({
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
       label: key,
       value: key,
     }));
@@ -195,7 +195,7 @@ const BAIAdminKeypairResourcePolicySelect: React.FC<
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const keys = map(compact(castArray(next ?? [])), (v) => v.value);
+        const keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
         setControllableValue(multiple ? keys : keys[0], undefined);
       }}
       searchValue={searchStr}

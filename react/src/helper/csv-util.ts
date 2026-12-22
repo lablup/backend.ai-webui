@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { isString, keys, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * Excel/Sheets evaluate a cell starting with one of these as a formula when
@@ -66,7 +66,7 @@ export function escapeCsvValue(value: any) {
   }
 
   // Convert non-string values to string using JSON.stringify
-  value = isString(value) ? value : JSON.stringify(value);
+  value = _.isString(value) ? value : JSON.stringify(value);
 
   if (startsFormula(value)) {
     value = `'${value}`;
@@ -88,13 +88,13 @@ export const JSONToCSVBody = <T>(
     [key in keyof T]?: (value: any) => any;
   },
 ) => {
-  const displayedData = map(data, (row) => {
-    return omit(row as object, '__fragments', '__fragmentOwner', '__id');
+  const displayedData = _.map(data, (row) => {
+    return _.omit(row as object, '__fragments', '__fragmentOwner', '__id');
   });
 
-  const CSVTitle = keys(displayedData[0]);
-  const CSVData = map(displayedData, (row) => {
-    return map(row, (value, key) => {
+  const CSVTitle = _.keys(displayedData[0]);
+  const CSVData = _.map(displayedData, (row) => {
+    return _.map(row, (value, key) => {
       if (format_rules?.[key as keyof T]) {
         return format_rules[key as keyof T]?.(value) || value;
       }

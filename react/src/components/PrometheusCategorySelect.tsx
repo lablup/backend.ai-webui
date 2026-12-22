@@ -4,7 +4,7 @@
  */
 import { PrometheusCategorySelectQuery } from '../__generated__/PrometheusCategorySelectQuery.graphql';
 import { BAISelect, BAISelectProps } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -37,7 +37,7 @@ const PrometheusCategorySelect: React.FC<BAISelectProps> = (props) => {
   // The list query may legitimately return an empty array in dev environments
   // where no categories are seeded; the form must still submit fine with
   // categoryId left null.
-  const options = map(prometheusQueryPresetCategories ?? [], (category) => ({
+  const options = _.map(prometheusQueryPresetCategories ?? [], (category) => ({
     label: category.name,
     value: category.id,
   }));

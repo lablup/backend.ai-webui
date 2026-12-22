@@ -64,7 +64,7 @@ import {
   useTanQuery,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { entries, find, includes, isEmpty, map, some, values } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   InfoIcon,
   RocketIcon,
@@ -104,7 +104,7 @@ export const availableVFolderSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableVFolderSorterKeys, key);
+  return _.includes(availableVFolderSorterKeys, key);
 };
 
 interface VFolderNameCellProps {
@@ -148,7 +148,7 @@ const VFolderNameCell: React.FC<VFolderNameCellProps> = ({
   const isPipelineFolder = vfolder?.metadata?.usageMode === 'DATA';
   const isModelFolder = vfolder?.metadata?.usageMode === 'MODEL';
   const isDeleted = isDeletedCategory(vfolder?.vfolderStatus);
-  const hasDeletePermission = includes(vfolder?.permissions, 'SOFT_DELETE');
+  const hasDeletePermission = _.includes(vfolder?.permissions, 'SOFT_DELETE');
 
   const vfolderId = vfolder.entityId;
   const folderPath = generateFolderPath(vfolderId);
@@ -415,9 +415,9 @@ const HostQuotaTriggerInner: React.FC<HostQuotaTriggerProps> = ({ onOpen }) => {
     queryFn: () => baiClient.vfolder.list_hosts(),
   });
 
-  const hasQuotaSupportedHost = some(
-    values(vhostInfo?.volume_info ?? {}),
-    (info) => includes(info?.capabilities, 'quota'),
+  const hasQuotaSupportedHost = _.some(
+    _.values(vhostInfo?.volume_info ?? {}),
+    (info) => _.includes(info?.capabilities, 'quota'),
   );
   if (!hasQuotaSupportedHost) return null;
 
@@ -454,9 +454,9 @@ const HostQuotaModalContent: React.FC = () => {
     queryFn: () => baiClient.vfolder.list_hosts(),
   });
 
-  const quotaSupportedEntry = find(
-    entries(vhostInfo?.volume_info ?? {}),
-    ([, info]) => includes(info?.capabilities, 'quota'),
+  const quotaSupportedEntry = _.find(
+    _.entries(vhostInfo?.volume_info ?? {}),
+    ([, info]) => _.includes(info?.capabilities, 'quota'),
   );
   if (!quotaSupportedEntry) return null;
 
@@ -674,10 +674,10 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       key: `vfolder-error-${vfolder?.id}`,
       node: vfolder?.notificationFrgmt ?? null,
       description: getErrorMessage(error).replace(/\(ids[\s\S]*$/, ''),
-      extraDescription: !isEmpty(occupiedSession) ? (
+      extraDescription: !_.isEmpty(occupiedSession) ? (
         <VStack align="stretch">
           <Text color="secondary">{t('data.folders.MountedSessions')}</Text>
-          {map(occupiedSession, (sessionId) => (
+          {_.map(occupiedSession, (sessionId) => (
             <Link
               key={sessionId}
               href="#"
@@ -936,7 +936,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
                           : () => setLabelingVFolder(vfolder)
                       }
                       editDisabledReason={
-                        includes(vfolder.permissions, 'UPDATE')
+                        _.includes(vfolder.permissions, 'UPDATE')
                           ? undefined
                           : t('entityLabel.NoPermissionToEditLabels')
                       }

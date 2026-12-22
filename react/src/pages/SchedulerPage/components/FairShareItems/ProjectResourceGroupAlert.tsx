@@ -1,7 +1,7 @@
 import type { ProjectResourceGroupAlertFragment$key } from '../../../../__generated__/ProjectResourceGroupAlertFragment.graphql';
 import type { ProjectResourceGroupAlertQuery } from '../../../../__generated__/ProjectResourceGroupAlertQuery.graphql';
 import { Banner } from '@lablup/ui-common/Banner';
-import { includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -53,7 +53,7 @@ const ProjectResourceGroupAlert: React.FC<ProjectResourceGroupAlertProps> = ({
 
   const scalingGroups = group?.scaling_groups ?? [];
 
-  if (!resourceGroupName || includes(scalingGroups, resourceGroupName)) {
+  if (!resourceGroupName || _.includes(scalingGroups, resourceGroupName)) {
     return null;
   }
 

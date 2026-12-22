@@ -13,7 +13,7 @@ import {
   type BAIComplexSelectOption,
   useLazyPaginatedQuery,
 } from 'backend.ai-ui';
-import { compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { graphql } from 'react-relay';
 
@@ -103,8 +103,8 @@ const ScopedDeploymentSelect: React.FC<ScopedDeploymentSelectProps> = ({
     },
   );
 
-  const options: Array<BAIComplexSelectOption> = compact(
-    map(paginationData, (node) =>
+  const options: Array<BAIComplexSelectOption> = _.compact(
+    _.map(paginationData, (node) =>
       node?.entityId && node.metadata.name
         ? { value: node.entityId, label: node.metadata.name }
         : null,

@@ -28,7 +28,7 @@ import {
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { fromPairs, isEmpty, isNil, map, replace, toLower } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -142,8 +142,8 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
     'single-node': t('session.launcher.SingleNode'),
     'multi-node': t('session.launcher.MultiNode'),
   } as Record<string, string>;
-  const normalizedClusterMode = replace(
-    toLower(options?.clusterMode ?? ''),
+  const normalizedClusterMode = _.replace(
+    _.toLower(options?.clusterMode ?? ''),
     '_',
     '-',
   );
@@ -151,8 +151,8 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
   // Same shape the session drawer feeds `ResourceNumbersOfSession`: slot name
   // → amount, `mem` in bytes.
   const specResource = {
-    ...fromPairs(
-      map(spec?.resources, (entry) => [
+    ..._.fromPairs(
+      _.map(spec?.resources, (entry) => [
         entry.resourceType,
         entry.resourceType === 'cpu'
           ? parseFloat(String(entry.quantity))
@@ -184,7 +184,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
               '-'}
           </BAIMetadataListItem>
           <BAIMetadataListItem label={t('session.launcher.ResourceAllocation')}>
-            {isEmpty(spec?.resources) ? (
+            {_.isEmpty(spec?.resources) ? (
               '-'
             ) : (
               <BAIFlex gap="sm" wrap="wrap" align="center">
@@ -209,7 +209,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
           <BAIMetadataListItem
             label={t('session.launcher.BatchJobTimeoutDuration')}
           >
-            {isNil(spec?.batchTimeoutSec)
+            {_.isNil(spec?.batchTimeoutSec)
               ? '-'
               : formatDuration(dayjs.duration(spec.batchTimeoutSec, 's'), t)}
           </BAIMetadataListItem>
@@ -236,7 +236,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
             {options?.priority ?? '-'}
           </BAIMetadataListItem>
           <BAIMetadataListItem label={t('resourceGroup.Preemptible')}>
-            {isNil(options?.isPreemptible)
+            {_.isNil(options?.isPreemptible)
               ? '-'
               : options.isPreemptible
                 ? t('general.Enabled')

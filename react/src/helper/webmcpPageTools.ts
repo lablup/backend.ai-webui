@@ -9,17 +9,7 @@ import {
   type WebMCPInputSchema,
   type WebMCPTool,
 } from 'backend.ai-ui';
-import {
-  find,
-  flatMap,
-  forEach,
-  fromPairs,
-  isNil,
-  map,
-  omit,
-  some,
-  without,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useLocation } from 'react-router-dom';
 
 /** One rendered row: `id` identifies it, the other keys are visible columns. */
@@ -39,14 +29,14 @@ export interface PageToolColumn {
 export const overridesFromHiddenKeys = (
   hiddenKeys: ReadonlyArray<string> | null | undefined,
 ): BAITableColumnOverrideRecord =>
-  fromPairs(map(hiddenKeys, (key) => [key, { hidden: true }]));
+  _.fromPairs(_.map(hiddenKeys, (key) => [key, { hidden: true }]));
 
 /** Row fields whose column the user (or the column default) has hidden. */
 export const hiddenRowFields = (
   columns: ReadonlyArray<PageToolColumn>,
   overrides: BAITableColumnOverrideRecord | null | undefined,
 ): Array<string> =>
-  flatMap(columns, (column) =>
+  _.flatMap(columns, (column) =>
     !column.absent &&
     isColumnVisible(column, column.key, overrides ?? undefined)
       ? []
@@ -57,7 +47,7 @@ export const hiddenRowFields = (
 export const pruneRow = (
   row: PageToolRow,
   hiddenFields: ReadonlyArray<string>,
-): PageToolRow => omit(row, without(hiddenFields, 'id')) as PageToolRow;
+): PageToolRow => _.omit(row, _.without(hiddenFields, 'id')) as PageToolRow;
 
 export interface VisibleRowsResult {
   rows: Array<PageToolRow>;
@@ -87,7 +77,7 @@ export const visibleRowsResult = ({
   pending?: boolean;
 }): VisibleRowsResult => {
   const hidden = columns ? hiddenRowFields(columns, columnOverrides) : [];
-  const visible = map(rows, (row) => pruneRow(row, hidden));
+  const visible = _.map(rows, (row) => pruneRow(row, hidden));
   return {
     rows: visible,
     count: visible.length,
@@ -116,8 +106,8 @@ export const viewStateResult = (
   pending = false,
 ): ViewStateResult => {
   const searchParams: Record<string, string> = {};
-  forEach(params, (value, key) => {
-    if (isNil(value) || value === '') return;
+  _.forEach(params, (value, key) => {
+    if (_.isNil(value) || value === '') return;
     searchParams[key] = String(value);
   });
   const search = new URLSearchParams(searchParams).toString();
@@ -153,7 +143,7 @@ export const openedItem = (
   path: string | null,
 ): CurrentItem | null => {
   if (!openedId) return null;
-  const row = find(rows, { id: openedId });
+  const row = _.find(rows, { id: openedId });
   return { ...(row ?? { id: openedId }), path };
 };
 
@@ -178,7 +168,7 @@ export const viewLagsUrl = (
   urlSearch: string,
 ): boolean => {
   const url = new URLSearchParams(urlSearch);
-  return some(
+  return _.some(
     searchParams,
     (value, key) => url.has(key) && url.get(key) !== value,
   );

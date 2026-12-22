@@ -21,7 +21,7 @@ import {
   checkSettingUrls,
   findIgnoredConfigTomlKeys,
 } from '../settingsRules';
-import { get, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 const state = (
   overrides: Partial<LoginConfigState> = {},
@@ -260,7 +260,7 @@ describe('findIgnoredConfigTomlKeys', () => {
 
   it('finds a key a System Settings key replaced under its own name', () => {
     expect(
-      map(
+      _.map(
         findIgnoredConfigTomlKeys({
           general: { autoLogout: 'true', debug: false },
           resources: { maxCPUCoresPerContainer: 256 },
@@ -315,10 +315,10 @@ describe('checkIgnoredConfigTomlKeys', () => {
 describe('System Settings labels', () => {
   it('has a row title and a group heading for every setting', () => {
     for (const definition of WEBUI_SETTING_DEFINITIONS) {
-      expect(get(en, webuiSettingLabelKey(definition.key))).toEqual(
+      expect(_.get(en, webuiSettingLabelKey(definition.key))).toEqual(
         expect.any(String),
       );
-      expect(get(en, webuiSettingGroupLabelKey(definition.group))).toEqual(
+      expect(_.get(en, webuiSettingGroupLabelKey(definition.group))).toEqual(
         expect.any(String),
       );
     }

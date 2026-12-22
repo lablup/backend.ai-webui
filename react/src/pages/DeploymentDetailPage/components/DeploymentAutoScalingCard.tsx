@@ -34,7 +34,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import { find, map as lodashMap } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import React, {
   Suspense,
@@ -249,7 +249,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   })();
 
   const autoScalingRuleNodes = filterOutNullAndUndefined(
-    lodashMap(data?.deployment?.autoScalingRules?.edges, 'node'),
+    _.map(data?.deployment?.autoScalingRules?.edges, 'node'),
   );
 
   const totalCount = data?.deployment?.autoScalingRules?.count ?? 0;
@@ -279,7 +279,7 @@ const DeploymentAutoScalingCardContent: React.FC<
   };
 
   const handleDeleteRule = (ruleId: string, metricName: string) => {
-    const rule = find(autoScalingRuleNodes, (node) => node.id === ruleId);
+    const rule = _.find(autoScalingRuleNodes, (node) => node.id === ruleId);
     if (!rule) return;
     setDeletingRule({ id: ruleId, fieldId: rule.fieldId, metricName });
   };

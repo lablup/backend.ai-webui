@@ -13,7 +13,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
 } from 'backend.ai-ui';
-import { camelCase, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -88,7 +88,7 @@ const ScopedAuditLog = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -194,7 +194,7 @@ const ScopedAuditLog = ({
           },
         }}
         auditLogFrgmt={filterOutNullAndUndefined(
-          map(data.scopedAuditLogsV2?.edges, 'node'),
+          _.map(data.scopedAuditLogsV2?.edges, 'node'),
         )}
         {...tableProps}
       />

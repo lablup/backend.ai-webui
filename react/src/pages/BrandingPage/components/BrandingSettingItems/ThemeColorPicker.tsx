@@ -10,7 +10,7 @@ import {
 } from '../../../../helper/customThemeConfig';
 import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
 import LightDarkColorPicker from '../LightDarkColorPicker';
-import { get } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * A seed path into the v2 appearance document (FR-1964). The Branding page
@@ -35,7 +35,7 @@ const ThemeColorPicker: React.FC<ThemeColorPickerSettingItemProps> = ({
   const draftValue = getThemeConfigValue<BAIThemeSeedValue>(seedPath);
   // Shipped theme.json value backs an empty draft slot so the picker never
   // shows a blank swatch for a seed the app actually renders.
-  const shippedValue = get(getStaticAppearanceConfig(), seedPath) as
+  const shippedValue = _.get(getStaticAppearanceConfig(), seedPath) as
     BAIThemeSeedValue | undefined;
   const currentValue = draftValue ?? shippedValue;
 

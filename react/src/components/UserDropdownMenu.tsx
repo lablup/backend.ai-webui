@@ -35,7 +35,7 @@ import {
   useToggle,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
-import { trim, truncate } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   User,
   Mail,
@@ -148,7 +148,7 @@ const UserDropdownMenu: React.FC<{
   const shown = (value: string) =>
     loginConfig.maskUserInfo ? maskUserIdentity(value) : value;
   const displayName = shown(
-    trim(user?.basicInfo?.fullName ?? '').length > 0
+    _.trim(user?.basicInfo?.fullName ?? '').length > 0
       ? (user?.basicInfo?.fullName ?? '')
       : userInfo.email,
   );
@@ -314,7 +314,7 @@ const UserDropdownMenu: React.FC<{
           variant: 'ghost',
           icon: <User size="1em" />,
           isIconOnly: !screens.xl,
-          label: truncate(displayName, { length: 30 }),
+          label: _.truncate(displayName, { length: 30 }),
           style,
           onPointerEnter: preloadMenuModals,
           onFocus: preloadMenuModals,

@@ -21,7 +21,7 @@ import {
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isEmpty, isNil, map, some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +48,7 @@ export const availableUserFairShareSorterValues = [
   ...availableUserFairShareSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return includes(availableUserFairShareSorterKeys, key);
+  return _.includes(availableUserFairShareSorterKeys, key);
 };
 
 interface UserFairShareTableProps extends BAITableProps<UserFairShare> {
@@ -168,7 +168,9 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       render: (weight, record) => (
         <BAIFlex gap="xxs">
           <BAIText>
-            {isNil(weight) ? '-' : toFixedFloorWithoutTrailingZeros(weight, 1)}
+            {_.isNil(weight)
+              ? '-'
+              : toFixedFloorWithoutTrailingZeros(weight, 1)}
           </BAIText>
           <BAIText
             type="secondary"
@@ -210,12 +212,12 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
       dataIndex: ['calculationSnapshot', 'averageDailyDecayedUsage', 'entries'],
       render: (entries) => {
         const hasData =
-          !isEmpty(entries) && some(entries, (e) => e.quantity > 0);
+          !_.isEmpty(entries) && _.some(entries, (e) => e.quantity > 0);
         return !hasData ? (
           '-'
         ) : (
           <BAIFlex wrap="wrap" gap="sm" align="center">
-            {map(
+            {_.map(
               entries,
               (entry: { resourceType: string; quantity: number }, index) => (
                 <BAIFlex key={entry.resourceType} gap="sm" align="center">
@@ -266,7 +268,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
           onChange: (selectedRowKeys) => {
             onRowSelect(selectedRowKeys, userFairShares || []);
           },
-          selectedRowKeys: map(selectedRows, (row) => row.userUuid),
+          selectedRowKeys: _.map(selectedRows, (row) => row.userUuid),
         }}
         order={queryParams.order}
         onChangeOrder={(order) => {

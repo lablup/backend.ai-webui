@@ -23,7 +23,7 @@ import {
   entityLabelFilterProperties,
   useIsLabelableEntityType,
 } from 'backend.ai-ui';
-import { isEmpty, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +81,7 @@ const RolePresetListTab: React.FC<RolePresetListTabProps> = ({
 
   const variables = queryRef.variables;
   const status = variables.filter?.deleted ? 'DELETED' : 'ACTIVE';
-  const propertyFilterValue = omit(variables.filter ?? {}, 'deleted');
+  const propertyFilterValue = _.omit(variables.filter ?? {}, 'deleted');
   const pageSize = variables.limit ?? RBAC_LIST_DEFAULT_PAGE_SIZE;
   const current = Math.floor((variables.offset ?? 0) / pageSize) + 1;
 
@@ -161,7 +161,7 @@ const RolePresetListTab: React.FC<RolePresetListTabProps> = ({
                 : []),
             ]}
             value={
-              isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
+              _.isEmpty(propertyFilterValue) ? undefined : propertyFilterValue
             }
             onChange={applyFilter}
           />

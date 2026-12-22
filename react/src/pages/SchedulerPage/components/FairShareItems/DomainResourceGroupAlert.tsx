@@ -1,7 +1,7 @@
 import type { DomainResourceGroupAlertFragment$key } from '../../../../__generated__/DomainResourceGroupAlertFragment.graphql';
 import type { DomainResourceGroupAlertQuery } from '../../../../__generated__/DomainResourceGroupAlertQuery.graphql';
 import { Banner } from '@lablup/ui-common/Banner';
-import { includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
@@ -52,7 +52,7 @@ const DomainResourceGroupAlert: React.FC<DomainResourceGroupAlertProps> = ({
 
   if (
     !resourceGroupName ||
-    includes(domain?.scaling_groups ?? [], resourceGroupName)
+    _.includes(domain?.scaling_groups ?? [], resourceGroupName)
   ) {
     return null;
   }

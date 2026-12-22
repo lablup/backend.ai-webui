@@ -43,7 +43,7 @@ import {
   BAILink,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { History } from 'lucide-react';
 import {
   parseAsInteger,
@@ -80,7 +80,7 @@ const availableReplicaSorterValues = [
   ...availableReplicaSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) =>
-  includes(availableReplicaSorterKeys, key);
+  _.includes(availableReplicaSorterKeys, key);
 
 // The schema enums are strict subsets of `ReplicaStatus`; a missing value
 // falls back to NOT_CHECKED.

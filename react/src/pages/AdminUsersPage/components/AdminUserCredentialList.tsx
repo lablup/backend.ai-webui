@@ -35,7 +35,7 @@ import {
   useBAILogger,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { compact, get, isNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   BanIcon,
   Info,
@@ -407,7 +407,7 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           filter: variables.filter,
           order: variables.order,
         }}
-        openedAccessKey={get(
+        openedAccessKey={_.get(
           keypairInfoModalFrgmt ?? keypairSettingModalFrgmt,
           'access_key',
         )}
@@ -424,7 +424,7 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           isSuperAdmin
             ? {
                 type: 'checkbox',
-                selectedRowKeys: compact(
+                selectedRowKeys: _.compact(
                   selectedKeypairs.map((keypair) => keypair.id),
                 ),
                 onChange: (keys) => {
@@ -717,7 +717,7 @@ const AdminUserCredentialList: React.FC<AdminUserCredentialListProps> = ({
           current,
           // TODO: need to set more options to export CSV in current page's data
           onChange(nextCurrent, nextPageSize) {
-            if (isNumber(nextCurrent) && isNumber(nextPageSize)) {
+            if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload({
                 ...variables,
                 limit: nextPageSize,

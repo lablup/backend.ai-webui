@@ -13,7 +13,7 @@ import {
   BAIDynamicUnitInputNumber,
   BAIFlex,
 } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -89,7 +89,7 @@ const WebUISettingSizeInput: React.FC<WebUISettingSizeInputProps> = ({
         onChange={(next) => {
           const stored = toStoredSize(next, size);
           if (stored > 0) onChange(stored);
-          else if (isEmpty(next)) onChange(undefined);
+          else if (_.isEmpty(next)) onChange(undefined);
         }}
       />
     </BAIFlex>

@@ -24,7 +24,7 @@ import {
   type BAITableSettings,
   isValidUUID,
 } from 'backend.ai-ui';
-import { compact, forEach, isNumber, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PlusIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -118,8 +118,8 @@ const AdminPrometheusPreset = ({
       }
     `);
 
-  const presetNodes = compact(
-    map(prometheusQueryPresets?.edges, (edge) => edge?.node),
+  const presetNodes = _.compact(
+    _.map(prometheusQueryPresets?.edges, (edge) => edge?.node),
   );
 
   return (
@@ -203,7 +203,7 @@ const AdminPrometheusPreset = ({
           current,
           total: prometheusQueryPresets?.count,
           onChange(nextCurrent, nextPageSize) {
-            if (isNumber(nextCurrent) && isNumber(nextPageSize)) {
+            if (_.isNumber(nextCurrent) && _.isNumber(nextPageSize)) {
               onReload(
                 {
                   ...queryRef.variables,
@@ -273,7 +273,7 @@ const AdminPrometheusPreset = ({
             },
             onCompleted: (_res, errors) => {
               if (errors && errors.length > 0) {
-                forEach(errors, (err) => message.error(err.message));
+                _.forEach(errors, (err) => message.error(err.message));
                 setDeletingPreset(null);
                 return;
               }

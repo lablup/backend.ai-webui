@@ -1,27 +1,29 @@
-# lodash-es Named Imports and BUI Wrapper Imports
+# lodash-es Namespace Import and BUI Wrapper Imports
 
-**Import lodash functions by name from `lodash-es`, and import a ui-common
-component through its BUI wrapper when one exists.** Both are
-`no-restricted-imports` errors in `react/` and `packages/backend.ai-ui/`. The
-decision is ADR 0059
+**Import lodash as `import * as _ from 'lodash-es'`, and import a ui-common
+component through its BUI wrapper when one exists.** Both are lint errors in
+`react/` and `packages/backend.ai-ui/`: `bai/lodash-namespace-import` and
+`no-restricted-imports`. The decision is ADR 0059
 (`docs/adr/0059-lint-enforced-lodash-es-and-bui-wrapper-imports.md`).
 
 ## Why
 
-The `lodash-es` default export is the whole library and the bundler cannot drop
-the functions nobody calls; the CommonJS `lodash` package is a second copy on
-top. A wrapper carries the project defaults (`BAICard`'s status border and
+The CommonJS `lodash` package cannot be tree-shaken, so it put all of lodash in
+the bundle next to `lodash-es`. A static `_.sumBy` on the `lodash-es` namespace
+keeps only what it reaches, the same bytes as a named import, and one import
+line serves the whole file. A wrapper carries the project defaults (`BAICard`'s status border and
 header layout, `BAITabList`'s divider), so a direct ui-common import draws a
 component that looks different from its neighbours.
 
 ## Rules
 
-1. **lodash comes from `lodash-es`, by name**: `import { sumBy } from 'lodash-es'`.
-   `lodash`, `lodash/*`, `import _ from 'lodash-es'` and `import * as _ from 'lodash-es'`
-   are errors.
-2. **A name already bound in the file gets a `lodash` prefix**:
-   `import { filter as lodashFilter } from 'lodash-es'`. Do not rename the local binding
-   to make room.
+1. **lodash comes from `lodash-es`, as `_`**: `import * as _ from 'lodash-es'`, then
+   `_.sumBy(...)`. `lodash`, `lodash/*`, `import _ from 'lodash-es'`,
+   `import { sumBy } from 'lodash-es'` and a namespace under another name are errors.
+   A type import (`import type { DebouncedFunc } from 'lodash-es'`) is fine.
+2. **Reach members statically.** `_[name]`, or passing `_` itself as a value, pulls in
+   all of lodash-es. A local `_` (an unused `(_, record) =>` parameter) hides the
+   namespace in its scope: rename it before calling lodash there.
 3. **Use the BUI wrapper** for the components in the table below. Types on the same
    subpath (`CardProps`, `Tab`) stay importable from ui-common.
 
@@ -59,21 +61,21 @@ component that looks different from its neighbours.
 
 ```tsx
 // ❌ Wrong
-import _ from "lodash-es";
+import { sumBy } from "lodash-es";
 import { Card } from "@lablup/ui-common/Card";
 
-<Card padding={4}>{_.sumBy(rows, "size")}</Card>;
+<Card padding={4}>{sumBy(rows, "size")}</Card>;
 
 // ✅ Correct
-import { sumBy } from "lodash-es";
+import * as _ from "lodash-es";
 import { BAICard } from "backend.ai-ui";
 
-<BAICard padding={4}>{sumBy(rows, "size")}</BAICard>;
+<BAICard padding={4}>{_.sumBy(rows, "size")}</BAICard>;
 ```
 
 ## Verification
 
-- No `lodash` / `lodash/*` import, no `lodash-es` default or namespace import.
+- No `lodash` / `lodash/*` import; `lodash-es` only as `import * as _` (plus type imports).
 - No `Card`, `MetadataList`, `MetadataListItem` or `TabList` import from ui-common outside
   the wrapper's own file.
 - No new `eslint-disable` for `no-restricted-imports`. The one recorded exception is

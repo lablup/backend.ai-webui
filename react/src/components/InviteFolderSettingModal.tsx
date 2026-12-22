@@ -60,18 +60,7 @@ import {
   BAISelect,
   localeCompare,
 } from 'backend.ai-ui';
-import {
-  castArray,
-  compact,
-  filter,
-  find,
-  fromPairs,
-  get,
-  isEqual,
-  keyBy,
-  map,
-  sortBy,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleXIcon, MailXIcon, PencilIcon } from 'lucide-react';
 import React, {
   Suspense,
@@ -146,10 +135,10 @@ const toShareRows = (
   unknownUserLabel: string,
   projectNameById: Record<string, string>,
 ): Array<ShareRow> => {
-  const policyByUserId = keyBy(policies, 'userId');
-  return sortBy(
-    map(
-      filter(
+  const policyByUserId = _.keyBy(policies, 'userId');
+  return _.sortBy(
+    _.map(
+      _.filter(
         shares,
         (share) => share.status === 'PENDING' || share.status === 'ACCEPTED',
       ),
@@ -218,7 +207,7 @@ const SHARE_PRESET_BY_MOUNT_LEVEL: Record<
 > = { ro: 'READ_ONLY', rw: 'READ_WRITE' };
 
 const sharePresetBits = (level: MountLevel) =>
-  find(
+  _.find(
     ENTITY_SHARE_PERMISSION_PRESETS,
     (preset) => preset.key === SHARE_PRESET_BY_MOUNT_LEVEL[level],
   )?.bits ?? [];
@@ -227,7 +216,7 @@ const resolveErrorMessage = (error: unknown, fallback: string) => {
   const errorMessage =
     error instanceof Error
       ? error.message
-      : get(castArray(error)[0], 'message');
+      : _.get(_.castArray(error)[0], 'message');
   return errorMessage || fallback;
 };
 
@@ -515,18 +504,18 @@ const InviteFolderSettingModalBody: React.FC<{
   const relayEnvironment = useRelayEnvironment();
   const [currentUser] = useCurrentUserInfo();
   const { accessibleProjects } = useAccessibleProjects();
-  const memberProjectIds = compact(map(accessibleProjects, 'id'));
+  const memberProjectIds = _.compact(_.map(accessibleProjects, 'id'));
   // A folder cannot be offered to the project that owns it, nor to the model store.
-  const projectOptions = compact(
-    map(accessibleProjects, (project) =>
+  const projectOptions = _.compact(
+    _.map(accessibleProjects, (project) =>
       project?.id && project.id !== ownerProjectId && project.type === 'GENERAL'
         ? { value: project.id, label: project.name ?? project.id }
         : null,
     ),
   );
-  const projectNameById: Record<string, string> = fromPairs(
-    compact(
-      map(accessibleProjects, (project) =>
+  const projectNameById: Record<string, string> = _.fromPairs(
+    _.compact(
+      _.map(accessibleProjects, (project) =>
         project?.id && project.name ? [project.id, project.name] : null,
       ),
     ),
@@ -616,7 +605,7 @@ const InviteFolderSettingModalBody: React.FC<{
           { fetchPolicy: 'network-only' },
         ).toPromise();
       const existingRows = toShareRows(
-        map(existing?.entityShares?.edges, 'node'),
+        _.map(existing?.entityShares?.edges, 'node'),
         existing?.vfolderMountPolicies?.items,
         defaultMountLevel,
         t('data.invitation.UnknownUser'),
@@ -777,7 +766,7 @@ const InviteFolderSettingModalBody: React.FC<{
                   >
                     <BAIScopedUserSelect
                       scope={{
-                        project: map(memberProjectIds, (value) => ({
+                        project: _.map(memberProjectIds, (value) => ({
                           value,
                         })),
                       }}
@@ -792,7 +781,7 @@ const InviteFolderSettingModalBody: React.FC<{
                       placeholder={t('data.folders.SearchUser')}
                       value={recipientEmail}
                       onChange={(_value, option) => {
-                        const picked = castArray(option ?? [])[0];
+                        const picked = _.castArray(option ?? [])[0];
                         setRecipient(
                           !picked
                             ? null
@@ -1073,9 +1062,9 @@ const SharedUserTable: React.FC<{
       },
     );
 
-  const policyByUserId = keyBy(vfolderMountPolicies?.items, 'userId');
+  const policyByUserId = _.keyBy(vfolderMountPolicies?.items, 'userId');
   const rows = toShareRows(
-    map(entityShares?.edges, 'node'),
+    _.map(entityShares?.edges, 'node'),
     vfolderMountPolicies?.items,
     defaultMountLevel,
     t('data.invitation.UnknownUser'),
@@ -1137,7 +1126,7 @@ const SharedUserTable: React.FC<{
     // Restating a pending share rewrites its sharer and expiry; the same
     // bits are not worth that.
     if (
-      isEqual(
+      _.isEqual(
         normalizeEntitySharePermissionBits(bits),
         normalizeEntitySharePermissionBits(row.permissions),
       )

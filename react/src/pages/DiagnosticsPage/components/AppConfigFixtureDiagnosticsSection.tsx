@@ -31,7 +31,7 @@ import {
   useFetchKey,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Wrench } from 'lucide-react';
 import {
   Suspense,
@@ -112,11 +112,11 @@ const AppConfigFixtureDiagnosticsSection: React.FC<
   ) {
     throw new Error('Too many app config entries to check on one page.');
   }
-  const definitions = map(adminAppConfigDefinitions.edges, (e) => ({
+  const definitions = _.map(adminAppConfigDefinitions.edges, (e) => ({
     entityId: String(e.node.entityId),
     configName: e.node.configName,
   }));
-  const allowList = map(adminAppConfigAllowLists.edges, (e) => ({
+  const allowList = _.map(adminAppConfigAllowLists.edges, (e) => ({
     entityId: String(e.node.entityId),
     configName: e.node.configName,
     scopeType: e.node.scopeType,

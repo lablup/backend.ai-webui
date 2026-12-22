@@ -7,7 +7,7 @@ import { useCurrentUserProjectRolesQuery } from '../__generated__/useCurrentUser
 import { useAccessibleProjects } from './useAccessibleProjects';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useUrlProjectValidity } from './useUrlProjectValidity';
-import { compact, filter, map, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export interface CurrentUserProjectRolesResult {
@@ -35,9 +35,9 @@ export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
 
   // The same member list the header's project selector renders.
   const { accessibleProjects, personalProject } = useAccessibleProjects();
-  const memberProjectIds = uniq(
-    compact([
-      ...map(accessibleProjects, (project) => project?.id),
+  const memberProjectIds = _.uniq(
+    _.compact([
+      ..._.map(accessibleProjects, (project) => project?.id),
       personalProject?.id,
     ]),
   )
@@ -58,7 +58,7 @@ export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
       }
     `,
     {
-      targets: map(memberProjectIds, (scopeId) => ({
+      targets: _.map(memberProjectIds, (scopeId) => ({
         scopeType: 'project',
         scopeId,
         entityType: 'scope_admin',
@@ -72,9 +72,9 @@ export const useCurrentUserProjectRoles = (): CurrentUserProjectRolesResult => {
 
   const projectAdminIds =
     data.projectAdminPermissions?.ok === true
-      ? uniq(
-          map(
-            filter(
+      ? _.uniq(
+          _.map(
+            _.filter(
               data.projectAdminPermissions.value?.items,
               (item) => item.permissions.length > 0,
             ),

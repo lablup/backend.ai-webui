@@ -25,23 +25,7 @@ import {
   convertToBinaryUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import {
-  compact,
-  every,
-  filter,
-  find,
-  includes,
-  isEmpty,
-  isNaN,
-  isNil,
-  map,
-  omit,
-  reject,
-  toFinite,
-  toLower,
-  trim,
-  uniqBy,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleMinus, PlusIcon } from 'lucide-react';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,27 +98,27 @@ const bytesToSizeNotation = (bytes: number) => {
 // The manager answers shmem as "3 MiB"; the size inputs and chips read "3m".
 export const normalizeShmemExpr = (shmem: string | null | undefined) => {
   const match = shmem?.match(/^(\d+(?:\.\d+)?)\s*([kmgtpe]?)/i);
-  return match ? `${match[1]}${toLower(match[2])}` : null;
+  return match ? `${match[1]}${_.toLower(match[2])}` : null;
 };
 
 export const toSessionExecutionSpecFormValue = (
   info: KernelExecutionSpecInfo | null | undefined,
 ): SessionExecutionSpecFormValue => {
   const quantityOf = (slot: string) => {
-    const entry = find(info?.resources, { resourceType: slot });
-    return isNil(entry) ? undefined : Number(entry.quantity);
+    const entry = _.find(info?.resources, { resourceType: slot });
+    return _.isNil(entry) ? undefined : Number(entry.quantity);
   };
   const mem = quantityOf('mem');
-  const timeout = isNil(info?.batchTimeoutSec)
+  const timeout = _.isNil(info?.batchTimeoutSec)
     ? { batchTimeout: null, batchTimeoutUnit: 's' as const }
     : secondsToBatchTimeout(info.batchTimeoutSec);
   return {
     imageId: info?.imageId ?? null,
     cpu: quantityOf('cpu') ?? null,
-    mem: isNil(mem) || isNaN(mem) ? null : bytesToSizeNotation(mem),
-    resources: map(
-      reject(info?.resources, (entry) =>
-        includes(['cpu', 'mem'], entry.resourceType),
+    mem: _.isNil(mem) || _.isNaN(mem) ? null : bytesToSizeNotation(mem),
+    resources: _.map(
+      _.reject(info?.resources, (entry) =>
+        _.includes(['cpu', 'mem'], entry.resourceType),
       ),
       (entry) => ({
         resourceType: entry.resourceType,
@@ -143,13 +127,13 @@ export const toSessionExecutionSpecFormValue = (
     ),
     shmem: normalizeShmemExpr(info?.resourceOpts?.shmem),
     isBatchSession: !(
-      isEmpty(info?.startsAt) &&
-      isNil(info?.batchTimeoutSec) &&
-      isEmpty(info?.startupCommand)
+      _.isEmpty(info?.startsAt) &&
+      _.isNil(info?.batchTimeoutSec) &&
+      _.isEmpty(info?.startupCommand)
     ),
-    startsAtEnabled: !isEmpty(info?.startsAt),
+    startsAtEnabled: !_.isEmpty(info?.startsAt),
     startsAt: info?.startsAt ?? null,
-    batchTimeoutEnabled: !isNil(info?.batchTimeoutSec),
+    batchTimeoutEnabled: !_.isNil(info?.batchTimeoutSec),
     ...timeout,
     startupCommand: info?.startupCommand ?? null,
     bootstrapScript: info?.bootstrapScript ?? null,
@@ -161,28 +145,28 @@ export const toKernelExecutionSpecInput = (
   value?: SessionExecutionSpecFormValue,
 ) => {
   const blankToNull = (text?: string | null) =>
-    isEmpty(trim(text ?? '')) ? null : text!;
+    _.isEmpty(_.trim(text ?? '')) ? null : text!;
   const memBytes = blankToNull(value?.mem)
     ? convertToBinaryUnit(value!.mem!, '', 0)?.number
     : undefined;
   const resources = [
-    ...(isNil(value?.cpu)
+    ...(_.isNil(value?.cpu)
       ? []
       : [{ resourceType: 'cpu', quantity: String(value.cpu) }]),
-    ...(isNil(memBytes)
+    ...(_.isNil(memBytes)
       ? []
       : [{ resourceType: 'mem', quantity: String(memBytes) }]),
-    ...map(
-      filter(value?.resources, (entry) => !isEmpty(entry?.resourceType)),
+    ..._.map(
+      _.filter(value?.resources, (entry) => !_.isEmpty(entry?.resourceType)),
       (entry) => ({
         resourceType: entry.resourceType,
-        quantity: trim(entry.quantity),
+        quantity: _.trim(entry.quantity),
       }),
     ),
   ];
   const isBatch = !!value?.isBatchSession;
   const batchTimeoutSec =
-    isBatch && value?.batchTimeoutEnabled && !isNil(value.batchTimeout)
+    isBatch && value?.batchTimeoutEnabled && !_.isNil(value.batchTimeout)
       ? Math.round(
           value.batchTimeout * SECONDS_PER_UNIT[value.batchTimeoutUnit ?? 's'],
         )
@@ -201,7 +185,7 @@ export const toKernelExecutionSpecInput = (
       isBatch && value?.startsAtEnabled ? blankToNull(value.startsAt) : null,
     batchTimeoutSec,
   };
-  return every(omit(input, 'resources'), isNil) && isEmpty(resources)
+  return _.every(_.omit(input, 'resources'), _.isNil) && _.isEmpty(resources)
     ? null
     : input;
 };
@@ -211,7 +195,7 @@ export const specHasValueBesidesImage = (
   value?: SessionExecutionSpecFormValue,
 ) => {
   const input = toKernelExecutionSpecInput({ ...value, imageId: null });
-  return !isNil(input);
+  return !_.isNil(input);
 };
 
 const ImageSelectField: React.FC<{
@@ -308,34 +292,34 @@ export const SessionExecutionSpecFormFields: React.FC<{
     form,
   );
   const batchTimeoutText =
-    batchTimeoutEnabled && toFinite(batchTimeout) > 0
+    batchTimeoutEnabled && _.toFinite(batchTimeout) > 0
       ? formatDuration(
-          dayjs.duration(toFinite(batchTimeout), batchTimeoutUnit ?? 's'),
+          dayjs.duration(_.toFinite(batchTimeout), batchTimeoutUnit ?? 's'),
           t,
         )
       : undefined;
 
   // A slot named twice would collapse into one entry on the manager.
   const validateUniqueSlot = (_rule: unknown, resourceType: string) => {
-    const names = map(
+    const names = _.map(
       form.getFieldValue([name, 'resources']) as
         SessionExecutionSpecFormValue['resources'] | undefined,
       (entry) => entry?.resourceType,
     );
-    return !isEmpty(resourceType) &&
-      filter(names, (n) => n === resourceType).length > 1
+    return !_.isEmpty(resourceType) &&
+      _.filter(names, (n) => n === resourceType).length > 1
       ? Promise.reject(new Error(t('resourceGroup.DuplicateResourceSlot')))
       : Promise.resolve();
   };
   // Re-check the rows that have a slot; a row still waiting for one stays quiet.
   const revalidateSlotNames = () =>
     form.validateFields(
-      compact(
-        map(
+      _.compact(
+        _.map(
           form.getFieldValue([name, 'resources']) as
             SessionExecutionSpecFormValue['resources'] | undefined,
           (entry, index) =>
-            isEmpty(entry?.resourceType)
+            _.isEmpty(entry?.resourceType)
               ? null
               : [name, 'resources', index, 'resourceType'],
         ),
@@ -343,16 +327,19 @@ export const SessionExecutionSpecFormFields: React.FC<{
     );
 
   // Keep slot names the stored spec already uses even if the group lacks them now.
-  const slotOptions = uniqBy(
+  const slotOptions = _.uniqBy(
     [
-      ...map(omit(resourceSlotsInRG, ['cpu', 'mem']), (detail, slotName) => ({
-        value: slotName,
-        label: detail?.human_readable_name
-          ? `${detail.human_readable_name} (${slotName})`
-          : slotName,
-      })),
-      ...map(
-        filter(currentResources, (entry) => !!entry?.resourceType),
+      ..._.map(
+        _.omit(resourceSlotsInRG, ['cpu', 'mem']),
+        (detail, slotName) => ({
+          value: slotName,
+          label: detail?.human_readable_name
+            ? `${detail.human_readable_name} (${slotName})`
+            : slotName,
+        }),
+      ),
+      ..._.map(
+        _.filter(currentResources, (entry) => !!entry?.resourceType),
         (entry) => ({ value: entry.resourceType, label: entry.resourceType }),
       ),
     ],
@@ -370,7 +357,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
         rules={[
           {
             validator: (_rule, imageId: string | null | undefined) =>
-              isEmpty(imageId) &&
+              _.isEmpty(imageId) &&
               specHasValueBesidesImage(form.getFieldValue(name))
                 ? Promise.reject(
                     new Error(
@@ -415,7 +402,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
       {/* The other slots (accelerators) are a list of their own under the
           fixed CPU / MEM rows; a group that reports none (and a spec that
           uses none) has nothing to pick, so the item is not shown. */}
-      {!isEmpty(slotOptions) && (
+      {!_.isEmpty(slotOptions) && (
         <BAIFormItem label={t('resourceGroup.AdditionalResourceSlots')}>
           <Form.List name={[name, 'resources']}>
             {(fields, { add, remove }) => (

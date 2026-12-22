@@ -16,18 +16,7 @@ import type {
 } from './types';
 import { TAB_GATES, isHitVisible } from './visibility';
 import type { TFunction, i18n as I18n } from 'i18next';
-import {
-  compact,
-  every,
-  filter,
-  forEach,
-  isString,
-  keyBy,
-  keys as lodashKeys,
-  map,
-  sortBy,
-  uniq,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * Everything the palette needs that React state does not own: the translator
@@ -48,7 +37,7 @@ export interface Translators {
 export const toTranslator = (translate: TFunction): HitTranslator => {
   return (key: string) => {
     const value = translate(key, { postProcess: [] });
-    return isString(value) ? value : key;
+    return _.isString(value) ? value : key;
   };
 };
 
@@ -132,11 +121,11 @@ const signatureOf = ({
     groupLabels,
     ctx.isSuperAdmin,
     ctx.config.fasttrackEndpoint,
-    sortBy([...ctx.visibleMenuKeys]),
-    sortBy([...ctx.disabledMenuKeys]),
-    sortBy([...ctx.blockedMenuKeys]),
-    map(sortBy(lodashKeys(TAB_GATES)), (key) => !!TAB_GATES[key]?.(ctx)),
-    map(PALETTE_ACTIONS, (action) => action.gate?.(ctx) ?? null),
+    _.sortBy([...ctx.visibleMenuKeys]),
+    _.sortBy([...ctx.disabledMenuKeys]),
+    _.sortBy([...ctx.blockedMenuKeys]),
+    _.map(_.sortBy(_.keys(TAB_GATES)), (key) => !!TAB_GATES[key]?.(ctx)),
+    _.map(PALETTE_ACTIONS, (action) => action.gate?.(ctx) ?? null),
   ]);
 
 const sameMenuSources = (
@@ -144,7 +133,7 @@ const sameMenuSources = (
   b: ReadonlyArray<MenuHitSource>,
 ): boolean =>
   a.length === b.length &&
-  every(a, (source, index) => {
+  _.every(a, (source, index) => {
     const other = b[index];
     return (
       !!other &&
@@ -177,7 +166,7 @@ export const getSearchArtifacts = (
     return artifactsCache;
   }
 
-  const hits = filter(
+  const hits = _.filter(
     [
       ...buildHits({ menuSources, projectName, t: ctx.t, fallbackGroup }),
       // Actions come last so their groups trail the sidebar's in the empty
@@ -193,7 +182,7 @@ export const getSearchArtifacts = (
     t: ctx.t,
     tEn: ctx.tEn,
     hits,
-    hitById: keyBy(hits, 'id'),
+    hitById: _.keyBy(hits, 'id'),
   };
   return artifactsCache;
 };
@@ -219,7 +208,7 @@ export const getBootstrapRows = (
   recentSearchHits: ReadonlyArray<RecentSearchHit>,
   t: HitTranslator,
 ): Array<SearchHit> => {
-  const recentSignature = map(recentSearchHits, 'id').join(',');
+  const recentSignature = _.map(recentSearchHits, 'id').join(',');
   if (
     bootstrapCache &&
     bootstrapCache.hits === artifacts.hits &&
@@ -230,8 +219,8 @@ export const getBootstrapRows = (
   }
 
   const group = t('webui.search.Recent');
-  const recentRows = compact(
-    map(recentSearchHits, (recent): SearchHit | null => {
+  const recentRows = _.compact(
+    _.map(recentSearchHits, (recent): SearchHit | null => {
       const hit = artifacts.hitById[recent.id];
       if (!hit) return null;
       return {
@@ -246,8 +235,8 @@ export const getBootstrapRows = (
   // Recents repeat below in the full list on purpose, the way VS Code does.
   const rows = [
     ...recentRows,
-    ...filter(artifacts.hits, (hit) => hit.kind === 'page'),
-    ...filter(artifacts.hits, (hit) => hit.kind === 'action'),
+    ..._.filter(artifacts.hits, (hit) => hit.kind === 'page'),
+    ..._.filter(artifacts.hits, (hit) => hit.kind === 'action'),
   ];
   bootstrapCache = { hits: artifacts.hits, recentSignature, t, rows };
   return rows;
@@ -275,20 +264,20 @@ let warmableKeys: Array<string> | null = null;
 const getWarmableKeys = (): Array<string> => {
   if (warmableKeys) return warmableKeys;
   const keys: Array<string> = [...PALETTE_CHROME_KEYS];
-  forEach(getSearchIndex().entries, (entry) => {
+  _.forEach(getSearchIndex().entries, (entry) => {
     if (entry.labelKey) keys.push(entry.labelKey);
-    forEach(entry.tabs, (tab) => {
+    _.forEach(entry.tabs, (tab) => {
       if (tab.labelKey) keys.push(tab.labelKey);
     });
-    forEach(entry.settings, (setting) => {
+    _.forEach(entry.settings, (setting) => {
       keys.push(setting.key);
       if (setting.groupKey) keys.push(setting.groupKey);
       keys.push(...setting.descriptionKeys);
     });
     keys.push(...entry.keys);
   });
-  keys.push(...map(PALETTE_ACTIONS, 'labelKey'));
-  warmableKeys = uniq(keys);
+  keys.push(..._.map(PALETTE_ACTIONS, 'labelKey'));
+  warmableKeys = _.uniq(keys);
   return warmableKeys;
 };
 
@@ -299,7 +288,7 @@ const getWarmableKeys = (): Array<string> => {
  */
 export const warmGlobalSearch = (i18n: I18n): void => {
   const { t, tEn } = getTranslators(i18n);
-  forEach(getWarmableKeys(), (key) => {
+  _.forEach(getWarmableKeys(), (key) => {
     t(key);
     tEn(key);
   });

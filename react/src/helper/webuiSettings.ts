@@ -4,14 +4,7 @@
  */
 import { MAX_CPU_QUOTA } from './const-vars';
 import { getDefaultLoginConfig, type LoginConfigState } from './loginConfig';
-import {
-  find,
-  isEmpty,
-  isPlainObject,
-  pickBy,
-  uniq,
-  upperFirst,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * The flat `settings` document served through app config (#10436). The same
@@ -367,7 +360,9 @@ export const restrictToOptions = (
   value: unknown,
 ): unknown =>
   definition.options && Array.isArray(value)
-    ? uniq(value.filter((v) => definition.options!.some((o) => o.value === v)))
+    ? _.uniq(
+        value.filter((v) => definition.options!.some((o) => o.value === v)),
+      )
     : value;
 
 /** The value has the definition's type (or is `null` when `isNullable`) and, for a number, lies in its range (whole when `isInteger`). */
@@ -408,7 +403,7 @@ export const applyWebUISettings = (
   doc: unknown,
   scope: WebUISettingScope,
 ): LoginConfigState => {
-  if (!isPlainObject(doc)) {
+  if (!_.isPlainObject(doc)) {
     return state;
   }
   const settings = doc as WebUISettingsDocument;
@@ -451,7 +446,7 @@ export const pickWebUISettingsOfScope = (
   doc: WebUISettingsDocument,
   scope: WebUISettingScope,
 ): WebUISettingsDocument =>
-  pickBy(
+  _.pickBy(
     doc,
     (_v, key) =>
       WEBUI_SETTING_DEFINITIONS.find((d) => d.key === key)?.scope === scope,
@@ -480,7 +475,7 @@ export const buildWebUISettingsDocument = (
       doc[definition.key] = value;
     }
   }
-  return isEmpty(doc) ? undefined : doc;
+  return _.isEmpty(doc) ? undefined : doc;
 };
 
 const OWNED_WEBUI_SETTING_KEYS = new Set(
@@ -491,7 +486,7 @@ const OWNED_WEBUI_SETTING_KEYS = new Set(
 export const ownedWebUISettings = (
   settings: WebUISettingsDocument,
 ): WebUISettingsDocument =>
-  pickBy(settings, (_v, key) => OWNED_WEBUI_SETTING_KEYS.has(key));
+  _.pickBy(settings, (_v, key) => OWNED_WEBUI_SETTING_KEYS.has(key));
 
 /**
  * `doc` plus every key of the stored `current` document that no definition
@@ -502,14 +497,14 @@ export const withForeignWebUISettings = (
   current: unknown,
   doc: WebUISettingsDocument | undefined,
 ): WebUISettingsDocument | undefined => {
-  const foreign = isPlainObject(current)
-    ? pickBy(
+  const foreign = _.isPlainObject(current)
+    ? _.pickBy(
         current as WebUISettingsDocument,
         (_v, key) => !OWNED_WEBUI_SETTING_KEYS.has(key),
       )
     : {};
   const next = { ...foreign, ...doc };
-  return isEmpty(next) ? undefined : next;
+  return _.isEmpty(next) ? undefined : next;
 };
 
 /**
@@ -522,14 +517,14 @@ export const readDomainWebUISettings = (
     | null
     | undefined,
 ): WebUISettingsDocument | undefined => {
-  const doc = find(
+  const doc = _.find(
     configs,
     (row) => row?.configName === 'domainConfig',
   )?.config;
   const settings: unknown = (doc as Record<string, unknown> | undefined)?.[
     WEBUI_SETTINGS_CONFIG_KEY
   ];
-  return isPlainObject(settings)
+  return _.isPlainObject(settings)
     ? (settings as WebUISettingsDocument)
     : undefined;
 };
@@ -537,12 +532,12 @@ export const readDomainWebUISettings = (
 export const findWebUISettingDefinition = (
   key: string,
 ): WebUISettingDefinition | undefined =>
-  find(WEBUI_SETTING_DEFINITIONS, (d) => d.key === key);
+  _.find(WEBUI_SETTING_DEFINITIONS, (d) => d.key === key);
 
 /** The i18n key of a setting's row title on System Settings (`WebUISettingLabels.ts`). */
 export const webuiSettingLabelKey = (key: string): string =>
-  `webuiSettings.${upperFirst(key)}`;
+  `webuiSettings.${_.upperFirst(key)}`;
 
 /** The i18n key of a System Settings group heading. */
 export const webuiSettingGroupLabelKey = (group: WebUISettingGroup): string =>
-  `webuiSettings.group.${upperFirst(group)}`;
+  `webuiSettings.group.${_.upperFirst(group)}`;

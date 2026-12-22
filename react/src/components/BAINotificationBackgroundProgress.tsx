@@ -4,7 +4,7 @@
  */
 import { NotificationState } from '../hooks/useBAINotification';
 import { ProgressBar } from '@lablup/ui-common/ProgressBar';
-import { isNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 interface BAINotificationBackgroundProgressProps {
@@ -19,7 +19,7 @@ const BAINotificationBackgroundProgress: React.FC<
 
   const { t } = useTranslation();
 
-  return isNumber(backgroundTask?.percent) ? (
+  return _.isNumber(backgroundTask?.percent) ? (
     // antd `Progress size="small" showInfo={false}` -> Astryx `ProgressBar`
     // (MAPPING §3.11): `percent`->`value`, `showInfo={false}` is the default
     // (`hasValueLabel` defaults false), `size="small"` has no destination and

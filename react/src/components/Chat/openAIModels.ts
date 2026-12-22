@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { ChatModel } from './ChatModel';
-import { isArray } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export type ModelsFetchError =
   | { kind: 'http'; status: number }
@@ -51,7 +51,7 @@ export async function fetchOpenAIModels(
 
   try {
     const result = await response.json();
-    if (!isArray(result?.data)) {
+    if (!_.isArray(result?.data)) {
       return { data: [], error: { kind: 'invalid-response' } };
     }
     return {

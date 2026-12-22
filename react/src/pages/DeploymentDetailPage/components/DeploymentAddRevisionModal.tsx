@@ -126,7 +126,7 @@ import {
   type VFolderMountConfigValue,
   convertToBinaryUnit,
 } from 'backend.ai-ui';
-import { compact, fromPairs, merge, omitBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
 import React, {
   Suspense,
@@ -628,8 +628,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Display names for prefilled model folders the selector may not resolve
   // itself (deleted, or outside its project scope — e.g. a model-store
   // folder behind a card-born revision). Keyed by the folder UUID the select holds.
-  const revisionFolderFallbackLabels: Record<string, string> = fromPairs(
-    compact(
+  const revisionFolderFallbackLabels: Record<string, string> = _.fromPairs(
+    _.compact(
       [currentRevision, sourceRevision].map((rev) => {
         const vfolder = rev?.modelMountConfig?.vfolder;
         return vfolder?.id && vfolder.name
@@ -1669,7 +1669,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     // the health check when enabled.
     const healthCheckEnabled = !!values.enableHealthCheck;
     const healthCheck = (() => {
-      const configuredFields = omitBy(
+      const configuredFields = _.omitBy(
         {
           path: values.healthCheck?.path,
           interval: values.healthCheck?.interval,
@@ -2427,7 +2427,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           style={{ marginTop: token('--spacing-2') }}
           onFinish={handleCustomFinish}
           onFinishFailed={handleFinishFailed}
-          initialValues={merge({}, RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, {
+          initialValues={_.merge({}, RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, {
             resourceGroup: deployment?.metadata?.resourceGroupName,
             execution: 'shell',
             shell: DEFAULT_MODEL_SERVICE_SHELL,

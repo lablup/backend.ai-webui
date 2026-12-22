@@ -6,7 +6,7 @@ import { ProgressBar } from '@lablup/ui-common/ProgressBar';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAIFlexProps } from 'backend.ai-ui';
-import { isNumber, isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { ReactNode } from 'react';
 
 interface BAIPanelItemProps extends Omit<BAIFlexProps, 'title'> {
@@ -41,7 +41,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
       align="start"
       wrap="wrap"
     >
-      {isString(title) ? (
+      {_.isString(title) ? (
         <Text
           style={{
             fontSize: token('--font-size-lg'),
@@ -54,7 +54,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
         title
       )}
       <BAIFlex>
-        {isString(value) || isNumber(value) ? (
+        {_.isString(value) || _.isNumber(value) ? (
           <Text
             style={{
               fontSize: token('--font-size-4xl'),
@@ -68,7 +68,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
         )}
         {unit && <Text>{unit}</Text>}
       </BAIFlex>
-      {isNumber(percent) && (
+      {_.isNumber(percent) && (
         /* PILOT-DECISION: antd `Progress steps={12} size={[5,12]}` (a 12-pill
            segmented bar) -> Astryx `ProgressBar`, a continuous track.
            MAPPING §3.11 grades `steps` as NONE — it is a self-build — and
@@ -80,7 +80,7 @@ const BAIPanelItem: React.FC<BAIPanelItemProps> = ({
            steps-item` radius rule in `BAIPanelItem.css` died with it (P6), so
            the file and its import are gone. */
         <ProgressBar
-          label={progressLabel ?? (isString(title) ? title : '')}
+          label={progressLabel ?? (_.isString(title) ? title : '')}
           isLabelHidden
           value={percent}
         />

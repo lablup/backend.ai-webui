@@ -23,7 +23,7 @@ import BAIComplexSelect, {
   type BAILabeledValue,
 } from '../BAIComplexSelect';
 import BAIImageNodeSimpleTagV2 from './BAIImageNodeSimpleTagV2';
-import { castArray, compact, keyBy, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   useDeferredValue,
   useImperativeHandle,
@@ -110,7 +110,7 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   const deferredFetchKey = useDeferredValue(fetchKey);
 
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
 
   const selectedImageData = useLazyLoadQuery<BAIScopedImageSelectValueQuery>(
     graphql`
@@ -144,8 +144,8 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
       fetchKey: deferredFetchKey,
     },
   );
-  const selectedImageMap = keyBy(
-    compact(map(selectedImageData.scopedImagesV2?.edges, (e) => e?.node)),
+  const selectedImageMap = _.keyBy(
+    _.compact(_.map(selectedImageData.scopedImagesV2?.edges, (e) => e?.node)),
     (node) => node.entityId,
   );
 
@@ -227,8 +227,8 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
   // reads like the session launcher. `label` stays the canonical reference —
   // the trigger text, the accessible name and the filter chip's text — while
   // the popup draws the row in its place.
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = item?.entityId;
       return key
         ? {
@@ -244,7 +244,7 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
 
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => {
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => {
       const resolved = selectedImageMap[key];
       return {
         label: resolved ? getImageLabel(resolved.identity) : key,
@@ -271,8 +271,8 @@ const BAIScopedImageSelect: React.FC<BAIScopedImageSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const labeled = compact(castArray(next ?? []));
-        const keys = map(labeled, (v) => v.value);
+        const labeled = _.compact(_.castArray(next ?? []));
+        const keys = _.map(labeled, (v) => v.value);
         setControllableValue(
           multiple ? keys : keys[0],
           multiple ? labeled : labeled[0],

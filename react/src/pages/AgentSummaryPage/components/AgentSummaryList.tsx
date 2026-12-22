@@ -38,16 +38,7 @@ import {
   convertToBinaryUnit,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import {
-  difference,
-  filter,
-  includes,
-  isNumber,
-  map,
-  toFinite,
-  toNumber,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleCheck, CircleMinus, RotateCw } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
 import React, { useDeferredValue, useMemo } from 'react';
@@ -198,13 +189,13 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
         } = JSON.parse(record?.available_slots || '{}');
         return (
           <BAIFlex direction="column" gap="xxs">
-            {map(
+            {_.map(
               parsedAvailableSlots,
               (_value: string | number, key: ResourceSlotName) => {
                 if (key === 'cpu') {
-                  const cpuPercent = toFinite(
-                    (toNumber(parsedOccupiedSlots.cpu) /
-                      toNumber(parsedAvailableSlots.cpu)) *
+                  const cpuPercent = _.toFinite(
+                    (_.toNumber(parsedOccupiedSlots.cpu) /
+                      _.toNumber(parsedAvailableSlots.cpu)) *
                       100,
                   );
                   return (
@@ -245,9 +236,9 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                     </BAIFlex>
                   );
                 } else if (key === 'mem') {
-                  const memPercent = toFinite(
-                    (toNumber(parsedOccupiedSlots.mem) /
-                      toNumber(parsedAvailableSlots.mem)) *
+                  const memPercent = _.toFinite(
+                    (_.toNumber(parsedOccupiedSlots.mem) /
+                      _.toNumber(parsedAvailableSlots.mem)) *
                       100,
                   );
                   return (
@@ -284,9 +275,9 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                     </BAIFlex>
                   );
                 } else if (parsedAvailableSlots[key]) {
-                  const percent = toFinite(
-                    (toNumber(parsedOccupiedSlots[key]) /
-                      toNumber(parsedAvailableSlots[key])) *
+                  const percent = _.toFinite(
+                    (_.toNumber(parsedOccupiedSlots[key]) /
+                      _.toNumber(parsedAvailableSlots[key])) *
                       100,
                   );
                   return (
@@ -445,9 +436,9 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
         rowKey={'id'}
         dataSource={filterOutNullAndUndefined(agent_summary_list?.items)}
         columns={
-          filter(
+          _.filter(
             columns,
-            (column) => !includes(hiddenColumnKeys, toString(column?.key)),
+            (column) => !_.includes(hiddenColumnKeys, _.toString(column?.key)),
           ) as BAIColumnType<AgentSummary>[]
         }
         pagination={{
@@ -455,7 +446,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
           current: tablePaginationOption.current,
           total: agent_summary_list?.total_count ?? 0,
           onChange(current, pageSize) {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ current, pageSize });
             }
           },
@@ -476,8 +467,8 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
         onRequestClose={(values) => {
           values?.selectedColumnKeys &&
             setHiddenColumnKeys(
-              difference(
-                columns.map((column) => toString(column.key)),
+              _.difference(
+                columns.map((column) => _.toString(column.key)),
                 values?.selectedColumnKeys,
               ),
             );

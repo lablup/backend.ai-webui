@@ -12,7 +12,7 @@ import { Kbd } from '@lablup/ui-common/Kbd';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import { BAIBadgeCount, lazyWithPreload } from 'backend.ai-ui';
 import { t } from 'i18next';
-import { some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Bell } from 'lucide-react';
 import React, { Suspense, useEffect, useState } from 'react';
 
@@ -66,7 +66,7 @@ const BAINotificationButton: React.FC<BAINotificationButtonProps> = ({
     },
   );
 
-  const hasRunningBackgroundTask = some(notifications, (n) => {
+  const hasRunningBackgroundTask = _.some(notifications, (n) => {
     return n.backgroundTask?.status === 'pending';
   });
 

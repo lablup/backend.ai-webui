@@ -18,7 +18,7 @@ import {
 import type { BAITableColumnOverrideRecord } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
-import { compact, includes, isEmpty, isUndefined, omitBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** The ranges a card's range setting offers, shortest first. */
 export const RANGE_PRESETS = ['now-1h', 'now-24h', 'now-7d'] as const;
@@ -33,7 +33,7 @@ export const RANGE_LABEL_KEYS: Record<RangePreset, string> = {
 };
 
 export const isRangePreset = (value: unknown): value is RangePreset =>
-  includes(RANGE_PRESETS, value);
+  _.includes(RANGE_PRESETS, value);
 
 /** The longest custom range the card accepts, in days. */
 export const maxRangeDaysOf = (
@@ -104,7 +104,7 @@ export const sanitizeColumnOverrides = (
         ...(isFiniteNumber(order) ? { order } : {}),
         ...(isFiniteNumber(width) && width > 0 ? { width } : {}),
       };
-      return isEmpty(kept) ? [] : [[key, kept] as const];
+      return _.isEmpty(kept) ? [] : [[key, kept] as const];
     },
   );
   return entries.length ? Object.fromEntries(entries) : undefined;
@@ -114,7 +114,7 @@ export const sanitizeColumnOverrides = (
 export const ownedSettingKeys = (
   definition: Pick<PanelDefinition, 'settings' | 'columnSettings'>,
 ): Array<keyof PanelSettings> =>
-  compact([
+  _.compact([
     hasSetting(definition, 'resourceGroup') && 'resourceGroups',
     hasSetting(definition, 'range') && 'range',
     definition.columnSettings && 'columnOverrides',
@@ -158,7 +158,7 @@ export const sanitizePanelSettings = (
     ? sanitizeColumnOverrides(columnOverrides)
     : undefined;
   if (columns) settings.columnOverrides = columns;
-  return isEmpty(settings) ? undefined : settings;
+  return _.isEmpty(settings) ? undefined : settings;
 };
 
 /** A card's non-default settings, one label each, for the edit sider caption. */
@@ -166,7 +166,7 @@ export const panelSettingsParts = (
   settings: PanelSettings | undefined,
   t: TFunction,
 ): string[] =>
-  compact([
+  _.compact([
     settings?.resourceGroups?.[0],
     settings?.range && isStoredRange(settings.range)
       ? rangeLabel(settings.range, t)
@@ -187,6 +187,6 @@ export const mergeSettings = (
   settings: PanelSettings | undefined,
   patch: Partial<PanelSettings>,
 ): PanelSettings | undefined => {
-  const merged = omitBy({ ...settings, ...patch }, isUndefined);
-  return isEmpty(merged) ? undefined : (merged as PanelSettings);
+  const merged = _.omitBy({ ...settings, ...patch }, _.isUndefined);
+  return _.isEmpty(merged) ? undefined : (merged as PanelSettings);
 };

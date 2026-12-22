@@ -4,7 +4,7 @@
  */
 import type { PrometheusQueryPresetFormValues } from '../../PrometheusQueryPresetEditorModal';
 import type { DateTimeWindow } from '../timeRange';
-import { countBy, sortBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** A metric the card can chart, and how a preset over it is recognised. */
 export interface GpuUtilSource {
@@ -91,7 +91,7 @@ export const pickGpuUtilPreset = <
       );
     return [{ preset, sourceIndex, perNode }];
   });
-  const best = sortBy(candidates, [
+  const best = _.sortBy(candidates, [
     ({ perNode }) => (perNode ? 0 : 1),
     ({ preset }) => preset.rank,
     'sourceIndex',
@@ -195,10 +195,10 @@ export const toNodeGpuSeries = (
         .filter(({ value }) => Number.isFinite(value)),
     }))
     .filter(({ points }) => points.length > 0);
-  const nodeCounts = countBy(lines, ({ metric }) =>
+  const nodeCounts = _.countBy(lines, ({ metric }) =>
     labelValue(metric, nodeLabel),
   );
-  return sortBy(
+  return _.sortBy(
     lines.map(({ metric, points }) => {
       const node = labelValue(metric, nodeLabel);
       return {
@@ -226,5 +226,5 @@ export const toNodeGpuRows = (
       rows.set(timestamp, row);
     }),
   );
-  return sortBy([...rows.values()], 'x');
+  return _.sortBy([...rows.values()], 'x');
 };

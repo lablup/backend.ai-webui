@@ -36,7 +36,7 @@ import {
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isEmpty, isNil, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { PowerOffIcon, SettingsIcon } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +65,7 @@ export const availableSessionSorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableSessionSorterKeys, key);
+  return _.includes(availableSessionSorterKeys, key);
 };
 
 interface SessionNodesProps extends Omit<
@@ -171,7 +171,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
 
   const filteredSessions = filterOutNullAndUndefined(sessions);
 
-  const columns = map(
+  const columns = _.map(
     filterOutEmpty<BAIColumnType<SessionNodeInList>>([
       {
         key: 'name',
@@ -187,7 +187,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
           const isAppSupported =
             ['batch', 'interactive', 'inference', 'system', 'running'].includes(
               session.type || '',
-            ) && !isEmpty(JSON.parse(session.service_ports ?? '{}'));
+            ) && !_.isEmpty(JSON.parse(session.service_ports ?? '{}'));
           const isOwner = userInfo?.uuid === session.user_id;
           return (
             <BAINameActionCell
@@ -275,7 +275,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         // while the session is PENDING. Editing goes through the name cell's
         // action (Settings icon), not this column.
         render: (priority: number | null, session) =>
-          session.status === 'PENDING' && !isNil(priority)
+          session.status === 'PENDING' && !_.isNil(priority)
             ? String(priority)
             : '-',
       },
@@ -461,7 +461,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

@@ -30,7 +30,7 @@ import {
   convertToDecimalUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { camelCase, find, isEmpty, map, pick, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, PlusIcon, SquarePenIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -134,7 +134,7 @@ const ProjectResourcePolicyV2 = ({
   const filter = queryRef.variables.filter ?? undefined;
   const orderBy = queryRef.variables.orderBy?.[0];
   const order = orderBy
-    ? `${orderBy.direction === 'DESC' ? '-' : ''}${camelCase(orderBy.field)}`
+    ? `${orderBy.direction === 'DESC' ? '-' : ''}${_.camelCase(orderBy.field)}`
     : null;
   const pageSize = queryRef.variables.limit ?? 10;
   const offset = queryRef.variables.offset ?? 0;
@@ -163,7 +163,7 @@ const ProjectResourcePolicyV2 = ({
   );
 
   const handleExportCSV = (selectedExportKeys: string[]) => {
-    if (isEmpty(selectedExportKeys)) {
+    if (_.isEmpty(selectedExportKeys)) {
       message.error(t('resourcePolicy.NoDataToExport'));
       return;
     }
@@ -195,18 +195,16 @@ const ProjectResourcePolicyV2 = ({
         };
       },
       writeCSV: (policies) => {
-        const exportRows: Array<Partial<ProjectResourcePolicyExportRow>> = map(
-          policies,
-          (policy) => pick(policy, exportKeys),
-        );
+        const exportRows: Array<Partial<ProjectResourcePolicyExportRow>> =
+          _.map(policies, (policy) => _.pick(policy, exportKeys));
         exportCSVWithFormattingRules(exportRows, 'project_resource_policies', {
-          maxVfolderCount: (value) => (toNumber(value) === 0 ? '∞' : value),
+          maxVfolderCount: (value) => (_.toNumber(value) === 0 ? '∞' : value),
           maxQuotaScopeSize: (value) =>
             value?.expr === '-1'
               ? '∞'
               : (convertToDecimalUnit(value?.expr, 'auto')?.displayValue ??
                 '-'),
-          maxNetworkCount: (value) => (toNumber(value) === -1 ? '∞' : value),
+          maxNetworkCount: (value) => (_.toNumber(value) === -1 ? '∞' : value),
           createdAt: (value) => (value ? dayjs(value).format('lll') : '-'),
         });
       },
@@ -309,7 +307,7 @@ const ProjectResourcePolicyV2 = ({
           },
         }}
         customizeColumns={(columns) =>
-          map(columns, (column) =>
+          _.map(columns, (column) =>
             column.key === 'name'
               ? {
                   ...column,
@@ -324,7 +322,7 @@ const ProjectResourcePolicyV2 = ({
                           icon: <SquarePenIcon />,
                           onClick: () => {
                             setEditingProjectResourcePolicy(
-                              find(projectResourcePolicies, {
+                              _.find(projectResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );
@@ -337,7 +335,7 @@ const ProjectResourcePolicyV2 = ({
                           type: 'danger',
                           onClick: () => {
                             setDeletingPolicy(
-                              find(projectResourcePolicies, {
+                              _.find(projectResourcePolicies, {
                                 entityId: record.entityId,
                               }) ?? null,
                             );

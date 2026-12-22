@@ -26,20 +26,7 @@ import {
   toGlobalId,
   toMountCreationConfig,
 } from 'backend.ai-ui';
-import {
-  castArray,
-  filter,
-  fromPairs,
-  groupBy,
-  isEmpty,
-  isEqual,
-  isUndefined,
-  map,
-  merge,
-  omit,
-  range,
-  toString,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
@@ -148,7 +135,7 @@ export const useSessionCreationNotification = () => {
     successCreations: PromiseFulfilledResult<SessionCreationSuccess>[],
     upsertNotificationOverrides?: Parameters<typeof upsertNotification>,
   ) => {
-    const promises = map(successCreations, (creation) => {
+    const promises = _.map(successCreations, (creation) => {
       const session = creation.value;
       return fetchQuery<useStartSessionCreationQuery>(
         relayEnv,
@@ -222,14 +209,14 @@ export const useStartSession = () => {
         loginConfig.default_session_environment,
       ),
     }),
-    ...omit(RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, ['resource']),
+    ..._.omit(RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, ['resource']),
     resourceGroup: currentGlobalResourceGroup || undefined,
   };
 
   const startSessionWithDefault = (
     minimumValues: StartSessionWithDefaultValue,
   ) => {
-    const mergedValue = merge({}, defaultFormValues, minimumValues);
+    const mergedValue = _.merge({}, defaultFormValues, minimumValues);
     return startSession(
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
@@ -261,7 +248,7 @@ export const useStartSession = () => {
     // purpose — see the note on `CreateSessionInfo.architecture`.
     const [kernelName = '', architecture] = imageFullName?.split('@') ?? [];
 
-    const sessionName = isEmpty(values.sessionName)
+    const sessionName = _.isEmpty(values.sessionName)
       ? generateSessionId()
       : values.sessionName;
 
@@ -321,10 +308,10 @@ export const useStartSession = () => {
 
         // Batch timeout configuration (optional)
         ...(values?.batch?.timeoutEnabled &&
-        !isUndefined(values?.batch?.timeout)
+        !_.isUndefined(values?.batch?.timeout)
           ? {
               batchTimeout:
-                toString(values.batch.timeout) + values?.batch?.timeoutUnit,
+                _.toString(values.batch.timeout) + values?.batch?.timeoutUnit,
             }
           : undefined),
 
@@ -375,11 +362,11 @@ export const useStartSession = () => {
 
           // Environment variables
           environ: {
-            ...fromPairs(values.envvars.map((v) => [v.variable, v.value])),
+            ..._.fromPairs(values.envvars.map((v) => [v.variable, v.value])),
             // set hpcOptimization options: "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"
             ...(values.hpcOptimization.autoEnabled
               ? {}
-              : omit(values.hpcOptimization, 'autoEnabled')),
+              : _.omit(values.hpcOptimization, 'autoEnabled')),
           },
 
           // Networking
@@ -388,11 +375,11 @@ export const useStartSession = () => {
           // Agent selection (optional)
           ...(!loginConfig.hideAgents &&
           values.agent !== undefined &&
-          !isEqual(castArray(values.agent), ['auto'])
+          !_.isEqual(_.castArray(values.agent), ['auto'])
             ? {
                 // Filter out undefined values
-                agent_list: filter(
-                  castArray(values.agent),
+                agent_list: _.filter(
+                  _.castArray(values.agent),
                   (agent): agent is string => !!agent,
                 ),
               }
@@ -400,7 +387,7 @@ export const useStartSession = () => {
         },
       },
     };
-    const sessionPromises = map(range(values.num_of_sessions || 1), (i) => {
+    const sessionPromises = _.map(_.range(values.num_of_sessions || 1), (i) => {
       const formattedSessionName =
         (values.num_of_sessions || 1) > 1
           ? `${sessionInfo.sessionName}-${generateRandomString()}-${i}`
@@ -432,7 +419,7 @@ export const useStartSession = () => {
         sessionCreations: PromiseSettledResult<SessionCreationSuccess>[],
       ) => {
         // Group session creations by their status
-        const results = groupBy(
+        const results = _.groupBy(
           sessionCreations,
           'status',
         ) as StartSessionResults;

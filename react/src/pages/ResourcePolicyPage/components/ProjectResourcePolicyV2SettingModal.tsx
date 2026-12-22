@@ -27,7 +27,7 @@ import {
   GBToBytes,
   bytesToGB,
 } from 'backend.ai-ui';
-import { isUndefined } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -113,7 +113,7 @@ const ProjectResourcePolicyV2SettingModal: React.FC<
   // `expr` is the exact byte count as a decimal string ('-1' = unlimited).
   const rawMaxQuotaScopeSize = projectResourcePolicy?.maxQuotaScopeSize.expr;
   const initialMaxQuotaScopeSize =
-    isUndefined(rawMaxQuotaScopeSize) || rawMaxQuotaScopeSize === '-1'
+    _.isUndefined(rawMaxQuotaScopeSize) || rawMaxQuotaScopeSize === '-1'
       ? -1
       : Number(bytesToGB(Number(rawMaxQuotaScopeSize)));
   const initialValues = {

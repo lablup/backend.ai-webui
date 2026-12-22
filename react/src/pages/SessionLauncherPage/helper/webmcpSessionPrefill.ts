@@ -13,7 +13,7 @@ import {
 } from '../../../hooks/useValidateSessionName';
 import type { SessionLauncherFormValue } from '../SessionLauncherPage';
 import type { VFolderMountConfigValue } from 'backend.ai-ui';
-import { uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /** More names than the lookup can answer for reliably. */
 export const MAX_PREFILL_FOLDERS = 50;
@@ -86,7 +86,7 @@ const ACCELERATOR_TYPE_PATTERN = /^[a-z][a-z0-9_-]*\.[a-z0-9_.-]+$/i;
 
 /** The distinct names in `bai_prepare_session`'s comma-separated `folders`. */
 export const parseFolderNames = (raw: string): Array<string> =>
-  uniq(
+  _.uniq(
     raw
       .split(',')
       .map((name) => name.trim())

@@ -14,7 +14,7 @@ import {
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom } from 'jotai';
-import { first, isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 
@@ -51,7 +51,7 @@ const defaultFileBrowserImageFallbackAtom = atom<string | null | undefined>(
 );
 const systemSSHImageFallbackAtom = atom<string | null | undefined>(undefined);
 const configuredImage = (image: string | undefined) =>
-  isEmpty(image) ? undefined : image;
+  _.isEmpty(image) ? undefined : image;
 const systemSSHImageInfoAtom =
   atom<NonNullable<useDefaultImagesWithFallbackQuery$data['images']>[number]>();
 
@@ -88,7 +88,7 @@ export const useDefaultFileBrowserImageWithFallback = () => {
           ),
         )
         .then(async (filebrowserImages) => {
-          const firstImage = first(filebrowserImages);
+          const firstImage = _.first(filebrowserImages);
           setFallback(firstImage ? getImageFullName(firstImage) : null);
         })
         .catch(() => {
@@ -139,7 +139,7 @@ export const useDefaultSystemSSHImageWithFallback = () => {
           ),
         )
         .then(async (sshImages) => {
-          const firstImage = first(sshImages);
+          const firstImage = _.first(sshImages);
           setFallback(firstImage ? getImageFullName(firstImage) : null);
           setSystemSSHImageInfo(firstImage || undefined);
         })

@@ -45,7 +45,7 @@ import {
   BAIUnmountAfterClose,
 } from 'backend.ai-ui';
 import { atom, useAtomValue, useStore } from 'jotai';
-import { isEqual, keys as lodashKeys, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Braces, Redo2, SquarePenIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -191,11 +191,11 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
     const failed = WEBUI_SETTING_DEFINITIONS.filter(
       (definition) =>
         definition.scope === scope &&
-        !isEqual(attempt[definition.key], confirmed[definition.key]),
+        !_.isEqual(attempt[definition.key], confirmed[definition.key]),
     );
     const next = { ...currentValues() };
     const reverted = failed.filter(({ key }) =>
-      isEqual(next[key], attempt[key]),
+      _.isEqual(next[key], attempt[key]),
     );
     for (const { key } of reverted) {
       if (key in confirmed) {
@@ -206,7 +206,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
     }
     show(next);
     if (
-      !isEqual(
+      !_.isEqual(
         buildWebUISettingsDocument(scope, next),
         buildWebUISettingsDocument(scope, confirmed),
       )
@@ -264,16 +264,16 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
         const doc = buildWebUISettingsDocument(scope, attempt);
         if (
           !force &&
-          isEqual(doc, buildWebUISettingsDocument(scope, session.confirmed))
+          _.isEqual(doc, buildWebUISettingsDocument(scope, session.confirmed))
         ) {
           continue;
         }
         try {
           await writeScope(scope, doc);
           session.confirmed = {
-            ...omit(
+            ..._.omit(
               session.confirmed,
-              lodashKeys(pickWebUISettingsOfScope(session.confirmed, scope)),
+              _.keys(pickWebUISettingsOfScope(session.confirmed, scope)),
             ),
             ...pickWebUISettingsOfScope(attempt, scope),
           };
@@ -299,7 +299,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
         session.writes[scope].force = true;
         void flush(scope);
       } else if (
-        !isEqual(
+        !_.isEqual(
           buildWebUISettingsDocument(scope, prev),
           buildWebUISettingsDocument(scope, next),
         )
@@ -318,8 +318,8 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
       value === undefined
         ? !(key in current)
         : key in current
-          ? isEqual(value, current[key])
-          : isEqual(value, defaultValueOf(definition));
+          ? _.isEqual(value, current[key])
+          : _.isEqual(value, defaultValueOf(definition));
     if (isUnchanged) return;
     const next = { ...current };
     // Only a clear or a row reset drops the key.
@@ -451,7 +451,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
           type: 'custom',
           // Same reference when equal so the "changed" dot stays off.
           defaultValue: rowDefault,
-          value: isEqual(current, rowDefault) ? rowDefault : current,
+          value: _.isEqual(current, rowDefault) ? rowDefault : current,
           children: definition.options ? (
             <BAIMultiSelector
               aria-label={label.title}
@@ -589,7 +589,7 @@ const WebUISettingList: React.FC<WebUISettingListProps> = ({
         currentValueOf={valueOf}
         onLoad={(loaded) => {
           const changed = loaded.filter(
-            ({ definition, value }) => !isEqual(value, valueOf(definition)),
+            ({ definition, value }) => !_.isEqual(value, valueOf(definition)),
           );
           const next = { ...currentValues() };
           for (const { definition, value } of changed) {

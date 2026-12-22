@@ -14,7 +14,7 @@ import {
   BAIFlex,
   toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
-import { isEmpty, map, maxBy, minBy, split } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -80,11 +80,11 @@ export function getOverallReclamation(
     .filter(([utilization]) => utilization >= 0)
     .map((resource) => getUtilizationCheckerColor(resource));
 
-  if (isEmpty(entries)) {
+  if (_.isEmpty(entries)) {
     return undefined;
   }
 
-  const pick = thresholds_check_operator === 'or' ? minBy : maxBy;
+  const pick = thresholds_check_operator === 'or' ? _.minBy : _.maxBy;
   return pick(entries, (entry) => RECLAMATION_SEVERITY[entry.color]);
 }
 
@@ -166,10 +166,10 @@ const SessionReclamationStatusPopover: React.FC<
               ? t('session.ReclamationStatusConditionAnyDesc')
               : t('session.ReclamationStatusConditionAllDesc')}
           </Text>
-          {map(resources, (resource, key) => {
+          {_.map(resources, (resource, key) => {
             const deviceName = ['cpu_util', 'mem'].includes(key)
-              ? split(key, '_')[0]
-              : split(key, '_').slice(0, -1).join('-') + '.device';
+              ? _.split(key, '_')[0]
+              : _.split(key, '_').slice(0, -1).join('-') + '.device';
             const [util, threshold] = resource;
             const resourceStatus =
               util >= 0 ? getUtilizationCheckerColor(resource) : undefined;

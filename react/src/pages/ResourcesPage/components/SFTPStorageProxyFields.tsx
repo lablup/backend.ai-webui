@@ -17,7 +17,7 @@ import {
   BAISkeleton,
   BAIStorageProxySelect,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleAlert, RotateCw } from 'lucide-react';
 import React, { type ReactNode, Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -48,7 +48,7 @@ export const SFTPStorageProxyTokens: React.FC<{
   const proxies = proxiesServingGroups(sftpProxyMap.data, [groupName]);
   return proxies.length > 0 ? (
     <BAIFlex gap="xxs" wrap="wrap">
-      {map(proxies, (proxy) => (
+      {_.map(proxies, (proxy) => (
         <Token key={proxy} color="blue" label={proxy} />
       ))}
     </BAIFlex>
@@ -77,7 +77,7 @@ const SFTPStorageProxyUnavailableField: React.FC<{
         disabled
         aria-label={t('storageProxy.SFTPStorageProxies')}
         value={proxies}
-        options={map(proxies, (proxy) => ({ label: proxy, value: proxy }))}
+        options={_.map(proxies, (proxy) => ({ label: proxy, value: proxy }))}
       />
     </BAIFormItem>
   );

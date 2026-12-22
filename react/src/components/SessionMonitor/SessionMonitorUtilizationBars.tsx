@@ -8,7 +8,7 @@ import { useSessionLiveStat } from '../../hooks/useSessionNodeLiveStat';
 import SessionMonitorThinBar from './SessionMonitorThinBar';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex, convertToBinaryUnit } from 'backend.ai-ui';
-import { clamp, find, forEach, keys } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -38,18 +38,18 @@ const SessionMonitorUtilizationBars: React.FC<{
   );
 
   const bars: Bar[] = [];
-  forEach(liveStat, (value, key) => {
+  _.forEach(liveStat, (value, key) => {
     if (!key.endsWith('_util') || key === 'cpu_util' || !value) return;
     const device = key.slice(0, -'_util'.length).replace(/_/g, '-');
-    const slotName = find(
-      keys(occupied),
+    const slotName = _.find(
+      _.keys(occupied),
       (name) => name === device || name.startsWith(`${device}.`),
     );
     if (!slotName) return;
     bars.push({
       key,
       label: mergedResourceSlots?.[slotName]?.human_readable_name ?? device,
-      percent: clamp(parseFloat(value.pct ?? '0'), 0, 100),
+      percent: _.clamp(parseFloat(value.pct ?? '0'), 0, 100),
     });
   });
   if (liveStat.cpu_util) {
@@ -57,7 +57,11 @@ const SessionMonitorUtilizationBars: React.FC<{
     bars.push({
       key: 'cpu',
       label: mergedResourceSlots?.cpu?.human_readable_name ?? 'CPU',
-      percent: clamp(parseFloat(liveStat.cpu_util.pct ?? '0') / cores, 0, 100),
+      percent: _.clamp(
+        parseFloat(liveStat.cpu_util.pct ?? '0') / cores,
+        0,
+        100,
+      ),
     });
   }
   if (liveStat.mem) {
@@ -66,7 +70,7 @@ const SessionMonitorUtilizationBars: React.FC<{
     bars.push({
       key: 'mem',
       label: mergedResourceSlots?.mem?.human_readable_name ?? 'MEM',
-      percent: clamp((used / total) * 100, 0, 100),
+      percent: _.clamp((used / total) * 100, 0, 100),
     });
   }
   if (bars.length === 0) return null;

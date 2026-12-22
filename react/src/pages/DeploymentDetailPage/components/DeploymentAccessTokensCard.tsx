@@ -43,7 +43,7 @@ import {
   BAISelect,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import { includes, isNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Trash2, PlusIcon } from 'lucide-react';
 import React, {
   Suspense,
@@ -295,7 +295,7 @@ const availableAccessTokenSorterKeys = ['createdAt', 'expiresAt'] as const;
 type AccessTokenSorterKey = (typeof availableAccessTokenSorterKeys)[number];
 type AccessTokenOrderValue = AccessTokenSorterKey | `-${AccessTokenSorterKey}`;
 const isEnableSorter = (key: string) =>
-  includes(availableAccessTokenSorterKeys, key);
+  _.includes(availableAccessTokenSorterKeys, key);
 const DEFAULT_ACCESS_TOKEN_ORDER_BY: ReadonlyArray<AccessTokenOrderBy> = [
   { field: 'CREATED_AT', direction: 'DESC' },
 ];
@@ -419,7 +419,7 @@ const DeploymentAccessTokensTable: React.FC<
           current: tablePaginationOption.current,
           total: listData?.accessTokens?.count ?? 0,
           onChange(current, pageSize) {
-            if (isNumber(current) && isNumber(pageSize)) {
+            if (_.isNumber(current) && _.isNumber(pageSize)) {
               setTablePaginationOption({ pageSize, current });
             }
           },

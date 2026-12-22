@@ -29,7 +29,7 @@ import { useBAIi18n } from '../hooks/useBAIi18n';
 import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import { includes, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -57,7 +57,7 @@ export const availableSessionV2SorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableSessionV2SorterKeys, key);
+  return _.includes(availableSessionV2SorterKeys, key);
 };
 
 type ResourceEntry = { resourceType: string; quantity: string };
@@ -215,7 +215,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
 
   const filteredSessions = filterOutNullAndUndefined(sessions);
 
-  const columns = map(
+  const columns = _.map(
     filterOutEmpty<BAIColumnType<SessionV2InList>>([
       {
         key: 'name',
@@ -394,7 +394,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

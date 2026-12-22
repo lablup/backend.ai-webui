@@ -12,7 +12,7 @@ import BAIArtifactStatusBadge from './BAIArtifactStatusBadge';
 import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { includes, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 dayjs.extend(relativeTime);
@@ -34,7 +34,7 @@ export const availableArtifactRevisionSorterValues = [
   ...availableArtifactRevisionSorterKeys.map((key) => `-${key}` as const),
 ] as const;
 const isEnableSorter = (key: string) => {
-  return includes(availableArtifactRevisionSorterKeys, key);
+  return _.includes(availableArtifactRevisionSorterKeys, key);
 };
 
 export interface BAIArtifactRevisionTableProps extends Omit<
@@ -90,7 +90,7 @@ const BAIArtifactRevisionTable = ({
       latestRevisionFrgmt,
     );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<ArtifactRevision>>([
       {
         title: t('comp:BAIArtifactRevisionTable.Version'),
@@ -151,7 +151,7 @@ const BAIArtifactRevisionTable = ({
           ),
       },
     ]),
-    (column) => (disableSorter ? omit(column, 'sorter') : column),
+    (column) => (disableSorter ? _.omit(column, 'sorter') : column),
   );
 
   const allColumns = customizeColumns

@@ -8,7 +8,7 @@ import EnvironmentPage from './EnvironmentPage';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { last } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
@@ -248,7 +248,7 @@ describe('EnvironmentPage tab queries', () => {
 
     await user.click(await screen.findByTestId('mock-image-list-clear'));
 
-    expect(last(requestsOf('ImageListQuery'))).toMatchObject({
+    expect(_.last(requestsOf('ImageListQuery'))).toMatchObject({
       scopeId: 'domain:default',
     });
   });
@@ -272,7 +272,7 @@ describe('EnvironmentPage tab queries', () => {
     await user.click(
       screen.getByRole('button', { name: 'environment.Images' }),
     );
-    expect(last(requestsOf('ImageListQuery'))).toMatchObject({
+    expect(_.last(requestsOf('ImageListQuery'))).toMatchObject({
       filter,
       order: '-name',
       offset: 40,

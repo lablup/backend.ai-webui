@@ -23,7 +23,7 @@ import {
   type BAIComplexSelectValue,
   useLazyPaginatedQuery,
 } from 'backend.ai-ui';
-import { castArray, compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -186,8 +186,8 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
   // id-valued: the raw UUID (`entityId`), never the Relay global id. The card
   // node rides along on the option so `onChange` can surface its `vfolderId`.
   const cardByKey: Record<string, ModelCardItem> = {};
-  const options: Array<BAIComplexSelectOption> = compact(
-    map(paginationData, (item) => {
+  const options: Array<BAIComplexSelectOption> = _.compact(
+    _.map(paginationData, (item) => {
       if (!item?.entityId) return null;
       const key = item.entityId;
       cardByKey[key] = item;
@@ -238,7 +238,7 @@ const ModelCardSelect: React.FC<ModelCardSelectProps> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        const picked = compact(castArray(next ?? []))[0];
+        const picked = _.compact(_.castArray(next ?? []))[0];
         if (picked?.value) {
           setOptimisticLabels((prev) => ({
             ...prev,

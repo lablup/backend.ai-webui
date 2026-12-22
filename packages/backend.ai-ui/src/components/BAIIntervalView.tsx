@@ -1,5 +1,5 @@
 import { useIntervalValue } from '../hooks';
-import { isUndefined } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 type RenderProp<T> = (data: T) => React.ReactNode;
@@ -15,7 +15,7 @@ const BAIIntervalView = <T,>({
   triggerKey?: string;
 }) => {
   const value = useIntervalValue(callback, delay, triggerKey);
-  return isUndefined(render) ? value : render(value);
+  return _.isUndefined(render) ? value : render(value);
 };
 
 export default BAIIntervalView;

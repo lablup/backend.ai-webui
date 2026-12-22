@@ -22,7 +22,7 @@ import BAIComplexSelect, {
   type BAIComplexSelectValue,
   type BAILabeledValue,
 } from '../BAIComplexSelect';
-import { castArray, compact, find, map, some } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { MailPlusIcon } from 'lucide-react';
 import {
   useDeferredValue,
@@ -142,7 +142,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
 
   // Deferred so a fresh selection does not immediately re-run the value query.
   const deferredControllableValue = useDeferredValue(controllableValue);
-  const selectedKeys = compact(castArray(deferredControllableValue ?? []));
+  const selectedKeys = _.compact(_.castArray(deferredControllableValue ?? []));
   // The trigger reads its text from the VALUE, and a user chosen on page 1 is
   // not in `options` once `loadNext` paged past it, so ids are re-resolved.
   // Under `valuePropName="email"` the key already IS the label.
@@ -238,7 +238,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
       },
       {
         getTotal: (r) => r.scopedUsersV2?.count ?? undefined,
-        getItem: (r) => compact(map(r.scopedUsersV2?.edges, 'node')),
+        getItem: (r) => _.compact(_.map(r.scopedUsersV2?.edges, 'node')),
         getId: (item) => item?.id,
       },
     );
@@ -252,8 +252,8 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
       : (user.basicInfo?.email ?? undefined);
   };
 
-  const options = compact(
-    map(paginationData, (item) => {
+  const options = _.compact(
+    _.map(paginationData, (item) => {
       const key = keyOfUser(item);
       return key
         ? {
@@ -270,7 +270,7 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
     allowCustomSelect &&
     valuePropName === 'email' &&
     EMAIL_PATTERN.test(typedText) &&
-    !some(options, (o) => o.value.toLowerCase() === typedText.toLowerCase())
+    !_.some(options, (o) => o.value.toLowerCase() === typedText.toLowerCase())
       ? {
           value: typedText,
           label: typedText,
@@ -282,14 +282,14 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
   /** Plain keys -> labelInValue, resolving each label where we can. */
   const labeledValue: BAIComplexSelectValue = (() => {
     const emailByKey = new Map(
-      compact(
-        map(selected.scopedUsersV2?.edges, (edge) => {
+      _.compact(
+        _.map(selected.scopedUsersV2?.edges, (edge) => {
           const key = keyOfUser(edge?.node);
           return key ? ([key, edge?.node?.basicInfo?.email] as const) : null;
         }),
       ),
     );
-    const labeled: Array<BAILabeledValue> = map(selectedKeys, (key) => ({
+    const labeled: Array<BAILabeledValue> = _.map(selectedKeys, (key) => ({
       // Echoing the key as its own label is the antd fallback, made explicit.
       label: emailByKey.get(key) ?? key,
       value: key,
@@ -317,11 +317,11 @@ const BAIScopedUserSelect: React.FC<BAIScopedUserSelectProps> = ({
       options={customOption ? [...options, customOption] : options}
       value={labeledValue}
       onChange={(next) => {
-        const labeled = compact(castArray(next ?? []));
-        const keys = map(labeled, (v) => v.value);
+        const labeled = _.compact(_.castArray(next ?? []));
+        const keys = _.map(labeled, (v) => v.value);
         // Beside the pair: the listed user's local id, or the custom mark.
-        const picked: Array<BAIScopedUserSelectOption> = map(labeled, (v) => {
-          const user = find(
+        const picked: Array<BAIScopedUserSelectOption> = _.map(labeled, (v) => {
+          const user = _.find(
             paginationData,
             (item) => keyOfUser(item) === v.value,
           );

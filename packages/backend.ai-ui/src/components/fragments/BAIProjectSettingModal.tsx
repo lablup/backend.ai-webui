@@ -22,19 +22,7 @@ import BAITextInput from '../BAITextInput';
 import { useBAIResourceSlots } from '../provider';
 import useConnectedBAIClient from '../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { HStack } from '@lablup/ui-common/Stack';
-import {
-  chunk,
-  fromPairs,
-  get,
-  includes,
-  isEmpty,
-  isNil,
-  keys,
-  map,
-  mapValues,
-  omit,
-  omitBy,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useDeferredValue, useRef } from 'react';
 import {
   graphql,
@@ -188,10 +176,10 @@ const BAIProjectSettingModal = ({
         const allPermissions =
           vfolder_host_permissions?.vfolder_host_permission_list;
         const allowedVfolderHosts =
-          fromPairs(
-            map(values?.allowedVfolderHostNames, (host) => [
+          _.fromPairs(
+            _.map(values?.allowedVfolderHostNames, (host) => [
               host,
-              get(
+              _.get(
                 JSON.parse(project?.allowed_vfolder_hosts || '{}'),
                 host,
                 allPermissions,
@@ -199,16 +187,16 @@ const BAIProjectSettingModal = ({
             ]),
           ) ?? {};
         const containerRegistry =
-          !isEmpty(values?.registry) && !isEmpty(values?.project)
+          !_.isEmpty(values?.registry) && !_.isEmpty(values?.project)
             ? {
                 registry: values?.registry,
                 project: values?.project,
               }
             : {};
-        let totalResourceSlots = mapValues(
+        let totalResourceSlots = _.mapValues(
           values?.total_resource_slots,
           (value, key: string) => {
-            if (includes(key, 'mem') && value) {
+            if (_.includes(key, 'mem') && value) {
               return convertToBinaryUnit(value, '', 0)?.numberFixed;
             }
             return value;
@@ -216,13 +204,13 @@ const BAIProjectSettingModal = ({
         );
         // A cleared slot is dropped: the manager replaces the whole JSON, so
         // an absent key removes that limit.
-        totalResourceSlots = omitBy(totalResourceSlots, isNil);
+        totalResourceSlots = _.omitBy(totalResourceSlots, _.isNil);
 
         if (!projectFragment) {
           commitCreateProject({
             variables: {
               name: values.name,
-              props: omit(
+              props: _.omit(
                 {
                   ...values,
                   domain_name: baiClient._config.domainName,
@@ -259,7 +247,7 @@ const BAIProjectSettingModal = ({
                 );
                 return;
               }
-              if (!isEmpty(values?.scaling_groups)) {
+              if (!_.isEmpty(values?.scaling_groups)) {
                 commitAssociateProjects({
                   variables: {
                     scaling_groups: values?.scaling_groups || [],
@@ -312,7 +300,7 @@ const BAIProjectSettingModal = ({
           commitModifyProject({
             variables: {
               gid: project?.row_id || project?.id || '',
-              props: omit(
+              props: _.omit(
                 {
                   ...values,
                   total_resource_slots: JSON.stringify(totalResourceSlots),
@@ -328,9 +316,9 @@ const BAIProjectSettingModal = ({
               ),
               scaling_groups: values.scaling_groups || [],
               // skip disassociation if project has no resource groups
-              isFetchedResourceGroupsEmpty: isEmpty(project?.scaling_groups),
+              isFetchedResourceGroupsEmpty: _.isEmpty(project?.scaling_groups),
               // skip association if no resource groups are provided
-              isResourceGroupsEmpty: isEmpty(values.scaling_groups),
+              isResourceGroupsEmpty: _.isEmpty(values.scaling_groups),
             },
             onCompleted: (response, errors) => {
               if (errors && errors.length > 0) {
@@ -346,18 +334,18 @@ const BAIProjectSettingModal = ({
               }
               if (
                 !response?.modify_group?.ok ||
-                (!isEmpty(project?.scaling_groups) &&
+                (!_.isEmpty(project?.scaling_groups) &&
                   !response?.disassociate_all_scaling_groups_with_group?.ok) ||
-                (!isEmpty(values.scaling_groups) &&
+                (!_.isEmpty(values.scaling_groups) &&
                   !response?.associate_scaling_groups_with_user_group?.ok)
               ) {
                 // show error message in reverse order of execution to make it more intuitive
                 message.error(
-                  !isEmpty(
+                  !_.isEmpty(
                     values.scaling_groups &&
                       response?.associate_scaling_groups_with_user_group?.msg,
                   ) ||
-                    (!isEmpty(values.scaling_groups) &&
+                    (!_.isEmpty(values.scaling_groups) &&
                       response?.disassociate_all_scaling_groups_with_group
                         ?.msg) ||
                     response?.modify_group?.msg ||
@@ -403,23 +391,23 @@ const BAIProjectSettingModal = ({
         layout="vertical"
         requiredMark="optional"
         initialValues={{
-          total_resource_slots: mapValues(
+          total_resource_slots: _.mapValues(
             JSON.parse(project?.total_resource_slots || '{}'),
             (value, key) => {
-              if (includes(key, 'mem') && value) {
+              if (_.includes(key, 'mem') && value) {
                 return convertToBinaryUnit(value, 'g', 2, true)?.value;
               }
               return value;
             },
           ),
-          allowedVfolderHostNames: keys(
+          allowedVfolderHostNames: _.keys(
             JSON.parse(project?.allowed_vfolder_hosts || '{}'),
           ),
-          registry: get(
+          registry: _.get(
             JSON.parse(project?.container_registry || '{}'),
             'registry',
           ),
-          project: get(
+          project: _.get(
             JSON.parse(project?.container_registry || '{}'),
             'project',
           ),
@@ -473,14 +461,14 @@ const BAIProjectSettingModal = ({
         >
           <BAIAllowedHostNamesSelect mode="multiple" allowClear />
         </Form.Item>
-        {map(chunk(keys(resourceSlots), 2), (resourceSlotKeys) => (
+        {_.map(_.chunk(_.keys(resourceSlots), 2), (resourceSlotKeys) => (
           <>
-            {map(resourceSlotKeys, (resourceSlotKey) => (
+            {_.map(resourceSlotKeys, (resourceSlotKey) => (
               <Form.Item
                 label={t(
                   'comp:BAIProjectSettingModal.MaxAllowedResourceSlots',
                   {
-                    resourceKey: get(deviceMetaData, resourceSlotKey)
+                    resourceKey: _.get(deviceMetaData, resourceSlotKey)
                       ?.description,
                   },
                 )}
@@ -489,7 +477,7 @@ const BAIProjectSettingModal = ({
                   {
                     validator(__, value) {
                       if (
-                        includes(resourceSlotKey, 'mem') &&
+                        _.includes(resourceSlotKey, 'mem') &&
                         value &&
                         (convertToBinaryUnit(value, 'p')?.number ?? 0) >
                           (convertToBinaryUnit('300p', 'p')?.number ?? 0)
@@ -507,7 +495,7 @@ const BAIProjectSettingModal = ({
                   },
                 ]}
               >
-                {includes(resourceSlotKey, 'mem') ? (
+                {_.includes(resourceSlotKey, 'mem') ? (
                   <BAIDynamicUnitInputNumber
                     defaultUnit="g"
                     max="300p"

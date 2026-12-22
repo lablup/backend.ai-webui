@@ -26,7 +26,7 @@ import {
   type SessionV2InList,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -246,7 +246,7 @@ const PendingSessionTable: React.FC<{
                     columnOverrides: columnOverrides ?? {},
                     onColumnOverridesChange: (overrides) =>
                       onChangeSettings({
-                        columnOverrides: isEmpty(overrides)
+                        columnOverrides: _.isEmpty(overrides)
                           ? undefined
                           : overrides,
                       }),

@@ -43,18 +43,7 @@ import {
   useControllableValue,
   useLazyPaginatedQuery,
 } from 'backend.ai-ui';
-import {
-  castArray,
-  compact,
-  find,
-  includes,
-  isEmpty,
-  isEqual,
-  last,
-  map,
-  mapValues,
-  toLower,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, {
   useDeferredValue,
   useEffect,
@@ -170,8 +159,8 @@ const AgentSelect: React.FC<Props> = ({
       },
     );
 
-  const agentOptions: Array<BAIComplexSelectOption> = compact(
-    map(paginationData, (agent) => {
+  const agentOptions: Array<BAIComplexSelectOption> = _.compact(
+    _.map(paginationData, (agent) => {
       if (!agent?.id) return null;
       const availableSlotsInfo: {
         [key in string]: string;
@@ -181,7 +170,7 @@ const AgentSelect: React.FC<Props> = ({
       } = JSON.parse(agent?.occupied_slots ?? '{}');
       const remainingSlotsInfo: {
         [key in string]: number;
-      } = mapValues(availableSlotsInfo, (value, key) => {
+      } = _.mapValues(availableSlotsInfo, (value, key) => {
         if (key.endsWith('.shares')) {
           return parseFloat(value) - parseFloat(occupiedSlotsInfo[key] ?? 0);
         } else {
@@ -196,7 +185,7 @@ const AgentSelect: React.FC<Props> = ({
         value: agent.id,
         extra: (
           <BAIFlex direction="row" gap={'xxs'}>
-            {map(remainingSlotsInfo, (slot, key) => {
+            {_.map(remainingSlotsInfo, (slot, key) => {
               return (
                 <BAIResourceNumberWithIcon
                   key={key}
@@ -213,9 +202,9 @@ const AgentSelect: React.FC<Props> = ({
     }),
   );
 
-  const autoSelectIfMatch = includes(
-    toLower(t('session.launcher.AutoSelect')),
-    toLower(deferredSearchStr) ?? '',
+  const autoSelectIfMatch = _.includes(
+    _.toLower(t('session.launcher.AutoSelect')),
+    _.toLower(deferredSearchStr) ?? '',
   )
     ? { label: t('session.launcher.AutoSelect'), value: 'auto' }
     : undefined;
@@ -224,13 +213,13 @@ const AgentSelect: React.FC<Props> = ({
 
   const changeToAutoWhenInvalidValueEffectEvent = useEffectEvent(() => {
     // skip while searching
-    if (isEmpty(searchStr) && fallbackToAuto && value) {
-      const valueArray = castArray(value);
+    if (_.isEmpty(searchStr) && fallbackToAuto && value) {
+      const valueArray = _.castArray(value);
       const validValues = agentOptions.map((option) => option.value);
       const newValue = valueArray.filter((v) =>
         validValues.includes(v as string),
       );
-      if (!isEqual(valueArray, newValue)) {
+      if (!_.isEqual(valueArray, newValue)) {
         setValue('auto');
       }
     }
@@ -244,13 +233,13 @@ const AgentSelect: React.FC<Props> = ({
   // loaded options when possible and falls back to the key itself, which is
   // correct here because an agent's key IS its display name.
   const labeledValue: BAIComplexSelectValue = (() => {
-    const labeled: Array<BAILabeledValue> = map(
-      compact(castArray(value ?? [])),
+    const labeled: Array<BAILabeledValue> = _.map(
+      _.compact(_.castArray(value ?? [])),
       (key) => ({
         label:
           key === 'auto'
             ? t('session.launcher.AutoSelect')
-            : (find(options, (option) => option.value === key)?.label ?? key),
+            : (_.find(options, (option) => option.value === key)?.label ?? key),
         value: key,
       }),
     );
@@ -273,12 +262,12 @@ const AgentSelect: React.FC<Props> = ({
       options={options}
       value={labeledValue}
       onChange={(next) => {
-        let keys = map(compact(castArray(next ?? [])), (v) => v.value);
+        let keys = _.map(_.compact(_.castArray(next ?? [])), (v) => v.value);
         if (multiple) {
           // "auto" is exclusive: selecting it clears the rest, and selecting a
           // real agent while "auto" leads drops "auto". Same rule the antd
           // implementation enforced in its `onChange`.
-          if (last(keys) === 'auto' || keys.length === 0) {
+          if (_.last(keys) === 'auto' || keys.length === 0) {
             keys = ['auto'];
           } else if (keys[0] === 'auto' && keys.length > 1) {
             keys = keys.slice(1);

@@ -44,7 +44,7 @@ import {
   useErrorMessageResolver,
   newLineToBrElement,
 } from 'backend.ai-ui';
-import { map, set, toNumber, unset } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -190,11 +190,11 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
     public: resourceGroup?.is_public ?? true,
     pendingTimeout:
       schedulerOpts?.pending_timeout != null
-        ? toNumber(schedulerOpts?.pending_timeout)
+        ? _.toNumber(schedulerOpts?.pending_timeout)
         : null,
     retriesToSkip:
       schedulerOpts?.config?.num_retries_to_skip != null
-        ? toNumber(schedulerOpts?.config?.num_retries_to_skip)
+        ? _.toNumber(schedulerOpts?.config?.num_retries_to_skip)
         : null,
     wsProxyAddress: resourceGroup?.wsproxy_addr,
   });
@@ -234,9 +234,9 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
             for (const { formKey, optsKey } of SCHEDULER_OPT_FIELDS) {
               const value = values[formKey];
               if (value == null) {
-                unset(mergedSchedulerOpts, optsKey);
+                _.unset(mergedSchedulerOpts, optsKey);
               } else {
-                set(mergedSchedulerOpts, optsKey, value);
+                _.set(mergedSchedulerOpts, optsKey, value);
               }
             }
             const input = {
@@ -297,7 +297,10 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
                 },
                 onCompleted: ({ modify_scaling_group: res }, errors) => {
                   if (errors && errors.length > 0) {
-                    const errorMsgList = map(errors, (error) => error.message);
+                    const errorMsgList = _.map(
+                      errors,
+                      (error) => error.message,
+                    );
                     for (const error of errorMsgList) {
                       message.error(error);
                     }
@@ -327,7 +330,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
               },
               onCompleted: ({ create_scaling_group: res }, errors) => {
                 if (errors && errors.length > 0) {
-                  const errorMsgList = map(errors, (error) => error.message);
+                  const errorMsgList = _.map(errors, (error) => error.message);
                   for (const error of errorMsgList) {
                     message.error(error);
                   }
@@ -348,7 +351,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
                   },
                   onCompleted: (_res, errors) => {
                     if (errors && errors.length > 0) {
-                      const errorMsgList = map(
+                      const errorMsgList = _.map(
                         errors,
                         (error) => error.message,
                       );
@@ -423,7 +426,7 @@ const ResourceGroupSettingModal: React.FC<ResourceGroupCreateModalProps> = ({
             >
               <BAIMultiSelector
                 aria-label={t('resourceGroup.AllowedSessionTypes')}
-                options={map(
+                options={_.map(
                   ['batch', 'interactive', 'inference', 'system'],
                   (value) => ({ label: getSessionTypeLabel(t, value), value }),
                 )}

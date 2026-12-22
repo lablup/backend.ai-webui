@@ -22,16 +22,7 @@ import {
   generateRandomString,
   addNumberWithUnits,
 } from 'backend.ai-ui';
-import {
-  assign,
-  filter,
-  find,
-  get,
-  keyBy,
-  mapValues,
-  omit,
-  some,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Dispatch, SetStateAction, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -98,7 +89,8 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         const shmem = labels['ai.backend.resource.preferred.shmem'] || '64m';
         const mem =
           addNumberWithUnits(
-            get(find(image?.resource_limits, { key: 'mem' }), 'min') ?? '256m',
+            _.get(_.find(image?.resource_limits, { key: 'mem' }), 'min') ??
+              '256m',
             shmem,
             'm',
           ) ?? '320m'; // 320m = 256m + 64m
@@ -113,9 +105,9 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           reuseIfExists: false,
           config: {
             resources: {
-              ...mapValues(keyBy(image?.resource_limits, 'key'), 'min'),
-              cpu: get(
-                find(image?.resource_limits, { key: 'cpu' }),
+              ..._.mapValues(_.keyBy(image?.resource_limits, 'key'), 'min'),
+              cpu: _.get(
+                _.find(image?.resource_limits, { key: 'cpu' }),
                 'min',
                 1,
               ) as number,
@@ -128,21 +120,21 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
           },
         };
 
-        const isGPURequired = some(
+        const isGPURequired = _.some(
           ['cuda.device', 'cuda.shares'],
           (key) => key in (imageResource.config?.resources ?? {}),
         );
 
         if (isGPURequired && imageResource.config) {
-          assign(imageResource.config.resources, {
-            gpu: get(imageResource.config.resources, 'cuda.device', 0),
-            fgpu: get(imageResource.config.resources, 'cuda.shares'),
+          _.assign(imageResource.config.resources, {
+            gpu: _.get(imageResource.config.resources, 'cuda.device', 0),
+            fgpu: _.get(imageResource.config.resources, 'cuda.shares'),
           });
         }
 
         const resourceSlots = await baiClient.get_resource_slots();
 
-        const keysToRemove = filter(
+        const keysToRemove = _.filter(
           ['cuda.device', 'cuda.shares', 'gpu', 'fgpu'],
           (key) => !(key in resourceSlots),
         );
@@ -150,7 +142,7 @@ const ImageInstallModal: React.FC<ImageInstallModalInterface> = ({
         // Remove keys that are not available in the resource slots
         if (imageResource.config) {
           imageResource.config.resources = {
-            ...omit(imageResource.config.resources ?? {}, keysToRemove),
+            ..._.omit(imageResource.config.resources ?? {}, keysToRemove),
             cpu: imageResource.config.resources?.cpu ?? 1,
             mem: imageResource.config.resources?.mem ?? '320m',
           };

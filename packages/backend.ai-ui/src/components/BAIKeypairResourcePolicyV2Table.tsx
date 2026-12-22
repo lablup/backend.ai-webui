@@ -23,7 +23,7 @@ import type {
 } from '../__generated__/BAIKeypairResourcePolicyV2TableFragment.graphql';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import dayjs from 'dayjs';
-import { includes, isEmpty, map, omit, toString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useFragment } from 'react-relay';
 
 export type KeypairResourcePolicyV2InList = NonNullable<
@@ -50,7 +50,7 @@ export const availableKeypairResourcePolicySorterValues = [
 ] as const;
 
 const isEnableSorter = (key: string) => {
-  return includes(availableKeypairResourcePolicySorterKeys, key);
+  return _.includes(availableKeypairResourcePolicySorterKeys, key);
 };
 
 /** The CSV-exportable fields — the base column keys, in column order. */
@@ -131,11 +131,11 @@ const BAIKeypairResourcePolicyV2Table = ({
   const renderResourceSlots = (
     entries: ReadonlyArray<ResourceLimitEntry> | null | undefined,
   ) =>
-    isEmpty(entries) ? (
+    _.isEmpty(entries) ? (
       '-'
     ) : (
       <BAIFlex gap="xxs" wrap="wrap">
-        {map(entries, (entry) =>
+        {_.map(entries, (entry) =>
           entry.unlimited ? (
             <BAIFlex key={entry.resourceType} gap="xxs" align="center">
               <ResourceTypeIcon type={entry.resourceType} />
@@ -145,14 +145,14 @@ const BAIKeypairResourcePolicyV2Table = ({
             <BAIResourceNumberWithIcon
               key={entry.resourceType}
               type={entry.resourceType}
-              value={toString(entry.quantity)}
+              value={_.toString(entry.quantity)}
             />
           ),
         )}
       </BAIFlex>
     );
 
-  const baseColumns = map(
+  const baseColumns = _.map(
     filterOutEmpty<BAIColumnType<KeypairResourcePolicyV2InList>>([
       {
         title: t('comp:BAIKeypairResourcePolicyV2Table.Name'),
@@ -224,7 +224,7 @@ const BAIKeypairResourcePolicyV2Table = ({
         dataIndex: 'allowedVfolderHosts',
         key: 'allowedVfolderHosts',
         render: (__, row) =>
-          isEmpty(row.allowedVfolderHosts) ? (
+          _.isEmpty(row.allowedVfolderHosts) ? (
             '-'
           ) : (
             <BAIAllowedVfolderHostsWithPermission
@@ -266,7 +266,7 @@ const BAIKeypairResourcePolicyV2Table = ({
       },
     ]),
     (column) => {
-      return disableSorter ? omit(column, 'sorter') : column;
+      return disableSorter ? _.omit(column, 'sorter') : column;
     },
   );
 

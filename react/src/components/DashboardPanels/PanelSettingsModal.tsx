@@ -16,7 +16,7 @@ import {
   BAISelect,
   useDateISOState,
 } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -84,7 +84,7 @@ const PanelSettingsModal: React.FC<PanelSettingsModalProps> = ({
             ? { range }
             : {}),
         };
-        if (onSubmit(isEmpty(next) ? undefined : next)) onRequestClose();
+        if (onSubmit(_.isEmpty(next) ? undefined : next)) onRequestClose();
       }}
     >
       <BAIFlex direction="column" align="stretch" gap="md">

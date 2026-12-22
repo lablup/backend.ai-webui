@@ -62,23 +62,7 @@ import type {
 import classNames from 'classnames';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
-import {
-  compact,
-  find,
-  findIndex,
-  flatMap,
-  includes,
-  isArray,
-  isNumber,
-  keyBy,
-  map,
-  merge,
-  split as lodashSplit,
-  toString,
-  trim,
-  uniqBy,
-  upperFirst,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { SearchIcon } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -340,7 +324,7 @@ function splitAtQuantifier(
   path: string,
 ): { parent: string; leaf: string } | undefined {
   const keys = path.split('.');
-  const at = findIndex(
+  const at = _.findIndex(
     keys,
     (key, i) => i > 0 && i < keys.length - 1 && QUANTIFIER_SEGMENTS.has(key),
   );
@@ -415,7 +399,7 @@ function convertConditionsToGraphQLFilter(
       });
       return;
     }
-    let row = find(
+    let row = _.find(
       rows,
       (r) => r.parent === split.parent && !r.leaves.has(split.leaf),
     );
@@ -427,11 +411,11 @@ function convertConditionsToGraphQLFilter(
     row.leaves.set(split.leaf, filterValue);
   });
 
-  const filters: GraphQLFilter[] = map(entries, (entry) =>
+  const filters: GraphQLFilter[] = _.map(entries, (entry) =>
     'row' in entry
       ? buildNestedFilter(
           entry.row.parent,
-          merge(
+          _.merge(
             {},
             ...Array.from(entry.row.leaves, ([leaf, value]) =>
               buildNestedFilter(leaf, value),
@@ -597,7 +581,7 @@ function defaultOperatorOf(property: FilterProperty): FilterOperator {
 
 /** `iContains` -> the BUI catalog key `IContains`. */
 const operatorLabel = (operator: FilterOperator, t: TFunction): string =>
-  t(`comp:BAIGraphQLPropertyFilter.operator.${upperFirst(operator)}`, {
+  t(`comp:BAIGraphQLPropertyFilter.operator.${_.upperFirst(operator)}`, {
     defaultValue: operator,
   });
 
@@ -614,7 +598,7 @@ function operatorValueFor(
   const options = effectiveOptions(property);
   const strict = effectiveStrictSelection(property);
 
-  if (includes(LIST_OPERATORS, operator)) {
+  if (_.includes(LIST_OPERATORS, operator)) {
     return options && strict
       ? { type: 'enum_list', values: toEnumItems(options) }
       : {
@@ -644,10 +628,10 @@ export function conditionToTokenValue(
   property: FilterProperty | undefined,
 ): FilterValue {
   const raw = condition.value;
-  if (includes(LIST_OPERATORS, condition.operator)) {
-    const values = isArray(raw)
-      ? map(raw, toString)
-      : compact(map(lodashSplit(toString(raw), ','), trim));
+  if (_.includes(LIST_OPERATORS, condition.operator)) {
+    const values = _.isArray(raw)
+      ? _.map(raw, _.toString)
+      : _.compact(_.map(_.split(_.toString(raw), ','), _.trim));
     return property &&
       effectiveOptions(property) &&
       effectiveStrictSelection(property)
@@ -655,7 +639,7 @@ export function conditionToTokenValue(
       : { type: 'string_list', value: values };
   }
   if (property?.type === 'datetime') {
-    const parsed = dayjs(toString(raw));
+    const parsed = dayjs(_.toString(raw));
     return {
       type: 'date_absolute',
       unixSeconds: parsed.isValid() ? parsed.unix() : dayjs().unix(),
@@ -665,16 +649,16 @@ export function conditionToTokenValue(
     return { type: 'float', value: Number(raw) };
   }
   if (property?.renderInput) {
-    return { type: 'custom', value: toString(raw) };
+    return { type: 'custom', value: _.toString(raw) };
   }
   if (
     property &&
     effectiveOptions(property) &&
     effectiveStrictSelection(property)
   ) {
-    return { type: 'enum', value: toString(raw) };
+    return { type: 'enum', value: _.toString(raw) };
   }
-  return { type: 'string', value: toString(raw) };
+  return { type: 'string', value: _.toString(raw) };
 }
 
 /** Exact inverse of `conditionToTokenValue`. */
@@ -691,11 +675,11 @@ export function tokenValueToConditionValue(value: FilterValue): any {
     case 'enum_list':
       return [...value.value];
     case 'entity_list':
-      return map(value.value, (entity) => entity.id);
+      return _.map(value.value, (entity) => entity.id);
     case 'date_range':
       return JSON.stringify(value.value);
     default:
-      return toString((value as { value?: unknown }).value ?? '');
+      return _.toString((value as { value?: unknown }).value ?? '');
   }
 }
 
@@ -708,8 +692,8 @@ export function graphQLFilterToPowerSearchFilters(
   value: GraphQLFilter | undefined,
   filterProperties: Array<FilterProperty>,
 ): Array<PowerSearchFilter> {
-  const byKey = keyBy(filterProperties, 'key');
-  return map(
+  const byKey = _.keyBy(filterProperties, 'key');
+  return _.map(
     convertGraphQLFilterToConditions(value, filterProperties),
     (condition) => ({
       field: condition.property,
@@ -732,9 +716,9 @@ export function graphQLFilterOfConditions(
   filterProperties: Array<FilterProperty>,
   combinationMode: 'AND' | 'OR' = 'AND',
 ): GraphQLFilter | undefined {
-  const byKey = keyBy(filterProperties, 'key');
+  const byKey = _.keyBy(filterProperties, 'key');
   return convertConditionsToGraphQLFilter(
-    flatMap(conditions, (condition) => {
+    _.flatMap(conditions, (condition) => {
       const property = byKey[condition.property];
       return property
         ? [
@@ -762,22 +746,22 @@ export function powerSearchFiltersToGraphQLFilter(
   singleCondition: boolean = false,
   maxConditions?: number,
 ): GraphQLFilter | undefined {
-  const byKey = keyBy(filterProperties, 'key');
+  const byKey = _.keyBy(filterProperties, 'key');
   // `singleCondition` keeps the LAST condition per property (the antd
   // committing-overrides behaviour) *at* its last position, so the tail-slice
   // below keeps it rather than an older sibling.
   const deduped = singleCondition
-    ? uniqBy([...filters].reverse(), 'field').reverse()
+    ? _.uniqBy([...filters].reverse(), 'field').reverse()
     : [...filters];
   // `maxConditions` then caps the total, keeping the newest ones.
   const kept =
-    isNumber(maxConditions) && deduped.length > maxConditions
+    _.isNumber(maxConditions) && deduped.length > maxConditions
       ? maxConditions <= 0
         ? []
         : deduped.slice(-maxConditions)
       : deduped;
 
-  const conditions: Array<FilterCondition> = map(kept, (filter) => {
+  const conditions: Array<FilterCondition> = _.map(kept, (filter) => {
     const property = byKey[filter.field];
     return {
       id: generateId(),
@@ -842,7 +826,7 @@ const BAIGraphQLPropertyFilter = <
       valueLabelMapRef.current[`${property}::${committed}`] ?? committed,
   });
 
-  const byKey = keyBy(filterProperties, 'key');
+  const byKey = _.keyBy(filterProperties, 'key');
   const conditions = convertGraphQLFilterToConditions(value, filterProperties);
   const filters = graphQLFilterToPowerSearchFilters(value, filterProperties);
 
@@ -850,14 +834,14 @@ const BAIGraphQLPropertyFilter = <
     name: 'bai-graphql-property-filter',
     contentSearchFieldKey:
       contentSearchFieldKey ??
-      find(
+      _.find(
         filterProperties,
         (property) =>
           property.type === 'string' &&
           !effectiveStrictSelection(property) &&
           !property.renderInput,
       )?.key,
-    fields: map(filterProperties, (property): PowerSearchField => {
+    fields: _.map(filterProperties, (property): PowerSearchField => {
       const custom = renderInputEditors.operatorValueFor(
         property.key,
         property.renderInput,
@@ -866,7 +850,7 @@ const BAIGraphQLPropertyFilter = <
         key: property.key,
         label: property.propertyLabel,
         defaultOperator: defaultOperatorOf(property),
-        operators: map(availableOperatorsOf(property), (operator) => ({
+        operators: _.map(availableOperatorsOf(property), (operator) => ({
           key: operator,
           label: operatorLabel(operator, t),
           value: operatorValueFor(property, operator, custom),
@@ -876,8 +860,8 @@ const BAIGraphQLPropertyFilter = <
   };
 
   // `rule` is advisory now: report the first violation instead of refusing it.
-  const ruleViolation = find(
-    map(conditions, (condition) => {
+  const ruleViolation = _.find(
+    _.map(conditions, (condition) => {
       const rule = byKey[condition.property]?.rule;
       if (!rule) return undefined;
       return rule.validate(condition.value) ? undefined : rule.message;

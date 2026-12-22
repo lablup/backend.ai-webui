@@ -12,7 +12,7 @@ import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import { useTheme } from '@lablup/ui-common/theme';
-import { isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 
 /**
@@ -77,11 +77,11 @@ const ImageNodeSimpleTag: React.FC<ImageNodeSimpleTagProps> = ({
       <Text>{version}</Text>
       <MetaDivider />
       <Text>{architecture}</Text>
-      {!withoutTag && !isEmpty(facts) ? (
+      {!withoutTag && !_.isEmpty(facts) ? (
         <>
           <MetaDivider />
           <BAIFlex direction="row" align="center" gap="xxs" wrap="wrap">
-            {map(facts, (fact, index) =>
+            {_.map(facts, (fact, index) =>
               fact.isDouble ? (
                 <BAIDoubleToken
                   key={`${fact.key}-${index}`}

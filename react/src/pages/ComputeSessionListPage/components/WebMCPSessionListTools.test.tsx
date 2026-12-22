@@ -10,7 +10,7 @@ import {
   type BAITableColumnOverrideRecord,
   type WebMCPToolDescriptor,
 } from 'backend.ai-ui';
-import { compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Suspense } from 'react';
 import {
   graphql,
@@ -70,7 +70,9 @@ const TestRenderer: React.FC<{
   );
   return (
     <WebMCPSessionListTools
-      sessionsFrgmt={compact(map(data.compute_session_nodes?.edges, 'node'))}
+      sessionsFrgmt={_.compact(
+        _.map(data.compute_session_nodes?.edges, 'node'),
+      )}
       columnOverrides={columnOverrides}
       page={2}
       pageSize={10}

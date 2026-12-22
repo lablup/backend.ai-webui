@@ -1,6 +1,6 @@
 import { useTheme } from '@lablup/ui-common/theme';
 import Big from 'big.js';
-import { filter, isEmpty, isNumber, startCase, toString } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export * from './astryxTagVariant';
 export * from './combineFilters';
@@ -202,7 +202,7 @@ export function convertToBinaryUnit(
   fixed: number = 2,
   round: boolean = false,
 ) {
-  inputValue = isNumber(inputValue) ? toString(inputValue) : inputValue;
+  inputValue = _.isNumber(inputValue) ? _.toString(inputValue) : inputValue;
   return generateDisplayValues(
     convertUnitValue(inputValue, targetUnit, {
       fixed,
@@ -236,7 +236,7 @@ export function convertToDecimalUnit(
   fixed: number = 2,
   round: boolean = false,
 ) {
-  inputValue = isNumber(inputValue) ? toString(inputValue) : inputValue;
+  inputValue = _.isNumber(inputValue) ? _.toString(inputValue) : inputValue;
   return generateDisplayValues(
     convertUnitValue(inputValue, targetUnit, {
       fixed,
@@ -268,8 +268,8 @@ export function compareNumberWithUnits(
   size1: string | number,
   size2: string | number,
 ) {
-  const [number1, unit1] = parseValueWithUnit(toString(size1));
-  const [number2, unit2] = parseValueWithUnit(toString(size2));
+  const [number1, unit1] = parseValueWithUnit(_.toString(size1));
+  const [number2, unit2] = parseValueWithUnit(_.toString(size2));
 
   if (unit1 === unit2) {
     return number1 - number2;
@@ -364,7 +364,7 @@ export const toLocalId = (globalId: string): string => {
  */
 export const filterOutEmpty = <T>(
   arr: Array<T | undefined | null | '' | false | any[] | object>,
-): Array<T> => filter(arr, (item) => !isEmpty(item)) as Array<T>;
+): Array<T> => _.filter(arr, (item) => !_.isEmpty(item)) as Array<T>;
 
 /**
  * Start-cases a string while preserving dot (`.`) separators, so version-like
@@ -378,7 +378,7 @@ export function preserveDotStartCase(str: string = '') {
   const placeholder = '<<<DOT>>>';
   const tempStr = str.replace(/\./g, placeholder);
 
-  const startCased = startCase(tempStr);
+  const startCased = _.startCase(tempStr);
 
   // Replace the placeholder back with periods
   return startCased.replace(new RegExp(placeholder, 'g'), '.');

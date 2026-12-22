@@ -6,7 +6,7 @@ import {
   useErrorMessageResolver,
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 
 type SupportedNodeKeys = 'sessions' | 'users' | 'projects' | 'audit-logs';
@@ -123,7 +123,7 @@ export const useCSVExport = (
         method: 'GET',
         url: `/export/reports/${nodeKey}`,
       }).then((res: ReportResponse) =>
-        map(res.report.fields, (field) => field.key),
+        _.map(res.report.fields, (field) => field.key),
       );
     },
   });

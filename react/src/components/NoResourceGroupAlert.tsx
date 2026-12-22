@@ -8,7 +8,7 @@ import {
 } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { BAIAlert, BAIAlertProps } from 'backend.ai-ui';
-import { isEmpty } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +27,7 @@ const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
   const { t } = useTranslation();
 
   // With no project selected there is no project to lack a resource group.
-  return currentProject.id && isEmpty(currentResourceGroup) ? (
+  return currentProject.id && _.isEmpty(currentResourceGroup) ? (
     <BAIAlert
       title={t('resourceGroup.NoScalingGroupAssignedToThisProject')}
       showIcon

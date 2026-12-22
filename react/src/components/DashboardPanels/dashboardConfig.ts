@@ -14,7 +14,7 @@ import type {
   PanelPage,
   PersistedPanelV2,
 } from './types';
-import { isEmpty, isEqual, omit, uniq } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 export const PANEL_PAGES: ReadonlyArray<PanelPage> = [
   'project',
@@ -122,7 +122,7 @@ export const keepUnreadablePanels = (
         const storedSettings = storedById.get(panel.id)?.settings;
         const definition = byKey.get(panel.key);
         if (!isRecord(storedSettings) || !definition) return panel;
-        const kept = omit(
+        const kept = _.omit(
           storedSettings,
           // This client writes a preset's range itself, also when it drops it.
           ownedSettingKeys(
@@ -131,7 +131,7 @@ export const keepUnreadablePanels = (
               : definition,
           ),
         );
-        return isEmpty(kept)
+        return _.isEmpty(kept)
           ? panel
           : { ...panel, settings: { ...kept, ...panel.settings } };
       });
@@ -166,7 +166,7 @@ export const mergePanelEdits = (
   const editedIds = new Set(edited.map((panel) => panel.id));
   const kept = edited.flatMap((panel) => {
     const before = baseById.get(panel.id);
-    if (!before || !isEqual(before, panel)) return [panel];
+    if (!before || !_.isEqual(before, panel)) return [panel];
     const now = currentById.get(panel.id);
     return now ? [now] : [];
   });
@@ -234,7 +234,7 @@ export const resolveTemplate = (
     if (isRecord(candidate) && Array.isArray(candidate.knownKeys)) return model;
     return {
       ...model,
-      knownKeys: uniq([
+      knownKeys: _.uniq([
         ...seedBoard(definitions, page).knownKeys,
         ...model.panels.map((panel) => panel.key),
       ]),

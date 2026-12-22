@@ -41,7 +41,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
 } from 'backend.ai-ui';
-import { assign, castArray, isEmpty, isNumber, map, omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { LayoutGridIcon, PowerOffIcon, TableIcon } from 'lucide-react';
 import {
   parseAsString,
@@ -258,14 +258,14 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
     >
   >({
     [queryParams.type]: {
-      queryParams: omit(queryParams, ['view']),
+      queryParams: _.omit(queryParams, ['view']),
       tablePaginationOption,
     },
   });
 
   useEffect(() => {
     queryMapRef.current[queryParams.type] = {
-      queryParams: omit(queryParams, ['view']),
+      queryParams: _.omit(queryParams, ['view']),
       tablePaginationOption,
     };
   }, [queryParams, tablePaginationOption]);
@@ -338,7 +338,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
           });
           setSelectedSessionList([]);
         }}
-        items={map(
+        items={_.map(
           {
             all: t('general.All'),
             interactive: t('session.Interactive'),
@@ -426,7 +426,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                         // while the UUID serializes into the filter.
                         onAddCondition(
                           value as string | undefined,
-                          castArray(option ?? [])[0]?.label,
+                          _.castArray(option ?? [])[0]?.label,
                         );
                       }}
                     />
@@ -485,7 +485,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                   type: 'string',
                   strictSelection: true,
                   defaultOperator: '==',
-                  options: map(SESSION_RESULTS, (result) => ({
+                  options: _.map(SESSION_RESULTS, (result) => ({
                     label: result,
                     value: result,
                   })),
@@ -626,7 +626,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
               pageSize={tablePaginationOption.pageSize}
               total={compute_session_nodes?.count}
               pending={isPending}
-              viewParams={omit(queryParams, 'view')}
+              viewParams={_.omit(queryParams, 'view')}
             />
             <SessionNodes
               order={queryParams.order}
@@ -663,7 +663,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                     setSelectedSessionList,
                   );
                 },
-                selectedRowKeys: map(selectedSessionList, (i) => i.id),
+                selectedRowKeys: _.map(selectedSessionList, (i) => i.id),
               }}
               sessionsFrgmt={sessionNodes}
               pagination={{
@@ -671,7 +671,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                 current: tablePaginationOption.current,
                 total: compute_session_nodes?.count ?? 0,
                 onChange: (current, pageSize) => {
-                  if (isNumber(current) && isNumber(pageSize)) {
+                  if (_.isNumber(current) && _.isNumber(pageSize)) {
                     onReload({
                       queryParams,
                       tablePaginationOption: { current, pageSize },
@@ -691,7 +691,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                 onColumnOverridesChange: setColumnOverrides,
               }}
               exportSettings={
-                !isEmpty(supportedFields) &&
+                !_.isEmpty(supportedFields) &&
                 (userRole === 'superadmin' || userRole === 'admin')
                   ? {
                       supportedFields,
@@ -719,7 +719,7 @@ const AdminComputeSessionList: React.FC<AdminComputeSessionListProps> = ({
                         // Forward every table condition the export endpoint can
                         // express; the rest is dropped, so the CSV stays a
                         // superset of the table and never a subset (FR-3915).
-                        assign(
+                        _.assign(
                           csvFilter,
                           buildSessionExportFilter(queryParams.filter),
                         );

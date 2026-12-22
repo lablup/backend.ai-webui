@@ -4,7 +4,7 @@ import type {
   VFolderScope,
 } from '../__generated__/BAIScopedVFolderSelectQuery.graphql';
 import type { useMountableVFoldersAutoMountedQuery } from '../__generated__/useMountableVFoldersAutoMountedQuery.graphql';
-import { compact, get, includes, isEmpty, map, some, sortBy } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 export type { VFolderFilter, VFolderScope };
@@ -40,7 +40,7 @@ export const mountableVFolderScope = (
 export const mountableVFolderFilter = (
   mountableHosts: ReadonlyArray<string>,
 ): VFolderFilter => ({
-  host: { in: sortBy(mountableHosts) },
+  host: { in: _.sortBy(mountableHosts) },
   status: { notIn: ['DELETE_COMPLETE'] },
 });
 
@@ -62,14 +62,14 @@ export const notAutoMountedVFolderFilter = (
 ): VFolderFilter => ({
   autoMounts: {
     none: {
-      OR: compact([
-        !isEmpty(scope.project) && {
+      OR: _.compact([
+        !_.isEmpty(scope.project) && {
           scopeType: { equals: 'PROJECT' as const },
-          scopeId: { in: map(scope.project, 'value') },
+          scopeId: { in: _.map(scope.project, 'value') },
         },
-        !isEmpty(scope.user) && {
+        !_.isEmpty(scope.user) && {
           scopeType: { equals: 'USER' as const },
-          scopeId: { in: map(scope.user, 'value') },
+          scopeId: { in: _.map(scope.user, 'value') },
         },
       ]),
     },
@@ -132,21 +132,21 @@ export const useSuspendedAutoMountedVFolders = ({
   const loadError: AutoMountedVFoldersLoadError | undefined =
     scopedVfolderAutoMounts.ok
       ? undefined
-      : some(
+      : _.some(
             scopedVfolderAutoMounts.errors,
             (error) =>
-              get(error, 'extensions.code') === 'permission_access_forbidden',
+              _.get(error, 'extensions.code') === 'permission_access_forbidden',
           )
         ? 'forbidden'
         : 'failed';
-  const autoMountedFolders: Array<AutoMountedFolder> = compact(
-    map(
+  const autoMountedFolders: Array<AutoMountedFolder> = _.compact(
+    _.map(
       scopedVfolderAutoMounts.ok ? scopedVfolderAutoMounts.value?.edges : [],
       ({ node }) =>
         node.vfolder?.status === 'READY' &&
         !!node.vfolder.mountPermission &&
         node.vfolder.mountPermission !== 'NONE' &&
-        includes(mountableHosts, node.vfolder.host)
+        _.includes(mountableHosts, node.vfolder.host)
           ? {
               vfolderId: node.vfolderId,
               name: node.vfolder.metadata.name,

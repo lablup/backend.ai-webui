@@ -4,7 +4,7 @@
  */
 import { useScanImageMutation } from '../__generated__/useScanImageMutation.graphql';
 import { usePainKiller } from './usePainKiller';
-import { first, isNumber, isString } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useMutation } from 'react-relay';
 import type { PayloadError } from 'relay-runtime';
@@ -44,7 +44,7 @@ export const useScanImage = () => {
       commitScanImage({
         variables: { input },
         onCompleted: (response, errors) => {
-          const error = first(errors) as ManagerPayloadError | undefined;
+          const error = _.first(errors) as ManagerPayloadError | undefined;
           if (error) {
             reject({
               error_code: error.extensions?.code,
@@ -92,10 +92,10 @@ export const useDescribeScanImageError = () => {
     if (statusCode === 408) {
       return t('environment.ImportImageScanTimedOut');
     }
-    if (isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
+    if (_.isNumber(statusCode) && statusCode >= 500 && statusCode <= 599) {
       return t('environment.ImportImageScanFailedOnServer');
     }
-    const title = isString(error?.title) ? error.title : undefined;
+    const title = _.isString(error?.title) ? error.title : undefined;
     const relieved = title ? painKiller.relieve(title) : undefined;
     return (
       relieved ||

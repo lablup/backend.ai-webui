@@ -27,17 +27,7 @@ import {
   useMutationWithPromise,
   type BAIColumnsType,
 } from 'backend.ai-ui';
-import {
-  castArray,
-  difference,
-  forEach,
-  get,
-  groupBy,
-  isEmpty,
-  map,
-  sortBy,
-  uniq,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { ShieldCheckIcon, XIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -118,9 +108,9 @@ export const buildProjectAdminRoleFilter = (
 export const selectProjectAdminRoles = (
   data: ProjectAdminSettingModalQuery['response'] | undefined,
 ): Array<ProjectAdminRole> =>
-  sortBy(
+  _.sortBy(
     filterOutNullAndUndefined(
-      map(data?.adminRoles?.edges, (edge) => edge?.node),
+      _.map(data?.adminRoles?.edges, (edge) => edge?.node),
     ),
     // `adminRoles` is unordered, and the modal's RBAC shortcut opens roles[0].
     ['name', 'id'],
@@ -140,11 +130,11 @@ export interface ProjectAdminAssignment {
 export const groupProjectAdminAssignmentsByUser = (
   roles: Array<ProjectAdminRole>,
 ): Array<ProjectAdminAssignment> =>
-  map(
-    groupBy(
+  _.map(
+    _.groupBy(
       roles.flatMap((role) =>
         filterOutNullAndUndefined(
-          map(role.users?.edges, (edge) => edge?.node),
+          _.map(role.users?.edges, (edge) => edge?.node),
         ).map((node) => ({ ...node, roleId: role.entityId })),
       ),
       'userId',
@@ -152,7 +142,7 @@ export const groupProjectAdminAssignmentsByUser = (
     (group) => ({
       userId: group[0].userId,
       email: group[0].user?.basicInfo?.email,
-      roleIds: uniq(map(group, 'roleId')),
+      roleIds: _.uniq(_.map(group, 'roleId')),
     }),
   );
 
@@ -206,7 +196,7 @@ export const classifyProjectAdminGrants = (
       return;
     }
     const { assigned, failed } = result.value.partialBulkAssignRoles;
-    hasAssigned ||= !isEmpty(assigned);
+    hasAssigned ||= !_.isEmpty(assigned);
     failed.forEach((failure) => {
       if (isAlreadyAssignedFailure(failure)) {
         skipCountByUser.set(
@@ -226,11 +216,11 @@ export const classifyProjectAdminGrants = (
         skipCountByUser.get(userId) === grantCountByUser.get(userId),
     ),
     // Requested order first; an entry for any other id is still a failure.
-    failures: uniq([...userIds, ...messagesByUser.keys()])
+    failures: _.uniq([...userIds, ...messagesByUser.keys()])
       .filter((userId) => messagesByUser.has(userId))
       .map((userId) => ({
         userId,
-        message: uniq(messagesByUser.get(userId)).join('\n'),
+        message: _.uniq(messagesByUser.get(userId)).join('\n'),
       })),
   };
 };
@@ -327,12 +317,12 @@ const ProjectAdminSettingModal = ({
     const errorMessage =
       error instanceof Error
         ? error.message
-        : get(castArray(error)[0], 'message');
+        : _.get(_.castArray(error)[0], 'message');
     return errorMessage || t('general.ErrorOccurred');
   };
 
   const handleAssign = async () => {
-    if (isEmpty(roles)) {
+    if (_.isEmpty(roles)) {
       return;
     }
     const values = await formRef.current?.validateFields().catch((error) => {
@@ -368,7 +358,7 @@ const ProjectAdminSettingModal = ({
     const first = await grant(firstRole.entityId, values.userIds, true);
     const joinedUserIds =
       first.result.status === 'fulfilled'
-        ? difference(
+        ? _.difference(
             values.userIds,
             first.result.value.partialBulkAssignRoles.failed
               .filter((failure) => !isAlreadyAssignedFailure(failure))
@@ -376,14 +366,14 @@ const ProjectAdminSettingModal = ({
           )
         : [];
     // Settle every grant before the refetch below.
-    const others = isEmpty(joinedUserIds)
+    const others = _.isEmpty(joinedUserIds)
       ? []
       : await Promise.all(
           otherRoles.map((role) => grant(role.entityId, joinedUserIds, false)),
         );
     const { hasAssigned, skippedUserIds, failures } =
       classifyProjectAdminGrants([first, ...others], values.userIds);
-    if (!isEmpty(skippedUserIds)) {
+    if (!_.isEmpty(skippedUserIds)) {
       const labels = skippedUserIds.map(userLabelOf);
       const shown = labels.slice(0, MAX_SKIPPED_NAMES).join(', ');
       const rest = labels.length - MAX_SKIPPED_NAMES;
@@ -394,7 +384,7 @@ const ProjectAdminSettingModal = ({
         }),
       );
     }
-    if (isEmpty(failures)) {
+    if (_.isEmpty(failures)) {
       if (hasAssigned) {
         message.success(t('rbac.UsersAssigned'));
       }
@@ -428,7 +418,7 @@ const ProjectAdminSettingModal = ({
   ];
 
   const handleRevoke = async (userId: string, roleIds: Array<string>) => {
-    if (isEmpty(roleIds)) {
+    if (_.isEmpty(roleIds)) {
       return;
     }
     // See `handleAssign`: a partial revoke leaves the user an admin through
@@ -445,7 +435,7 @@ const ProjectAdminSettingModal = ({
     );
     const rejected = settled.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
-      forEach(rejected, (result) => logger.error(result.reason));
+      _.forEach(rejected, (result) => logger.error(result.reason));
       message.error(resolveErrorMessage(rejected[0].reason));
     } else {
       message.success(t('rbac.UserRevoked'));
@@ -521,7 +511,7 @@ const ProjectAdminSettingModal = ({
                   isLabelHidden
                   placeholder={t('rbac.SelectUsers')}
                   onChange={(__, option) => {
-                    castArray(option ?? []).forEach((o) => {
+                    _.castArray(option ?? []).forEach((o) => {
                       const label = String(o.label ?? o.value);
                       // An unresolved option echoes its id; keep a known email.
                       if (
@@ -575,7 +565,7 @@ const ProjectAdminSettingModal = ({
         />
       </BAIFlex>
       <BAIBulkErrorModal<ProjectAdminGrantFailure>
-        open={!isEmpty(failedGrants)}
+        open={!_.isEmpty(failedGrants)}
         alertDescription={t('rbac.UserAssignmentsPartialFailureDescription')}
         columns={failureColumns}
         dataSource={failedGrants}

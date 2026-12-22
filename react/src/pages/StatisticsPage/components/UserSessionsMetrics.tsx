@@ -23,18 +23,7 @@ import {
   newLineToBrElement,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
-import {
-  find,
-  flatMap,
-  isEmpty,
-  map,
-  omit,
-  reduce,
-  sortBy,
-  split,
-  startsWith,
-  values,
-} from 'lodash-es';
+import * as _ from 'lodash-es';
 import { parseAsString, useQueryState } from 'nuqs';
 import {
   useDeferredValue,
@@ -96,7 +85,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
   const sortedMetricMetadata = useMemo(() => {
     const metrics = container_utilization_metric_metadata?.metric_names || [];
 
-    const { cpuUtil, memory, acceleratorGroups, rest } = reduce(
+    const { cpuUtil, memory, acceleratorGroups, rest } = _.reduce(
       metrics,
       (acc, metric) => {
         if (!metric || metric === 'cpu_used' || metric === 'io_scratch_size')
@@ -108,10 +97,10 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
           acc.memory.push(metric);
         } else if (
           (metric.endsWith('_util') || metric.endsWith('_mem')) &&
-          !startsWith(metric, 'cpu') &&
-          !startsWith(metric, 'mem')
+          !_.startsWith(metric, 'cpu') &&
+          !_.startsWith(metric, 'mem')
         ) {
-          const prefix = split(metric, '_').slice(0, -1).join('_');
+          const prefix = _.split(metric, '_').slice(0, -1).join('_');
           if (!acc.acceleratorGroups[prefix]) {
             acc.acceleratorGroups[prefix] = [];
           }
@@ -128,10 +117,10 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
         rest: [] as string[],
       },
     );
-    const sortedAccelMetrics = flatMap(values(acceleratorGroups), (group) =>
-      sortBy(group, (metric) => (metric.endsWith('_util') ? 0 : 1)),
+    const sortedAccelMetrics = _.flatMap(_.values(acceleratorGroups), (group) =>
+      _.sortBy(group, (metric) => (metric.endsWith('_util') ? 0 : 1)),
     );
-    const sortedRest = sortBy(rest, (metric) =>
+    const sortedRest = _.sortBy(rest, (metric) =>
       metric.startsWith('net') ? 0 : 1,
     );
 
@@ -159,7 +148,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
   };
 
   const initialBoardItems = useMemo(() => {
-    const defaultBoardItem: Array<BAIBoardItem> = map(
+    const defaultBoardItem: Array<BAIBoardItem> = _.map(
       sortedMetricMetadata,
       (metric) => ({
         id: metric,
@@ -185,8 +174,8 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
     );
 
     if (localStorageBoardItems) {
-      const boardItemsWithContent = map(localStorageBoardItems, (item) => {
-        const initialItem = find(
+      const boardItemsWithContent = _.map(localStorageBoardItems, (item) => {
+        const initialItem = _.find(
           defaultBoardItem,
           (defaultItem) => defaultItem.id === item.id,
         );
@@ -296,7 +285,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
           title={t('statistics.prometheus.DataMissingInLowUsageDesc')}
         />
       )}
-      {isEmpty(sortedMetricMetadata) ? (
+      {_.isEmpty(sortedMetricMetadata) ? (
         // antd `Empty` -> `EmptyState`: `description` becomes the required
         // `title`; `PRESENTED_IMAGE_SIMPLE` has no counterpart and is dropped.
         <EmptyState title={t('statistics.prometheus.NoMetricsToDisplay')} />
@@ -347,7 +336,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
 
             setBoardItems(changedItems);
             setLocalStorageBoardItems(
-              map(changedItems, (item) => omit(item, 'data')),
+              _.map(changedItems, (item) => _.omit(item, 'data')),
             );
           }}
         />

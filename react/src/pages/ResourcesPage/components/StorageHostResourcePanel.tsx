@@ -14,7 +14,7 @@ import {
   BAIMetadataListItem,
   convertToDecimalUnit,
 } from 'backend.ai-ui';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -89,7 +89,7 @@ const StorageHostResourcePanel: React.FC<{
         </BAIMetadataListItem>
         <BAIMetadataListItem label={t('agent.Capabilities')}>
           <BAIFlex gap="xs" wrap="wrap">
-            {map(resource?.capabilities, (cap) => (
+            {_.map(resource?.capabilities, (cap) => (
               <Token key={cap} label={cap ?? ''} />
             ))}
           </BAIFlex>

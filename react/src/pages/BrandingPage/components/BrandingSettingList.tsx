@@ -27,7 +27,7 @@ import {
   BAIUnmountAfterClose,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { get } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings, Fullscreen, Check } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -138,7 +138,7 @@ const BrandingSettingList: React.FC<BrandingSettingListProps> = () => {
   /** Restores the given paths to the applied document's values. */
   const resetToApplied = (paths: string[]) => {
     for (const path of paths) {
-      updateThemeConfigValue(path, get(appliedThemeConfig, path));
+      updateThemeConfigValue(path, _.get(appliedThemeConfig, path));
     }
   };
 

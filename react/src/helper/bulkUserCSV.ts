@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { forEach, fromPairs } from 'lodash-es';
+import * as _ from 'lodash-es';
 
 /**
  * Pure helpers for the "Bulk Create Users from CSV" modal.
@@ -129,7 +129,7 @@ export const parseBoolean = (value: string): boolean => {
 export const buildDynamicColumnAliases = (
   fields: ReportField[],
 ): Record<string, string> =>
-  fromPairs(
+  _.fromPairs(
     fields.flatMap((f) => {
       const canonical = EXPORT_KEY_TO_IMPORT[f.key] ?? f.key;
       return [
@@ -162,7 +162,7 @@ export const mapUserCSVColumns = (
 ): UserCSVColumnMapping => {
   const headerMap: Partial<Record<CanonicalUserColumn, string>> = {};
   const presentColumns = new Set<CanonicalUserColumn>();
-  forEach(headerKeys, (rawKey) => {
+  _.forEach(headerKeys, (rawKey) => {
     const canonical = aliases[rawKey.trim().toLowerCase()] as
       CanonicalUserColumn | undefined;
     // Only honour aliases that resolve to a column we actually import.

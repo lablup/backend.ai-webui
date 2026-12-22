@@ -51,7 +51,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { filter, flatMap, isEmpty, isNumber, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Download } from 'lucide-react';
 import { parseAsJson, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
@@ -267,8 +267,8 @@ const ReservoirArtifactDetailPage = () => {
           <ImportArtifactRevisionToFolderButton
             size="small"
             title={t('importArtifactRevisionToFolderModal.ImportToFolder')}
-            revisionsFrgmt={map(
-              filter(
+            revisionsFrgmt={_.map(
+              _.filter(
                 artifact?.revisions?.edges,
                 (edge) => edge.node.id === record.id,
               ),
@@ -459,7 +459,7 @@ const ReservoirArtifactDetailPage = () => {
                   propertyLabel: t('reservoirPage.Status'),
                   key: 'status',
                   type: 'enum',
-                  options: map(
+                  options: _.map(
                     [
                       'SCANNED',
                       'PULLING',
@@ -525,7 +525,7 @@ const ReservoirArtifactDetailPage = () => {
                   onClick={() => {
                     if (!artifact) return;
                     setSelectedImportRevisions(
-                      flatMap(selectedRevisionIdList, (arr) => arr.data),
+                      _.flatMap(selectedRevisionIdList, (arr) => arr.data),
                     );
                   }}
                 />
@@ -563,7 +563,7 @@ const ReservoirArtifactDetailPage = () => {
               pageSize: tablePaginationOption.pageSize,
               total: artifact?.revisions?.count ?? 0,
               onChange: (page, pageSize) => {
-                if (isNumber(page) && isNumber(pageSize)) {
+                if (_.isNumber(page) && _.isNumber(pageSize)) {
                   setTablePaginationOption({
                     current: page,
                     pageSize: pageSize,
@@ -656,7 +656,7 @@ const ReservoirArtifactDetailPage = () => {
       <BAIImportArtifactModal
         selectedArtifactFrgmt={artifact ?? null}
         selectedArtifactRevisionFrgmt={selectedRevisions}
-        open={!!artifact && !isEmpty(selectedRevisions)}
+        open={!!artifact && !_.isEmpty(selectedRevisions)}
         connectionIds={
           artifact?.pullingArtifactRevisions
             ? [artifact.pullingArtifactRevisions.__id]
@@ -715,7 +715,7 @@ const ReservoirArtifactDetailPage = () => {
         onCancel={() => {
           setSelectedDeleteRevisions([]);
         }}
-        open={!!artifact && !isEmpty(selectedDeleteRevisions)}
+        open={!!artifact && !_.isEmpty(selectedDeleteRevisions)}
       />
       <ImportArtifactRevisionToFolderModal
         selectedArtifactRevisionFrgmt={selectedImportRevisions}
@@ -785,7 +785,7 @@ const ReservoirArtifactDetailPage = () => {
         onCancel={() => {
           setSelectedImportRevisions([]);
         }}
-        open={!!artifact && !isEmpty(selectedImportRevisions)}
+        open={!!artifact && !_.isEmpty(selectedImportRevisions)}
       />
     </div>
   );

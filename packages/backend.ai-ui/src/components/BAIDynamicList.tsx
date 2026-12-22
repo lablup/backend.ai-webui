@@ -6,7 +6,7 @@ import { useBAIi18n } from '../hooks/useBAIi18n';
 import './BAIDynamicList.css';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { compact, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { CircleMinus, PlusIcon } from 'lucide-react';
 import React from 'react';
 
@@ -56,11 +56,11 @@ const BAIDynamicList = <T extends { key: React.Key }>({
   'use memo';
   const { t } = useBAIi18n();
   const removeLabel = t('general.button.Remove');
-  const gridTemplateColumns = `${map(columns, (c) => toTrack(c.width)).join(' ')} auto`;
+  const gridTemplateColumns = `${_.map(columns, (c) => toTrack(c.width)).join(' ')} auto`;
   return (
     <div
       {...divProps}
-      className={compact(['bai-dynamic-list', className]).join(' ')}
+      className={_.compact(['bai-dynamic-list', className]).join(' ')}
       data-bai-dynamic-list=""
     >
       {items.length > 0 && (
@@ -70,7 +70,7 @@ const BAIDynamicList = <T extends { key: React.Key }>({
           data-bai-dynamic-list-header=""
           aria-hidden
         >
-          {map(columns, (column) => (
+          {_.map(columns, (column) => (
             <span
               key={column.key}
               className="bai-dynamic-list__header"
@@ -82,14 +82,14 @@ const BAIDynamicList = <T extends { key: React.Key }>({
           <span className="bai-dynamic-list__remove-slot" />
         </div>
       )}
-      {map(items, (item, index) => (
+      {_.map(items, (item, index) => (
         <div
           key={item.key}
           className="bai-dynamic-list__row"
           style={{ gridTemplateColumns }}
           data-bai-dynamic-list-row={index}
         >
-          {map(columns, (column) => (
+          {_.map(columns, (column) => (
             <div
               key={column.key}
               className="bai-dynamic-list__cell"

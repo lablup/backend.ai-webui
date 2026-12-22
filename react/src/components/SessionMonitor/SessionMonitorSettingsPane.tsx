@@ -28,7 +28,7 @@ import {
   BAICheckboxInput,
 } from 'backend.ai-ui';
 import type { TFunction } from 'i18next';
-import { castArray } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React, { Suspense } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -71,7 +71,7 @@ const getSessionMonitorFilterProperties = (
                 onChange={(next, option) =>
                   onAddCondition(
                     next as string | undefined,
-                    castArray(option ?? [])[0]?.label as string | undefined,
+                    _.castArray(option ?? [])[0]?.label as string | undefined,
                   )
                 }
               />

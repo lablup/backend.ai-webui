@@ -4,7 +4,7 @@
  */
 import { MountedVFolderLinksFragment$key } from '../__generated__/MountedVFolderLinksFragment.graphql';
 import FolderLink from './FolderLink';
-import { map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import React from 'react';
 import { graphql, useFragment } from 'react-relay';
 
@@ -36,7 +36,7 @@ const MountedVFolderLinks: React.FC<MountedVFolderLinksProps> = ({
     sessionFrgmt,
   );
 
-  return map(session.vfolder_nodes?.edges, (vfolder, idx) => {
+  return _.map(session.vfolder_nodes?.edges, (vfolder, idx) => {
     return (
       vfolder?.node && (
         <FolderLink

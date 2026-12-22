@@ -33,7 +33,7 @@ import {
   useErrorMessageResolver,
   BAITextInput,
 } from 'backend.ai-ui';
-import { compact, fromPairs, isEmpty, map } from 'lodash-es';
+import * as _ from 'lodash-es';
 import {
   RotateCw,
   CloudDownload,
@@ -162,7 +162,7 @@ const WritableModelFolderSelect: React.FC<
   const [isOpen, setIsOpen] = useState(false);
   // Read the writable set once the popup opens or a value needs its label;
   // deferred so the read suspends behind the open popup, not the fallback.
-  const shouldRead = useDeferredValue(isOpen || !isEmpty(selectProps.value));
+  const shouldRead = useDeferredValue(isOpen || !_.isEmpty(selectProps.value));
   const selectRef = useRef<BAIScopedVFolderSelectRef>(null);
   useImperativeHandle(ref, () => ({
     refetch: () => {
@@ -205,8 +205,8 @@ const WritableModelFolderSelect: React.FC<
         fetchPolicy: shouldRead ? 'store-and-network' : 'store-only',
       },
     );
-  const writableIds = compact(
-    map(vfolder_nodes?.edges, (edge) => edge?.node?.row_id),
+  const writableIds = _.compact(
+    _.map(vfolder_nodes?.edges, (edge) => edge?.node?.row_id),
   );
   return (
     <BAIScopedVFolderSelect
@@ -432,8 +432,8 @@ const ImportHuggingFaceModelForm: React.FC<ImportHuggingFaceModelFormProps> = ({
                   onResolve={({ resolved }) => {
                     setFolderNameMap((prev) => ({
                       ...prev,
-                      ...fromPairs(
-                        map(resolved, (folder) => [
+                      ..._.fromPairs(
+                        _.map(resolved, (folder) => [
                           folder.entityId,
                           folder.name,
                         ]),

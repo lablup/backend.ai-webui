@@ -25,7 +25,7 @@ import type {
 import type { WriteBatch } from './writeQueue';
 import { useErrorMessageResolver } from 'backend.ai-ui';
 import { atom, useSetAtom, useAtomValue } from 'jotai';
-import { omit } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { useEffect } from 'react';
 
 /** Page configs whose write has not landed in the stored `userConfig` yet. */
@@ -101,7 +101,7 @@ export const useDashboardBoards = (
     (prev: DashboardConfig): DashboardConfig => {
       let next = prev;
       batch.forEach(({ optimistic: written }, writtenPage) => {
-        if (next[writtenPage] === written) next = omit(next, writtenPage);
+        if (next[writtenPage] === written) next = _.omit(next, writtenPage);
       });
       return next;
     };

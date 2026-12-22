@@ -29,7 +29,7 @@ import {
   useSessionStorageState,
   useToggle,
 } from 'backend.ai-ui';
-import { includes, map, startCase, toNumber } from 'lodash-es';
+import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -139,7 +139,7 @@ const UserSettingsGeneralPane = () => {
     { label: t('language.Vietnamese'), value: 'vi' },
   ];
   let defaultLanguage = globalThis.navigator.language;
-  defaultLanguage = includes(['zh-CN', 'zh-TW', 'pt-BR'], defaultLanguage)
+  defaultLanguage = _.includes(['zh-CN', 'zh-TW', 'pt-BR'], defaultLanguage)
     ? defaultLanguage
     : defaultLanguage.split('-')[0];
   defaultLanguage =
@@ -195,8 +195,8 @@ const UserSettingsGeneralPane = () => {
                 // Family display names come from theme.json `label` (operator-
                 // provided brand names like "Stained"); the built-in `default`
                 // family falls back to a humanized key ("Default").
-                options: map(families, (config, key) => ({
-                  label: config.label ?? startCase(key),
+                options: _.map(families, (config, key) => ({
+                  label: config.label ?? _.startCase(key),
                   value: key,
                 })),
                 loading: !!pendingThemeFamily,
@@ -353,7 +353,7 @@ const UserSettingsGeneralPane = () => {
             // to `string` too (SettingItem.tsx), so the numeric type is
             // recovered at THIS boundary via `_.toNumber` on the way out
             // (was already doing that) and `String(num)` on the way in.
-            options: map([2, 3, 4, 5], (num) =>
+            options: _.map([2, 3, 4, 5], (num) =>
               num === 2
                 ? {
                     label: `${num} (${t('userSettings.Default')})`,
@@ -367,7 +367,7 @@ const UserSettingsGeneralPane = () => {
           },
           defaultValue: '2',
           value: String(maxConcurrentUpload || 2),
-          onChange: (value) => setMaxConcurrentUpload(toNumber(value)),
+          onChange: (value) => setMaxConcurrentUpload(_.toNumber(value)),
         },
       ]),
     },
