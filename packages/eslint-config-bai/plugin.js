@@ -13,6 +13,8 @@ const lodashNamespaceImport = {
     messages: {
       useNamespace:
         "Import lodash-es as a namespace and call `_.{{name}}`: import * as _ from 'lodash-es'.",
+      useNamespaceForm:
+        "Import lodash-es as a namespace: import * as _ from 'lodash-es'.",
       bindToUnderscore:
         "Bind the lodash-es namespace to `_`: import * as _ from 'lodash-es'.",
     },
@@ -27,11 +29,7 @@ const lodashNamespaceImport = {
             if (spec.local.name !== "_")
               context.report({ node: spec, messageId: "bindToUnderscore" });
           } else if (spec.type === "ImportDefaultSpecifier") {
-            context.report({
-              node: spec,
-              messageId: "useNamespace",
-              data: { name: "sumBy" },
-            });
+            context.report({ node: spec, messageId: "useNamespaceForm" });
           } else if (spec.importKind !== "type") {
             context.report({
               node: spec,
@@ -54,11 +52,7 @@ const lodashNamespaceImport = {
       },
       ExportAllDeclaration(node) {
         if (!isLodashEs(node) || node.exportKind === "type") return;
-        context.report({
-          node,
-          messageId: "useNamespace",
-          data: { name: "sumBy" },
-        });
+        context.report({ node, messageId: "useNamespaceForm" });
       },
     };
   },
