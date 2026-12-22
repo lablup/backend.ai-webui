@@ -157,7 +157,9 @@ is common. Check the file it cites.
 - Read the document once on GitHub's rendering of the branch. A broken
   mermaid diagram shows there as a syntax error; no CI check catches it.
 - Add or update the ADR's row in `docs/ARCHITECTURE.md` and
-  `docs/ARCHITECTURE.ko.md` in the same change.
+  `docs/ARCHITECTURE.ko.md` in the same change. A row is one line that
+  says what the decision is; the table stays unaligned under its
+  `prettier-ignore` comment.
 - Write or update the `.ko.md` companion, then run
   `node scripts/check-adr-pairs.mjs` (also the `ADR pairs` lane of
   `scripts/verify.sh`); it fails on a missing companion, a different title or
