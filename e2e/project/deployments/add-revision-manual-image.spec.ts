@@ -1,33 +1,18 @@
 // FR-3278: adding a revision with a manually entered image name must resolve
 // it to a registered image id instead of failing with "Image is required.".
+import { createAdminApiContext } from '../../utils/admin-api';
 import {
-  createAdminApiContext,
+  createDeploymentShellViaApi,
   createDeploymentWithRevisionViaApi,
-  createModelVFolderViaApi,
-  deleteDeploymentViaApi,
-  purgeVFoldersByNameViaApi,
-} from '../../utils/admin-api';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
+  createVFolderViaApi,
+  deleteDeploymentsAndPurgeFolders,
+  uniqueSuffix,
+} from '../../utils/api/project-deployments';
 import {
-  cleanupDeploymentFixtures,
-  cleanupDeploymentSafely,
-  createDeploymentShell,
   escapeForRegExp,
-  provisionDeploymentModelFolder,
   selectRevisionModalOption,
 } from '../../utils/deployment-fixtures';
-import {
-  getE2EDomainName,
-  getE2EProjectName,
-  getE2EVFolderHost,
-} from '../../utils/e2e-scope';
-import {
-  createVFolderAndVerify,
-  loginAsAdmin,
-  modifyConfigToml,
-  navigateTo,
-  userInfo,
-} from '../../utils/test-util';
+import { loginAsAdmin, modifyConfigToml } from '../../utils/test-util';
 import { getFormItemControlByLabel } from '../../utils/test-util-antd';
 import {
   test,
@@ -58,9 +43,7 @@ async function openAdvancedAddRevisionWithManualImage(
   await modifyConfigToml(page, request, {
     general: { allowManualImageNameForSession: true },
   });
-  await loginAsAdmin(page, request);
-
-  await navigateTo(page, `/deployments/${deploymentId}`);
+  await loginAsAdmin(page, request, { path: `deployments/${deploymentId}` });
   await page
     .getByRole('button', { name: 'Add Revision', exact: true })
     .first()
@@ -116,17 +99,15 @@ test.describe(
       test.setTimeout(180_000);
       const api = await createAdminApiContext();
       try {
-        const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const suffix = uniqueSuffix();
         folderName = `e2e-gh11213-model-${suffix}`;
-        const modelFolderId = await createModelVFolderViaApi(
+        const modelFolderId = await createVFolderViaApi(
           api,
           folderName,
-          await getE2EVFolderHost(userInfo.admin),
+          'model',
         );
         deployment = await createDeploymentWithRevisionViaApi(api, {
           name: `e2e-gh11213-manual-image-${suffix}`,
-          domainName: await getE2EDomainName(api),
-          projectName: await getE2EProjectName(api),
           modelFolderId,
           onCreated: (id) => (deploymentId = id),
         });
@@ -136,21 +117,15 @@ test.describe(
     });
 
     test.afterAll(async () => {
-      if (deploymentId) {
-        const api = await createAdminApiContext();
-        try {
-          if (!(await deleteDeploymentViaApi(api, deploymentId))) {
-            throw new Error(`Could not delete deployment ${deploymentId}`);
-          }
-        } finally {
-          await api.dispose();
-        }
-      }
-      // The soft-deleted deployment can hold the mount for a moment; retry.
-      if (folderName) {
-        await expect(() => purgeVFoldersByNameViaApi([folderName!])).toPass({
-          timeout: 60_000,
-        });
+      const api = await createAdminApiContext();
+      try {
+        await deleteDeploymentsAndPurgeFolders(
+          api,
+          deploymentId ? [deploymentId] : [],
+          folderName ? [folderName] : [],
+        );
+      } finally {
+        await api.dispose();
       }
     });
 
@@ -243,47 +218,53 @@ test.describe(
     ],
   },
   () => {
-    // Cleanup runs in afterEach so it still has a live page after a timeout.
-    let deploymentName: string | undefined;
+    let deploymentId: string | undefined;
     let modelFolderName: string | undefined;
     let dataFolderName: string | undefined;
 
-    test.afterEach(async ({ page }) => {
-      if (deploymentName) {
-        await cleanupDeploymentSafely(page, deploymentName);
+    test.afterEach(async () => {
+      const api = await createAdminApiContext();
+      try {
+        await deleteDeploymentsAndPurgeFolders(
+          api,
+          deploymentId ? [deploymentId] : [],
+          [modelFolderName, dataFolderName].filter((n): n is string => !!n),
+        );
+      } finally {
+        await api.dispose();
       }
-      if (dataFolderName) {
-        await cleanupVFolderSafely(page, dataFolderName);
-      }
-      if (modelFolderName) {
-        await cleanupDeploymentFixtures(page, { folderName: modelFolderName });
-      }
-      deploymentName = modelFolderName = dataFolderName = undefined;
+      deploymentId = modelFolderName = dataFolderName = undefined;
     });
 
     test('Admin can add a revision that mounts an additional general folder', async ({
       page,
       request,
     }) => {
-      test.setTimeout(360_000);
+      const suffix = uniqueSuffix();
+      // The data folder shares the model folder's name as a prefix, so one
+      // search lists both.
+      modelFolderName = `e2e-dfx-fld-${suffix}`;
+      dataFolderName = `${modelFolderName}-data`;
+      const api = await createAdminApiContext();
+      try {
+        [, , deploymentId] = await Promise.all([
+          createVFolderViaApi(api, modelFolderName, 'model'),
+          createVFolderViaApi(api, dataFolderName, 'general'),
+          // `e2e-plan-` keeps it in the global teardown's deployment sweep.
+          createDeploymentShellViaApi(api, `e2e-plan-gh10038-mounts-${suffix}`),
+        ]);
+      } finally {
+        await api.dispose();
+      }
 
       // The Environments / Version select only lists installed images unless
-      // this flag is on; see deployment-lifecycle's Advanced Mode test.
+      // this flag is on.
       await modifyConfigToml(page, request, {
         environments: { showNonInstalledImages: true },
       });
-      await loginAsAdmin(page, request);
-
-      modelFolderName = await provisionDeploymentModelFolder(page);
-      // Shares the model folder's name as a prefix, so one search lists both.
-      // Names are set before creating, so a half-verified create is cleaned up.
-      dataFolderName = `${modelFolderName}-data`;
-      await createVFolderAndVerify(page, dataFolderName, 'general');
-
-      // `e2e-plan-` keeps it in the global teardown's deployment sweep.
-      deploymentName = `e2e-plan-gh10038-mounts-${Date.now()}`;
-      await navigateTo(page, 'deployments');
-      await createDeploymentShell(page, deploymentName);
+      await loginAsAdmin(page, request, {
+        path: `deployments/${deploymentId}`,
+      });
 
       await page
         .getByRole('navigation', { name: 'Tabs' })
@@ -308,9 +289,17 @@ test.describe(
         .fill('python3 /models/mock_openai_server.py');
 
       // Resources: above the default image's minimum footprint.
-      await expect(
-        dialog.getByRole('button', { name: 'Resource Presets' }),
-      ).toBeVisible({ timeout: 30000 });
+      // The form starts with no preset, which it requires even after typing.
+      const presetSelect = dialog.getByRole('button', {
+        name: 'Resource Presets',
+      });
+      await expect(presetSelect).toBeVisible({ timeout: 30000 });
+      await presetSelect.click();
+      await page
+        .getByRole('option', { name: /^Custom allocation/ })
+        .first()
+        .click();
+      await expect(presetSelect).toContainText('Custom allocation');
       const cpuInput = getFormItemControlByLabel(page, 'CPU')
         .getByRole('spinbutton')
         .first();

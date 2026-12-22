@@ -1,11 +1,12 @@
 // Covers the Model Store tab columns changed in #9639 (FR-3914): Project shows
 // the project name instead of its UUID, and a hidden-by-default Updated At
 // ("Modified At") column.
+import { createAdminApiContext, gqlAdmin } from '../../../utils/admin-api';
 import {
-  createAdminApiContext,
-  gqlAdmin,
-  purgeVFoldersByNameViaApi,
-} from '../../../utils/admin-api';
+  createModelCardsViaApi,
+  deleteModelCardsByNameViaApi,
+  type ModelCardFixture,
+} from '../../../utils/api/admin-deployments';
 import { AdminModelCardPage } from '../../../utils/classes/AdminModelCardPage';
 import {
   getSortableColumnHeader,
@@ -52,20 +53,28 @@ test.describe(
     ],
   },
   () => {
+    let seed: ModelCardFixture[] = [];
     let cardName: string;
-    let folderName: string;
 
-    test.beforeEach(async ({ page, request }, testInfo) => {
-      const timestamp = Date.now();
-      cardName = `e2e-test-project-col-${testInfo.workerIndex}-${timestamp}`;
-      folderName = `e2e-test-project-col-folder-${testInfo.workerIndex}-${timestamp}`;
-      await loginAsAdmin(page, request);
-      const adminModelCardPage = new AdminModelCardPage(page);
-      await adminModelCardPage.goto();
-      await adminModelCardPage.createModelCard({
-        name: cardName,
-        createNewFolderName: folderName,
-      });
+    test.beforeAll(async () => {
+      test.setTimeout(120_000);
+      seed = await createModelCardsViaApi(
+        `e2e-test-project-col-${Date.now()}`,
+        1,
+      );
+      cardName = seed[0].name;
+    });
+
+    test.afterAll(async () => {
+      await deleteModelCardsByNameViaApi(
+        seed.map((c) => c.name),
+        seed.map((c) => c.folderName),
+      );
+    });
+
+    test.beforeEach(async ({ page, request }) => {
+      await loginAsAdmin(page, request, { defer: true });
+      await new AdminModelCardPage(page).goto();
       // A run killed after showing 'Modified At' leaves it shown on the shared account.
       await expect(
         page.getByRole('button', { name: 'Table Settings' }),
@@ -76,7 +85,6 @@ test.describe(
     });
 
     test.afterEach(async ({ page }) => {
-      const adminModelCardPage = new AdminModelCardPage(page);
       try {
         if ((await getSortableColumnHeader(page, 'Modified At').count()) > 0) {
           await restoreModifiedAtDefault(page);
@@ -84,16 +92,6 @@ test.describe(
       } catch {
         // The column may already be hidden, or the test never got that far.
       }
-      try {
-        await adminModelCardPage.goto();
-        await adminModelCardPage.applyNameFilter(cardName);
-        if ((await adminModelCardPage.getRowByName(cardName).count()) > 0) {
-          await adminModelCardPage.deleteModelCardByName(cardName);
-        }
-      } catch {
-        // Ignore cleanup errors
-      }
-      await purgeVFoldersByNameViaApi([folderName]);
     });
 
     test('Admin sees model card project names in the Model Store tab', async ({
@@ -114,7 +112,6 @@ test.describe(
       expect(projectName).toBeTruthy();
 
       const adminModelCardPage = new AdminModelCardPage(page);
-      await adminModelCardPage.goto();
       await adminModelCardPage.applyNameFilter(cardName);
       const row = adminModelCardPage.getRowByName(cardName);
       await expect(row).toBeVisible({ timeout: 15000 });

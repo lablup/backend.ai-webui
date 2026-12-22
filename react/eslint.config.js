@@ -1,3 +1,4 @@
+import * as importSurfaceParser from './scripts/eslint-import-surface-parser.mjs';
 import {
   base,
   iconGlyphRestrictions,
@@ -254,6 +255,11 @@ export default [
       'import-x/extensions': unusedExportExtensions,
       'import-x/resolver-next': [
         createNodeResolver({ extensions: unusedExportExtensions }),
+      ],
+      // The importer files' module surface, cached on disk; plain JS keeps
+      // import-x's lexer route.
+      'import-x/parsers-next': [
+        { extensions: ['.ts', '.tsx', '.jsx'], parser: importSurfaceParser },
       ],
     },
     rules: {

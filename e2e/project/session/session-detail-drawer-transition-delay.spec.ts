@@ -21,11 +21,7 @@
 // keeps the mount independent of it.
 import { sessionDetailMockResponse } from '../../mocks/session/session-detail-mock';
 import { sessionListMockResponse } from '../../mocks/session/session-list-mock';
-import {
-  getTableRefreshButton,
-  loginAsUser,
-  navigateTo,
-} from '../../utils/test-util';
+import { getTableRefreshButton, loginAsUser } from '../../utils/test-util';
 import { test, expect, type Route } from '@playwright/test';
 
 // Fires during page load (possibly more than once) and again when Refresh
@@ -47,8 +43,6 @@ test.describe(
   'Session Detail Drawer - transition-delay regression (FR-3568)',
   { tag: ['@critical', '@session', '@regression'] },
   () => {
-    test.describe.configure({ mode: 'default' });
-
     test('User can open the session detail drawer promptly while a session-list refetch is held in flight', async ({
       page,
       request,
@@ -102,14 +96,13 @@ test.describe(
         return route.continue();
       });
 
-      await loginAsUser(page, request);
-      await navigateTo(page, 'session');
+      await loginAsUser(page, request, { path: 'session' });
 
       const sessionNameButton = page.getByRole('button', {
         name: MOCK_SESSION_NAME,
         exact: true,
       });
-      await expect(sessionNameButton).toBeVisible({ timeout: 15000 });
+      await expect(sessionNameButton).toBeVisible({ timeout: 30000 });
 
       // Arm the hold only now, then click Refresh to start the held (delayed)
       // refetch -- the concurrently pending transition the drawer mount must

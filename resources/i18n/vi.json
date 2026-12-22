@@ -3130,6 +3130,7 @@
     "TimeoutSeconds": "Giây",
     "TimeoutSecondsShort": "s",
     "TypeResourceGroupNameToDelete": "Nhập tên nhóm tài nguyên để xóa",
+    "UnavailableWithoutResourceGroup": "Không khả dụng vì dự án này chưa được gán nhóm tài nguyên nào.",
     "UpdateResourceGroups": "Cập nhật nhóm tài nguyên"
   },
   "resourcePolicy": {

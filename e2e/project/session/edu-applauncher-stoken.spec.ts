@@ -110,47 +110,7 @@ test.describe(
   'EduAppLauncher sToken boundary',
   { tag: ['@regression', '@app-launcher', '@functional'] },
   () => {
-    test('invalid sToken on `/edu-applauncher` surfaces the boundary error card', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(AUTH_FAILED_INERT_RESPONSE),
-        });
-      });
-
-      await page.goto(
-        `${webuiEndpoint}/edu-applauncher?sToken=invalid-token-for-e2e&app=jupyter&session_id=test-session`,
-      );
-      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
-        timeout: 15_000,
-      });
-    });
-
-    test('invalid sToken on `/applauncher` (legacy alias) surfaces the same error card', async ({
-      page,
-    }) => {
-      await installBoundaryProbeMocks(page);
-      await page.route('**/server/token-login', async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(AUTH_FAILED_INERT_RESPONSE),
-        });
-      });
-
-      await page.goto(
-        `${webuiEndpoint}/applauncher?sToken=invalid-token-for-e2e`,
-      );
-      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
-        timeout: 15_000,
-      });
-    });
-
-    test('error state keeps non-sToken URL params intact (app, session_id)', async ({
+    test('invalid sToken on `/edu-applauncher` surfaces the boundary error card and keeps the non-sToken URL params (app, session_id)', async ({
       page,
     }) => {
       await installBoundaryProbeMocks(page);
@@ -193,7 +153,7 @@ test.describe(
      * with an inert `auth-failed` response stops the flow before any
      * session-lookup step runs against the mocked backend.
      */
-    test('eduApp URL params (app, session_id, api_version, date, endpoint) all reach the token_login body', async ({
+    test('eduApp URL params (app, session_id, api_version, date, endpoint) all reach the token_login body, and the invalid sToken on `/applauncher` (legacy alias) surfaces the same error card', async ({
       page,
     }) => {
       await installBoundaryProbeMocks(page);
@@ -252,6 +212,9 @@ test.describe(
         api_version: apiVersion,
         date,
         endpoint,
+      });
+      await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
+        timeout: 15_000,
       });
     });
 

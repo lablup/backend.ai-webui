@@ -836,7 +836,7 @@
   },
   "src/hooks/useCurrentProject.tsx": {
     "import-x/no-unused-modules": {
-      "count": 2
+      "count": 1
     }
   },
   "src/hooks/useCurrentUserProjectRoles.ts": {

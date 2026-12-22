@@ -3129,6 +3129,7 @@
     "TimeoutSeconds": "Секунд",
     "TimeoutSecondsShort": "сек",
     "TypeResourceGroupNameToDelete": "Устгахын тулд нөөцийн бүлгийн нэрийг бичнэ үү",
+    "UnavailableWithoutResourceGroup": "Энэ төсөлд нөөцийн бүлэг оноогоогүй тул ашиглах боломжгүй.",
     "UpdateResourceGroups": "Нөөцийн бүлгүүдийг шинэчлэх"
   },
   "resourcePolicy": {
