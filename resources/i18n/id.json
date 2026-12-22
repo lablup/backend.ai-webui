@@ -3131,6 +3131,7 @@
     "TimeoutSeconds": "Detik",
     "TimeoutSecondsShort": "dtk",
     "TypeResourceGroupNameToDelete": "Ketik nama grup sumber daya yang akan dihapus",
+    "UnavailableWithoutResourceGroup": "Tidak tersedia karena tidak ada grup sumber daya yang ditetapkan ke proyek ini.",
     "UpdateResourceGroups": "Perbarui Grup Sumber Daya"
   },
   "resourcePolicy": {

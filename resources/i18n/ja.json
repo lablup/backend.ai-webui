@@ -3130,6 +3130,7 @@
     "TimeoutSeconds": "秒",
     "TimeoutSecondsShort": "秒",
     "TypeResourceGroupNameToDelete": "削除するリソースグループ名を入力します",
+    "UnavailableWithoutResourceGroup": "このプロジェクトに割り当てられたリソースグループがないため、使用できません。",
     "UpdateResourceGroups": "リソースグループを更新"
   },
   "resourcePolicy": {

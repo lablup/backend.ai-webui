@@ -3128,6 +3128,7 @@
     "TimeoutSeconds": "Detik",
     "TimeoutSecondsShort": "s",
     "TypeResourceGroupNameToDelete": "Taipkan nama kumpulan sumber untuk dipadamkan",
+    "UnavailableWithoutResourceGroup": "Tidak tersedia kerana tiada kumpulan sumber diperuntukkan kepada projek ini.",
     "UpdateResourceGroups": "Kemas kini Kumpulan Sumber"
   },
   "resourcePolicy": {
