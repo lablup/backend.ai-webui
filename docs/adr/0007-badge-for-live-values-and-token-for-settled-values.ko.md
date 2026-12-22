@@ -8,7 +8,7 @@
 - 개수(count)는 계속 `Badge`이고, 점 하나로 상태를 보이는 곳은 계속 `StatusDot`(BUI `BAIBadge`)이다.
 - chip을 그리는 BUI·host component의 이름은 그 component가 그리는 primitive에 따라 `*Badge` 또는 `*Token`으로 끝난다. "Tag"는 image tag, deployment tag 같은 domain 명사로만 남는다.
 - chip 색은 `packages/backend.ai-ui/src/helper/astryxTagVariant.ts`의 helper로만 고른다. `Badge`는 `badgeVariantFor*`, `Token`은 `tokenColorFor*`를 쓴다.
-- 이 결정은 `.claude/rules/badge-vs-token.md`가 review 규칙으로, `AGENTS.md`의 UI-COMMON block 아래 PROJECT LINES의 `STATUS SEMANTICS` 줄이 agent 지침으로 옮긴다. 그 줄은 `ui-common agents`가 생성한 "Status = StatusDot/Token; Badge = counts only"를 이 저장소에서 덮어쓴다.
+- 이 결정은 `.claude/rules/badge-vs-token.md`가 review 규칙으로, `react/AGENTS.md`의 UI-COMMON block 아래 PROJECT LINES의 `STATUS SEMANTICS` 줄이 agent 지침으로 옮긴다. 그 줄은 `ui-common agents`가 생성한 "Status = StatusDot/Token; Badge = counts only"를 이 저장소에서 덮어쓴다.
 - 범위 밖: `StatusDot`으로 그리는 isActive 표시를 `BAIBooleanToken`으로 바꾸는 일, 사용자 매뉴얼의 "status tag"·"tag chip" 표현, e2e의 `.ant-tag` locator는 별도 이슈로 다룬다.
 
 ## Context

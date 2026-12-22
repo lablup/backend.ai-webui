@@ -8,7 +8,7 @@
 - A count stays a `Badge`, and a place that shows a status with a single dot stays a `StatusDot` (BUI `BAIBadge`).
 - A BUI or host component that draws a chip has a name that ends in `*Badge` or `*Token`, according to the primitive the component draws. "Tag" remains only as a domain noun, such as image tag or deployment tag.
 - A chip's colour is chosen only through the helpers in `packages/backend.ai-ui/src/helper/astryxTagVariant.ts`. A `Badge` uses `badgeVariantFor*`, and a `Token` uses `tokenColorFor*`.
-- `.claude/rules/badge-vs-token.md` carries this decision as a review rule, and the `STATUS SEMANTICS` line in the PROJECT LINES under the UI-COMMON block of `AGENTS.md` carries it as an agent instruction. That line overrides, in this repository, the sentence "Status = StatusDot/Token; Badge = counts only" that `ui-common agents` generates.
+- `.claude/rules/badge-vs-token.md` carries this decision as a review rule, and the `STATUS SEMANTICS` line in the PROJECT LINES under the UI-COMMON block of `react/AGENTS.md` carries it as an agent instruction. That line overrides, in this repository, the sentence "Status = StatusDot/Token; Badge = counts only" that `ui-common agents` generates.
 - Out of scope: separate issues cover replacing the isActive display drawn with `StatusDot` by `BAIBooleanToken`, the wording "status tag" and "tag chip" in the user manual, and the `.ant-tag` locators in e2e.
 
 ## Context

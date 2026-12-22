@@ -1,3 +1,10 @@
+---
+description: The Astryx / ui-common component contract for react/ and packages/backend.ai-ui/ (generated UI-COMMON block and this repository's PROJECT LINES)
+paths:
+  - "react/**/*.{tsx,ts,css}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts,css}"
+---
+
 # AGENTS.md
 
 Project-specific guidance for AI coding agents.
@@ -66,3 +73,5 @@ PROJECT LINES (this repo; outside the generated markers so `ui-common agents --w
 - STATUS SEMANTICS (this repo; overrides "Status = StatusDot/Token; Badge = counts only" above — ADR 0007): Badge = a value the system changes on its own over time (lifecycle/health status, in-progress markers, live tickers, counts). Token = a value that changes only when a user edits it, or a category/classification label (names, types, permissions, tags, versions, on/off settings, recorded outcomes). StatusDot stays for dot-only status. BUI chips are named *Badge / *Token by the primitive they render; "Tag" is only a domain noun. Rule: .claude/rules/badge-vs-token.md.
 - BUI INTEGRATION (this repo): `backend.ai-ui` is registered as an Astryx integration, so `ui-common component`, `ui-common search` and `ui-common component --list` cover the `BAI*` wrappers next to ui-common's and core's components, and `ui-common docs backend-ai-ui` explains the layer. The component count in the block's first line is core's own, so the live catalog is larger; run the command to see it. When a `BAI*` component and a ui-common or core component both fit, use the `BAI*` one — it carries the project defaults, and it imports from `backend.ai-ui`. A new `BAI*` component ships a same-stem `{Name}.doc.ts` beside its source; a new product-neutral component goes to ui-common instead (.claude/rules/bui-component-home.md).
 - FORM CONTROLS (this repo; overrides the "Form controls … at Astryx's import paths" line above for `react/` — ADR 0014): import ui-common's Form.Item-aware controls from `backend.ai-ui` as `BAI<X>` (`BAITextInput`, `BAINumberInput`, `BAISwitch`, `BAICheckboxInput`, `BAITagsInput`, `BAIRadioList`/`BAIRadioListItem`, `BAISegmentedControl`/`BAISegmentedControlItem`, …). They are plain re-exports, so the props are ui-common's; ESLint blocks the component names from the ui-common subpaths, while their types stay importable there. `Selector` has no re-export: the single select is the antd-shaped `BAISelect` (ADR 0017).
+
+The UI-COMMON block above is `ui-common agents` output, generated from `react/` (StyleX mode is detected there) — **do not hand-edit it**. After every `@lablup/ui-common` / `@lablup/ui-common-cli` bump (they move together), regenerate it from `react/`: `pnpm exec ui-common agents --write AGENTS.md`. `scripts/verify.sh` fails when it is stale (`ui-common agents --check`). This file is the only copy: the root `AGENTS.md` points here, and `.claude/rules/ui-common.md` is a symlink to it, so the frontmatter above scopes it to the two UI source trees for Claude Code. The PROJECT LINES right after the markers are this repository's and survive a rewrite (ADR 0009). The different markers keep `astryx init` / `astryx upgrade` from overwriting the block — do not re-add an `ASTRYX` block.

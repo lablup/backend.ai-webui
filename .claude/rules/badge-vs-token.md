@@ -32,7 +32,7 @@ with a `Token`, tells the user the wrong thing.
 
 The UI-COMMON block (`ui-common agents`) says "Status = StatusDot/Token; Badge =
 counts only". This repository overrides that line (the `STATUS SEMANTICS` line in
-the PROJECT LINES under it in `AGENTS.md`): status shown as a labelled chip is a `Badge` here.
+the PROJECT LINES under it in `react/AGENTS.md`): status shown as a labelled chip is a `Badge` here.
 
 ## Rules
 

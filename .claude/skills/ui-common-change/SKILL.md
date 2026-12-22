@@ -34,7 +34,7 @@ checks with `node scripts/ui-common-pin.mjs --check --release`.
 `pnpm run ui-common:pin <target>` (`scripts/ui-common-pin.mjs`) is the only way
 to move the pin: it resolves the target to one exact version, moves both lines,
 installs, runs `ui-common upgrade --from <old>` when the version moved forward,
-and regenerates both UI-COMMON agent blocks. Never edit the two catalog lines
+and regenerates the UI-COMMON agent block. Never edit the two catalog lines
 by hand.
 
 ## 0. Does it belong in ui-common?
@@ -145,5 +145,5 @@ the webui side that depended on it.
 ## Pinning without a ui-common change
 
 `pnpm run ui-common:pin canary` (latest merged), `latest` (latest release), or
-an exact version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`, both
-`AGENTS.md` files and any codemod edits together.
+an exact version. Commit `pnpm-workspace.yaml`, `pnpm-lock.yaml`,
+`react/AGENTS.md` and any codemod edits together.

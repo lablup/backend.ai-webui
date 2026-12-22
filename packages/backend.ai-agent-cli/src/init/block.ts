@@ -3,15 +3,8 @@ import { CliError, exitLine } from '../errors.js';
 import { CLI_NAME } from '../meta.js';
 import { API_VERSION } from '../output.js';
 import { installedSkillPath } from '../skill-path.js';
-import type { Stats } from 'node:fs';
-import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from 'node:fs';
-import { join, relative, isAbsolute } from 'node:path';
+import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * Markers `init --write` replaces between. Everything between them is
@@ -23,27 +16,15 @@ export const BLOCK_END = '<!-- BAI-AGENT:end -->';
 /** The only `--features` value. */
 export const FEATURE_AGENTS = 'agents';
 
-export const CLAUDE_MD = 'CLAUDE.md';
-export const AGENTS_MD = 'AGENTS.md';
-
-// The design-system agent block a first insert follows, and the anchor it
-// reports. `ASTRYX:END` is the marker older checkouts carry, before the
-// UI-COMMON block replaced it.
-const DESIGN_BLOCK_ENDS = [
-  { marker: '<!-- UI-COMMON:END -->', anchor: 'after-ui-common' },
-  { marker: '<!-- ASTRYX:END -->', anchor: 'after-astryx' },
-] as const;
-
-/** ATX headings only, and only outside a fenced block. */
-const HEADING = /^#{1,6} /;
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+/** The file a checkout keeps the block in, relative to its root. */
+export const BLOCK_FILE = 'packages/backend.ai-agent-cli/AGENTS.md';
 
 const BUILD = 'pnpm --filter backend.ai-agent-cli build';
 const DIST = 'node packages/backend.ai-agent-cli/dist/cli.js';
 const PROXY = `pnpm run ${CLI_NAME}`;
 
 /**
- * `checkout`: the block committed to the WebUI's CLAUDE.md, where the CLI runs
+ * `checkout`: the block committed to the WebUI's `BLOCK_FILE`, where the CLI runs
  * from the workspace. `standalone`: the copy `init` installs with the skill on
  * a machine that has only the npm package and a synced data checkout.
  */
@@ -61,7 +42,7 @@ const pad = (rows: Array<[string, string]>): string[] => {
 };
 
 /**
- * The CLAUDE.md agent block, generated from the command registry so it can
+ * The agent block, generated from the command registry so it can
  * never describe a command the CLI does not have.
  */
 export function renderAgentBlock(
@@ -147,7 +128,7 @@ function findMarker(
     : undefined;
 }
 
-/** The marked region of a CLAUDE.md, markers included. */
+/** The marked region of a document, markers included. */
 export function findBlockRegion(source: string): BlockRegion | undefined {
   const start = findMarker(source, BLOCK_START);
   if (!start) return undefined;
@@ -160,8 +141,7 @@ export function findBlockRegion(source: string): BlockRegion | undefined {
   };
 }
 
-export type BlockAnchor =
-  'markers' | 'after-ui-common' | 'after-astryx' | 'append';
+export type BlockAnchor = 'markers' | 'append';
 
 export interface BlockWriteResult {
   content: string;
@@ -169,43 +149,7 @@ export interface BlockWriteResult {
   changed: boolean;
 }
 
-/**
- * Where a first insert goes: after the UI-COMMON (or older ASTRYX) block *and*
- * the prose explaining it — i.e. before the next `#` heading, or at the end of
- * the file.
- */
-function insertOffset(source: string): { offset: number; anchor: BlockAnchor } {
-  const lines = source.split('\n');
-  const found = DESIGN_BLOCK_ENDS.map(({ marker, anchor }) => ({
-    index: lines.findIndex((line) => line.trim() === marker),
-    anchor,
-  })).find(({ index }) => index >= 0);
-  if (!found) return { offset: source.length, anchor: 'append' };
-  const marker = found.index;
-  let index = marker + 1;
-  // The open fence; only a fence of the same character and at least the same
-  // length closes it (CommonMark), so a ``` sample inside ```` stays inside.
-  let fence: string | undefined;
-  for (; index < lines.length; index += 1) {
-    const line = lines[index];
-    const opener = FENCE.exec(line)?.[1];
-    if (fence === undefined) {
-      if (opener) fence = opener;
-      else if (HEADING.test(line)) break;
-    } else if (
-      opener &&
-      opener[0] === fence[0] &&
-      opener.length >= fence.length
-    ) {
-      fence = undefined;
-    }
-  }
-  if (index >= lines.length) return { offset: source.length, anchor: 'append' };
-  const offset = lines.slice(0, index).join('\n').length + 1;
-  return { offset, anchor: found.anchor };
-}
-
-/** Idempotent: replaces the marked region, or inserts one when there is none. */
+/** Idempotent: replaces the marked region, or appends one when there is none. */
 export function applyBlock(source: string, block: string): BlockWriteResult {
   const region = findBlockRegion(source);
   if (region) {
@@ -213,11 +157,9 @@ export function applyBlock(source: string, block: string): BlockWriteResult {
       source.slice(0, region.start) + block + source.slice(region.end);
     return { content, anchor: 'markers', changed: content !== source };
   }
-  const { offset, anchor } = insertOffset(source);
-  const before = source.slice(0, offset).replace(/\n*$/, '\n');
-  const after = source.slice(offset).replace(/^\n*/, '');
-  const content = `${before}\n${block}\n${after === '' ? '' : `\n${after}`}`;
-  return { content, anchor, changed: true };
+  const before = source.trimEnd();
+  const content = before === '' ? `${block}\n` : `${before}\n\n${block}\n`;
+  return { content, anchor: 'append', changed: true };
 }
 
 export interface BlockWriteOutcome {
@@ -226,7 +168,7 @@ export interface BlockWriteOutcome {
   outcome: 'inserted' | 'updated' | 'unchanged';
 }
 
-/** Render the checkout block and apply it to `repoRoot`'s CLAUDE.md, idempotently. */
+/** Render the checkout block and apply it to `repoRoot`'s `BLOCK_FILE`, idempotently. */
 export function writeAgentBlock(
   repoRoot: string,
   commands: AnyCommand[],
@@ -237,7 +179,7 @@ export function writeAgentBlock(
     source = readFileSync(path, 'utf8');
   } catch (error) {
     throw new CliError('repo_incomplete', `Cannot read ${path}.`, {
-      hint: `check that ${CLAUDE_MD}/${AGENTS_MD} exists in the checkout root`,
+      hint: `check that ${BLOCK_FILE} exists in the checkout`,
       cause: error,
     });
   }
@@ -254,74 +196,19 @@ export function writeAgentBlock(
   };
 }
 
-/** A pointer file ("see AGENTS.md") is shorter than anything that holds prose. */
-const PLACEHOLDER_MAX_BYTES = 512;
-
 export interface BlockTarget {
-  /** The real file to write, symlinks resolved. */
   path: string;
-  /** The entry that led there, relative to the repo root. */
-  via: string;
 }
 
-/** `init --write` never follows a link out of the checkout it was asked to edit. */
-const isInside = (root: string, target: string): boolean => {
-  const rel = relative(root, target);
-  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
-};
-
-/**
- * Which file `init --write` edits. A CLAUDE.md that is a symlink to AGENTS.md
- * (this checkout's layout) is written through to its real path: writing the
- * link itself would replace it with a file and silently fork the two.
- */
+/** Which file `init --write` edits. It never writes through a symlink. */
 export function resolveBlockTarget(repoRoot: string): BlockTarget {
-  const agents = join(repoRoot, AGENTS_MD);
-  const refuse = (why: string): never => {
-    throw new CliError('repo_incomplete', why, {
-      suggestions: [`${CLAUDE_MD} (or ${AGENTS_MD}) in ${repoRoot}`],
-      hint: `check that ${CLAUDE_MD}/${AGENTS_MD} exists in the checkout root`,
-    });
-  };
-
-  for (const name of [CLAUDE_MD, AGENTS_MD]) {
-    const candidate = join(repoRoot, name);
-    let link: Stats;
-    try {
-      link = lstatSync(candidate);
-    } catch {
-      continue;
-    }
-    if (link.isSymbolicLink()) {
-      let target: string;
-      try {
-        target = realpathSync(candidate);
-      } catch {
-        return refuse(`${name} is a dangling symlink in ${repoRoot}.`);
-      }
-      if (!isInside(realpathSync(repoRoot), target)) {
-        return refuse(
-          `${name} in ${repoRoot} is a symlink to ${target}, outside the checkout.`,
-        );
-      }
-      return { path: target, via: name };
-    }
-    if (!link.isFile()) continue;
-    // A handful of bytes next to a real AGENTS.md is a pointer someone wrote by
-    // hand. The block belongs in the file it points at, and guessing which line
-    // of it is the pointer is not this command's job.
-    if (
-      candidate !== agents &&
-      link.size < PLACEHOLDER_MAX_BYTES &&
-      existsSync(agents)
-    ) {
-      return refuse(
-        `${name} in ${repoRoot} looks like a ${link.size}-byte placeholder next to ${AGENTS_MD}.`,
-      );
-    }
-    return { path: candidate, via: name };
+  const path = join(repoRoot, BLOCK_FILE);
+  if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) {
+    throw new CliError(
+      'repo_incomplete',
+      `${BLOCK_FILE} is a symlink in ${repoRoot}.`,
+      { hint: `replace ${BLOCK_FILE} with a regular file` },
+    );
   }
-  return refuse(
-    `Neither ${CLAUDE_MD} nor ${AGENTS_MD} is readable in ${repoRoot}.`,
-  );
+  return { path };
 }

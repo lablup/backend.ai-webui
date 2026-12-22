@@ -44,15 +44,15 @@ flowchart LR
 
 ### 1. 산출물은 git에 커밋한다
 
-- **Location**: `react/src/generated/searchIndex.json`. `react/src/__generated__/`가 아닌 이유는 relay-compiler가 그 디렉터리에서 자기 것이 아닌 파일을 지우기 때문이다. 이 제약은 `.claude/rules/review-ignored-paths.md`가 적어 둔 것이다.
+- **Location**: `react/src/generated/searchIndex.json`. `react/src/__generated__/`가 아닌 이유는 relay-compiler가 그 디렉터리에서 자기 것이 아닌 파일을 지우기 때문이다. 이 제약은 `REVIEW.md`("What not to post")가 적어 둔 것이다.
 - **Version field**: JSON의 `version`은 추출기의 `INDEX_VERSION`이고 `generatedFrom`은 추출기의 `GENERATED_FROM`, 즉 입력 파일 `react/src/routes.tsx`다. shape가 바뀌면 `INDEX_VERSION`과 `searchIndex.types.ts`의 타입을 같은 PR에서 함께 올린다.
 - **Generated marks**: 세 파일이 이 산출물을 생성물로 표시한다.
 
-| 파일                                    | 하는 일                                                    |
-| --------------------------------------- | ---------------------------------------------------------- |
-| `.gitattributes`                        | `linguist-generated=true`로 표시해 GitHub diff에서 접는다. |
-| `.prettierignore`                       | 포맷 대상에서 뺀다.                                        |
-| `.claude/rules/review-ignored-paths.md` | 리뷰 대상에서 빼고 `routes.tsx`와 추출기를 보게 한다.      |
+| 파일                            | 하는 일                                                    |
+| ------------------------------- | ---------------------------------------------------------- |
+| `.gitattributes`                | `linguist-generated=true`로 표시해 GitHub diff에서 접는다. |
+| `.prettierignore`               | 포맷 대상에서 뺀다.                                        |
+| `REVIEW.md`("What not to post") | 리뷰 대상에서 빼고 `routes.tsx`와 추출기를 보게 한다.      |
 
 ### 2. build는 커밋본을 그대로 쓴다
 
@@ -99,7 +99,7 @@ flowchart LR
 - 결정일: 2026-09-09.
 - 수정: 2026-09-15, FR-3925 (#9645) — dev 서버 시작 시 재생성 항목을 뺐다.
 - 수정: 2026-10-30, #10716 — 결정 5에 구조적 merge driver와 잠정 결과 검사를 더했다. 재생성이 최종 판정이라는 점은 그대로다.
-- 관련: `.claude/rules/search-index-conflicts.md`, `.claude/rules/review-ignored-paths.md`. 이웃한 ADR은 없다.
+- 관련: `.claude/rules/search-index-conflicts.md`, `REVIEW.md`. 이웃한 ADR은 없다.
 
 ## 용어
 

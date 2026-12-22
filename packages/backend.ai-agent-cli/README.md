@@ -130,7 +130,7 @@ It is written by `sync`; sessions never go in it.
 bai-agent version              # CLI version, detected checkout root, repo version
 bai-agent manifest             # every command with its description and flags
 bai-agent init                 # set this machine up (see The init wizard below)
-bai-agent init --features agents  # the CLAUDE.md agent block (see The agent block below)
+bai-agent init --features agents  # the agent block (see The agent block below)
 bai-agent doctor               # environment + checkout + auth diagnostics
 bai-agent doctor --brief       # the auth/alignment/checkout lines + only what warns
 bai-agent sync                 # fetch the checkout data for use outside a checkout
@@ -951,7 +951,7 @@ Cloning https://github.com/lablup/backend.ai-webui.git (v26.8.1, data paths only
 
 Inside a WebUI checkout the wizard uses the checkout's own data — no sync,
 and its committed SDL is left alone — and refreshes the `BAI-AGENT` block in
-its `CLAUDE.md` instead.
+`packages/backend.ai-agent-cli/AGENTS.md` instead.
 
 Without a TTY, every question must be answered by its flag; an unanswered one
 exits 2 (`usage`) naming the flag, so an agent running `init` never hangs:
@@ -965,14 +965,14 @@ bai-agent init --endpoint https://manager.example.com --no-login --skill
 ## The agent block
 
 The CLI is only useful to an agent that knows it exists. `init` prints the
-`BAI-AGENT` block for the checkout's `CLAUDE.md` — the header line, the
+`BAI-AGENT` block a checkout keeps in `packages/backend.ai-agent-cli/AGENTS.md` — the header line, the
 discover-don't-guess workflow, the output contract, the rules, and a one-line
 table of every command — **generated from `src/registry.ts`**, so it can never
 advertise a command the CLI does not have.
 
 ```bash
 bai-agent init --features agents          # print it
-bai-agent init --features agents --write  # replace it in CLAUDE.md, idempotently
+bai-agent init --features agents --write  # replace it in the checkout's block file, idempotently
 ```
 
 `--features agents` is the only feature (a bare `init` is the setup wizard
@@ -983,13 +983,12 @@ writes into the installed skill as `references/agent-block.md`.
 `--write` replaces everything between
 `<!-- BAI-AGENT:start -->` and `<!-- BAI-AGENT:end -->`; prose outside the
 markers survives, and a second run is a no-op (`outcome: unchanged`). With no
-markers in the file it inserts after the UI-COMMON block and its notes (the
-`<!-- ASTRYX:END -->` block in an older checkout), or appends when there is neither.
-The result's `anchor` names which: `markers`, `after-ui-common`, `after-astryx`
+markers in the file it appends. The result's `anchor` names which: `markers`
 or `append`.
 
-In this checkout `CLAUDE.md` is a symlink to `AGENTS.md`, so `--write` edits the
-file behind it and git reports `AGENTS.md` as the changed path.
+No agent session loads that file on its own: the root `AGENTS.md` and the
+`bai-agent` skill point at it, so only a session that uses the CLI reads the
+contract.
 
 `src/init/block.test.ts` asserts the committed block equals the generator's
 output, so a CLI change that is not re-synced fails the suite:

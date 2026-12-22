@@ -1,3 +1,11 @@
+---
+description: A lint rule existing code violates lands as error with a baseline in eslint-suppressions.json, and the baseline only shrinks
+paths:
+  - "**/eslint.config.js"
+  - "**/eslint-suppressions.json"
+  - "packages/eslint-config-bai/**"
+---
+
 # ESLint Bulk Suppressions Baseline
 
 **A lint rule that existing code already violates is turned on as `error` with a

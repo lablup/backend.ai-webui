@@ -1,3 +1,10 @@
+---
+description: A component never wraps its own output in Suspense; each caller places the boundary
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # Suspense Boundary at the Caller
 
 **The suspension a component causes is handled where it is used.** A component never wraps its

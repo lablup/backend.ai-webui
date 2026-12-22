@@ -114,7 +114,8 @@ Pre-existing.
 
    Only the **set** of generated files is worth a glance: a `graphql` tag changed with no
    matching `__generated__` file, or generated files changed with no input that explains them.
-   This list is kept in sync with `.claude/rules/review-ignored-paths.md`; change both together.
+   Never ask the author to hand-edit a generated file: the fix is in its input or a rerun of
+   the generator.
 
 ## Tags and summary format
 
