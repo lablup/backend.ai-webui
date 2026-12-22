@@ -1,8 +1,8 @@
 // Gate: every workspace package with a `lint` script must also define `lint:ci`.
 //
-// verify.sh lints with `pnpm -r lint:ci`, and pnpm `-r` silently skips (exit 0)
-// any package that lacks the script — so a new package that ships only `lint`
-// silently drops out of the Lint gate. This gate turns that silence into a
+// verify.sh lints with `pnpm -r --filter … lint:ci`, and pnpm `-r` silently skips
+// (exit 0) any package that lacks the script — so a package that ships only
+// `lint` can silently drop out of the Lint gate. This gate turns that silence into a
 // failure (PR #9016 review).
 import fs from "node:fs";
 import path from "node:path";
@@ -50,7 +50,7 @@ if (offenders.length > 0) {
     `Packages with a \`lint\` script but no \`lint:ci\`: ${offenders.join(", ")}`,
   );
   console.error(
-    "`pnpm -r lint:ci` (the Lint gate) silently skips them — add a `lint:ci`",
+    "`pnpm -r lint:ci` silently skips them — add a `lint:ci`",
   );
   console.error(
     "script (uncached if the package uses type-aware rules; see scripts/verify.sh).",

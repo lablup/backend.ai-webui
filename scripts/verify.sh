@@ -11,12 +11,14 @@
 # FAIL prints the tail of the lane's log. Wall time is stage 0 + the slowest
 # lane instead of the sum.
 #
-# Lint (react, backend.ai-ui), Format and the Vitest lanes look only at what
-# this branch changed relative to main; without a main to compare against
-# they fall back to the whole tree.
+# Lint, Format and the Vitest lanes look only at what this branch changed
+# relative to the comparison base; PR CI runs the full lint and tests. The base
+# is the merge-base with origin/main or origin/v2, whichever leaves fewer
+# commits on HEAD (a tie picks origin/main), or with the local main when
+# neither exists. Without a base, Lint and Vitest fail instead of running.
 #
-#   VERIFY_BASE=<ref> compare against this ref instead of the merge-base with
-#                     main (a stack parent, or HEAD for uncommitted work only)
+#   VERIFY_BASE=<ref> compare against this ref instead (a stack parent, or
+#                     HEAD for uncommitted work only)
 #   VERIFY_SERIAL=1   run lanes one at a time (debugging, small machines)
 #   VERIFY_TESTS=1    add the Vitest suites CI runs (react, backend.ai-ui,
 #                     agent-cli, review-overlay, root), limited to tests
@@ -96,13 +98,38 @@ report_lane() { # report_lane <index>
   echo ""
 }
 
-# Sets CHANGED_BASE (merge-base with main) and CHANGED_FILES (paths this branch
-# touched relative to it, committed or not, plus untracked; deleted ones
-# dropped). Returns 1 when there is no main to compare against.
-changed_since_main() {
-  CHANGED_BASE=$(git rev-parse --verify --quiet "${VERIFY_BASE:-}^{commit}" 2>/dev/null \
-    || git merge-base HEAD origin/main 2>/dev/null \
-    || git merge-base HEAD main 2>/dev/null || true)
+# Sets CHANGED_BASE and BASE_LABEL (see the header); both stay empty when there
+# is nothing to compare against.
+select_base() {
+  CHANGED_BASE=''
+  BASE_LABEL=''
+  if [ -n "${VERIFY_BASE:-}" ]; then
+    if CHANGED_BASE=$(git rev-parse --verify --quiet "$VERIFY_BASE^{commit}"); then
+      BASE_LABEL="VERIFY_BASE=$VERIFY_BASE"
+      return
+    fi
+    echo "VERIFY_BASE=$VERIFY_BASE is not a commit; choosing the base automatically"
+  fi
+  local ref count best='' best_count=0
+  for ref in origin/main origin/v2; do
+    count=$(git rev-list --count "$ref..HEAD" 2>/dev/null) || continue
+    if [ -z "$best" ] || [ "$count" -lt "$best_count" ]; then
+      best=$ref
+      best_count=$count
+    fi
+  done
+  CHANGED_BASE=$(git merge-base HEAD "${best:-main}" 2>/dev/null) || return
+  BASE_LABEL="merge-base with ${best:-main}"
+}
+
+no_base() {
+  echo "no comparison base: run \`git fetch origin v2\` (or main), or set VERIFY_BASE=<ref>"
+}
+
+# Sets CHANGED_FILES (paths this branch touched relative to CHANGED_BASE,
+# committed or not, plus untracked; deleted ones dropped). Returns 1 when there
+# is no comparison base.
+changed_since_base() {
   [ -n "$CHANGED_BASE" ] || return 1
   CHANGED_FILES=$({ git diff --name-only --diff-filter=ACMR "$CHANGED_BASE" --
                     git ls-files --others --exclude-standard; } \
@@ -129,7 +156,7 @@ check_search_index_drift() {
 
 # lint_changed <package dir> <path regex>: the package's `lint:files` on the
 # changed files under it. Nothing to lint is a pass — an untouched file's
-# result cannot differ from main's, which CI linted in full.
+# result cannot differ from the base's, which CI linted in full.
 lint_changed() {
   local dir="$1" list
   list=$(printf '%s\n' "$CHANGED_FILES" \
@@ -146,28 +173,27 @@ lint_changed() {
 
 check_lint() {
   # react, backend.ai-ui and backend.ai-review-overlay: every rule is
-  # per-file, so linting only the files this branch changed is as exact as
-  # `lint:ci`'s content cache — and the cache does not exist in a fresh
-  # worktree. A lint-config or dependency change invalidates every file, hence
-  # the full run. backend.ai-client and backend.ai-agent-cli stay full: their
-  # type-aware no-floating-promises rule can flag a caller whose own content
-  # is unchanged.
-  if ! changed_since_main; then
-    note "no merge-base with main — full lint"
-    pnpm -r --stream lint:ci
-    return
+  # per-file, so only the files this branch changed are linted.
+  # backend.ai-client and backend.ai-agent-cli are linted whole, and only when
+  # either changed: their type-aware no-floating-promises rule can flag a
+  # caller whose own content is unchanged.
+  if ! changed_since_base; then
+    no_base
+    return 1
   fi
   if printf '%s\n' "$CHANGED_FILES" \
     | grep -qE '(^|/)(eslint\.config\.[cm]?js|eslint-suppressions\.json|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|i18n\.schema\.json)$|^packages/eslint-config-bai/'; then
-    note "lint config or dependencies changed — full lint"
-    pnpm -r --stream lint:ci
-    return
+    note "lint config or dependencies changed — still only changed files linted; PR CI lints the whole tree"
   fi
   local rc=0
   lint_changed react 'react/(src|vite-plugins)/' || rc=1
   lint_changed packages/backend.ai-ui 'packages/backend\.ai-ui/((src|\.storybook|test)/|vitest\.visual\.config\.)' || rc=1
   lint_changed packages/backend.ai-review-overlay 'packages/backend\.ai-review-overlay/' || rc=1
-  pnpm -r --stream --filter backend.ai-client --filter backend.ai-agent-cli lint:ci || rc=1
+  if printf '%s\n' "$CHANGED_FILES" | grep -qE '^packages/backend\.ai-(client|agent-cli)/'; then
+    pnpm -r --stream --filter backend.ai-client --filter backend.ai-agent-cli lint:ci || rc=1
+  else
+    note "backend.ai-client, backend.ai-agent-cli: no changed files"
+  fi
   return $rc
 }
 
@@ -178,8 +204,8 @@ check_format() {
   # the pre-existing drift fixed first.
   local rc=0
   pnpm run format || rc=1
-  if ! changed_since_main; then
-    note "no merge-base with main — changed-file format check skipped"
+  if ! changed_since_base; then
+    note "no comparison base — changed-file format check skipped"
     return $rc
   fi
   # No full-tree fallback on a config change (unlike Lint): it would fail on
@@ -202,17 +228,15 @@ check_format() {
 }
 
 # vitest_lane <package dir>: only the tests that import a file this branch
-# changed (`--changed <merge-base>`); the whole suite without main.
+# changed (`--changed <base>`).
 vitest_lane() {
-  local dir="$1" args="--passWithNoTests"
-  if changed_since_main; then
-    note "tests related to files changed since ${CHANGED_BASE:0:10}"
-    args="$args --changed $CHANGED_BASE"
-  else
-    note "no merge-base with main — whole suite"
+  local dir="$1"
+  if ! changed_since_base; then
+    no_base
+    return 1
   fi
-  # shellcheck disable=SC2086
-  bin "$dir" vitest run $args
+  note "tests related to files changed since ${CHANGED_BASE:0:10}"
+  bin "$dir" vitest run --passWithNoTests --changed "$CHANGED_BASE"
 }
 
 check_warmup_paths() {
@@ -350,6 +374,16 @@ check_token_gate_report() {
   return 0
 }
 
+# Chosen once for every lane; scripts/check-adr-pairs.mjs reads VERIFY_BASE.
+select_base
+if [ -n "$CHANGED_BASE" ]; then
+  export VERIFY_BASE="$CHANGED_BASE"
+  echo "comparison base: $BASE_LABEL (${CHANGED_BASE:0:10})"
+else
+  no_base
+fi
+echo ""
+
 # Stage 0: the generated artifacts other lanes read.
 start_lane gate "Relay" check_relay_drift
 start_lane gate "Search index" check_search_index_drift
@@ -358,7 +392,7 @@ report_lane 0
 report_lane 1
 
 # The coverage gate fails when a package defines `lint` without `lint:ci`,
-# because the full-lint fallback (`pnpm -r lint:ci`) silently skips it.
+# because a `pnpm -r lint:ci` run silently skips it.
 start_lane gate "Lint script coverage" node scripts/lint-ci-coverage-gate.mjs
 start_lane gate "Lint" check_lint
 start_lane gate "Format" check_format
