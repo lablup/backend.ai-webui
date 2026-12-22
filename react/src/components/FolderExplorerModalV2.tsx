@@ -303,7 +303,10 @@ const FolderExplorerBody: React.FC<{
 
   const isFolderReadable = !!vfolderNode;
   const folderName = vfolderNode?.name;
-  const ownership = useFragment(ownershipFragment, vfolderNode);
+  // Typed by hand: the node's type carries no `$data` for a shared document.
+  const ownershipFrgmt: FolderExplorerModalV2OwnershipFragment$key | null =
+    vfolderNode ?? null;
+  const ownership = useFragment(ownershipFragment, ownershipFrgmt);
   // A personal or unreadable project has no user search the viewer can use.
   const auditRequesterProjectId =
     ownership?.ownerProjectType === 'PERSONAL' || !ownership?.project
