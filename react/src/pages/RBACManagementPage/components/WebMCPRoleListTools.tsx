@@ -44,7 +44,7 @@ export interface WebMCPRoleListToolsProps {
   pending?: boolean;
   /** The list's URL params (`status`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
-  /** Global id of the role whose detail drawer is open. */
+  /** UUID of the role whose detail drawer is open. */
   selectedRoleId?: string | null;
 }
 
@@ -64,7 +64,6 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
   const roles = useFragment(
     graphql`
       fragment WebMCPRoleListToolsFragment on Role @relay(plural: true) {
-        id
         entityId
         name
         description
@@ -92,7 +91,12 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
     autoAssign: role.autoAssign ?? null,
     createdAt: role.createdAt ?? null,
     updatedAt: role.updatedAt ?? null,
-    path: pathWithSearchParam(pathname, search, ROLE_DETAIL_PARAM, role.id),
+    path: pathWithSearchParam(
+      pathname,
+      search,
+      ROLE_DETAIL_PARAM,
+      role.entityId,
+    ),
   }));
   const list = visibleRowsResult({
     rows,
@@ -103,9 +107,10 @@ const RoleListToolsRegistrar: React.FC<WebMCPRoleListToolsProps> = ({
     total,
     pending,
   });
-  // The URL and the drawer key on the global id: rows report the UUID as `id`
-  // and carry the global id only inside `path`.
-  const openedId = _.find(nodes, { id: selectedRoleId ?? '' })?.entityId;
+  // Only a listed role is reported as the open one.
+  const openedId = _.find(nodes, {
+    entityId: selectedRoleId ?? '',
+  })?.entityId;
 
   usePageReadTools({
     noun: 'role',

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab12e30650a44a3ec079d545d3d11070>>
+ * @generated SignedSource<<fd9115252755ca7c50b3c4880db4c4e6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -165,7 +165,7 @@ export type RBACManagementPageQuery$variables = {
 export type RBACManagementPageQuery$data = {
   readonly adminRoles: {
     readonly items: ReadonlyArray<{
-      readonly id: string;
+      readonly entityId: string;
       readonly " $fragmentSpreads": FragmentRefs<"RoleDetailDrawerV2Fragment" | "RoleNodesFragment" | "WebMCPRoleListToolsFragment">;
     }>;
     readonly totalCount: number;
@@ -223,7 +223,7 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "entityId",
   "storageKey": null
 },
 v6 = {
@@ -237,11 +237,18 @@ v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v8 = [
-  (v7/*: any*/)
+v9 = [
+  (v8/*: any*/)
 ];
 return {
   "fragment": {
@@ -326,14 +333,8 @@ return {
             "plural": true,
             "selections": [
               (v5/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "entityId",
-                "storageKey": null
-              },
               (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -405,8 +406,8 @@ return {
                 "name": "rolePreset",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
-                  (v5/*: any*/)
+                  (v8/*: any*/),
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -427,13 +428,13 @@ return {
                   },
                   {
                     "kind": "InlineFragment",
-                    "selections": (v8/*: any*/),
+                    "selections": (v9/*: any*/),
                     "type": "Domain",
                     "abstractKey": null
                   },
                   {
                     "kind": "InlineFragment",
-                    "selections": (v8/*: any*/),
+                    "selections": (v9/*: any*/),
                     "type": "Project",
                     "abstractKey": null
                   },
@@ -451,7 +452,7 @@ return {
                     "type": "User",
                     "abstractKey": null
                   },
-                  (v5/*: any*/)
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -465,16 +466,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "fc32aebbbdebb670dce25cbdc21e703f",
+    "cacheID": "61d8b4f935eb35bee16710c32b4bc7fc",
     "id": null,
     "metadata": {},
     "name": "RBACManagementPageQuery",
     "operationKind": "query",
-    "text": "query RBACManagementPageQuery(\n  $filter: AdminRoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      id\n      ...RoleNodesFragment\n      ...WebMCPRoleListToolsFragment\n      ...RoleDetailDrawerV2Fragment\n    }\n    totalCount\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
+    "text": "query RBACManagementPageQuery(\n  $filter: AdminRoleFilter\n  $orderBy: [RoleOrderBy!]\n  $limit: Int!\n  $offset: Int!\n) {\n  adminRoles(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    items {\n      entityId\n      ...RoleNodesFragment\n      ...WebMCPRoleListToolsFragment\n      ...RoleDetailDrawerV2Fragment\n      id\n    }\n    totalCount\n  }\n}\n\nfragment RoleAssignmentTabFragment on Role {\n  id\n  entityId\n  name\n  source\n  scopeType\n  scopeId\n}\n\nfragment RoleDetailDrawerContentV2Fragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n  rolePresetId\n  ...RoleAssignmentTabFragment\n  ...RolePermissionSummaryTableFragment\n}\n\nfragment RoleDetailDrawerV2Fragment on Role {\n  source\n  ...RoleDetailDrawerContentV2Fragment\n  ...RoleFormModalFragment\n  id\n}\n\nfragment RoleFormModalFragment on Role {\n  id\n  entityId\n  name\n  description\n  autoAssign\n}\n\nfragment RoleNodesFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n  rolePresetId\n  rolePreset {\n    name\n    id\n  }\n  scope {\n    __typename\n    ... on Domain {\n      name\n    }\n    ... on Project {\n      name\n    }\n    ... on User {\n      email\n    }\n    id\n  }\n}\n\nfragment RolePermissionSummaryTableFragment on Role {\n  id\n  entityId\n  source\n  scopeType\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
   }
 };
 })();
 
-(node as any).hash = "70ee4a2cce01c5aab0e00f44c8049db5";
+(node as any).hash = "57f91b79d9cc1b271f3bbd21ce4c4f0d";
 
 export default node;

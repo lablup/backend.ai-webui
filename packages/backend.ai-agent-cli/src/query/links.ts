@@ -9,10 +9,7 @@ import {
 } from '../webui-path.js';
 
 /** Resource kinds a GraphQL result can be deep-linked to. */
-export type LinkedResource = Extract<
-  ResourceRef,
-  { id: string }
->['type'];
+export type LinkedResource = Extract<ResourceRef, { id: string }>['type'];
 
 /**
  * GraphQL type name -> the WebUI page its rows open on.
@@ -81,20 +78,6 @@ export const SELF_SCOPED_LIST_BY_ROOT_FIELD: Readonly<
  */
 export const ID_FIELDS = ['entityId', 'fieldId', 'id'] as const;
 
-/**
- * The id form each detail page's URL param takes. A `uuid` page reads the raw
- * uuid and opens nothing when handed a global id; `/admin/rbac` matches
- * `roleDetail` against the node's global `id` (`RBACManagementPage.tsx`).
- */
-export const ID_FORM: Readonly<Record<LinkedResource, 'uuid' | 'global'>> = {
-  session: 'uuid',
-  vfolder: 'uuid',
-  deployment: 'uuid',
-  model_card: 'uuid',
-  artifact: 'uuid',
-  role: 'global',
-};
-
 /** Annotated on a node whose id cannot produce a link the page would open. */
 export const NO_LINK_HINT =
   'no WebUI link: this id is neither a uuid nor a Relay global id — select entityId';
@@ -105,15 +88,12 @@ const UUID =
 const GLOBAL_ID = /^[A-Za-z_][A-Za-z0-9_]*:(.+)$/;
 
 /**
- * The id to put in a `uuid` page's URL. A Relay global id is base64 of
- * `<TypeName>:<uuid>`, which those pages reject, so it is decoded; a value
- * that is neither yields no link rather than one that opens nothing.
+ * The id to put in a detail page's URL: the pages read the raw uuid. A Relay
+ * global id is base64 of `<TypeName>:<uuid>`, so it is decoded; a value that
+ * is neither yields no link rather than one that opens nothing.
  */
-export function resolveLinkId(
-  resource: LinkedResource,
-  raw: string,
-): string | undefined {
-  if (ID_FORM[resource] === 'global' || UUID.test(raw)) return raw;
+export function resolveLinkId(raw: string): string | undefined {
+  if (UUID.test(raw)) return raw;
   const inner = GLOBAL_ID.exec(
     Buffer.from(raw, 'base64').toString('utf8'),
   )?.[1];
@@ -297,7 +277,7 @@ export function annotateLinks(
     const object = node as Record<string, unknown>;
     const raw = idOf(object);
     if (raw !== undefined) {
-      const id = resolveLinkId(resource, raw);
+      const id = resolveLinkId(raw);
       if (id === undefined) {
         object.webui_link_hint = NO_LINK_HINT;
         return;

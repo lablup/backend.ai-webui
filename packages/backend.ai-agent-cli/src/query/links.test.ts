@@ -1,7 +1,6 @@
 import { resolveRepoContext } from '../repo-context.js';
 import { loadSchema } from '../search/schema-sdl.js';
 import { parseDocument } from './document.js';
-import { describe, expect, it } from 'vitest';
 import {
   annotateLinks,
   annotateResult,
@@ -13,6 +12,7 @@ import {
   resourceForRootField,
   SELF_SCOPED_LIST_BY_ROOT_FIELD,
 } from './links.js';
+import { describe, expect, it } from 'vitest';
 
 const UUID = '4a3b2c1d-0e9f-4a8b-9c7d-6e5f4a3b2c1d';
 const globalId = (type: string, id: string) =>
@@ -20,33 +20,22 @@ const globalId = (type: string, id: string) =>
 
 describe('resolveLinkId', () => {
   it('passes a uuid through, dashed or 32-hex', () => {
-    expect(resolveLinkId('session', UUID)).toBe(UUID);
-    expect(resolveLinkId('vfolder', UUID.replaceAll('-', ''))).toBe(
+    expect(resolveLinkId(UUID)).toBe(UUID);
+    expect(resolveLinkId(UUID.replaceAll('-', ''))).toBe(
       UUID.replaceAll('-', ''),
     );
   });
 
   it('decodes a Relay global id to the uuid the page takes', () => {
-    expect(resolveLinkId('session', globalId('Session', UUID))).toBe(
-      UUID,
-    );
-    expect(resolveLinkId('vfolder', globalId('VFolder', UUID))).toBe(UUID);
+    expect(resolveLinkId(globalId('Session', UUID))).toBe(UUID);
+    expect(resolveLinkId(globalId('VFolder', UUID))).toBe(UUID);
   });
 
   it('refuses an id that is neither', () => {
-    expect(resolveLinkId('session', 'row-0')).toBeUndefined();
+    expect(resolveLinkId('row-0')).toBeUndefined();
     // Base64 that decodes to something with no uuid in it.
-    expect(
-      resolveLinkId('session', globalId('Session', 'not-a-uuid')),
-    ).toBeUndefined();
-    expect(
-      resolveLinkId('vfolder', Buffer.from(UUID).toString('base64')),
-    ).toBeUndefined();
-  });
-
-  it('keeps the global id for the one page that matches on it', () => {
-    const encoded = globalId('Role', UUID);
-    expect(resolveLinkId('role', encoded)).toBe(encoded);
+    expect(resolveLinkId(globalId('Session', 'not-a-uuid'))).toBeUndefined();
+    expect(resolveLinkId(Buffer.from(UUID).toString('base64'))).toBeUndefined();
   });
 });
 
@@ -63,6 +52,17 @@ describe('annotateLinks', () => {
         webui_path: `/session?sessionDetail=${UUID}`,
       },
     ]);
+  });
+
+  it('links a role to its uuid, from entityId or a global id', () => {
+    for (const value of [
+      { id: globalId('Role', UUID), entityId: UUID },
+      { id: globalId('Role', UUID) },
+    ]) {
+      expect(
+        annotateLinks(value, 'role', 'node', undefined)[0].webui_path,
+      ).toBe(`/admin/rbac?roleDetail=${UUID}`);
+    }
   });
 
   it('hints instead of linking when the id resolves to nothing', () => {
@@ -139,9 +139,7 @@ describe('listResourceForRootField', () => {
     expect(resourceForRootField(schema, 'Query', 'deployment')).toBe(
       'deployment',
     );
-    expect(resourceForRootField(schema, 'Query', 'mySessions')).toBe(
-      'session',
-    );
+    expect(resourceForRootField(schema, 'Query', 'mySessions')).toBe('session');
   });
 
   it('gives a self-scoped root field no link', () => {
@@ -188,9 +186,14 @@ describe('link access marker', () => {
 
   it('marks a per-row link on an admin-gated detail page too', () => {
     const encoded = globalId('Role', UUID);
-    const [roleLink] = annotateLinks({ id: encoded }, 'role', 'node', undefined);
+    const [roleLink] = annotateLinks(
+      { id: encoded },
+      'role',
+      'node',
+      undefined,
+    );
     expect(roleLink.resource).toBe('role');
-    expect(roleLink.webui_path.startsWith('/admin/rbac?roleDetail=')).toBe(true);
+    expect(roleLink.webui_path).toBe(`/admin/rbac?roleDetail=${UUID}`);
     expect(roleLink.requires).toBe('superadmin');
     expect(
       annotateLinks({ id: UUID }, 'artifact', 'node', undefined)[0].requires,
@@ -207,7 +210,8 @@ describe('annotateResult with root-field aliases', () => {
   const annotate = (
     result: unknown,
     fieldNameByResponseKey?: Record<string, string>,
-  ) => annotateResult(schema, 'Query', result, undefined, fieldNameByResponseKey);
+  ) =>
+    annotateResult(schema, 'Query', result, undefined, fieldNameByResponseKey);
 
   it('resolves the schema field, not the alias, for a list link', () => {
     expect(

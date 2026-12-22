@@ -160,8 +160,8 @@ describe('WebMCPRoleListTools', () => {
 
   it('reports the open role by UUID, with a path that reopens it', async () => {
     renderTools({
-      search: `?roleDetail=${ROLE_GLOBAL_ID}`,
-      selectedRoleId: ROLE_GLOBAL_ID,
+      search: `?roleDetail=${ROLE_UUID}`,
+      selectedRoleId: ROLE_UUID,
     });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
@@ -171,7 +171,7 @@ describe('WebMCPRoleListTools', () => {
       current: {
         id: ROLE_UUID,
         name: 'auditor',
-        path: `/admin/rbac?roleDetail=${ROLE_GLOBAL_ID}`,
+        path: `/admin/rbac?roleDetail=${ROLE_UUID}`,
       },
     });
   });
@@ -186,14 +186,14 @@ describe('WebMCPRoleListTools', () => {
       rows: [
         {
           id: ROLE_UUID,
-          path: `/admin/rbac?filter=x&roleDetail=${ROLE_GLOBAL_ID}`,
+          path: `/admin/rbac?filter=x&roleDetail=${ROLE_UUID}`,
         },
       ],
     });
   });
 
   it('answers null when the URL names a role whose drawer is closed', async () => {
-    renderTools({ search: `?roleDetail=${ROLE_GLOBAL_ID}` });
+    renderTools({ search: `?roleDetail=${ROLE_UUID}` });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(
@@ -202,7 +202,7 @@ describe('WebMCPRoleListTools', () => {
   });
 
   it('answers null for a role that is not among the rows', async () => {
-    renderTools({ selectedRoleId: 'g-role-elsewhere' });
+    renderTools({ selectedRoleId: '33333333-3333-3333-3333-333333333333' });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(
@@ -211,7 +211,7 @@ describe('WebMCPRoleListTools', () => {
   });
 
   it('flags results while the page loads a new view', async () => {
-    renderTools({ pending: true, selectedRoleId: ROLE_GLOBAL_ID });
+    renderTools({ pending: true, selectedRoleId: ROLE_UUID });
     await waitFor(() => expect(registerTool).toHaveBeenCalledTimes(3));
 
     await expect(

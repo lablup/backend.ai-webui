@@ -467,7 +467,7 @@ const ProjectAdminSettingModal = ({
                     filter: JSON.stringify({
                       name: { iContains: roles[0].name },
                     }),
-                    roleDetail: roles[0].id,
+                    roleDetail: roles[0].entityId,
                   });
                   webuiNavigate(`/rbac?${searchParams.toString()}`);
                 }}

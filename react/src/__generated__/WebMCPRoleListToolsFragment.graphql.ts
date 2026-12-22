@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<eece1c7eea56d09e2746bbe47ee48602>>
+ * @generated SignedSource<<85bffac57c6a3c44f84e1e7ddffc274e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,7 +17,6 @@ export type WebMCPRoleListToolsFragment$data = ReadonlyArray<{
   readonly createdAt: string;
   readonly description: string | null | undefined;
   readonly entityId: string;
-  readonly id: string;
   readonly name: string;
   readonly scopeId: string;
   readonly scopeType: string;
@@ -39,13 +38,6 @@ const node: ReaderFragment = {
   },
   "name": "WebMCPRoleListToolsFragment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
     {
       "alias": null,
       "args": null,
@@ -121,6 +113,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "d175f59d28c413b858699706f0dc20c2";
+(node as any).hash = "7279f5606585b3462e477e0ffcd49677";
 
 export default node;
