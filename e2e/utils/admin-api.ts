@@ -979,7 +979,8 @@ export async function purgeVFoldersByNameViaApi(
  */
 export async function sweepE2EVFoldersViaApi(
   api: APIRequestContext,
-  minAgeMs = 60 * 60 * 1000,
+  // A day: no spec keeps a folder that long, so an old one has no live owner.
+  minAgeMs = 24 * 60 * 60 * 1000,
 ): Promise<number> {
   const data = await gqlAdmin<{
     vfolder_list: {

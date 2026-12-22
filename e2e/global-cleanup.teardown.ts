@@ -5,8 +5,8 @@
  *
  * Every sweep goes through the admin API, is best-effort and never fails the
  * run. The folder sweep removes what this run created (`utils/run-registry.ts`)
- * and, like the other sweeps, leftovers past an age gate, so a run sharing the
- * server keeps its live fixtures.
+ * and leftovers more than a day old, so a run sharing the server keeps its
+ * live fixtures.
  */
 import {
   createAdminApiContext,
