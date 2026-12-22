@@ -3,8 +3,8 @@ import type {
   ScopedAuditLogQuery as ScopedAuditLogQueryType,
 } from '../__generated__/ScopedAuditLogQuery.graphql';
 import type { ScopedAuditLogUserEmailsQuery } from '../__generated__/ScopedAuditLogUserEmailsQuery.graphql';
-import { useCurrentUserRole } from '../hooks/backendai';
-import { useCurrentScope } from '../hooks/useCurrentProject';
+import { useCurrentUserInfo } from '../hooks/backendai';
+import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
 import AutoUpdateFetchKeyButton from './AutoUpdateFetchKeyButton';
 import {
   BAIAuditLogNodes,
@@ -51,7 +51,7 @@ export const ScopedAuditLogQuery = graphql`
 const ScopedAuditLogUserEmailsQuery = graphql`
   query ScopedAuditLogUserEmailsQuery(
     $ids: [UUID!]!
-    $projectScope: UserScope!
+    $userScope: UserScope!
     $readAdminUsers: Boolean!
     $readScopedUsers: Boolean!
   ) {
@@ -65,7 +65,7 @@ const ScopedAuditLogUserEmailsQuery = graphql`
     }
     scopedUsers(
       orderBy: [{ email: ASC }]
-      scope: $projectScope
+      scope: $userScope
       filter: { entityId: { in: $ids } }
       limit: 100
     ) @include(if: $readScopedUsers) @catch(to: NULL) {
@@ -86,22 +86,37 @@ export interface ScopedAuditLogProps extends Omit<
     variables: ScopedAuditLogQueryType['variables'],
     options?: UseQueryLoaderLoadQueryOptions,
   ) => void;
+  /** Where the audited entity lives; the requesters are searched there. */
+  targetScope: { projectId?: string | null; domainId?: string | null };
 }
 
-/** The emails of the requesters of the page, read with a user search; a user the viewer cannot read has no entry. */
-const useAuditLogUserEmails = (ids: string[]) => {
+/**
+ * The emails of the requesters of the page. The viewer's own is always there;
+ * others come from a user search, and one the viewer cannot read has no entry.
+ */
+const useAuditLogUserEmails = (
+  ids: string[],
+  { projectId, domainId }: ScopedAuditLogProps['targetScope'],
+) => {
   'use memo';
-  const { project: projectScope } = useCurrentScope();
-  const userRole = useCurrentUserRole();
+  const [currentUser] = useCurrentUserInfo();
+  const userRole = useEffectiveUserRole();
   const isAdmin = userRole === 'superadmin' || userRole === 'monitor';
+  // The search needs the permission on every scope it names, so it names one.
+  const userScope =
+    userRole === 'admin' && domainId
+      ? { domainIds: [domainId] }
+      : projectId
+        ? { projectIds: [projectId] }
+        : null;
   const deferredIds = useDeferredValue(ids);
   const readAdminUsers = !_.isEmpty(deferredIds) && isAdmin;
-  const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!projectScope;
+  const readScopedUsers = !_.isEmpty(deferredIds) && !isAdmin && !!userScope;
   const data = useLazyLoadQuery<ScopedAuditLogUserEmailsQuery>(
     ScopedAuditLogUserEmailsQuery,
     {
       ids: deferredIds,
-      projectScope: projectScope ?? { projectIds: [] },
+      userScope: userScope ?? { projectIds: [] },
       readAdminUsers,
       readScopedUsers,
     },
@@ -112,9 +127,10 @@ const useAuditLogUserEmails = (ids: string[]) => {
     },
   );
   const users = isAdmin ? data.adminUsers : data.scopedUsers;
-  return _.fromPairs(
-    _.map(users?.items, (user) => [user.entityId, user.email]),
-  );
+  return {
+    [currentUser.uuid]: currentUser.email,
+    ..._.fromPairs(_.map(users?.items, (user) => [user.entityId, user.email])),
+  };
 };
 
 /**
@@ -130,6 +146,7 @@ const useAuditLogUserEmails = (ids: string[]) => {
 const ScopedAuditLog = ({
   queryRef,
   onReload,
+  targetScope,
   ...tableProps
 }: ScopedAuditLogProps) => {
   'use memo';
@@ -152,6 +169,7 @@ const ScopedAuditLog = ({
   const items = data.scopedAuditLogs.items;
   const userEmails = useAuditLogUserEmails(
     _.uniq(_.compact(_.map(items, (item) => item.triggeredBy))),
+    targetScope,
   );
 
   return (

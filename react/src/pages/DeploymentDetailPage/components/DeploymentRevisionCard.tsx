@@ -47,6 +47,8 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       fragment DeploymentRevisionCard_deployment on Deployment {
         id
         entityId
+        projectId
+        domainId
         ...DeploymentCurrentRevisionTab_deployment
         ...DeploymentRevisionHistoryTab_deployment
       }
@@ -131,7 +133,13 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         </ErrorBoundary>
       )}
       {activeRevisionTab === 'auditLog' && deployment && (
-        <DeploymentAuditLogTab deploymentId={deployment.entityId} />
+        <DeploymentAuditLogTab
+          deploymentId={deployment.entityId}
+          targetScope={{
+            projectId: deployment.projectId,
+            domainId: deployment.domainId,
+          }}
+        />
       )}
     </BAICard>
   );

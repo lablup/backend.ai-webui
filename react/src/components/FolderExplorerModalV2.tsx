@@ -122,26 +122,29 @@ interface FolderExplorerProps extends Omit<
   onRequestClose: () => void;
 }
 
+// Read in a fragment of its own: a share recipient can read the folder but
+// not its owning project, and the query's `@catch(to: RESULT)` would turn
+// that field error into a failed node — Relay 20 lets an inner catch's
+// errors bubble, marked handled, into the outer result (#10647).
+const ownershipFragment = graphql`
+  fragment FolderExplorerModalV2OwnershipFragment on VFolder {
+    quotaScopeId
+    ownerProjectType
+    project @catch(to: NULL) {
+      name
+      type
+      domainId
+    }
+  }
+`;
+
 const OwnershipProjectBanner: React.FC<{
   vfolderNodeFrgmt: FolderExplorerModalV2OwnershipFragment$key;
 }> = ({ vfolderNodeFrgmt }) => {
   'use memo';
   const { t } = useTranslation();
-  // Read in a fragment of its own: a share recipient can read the folder but
-  // not its owning project, and the query's `@catch(to: RESULT)` would turn
-  // that field error into a failed node — Relay 20 lets an inner catch's
-  // errors bubble, marked handled, into the outer result (#10647).
   const { project, quotaScopeId, ownerProjectType } = useFragment(
-    graphql`
-      fragment FolderExplorerModalV2OwnershipFragment on VFolder {
-        quotaScopeId
-        ownerProjectType
-        project @catch(to: NULL) {
-          name
-          type
-        }
-      }
-    `,
+    ownershipFragment,
     vfolderNodeFrgmt,
   );
 
@@ -300,6 +303,15 @@ const FolderExplorerBody: React.FC<{
 
   const isFolderReadable = !!vfolderNode;
   const folderName = vfolderNode?.name;
+  // Typed by hand: the node's type carries no `$data` for a shared document.
+  const ownershipFrgmt: FolderExplorerModalV2OwnershipFragment$key | null =
+    vfolderNode ?? null;
+  const ownership = useFragment(ownershipFragment, ownershipFrgmt);
+  // A personal or unreadable project has no user search the viewer can use.
+  const auditRequesterProjectId =
+    ownership?.ownerProjectType === 'PERSONAL' || !ownership?.project
+      ? pageProject?.id
+      : vfolderNode?.projectId;
   const folderUnmanagedPath = vfolderNode?.unmanagedPath;
 
   const { permissionsOf } = useMyStorageVolumePermissions();
@@ -529,6 +541,10 @@ const FolderExplorerBody: React.FC<{
                     <ScopedAuditLog
                       queryRef={auditLogQueryRef}
                       onReload={reloadAuditLogQuery}
+                      targetScope={{
+                        projectId: auditRequesterProjectId,
+                        domainId: ownership?.project?.domainId,
+                      }}
                       tableSettings={{}}
                     />
                   </Suspense>
