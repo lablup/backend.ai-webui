@@ -11,7 +11,7 @@ import { AdminUserLoginSessionListRevokeMutation } from '../../../__generated__/
 import { AdminUserLoginSessionListRevokeUserMutation } from '../../../__generated__/AdminUserLoginSessionListRevokeUserMutation.graphql';
 import { App } from '../../../app-shim';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
-import { Token } from '@lablup/ui-common/Token';
+import { Badge } from '@lablup/ui-common/Badge';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import {
   BAIButton,
@@ -20,6 +20,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAITable,
+  badgeVariantForStatus,
   filterOutEmpty,
   filterOutNullAndUndefined,
   useBAILogger,
@@ -46,9 +47,6 @@ const STATUS_LABEL_KEYS = {
   INVALIDATED: 'loginSession.StatusInvalidated',
   REVOKED: 'loginSession.StatusRevoked',
 } as const;
-
-const statusTokenColor = (status: string) =>
-  status === 'ACTIVE' ? 'green' : status === 'REVOKED' ? 'red' : 'default';
 
 const AdminUserLoginSessionList: React.FC = () => {
   'use memo';
@@ -287,8 +285,8 @@ const AdminUserLoginSessionList: React.FC = () => {
             key: 'status',
             title: t('loginSession.Status'),
             render: (_value, record) => (
-              <Token
-                color={statusTokenColor(record.status)}
+              <Badge
+                variant={badgeVariantForStatus('loginSession', record.status)}
                 label={statusLabel(record.status)}
               />
             ),

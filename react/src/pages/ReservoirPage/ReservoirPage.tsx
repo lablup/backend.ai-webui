@@ -13,7 +13,7 @@ import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton'
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import ScanArtifactModelsFromHuggingFaceModal from './components/ScanArtifactModelsFromHuggingFaceModal';
-import { useArtifactTaskNotifications } from './useArtifactTaskNotifications';
+import { useArtifactTaskNotifications } from './hooks/useArtifactTaskNotifications';
 import { Button } from '@lablup/ui-common/Button';
 import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';

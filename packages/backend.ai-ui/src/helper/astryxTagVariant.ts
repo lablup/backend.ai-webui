@@ -266,6 +266,12 @@ export const STATUS_BADGE_VARIANT = {
     EVICTED: 'warning',
     EXPIRED: 'neutral',
   },
+  /** Login session status (AdminUserLoginSessionList). */
+  loginSession: {
+    ACTIVE: 'success',
+    REVOKED: 'error',
+    INVALIDATED: 'neutral',
+  },
   /** RBAC grant state (ScopedRolePermissionCard). */
   grantState: {
     full: 'success',
