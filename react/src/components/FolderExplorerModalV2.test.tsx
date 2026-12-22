@@ -49,6 +49,19 @@ const { fileExplorerProps } = vi.hoisted(() => ({
   fileExplorerProps: [] as any[],
 }));
 
+// The requester search has its own test (ScopedAuditLog.test.tsx); only the
+// scope handed to it is checked here.
+const { auditLogTargetScopes } = vi.hoisted(() => ({
+  auditLogTargetScopes: [] as any[],
+}));
+vi.mock('./ScopedAuditLog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./ScopedAuditLog')>()),
+  default: (props: any) => {
+    auditLogTargetScopes.push(props.targetScope);
+    return null;
+  },
+}));
+
 const { mockBaiClient, mockListHosts } = vi.hoisted(() => {
   const mockListHosts = vi.fn(() =>
     Promise.resolve({
@@ -334,6 +347,7 @@ const renderModal = ({
                 ? {
                     name: 'folder-project-name',
                     type: ownershipProjectType ?? 'GENERAL',
+                    domainId: 'folder-domain-id',
                   }
                 : null,
           }),
@@ -700,5 +714,39 @@ describe('FolderExplorerModalV2 unreadable folder', () => {
     expect(
       screen.queryByText('explorer.FolderDetailUnavailable'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('FolderExplorerModalV2 audit log requester scope', () => {
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = false;
+    auditLogTargetScopes.length = 0;
+  });
+
+  it.each([
+    [
+      'a project folder',
+      {},
+      { projectId: 'folder-project-id', domainId: 'folder-domain-id' },
+    ],
+    [
+      'a personal folder',
+      { ownershipProjectType: 'PERSONAL' as const },
+      { projectId: 'ambient-project-id', domainId: 'folder-domain-id' },
+    ],
+    [
+      'a shared folder whose project is unreadable',
+      { projectFieldError: true },
+      { projectId: 'ambient-project-id', domainId: undefined },
+    ],
+  ])('%s', async (_name, options, targetScope) => {
+    renderModal({ ownershipProjectId: 'folder-project-id', ...options });
+    await screen.findByTestId('mock-file-explorer');
+
+    fireEvent.click(screen.getAllByText('auditLog.AuditLog')[0]);
+
+    await waitFor(() =>
+      expect(auditLogTargetScopes.at(-1)).toEqual(targetScope),
+    );
   });
 });

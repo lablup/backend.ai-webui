@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dbf26147e55bb0982d7b3e787317a151>>
+ * @generated SignedSource<<d47522fabb41cfb028721347823f2c67>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,9 +16,9 @@ export type UserScope = {
 };
 export type ScopedAuditLogUserEmailsQuery$variables = {
   ids: ReadonlyArray<string>;
-  projectScope: UserScope;
   readAdminUsers: boolean;
   readScopedUsers: boolean;
+  userScope: UserScope;
 };
 export type ScopedAuditLogUserEmailsQuery$data = {
   readonly adminUsers?: {
@@ -40,29 +40,27 @@ export type ScopedAuditLogUserEmailsQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "ids"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "projectScope"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "readAdminUsers"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "readScopedUsers"
-  }
-],
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "ids"
+},
 v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "readAdminUsers"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "readScopedUsers"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "userScope"
+},
+v4 = {
   "fields": [
     {
       "fields": [
@@ -79,30 +77,30 @@ v1 = {
   "kind": "ObjectValue",
   "name": "filter"
 },
-v2 = {
+v5 = {
   "kind": "Literal",
   "name": "limit",
   "value": 100
 },
-v3 = [
-  (v1/*: any*/),
-  (v2/*: any*/)
+v6 = [
+  (v4/*: any*/),
+  (v5/*: any*/)
 ],
-v4 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v5 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "email",
   "storageKey": null
 },
-v6 = [
+v9 = [
   {
     "alias": null,
     "args": null,
@@ -111,15 +109,15 @@ v6 = [
     "name": "items",
     "plural": true,
     "selections": [
-      (v4/*: any*/),
-      (v5/*: any*/)
+      (v7/*: any*/),
+      (v8/*: any*/)
     ],
     "storageKey": null
   }
 ],
-v7 = [
-  (v1/*: any*/),
-  (v2/*: any*/),
+v10 = [
+  (v4/*: any*/),
+  (v5/*: any*/),
   {
     "kind": "Literal",
     "name": "orderBy",
@@ -132,10 +130,10 @@ v7 = [
   {
     "kind": "Variable",
     "name": "scope",
-    "variableName": "projectScope"
+    "variableName": "userScope"
   }
 ],
-v8 = [
+v11 = [
   {
     "alias": null,
     "args": null,
@@ -144,8 +142,8 @@ v8 = [
     "name": "items",
     "plural": true,
     "selections": [
-      (v4/*: any*/),
-      (v5/*: any*/),
+      (v7/*: any*/),
+      (v8/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -159,7 +157,12 @@ v8 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "ScopedAuditLogUserEmailsQuery",
@@ -173,12 +176,12 @@ return {
             "kind": "CatchField",
             "field": {
               "alias": null,
-              "args": (v3/*: any*/),
+              "args": (v6/*: any*/),
               "concreteType": "UserPage",
               "kind": "LinkedField",
               "name": "adminUsers",
               "plural": false,
-              "selections": (v6/*: any*/),
+              "selections": (v9/*: any*/),
               "storageKey": null
             },
             "to": "NULL"
@@ -194,12 +197,12 @@ return {
             "kind": "CatchField",
             "field": {
               "alias": null,
-              "args": (v7/*: any*/),
+              "args": (v10/*: any*/),
               "concreteType": "UserPage",
               "kind": "LinkedField",
               "name": "scopedUsers",
               "plural": false,
-              "selections": (v6/*: any*/),
+              "selections": (v9/*: any*/),
               "storageKey": null
             },
             "to": "NULL"
@@ -212,7 +215,12 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v3/*: any*/),
+      (v1/*: any*/),
+      (v2/*: any*/)
+    ],
     "kind": "Operation",
     "name": "ScopedAuditLogUserEmailsQuery",
     "selections": [
@@ -223,12 +231,12 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v3/*: any*/),
+            "args": (v6/*: any*/),
             "concreteType": "UserPage",
             "kind": "LinkedField",
             "name": "adminUsers",
             "plural": false,
-            "selections": (v8/*: any*/),
+            "selections": (v11/*: any*/),
             "storageKey": null
           }
         ]
@@ -240,12 +248,12 @@ return {
         "selections": [
           {
             "alias": null,
-            "args": (v7/*: any*/),
+            "args": (v10/*: any*/),
             "concreteType": "UserPage",
             "kind": "LinkedField",
             "name": "scopedUsers",
             "plural": false,
-            "selections": (v8/*: any*/),
+            "selections": (v11/*: any*/),
             "storageKey": null
           }
         ]
@@ -253,16 +261,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c63d1b0b8c0d2ec43b624efce3d38eb1",
+    "cacheID": "19d77543d549072c8064d8cf22d67c00",
     "id": null,
     "metadata": {},
     "name": "ScopedAuditLogUserEmailsQuery",
     "operationKind": "query",
-    "text": "query ScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $projectScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(orderBy: [{email: ASC}], scope: $projectScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
+    "text": "query ScopedAuditLogUserEmailsQuery(\n  $ids: [UUID!]!\n  $userScope: UserScope!\n  $readAdminUsers: Boolean!\n  $readScopedUsers: Boolean!\n) {\n  adminUsers(filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readAdminUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n  scopedUsers(orderBy: [{email: ASC}], scope: $userScope, filter: {entityId: {in: $ids}}, limit: 100) @include(if: $readScopedUsers) {\n    items {\n      entityId\n      email\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "a3d4fa8719c778b6e5d591b5612a7edb";
+(node as any).hash = "93669ad365ed4baf928480f565fa364a";
 
 export default node;
