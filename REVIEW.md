@@ -47,7 +47,8 @@ Report these. Each points at the rule that defines it; cite the rule in the find
 - **An `eslint-disable` for `react-hooks/exhaustive-deps` the code did not need.** It hides a
   stale closure or a missing re-sync key, and lint does not report the comment. Report a new one
   that the right dependency list or a `useEffectEvent` would replace, and one with no reason
-  after `--`. (`.claude/rules/use-effect-event.md`.)
+  after `--`. Do not report one where neither works and the reason says why, for example a hook
+  that passes its caller's dependency list on. (`.claude/rules/use-effect-event.md`.)
 - **A permission or scope leak.** Admin-only UI or an `admin*` query reachable by a user who
   cannot use it, a leaf component reading the ambient project instead of its `project` prop, or
   the wrong `scope` / `project` passed to a query. (`docs/adr/0001-explicit-project-prop-contract.md`,

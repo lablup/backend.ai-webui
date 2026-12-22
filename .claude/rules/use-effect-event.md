@@ -44,18 +44,9 @@ of the surrounding `useEffect` only needs the values that actually represent
    Helper callbacks, loggers, and parent props that you only *call* from
    inside the effect must not appear in deps; move them into a
    `useEffectEvent` callback instead.
-3. **Avoid disabling `react-hooks/exhaustive-deps`** to omit deps. First
+3. Do **not** disable `react-hooks/exhaustive-deps` to omit deps. Either:
    include the value in deps (because the effect should re-react to it), or
-   move the access into a `useEffectEvent` callback. Write the disable
-   comment only when neither works, for example in a hook that passes its
-   caller's dependency list on, and give it the rule name and the reason
-   after `--`:
-
-   ```tsx
-   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps is the caller's list
-   ```
-
-   Lint does not report the comment; review does (`REVIEW.md`).
+   move the access into a `useEffectEvent` callback.
 4. `useEffectEvent` callbacks are **not** safe to call outside of effects.
    Treat them as effect-internal helpers, not as event handlers passed to JSX
    (use a plain function under `'use memo'` for that — see
@@ -154,10 +145,9 @@ After editing a file that uses `useEffect`, ensure:
 - No `useMemoizedFn`-style stable-callback helper is used outside BUI's own
   ported hooks (project-wide convention).
 - No `// eslint-disable-next-line react-hooks/exhaustive-deps` introduced just
-  to drop a callback dep — convert to `useEffectEvent` instead. A disable
-  comment that stays names the rule and gives its reason (rule 3).
+  to drop a callback dep — convert to `useEffectEvent` instead.
 - `bash scripts/verify.sh` passes; `react-hooks/exhaustive-deps` lint should be
-  satisfied without a disable comment, except where rule 3 allows one.
+  satisfied without disable comments.
 
 ## Related
 

@@ -22,9 +22,9 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   Manual memoization is only for a profiled bottleneck, and reviewers will push back.
   Full rule: `.claude/rules/react-compiler-memoization.md`.
 - For effect callbacks that must read latest props/state without re-triggering, use
-  `useEffectEvent`. `// eslint-disable-next-line react-hooks/exhaustive-deps` is the last
-  resort and gives its reason after `--`. See `.claude/rules/use-effect-event.md`. (The old
-  ahooks `useMemoizedFn` pattern is gone; `ahooks` is not a dependency.)
+  `useEffectEvent` — never `// eslint-disable-next-line react-hooks/exhaustive-deps`.
+  See `.claude/rules/use-effect-event.md`. (The old ahooks `useMemoizedFn` pattern is gone;
+  `ahooks` is not a dependency.)
 
 ## Component system: BAI first, Astryx second, antd never
 
@@ -338,7 +338,7 @@ templates — copy the nearest one and adapt.
 ## Review checklist (project-specific)
 
 - [ ] `'use memo'` first line of every new component / hook body; no speculative
-      `useMemo` / `useCallback`; no `exhaustive-deps` disable without a reason.
+      `useMemo` / `useCallback`; no `exhaustive-deps` disables.
 - [ ] No `antd` import, no `antd-style`; BAI component used where one exists, Astryx
       otherwise; `App` / `Form` imported from `../app-shim` / `../form-engine`.
 - [ ] BAI wrapper props keep their antd-v6-shaped names; props interface extends the wrapped
