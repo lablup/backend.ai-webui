@@ -150,6 +150,15 @@ export const useCurrentResourceGroupValue = () => {
   return nextResourceGroupName;
 };
 
+// True when a project is selected but it has no resource group a session or
+// deployment can be created in.
+export const useIsResourceGroupMissingForCurrentProject = () => {
+  'use memo';
+  const currentProject = useCurrentProjectValue();
+  const currentResourceGroup = useCurrentResourceGroupValue();
+  return !!currentProject.id && _.isEmpty(currentResourceGroup);
+};
+
 export const useSetCurrentResourceGroup = () => {
   return useSetAtom(previousSelectedResourceGroupNameAtom);
 };

@@ -3128,6 +3128,7 @@
     "TimeoutSeconds": "Segundos",
     "TimeoutSecondsShort": "s",
     "TypeResourceGroupNameToDelete": "Digite o nome do grupo de recursos para excluir",
+    "UnavailableWithoutResourceGroup": "Indisponível porque nenhum grupo de recursos está atribuído a este projeto.",
     "UpdateResourceGroups": "Atualizar Grupos de Recursos"
   },
   "resourcePolicy": {

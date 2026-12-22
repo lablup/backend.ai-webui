@@ -3128,6 +3128,7 @@
     "TimeoutSeconds": "Sekuntia",
     "TimeoutSecondsShort": "s",
     "TypeResourceGroupNameToDelete": "Kirjoita poistettavan resurssiryhmän nimi",
+    "UnavailableWithoutResourceGroup": "Ei käytettävissä, koska tälle projektille ei ole määritetty resurssiryhmää.",
     "UpdateResourceGroups": "Päivitä resurssiryhmät"
   },
   "resourcePolicy": {

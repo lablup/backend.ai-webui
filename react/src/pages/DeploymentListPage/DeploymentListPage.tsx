@@ -23,7 +23,10 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useIsResourceGroupMissingForCurrentProject,
+} from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { toProjectContext } from '../../types/projectContext';
 import WebMCPDeploymentListTools from './components/WebMCPDeploymentTools';
@@ -522,7 +525,10 @@ const DeploymentListPage: React.FC = () => {
   // flag has to be owned here, above the Suspense boundary.
   const [isCreating, { setLeft: closeCreate, setRight: openCreate }] =
     useToggle(false);
-  useCreateActionArrival(openCreate);
+  const isResourceGroupMissing = useIsResourceGroupMissingForCurrentProject();
+  useCreateActionArrival(() => {
+    if (!isResourceGroupMissing) openCreate();
+  });
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAICard
@@ -533,6 +539,12 @@ const DeploymentListPage: React.FC = () => {
             variant="primary"
             label={t('deployment.CreateDeployment')}
             onClick={openCreate}
+            isDisabled={isResourceGroupMissing}
+            tooltip={
+              isResourceGroupMissing
+                ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                : undefined
+            }
           />
         }
       >

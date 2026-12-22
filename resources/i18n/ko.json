@@ -3130,6 +3130,7 @@
     "TimeoutSeconds": "초",
     "TimeoutSecondsShort": "초",
     "TypeResourceGroupNameToDelete": "삭제하려는 자원 그룹 이름을 다시 한번 입력하세요.",
+    "UnavailableWithoutResourceGroup": "이 프로젝트에 할당된 자원 그룹이 없어 사용할 수 없습니다.",
     "UpdateResourceGroups": "자원 그룹 일괄 수정"
   },
   "resourcePolicy": {

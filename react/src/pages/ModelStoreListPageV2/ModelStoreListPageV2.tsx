@@ -10,6 +10,7 @@ import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated_
 import ModelBrandIcon from '../../components/ModelBrandIcon';
 import ModelCardDrawer from '../../components/ModelCardDrawer';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import { useIsResourceGroupMissingForCurrentProject } from '../../hooks/useCurrentProject';
 import { useModelStoreProject } from '../../hooks/useModelStoreProject';
 import AuthorIcon from './components/AuthorIcon';
 import WebMCPModelCardListTools from './components/WebMCPModelCardListTools';
@@ -377,6 +378,7 @@ const ModelStoreListPageV2: React.FC = () => {
   // edge multiplies the list-page payload. `ModelCardDrawer` owns its own
   // query and gates the fetch on `useDeferredValue(open)` so the network
   // only kicks in once the drawer actually commits to opening.
+  const isResourceGroupMissing = useIsResourceGroupMissingForCurrentProject();
   const selectedModelCardId = queryParams.modelCard;
   const drawerOpen = !!selectedModelCardId;
   // A hand-edited `?modelCard=` must not reach the `UUID!` query variable.
@@ -550,6 +552,11 @@ const ModelStoreListPageV2: React.FC = () => {
         onClose={() => {
           setQueryParams({ modelCard: null });
         }}
+        deployDisabledReason={
+          isResourceGroupMissing
+            ? t('resourceGroup.UnavailableWithoutResourceGroup')
+            : undefined
+        }
       />
     </BAIFlex>
   );
