@@ -8,7 +8,7 @@ import {
 import { Link } from '@lablup/ui-common/Link';
 import * as _ from 'lodash-es';
 import { ChevronDown, Folder } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface BreadcrumbFolderMenuProps {
   label: React.ReactNode;
@@ -28,6 +28,15 @@ const BreadcrumbFolderMenu: React.FC<BreadcrumbFolderMenuProps> = ({
   const { t } = useBAIi18n();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // DropdownMenu moves focus to its rows a frame after it opens; take it back
+  // for the search field one frame later so typing filters at once.
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   const keyword = search.trim().toLowerCase();
   const matchedNames = _.filter(folderNames, (name) =>
@@ -76,15 +85,26 @@ const BreadcrumbFolderMenu: React.FC<BreadcrumbFolderMenuProps> = ({
           onEnter={() => {
             if (matchedNames[0] !== undefined) selectFolder(matchedNames[0]);
           }}
-          hasAutoFocus
+          ref={searchInputRef}
           autoComplete="off"
         />
       }
       items={items}
       renderTrigger={(triggerProps) => (
-        <Link color="secondary" {...triggerProps}>
+        <Link
+          color="secondary"
+          style={{ whiteSpace: 'nowrap' }}
+          {...triggerProps}
+        >
           {label}
-          <ChevronDown size="0.75em" style={{ marginLeft: 4 }} />
+          <ChevronDown
+            size="0.75em"
+            style={{
+              display: 'inline-block',
+              verticalAlign: 'middle',
+              marginLeft: 4,
+            }}
+          />
         </Link>
       )}
     />
