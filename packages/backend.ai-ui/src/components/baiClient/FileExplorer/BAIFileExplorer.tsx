@@ -9,6 +9,7 @@ import BAIFlex from '../../BAIFlex';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable, BAITableProps } from '../../Table';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
+import BreadcrumbFolderMenu from './BreadcrumbFolderMenu';
 import DeleteSelectedItemsModal from './DeleteSelectedItemsModal';
 import DragAndDrop from './DragAndDrop';
 import ExplorerActionControls from './ExplorerActionControls';
@@ -21,13 +22,12 @@ import {
   type RcFile,
 } from './hooks';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
-import type { DropdownMenuOption } from '@lablup/ui-common/DropdownMenu';
 import { Skeleton } from '@lablup/ui-common/Skeleton';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { File, Folder, HouseIcon } from 'lucide-react';
+import { File, HouseIcon } from 'lucide-react';
 import {
   Suspense,
   createContext,
@@ -182,16 +182,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     notifyCurrentPath();
   }, [currentPath]);
 
-  // to-astryx W2-D: antd `Breadcrumb items={[{title, onClick, menu}]}` ->
-  // Astryx `Breadcrumbs` + `BreadcrumbItem` children (MAPPING §4).
-  //
-  // PILOT-DECISION: the sibling-folder dropdown moves onto `BreadcrumbItem`'s
-  // NATIVE `menu` prop, which takes `DropdownMenuOption[]` — `{label: string,
-  // onClick}` rows. antd's rows carried a JSX label whose own `onClick` did
-  // the navigating (a click handler on a `<div>` inside a menu row, reachable
-  // by mouse only). The Astryx rows are real menu items: the label is the
-  // folder name, the icon is the folder glyph, and `onClick` belongs to the
-  // ITEM — so keyboard selection works, which it did not before.
   const breadCrumbItems = useMemo(() => {
     const pathParts = currentPath === '.' ? [] : currentPath.split('/');
 
@@ -199,7 +189,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
       key: string;
       label: React.ReactNode;
       onClick: () => void;
-      menu?: Array<DropdownMenuOption>;
+      siblingFolderNames?: Array<string>;
+      onSelectSibling?: (name: string) => void;
     }> = [
       {
         key: '.',
@@ -215,21 +206,10 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
       const navigatePath = pathParts.slice(0, index + 1).join('/');
       const parentPath =
         index === 0 ? '.' : pathParts.slice(0, index).join('/');
-      const parentFolders =
-        directoryTree[parentPath]?.filter(
-          (item) => item.type === 'DIRECTORY',
-        ) || [];
-
-      const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
-        label: dir.name,
-        icon: <Folder size="1em" />,
-        onClick: () => {
-          const newPath =
-            parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
-          navigateToPath(newPath);
-          setSelectedItems([]);
-        },
-      }));
+      const siblingFolderNames = _.map(
+        directoryTree[parentPath]?.filter((item) => item.type === 'DIRECTORY'),
+        'name',
+      );
 
       items.push({
         key: navigatePath,
@@ -238,7 +218,12 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           navigateToPath(navigatePath);
           setSelectedItems([]);
         },
-        menu: menuItems.length > 1 ? menuItems : undefined,
+        siblingFolderNames:
+          siblingFolderNames.length > 1 ? siblingFolderNames : undefined,
+        onSelectSibling: (name) => {
+          navigateToPath(parentPath === '.' ? name : `${parentPath}/${name}`);
+          setSelectedItems([]);
+        },
       });
     });
 
@@ -382,11 +367,18 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             {breadCrumbItems.map((item, index) => (
               <BreadcrumbItem
                 key={item.key}
-                onClick={item.onClick}
-                menu={item.menu}
+                onClick={item.siblingFolderNames ? undefined : item.onClick}
                 isCurrent={index === breadCrumbItems.length - 1}
               >
-                {item.label}
+                {item.siblingFolderNames && item.onSelectSibling ? (
+                  <BreadcrumbFolderMenu
+                    label={item.label}
+                    folderNames={item.siblingFolderNames}
+                    onSelectFolder={item.onSelectSibling}
+                  />
+                ) : (
+                  item.label
+                )}
               </BreadcrumbItem>
             ))}
           </Breadcrumbs>
