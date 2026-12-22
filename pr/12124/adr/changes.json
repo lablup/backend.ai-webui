@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "chore/gh-12100-review-high-tier",
+  "baseSha": "bc5960242299ecd1c152b077848debd09c02acd9",
+  "headSha": "c6a165dcaa41d8d11e29a2ffa4cb56dd8b49e191",
+  "adrs": [
+    {
+      "id": "0015",
+      "status": "modified",
+      "title": "Risk-tiered review policy in REVIEW.md",
+      "files": {
+        "en": {
+          "path": "adr/0015-risk-tiered-review-policy-in-review-md.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0015-risk-tiered-review-policy-in-review-md.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
