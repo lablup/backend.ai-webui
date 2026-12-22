@@ -2,13 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { buildPath } from '../../helper/pathBuilder';
-import { useSetBAINotification } from '../../hooks/useBAINotification';
+import { buildPath } from '../../../helper/pathBuilder';
+import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import {
   waitForArtifactRegistryScan,
   waitForArtifactRevision,
   type ArtifactRevisionTaskResult,
-} from './ArtifactTasks';
+} from '../helper/ArtifactTasks';
 import { useTranslation } from 'react-i18next';
 import { useRelayEnvironment } from 'react-relay';
 

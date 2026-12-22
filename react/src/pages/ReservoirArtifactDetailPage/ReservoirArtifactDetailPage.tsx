@@ -11,7 +11,7 @@ import {
 } from '../../__generated__/ReservoirArtifactDetailPageQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
-import { useArtifactTaskNotifications } from '../ReservoirPage/useArtifactTaskNotifications';
+import { useArtifactTaskNotifications } from '../ReservoirPage/hooks/useArtifactTaskNotifications';
 import ImportArtifactRevisionToFolderButton from './components/ImportArtifactRevisionToFolderButton';
 import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevisionToFolderModal';
 import { Button } from '@lablup/ui-common/Button';

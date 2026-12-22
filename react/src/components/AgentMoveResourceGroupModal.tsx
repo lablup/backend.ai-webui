@@ -101,6 +101,7 @@ const ConflictingSessionsConfirm: React.FC<{
 const AgentMoveResourceGroupModal: React.FC<
   AgentMoveResourceGroupModalProps
 > = ({ agentFrgmt = null, onRequestClose, ...modalProps }) => {
+  'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [targetResourceGroupId, setTargetResourceGroupId] = useState<

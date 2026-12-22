@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ArtifactTasksNodesQuery } from '../../__generated__/ArtifactTasksNodesQuery.graphql';
+import type { ArtifactTasksNodesQuery } from '../../../__generated__/ArtifactTasksNodesQuery.graphql';
 import { fetchQuery, graphql } from 'react-relay';
 import type { Environment } from 'relay-runtime';
 

@@ -25,6 +25,7 @@ export const useCurrentResourcePolicyLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
 
   const { myUser, mySessions } =
