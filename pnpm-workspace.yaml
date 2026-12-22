@@ -142,6 +142,8 @@ overrides:
   "uuid@^11": ^11.1.1 # buffer bounds check (#387) v11 line
   "uuid@^13": ^13.0.1 # buffer bounds check (#374) v13 line
   dompurify: ^3.5.0 # SAFE_FOR_TEMPLATES / IN_PLACE bypasses (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr; GHSA-hrxw-jjj6-2g2j high, <3.5.0); aligns monaco-editor's copy with the catalog
+  "proxy-addr@^2": ^2.0.8 # trust-proxy bypass (GHSA-jqcg-44mw-7w3h critical, <2.0.8); express 4 ranges ~2.0.7, ships in the desktop wsproxy
+  "zod@^4": ^4.6.6 # GHSA-mrhx-c7xc-m3w5 high, <4.6.6; keeps eslint-plugin-react-hooks' copy on react's zod
   # Dev-only transitive security overrides — FR-3014. These ship only in
   # dev/build tooling (not the production bundle), but Dependabot still
   # surfaces them. Remove an entry when every upstream consumer ranges to
@@ -155,15 +157,14 @@ overrides:
   "picomatch@^4": ^4.0.4 # same (#294)
   "minimatch@^3": ^3.1.4 # ReDoS (#267, #274, #278 high)
   "js-yaml@^4": ^4.3.2 # prototype pollution in merge (#226; GHSA-2883-xcg3-v3hh high, <4.3.2)
-  "js-yaml@^3": ^3.15.2 # same (GHSA-2883-xcg3-v3hh high, <3.15.2)
+  "js-yaml@^3": ^3.15.2 # v3 line of GHSA-2883-xcg3-v3hh (high, <3.15.2)
   "flatted@^3": ^3.4.2 # prototype pollution via parse() (#291 high)
   "yaml@^1": ^1.10.3 # stack overflow on deeply nested YAML (#292)
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   "cross-spawn@^7": ^7.1.2 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1); 7.1.1 breaks %~dp0 in .cmd shims
   "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
-  "proxy-addr@^2": ^2.0.8 # trust-proxy bypass (GHSA-jqcg-44mw-7w3h critical, <2.0.8); express 4 ranges ~2.0.7
   "shell-quote@^1": ^1.9.0 # command injection via quote() (GHSA-w7jw-789q-3m8p critical, GHSA-395f-4hp3-45gv high, <1.9.0); via concurrently
-  "tar@^7": 7.5.21 # path traversal / symlink escapes on extract (GHSA-23hp-3jrh-7fpw critical, GHSA-8x88-c5mf-7j5w, GHSA-r292-9mhp-454m high, <7.5.21); via @yao-pkg/pkg. Exact: 7.5.22+ falls into four more <8.0.0 advisories
+  "tar@^7": 7.5.21 # extract hardening (GHSA-23hp-3jrh-7fpw critical, GHSA-8x88-c5mf-7j5w, GHSA-r292-9mhp-454m high, <7.5.21); via @yao-pkg/pkg. Exact: 7.5.22+ falls into four more <8.0.0 advisories
   "unzipper@^0.12": ^0.12.5 # path traversal on extract (GHSA-2756-j7rr-9464 high); via @yao-pkg/pkg
   "brace-expansion@^1": ^1.1.20 # ReDoS / memory exhaustion (GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <1.1.20)
   "brace-expansion@^2": ^2.1.6 # same (GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <2.1.6)
@@ -174,7 +175,6 @@ overrides:
   "source-map-js@^1": ^1.2.2 # GHSA-68fv-2mgg-jv7q high
   "http-cache-semantics@^4": ^4.3.0 # ReDoS (GHSA-f27v-pv5m-c5g6 high); via @electron/packager > got
   "parse5@^8": ^8.1.1 # GHSA-wp8c-jm64-5g84 high; via jsdom
-  "zod@^4": ^4.6.6 # GHSA-mrhx-c7xc-m3w5 high; via eslint-plugin-react-hooks
 
 patchedDependencies:
   "@astryxdesign/core@0.6.2": react/patches/@astryxdesign__core@0.6.2.patch
