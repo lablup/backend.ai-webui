@@ -15,13 +15,12 @@
 // build the modal never opens and `waitForOpen()` times out; with the nuqs
 // self-healing patch the post-commit effect re-applies the lost state and the
 // modal opens.
-import { FolderExplorerModal } from '../../utils/classes/vfolder/FolderExplorerModal';
-import { cleanupVFolderSafely } from '../../utils/cleanup-util';
 import {
-  loginAsUser,
-  navigateTo,
-  createVFolderAndVerify,
-} from '../../utils/test-util';
+  createProjectVFoldersViaApi,
+  purgeFixtureVFoldersViaApi,
+} from '../../utils/api/vfolder';
+import { FolderExplorerModal } from '../../utils/classes/vfolder/FolderExplorerModal';
+import { loginAsUser, selectPropertyFilter } from '../../utils/test-util';
 import { test, expect, type Route } from '@playwright/test';
 
 // The Relay operation FolderExplorerModalV2 fires when opened via `?folder=`.
@@ -33,18 +32,17 @@ test.describe(
   'VFolder Explorer Modal - URL param desync regression (FR-3358)',
   { tag: ['@critical', '@vfolder', '@regression'] },
   () => {
-    test.describe.configure({ mode: 'default' });
+    let folderName: string | undefined;
+    test.afterEach(async () => {
+      if (folderName) await purgeFixtureVFoldersViaApi([folderName]);
+    });
 
     test('clicking a folder opens the explorer even when the detail query suspends inside the nuqs transition', async ({
       page,
       request,
     }) => {
-      test.setTimeout(120000);
-
-      await loginAsUser(page, request);
-
-      const folderName = 'e2e-explorer-desync-' + new Date().getTime();
-      await createVFolderAndVerify(page, folderName);
+      folderName = 'e2e-explorer-desync-' + Date.now();
+      await createProjectVFoldersViaApi([folderName]);
 
       // Force `FolderExplorerModalV2Query` to suspend for a beat by delaying only
       // that GraphQL operation (the rest of the page is untouched). This is
@@ -71,15 +69,21 @@ test.describe(
         return route.continue();
       });
 
-      // No `networkidle` here on purpose: the folder-link visibility assertion
-      // below is the real readiness gate, and the data page's background
-      // GraphQL traffic makes `networkidle` both slow and flaky.
-      await navigateTo(page, 'data');
+      // No `networkidle`: the link visibility below is the readiness gate.
+      await loginAsUser(page, request, { path: 'data' });
+      // On a shared server the folder may not be on the first page.
+      await selectPropertyFilter(page, 'Name', folderName);
 
       // In-app click (not a hard navigation) — this is the path that triggers the
       // nuqs `startTransition` and, on the buggy build, the discarded render.
       const folderLink = page.getByRole('link', { name: folderName }).first();
       await expect(folderLink).toBeVisible({ timeout: 15000 });
+      // The heading renders from this query, which a loaded server answers late.
+      const detailAnswered = page.waitForResponse(
+        (response) =>
+          (response.request().postData() ?? '').includes(MODAL_DETAIL_QUERY),
+        { timeout: 60_000 },
+      );
       await folderLink.click();
 
       // The URL updates immediately regardless of the bug — nuqs pushes the param
@@ -91,6 +95,7 @@ test.describe(
       // exactly the regression this test guards.
       const modal = new FolderExplorerModal(page);
       await modal.waitForOpen();
+      await detailAnswered;
       await modal.verifyFolderName(folderName);
       await modal.verifyFileExplorerLoaded();
 
@@ -106,8 +111,6 @@ test.describe(
       await expect(page).toHaveURL(/\/data\/?($|\?(?!.*folder=))/, {
         timeout: 5000,
       });
-
-      await cleanupVFolderSafely(page, folderName);
     });
   },
 );

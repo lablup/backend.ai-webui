@@ -1,5 +1,5 @@
 // spec: global search palette (FR-3558) — open, search, and arrive
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
 const palette = (page: Page) => page.getByRole('dialog', { name: 'Search' });
@@ -41,134 +41,130 @@ const search = async (page: Page, query: string) => {
   await searchInput(page).fill(query);
 };
 
+/**
+ * `mod` follows the page's platform, and the Desktop Chrome device reports
+ * Windows client hints, so `ControlOrMeta` presses the wrong key on a Mac host.
+ */
+const openPaletteWithShortcut = async (page: Page) => {
+  const mod = await page.evaluate(() => {
+    const hinted = (navigator as any).userAgentData?.platform?.trim() ?? '';
+    const platform =
+      hinted && hinted.toLowerCase() !== 'unknown'
+        ? hinted
+        : navigator.platform;
+    return /mac/i.test(platform) ? 'Meta' : 'Control';
+  });
+  await page.keyboard.press(`${mod}+k`);
+  await expect(palette(page)).toBeVisible();
+};
+
 test.describe(
   'Global Search Palette - Navigation',
   { tag: ['@regression', '@global-search', '@functional'] },
   () => {
     test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'summary');
+      // /summary replace-redirects to the project dashboard.
+      await loginAsAdmin(page, request, { path: 'summary' });
+      await expect(page.getByTestId('button-global-search')).toBeVisible({
+        timeout: 15_000,
+      });
     });
 
-    test('user can open the palette from the header button and close it with Escape', async ({
+    test('user can open the palette, arrow-select a page hit and find it under Recent', async ({
       page,
     }) => {
-      await openPalette(page);
+      await test.step('open from the header button and close with Escape', async () => {
+        await openPalette(page);
+        await expect(
+          palette(page).getByPlaceholder('Search pages, tabs, and settings'),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(palette(page)).toBeHidden();
+      });
 
-      await expect(
-        palette(page).getByPlaceholder('Search pages, tabs, and settings'),
-      ).toBeVisible();
+      await test.step('open with the keyboard shortcut', async () => {
+        await openPaletteWithShortcut(page);
+      });
 
-      await page.keyboard.press('Escape');
-      await expect(palette(page)).toBeHidden();
+      await test.step('arrow-select a page hit and land on that page', async () => {
+        await search(page, 'Statistics');
+        await expect(resultRow(page, 'Statistics')).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        await highlightedHit(page).toBe(STATISTICS_PAGE_HIT);
+        await page.keyboard.press('Enter');
+        // Anchored: the tab hits of this same page land on /statistics?tab=….
+        await expect(page).toHaveURL(/\/statistics$/);
+        await expect(palette(page)).toBeHidden();
+      });
+
+      await test.step('see the picked page under Recent when reopening', async () => {
+        await openPaletteWithShortcut(page);
+        await expect(
+          palette(page)
+            .getByRole('group', { name: 'Recent' })
+            .getByRole('option')
+            .filter({ hasText: 'Statistics' }),
+        ).toBeVisible();
+      });
     });
 
-    test('user can open the palette with the keyboard shortcut', async ({
+    test('user can select tab and setting hits and run the theme action', async ({
       page,
     }) => {
-      // The header trigger is the same component that registers `mod+k`, so
-      // its presence is the readiness signal the bare press otherwise races.
-      await expect(page.getByTestId('button-global-search')).toBeVisible();
+      await test.step('select a tab hit and land on the deep-linked tab', async () => {
+        await openPalette(page);
+        await search(page, 'Registries');
+        await resultRow(page, 'Registries').click();
+        await expect(page).toHaveURL(/\/admin\/environment\?.*tab=registry/);
+        // Astryx `TabList` renders plain buttons in a `nav[aria-label="Tabs"]`;
+        // the active one carries `aria-current="true"`.
+        await expect(
+          page
+            .getByRole('navigation', { name: 'Tabs' })
+            .getByRole('button', { name: 'Registries' }),
+        ).toHaveAttribute('aria-current', 'true', { timeout: 15_000 });
+      });
 
-      await page.keyboard.press('ControlOrMeta+k');
+      await test.step('select a setting hit and arrive on the highlighted item', async () => {
+        await openPalette(page);
+        await search(page, 'Automatic Update Check');
+        await resultRow(page, 'Automatic Update Check').click();
+        // The param IS the highlight: it marks the item, then strips itself,
+        // so only the mark and the stripped URL are asserted.
+        await expect(
+          page.getByTestId('items-automatic-update-check'),
+        ).toHaveAttribute('data-arrival', 'true', { timeout: 15_000 });
+        await expect(page).not.toHaveURL(
+          /setting=userSettings\.AutomaticUpdateCheck/,
+        );
+        // The setting lives in a modal that would cover the header.
+        await page.keyboard.press('Escape');
+        await expect(
+          page.getByTestId('items-automatic-update-check'),
+        ).toBeHidden();
+      });
 
-      await expect(palette(page)).toBeVisible();
-    });
-
-    test('user can arrow-select a page hit and land on that page', async ({
-      page,
-    }) => {
-      await openPalette(page);
-      await search(page, 'Statistics');
-      await expect(resultRow(page, 'Statistics')).toBeVisible();
-
-      await page.keyboard.press('ArrowDown');
-      await highlightedHit(page).toBe(STATISTICS_PAGE_HIT);
-
-      await page.keyboard.press('Enter');
-
-      // Anchored: the tab hits of this same page land on /statistics?tab=….
-      await expect(page).toHaveURL(/\/statistics$/);
-      await expect(palette(page)).toBeHidden();
-    });
-
-    test('user can select a tab hit and land on the deep-linked tab', async ({
-      page,
-    }) => {
-      await openPalette(page);
-      await search(page, 'Registries');
-
-      await resultRow(page, 'Registries').click();
-
-      await expect(page).toHaveURL(/\/admin\/environment\?.*tab=registry/);
-      // Astryx `TabList` renders plain buttons in a `nav[aria-label="Tabs"]`,
-      // not ARIA `tab`s — the active one carries `aria-current="true"`.
-      await expect(
-        page
-          .getByRole('navigation', { name: 'Tabs' })
-          .getByRole('button', { name: 'Registries' }),
-      ).toHaveAttribute('aria-current', 'true');
-    });
-
-    test('user can select a setting hit and arrive on the highlighted item', async ({
-      page,
-    }) => {
-      await openPalette(page);
-      await search(page, 'Automatic Update Check');
-
-      await resultRow(page, 'Automatic Update Check').click();
-
-      // The param IS the highlight: it marks the item, then strips itself.
-      // Asserting the un-stripped URL first would race that same window, so
-      // the mark and the stripped URL are all this test looks at.
-      await expect(
-        page.getByTestId('items-automatic-update-check'),
-      ).toHaveAttribute('data-arrival', 'true');
-      await expect(page).not.toHaveURL(
-        /setting=userSettings\.AutomaticUpdateCheck/,
-      );
-    });
-
-    test('user can run the theme action from the palette', async ({ page }) => {
-      const themeButton = page.getByTestId('button-theme');
-      const wasDark =
-        (await themeButton.getAttribute('aria-label')) === 'Light mode';
-
-      await openPalette(page);
-      await search(
-        page,
-        wasDark ? 'Switch to light mode' : 'Switch to dark mode',
-      );
-
-      await palette(page)
-        .locator(
-          `[data-value="${wasDark ? 'action:theme-light' : 'action:theme-dark'}"]`,
-        )
-        .click();
-
-      await expect(palette(page)).toBeHidden();
-      await expect(themeButton).toHaveAttribute(
-        'aria-label',
-        wasDark ? 'Dark mode' : 'Light mode',
-      );
-    });
-
-    test('user sees the pages they picked under Recent when reopening', async ({
-      page,
-    }) => {
-      await openPalette(page);
-      await search(page, 'Statistics');
-      await resultRow(page, 'Statistics').click();
-      await expect(page).toHaveURL(/\/statistics/);
-
-      await page.keyboard.press('ControlOrMeta+k');
-
-      await expect(
-        palette(page)
-          .getByRole('group', { name: 'Recent' })
-          .getByRole('option')
-          .filter({ hasText: 'Statistics' }),
-      ).toBeVisible();
+      await test.step('run the theme action', async () => {
+        const themeButton = page.getByTestId('button-theme');
+        await expect(themeButton).toBeVisible({ timeout: 15_000 });
+        const wasDark =
+          (await themeButton.getAttribute('aria-label')) === 'Light mode';
+        await openPalette(page);
+        await search(
+          page,
+          wasDark ? 'Switch to light mode' : 'Switch to dark mode',
+        );
+        await palette(page)
+          .locator(
+            `[data-value="${wasDark ? 'action:theme-light' : 'action:theme-dark'}"]`,
+          )
+          .click();
+        await expect(palette(page)).toBeHidden();
+        await expect(themeButton).toHaveAttribute(
+          'aria-label',
+          wasDark ? 'Dark mode' : 'Light mode',
+        );
+      });
     });
   },
 );

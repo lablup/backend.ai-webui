@@ -5,7 +5,8 @@
 //
 // Presets are visible to every user, so the same-named presets are mocked
 // into the launcher's two preset queries instead of created on the server.
-import { loginAsUser, navigateTo } from '../../utils/test-util';
+import { listUserResourceGroupsViaApi } from '../../utils/api/session';
+import { loginAsUser, userInfo } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
 // Real resource groups of the nightly cluster; the tests skip without them.
@@ -82,8 +83,8 @@ const resourceGroupTrigger = (page: Page) =>
     .getByRole('button');
 
 const openResourceAllocationStep = async (page: Page) => {
-  await navigateTo(page, 'session/start');
-  await page.getByRole('button', { name: 'Next' }).click();
+  // The launcher's first render waits on a dozen serial queries.
+  await page.getByRole('button', { name: 'Next' }).click({ timeout: 60_000 });
   await expect(resourceGroupTrigger(page)).toBeVisible({ timeout: 20000 });
 };
 
@@ -139,9 +140,22 @@ test.describe(
     ],
   },
   () => {
+    const skipReason = (missing: string[]) =>
+      `Requires the e2e user's project to reach the "${BASE_GROUP}" (with fGPU) and "${OTHER_GROUP}" resource groups; missing: ${missing.join(', ')} (@requires-seeded-data)`;
+    // Without the API answer the beforeEach probes the UI instead.
+    let reachableGroups: string[] | undefined;
+
+    test.beforeAll(async () => {
+      reachableGroups = await listUserResourceGroupsViaApi(userInfo.user.email);
+    });
+
     test.beforeEach(async ({ page, request }) => {
+      const missingByApi = [BASE_GROUP, OTHER_GROUP].filter(
+        (group) => reachableGroups && !reachableGroups.includes(group),
+      );
+      test.skip(missingByApi.length > 0, skipReason(missingByApi));
       await mockScopedPresets(page);
-      await loginAsUser(page, request);
+      await loginAsUser(page, request, { path: 'session/start' });
       await openResourceAllocationStep(page);
       await resourceGroupTrigger(page).click();
       await expect(page.getByRole('option').first()).toBeVisible();
@@ -156,10 +170,7 @@ test.describe(
         }
       }
       await page.keyboard.press('Escape');
-      test.skip(
-        missingGroups.length > 0,
-        `Requires the e2e user's project to reach the "${BASE_GROUP}" (with fGPU) and "${OTHER_GROUP}" resource groups; missing: ${missingGroups.join(', ')} (@requires-seeded-data)`,
-      );
+      test.skip(missingGroups.length > 0, skipReason(missingGroups));
       await selectResourceGroup(page, BASE_GROUP);
     });
 
@@ -167,7 +178,7 @@ test.describe(
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     });
 
-    test('User can tell a resource-group preset from a same-named global preset and select it alone', async ({
+    test("User can tell a resource-group preset from a same-named global preset, cannot see another group's preset, and selects it alone", async ({
       page,
     }) => {
       await openRefetchedPresetList(page);
@@ -175,6 +186,7 @@ test.describe(
       const globalOption = globalPresetOption(page);
       await expect(scopedOption).toHaveCount(1);
       await expect(globalOption).toHaveCount(1);
+      await expect(presetOptionIn(page, OTHER_GROUP)).toHaveCount(0);
 
       await scopedOption.click();
 
@@ -188,15 +200,6 @@ test.describe(
       await expect(scopedOption).toHaveAttribute('aria-selected', 'true');
       await expect(globalOption).toHaveAttribute('aria-selected', 'false');
       await expect(page.getByRole('option', { selected: true })).toHaveCount(1);
-    });
-
-    test('User cannot see a preset scoped to another resource group in the preset list', async ({
-      page,
-    }) => {
-      await openPresetList(page);
-      await expect(presetOptionIn(page, BASE_GROUP)).toHaveCount(1);
-      await expect(globalPresetOption(page)).toHaveCount(1);
-      await expect(presetOptionIn(page, OTHER_GROUP)).toHaveCount(0);
     });
 
     test('User can see a mismatch warning after switching away from the selected preset resource group', async ({

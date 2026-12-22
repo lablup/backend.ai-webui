@@ -3128,6 +3128,7 @@
     "TimeoutSeconds": "Секунды",
     "TimeoutSecondsShort": "с",
     "TypeResourceGroupNameToDelete": "Введите имя группы ресурсов для удаления",
+    "UnavailableWithoutResourceGroup": "Недоступно, так как этому проекту не назначена группа ресурсов.",
     "UpdateResourceGroups": "Обновить группы ресурсов"
   },
   "resourcePolicy": {

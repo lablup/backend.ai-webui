@@ -7,7 +7,7 @@ import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes
 import { useRecentProjectGroup } from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
+import { atomWithDefault, loadable } from 'jotai/utils';
 import * as _ from 'lodash-es';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 
@@ -221,7 +221,28 @@ export const useResourceGroupsForCurrentProject = () => {
   return useAtomValue(resourceGroupsForCurrentProjectAtom);
 };
 
-export const useAllowedStorageHostsForCurrentProject = () => {};
+const resourceGroupsForCurrentProjectLoadableAtom = loadable(
+  resourceGroupsForCurrentProjectAtom,
+);
+
+// `isMissing`: the loaded list has no resource group a session or deployment can
+// use. Both flags stay false after a failed request.
+export const useResourceGroupStatusForCurrentProject = () => {
+  'use memo';
+  useSuspendedBackendaiClient();
+  const currentProject = useCurrentProjectValue();
+  const resourceGroups = useAtomValue(
+    resourceGroupsForCurrentProjectLoadableAtom,
+  );
+  return {
+    isLoading: resourceGroups.state === 'loading',
+    isMissing:
+      !!currentProject.id &&
+      resourceGroups.state === 'hasData' &&
+      Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
+      resourceGroups.data.nonSftpResourceGroups.length === 0,
+  };
+};
 
 export const useSetCurrentProject = () => {
   const set = useSetAtom(currentProjectAtom);
