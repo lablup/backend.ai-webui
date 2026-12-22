@@ -105,17 +105,15 @@ which would now require an `as` cast or a generic argument.
 that fail to compile can add `as any` at the call site — log them in
 this file as they appear.
 
-## 7. `resources/*.ts` 25 files still carry `// @ts-nocheck`
+## 7. `resources/*.ts` 15 files still carry `// @ts-nocheck`
 
 **Where:** `src/resources/agent.ts`, `cloud.ts`, `compute-session.ts`,
-`container-image.ts`, `domain.ts`, `edu-app.ts`, `enterprise.ts`,
-`group.ts`, `keypair.ts`, `maintenance.ts`, `model-service.ts`,
-`pipeline.ts`, `registry.ts`, `resource-policy.ts`, `resource-preset.ts`,
-`resources.ts`, `scaling-group.ts`, `service.ts`, `session-template.ts`,
-`setting.ts`, `storage-proxy.ts`, `user-config.ts`, `user.ts`, `utils.ts`,
+`container-image.ts`, `edu-app.ts`, `enterprise.ts`, `maintenance.ts`,
+`resource-preset.ts`, `resources.ts`, `scaling-group.ts`,
+`session-template.ts`, `setting.ts`, `user-config.ts`, `utils.ts`,
 `vfolder.ts`.
 
-**Symptom:** All 25 resource modules begin with `// @ts-nocheck`, so the
+**Symptom:** All 15 resource modules begin with `// @ts-nocheck`, so the
 new `strict: true` tsconfig has no effect on them. The class-field
 declarations inside (`public client: any; public name: any; public id: any;
 public urlPrefix: any;`) are not the only `any`s in these files — every
@@ -128,11 +126,10 @@ fix the resulting strict-mode errors using the GraphQL schema
 sources of truth. Recommended order (least → most coupled):
 
 1. `utils.ts`, `cloud.ts`, `enterprise.ts`, `edu-app.ts`, `setting.ts`,
-   `user-config.ts`, `registry.ts`, `maintenance.ts`, `scaling-group.ts`
-2. `domain.ts`, `group.ts`, `resource-policy.ts`, `resource-preset.ts`,
-   `agent.ts`, `keypair.ts`, `user.ts`, `storage-proxy.ts`
-3. `container-image.ts`, `session-template.ts`, `service.ts`,
-   `model-service.ts`, `pipeline.ts`, `compute-session.ts`, `resources.ts`
+   `user-config.ts`, `maintenance.ts`, `scaling-group.ts`
+2. `resource-preset.ts`, `agent.ts`
+3. `container-image.ts`, `session-template.ts`, `compute-session.ts`,
+   `resources.ts`
 4. `vfolder.ts` (largest surface area; do last)
 
 The expected diff size per file is 5–20 type annotations plus an

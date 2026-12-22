@@ -25,10 +25,6 @@ const config = new ClientConfig(
 
 const client = new Client(config, 'my-app/1.0');
 
-// List keypairs for the current user
-const { keypairs } = await client.keypair.list();
-console.log(keypairs);
-
 // List compute sessions
 const sessions = await client.computeSession.list();
 console.log(sessions);

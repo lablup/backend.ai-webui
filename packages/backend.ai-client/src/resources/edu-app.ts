@@ -14,14 +14,6 @@ export class EduApp {
   }
 
   /**
-   * Check if EduApp endpoint is available.
-   */
-  async ping(): Promise<any> {
-    const rqst = this.client.newSignedRequest('GET', '/eduapp/ping');
-    return this.client._wrapWithPromise(rqst);
-  }
-
-  /**
    * Get mount folders for auto-mount.
    */
   async get_mount_folders(): Promise<any> {

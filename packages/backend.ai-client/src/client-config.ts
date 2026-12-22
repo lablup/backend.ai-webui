@@ -105,10 +105,6 @@ class ClientConfig {
     return this._proxyURL;
   }
 
-  get proxyToken() {
-    return this._proxyToken;
-  }
-
   get endpointHost() {
     return this._endpointHost;
   }
@@ -119,10 +115,6 @@ class ClientConfig {
 
   get apiVersionMajor() {
     return this._apiVersionMajor;
-  }
-
-  get hashType() {
-    return this._hashType;
   }
 
   get connectionMode() {

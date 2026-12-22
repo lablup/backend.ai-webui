@@ -129,12 +129,6 @@ export interface LoginEnvelope {
 }
 
 /**
- * Feature-flag map read by `Client.supports`. Nothing populates it: manager
- * version gates live at the call site (`isManagerVersionCompatibleWith`, ADR 0010).
- */
-export type FeatureSet = Record<string, boolean>;
-
-/**
  * Variables object passed as the `variables` field of a GraphQL request.
  * Values can be any JSON-serializable shape.
  */

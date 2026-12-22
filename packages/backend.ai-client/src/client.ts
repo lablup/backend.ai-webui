@@ -7,35 +7,21 @@ import {
   ResourcePreset,
   VFolder,
   Agent,
-  AgentSummary,
-  StorageProxy,
-  Keypair,
-  ResourcePolicy,
   ContainerImage,
   ComputeSession,
   SessionTemplate,
-  ModelService,
   Resources,
-  Group,
-  Domain,
   Maintenance,
-  User,
   ScalingGroup,
-  Registry,
   Setting,
-  Service,
   UserConfig,
   Enterprise,
   Cloud,
-  Pipeline,
-  PipelineJob,
-  PipelineTaskInstance,
   EduApp,
   utils,
 } from './resources';
 import { safeStorage } from './safe-storage';
 import type {
-  FeatureSet,
   GraphQLVariables,
   LoginEnvelope,
   RequestBody,
@@ -137,32 +123,18 @@ export class Client {
   public resourcePreset: ResourcePreset;
   public vfolder: VFolder;
   public agent: Agent;
-  public agentSummary: AgentSummary;
-  public keypair: Keypair;
   public image: ContainerImage;
   public utils: utils;
   public computeSession: ComputeSession;
   public sessionTemplate: SessionTemplate;
-  public modelService: ModelService;
-  public resourcePolicy: ResourcePolicy;
-  public user: User;
-  public group: Group;
-  public domain: Domain;
   public resources: Resources;
-  public storageproxy: StorageProxy;
   public maintenance: Maintenance;
   public scalingGroup: ScalingGroup;
-  public registry: Registry;
   public setting: Setting;
   public userConfig: UserConfig;
   public cloud: Cloud;
   public eduApp: EduApp;
-  public service: Service;
   public enterprise: Enterprise;
-  public pipeline: Pipeline;
-  public pipelineJob: PipelineJob;
-  public pipelineTaskInstance: PipelineTaskInstance;
-  public _features: FeatureSet;
   public ready: boolean = false;
   // Super-admin impersonation target (user UUID) sent as X-BackendAI-Act-As.
   public actAsUserId: string | null = null;
@@ -213,33 +185,18 @@ export class Client {
     this.resourcePreset = new ResourcePreset(this);
     this.vfolder = new VFolder(this);
     this.agent = new Agent(this);
-    this.agentSummary = new AgentSummary(this);
-    this.keypair = new Keypair(this);
     this.image = new ContainerImage(this);
     this.utils = new utils(this);
     this.computeSession = new ComputeSession(this);
     this.sessionTemplate = new SessionTemplate(this);
-    this.modelService = new ModelService(this);
-    this.resourcePolicy = new ResourcePolicy(this);
-    this.user = new User(this);
-    this.group = new Group(this);
-    this.domain = new Domain(this);
     this.resources = new Resources(this);
-    this.storageproxy = new StorageProxy(this);
     this.maintenance = new Maintenance(this);
     this.scalingGroup = new ScalingGroup(this);
-    this.registry = new Registry(this);
     this.setting = new Setting(this);
     this.userConfig = new UserConfig(this);
-    this.service = new Service(this);
-    this.domain = new Domain(this);
     this.enterprise = new Enterprise(this);
     this.cloud = new Cloud(this);
     this.eduApp = new EduApp(this);
-    this.pipeline = new Pipeline(this);
-    this.pipelineJob = new PipelineJob(this);
-    this.pipelineTaskInstance = new PipelineTaskInstance(this);
-    this._features = {}; // feature support list
     this.abortController = new AbortController();
     this.abortSignal = this.abortController.signal;
     this.requestTimeout = 30_000;
@@ -666,40 +623,6 @@ export class Client {
   }
 
   /**
-   * Check compatibility of current manager
-   */
-  supports(feature: string): boolean {
-    if (Object.keys(this._features).length === 0) {
-      this._updateSupportList();
-    }
-    if (feature in this._features) {
-      return this._features[feature];
-    } else {
-      return false;
-    }
-  }
-
-  _updateFieldCompatibilityByAPIVersion(fields: string[]): string[] {
-    const v4_replacements: Record<string, string> = {
-      session_name: 'sess_id',
-    };
-    if (this._apiVersionMajor !== null && Number(this._apiVersionMajor) < 5) {
-      // For V3/V4 API compatibility
-      Object.keys(v4_replacements).forEach((key) => {
-        let index = fields.indexOf(key);
-        if (index !== -1) {
-          fields[index] = v4_replacements[key];
-        }
-      });
-    }
-    return fields;
-  }
-
-  // Manager-version gates for GraphQL live in the component that uses the field
-  // (`isManagerVersionCompatibleWith('x.y.z')`), not here. FR-3980.
-  _updateSupportList() {}
-
-  /**
    * Return if manager is compatible with given version.
    */
   isManagerVersionCompatibleWith(version: string | Array<string>) {
@@ -709,24 +632,6 @@ export class Client {
     } else {
       return comparePEP440Versions(managerVersion, version) >= 0;
     }
-  }
-
-  /**
-   * Return if api is compatible with given version.
-   */
-  isAPIVersionCompatibleWith(version: string | null): boolean {
-    let apiVersion: string | null = this._apiVersion;
-    if (apiVersion !== null && version !== null) {
-      apiVersion = apiVersion
-        .split('.')
-        .map((s) => s.padStart(10))
-        .join('.');
-      version = version
-        .split('.')
-        .map((s) => s.padStart(10))
-        .join('.');
-    }
-    return (version ?? '') <= (apiVersion ?? '');
   }
 
   /**
@@ -1146,23 +1051,12 @@ export class Client {
       architecture: architecture,
       ...resources,
     };
-    let rqst;
-    if (this._apiVersionMajor !== null && Number(this._apiVersionMajor) < 5) {
-      // For V3/V4 API compatibility
-      rqst = this.newSignedRequest(
-        'POST',
-        `${this.kernelPrefix}/create`,
-        params,
-        null,
-      );
-    } else {
-      rqst = this.newSignedRequest(
-        'POST',
-        `${this.kernelPrefix}`,
-        params,
-        null,
-      );
-    }
+    const rqst = this.newSignedRequest(
+      'POST',
+      `${this.kernelPrefix}`,
+      params,
+      null,
+    );
     //return this._wrapWithPromise(rqst);
     return this._wrapWithPromise(rqst, false, null, timeout);
   }
@@ -1351,17 +1245,6 @@ export class Client {
   }
 
   /**
-   * Obtain the batch session (task) logs by given sessionId.
-   *
-   * @param {string} sessionId - the sessionId given when created
-   */
-  getTaskLogs(sessionId: string): Promise<any> {
-    const queryString = `${this.kernelPrefix}/_/logs?${new URLSearchParams({ session_name: sessionId }).toString()}`;
-    let rqst = this.newSignedRequest('GET', queryString, null, null);
-    return this._wrapWithPromise(rqst);
-  }
-
-  /**
    * Terminate and destroy the kernel session.
    *
    * @param {string} sessionId - the sessionId given when created
@@ -1381,87 +1264,6 @@ export class Client {
     }
     let rqst = this.newSignedRequest('DELETE', queryString, null, null);
     return this._wrapWithPromise(rqst, false, null, 15000, 2); // 15 sec., two trial when error occurred.
-  }
-
-  /**
-   * Restart the kernel session keeping its work directory and volume mounts.
-   *
-   * @param {string} sessionId - the sessionId given when created
-   * @param {string | null} ownerKey - Owner API key to restart
-   */
-  async restart(
-    sessionId: string,
-    ownerKey: string | null = null,
-  ): Promise<any> {
-    let queryString = `${this.kernelPrefix}/${sessionId}`;
-    if (ownerKey != null) {
-      queryString = `${queryString}?${new URLSearchParams({ owner_access_key: ownerKey }).toString()}`;
-    }
-    let rqst = this.newSignedRequest('PATCH', queryString, null, null);
-    return this._wrapWithPromise(rqst);
-  }
-
-  // TODO: interrupt
-
-  // TODO: auto-complete
-
-  /**
-   * Execute a code snippet or schedule batch-mode executions.
-   *
-   * @param {string} sessionId - the sessionId given when created
-   * @param {string} runId - a random ID to distinguish each continuation until finish (the length must be between 8 and 64 bytes inclusively)
-   * @param {string} mode - either "query", "batch", "input", or "continue"
-   * @param {string} code - code snippet to execute
-   * @param {object} opts - an optional object specifying additional configs such as batch-mode build/exec commands
-   * @param {number} timeout - time limit until the execution starts.
-   */
-  async execute(
-    sessionId: string,
-    runId: string,
-    mode: string,
-    code: string,
-    opts: object = {},
-    timeout = 0,
-  ): Promise<any> {
-    let params = {
-      mode: mode,
-      code: code,
-      runId: runId,
-      options: opts,
-    };
-    let rqst = this.newSignedRequest(
-      'POST',
-      `${this.kernelPrefix}/${sessionId}`,
-      params,
-      null,
-    );
-    return this._wrapWithPromise(rqst, false, null, timeout);
-  }
-
-  // legacy aliases (DO NOT USE for new codes)
-  destroyKernel(
-    sessionId: string,
-    ownerKey: string | null = null,
-  ): Promise<any> {
-    return this.destroy(sessionId, ownerKey);
-  }
-
-  // legacy aliases (DO NOT USE for new codes)
-  refreshKernel(
-    sessionId: string,
-    ownerKey: string | null = null,
-  ): Promise<any> {
-    return this.restart(sessionId, ownerKey);
-  }
-
-  // legacy aliases (DO NOT USE for new codes)
-  runCode(
-    code: string,
-    sessionId: string,
-    runId: string,
-    mode: string,
-  ): Promise<any> {
-    return this.execute(sessionId, runId, mode, code, {});
   }
 
   /**
@@ -1500,37 +1302,6 @@ export class Client {
     let rqst = this.newSignedRequest(
       'POST',
       `${this.kernelPrefix}/${sessionId}/shutdown-service?${q}`,
-      null,
-      null,
-    );
-    return this._wrapWithPromise(rqst, true);
-  }
-
-  async upload(sessionId: string, path: string, fs: Blob): Promise<any> {
-    const formData = new FormData();
-    //formData.append('src', fs, {filepath: path});
-    formData.append('src', fs, path);
-    let rqst = this.newSignedRequest(
-      'POST',
-      `${this.kernelPrefix}/${sessionId}/upload`,
-      formData,
-      null,
-    );
-    return this._wrapWithPromise(rqst);
-  }
-
-  async download(sessionId: string, files: string[]): Promise<any> {
-    // URLSearchParams stringifies the array to a comma-joined value
-    // (e.g. `files=a,b`). Preserve that legacy encoding rather than
-    // emitting a repeated key. Cast through the URLSearchParams init
-    // type so strict TS accepts the array value.
-    const params = { files: files };
-    const q = new URLSearchParams(
-      params as unknown as Record<string, string>,
-    ).toString();
-    let rqst = this.newSignedRequest(
-      'POST',
-      `${this.kernelPrefix}/${sessionId}/download?${q}`,
       null,
       null,
     );
@@ -1620,7 +1391,7 @@ export class Client {
    * @param {string} method - the HTTP method
    * @param {string} queryString - the URI path and GET parameters
    * @param {any} body - an object that will be encoded as JSON in the request body
-   * @param {string | null} serviceName - serviceName for sending up requests to other services
+   * @param {string | null} serviceName - unused; kept for the argument position
    * @param {boolean} secure - encrypt payload if secure is true.
    */
   newSignedRequest(
@@ -1669,27 +1440,13 @@ export class Client {
         uri = this._config.endpoint + '/func' + queryString;
       }
     } else {
-      // `_apiVersion` is shaped like `v8.20240915`; index [1] reads the
-      // numeric major version (still a single-char string). Coerce so
-      // strict TS accepts the inequality without changing the JS semantics
-      // it had before this typing pass.
-      if (Number(this._config._apiVersion[1]) < 4) {
-        aStr = this.getAuthenticationString(
-          method,
-          queryString,
-          d.toISOString(),
-          authBody,
-          content_type,
-        );
-      } else {
-        aStr = this.getAuthenticationString(
-          method,
-          queryString,
-          d.toISOString(),
-          '',
-          content_type,
-        );
-      }
+      aStr = this.getAuthenticationString(
+        method,
+        queryString,
+        d.toISOString(),
+        '',
+        content_type,
+      );
       let signKey = this.getSignKey(this._config.secretKey, d);
       let rqstSig = this.sign(signKey, 'binary', aStr, 'hex');
       hdrs = new Headers({
@@ -1699,22 +1456,6 @@ export class Client {
         Authorization: `BackendAI signMethod=HMAC-SHA256, credential=${this._config.accessKey}:${rqstSig}`,
       });
       uri = this._config.endpoint + queryString;
-    }
-
-    if (serviceName === 'pipeline') {
-      uri = this._config.endpoint + `/${serviceName}` + queryString;
-      hdrs = new Headers({
-        Accept: content_type,
-        // "Allow-Control-Allow-Origin": "*"
-      });
-      const isDeleteTokenRequest =
-        method === 'DELETE' && queryString.startsWith('/auth-token');
-
-      // Append Authorization token for every API request to pipeline
-      if (queryString.startsWith('/api') === true || isDeleteTokenRequest) {
-        const token = this.pipeline.getPipelineToken();
-        hdrs.set('Authorization', `Token ${token}`);
-      }
     }
 
     if (body != undefined) {
@@ -1755,7 +1496,7 @@ export class Client {
     if (this._loginSessionId !== '' && this._loginSessionId !== null) {
       hdrs.set('X-BackendAI-SessionID', this._loginSessionId);
     }
-    if (this.actAsUserId && serviceName !== 'pipeline') {
+    if (this.actAsUserId) {
       hdrs.set('X-BackendAI-Act-As', this.actAsUserId);
     }
     return {
@@ -1965,38 +1706,12 @@ export class Client {
     return nosuffix ? text : text + '-jsSDK';
   }
 
-  slugify(text: string): string {
-    const a = 'àáäâèéëêìíïîòóöôùúüûñçßÿœæŕśńṕẃǵǹḿǘẍźḧ·/_,:;';
-    const b = 'aaaaeeeeiiiioooouuuuncsyoarsnpwgnmuxzh------';
-    const p = new RegExp(a.split('').join('|'), 'g');
-
-    return text
-      .toString()
-      .toLowerCase()
-      .replace(/\s+/g, '-') // Replace spaces with -
-      .replace(p, (c: string) => b.charAt(a.indexOf(c))) // Replace special chars
-      .replace(/&/g, '-and-') // Replace & with 'and'
-      .replace(/[^\w-]+/g, '') // Remove all non-word chars
-      .replace(/--+/g, '-') // Replace multiple - with single -
-      .replace(/^-+/, '') // Trim - from start of text
-      .replace(/-+$/, ''); // Trim - from end of text
-  }
-
   /**
    * fetch existing public key of SSH Keypair from container
    * only ssh_public_key will be received.
    */
   async fetchSSHKeypair(): Promise<any> {
     let rqst = this.newSignedRequest('GET', '/auth/ssh-keypair', null, null);
-    return this._wrapWithPromise(rqst, false);
-  }
-
-  /**
-   * refresh SSH Keypair from container
-   * gets randomly generated keypair (both ssh_public_key and ssh_private_key) will be received.
-   */
-  async refreshSSHKeypair(): Promise<any> {
-    let rqst = this.newSignedRequest('PATCH', '/auth/ssh-keypair', null, null);
     return this._wrapWithPromise(rqst, false);
   }
 

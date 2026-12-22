@@ -14,14 +14,6 @@ export class Cloud {
   }
 
   /**
-   * Check if cloud endpoint is available.
-   */
-  async ping(): Promise<any> {
-    const rqst = this.client.newSignedRequest('GET', '/cloud/ping');
-    return this.client._wrapWithPromise(rqst);
-  }
-
-  /**
    * Verify signup email by JWT token.
    *
    * @param {string} token - JWT token which is delivered to user's email.
