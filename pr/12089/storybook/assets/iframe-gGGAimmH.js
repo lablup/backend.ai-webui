@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-CbtfIMK2.js";e();
