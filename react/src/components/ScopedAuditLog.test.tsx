@@ -51,27 +51,29 @@ const renderAuditLog = (targetScope: ScopedAuditLogProps['targetScope']) => {
     ) {
       userQueries.push(operation.request.variables);
     }
-    const users = {
-      items: [{ entityId: REQUESTER_ID, email: 'requester@example.com' }],
-    };
     return MockPayloadGenerator.generate(operation, {
-      Query: () => ({
-        scopedAuditLogs: {
-          totalCount: 1,
-          items: [{ triggeredBy: REQUESTER_ID }],
-        },
-        adminUsers: users,
-        scopedUsers: users,
+      AuditLog: () => ({ triggeredBy: REQUESTER_ID }),
+      User: () => ({
+        entityId: REQUESTER_ID,
+        email: 'requester@example.com',
       }),
     });
   };
-  environment.mock.queueOperationResolver(resolve);
-  environment.mock.queueOperationResolver(resolve);
   const queryRef = loadQuery<ScopedAuditLogQueryType>(
     environment,
     ScopedAuditLogQuery,
-    { target: { entity: { type: 'session', id: 'session-id' } } },
+    // Every declared variable: the mock matches the request by its variables.
+    {
+      target: { entity: { type: 'session', id: 'session-id' } },
+      filter: null,
+      limit: 10,
+      offset: 0,
+    },
   );
+  // `loadQuery` starts before the resolver queue can see the operation, so the
+  // page is resolved explicitly and the queue serves the user search.
+  environment.mock.resolveMostRecentOperation(resolve);
+  environment.mock.queueOperationResolver(resolve);
   render(
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
@@ -104,7 +106,7 @@ describe('ScopedAuditLog requester search', () => {
     const userQueries = renderAuditLog(targetScope);
 
     expect(
-      await screen.findByText('requester@example.com'),
+      await screen.findByText(/requester@example\.com/),
     ).toBeInTheDocument();
     expect(userQueries).toEqual([
       expect.objectContaining({
@@ -122,7 +124,7 @@ describe('ScopedAuditLog requester search', () => {
       const userQueries = renderAuditLog(TARGET);
 
       expect(
-        await screen.findByText('requester@example.com'),
+        await screen.findByText(/requester@example\.com/),
       ).toBeInTheDocument();
       expect(userQueries).toEqual([
         expect.objectContaining({
