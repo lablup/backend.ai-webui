@@ -17,13 +17,14 @@ located (Location).
 
 ![](../images/data_page.webp)
 
-There are two types of storage folders: `User` and `Project`. You can
-distinguish between them in the 'Type' column.
+All storage folders belong to a project. Each user has a personal project that
+only they use, and folders for personal use are project folders in that
+personal project.
 
-The Data page lists the folders of the project selected with the project
-selector in the top bar: your personal project shows the `User` folders you
-own, and any other project shows its own folders and the folders shared with
-it.
+The Data page shows the folders in the project selected with the project
+selector in the top bar and the folders shared with that project. The personal
+project appears as **My Project** in the project selector. The 'Owner' column
+shows the name of the project each folder belongs to.
 
 ## Pending invitations
 
