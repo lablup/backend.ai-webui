@@ -14,6 +14,7 @@ import { RBACManagementPageScopeTypesQuery } from '../../__generated__/RBACManag
 import { App } from '../../app-shim';
 import { rbacTypeI18nKey } from '../../helper/rbacElementTypes';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
+import RoleDetailDrawerByEntityId from './components/RoleDetailDrawerByEntityId';
 import RoleDetailDrawerV2 from './components/RoleDetailDrawerV2';
 import RoleFormModal from './components/RoleFormModal';
 import RoleNodes, {
@@ -37,6 +38,7 @@ import {
   BAIAdminUserV2Select,
   filterOutEmpty,
   combineFilters,
+  isValidUUID,
   useBAILogger,
   useMutationWithPromise,
   BAISegmentedControl,
@@ -147,7 +149,7 @@ const RoleListTab: React.FC = () => {
           offset: $offset
         ) {
           items {
-            id
+            entityId
             ...RoleNodesFragment
             ...WebMCPRoleListToolsFragment
             ...RoleDetailDrawerV2Fragment
@@ -245,10 +247,14 @@ const RoleListTab: React.FC = () => {
   };
 
   const roleNodes = adminRoles.items;
-  // The drawer renders from the selected node's fragment ref — no id-based
-  // fetch of its own. If the node has drifted off the current page (rare:
-  // reload after list churn), the drawer simply stays closed.
-  const selectedRole = roleNodes.find((role) => role.id === selectedRoleId);
+  // A listed role opens from its row; a link to any other role reads it by id.
+  const selectedRole = roleNodes.find(
+    (role) => role.entityId === selectedRoleId,
+  );
+  const unlistedRoleId =
+    !selectedRole && selectedRoleId && isValidUUID(selectedRoleId.toLowerCase())
+      ? selectedRoleId
+      : null;
 
   return (
     <>
@@ -400,7 +406,7 @@ const RoleListTab: React.FC = () => {
               : JSON.stringify(variables.filter),
             order,
           }}
-          selectedRoleId={selectedRole?.id}
+          selectedRoleId={selectedRole?.entityId}
         />
         <RoleNodes
           onLabelClick={(label) => applyFilter(toEntityLabelFilter(label))}
@@ -419,7 +425,7 @@ const RoleListTab: React.FC = () => {
                         title={name}
                         showActions="always"
                         onTitleClick={() =>
-                          setRoleDetailParam({ roleDetail: role.id })
+                          setRoleDetailParam({ roleDetail: role.entityId })
                         }
                         actions={filterOutEmpty(
                           isDeletedFilter
@@ -496,13 +502,23 @@ const RoleListTab: React.FC = () => {
           }
         }}
       />
-      <BAIUnmountAfterClose>
-        <RoleDetailDrawerV2
-          open={!!selectedRole}
-          roleFrgmt={selectedRole}
-          onClose={() => setRoleDetailParam({ roleDetail: null })}
-        />
-      </BAIUnmountAfterClose>
+      {unlistedRoleId ? (
+        <Suspense fallback={null}>
+          <RoleDetailDrawerByEntityId
+            key={unlistedRoleId}
+            roleEntityId={unlistedRoleId}
+            onClose={() => setRoleDetailParam({ roleDetail: null })}
+          />
+        </Suspense>
+      ) : (
+        <BAIUnmountAfterClose>
+          <RoleDetailDrawerV2
+            open={!!selectedRole}
+            roleFrgmt={selectedRole}
+            onClose={() => setRoleDetailParam({ roleDetail: null })}
+          />
+        </BAIUnmountAfterClose>
+      )}
       <BAIDeleteConfirmModal
         open={!!purgingRole}
         items={

@@ -709,11 +709,9 @@ or a single-field `*Payload`.
 The id is the first of `entityId`, `fieldId`, `id` that carries a non-empty
 string, **resolved to the form the page reads**: these pages take the raw uuid,
 so a base64 global id (`<TypeName>:<uuid>`, which is what `id` carries) is
-decoded to the uuid first. `/admin/rbac` is
-the exception: it matches `roleDetail` against the node's global `id`, so a role
-link keeps it. An id that is neither a uuid nor a decodable global id produces
-**no** link — the node carries `webui_link_hint` ("select entityId") instead of a
-path that opens nothing.
+decoded to the uuid first. An id that is neither a uuid nor a decodable global
+id produces **no** link — the node carries `webui_link_hint` ("select entityId")
+instead of a path that opens nothing.
 
 #### List-only resources
 

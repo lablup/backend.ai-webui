@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<25c6c5d2d342aa8a5e9eb1091bb1ade8>>
+ * @generated SignedSource<<f8a5ed66151f480b37a23986f2501711>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -118,13 +118,6 @@ return {
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "entityId",
                 "storageKey": null
               },
@@ -190,6 +183,13 @@ return {
                 "kind": "ScalarField",
                 "name": "scopeId",
                 "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
               }
             ],
             "storageKey": null
@@ -200,7 +200,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b4140621a34ace9b1122ef0af393ab04",
+    "cacheID": "11fcc0532987e542b791076d52306321",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -262,7 +262,7 @@ return {
     },
     "name": "WebMCPRoleListToolsTestQuery",
     "operationKind": "query",
-    "text": "query WebMCPRoleListToolsTestQuery {\n  adminRoles(limit: 10, offset: 0) {\n    items {\n      ...WebMCPRoleListToolsFragment\n      id\n    }\n  }\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  id\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
+    "text": "query WebMCPRoleListToolsTestQuery {\n  adminRoles(limit: 10, offset: 0) {\n    items {\n      ...WebMCPRoleListToolsFragment\n      id\n    }\n  }\n}\n\nfragment WebMCPRoleListToolsFragment on Role {\n  entityId\n  name\n  description\n  source\n  state\n  autoAssign\n  createdAt\n  updatedAt\n  scopeType\n  scopeId\n}\n"
   }
 };
 })();
