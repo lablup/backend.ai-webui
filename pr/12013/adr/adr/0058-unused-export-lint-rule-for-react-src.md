@@ -78,7 +78,8 @@ flowchart LR
 
 - **Cached result**: The rule reports on the file that holds the export, and a cached run skips a file that did not change. A PR that removes the last import of an export without changing the exporting file passes every place above. The violation is reported when that file is next linted.
 - **Workflow paths**: The CI workflow runs for a PR that changes `react/src/**`, `react/vite-plugins/**`, `react/package.json` or `react/eslint-suppressions.json`. A PR that changes only `react/eslint.config.js`, `packages/eslint-config-bai/` or the e2e trees does not run this lint in CI.
-- **Cost**: The rule reads every importer file once per ESLint worker. On the development box a full lint of `react` took 45 s with the rule and 32 s without it, and a lint of three files took 17 s and 4.5 s.
+- **Cost**: The rule reads every importer file once per ESLint worker. On the development box a full lint of `react` took 45 s with the rule and 32 s without it, and a lint of three files took 17 s and 4.5 s. The parse cache below brings a lint of one file from about 4 s to about 1 s.
+- **Parse cache**: The plugin parses every importer file with the full TypeScript parser to read its imports and exports. The setting `import-x/parsers-next` hands the plugin `react/scripts/eslint-import-surface-parser.mjs` for `.ts`, `.tsx` and `.jsx` files instead. That parser keeps only the fields of the tree the plugin reads, and stores them by content hash in `react/node_modules/.cache/import-x-surface/`, so a run parses only the files that changed. A file with a `@deprecated` marker or `export =` gets the full parse. The cache is off when `CI` is set, so CI runs the plugin's own parse. `scripts/eslint-import-surface-parser.test.ts` fails when the plugin reads different facts from the cached tree than from the full parse in any importer file, which is how an upgrade of the plugin that reads a new field is caught.
 
 ## Rejected alternatives
 
