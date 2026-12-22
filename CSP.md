@@ -189,7 +189,7 @@ re-evaluating CSS exfil.
 
 `data:` = `react/src/pages/BrandingPage/components/BrandingSettingItems/LogoPreviewer.tsx:120` 1x1 placeholder
 + antd `<Image>` fallback. `blob:` = Chat attachment previews
-(`react/src/components/Chat/ChatCard.tsx:368` `URL.createObjectURL` →
+(`react/src/pages/ChatPage/components/Chat/ChatCard.tsx:368` `URL.createObjectURL` →
 `ChatMessage.tsx` `<Image src={blobUrl}>`). `<BACKEND>` is the same deployment-scoped backend
 wildcard as `connect-src` (Rule 4): the storage-proxy serves vfolder thumbnails / images by
 URL on its own host:port, so `img-src` must admit that host too. Do **not** add any host

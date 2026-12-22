@@ -3,11 +3,6 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../app-shim';
-import DatePickerISO from '../../components/DatePickerISO';
-import EnvVarFormList, {
-  sanitizeSensitiveEnv,
-  EnvVarFormListValue,
-} from '../../components/EnvVarFormList';
 import ImageEnvironmentSelectFormItems, {
   ImageEnvironmentFormInput,
 } from '../../components/ImageEnvironmentSelectFormItems';
@@ -40,6 +35,11 @@ import { useRecentSessionHistory } from '../../hooks/useRecentSessionHistory';
 import { useStartSession } from '../../hooks/useStartSession';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
+import DatePickerISO from './components/DatePickerISO';
+import EnvVarFormList, {
+  sanitizeSensitiveEnv,
+  EnvVarFormListValue,
+} from './components/EnvVarFormList';
 import LaunchMultipleSessionsModal from './components/LaunchMultipleSessionsModal';
 import SessionLauncherAgentPrefillNotice from './components/SessionLauncherAgentPrefillNotice';
 import SessionLauncherValidationTour from './components/SessionLauncherErrorTourProps';

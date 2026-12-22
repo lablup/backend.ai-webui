@@ -350,6 +350,7 @@ export default [
     files: [
       'src/pages/{AdminSessionPage,AdminVFolderNodeListPage,AdminDeploymentPage,AdminDeploymentPresetSettingPage,AdminUsersPage,ResourcePolicyPage,SchedulerPage,ResourcesPage,ProjectPage,WebUISettingsPage,MaintenancePage,DiagnosticsPage,RBACManagementPage,BrandingPage,EnvironmentPage,ReservoirPage,ReservoirArtifactDetailPage,InformationPage,AdminDashboardPage,ChatPage}/**',
       'src/components/DashboardPanels/**',
+      'src/pages/DashboardPage/components/DashboardPanels/**',
       'src/components/Chat/**',
     ],
     rules: {

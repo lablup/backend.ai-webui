@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { usePreviewThemeConfig } from '../../hooks/usePreviewThemeConfig';
 import { Grid } from '@lablup/ui-common/Grid';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';

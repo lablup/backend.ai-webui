@@ -5,7 +5,7 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import { BAIApp } from '../../../app-shim';
-import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
+import type { SFTPProxyMapState } from '../hooks/useSFTPResourceGroups';
 import UpdateResourceGroupsModal from './UpdateResourceGroupsModal';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -30,11 +30,9 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-vi.mock('../../../hooks/useSFTPResourceGroups', async (importOriginal) => {
+vi.mock('../hooks/useSFTPResourceGroups', async (importOriginal) => {
   const originalModule =
-    await importOriginal<
-      typeof import('../../../hooks/useSFTPResourceGroups')
-    >();
+    await importOriginal<typeof import('../hooks/useSFTPResourceGroups')>();
   return {
     ...originalModule,
     useSFTPResourceGroups: () => ({ applyGroupProxyDelta }),

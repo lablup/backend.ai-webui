@@ -116,7 +116,7 @@ successor exists (e.g. `ModifyResourcePreset` → `UpdateResourcePresetPayload`)
 using it is a bonus, not a requirement.
 
 Writing an `updater` by hand is also possible but rarely worth it. One
-component does this today — `react/src/components/AgentSettingModal.tsx`:
+component does this today — `react/src/pages/ResourcesPage/components/AgentSettingModal.tsx`:
 
 ```tsx
 commitModifyAgentSetting({

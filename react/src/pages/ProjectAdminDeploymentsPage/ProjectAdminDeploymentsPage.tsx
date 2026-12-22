@@ -14,16 +14,16 @@ import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton'
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../components/DeploymentSettingModal';
-import DeploymentStatusCategoryControl, {
-  DEPLOYMENT_STATUS_CATEGORIES,
-  deploymentStatusCategoryFilter,
-} from '../../components/DeploymentStatusCategoryControl';
 import { convertToOrderBy } from '../../helper';
 import { useWebUINavigate } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useProjectPath } from '../../hooks/useRouteScope';
+import DeploymentStatusCategoryControl, {
+  DEPLOYMENT_STATUS_CATEGORIES,
+  deploymentStatusCategoryFilter,
+} from '../DeploymentListPage/components/DeploymentStatusCategoryControl';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {

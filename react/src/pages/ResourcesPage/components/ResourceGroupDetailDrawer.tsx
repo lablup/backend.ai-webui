@@ -10,7 +10,7 @@ import { ResourceGroupDetailDrawerQuery } from '../../../__generated__/ResourceG
 import { ResourceGroupDetailDrawerSettingModalQuery } from '../../../__generated__/ResourceGroupDetailDrawerSettingModalQuery.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
-import type { SFTPProxyMapState } from '../../../hooks/useSFTPResourceGroups';
+import type { SFTPProxyMapState } from '../hooks/useSFTPResourceGroups';
 import ResourceGroupDefaultDeploymentOptionsPanel from './ResourceGroupDefaultDeploymentOptionsPanel';
 import ResourceGroupDefaultSessionOptionsPanel from './ResourceGroupDefaultSessionOptionsPanel';
 import type { ScalingGroupOpts } from './ResourceGroupList';

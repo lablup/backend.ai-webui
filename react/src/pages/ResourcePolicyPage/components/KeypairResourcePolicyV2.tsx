@@ -10,10 +10,10 @@ import type {
 import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
-import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useCurrentDomain } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { usePagedCSVExport } from '../../../hooks/usePagedCSVExport';
+import { CSV_EXPORT_MAX_ROWS } from '../helper/pagedExport';
+import { usePagedCSVExport } from '../hooks/usePagedCSVExport';
 import KeypairResourcePolicyV2SettingModal from './KeypairResourcePolicyV2SettingModal';
 import {
   availableKeypairResourcePolicyExportFields,

@@ -2,11 +2,11 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { AdminDeploymentPresetFormValue } from '../../../components/AdminDeploymentPresetFormTypes';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import SourceCodeView from '../../../components/SourceCodeView';
 import type { FormInstance } from '../../../form-engine';
 import { useScopedImageReference } from '../../../hooks/hooksUsingRelay';
+import type { AdminDeploymentPresetFormValue } from './AdminDeploymentPresetFormTypes';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { HStack } from '@lablup/ui-common/Stack';

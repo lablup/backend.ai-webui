@@ -3,18 +3,10 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ChatPageQuery } from '../../__generated__/ChatPageQuery.graphql';
-import ChatCard from '../../components/Chat/ChatCard';
-import {
-  generateChatId,
-  getChatById,
-  useHistory,
-  type ChatHistoryData,
-} from '../../components/Chat/ChatHistory';
 import {
   normalizeCustomEndpointURL,
   type ChatProviderData,
 } from '../../components/Chat/ChatModel';
-import type { DeploymentSearchScope } from '../../components/Chat/ScopedDeploymentSelect';
 import WebUINavigate from '../../components/WebUINavigate';
 import { useCurrentDomain, useWebUINavigate } from '../../hooks';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -22,6 +14,14 @@ import { useProjectPath, useRouteScope } from '../../hooks/useRouteScope';
 import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import type { ProjectContextOrNull } from '../../types/projectContext';
 import './ChatPage.css';
+import ChatCard from './components/Chat/ChatCard';
+import {
+  generateChatId,
+  getChatById,
+  useHistory,
+  type ChatHistoryData,
+} from './components/Chat/ChatHistory';
+import type { DeploymentSearchScope } from './components/Chat/ScopedDeploymentSelect';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Divider } from '@lablup/ui-common/Divider';
 import { IconButton } from '@lablup/ui-common/IconButton';

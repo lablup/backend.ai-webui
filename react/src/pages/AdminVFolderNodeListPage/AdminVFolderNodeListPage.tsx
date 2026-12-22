@@ -12,9 +12,7 @@ import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import DeleteForeverVFolderModalV2 from '../../components/DeleteForeverVFolderModalV2';
-import DeleteVFolderModalV2 from '../../components/DeleteVFolderModalV2';
 import FolderCreateModal from '../../components/FolderCreateModal';
-import RestoreVFolderModalV2 from '../../components/RestoreVFolderModalV2';
 import VFolderNodesV2, {
   VFolderNodeInList,
   availableVFolderSorterValues,
@@ -29,6 +27,8 @@ import {
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
+import DeleteVFolderModalV2 from '../VFolderNodeListPage/components/DeleteVFolderModalV2';
+import RestoreVFolderModalV2 from '../VFolderNodeListPage/components/RestoreVFolderModalV2';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';

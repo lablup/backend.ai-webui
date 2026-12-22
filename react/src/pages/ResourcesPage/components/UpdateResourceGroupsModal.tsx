@@ -8,7 +8,7 @@ import {
   proxiesServingGroups,
   type SFTPProxyMapState,
   useSFTPResourceGroups,
-} from '../../../hooks/useSFTPResourceGroups';
+} from '../hooks/useSFTPResourceGroups';
 import {
   SFTPStorageProxyMapErrorField,
   SFTPStorageProxySelectField,

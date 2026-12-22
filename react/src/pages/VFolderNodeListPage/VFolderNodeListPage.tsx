@@ -11,9 +11,7 @@ import {
 import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton';
 import BAITabs from '../../components/BAITabs';
 import DeleteForeverVFolderModalV2 from '../../components/DeleteForeverVFolderModalV2';
-import DeleteVFolderModalV2 from '../../components/DeleteVFolderModalV2';
 import FolderCreateModal from '../../components/FolderCreateModal';
-import RestoreVFolderModalV2 from '../../components/RestoreVFolderModalV2';
 import VFolderNodesV2, {
   VFolderNodeInList,
   availableVFolderSorterValues,
@@ -36,6 +34,8 @@ import {
 import { useVFolderInvitations } from '../../hooks/useVFolderInvitations';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
+import DeleteVFolderModalV2 from './components/DeleteVFolderModalV2';
+import RestoreVFolderModalV2 from './components/RestoreVFolderModalV2';
 import WebMCPVFolderListTools from './components/WebMCPVFolderListTools';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';

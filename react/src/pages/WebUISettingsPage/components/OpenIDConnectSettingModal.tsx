@@ -4,10 +4,10 @@
  */
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
-import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { isValidUrl } from '../../../diagnostics/rules/configRules';
 import { Form, type FormInstance, type Rule } from '../../../form-engine';
 import { useSuspendedBackendaiClient } from '../../../hooks';
+import UserResourcePolicySelect from '../../AdminUsersPage/components/UserResourcePolicySelect';
 import {
   buildOpenIDConfigChange,
   OPENID_CLIENT_ASSERTION_ALGS,

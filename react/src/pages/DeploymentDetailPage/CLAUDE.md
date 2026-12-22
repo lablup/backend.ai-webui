@@ -4,3 +4,4 @@
 - Detail of one model deployment: basic info, current revision, replicas, auto-scaling rules and access tokens, each a card in `components/`.
 - Because it serves several URL spaces it is the sanctioned page-level reader of the ambient project (ADR 0001) and is excluded from the project-agnostic ESLint block.
 - `DeploymentRevisionDetailDrawer` is used by other deployment pages and stays in `react/src/components`.
+- Shared with `AdminDeploymentPresetSettingPage`: `components/ModelServiceFormItems/`, `components/RuntimeParameterFormSection`, `components/RuntimeParameterAddInput`, `helper/modelServiceCommand`, `hooks/useVariantConfigs`; `helper/runtimeParameterArgs` and `hooks/useRuntimeParameterSchema` are also used by `SessionLauncherPage`.

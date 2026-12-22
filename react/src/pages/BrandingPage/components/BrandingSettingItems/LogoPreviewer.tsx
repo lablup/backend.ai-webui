@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { App } from '../../../../app-shim';
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { usePreviewThemeConfig } from '../../hooks/usePreviewThemeConfig';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import { BAIFlex, BAIUncontrolledInput } from 'backend.ai-ui';

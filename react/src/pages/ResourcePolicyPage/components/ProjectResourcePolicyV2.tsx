@@ -10,9 +10,9 @@ import type {
 import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
-import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { usePagedCSVExport } from '../../../hooks/usePagedCSVExport';
+import { CSV_EXPORT_MAX_ROWS } from '../helper/pagedExport';
+import { usePagedCSVExport } from '../hooks/usePagedCSVExport';
 import ProjectResourcePolicyV2SettingModal from './ProjectResourcePolicyV2SettingModal';
 import {
   availableProjectResourcePolicyExportFields,

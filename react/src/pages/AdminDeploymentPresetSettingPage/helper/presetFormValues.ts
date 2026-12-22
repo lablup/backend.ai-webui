@@ -2,19 +2,19 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  DEFAULT_MODEL_SERVICE_SHELL,
+  deriveCommandModeState,
+} from '../../DeploymentDetailPage/helper/modelServiceCommand';
+import {
+  mergeExtraArgsEnv,
+  type RuntimeArg,
+} from '../../DeploymentDetailPage/helper/runtimeParameterArgs';
 import type {
   AdminDeploymentPresetFormValue,
   ModelConfigFormValue,
   ModelDefinitionFormValue,
-} from '../../../components/AdminDeploymentPresetFormTypes';
-import {
-  DEFAULT_MODEL_SERVICE_SHELL,
-  deriveCommandModeState,
-} from '../../../helper/modelServiceCommand';
-import {
-  mergeExtraArgsEnv,
-  type RuntimeArg,
-} from '../../../helper/runtimeParameterArgs';
+} from '../components/AdminDeploymentPresetFormTypes';
 import * as _ from 'lodash-es';
 
 type Maybe<T> = T | null | undefined;

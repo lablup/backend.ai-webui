@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { CSSTokenVariables } from '../../components/MainLayout/MainLayout';
-import { useApiEndpoint } from '../../hooks/useApiEndpoint';
+import { useApiEndpoint } from './hooks/useApiEndpoint';
 import React, { Suspense } from 'react';
 
 const ChangePasswordViewLazy = React.lazy(

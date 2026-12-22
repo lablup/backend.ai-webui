@@ -8,8 +8,8 @@ import {
 } from '../../../__generated__/RoleNodesFragment.graphql';
 import TableColumnsSettingModal from '../../../components/TableColumnsSettingModal';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
-import { resolveRBACScopeName } from '../../../helper/rbacScopeName';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
+import { resolveRBACScopeName } from '../helper/rbacScopeName';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
