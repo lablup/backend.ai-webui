@@ -32,6 +32,7 @@ interface FolderExplorerHeaderV2Props {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
+  fileBrowserDisabledReason?: string;
 }
 
 const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
@@ -39,6 +40,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   titleStyle,
   project,
   noProjectTooltip,
+  fileBrowserDisabledReason,
 }) => {
   'use memo';
 
@@ -135,6 +137,7 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
+                disabledReason={fileBrowserDisabledReason}
               />
             </ErrorBoundary>
             <ErrorBoundary
