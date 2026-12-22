@@ -7,7 +7,7 @@ import { PROJECT_AGNOSTIC_PATHNAME_REGEX } from '../helper/projectAgnosticRoutes
 import { useRecentProjectGroup } from './backendai';
 import { useBAILogger } from 'backend.ai-ui';
 import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { atomWithDefault } from 'jotai/utils';
+import { atomWithDefault, loadable } from 'jotai/utils';
 import * as _ from 'lodash-es';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 
@@ -150,15 +150,6 @@ export const useCurrentResourceGroupValue = () => {
   return nextResourceGroupName;
 };
 
-// True when a project is selected but it has no resource group a session or
-// deployment can be created in.
-export const useIsResourceGroupMissingForCurrentProject = () => {
-  'use memo';
-  const currentProject = useCurrentProjectValue();
-  const currentResourceGroup = useCurrentResourceGroupValue();
-  return !!currentProject.id && _.isEmpty(currentResourceGroup);
-};
-
 export const useSetCurrentResourceGroup = () => {
   return useSetAtom(previousSelectedResourceGroupNameAtom);
 };
@@ -228,6 +219,27 @@ const resourceGroupsForCurrentProjectAtom = atom(async (get) => {
 
 export const useResourceGroupsForCurrentProject = () => {
   return useAtomValue(resourceGroupsForCurrentProjectAtom);
+};
+
+const resourceGroupsForCurrentProjectLoadableAtom = loadable(
+  resourceGroupsForCurrentProjectAtom,
+);
+
+// True only once the list has loaded and holds no resource group a session or
+// deployment can use. Never suspends; while loading or after a failed request
+// it is false, so callers do not block actions on an unknown list.
+export const useIsResourceGroupMissingForCurrentProject = () => {
+  'use memo';
+  const currentProject = useCurrentProjectValue();
+  const resourceGroups = useAtomValue(
+    resourceGroupsForCurrentProjectLoadableAtom,
+  );
+  return (
+    !!currentProject.id &&
+    resourceGroups.state === 'hasData' &&
+    Array.isArray(resourceGroups.data.nonSftpResourceGroups) &&
+    resourceGroups.data.nonSftpResourceGroups.length === 0
+  );
 };
 
 export const useAllowedStorageHostsForCurrentProject = () => {};
