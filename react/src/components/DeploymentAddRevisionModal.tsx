@@ -6,9 +6,7 @@ import type {
   DeploymentAddRevisionModalAddMutation,
   DeploymentAddRevisionModalAddMutation$data,
 } from '../__generated__/DeploymentAddRevisionModalAddMutation.graphql';
-import type { DeploymentAddRevisionModalManualImageNamespacesQuery } from '../__generated__/DeploymentAddRevisionModalManualImageNamespacesQuery.graphql';
 import type { DeploymentAddRevisionModalManualImageQuery } from '../__generated__/DeploymentAddRevisionModalManualImageQuery.graphql';
-import type { DeploymentAddRevisionModalManualScopedImageQuery } from '../__generated__/DeploymentAddRevisionModalManualScopedImageQuery.graphql';
 import type { DeploymentAddRevisionModalMountFoldersQuery } from '../__generated__/DeploymentAddRevisionModalMountFoldersQuery.graphql';
 import type { DeploymentAddRevisionModalPresetCountQuery } from '../__generated__/DeploymentAddRevisionModalPresetCountQuery.graphql';
 import type { DeploymentAddRevisionModalPresetDetailQuery } from '../__generated__/DeploymentAddRevisionModalPresetDetailQuery.graphql';
@@ -1469,24 +1467,29 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       // architecture.
       const [reference, architecture] = manualImageName.split('@');
       setIsResolvingImage(true);
-      // The public images come first, then the project's registry images. A
-      // name without `@architecture` matches whichever architecture comes first.
+      // A name without `@architecture` matches whichever architecture comes first.
       try {
         const result =
           await fetchQuery<DeploymentAddRevisionModalManualImageQuery>(
             relayEnvironment,
             graphql`
               query DeploymentAddRevisionModalManualImageQuery(
+                $projectId: UUID!
                 $filter: ImageFilter
               ) {
-                publicImages(filter: $filter, limit: 1) {
-                  items {
-                    entityId
+                project(id: $projectId) {
+                  id
+                  images(filter: $filter, limit: 1) {
+                    items {
+                      id
+                      entityId
+                    }
                   }
                 }
               }
             `,
             {
+              projectId: deploymentProject?.id ?? deployment?.projectId ?? '',
               filter: {
                 name: { equals: reference },
                 ...(architecture
@@ -1496,67 +1499,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             },
             { fetchPolicy: 'network-only' },
           ).toPromise();
-        imageId = result?.publicImages.items[0]?.entityId;
-        if (!imageId && deploymentProject) {
-          const namespaces =
-            await fetchQuery<DeploymentAddRevisionModalManualImageNamespacesQuery>(
-              relayEnvironment,
-              graphql`
-                query DeploymentAddRevisionModalManualImageNamespacesQuery(
-                  $projectIds: [UUID!]!
-                ) {
-                  scopedContainerRegistryNamespaces(
-                    orderBy: [{ namespace: ASC }]
-                    scope: { projectIds: $projectIds }
-                    filter: { isGlobal: false }
-                    limit: 100
-                  ) {
-                    items {
-                      entityId
-                    }
-                  }
-                }
-              `,
-              { projectIds: [deploymentProject.id] },
-              { fetchPolicy: 'network-only' },
-            ).toPromise();
-          const namespaceIds = (
-            namespaces?.scopedContainerRegistryNamespaces.items ?? []
-          ).map((item) => item.entityId);
-          if (namespaceIds.length > 0) {
-            const scoped =
-              await fetchQuery<DeploymentAddRevisionModalManualScopedImageQuery>(
-                relayEnvironment,
-                graphql`
-                  query DeploymentAddRevisionModalManualScopedImageQuery(
-                    $namespaceIds: [UUID!]!
-                    $filter: ScopedImageFilter
-                  ) {
-                    scopedImages(
-                      scope: { containerRegistryNamespaceIds: $namespaceIds }
-                      filter: $filter
-                      limit: 1
-                    ) {
-                      items {
-                        entityId
-                      }
-                    }
-                  }
-                `,
-                {
-                  namespaceIds,
-                  filter: {
-                    name: { equals: reference },
-                    ...(architecture
-                      ? { architecture: { equals: architecture } }
-                      : {}),
-                  },
-                },
-                { fetchPolicy: 'network-only' },
-              ).toPromise();
-            imageId = scoped?.scopedImages.items[0]?.entityId;
-          }
-        }
+        imageId = result?.project?.images.items[0]?.entityId;
       } catch (error) {
         // A thrown error here is a transport/GraphQL failure — an unmatched
         // reference resolves to `null`, not an error. Surface and log it as a

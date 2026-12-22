@@ -9,8 +9,6 @@ import type {
 } from '../__generated__/useStartSessionCreateMutation.graphql';
 import type { useStartSessionCreationQuery } from '../__generated__/useStartSessionCreationQuery.graphql';
 import type { useStartSessionImageIdQuery } from '../__generated__/useStartSessionImageIdQuery.graphql';
-import type { useStartSessionImageIdScopedQuery } from '../__generated__/useStartSessionImageIdScopedQuery.graphql';
-import type { useStartSessionNamespacesQuery } from '../__generated__/useStartSessionNamespacesQuery.graphql';
 import type { useStartSessionResourceGroupQuery } from '../__generated__/useStartSessionResourceGroupQuery.graphql';
 import type { useStartSessionReuseQuery } from '../__generated__/useStartSessionReuseQuery.graphql';
 import { transformPortValuesToNumbers } from '../components/PortSelectFormItem';
@@ -543,80 +541,41 @@ const createOrReuseSession = async (
   };
 };
 
-/** The image `entityId` of `registry/namespace:tag@architecture`: the public images first, then the project's registry namespaces. */
+/** The image `entityId` of `registry/namespace:tag@architecture` among the images the project may use. */
 const resolveImageId = async (
   env: Environment,
   fullName: string,
   projectId: string,
 ): Promise<string | undefined> => {
   const [name, architecture] = fullName.split('@');
-  const filter = {
-    name: { equals: name },
-    ...(architecture ? { architecture: { equals: architecture } } : {}),
-  };
-  const publicResult = await fetchQuery<useStartSessionImageIdQuery>(
+  const result = await fetchQuery<useStartSessionImageIdQuery>(
     env,
     graphql`
-      query useStartSessionImageIdQuery($filter: ImageFilter) {
-        publicImages(filter: $filter, limit: 1) {
-          items {
-            entityId
-          }
-        }
-      }
-    `,
-    { filter },
-    { fetchPolicy: 'network-only' },
-  ).toPromise();
-  const publicId = publicResult?.publicImages.items[0]?.entityId;
-  if (publicId) return publicId;
-
-  const namespaces = await fetchQuery<useStartSessionNamespacesQuery>(
-    env,
-    graphql`
-      query useStartSessionNamespacesQuery($projectIds: [UUID!]!) {
-        scopedContainerRegistryNamespaces(
-          orderBy: [{ namespace: ASC }]
-          scope: { projectIds: $projectIds }
-          filter: { isGlobal: false }
-          limit: 100
-        ) {
-          items {
-            entityId
-          }
-        }
-      }
-    `,
-    { projectIds: [projectId] },
-    { fetchPolicy: 'network-only' },
-  ).toPromise();
-  const namespaceIds = _.map(
-    namespaces?.scopedContainerRegistryNamespaces.items,
-    'entityId',
-  );
-  if (_.isEmpty(namespaceIds)) return undefined;
-  const scoped = await fetchQuery<useStartSessionImageIdScopedQuery>(
-    env,
-    graphql`
-      query useStartSessionImageIdScopedQuery(
-        $namespaceIds: [UUID!]!
-        $filter: ScopedImageFilter
+      query useStartSessionImageIdQuery(
+        $projectId: UUID!
+        $filter: ImageFilter
       ) {
-        scopedImages(
-          scope: { containerRegistryNamespaceIds: $namespaceIds }
-          filter: $filter
-          limit: 1
-        ) {
-          items {
-            entityId
+        project(id: $projectId) {
+          id
+          images(filter: $filter, limit: 1) {
+            items {
+              id
+              entityId
+            }
           }
         }
       }
     `,
-    { namespaceIds, filter },
+    {
+      projectId,
+      filter: {
+        name: { equals: name },
+        ...(architecture ? { architecture: { equals: architecture } } : {}),
+      },
+    },
     { fetchPolicy: 'network-only' },
   ).toPromise();
-  return scoped?.scopedImages.items[0]?.entityId;
+  return result?.project?.images.items[0]?.entityId;
 };
 
 /** The form keeps the resource group by name; the input takes its `entityId`. */

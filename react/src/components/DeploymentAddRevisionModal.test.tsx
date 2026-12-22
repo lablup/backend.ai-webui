@@ -11,7 +11,7 @@ import DeploymentAddRevisionModal, {
 } from './DeploymentAddRevisionModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -104,6 +104,7 @@ vi.mock('./FolderExplorerOpener', () => ({
 // project the modal hands down.
 vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
   const React = await import('react');
+  const { BAIFormItem } = await import('backend.ai-ui');
   return {
     default: (props: any) =>
       React.createElement(
@@ -114,6 +115,17 @@ vi.mock('./SessionFormItems/ResourceAllocationFormItems', async () => {
           'data-project-name': props.project?.name ?? '',
         },
         'resource-allocation-form',
+        ['cpu', 'mem'].map((key) =>
+          React.createElement(
+            BAIFormItem,
+            {
+              key,
+              name: ['resource', key],
+              initialValue: key === 'cpu' ? 1 : '1g',
+            },
+            React.createElement('input', { 'aria-label': `resource-${key}` }),
+          ),
+        ),
       ),
     RESOURCE_ALLOCATION_INITIAL_FORM_VALUES: {},
     AUTOMATIC_DEFAULT_SHMEM: '64m',
@@ -141,9 +153,18 @@ vi.mock('./FolderCreateModal', async () => {
 });
 
 // Heavy, contract-irrelevant children.
-vi.mock('./ImageEnvironmentSelectFormItems', () => ({
-  default: () => null,
-}));
+vi.mock('./ImageEnvironmentSelectFormItems', async () => {
+  const React = await import('react');
+  const { BAIFormItem } = await import('backend.ai-ui');
+  return {
+    default: () =>
+      React.createElement(
+        BAIFormItem,
+        { name: ['environments', 'manual'] },
+        React.createElement('input', { 'aria-label': 'manual-image-name' }),
+      ),
+  };
+});
 vi.mock('./RuntimeParameterFormSection', () => ({
   default: () => null,
   RUNTIME_PARAMS_NAMESPACE: 'runtimeParams',
@@ -177,6 +198,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
           'data-testid': 'mock-vfolder-select',
           'data-scope-project-id': props.scope?.projectIds?.[0] ?? '',
           disabled: props.isDisabled ?? props.disabled,
+          onClick: () => props.onChange?.('model-folder-id'),
           type: 'button',
         },
         'select-model-folder',
@@ -204,7 +226,16 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         'select-preset',
       );
     },
-    BAIRuntimeVariantSelect: () => null,
+    BAIRuntimeVariantSelect: (props: any) =>
+      React.createElement(
+        'button',
+        {
+          'data-testid': 'mock-runtime-variant-select',
+          onClick: () => props.onChange?.('runtime-variant-id'),
+          type: 'button',
+        },
+        'select-runtime-variant',
+      ),
   };
 });
 
@@ -511,5 +542,89 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
     expect(folderSelect).toBeEnabled();
     // The first revision is always applied, so there is nothing to choose.
     expect(screen.queryByText('deployment.AutoApply')).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentAddRevisionModal manual image name', () => {
+  const IMAGE_ID = '11111111-2222-3333-4444-555555555555';
+
+  beforeEach(() => {
+    mockMode = 'custom';
+    // jsdom has none; the form scrolls to the flagged field.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+  afterEach(() => {
+    mockMode = 'preset';
+  });
+
+  const submitImageName = async (
+    imageName: string,
+    items: Array<{ id: string; entityId: string }>,
+  ) => {
+    const user = userEvent.setup();
+    const { environment } = renderModal(DEPLOYMENT_METADATA);
+
+    await user.click(await screen.findByTestId('mock-vfolder-select'));
+    await user.click(screen.getByTestId('mock-runtime-variant-select'));
+    await user.type(screen.getByLabelText('manual-image-name'), imageName);
+    await user.click(
+      screen.getByRole('button', { name: 'deployment.AddRevision' }),
+    );
+
+    const findOperation = (name: string) =>
+      environment.mock
+        .getAllOperations()
+        .find((operation) => operation.request.node.params.name === name);
+    const lookup = await waitFor(() => {
+      const operation = findOperation(
+        'DeploymentAddRevisionModalManualImageQuery',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    act(() => {
+      environment.mock.resolve(
+        lookup,
+        MockPayloadGenerator.generate(lookup, {
+          ImagePage: () => ({ items }),
+        }),
+      );
+    });
+    return { lookup, findOperation };
+  };
+
+  it("adds the revision with the image found among the deployment project's images", async () => {
+    const { lookup, findOperation } = await submitImageName(
+      'cr.backend.ai/domain-only/python:3.9@aarch64',
+      [{ id: 'image-node-id', entityId: IMAGE_ID }],
+    );
+
+    expect(lookup.request.variables).toEqual({
+      projectId: 'deployment-project-id',
+      filter: {
+        name: { equals: 'cr.backend.ai/domain-only/python:3.9' },
+        architecture: { equals: 'aarch64' },
+      },
+    });
+    await waitFor(() =>
+      expect(
+        findOperation('DeploymentAddRevisionModalAddMutation')?.request
+          .variables.input,
+      ).toMatchObject({ imageId: IMAGE_ID }),
+    );
+  });
+
+  it('flags a name no image of the project has', async () => {
+    const { findOperation } = await submitImageName(
+      'cr.backend.ai/stable/missing:1.0',
+      [],
+    );
+
+    expect(
+      await screen.findByText('modelService.ManualImageNotFound'),
+    ).toBeInTheDocument();
+    expect(
+      findOperation('DeploymentAddRevisionModalAddMutation'),
+    ).toBeUndefined();
   });
 });
