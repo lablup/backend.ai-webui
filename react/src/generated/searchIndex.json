@@ -1899,7 +1899,6 @@
         "modelService.RuntimeParamAddLabel",
         "modelService.RuntimeParamAddPlaceholder",
         "modelService.RuntimeParamAdded",
-        "modelService.RuntimeParamApplied",
         "modelService.RuntimeParamApply",
         "modelService.RuntimeParamBatchTitle",
         "modelService.RuntimeParamCannotUseControl",

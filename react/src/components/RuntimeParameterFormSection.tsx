@@ -341,10 +341,6 @@ const RuntimeParameterFormSection: React.FC<
 
   const [rows, setRows] = useState<Row[]>([]);
   const [rawKeys, setRawKeys] = useState<Set<string>>(new Set());
-  const [lastResult, setLastResult] = useState<{
-    added: number;
-    updated: number;
-  } | null>(null);
   const customIdRef = useRef(0);
   const nextCustomId = () => `c${customIdRef.current++}`;
   // Fields set programmatically skip their rules; validate them once mounted.
@@ -469,7 +465,6 @@ const RuntimeParameterFormSection: React.FC<
     form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, customValues);
     setRows(nextRows);
     setRawKeys(nextRaw);
-    setLastResult(null);
   });
 
   // Not keyed on the `initial*` props: a Relay store update after a mutation
@@ -514,8 +509,6 @@ const RuntimeParameterFormSection: React.FC<
     const nextRows = [...rows];
     const nextRaw = new Set(rawKeys);
     const toValidate: Array<[string, string]> = [];
-    let added = 0;
-    let updated = 0;
 
     for (const arg of args) {
       const param = definedParamFor(arg, nextRows);
@@ -539,15 +532,12 @@ const RuntimeParameterFormSection: React.FC<
                 : '';
         if (!exists) {
           nextRows.push({ type: 'param', key: param.key });
-          added += 1;
         } else if (
           text === '' ||
           valueToText(toFormValue(param, text).value) ===
             valueToText(form.getFieldValue(namePath))
         ) {
           continue;
-        } else {
-          updated += 1;
         }
         if (text !== '') {
           const converted = toFormValue(param, text);
@@ -571,10 +561,8 @@ const RuntimeParameterFormSection: React.FC<
             nextRows[definedAt] = { type: 'custom', id, name: arg.name };
             form.setFieldValue([RUNTIME_PARAMS_NAMESPACE, arg.name], undefined);
             nextRaw.delete(arg.name);
-            updated += 1;
           } else {
             nextRows.push({ type: 'custom', id, name: arg.name });
-            added += 1;
           }
           form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id], typed);
           toValidate.push([RUNTIME_CUSTOM_PARAMS_NAMESPACE, id]);
@@ -589,7 +577,6 @@ const RuntimeParameterFormSection: React.FC<
           ) {
             form.setFieldValue(namePath, typed);
             toValidate.push(namePath);
-            updated += 1;
           }
         }
       }
@@ -597,7 +584,6 @@ const RuntimeParameterFormSection: React.FC<
 
     setRows(nextRows);
     setRawKeys(nextRaw);
-    setLastResult(added + updated > 0 ? { added, updated } : null);
     clearPendingInput();
     scheduleValidation(toValidate);
   };
@@ -715,7 +701,6 @@ const RuntimeParameterFormSection: React.FC<
       form.setFieldValue([RUNTIME_CUSTOM_PARAMS_NAMESPACE, row.id], undefined);
     }
     setRows(rows.filter((r) => r !== row));
-    setLastResult(null);
   };
 
   const handleReset = () => {
@@ -724,7 +709,6 @@ const RuntimeParameterFormSection: React.FC<
     form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, {});
     setRows(requiredRows());
     setRawKeys(new Set());
-    setLastResult(null);
   };
 
   if (!groups && !allowCustom) return null;
@@ -820,13 +804,6 @@ const RuntimeParameterFormSection: React.FC<
         />
       </Form.Item>
       <div style={{ marginTop: token('--spacing-2') }}>
-        {lastResult ? (
-          <div role="status">
-            <BAIText size="sm">
-              {t('modelService.RuntimeParamApplied', lastResult)}
-            </BAIText>
-          </div>
-        ) : null}
         <BAIText type="secondary" size="sm">
           {t('modelService.RuntimeParamAddHint')}{' '}
           {allowCustom

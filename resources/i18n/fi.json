@@ -2585,7 +2585,6 @@
     "RuntimeParamAddLabel": "Lisää parametri",
     "RuntimeParamAddPlaceholder": "Hae tai kirjoita --flag value",
     "RuntimeParamAdded": "Lisätty",
-    "RuntimeParamApplied": "Lisätty {{added}}, päivitetty {{updated}}.",
     "RuntimeParamApply": "Käytä",
     "RuntimeParamBatchTitle": "Käyttöön otettavat argumentit: {{count}}",
     "RuntimeParamCannotUseControl": "Syöttöohjain ei voi näyttää nykyistä arvoa.",
