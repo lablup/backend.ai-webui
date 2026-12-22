@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-11940-restrict-lodash-and-ui-common-imports",
-  "baseSha": "d71dd9ad5d75f96dc66491c62e418ba4ccf31ac9",
-  "headSha": "d7cdd9754baeb7164b0ebbc65c3e46052a034f25",
+  "baseSha": "9082aa35ce1e6f29d535a964f8cf2d51e55835d0",
+  "headSha": "692938453d37ed029599f27a2adac866450624c9",
   "adrs": [
     {
       "id": "0009",
