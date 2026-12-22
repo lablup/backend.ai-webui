@@ -180,3 +180,5 @@ export const exitActAs = () => {
     window.location.replace(appEntryURL().href);
   }, 200);
 };
+
+// gh-12099 measurement
