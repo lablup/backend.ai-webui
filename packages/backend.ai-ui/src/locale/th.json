@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "ไม่สามารถเปิดใช้งานอาร์ติแฟกต์ {{count}} รายการ",
     "SuccessfullyActivated": "สิ่งประดิษฐ์ที่เปิดใช้งานสำเร็จ"
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "เลือกรีจิสทรีคอนเทนเนอร์"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "เลือกนโยบายทรัพยากร Keypair"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองอีกครั้งภายหลัง หากปัญหายังคงมีอยู่ โปรดติดต่อฝ่ายสนับสนุน"
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "เลือกรีจิสทรีคอนเทนเนอร์"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "แน่ใจหรือว่าคุณต้องการปิดการใช้งาน {{name}}?",

@@ -662,6 +662,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       groups,
       readRuntimeParamStringValues(),
       runtimeParamTouchedKeysRef.current,
+      initialRuntimePresetValues,
     );
   };
   // Expose the collector to the parent page via ref (assigned in an effect — a

@@ -4,7 +4,6 @@
  */
 import { App } from '../app-shim';
 import { useSuspendedBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import BAIFormItem from './BAIFormItem';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
@@ -20,6 +19,7 @@ import {
   useErrorMessageResolver,
   useBAILogger,
   BAISelect,
+  useTanMutation,
   BAICodeEditor,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';

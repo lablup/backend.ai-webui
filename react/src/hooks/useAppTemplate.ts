@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSuspenseTanQuery } from './reactQueryAlias';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
+import { useSuspenseTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export type TemplateItem = {

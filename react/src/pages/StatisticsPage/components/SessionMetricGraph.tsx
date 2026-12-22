@@ -6,11 +6,6 @@ import {
   SessionMetricGraphQuery,
   SessionMetricGraphQuery$data,
 } from '../../../__generated__/SessionMetricGraphQuery.graphql';
-import {
-  convertToBinaryUnit,
-  convertToDecimalUnit,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import './SessionMetricGraph.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
@@ -21,6 +16,9 @@ import {
   BAIFlex,
   BAISkeleton,
   cssLengthToPx,
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';

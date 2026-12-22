@@ -2,14 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { StorageProxyListQuery } from '../../../__generated__/StorageProxyListQuery.graphql';
+import { StorageProxyListQuery as StorageProxyListQueryType } from '../../../__generated__/StorageProxyListQuery.graphql';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
-import {
-  convertToDecimalUnit,
-  convertUnitValue,
-  toFixedFloorWithoutTrailingZeros,
-} from '../../../helper';
-import { useBAIPaginationOptionStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import { useEventWhileMounted } from '../../../hooks';
 import StorageHostDetailDrawer from './StorageHostDetailDrawer';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
@@ -24,16 +19,22 @@ import {
   BAIPureStorageIcon,
   BAITable,
   BAIUnmountAfterClose,
-  INITIAL_FETCH_KEY,
   filterOutNullAndUndefined,
   tokenColorForStatus,
-  useFetchKey,
+  convertToDecimalUnit,
+  convertUnitValue,
+  toFixedFloorWithoutTrailingZeros,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Server } from 'lucide-react';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  graphql,
+  usePreloadedQuery,
+  type PreloadedQuery,
+  type UseQueryLoaderLoadQueryOptions,
+} from 'react-relay';
 
 const backendTypeIcon: Record<string, React.ReactNode> = {
   xfs: <Server />,
@@ -49,57 +50,56 @@ const backendTypeIcon: Record<string, React.ReactNode> = {
 
 type StorageVolume = NonNullable<
   NonNullable<
-    StorageProxyListQuery['response']['storage_volume_list']
+    StorageProxyListQueryType['response']['storage_volume_list']
   >['items'][number]
 >;
 
-const StorageProxyList = () => {
+export const StorageProxyListQuery = graphql`
+  query StorageProxyListQuery($offset: Int!, $limit: Int!) {
+    storage_volume_list(limit: $limit, offset: $offset) {
+      items {
+        id
+        backend
+        capabilities
+        path
+        fsprefix
+        usage
+        ...StorageHostDetailDrawerFragment @alias(as: "storageVolumeFrgmt")
+      }
+      total_count
+    }
+  }
+`;
+
+export const STORAGE_PROXY_LIST_DEFAULT_PAGE_SIZE = 10;
+
+interface StorageProxyListProps {
+  queryRef: PreloadedQuery<StorageProxyListQueryType>;
+  onReload: (
+    variables: StorageProxyListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => void;
+}
+
+const StorageProxyList: React.FC<StorageProxyListProps> = ({
+  queryRef,
+  onReload,
+}) => {
   'use memo';
   const { token } = useTheme();
   const { t } = useTranslation();
   const [drawerStorageHostId, setDrawerStorageHostId] = useState<string | null>(
     null,
   );
-  const {
-    baiPaginationOption,
-    tablePaginationOption,
-    setTablePaginationOption,
-  } = useBAIPaginationOptionStateOnSearchParam({
-    current: 1,
-    pageSize: 10,
-  });
-  const [fetchKey, updateFetchKey] = useFetchKey();
-  const queryVariables = {
-    offset: baiPaginationOption.offset,
-    limit: baiPaginationOption.limit,
-  };
-  const deferredQueryVariables = useDeferredValue(queryVariables);
-  const deferredFetchKey = useDeferredValue(fetchKey);
-  const { storage_volume_list } = useLazyLoadQuery<StorageProxyListQuery>(
-    graphql`
-      query StorageProxyListQuery($offset: Int!, $limit: Int!) {
-        storage_volume_list(limit: $limit, offset: $offset) {
-          items {
-            id
-            backend
-            capabilities
-            path
-            fsprefix
-            usage
-            ...StorageHostDetailDrawerFragment @alias(as: "storageVolumeFrgmt")
-          }
-          total_count
-        }
-      }
-    `,
-    deferredQueryVariables,
-    {
-      fetchPolicy:
-        deferredFetchKey === INITIAL_FETCH_KEY
-          ? 'store-and-network'
-          : 'network-only',
-      fetchKey: deferredFetchKey,
-    },
+  const variables = queryRef.variables;
+  const deferredQueryRef = useDeferredValue(queryRef);
+  const isPending = deferredQueryRef !== queryRef;
+  const refreshList = useEventWhileMounted(() =>
+    onReload(queryRef.variables, { fetchPolicy: 'network-only' }),
+  );
+  const { storage_volume_list } = usePreloadedQuery<StorageProxyListQueryType>(
+    StorageProxyListQuery,
+    deferredQueryRef,
   );
 
   const columns: BAIColumnsType<StorageVolume> = [
@@ -229,13 +229,10 @@ const StorageProxyList = () => {
           /> */}
         <AutoUpdateFetchKeyButton
           settingId="storage-proxy-list"
-          loading={
-            deferredFetchKey !== fetchKey ||
-            deferredQueryVariables !== queryVariables
-          }
-          value={fetchKey}
+          loading={isPending}
+          value=""
           onChange={() => {
-            updateFetchKey();
+            onReload(variables, { fetchPolicy: 'network-only' });
           }}
         />
       </BAIFlex>
@@ -246,19 +243,16 @@ const StorageProxyList = () => {
         rowKey={'id'}
         dataSource={filterOutNullAndUndefined(storage_volume_list?.items)}
         columns={columns}
-        loading={
-          deferredQueryVariables !== queryVariables ||
-          deferredFetchKey !== fetchKey
-        }
+        loading={isPending}
         pagination={{
-          pageSize: tablePaginationOption.pageSize,
-          current: tablePaginationOption.current,
+          pageSize: variables.limit,
+          current: Math.floor(variables.offset / variables.limit) + 1,
           total: storage_volume_list?.total_count ?? 0,
           onChange(current, pageSize) {
             if (_.isNumber(current) && _.isNumber(pageSize)) {
-              setTablePaginationOption({
-                pageSize,
-                current,
+              onReload({
+                limit: pageSize,
+                offset: (current - 1) * pageSize,
               });
             }
           },
@@ -274,7 +268,7 @@ const StorageProxyList = () => {
             )?.storageVolumeFrgmt ?? null
           }
           onRefetchParentList={() => {
-            updateFetchKey();
+            refreshList();
           }}
           onRequestClose={() => setDrawerStorageHostId(null)}
         />

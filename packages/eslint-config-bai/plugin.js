@@ -16,6 +16,24 @@ const keyName = (node, computed = false) => {
   return undefined;
 };
 
+const isReactSource = (node) =>
+  node?.type === "Literal" && node.value === "react";
+
+// `require("react")`, `import("react")` or `await import("react")`.
+const isReactModule = (node) => {
+  const expression = node?.type === "AwaitExpression" ? node.argument : node;
+  if (expression?.type === "ImportExpression") {
+    return isReactSource(expression.source);
+  }
+  return (
+    expression?.type === "CallExpression" &&
+    expression.callee.type === "Identifier" &&
+    expression.callee.name === "require" &&
+    expression.arguments.length === 1 &&
+    isReactSource(expression.arguments[0])
+  );
+};
+
 const noManualMemoization = {
   meta: {
     type: "suggestion",
@@ -47,7 +65,55 @@ const noManualMemoization = {
     };
     const reactNamespaces = new Set(["React"]);
     const isReactNamespace = (node) =>
-      node?.type === "Identifier" && reactNamespaces.has(node.name);
+      (node?.type === "Identifier" && reactNamespaces.has(node.name)) ||
+      isReactModule(node) ||
+      (node?.type === "MemberExpression" &&
+        keyName(node.property, node.computed) === "default" &&
+        isReactNamespace(node.object));
+    const reportNamespaceExport = (node) =>
+      context.report({
+        node,
+        messageId: "reexport",
+        data: { name: "the React namespace" },
+      });
+    // The pattern a React namespace is bound to: `R`, or `{ useMemo, default: R }`.
+    const bindNamespace = (pattern, owner, isExported) => {
+      if (pattern.type === "Identifier") {
+        reactNamespaces.add(pattern.name);
+        if (isExported) reportNamespaceExport(pattern);
+        return;
+      }
+      if (pattern.type !== "ObjectPattern") return;
+      for (const property of pattern.properties) {
+        if (property.type !== "Property") continue;
+        const target =
+          property.value.type === "AssignmentPattern"
+            ? property.value.left
+            : property.value;
+        if (target.type !== "Identifier") continue;
+        const name = keyName(property.key, property.computed);
+        if (name === "default") reactNamespaces.add(target.name);
+        if (!memoHooks.has(name)) continue;
+        if (isExported) {
+          context.report({
+            node: property,
+            messageId: "reexport",
+            data: { name },
+          });
+        }
+        const variable = sourceCode
+          .getDeclaredVariables(owner)
+          .find((v) => v.name === target.name);
+        for (const reference of variable?.references ?? []) {
+          if (reference.init) continue;
+          context.report({
+            node: reference.identifier,
+            messageId: "banned",
+            data: { name },
+          });
+        }
+      }
+    };
     return {
       ImportDeclaration(node) {
         if (node.source.value !== "react") return;
@@ -64,7 +130,16 @@ const noManualMemoization = {
         }
       },
       "ExportNamedDeclaration, ExportAllDeclaration"(node) {
-        if (node.source?.value !== "react") return;
+        // `export { React };`
+        if (!node.source) {
+          for (const specifier of node.specifiers ?? []) {
+            if (isReactNamespace(specifier.local)) {
+              reportNamespaceExport(specifier);
+            }
+          }
+          return;
+        }
+        if (node.source.value !== "react") return;
         const names =
           node.type === "ExportAllDeclaration"
             ? ["*"]
@@ -75,41 +150,37 @@ const noManualMemoization = {
           context.report({ node, messageId: "reexport", data: { name } });
         }
       },
-      // `const { useMemo } = React;`
+      ExportDefaultDeclaration(node) {
+        if (isReactNamespace(node.declaration)) reportNamespaceExport(node);
+      },
+      // `R = React;`
+      AssignmentExpression(node) {
+        if (node.left.type === "Identifier" && isReactNamespace(node.right)) {
+          reactNamespaces.add(node.left.name);
+        }
+      },
+      // `const { useMemo } = React;`, `const R = require("react");`
       VariableDeclarator(node) {
-        if (node.id.type !== "ObjectPattern" || !isReactNamespace(node.init)) {
+        if (!isReactNamespace(node.init)) return;
+        bindNamespace(
+          node.id,
+          node,
+          node.parent.parent?.type === "ExportNamedDeclaration",
+        );
+      },
+      // `import("react").then(({ useMemo }) => …)`
+      CallExpression(node) {
+        const { callee } = node;
+        if (
+          callee.type !== "MemberExpression" ||
+          keyName(callee.property, callee.computed) !== "then" ||
+          !isReactModule(callee.object)
+        ) {
           return;
         }
-        const isExported =
-          node.parent.parent?.type === "ExportNamedDeclaration";
-        for (const property of node.id.properties) {
-          if (property.type !== "Property") continue;
-          const target =
-            property.value.type === "AssignmentPattern"
-              ? property.value.left
-              : property.value;
-          if (target.type !== "Identifier") continue;
-          const name = keyName(property.key, property.computed);
-          if (!memoHooks.has(name)) continue;
-          if (isExported) {
-            context.report({
-              node: property,
-              messageId: "reexport",
-              data: { name },
-            });
-          }
-          const variable = sourceCode
-            .getDeclaredVariables(node)
-            .find((v) => v.name === target.name);
-          for (const reference of variable?.references ?? []) {
-            if (reference.init) continue;
-            context.report({
-              node: reference.identifier,
-              messageId: "banned",
-              data: { name },
-            });
-          }
-        }
+        const [callback] = node.arguments;
+        const [param] = callback?.params ?? [];
+        if (param) bindNamespace(param, callback, false);
       },
       MemberExpression(node) {
         if (!isReactNamespace(node.object)) return;

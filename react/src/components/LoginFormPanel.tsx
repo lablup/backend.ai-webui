@@ -24,7 +24,6 @@ import {
   isTotpRegistrationTokenError,
 } from '../helper/totpErrorType';
 import { useAnonymousBackendaiClient } from '../hooks';
-import { useTanMutation } from '../hooks/reactQueryAlias';
 import { useCustomThemeConfig } from '../hooks/useCustomThemeConfig';
 import { useThemeMode } from '../hooks/useThemeMode';
 import BAIFormItem from './BAIFormItem';
@@ -51,6 +50,7 @@ import {
   BAIUnmountAfterClose,
   BAIPasswordInput,
   BAITextInput,
+  useTanMutation,
 } from 'backend.ai-ui';
 import {
   X,

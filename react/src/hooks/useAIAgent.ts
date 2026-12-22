@@ -2,9 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useTanQuery } from './reactQueryAlias';
 import { useBAISettingUserState } from './useBAISetting';
-import { useUpdatableState } from 'backend.ai-ui';
+import { useUpdatableState, useTanQuery } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useEffect } from 'react';
 

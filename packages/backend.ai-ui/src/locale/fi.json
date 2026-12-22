@@ -32,6 +32,9 @@
     "SomeArtifactsFailedToActivate": "{{count}} artefaktin aktivointi epäonnistui",
     "SuccessfullyActivated": "Onnistuneesti aktivoidut esineet."
   },
+  "comp:BAIAdminContainerRegistrySelect": {
+    "SelectContainerRegistry": "Valitse konttirekisteri"
+  },
   "comp:BAIAdminKeypairResourcePolicySelect": {
     "SelectKeypairResourcePolicy": "Valitse avainparin resurssikäytäntö"
   },
@@ -979,9 +982,6 @@
   },
   "comp:BAIBoardItemErrorBoundary": {
     "UnexpectedError": "Tapahtui odottamaton virhe. Yritä uudelleen myöhemmin tai ota yhteyttä tukeen, jos ongelma jatkuu."
-  },
-  "comp:BAIContainerRegistrySelect": {
-    "SelectContainerRegistry": "Valitse konttirekisteri"
   },
   "comp:BAIDeactivateArtifactsModal": {
     "AreYouSureYouWantToDeactivateOne": "Oletko varma, että haluat deaktivoida {{name}}?",
