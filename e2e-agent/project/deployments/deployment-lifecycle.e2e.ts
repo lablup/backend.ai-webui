@@ -1099,7 +1099,7 @@ test(
 
     await agent.act('Press "Test in Chat"', { timeout: ACT_TIMEOUT });
     await expect(browser).toHaveURL(
-      new RegExp(`/chat\\?(.*&)?endpointId=${uuid}(&|$)`),
+      new RegExp(`/chat\\?(.*&)?deploymentId=${uuid}(&|$)`),
       { timeout: 20_000 },
     );
   },
