@@ -45,7 +45,7 @@ LANE_NAMES=()
 LANE_SLUGS=()
 
 # Scope note: shown even when the lane passes, so the output says what was
-# actually checked (changed files vs full tree, fallbacks, skipped parts).
+# actually checked (changed files vs whole package, skipped parts).
 note() { echo ">> $*"; }
 
 # Run a package-local binary directly: `pnpm exec` costs ~1.5s of start-up per call.
@@ -157,8 +157,8 @@ check_search_index_drift() {
 }
 
 # lint_changed <package dir> <path regex>: the package's `lint:files` on the
-# changed files under it. Nothing to lint is a pass — an untouched file's
-# result cannot differ from the base's, which CI linted in full.
+# changed files under it. Nothing to lint is a pass, also after a lint config
+# change: untouched files are not linted again here.
 lint_changed() {
   local dir="$1" list
   list=$(printf '%s\n' "$CHANGED_FILES" \
@@ -210,7 +210,7 @@ check_format() {
     note "no comparison base — changed-file format check skipped"
     return $rc
   fi
-  # No full-tree fallback on a config change (unlike Lint): it would fail on
+  # No full-tree fallback on a config change: it would fail on
   # the pre-existing drift, so the note is the signal to check the tree by hand.
   if printf '%s\n' "$CHANGED_FILES" \
     | grep -qE '(^|/)(\.prettierrc[^/]*|\.prettierignore|package\.json)$'; then
