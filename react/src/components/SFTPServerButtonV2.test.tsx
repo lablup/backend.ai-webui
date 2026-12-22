@@ -94,6 +94,18 @@ const { mockBaiClient, mockCreateIfNotExists, mockListHosts } = vi.hoisted(
 
 const mockWebUINavigate = vi.fn();
 
+// The passed project's resource groups (#12087); a test empties the list.
+const { mockProjectResourceGroups } = vi.hoisted(() => ({
+  mockProjectResourceGroups: vi.fn(),
+}));
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
+  return {
+    ...originalModule,
+    useProjectResourceGroups: mockProjectResourceGroups,
+  };
+});
+
 vi.mock('../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
@@ -279,6 +291,9 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     mockCreateIfNotExists.mockClear();
     mockListHosts.mockClear();
     mockWebUINavigate.mockClear();
+    mockProjectResourceGroups.mockImplementation(() => ({
+      resourceGroups: [{ name: 'project-sftp-rg' }, { name: 'default' }],
+    }));
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {
@@ -414,5 +429,25 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     expect(target.pathname).toBe('/project/passed-project-name/session');
     expect(target.pathname).not.toContain('/admin/');
     expect(target.search).toBe('?type=system');
+  });
+
+  it("renders disabled when the passed project cannot use the host's SFTP resource group (#12087)", async () => {
+    // The host lists `project-sftp-rg`, but the project is not assigned it.
+    mockProjectResourceGroups.mockImplementation(() => ({
+      resourceGroups: [],
+    }));
+    renderButton({ id: 'passed-project-id', name: 'passed-project-name' });
+
+    const launchButton = await screen.findByRole('button', {
+      name: /RunSSH\/SFTPserver/,
+    });
+    await waitFor(() =>
+      expect(launchButton).toHaveAttribute('aria-disabled', 'true'),
+    );
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText('data.explorer.NoSFTPSupportingScalingGroup'),
+    ).toBeInTheDocument();
+    expect(mockCreateIfNotExists).not.toHaveBeenCalled();
   });
 });

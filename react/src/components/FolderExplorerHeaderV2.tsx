@@ -32,8 +32,6 @@ interface FolderExplorerHeaderV2Props {
    */
   project: ProjectContextOrNull;
   noProjectTooltip?: string;
-  /** Let the launch buttons ask for the project and resource group. */
-  isSessionTargetSelectable?: boolean;
 }
 
 const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
@@ -41,7 +39,6 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
   titleStyle,
   project,
   noProjectTooltip,
-  isSessionTargetSelectable,
 }) => {
   'use memo';
 
@@ -138,7 +135,6 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
-                isSessionTargetSelectable={isSessionTargetSelectable}
               />
             </ErrorBoundary>
             <ErrorBoundary
@@ -150,7 +146,6 @@ const FolderExplorerHeaderV2: React.FC<FolderExplorerHeaderV2Props> = ({
                 showTitle={lg}
                 project={project}
                 noProjectTooltip={noProjectTooltip}
-                isSessionTargetSelectable={isSessionTargetSelectable}
               />
             </ErrorBoundary>
           </Suspense>

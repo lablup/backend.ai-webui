@@ -84,6 +84,18 @@ const { mockBaiClient, mockCreateIfNotExists, mockListHosts } = vi.hoisted(
   },
 );
 
+// The passed project's resource groups (#12087); a test empties the list.
+const { mockProjectResourceGroups } = vi.hoisted(() => ({
+  mockProjectResourceGroups: vi.fn(),
+}));
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
+  return {
+    ...originalModule,
+    useProjectResourceGroups: mockProjectResourceGroups,
+  };
+});
+
 vi.mock('../hooks', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('../hooks')>();
   return {
@@ -115,6 +127,7 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => {
       name: 'ambient-project-name',
     }),
     useCurrentResourceGroupState: () => [null, vi.fn()] as const,
+    useCurrentResourceGroupValue: () => null,
   };
 });
 
@@ -234,6 +247,9 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
   beforeEach(() => {
     mockCreateIfNotExists.mockClear();
     mockListHosts.mockClear();
+    mockProjectResourceGroups.mockImplementation(() => ({
+      resourceGroups: [{ name: 'project-rg' }],
+    }));
   });
 
   it('renders disabled with the caller-provided tooltip when project is null', async () => {
@@ -286,5 +302,30 @@ describe('FileBrowserButtonV2 project prop contract (ADR-0001, FR-3412)', () => 
     // The session is created in exactly the passed project.
     expect(resources.project_id).toBe('passed-project-id');
     expect(resources).not.toHaveProperty('group_name');
+    // ...and in one of that project's resource groups.
+    expect(mockProjectResourceGroups).toHaveBeenCalledWith(
+      'passed-project-name',
+      expect.objectContaining({ projectId: 'passed-project-id' }),
+    );
+    expect(resources.config.scaling_group).toBe('project-rg');
+  });
+
+  it('renders disabled when the passed project has no resource group (#12087)', async () => {
+    mockProjectResourceGroups.mockImplementation(() => ({
+      resourceGroups: [],
+    }));
+    renderButton({ id: 'personal-project-id', name: 'personal-project' });
+
+    const launchButton = await screen.findByRole('button', {
+      name: /ExecuteFileBrowser/,
+    });
+    await waitFor(() =>
+      expect(launchButton).toHaveAttribute('aria-disabled', 'true'),
+    );
+    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
+    expect(
+      await screen.findByText('data.explorer.NoResourceGroupForFileBrowser'),
+    ).toBeInTheDocument();
+    expect(mockCreateIfNotExists).not.toHaveBeenCalled();
   });
 });

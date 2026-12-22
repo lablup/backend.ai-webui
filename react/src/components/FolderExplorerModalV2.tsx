@@ -25,7 +25,6 @@ import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__genera
 import { formatToUUID } from '../helper';
 import { useCurrentDomainValue, useSuspendedBackendaiClient } from '../hooks';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
-import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
@@ -251,13 +250,6 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
   const { t } = useTranslation();
   const { vfolderNode } = useFolderExplorerQuery(vfolderID);
   const { isProjectAgnosticPage, pageProject } = usePageProject();
-  const { personalProject } = useAccessibleProjects();
-  // A personal project usually has no resource group, so a session for a
-  // personal folder is planned in a project the user picks (#12087).
-  const isPersonalContext =
-    !!personalProject &&
-    (vfolderNode?.ownership?.projectId === personalProject.id ||
-      pageProject?.id === personalProject.id);
 
   return vfolderNode ? (
     <FolderExplorerHeaderV2
@@ -266,7 +258,6 @@ const FolderExplorerHeaderContent: React.FC<{ vfolderID: string }> = ({
       // FileBrowser/SFTP buttons render disabled with the tooltip
       // below, and rename gating falls back to owner/super-admin.
       project={pageProject}
-      isSessionTargetSelectable={isPersonalContext}
       noProjectTooltip={
         isProjectAgnosticPage
           ? t('data.CannotLaunchSessionInAdminMenu')
