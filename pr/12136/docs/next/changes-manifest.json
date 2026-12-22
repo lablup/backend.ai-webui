@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-22T15:16:04.829Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 2,
+        "changes": 24,
+        "added": 8,
+        "modified": 11,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "Admin Features",
+          "status": "modified",
+          "url": "next/en/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 3,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "8c52a7b8a9b6",
+            "80ff9da150b5",
+            "1346a119a49a"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "Deployments",
+          "status": "modified",
+          "url": "next/en/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/deployment/deployment.md",
+          "counts": {
+            "added": 8,
+            "modified": 8,
+            "removed": 5,
+            "images": 2,
+            "total": 21
+          },
+          "fingerprints": [
+            "518663cf4d50",
+            "4fb02eaeced4",
+            "e8e86156b397",
+            "77cfbb38e2fd",
+            "59a7c8d3292a",
+            "51039fa6d287",
+            "8b017c9a4afa",
+            "0488c001fe6b",
+            "1561329499f1",
+            "2c69e4e69e88",
+            "ce93d72451bc",
+            "cae9edc337dc",
+            "8e2f257900d4",
+            "ccea48037197",
+            "a7b81c0814bb",
+            "f582e2308f2b",
+            "ccea48037197-2",
+            "7101eace4eeb",
+            "ab4e999e911e",
+            "fd140b644e76",
+            "69f51bb934f7"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 2,
+        "changes": 23,
+        "added": 8,
+        "modified": 10,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "管理者機能",
+          "status": "modified",
+          "url": "next/ja/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "c4c5abe913b1",
+            "ce42ec845c17"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "デプロイ",
+          "status": "modified",
+          "url": "next/ja/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/deployment/deployment.md",
+          "counts": {
+            "added": 8,
+            "modified": 8,
+            "removed": 5,
+            "images": 2,
+            "total": 21
+          },
+          "fingerprints": [
+            "da97747b6ee6",
+            "26d29aac5edf",
+            "dc35f76e4563",
+            "ba34c586c90f",
+            "770088943726",
+            "2ea91ffe9a4e",
+            "ba3d2c2c5c85",
+            "e8c9581fa33e",
+            "d2658c89b683",
+            "9b5074070085",
+            "ab94f6210cb1",
+            "805885fad7d2",
+            "69a088912eba",
+            "a6720836105c",
+            "82800f95af48",
+            "9ce62865d043",
+            "a6720836105c-2",
+            "863d0447d3a2",
+            "9aa390e01e3b",
+            "22a22c9257ef",
+            "2b3aa6c7fed3"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 2,
+        "changes": 25,
+        "added": 11,
+        "modified": 8,
+        "removed": 6,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "관리자 기능",
+          "status": "modified",
+          "url": "next/ko/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "e52f5e6aa362",
+            "80a7abbf0393"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "배포",
+          "status": "modified",
+          "url": "next/ko/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/deployment/deployment.md",
+          "counts": {
+            "added": 11,
+            "modified": 6,
+            "removed": 6,
+            "images": 2,
+            "total": 23
+          },
+          "fingerprints": [
+            "0cfa6b22f99a",
+            "0dfc5ed0ceb0",
+            "ff125f4749af",
+            "b863981f3580",
+            "c321bfac139a",
+            "c19e4446b127",
+            "d2f038b713b0",
+            "651ad44b8ab8",
+            "07c75f83ab74",
+            "35382ae1c093",
+            "dda1e14de72e",
+            "3f403c351dca",
+            "e011a1f1065d",
+            "cf903bcff438",
+            "cf0eb43e9d37",
+            "045a2a8a8b83",
+            "4cf1632aca81",
+            "cf0eb43e9d37-2",
+            "ee9269bcf1e2",
+            "034329ec0b8b",
+            "d27aa26d7e07",
+            "017c56de4dad",
+            "74dd56c47230"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 2,
+        "changes": 23,
+        "added": 8,
+        "modified": 10,
+        "removed": 5,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_menu",
+          "title": "ฟีเจอร์ผู้ดูแลระบบ",
+          "status": "modified",
+          "url": "next/th/admin_menu.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_menu/admin_menu.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 2
+          },
+          "fingerprints": [
+            "fd0a03855bc9",
+            "801f9edc1e65"
+          ]
+        },
+        {
+          "slug": "deployment",
+          "title": "การปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment/deployment.md",
+          "counts": {
+            "added": 8,
+            "modified": 8,
+            "removed": 5,
+            "images": 2,
+            "total": 21
+          },
+          "fingerprints": [
+            "d6c79fdbddc6",
+            "27b9404a5ca6",
+            "00aa96fd1378",
+            "0f9222d26ae3",
+            "91fddf288cbd",
+            "b42f1f7df599",
+            "028e3ed96888",
+            "9a93dc27494e",
+            "843bc53f22c8",
+            "fb1fd52fb13f",
+            "cf37ee713df0",
+            "8c2f6058b20e",
+            "c370b2bc4163",
+            "adb5eb2e8a0f",
+            "720dd67f6489",
+            "ac2c3c90e049",
+            "adb5eb2e8a0f-2",
+            "72d2b3fa50ce",
+            "4475bb3fb36e",
+            "317ffada72d3",
+            "e6c1f034856c"
+          ]
+        }
+      ]
+    }
+  }
+}
