@@ -25,8 +25,8 @@ Click the `Start Session` button to start a new compute session.
 ![](images/launch_session_type.webp)
 
 :::note
-If no resource group is assigned to the current project, the start button on the
-'Create a Session' card and the `Start Session` button above the session list
+If no resource group that can run sessions is assigned to the current project
+(SFTP-only resource groups do not count), the start button on the 'Create a Session' card and the `Start Session` button above the session list
 are disabled. Hovering over either button shows "Unavailable because no resource
 group is assigned to this project." Ask your administrator to assign a resource
 group to the project. Administrators can find how to do this in
