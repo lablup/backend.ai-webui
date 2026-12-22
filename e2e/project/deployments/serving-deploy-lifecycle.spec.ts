@@ -12,6 +12,7 @@ import {
   uniqueSuffix,
   uploadFilesViaApi,
 } from '../../utils/api/project-deployments';
+import { findInstalledSessionImage } from '../../utils/api/session';
 import { selectEnvironmentAndVersion } from '../../utils/classes/session/SessionLauncher';
 import {
   createDeploymentShell,
@@ -20,7 +21,11 @@ import {
   selectRevisionModalOption,
 } from '../../utils/deployment-fixtures';
 import { createTestResources } from '../../utils/test-resources';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import {
+  loginAsAdmin,
+  modifyConfigToml,
+  navigateTo,
+} from '../../utils/test-util';
 import { getFormItemControlByLabel } from '../../utils/test-util-antd';
 import { readEffectiveWebUISetting } from '../../utils/webui-settings-util';
 import {
@@ -204,6 +209,13 @@ test.describe(
       page,
       request,
     }) => {
+      // Only when the cluster marks no image installed: listing them all on
+      // other clusters offers a second image of the same name.
+      if (!(await findInstalledSessionImage())) {
+        await modifyConfigToml(page, request, {
+          environments: { showNonInstalledImages: true },
+        });
+      }
       await loginAsAdmin(page, request, { path: 'deployments' });
 
       const image = await resolveDefaultImage(page);

@@ -24,10 +24,10 @@ e2e/
 ├── project/<page>/          # user console, /project/:projectName/*
 ├── common/<area>/           # auth, config.toml behaviour, global search, plugins
 ├── mocks/ fixtures/         # GraphQL mocks and fixture files shared across folders
-├── utils/                   # helpers and Page Object classes
+├── utils/                   # helpers, Page Object classes, API fixtures (utils/api/)
 ├── envs/                    # env files (samples committed, real files git-ignored)
 ├── e2e-parts.ts             # E2E_PART folder rule
-├── global-cleanup.teardown.ts
+├── global-cleanup.teardown.ts  # API-only sweep after the run (see Cleanup below)
 └── seed*.spec.ts screenshot*.ts …  # tooling specs, run in the user part
 ```
 
@@ -224,8 +224,8 @@ E2E_ADMIN_EMAIL=admin@example.com E2E_ADMIN_PASSWORD='…' \
 
 Limitations: no OTP step in `login()`, so 2FA-enabled clusters are not
 supported; the global `e2e-*` cleanup teardown is deliberately not wired in
-(its unscoped sweep would delete customer folders whose name contains
-`e2e-`), so a run killed mid-test can leave its own `e2e-`-prefixed
+(besides the folders a run records, it purges every `e2e-*` folder more than a
+day old, which would include customer folders with that prefix), so a run killed mid-test can leave its own `e2e-`-prefixed
 artifacts; a failed login leaves the password in the retained trace — treat
 `smoke-report/` as sensitive.
 
@@ -305,7 +305,7 @@ export class MyModal extends BaseModal {
 ```typescript
 // e2e/project/<page>/my-feature.spec.ts
 import { MyPage } from '../../utils/classes/MyPage';
-import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { loginAsAdmin } from '../../utils/test-util';
 import { test, expect } from '@playwright/test';
 
 test.describe(
@@ -315,20 +315,46 @@ test.describe(
     let myPage: MyPage;
 
     test.beforeEach(async ({ page, request }) => {
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'mypage');
+      // `path` boots straight into the page; `{ defer: true }` leaves the
+      // sign-in to the first `navigateTo` instead.
+      await loginAsAdmin(page, request, { path: 'mypage' });
       myPage = new MyPage(page);
       await myPage.verifyPageLoaded();
     });
 
-    test('Should do something', async () => {
-      // Test implementation
-      await myPage.doSomething();
-      expect(await myPage.getSomething()).toBe('expected');
+    // Checks that share this setup are steps of one test, not separate tests.
+    test('Admin can do something and see it reflected', async () => {
+      await test.step('do something', async () => {
+        await myPage.doSomething();
+      });
+      await test.step('see the result', async () => {
+        expect(await myPage.getSomething()).toBe('expected');
+      });
     });
   },
 );
 ```
+
+### Fixtures and cleanup
+
+- A fixture that is not the subject of the test (a folder to open, a
+  deployment to inspect, a model card, a preset, a role, a user) comes from the
+  API helpers in `utils/api/` (`createVFolderViaApi`,
+  `createDeploymentShellViaApi`, `createModelCardViaApi`,
+  `createPrometheusPresetViaApi`, `createRoleViaApi`, …) or `utils/admin-api.ts`,
+  each paired with its delete (`purgeFixtureVFoldersViaApi`,
+  `deleteDeploymentsAndPurgeFolders`, …). Drive the UI only for the flow under
+  test; admin-side preparation never goes through admin pages
+  (`.claude/rules/e2e-admin-prep-via-api.md`).
+- Delete what a test created in `afterEach` / `afterAll`; `createTestResources()`
+  (`utils/test-resources.ts`) deletes declared names through the API however far
+  the test got.
+- The `cleanup` teardown (`global-cleanup.teardown.ts`) is the safety net and
+  works only through the admin API. It purges the folders this run recorded in
+  `utils/run-registry.ts` plus `e2e-*` folders more than a day old, so another
+  run on the same server keeps its live fixtures, and sweeps leftover
+  `e2e-svc-*` services, deployments, `e2e-*` users, Prometheus presets, roles
+  and projects.
 
 ### File Naming Convention
 
@@ -380,40 +406,21 @@ test.describe(
 
 #### Serving/Endpoint Management (@serving)
 
-- EndpointPage POM class
-- Endpoint lifecycle tests
-  - Endpoint creation
-  - Configuration updates
-  - Status monitoring
-  - Lifecycle stage filtering
-  - Deletion workflow
-  - Environment variable configuration
-  - Validation error handling
+- Deployment lifecycle tests (`project/deployments/serving-deploy-lifecycle.spec.ts`,
+  `@long-running`): create, reach HEALTHY, terminate
+- Add Revision modal tests and access token tests
 
 #### App Launcher (@app-launcher)
 
-- App launcher basic interaction tests
-- App launch tests
-
-#### Environment Management (@environment)
-
-- Image list rendering
-- Resource limit modification
-- App management
+- App launcher modal and app launch tests (`project/session/app-launcher-launch.spec.ts`)
 
 #### Agent Management (@agent)
 
-- Agent list tests
-
-#### Maintenance (@maintenance)
-
-- Recalculate Usage tests
-- Rescan Images tests
+- Agent Summary and agent status tab tests
 
 #### Configuration (@config)
 
-- config.toml settings tests
-- Page access control tests (404/401)
+- Page access control tests (404/401, blocklist, inactive list)
 
 ## Backend.AI Domain Constraints
 
@@ -480,7 +487,9 @@ Follow these guidelines when writing new tests:
    - Write reusable methods
    - Encapsulate locators in POM classes
 
-5. **Cleanup**: Include cleanup logic after tests (`afterEach`, `afterAll`)
+5. **Setup and cleanup**: Create fixtures through the API helpers and delete
+   them after the test (`afterEach`, `afterAll`); see "Fixtures and cleanup".
+   Checks that share one setup are `test.step`s of one test.
 
 6. **Domain Constraints**: Adhere to Backend.AI domain constraints
 

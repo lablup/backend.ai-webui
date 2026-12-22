@@ -223,6 +223,24 @@ test.describe(
       ).toBeVisible({ timeout: 10_000 });
     });
 
+    test('invalid API params (missing password) shows login failed notification', async ({
+      page,
+    }) => {
+      await stubLoginServerError(
+        page,
+        400,
+        'invalid-api-params',
+        'Missing required parameter: password',
+      );
+
+      await fillLoginForm(page);
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+
+      await expect(
+        page.getByText('Missing required parameter: password'),
+      ).toBeVisible({ timeout: 10_000 });
+    });
+
     test('too many login failures shows brute-force block notification', async ({
       page,
     }) => {
@@ -264,6 +282,40 @@ test.describe(
         type: 'auth-failed',
         title: 'Authentication failed.',
         details: 'User credential mismatch.',
+      });
+
+      await fillLoginForm(page);
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+
+      await expect(
+        page.getByText('Login information mismatch. Check your information'),
+      ).toBeVisible({ timeout: 10_000 });
+    });
+
+    test('inactive account shows login information mismatch notification', async ({
+      page,
+    }) => {
+      await mockLoginEnvelope(page, {
+        type: 'auth-failed',
+        title: 'Authentication failed.',
+        details: 'User is inactive.',
+      });
+
+      await fillLoginForm(page);
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+
+      await expect(
+        page.getByText('Login information mismatch. Check your information'),
+      ).toBeVisible({ timeout: 10_000 });
+    });
+
+    test('missing keypair shows login information mismatch notification', async ({
+      page,
+    }) => {
+      await mockLoginEnvelope(page, {
+        type: 'auth-failed',
+        title: 'Authentication failed.',
+        details: 'No keypair found for the user.',
       });
 
       await fillLoginForm(page);
