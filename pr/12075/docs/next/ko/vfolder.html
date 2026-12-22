@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="스토리지 폴더" />
   <meta name="twitter:description" content="Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더","inLanguage":"ko","description":"Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다.","dateModified":"2026-12-21T16:25:04.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"스토리지 폴더","inLanguage":"ko","description":"Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다.","dateModified":"2026-12-22T01:49:58.000Z","url":"https://webui.docs.backend.ai/next/ko/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (305b493)">v26.11.0-alpha.0 (305b493)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (459df03)">v26.11.0-alpha.0 (459df03)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -214,8 +214,8 @@
 <p data-bai-block="1">Backend.AI는 사용자의 파일을 안전하게 보관할 수 있도록 전용 저장소를 제공합니다. 연산 세션이 종료되면 세션 내에서 생성된 모든 파일과 디렉터리가 삭제되므로, 중요한 데이터는 반드시 스토리지 폴더에 저장하는 것이 좋습니다. 스토리지 폴더 목록은 사이드바의 데이터 페이지에서 확인합니다. 이 목록에는 폴더 이름과 ID, 폴더가 위치한 스토리지 호스트(위치) 등 주요 정보가 표시됩니다.</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/data_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 14.1</figcaption></figure>
 </p>
-<p data-bai-block="3">스토리지 폴더에는 <code>사용자</code>와 <code>프로젝트</code> 두 가지 유형이 있습니다. &#39;소유자&#39; 열에는 <code>사용자</code> 폴더의 경우 소유자의 이메일이, <code>프로젝트</code> 폴더의 경우 프로젝트 이름이 표시됩니다.</p>
-<p data-bai-block="4">데이터 페이지에는 상단 바의 프로젝트 선택기에서 선택한 프로젝트의 폴더가 표시됩니다. 개인 프로젝트에서는 본인이 소유한 <code>사용자</code> 폴더가 표시되고, 그 외의 프로젝트에서는 해당 프로젝트의 폴더와 프로젝트에 공유된 폴더가 표시됩니다.</p>
+<p data-bai-block="3">모든 스토리지 폴더는 프로젝트에 속합니다. 사용자마다 본인만 사용하는 개인 프로젝트가 하나씩 있으며, 개인 용도의 폴더는 이 개인 프로젝트에 속하는 프로젝트 폴더입니다.</p>
+<p data-bai-block="4">데이터 페이지에는 상단 바의 프로젝트 선택기에서 선택한 프로젝트의 폴더와 그 프로젝트에 공유된 폴더가 표시됩니다. 개인 프로젝트는 프로젝트 선택기에 <strong>내 프로젝트</strong>로 표시됩니다. &#39;소유자&#39; 열에는 폴더가 속한 프로젝트의 이름이 표시됩니다.</p>
 <h2 data-bai-block="5" id="vfolder-응답-대기-중인-초대">응답 대기 중인 초대<a class="hash-link" href="#vfolder-응답-대기-중인-초대" aria-label="Direct link to 응답 대기 중인 초대">#</a></h2>
 <p data-bai-block="6">다른 사용자가 자신의 스토리지 폴더를 공유하기 위해 초대를 보내면, 데이터 페이지의 폴더
 목록 상단 오른쪽에 <strong>응답 대기 중인 초대</strong> 링크가 표시됩니다. 링크에는 아직 응답하지
@@ -542,7 +542,7 @@ FileBrowser 연산 세션의 애플리케이션 버튼을 클릭하면 됩니다
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 21일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 22일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./my_environments.html">
