@@ -342,15 +342,13 @@ const FileBrowserButtonWithProject: React.FC<
             sessionKind="filebrowser"
             vfolderHost={vfolderNode.host ?? ''}
             defaultProject={project}
-            onRequestClose={(target) => {
-              const intent = targetIntent;
-              setTargetIntent(undefined);
-              if (!target) return;
-              if (intent === 'options') {
+            onRequestClose={async (target) => {
+              if (target && targetIntent === 'options') {
                 openLauncher(target);
-              } else {
-                startFileBrowser(target);
+              } else if (target) {
+                await startFileBrowser(target);
               }
+              setTargetIntent(undefined);
             }}
           />
         </BAIUnmountAfterClose>

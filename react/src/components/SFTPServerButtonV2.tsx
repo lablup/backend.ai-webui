@@ -224,9 +224,6 @@ const SFTPServerButtonWithProject: React.FC<
     reuseIfExists: true,
   });
 
-  // Empty in the ordinary healthy state, and Astryx `Tooltip` has no
-  // empty-content guard — an enabled one then opens a contentless dark pill
-  // over the whole button group (FR-3672).
   const startSFTPSession = async ({
     project: targetProject,
     resourceGroup,
@@ -299,6 +296,9 @@ const SFTPServerButtonWithProject: React.FC<
     });
   };
 
+  // Empty in the ordinary healthy state, and Astryx `Tooltip` has no
+  // empty-content guard — an enabled one then opens a contentless dark pill
+  // over the whole button group (FR-3672).
   const tooltipTitle = getTooltipTitle();
 
   return (
@@ -377,15 +377,13 @@ const SFTPServerButtonWithProject: React.FC<
             sessionKind="sftp"
             vfolderHost={vfolderNode.host ?? ''}
             defaultProject={project}
-            onRequestClose={(target) => {
-              const intent = targetIntent;
-              setTargetIntent(undefined);
-              if (!target) return;
-              if (intent === 'options') {
+            onRequestClose={async (target) => {
+              if (target && targetIntent === 'options') {
                 openLauncher(target);
-              } else {
-                startSFTPSession(target);
+              } else if (target) {
+                await startSFTPSession(target);
               }
+              setTargetIntent(undefined);
             }}
           />
         </BAIUnmountAfterClose>

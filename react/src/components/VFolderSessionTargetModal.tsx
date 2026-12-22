@@ -37,7 +37,8 @@ interface VFolderSessionTargetModalProps extends Omit<
   /** Preselected when the user can enter it. */
   defaultProject: ProjectContext | null;
   okText: string;
-  onRequestClose: (target?: VFolderSessionTarget) => void;
+  /** With a target, the OK button stays pending until the promise settles. */
+  onRequestClose: (target?: VFolderSessionTarget) => void | Promise<void>;
 }
 
 /**
@@ -58,16 +59,19 @@ const VFolderSessionTargetModal: React.FC<VFolderSessionTargetModalProps> = ({
   const currentDomain = useCurrentDomainValue();
 
   const { accessibleProjects, personalProject } = useAccessibleProjects();
-  const projectOptions: ProjectContext[] = _.sortBy(
+  // Preselect a general project; the personal project comes last because it
+  // usually has no resource group.
+  const generalProjects: ProjectContext[] = _.sortBy(
     _.flatMap(accessibleProjects, (p) =>
-      p?.id && p?.name ? [{ id: p.id, name: p.name }] : [],
+      p?.id && p?.name && p.type === 'GENERAL'
+        ? [{ id: p.id, name: p.name }]
+        : [],
     ),
     'name',
   );
-  // The personal project comes last: it usually has no resource group.
   const initialProject: ProjectContext | null =
-    _.find(projectOptions, { id: defaultProject?.id }) ??
-    projectOptions[0] ??
+    _.find(generalProjects, { id: defaultProject?.id }) ??
+    generalProjects[0] ??
     personalProject ??
     null;
 
@@ -127,9 +131,9 @@ const VFolderSessionTargetModal: React.FC<VFolderSessionTargetModalProps> = ({
           isPendingProjectChange,
       }}
       {...modalProps}
-      onOk={() => {
+      onOk={async () => {
         if (project && resourceGroup) {
-          onRequestClose({ project, resourceGroup });
+          await onRequestClose({ project, resourceGroup });
         }
       }}
       onCancel={() => onRequestClose()}
