@@ -16,7 +16,7 @@ import {
 import { borderVars, colorVars } from '@lablup/ui-common/theme/tokens.stylex';
 import useResizeObserver from '@react-hook/resize-observer';
 import * as stylex from '@stylexjs/stylex';
-import _ from 'lodash';
+import * as _ from 'lodash-es';
 import { Circle } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 

@@ -22,6 +22,7 @@
  */
 import { useWebUIThemes, WebUIThemeProvider } from '../../astryx-theme';
 import { Button as AstryxButton } from '@lablup/ui-common/Button';
+// eslint-disable-next-line no-restricted-imports -- probes Astryx Card's xstyle, which BAICard does not take
 import { Card as AstryxCard } from '@lablup/ui-common/Card';
 import { VStack } from '@lablup/ui-common/Layout';
 import { Text } from '@lablup/ui-common/Text';

@@ -312,7 +312,7 @@ interfaces, enum members.
 - Import order is enforced by `@trivago/prettier-plugin-sort-imports` with **no groups
   configured** — one block sorted by module specifier (ASCII). Do not insert blank lines or
   group comments between imports; `pnpm format-fix` strips them.
-- Use `lodash-es`, never `lodash`.
+- Use `lodash-es` as `import * as _ from 'lodash-es'` (`_.sumBy`), never `lodash` (ADR 0059).
 - Hook call order inside a body: i18n / theme / app → context hooks → router & URL state →
   Relay → `useState` → derived values → effects → handlers. Every hook above any early return.
 - Derive, don't mirror: no `useState` + `useEffect` for a value computable from props/state.

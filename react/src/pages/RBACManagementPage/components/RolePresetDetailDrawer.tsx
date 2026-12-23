@@ -6,10 +6,11 @@ import { RolePresetDetailDrawerFragment$key } from '../../../__generated__/RoleP
 import { RolePresetDetailDrawerRefetchQuery } from '../../../__generated__/RolePresetDetailDrawerRefetchQuery.graphql';
 import { rbacTypeI18nKey } from '../../../helper/rbacElementTypes';
 import RolePresetPermissionTable from './RolePresetPermissionTable';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
-import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { Tab } from '@lablup/ui-common/TabList';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
+  BAITabList,
   BAIAlert,
   BAICard,
   BAIDrawer,
@@ -115,7 +116,7 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
           </BAIText>
           <BAICard>
             <BAIMetadataList columns={md ? 2 : 1}>
-              <MetadataListItem label={t('rbac.Status')}>
+              <BAIMetadataListItem label={t('rbac.Status')}>
                 <Token
                   color={tokenColorForTagColor(
                     rolePreset.deleted ? 'default' : 'green',
@@ -124,14 +125,14 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
                     rolePreset.deleted ? t('rbac.Deleted') : t('rbac.Active')
                   }
                 />
-              </MetadataListItem>
-              <MetadataListItem label={t('rbac.ScopeType')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('rbac.ScopeType')}>
                 <Token
                   color={tokenColorForTagColor('blue')}
                   label={rbacTypeLabel(rolePreset.scopeType)}
                 />
-              </MetadataListItem>
-              <MetadataListItem label={t('rbac.AutoAssign')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('rbac.AutoAssign')}>
                 <Token
                   color={tokenColorForTagColor(
                     rolePreset.autoAssign ? 'green' : 'default',
@@ -142,29 +143,29 @@ const RolePresetDetailDrawer: React.FC<RolePresetDetailDrawerProps> = ({
                       : t('general.Inactive')
                   }
                 />
-              </MetadataListItem>
-              <MetadataListItem label={t('general.CreatedAt')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('general.CreatedAt')}>
                 {dayjs(rolePreset.createdAt).format('YYYY-MM-DD HH:mm:ss')}
-              </MetadataListItem>
-              <MetadataListItem label={t('general.UpdatedAt')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('general.UpdatedAt')}>
                 {dayjs(rolePreset.updatedAt).format('YYYY-MM-DD HH:mm:ss')}
-              </MetadataListItem>
+              </BAIMetadataListItem>
               {isLabelable && (
-                <MetadataListItem label={t('entityLabel.Labels')}>
+                <BAIMetadataListItem label={t('entityLabel.Labels')}>
                   <BAIEntityLabelTargetCell
                     entityType="role_preset"
                     entityId={rolePreset.entityId}
                     name={rolePreset.name}
                   />
-                </MetadataListItem>
+                </BAIMetadataListItem>
               )}
             </BAIMetadataList>
           </BAICard>
           <BAIFlex direction="column" gap="sm" align="stretch">
             {/* Same tab strip as the role drawer, minus Role Assignments: a preset has no users. */}
-            <TabList hasDivider value={activeTab} onChange={setActiveTab}>
+            <BAITabList hasDivider value={activeTab} onChange={setActiveTab}>
               <Tab value="permissions" label={t('rbac.Permissions')} />
-            </TabList>
+            </BAITabList>
             <BAIAlert
               type="warning"
               showIcon

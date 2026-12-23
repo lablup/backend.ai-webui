@@ -6,6 +6,12 @@ import {
   reactRestrictedSyntax,
   suspenseRootRestriction,
 } from 'eslint-config-bai';
+// Separate from the import above so the two lists of shared rules change independently.
+import {
+  buiWrapperImportBans,
+  lodashImportBans,
+  lodashNamespaceImport,
+} from 'eslint-config-bai';
 import { createNodeResolver } from 'eslint-plugin-import-x';
 import jsonSchemaValidator from 'eslint-plugin-json-schema-validator';
 import relayPlugin from 'eslint-plugin-relay';
@@ -52,6 +58,8 @@ const baseRestrictedImportPatterns = [
     message:
       'Page-local modules are private to their page folder; move the module to react/src (or BUI / ui-common) once shared code needs it (ADR 0024).',
   },
+  ...lodashImportBans,
+  ...buiWrapperImportBans,
 ];
 const restrictedImportPatterns = [
   ...baseRestrictedImportPatterns,
@@ -441,6 +449,11 @@ export default [
         ...globals.jest,
       },
     },
+  },
+
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.{js,jsx,mjs,cjs}'],
+    ...lodashNamespaceImport,
   },
 
   {

@@ -8,8 +8,8 @@ import { useCurrentUserInfo } from '../../hooks/backendai';
 import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { CodeBlock } from '@lablup/ui-common/CodeBlock';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAI_Z_INDEX,
   BAIAlert,
   BAICard,
@@ -145,15 +145,15 @@ export const CliLoginConsent = () => {
       >
         <BAIFlex direction="column" gap="md" align="stretch">
           <BAIMetadataList columns="single">
-            <MetadataListItem label={t('cliLogin.Account')}>
+            <BAIMetadataListItem label={t('cliLogin.Account')}>
               {userInfo.email}
-            </MetadataListItem>
-            <MetadataListItem label={t('cliLogin.Endpoint')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('cliLogin.Endpoint')}>
               {endpoint}
-            </MetadataListItem>
-            <MetadataListItem label={t('cliLogin.VerificationCode')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('cliLogin.VerificationCode')}>
               <Code>{code ?? '…'}</Code>
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
 
           {phase.kind === 'consent' ? (

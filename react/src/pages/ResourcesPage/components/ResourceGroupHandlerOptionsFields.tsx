@@ -7,8 +7,8 @@ import { Form, useFormInstance, useWatch } from '../../../form-engine';
 import FormListColumnHeader from './FormListColumnHeader';
 import ResourceGroupOptionsCollapsible from './ResourceGroupOptionsCollapsible';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import {
+  BAIMetadataListItem,
   BAIButton,
   BAIFlex,
   BAIMetadataList,
@@ -390,25 +390,25 @@ export const HandlerOptionsDescription: React.FC<{
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       <BAIMetadataList columns={md ? 2 : 1}>
-        <MetadataListItem label={t('resourceGroup.DefaultTimeout')}>
+        <BAIMetadataListItem label={t('resourceGroup.DefaultTimeout')}>
           {formatSeconds(
             handlerOptions?.default.timeoutSec,
             unlimited,
             seconds,
           )}
-        </MetadataListItem>
-        <MetadataListItem label={t('resourceGroup.DefaultMaxRetries')}>
+        </BAIMetadataListItem>
+        <BAIMetadataListItem label={t('resourceGroup.DefaultMaxRetries')}>
           {handlerOptions?.default.maxRetryCount ?? unlimited}
-        </MetadataListItem>
+        </BAIMetadataListItem>
       </BAIMetadataList>
       {/* Full width, label on top like the two-column list above it. */}
       <BAIMetadataList columns={1} label={{ position: 'top' }}>
-        <MetadataListItem label={t('resourceGroup.HandlerOverrides')}>
+        <BAIMetadataListItem label={t('resourceGroup.HandlerOverrides')}>
           <HandlerOverridesTable
             byHandler={handlerOptions?.byHandler}
             fallback={handlerOptions?.default}
           />
-        </MetadataListItem>
+        </BAIMetadataListItem>
       </BAIMetadataList>
     </BAIFlex>
   );

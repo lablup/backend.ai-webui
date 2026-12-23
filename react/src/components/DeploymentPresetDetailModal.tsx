@@ -6,9 +6,9 @@ import type { DeploymentPresetDetailModalFragment$key } from '../__generated__/D
 import { ResourceNumbersOfSession } from './ResourceNumbersOfSession';
 import type { ResourceAllocationFormValue } from './SessionFormItems/ResourceAllocationFormItems';
 import { Heading } from '@lablup/ui-common/Heading';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAICard,
   BAIEntityLabelTargetCell,
   BAIFlex,
@@ -152,13 +152,13 @@ const DeploymentPresetDetailModal: React.FC<
           )}
           {isLabelable && (
             <BAIMetadataList columns={1}>
-              <MetadataListItem label={t('entityLabel.Labels')}>
+              <BAIMetadataListItem label={t('entityLabel.Labels')}>
                 <BAIEntityLabelTargetCell
                   entityType="deployment_preset"
                   entityId={preset.entityId}
                   name={preset.name}
                 />
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           )}
           <BAICard
@@ -167,16 +167,16 @@ const DeploymentPresetDetailModal: React.FC<
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={1}>
-              <MetadataListItem label={t('adminDeploymentPreset.Image')}>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Image')}>
                 {imageCanonicalName ? (
                   <BAIText copyable>{imageCanonicalName}</BAIText>
                 ) : (
                   '-'
                 )}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.Runtime')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Runtime')}>
                 {preset.runtimeVariant?.name ?? preset.runtimeVariantId}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           <BAICard
@@ -185,12 +185,16 @@ const DeploymentPresetDetailModal: React.FC<
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={2}>
-              <MetadataListItem label={t('adminDeploymentPreset.ClusterMode')}>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.ClusterMode')}
+              >
                 {preset.cluster?.clusterMode || '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.ClusterSize')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.ClusterSize')}
+              >
                 {preset.cluster?.clusterSize ?? '-'}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           <BAICard
@@ -219,9 +223,9 @@ const DeploymentPresetDetailModal: React.FC<
                   {(preset.resource?.resourceOpts ?? [])
                     .filter((opt) => opt.name !== 'shmem')
                     .map((opt) => (
-                      <MetadataListItem key={opt.name} label={opt.name}>
+                      <BAIMetadataListItem key={opt.name} label={opt.name}>
                         {opt.value}
-                      </MetadataListItem>
+                      </BAIMetadataListItem>
                     ))}
                 </BAIMetadataList>
               )}
@@ -233,24 +237,26 @@ const DeploymentPresetDetailModal: React.FC<
             styles={{ body: { paddingTop: 0 } }}
           >
             <BAIMetadataList columns={2}>
-              <MetadataListItem label={t('adminDeploymentPreset.Replicas')}>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Replicas')}>
                 {preset.deploymentDefaults?.replicaCount ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
                 label={t('adminDeploymentPreset.RevisionHistoryLimit')}
               >
                 {preset.deploymentDefaults?.revisionHistoryLimit ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.Strategy')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem label={t('adminDeploymentPreset.Strategy')}>
                 {preset.deploymentDefaults?.deploymentStrategy ?? '-'}
-              </MetadataListItem>
-              <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
+              </BAIMetadataListItem>
+              <BAIMetadataListItem
+                label={t('adminDeploymentPreset.OpenToPublic')}
+              >
                 {preset.deploymentDefaults?.openToPublic != null
                   ? preset.deploymentDefaults.openToPublic
                     ? t('button.Yes')
                     : t('button.No')
                   : '-'}
-              </MetadataListItem>
+              </BAIMetadataListItem>
             </BAIMetadataList>
           </BAICard>
           {hasServiceConfig && (
@@ -260,57 +266,57 @@ const DeploymentPresetDetailModal: React.FC<
               styles={{ body: { paddingTop: 0 } }}
             >
               <BAIMetadataList columns={isHealthCheckEnabled ? 2 : 1}>
-                <MetadataListItem
+                <BAIMetadataListItem
                   label={t('adminDeploymentPreset.modelDef.EnableHealthCheck')}
                 >
                   {isHealthCheckEnabled
                     ? t('general.Enabled')
                     : t('general.Disabled')}
-                </MetadataListItem>
+                </BAIMetadataListItem>
                 {isHealthCheckEnabled && (
                   <>
-                    <MetadataListItem
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckPath',
                       )}
                     >
                       {healthCheck?.path ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckInterval',
                       )}
                     >
                       {healthCheck?.interval ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckMaxRetries',
                       )}
                     >
                       {healthCheck?.maxRetries ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckMaxWaitTime',
                       )}
                     >
                       {healthCheck?.maxWaitTime ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckExpectedStatus',
                       )}
                     >
                       {healthCheck?.expectedStatusCode ?? '-'}
-                    </MetadataListItem>
-                    <MetadataListItem
+                    </BAIMetadataListItem>
+                    <BAIMetadataListItem
                       label={t(
                         'adminDeploymentPreset.modelDef.HealthCheckInitialDelay',
                       )}
                     >
                       {healthCheck?.initialDelay ?? '-'}
-                    </MetadataListItem>
+                    </BAIMetadataListItem>
                   </>
                 )}
               </BAIMetadataList>

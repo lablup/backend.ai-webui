@@ -21,10 +21,10 @@ import ImportArtifactRevisionToFolderModal from './components/ImportArtifactRevi
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Link } from '@lablup/ui-common/Link';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
+  BAIMetadataListItem,
   ArtifactRevision,
   availableArtifactRevisionSorterValues,
   BAIArtifactRevisionDeleteButton,
@@ -373,21 +373,21 @@ const ReservoirArtifactDetailPage = () => {
             their own single-column list below it. That keeps them full width
             without a span mechanism, and keeps the short fields paired. */}
         <BAIMetadataList columns={2}>
-          <MetadataListItem label={t('reservoirPage.Name')}>
+          <BAIMetadataListItem label={t('reservoirPage.Name')}>
             {artifact?.name}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Type')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Type')}>
             {artifact && <BAIArtifactTypeToken artifactTypeFrgmt={artifact} />}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Size')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Size')}>
             <BAIText monospace>
               {latestArtifact?.size
                 ? convertToDecimalUnit(latestArtifact.size, 'auto')
                     ?.displayValue
                 : 'N/A'}
             </BAIText>
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Source')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Source')}>
             {artifact?.source ? (
               // `Typography.Link` with an href -> Astryx `Link` (MAPPING §3.5
               // routes the href-carrying branch there). The explicit
@@ -399,22 +399,22 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Registry')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Registry')}>
             <Text>
               {artifact?.registry
                 ? `${artifact.registry.name} (${artifact.registry.url})`
                 : 'N/A'}
             </Text>
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIMetadataList columns="single">
-          <MetadataListItem label={t('reservoirPage.LastUpdated')}>
+          <BAIMetadataListItem label={t('reservoirPage.LastUpdated')}>
             {artifact?.updatedAt
               ? dayjs(artifact?.updatedAt).format('lll')
               : 'N/A'}
-          </MetadataListItem>
-          <MetadataListItem label={t('reservoirPage.Description')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('reservoirPage.Description')}>
             {artifact?.description ? (
               // `Typography.Paragraph` -> `Text as="p" display="block"`.
               <Text as="p" display="block">
@@ -423,15 +423,15 @@ const ReservoirArtifactDetailPage = () => {
             ) : (
               'N/A'
             )}
-          </MetadataListItem>
+          </BAIMetadataListItem>
           {isLabelable && artifact && (
-            <MetadataListItem label={t('entityLabel.Labels')}>
+            <BAIMetadataListItem label={t('entityLabel.Labels')}>
               <BAIEntityLabelTargetCell
                 entityType="artifact"
                 entityId={artifact.entityId}
                 name={artifact.name}
               />
-            </MetadataListItem>
+            </BAIMetadataListItem>
           )}
         </BAIMetadataList>
       </BAICard>
