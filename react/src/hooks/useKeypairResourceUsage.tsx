@@ -2,14 +2,17 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../helper';
 import { useResourceSlotsDetails } from './backendai';
 import {
   useCurrentProjectValue,
   useCurrentResourceGroupValue,
 } from './useCurrentProject';
 import { useResourceLimitAndRemaining } from './useResourceLimitAndRemaining';
-import { convertToNumber } from 'backend.ai-ui';
+import {
+  convertToNumber,
+  toResourceSlotAmount,
+  resourceSlotUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 
 export type KeypairResourceUsageRow = {
@@ -22,13 +25,14 @@ export type KeypairResourceUsageRow = {
   isAccelerator: boolean;
 };
 
-const toDisplay = (key: string, raw: string | number | null | undefined) => {
+const toDisplay = (
+  key: string,
+  raw: string | number | null | undefined,
+  slots: Parameters<typeof toResourceSlotAmount>[2],
+) => {
   const n = convertToNumber(raw);
   if (!Number.isFinite(n)) return n;
-  if (key === 'mem') {
-    return convertToBinaryUnit(_.toString(raw ?? 0), 'g', 1)?.number ?? 0;
-  }
-  return n;
+  return toResourceSlotAmount(key, raw ?? 0, slots);
 };
 
 /**
@@ -52,13 +56,17 @@ export const useKeypairResourceUsage = (fetchKey: string) => {
   const rows: KeypairResourceUsageRow[] = _.map(
     resourceSlotsInRG ?? {},
     (slot, key) => {
-      const limit = toDisplay(key, limitInfo?.user.limits[key]);
+      const limit = toDisplay(
+        key,
+        limitInfo?.user.limits[key],
+        resourceSlotsInRG,
+      );
       return {
         key,
         name: slot?.human_readable_name ?? key,
-        using: toDisplay(key, using[key] ?? 0),
+        using: toDisplay(key, using[key] ?? 0, resourceSlotsInRG),
         limit: Number.isFinite(limit) ? limit : null,
-        unit: key === 'mem' ? 'GiB' : (slot?.display_unit ?? ''),
+        unit: resourceSlotUnit(key, resourceSlotsInRG),
         isAccelerator: key !== 'cpu' && key !== 'mem',
       };
     },

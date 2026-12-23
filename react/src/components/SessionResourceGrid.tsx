@@ -69,6 +69,7 @@ import {
   BAISegmentedControlItem,
   BAISelect,
   formatNumber,
+  isBytesResourceSlot,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
@@ -479,6 +480,7 @@ const SessionResourceGrid = ({
       resource,
       metric,
       memUnitGiB: parseInt(gridParams.gridMemUnit),
+      isBytesResource: isBytesResourceSlot(resource, mergedResourceSlots),
       fills: UTILIZATION_FILLS,
     }),
     // Dashed plate = the allocation is not real yet (still requested).
@@ -528,7 +530,7 @@ const SessionResourceGrid = ({
                   : t('session.resourceGrid.NCore', {
                       value: formatNumber(raw),
                     })
-                : slot === 'mem'
+                : isBytesResourceSlot(slot, mergedResourceSlots)
                   ? formatBytes(parseFloat(raw))
                   : `${formatNumber(raw)} ${slotUnit(slot)}`.trim();
             const rows = [
@@ -623,7 +625,7 @@ const SessionResourceGrid = ({
                   );
                 })}
               </BAISegmentedControl>
-              {resource === 'mem' && (
+              {isBytesResourceSlot(resource, mergedResourceSlots) && (
                 <BAISegmentedControl
                   size="sm"
                   aria-label={t('session.resourceGrid.MemoryUnit')}

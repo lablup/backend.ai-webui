@@ -213,6 +213,8 @@ export interface SessionGridUnitsOptions {
   /** Kernel mode: the live_stat metric key to color by. */
   metric: string;
   memUnitGiB: number;
+  /** The slot's quantity is a byte count; defaults to `mem` only. */
+  isBytesResource?: boolean;
   fills: UtilizationFills;
   maxUnits?: number;
 }
@@ -233,6 +235,7 @@ export const sessionGridUnits = (
     resource,
     metric,
     memUnitGiB,
+    isBytesResource = resource === 'mem',
     fills,
     maxUnits = MAX_UNITS_PER_SESSION,
   } = options;
@@ -246,7 +249,7 @@ export const sessionGridUnits = (
     return cells.length > 0 ? cells : [{ color: fills.noData }];
   }
   const raw = parseFloat(session.slots[resource] ?? '0') || 0;
-  const units = resource === 'mem' ? raw / (memUnitGiB * 2 ** 30) : raw;
+  const units = isBytesResource ? raw / (memUnitGiB * 2 ** 30) : raw;
   const full = Math.floor(units + 1e-9);
   const fraction = units - full;
   const color = utilizationFill(

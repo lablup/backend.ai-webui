@@ -22,6 +22,8 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   useIsInBAIBoardItem,
+  toResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ReactNode } from 'react';
@@ -168,19 +170,22 @@ export const AgentStatsView: React.FC<AgentStatsViewProps> = ({
             const usedValue = used[key] || 0;
             const capacityValue = capacity[key] || 0;
 
+            const slots = resourceSlotsDetails?.resourceSlotsInRG;
+            const inUnit = (value: number) =>
+              toResourceSlotAmount(key, value, slots);
             return {
               key,
               used: {
-                current: convertToNumber(usedValue),
-                total: convertToNumber(capacityValue),
+                current: inUnit(usedValue),
+                total: inUnit(capacityValue),
               },
               free: {
-                current: convertToNumber(freeValue),
-                total: convertToNumber(capacityValue),
+                current: inUnit(freeValue),
+                total: inUnit(capacityValue),
               },
               metadata: {
                 title: resourceSlot.human_readable_name,
-                displayUnit: resourceSlot.display_unit,
+                displayUnit: resourceSlotUnit(key, slots),
               },
             };
           },

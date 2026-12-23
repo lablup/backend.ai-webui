@@ -113,7 +113,7 @@
 ## 세션 종료
 - 경로: /admin/session?flow=terminate
 - 하는 동작: 상세를 열어 세션 종료를 누르고 확인한다
-- 기대 결과: 세션을 중지했다는 알림이 보인다. 종료가 끝난 것은 다음 단계에서 확인한다
+- 기대 결과: 세션을 종료했다는 알림이 보인다. 종료가 끝난 것은 다음 단계에서 확인한다
 - 실행: click "text=flow-admin-sessions-main"
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait 1500

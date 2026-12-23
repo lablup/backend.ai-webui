@@ -8,6 +8,7 @@ export * from './combineFilters';
 export { detectCodeLanguage } from './codeLanguage';
 export * from './durationFormatter';
 export * from './formatNumber';
+export * from './resourceSlot';
 export * from './inputValidationError';
 export * from './lazyWithPreload';
 export * from './runtimeVariantPresetUI';

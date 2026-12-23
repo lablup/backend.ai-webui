@@ -25,12 +25,13 @@ import {
   BAITable,
   ResourceTypeIcon,
   combineFilters,
-  convertToBinaryUnit,
   formatNumber,
   useToggle,
   type BAIColumnType,
   type BAIColumnsType,
   type BAITableProps,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleCheck, CircleMinus, RotateCw } from 'lucide-react';
@@ -172,11 +173,8 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
             const percent = _.toFinite(
               (_.toNumber(resource.used) / capacity) * 100,
             );
-            const isMem = key === 'mem';
             const format = (value: string) =>
-              isMem
-                ? formatNumber(convertToBinaryUnit(value, 'g')?.number ?? 0)
-                : formatNumber(value);
+              formatResourceSlotAmount(key, value, mergedResourceSlots);
             return (
               <BAIFlex
                 key={key}
@@ -190,7 +188,7 @@ const AgentSummaryList: React.FC<AgentSummaryListProps> = ({
                     {format(resource.used)}/{format(resource.capacity)}
                   </Text>
                   <Text color="secondary" size="2xs">
-                    {isMem ? 'GiB' : mergedResourceSlots?.[key]?.display_unit}
+                    {resourceSlotUnit(key, mergedResourceSlots)}
                   </Text>
                 </BAIFlex>
                 <BAIProgressWithLabel
