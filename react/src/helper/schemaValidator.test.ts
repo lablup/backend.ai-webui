@@ -2,7 +2,9 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import deploymentConfigValidator from '../../../resources/deployment-config.schema.json?validator';
 import modelDefinitionValidator from '../../../resources/model-definition.schema.json?validator';
+import serviceDefinitionValidator from '../../../resources/service-definition.schema.json?validator';
 import themeValidator from '../../../resources/theme.schema.json?validator';
 import {
   loadSchemaValidator,
@@ -180,5 +182,60 @@ describe('build-time schema validators', () => {
     } finally {
       newFunction.mockRestore();
     }
+  });
+});
+
+// The fields of the manager's `DeploymentConfigInput`.
+describe.each([
+  {
+    file: 'service-definition.toml',
+    format: 'toml' as const,
+    validator: serviceDefinitionValidator,
+    valid:
+      'image = "python:3.12"\narchitecture = "x86_64"\n\n[resource_slots]\ncpu = 1\nmem = "512m"\n\n[resource_opts]\nshmem = "64m"\n\n[environ]\nMODEL = "a"\n',
+    broken: 'image = \n',
+    nonStringEnviron: '[environ]\nWORKERS = 4\n',
+    sectioned:
+      '[resource_slots]\ncpu = 1\n\n[custom.environment]\nimage = "a"\n',
+    sectionLine: 4,
+  },
+  {
+    file: 'deployment-config.yaml',
+    format: 'yaml' as const,
+    validator: deploymentConfigValidator,
+    valid:
+      'image: python:3.12\narchitecture: x86_64\nresource_slots:\n  cpu: 1\n  mem: 512m\nresource_opts:\n  shmem: 64m\nenviron:\n  MODEL: a\n',
+    broken: 'image: [a\n',
+    nonStringEnviron: 'environ:\n  WORKERS: 4\n',
+    sectioned:
+      'resource_slots:\n  cpu: 1\ncustom:\n  environment:\n    image: a\n',
+    sectionLine: 3,
+  },
+])('$file schema', (c) => {
+  const check = (text: string) =>
+    validateTextAgainstSchema(text, c.format, c.validator);
+
+  it('accepts the fields the manager reads', async () => {
+    expect(await check(c.valid)).toEqual([]);
+  });
+
+  it('reports a syntax error', async () => {
+    expect(await check(c.broken)).toMatchObject([{ kind: 'syntax' }]);
+  });
+
+  it('reports an environ value that is not a string', async () => {
+    expect(await check(c.nonStringEnviron)).toEqual([
+      { kind: 'schema', message: 'environ.WORKERS: must be string', line: 1 },
+    ]);
+  });
+
+  it('names a section the manager ignores', async () => {
+    expect(await check(c.sectioned)).toEqual([
+      {
+        kind: 'schema',
+        message: "root: must NOT have additional properties ('custom')",
+        line: c.sectionLine,
+      },
+    ]);
   });
 });

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.backend.ai/schemas/deployment-config.schema.json",
+  "title": "Backend.AI Deployment Config",
+  "description": "Default values for deployments created from a model folder. Stored as deployment-config.yaml in the folder root. Follows DeploymentConfigInput of the Backend.AI manager; a field the manager would ignore is reported.",
+  "type": ["object", "null"],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "image": ["architecture"],
+    "architecture": ["image"]
+  },
+  "properties": {
+    "image": {
+      "type": ["string", "null"],
+      "description": "Full name of the container image the replica sessions run. Applied only together with architecture.",
+      "examples": ["example.com/model-server:latest"]
+    },
+    "architecture": {
+      "type": ["string", "null"],
+      "description": "CPU architecture of the image.",
+      "examples": ["x86_64", "aarch64"]
+    },
+    "resource_slots": {
+      "type": ["object", "null"],
+      "description": "Resources allocated to each replica, by slot name.",
+      "examples": [
+        {
+          "cpu": 4,
+          "mem": "16gb",
+          "cuda.shares": "0.5"
+        }
+      ]
+    },
+    "resource_opts": {
+      "type": ["object", "null"],
+      "description": "Additional resource options, such as shmem.",
+      "examples": [
+        {
+          "shmem": "8g"
+        }
+      ]
+    },
+    "environ": {
+      "type": ["object", "null"],
+      "description": "Environment variables of the replica sessions. Every value is a string.",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "MODEL_NAME": "example-model-name"
+        }
+      ]
+    }
+  }
+}

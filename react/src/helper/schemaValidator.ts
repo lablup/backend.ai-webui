@@ -23,7 +23,9 @@ const formatPath = (instancePath: string) =>
 const KEY_LINE_PATTERN: Record<SchemaTextFormat, (key: string) => RegExp> = {
   json: (key) => new RegExp(`^\\s*"${key}"\\s*:`),
   yaml: (key) => new RegExp(`^\\s*${key}\\s*:`),
-  toml: (key) => new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`),
+  // `key = …`, `[key]` or `[key.sub]`
+  toml: (key) =>
+    new RegExp(`^\\s*(?:\\[\\s*)?(?:${key}|"${key}"|'${key}')\\s*[=.\\]]`),
 };
 
 const findLineOfKey = (
@@ -80,13 +82,18 @@ export const validateTextAgainstSchema = async (
   // Approximate: the line of the first key of the path, not of the failing value.
   const lineOfKey = new Map<string, number | undefined>();
   return (validate.errors ?? []).map((error) => {
-    const topKey = error.instancePath.split('/').filter(Boolean)[0];
+    const unknownKey: string | undefined =
+      error.keyword === 'additionalProperties'
+        ? error.params.additionalProperty
+        : undefined;
+    const topKey =
+      error.instancePath.split('/').filter(Boolean)[0] ?? unknownKey;
     if (topKey !== undefined && !lineOfKey.has(topKey)) {
       lineOfKey.set(topKey, findLineOfKey(lines, format, topKey));
     }
     return {
       kind: 'schema',
-      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
+      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}${unknownKey === undefined ? '' : ` ('${unknownKey}')`}`,
       line: topKey === undefined ? undefined : lineOfKey.get(topKey),
     };
   });
