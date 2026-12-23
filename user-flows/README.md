@@ -87,7 +87,7 @@ The user console is the same as a user's. After switching consoles only two menu
 | Admin chat | `admin-chat` | `/admin/chat/:id?` | `chat.md` |
 | Images, resource presets, container registries | `environment` | `/admin/environment` | `environments.md` |
 | Artifact reservoir (flow steps cover `enableReservoir` off; no step for the detail) | `reservoir` | `/admin/reservoir`, `/admin/reservoir/:artifactId` | `reservoir.md` |
-| Fair share scheduler | `scheduler` | `/admin/scheduler` | `scheduler.md` |
+| Fair share scheduler, scheduling profile detail (no flow step for the detail) | `scheduler` | `/admin/scheduler`, `/admin/scheduler/profiles/:profileId` | `scheduler.md` |
 | Resource policy tab, storage policy tab | `resource-policy` | `/admin/resource-policy` | `resource-policy.md` |
 | Agents (status tabs, detail), storage proxies, resource groups (detail) | `agent` | `/admin/agent` | `resources.md` |
 | Maintenance, retention policy, client IP masking | `maintenance` | `/admin/maintenance` | `maintenance.md` |
