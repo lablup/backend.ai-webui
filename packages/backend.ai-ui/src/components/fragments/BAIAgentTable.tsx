@@ -5,7 +5,7 @@ import {
 import {
   badgeVariantForStatus,
   convertToBinaryUnit,
-  toFixedFloorWithoutTrailingZeros,
+  formatNumber,
 } from '../../helper';
 import { useBAILogger } from '../../hooks';
 import { useBAIi18n } from '../../hooks/useBAIi18n';
@@ -100,20 +100,12 @@ const AllocationCell: React.FC<{
         const used = _.toNumber(resource.used);
         if (!capacity) return null;
         const percent = _.toFinite((used / capacity) * 100);
-        const usedLabel =
+        const format = (value: string) =>
           key === 'mem'
-            ? `${convertToBinaryUnit(resource.used, 'g', 0)?.numberFixed ?? 0}`
-            : toFixedFloorWithoutTrailingZeros(
-                resource.used,
-                key === 'cpu' ? 0 : 2,
-              );
-        const capacityLabel =
-          key === 'mem'
-            ? `${convertToBinaryUnit(resource.capacity, 'g', 0)?.numberFixed ?? 0}`
-            : toFixedFloorWithoutTrailingZeros(
-                resource.capacity,
-                key === 'cpu' ? 0 : 2,
-              );
+            ? formatNumber(convertToBinaryUnit(value, 'g')?.number ?? 0)
+            : formatNumber(value);
+        const usedLabel = format(resource.used);
+        const capacityLabel = format(resource.capacity);
         return (
           <BAIFlex
             key={key}
@@ -141,7 +133,7 @@ const AllocationCell: React.FC<{
                 percent > 80 ? token('--color-error') : token('--color-success')
               }
               width={120}
-              valueLabel={toFixedFloorWithoutTrailingZeros(percent, 1) + ' %'}
+              valueLabel={formatNumber(percent) + ' %'}
             />
           </BAIFlex>
         );

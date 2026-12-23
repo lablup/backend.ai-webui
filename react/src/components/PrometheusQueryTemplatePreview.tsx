@@ -9,6 +9,7 @@ import {
   useDebouncedDeferredValue,
   useFetchKey,
   BAIText,
+  formatNumber,
 } from 'backend.ai-ui';
 import { LoaderCircle, RotateCw } from 'lucide-react';
 import React, { Suspense, useDeferredValue } from 'react';
@@ -140,11 +141,6 @@ const PrometheusQueryTemplatePreviewContent: React.FC<{
       />
     </BAIFlex>
   );
-};
-
-const formatNumber = (raw: string) => {
-  const num = parseFloat(raw);
-  return isNaN(num) ? raw : (Math.round(num * 100) / 100).toString();
 };
 
 export const formatPreviewValue = (

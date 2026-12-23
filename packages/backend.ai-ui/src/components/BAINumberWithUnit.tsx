@@ -2,7 +2,12 @@
  to-astryx W2-D: antd `Typography.Text` -> Astryx `Text`;
  `type="secondary"` -> `color="secondary"` (MAPPING §3.4).
 */
-import { convertToBinaryUnit, convertToDecimalUnit, SizeUnit } from '../helper';
+import {
+  convertToBinaryUnit,
+  convertToDecimalUnit,
+  formatNumber,
+  SizeUnit,
+} from '../helper';
 import BAIFlex from './BAIFlex';
 import { Text } from '@lablup/ui-common/Text';
 
@@ -42,24 +47,27 @@ const BAINumberWithUnit = ({
       : unitType === 'binary'
         ? convertToBinaryUnit(comparedValue, targetUnit, 2, true)
         : convertToDecimalUnit(comparedValue, targetUnit, 2, true);
+  const format = (converted: typeof convertedByTargetUnit) =>
+    formatNumber(converted?.number ?? NaN);
+  const primary = format(convertedByTargetUnit);
+  // `0` or below the smallest shown step: name the amount in its own unit too.
+  const isUnreadable = primary === '0' || primary.startsWith('<');
   return (
     <BAIFlex gap="xxs">
       <Text>
-        {Number(convertedByTargetUnit?.numberFixed).toString()}
+        {primary}
         {postfix && postfix}
       </Text>
       {convertedComparedByTargetUnit ? (
         <Text color="secondary">
-          {`/ ${Number(convertedComparedByTargetUnit?.numberFixed).toString()}`}
+          {`/ ${format(convertedComparedByTargetUnit)}`}
         </Text>
       ) : null}
       <Text color="secondary">
         {convertedByTargetUnit?.displayUnit}
-        {Number(convertedByTargetUnit?.numberFixed).toString() === '0' &&
-          Number(convertedByAuto?.numberFixed).toString() !== '0' &&
-          `(${Number(convertedByAuto?.numberFixed).toString()} ${
-            convertedByAuto?.displayUnit
-          })`}
+        {isUnreadable &&
+          format(convertedByAuto) !== '0' &&
+          `(${format(convertedByAuto)} ${convertedByAuto?.displayUnit})`}
       </Text>
     </BAIFlex>
   );

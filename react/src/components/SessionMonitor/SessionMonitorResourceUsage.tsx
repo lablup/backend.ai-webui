@@ -8,7 +8,7 @@ import { sessionMonitorFetchKeyAtom } from '../../hooks/useSessionMonitor';
 import SessionMonitorThinBar from './SessionMonitorThinBar';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
-import { BAIFlex } from 'backend.ai-ui';
+import { BAIFlex, formatNumber } from 'backend.ai-ui';
 import { useAtomValue } from 'jotai';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -61,8 +61,8 @@ const SessionMonitorResourceUsage: React.FC = () => {
               }}
             >
               {row.limit !== null
-                ? `${row.using} / ${row.limit} ${row.unit}`.trim()
-                : `${row.using} ${row.unit}`.trim()}
+                ? `${formatNumber(row.using)} / ${formatNumber(row.limit)} ${row.unit}`.trim()
+                : `${formatNumber(row.using)} ${row.unit}`.trim()}
             </span>
           </Text>
         </BAIFlex>

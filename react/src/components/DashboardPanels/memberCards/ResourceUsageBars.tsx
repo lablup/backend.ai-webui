@@ -9,6 +9,7 @@ import {
   BAIFlex,
   ResourceTypeIcon,
   convertToBinaryUnit,
+  formatNumber,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import React from 'react';
@@ -21,11 +22,9 @@ export const useFormatSlotAmount = () => {
   return (resourceType: string, value: number | string) => {
     const slot = mergedResourceSlots[resourceType];
     if (slot?.number_format.binary) {
-      return `${Number(convertToBinaryUnit(String(value), 'g', 2, true)?.numberFixed ?? 0)} GiB`;
+      return `${formatNumber(convertToBinaryUnit(String(value), 'g')?.number ?? 0)} GiB`;
     }
-    const roundLength = slot?.number_format.round_length ?? 0;
-    const amount =
-      roundLength > 0 ? Number(value).toFixed(roundLength) : String(value);
+    const amount = formatNumber(value);
     return slot?.display_unit ? `${amount} ${slot.display_unit}` : amount;
   };
 };

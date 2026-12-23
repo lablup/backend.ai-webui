@@ -28,11 +28,15 @@ import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 // are not a preset's the error must surface on the visible Resource Presets
 // item instead (#10710); the other states must raise no type error at all.
 
+const maxNotified = vi.hoisted(() => vi.fn());
 vi.mock('react-i18next', async () => {
   const React = await import('react');
   return {
     useTranslation: () => ({
-      t: (key: string) => key,
+      t: (key: string, options?: { max?: string }) => {
+        if (key === 'general.MaxValueNotification') maxNotified(options?.max);
+        return key;
+      },
       i18n: {
         language: 'en',
         changeLanguage: () => new Promise(() => {}),
@@ -178,7 +182,9 @@ const renderRestored = ({
   extraAcceleratorRules,
   withTpField = false,
   initialTp = '1',
+  assignable = UNLIMITED_ASSIGNABLE,
 }: {
+  assignable?: typeof UNLIMITED_ASSIGNABLE;
   label: string | null;
   image: Image;
   enableResourcePresets?: boolean;
@@ -213,11 +219,11 @@ const renderRestored = ({
           ],
         }),
         EffectiveResourceLimits: () => ({
-          assignable: UNLIMITED_ASSIGNABLE,
+          assignable: assignable,
           breakdown: {
-            user: { limits: [], used: [], assignable: UNLIMITED_ASSIGNABLE },
+            user: { limits: [], used: [], assignable: assignable },
             project: null,
-            domain: { limits: [], used: [], assignable: UNLIMITED_ASSIGNABLE },
+            domain: { limits: [], used: [], assignable: assignable },
             resourceGroup: null,
           },
         }),
@@ -434,5 +440,57 @@ describe('caller accelerator rules (extraAcceleratorRules)', () => {
     await waitFor(() =>
       expect(screen.queryByText(WARNING, ITEM_LIST)).toBeNull(),
     );
+  });
+});
+
+describe('resource limit messages', () => {
+  it('names the memory limit with at most 2 decimals', async () => {
+    allowCustomResourceAllocation = true;
+    const form = renderRestored({
+      label: 'custom',
+      image: makeImage(['cuda']),
+      // 15.6658 GiB, which rounds to 15.67
+      assignable: UNLIMITED_ASSIGNABLE.map((slot) =>
+        slot.slotName === 'mem'
+          ? { ...slot, quantity: String(Math.floor(15.6658 * 2 ** 30)) }
+          : slot,
+      ),
+    });
+    await validate(form);
+    await act(async () => {
+      form.setFieldValue(['resource', 'mem'], '20g');
+      await form.validateFields([['resource', 'mem']]).catch(() => {});
+    });
+    await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('15.66GiB'));
+    // The slider's max mark names the same value.
+    expect(screen.getByText('15.66g')).toBeInTheDocument();
+    // The value the message names passes.
+    await act(async () => {
+      form.setFieldValue(['resource', 'mem'], '15.66g');
+      await form.validateFields([['resource', 'mem']]).catch(() => {});
+    });
+    expect(form.getFieldError(['resource', 'mem'])).toEqual([]);
+  });
+});
+
+describe('CPU limit', () => {
+  it('names a fractional CPU limit with at most 2 decimals', async () => {
+    allowCustomResourceAllocation = true;
+    maxNotified.mockClear();
+    const form = renderRestored({
+      label: 'custom',
+      image: makeImage(['cuda']),
+      assignable: UNLIMITED_ASSIGNABLE.map((slot) =>
+        slot.slotName === 'cpu' ? { ...slot, quantity: '3.336666' } : slot,
+      ),
+    });
+    await validate(form);
+    await act(async () => {
+      form.setFieldValue(['resource', 'cpu'], 8);
+      await form.validateFields([['resource', 'cpu']]).catch(() => {});
+    });
+    await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('3.33'));
+    expect(screen.getAllByText('3.33').length).toBeGreaterThan(0);
+    expect(screen.queryByText('3.336666')).toBeNull();
   });
 });

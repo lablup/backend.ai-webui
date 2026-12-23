@@ -4,7 +4,6 @@
  */
 import { QuotaScopeTableQuery } from '../../../__generated__/QuotaScopeTableQuery.graphql';
 import { App } from '../../../app-shim';
-import { bytesToGB } from '../../../helper/index';
 import QuotaSettingModal from './QuotaSettingModal';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import {
@@ -12,6 +11,7 @@ import {
   BAITable,
   BAIText,
   BAIUnmountAfterClose,
+  formatNumber,
 } from 'backend.ai-ui';
 import { SquarePenIcon } from 'lucide-react';
 import React, { useDeferredValue, useState } from 'react';
@@ -137,7 +137,9 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeType, scopeId }) => {
             title: t('storageHost.MaxQuotaScopeSize') + ' (GB)',
             key: 'maxQuotaScopeSize',
             render: (_value: unknown, record) =>
-              bytesToGB(record.storagePolicy?.maxQuotaScopeSize ?? 0) || '-',
+              record.storagePolicy?.maxQuotaScopeSize
+                ? formatNumber(record.storagePolicy.maxQuotaScopeSize / 10 ** 9)
+                : '-',
           },
           {
             title: t('storageHost.MaxFolderCount'),

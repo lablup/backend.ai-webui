@@ -68,6 +68,7 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISelect,
+  formatNumber,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
@@ -124,10 +125,10 @@ interface GridSession {
 
 const formatBytes = (v: number): string =>
   v >= 2 ** 30
-    ? `${(v / 2 ** 30).toFixed(1)} GiB`
+    ? `${formatNumber(v / 2 ** 30)} GiB`
     : v >= 2 ** 20
-      ? `${(v / 2 ** 20).toFixed(1)} MiB`
-      : `${(v / 2 ** 10).toFixed(0)} KiB`;
+      ? `${formatNumber(v / 2 ** 20)} MiB`
+      : `${formatNumber(v / 2 ** 10)} KiB`;
 
 // "cr.backend.ai/multiarch/python:3.13-ubuntu24.04" → "python:3.13-ubuntu24.04"
 const shortImage = (image: string): string => image.split('/').pop() ?? image;
@@ -521,11 +522,15 @@ const SessionResourceGrid = ({
             const alloc =
               slot === 'cpu'
                 ? parseFloat(raw) > 1
-                  ? t('session.resourceGrid.NCores', { value: raw })
-                  : t('session.resourceGrid.NCore', { value: raw })
+                  ? t('session.resourceGrid.NCores', {
+                      value: formatNumber(raw),
+                    })
+                  : t('session.resourceGrid.NCore', {
+                      value: formatNumber(raw),
+                    })
                 : slot === 'mem'
                   ? formatBytes(parseFloat(raw))
-                  : `${raw} ${slotUnit(slot)}`.trim();
+                  : `${formatNumber(raw)} ${slotUnit(slot)}`.trim();
             const rows = [
               {
                 key: slot,
@@ -550,7 +555,7 @@ const SessionResourceGrid = ({
                   {row.label}
                 </Text>
                 <Text size="sm">
-                  {row.pct === null ? '–' : `${row.pct.toFixed(0)}%`}
+                  {row.pct === null ? '–' : `${formatNumber(row.pct)}%`}
                 </Text>
               </BAIFlex>
               <div className="session-resource-grid-usage-track">

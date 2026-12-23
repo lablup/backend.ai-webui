@@ -4,6 +4,7 @@
  */
 import { useSuspendedBackendaiClient } from '../hooks';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { formatNumber } from 'backend.ai-ui';
 import Big from 'big.js';
 import dayjs from 'dayjs';
 import { Duration } from 'dayjs/plugin/duration';
@@ -184,7 +185,7 @@ export const generateDisplayValues = <T extends number | Big>(
   const displayUnit = convertedValue.unit
     ? `${convertedValue.unit.toUpperCase()}${displayUnitSuffix}`
     : baseDisplayUnit;
-  const displayValue = `${convertedValue.numberFixed} ${displayUnit}`;
+  const displayValue = `${formatNumber(Number(convertedValue.number))} ${displayUnit}`;
   return {
     ...convertedValue,
     displayValue,

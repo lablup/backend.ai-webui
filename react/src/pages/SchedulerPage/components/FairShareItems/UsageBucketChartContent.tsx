@@ -20,7 +20,7 @@ import {
   INITIAL_FETCH_KEY,
   convertToBinaryUnit,
   useLazyOffsetPageQuery,
-  toFixedFloorWithoutTrailingZeros,
+  formatNumber,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
@@ -476,11 +476,9 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
               tickFormatter={(value) => {
                 const slotInfo = mergedResourceSlots[resourceType];
                 if (slotInfo?.number_format?.binary) {
-                  return (
-                    convertToBinaryUnit(value, 'auto', 1)?.displayValue || ''
-                  );
+                  return convertToBinaryUnit(value, 'auto')?.displayValue || '';
                 }
-                return toFixedFloorWithoutTrailingZeros(value, 1);
+                return formatNumber(value);
               }}
             />
             <ChartTooltip
@@ -522,15 +520,13 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                         >
                           {capacityName} :
                           {resourceType === 'mem'
-                            ? convertToBinaryUnit(
-                                Number(capacityEntries[0].value),
-                                'g',
-                                2,
-                              )?.numberFixed
-                            : toFixedFloorWithoutTrailingZeros(
-                                Number(capacityEntries[0].value),
-                                2,
-                              )}
+                            ? formatNumber(
+                                convertToBinaryUnit(
+                                  Number(capacityEntries[0].value),
+                                  'g',
+                                )?.number ?? 0,
+                              )
+                            : formatNumber(Number(capacityEntries[0].value))}
                           <BAIText
                             style={{
                               fontSize: token('--font-size-sm'),
@@ -554,12 +550,11 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                           >
                             {entry.name} :
                             {resourceType === 'mem'
-                              ? convertToBinaryUnit(Number(entry.value), 'g', 2)
-                                  ?.numberFixed
-                              : toFixedFloorWithoutTrailingZeros(
-                                  Number(entry.value),
-                                  2,
-                                )}
+                              ? formatNumber(
+                                  convertToBinaryUnit(Number(entry.value), 'g')
+                                    ?.number ?? 0,
+                                )
+                              : formatNumber(Number(entry.value))}
                             <BAIText
                               style={{
                                 fontSize: token('--font-size-sm'),
