@@ -69,7 +69,8 @@
 - 기대 결과: 패널 제목이 바뀐다
 - 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-square-pen)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']"
-- 실행: fill ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']" "-edited"
+- 실행: click ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']"
+- 실행: press "-edited"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-dashboard-panel-edited"
