@@ -54,7 +54,7 @@
 - 실행: fill "#cpu" "1"
 - 실행: fill "#mem" "1"
 - 실행: fill "#replicaCount" "1"
-- 실행: wait "#replicaCount"
+- 실행: wait "text=flow-serving-runtime"
 - 실행: wait 1000
 
 ## 모델과 실행 단계
@@ -78,7 +78,8 @@
 - 실행: fill "#mem" "1"
 - 실행: fill "#replicaCount" "1"
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
-- 실행: wait "[data-test-id=deployment-preset-step-navigation] button[data-variant=primary]:not([aria-disabled=true]):not([disabled])"
+- 실행: wait "[data-test-id=deployment-preset-step-navigation]:not(:has(.lucide-chevrons-right)) button[data-variant=primary]:not([aria-disabled=true]):not([disabled])"
+- 실행: wait "text=flow-deployment-presets-basic"
 - 실행: wait 2000
 
 ## 프리셋 만들기
@@ -97,14 +98,15 @@
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
 - 실행: wait 2000
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button[data-variant=primary]"
-- 실행: wait "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
+- 실행: wait "#astryx-app-shell-main tbody [data-testid=bai-name-action-edit]"
+- 실행: wait "text=flow-deployment-presets-basic"
 - 실행: wait 2000
 
 ## 프리셋 검색
 - 경로: /admin/deployments?tab=deployment-presets&filter={"name":{"iContains":"flow-deployment-presets-basic"}}&order=-createdAt
 - 하는 동작: 만든 프리셋의 이름으로 검색한다
 - 기대 결과: 만든 프리셋 한 건이 수정, 삭제 버튼과 함께 보인다
-- 실행: wait "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
+- 실행: wait "#astryx-app-shell-main tbody tr:only-of-type [data-testid=bai-name-action-edit]"
 - 실행: wait 1000
 
 ## 프리셋 수정 화면
@@ -128,6 +130,16 @@
 - 실행: click "[data-test-id=deployment-preset-step-navigation] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 
+## 프리셋 수정 확인
+- 경로: /admin/deployments?tab=deployment-presets&filter={"name":{"iContains":"flow-deployment-presets-basic"}}&order=-createdAt&step=check
+- 하는 동작: 수정 화면을 다시 열고 검토로 건너뛴다
+- 기대 결과: 요약에 저장한 설명이 보인다
+- 실행: click "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
+- 실행: wait "#description"
+- 실행: wait 2000
+- 실행: click "[data-test-id=deployment-preset-step-navigation] button:has(.lucide-chevrons-right)"
+- 실행: wait "text=flow edit"
+
 ## 프리셋 삭제 확인
 - 경로: /admin/deployments?tab=deployment-presets&filter={"name":{"iContains":"flow-deployment-presets-basic"}}&order=-createdAt&step=delete
 - 하는 동작: 삭제를 누른다
@@ -142,4 +154,5 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-deployment-presets-basic"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-testid=bai-name-action-delete])) tbody"
 - 실행: wait 2000

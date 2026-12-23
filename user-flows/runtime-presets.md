@@ -39,7 +39,8 @@
 - 실행: fill "[role=dialog] #metricName" "container_cpu_percent"
 - 실행: fill "[role=dialog] #queryTemplate" "avg(backendai_container_utilization)"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
-- 실행: wait "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
+- 실행: wait "#astryx-app-shell-main tbody [data-testid=bai-name-action-edit]"
+- 실행: wait "text=flow-runtime-presets-metric"
 - 실행: wait 1000
 
 ## 프로메테우스 프리셋 수정 창
@@ -52,11 +53,12 @@
 
 ## 프로메테우스 프리셋 수정 저장
 - 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}
-- 하는 동작: 설명을 입력하고 저장한다
-- 기대 결과: 창이 닫히고 저장했다는 알림이 보인다
-- 실행: fill "[role=dialog] #description" "flow edit"
+- 하는 동작: 지표 이름을 바꾸고 저장한다
+- 기대 결과: 저장했다는 알림이 보이고 표에 바뀐 지표 이름이 보인다
+- 실행: fill "[role=dialog] #metricName" "container_mem_percent"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "text=container_mem_percent"
 
 ## 프로메테우스 프리셋 삭제 확인
 - 경로: /admin/deployments?tab=prometheus-preset&filter={"name":{"iContains":"flow-runtime-presets-metric"}}&step=delete
@@ -72,6 +74,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-runtime-presets-metric"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-testid=bai-name-action-delete])) tbody"
 
 ## 런타임 파라미터 목록
 - 경로: /admin/deployments?tab=runtime-variant-presets&order=-createdAt
@@ -94,7 +97,7 @@
 - 기대 결과: 창의 런타임 칸에 고른 변형이 보인다
 - 실행: click "[role=dialog] #runtimeVariantId"
 - 실행: click "text=flow-serving-runtime"
-- 실행: wait "[role=dialog] #runtimeVariantId"
+- 실행: wait "text=flow-serving-runtime"
 - 실행: wait 1000
 
 ## 런타임 파라미터 만들기
@@ -104,7 +107,8 @@
 - 실행: fill "[role=dialog] #name" "flow-runtime-presets-param"
 - 실행: fill "[role=dialog] #key" "FLOW_PARAM"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
-- 실행: wait "#astryx-app-shell-main [data-testid=bai-name-action-edit]"
+- 실행: wait "#astryx-app-shell-main tbody [data-testid=bai-name-action-edit]"
+- 실행: wait "text=flow-runtime-presets-param"
 - 실행: wait 1000
 
 ## 런타임 파라미터 수정 창
@@ -117,11 +121,12 @@
 
 ## 런타임 파라미터 수정 저장
 - 경로: /admin/deployments?tab=runtime-variant-presets&filter={"name":{"iContains":"flow-runtime-presets-param"}}&order=-createdAt
-- 하는 동작: 설명을 입력하고 저장한다
-- 기대 결과: 창이 닫히고 저장했다는 알림이 보인다
-- 실행: fill "[role=dialog] #description" "flow edit"
+- 하는 동작: 기본값을 입력하고 저장한다
+- 기대 결과: 저장했다는 알림이 보이고 표에 바뀐 기본값이 보인다
+- 실행: fill "[role=dialog] #defaultValue" "flow-edited"
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "text=flow-edited"
 
 ## 런타임 파라미터 삭제 확인
 - 경로: /admin/deployments?tab=runtime-variant-presets&filter={"name":{"iContains":"flow-runtime-presets-param"}}&order=-createdAt&step=delete
@@ -137,3 +142,4 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-runtime-presets-param"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-testid=bai-name-action-delete])) tbody"
