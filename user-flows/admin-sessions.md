@@ -85,37 +85,39 @@
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 
 ## 세션 상세
-- 경로: /admin/session?flow=detail
+- 경로: /admin/session?flow=detail&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-admin-sessions-main%22%7D%7D
 - 하는 동작: 만든 세션의 행을 누른다
 - 기대 결과: 세션 정보와 컨테이너 로그 버튼이 있는 상세가 열린다
-- 실행: click "tbody tr:has-text('flow-admin-sessions-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: wait "[data-testid=session-container-logs-button]"
 - 실행: wait 2000
 
 ## 세션 감사 로그
-- 경로: /admin/session?flow=audit
+- 경로: /admin/session?flow=audit&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-admin-sessions-main%22%7D%7D
 - 하는 동작: 세션 이름을 눌러 세션 페이지의 감사로그 탭을 누른다
 - 기대 결과: 이 세션의 생성 기록이 보인다
-- 실행: click "tbody a:has-text('flow-admin-sessions-main')"
+- 실행: click "tbody:not(:has(tr ~ tr)) a[href*='/session/']"
 - 실행: click "button[data-tab-value=audit-log]"
-- 실행: wait "text=create_session"
+- 실행: wait "button[data-tab-value=audit-log][aria-current=true]"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "text=세션 생성"
 - 실행: wait 2000
 
 ## 세션 종료 확인
-- 경로: /admin/session?flow=confirm
+- 경로: /admin/session?flow=confirm&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-admin-sessions-main%22%7D%7D
 - 하는 동작: 상세의 세션 종료를 누른다
 - 기대 결과: 종료 확인 창이 보인다
-- 실행: click "tbody tr:has-text('flow-admin-sessions-main') td:nth-child(3)"
-- 실행: click "dialog[open] button:has-text('세션 종료하기')"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
+- 실행: click "dialog[open] button:has([aria-label=terminate])"
 - 실행: wait "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait 1000
 
 ## 세션 종료
-- 경로: /admin/session?flow=terminate
+- 경로: /admin/session?flow=terminate&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-admin-sessions-main%22%7D%7D
 - 하는 동작: 상세를 열어 세션 종료를 누르고 확인한다
 - 기대 결과: 세션을 종료했다는 알림이 보인다. 종료가 끝난 것은 다음 단계에서 확인한다
-- 실행: click "tbody tr:has-text('flow-admin-sessions-main') td:nth-child(3)"
-- 실행: click "dialog[open] button:has-text('세션 종료하기')"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
+- 실행: click "dialog[open] button:has([aria-label=terminate])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait ".astryx-toast[data-type=info]"

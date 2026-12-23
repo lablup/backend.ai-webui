@@ -42,8 +42,10 @@
 - 하는 동작: 행의 최소 이미지 리소스 제한 수정을 누른다
 - 기대 결과: 최소 이미지 리소스 제한 수정 창이 열린다. 이 이미지는 정해진 제한이 없어 수정할 최소 자원이 없다는 안내와 닫기 버튼만 보인다
 - 실행: click "button[aria-label='최소 이미지 리소스 제한 수정']"
-- 실행: wait ".uic-modal[data-uic-modal-open] :text('수정할 최소 자원이 없습니다')"
-- 실행: wait ".uic-modal[data-uic-modal-open] button:has-text('닫기')"
+- 실행: wait ".uic-modal[data-uic-modal-open] h3[data-variant=compact]"
+- 실행: wait "text=수정할 최소 자원이 없습니다"
+- 실행: wait ".uic-modal[data-uic-modal-open]:not(:has(button[data-variant=primary])) button[data-variant=secondary]"
+- 실행: wait "text=닫기"
 - 실행: wait 1000
 
 ## 이미지 앱 관리

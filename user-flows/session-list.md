@@ -82,55 +82,57 @@
 - 실행: wait 1000
 
 ## 세션 상세
-- 경로: /project/default/session?type=all
+- 경로: /project/default/session?type=all&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 세션 행을 누른다
 - 기대 결과: 세션 정보가 보이고 앱과 터미널 버튼은 비활성이다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: wait "[data-testid=session-container-logs-button]"
 - 실행: wait "button[aria-label='터미널 앱 실행하기'][aria-disabled=true]"
 - 실행: wait 2000
 
 ## 상태 배지
-- 경로: /project/default/session
+- 경로: /project/default/session?filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 세션 상세의 상태를 본다
 - 기대 결과: 상태 배지가 RUNNING 이다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: wait "text=세션 타입"
 - 실행: wait "dialog[open] :has(> button[aria-label='세션 스케줄링 기록']) .astryx-badge[title=RUNNING]"
 - 실행: wait 1000
 
 ## 스케줄링 기록
-- 경로: /project/default/session
+- 경로: /project/default/session?filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 상태 옆의 스케줄링 기록을 누른다
 - 기대 결과: 상태 전이 기록이 보인다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: click "button[aria-label='세션 스케줄링 기록']"
 - 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 감사 로그
-- 경로: /project/default/session?type=all
+- 경로: /project/default/session?type=all&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 세션 이름을 눌러 세션 페이지의 감사로그 탭을 누른다
 - 기대 결과: 이 세션의 감사 로그 행이 보인다
-- 실행: click "tbody a:has-text('flow-session-list-main')"
+- 실행: click "tbody:not(:has(tr ~ tr)) a[href*='/session/']"
 - 실행: click "button[data-tab-value=audit-log]"
-- 실행: wait "text=create_session"
+- 실행: wait "button[data-tab-value=audit-log][aria-current=true]"
+- 실행: wait "tbody tr[aria-rowindex]"
+- 실행: wait "text=세션 생성"
 - 실행: wait 2000
 
 ## 컨테이너 로그
-- 경로: /project/default/session
+- 경로: /project/default/session?filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 컨테이너 로그 보기를 누른다
 - 기대 결과: 컨테이너 로그 창이 열린다. v2 에서는 본문이 비어 있다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: click "[data-testid=session-container-logs-button]"
 - 실행: wait "input[placeholder=Search]"
 - 실행: wait 3000
 
 ## 이름 변경 입력
-- 경로: /project/default/session?type=all
+- 경로: /project/default/session?type=all&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 상세의 이름 옆 수정을 누른다
 - 기대 결과: 세션 이름 입력 칸이 보인다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
 - 실행: click "button:has(.lucide-pencil)"
 - 실행: wait "input[type=text]:focus"
 - 실행: wait 1000
@@ -193,23 +195,23 @@
 - 실행: wait 1000
 
 ## 세션 종료 확인
-- 경로: /project/default/session
+- 경로: /project/default/session?filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 종료 버튼을 누른다
 - 기대 결과: 종료 확인 창이 보인다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
-- 실행: click "dialog[open] button:has-text('세션 종료하기')"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
+- 실행: click "dialog[open] button:has([aria-label=terminate])"
 - 실행: wait "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait 1000
 
 ## 세션 종료
-- 경로: /project/default/session?type=all&step=terminate
+- 경로: /project/default/session?type=all&step=terminate&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: flow-session-list-main 세션의 상세에서 세션 종료를 누르고 확인한다
 - 기대 결과: 종료됨 목록에 세션이 보인다
-- 실행: click "tbody tr:has-text('flow-session-list-main') td:nth-child(3)"
-- 실행: click "dialog[open] button:has-text('세션 종료하기')"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
+- 실행: click "dialog[open] button:has([aria-label=terminate])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "dialog[open] button[aria-disabled=true]:has-text('세션 종료하기')"
+- 실행: wait "dialog[open] button[aria-disabled=true]:has([aria-label=terminate])"
 - 실행: wait 45000
 
 ## 종료된 세션

@@ -26,5 +26,6 @@
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 관리자 메뉴가 있고, 이 서버에서 사용할 수 없는 화면이라는 안내가 보인다
 - 실행: wait "nav:has(a[href='/admin/environment'])"
-- 실행: wait "[role=status]:has-text('이 서버에서')"
+- 실행: wait "[role=status] [data-status=info]"
+- 실행: wait "text=이 서버에서"
 - 실행: wait 3000
