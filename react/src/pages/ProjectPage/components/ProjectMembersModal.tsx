@@ -4,7 +4,13 @@
  */
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ProjectMemberList from './ProjectMemberList';
-import { BAIButton, BAIModal, BAIModalProps, BAISkeleton } from 'backend.ai-ui';
+import {
+  BAIButton,
+  BAIFlex,
+  BAIModal,
+  BAIModalProps,
+  BAISkeleton,
+} from 'backend.ai-ui';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -32,7 +38,11 @@ const ProjectMembersModal = ({
       title={t('project.ManageMembersOf', { name: projectName })}
       width={720}
       onCancel={onCancel}
-      footer={<BAIButton onClick={onCancel}>{t('button.Close')}</BAIButton>}
+      footer={
+        <BAIFlex justify="end" style={{ width: '100%' }}>
+          <BAIButton onClick={onCancel}>{t('button.Close')}</BAIButton>
+        </BAIFlex>
+      }
     >
       <BAIErrorBoundary>
         <Suspense fallback={<BAISkeleton />}>
