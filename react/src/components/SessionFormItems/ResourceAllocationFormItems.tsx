@@ -564,6 +564,15 @@ const ResourceAllocationFormItems: React.FC<
                       {
                         type: 'number',
                         max: resourceLimits.cpu?.max,
+                        // The default message prints the limit unrounded.
+                        message: t('general.MaxValueNotification', {
+                          name:
+                            mergedResourceSlots?.cpu?.human_readable_name ||
+                            'CPU',
+                          max: formatNumber(resourceLimits.cpu?.max ?? '', {
+                            rounding: 'floor',
+                          }),
+                        }),
                       },
                       {
                         warningOnly: true,
@@ -616,16 +625,21 @@ const ResourceAllocationFormItems: React.FC<
                             : {}),
                           ...(resourceLimits.cpu?.min
                             ? {
-                                [resourceLimits.cpu?.min]:
-                                  resourceLimits.cpu?.min,
+                                [resourceLimits.cpu?.min]: formatNumber(
+                                  resourceLimits.cpu.min,
+                                ),
                               }
                             : {}),
                           ...(resourceLimits.cpu?.max
                             ? {
-                                [resourceLimits.cpu?.max]:
-                                  resourceLimits.cpu?.max,
+                                [resourceLimits.cpu?.max]: formatNumber(
+                                  resourceLimits.cpu.max,
+                                ),
                               }
                             : {}),
+                        },
+                        tooltip: {
+                          formatter: (value = 0) => formatNumber(value),
                         },
                       }}
                       min={resourceLimits.cpu?.min}
@@ -700,6 +714,7 @@ const ResourceAllocationFormItems: React.FC<
                                           _.toUpper(
                                             formatNumberWithUnit(
                                               resourceLimits.mem?.max || '0g',
+                                              { rounding: 'floor' },
                                             ),
                                           ) + 'iB',
                                       }),
@@ -736,6 +751,7 @@ const ResourceAllocationFormItems: React.FC<
                                         size: _.toUpper(
                                           formatNumberWithUnit(
                                             resourceLimits.mem?.min || '0g',
+                                            { rounding: 'ceil' },
                                           ),
                                         ),
                                       }),
@@ -957,7 +973,9 @@ const ResourceAllocationFormItems: React.FC<
                                   // The default message prints the limit unrounded.
                                   message: t('general.MaxValueNotification', {
                                     name: t('session.launcher.AIAccelerator'),
-                                    max: formatNumber(maxAccelerator ?? ''),
+                                    max: formatNumber(maxAccelerator ?? '', {
+                                      rounding: 'floor',
+                                    }),
                                   }),
                                 },
                                 {

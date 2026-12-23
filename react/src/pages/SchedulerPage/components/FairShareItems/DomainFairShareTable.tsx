@@ -187,7 +187,7 @@ const DomainFairShareTable: React.FC<DomainFairShareTableProps> = ({
                 {index > 0 && <Divider orientation="vertical" />}
                 <BAIResourceNumberWithIcon
                   type={entry.slotName}
-                  value={formatNumber(entry.quantity)}
+                  value={entry.quantity}
                   extra={
                     <Text color="secondary">/ {t('fairShare.DayUnit')}</Text>
                   }

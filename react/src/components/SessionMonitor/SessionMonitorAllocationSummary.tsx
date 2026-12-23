@@ -34,7 +34,7 @@ const SessionMonitorAllocationSummary: React.FC<{
           convertToBinaryUnit(String(allocated.mem), 'g')?.number ?? 0;
         return `${name} ${formatNumber(gib)}G`;
       }
-      return `${name} ${_.round(allocated[key] ?? 0, 2)}`;
+      return `${name} ${formatNumber(allocated[key] ?? 0)}`;
     })
     .join(' · ');
 

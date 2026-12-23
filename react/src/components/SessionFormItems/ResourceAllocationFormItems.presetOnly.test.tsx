@@ -449,9 +449,11 @@ describe('resource limit messages', () => {
     const form = renderRestored({
       label: 'custom',
       image: makeImage(['cuda']),
-      // 15.66360855102539 GiB
+      // 15.6658 GiB, which rounds to 15.67
       assignable: UNLIMITED_ASSIGNABLE.map((slot) =>
-        slot.slotName === 'mem' ? { ...slot, quantity: '16818671616' } : slot,
+        slot.slotName === 'mem'
+          ? { ...slot, quantity: String(Math.floor(15.6658 * 2 ** 30)) }
+          : slot,
       ),
     });
     await validate(form);
@@ -460,5 +462,33 @@ describe('resource limit messages', () => {
       await form.validateFields([['resource', 'mem']]).catch(() => {});
     });
     await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('15.66GiB'));
+    // The value the message names passes.
+    await act(async () => {
+      form.setFieldValue(['resource', 'mem'], '15.66g');
+      await form.validateFields([['resource', 'mem']]).catch(() => {});
+    });
+    expect(form.getFieldError(['resource', 'mem'])).toEqual([]);
+  });
+});
+
+describe('CPU limit', () => {
+  it('names a fractional CPU limit with at most 2 decimals', async () => {
+    allowCustomResourceAllocation = true;
+    maxNotified.mockClear();
+    const form = renderRestored({
+      label: 'custom',
+      image: makeImage(['cuda']),
+      assignable: UNLIMITED_ASSIGNABLE.map((slot) =>
+        slot.slotName === 'cpu' ? { ...slot, quantity: '3.3333333' } : slot,
+      ),
+    });
+    await validate(form);
+    await act(async () => {
+      form.setFieldValue(['resource', 'cpu'], 8);
+      await form.validateFields([['resource', 'cpu']]).catch(() => {});
+    });
+    await waitFor(() => expect(maxNotified).toHaveBeenCalledWith('3.33'));
+    expect(screen.getAllByText('3.33').length).toBeGreaterThan(0);
+    expect(screen.queryByText('3.3333333')).toBeNull();
   });
 });

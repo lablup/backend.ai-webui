@@ -24,7 +24,7 @@ import type {
   BAISessionNodesV2Fragment$key,
   SessionState,
 } from '../__generated__/BAISessionNodesV2Fragment.graphql';
-import { convertToBinaryUnit } from '../helper';
+import { convertToBinaryUnit, formatNumber } from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
 import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';
@@ -84,7 +84,7 @@ const getOccupiedEntries = (
 };
 
 const formatCpu = (entry?: ResourceEntry) =>
-  entry ? `${Number(entry.quantity)}` : '-';
+  entry ? formatNumber(entry.quantity) : '-';
 
 const formatMem = (entry?: ResourceEntry) =>
   entry
@@ -253,7 +253,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
           );
           if (occupied.length === 0) return '-';
           return occupied
-            .map((entry) => `${Number(entry.quantity)} ${entry.slotName}`)
+            .map((entry) => `${formatNumber(entry.quantity)} ${entry.slotName}`)
             .join(', ');
         },
       },

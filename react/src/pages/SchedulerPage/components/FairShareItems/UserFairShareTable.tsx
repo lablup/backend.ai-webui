@@ -183,7 +183,7 @@ const UserFairShareTable: React.FC<UserFairShareTableProps> = ({
                 )}
                 <BAIResourceNumberWithIcon
                   type={entry.slotName}
-                  value={formatNumber(entry.quantity)}
+                  value={entry.quantity}
                   extra={
                     <BAIText type="secondary">
                       / {t('fairShare.DayUnit')}

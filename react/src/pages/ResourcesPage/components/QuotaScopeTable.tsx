@@ -4,7 +4,6 @@
  */
 import { QuotaScopeTableQuery } from '../../../__generated__/QuotaScopeTableQuery.graphql';
 import { App } from '../../../app-shim';
-import { bytesToGB } from '../../../helper/index';
 import QuotaSettingModal from './QuotaSettingModal';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import {
@@ -138,9 +137,9 @@ const QuotaScopeTable: React.FC<Props> = ({ scopeType, scopeId }) => {
             title: t('storageHost.MaxQuotaScopeSize') + ' (GB)',
             key: 'maxQuotaScopeSize',
             render: (_value: unknown, record) =>
-              formatNumber(
-                bytesToGB(record.storagePolicy?.maxQuotaScopeSize ?? 0) || '-',
-              ),
+              record.storagePolicy?.maxQuotaScopeSize
+                ? formatNumber(record.storagePolicy.maxQuotaScopeSize / 10 ** 9)
+                : '-',
           },
           {
             title: t('storageHost.MaxFolderCount'),

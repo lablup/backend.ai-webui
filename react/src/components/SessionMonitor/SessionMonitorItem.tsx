@@ -82,7 +82,7 @@ const SessionMonitorItem: React.FC<SessionMonitorItemProps> = ({
         const gib = convertToBinaryUnit(value, 'g')?.number ?? 0;
         return `${name} ${formatNumber(gib)}G`;
       }
-      return `${name} ${parseFloat(value)}`;
+      return `${name} ${formatNumber(value)}`;
     }),
   ).join(' · ');
   const elapsed = session.createdAt

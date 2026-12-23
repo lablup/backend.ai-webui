@@ -209,7 +209,10 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
                 dataKey="timestamp"
                 minTickGap={cssLengthToPx(token('--spacing-5'))}
               />
-              <YAxis domain={[0, 'dataMax']} />
+              <YAxis
+                domain={[0, 'dataMax']}
+                tickFormatter={(value) => formatNumber(value)}
+              />
               <ChartTooltip
                 content={
                   <ChartTooltipContent

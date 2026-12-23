@@ -244,7 +244,10 @@ const SharedMemoryFormItems: React.FC<SharedMemoryFormItemsProps> = ({
                         }
                         throw t('general.MaxValueNotification', {
                           name: t('resourcePreset.SharedMemory'),
-                          max: _.toUpper(formatNumberWithUnit(max)) + 'iB',
+                          max:
+                            _.toUpper(
+                              formatNumberWithUnit(max, { rounding: 'floor' }),
+                            ) + 'iB',
                         });
                       },
                     },

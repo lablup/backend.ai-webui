@@ -30,6 +30,7 @@ import {
   BAIUnmountAfterClose,
   filterOutNullAndUndefined,
   useFetchKey,
+  formatNumber,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -111,7 +112,7 @@ const formatResourceSlots = (
     : _.map(
         entries,
         (entry) =>
-          `${entry.slotName}: ${_.isNil(entry.quantity) ? '∞' : entry.quantity}`,
+          `${entry.slotName}: ${_.isNil(entry.quantity) ? '∞' : formatNumber(entry.quantity)}`,
       ).join(', ');
 
 export interface ResourcePolicyV2Props extends Omit<
