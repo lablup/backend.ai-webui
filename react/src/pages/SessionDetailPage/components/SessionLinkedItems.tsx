@@ -4,6 +4,7 @@
  */
 import type { SessionLinkedItemsQuery } from '../../../__generated__/SessionLinkedItemsQuery.graphql';
 import FolderLink from '../../../components/FolderLink';
+import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { BAIFlex, BAILink, BAITable, BAIText } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -19,6 +20,7 @@ const SessionLinkedItems: React.FC<{
 }> = ({ sessionId, fetchKey, listPath }) => {
   'use memo';
   const { t } = useTranslation();
+  const isSuperAdmin = useIsSuperAdmin();
   const { session } = useLazyLoadQuery<SessionLinkedItemsQuery>(
     graphql`
       query SessionLinkedItemsQuery($id: UUID!) {
@@ -122,12 +124,19 @@ const SessionLinkedItems: React.FC<{
       {replica && (
         <BAIFlex direction="column" align="start" gap="xs">
           <BAIText strong>{t('deployment.Deployment')}</BAIText>
-          <BAILink
-            type="hover"
-            to={`${listPath.replace(/session$/, 'deployments')}/${replica.deploymentId}`}
-          >
-            {replica.revision?.deployment?.name ?? replica.deploymentId}
-          </BAILink>
+          {/* The admin console opens a deployment to superadmins only. */}
+          {listPath.startsWith('/admin/') && !isSuperAdmin ? (
+            <BAIText>
+              {replica.revision?.deployment?.name ?? replica.deploymentId}
+            </BAIText>
+          ) : (
+            <BAILink
+              type="hover"
+              to={`${listPath.replace(/session$/, 'deployments')}/${replica.deploymentId}`}
+            >
+              {replica.revision?.deployment?.name ?? replica.deploymentId}
+            </BAILink>
+          )}
         </BAIFlex>
       )}
       {dependencyIds.length > 0 && (

@@ -4,7 +4,11 @@
  */
 import SessionSchedulingHistoryTable from '../../../components/SessionSchedulingHistoryTable';
 import { useBAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
+import * as _ from 'lodash-es';
 import React, { useDeferredValue } from 'react';
+
+// The columns that answer why a session waited; the others follow.
+const LEADING_COLUMNS = ['updatedAt', 'phase', 'result', 'attempts', 'message'];
 
 const SessionSchedulingHistoryTab: React.FC<{
   sessionId: string;
@@ -24,6 +28,12 @@ const SessionSchedulingHistoryTab: React.FC<{
       // A refresh keeps the rows on screen and the page's transition unblocked.
       fetchPolicy="store-and-network"
       loading={deferredVariables !== variables}
+      customizeColumns={(columns) =>
+        _.sortBy(columns, (column) => {
+          const index = LEADING_COLUMNS.indexOf(String(column.key));
+          return index < 0 ? LEADING_COLUMNS.length : index;
+        })
+      }
       pagination={{
         pageSize: tablePaginationOption.pageSize,
         current: tablePaginationOption.current,

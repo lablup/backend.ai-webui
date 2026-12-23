@@ -21,9 +21,13 @@ vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string) => key, i18n: {} }),
 }));
+const { viewer } = vi.hoisted(() => ({ viewer: { isSuperAdmin: true } }));
 vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
-  useSuspendedBackendaiClient: () => ({ _config: {} }),
+  useSuspendedBackendaiClient: () => ({
+    _config: {},
+    is_superadmin: viewer.isSuperAdmin,
+  }),
 }));
 vi.mock('../../hooks/useCurrentProject', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useCurrentProject')>()),
@@ -705,6 +709,25 @@ describe('SessionDetailPage', () => {
     expect(screen.getByText('no agent 1')).toBeInTheDocument();
     expect(screen.getByText('no agent 2')).toBeInTheDocument();
     expect(screen.getAllByText(/Dec 23, 2026/).length).toBeGreaterThan(0);
+    expect(
+      screen
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent?.trim()),
+    ).toEqual(
+      [
+        'UpdatedAt',
+        'Phase',
+        'Result',
+        'Attempts',
+        'Message',
+        'CreatedAt',
+        'Category',
+        'From',
+        'To',
+        'ErrorCode',
+        'Actor',
+      ].map((key) => `comp:BAISchedulingHistoryNodes.${key}`),
+    );
   });
 
   it('keeps the history and refreshes the header while the reread is slow', async () => {
@@ -834,6 +857,48 @@ describe('SessionDetailPage', () => {
       expect(screen.getByTestId('search')).toHaveTextContent(
         '?tab=linked-items&folder=folder-1',
       );
+    },
+  );
+
+  it.each([
+    ['/admin/session', false, null],
+    [
+      '/project/default/admin/session',
+      false,
+      '/project/default/admin/deployments/deployment-1',
+    ],
+    ['/admin/session', true, '/admin/deployments/deployment-1'],
+  ])(
+    'names the deployment under %s for superadmin=%s',
+    async (basePath, isSuperAdmin, href) => {
+      viewer.isSuperAdmin = isSuperAdmin;
+      const { environment } = renderPage(
+        SESSION_ID,
+        '?tab=linked-items',
+        basePath,
+      );
+      await resolveSession(environment, 'viewer-uuid');
+      await answerLinked(environment, {
+        mainKernelGroup: null,
+        replica: {
+          id: 'replica-1',
+          deploymentId: 'deployment-1',
+          revision: {
+            id: 'revision-1',
+            deployment: { id: 'd-1', name: 'llm-serving' },
+          },
+        },
+        dependencies: [],
+        dependencyIds: [],
+      });
+
+      expect(screen.getByText('llm-serving')).toBeInTheDocument();
+      expect(
+        screen
+          .queryByRole('link', { name: 'llm-serving' })
+          ?.getAttribute('href') ?? null,
+      ).toBe(href);
+      viewer.isSuperAdmin = true;
     },
   );
 
