@@ -73,16 +73,25 @@ const SchedulingProfileEditForm = <V extends object>({
   const [isSaving, setIsSaving] = useState(false);
   // A save that answers after the form is gone must not close another one.
   const isMountedRef = useRef(false);
+  // The leave dialog on screen, and the move it holds back.
+  const leaveRef = useRef<{ close: () => void; proceed: () => void } | null>(
+    null,
+  );
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      leaveRef.current?.close();
     };
   }, []);
   // `NumberInput` commits on blur or Enter; until then the store has the old value.
-  const focusedRef = useRef<{ input: HTMLInputElement; value: string } | null>(
-    null,
-  );
+  // It also redraws the number in the locale's format on focus, so only a text
+  // the user has typed into is compared.
+  const focusedRef = useRef<{
+    input: HTMLInputElement;
+    value: string;
+    isTyped: boolean;
+  } | null>(null);
 
   const [commitProfile] = useMutation<SchedulingProfileEditFormMutation>(
     graphql`
@@ -120,7 +129,7 @@ const SchedulingProfileEditForm = <V extends object>({
   const isTyping = () => {
     const focused = focusedRef.current;
     return (
-      !!focused &&
+      !!focused?.isTyped &&
       focused.input === document.activeElement &&
       focused.input.value !== focused.value
     );
@@ -139,15 +148,25 @@ const SchedulingProfileEditForm = <V extends object>({
       hasChanges(),
   );
   const confirmLeave = useEffectEvent(() => {
-    modal.confirm({
+    const dialog = modal.confirm({
       title: t('schedulingProfile.LeaveWithoutSaving'),
       content: t('schedulingProfile.LeaveWithoutSavingDesc'),
       okText: t('button.Discard'),
       okButtonProps: { danger: true },
       cancelText: t('button.Cancel'),
-      onOk: () => blocker.proceed?.(),
-      onCancel: () => blocker.reset?.(),
+      onOk: () => {
+        leaveRef.current = null;
+        blocker.proceed?.();
+      },
+      onCancel: () => {
+        leaveRef.current = null;
+        blocker.reset?.();
+      },
     });
+    leaveRef.current = {
+      close: dialog.destroy,
+      proceed: () => blocker.proceed?.(),
+    };
   });
   useEffect(() => {
     if (blocker.state === 'blocked') {
@@ -206,7 +225,14 @@ const SchedulingProfileEditForm = <V extends object>({
       if (!_.isEmpty(input) || weights) {
         message.success(t('notification.SuccessfullyUpdated'));
       }
-      if (isMountedRef.current) onClose();
+      if (isMountedRef.current) {
+        // Nothing is left to lose, so a move the dialog held back goes on.
+        if (leaveRef.current) {
+          leaveRef.current.close();
+          leaveRef.current.proceed();
+        }
+        onClose();
+      }
     } catch (error) {
       // The reason goes under the field it belongs to, or else above the buttons.
       const fieldErrors = getFormFieldErrors(error, {
@@ -252,7 +278,13 @@ const SchedulingProfileEditForm = <V extends object>({
           focusedRef.current = {
             input: event.target,
             value: event.target.value,
+            isTyped: false,
           };
+        }
+      }}
+      onInput={(event) => {
+        if (event.target === focusedRef.current?.input) {
+          focusedRef.current.isTyped = true;
         }
       }}
     >

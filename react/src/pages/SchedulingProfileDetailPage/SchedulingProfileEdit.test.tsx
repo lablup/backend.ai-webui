@@ -5,6 +5,7 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import SchedulingProfileDetailPage from './SchedulingProfileDetailPage';
+import { InternationalizationProvider } from '@lablup/ui-common/i18n';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -46,6 +47,7 @@ const PROFILE_ID = '11111111-1111-4111-8111-111111111111';
 const renderPage = (
   tab?: string,
   groups = { items: [{ name: 'gpu-a100' }], totalCount: 1 },
+  locale = 'en',
 ) => {
   const environment = createMockEnvironment();
   const resolve = () => {
@@ -69,7 +71,7 @@ const renderPage = (
         SchedulingFairShare: () => ({
           halfLifeDays: 7,
           lookbackDays: 28,
-          defaultWeight: '1.0000',
+          defaultWeight: '1.5000',
           resourceWeights: [],
         }),
         ResourceGroupPage: () => groups,
@@ -101,9 +103,11 @@ const renderPage = (
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <BAIApp>
-        <RouterProvider router={router} />
-      </BAIApp>
+      <InternationalizationProvider locale={locale}>
+        <BAIApp>
+          <RouterProvider router={router} />
+        </BAIApp>
+      </InternationalizationProvider>
     </RelayEnvironmentProvider>,
   );
   const pending = () =>
@@ -370,6 +374,61 @@ describe('editing a scheduling profile', () => {
     expect(pending()[0].request.variables.input).toEqual({
       schedulerSettings: { unknown_key: 1, num_retries_to_skip: 7 },
     });
+  });
+
+  const leaveWhileSaving = async () => {
+    const view = renderPage('ordering');
+    const user = await startEditing();
+    await user.type(retryInput(), '5');
+    await save(user);
+    await waitFor(() => expect(view.pending()).toHaveLength(1));
+    await user.click(
+      screen.getByRole('button', { name: 'schedulingProfile.Placement' }),
+    );
+    await screen.findByRole('alertdialog');
+    return view;
+  };
+
+  it('closes the leave dialog and moves on once the save succeeds', async () => {
+    const { environment, router, pending } = await leaveWhileSaving();
+    act(() => {
+      environment.mock.resolve(
+        pending()[0],
+        MockPayloadGenerator.generate(pending()[0]),
+      );
+    });
+
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?tab=placement'),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('keeps asking when the save is refused', async () => {
+    const { environment, router, pending } = await leaveWhileSaving();
+    act(() => {
+      environment.mock.rejectMostRecentOperation(new Error('refused'));
+    });
+
+    await waitFor(() => expect(pending()).toHaveLength(0));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?tab=ordering');
+  });
+
+  it('takes focus alone as no change where a comma marks decimals', async () => {
+    renderPage('fairShare', undefined, 'de-DE');
+    const user = await startEditing();
+    const weight = screen.getByRole('spinbutton', {
+      name: 'fairShare.DefaultWeight',
+    });
+    await user.click(weight);
+    expect(weight).toHaveValue('1,5');
+
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(false);
   });
 
   // Both ways Relay reports a refusal that names no input.
