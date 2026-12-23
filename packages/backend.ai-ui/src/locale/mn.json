@@ -1468,6 +1468,8 @@
     "InviteByEmail": "И-мэйлээр урих"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Урьсан",
+    "MyProject": "Миний төсөл",
     "NoMountPermission": "Танд энэ хавтсыг холбох эрх байхгүй байна.",
     "SelectFolder": "Хавтас сонгох"
   },
