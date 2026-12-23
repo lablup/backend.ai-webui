@@ -28,11 +28,11 @@
 ## 프로젝트 감사 로그 패널
 - 경로: /project/default/admin/dashboard
 - 하는 동작: 대시보드 아래쪽의 감사로그 패널에서 실패만 보기를 켠다
-- 기대 결과: 결과가 실패인 행이 있는 감사 로그 표가 보인다
+- 기대 결과: 결과가 실패나 거부됨인 행만 있는 감사 로그 표가 보인다. 해당 기록이 없으면 빈 표가 보인다
 - 실행: click "[role=switch]"
 - 실행: wait "div:has(> input[role=switch]:checked) ~ div label"
-- 실행: wait "tbody .bai-text-danger"
 - 실행: wait 3000
+- 실행: wait "[data-board-item-id=projectAuditLog]:has(input[role=switch]:checked) .uic-data-grid__body:has(tbody tr):not(.uic-data-grid__body--loading):not(:has(tbody td:nth-child(4) > span:not(:has(> *))))"
 
 ## 프로젝트 감사 로그 패널 되돌리기
 - 경로: /project/default/admin/dashboard

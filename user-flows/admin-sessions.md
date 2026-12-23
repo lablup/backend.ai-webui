@@ -62,7 +62,7 @@
 - 실행: wait 1000
 - 실행: press "Enter"
 - 실행: wait 4000
-- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
+- 실행: wait "body:has(button[aria-label*=flow-admin-sessions-main]) tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
 - 실행: wait "text=flow-admin-sessions-main"
 
 ## 일괄 종료 확인 창

@@ -50,11 +50,13 @@ for who in FLOW_ADMIN FLOW_PROJECT_ADMIN; do
 	config=$(gql 'query($u: UUID!) { scopedAppConfigFragments(scope: {userId: $u}, limit: 100) { items { entityId name settings } } }' \
 		"$(jq -n --arg u "$me" '{u: $u}')" |
 		jq -c '.scopedAppConfigFragments.items[] | select(.name == "userConfig"
-			and ([.settings.dashboard | .. | objects | select(.filter?.status?.in? == ["ERROR", "DENIED"])] | length > 0))')
+			and ([.settings.dashboard | .. | objects
+				| select(.key? == "projectAuditLog" and .filter == {status: {in: ["ERROR", "DENIED"]}})] | length > 0))')
 	[ -n "$config" ] || continue
-	# 감사 로그 패널에 저장된 결과 필터만 지운다. set 은 지정한 최상위 키만 바꾼다.
+	# 감사 로그 패널에 흐름이 저장한 필터만 지운다. set 은 지정한 최상위 키만 바꾼다.
 	input=$(jq -c '{id: .entityId, input: {set: {dashboard: (.settings.dashboard
-		| walk(if type == "object" and .filter?.status?.in? == ["ERROR", "DENIED"] then .filter = null else . end))}}}' <<<"$config")
+		| walk(if type == "object" and .key? == "projectAuditLog"
+			and .filter == {status: {in: ["ERROR", "DENIED"]}} then .filter = null else . end))}}}' <<<"$config")
 	gql 'mutation($id: UUID!, $input: UpdateAppConfigFragmentInput!) { updateAppConfigFragment(id: $id, input: $input) { entityId } }' \
 		"$input" >/dev/null
 	echo "reset: $who"
