@@ -26,10 +26,19 @@
 ## 감사 로그 패널
 - 경로: /admin/dashboard
 - 하는 동작: 대시보드 아래쪽의 감사로그 패널에서 실패만 보기를 켠다
-- 기대 결과: 실패한 작업만 담긴 감사 로그 표가 보인다
+- 기대 결과: 결과가 실패인 행이 있는 감사 로그 표가 보인다
 - 실행: click "[role=switch]"
 - 실행: wait "div:has(> input[role=switch]:checked) ~ div label"
+- 실행: wait "tbody .bai-text-danger"
 - 실행: wait 3000
+
+## 감사 로그 패널 되돌리기
+- 경로: /admin/dashboard
+- 하는 동작: 실패만 보기를 다시 끈다. 이 값은 계정의 보드에 저장된다
+- 기대 결과: 실패만 보기가 꺼진다
+- 실행: click "[role=switch]"
+- 실행: wait "body:has(input[role=switch]):not(:has(input[role=switch]:checked))"
+- 실행: wait 5000
 
 ## 대시보드 편집
 - 경로: /admin/dashboard?flow=edit
