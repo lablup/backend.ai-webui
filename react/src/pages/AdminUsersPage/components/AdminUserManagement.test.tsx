@@ -113,6 +113,8 @@ const renderList = async ({
   onReload = vi.fn(),
   userState = {} as { state?: string; desiredState?: string | null },
   current = 1,
+  // What the query on screen was loaded with.
+  queryVariables = {} as { offset?: number; filter?: object },
 } = {}) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
@@ -131,7 +133,13 @@ const renderList = async ({
     }),
   );
   const queryRef = {
-    variables: { scope: { domainIds: ['domain-id'] }, limit: 10, offset: 0 },
+    variables: {
+      scope: { domainIds: ['domain-id'] },
+      limit: 10,
+      offset: (current - 1) * 10,
+      filter: { isActive: true },
+      ...queryVariables,
+    },
   } as unknown as PreloadedQuery<QueryType>;
   const listOf = (page: number) => (
     <RelayEnvironmentProvider environment={environment}>
@@ -327,4 +335,19 @@ describe('AdminUserManagement', () => {
       ).not.toBeInTheDocument(),
     );
   });
+
+  it.each([
+    ['another page', { offset: 0 }],
+    ['another filter', { filter: { email: { contains: 'member' } } }],
+  ])(
+    'does not move the page by the total of a query of %s',
+    async (_name, queryVariables) => {
+      const onReload = vi.fn();
+      await renderList({ current: 3, onReload, queryVariables });
+
+      await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+      expect(onReload).not.toHaveBeenCalled();
+    },
+  );
 });

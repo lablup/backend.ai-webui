@@ -49,6 +49,7 @@ import {
   BAIUnmountAfterClose,
   UserV2InList,
   filterOutEmpty,
+  combineFilters,
   filterOutNullAndUndefined,
   useBAILogger,
   useToggle,
@@ -123,6 +124,25 @@ export interface AdminUserListState {
   current: number;
   pageSize: number;
 }
+
+// The Inactive tab lists every user that cannot log in: an inactive user, a
+// deleted one and one being purged. Without a `state` condition the server
+// returns only the `READY` users.
+const statusFilterOf = (status: AdminUserListStatus): ScopedUserFilter =>
+  status === 'ACTIVE'
+    ? { isActive: true }
+    : {
+        state: { in: ['READY', 'DELETED', 'PURGING'] },
+        OR: [{ isActive: false }, { state: { in: ['DELETED', 'PURGING'] } }],
+      };
+
+/** The `filter` variable of the list query for a status tab and filter. */
+export const userListFilterOf = (
+  status: AdminUserListStatus,
+  filter: ScopedUserFilter | null,
+) =>
+  combineFilters<ScopedUserFilter>([statusFilterOf(status), filter]) ??
+  undefined;
 
 interface AdminUserManagementProps {
   queryRef: PreloadedQuery<AdminUserManagementQueryType>;
@@ -227,11 +247,18 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const selectedUserFragmentRefs = selectedUserList;
 
+  // After a browser navigation `listState` moves before the query does.
+  const { limit, offset, filter: queryFilter } = deferredQueryRef.variables;
+  const isOtherList =
+    limit !== pageSize ||
+    offset !== (current - 1) * pageSize ||
+    !_.isEqual(queryFilter, userListFilterOf(status, filter));
+
   useLastPageFallback({
     current,
     pageSize,
     totalCount: scopedUsers.totalCount,
-    isStale: isPending,
+    isStale: isPending || isOtherList,
     onChangePage: (page) =>
       onReload(
         { ...listState, current: page },
