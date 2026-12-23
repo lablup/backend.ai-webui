@@ -20,6 +20,9 @@ import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
 import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
+import PresetValueOverrides, {
+  type PresetValueOverridesHandle,
+} from './PresetValueOverrides';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -104,6 +107,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             }
             ...DeploymentPresetDetailModalFragment
           }
+          totalCount
         }
       }
     `,
@@ -171,6 +175,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     string | undefined
   >(undefined);
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
+  const presetOverridesRef = useRef<PresetValueOverridesHandle>(null);
   // The runtime starts as the one of the first preset, and the preset as the
   // first one of the chosen runtime.
   const [userSelectedRuntimeId, setUserSelectedRuntimeId] = useState<
@@ -198,10 +203,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const [wasRefused, setWasRefused] = useState(false);
   const isSilentDeploy = isAutoDeployScenario && !wasRefused;
 
-  const handleDeploy = (): Promise<void> => {
-    if (!modelCardRowId || !modelCard?.vfolderId || !projectId) {
-      return Promise.resolve();
-    }
+  const handleDeploy = async (): Promise<void> => {
+    if (!modelCardRowId || !modelCard?.vfolderId || !projectId) return;
+    const { vfolderId } = modelCard;
 
     const presetId = isSilentDeploy
       ? availablePresets[0]?.entityId
@@ -214,7 +218,11 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
       : form.getFieldValue('resourceGroupId');
     const name = isSilentDeploy ? defaultName : form.getFieldValue('name');
 
-    if (!presetId || !resourceGroupId || !name) return Promise.resolve();
+    if (!presetId || !resourceGroupId || !name) return;
+    const overrides = presetOverridesRef.current
+      ? await presetOverridesRef.current.getOverrides()
+      : {};
+    if (!overrides) return;
 
     setRefusal(null);
     return new Promise<void>((resolve) => {
@@ -228,7 +236,8 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             initialRevision: {
               revisionPresetId: presetId,
               runtimeVariantId,
-              modelMountConfig: { vfolderId: modelCard.vfolderId },
+              modelMountConfig: { vfolderId },
+              ...overrides,
             },
           },
         },
@@ -307,7 +316,10 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
 
   // A list holding only non-model presets may have model ones past its limit,
   // so the runtime can still be picked.
-  const noAvailablePresets = !modelCard?.availablePresets.items?.length;
+  const noAvailablePresets =
+    availablePresets.length === 0 &&
+    (modelCard?.availablePresets.items?.length ?? 0) >=
+      (modelCard?.availablePresets.totalCount ?? 0);
 
   // Selection UI — the user picks a preset and a resource group.
   return (
@@ -443,6 +455,14 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             />
           </BAIFlex>
         </Form.Item>
+        {effectivePresetId ? (
+          <PresetValueOverrides
+            key={effectivePresetId}
+            ref={presetOverridesRef}
+            presetId={effectivePresetId}
+            projectId={projectId}
+          />
+        ) : null}
         <Form.Item
           name="resourceGroupId"
           label={t('modelStore.ResourceGroup')}

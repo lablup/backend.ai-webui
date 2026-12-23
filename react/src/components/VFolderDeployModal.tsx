@@ -16,6 +16,9 @@ import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
+import PresetValueOverrides, {
+  type PresetValueOverridesHandle,
+} from './PresetValueOverrides';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -30,7 +33,7 @@ import {
   type BAIModalProps,
 } from 'backend.ai-ui';
 import { Info } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   PreloadedQuery,
@@ -68,6 +71,7 @@ export const VFolderDeployQuery = graphql`
         }
         ...DeploymentPresetDetailModalFragment
       }
+      totalCount
     }
     scopedResourceGroups(
       scope: { projectIds: [$projectId] }
@@ -164,6 +168,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     string | undefined
   >(undefined);
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
+  const presetOverridesRef = useRef<PresetValueOverridesHandle>(null);
   // The runtime starts as the one of the first preset, and the preset as the
   // first one of the chosen runtime.
   const [userSelectedRuntimeId, setUserSelectedRuntimeId] = useState<
@@ -185,15 +190,17 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const selectedName = Form.useWatch('name', form);
   const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
-  const handleDeploy = (): Promise<void> => {
-    if (!vfolderId) return Promise.resolve();
+  const handleDeploy = async (): Promise<void> => {
+    if (!vfolderId) return;
 
     const resourceGroupId = form.getFieldValue('resourceGroupId');
     const name = form.getFieldValue('name');
 
-    if (!effectivePresetId || !resourceGroupId || !name) {
-      return Promise.resolve();
-    }
+    if (!effectivePresetId || !resourceGroupId || !name) return;
+    const overrides = presetOverridesRef.current
+      ? await presetOverridesRef.current.getOverrides()
+      : {};
+    if (!overrides) return;
 
     setRefusal(null);
     return new Promise<void>((resolve) => {
@@ -208,6 +215,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
               revisionPresetId: effectivePresetId,
               runtimeVariantId: effectiveRuntimeId,
               modelMountConfig: { vfolderId },
+              ...overrides,
             },
           },
         },
@@ -242,7 +250,10 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
 
   // A list holding only non-model presets may have model ones past its limit,
   // so the runtime can still be picked.
-  const noAvailablePresets = !publicDeploymentRevisionPresets?.items?.length;
+  const noAvailablePresets =
+    availablePresets.length === 0 &&
+    (publicDeploymentRevisionPresets?.items?.length ?? 0) >=
+      (publicDeploymentRevisionPresets?.totalCount ?? 0);
 
   return (
     <BAIModal
@@ -372,6 +383,14 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             />
           </BAIFlex>
         </Form.Item>
+        {effectivePresetId ? (
+          <PresetValueOverrides
+            key={effectivePresetId}
+            ref={presetOverridesRef}
+            presetId={effectivePresetId}
+            projectId={project.id}
+          />
+        ) : null}
         <Form.Item
           name="resourceGroupId"
           label={t('modelStore.ResourceGroup')}

@@ -91,6 +91,40 @@ const PRESET = {
   runtimeVariantId: 'vllm-id',
 };
 
+const VALUE_QUERIES: Record<string, object> = {
+  PresetValueOverridesQuery: {
+    data: {
+      deploymentRevisionPreset: {
+        id: 'preset-global',
+        imageId: 'image-0000',
+        image: null,
+        clusterMode: 'SINGLE_NODE',
+        clusterSize: 1,
+        resourceOpts: {},
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '4' },
+          { slotName: 'mem', quantity: '8589934592' },
+        ],
+        environ: {},
+        presetValues: [],
+        startupCommand: 'serve',
+        modelDefinition: null,
+        runtimeVariant: {
+          name: 'vllm',
+          readsVfolderConfigFiles: false,
+          defaultModelDefinition: null,
+        },
+      },
+    },
+  },
+  useRuntimeParameterSchemaQuery: {
+    data: { publicRuntimeVariants: { items: [] } },
+  },
+  backendaiResourceSlotTypesQuery: {
+    data: { publicResourceSlotTypes: { items: [] } },
+  },
+};
+
 // Answers every query a select or the modal makes, as often as it is asked,
 // and keeps what each one asked for.
 const answerQueries = (environment: RelayMockEnvironment) => {
@@ -102,6 +136,7 @@ const answerQueries = (environment: RelayMockEnvironment) => {
         return null;
       }
       asked[name] = operation.request.variables;
+      if (VALUE_QUERIES[name]) return VALUE_QUERIES[name] as never;
       return MockPayloadGenerator.generate(operation, {
         RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
         RuntimeVariant: () => VARIANT,
@@ -204,6 +239,69 @@ describe('model deployment create window', () => {
   });
 });
 
+describe('model deployment create window with a changed preset value', () => {
+  it('sends the changed value alone on top of the preset', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    answerQueries(environment);
+    renderWith(
+      environment,
+      <DeploymentSettingModal
+        open
+        project={{ id: 'project-id', name: 'project' }}
+        FirstRevisionModal={DeploymentFirstRevisionModal}
+        onRequestClose={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'llama-chat',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await user.click(screen.getByRole('button', { name: 'pick-folder' }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'modelStore.Preset' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'modelService.StartCommand: general.Change',
+      }),
+    );
+    const command = screen.getByRole('textbox', {
+      name: 'modelService.StartCommand',
+    });
+    await user.clear(command);
+    await user.type(command, 'serve --seed 1');
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+
+    const create = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'DeploymentSettingModalCreateMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    expect(create.request.variables.input.initialRevision).toEqual({
+      runtimeVariantId: 'vllm-id',
+      revisionPresetId: 'preset-id',
+      modelMountConfig: { vfolderId: 'folder-id', mountDestination: '/models' },
+      modelDefinition: {
+        models: [{ service: { start_command: 'serve --seed 1' } }],
+      },
+    });
+  });
+});
+
 const SourceRevisionModal: React.FC = () => {
   const data = useLazyLoadQuery<DeploymentCreateWindowTestQuery>(
     graphql`
@@ -262,6 +360,19 @@ describe('adding a revision', () => {
       await screen.findByRole('button', { name: 'pick-folder: folder-id' });
       await act(async () => {});
       await user.click(
+        screen.getByRole('button', { name: /deployment.PresetValues/ }),
+      );
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'modelService.StartCommand: general.Change',
+        }),
+      );
+      const command = screen.getByRole('textbox', {
+        name: 'modelService.StartCommand',
+      });
+      await user.clear(command);
+      await user.type(command, 'serve --seed 1');
+      await user.click(
         screen.getByRole('button', { name: 'deployment.AddRevision' }),
       );
 
@@ -277,6 +388,9 @@ describe('adding a revision', () => {
         modelMountConfig: {
           vfolderId: 'folder-id',
           mountDestination: '/models',
+        },
+        modelDefinition: {
+          models: [{ service: { start_command: 'serve --seed 1' } }],
         },
         activate: true,
       });

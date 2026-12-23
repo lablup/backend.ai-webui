@@ -4,6 +4,7 @@
  */
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -109,7 +110,44 @@ beforeAll(() => {
 
 const VARIANT = { id: 'variant-global', entityId: 'vllm-id', name: 'vllm' };
 
-const renderModal = (presets = [VLLM_PRESET]) => {
+const PRESET_VALUES = {
+  id: 'preset-global',
+  imageId: 'image-0000',
+  image: { name: 'cr.example/vllm:1', architecture: 'x86_64' },
+  clusterMode: 'SINGLE_NODE',
+  clusterSize: 1,
+  resourceOpts: { shmem: '64m' },
+  resourceSlots: [
+    { slotName: 'cpu', quantity: '4' },
+    { slotName: 'mem', quantity: '8589934592' },
+    { slotName: 'cuda.device', quantity: '1' },
+  ],
+  environ: { LOG_LEVEL: 'info', KEEP: 'yes' },
+  presetValues: [],
+  startupCommand: null,
+  modelDefinition: null,
+  runtimeVariant: {
+    name: 'vllm',
+    readsVfolderConfigFiles: false,
+    defaultModelDefinition: {
+      models: [{ service: { start_command: 'serve' } }],
+    },
+  },
+};
+
+const resolveByName: Record<string, object> = {
+  PresetValueOverridesQuery: {
+    data: { deploymentRevisionPreset: PRESET_VALUES },
+  },
+  useRuntimeParameterSchemaQuery: {
+    data: { publicRuntimeVariants: { items: [] } },
+  },
+  backendaiResourceSlotTypesQuery: {
+    data: { publicResourceSlotTypes: { items: [] } },
+  },
+};
+
+const renderModal = (presets = [VLLM_PRESET], totalCount = presets.length) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const onClose = vi.fn();
   // Mirrors the opener: the query is started in the click event and the modal
@@ -130,7 +168,7 @@ const renderModal = (presets = [VLLM_PRESET]) => {
         entityId: 'vf-0000',
         name: FOLDER_NAME,
       }),
-      DeploymentRevisionPresetPage: () => ({ items: presets }),
+      DeploymentRevisionPresetPage: () => ({ items: presets, totalCount }),
       ResourceGroup: () => ({
         entityId: RESOURCE_GROUP_ID,
         name: 'rg-a',
@@ -141,21 +179,23 @@ const renderModal = (presets = [VLLM_PRESET]) => {
   // What the preset and runtime selects ask for, as often as they ask.
   for (let i = 0; i < 12; i += 1) {
     environment.mock.queueOperationResolver((operation) =>
-      operation.request.node.params.name.includes('Select')
-        ? MockPayloadGenerator.generate(operation, {
-            RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
-            RuntimeVariant: () => VARIANT,
-            DeploymentRevisionPresetPage: () => ({
-              totalCount: 1,
-              items: [VLLM_PRESET],
-            }),
-          })
-        : null,
+      resolveByName[operation.request.node.params.name]
+        ? (resolveByName[operation.request.node.params.name] as never)
+        : operation.request.node.params.name.includes('Select')
+          ? MockPayloadGenerator.generate(operation, {
+              RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
+              RuntimeVariant: () => VARIANT,
+              DeploymentRevisionPresetPage: () => ({
+                totalCount: 1,
+                items: [VLLM_PRESET],
+              }),
+            })
+          : null,
     );
   }
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <>
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
           <VFolderDeployModal
             open
@@ -165,8 +205,8 @@ const renderModal = (presets = [VLLM_PRESET]) => {
             onClose={onClose}
           />
         </Suspense>
-      </>
-    </RelayEnvironmentProvider>,
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
   );
   return { environment, onClose };
 };
@@ -319,15 +359,19 @@ describe('VFolderDeployModal permission refusal', () => {
 describe('VFolderDeployModal with only non-model presets listed', () => {
   it('lets a runtime and its preset be picked, and deploys nothing before', async () => {
     const user = userEvent.setup();
-    const { environment } = renderModal([
-      {
-        id: 'custom-preset-global',
-        entityId: 'custom-preset',
-        name: 'custom-preset',
-        runtimeVariantId: 'custom-id',
-        runtimeVariant: { id: 'custom-global', name: 'custom' },
-      },
-    ]);
+    const { environment } = renderModal(
+      [
+        {
+          id: 'custom-preset-global',
+          entityId: 'custom-preset',
+          name: 'custom-preset',
+          runtimeVariantId: 'custom-id',
+          runtimeVariant: { id: 'custom-global', name: 'custom' },
+        },
+      ],
+      // More presets than the list holds, so model ones may be among them.
+      101,
+    );
     await user.click(await screen.findByTestId('mock-resource-group-select'));
     const deploy = screen.getByRole('button', { name: 'modelStore.Deploy' });
     const preset = () =>
@@ -358,5 +402,146 @@ describe('VFolderDeployModal with only non-model presets listed', () => {
       revisionPresetId: PRESET_ID,
       runtimeVariantId: 'vllm-id',
     });
+  });
+});
+
+describe('VFolderDeployModal preset values', () => {
+  const BASE_REVISION = {
+    revisionPresetId: PRESET_ID,
+    runtimeVariantId: 'vllm-id',
+    modelMountConfig: { vfolderId: 'vf-0000' },
+  };
+
+  const openValues = async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal();
+    await user.click(await screen.findByTestId('mock-resource-group-select'));
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    return { user, environment };
+  };
+
+  const change = (row: string) =>
+    screen.findByRole('button', { name: `${row}: general.Change` });
+
+  const deploy = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+  ) => {
+    await user.click(screen.getByRole('button', { name: 'modelStore.Deploy' }));
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('VFolderDeployModalMutation');
+    });
+    return environment.mock.getMostRecentOperation().request.variables.input
+      .initialRevision;
+  };
+
+  const retype = async (
+    user: ReturnType<typeof userEvent.setup>,
+    input: HTMLElement,
+    text: string,
+  ) => {
+    await user.clear(input);
+    await user.type(input, text);
+    await user.tab();
+  };
+
+  it('sends only the accelerator amount when only that is changed', async () => {
+    const { user, environment } = await openValues();
+    await user.click(await change('deployment.Resources'));
+    await retype(
+      user,
+      screen.getByRole('spinbutton', { name: /cuda.device/ }),
+      '2',
+    );
+
+    expect(
+      await screen.findByText('deployment.ChangedFromPresetCount'),
+    ).toBeInTheDocument();
+    expect(await deploy(user, environment)).toEqual({
+      ...BASE_REVISION,
+      resourceSlots: [{ slotName: 'cuda.device', quantity: '2' }],
+    });
+  });
+
+  it('sends nothing more after a value is reverted', async () => {
+    const { user, environment } = await openValues();
+    await user.click(await change('deployment.Resources'));
+    await retype(user, screen.getByRole('spinbutton', { name: /cpu/ }), '8');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'deployment.Resources: deployment.RevertToPresetValue',
+      }),
+    );
+
+    expect(
+      screen.queryByText('deployment.ChangedFromPresetCount'),
+    ).not.toBeInTheDocument();
+    expect(await deploy(user, environment)).toEqual(BASE_REVISION);
+  });
+
+  it('sends nothing more when the inputs are opened and left as they are', async () => {
+    const { user, environment } = await openValues();
+    await user.click(await change('deployment.Resources'));
+    await user.click(await change('resourcePreset.SharedMemory'));
+    await user.click(await change('adminDeploymentPreset.Cluster'));
+    await user.click(await change('deployment.Environ'));
+    await user.click(await change('modelService.StartCommand'));
+
+    expect(await deploy(user, environment)).toEqual(BASE_REVISION);
+  });
+
+  it('sends a changed variable and start command by name', async () => {
+    const { user, environment } = await openValues();
+    await user.click(await change('deployment.Environ'));
+    await retype(
+      user,
+      screen.getByRole('textbox', { name: 'LOG_LEVEL' }),
+      'debug',
+    );
+    await user.click(await change('modelService.StartCommand'));
+    await retype(
+      user,
+      screen.getByRole('textbox', { name: 'modelService.StartCommand' }),
+      'serve --port 8000',
+    );
+
+    expect(await deploy(user, environment)).toEqual({
+      ...BASE_REVISION,
+      environ: { LOG_LEVEL: 'debug' },
+      modelDefinition: {
+        models: [{ service: { start_command: 'serve --port 8000' } }],
+      },
+    });
+  });
+});
+
+describe('VFolderDeployModal without a model runtime preset', () => {
+  const CUSTOM = {
+    id: 'custom-preset-global',
+    entityId: 'custom-preset',
+    name: 'custom-preset',
+    runtimeVariantId: 'custom-id',
+    runtimeVariant: { id: 'custom-global', name: 'custom' },
+  };
+
+  it('says there is no preset when every preset is of a general runtime', async () => {
+    renderModal([CUSTOM]);
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing while more presets than were listed exist', async () => {
+    renderModal([CUSTOM], 101);
+
+    await screen.findByDisplayValue(FOLDER_NAME);
+    expect(
+      screen.queryByText('deployment.NoPresetsAvailable'),
+    ).not.toBeInTheDocument();
   });
 });

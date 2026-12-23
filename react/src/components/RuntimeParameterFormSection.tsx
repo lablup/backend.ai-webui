@@ -242,6 +242,11 @@ interface RuntimeParameterFormSectionProps {
   initialPresetValues?: ReadonlyArray<RuntimeVariantPresetValueEntry>;
   /** Existing extra-args env var content for edit mode. */
   initialCustomArgs?: string;
+  /**
+   * The initial preset values cannot be removed, only changed, and Reset goes
+   * back to the initial rows instead of clearing them.
+   */
+  keepsInitialValues?: boolean;
 }
 
 /**
@@ -258,6 +263,7 @@ const RuntimeParameterFormSection: React.FC<
   onCustomRowsChange,
   initialPresetValues,
   initialCustomArgs,
+  keepsInitialValues,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -323,7 +329,7 @@ const RuntimeParameterFormSection: React.FC<
   // Defaults are not seeded: a parameter that is not added falls back to the
   // runtime's own default, and a required one starts empty so validation asks
   // for an explicit value.
-  const initializeValues = useEffectEvent(() => {
+  const hydrateRows = () => {
     const nextRows = requiredRows();
     const values: RuntimeParameterValues = {};
     const nextRaw = new Set<string>();
@@ -379,7 +385,8 @@ const RuntimeParameterFormSection: React.FC<
     setRows(nextRows);
     setRawKeys(nextRaw);
     setLastResult(null);
-  });
+  };
+  const initializeValues = useEffectEvent(hydrateRows);
 
   // Not keyed on the `initial*` props: a Relay store update after a mutation
   // must not wipe what the user typed.
@@ -567,6 +574,10 @@ const RuntimeParameterFormSection: React.FC<
   };
 
   const handleReset = () => {
+    if (keepsInitialValues) {
+      hydrateRows();
+      return;
+    }
     clearPendingInput();
     form.setFieldValue(RUNTIME_PARAMS_NAMESPACE, {});
     form.setFieldValue(RUNTIME_CUSTOM_PARAMS_NAMESPACE, {});
@@ -625,7 +636,14 @@ const RuntimeParameterFormSection: React.FC<
             runtimeVariant={runtimeVariant}
             isRaw={rawKeys.has(row.key)}
             onToggleRaw={() => toggleRaw(param)}
-            onRemove={() => removeRow(row)}
+            onRemove={
+              keepsInitialValues &&
+              initialPresetValues?.some(
+                (value) => value.presetId === param.entityId,
+              )
+                ? undefined
+                : () => removeRow(row)
+            }
           />
         ) : null;
       })}
@@ -886,7 +904,8 @@ interface DefinedParameterRowProps {
   runtimeVariant: string;
   isRaw: boolean;
   onToggleRaw: () => void;
-  onRemove: () => void;
+  /** Left out when the row cannot be removed. */
+  onRemove?: () => void;
 }
 
 const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
@@ -1048,7 +1067,7 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
             onClick={onToggleRaw}
           />
         ) : null}
-        {!param.required ? (
+        {!param.required && onRemove ? (
           <IconButton
             variant="ghost"
             size="sm"
