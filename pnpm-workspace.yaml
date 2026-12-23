@@ -142,24 +142,39 @@ overrides:
   "uuid@^11": ^11.1.1 # buffer bounds check (#387) v11 line
   "uuid@^13": ^13.0.1 # buffer bounds check (#374) v13 line
   dompurify: ^3.5.0 # SAFE_FOR_TEMPLATES / IN_PLACE bypasses (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr; GHSA-hrxw-jjj6-2g2j high, <3.5.0); aligns monaco-editor's copy with the catalog
+  "proxy-addr@^2": ^2.0.8 # trust-proxy bypass (GHSA-jqcg-44mw-7w3h critical, <2.0.8); express 4 ranges ~2.0.7, ships in the desktop wsproxy
+  "zod@^4": ^4.6.6 # GHSA-mrhx-c7xc-m3w5 high, <4.6.6; keeps eslint-plugin-react-hooks' copy on react's zod
   # Dev-only transitive security overrides — FR-3014. These ship only in
   # dev/build tooling (not the production bundle), but Dependabot still
   # surfaces them. Remove an entry when every upstream consumer ranges to
   # the patched version on its own.
   qs: ^6.15.2 # crash on null in comma-format arrays (alert #388)
   "@babel/plugin-transform-modules-systemjs": ^7.29.4 # arbitrary code on malicious input (#378 high)
-  "fast-uri@^3": ^3.1.2 # host confusion + path traversal (#376, #377 high)
+  "fast-uri@^3": ^3.1.7 # host confusion + path traversal (#376, #377 high; GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc, GHSA-fph4-wmhf-6fwf, GHSA-jqff-g426-hqxp, GHSA-qw65-cvwx-89v3 high, <3.1.7)
   postcss: ^8.5.10 # XSS via unescaped </style> (#372)
-  "@xmldom/xmldom": ^0.8.13 # XML injection (#318, #368, #369, #371 high)
+  "@xmldom/xmldom": ^0.8.15 # XML injection (#318, #368, #369, #371 high; GHSA-w2rr-34g9-rvrj, GHSA-4w3w-2rp5-g8jm, GHSA-c7q8-3ch8-vqpv, GHSA-27p8-2357-5qqv, GHSA-8344-3jmq-59r6, GHSA-x4fp-j954-r2f4, GHSA-965w-775f-mr7g, GHSA-93r5-fhx6-vmg9 high, <0.8.15)
   "picomatch@^2": ^2.3.2 # method injection in POSIX char classes (#296)
   "picomatch@^4": ^4.0.4 # same (#294)
   "minimatch@^3": ^3.1.4 # ReDoS (#267, #274, #278 high)
-  "js-yaml@^4": ^4.1.1 # prototype pollution in merge (#226)
+  "js-yaml@^4": ^4.3.2 # prototype pollution in merge (#226; GHSA-2883-xcg3-v3hh high, <4.3.2)
+  "js-yaml@^3": ^3.15.2 # v3 line of GHSA-2883-xcg3-v3hh (high, <3.15.2)
   "flatted@^3": ^3.4.2 # prototype pollution via parse() (#291 high)
   "yaml@^1": ^1.10.3 # stack overflow on deeply nested YAML (#292)
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   "cross-spawn@^7": ^7.1.2 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1); 7.1.1 breaks %~dp0 in .cmd shims
   "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
+  "shell-quote@^1": ^1.9.0 # command injection via quote() (GHSA-w7jw-789q-3m8p critical, GHSA-395f-4hp3-45gv high, <1.9.0); via concurrently
+  "tar@^7": 7.5.21 # extract hardening (GHSA-23hp-3jrh-7fpw critical, GHSA-8x88-c5mf-7j5w, GHSA-r292-9mhp-454m high, <7.5.21); via @yao-pkg/pkg. Exact: 7.5.22+ falls into four more <8.0.0 advisories
+  "unzipper@^0.12": ^0.12.5 # path traversal on extract (GHSA-2756-j7rr-9464 high); via @yao-pkg/pkg
+  "brace-expansion@^1": ^1.1.20 # ReDoS / memory exhaustion (GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <1.1.20)
+  "brace-expansion@^2": ^2.1.6 # same (GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <2.1.6)
+  "brace-expansion@^5": ^5.0.11 # same (GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <5.0.11)
+  "undici@^7": ^7.30.1 # request smuggling / DoS (GHSA-rfgv-xxqx-mfg5, GHSA-w293-vg96-wgc3, GHSA-xjj6-f33q-929c, GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm high, <7.30.1); via jsdom
+  "nanoid@^3": ^3.3.18 # GHSA-2v37-7h3g-55p8 high; via postcss
+  "browserslist@^4": ^4.28.7 # GHSA-c83g-rgw3-j3cx, GHSA-73wf-gq98-2v4g high, <=4.28.6
+  "source-map-js@^1": ^1.2.2 # GHSA-68fv-2mgg-jv7q high
+  "http-cache-semantics@^4": ^4.3.0 # ReDoS (GHSA-f27v-pv5m-c5g6 high); via @electron/packager > got
+  "parse5@^8": ^8.1.1 # GHSA-wp8c-jm64-5g84 high; via jsdom
 
 patchedDependencies:
   "@astryxdesign/core@0.6.2": react/patches/@astryxdesign__core@0.6.2.patch
