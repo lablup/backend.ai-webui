@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0b1dada851392f2981679c0244d6cfa9>>
+ * @generated SignedSource<<7574bc6f94879c2c5b85dfc60e7ff61c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -30,16 +30,22 @@ export type GeneralDeploymentModal_revision$data = {
   } | null | undefined;
   readonly image: {
     readonly architecture: string;
+    readonly image: string;
     readonly labels: ReadonlyArray<{
       readonly key: string;
       readonly value: string;
     }>;
-    readonly name: string;
+    readonly registryHost: string;
+    readonly tag: string | null | undefined;
   } | null | undefined;
   readonly imageId: string | null | undefined;
   readonly metricsEndpoint: {
     readonly path: string;
     readonly port: number;
+  } | null | undefined;
+  readonly modelDefinition: unknown | null | undefined;
+  readonly modelMountConfig: {
+    readonly vfolderId: string | null | undefined;
   } | null | undefined;
   readonly mounts: ReadonlyArray<{
     readonly mountDestination: string | null | undefined;
@@ -56,6 +62,7 @@ export type GeneralDeploymentModal_revision$data = {
     readonly quantity: string;
     readonly slotName: string;
   }>;
+  readonly runtimeVariantId: string | null | undefined;
   readonly startupCommand: string | null | undefined;
   readonly terminationGracePeriod: number;
   readonly " $fragmentType": "GeneralDeploymentModal_revision";
@@ -78,6 +85,13 @@ v1 = {
   "args": null,
   "kind": "ScalarField",
   "name": "path",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "vfolderId",
   "storageKey": null
 };
 return {
@@ -105,14 +119,28 @@ return {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "name",
+          "name": "architecture",
           "storageKey": null
         },
         {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
-          "name": "architecture",
+          "name": "registryHost",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "image",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "tag",
           "storageKey": null
         },
         {
@@ -245,13 +273,7 @@ return {
       "name": "mounts",
       "plural": true,
       "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "vfolderId",
-          "storageKey": null
-        },
+        (v2/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -342,6 +364,32 @@ return {
       "kind": "ScalarField",
       "name": "terminationGracePeriod",
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "runtimeVariantId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "modelDefinition",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "ModelMountConfig",
+      "kind": "LinkedField",
+      "name": "modelMountConfig",
+      "plural": false,
+      "selections": [
+        (v2/*: any*/)
+      ],
+      "storageKey": null
     }
   ],
   "type": "DeploymentRevision",
@@ -349,6 +397,6 @@ return {
 };
 })();
 
-(node as any).hash = "c2ea89324afdf14c2c212046b0ed93c3";
+(node as any).hash = "e3d68cb8877080f7e7b8e037b6aa394a";
 
 export default node;

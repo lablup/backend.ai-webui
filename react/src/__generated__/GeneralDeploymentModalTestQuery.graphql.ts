@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ce6e859f6cdc0b5bacd3e3283903ebb8>>
+ * @generated SignedSource<<0384b6d858d1f3c2a1feaae9151c3598>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -33,32 +33,38 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v3 = [
-  (v1/*: any*/),
-  (v2/*: any*/)
+v2 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "name",
+    "storageKey": null
+  },
+  (v1/*: any*/)
 ],
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "port",
   "storageKey": null
 },
-v5 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "path",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "vfolderId",
   "storageKey": null
 },
 v6 = [
@@ -77,12 +83,32 @@ v6 = [
     "name": "image",
     "plural": false,
     "selections": [
-      (v1/*: any*/),
       {
         "alias": null,
         "args": null,
         "kind": "ScalarField",
         "name": "architecture",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "registryHost",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "image",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "tag",
         "storageKey": null
       },
       {
@@ -110,7 +136,7 @@ v6 = [
         ],
         "storageKey": null
       },
-      (v2/*: any*/)
+      (v1/*: any*/)
     ],
     "storageKey": null
   },
@@ -129,7 +155,7 @@ v6 = [
     "name": "ports",
     "plural": true,
     "selections": [
-      (v4/*: any*/),
+      (v3/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -148,8 +174,8 @@ v6 = [
     "name": "healthCheck",
     "plural": false,
     "selections": [
+      (v3/*: any*/),
       (v4/*: any*/),
-      (v5/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -196,8 +222,8 @@ v6 = [
     "name": "metricsEndpoint",
     "plural": false,
     "selections": [
-      (v4/*: any*/),
-      (v5/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/)
     ],
     "storageKey": null
   },
@@ -216,13 +242,7 @@ v6 = [
     "name": "mounts",
     "plural": true,
     "selections": [
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "vfolderId",
-        "storageKey": null
-      },
+      (v5/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -314,7 +334,33 @@ v6 = [
     "name": "terminationGracePeriod",
     "storageKey": null
   },
-  (v2/*: any*/)
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "runtimeVariantId",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "modelDefinition",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "ModelMountConfig",
+    "kind": "LinkedField",
+    "name": "modelMountConfig",
+    "plural": false,
+    "selections": [
+      (v5/*: any*/)
+    ],
+    "storageKey": null
+  },
+  (v1/*: any*/)
 ],
 v7 = {
   "enumValues": null,
@@ -399,11 +445,23 @@ v19 = {
 },
 v20 = {
   "enumValues": null,
+  "nullable": true,
+  "plural": false,
+  "type": "JSON"
+},
+v21 = {
+  "enumValues": null,
+  "nullable": true,
+  "plural": false,
+  "type": "ModelMountConfig"
+},
+v22 = {
+  "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionMount"
 },
-v21 = {
+v23 = {
   "enumValues": [
     "NONE",
     "READ_ONLY",
@@ -413,13 +471,13 @@ v21 = {
   "plural": false,
   "type": "VFolderMountPermission"
 },
-v22 = {
+v24 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "DeploymentRevisionPort"
 },
-v23 = {
+v25 = {
   "enumValues": [
     "TCP",
     "HTTP",
@@ -431,19 +489,19 @@ v23 = {
   "plural": false,
   "type": "DeploymentPortProtocol"
 },
-v24 = {
+v26 = {
   "enumValues": null,
   "nullable": false,
   "plural": true,
   "type": "ResourceSlotQuantity"
 },
-v25 = {
+v27 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Decimal"
 },
-v26 = {
+v28 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -507,11 +565,18 @@ return {
           {
             "alias": null,
             "args": null,
+            "kind": "ScalarField",
+            "name": "resourceGroupId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
             "concreteType": "Project",
             "kind": "LinkedField",
             "name": "project",
             "plural": false,
-            "selections": (v3/*: any*/),
+            "selections": (v2/*: any*/),
             "storageKey": null
           },
           {
@@ -521,7 +586,7 @@ return {
             "kind": "LinkedField",
             "name": "resourceGroup",
             "plural": false,
-            "selections": (v3/*: any*/),
+            "selections": (v2/*: any*/),
             "storageKey": null
           },
           {
@@ -544,14 +609,14 @@ return {
             "selections": (v6/*: any*/),
             "storageKey": null
           },
-          (v2/*: any*/)
+          (v1/*: any*/)
         ],
         "storageKey": "deployment(id:\"deployment-id\")"
       }
     ]
   },
   "params": {
-    "cacheID": "5472d3a3a2c64f994d90b3c411dd1536",
+    "cacheID": "0d31b19c282edfb4113eed3e74220742",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -579,29 +644,35 @@ return {
         "deployment.currentRevision.image": (v16/*: any*/),
         "deployment.currentRevision.image.architecture": (v14/*: any*/),
         "deployment.currentRevision.image.id": (v15/*: any*/),
+        "deployment.currentRevision.image.image": (v14/*: any*/),
         "deployment.currentRevision.image.labels": (v17/*: any*/),
         "deployment.currentRevision.image.labels.key": (v14/*: any*/),
         "deployment.currentRevision.image.labels.value": (v14/*: any*/),
-        "deployment.currentRevision.image.name": (v14/*: any*/),
+        "deployment.currentRevision.image.registryHost": (v14/*: any*/),
+        "deployment.currentRevision.image.tag": (v8/*: any*/),
         "deployment.currentRevision.imageId": (v18/*: any*/),
         "deployment.currentRevision.metricsEndpoint": (v19/*: any*/),
         "deployment.currentRevision.metricsEndpoint.path": (v14/*: any*/),
         "deployment.currentRevision.metricsEndpoint.port": (v10/*: any*/),
-        "deployment.currentRevision.mounts": (v20/*: any*/),
+        "deployment.currentRevision.modelDefinition": (v20/*: any*/),
+        "deployment.currentRevision.modelMountConfig": (v21/*: any*/),
+        "deployment.currentRevision.modelMountConfig.vfolderId": (v18/*: any*/),
+        "deployment.currentRevision.mounts": (v22/*: any*/),
         "deployment.currentRevision.mounts.mountDestination": (v8/*: any*/),
-        "deployment.currentRevision.mounts.mountPermission": (v21/*: any*/),
+        "deployment.currentRevision.mounts.mountPermission": (v23/*: any*/),
         "deployment.currentRevision.mounts.subpath": (v8/*: any*/),
         "deployment.currentRevision.mounts.vfolderId": (v18/*: any*/),
-        "deployment.currentRevision.ports": (v22/*: any*/),
+        "deployment.currentRevision.ports": (v24/*: any*/),
         "deployment.currentRevision.ports.port": (v10/*: any*/),
-        "deployment.currentRevision.ports.protocol": (v23/*: any*/),
+        "deployment.currentRevision.ports.protocol": (v25/*: any*/),
         "deployment.currentRevision.resourceOpts": (v11/*: any*/),
-        "deployment.currentRevision.resourceSlots": (v24/*: any*/),
-        "deployment.currentRevision.resourceSlots.quantity": (v25/*: any*/),
+        "deployment.currentRevision.resourceSlots": (v26/*: any*/),
+        "deployment.currentRevision.resourceSlots.quantity": (v27/*: any*/),
         "deployment.currentRevision.resourceSlots.slotName": (v14/*: any*/),
+        "deployment.currentRevision.runtimeVariantId": (v18/*: any*/),
         "deployment.currentRevision.startupCommand": (v8/*: any*/),
         "deployment.currentRevision.terminationGracePeriod": (v13/*: any*/),
-        "deployment.entityId": (v26/*: any*/),
+        "deployment.entityId": (v28/*: any*/),
         "deployment.id": (v15/*: any*/),
         "deployment.project": {
           "enumValues": null,
@@ -611,7 +682,7 @@ return {
         },
         "deployment.project.id": (v15/*: any*/),
         "deployment.project.name": (v14/*: any*/),
-        "deployment.projectId": (v26/*: any*/),
+        "deployment.projectId": (v28/*: any*/),
         "deployment.resourceGroup": {
           "enumValues": null,
           "nullable": true,
@@ -620,6 +691,7 @@ return {
         },
         "deployment.resourceGroup.id": (v15/*: any*/),
         "deployment.resourceGroup.name": (v14/*: any*/),
+        "deployment.resourceGroupId": (v28/*: any*/),
         "deployment.targetRevision": (v7/*: any*/),
         "deployment.targetRevision.bootstrapScript": (v8/*: any*/),
         "deployment.targetRevision.callbackUrl": (v8/*: any*/),
@@ -638,33 +710,39 @@ return {
         "deployment.targetRevision.image": (v16/*: any*/),
         "deployment.targetRevision.image.architecture": (v14/*: any*/),
         "deployment.targetRevision.image.id": (v15/*: any*/),
+        "deployment.targetRevision.image.image": (v14/*: any*/),
         "deployment.targetRevision.image.labels": (v17/*: any*/),
         "deployment.targetRevision.image.labels.key": (v14/*: any*/),
         "deployment.targetRevision.image.labels.value": (v14/*: any*/),
-        "deployment.targetRevision.image.name": (v14/*: any*/),
+        "deployment.targetRevision.image.registryHost": (v14/*: any*/),
+        "deployment.targetRevision.image.tag": (v8/*: any*/),
         "deployment.targetRevision.imageId": (v18/*: any*/),
         "deployment.targetRevision.metricsEndpoint": (v19/*: any*/),
         "deployment.targetRevision.metricsEndpoint.path": (v14/*: any*/),
         "deployment.targetRevision.metricsEndpoint.port": (v10/*: any*/),
-        "deployment.targetRevision.mounts": (v20/*: any*/),
+        "deployment.targetRevision.modelDefinition": (v20/*: any*/),
+        "deployment.targetRevision.modelMountConfig": (v21/*: any*/),
+        "deployment.targetRevision.modelMountConfig.vfolderId": (v18/*: any*/),
+        "deployment.targetRevision.mounts": (v22/*: any*/),
         "deployment.targetRevision.mounts.mountDestination": (v8/*: any*/),
-        "deployment.targetRevision.mounts.mountPermission": (v21/*: any*/),
+        "deployment.targetRevision.mounts.mountPermission": (v23/*: any*/),
         "deployment.targetRevision.mounts.subpath": (v8/*: any*/),
         "deployment.targetRevision.mounts.vfolderId": (v18/*: any*/),
-        "deployment.targetRevision.ports": (v22/*: any*/),
+        "deployment.targetRevision.ports": (v24/*: any*/),
         "deployment.targetRevision.ports.port": (v10/*: any*/),
-        "deployment.targetRevision.ports.protocol": (v23/*: any*/),
+        "deployment.targetRevision.ports.protocol": (v25/*: any*/),
         "deployment.targetRevision.resourceOpts": (v11/*: any*/),
-        "deployment.targetRevision.resourceSlots": (v24/*: any*/),
-        "deployment.targetRevision.resourceSlots.quantity": (v25/*: any*/),
+        "deployment.targetRevision.resourceSlots": (v26/*: any*/),
+        "deployment.targetRevision.resourceSlots.quantity": (v27/*: any*/),
         "deployment.targetRevision.resourceSlots.slotName": (v14/*: any*/),
+        "deployment.targetRevision.runtimeVariantId": (v18/*: any*/),
         "deployment.targetRevision.startupCommand": (v8/*: any*/),
         "deployment.targetRevision.terminationGracePeriod": (v13/*: any*/)
       }
     },
     "name": "GeneralDeploymentModalTestQuery",
     "operationKind": "query",
-    "text": "query GeneralDeploymentModalTestQuery {\n  deployment(id: \"deployment-id\") {\n    ...GeneralDeploymentModal_deployment\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_deployment on Deployment {\n  entityId\n  projectId\n  project {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n  targetRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_revision on DeploymentRevision {\n  imageId\n  image {\n    name\n    architecture\n    labels {\n      key\n      value\n    }\n    id\n  }\n  startupCommand\n  ports {\n    port\n    protocol\n  }\n  healthCheck {\n    port\n    path\n    interval\n    maxRetries\n    initialDelay\n    maxWaitTime\n    expectedStatusCode\n  }\n  metricsEndpoint {\n    port\n    path\n  }\n  environ\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  bootstrapScript\n  callbackUrl\n  terminationGracePeriod\n}\n"
+    "text": "query GeneralDeploymentModalTestQuery {\n  deployment(id: \"deployment-id\") {\n    ...GeneralDeploymentModal_deployment\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_deployment on Deployment {\n  entityId\n  projectId\n  resourceGroupId\n  project {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n  targetRevision {\n    ...GeneralDeploymentModal_revision\n    id\n  }\n}\n\nfragment GeneralDeploymentModal_revision on DeploymentRevision {\n  imageId\n  image {\n    architecture\n    registryHost\n    image\n    tag\n    labels {\n      key\n      value\n    }\n    id\n  }\n  startupCommand\n  ports {\n    port\n    protocol\n  }\n  healthCheck {\n    port\n    path\n    interval\n    maxRetries\n    initialDelay\n    maxWaitTime\n    expectedStatusCode\n  }\n  metricsEndpoint {\n    port\n    path\n  }\n  environ\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  bootstrapScript\n  callbackUrl\n  terminationGracePeriod\n  runtimeVariantId\n  modelDefinition\n  modelMountConfig {\n    vfolderId\n  }\n}\n"
   }
 };
 })();

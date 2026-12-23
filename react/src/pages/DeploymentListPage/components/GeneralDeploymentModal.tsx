@@ -6,6 +6,7 @@ import type { GeneralDeploymentModalAddMutation } from '../../../__generated__/G
 import type { GeneralDeploymentModalCreateMutation } from '../../../__generated__/GeneralDeploymentModalCreateMutation.graphql';
 import type { GeneralDeploymentModalManualImageQuery } from '../../../__generated__/GeneralDeploymentModalManualImageQuery.graphql';
 import type { GeneralDeploymentModalMountFolderQuery } from '../../../__generated__/GeneralDeploymentModalMountFolderQuery.graphql';
+import type { GeneralDeploymentModalPresetsQuery } from '../../../__generated__/GeneralDeploymentModalPresetsQuery.graphql';
 import type { GeneralDeploymentModalResourceGroupQuery } from '../../../__generated__/GeneralDeploymentModalResourceGroupQuery.graphql';
 import type { GeneralDeploymentModalResourceGroupsQuery } from '../../../__generated__/GeneralDeploymentModalResourceGroupsQuery.graphql';
 import type { GeneralDeploymentModal_deployment$key } from '../../../__generated__/GeneralDeploymentModal_deployment.graphql';
@@ -30,7 +31,11 @@ import ResourceAllocationFormItems, {
   type ResourceAllocationFormValue,
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import { Form, type FormInstance } from '../../../form-engine';
-import { convertToBinaryUnit, isPrivateImage } from '../../../helper';
+import {
+  convertToBinaryUnit,
+  getImageFullName,
+  isPrivateImage,
+} from '../../../helper';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../../../helper/deploymentName';
 import {
   entriesToJson,
@@ -43,6 +48,7 @@ import { useProjectPath } from '../../../hooks/useRouteScope';
 import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
 import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
 import type { ProjectContext } from '../../../types/projectContext';
+import { hasModelSettings } from '../../DeploymentDetailPage/helper/revisionWindow';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -50,6 +56,7 @@ import {
   BAIDynamicList,
   BAIFlex,
   BAIModal,
+  type BAIModalProps,
   BAINumberInput,
   BAIScopedResourceGroupSelect,
   BAISelect,
@@ -83,6 +90,7 @@ import {
   useMutation,
   useRelayEnvironment,
 } from 'react-relay';
+import type { Subscription } from 'relay-runtime';
 
 // The values `DeploymentPortProtocol` of the schema holds.
 const PORT_PROTOCOLS: DeploymentPortProtocol[] = [
@@ -110,32 +118,36 @@ type FormValues = ImageEnvironmentFormInput &
     healthCheckPath?: string;
     environ: EnvVarFormListValue[];
     vfolderMounts?: VFolderMountConfigValue[];
+    replacementImageAccepted?: boolean;
   };
 
-export type GeneralDeploymentModalProps = {
+export type GeneralDeploymentModalProps = Omit<
+  BAIModalProps,
+  'open' | 'onOk' | 'onCancel'
+> & {
   open: boolean;
   onRequestClose: (
     success?: boolean,
     createdRevision?: DeploymentAddRevisionModalCreatedRevision | null,
   ) => void;
 } & (
-  | {
-      /** Creates a deployment in this project (ADR 0001). */
-      project: ProjectContext;
-      deploymentFrgmt?: never;
-      sourceRevisionFrgmt?: never;
-    }
-  | {
-      /** Adds a revision to this deployment, in its own project. */
-      project?: never;
-      deploymentFrgmt: GeneralDeploymentModal_deployment$key;
-      /** The revision to start from, instead of the deployment's current one. */
-      sourceRevisionFrgmt?: GeneralDeploymentModal_revision$key | null;
-    }
-);
+    | {
+        /** Creates a deployment in this project (ADR 0001). */
+        project: ProjectContext;
+        deploymentFrgmt?: never;
+        sourceRevisionFrgmt?: never;
+      }
+    | {
+        /** Adds a revision to this deployment, in its own project. */
+        project?: never;
+        deploymentFrgmt: GeneralDeploymentModal_deployment$key;
+        /** The revision to start from, instead of the deployment's current one. */
+        sourceRevisionFrgmt?: GeneralDeploymentModal_revision$key | null;
+      }
+  );
 
 /** Lays the boolean value of `Form.Item` on the checkbox's `value`. */
-const PublicCheckbox: React.FC<{
+const FormCheckbox: React.FC<{
   checked?: boolean;
   onChange?: (next: boolean) => void;
   label: string;
@@ -171,7 +183,7 @@ const VFolderMountsFormItem: React.FC<{ projectId: string }> = ({
     <BAIFormItem
       name="vfolderMounts"
       label={t('deployment.FolderMounts')}
-      tooltip={t('modelService.AdditionalMountsTooltip')}
+      tooltip={t('deployment.FolderMountsTooltip')}
       extra={t('deployment.FolderMountsReadOnly')}
       rules={[mountConfigRule]}
     >
@@ -198,6 +210,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   project,
   deploymentFrgmt,
   sourceRevisionFrgmt,
+  ...modalProps
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -213,12 +226,15 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const [refusal, setRefusal] = useState<unknown>(null);
   const [autoActivate, setAutoActivate] = useState(true);
   const [isResolvingImage, setIsResolvingImage] = useState(false);
+  const [isImagePicked, setIsImagePicked] = useState(false);
+  const resourceGroupNameRead = useRef<Subscription>(null);
 
   const deployment = useFragment(
     graphql`
       fragment GeneralDeploymentModal_deployment on Deployment {
         entityId
         projectId
+        resourceGroupId
         project {
           name
         }
@@ -235,13 +251,15 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     `,
     deploymentFrgmt ?? null,
   );
-  const source = useFragment<GeneralDeploymentModal_revision$key>(
+  const liveSource = useFragment<GeneralDeploymentModal_revision$key>(
     graphql`
       fragment GeneralDeploymentModal_revision on DeploymentRevision {
         imageId
         image {
-          name
           architecture
+          registryHost
+          image
+          tag
           labels {
             key
             value
@@ -282,6 +300,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         bootstrapScript
         callbackUrl
         terminationGracePeriod
+        runtimeVariantId
+        modelDefinition
+        modelMountConfig {
+          vfolderId
+        }
       }
     `,
     sourceRevisionFrgmt ??
@@ -289,6 +312,9 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       deployment?.targetRevision ??
       null,
   );
+  // The values of the revision the window opened with: a refresh that moves the
+  // current revision does not reach the fields the form does not hold.
+  const [source] = useState(() => liveSource);
 
   const projectContext: ProjectContext | null =
     project ??
@@ -306,7 +332,30 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const sourceShmem = jsonToEntries(source?.resourceOpts).find(
     (entry) => entry.name === 'shmem',
   )?.value;
+  // The value the image selector gives this image. `Image.name` need not be
+  // `registry/namespace:tag`, so it is built from the parts the list uses.
+  const previousImage = getImageFullName(
+    source?.image && {
+      registry: source.image.registryHost,
+      namespace: source.image.image,
+      tag: source.image.tag ?? '',
+      architecture: source.image.architecture,
+    },
+  );
+  // True while the window selected another image than the revision ran.
+  const isImageReplaced = (environments?: FormValues['environments']) => {
+    const selected = environments?.manual || environments?.version;
+    return (
+      !!source?.imageId &&
+      !isImagePicked &&
+      !!selected &&
+      selected !== previousImage
+    );
+  };
   // A purged folder has no id to mount again.
+  const purgedMounts = (source?.mounts ?? []).filter(
+    (mount) => !mount.vfolderId,
+  );
   const sourceMounts = (source?.mounts ?? []).flatMap((mount) =>
     mount.vfolderId ? [{ ...mount, vfolderId: mount.vfolderId }] : [],
   );
@@ -322,21 +371,17 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       environ: [],
       vfolderMounts: [],
       allocationPreset: 'auto-select',
+      resourceGroup: deployment?.resourceGroup?.name,
     },
     source
       ? {
-          resourceGroup: deployment?.resourceGroup?.name,
           startupCommand: source.startupCommand ?? undefined,
           healthCheckPath: source.healthCheck?.path,
           environ: jsonToEntries(source.environ).map((entry) => ({
             variable: entry.name,
             value: entry.value,
           })),
-          environments: source.image?.name
-            ? {
-                version: `${source.image.name}@${source.image.architecture}`,
-              }
-            : undefined,
+          environments: previousImage ? { version: previousImage } : undefined,
           cluster_mode:
             source.clusterMode === 'SINGLE_NODE' ? 'single-node' : 'multi-node',
           cluster_size: source.clusterSize,
@@ -347,12 +392,12 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             mem:
               convertToBinaryUnit(String(memSlot?.quantity ?? '0'), 'g', 2)
                 ?.value ?? '0g',
+            // The automatic rule writes `AUTOMATIC_DEFAULT_SHMEM` itself, so an
+            // untouched field still equals this.
             shmem:
-              convertToBinaryUnit(
-                sourceShmem ?? AUTOMATIC_DEFAULT_SHMEM,
-                'g',
-                2,
-              )?.value ?? AUTOMATIC_DEFAULT_SHMEM,
+              (sourceShmem &&
+                convertToBinaryUnit(sourceShmem, 'm', 2)?.value) ||
+              AUTOMATIC_DEFAULT_SHMEM,
             ...(acceleratorSlot
               ? {
                   acceleratorType: acceleratorSlot.slotName,
@@ -431,22 +476,31 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
 
   // The resource form reads the group by name; the create input takes its id.
   const setResourceGroupName = (id: string) => {
-    fetchQuery<GeneralDeploymentModalResourceGroupQuery>(
-      relayEnvironment,
-      graphql`
-        query GeneralDeploymentModalResourceGroupQuery($id: UUID!) {
-          resourceGroup(id: $id) {
-            name
+    // A late answer for a group chosen before must not replace this one.
+    resourceGroupNameRead.current?.unsubscribe();
+    formRef.current?.setFieldValue('resourceGroup', undefined);
+    const fail = (error?: Error) => {
+      if (error) logger.error('Failed to read the resource group', error);
+      message.error(t('deployment.ResourceGroupNameNotRead'));
+    };
+    resourceGroupNameRead.current =
+      fetchQuery<GeneralDeploymentModalResourceGroupQuery>(
+        relayEnvironment,
+        graphql`
+          query GeneralDeploymentModalResourceGroupQuery($id: UUID!) {
+            resourceGroup(id: $id) {
+              name
+            }
           }
-        }
-      `,
-      { id },
-    ).subscribe({
-      next: ({ resourceGroup }) =>
-        formRef.current?.setFieldValue('resourceGroup', resourceGroup?.name),
-      error: (error: Error) =>
-        logger.error('Failed to read the resource group', error),
-    });
+        `,
+        { id },
+      ).subscribe({
+        next: ({ resourceGroup }) => {
+          if (!resourceGroup?.name) return fail();
+          formRef.current?.setFieldValue('resourceGroup', resourceGroup.name);
+        },
+        error: fail,
+      });
   };
 
   // A project with a single resource group gets it chosen on a create.
@@ -579,6 +633,61 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     return result?.project?.images.items[0]?.entityId;
   };
 
+  // The form holds sizes in GiB with two decimals, so an unchanged size goes
+  // back as the revision wrote it.
+  const isPrefilled = (values: FormValues, field: 'mem' | 'shmem') =>
+    values.resource[field] === initialValues.resource?.[field];
+
+  /**
+   * The shared memory to send. A preset writes its own as GiB cut to two
+   * decimals (64 MiB reads `0.06g`), which is no whole number of bytes, so a
+   * value that reads as a preset's goes as the preset's bytes.
+   */
+  const resolveShmem = async (values: FormValues) => {
+    // An untouched field sends what the revision had, or nothing.
+    if (source && isPrefilled(values, 'shmem')) return sourceShmem;
+    const { shmem } = values.resource;
+    if (!shmem) return undefined;
+    const answer = await fetchQuery<GeneralDeploymentModalPresetsQuery>(
+      relayEnvironment,
+      graphql`
+        query GeneralDeploymentModalPresetsQuery(
+          $projectId: UUID!
+          $resourceGroupId: UUID!
+        ) {
+          resourcePresetAvailabilities(
+            input: { projectId: $projectId, resourceGroupId: $resourceGroupId }
+          ) {
+            presets {
+              presetId: id
+              sharedMemory
+            }
+          }
+        }
+      `,
+      {
+        projectId: projectContext?.id ?? '',
+        resourceGroupId:
+          (project ? values.resourceGroupId : deployment?.resourceGroupId) ??
+          '',
+      },
+    ).toPromise();
+    const matching = (
+      answer?.resourcePresetAvailabilities?.presets ?? []
+    ).filter(
+      (preset) =>
+        preset.sharedMemory &&
+        convertToBinaryUnit(String(preset.sharedMemory), 'g', 2)?.value ===
+          shmem,
+    );
+    const sizes = _.uniq(matching.map((preset) => String(preset.sharedMemory)));
+    const chosen = matching.find(
+      (preset) => preset.presetId === values.allocationPreset,
+    );
+    if (chosen) return String(chosen.sharedMemory);
+    return sizes.length === 1 ? sizes[0] : toSlotQuantity(shmem);
+  };
+
   const submit = async (values: FormValues) => {
     setRefusal(null);
     let imageId: string | null | undefined;
@@ -658,16 +767,23 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       };
     });
     const { resource } = values;
-    // The form holds sizes in GiB with two decimals, so an unchanged size goes
-    // back as the revision wrote it.
-    const isPrefilled = (field: 'mem' | 'shmem') =>
-      resource[field] === initialValues.resource?.[field];
+    // A create has no amounts until the resource form loaded.
+    if (!resource?.mem) {
+      message.error(t('deployment.ResourcesNotReady'));
+      return;
+    }
     const memory =
-      memSlot && isPrefilled('mem')
+      memSlot && isPrefilled(values, 'mem')
         ? String(memSlot.quantity)
         : toSlotQuantity(resource.mem);
-    const shmem =
-      sourceShmem && isPrefilled('shmem') ? sourceShmem : resource.shmem;
+    let shmem: string | undefined;
+    try {
+      shmem = await resolveShmem(values);
+    } catch (error) {
+      logger.error('Failed to read the resource presets', error);
+      message.error(t('general.ErrorOccurred'));
+      return;
+    }
     const resourceOpts = {
       ...(_.isPlainObject(source?.resourceOpts)
         ? _.omit(source?.resourceOpts as Record<string, unknown>, 'shmem')
@@ -789,18 +905,34 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
 
   return (
     <BAIModal
+      {...modalProps}
       open={open}
       title={title}
       width={800}
       maxHeight="calc(100dvh - var(--spacing-12) * 2)"
       okText={project ? t('button.Create') : t('deployment.AddRevision')}
-      okButtonProps={{ disabled: !projectContext }}
+      okButtonProps={{
+        disabled:
+          !projectContext || (!!deployment && !deployment.resourceGroup?.name),
+      }}
       confirmLoading={isCreating || isAdding || isResolvingImage}
       onOk={() => {
-        formRef.current
-          ?.validateFields()
-          .then(submit)
-          .catch(() => {});
+        const form = formRef.current;
+        // The whole store, not only the mounted fields: a part of the form
+        // still loading must not drop the values read from the revision.
+        form?.validateFields().then(
+          () => submit(form.getFieldsValue(true)),
+          ({ errorFields }) => {
+            // The resource group name is a hidden field: say why nothing happens,
+            // and read it again for a group already chosen.
+            if (_.some(errorFields, { name: ['resourceGroup'] })) {
+              const id = formRef.current?.getFieldValue('resourceGroupId');
+              if (id) setResourceGroupName(id);
+              message.error(t('deployment.ResourceGroupNameNotRead'));
+            }
+            formRef.current?.scrollToField(errorFields[0].name);
+          },
+        );
       }}
       onCancel={() => onRequestClose()}
       footer={(_originNode, { OkBtn, CancelBtn }) => (
@@ -826,10 +958,28 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
           kind={project ? 'deployment' : 'revision'}
         />
       ) : null}
-      {source?.imageId && !source.image ? (
+      {deployment && !deployment.resourceGroup?.name ? (
+        <Banner
+          status="error"
+          title={t('deployment.ResourceGroupUnreadable')}
+          style={{ marginBottom: token('--spacing-5') }}
+        />
+      ) : null}
+      {hasModelSettings(source) ? (
         <Banner
           status="warning"
-          title={t('deployment.PreviousImageUnavailable')}
+          title={t('deployment.ModelSettingsDropped')}
+          style={{ marginBottom: token('--spacing-5') }}
+        />
+      ) : null}
+      {purgedMounts.length ? (
+        <Banner
+          status="warning"
+          title={t('deployment.PurgedFolderMountDropped', {
+            destinations: purgedMounts
+              .map((mount) => mount.mountDestination ?? '-')
+              .join(', '),
+          })}
           style={{ marginBottom: token('--spacing-5') }}
         />
       ) : null}
@@ -838,6 +988,8 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         layout="vertical"
         initialValues={initialValues}
         onValuesChange={(changed) => {
+          // Only what the user does comes here, not what the selector writes.
+          if (changed.environments) setIsImagePicked(true);
           if (changed.resourceGroupId) {
             setResourceGroupName(changed.resourceGroupId);
           }
@@ -896,6 +1048,35 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             showPrivate={isPrivateImage(source?.image)}
           />
         </Suspense>
+        <BAIFormItem noStyle shouldUpdate>
+          {({ getFieldValue }) =>
+            isImageReplaced(getFieldValue('environments')) ? (
+              <>
+                <Banner
+                  status="warning"
+                  title={t('deployment.PreviousImageUnavailable')}
+                  style={{ marginBottom: token('--spacing-2') }}
+                />
+                <BAIFormItem
+                  name="replacementImageAccepted"
+                  valuePropName="checked"
+                  rules={[
+                    {
+                      validator: (_rule: unknown, value?: boolean) =>
+                        value
+                          ? Promise.resolve()
+                          : Promise.reject(
+                              t('deployment.ConfirmReplacementImage'),
+                            ),
+                    },
+                  ]}
+                >
+                  <FormCheckbox label={t('deployment.UseSelectedImage')} />
+                </BAIFormItem>
+              </>
+            ) : null
+          }
+        </BAIFormItem>
         <BAIFormItem
           name="startupCommand"
           label={t('deployment.StartCommand')}
@@ -1114,7 +1295,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
               tooltip={t('deployment.OpenToPublicTooltip')}
               extra={t('deployment.OpenToPublicCannotBeChanged')}
             >
-              <PublicCheckbox label={t('deployment.Public')} />
+              <FormCheckbox label={t('deployment.Public')} />
             </BAIFormItem>
           </>
         ) : null}

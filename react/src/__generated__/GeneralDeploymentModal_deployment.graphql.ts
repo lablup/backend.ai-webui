@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3c994f5838df92b30881c2fead31ba17>>
+ * @generated SignedSource<<29df8ff9b36cc9b61059afa5370d734c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,6 +22,7 @@ export type GeneralDeploymentModal_deployment$data = {
   readonly resourceGroup: {
     readonly name: string;
   } | null | undefined;
+  readonly resourceGroupId: string;
   readonly targetRevision: {
     readonly " $fragmentSpreads": FragmentRefs<"GeneralDeploymentModal_revision">;
   } | null | undefined;
@@ -72,6 +73,13 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "resourceGroupId",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "Project",
       "kind": "LinkedField",
       "name": "project",
@@ -115,6 +123,6 @@ return {
 };
 })();
 
-(node as any).hash = "4883eebe3a121acb6b42baaead43a531";
+(node as any).hash = "c715bf36866d1b606e22cd1db171cc0d";
 
 export default node;
