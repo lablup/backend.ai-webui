@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Öffentlich",
     "OpenToPublicCannotBeChanged": "Die bei der Erstellung ausgewählte Einstellung für den öffentlichen Zugriff kann nicht geändert werden.",
     "OpenToPublicTooltip": "Wenn aktiviert, ist der Endpunkt ohne Zugriffstoken erreichbar. Deaktivieren, um für jede Anfrage ein Token zu verlangen.",
+    "OtherAcceleratorsKept": "Diese Beschleuniger werden aus der vorherigen Revision übernommen: {{slots}}",
     "Overview": "Übersicht",
     "Owner": "Eigentümer",
     "Paused": "Pausiert",

@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Terbuka untuk Publik",
     "OpenToPublicCannotBeChanged": "Pengaturan akses publik yang dipilih saat pembuatan tidak dapat diubah.",
     "OpenToPublicTooltip": "Saat diaktifkan, endpoint dapat diakses tanpa token akses. Nonaktifkan untuk memerlukan token setiap permintaan.",
+    "OtherAcceleratorsKept": "Akselerator ini dipertahankan dari revisi sebelumnya: {{slots}}",
     "Overview": "Ikhtisar",
     "Owner": "Pemilik",
     "Paused": "Dijeda",

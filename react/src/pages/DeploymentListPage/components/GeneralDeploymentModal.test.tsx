@@ -162,14 +162,23 @@ const REVISION = {
       mountPermission: 'READ_WRITE',
       subpath: 'site',
     },
+    // The same folder again, on another path.
+    {
+      vfolderId: FOLDER_ID,
+      mountDestination: '/srv/logs',
+      mountPermission: 'READ_ONLY',
+      subpath: 'logs',
+    },
   ],
   clusterMode: 'SINGLE_NODE',
   clusterSize: 1,
   resourceSlots: [
     { slotName: 'cpu', quantity: '2' },
     { slotName: 'mem', quantity: '2147483648' },
+    { slotName: 'cuda.device', quantity: '1' },
+    { slotName: 'rocm.device', quantity: '2' },
   ],
-  resourceOpts: { shmem: '64m' },
+  resourceOpts: { shmem: '64m', allow_fragmentation: true },
   bootstrapScript: 'echo boot',
   callbackUrl: 'https://callback.example',
   terminationGracePeriod: 45,
@@ -411,14 +420,22 @@ describe('general deployment window', () => {
         subpath: 'site',
         mountPermission: 'READ_WRITE',
       },
+      {
+        vfolderId: FOLDER_ID,
+        mountDestination: '/srv/logs',
+        subpath: 'logs',
+        mountPermission: 'READ_ONLY',
+      },
     ],
     clusterMode: 'SINGLE_NODE',
     clusterSize: 1,
     resourceSlots: [
       { slotName: 'cpu', quantity: '2' },
       { slotName: 'mem', quantity: '2147483648' },
+      { slotName: 'cuda.device', quantity: '1' },
+      { slotName: 'rocm.device', quantity: '2' },
     ],
-    resourceOpts: { shmem: '64m' },
+    resourceOpts: { shmem: '64m', allow_fragmentation: true },
     bootstrapScript: 'echo boot',
     callbackUrl: 'https://callback.example',
     terminationGracePeriod: 45,
@@ -430,6 +447,10 @@ describe('general deployment window', () => {
     const user = userEvent.setup();
     const environment = await renderAddRevision();
     await imageVersionSelected();
+    // Only the accelerator the window does not edit is announced.
+    expect(
+      screen.getByText('deployment.OtherAcceleratorsKept'),
+    ).toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: 'deployment.AddRevision' }),
     );

@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Pubblico",
     "OpenToPublicCannotBeChanged": "L'impostazione di accesso pubblico selezionata alla creazione non può essere modificata.",
     "OpenToPublicTooltip": "Quando abilitato, l'endpoint è accessibile senza un token di accesso. Disabilitare per richiedere un token per ogni richiesta.",
+    "OtherAcceleratorsKept": "Questi acceleratori vengono mantenuti dalla revisione precedente: {{slots}}",
     "Overview": "Panoramica",
     "Owner": "Proprietario",
     "Paused": "In pausa",

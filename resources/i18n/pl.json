@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Publiczne",
     "OpenToPublicCannotBeChanged": "Ustawienia dostępu publicznego wybrane podczas tworzenia nie mogą zostać zmienione.",
     "OpenToPublicTooltip": "Po włączeniu punkt końcowy jest dostępny bez tokenu dostępu. Wyłącz, aby wymagać tokenu dla każdego żądania.",
+    "OtherAcceleratorsKept": "Te akceleratory są zachowane z poprzedniej rewizji: {{slots}}",
     "Overview": "Przegląd",
     "Owner": "Właściciel",
     "Paused": "Wstrzymane",

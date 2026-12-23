@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Public",
     "OpenToPublicCannotBeChanged": "Le paramètre d'accès public sélectionné lors de la création ne peut pas être modifié.",
     "OpenToPublicTooltip": "Lorsqu'il est activé, le point de terminaison est accessible sans jeton d'accès. Désactivez-le pour exiger un jeton pour chaque requête.",
+    "OtherAcceleratorsKept": "Ces accélérateurs sont repris de la révision précédente : {{slots}}",
     "Overview": "Aperçu",
     "Owner": "Propriétaire",
     "Paused": "En pause",

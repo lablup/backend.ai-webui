@@ -5870,6 +5870,7 @@
         "deployment.OpenToPublic",
         "deployment.OpenToPublicCannotBeChanged",
         "deployment.OpenToPublicTooltip",
+        "deployment.OtherAcceleratorsKept",
         "deployment.Paused",
         "deployment.PausedTooltip",
         "deployment.Port",

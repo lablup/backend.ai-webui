@@ -1556,6 +1556,7 @@
     "OpenToPublic": "公開",
     "OpenToPublicCannotBeChanged": "作成時に選択した公開設定は変更できません。",
     "OpenToPublicTooltip": "有効にすると、エンドポイントはアクセストークンなしで到達できます。すべてのリクエストにトークンを要求するには無効にしてください。",
+    "OtherAcceleratorsKept": "次のアクセラレータは前のリビジョンの値を引き継ぎます: {{slots}}",
     "Overview": "概要",
     "Owner": "オーナー",
     "Paused": "一時停止中",

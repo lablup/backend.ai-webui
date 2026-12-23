@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Công khai",
     "OpenToPublicCannotBeChanged": "Không thể thay đổi cài đặt truy cập công khai đã chọn khi tạo.",
     "OpenToPublicTooltip": "Khi bật, điểm cuối có thể truy cập mà không cần mã thông báo truy cập. Tắt để yêu cầu mã thông báo cho mỗi yêu cầu.",
+    "OtherAcceleratorsKept": "Các bộ tăng tốc này được giữ lại từ bản sửa đổi trước: {{slots}}",
     "Overview": "Tổng quan",
     "Owner": "Chủ sở hữu",
     "Paused": "Tạm dừng",

@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Herkese Açık",
     "OpenToPublicCannotBeChanged": "Oluşturma sırasında seçilen herkese açık erişim ayarı değiştirilemez.",
     "OpenToPublicTooltip": "Etkinleştirildiğinde, uç noktaya erişim tokeni olmadan erişilebilir. Her istek için token gerektirmek üzere devre dışı bırakın.",
+    "OtherAcceleratorsKept": "Bu hızlandırıcılar önceki revizyondan korunur: {{slots}}",
     "Overview": "Genel Bakış",
     "Owner": "Sahibi",
     "Paused": "Duraklatıldı",

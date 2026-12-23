@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Público",
     "OpenToPublicCannotBeChanged": "A definição de acesso público selecionada na criação não pode ser alterada.",
     "OpenToPublicTooltip": "Quando ativado, o ponto de extremidade é acessível sem um token de acesso. Desative para exigir um token para cada pedido.",
+    "OtherAcceleratorsKept": "Estes aceleradores são mantidos da revisão anterior: {{slots}}",
     "Overview": "Visão geral",
     "Owner": "Proprietário",
     "Paused": "Pausado",

@@ -299,7 +299,8 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const sourceSlots = source?.resourceSlots ?? [];
   const cpuSlot = sourceSlots.find((s) => s.slotName === 'cpu');
   const memSlot = sourceSlots.find((s) => s.slotName === 'mem');
-  const acceleratorSlot = sourceSlots.find(
+  // The window edits one accelerator; the rest go on as the revision wrote them.
+  const [acceleratorSlot, ...otherAcceleratorSlots] = sourceSlots.filter(
     (s) => s.slotName !== 'cpu' && s.slotName !== 'mem',
   );
   const sourceShmem = jsonToEntries(source?.resourceOpts).find(
@@ -622,33 +623,40 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         value: entry?.value ?? '',
       })),
     );
-    const mounts = resolveVFolderMounts(values.vfolderMounts).map(
-      (mount, index) => {
-        const row = values.vfolderMounts?.[index];
-        const previous = sourceMounts.find(
-          (m) => m.vfolderId === mount.vfolderId,
-        );
-        const isUnchanged =
-          !!previous &&
-          (row?.mountDestination ?? '') ===
-            mountDestinationToInput(
-              row?.name || mount.vfolderId,
-              previous.mountDestination ?? undefined,
-            ) &&
-          mount.subpath === (previous.subpath ?? '');
-        const destination = isUnchanged
-          ? previous.mountDestination
-          : mount.mountDestination;
-        const subpath = isUnchanged ? previous.subpath : mount.subpath;
-        return {
-          vfolderId: mount.vfolderId,
-          ...(destination ? { mountDestination: destination } : {}),
-          ...(subpath ? { subpath } : {}),
-          // Sent only for a mount read from a revision: a new one is read-only.
-          ...(previous ? { mountPermission: previous.mountPermission } : {}),
-        };
-      },
+    // A folder can be mounted more than once, so each row takes its own previous
+    // mount: unchanged rows first, then the rest in order.
+    const unpaired = [...sourceMounts];
+    const takeMount = (isMatch: (m: (typeof unpaired)[number]) => boolean) => {
+      const index = unpaired.findIndex(isMatch);
+      return index < 0 ? undefined : unpaired.splice(index, 1)[0];
+    };
+    const resolvedMounts = resolveVFolderMounts(values.vfolderMounts);
+    const unchangedMounts = resolvedMounts.map((mount) =>
+      takeMount(
+        (m) =>
+          m.vfolderId === mount.vfolderId &&
+          (m.mountDestination
+            ? m.mountDestination === mount.mountDestination
+            : mount.isDefaultAlias) &&
+          (m.subpath ?? '') === mount.subpath,
+      ),
     );
+    const mounts = resolvedMounts.map((mount, index) => {
+      const unchanged = unchangedMounts[index];
+      const previous =
+        unchanged ?? takeMount((m) => m.vfolderId === mount.vfolderId);
+      const destination = unchanged
+        ? unchanged.mountDestination
+        : mount.mountDestination;
+      const subpath = unchanged ? unchanged.subpath : mount.subpath;
+      return {
+        vfolderId: mount.vfolderId,
+        ...(destination ? { mountDestination: destination } : {}),
+        ...(subpath ? { subpath } : {}),
+        // Sent only for a mount read from a revision: a new one is read-only.
+        ...(previous ? { mountPermission: previous.mountPermission } : {}),
+      };
+    });
     const { resource } = values;
     // The form holds sizes in GiB with two decimals, so an unchanged size goes
     // back as the revision wrote it.
@@ -660,6 +668,12 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         : toSlotQuantity(resource.mem);
     const shmem =
       sourceShmem && isPrefilled('shmem') ? sourceShmem : resource.shmem;
+    const resourceOpts = {
+      ...(_.isPlainObject(source?.resourceOpts)
+        ? _.omit(source?.resourceOpts as Record<string, unknown>, 'shmem')
+        : {}),
+      ...(shmem ? { shmem } : {}),
+    };
     const revision = {
       imageId,
       ...(values.startupCommand?.trim()
@@ -697,8 +711,14 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
               },
             ]
           : []),
+        ...otherAcceleratorSlots
+          .filter((s) => s.slotName !== resource.acceleratorType)
+          .map(({ slotName, quantity }) => ({
+            slotName,
+            quantity: String(quantity),
+          })),
       ],
-      ...(shmem ? { resourceOpts: { shmem } } : {}),
+      ...(_.isEmpty(resourceOpts) ? {} : { resourceOpts }),
     };
 
     if (project) {
@@ -1014,11 +1034,13 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             );
           }}
         </BAIFormItem>
-        <EnvVarFormList
-          name="environ"
-          optionalEnvVars={commonEnvVars}
-          formItemProps={{ validateTrigger: ['onChange', 'onBlur'] }}
-        />
+        <BAIFormItem label={t('session.launcher.EnvironmentVariable')}>
+          <EnvVarFormList
+            name="environ"
+            optionalEnvVars={commonEnvVars}
+            formItemProps={{ validateTrigger: ['onChange', 'onBlur'] }}
+          />
+        </BAIFormItem>
         {projectContext ? (
           <>
             <Suspense fallback={<BAISkeleton />}>
@@ -1033,6 +1055,27 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
               />
             </Suspense>
           </>
+        ) : null}
+        {otherAcceleratorSlots.length ? (
+          <BAIFormItem noStyle shouldUpdate>
+            {({ getFieldValue }) => {
+              const chosen = getFieldValue(['resource', 'acceleratorType']);
+              const kept = otherAcceleratorSlots.filter(
+                (s) => s.slotName !== chosen,
+              );
+              return kept.length ? (
+                <Banner
+                  status="info"
+                  title={t('deployment.OtherAcceleratorsKept', {
+                    slots: kept
+                      .map((s) => `${s.slotName} ${Number(s.quantity)}`)
+                      .join(', '),
+                  })}
+                  style={{ marginBottom: token('--spacing-5') }}
+                />
+              ) : null;
+            }}
+          </BAIFormItem>
         ) : null}
         {project ? (
           <>

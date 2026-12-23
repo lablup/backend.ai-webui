@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Julkinen",
     "OpenToPublicCannotBeChanged": "Luonnin yhteydessä valittua julkisen käytön asetusta ei voi muuttaa.",
     "OpenToPublicTooltip": "Kun käytössä, päätepiste on saavutettavissa ilman käyttöoikeustunnusta. Poista käytöstä vaatiaksesi tunnuksen jokaiselta pyynnöltä.",
+    "OtherAcceleratorsKept": "Nämä kiihdyttimet säilytetään edellisestä versiosta: {{slots}}",
     "Overview": "Yleiskatsaus",
     "Owner": "Omistaja",
     "Paused": "Keskeytetty",

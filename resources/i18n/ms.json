@@ -1556,6 +1556,7 @@
     "OpenToPublic": "Terbuka kepada Awam",
     "OpenToPublicCannotBeChanged": "Tetapan akses awam yang dipilih semasa penciptaan tidak boleh diubah.",
     "OpenToPublicTooltip": "Apabila diaktifkan, titik akhir boleh dicapai tanpa token akses. Nyahdayakan untuk memerlukan token bagi setiap permintaan.",
+    "OtherAcceleratorsKept": "Pemecut ini dikekalkan daripada semakan sebelumnya: {{slots}}",
     "Overview": "Gambaran Keseluruhan",
     "Owner": "Pemilik",
     "Paused": "Dijeda",
