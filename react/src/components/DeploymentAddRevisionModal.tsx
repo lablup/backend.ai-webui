@@ -275,6 +275,17 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
 
 type RevisionPrefillData = DeploymentAddRevisionModal_revisionSource$data;
 
+// One spelling per folder path: `null`, `''`, `.`, `a/`, `./a`, `a//b`.
+const normalizeSubpath = (subpath?: string | null): string =>
+  (subpath ?? '')
+    .split('/')
+    .reduce<string[]>((segments, segment) => {
+      if (segment === '..') segments.pop();
+      else if (segment && segment !== '.') segments.push(segment);
+      return segments;
+    }, [])
+    .join('/');
+
 // Full image name (`registry/namespace:tag@architecture`); the architecture
 // suffix is required so `ImageEnvironmentSelectFormItems` exact-matches the
 // original image instead of defaulting to the first architecture in the list.
@@ -1151,6 +1162,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     );
     setRuntimeParamsHydrationKey((key) => key + 1);
 
+    // A model revision lists the model folder in `mounts` as well, and the
+    // form sends it through `modelMountConfig`. The same folder at another
+    // subpath is a mount of its own.
+    const modelMount = rev.modelMountConfig;
+    const extraMounts = rev.mounts.filter(
+      (m) =>
+        m.vfolderId !== modelMount?.vfolderId ||
+        normalizeSubpath(m.subpath) !== normalizeSubpath(modelMount?.subpath),
+    );
+
     customForm.setFieldsValue({
       cluster_mode:
         rev.clusterMode === 'SINGLE_NODE' ? 'single-node' : 'multi-node',
@@ -1180,7 +1201,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           : {}),
       },
       enabledAutomaticShmem: !shmemEntry,
-      extraVFolderMounts: rev.mounts.flatMap((m) => {
+      extraVFolderMounts: extraMounts.flatMap((m) => {
         const vfolderId = m.vfolderId;
         // A purged folder has no id to mount again.
         if (!vfolderId) return [];
@@ -1191,8 +1212,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           {
             vfolderId,
             name,
+            // No name yet: with the id here, `/home/work/<id>` would be
+            // taken for the default path and follow the folder name.
             mountDestination: mountDestinationToInput(
-              name,
+              '',
               m.mountDestination ?? undefined,
             ),
             subpath: m.subpath ?? '',
@@ -1254,7 +1277,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         : {}),
     });
-    void fillMountFolderNames(rev.mounts);
+    void fillMountFolderNames(extraMounts);
   };
 
   // `DeploymentRevisionMount` carries the folder id only. Read the names of
@@ -1292,9 +1315,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             : [],
         ),
       );
-      const destinations = new Map(
-        mounts.map((m) => [m.vfolderId, m.mountDestination ?? undefined]),
-      );
       const rows: VFolderMountConfigValue[] =
         customForm.getFieldValue('extraVFolderMounts') ?? [];
       customForm.setFieldValue(
@@ -1305,10 +1325,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           return {
             ...row,
             name,
-            mountDestination: mountDestinationToInput(
-              name,
-              destinations.get(row.vfolderId),
-            ),
+            // Each row keeps its own destination; a folder can have several.
+            mountDestination:
+              row.mountDestination === name ? '' : row.mountDestination,
           };
         }),
       );

@@ -186,7 +186,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
-    BAIVFolderMountConfigInput: () => null,
+    BAIVFolderMountConfigInput: (props: any) =>
+      React.createElement(
+        'output',
+        { 'data-testid': 'mock-mount-rows' },
+        JSON.stringify(props.value ?? []),
+      ),
     useSuspendedAutoMountedVFolders: () => ({
       autoMountedFolders: [],
       refetch: () => {},
@@ -248,13 +253,18 @@ type DeploymentMock = {
   managedBy?: null;
 };
 
-const TestRenderer: React.FC = () => {
+const TestRenderer: React.FC<{ fromCurrentRevision?: boolean }> = ({
+  fromCurrentRevision,
+}) => {
   const data = useLazyLoadQuery<DeploymentAddRevisionModalTestQuery>(
     graphql`
       query DeploymentAddRevisionModalTestQuery($id: UUID!)
       @relay_test_operation {
         deployment(id: $id) {
           ...DeploymentAddRevisionModal_deployment
+          currentRevision {
+            ...DeploymentAddRevisionModal_revisionSource
+          }
         }
       }
     `,
@@ -265,6 +275,9 @@ const TestRenderer: React.FC = () => {
     <DeploymentAddRevisionModal
       open
       deploymentFrgmt={data.deployment}
+      sourceRevisionFrgmt={
+        fromCurrentRevision ? data.deployment.currentRevision : null
+      }
       onRequestClose={vi.fn()}
     />
   );
@@ -748,4 +761,241 @@ describe('DeploymentAddRevisionModal manual image name', () => {
       findOperation('DeploymentAddRevisionModalAddMutation'),
     ).toBeUndefined();
   });
+});
+
+describe('DeploymentAddRevisionModal mounts of a loaded revision', () => {
+  const MODEL_ID = 'model-folder-id';
+  const DATA_ID = 'data-folder-id';
+
+  const mount = (
+    vfolderId: string,
+    mountDestination: string | null,
+    subpath: string | null = null,
+  ) => ({
+    vfolderId,
+    mountDestination,
+    subpath,
+    mountPermission: 'READ_WRITE',
+  });
+
+  beforeEach(() => {
+    mockMode = 'custom';
+  });
+  afterEach(() => {
+    mockMode = 'preset';
+  });
+
+  const loadRevision = async ({
+    mounts,
+    modelSubpath = null,
+    fromCurrentRevision = false,
+  }: {
+    mounts: Array<ReturnType<typeof mount>>;
+    modelSubpath?: string | null;
+    fromCurrentRevision?: boolean;
+  }) => {
+    const user = userEvent.setup();
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        JSON: () => ({}),
+        Deployment: () => ({
+          ...DEPLOYMENT_METADATA,
+          currentRevision: {
+            clusterMode: 'SINGLE_NODE',
+            clusterSize: 1,
+            resourceSlots: [],
+            presetValues: [],
+            mounts,
+            modelMountConfig: {
+              vfolderId: MODEL_ID,
+              vfolder: { entityId: MODEL_ID, name: 'llm' },
+              mountDestination: '/models',
+              subpath: modelSubpath,
+            },
+          },
+        }),
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback={null}>
+            <TestRenderer fromCurrentRevision={fromCurrentRevision} />
+          </Suspense>
+        </RelayEnvironmentProvider>
+      </QueryClientProvider>,
+    );
+    const rowsProbe = await screen.findByTestId('mock-mount-rows');
+    if (!fromCurrentRevision) {
+      await user.click(
+        screen.getByRole('button', {
+          name: 'deployment.LoadCurrentRevision',
+        }),
+      );
+    }
+    const rows = () =>
+      JSON.parse(rowsProbe.textContent ?? '[]') as Array<{
+        vfolderId: string;
+        name: string;
+        mountDestination: string;
+        subpath: string;
+      }>;
+    return { environment, rows };
+  };
+
+  const folders = (rows: Array<{ vfolderId: string; subpath: string }>) =>
+    rows.map((row) => [row.vfolderId, row.subpath]);
+
+  it.each([
+    ['the Load current revision button', false],
+    ['adding from a revision', true],
+  ])(
+    'leaves the model folder out of the extra mounts through %s',
+    async (_entry, fromCurrentRevision) => {
+      const { rows } = await loadRevision({
+        mounts: [mount(MODEL_ID, '/models'), mount(DATA_ID, '/home/work/data')],
+        fromCurrentRevision,
+      });
+
+      await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
+    },
+  );
+
+  it.each([
+    ['null and an empty string', null, ''],
+    ['an empty string and a dot', '', '.'],
+    ['a trailing slash', 'weights', 'weights/'],
+    ['a leading dot segment and a double slash', './a//b', 'a/b'],
+  ])(
+    'treats %s as the same subpath',
+    async (_case, modelSubpath, mountSubpath) => {
+      const { rows } = await loadRevision({
+        modelSubpath,
+        mounts: [
+          mount(MODEL_ID, '/models', mountSubpath),
+          mount(DATA_ID, '/home/work/data'),
+        ],
+      });
+
+      await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
+    },
+  );
+
+  it('matches the model folder by folder and subpath, not by destination', async () => {
+    const { rows } = await loadRevision({
+      mounts: [mount(MODEL_ID, '/opt/model-path')],
+    });
+
+    await waitFor(() => expect(rows()).toEqual([]));
+  });
+
+  it('leaves a model folder mounted twice out altogether', async () => {
+    const { rows } = await loadRevision({
+      mounts: [mount(MODEL_ID, '/models'), mount(MODEL_ID, '/models')],
+    });
+
+    await waitFor(() => expect(rows()).toEqual([]));
+  });
+
+  it('keeps the model folder mounted from another subpath', async () => {
+    const { rows } = await loadRevision({
+      mounts: [
+        mount(MODEL_ID, '/models'),
+        mount(MODEL_ID, '/home/work/adapters', 'adapters'),
+      ],
+    });
+
+    await waitFor(() =>
+      expect(folders(rows())).toEqual([[MODEL_ID, 'adapters']]),
+    );
+  });
+
+  it('keeps the mounts of a revision whose mounts hold no model folder', async () => {
+    const { rows } = await loadRevision({
+      mounts: [mount(DATA_ID, '/home/work/data')],
+    });
+
+    await waitFor(() => expect(folders(rows())).toEqual([[DATA_ID, '']]));
+  });
+
+  it('keeps each destination of a folder mounted more than once after the names arrive', async () => {
+    const { environment, rows } = await loadRevision({
+      mounts: [
+        mount(MODEL_ID, '/models'),
+        mount(MODEL_ID, '/home/work/llm', 'base'),
+        mount(MODEL_ID, '/opt/adapters', 'adapters'),
+      ],
+    });
+
+    const lookups = await waitFor(() => {
+      const operations = environment.mock
+        .getAllOperations()
+        .filter(
+          (operation) =>
+            operation.request.node.params.name ===
+            'DeploymentAddRevisionModalMountFoldersQuery',
+        );
+      expect(operations.length).toBeGreaterThan(0);
+      return operations;
+    });
+    await act(async () => {
+      lookups.forEach((lookup) =>
+        environment.mock.resolve(
+          lookup,
+          MockPayloadGenerator.generate(lookup, {
+            VFolder: () => ({ entityId: MODEL_ID, name: 'llm' }),
+          }),
+        ),
+      );
+    });
+
+    await waitFor(() =>
+      expect(
+        rows().map((row) => [row.name, row.mountDestination, row.subpath]),
+      ).toEqual([
+        ['llm', '', 'base'],
+        ['llm', '/opt/adapters', 'adapters'],
+      ]),
+    );
+  });
+
+  it.each([
+    ['a path named after the folder id', `/home/work/${DATA_ID}`, DATA_ID],
+    ['no path', null, ''],
+    ['the default path', '/home/work/data', ''],
+  ])(
+    'shows %s as the same mount after the names arrive',
+    async (_case, mountDestination, shown) => {
+      const { environment, rows } = await loadRevision({
+        mounts: [mount(DATA_ID, mountDestination)],
+      });
+
+      const lookup = await waitFor(() => {
+        const operation = environment.mock
+          .getAllOperations()
+          .find(
+            ({ request }) =>
+              request.node.params.name ===
+              'DeploymentAddRevisionModalMountFoldersQuery',
+          );
+        expect(operation).toBeDefined();
+        return operation!;
+      });
+      await act(async () => {
+        environment.mock.resolve(
+          lookup,
+          MockPayloadGenerator.generate(lookup, {
+            VFolder: () => ({ entityId: DATA_ID, name: 'data' }),
+          }),
+        );
+      });
+
+      await waitFor(() =>
+        expect(rows().map((row) => [row.name, row.mountDestination])).toEqual([
+          ['data', shown],
+        ]),
+      );
+    },
+  );
 });
