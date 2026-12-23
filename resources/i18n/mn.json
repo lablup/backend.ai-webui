@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Харуулах хэрэглэгч байхгүй",
     "NumberOfQueries": "Query тоо",
     "OnlyShowErrors": "Зөвхөн алдааг харуулах",
+    "OnlySuperadminChangesPolicyAndRole": "Зөвхөн супер админ нөөцийн бодлого болон супер админы үүргийг өөрчилнө.",
     "PermanentlyDelete": "Бүрмөсөн устгах",
     "PermanentlyDeleteUsers": "Хэрэглэгчдийг бүрмөсөн устгах",
     "Permission": "Зөвшөөрөл",

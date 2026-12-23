@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Нет пользователей для отображения",
     "NumberOfQueries": "Количество запросов",
     "OnlyShowErrors": "Показывать только ошибки",
+    "OnlySuperadminChangesPolicyAndRole": "Только суперадминистратор может изменить политику ресурсов и роль суперадминистратора.",
     "PermanentlyDelete": "Удалить навсегда",
     "PermanentlyDeleteUsers": "Безвозвратно удалить пользователей",
     "Permission": "Разрешение",

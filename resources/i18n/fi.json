@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Ei näytettäviä käyttäjiä",
     "NumberOfQueries": "Kyselyjen määrä",
     "OnlyShowErrors": "Näytä vain virheet",
+    "OnlySuperadminChangesPolicyAndRole": "Vain pääylläpitäjä voi muuttaa resurssikäytäntöä ja pääylläpitäjän roolia.",
     "PermanentlyDelete": "Poista pysyvästi",
     "PermanentlyDeleteUsers": "Poista käyttäjät pysyvästi",
     "Permission": "Lupa",

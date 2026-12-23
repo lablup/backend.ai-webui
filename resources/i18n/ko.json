@@ -758,6 +758,7 @@
     "NoUserToDisplay": "사용자 정보가 없습니다.",
     "NumberOfQueries": "쿼리 수",
     "OnlyShowErrors": "오류만 표시",
+    "OnlySuperadminChangesPolicyAndRole": "자원 정책과 슈퍼 관리자 역할은 슈퍼 관리자만 바꿉니다.",
     "PermanentlyDelete": "영구 삭제",
     "PermanentlyDeleteUsers": "사용자 영구 삭제",
     "Permission": "권한",

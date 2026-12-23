@@ -745,6 +745,7 @@
     "NoUserToDisplay": "No Users to display",
     "NumberOfQueries": "Number Of Queries",
     "OnlyShowErrors": "Only show errors",
+    "OnlySuperadminChangesPolicyAndRole": "Only a superadmin can change the resource policy and the superadmin role.",
     "PermanentlyDelete": "Permanently Delete",
     "PermanentlyDeleteUsers": "Permanently Delete Users",
     "Permission": "Permission",

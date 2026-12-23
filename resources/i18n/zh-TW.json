@@ -758,6 +758,7 @@
     "NoUserToDisplay": "无用户显示",
     "NumberOfQueries": "查詢數",
     "OnlyShowErrors": "僅顯示錯誤",
+    "OnlySuperadminChangesPolicyAndRole": "只有超級管理員可以變更資源政策和超級管理員角色。",
     "PermanentlyDelete": "永久刪除",
     "PermanentlyDeleteUsers": "永久刪除使用者",
     "Permission": "允許",

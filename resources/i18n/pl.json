@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Brak użytkowników do wyświetlenia",
     "NumberOfQueries": "Liczba zapytań",
     "OnlyShowErrors": "Pokaż tylko błędy",
+    "OnlySuperadminChangesPolicyAndRole": "Tylko superadministrator może zmienić politykę zasobów i rolę superadministratora.",
     "PermanentlyDelete": "Usuń na stałe",
     "PermanentlyDeleteUsers": "Trwale usuń użytkowników",
     "Permission": "Pozwolenie",

@@ -19,6 +19,7 @@ import {
 } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
+import { useIsDomainAdmin } from '../../../hooks/useIsDomainAdmin';
 import { useUnblockUserLogin } from '../../../hooks/useUnblockUserLogin';
 import ActAsConfirmModal from './ActAsConfirmModal';
 import BulkCreateUserFromCSVModal from './BulkCreateUserFromCSVModal';
@@ -228,9 +229,11 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const findUserNode = (id: string) =>
     users.find((user) => user.id === id) ?? null;
 
-  // User management (create, edit, status, purge, unblock) is out of scope for the
-  // scoped migration and stays superadmin-only by design (ADR 0012).
+  // A domain admin creates, edits, activates and deactivates single users; every
+  // other write on this screen is a superadmin's (ADR 0061).
   const isSuperAdmin = bailClient.is_superadmin;
+  const isDomainAdmin = useIsDomainAdmin();
+  const canCreateUser = isSuperAdmin || isDomainAdmin;
 
   const canActAs = isSuperAdmin;
 
@@ -275,6 +278,14 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     const isReady = record.state === 'READY';
     const isDeleted = record.state === 'DELETED' && !record.desiredState;
     const userId = record.entityId;
+    // The manager refuses a domain admin's change of a superadmin, a monitor or
+    // the admin's own account.
+    const canChangeUser =
+      isSuperAdmin ||
+      (isDomainAdmin &&
+        record.role !== 'SUPERADMIN' &&
+        record.role !== 'MONITOR' &&
+        userId !== bailClient.user_uuid);
     return (
       <BAINameActionCell
         title={email}
@@ -288,7 +299,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               setSelectedUserForInfoModal(findUserNode(record.id));
             },
           },
-          isSuperAdmin &&
+          canChangeUser &&
             isReady && {
               key: 'edit',
               title: t('button.Edit'),
@@ -297,7 +308,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 setSelectedUserForSettingModal(findUserNode(record.id));
               },
             },
-          isSuperAdmin &&
+          canChangeUser &&
             isReady && {
               key: 'toggle-status',
               title: isActive
@@ -563,7 +574,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
               onReload(listState, { fetchPolicy: 'network-only' });
             }}
           />
-          {isSuperAdmin && (
+          {isSuperAdmin ? (
             <ButtonGroup label={t('credential.CreateUser')}>
               <Button
                 variant="primary"
@@ -599,6 +610,17 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                 ]}
               />
             </ButtonGroup>
+          ) : (
+            canCreateUser && (
+              <Button
+                variant="primary"
+                icon={<PlusIcon size="1em" />}
+                label={t('credential.CreateUser')}
+                onClick={() => {
+                  setOpenCreateModal(true);
+                }}
+              />
+            )
           )}
         </BAIFlex>
       </BAIFlex>
