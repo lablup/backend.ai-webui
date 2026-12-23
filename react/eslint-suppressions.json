@@ -1094,9 +1094,6 @@
     }
   },
   "src/pages/AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetSettingPageContent.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    },
     "import-x/no-unused-modules": {
       "count": 7
     }
@@ -1108,11 +1105,6 @@
   },
   "src/pages/AdminDeploymentPresetSettingPage/helper/presetFormValues.ts": {
     "import-x/no-unused-modules": {
-      "count": 1
-    }
-  },
-  "src/pages/AdminSessionPage/components/PendingSessionNodeList.tsx": {
-    "bai/no-manual-memoization": {
       "count": 1
     }
   },
@@ -1136,11 +1128,6 @@
       "count": 4
     }
   },
-  "src/pages/AgentSummaryPage/components/AgentSummaryList.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
   "src/pages/BrandingPage/components/LightDarkColorPicker.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1153,11 +1140,6 @@
   },
   "src/pages/ComputeSessionListPage/components/WebMCPSessionListTools.tsx": {
     "import-x/no-unused-modules": {
-      "count": 3
-    }
-  },
-  "src/pages/DeploymentDetailPage/components/AutoScalingRuleEditorModal.tsx": {
-    "bai/no-manual-memoization": {
       "count": 3
     }
   },
@@ -1204,11 +1186,6 @@
   "src/pages/DeploymentListPage/components/WebMCPDeploymentTools.tsx": {
     "import-x/no-unused-modules": {
       "count": 3
-    }
-  },
-  "src/pages/DiagnosticsPage/DiagnosticsPage.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 5
     }
   },
   "src/pages/EnvironmentPage/components/ContainerRegistryList.tsx": {
@@ -1276,11 +1253,6 @@
       "count": 1
     }
   },
-  "src/pages/ReservoirPage/ReservoirPage.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
   "src/pages/ReservoirPage/components/ScanArtifactModelsFromHuggingFaceModal.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1336,11 +1308,6 @@
       "count": 1
     }
   },
-  "src/pages/SessionLauncherPage/components/SessionLauncherFormIncompatibleValueChecker.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
   "src/pages/SessionLauncherPage/components/SessionLauncherWebMCPTool.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1354,16 +1321,6 @@
   "src/pages/StatisticsPage/components/AllocationHistoryStatistics.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
-    }
-  },
-  "src/pages/StatisticsPage/components/SessionMetricGraph.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 1
-    }
-  },
-  "src/pages/StatisticsPage/components/UserSessionsMetrics.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 2
     }
   },
   "src/pages/VFolderNodeListPage/components/WebMCPVFolderListTools.tsx": {
