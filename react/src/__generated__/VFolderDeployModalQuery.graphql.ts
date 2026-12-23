@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<15aeaa5f34b986f9527ee4edbe2bece1>>
+ * @generated SignedSource<<8432e1f4e1756644fd2c6a3db165c913>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,6 +26,7 @@ export type VFolderDeployModalQuery$data = {
       readonly runtimeVariantId: string;
       readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
     }>;
+    readonly totalCount: number;
   };
   readonly scopedResourceGroups: {
     readonly items: ReadonlyArray<{
@@ -121,7 +122,14 @@ v8 = {
   "name": "runtimeVariantId",
   "storageKey": null
 },
-v9 = [
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "totalCount",
+  "storageKey": null
+},
+v10 = [
   {
     "kind": "Literal",
     "name": "filter",
@@ -148,7 +156,7 @@ v9 = [
     "name": "scope"
   }
 ],
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -205,13 +213,14 @@ return {
               }
             ],
             "storageKey": null
-          }
+          },
+          (v9/*: any*/)
         ],
         "storageKey": "publicDeploymentRevisionPresets(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
       },
       {
         "alias": null,
-        "args": (v9/*: any*/),
+        "args": (v10/*: any*/),
         "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "scopedResourceGroups",
@@ -227,7 +236,7 @@ return {
             "selections": [
               (v3/*: any*/),
               (v4/*: any*/),
-              (v10/*: any*/)
+              (v11/*: any*/)
             ],
             "storageKey": null
           }
@@ -395,13 +404,14 @@ return {
               }
             ],
             "storageKey": null
-          }
+          },
+          (v9/*: any*/)
         ],
         "storageKey": "publicDeploymentRevisionPresets(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
       },
       {
         "alias": null,
-        "args": (v9/*: any*/),
+        "args": (v10/*: any*/),
         "concreteType": "ResourceGroupPage",
         "kind": "LinkedField",
         "name": "scopedResourceGroups",
@@ -417,7 +427,7 @@ return {
             "selections": [
               (v3/*: any*/),
               (v4/*: any*/),
-              (v10/*: any*/),
+              (v11/*: any*/),
               (v2/*: any*/)
             ],
             "storageKey": null
@@ -428,16 +438,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bd2862f0428e375b301d8273e0699410",
+    "cacheID": "f566c3a27cdca3d3bee34b3c3f091a41",
     "id": null,
     "metadata": {},
     "name": "VFolderDeployModalQuery",
     "operationKind": "query",
-    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n"
+    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n"
   }
 };
 })();
 
-(node as any).hash = "75704cbd40512b39927b3dd82dbb9cf3";
+(node as any).hash = "f39eb5b009f7531f117ec1e4c13e8553";
 
 export default node;

@@ -4,6 +4,7 @@
  */
 import type { ModelCardDeployModalTestQuery } from '../__generated__/ModelCardDeployModalTestQuery.graphql';
 import ModelCardDeployModal from './ModelCardDeployModal';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -41,6 +42,40 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   BAIScopedResourceGroupSelect: () => null,
 }));
+
+const VALUE_QUERIES: Record<string, object> = {
+  PresetValueFieldsQuery: {
+    data: {
+      deploymentRevisionPreset: {
+        id: 'preset-global',
+        imageId: 'image-0000',
+        image: null,
+        clusterMode: 'SINGLE_NODE',
+        clusterSize: 1,
+        resourceOpts: {},
+        resourceSlots: [
+          { slotName: 'cpu', quantity: '4' },
+          { slotName: 'mem', quantity: '8589934592' },
+        ],
+        environ: {},
+        presetValues: [],
+        startupCommand: 'serve',
+        modelDefinition: null,
+        runtimeVariant: {
+          name: 'vllm',
+          readsVfolderConfigFiles: false,
+          defaultModelDefinition: null,
+        },
+      },
+    },
+  },
+  useRuntimeParameterSchemaQuery: {
+    data: { publicRuntimeVariants: { items: [] } },
+  },
+  backendaiResourceSlotTypesQuery: {
+    data: { publicResourceSlotTypes: { items: [] } },
+  },
+};
 
 const TestRenderer = () => {
   const data = useLazyLoadQuery<ModelCardDeployModalTestQuery>(
@@ -196,24 +231,28 @@ describe('ModelCardDeployModal with only non-model presets listed', () => {
       });
     for (let i = 0; i < 20; i += 1) {
       environment.mock.queueOperationResolver((operation) =>
-        operation.request.node.params.name.includes('Select')
-          ? MockPayloadGenerator.generate(operation, {
-              RuntimeVariantPage: () => ({ totalCount: 1, items: [variant] }),
-              RuntimeVariant: () => variant,
-              DeploymentRevisionPresetPage: () => ({
-                totalCount: 1,
-                items: [preset],
-              }),
-            })
-          : null,
+        VALUE_QUERIES[operation.request.node.params.name]
+          ? (VALUE_QUERIES[operation.request.node.params.name] as never)
+          : operation.request.node.params.name.includes('Select')
+            ? MockPayloadGenerator.generate(operation, {
+                RuntimeVariantPage: () => ({ totalCount: 1, items: [variant] }),
+                RuntimeVariant: () => variant,
+                DeploymentRevisionPresetPage: () => ({
+                  totalCount: 1,
+                  items: [preset],
+                }),
+              })
+            : null,
       );
     }
     render(
-      <RelayEnvironmentProvider environment={environment}>
-        <Suspense fallback={null}>
-          <TestRenderer />
-        </Suspense>
-      </RelayEnvironmentProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <RelayEnvironmentProvider environment={environment}>
+          <Suspense fallback={null}>
+            <TestRenderer />
+          </Suspense>
+        </RelayEnvironmentProvider>
+      </QueryClientProvider>,
     );
     for (const name of [
       'ModelCardDeployModalTestQuery',
@@ -242,6 +281,19 @@ describe('ModelCardDeployModal with only non-model presets listed', () => {
     await user.click(await screen.findByRole('option', { name: /vllm/ }));
     await user.click(presetSelect());
     await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'modelService.StartCommand: general.Change',
+      }),
+    );
+    const command = screen.getByRole('textbox', {
+      name: 'modelService.StartCommand',
+    });
+    await user.clear(command);
+    await user.type(command, 'serve --seed 1');
     // The resource group select is stubbed out, so the form holds its default.
     await user.click(deploy);
 
@@ -254,11 +306,75 @@ describe('ModelCardDeployModal with only non-model presets listed', () => {
       environment.mock.getMostRecentOperation().request.variables.input,
     ).toMatchObject({
       resourceGroupId: 'rg-id',
-      initialRevision: {
-        revisionPresetId: 'preset-id',
-        runtimeVariantId: 'vllm-id',
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input
+        .initialRevision,
+    ).toEqual({
+      revisionPresetId: 'preset-id',
+      runtimeVariantId: 'vllm-id',
+      modelMountConfig: { vfolderId: 'vfolder-id' },
+      modelDefinition: {
+        models: [{ service: { start_command: 'serve --seed 1' } }],
       },
     });
+  });
+});
+
+describe('ModelCardDeployModal without a model runtime preset', () => {
+  it('says there is no preset when the card has only general ones', async () => {
+    const environment = createMockEnvironment();
+    const resolve = (operation: any) =>
+      MockPayloadGenerator.generate(operation, {
+        ModelCard: () => ({
+          name: 'card',
+          entityId: 'card-id',
+          vfolderId: 'vfolder-id',
+          availablePresets: {
+            totalCount: 1,
+            items: [
+              {
+                entityId: 'custom-preset',
+                name: 'custom-preset',
+                runtimeVariantId: 'custom-id',
+                runtimeVariant: { name: 'custom' },
+              },
+            ],
+          },
+        }),
+        ResourceGroupPage: () => ({
+          items: [{ entityId: 'rg-id', name: 'rg', isDefault: true }],
+        }),
+      });
+    for (let i = 0; i < 10; i += 1) {
+      environment.mock.queueOperationResolver((operation) =>
+        operation.request.node.params.name.includes('Select')
+          ? MockPayloadGenerator.generate(operation)
+          : null,
+      );
+    }
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <TestRenderer />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    for (const name of [
+      'ModelCardDeployModalTestQuery',
+      'ModelCardDeployModalResourceGroupsQuery',
+    ]) {
+      await waitFor(() => {
+        expect(
+          environment.mock.getMostRecentOperation().request.node.params.name,
+        ).toBe(name);
+      });
+      act(() => environment.mock.resolveMostRecentOperation(resolve));
+    }
+
+    expect(
+      await screen.findByText('deployment.NoPresetsAvailable'),
+    ).toBeInTheDocument();
   });
 });
 

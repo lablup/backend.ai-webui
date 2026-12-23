@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<632c5cb8167f99b7f2dfe5957bc8db97>>
+ * @generated SignedSource<<f44061d479d75a1b579d4aad6a8e8f93>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -293,6 +293,13 @@ return {
                   }
                 ],
                 "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "totalCount",
+                "storageKey": null
               }
             ],
             "storageKey": "availablePresets(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
@@ -303,7 +310,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9efa0d66f7504fc152504460ac63db99",
+    "cacheID": "19e54f0df1723ca4c0f477fbf4dfcdc9",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -406,6 +413,7 @@ return {
         "modelCard.availablePresets.items.runtimeVariant.id": (v7/*: any*/),
         "modelCard.availablePresets.items.runtimeVariant.name": (v5/*: any*/),
         "modelCard.availablePresets.items.runtimeVariantId": (v6/*: any*/),
+        "modelCard.availablePresets.totalCount": (v4/*: any*/),
         "modelCard.entityId": (v6/*: any*/),
         "modelCard.id": (v7/*: any*/),
         "modelCard.name": (v5/*: any*/),
@@ -414,7 +422,7 @@ return {
     },
     "name": "ModelCardDeployModalTestQuery",
     "operationKind": "query",
-    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n}\n"
+    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n}\n"
   }
 };
 })();
