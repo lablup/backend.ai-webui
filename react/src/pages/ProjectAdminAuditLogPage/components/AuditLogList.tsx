@@ -37,7 +37,12 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import { parseAsString, useQueryStates } from 'nuqs';
+import {
+  createParser,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
 import { useDeferredValue, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -48,6 +53,19 @@ const RESULT_LABEL_KEYS = {
   ERROR: 'auditLog.ResultFailed',
   DENIED: 'auditLog.ResultDenied',
 } as const;
+
+const RESULTS = Object.keys(RESULT_LABEL_KEYS) as Array<
+  keyof typeof RESULT_LABEL_KEYS
+>;
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The server rejects a filter on a malformed UUID, so such a value is ignored.
+const parseAsUUID = createParser({
+  parse: (value) => (UUID_PATTERN.test(value) ? value : null),
+  serialize: String,
+});
 
 const ENTITY_TYPES = [...AUDIT_ENTITY_TYPES, 'model_deployment'];
 
@@ -79,10 +97,10 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
   const [conditions, setConditions] = useQueryStates(
     {
       range: parseAsString.withDefault(DEFAULT_TIME_RANGE),
-      actor: parseAsString,
+      actor: parseAsUUID,
       action: parseAsString,
       type: parseAsString,
-      result: parseAsString,
+      result: parseAsStringLiteral(RESULTS),
     },
     { history: 'replace' },
   );
@@ -106,6 +124,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
 
   const changeConditions = (next: Partial<typeof conditions>) => {
     setConditions(next);
+    setDetail({ auditLog: null });
     setTablePaginationOption({ current: 1 });
     setNow(endOfCurrentMinute());
   };
@@ -126,13 +145,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
         ? { actionName: { equals: conditions.action } }
         : {}),
       ...(conditions.type ? { entityType: { equals: conditions.type } } : {}),
-      ...(conditions.result
-        ? {
-            status: {
-              equals: conditions.result as keyof typeof RESULT_LABEL_KEYS,
-            },
-          }
-        : {}),
+      ...(conditions.result ? { status: { equals: conditions.result } } : {}),
     } satisfies AdminAuditLogFilter,
   };
   const queryVariables = project
@@ -363,7 +376,9 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
           }))}
           value={conditions.result}
           onChange={(result: string | null) =>
-            changeConditions({ result: result ?? null })
+            changeConditions({
+              result: _.find(RESULTS, (value) => value === result) ?? null,
+            })
           }
         />
         <AutoUpdateFetchKeyButton
@@ -416,8 +431,10 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
           current: tablePaginationOption.current,
           pageSize: tablePaginationOption.pageSize,
           total: data.logs.totalCount,
-          onChange: (current, pageSize) =>
-            setTablePaginationOption({ current, pageSize }),
+          onChange: (current, pageSize) => {
+            setDetail({ auditLog: null });
+            setTablePaginationOption({ current, pageSize });
+          },
         }}
       />
       <AuditLogDetailDrawer

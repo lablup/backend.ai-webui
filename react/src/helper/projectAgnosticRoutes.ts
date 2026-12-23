@@ -51,6 +51,7 @@ export const PROJECT_AGNOSTIC_MENU_KEYS = [
   'environment',
   'resource-policy',
   'reservoir',
+  'admin-audit-log',
   'scheduler',
   'agent',
   'project',
@@ -143,6 +144,10 @@ export const PROJECT_AGNOSTIC_ROUTE_PATHS: Record<
     // legacy `/reservoir/:artifactId`) is covered by the same entry.
     canonicalPath: '/admin/reservoir',
     legacyPaths: ['/reservoir'],
+  },
+  'admin-audit-log': {
+    canonicalPath: '/admin/audit-log',
+    legacyPaths: [],
   },
   scheduler: {
     canonicalPath: '/admin/scheduler',
