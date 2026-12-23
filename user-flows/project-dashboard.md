@@ -1,0 +1,42 @@
+# 프로젝트 대시보드
+
+## 로그인
+- 경로: /
+- 하는 동작: 프로젝트 관리자 계정으로 로그인한다
+- 기대 결과: 로그인한 화면의 오른쪽 위에 계정 메뉴가 보인다
+- 실행: fill "[data-testid=login-endpoint-step-input]" "${SERVER}"
+- 실행: click "[data-testid=login-endpoint-step-continue]"
+- 실행: fill "input[autocomplete=username]" "${FLOW_PROJECT_ADMIN_EMAIL}"
+- 실행: fill "input[autocomplete=current-password]" "${FLOW_PROJECT_ADMIN_PASSWORD}"
+- 실행: press "Enter"
+- 실행: wait 3000
+- 실행: wait "[data-testid=user-dropdown-button]"
+- 실행: wait "a[href$='/admin/dashboard']"
+
+## 프로젝트 설정 진입
+- 경로: /project/default/dashboard
+- 하는 동작: 사이드바의 프로젝트 설정 진입점을 누른다
+- 기대 결과: 프로젝트 관리 대시보드의 패널이 보인다
+- 실행: wait "a[href$='/admin/dashboard']"
+- 실행: wait 3000
+- 실행: click "a[href$='/admin/dashboard']"
+- 실행: wait "[data-testid=panel-header-settings]"
+- 실행: wait "[data-testid=dashboard-edit-toggle]"
+- 실행: wait 4000
+
+## 프로젝트 감사 로그 패널
+- 경로: /project/default/admin/dashboard
+- 하는 동작: 대시보드 아래쪽의 감사로그 패널에서 실패만 보기를 켠다
+- 기대 결과: 이 프로젝트의 실패한 작업 감사 로그가 보인다
+- 실행: click "[role=switch]"
+- 실행: wait "[role=switch]:checked"
+- 실행: wait 3000
+
+## 프로젝트 대시보드 편집
+- 경로: /project/default/admin/dashboard?flow=edit
+- 하는 동작: 편집을 누른다
+- 기대 결과: 새 보드와 기본 배치로 초기화 버튼이 보인다
+- 실행: wait "[data-testid=dashboard-edit-toggle]"
+- 실행: wait 3000
+- 실행: click "[data-testid=dashboard-edit-toggle]"
+- 실행: wait "[data-testid=dashboard-reset-layout]"

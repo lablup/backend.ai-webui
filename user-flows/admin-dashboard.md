@@ -1,0 +1,60 @@
+# 관리자 대시보드
+
+## 로그인
+- 경로: /
+- 하는 동작: 시스템 관리자 계정으로 로그인한다
+- 기대 결과: 로그인한 화면의 오른쪽 위에 계정 메뉴가 보인다
+- 실행: fill "[data-testid=login-endpoint-step-input]" "${SERVER}"
+- 실행: click "[data-testid=login-endpoint-step-continue]"
+- 실행: fill "input[autocomplete=username]" "${FLOW_ADMIN_EMAIL}"
+- 실행: fill "input[autocomplete=current-password]" "${FLOW_ADMIN_PASSWORD}"
+- 실행: press "Enter"
+- 실행: wait 3000
+- 실행: wait "[data-testid=user-dropdown-button]"
+- 실행: wait 3000
+
+## 대시보드
+- 경로: /admin/dashboard
+- 하는 동작: 처음 방문 안내를 닫고 대시보드를 본다
+- 기대 결과: 세션 현황, 에이전트 통계 같은 패널이 보인다
+- 실행: press "Escape"
+- 실행: wait 1000
+- 실행: wait "[data-testid=panel-header-settings]"
+- 실행: wait "[data-testid=dashboard-edit-toggle]"
+- 실행: wait 4000
+
+## 감사 로그 패널
+- 경로: /admin/dashboard
+- 하는 동작: 대시보드 아래쪽의 감사로그 패널에서 실패만 보기를 켠다
+- 기대 결과: 실패한 작업만 담긴 감사 로그 표가 보인다
+- 실행: click "[role=switch]"
+- 실행: wait "[role=switch]:checked"
+- 실행: wait 3000
+
+## 대시보드 편집
+- 경로: /admin/dashboard?flow=edit
+- 하는 동작: 편집을 누른다
+- 기대 결과: 새 보드와 기본 배치로 초기화 버튼이 보인다
+- 실행: wait "[data-testid=dashboard-edit-toggle]"
+- 실행: wait 3000
+- 실행: click "[data-testid=dashboard-edit-toggle]"
+- 실행: wait "[data-testid=dashboard-reset-layout]"
+
+## 패널 추가 창
+- 경로: /admin/dashboard?flow=edit
+- 하는 동작: 추가를 누른다. 추가하지 않는다
+- 기대 결과: 패널 추가 창이 열린다
+- 실행: click "text=추가"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]"
+- 실행: wait 2000
+
+## 사용자 콘솔 전환
+- 경로: /admin/dashboard?flow=console
+- 하는 동작: 계정 메뉴에서 사용자 콘솔로 전환한다
+- 기대 결과: 프로젝트 선택이 있는 사용자 콘솔이 보인다
+- 실행: wait "[data-testid=user-dropdown-button]"
+- 실행: wait 3000
+- 실행: click "[data-testid=user-dropdown-button]"
+- 실행: click "[role=menuitem]:has(.lucide-arrow-left-right)"
+- 실행: wait "[data-testid=selector-project]"
+- 실행: wait 3000
