@@ -24,9 +24,10 @@
 - 실행: wait 3000
 
 ## 일반 사용자 로그인
-- 경로: /
-- 하는 동작: 올바른 비밀번호를 입력한다
+- 경로: /?retry=1
+- 하는 동작: 화면을 새로 열고 올바른 이메일과 비밀번호를 입력한다
 - 기대 결과: 현재 프로젝트의 대시보드가 보인다
+- 실행: fill "input[autocomplete=username]" "${FLOW_USER_EMAIL}"
 - 실행: fill "input[autocomplete=current-password]" "${FLOW_USER_PASSWORD}"
 - 실행: press "Enter"
 - 실행: wait "[data-testid=user-dropdown-button]"
