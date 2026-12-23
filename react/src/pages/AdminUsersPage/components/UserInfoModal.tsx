@@ -43,6 +43,7 @@ const UserInfoModal: React.FC<Props> = ({
         role
         isActive
         state
+        desiredState
         totp {
           activated
         }
@@ -100,7 +101,7 @@ const UserInfoModal: React.FC<Props> = ({
           {user?.fullName}
         </MetadataListItem>
         <MetadataListItem label={t('credential.UserStatus')}>
-          {user?.state === 'PURGING'
+          {user?.state === 'PURGING' || user?.desiredState != null
             ? t('general.Deleting')
             : user?.state === 'DELETED'
               ? t('credential.Deleted')

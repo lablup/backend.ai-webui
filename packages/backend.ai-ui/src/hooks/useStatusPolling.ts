@@ -1,5 +1,6 @@
+import { useEventNotStable } from './useEventNotStable';
 import { useInterval } from './useIntervalValue';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { fetchQuery, useRelayEnvironment } from 'react-relay';
 import type { GraphQLTaggedNode, OperationType } from 'relay-runtime';
 
@@ -49,6 +50,19 @@ export function useStatusPolling({
 
   useInterval(onStableTick, stableIntervalMs);
 
+  // An answer can arrive after the list moved on: it goes to the callback of the
+  // latest render, and to none once the list is gone.
+  const notifyVanished = useEventNotStable((ids: ReadonlyArray<string>) =>
+    onVanished?.(ids),
+  );
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const pollTransitions = async () => {
     if (inFlightRef.current || transitionIds.length === 0) return;
     inFlightRef.current = true;
@@ -70,7 +84,9 @@ export function useStatusPolling({
       const vanished = chunks.flatMap((ids, chunk) =>
         ids.filter((_id, index) => answers[chunk]?.nodes[index] == null),
       );
-      if (vanished.length > 0) onVanished?.(vanished);
+      if (vanished.length > 0 && isMountedRef.current) {
+        notifyVanished(vanished);
+      }
     } catch {
       // The next tick asks again; the list query owns error display.
     } finally {

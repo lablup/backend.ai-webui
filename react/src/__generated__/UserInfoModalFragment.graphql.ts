@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f6c727ee161e61474ec3778c8a212e48>>
+ * @generated SignedSource<<f3fcca52258e29d9cbf74a8f9c33332e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type UserDesiredState = "PURGED" | "%future added value";
 export type UserRole = "ADMIN" | "MONITOR" | "SUPERADMIN" | "USER" | "%future added value";
 export type UserState = "DELETED" | "PURGING" | "READY" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type UserInfoModalFragment$data = {
   readonly description: string | null | undefined;
+  readonly desiredState: UserDesiredState | null | undefined;
   readonly domain: {
     readonly name: string;
   } | null | undefined;
@@ -121,6 +123,13 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "desiredState",
       "storageKey": null
     },
     {
@@ -240,6 +249,6 @@ return {
 };
 })();
 
-(node as any).hash = "86fef35a762f8ae1c87f7b6e1ddb81a4";
+(node as any).hash = "db11bca2ac3ec630864ce3c2b253d28e";
 
 export default node;

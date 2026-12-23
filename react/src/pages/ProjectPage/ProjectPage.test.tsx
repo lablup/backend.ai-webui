@@ -10,11 +10,12 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { commitLocalUpdate, RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
-const { message } = vi.hoisted(() => ({
+const { message, columnOverrides } = vi.hoisted(() => ({
   message: { success: vi.fn(), error: vi.fn() },
+  columnOverrides: { current: {} as Record<string, { hidden: boolean }> },
 }));
 
 vi.mock('../../app-shim', () => ({
@@ -25,7 +26,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('../../hooks/useBAISetting', () => ({
-  useBAISettingUserState: () => [{}, vi.fn()],
+  useBAISettingUserState: () => [columnOverrides.current, vi.fn()],
 }));
 vi.mock('../../hooks/useCSVExport', () => ({
   useCSVExport: () => ({ supportedFields: [], exportCSV: vi.fn() }),
@@ -38,7 +39,10 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 }));
 vi.mock('./components/ProjectMembersModal', () => ({ default: () => null }));
 
-const renderPage = async (desiredState: 'PURGED' | null) => {
+const renderPage = async (
+  desiredState: 'PURGED' | null,
+  { state = 'DELETED', searchParams = '?status=inactive' } = {},
+) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
@@ -50,7 +54,7 @@ const renderPage = async (desiredState: 'PURGED' | null) => {
             entityId: 'p1',
             name: 'alpha',
             type: 'GENERAL',
-            state: 'DELETED',
+            state,
             desiredState,
           },
         ],
@@ -59,7 +63,7 @@ const renderPage = async (desiredState: 'PURGED' | null) => {
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <NuqsTestingAdapter searchParams="?status=inactive">
+      <NuqsTestingAdapter searchParams={searchParams} hasMemory>
         <Suspense fallback={null}>
           <ProjectPage />
         </Suspense>
@@ -83,6 +87,7 @@ describe('ProjectPage purge', () => {
   });
   beforeEach(() => {
     message.success.mockClear();
+    columnOverrides.current = {};
   });
 
   it('marks a project being purged and refetches the list once it is gone', async () => {
@@ -144,6 +149,71 @@ describe('ProjectPage purge', () => {
       expect(message.success).toHaveBeenCalledWith(
         'project.ProjectPurgeRequested',
       ),
+    );
+  });
+
+  it('disables members and deactivate of a ready project whose purge is requested', async () => {
+    await renderPage('PURGED', { state: 'READY', searchParams: '' });
+
+    ['members', 'deactivate', 'edit', 'set-project-admin'].forEach((key) =>
+      expect(screen.getByTestId(`bai-name-action-${key}`)).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      ),
+    );
+  });
+
+  it('shows the same status in the status column', async () => {
+    columnOverrides.current = { state: { hidden: false } };
+    await renderPage('PURGED');
+
+    // BUI's own i18n instance is not mocked: its keys show as they are.
+    expect(
+      screen.getByText('comp:BAIProjectTable.Purging'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('comp:BAIProjectTable.Inactive'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('goes back to the last page from a page past the end', async () => {
+    const environment = await renderPage(null, {
+      searchParams: '?status=inactive&current=3',
+    });
+
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.variables,
+      ).toMatchObject({ offset: 0 }),
+    );
+  });
+
+  it('drops a project that is gone from the selection', async () => {
+    const user = userEvent.setup();
+    const environment = await renderPage(null);
+    await user.click(screen.getAllByRole('checkbox')[1]);
+    expect(screen.getAllByRole('checkbox')[1]).toBeChecked();
+
+    act(() => {
+      commitLocalUpdate(environment, (store) => {
+        store.get('Project:1')!.setValue('PURGED', 'desiredState');
+      });
+    });
+    await waitFor(
+      () =>
+        expect(operationNames(environment)).toContain(
+          'ProjectPagePurgingQuery',
+        ),
+      { timeout: 3000 },
+    );
+    act(() => {
+      environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+        data: { nodes: [null] },
+      });
+    });
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('checkbox')[1]).not.toBeChecked(),
     );
   });
 });

@@ -45,7 +45,10 @@ vi.mock('../../../components/TableColumnsSettingModal', () => ({
   default: () => null,
 }));
 
-const renderList = async (serverDesiredState: 'PURGED' | null) => {
+const renderList = async (
+  serverDesiredState: 'PURGED' | null,
+  { searchParams = '' } = {},
+) => {
   const environment = createMockEnvironment();
   const operations: Array<{ name: string; variables: unknown }> = [];
   const answer = () =>
@@ -55,6 +58,10 @@ const renderList = async (serverDesiredState: 'PURGED' | null) => {
         variables: operation.request.variables,
       });
       answer();
+      // The server has deleted the row by the time the polling asks.
+      if (operation.request.node.params.name.endsWith('PurgingQuery')) {
+        return { data: { nodes: [null] } };
+      }
       return MockPayloadGenerator.generate(operation, {
         ContainerRegistryNamespacePage: () => ({
           totalCount: 1,
@@ -77,11 +84,10 @@ const renderList = async (serverDesiredState: 'PURGED' | null) => {
         }),
       });
     });
-  // The lazy queries of the list; the polling query is left pending.
   answer();
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <NuqsTestingAdapter>
+      <NuqsTestingAdapter searchParams={searchParams} hasMemory>
         <Suspense fallback={null}>
           <ContainerRegistryList />
         </Suspense>
@@ -133,5 +139,30 @@ describe('ContainerRegistryList purge', () => {
 
     expect(screen.queryByText('general.Deleting')).not.toBeInTheDocument();
     expect(operations).toHaveLength(before);
+  });
+
+  it('reads the list again once a row is gone', async () => {
+    const { operations } = await renderList('PURGED');
+    const listReads = () =>
+      operations.filter(({ name }) => name === 'ContainerRegistryListQuery')
+        .length;
+    const before = listReads();
+
+    await waitFor(() => expect(listReads()).toBeGreaterThan(before), {
+      timeout: 4000,
+    });
+  });
+
+  it('goes back to the last page from a page past the end', async () => {
+    const { operations } = await renderList(null, {
+      searchParams: '?current=3',
+    });
+
+    await waitFor(() =>
+      expect(
+        operations.findLast(({ name }) => name === 'ContainerRegistryListQuery')
+          ?.variables,
+      ).toMatchObject({ offset: 0 }),
+    );
   });
 });

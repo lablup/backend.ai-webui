@@ -16,6 +16,7 @@ import { App } from '../../app-shim';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
+import { useLastPageFallback } from '../../hooks/useLastPageFallback';
 import ProjectAdminSettingModal, {
   ProjectAdminSettingQuery,
   buildProjectAdminRoleFilter,
@@ -228,6 +229,16 @@ const ProjectPage = () => {
     `,
   );
 
+  useLastPageFallback({
+    current: tablePaginationOption.current,
+    pageSize: tablePaginationOption.pageSize,
+    totalCount: adminProjects.totalCount,
+    isStale:
+      deferredFetchKey !== fetchKey ||
+      deferredValueQueryVariables !== queryVariables,
+    onChangePage: (current) => setTablePaginationOption({ current }),
+  });
+
   // The worker purges later: the rows being purged are re-read until they go.
   useStatusPolling({
     nodesQuery: graphql`
@@ -254,14 +265,6 @@ const ProjectPage = () => {
       setSelectedProjectList((prev) =>
         prev.filter((project) => !ids.includes(project.id)),
       );
-      // A page left without rows gives way to the one before it.
-      const { current, pageSize } = tablePaginationOption;
-      if (
-        current > 1 &&
-        (current - 1) * pageSize >= adminProjects.totalCount - ids.length
-      ) {
-        setTablePaginationOption({ current: current - 1 });
-      }
       updateFetchKey();
     },
   });
@@ -528,6 +531,7 @@ const ProjectPage = () => {
                                     key: 'members',
                                     title: t('project.Members'),
                                     icon: <UsersIcon />,
+                                    disabled: isPurging,
                                     onClick: () => {
                                       setMembersProject(record);
                                     },
@@ -564,7 +568,7 @@ const ProjectPage = () => {
                                     title: t('project.Deactivate'),
                                     icon: <BanIcon />,
                                     type: 'danger' as const,
-                                    disabled: isModelStore,
+                                    disabled: isModelStore || isPurging,
                                     popConfirm: {
                                       title: t('project.DeactivateProject'),
                                       description: record.name,

@@ -20,6 +20,7 @@ import {
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
 import { useIsDomainAdmin } from '../../../hooks/useIsDomainAdmin';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useUnblockUserLogin } from '../../../hooks/useUnblockUserLogin';
 import ActAsConfirmModal from './ActAsConfirmModal';
 import BulkCreateUserFromCSVModal from './BulkCreateUserFromCSVModal';
@@ -226,6 +227,18 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const selectedUserFragmentRefs = selectedUserList;
 
+  useLastPageFallback({
+    current,
+    pageSize,
+    totalCount: scopedUsers.totalCount,
+    isStale: isPending,
+    onChangePage: (page) =>
+      onReload(
+        { ...listState, current: page },
+        { fetchPolicy: 'network-only' },
+      ),
+  });
+
   // The worker purges later: the rows being purged are re-read until they go.
   useStatusPolling({
     nodesQuery: graphql`
@@ -251,14 +264,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
       setSelectedUserList((prev) =>
         prev.filter((user) => !ids.includes(user.id)),
       );
-      // A page left without rows gives way to the one before it.
-      const isPageGone =
-        current > 1 &&
-        (current - 1) * pageSize >= scopedUsers.totalCount - ids.length;
-      onReload(
-        { ...listState, current: isPageGone ? current - 1 : current },
-        { fetchPolicy: 'network-only' },
-      );
+      onReload(listState, { fetchPolicy: 'network-only' });
     },
   });
 
@@ -314,10 +320,10 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const renderEmailWithActions = (__: unknown, record: UserV2InList) => {
     const email = record.email;
     const isActive = record.isActive;
-    const isReady = record.state === 'READY';
     const isDeleted = record.state === 'DELETED' && !record.desiredState;
     const userId = record.entityId;
     const isPurging = record.state === 'PURGING' || record.desiredState != null;
+    const isReady = record.state === 'READY' && !isPurging;
     // The manager refuses a domain admin's change of a superadmin, a monitor or
     // the admin's own account.
     const canChangeUser =

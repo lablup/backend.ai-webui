@@ -23,6 +23,7 @@ import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginati
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
+import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import {
   useDescribeScanImageError,
   useScanContainerRegistryNamespace,
@@ -313,6 +314,14 @@ const ContainerRegistryList: React.FC<{
     useState<ContainerRegistry | null>(null);
   const [inFlightRowKey, setInFlightRowKey] = useState<string>();
 
+  useLastPageFallback({
+    current: page.tablePaginationOption.current,
+    pageSize: page.tablePaginationOption.pageSize,
+    totalCount: adminContainerRegistryNamespaces?.totalCount ?? 0,
+    isStale: queryOptions.fetchKey !== page.fetchKey,
+    onChangePage: (current) => page.setTablePaginationOption({ current }),
+  });
+
   // The worker purges later: the rows being purged are re-read until they go.
   useStatusPolling({
     nodesQuery: graphql`
@@ -333,13 +342,7 @@ const ContainerRegistryList: React.FC<{
     `,
     transitionIds: _.map(_.filter(namespaces, isPurging), 'id'),
     onStableTick: _.noop,
-    onVanished: (ids) => {
-      // A page left without rows gives way to the one before it.
-      const { current, pageSize } = page.tablePaginationOption;
-      const totalCount = adminContainerRegistryNamespaces?.totalCount ?? 0;
-      if (current > 1 && (current - 1) * pageSize >= totalCount - ids.length) {
-        page.setTablePaginationOption({ current: current - 1 });
-      }
+    onVanished: () => {
       page.updateFetchKey();
     },
   });
