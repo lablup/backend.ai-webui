@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="배포" />
   <meta name="twitter:description" content="Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-23T15:59:17.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포","inLanguage":"ko","description":"Backend.AI는 배포(Deployments) 기능을 통해 AI 모델을 추론 서비스로 배포할 수 있도록 지원합니다.","dateModified":"2026-12-23T16:03:20.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment.html" />
@@ -41,7 +41,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="lazy" decoding="async" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3798ca0)">v26.11.0-alpha.0 (3798ca0)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (2c061b6)">v26.11.0-alpha.0 (2c061b6)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -723,7 +723,7 @@
 <p data-bai-block="270"><strong>리비전 히스토리</strong> 탭은 배포에 추가된 모든 리비전을 최신순으로 표시합니다.</p>
 <p><figure data-bai-block="271" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>그림 11.17</figcaption></figure>
 </p>
-<p data-bai-block="272">테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. <strong>리비전 번호</strong>, <strong>생성일</strong>, <strong>클러스터 모드</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong> 로 목록을 좁힐 수 있습니다. <strong>이미지</strong> 와 <strong>모델 폴더</strong> 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택할 수 있습니다. <strong>모델 폴더</strong> 드롭다운은 리비전 추가 모달의 폴더 선택기와 동일한 범위에서 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 소유 프로젝트와 <strong>초대됨</strong> 라벨도 같은 방식으로 표시합니다.</p>
+<p data-bai-block="272">테이블 위에는 속성 필터 바와 새로 고침 버튼이 있습니다. <strong>리비전 번호</strong>, <strong>생성일</strong>, <strong>클러스터 모드</strong>, <strong>이미지</strong>, <strong>모델 폴더</strong> 로 목록을 좁힐 수 있습니다. <strong>이미지</strong> 와 <strong>모델 폴더</strong> 값은 식별자를 직접 입력하는 대신 드롭다운에서 선택하며, 적용된 필터 태그에는 선택한 이름이 표시됩니다. <strong>모델 폴더</strong> 드롭다운은 리비전 추가 모달의 폴더 선택기와 동일한 범위에서 삭제된 폴더를 제외한 모델 용도 폴더만 표시하며, 소유 프로젝트와 <strong>초대됨</strong> 라벨도 같은 방식으로 표시합니다.</p>
 <p data-bai-block="273">테이블에는 다음 컬럼이 포함됩니다:</p>
 <ul>
 <li data-bai-block="274"><strong>리비전 (ID)</strong>: 리비전 번호와 UUID입니다. 리비전 번호는 증가하는 정수이며, 숫자가 낮을수록 이전 리비전입니다. 리비전 번호를 클릭하면 리비전 상세 드로어가 열립니다.</li>
