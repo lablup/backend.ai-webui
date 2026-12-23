@@ -230,7 +230,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     users.find((user) => user.id === id) ?? null;
 
   // A domain admin creates, edits, activates and deactivates single users; every
-  // other write on this screen is a superadmin's (ADR 0012).
+  // other write on this screen is a superadmin's (ADR 0061).
   const isSuperAdmin = bailClient.is_superadmin;
   const isDomainAdmin = useIsDomainAdmin();
   const canCreateUser = isSuperAdmin || isDomainAdmin;

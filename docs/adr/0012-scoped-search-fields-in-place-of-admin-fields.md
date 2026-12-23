@@ -1,5 +1,7 @@
 # 0012 — Scoped search fields in place of admin fields
 
+> [ADR 0061](0061-domain-admin-user-writes.md) replaces the parts of this document that keep user writes superadmin-only: **No scoped write** in Context, **No scoped field** in Decision section 1, and **Scoped writes** in Consequences, each as far as it concerns writing a user. The other decisions stay in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
@@ -23,8 +25,7 @@
 - **Backend direction**: backend.ai's `api/gql/AGENTS.md` and `KNOWLEDGE.md` set the `scoped*` shape as the convention, and they state that the backend no longer creates new per-kind fields (BA-7742).
 - **Authorization**: A `scoped*` field checks read permission on every range listed in the scope, and the manager rejects the whole request if any one check fails. A superadmin passes every check. The result is the union of the rows reachable through each range, and the `filter` applies on top of it with AND. The manager rejects a scope whose range lists are all empty.
 - **Domain id**: A `scoped*` scope takes the domain as a UUID. `useCurrentDomain()` in `react/src/hooks/index.tsx` returns `{ name, id }`, the domain name and UUID that the app stored from `myUserV2` at login (#10382).
-- **User writes**: The v2 manager's `createUser`, `updateUser`, `joinProjectUsers` and `leaveProjectUsers` check the caller's permission on the domain, the user, or the project, so a domain admin can call them for the own domain. The manager keeps the resource and storage policies, the profiles, the container account, and the `SUPERADMIN` and `MONITOR` roles for a superadmin, and it refuses a non-superadmin's `updateUser` on the own account.
-- **No scoped write**: For creating and updating keypairs, resource policies, and resource presets, and for fair share weights, both the V2 `admin*` mutations and the legacy mutations accept only a superadmin, and no `scoped*` mutation exists. For `session_pending_queue`, the resource policy lists, and the `rg*FairShare*` queries, no field exists that a domain admin can read either.
+- **No scoped write**: For creating and updating users, keypairs, resource policies, and resource presets, and for fair share weights, both the V2 `admin*` mutations and the legacy mutations accept only a superadmin, and no `scoped*` mutation exists. For `session_pending_queue`, the resource policy lists, and the `rg*FairShare*` queries, no field exists that a domain admin can read either.
 
 ## Diagram
 
@@ -49,9 +50,7 @@ flowchart LR
 - **Rule**: An `admin*` read that has a matching `scoped*` field (`adminUsersV2`, `adminProjectsV2`, `adminResourceGroups`, `adminImagesV2` …) changes to the `scoped*` field (`scopedUsersV2`, `scopedProjectsV2`, `scopedResourceGroups`, `scopedImagesV2` …), and the code drops the `admin*` selection.
 - **System-wide management**: A screen where a superadmin creates and manages entities that are not bound to a domain keeps its `admin*` fields. This group includes `ResourceGroupList` in resource group management, `BAIAdminResourceGroupSelect` in the Agent settings and the RBAC role modal, the fair share settings (`FairShareItems/*`), and the RBAC management screens and `BAIAdminUserV2Select`. If these screens read with a domain scope, the entities they manage would be missing from them.
 - **Superadmin dashboard audit log**: The superadmin dashboard's audit log cards and custom panels read `adminAuditLogsV2`, every record of the cluster, system records included. A domain scope for audit logs has to list every project and user of the domain, it hides the system records a superadmin needs, and it made the board slow ([ADR 0027](0027-dashboard-filter-bar.md), "Cluster audit log", 2026-11-17). The member and project admin dashboards keep `scopedAuditLogsV2`.
-- **No scoped field**: When no `scoped*` field exists for a read or a write, the host component renders that action only when `useSuspendedBackendaiClient().is_superadmin` is true, and it uses a legacy read field if one exists that answers domain admins. A `TODO(needs-backend)` marker points to the backend request issue. **User writes** below is the exception.
-
-- **User writes**: The host component renders creating one user, editing a user, and activating or deactivating a user for a superadmin and for a domain admin (`useIsDomainAdmin`). For a domain admin it neither shows nor sends the fields the manager keeps for a superadmin, and it offers no edit or status change on a `SUPERADMIN` user, a `MONITOR` user, or the admin's own account. Bulk creation and update, delete, restore, purge, unblocking a login, and acting as a user stay superadmin-only.
+- **No scoped field**: When no `scoped*` field exists for a read or a write, the host component renders that action only when `useSuspendedBackendaiClient().is_superadmin` is true, and it uses a legacy read field if one exists that answers domain admins. A `TODO(needs-backend)` marker points to the backend request issue.
 
 ### 2. The scope is the current domain
 
@@ -81,7 +80,7 @@ flowchart LR
 - **Domain admin lists**: Domain admins see the lists that only `admin*` fields served before, limited to their own domain.
 - **Superadmin lists**: The lists in which a superadmin saw all domains (the Project filter in Admin › Sessions and others) show only the current domain.
 - **Manager floor**: On managers older than 26.9.0a4, the screens this decision changed do not work.
-- **Scoped writes**: A domain admin creates, edits, activates and deactivates the users of the own domain. Until the manager accepts a domain admin's write, only a superadmin writes keypairs, resource policies, resource presets, and fair share settings.
+- **Scoped writes**: Until `scoped*` mutations exist, only a superadmin writes users, keypairs, resource policies, resource presets, and fair share settings.
 
 ## Sources
 
