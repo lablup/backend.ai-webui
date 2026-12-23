@@ -1,0 +1,289 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+ */
+import '../../__test__/matchMedia.mock.js';
+import type { DeploymentCreateWindowTestQuery } from '../__generated__/DeploymentCreateWindowTestQuery.graphql';
+import DeploymentAddRevisionModal, {
+  DeploymentFirstRevisionModal,
+} from './DeploymentAddRevisionModal';
+import DeploymentSettingModal from './DeploymentSettingModal';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import '@testing-library/jest-dom';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import {
+  graphql,
+  RelayEnvironmentProvider,
+  useLazyLoadQuery,
+} from 'react-relay';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
+
+/**
+ * The window of a model deployment create and the revision it adds to one. The
+ * runtime and preset selects are the real ones: what they send to the server is
+ * the behaviour under test.
+ */
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('../hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks')>()),
+  useSuspendedBackendaiClient: () => ({
+    isManagerVersionCompatibleWith: () => false,
+  }),
+  useWebUINavigate: () => vi.fn(),
+}));
+
+vi.mock('../hooks/useRouteScope', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouteScope: () => 'project',
+  useProjectPath: () => (path: string) => `/${path}`,
+}));
+
+vi.mock('../hooks/useBAISetting', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../hooks/useBAISetting')>()),
+  useBAISettingUserState: () => ['preset', vi.fn()],
+}));
+
+vi.mock('./FolderExplorerOpener', () => ({
+  useFolderExplorerOpener: () => ({ open: vi.fn() }),
+}));
+vi.mock('./FolderCreateModal', () => ({ default: () => null }));
+vi.mock('./DeploymentPresetDetailModal', () => ({ default: () => null }));
+
+// The folder and resource-group pickers are stubbed to a button that picks one.
+vi.mock('backend.ai-ui', async (importOriginal) => {
+  const React = await import('react');
+  const pick = (label: string, value: string) => (props: any) =>
+    React.createElement(
+      'button',
+      { type: 'button', onClick: () => props.onChange?.(value) },
+      props.value ? `${label}: ${props.value}` : label,
+    );
+  return {
+    ...(await importOriginal<typeof import('backend.ai-ui')>()),
+    BAIScopedVFolderSelect: pick('pick-folder', 'folder-id'),
+    BAIScopedResourceGroupSelect: pick('pick-group', 'group-id'),
+  };
+});
+
+// jsdom has none; the selects scroll the highlighted option into view.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+const VARIANT = {
+  id: 'variant-global',
+  entityId: 'vllm-id',
+  name: 'vllm',
+  readsVfolderConfigFiles: false,
+};
+const PRESET = {
+  id: 'preset-global',
+  entityId: 'preset-id',
+  name: 'vllm-small',
+  runtimeVariantId: 'vllm-id',
+};
+
+// Answers every query a select or the modal makes, as often as it is asked,
+// and keeps what each one asked for.
+const answerQueries = (environment: RelayMockEnvironment) => {
+  const asked: Record<string, Record<string, unknown>> = {};
+  for (let i = 0; i < 20; i += 1) {
+    environment.mock.queueOperationResolver((operation) => {
+      const { name, operationKind } = operation.request.node.params;
+      if (operationKind === 'mutation' || name.includes('TestQuery')) {
+        return null;
+      }
+      asked[name] = operation.request.variables;
+      return MockPayloadGenerator.generate(operation, {
+        RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
+        RuntimeVariant: () => VARIANT,
+        DeploymentRevisionPresetPage: () => ({
+          totalCount: 1,
+          items: [PRESET],
+        }),
+        ResourceGroupPage: () => ({ items: [] }),
+        ResourceGroup: () => ({ name: 'group-name' }),
+        JSON: () => ({}),
+      });
+    });
+  }
+  return asked;
+};
+
+const operationNamed = (environment: RelayMockEnvironment, name: string) =>
+  environment.mock
+    .getAllOperations()
+    .find((operation) => operation.request.node.params.name === name);
+
+const renderWith = (
+  environment: RelayMockEnvironment,
+  children: React.ReactNode,
+) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>{children}</Suspense>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
+  );
+
+describe('model deployment create window', () => {
+  it('creates a model deployment from a name, a folder, a runtime and a preset', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    const asked = answerQueries(environment);
+    renderWith(
+      environment,
+      <DeploymentSettingModal
+        open
+        project={{ id: 'project-id', name: 'project' }}
+        FirstRevisionModal={DeploymentFirstRevisionModal}
+        onRequestClose={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'llama-chat',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await user.click(screen.getByRole('button', { name: 'pick-folder' }));
+
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+
+    // The server is asked to leave out the runtimes of a general deployment.
+    expect(asked.BAIRuntimeVariantSelectPaginatedQuery?.filter).toEqual({
+      name: { notIn: ['custom', 'cmd'] },
+    });
+
+    await user.click(
+      screen.getByRole('combobox', { name: 'modelStore.Preset' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    // The presets are those of the chosen runtime.
+    expect(asked.BAIAvailablePresetSelectPaginatedQuery?.filter).toEqual({
+      runtimeVariantId: { equals: 'vllm-id' },
+    });
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+
+    const create = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'DeploymentSettingModalCreateMutation',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    expect(create.request.variables.input).toEqual({
+      projectId: 'project-id',
+      resourceGroupId: 'group-id',
+      name: 'llama-chat',
+      tags: null,
+      openToPublic: false,
+      replicaCount: 1,
+      initialRevision: {
+        runtimeVariantId: 'vllm-id',
+        revisionPresetId: 'preset-id',
+        modelMountConfig: {
+          vfolderId: 'folder-id',
+          mountDestination: '/models',
+        },
+      },
+    });
+  });
+});
+
+const SourceRevisionModal: React.FC = () => {
+  const data = useLazyLoadQuery<DeploymentCreateWindowTestQuery>(
+    graphql`
+      query DeploymentCreateWindowTestQuery @relay_test_operation {
+        deployment(id: "00000000-0000-0000-0000-000000000001") {
+          ...DeploymentAddRevisionModal_deployment
+          currentRevision {
+            ...DeploymentAddRevisionModal_revisionSource
+          }
+        }
+      }
+    `,
+    {},
+  );
+  return (
+    <DeploymentAddRevisionModal
+      open
+      deploymentFrgmt={data.deployment}
+      sourceRevisionFrgmt={data.deployment?.currentRevision}
+      onRequestClose={vi.fn()}
+    />
+  );
+};
+
+describe('adding a revision', () => {
+  it.each([
+    ['MODEL_DEPLOYMENT', 'DeploymentAddRevisionModalAddModelRevisionMutation'],
+    [null, 'DeploymentAddRevisionModalAddMutation'],
+  ])(
+    'of a deployment managed by %s goes through %s',
+    async (managedBy, mutation) => {
+      const user = userEvent.setup();
+      const environment = createMockEnvironment();
+      environment.mock.queueOperationResolver((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          Deployment: () => ({
+            entityId: 'deployment-id',
+            managedBy,
+            projectId: 'project-id',
+            project: { name: 'project', type: 'GENERAL' },
+          }),
+          DeploymentRevision: () => ({
+            revisionPresetId: 'preset-id',
+            runtimeVariantId: 'custom-id',
+            modelMountConfig: {
+              vfolderId: 'folder-id',
+              vfolder: { entityId: 'folder-id', name: 'folder' },
+            },
+          }),
+          JSON: () => ({}),
+        }),
+      );
+      answerQueries(environment);
+      renderWith(environment, <SourceRevisionModal />);
+
+      await screen.findByRole('button', { name: 'pick-folder: folder-id' });
+      await act(async () => {});
+      await user.click(
+        screen.getByRole('button', { name: 'deployment.AddRevision' }),
+      );
+
+      const add = await waitFor(() => {
+        const operation = operationNamed(environment, mutation);
+        expect(operation).toBeDefined();
+        return operation!;
+      });
+      // A custom deployment keeps its runtime.
+      expect(add.request.variables.input).toEqual({
+        runtimeVariantId: 'custom-id',
+        revisionPresetId: 'preset-id',
+        modelMountConfig: {
+          vfolderId: 'folder-id',
+          mountDestination: '/models',
+        },
+        activate: true,
+      });
+      expect(
+        add.request.variables.modelDeploymentId ??
+          add.request.variables.deploymentId,
+      ).toBe('deployment-id');
+    },
+  );
+});

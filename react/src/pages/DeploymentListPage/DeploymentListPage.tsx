@@ -532,19 +532,21 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
           here, from this project-scoped menu, so the modal's props union
           requires a non-null project on this call site. */}
       {pageProject != null && (
-        <BAIUnmountAfterClose>
-          <DeploymentSettingModal
-            open={isCreating || !!editingDeployment}
-            deploymentFrgmt={editingDeployment ?? null}
-            project={pageProject}
-            FirstRevisionModal={DeploymentFirstRevisionModal}
-            onRequestClose={(success) => {
-              onCloseCreate();
-              setEditingDeploymentId(null);
-              if (success && !editingDeployment) updateFetchKey();
-            }}
-          />
-        </BAIUnmountAfterClose>
+        <Suspense fallback={null}>
+          <BAIUnmountAfterClose>
+            <DeploymentSettingModal
+              open={isCreating || !!editingDeployment}
+              deploymentFrgmt={editingDeployment ?? null}
+              project={pageProject}
+              FirstRevisionModal={DeploymentFirstRevisionModal}
+              onRequestClose={(success) => {
+                onCloseCreate();
+                setEditingDeploymentId(null);
+                if (success && !editingDeployment) updateFetchKey();
+              }}
+            />
+          </BAIUnmountAfterClose>
+        </Suspense>
       )}
       <BAIDeleteConfirmModal
         open={!!deletingDeployment}

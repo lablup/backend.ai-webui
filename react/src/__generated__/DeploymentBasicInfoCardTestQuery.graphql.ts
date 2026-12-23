@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fe75a97ea7c26da1803cfb1aeb5e97f5>>
+ * @generated SignedSource<<16f885abd94212b4b9635f04835a55d9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -273,7 +273,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "570bcbff5c6f581b1d07a9d9e020a500",
+    "cacheID": "ea8b8e51764716ce8ade4795c5f20711",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -391,7 +391,7 @@ return {
     },
     "name": "DeploymentBasicInfoCardTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentBasicInfoCardTestQuery {\n  deployment(id: \"11111111-1111-1111-1111-111111111111\") {\n    ...DeploymentBasicInfoCard_deployment\n    id\n  }\n}\n\nfragment BAIDeploymentTagTokens_deployment on Deployment {\n  tags\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment DeploymentBasicInfoCard_deployment on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  targetRevisionId\n  projectId\n  managedBy\n  replicaCount\n  desiredReplicaCount\n  project {\n    name\n    id\n  }\n  domain {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...DeploymentSettingModal_deployment\n  ...BAIDeploymentTagTokens_deployment\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  resourceGroup {\n    id\n    name\n  }\n}\n"
+    "text": "query DeploymentBasicInfoCardTestQuery {\n  deployment(id: \"11111111-1111-1111-1111-111111111111\") {\n    ...DeploymentBasicInfoCard_deployment\n    id\n  }\n}\n\nfragment BAIDeploymentTagTokens_deployment on Deployment {\n  tags\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment DeploymentBasicInfoCard_deployment on Deployment {\n  id\n  entityId\n  name\n  state\n  desiredState\n  targetRevisionId\n  projectId\n  managedBy\n  replicaCount\n  desiredReplicaCount\n  project {\n    name\n    id\n  }\n  domain {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...DeploymentSettingModal_deployment\n  ...BAIDeploymentTagTokens_deployment\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n"
   }
 };
 })();

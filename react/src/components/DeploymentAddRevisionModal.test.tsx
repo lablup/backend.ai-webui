@@ -219,6 +219,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         {
           'data-testid': 'mock-preset-select',
           'data-model-card-id': props.modelCardId ?? '',
+          'data-runtime-variant-id': props.runtimeVariantId ?? '',
           'data-description': props.description ?? '',
           'data-mount-id': String(mountId.current),
           disabled: props.isDisabled ?? false,
@@ -244,6 +245,7 @@ type DeploymentMock = {
   resourceGroup: { name: string };
   projectId: string;
   project: { name: string; type: string } | null;
+  managedBy?: null;
 };
 
 const TestRenderer: React.FC = () => {
@@ -297,6 +299,7 @@ const DEPLOYMENT_METADATA: DeploymentMock = {
   resourceGroup: { name: 'deployment-rg' },
   projectId: 'deployment-project-id',
   project: { name: 'deployment-project-name', type: 'GENERAL' },
+  managedBy: null,
 };
 
 describe('DeploymentAddRevisionModal project derivation contract (ADR-0001)', () => {
@@ -467,6 +470,21 @@ describe('DeploymentAddRevisionModal preset select (FR-3346)', () => {
   it('serves both model sources from one select, scoped by the chosen source', async () => {
     const user = userEvent.setup();
     renderModal(DEPLOYMENT_METADATA);
+
+    // A preset belongs to a runtime, so the runtime is picked first.
+    const unscoped = await screen.findByTestId('mock-preset-select');
+    expect(unscoped).toBeDisabled();
+    expect(unscoped).toHaveAttribute(
+      'data-description',
+      'deployment.SelectRuntimeVariantFirst',
+    );
+    await user.click(screen.getByTestId('mock-runtime-variant-select'));
+    await waitFor(() =>
+      expect(screen.getByTestId('mock-preset-select')).toHaveAttribute(
+        'data-runtime-variant-id',
+        'runtime-variant-id',
+      ),
+    );
 
     // Folder source (default): project-wide options, no card scope, enabled.
     const folderModePreset = await screen.findByTestId('mock-preset-select');

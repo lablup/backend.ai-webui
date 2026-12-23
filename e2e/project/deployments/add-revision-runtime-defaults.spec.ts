@@ -444,7 +444,7 @@ test.describe(
           DeploymentAddRevisionModalVariantDefaultQuery:
             variantDefaultModelDefinitionMock(),
           DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),
-          DeploymentAddRevisionModalAddMutation:
+          DeploymentAddRevisionModalAddModelRevisionMutation:
             addRevisionMutationMock(capture),
         });
         // No health_check block, so the DB defaultModelDefinition (not the

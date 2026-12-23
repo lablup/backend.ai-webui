@@ -21,7 +21,7 @@
  *       resolves a manually-typed image reference to a registered image id so a
  *       Custom-mode submit reaches the mutation without depending on the live
  *       image catalog.
- *   - DeploymentAddRevisionModalAddMutation
+ *   - DeploymentAddRevisionModalAddModelRevisionMutation
  *       returns a canned success shape and lets a spec capture the outgoing
  *       `input` to assert FR-3205 command/shell semantics.
  *
@@ -174,7 +174,7 @@ export function manualImageResolveMock() {
 }
 
 /**
- * `DeploymentAddRevisionModalAddMutation` handler. Records the outgoing
+ * `DeploymentAddRevisionModalAddModelRevisionMutation` handler. Records the outgoing
  * variables into `capture.input` (so a spec can assert FR-3205 command/shell
  * semantics) and returns a minimal successful revision matching the mutation's
  * `DeploymentRevisionDetail_revision` selection.
@@ -190,22 +190,24 @@ export function addRevisionMutationMock(capture: { input: any }) {
     }
     return {
       addModelRevision: {
-        revision: buildAddedRevision(),
+        __typename: 'ModelRevision',
+        id: btoa(`ModelRevision:${MOCK_ADDED_REVISION_UUID}`),
+        deploymentRevision: buildAddedRevision(),
       },
     };
   };
 }
 
 /**
- * Minimal `ModelRevision` shape satisfying the mutation's
+ * Minimal `DeploymentRevision` shape satisfying the mutation's
  * `...DeploymentRevisionDetail_revision` + `deployment` selections. Every
  * optional block is nulled/emptied — the specs assert on the outgoing request
  * and the success toast, not on the returned revision detail.
  */
 export function buildAddedRevision(): Record<string, unknown> {
   return {
-    __typename: 'ModelRevision',
-    id: btoa(`ModelRevision:${MOCK_ADDED_REVISION_UUID}`),
+    __typename: 'DeploymentRevision',
+    id: btoa(`DeploymentRevision:${MOCK_ADDED_REVISION_UUID}`),
     revisionNumber: 1,
     createdAt: '2026-01-01T00:00:00+00:00',
     clusterConfig: { mode: 'SINGLE_NODE', size: 1 },

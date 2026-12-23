@@ -66,9 +66,8 @@
 
 ## 리비전 추가 창
 - 경로: /project/default/deployments?step=create
-- 하는 동작: 다음을 누른다
-- 기대 결과: 첫 리비전을 입력하는 창이 열린다
-- 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
+- 하는 동작: 같은 창의 첫 리비전 입력을 본다
+- 기대 결과: 첫 리비전을 입력하는 칸이 있다
 - 실행: wait "text=프리셋 모드"
 - 실행: wait 3000
 
@@ -91,7 +90,7 @@
 
 ## 배포 만들기
 - 경로: /project/default/deployments?step=create
-- 하는 동작: 리비전 추가를 누른다
+- 하는 동작: 생성을 누른다
 - 기대 결과: 만든 배포의 상세 화면에 리비전 히스토리 탭이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait "text=리비전 히스토리"
@@ -99,7 +98,7 @@
 
 ## 리비전 추가 방식 되돌리기
 - 경로: /project/default/deployments?step=restore
-- 하는 동작: 배포 생성에서 다음까지 다시 가서 처음 값인 프리셋 모드를 고른다. 계정에 저장되는 설정이다. 만들지 않는다
+- 하는 동작: 배포 생성을 다시 열어 처음 값인 프리셋 모드를 고른다. 계정에 저장되는 설정이다. 만들지 않는다
 - 기대 결과: 프리셋 모드의 창이 보인다
 - 실행: click "text=배포 생성"
 - 실행: fill "[role=dialog] #name" "flow-project-deployments-app"
@@ -109,7 +108,6 @@
 - 실행: wait "body:not(:has(.uic-paged-selector__option ~ .uic-paged-selector__option))"
 - 실행: click ".uic-paged-selector__option"
 - 실행: wait 1000
-- 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait 2000
 - 실행: click "text=프리셋 모드"
 - 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(.bai-collapsible-section))"

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7f0ea68a2cd1991c1b28d2ff0bead067>>
+ * @generated SignedSource<<632c5cb8167f99b7f2dfe5957bc8db97>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -50,29 +50,25 @@ v3 = {
   "name": "name",
   "storageKey": null
 },
-v4 = [
-  (v1/*: any*/),
-  (v3/*: any*/)
-],
-v5 = {
+v4 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "Int"
 },
-v6 = {
+v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "String"
 },
-v7 = {
+v6 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
   "type": "UUID"
 },
-v8 = {
+v7 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -173,18 +169,21 @@ return {
                   {
                     "alias": null,
                     "args": null,
-                    "kind": "ScalarField",
-                    "name": "description",
+                    "concreteType": "RuntimeVariant",
+                    "kind": "LinkedField",
+                    "name": "runtimeVariant",
+                    "plural": false,
+                    "selections": [
+                      (v3/*: any*/),
+                      (v1/*: any*/)
+                    ],
                     "storageKey": null
                   },
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "RuntimeVariant",
-                    "kind": "LinkedField",
-                    "name": "runtimeVariant",
-                    "plural": false,
-                    "selections": (v4/*: any*/),
+                    "kind": "ScalarField",
+                    "name": "description",
                     "storageKey": null
                   },
                   {
@@ -208,7 +207,10 @@ return {
                     "kind": "LinkedField",
                     "name": "image",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": [
+                      (v1/*: any*/),
+                      (v3/*: any*/)
+                    ],
                     "storageKey": null
                   },
                   {
@@ -301,7 +303,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ba19f22522a6db06c7795791d4cb16b5",
+    "cacheID": "9efa0d66f7504fc152504460ac63db99",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -332,7 +334,7 @@ return {
           "plural": false,
           "type": "ClusterMode"
         },
-        "modelCard.availablePresets.items.clusterSize": (v5/*: any*/),
+        "modelCard.availablePresets.items.clusterSize": (v4/*: any*/),
         "modelCard.availablePresets.items.deploymentDefaults": {
           "enumValues": null,
           "nullable": false,
@@ -345,37 +347,37 @@ return {
           "plural": false,
           "type": "Boolean"
         },
-        "modelCard.availablePresets.items.deploymentDefaults.replicaCount": (v5/*: any*/),
+        "modelCard.availablePresets.items.deploymentDefaults.replicaCount": (v4/*: any*/),
         "modelCard.availablePresets.items.deploymentDefaults.revisionHistoryLimit": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Int"
         },
-        "modelCard.availablePresets.items.deploymentDefaults.strategy": (v6/*: any*/),
+        "modelCard.availablePresets.items.deploymentDefaults.strategy": (v5/*: any*/),
         "modelCard.availablePresets.items.description": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "String"
         },
-        "modelCard.availablePresets.items.entityId": (v7/*: any*/),
-        "modelCard.availablePresets.items.id": (v8/*: any*/),
+        "modelCard.availablePresets.items.entityId": (v6/*: any*/),
+        "modelCard.availablePresets.items.id": (v7/*: any*/),
         "modelCard.availablePresets.items.image": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Image"
         },
-        "modelCard.availablePresets.items.image.id": (v8/*: any*/),
-        "modelCard.availablePresets.items.image.name": (v6/*: any*/),
+        "modelCard.availablePresets.items.image.id": (v7/*: any*/),
+        "modelCard.availablePresets.items.image.name": (v5/*: any*/),
         "modelCard.availablePresets.items.modelDefinition": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "JSON"
         },
-        "modelCard.availablePresets.items.name": (v6/*: any*/),
+        "modelCard.availablePresets.items.name": (v5/*: any*/),
         "modelCard.availablePresets.items.resourceOpts": {
           "enumValues": null,
           "nullable": false,
@@ -394,25 +396,25 @@ return {
           "plural": false,
           "type": "Decimal"
         },
-        "modelCard.availablePresets.items.resourceSlots.slotName": (v6/*: any*/),
+        "modelCard.availablePresets.items.resourceSlots.slotName": (v5/*: any*/),
         "modelCard.availablePresets.items.runtimeVariant": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "RuntimeVariant"
         },
-        "modelCard.availablePresets.items.runtimeVariant.id": (v8/*: any*/),
-        "modelCard.availablePresets.items.runtimeVariant.name": (v6/*: any*/),
-        "modelCard.availablePresets.items.runtimeVariantId": (v7/*: any*/),
-        "modelCard.entityId": (v7/*: any*/),
-        "modelCard.id": (v8/*: any*/),
-        "modelCard.name": (v6/*: any*/),
-        "modelCard.vfolderId": (v7/*: any*/)
+        "modelCard.availablePresets.items.runtimeVariant.id": (v7/*: any*/),
+        "modelCard.availablePresets.items.runtimeVariant.name": (v5/*: any*/),
+        "modelCard.availablePresets.items.runtimeVariantId": (v6/*: any*/),
+        "modelCard.entityId": (v6/*: any*/),
+        "modelCard.id": (v7/*: any*/),
+        "modelCard.name": (v5/*: any*/),
+        "modelCard.vfolderId": (v6/*: any*/)
       }
     },
     "name": "ModelCardDeployModalTestQuery",
     "operationKind": "query",
-    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n}\n"
+    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n}\n"
   }
 };
 })();
