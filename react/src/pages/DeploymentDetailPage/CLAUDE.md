@@ -2,6 +2,7 @@
 
 - Serves three routes: `/project/:projectName/deployments/:deploymentId`, `/project/:projectName/admin/deployments/:deploymentId` and `/admin/deployments/:deploymentId`; respectively any project member, project admins of that project, plus superadmin members by URL (`access: 'projectAdmin'`), and superadmin only.
 - Detail of one deployment. `managedBy` picks the kind, not the address (ADR 0065): a model deployment shows its model, endpoint and Start chat; a general deployment shows what it runs, how to reach it and View logs. Basic info, revisions, replicas, auto-scaling rules and access tokens are the same cards for both, in `components/`.
+- The audit log of a model deployment merges the records of its two entity types, `deployment` and `model_deployment` (`components/ModelDeploymentAuditLog`); a general deployment reads `deployment` only.
 - Add revision opens `DeploymentAddRevisionModal` for a model deployment and for an unowned deployment whose revision carries a model, else the list page's `GeneralDeploymentModal` (`helper/revisionWindow`).
 - A page opened without a list sets the breadcrumb's `listHref` to the list tab of its kind (`hooks/useDeploymentListCrumb`).
 - Because it serves several URL spaces it is the sanctioned page-level reader of the ambient project (ADR 0001) and is excluded from the project-agnostic ESLint block.
