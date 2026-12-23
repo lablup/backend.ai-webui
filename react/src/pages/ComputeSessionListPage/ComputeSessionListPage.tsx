@@ -20,7 +20,6 @@ import SessionNodes, {
 } from '../../components/SessionNodes';
 import { handleRowSelectionChange } from '../../helper';
 import { SESSION_V2_STATUS_BUCKETS } from '../../helper/sessionStatusBuckets';
-import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
@@ -58,7 +57,6 @@ import { Suspense, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useLocation } from 'react-router-dom';
 
 const typeFilterValues = [
   'all',
@@ -94,9 +92,7 @@ const ComputeSessionListPage = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { logger } = useBAILogger();
-  const webUINavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
-  const location = useLocation();
   const [selectedSessionList, setSelectedSessionList] = useState<
     Array<SessionNode>
   >([]);
@@ -497,26 +493,6 @@ const ComputeSessionListPage = () => {
                 order={order as (typeof availableSessionSorterValues)[number]}
                 enableTierColumns
                 utilizationScope={{ userId: currentUser.uuid ?? '' }}
-                onClickSessionName={(session) => {
-                  // Set sessionDetailDrawerFrgmt in location state via webUINavigate
-                  // instead of directly setting sessionDetailId query param
-                  // to avoid additional fetch in SessionDetailDrawer
-                  const newSearchParams = new URLSearchParams(location.search);
-                  newSearchParams.set('sessionDetail', session.entityId);
-                  webUINavigate(
-                    {
-                      pathname: location.pathname,
-                      hash: location.hash,
-                      search: newSearchParams.toString(),
-                    },
-                    {
-                      state: {
-                        sessionDetailDrawerFrgmt: session,
-                        createdAt: new Date().toISOString(),
-                      },
-                    },
-                  );
-                }}
                 loading={deferredQueryVariables !== queryVariables}
                 rowSelection={{
                   type: 'checkbox',

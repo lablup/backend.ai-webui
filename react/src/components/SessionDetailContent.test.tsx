@@ -10,7 +10,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
@@ -114,8 +114,8 @@ vi.mock(
   stubComponent('mock-session-idle-checks'),
 );
 vi.mock(
-  './ComputeSessionNodeItems/ConnectedKernelList',
-  stubComponent('mock-connected-kernel-list'),
+  './ComputeSessionNodeItems/SessionCurrentUsage',
+  stubComponent('mock-session-current-usage'),
 );
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
@@ -149,7 +149,6 @@ const renderSessionDetail = (project: ProjectContextOrNull) => {
         createdAt: '2026-07-29T00:00:00Z',
         resourceAllocation: { requested: [], used: [] },
         mainKernelGroup: null,
-        kernels: { items: [] },
         idleChecks: { items: [] },
         dependencies: [],
       }),
@@ -157,13 +156,18 @@ const renderSessionDetail = (project: ProjectContextOrNull) => {
   );
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter>
-        <>
-          <Suspense fallback={null}>
-            <SessionDetailContent id={SESSION_ID} project={project} />
-          </Suspense>
-        </>
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter([
+          {
+            path: '*',
+            element: (
+              <Suspense fallback={null}>
+                <SessionDetailContent id={SESSION_ID} project={project} />
+              </Suspense>
+            ),
+          },
+        ])}
+      />
     </RelayEnvironmentProvider>,
   );
 };

@@ -5,3 +5,4 @@
 - Because it serves several URL spaces it is a page-level reader of the ambient project (ADR 0001); on `/admin` it passes `null`.
 - The overview tab starts with the usage trend of the last hour (of the hour before the end, once ended), read with `scopedSessionMetric` and the preset of `useSessionUtilization`. When it cannot be read, the card gives the reason and the allocated resources.
 - A refused, missing or non-UUID session is a notice inside the page. The session parts it shares with `SessionDetailDrawer` stay in `react/src/components/ComputeSessionNodeItems`.
+- The drawer is the summary: actions and a link to this page, the owner (not mine), elapsed time, then current usage, or why an unstarted session waits, then the session fields. It has no kernel or audit log table. The session name in the lists and in the start notification leads here.

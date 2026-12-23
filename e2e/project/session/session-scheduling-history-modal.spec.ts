@@ -3,7 +3,10 @@ import { scopedAuditLogMockResponse } from '../../mocks/session/audit-log-mock';
 import { setupGraphQLMocks } from '../../mocks/session/graphql-interceptor';
 import { schedulingHistoryMockResponse } from '../../mocks/session/scheduling-history-mock';
 import { sessionDetailMockResponse } from '../../mocks/session/session-detail-mock';
-import { sessionListMockResponse } from '../../mocks/session/session-list-mock';
+import {
+  createMockSessionNode,
+  sessionListMockResponse,
+} from '../../mocks/session/session-list-mock';
 import { skipUnlessWebUIVersion } from '../../utils/feature-gate-util';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import { test, expect, Page } from '@playwright/test';
@@ -37,13 +40,12 @@ test.describe(
      * Returns after the drawer is visible.
      */
     async function openSessionDetailDrawer(page: Page) {
-      // Click the mocked session's name to open the Session Detail drawer.
-      const sessionNameButton = page.getByRole('button', {
-        name: 'mock-session-for-scheduling-history',
-        exact: true,
-      });
-      await expect(sessionNameButton).toBeVisible({ timeout: 10000 });
-      await sessionNameButton.click();
+      // Open the Session Detail drawer from the mocked session's row.
+      const sessionRow = page
+        .getByRole('row')
+        .filter({ hasText: 'mock-session-for-scheduling-history' });
+      await expect(sessionRow).toBeVisible({ timeout: 10000 });
+      await sessionRow.press('Enter');
       const drawer = page.getByRole('dialog', { name: 'Session Info' });
       await expect(drawer).toBeVisible({ timeout: 10000 });
       return drawer;
@@ -135,15 +137,9 @@ test.describe(
       // 1. Open the Session Detail drawer by clicking the first session row
       const drawer = await openSessionDetailDrawer(page);
 
-      // 2. Locate the Status entry of the session metadata list.
-      const statusTerm = drawer
-        .getByRole('term')
-        .filter({ hasText: /^Status$/ });
-      await expect(statusTerm).toBeVisible();
-      const statusValue = statusTerm.locator('xpath=following-sibling::dd[1]');
-
-      // 3. Verify the scheduling history button sits next to the status badge.
-      const historyButton = statusValue.getByRole('button', {
+      // 2. The scheduling history button sits next to the status badge, at the
+      // top of the drawer.
+      const historyButton = drawer.getByRole('button', {
         name: 'Session Scheduling History',
         exact: true,
       });
@@ -823,7 +819,7 @@ test.describe(
 );
 
 test.describe(
-  'Session Detail Audit Log - Action column and filter',
+  'Session page Audit Log - Action column and filter',
   { tag: ['@session', '@functional', '@regression'] },
   () => {
     test.beforeEach(async ({ page, request }) => {
@@ -831,7 +827,7 @@ test.describe(
 
       await setupGraphQLMocks(page, {
         ComputeSessionListPageQuery: () => sessionListMockResponse(),
-        SessionDetailContentQuery: (vars) => sessionDetailMockResponse(vars),
+        SessionDetailQuery: () => ({ session: createMockSessionNode() }),
         ScopedAuditLogQuery: (vars) => scopedAuditLogMockResponse(vars),
       });
 
@@ -844,30 +840,28 @@ test.describe(
     test('Admin can filter a session audit log by action name', async ({
       page,
     }) => {
-      // 1. Open the Session Detail drawer of the mocked session
-      const sessionNameButton = page.getByRole('button', {
-        name: 'mock-session-for-scheduling-history',
-        exact: true,
-      });
-      await expect(sessionNameButton).toBeVisible({ timeout: 10000 });
-      await sessionNameButton.click();
-      const drawer = page.getByRole('dialog', { name: 'Session Info' });
-      await expect(drawer).toBeVisible({ timeout: 10000 });
+      // 1. Open the session page from the mocked session's name
+      await page
+        .getByRole('link', {
+          name: 'mock-session-for-scheduling-history',
+          exact: true,
+        })
+        .click();
 
       // 2. Open the Audit Log tab
-      // The tab list renders its tabs as buttons inside navigation "Tabs".
-      await drawer
-        .getByRole('navigation', { name: 'Tabs' })
+      await page
         .getByRole('button', { name: 'Audit Log', exact: true })
+        .last()
         .click();
-      const dataRows = drawer
+      const main = page.getByRole('main');
+      const dataRows = main
         .getByRole('row')
         .filter({ has: page.getByRole('cell') });
       await expect(dataRows).toHaveCount(3, { timeout: 10000 });
 
       // 3. The translated Action column follows Time, and Result is shown
       const headers = (
-        await drawer.getByRole('columnheader').allInnerTexts()
+        await main.getByRole('columnheader').allInnerTexts()
       ).map((text) => text.split('\n')[0].trim());
       const timeIndex = headers.indexOf('Time');
       expect(timeIndex).toBeGreaterThanOrEqual(0);
@@ -884,7 +878,7 @@ test.describe(
       ).toBeVisible();
 
       // 4. Filter by Action
-      await drawer.getByRole('combobox', { name: 'Search filters' }).click();
+      await main.getByRole('combobox', { name: 'Search filters' }).click();
       await page.getByRole('option', { name: 'Action', exact: true }).click();
       await page.getByRole('textbox', { name: 'Value' }).fill('commit');
       const applyButton = page.getByRole('button', {
@@ -896,7 +890,7 @@ test.describe(
 
       // 5. Only the row whose action name contains the value remains
       await expect(
-        drawer.getByRole('button', { name: /^Remove Action: / }),
+        main.getByRole('button', { name: /^Remove Action: / }),
       ).toBeVisible();
       await expect(dataRows).toHaveCount(1);
       await expect(dataRows.first()).toContainText('Commit session');

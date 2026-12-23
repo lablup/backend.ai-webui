@@ -105,11 +105,11 @@ test.describe(
       await loginAsUser(page, request);
       await navigateTo(page, 'session');
 
-      const sessionNameButton = page.getByRole('button', {
-        name: MOCK_SESSION_NAME,
-        exact: true,
-      });
-      await expect(sessionNameButton).toBeVisible({ timeout: 15000 });
+      // The row opens the drawer; the name is a link to the session page.
+      const sessionRow = page
+        .getByRole('row')
+        .filter({ hasText: MOCK_SESSION_NAME });
+      await expect(sessionRow).toBeVisible({ timeout: 15000 });
 
       // Arm the hold only now, then click Refresh to start the held (delayed)
       // refetch -- the concurrently pending transition the drawer mount must
@@ -125,7 +125,7 @@ test.describe(
       // Without waiting for that refetch to resolve, open the drawer via an
       // in-app click (the path that triggers `webUINavigate`, i.e. the
       // "external" URL change nuqs used to pick up).
-      await sessionNameButton.click();
+      await sessionRow.press('Enter');
 
       // The URL updates immediately regardless of the bug -- `webUINavigate`
       // pushes the param synchronously.
