@@ -863,7 +863,6 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             key: 'usage_mode',
             title: t('data.UsageMode'),
             dataIndex: ['metadata', 'usageMode'],
-            defaultHidden: true,
             sorter: isEnableSorter('usage_mode'),
             render: (mode: string) => {
               switch (mode) {

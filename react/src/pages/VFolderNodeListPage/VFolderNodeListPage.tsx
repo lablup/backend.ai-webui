@@ -57,6 +57,8 @@ import {
   useIsLabelableEntityType,
   BAISegmentedControl,
   BAISegmentedControlItem,
+  BAIQuestionIconWithTooltip,
+  BAIText,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { RotateCcwIcon, Trash2Icon, TrashIcon } from 'lucide-react';
@@ -409,29 +411,46 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           <HStack justify="between" wrap="wrap" gap={3}>
             <HStack gap={3} align="start" style={{ flexShrink: 1 }} wrap="wrap">
               {hasScopeSwitch && (
-                <BAISegmentedControl
-                  data-testid="vfolder-project-scope"
-                  value={projectScope}
-                  onChange={(value) => {
-                    setQuery({ scope: value as typeof queryParams.scope });
-                    setTablePaginationOption({ current: 1 });
-                    setSelectedFolderList([]);
-                  }}
-                >
-                  {(
-                    [
-                      ['all', t('data.All')],
-                      ['current', t('data.CurrentProject')],
-                      ['personal', t('projectSelect.MyProject')],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <BAISegmentedControlItem
-                      key={value}
-                      value={value}
-                      label={label}
-                    />
-                  ))}
-                </BAISegmentedControl>
+                <HStack gap={1} align="center">
+                  <BAISegmentedControl
+                    data-testid="vfolder-project-scope"
+                    value={projectScope}
+                    onChange={(value) => {
+                      setQuery({ scope: value as typeof queryParams.scope });
+                      setTablePaginationOption({ current: 1 });
+                      setSelectedFolderList([]);
+                    }}
+                  >
+                    {(
+                      [
+                        ['all', t('data.All')],
+                        ['current', t('data.CurrentProject')],
+                        ['personal', t('projectSelect.MyProject')],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <BAISegmentedControlItem
+                        key={value}
+                        value={value}
+                        label={label}
+                      />
+                    ))}
+                  </BAISegmentedControl>
+                  <BAIQuestionIconWithTooltip
+                    title={
+                      <VStack gap={1}>
+                        <BAIText inheritColor>
+                          {t('data.ProjectScopeHelpAll')}
+                        </BAIText>
+                        <BAIText inheritColor>
+                          {t('data.ProjectScopeHelpCurrent')}
+                        </BAIText>
+                        <BAIText inheritColor>
+                          {t('data.ProjectScopeHelpPersonal')}
+                        </BAIText>
+                      </VStack>
+                    }
+                  />
+                </HStack>
               )}
               <BAIGraphQLPropertyFilter<VFolderFilter>
                 data-testid="vfolder-filter"

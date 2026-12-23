@@ -34,7 +34,7 @@ export const VFOLDER_TOOL_COLUMNS: ReadonlyArray<PageToolColumn> = [
   { key: 'status', fields: ['status'] },
   { key: 'host', fields: ['host'] },
   { key: 'owner', fields: ['owner'] },
-  { key: 'usage_mode', fields: ['usageMode'], defaultHidden: true },
+  { key: 'usage_mode', fields: ['usageMode'] },
   { key: 'cloneable', fields: ['cloneable'], defaultHidden: true },
   { key: 'last_used', fields: ['lastUsed'], defaultHidden: true },
   { key: 'created_at', fields: ['createdAt'], defaultHidden: true },
