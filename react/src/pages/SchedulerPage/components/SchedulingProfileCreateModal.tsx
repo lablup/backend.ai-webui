@@ -153,36 +153,6 @@ const SchedulingProfileCreateModal: React.FC<
     webuiNavigate(`/admin/scheduler/profiles/${profileId}`);
   };
 
-  // `error` is the GraphQL errors of the response, or the failed request.
-  const showCreateFailure = (error: unknown) => {
-    logger.error(error);
-    const graphQLErrors = (
-      Array.isArray(error)
-        ? error
-        : (error as { source?: { errors?: unknown[] } }).source?.errors
-    ) as ReadonlyArray<GraphQLFormattedError> | undefined;
-    const isNameTaken = _.some(
-      graphQLErrors,
-      (item) => item.extensions?.code === 'scheduling-profile_create_conflict',
-    );
-    const fieldErrors = isNameTaken
-      ? [{ name: 'name' as const, errors: [t('schedulingProfile.NameInUse')] }]
-      : getFormFieldErrors(error, {
-          mapPath: (path) => (path[0] === 'name' ? ['name'] : null),
-        });
-    if (fieldErrors.length > 0) {
-      formRef.current?.setFields(
-        fieldErrors as Array<{ name: 'name'; errors: string[] }>,
-      );
-      return;
-    }
-    message.error(
-      Array.isArray(error)
-        ? _.map(graphQLErrors, 'message').join('\n')
-        : getErrorMessage(error),
-    );
-  };
-
   const handleOk = (name: string) => {
     commitCreate({
       variables: {
@@ -190,7 +160,8 @@ const SchedulingProfileCreateModal: React.FC<
       },
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
-          showCreateFailure(errors);
+          logger.error(errors);
+          message.error(_.map(errors, 'message').join('\n'));
           return;
         }
         const profileId = response.adminCreateSchedulingProfile.entityId;
@@ -200,17 +171,6 @@ const SchedulingProfileCreateModal: React.FC<
           openProfile(profileId);
           return;
         }
-        // The profile exists from here on, so a failure still opens it.
-        const showWeightsFailure = (reason: string) => {
-          logger.error(reason);
-          message.error(
-            t('schedulingProfile.CreatedButWeightsFailed', {
-              name,
-              message: reason,
-            }),
-          );
-          openProfile(profileId);
-        };
         commitReplaceWeights({
           variables: {
             id: profileId,
@@ -221,18 +181,58 @@ const SchedulingProfileCreateModal: React.FC<
               })),
             },
           },
+          // The profile exists from here on, so a failure still opens it.
           onCompleted: (_response, weightsErrors) => {
             if (weightsErrors && weightsErrors.length > 0) {
-              showWeightsFailure(weightsErrors[0].message);
+              logger.error(weightsErrors);
+              message.error(
+                t('schedulingProfile.CreatedButWeightsFailed', {
+                  name,
+                  message: weightsErrors[0].message,
+                }),
+              );
+              openProfile(profileId);
               return;
             }
             message.success(t('schedulingProfile.ProfileCreated'));
             openProfile(profileId);
           },
-          onError: (error) => showWeightsFailure(getErrorMessage(error)),
+          onError: (error) => {
+            logger.error(error);
+            message.error(
+              t('schedulingProfile.CreatedButWeightsFailed', {
+                name,
+                message: getErrorMessage(error),
+              }),
+            );
+            openProfile(profileId);
+          },
         });
       },
-      onError: showCreateFailure,
+      // A refused create has no data, so its errors arrive here.
+      onError: (error) => {
+        logger.error(error);
+        const graphQLErrors = (
+          error as { source?: { errors?: GraphQLFormattedError[] } }
+        ).source?.errors;
+        const isNameTaken = _.some(
+          graphQLErrors,
+          (item) =>
+            item.extensions?.code === 'scheduling-profile_create_conflict',
+        );
+        const fieldErrors = isNameTaken
+          ? [{ name: 'name', errors: [t('schedulingProfile.NameInUse')] }]
+          : getFormFieldErrors(error, {
+              mapPath: (path) => (path[0] === 'name' ? ['name'] : null),
+            });
+        if (fieldErrors.length > 0) {
+          formRef.current?.setFields(
+            fieldErrors as Array<{ name: 'name'; errors: string[] }>,
+          );
+          return;
+        }
+        message.error(getErrorMessage(error));
+      },
     });
   };
 

@@ -10,6 +10,7 @@ import {
   SchedulingProfileOrderBy,
 } from '../../../__generated__/SchedulingProfileListQuery.graphql';
 import { App } from '../../../app-shim';
+import { sanitizeDeploymentFilter } from '../../../components/DeploymentStatusCategoryControl';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import SchedulingProfileCreateModal from './SchedulingProfileCreateModal';
 import {
@@ -29,6 +30,9 @@ import { CopyIcon, Trash2 } from 'lucide-react';
 import React, { useDeferredValue, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+
+// A stored address may carry conditions this list does not offer.
+const FILTER_KEYS = ['name'];
 
 type SchedulingProfileNode =
   SchedulingProfileListQuery$data['adminSchedulingProfiles']['items'][number];
@@ -54,7 +58,7 @@ const SchedulingProfileList: React.FC = () => {
     setTablePaginationOption,
     order,
     setOrder,
-    filter,
+    filter: rawFilter,
     setFilter,
     updateFetchKey,
   } = useBAIOffsetPageStateOnSearchParam<
@@ -65,7 +69,9 @@ const SchedulingProfileList: React.FC = () => {
     order: '-createdAt',
     orderFields: ['name', 'createdAt'],
   });
-  const deferredVariables = useDeferredValue(variables);
+  const filter = sanitizeDeploymentFilter(rawFilter, FILTER_KEYS);
+  const queryVariables = { ...variables, filter };
+  const deferredVariables = useDeferredValue(queryVariables);
 
   const { adminSchedulingProfiles } =
     useLazyLoadQuery<SchedulingProfileListQuery>(
@@ -226,7 +232,7 @@ const SchedulingProfileList: React.FC = () => {
         rowKey="entityId"
         columns={columns}
         dataSource={adminSchedulingProfiles.items}
-        loading={isPendingRefetch || deferredVariables !== variables}
+        loading={isPendingRefetch || deferredVariables !== queryVariables}
         order={order}
         onChangeOrder={setOrder}
         pagination={{

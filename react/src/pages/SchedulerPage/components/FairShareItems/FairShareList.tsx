@@ -195,13 +195,15 @@ const FairShareList: React.FC = () => {
   const getNavigateTo = () => {
     switch (currentStep) {
       default:
-        return '';
+        return '?tab=fair-share';
       case 'project':
         return `?${new URLSearchParams({
+          tab: 'fair-share',
           resourceGroup: deferredStepQueryParams.resourceGroup || '',
         })}`;
       case 'user':
         return `?${new URLSearchParams({
+          tab: 'fair-share',
           resourceGroup: deferredStepQueryParams.resourceGroup || '',
           domain: deferredStepQueryParams.domain || '',
         })}`;

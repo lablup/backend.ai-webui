@@ -162,6 +162,17 @@ describe('SchedulerPage', () => {
     expect(location()).toHaveTextContent('tab=fair-share');
   });
 
+  it('drops the conditions of a stored address the list does not offer', async () => {
+    const { environment } = renderPage(
+      `/admin/scheduler?filter=${encodeURIComponent('{"isActive":true}')}`,
+    );
+
+    await screen.findByRole('link', { name: 'gpu-share' });
+    expect(
+      environment.execute.mock.calls[0][0].operation.request.variables.filter,
+    ).toBeNull();
+  });
+
   it('copies every value and the slot weights into the new profile', async () => {
     const user = userEvent.setup();
     const { environment } = renderPage();

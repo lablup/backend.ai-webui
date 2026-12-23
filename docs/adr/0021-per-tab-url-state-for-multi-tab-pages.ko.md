@@ -75,7 +75,7 @@ flowchart TD
 ### 1. 활성 tab은 search param `tab`이다
 
 - **Parser**: 각 multi-tab page는 module 수준에 `const tabParser = parseAsStringLiteral([...]).withDefault('<default tab>')`을 선언한다. 알 수 없거나 없는 `tab` 값은 기본값이 된다.
-- **Single-tab pages**: tab이 하나인 page(`SchedulerPage`, `BrandingPage`, `ConfigurationsPage`, `DiagnosticsPage`, `MyEnvironmentPage`, `AgentSummaryPage`)는 nuqs `useQueryState`와 inline parser로 `tab`을 읽고 snapshot을 두지 않는다. 이 page들의 tab은 바뀌지 않기 때문이다. `MyEnvironmentPage`와 `AgentSummaryPage`는 자기 key 하나만 받는 `onTabChange`에서 setter도 부른다.
+- **Single-tab pages**: tab이 하나인 page(`BrandingPage`, `ConfigurationsPage`, `DiagnosticsPage`, `MyEnvironmentPage`, `AgentSummaryPage`)는 nuqs `useQueryState`와 inline parser로 `tab`을 읽고 snapshot을 두지 않는다. 이 page들의 tab은 바뀌지 않기 때문이다. `MyEnvironmentPage`와 `AgentSummaryPage`는 자기 key 하나만 받는 `onTabChange`에서 setter도 부른다.
 
 ### 2. tab별 상태는 바꿔 끼우고, 대체하거나 합치지 않는다
 
@@ -96,6 +96,7 @@ flowchart TD
 | `AdminSessionPage` | `compute-sessions`, `pending-sessions`       |
 | `EnvironmentPage`  | `image`, `preset`, `registry`                |
 | `ResourcesPage`    | `agents`, `storages`, `resourceGroup`        |
+| `SchedulerPage`    | `profiles`, `fair-share`                     |
 | `StatisticsPage`   | `allocation-history`, `user-session-history` |
 
 ### 4. tab의 query를 가진 page는 `useKeyedSnapshot`을 쓴다
