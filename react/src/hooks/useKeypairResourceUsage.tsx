@@ -32,7 +32,7 @@ const toDisplay = (
 ) => {
   const n = convertToNumber(raw);
   if (!Number.isFinite(n)) return n;
-  return toResourceSlotAmount(key, raw ?? 0, slots, 1);
+  return toResourceSlotAmount(key, raw ?? 0, slots);
 };
 
 /**

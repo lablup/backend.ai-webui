@@ -9,22 +9,23 @@ type ResourceSlotFormats = Record<
 /**
  * Whether the quantity of a slot is a byte count. The slot information decides
  * (`number_format.binary`, set for every slot of the server's `BYTES` type);
- * the name is used only while there is no information.
+ * the name (`mem`, `cuda.mem`) is used only while there is no information.
  */
 export const isBytesResourceSlot = (
   slotName: string,
   slots: ResourceSlotFormats | undefined,
-): boolean => slots?.[slotName]?.number_format?.binary ?? slotName === 'mem';
+): boolean =>
+  slots?.[slotName]?.number_format?.binary ??
+  (slotName === 'mem' || slotName === 'cuda.mem');
 
 /** A slot quantity as it is shown: a byte count in GiB, anything else as it is. */
 export const toResourceSlotAmount = (
   slotName: string,
   quantity: string | number,
   slots: ResourceSlotFormats | undefined,
-  fixed = 2,
 ): number =>
   isBytesResourceSlot(slotName, slots)
-    ? (convertToBinaryUnit(String(quantity), 'g', fixed)?.number ?? 0)
+    ? (convertToBinaryUnit(String(quantity), 'g')?.number ?? 0)
     : Number(quantity);
 
 export const formatResourceSlotAmount = (

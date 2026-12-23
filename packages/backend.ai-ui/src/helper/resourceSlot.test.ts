@@ -26,4 +26,11 @@ describe('resource slot amounts', () => {
   it('reads mem as bytes before the server describes the slots', () => {
     expect(toResourceSlotAmount('mem', 1073741824, undefined)).toBe(1);
   });
+
+  it('reads cuda.mem as bytes before the server describes the slots', () => {
+    expect(formatResourceSlotAmount('cuda.mem', '85899345920', undefined)).toBe(
+      '80',
+    );
+    expect(resourceSlotUnit('cuda.mem', undefined)).toBe('GiB');
+  });
 });
