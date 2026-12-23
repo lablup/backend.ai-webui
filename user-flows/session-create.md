@@ -170,13 +170,13 @@
 - 실행: wait 1000
 
 ## 만든 세션 종료
-- 경로: /project/default/session
+- 경로: /project/default/session?filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-create-main%22%7D%7D
 - 하는 동작: flow-session-create-main 세션의 상세에서 세션 종료를 누르고 확인한다
 - 기대 결과: 상세의 상태가 종료 중이나 종료됨으로 바뀐다
-- 실행: click "tbody tr:has-text('flow-session-create-main') td:nth-child(3)"
-- 실행: click "dialog[open] button:has-text('세션 종료하기')"
+- 실행: click "tbody:not(:has(tr ~ tr)) tr:has([data-testid=bai-name-action-terminate]) td:nth-child(3)"
+- 실행: click "dialog[open] button:has([aria-label=terminate])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "dialog[open] button[aria-disabled=true]:has-text('세션 종료하기')"
+- 실행: wait "dialog[open] button[aria-disabled=true]:has([aria-label=terminate])"
 - 실행: wait 1000
 
