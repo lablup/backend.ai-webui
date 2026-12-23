@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-23T16:30:08.624Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 1,
+        "changes": 3,
+        "added": 1,
+        "modified": 1,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "Mount Storage Folders",
+          "status": "modified",
+          "url": "next/en/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 1,
+            "total": 3
+          },
+          "fingerprints": [
+            "994a48a25717",
+            "aea7463b711e",
+            "98f20ecc7e16"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 1,
+        "changes": 3,
+        "added": 1,
+        "modified": 1,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "ストレージフォルダのマウント",
+          "status": "modified",
+          "url": "next/ja/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 1,
+            "total": 3
+          },
+          "fingerprints": [
+            "4f713cb643ab",
+            "d9b6e3330a9d",
+            "d3cf64b702c5"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 1,
+        "changes": 3,
+        "added": 1,
+        "modified": 1,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "스토리지 폴더 마운트",
+          "status": "modified",
+          "url": "next/ko/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 1,
+            "total": 3
+          },
+          "fingerprints": [
+            "04d6d3e33888",
+            "2855e985508f",
+            "e0228b0db667"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 1,
+        "changes": 3,
+        "added": 1,
+        "modified": 1,
+        "removed": 1,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "mount_vfolder",
+          "title": "การเมาท์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/mount_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/mount_vfolder/mount_vfolder.md",
+          "counts": {
+            "added": 1,
+            "modified": 1,
+            "removed": 1,
+            "images": 1,
+            "total": 3
+          },
+          "fingerprints": [
+            "240447a8b498",
+            "69e629f38276",
+            "e936f19caf28"
+          ]
+        }
+      ]
+    }
+  }
+}
