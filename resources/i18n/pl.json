@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Utwórz folder i prześlij pliki",
     "Created": "Utworzony",
     "CreatedFolders": "Utworzone foldery",
+    "CurrentProject": "Bieżący projekt",
     "Deleted": "Usunięte",
     "DialogDataFolder": "Dedykowane potokom foldery, które są automatycznie tworzone podczas tworzenia potoków w FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Foldery zaczynające się od .(kropki) są automatycznie montowane po rozpoczęciu nowej sesji.",

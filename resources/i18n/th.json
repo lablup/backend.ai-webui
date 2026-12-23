@@ -1086,6 +1086,7 @@
     "CreateFolderAndUploadFiles": "สร้างโฟลเดอร์และอัปโหลดไฟล์",
     "Created": "สร้างแล้ว",
     "CreatedFolders": "โฟลเดอร์ที่สร้างขึ้น",
+    "CurrentProject": "โปรเจกต์ปัจจุบัน",
     "Deleted": "ถูกลบออก",
     "DialogDataFolder": "โฟลเดอร์ที่สร้างขึ้นโดยอัตโนมัติเมื่อสร้างไปป์ไลน์ใน FastTrack",
     "DialogFolderStartingWithDotAutomount": "โฟลเดอร์ที่ขึ้นต้นด้วยจุด (.) จะถูกเมาท์โดยอัตโนมัติเมื่อเริ่มเซสชันใหม่",

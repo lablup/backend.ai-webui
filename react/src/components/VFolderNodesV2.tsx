@@ -529,6 +529,8 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
+  /** The viewer's personal project, labelled "My Project" in the Project column. */
+  personalProjectId?: string;
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -539,6 +541,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   showLabelsByDefault = false,
   project,
   noDeployTooltip,
+  personalProjectId,
   ...tableProps
 }) => {
   'use memo';
@@ -837,6 +840,17 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
               vfolder.accessControl?.ownershipType === 'USER'
                 ? vfolder?.ownership?.user?.basicInfo?.email
                 : vfolder?.ownership?.project?.basicInfo?.name,
+          },
+          {
+            key: 'project',
+            title: t('data.Project'),
+            render: (__, vfolder) => {
+              const projectId = vfolder.ownership?.projectId;
+              if (!projectId) return '-';
+              return projectId === personalProjectId
+                ? t('projectSelect.MyProject')
+                : (vfolder.ownership?.project?.basicInfo?.name ?? '-');
+            },
           },
           {
             key: 'auto_mount',

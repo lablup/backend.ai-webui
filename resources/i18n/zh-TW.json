@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "創建文件夾和上傳文件",
     "Created": "創建",
     "CreatedFolders": "創建的文件夾",
+    "CurrentProject": "目前專案",
     "Deleted": "刪除",
     "DialogDataFolder": "在 FastTrack 中创建管道时自动创建的管道专用文件夹。",
     "DialogFolderStartingWithDotAutomount": "啟動新會話時，會自動掛載以 .（點）開頭的文件夾。",

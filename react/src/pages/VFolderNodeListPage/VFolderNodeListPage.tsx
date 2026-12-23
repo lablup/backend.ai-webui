@@ -86,7 +86,12 @@ interface VFolderNodeListPageProps {}
 
 const DEFAULT_ORDER = '-created_at';
 const statusCategoryValues = ['active', 'deleted'] as const;
-const modeValues = ['all', 'general', 'data', 'model'] as const;
+const projectScopeValues = ['all', 'current', 'personal'] as const;
+const legacyUsageModes = {
+  general: 'GENERAL',
+  data: 'DATA',
+  model: 'MODEL',
+} as const;
 
 // V2 `VFolderOperationStatus` has no PERFORMING / MOUNTED / ERROR values
 // (unlike V1's `VirtualFolderNode.status`), so the status filter property
@@ -99,16 +104,6 @@ const VFOLDER_STATUSES_V2 = [
   'DELETE_COMPLETE',
   'DELETE_ERROR',
 ] as const;
-
-// Module constants so each mode's filter keeps a stable identity; a fresh object
-// re-fires the deferred-value loading flash every render (FR-3594).
-const USAGE_MODE_FILTERS: Partial<
-  Record<(typeof modeValues)[number], VFolderFilter>
-> = {
-  general: { usageMode: { equals: 'GENERAL' } },
-  data: { usageMode: { equals: 'DATA' } },
-  model: { usageMode: { equals: 'MODEL' } },
-};
 
 const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   ...props
@@ -173,7 +168,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
       filter: parseAsJson<VFolderFilter>((value) => value as VFolderFilter),
       statusCategory:
         parseAsStringLiteral(statusCategoryValues).withDefault('active'),
-      mode: parseAsStringLiteral(modeValues).withDefault('all'),
+      scope: parseAsStringLiteral(projectScopeValues).withDefault('all'),
     },
     { history: 'replace' },
   );
@@ -188,7 +183,23 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     };
   }, [queryParams, tablePaginationOption]);
 
-  const usageModeFilter = USAGE_MODE_FILTERS[queryParams.mode];
+  // Links from before the scope switch carry the usage mode as `mode`.
+  const [legacyMode, setLegacyMode] = useQueryState(
+    'mode',
+    parseAsStringLiteral(['all', 'general', 'data', 'model'] as const),
+  );
+  const migrateLegacyMode = useEffectEvent(() => {
+    if (!legacyMode) return;
+    if (legacyMode !== 'all' && !queryParams.filter) {
+      setQuery({
+        filter: { usageMode: { equals: legacyUsageModes[legacyMode] } },
+      });
+    }
+    setLegacyMode(null);
+  });
+  useEffect(() => {
+    migrateLegacyMode();
+  }, [legacyMode]);
 
   const [fetchKey, updateFetchKey] = useFetchKey();
 
@@ -200,11 +211,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized.
   const combinedFilter: VFolderFilter = {
-    AND: [
-      statusFilter,
-      ...(usageModeFilter ? [usageModeFilter] : []),
-      ...(queryParams.filter ? [queryParams.filter] : []),
-    ],
+    AND: [statusFilter, ...(queryParams.filter ? [queryParams.filter] : [])],
   };
 
   const refetchOnInvitationChange = useEffectEvent(() => {
@@ -216,11 +223,27 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
 
   useCreateActionArrival(openCreateModal);
 
-  // Every project, the personal one included, lists its own folders and those
-  // shared to it; the user scope is only the fallback when no project is set.
-  const vfolderScope = projectContext
-    ? { project: [{ value: projectContext.id }] }
-    : { user: [{ value: currentUser.uuid }] };
+  // The switch only means something in a project other than the personal one.
+  const hasScopeSwitch =
+    !!projectContext &&
+    !!personalProject &&
+    projectContext.id !== personalProject.id;
+  const projectScope = hasScopeSwitch ? queryParams.scope : 'current';
+
+  // Each project scope lists the project's own folders and those shared to it;
+  // the user scope is only the fallback when no project is set.
+  const vfolderScope = !projectContext
+    ? { user: [{ value: currentUser.uuid }] }
+    : projectScope === 'personal' && personalProject
+      ? { project: [{ value: personalProject.id }] }
+      : projectScope === 'all' && personalProject
+        ? {
+            project: [
+              { value: projectContext.id },
+              { value: personalProject.id },
+            ],
+          }
+        : { project: [{ value: projectContext.id }] };
 
   const queryVariables = {
     scope: vfolderScope,
@@ -318,7 +341,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           activeKey={queryParams.statusCategory}
           onChange={(key: string) => {
             const storedQuery = queryMapRef.current[key] || {
-              mode: 'all',
+              scope: 'all',
             };
             setQuery(null);
             setQuery({
@@ -362,33 +385,31 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         <VStack align="stretch" gap={3}>
           <HStack justify="between" wrap="wrap" gap={3}>
             <HStack gap={3} align="start" style={{ flexShrink: 1 }} wrap="wrap">
-              <BAISegmentedControl
-                value={queryParams.mode}
-                onChange={(value) => {
-                  setQuery({ mode: value as typeof queryParams.mode });
-                  setTablePaginationOption({ current: 1 });
-                  setSelectedFolderList([]);
-                }}
-              >
-                {filterOutEmpty([
-                  { label: t('data.All'), value: 'all' },
-                  { label: t('data.General'), value: 'general' },
-                  loginConfig.fasttrackEndpoint && {
-                    label: t('data.Pipeline'),
-                    value: 'data',
-                  },
-                  loginConfig.enableModelFolders && {
-                    label: t('data.Models'),
-                    value: 'model',
-                  },
-                ]).map((option) => (
-                  <BAISegmentedControlItem
-                    key={option.value}
-                    value={option.value}
-                    label={option.label}
-                  />
-                ))}
-              </BAISegmentedControl>
+              {hasScopeSwitch && (
+                <BAISegmentedControl
+                  data-testid="vfolder-project-scope"
+                  value={projectScope}
+                  onChange={(value) => {
+                    setQuery({ scope: value as typeof queryParams.scope });
+                    setTablePaginationOption({ current: 1 });
+                    setSelectedFolderList([]);
+                  }}
+                >
+                  {(
+                    [
+                      ['all', t('data.All')],
+                      ['current', t('data.CurrentProject')],
+                      ['personal', t('projectSelect.MyProject')],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <BAISegmentedControlItem
+                      key={value}
+                      value={value}
+                      label={label}
+                    />
+                  ))}
+                </BAISegmentedControl>
+              )}
               <BAIGraphQLPropertyFilter<VFolderFilter>
                 data-testid="vfolder-filter"
                 // TODO(needs-backend): V2 `VFolderFilter` has no ownership_type,
@@ -414,6 +435,24 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                     key: 'host',
                     propertyLabel: t('data.folders.Location'),
                     type: 'string',
+                  },
+                  {
+                    key: 'usageMode',
+                    propertyLabel: t('data.UsageMode'),
+                    type: 'enum',
+                    strictSelection: true,
+                    defaultOperator: 'equals',
+                    options: filterOutEmpty([
+                      { label: t('data.General'), value: 'GENERAL' },
+                      loginConfig.fasttrackEndpoint && {
+                        label: t('data.Pipeline'),
+                        value: 'DATA',
+                      },
+                      loginConfig.enableModelFolders && {
+                        label: t('data.Models'),
+                        value: 'MODEL',
+                      },
+                    ]),
                   },
                   {
                     key: 'cloneable',
@@ -541,6 +580,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                   ? t('resourceGroup.UnavailableWithoutResourceGroup')
                   : undefined
               }
+              personalProjectId={personalProject?.id}
               vfoldersFrgmt={vfolderNodes}
               rowSelection={{
                 type: 'checkbox',
@@ -605,7 +645,10 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
           currentProject.id === personalProject?.id ? 'USER' : 'PROJECT'
         }
         initialValues={{
-          usage_mode: queryParams.mode === 'model' ? 'model' : 'general',
+          usage_mode:
+            queryParams.filter?.usageMode?.equals === 'MODEL'
+              ? 'model'
+              : 'general',
         }}
         onRequestClose={(success) => {
           if (success) {

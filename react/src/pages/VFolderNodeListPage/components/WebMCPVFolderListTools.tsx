@@ -48,7 +48,7 @@ export interface WebMCPVFolderListToolsProps {
   total?: number | null;
   /** The rows are still those of the previous view. */
   pending?: boolean;
-  /** The list's URL params (`statusCategory`, `mode`, `filter`, `order`). */
+  /** The list's URL params (`statusCategory`, `scope`, `filter`, `order`). */
   viewParams: Readonly<Record<string, ViewParamValue>>;
 }
 

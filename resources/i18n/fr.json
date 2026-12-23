@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Créer un dossier et télécharger des fichiers",
     "Created": "créé",
     "CreatedFolders": "Dossiers créés",
+    "CurrentProject": "Projet actuel",
     "Deleted": "Supprimé",
     "DialogDataFolder": "Dossiers dédiés aux pipelines qui sont automatiquement créés lors de la création de pipelines dans FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Les dossiers commençant par un .(point) sont automatiquement montés au démarrage d'une nouvelle session.",

@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Создать файлы папки и загрузки",
     "Created": "Созданный",
     "CreatedFolders": "Созданные папки",
+    "CurrentProject": "Текущий проект",
     "Deleted": "Удален",
     "DialogDataFolder": "Специальные папки для трубопроводов, которые автоматически создаются при создании трубопроводов в FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Папки, начинающиеся с. (Точка), автоматически монтируются при запуске нового сеанса.",

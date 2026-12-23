@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "フォルダーを作成してファイルをアップロードします。",
     "Created": "作成した",
     "CreatedFolders": "作成されたフォルダー",
+    "CurrentProject": "現在のプロジェクト",
     "Deleted": "削除されました",
     "DialogDataFolder": "FastTrackでパイプライン作成時に自動的に生成されるパイプライン専用フォルダ。",
     "DialogFolderStartingWithDotAutomount": "。（dot）で始まるフォルダは、新しいセッションが開始されると自動的にマウントされます。",

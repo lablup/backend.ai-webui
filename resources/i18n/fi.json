@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Luo kansio ja lataa tiedostoja",
     "Created": "Luotu",
     "CreatedFolders": "Luotuja kansioita",
+    "CurrentProject": "Nykyinen projekti",
     "Deleted": "Poistettu",
     "DialogDataFolder": "Putkistolle omistetut kansiot, jotka luodaan automaattisesti, kun luodaan putkia FastTrackissa.",
     "DialogFolderStartingWithDotAutomount": ".(pisteellä) alkavat kansiot asennetaan automaattisesti, kun uusi istunto aloitetaan.",

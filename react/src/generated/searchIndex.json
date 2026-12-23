@@ -920,7 +920,6 @@
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
         "projectSelect.LockedProjectCannotBeRemoved",
-        "projectSelect.MyProject",
         "projectSelect.NoAccessibleProjects",
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
@@ -1716,7 +1715,6 @@
         "notification.SeeSummary",
         "project.ProjectIDFilterRuleMessage",
         "projectSelect.LockedProjectCannotBeRemoved",
-        "projectSelect.MyProject",
         "projectSelect.NoAccessibleProjects",
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
@@ -4260,7 +4258,6 @@
         "modelStore.ResourceGroup",
         "modelStore.ResourceGroupTooltip",
         "projectSelect.LockedProjectCannotBeRemoved",
-        "projectSelect.MyProject",
         "projectSelect.NoAccessibleProjects",
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
@@ -5050,7 +5047,6 @@
         "modelStore.ResourceGroupTooltip",
         "notification.SeeSummary",
         "projectSelect.LockedProjectCannotBeRemoved",
-        "projectSelect.MyProject",
         "projectSelect.NoAccessibleProjects",
         "projectSelect.Personal",
         "projectSelect.PersonalProjectCannotBeRemoved",
@@ -5225,23 +5221,19 @@
       "tabs": [
         {
           "param": "mode",
-          "key": "all",
-          "labelKey": "data.All"
+          "key": "all"
         },
         {
           "param": "mode",
-          "key": "data",
-          "labelKey": "data.Pipeline"
+          "key": "data"
         },
         {
           "param": "mode",
-          "key": "general",
-          "labelKey": "data.General"
+          "key": "general"
         },
         {
           "param": "mode",
-          "key": "model",
-          "labelKey": "data.Models"
+          "key": "model"
         },
         {
           "param": "statusCategory",
@@ -5322,12 +5314,14 @@
         "button.Share",
         "button.Yes",
         "credential.LastUsed",
+        "data.All",
         "data.AllowsLettersNumbersAnd-_Dot",
         "data.BelongsToDifferentProject",
         "data.CannotLaunchSessionInAdminMenu",
         "data.Create",
         "data.CreateANewStorageFolder",
         "data.CreateFolder",
+        "data.CurrentProject",
         "data.FolderAlreadyExists",
         "data.FolderInfo",
         "data.FolderNameCannotStartWithDot",
@@ -5335,11 +5329,14 @@
         "data.FolderNameTooLong",
         "data.Foldername",
         "data.Folders",
+        "data.General",
         "data.Host",
         "data.HostDetails",
         "data.InvalidEmail",
         "data.ModelStore",
+        "data.Models",
         "data.NotInProject",
+        "data.Pipeline",
         "data.QuotaPerStorageVolume",
         "data.QuotaScopeId",
         "data.ReadOnly",

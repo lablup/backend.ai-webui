@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Crie arquivos de pasta e upload",
     "Created": "criada",
     "CreatedFolders": "Pastas criadas",
+    "CurrentProject": "Projeto atual",
     "Deleted": "Excluído",
     "DialogDataFolder": "Pastas dedicadas ao pipeline que são criadas automaticamente ao criar pipelines no FastTrack.",
     "DialogFolderStartingWithDotAutomount": "As pastas que começam com um. (Ponto) são montadas automaticamente quando uma nova sessão é iniciada.",

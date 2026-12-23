@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Фолдер үүсгэж, файл байршуулах",
     "Created": "бий болгосон",
     "CreatedFolders": "Хавтасыг бий болгосон",
+    "CurrentProject": "Одоогийн төсөл",
     "Deleted": "Уавлид",
     "DialogDataFolder": "FastTrack-д дамжуулах шугам үүсгэх үед автоматаар үүсгэгддэг дамжуулах хоолойд зориулагдсан фолдерууд.",
     "DialogFolderStartingWithDotAutomount": ". (Цэг) -ээс эхэлсэн фолдерууд шинэ Session эхлэхэд автоматаар холбогддог.",

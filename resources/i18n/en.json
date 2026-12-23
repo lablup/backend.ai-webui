@@ -1076,6 +1076,7 @@
     "CreateFolderAndUploadFiles": "Create Folder and Upload Files",
     "Created": "Created",
     "CreatedFolders": "Created Folders",
+    "CurrentProject": "Current Project",
     "Deleted": "Deleted",
     "DialogDataFolder": "Pipeline dedicated folders that are automatically created when creating pipelines in FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Folders starting with a .(dot) are automatically mounted when a new session is started.",

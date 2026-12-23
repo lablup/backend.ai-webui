@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Tạo thư mục và tải lên các tệp",
     "Created": "tạo",
     "CreatedFolders": "Đã tạo ra các thư mục",
+    "CurrentProject": "Dự án hiện tại",
     "Deleted": "Đã xóa",
     "DialogDataFolder": "Các thư mục dành riêng cho đường dẫn được tạo tự động khi tạo đường dẫn trong FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Các thư mục bắt đầu bằng. (Dấu chấm) được tự động gắn kết khi một phiên mới được bắt đầu.",

@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Crea cartelle e carichi file",
     "Created": "Creato",
     "CreatedFolders": "Cartelle create",
+    "CurrentProject": "Progetto corrente",
     "Deleted": "Cancellato",
     "DialogDataFolder": "Cartelle dedicate alle pipeline che vengono create automaticamente quando si creano le pipeline in FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Le cartelle che iniziano con un .(punto) vengono montate automaticamente all'avvio di una nuova sessione.",

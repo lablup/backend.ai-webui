@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Klasör oluşturun ve dosyaları yükleyin",
     "Created": "yaratıldı",
     "CreatedFolders": "Oluşturulan klasörler",
+    "CurrentProject": "Mevcut Proje",
     "Deleted": "Silinmiş",
     "DialogDataFolder": "FastTrack'te boru hatları oluşturulurken otomatik olarak oluşturulan boru hattına özel klasörler.",
     "DialogFolderStartingWithDotAutomount": ".(nokta) ile başlayan klasörler, yeni bir oturum başlatıldığında otomatik olarak bağlanır.",

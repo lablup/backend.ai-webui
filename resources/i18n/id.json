@@ -1089,6 +1089,7 @@
     "CreateFolderAndUploadFiles": "Buat folder dan unggah file",
     "Created": "dibuat",
     "CreatedFolders": "Folder yang dibuat",
+    "CurrentProject": "Proyek Saat Ini",
     "Deleted": "Dihapus",
     "DialogDataFolder": "Folder khusus pipeline yang secara otomatis dibuat saat membuat pipeline di FastTrack.",
     "DialogFolderStartingWithDotAutomount": "Folder yang dimulai dengan .(dot) secara otomatis dipasang saat sesi baru dimulai.",
