@@ -25,6 +25,7 @@ import {
   useWebUIMenuItems,
 } from '../../hooks/useWebUIMenuItems';
 import { toProjectContext } from '../../types/projectContext';
+import GeneralDeploymentModal from '../DeploymentListPage/components/GeneralDeploymentModal';
 import { WebMCPDeploymentDetailTools } from '../DeploymentListPage/components/WebMCPDeploymentTools';
 import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
@@ -36,6 +37,7 @@ import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import GeneralDeploymentSummary from './components/GeneralDeploymentSummary';
 import ModelDeploymentSummary from './components/ModelDeploymentSummary';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
+import { usesGeneralRevisionModal } from './helper/revisionWindow';
 import { useDeploymentListCrumb } from './hooks/useDeploymentListCrumb';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -56,6 +58,7 @@ import {
 import type { GraphQLFormattedError } from 'graphql';
 import { BotMessageSquareIcon, PlusIcon, TriangleAlert } from 'lucide-react';
 import React, {
+  Suspense,
   useEffect,
   useEffectEvent,
   useRef,
@@ -263,6 +266,20 @@ const DeploymentDetailPage: React.FC = () => {
             project {
               name
             }
+            currentRevision {
+              runtimeVariantId
+              modelDefinition
+              modelMountConfig {
+                vfolderId
+              }
+            }
+            targetRevision {
+              runtimeVariantId
+              modelDefinition
+              modelMountConfig {
+                vfolderId
+              }
+            }
             runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
               totalCount
             }
@@ -273,6 +290,7 @@ const DeploymentDetailPage: React.FC = () => {
               email
             }
             ...DeploymentAddRevisionModal_deployment
+            ...GeneralDeploymentModal_deployment
             ...DeploymentBasicInfoCard_deployment
             ...DeploymentRevisionCard_deployment
             ...DeploymentReplicasCard_deployment
@@ -649,13 +667,25 @@ const DeploymentDetailPage: React.FC = () => {
           folder / preset / runtime variant) catches its own suspense at the
           `Form.Item` level with a skeleton, so opening the modal never blanks
           this region. */}
-      <BAIUnmountAfterClose>
-        <DeploymentAddRevisionModal
-          open={addRevisionOpen}
-          onRequestClose={handleAddRevisionRequestClose}
-          deploymentFrgmt={deployment}
-        />
-      </BAIUnmountAfterClose>
+      {usesGeneralRevisionModal(deployment) ? (
+        <Suspense fallback={null}>
+          <BAIUnmountAfterClose>
+            <GeneralDeploymentModal
+              open={addRevisionOpen}
+              onRequestClose={handleAddRevisionRequestClose}
+              deploymentFrgmt={deployment}
+            />
+          </BAIUnmountAfterClose>
+        </Suspense>
+      ) : (
+        <BAIUnmountAfterClose>
+          <DeploymentAddRevisionModal
+            open={addRevisionOpen}
+            onRequestClose={handleAddRevisionRequestClose}
+            deploymentFrgmt={deployment}
+          />
+        </BAIUnmountAfterClose>
+      )}
       {/* Detail drawer auto-opened right after a revision is created. It
           renders from the mutation response fragment held in
           `createdRevisionFrgmt`, independent of the configuration section's

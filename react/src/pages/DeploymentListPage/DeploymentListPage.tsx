@@ -43,6 +43,7 @@ import {
 import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
 import { useProjectPath } from '../../hooks/useRouteScope';
 import { toProjectContext } from '../../types/projectContext';
+import GeneralDeploymentModal from './components/GeneralDeploymentModal';
 import WebMCPDeploymentListTools from './components/WebMCPDeploymentTools';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
@@ -535,7 +536,7 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
         <Suspense fallback={null}>
           <BAIUnmountAfterClose>
             <DeploymentSettingModal
-              open={isCreating || !!editingDeployment}
+              open={(isModel && isCreating) || !!editingDeployment}
               deploymentFrgmt={editingDeployment ?? null}
               project={pageProject}
               FirstRevisionModal={DeploymentFirstRevisionModal}
@@ -543,6 +544,20 @@ const DeploymentListPageContent: React.FC<DeploymentListPageContentProps> = ({
                 onCloseCreate();
                 setEditingDeploymentId(null);
                 if (success && !editingDeployment) updateFetchKey();
+              }}
+            />
+          </BAIUnmountAfterClose>
+        </Suspense>
+      )}
+      {pageProject != null && !isModel && (
+        <Suspense fallback={null}>
+          <BAIUnmountAfterClose>
+            <GeneralDeploymentModal
+              open={isCreating}
+              project={pageProject}
+              onRequestClose={(success) => {
+                onCloseCreate();
+                if (success) updateFetchKey();
               }}
             />
           </BAIUnmountAfterClose>
@@ -621,13 +636,15 @@ const DeploymentListPage: React.FC = () => {
         variant="borderless"
         title={t('webui.menu.Deployments')}
         extra={
-          kind === 'model' && (
-            <Button
-              variant="primary"
-              label={t('deployment.CreateDeployment')}
-              onClick={openCreate}
-            />
-          )
+          <Button
+            variant="primary"
+            label={
+              kind === 'model'
+                ? t('deployment.CreateDeployment')
+                : t('deployment.CreateGeneralDeployment')
+            }
+            onClick={openCreate}
+          />
         }
         activeTabKey={kind}
         onTabChange={onTabChange}
