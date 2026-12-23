@@ -2224,6 +2224,7 @@
     "Loading": "Memuat...",
     "Manual": "Manual",
     "MaxValueNotification": "{{nama}} harus maksimal {{max}}",
+    "MetricStoreUnavailable": "Metrik tidak dapat dibaca dari penyimpanan metrik.",
     "ModifiedAt": "Tanggal diubah",
     "NSelected": "{{count}} dipilih",
     "NavigateToDetailPage": "Buka halaman detail",

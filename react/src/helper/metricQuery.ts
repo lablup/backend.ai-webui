@@ -139,3 +139,7 @@ export const replaceTimeWindow = (
   presetWindow
     ? query.replaceAll(`[${presetWindow}]`, `[${timeWindow}]`)
     : query;
+
+/** The metric store is absent or does not answer. */
+export const isMetricStoreError = (code: string | undefined): boolean =>
+  /^metric-store_read_(unavailable|bad-gateway)$/.test(code ?? '');

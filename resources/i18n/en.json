@@ -2208,6 +2208,7 @@
     "Loading": "Loading...",
     "Manual": "Manual",
     "MaxValueNotification": "{{name}} must be maximum {{max}}",
+    "MetricStoreUnavailable": "Metrics cannot be read from the metric store.",
     "ModifiedAt": "Modified At",
     "NSelected": "{{count}} selected",
     "NavigateToDetailPage": "Go to the details page",

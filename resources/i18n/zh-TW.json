@@ -2224,6 +2224,7 @@
     "Loading": "載入中...",
     "Manual": "手册",
     "MaxValueNotification": "{{name}} 必须是最大值 {{max}}",
+    "MetricStoreUnavailable": "無法從指標儲存區讀取指標。",
     "ModifiedAt": "修改日期",
     "NSelected": "{{count}}已选择",
     "NavigateToDetailPage": "转至详情页面",

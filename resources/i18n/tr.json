@@ -2221,6 +2221,7 @@
     "Loading": "Yükleniyor...",
     "Manual": "El Kitabı",
     "MaxValueNotification": "{{name}} maksimum {{max}} olmalıdır",
+    "MetricStoreUnavailable": "Metrikler metrik deposundan okunamıyor.",
     "ModifiedAt": "Değiştirilme Tarihi",
     "NSelected": "{{count}} seçildi",
     "NavigateToDetailPage": "Ayrıntılar sayfasına gidin",

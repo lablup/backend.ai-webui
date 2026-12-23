@@ -25,8 +25,8 @@
 ## 세션 기록
 - 경로: /project/default/statistics?tab=user-session-history
 - 하는 동작: 세션 기록 탭을 연다
-- 기대 결과: 내 세션의 지표 그래프를 고를 수 있는 화면이 보인다
-- 실행: wait "#astryx-app-shell-main svg.recharts-surface"
+- 기대 결과: 내 세션의 지표 카드가 보인다. 지표 저장소가 없는 서버에서는 카드마다 지표를 읽을 수 없다는 안내가 보인다
+- 실행: wait "#astryx-app-shell-main [data-board-item-id]"
 - 실행: wait 3000
 
 ## 에이전트 요약

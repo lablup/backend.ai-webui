@@ -7,6 +7,7 @@ import type { SessionUsageTrendPresetQuery } from '../../../__generated__/Sessio
 import type { SessionUsageTrendQuery } from '../../../__generated__/SessionUsageTrendQuery.graphql';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import { getErrorCode } from '../../../helper/forbiddenError';
+import { isMetricStoreError } from '../../../helper/metricQuery';
 import { selectAllocatedResource } from '../../../helper/sessionAllocatedResource';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
 import { useTanQuery } from '../../../hooks/reactQueryAlias';
@@ -48,8 +49,6 @@ import {
   YAxis,
 } from 'recharts';
 
-// The store is absent or does not answer.
-const STORE_ERROR = /^metric-store_read_(unavailable|bad-gateway)$/;
 // The refusals the card explains; any other failure is its error boundary's.
 const REFUSAL = /_(bad-request|forbidden|too-many-requests)$/;
 
@@ -223,7 +222,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
         return { range, series: data?.scopedSessionMetric.result ?? [] };
       } catch (error) {
         const code = getErrorCode(error) ?? '';
-        if (!STORE_ERROR.test(code) && !REFUSAL.test(code)) throw error;
+        if (!isMetricStoreError(code) && !REFUSAL.test(code)) throw error;
         return { range, series: [], code };
       }
     },
@@ -257,7 +256,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   const unreadableReason =
     query === null
       ? t('session.usageTrend.NoPreset')
-      : STORE_ERROR.test(code)
+      : isMetricStoreError(code)
         ? t('session.usageTrend.StoreUnavailable')
         : code.endsWith('_forbidden')
           ? t('session.usageTrend.Forbidden')
