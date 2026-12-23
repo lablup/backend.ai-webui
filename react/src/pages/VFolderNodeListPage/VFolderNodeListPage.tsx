@@ -188,11 +188,22 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
     'mode',
     parseAsStringLiteral(['all', 'general', 'data', 'model'] as const),
   );
+  const legacyUsageMode =
+    legacyMode === 'general' ||
+    (legacyMode === 'data' && loginConfig.fasttrackEndpoint) ||
+    (legacyMode === 'model' && loginConfig.enableModelFolders)
+      ? legacyUsageModes[legacyMode]
+      : undefined;
+  const legacyUsageModeFilter: VFolderFilter | undefined = legacyUsageMode
+    ? { usageMode: { equals: legacyUsageMode } }
+    : undefined;
   const migrateLegacyMode = useEffectEvent(() => {
     if (!legacyMode) return;
-    if (legacyMode !== 'all' && !queryParams.filter) {
+    if (legacyUsageModeFilter) {
       setQuery({
-        filter: { usageMode: { equals: legacyUsageModes[legacyMode] } },
+        filter: queryParams.filter
+          ? { AND: [queryParams.filter, legacyUsageModeFilter] }
+          : legacyUsageModeFilter,
       });
     }
     setLegacyMode(null);
@@ -211,7 +222,12 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   // Built from literals and stable references only (no helper call): the
   // compiler keeps unknown calls with mutable arguments un-memoized.
   const combinedFilter: VFolderFilter = {
-    AND: [statusFilter, ...(queryParams.filter ? [queryParams.filter] : [])],
+    AND: [
+      statusFilter,
+      ...(queryParams.filter ? [queryParams.filter] : []),
+      // Until the effect above moves it into `filter`, so the first request is narrowed too.
+      ...(legacyUsageModeFilter ? [legacyUsageModeFilter] : []),
+    ],
   };
 
   const refetchOnInvitationChange = useEffectEvent(() => {
@@ -344,8 +360,10 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
               scope: 'all',
             };
             setQuery(null);
+            // The tab counts are taken under the current scope, so it carries over.
             setQuery({
               ...storedQuery.queryParams,
+              scope: queryParams.scope,
               statusCategory: key as 'active' | 'deleted',
             });
             setTablePaginationOption(
@@ -563,6 +581,7 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
             pending={deferredQueryVariables !== queryVariables}
             viewParams={{
               ...queryParams,
+              scope: projectScope,
               filter: queryParams.filter
                 ? JSON.stringify(queryParams.filter)
                 : null,
@@ -646,7 +665,11 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
         }
         initialValues={{
           usage_mode:
-            queryParams.filter?.usageMode?.equals === 'MODEL'
+            queryParams.filter?.usageMode?.equals === 'MODEL' ||
+            _.some(
+              queryParams.filter?.AND,
+              (condition) => condition.usageMode?.equals === 'MODEL',
+            )
               ? 'model'
               : 'general',
         }}
