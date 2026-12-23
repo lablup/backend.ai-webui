@@ -155,6 +155,8 @@
 - 실행: click "tbody a[href*='folder=']"
 - 실행: wait "[data-testid=folder-explorer-header]"
 - 실행: click "[data-testid=bai-name-action-edit-labels]"
+- 실행: wait 500
+- 실행: click "[data-testid=bai-name-action-edit-labels]"
 - 실행: wait "text=라벨 추가"
 - 실행: wait 2000
 
@@ -173,6 +175,8 @@
 - 하는 동작: 수락받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
 - 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
 - 실행: wait "text=flow-folder-invite"
+- 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-share]"
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
@@ -189,6 +193,8 @@
 - 하는 동작: 거절받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
 - 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
 - 실행: wait "text=flow-folder-decline"
+- 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "tbody [data-testid=bai-name-action-share]"
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
