@@ -125,7 +125,7 @@ test.describe(
       ).toBeVisible();
     });
 
-    test('Superadmin can edit the default session options of a resource group', async ({
+    test('Superadmin reads the scheduling values and opens the profile that changes them', async ({
       page,
       request,
     }) => {
@@ -135,35 +135,20 @@ test.describe(
       const schedulerSection = drawer
         .locator('.bai-rg-options-section')
         .filter({
-          has: page.getByRole('heading', { name: 'Scheduler Options' }),
+          has: page.getByRole('heading', { name: /^Scheduling Profile:/ }),
         });
-      // 10 is the manager's default priority for a new resource group.
       await expect(
-        schedulerSection.getByText('10', { exact: true }),
-      ).toBeVisible();
-      // The edit button is revealed on hover.
-      await schedulerSection.hover();
-      await schedulerSection.getByRole('button', { name: 'Edit' }).click();
+        schedulerSection.getByRole('button', { name: 'Edit' }),
+      ).toHaveCount(0);
+      await schedulerSection
+        .getByRole('link', { name: 'Edit in profile' })
+        .click();
 
-      const modal = page.getByRole('dialog', {
-        name: 'Edit Default Session Options',
-      });
-      await expect(modal).toBeVisible();
-      // Every option is replaced on save; an image would be required as soon
-      // as any session execution value is set, so edit a scheduler option.
-      const priority = modal.getByRole('spinbutton', { name: 'Priority' });
-      await expect(priority).toHaveValue('10');
-      await priority.fill('42');
-      await modal.getByRole('button', { name: 'Save' }).click();
-
-      await expect(modal).toBeHidden();
+      await expect(page).toHaveURL(
+        /\/admin\/scheduler\/profiles\/[^/?]+\?tab=session/,
+      );
       await expect(
-        page
-          .getByRole('region', { name: 'Notifications' })
-          .getByText('Default options saved.'),
-      ).toBeVisible();
-      await expect(
-        schedulerSection.getByText('42', { exact: true }),
+        page.getByTestId('scheduling-value-defaultPriority'),
       ).toBeVisible();
     });
   },

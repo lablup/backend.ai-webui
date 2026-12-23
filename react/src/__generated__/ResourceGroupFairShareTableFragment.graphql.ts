@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ba663574d41c80173c2606fea6546c4e>>
+ * @generated SignedSource<<08978d60792a644ff3b0384fb4d06099>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -27,6 +27,7 @@ export type ResourceGroupFairShareTableFragment$data = ReadonlyArray<{
     }>;
   };
   readonly schedulingProfile: {
+    readonly entityId: string;
     readonly fairShare: {
       readonly defaultWeight: string;
       readonly halfLifeDays: number;
@@ -39,7 +40,6 @@ export type ResourceGroupFairShareTableFragment$data = ReadonlyArray<{
     readonly id: string;
     readonly name: string;
   } | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupFairShareSettingModalFragment">;
   readonly " $fragmentType": "ResourceGroupFairShareTableFragment";
 }>;
 export type ResourceGroupFairShareTableFragment$key = ReadonlyArray<{
@@ -59,18 +59,25 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "entityId",
   "storageKey": null
 },
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "slotName",
   "storageKey": null
 },
-v3 = [
-  (v2/*: any*/),
+v4 = [
+  (v3/*: any*/),
   {
     "alias": null,
     "args": null,
@@ -88,14 +95,8 @@ return {
   "name": "ResourceGroupFairShareTableFragment",
   "selections": [
     (v0/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
     (v1/*: any*/),
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -120,6 +121,7 @@ return {
       "selections": [
         (v0/*: any*/),
         (v1/*: any*/),
+        (v2/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -157,7 +159,7 @@ return {
               "name": "resourceWeights",
               "plural": true,
               "selections": [
-                (v2/*: any*/),
+                (v3/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -189,7 +191,7 @@ return {
           "kind": "LinkedField",
           "name": "capacity",
           "plural": true,
-          "selections": (v3/*: any*/),
+          "selections": (v4/*: any*/),
           "storageKey": null
         },
         {
@@ -199,16 +201,11 @@ return {
           "kind": "LinkedField",
           "name": "used",
           "plural": true,
-          "selections": (v3/*: any*/),
+          "selections": (v4/*: any*/),
           "storageKey": null
         }
       ],
       "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "ResourceGroupFairShareSettingModalFragment"
     }
   ],
   "type": "ResourceGroup",
@@ -216,6 +213,6 @@ return {
 };
 })();
 
-(node as any).hash = "207b903ff7dd6f3362a23c528be0ccf6";
+(node as any).hash = "dc22725d86db08b42847567ed15bb6f6";
 
 export default node;

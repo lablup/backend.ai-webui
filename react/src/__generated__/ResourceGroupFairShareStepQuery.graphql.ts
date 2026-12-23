@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dd574b96cddabb8c798ac9e47800cf10>>
+ * @generated SignedSource<<ea90ed9942948783b600957f20642464>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -442,6 +442,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v6/*: any*/),
+                  (v7/*: any*/),
                   (v8/*: any*/),
                   {
                     "alias": null,
@@ -493,25 +494,6 @@ return {
                       }
                     ],
                     "storageKey": null
-                  },
-                  (v7/*: any*/),
-                  {
-                    "alias": null,
-                    "args": [
-                      {
-                        "kind": "Literal",
-                        "name": "limit",
-                        "value": 1
-                      }
-                    ],
-                    "concreteType": "ResourceGroupPage",
-                    "kind": "LinkedField",
-                    "name": "resourceGroups",
-                    "plural": false,
-                    "selections": [
-                      (v5/*: any*/)
-                    ],
-                    "storageKey": "resourceGroups(limit:1)"
                   }
                 ],
                 "storageKey": null
@@ -556,12 +538,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c06921a3c0fc5d62f4511bd0cc2e2322",
+    "cacheID": "c553c219a92c6896203cb1aaaa4f40d7",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupFairShareStepQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupFairShareStepQuery(\n  $filter: AdminResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminResourceGroups(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...ResourceGroupFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment ResourceGroupFairShareSettingModalFragment on ResourceGroup {\n  name\n  resourceInfo {\n    capacity {\n      slotName\n    }\n  }\n  schedulingProfile {\n    entityId\n    name\n    fairShare {\n      halfLifeDays\n      lookbackDays\n      defaultWeight\n      resourceWeights {\n        slotName\n        weight\n      }\n    }\n    resourceGroups(limit: 1) {\n      totalCount\n    }\n    id\n  }\n}\n\nfragment ResourceGroupFairShareTableFragment on ResourceGroup {\n  id\n  entityId\n  name\n  isActive\n  createdAt\n  schedulingProfile {\n    id\n    name\n    fairShare {\n      halfLifeDays\n      lookbackDays\n      defaultWeight\n      resourceWeights {\n        slotName\n        weight\n      }\n    }\n  }\n  resourceInfo {\n    capacity {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  ...ResourceGroupFairShareSettingModalFragment\n}\n"
+    "text": "query ResourceGroupFairShareStepQuery(\n  $filter: AdminResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  adminResourceGroups(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...ResourceGroupFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment ResourceGroupFairShareTableFragment on ResourceGroup {\n  id\n  entityId\n  name\n  isActive\n  createdAt\n  schedulingProfile {\n    id\n    entityId\n    name\n    fairShare {\n      halfLifeDays\n      lookbackDays\n      defaultWeight\n      resourceWeights {\n        slotName\n        weight\n      }\n    }\n  }\n  resourceInfo {\n    capacity {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n"
   }
 };
 })();

@@ -2,7 +2,7 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 import { skipAdminViewSwitchTours } from "../../utils/admin-view-tours";
 
-// Read-only: the dialogs are opened and closed, nothing is saved.
+// Read-only: a link is followed and dialogs are opened and closed, nothing is saved.
 test(
   "the superadmin opens Configurations from the System Settings page",
   { session: "admin", timeout: 240_000 },
@@ -19,11 +19,11 @@ test(
     });
 
     await agent.act(
-      'Press "Config" on the "Scheduler" row and read the current scheduler type in the "Scheduler settings" dialog. Do not press "Save"',
+      'Follow the "Scheduling profiles" link on the "Scheduler" row. Only open the list: do not press anything else',
     );
-    const dialog = screen.getByRole("dialog", /^Scheduler settings/);
-    await expect(dialog).toBeVisible({ timeout: 15_000 });
-    await expect(dialog.getByRole("combobox", "Scheduler")).toBeVisible();
+    await expect(browser).toHaveURL(/\/admin\/scheduler\?tab=profiles/, {
+      timeout: 15_000,
+    });
   },
 );
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ebe6529e78680ec88257556d555326a6>>
+ * @generated SignedSource<<a1285a17b1c6c0c47e86a077bf9b4c4e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type ResourceGroupDefaultSessionOptionsPanelFragment$data = {
     readonly defaultAgentSelectionPolicy: AgentSelectionPolicy;
     readonly defaultIsPreemptible: boolean;
     readonly defaultPriority: number;
+    readonly entityId: string;
     readonly handlerOptions: unknown;
     readonly name: string;
   } | null | undefined;
@@ -67,6 +68,13 @@ return {
       "name": "schedulingProfile",
       "plural": false,
       "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
         (v0/*: any*/),
         {
           "alias": null,
@@ -209,6 +217,6 @@ return {
 };
 })();
 
-(node as any).hash = "0f7cef74192549370d09113f7bca7c16";
+(node as any).hash = "5b009d8065c9fc5b852b5dea0def7480";
 
 export default node;

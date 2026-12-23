@@ -3,7 +3,9 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ResourceGroupSchedulerTypeAlertFragment$key } from '../../../../__generated__/ResourceGroupSchedulerTypeAlertFragment.graphql';
+import { getSchedulingProfilePath } from '../../../../helper/schedulingProfilePath';
 import { Banner } from '@lablup/ui-common/Banner';
+import { BAILink } from 'backend.ai-ui';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
@@ -28,6 +30,7 @@ const ResourceGroupSchedulerTypeAlert: React.FC<
       fragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {
         name
         schedulingProfile {
+          entityId
           scheduler
         }
       }
@@ -49,6 +52,18 @@ const ResourceGroupSchedulerTypeAlert: React.FC<
       title={t('fairShare.SchedulerDoesNotAppliedToResourceGroup', {
         resourceGroup: resourceGroup.name,
       })}
+      endContent={
+        resourceGroup.schedulingProfile ? (
+          <BAILink
+            to={getSchedulingProfilePath(
+              resourceGroup.schedulingProfile.entityId,
+              'ordering',
+            )}
+          >
+            {t('schedulingProfile.ViewProfile')}
+          </BAILink>
+        ) : undefined
+      }
       {...bannerProps}
     />
   );

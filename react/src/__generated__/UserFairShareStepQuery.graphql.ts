@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<91c9f7cca535d0452bf60e75afdc301a>>
+ * @generated SignedSource<<b3490e9443bfc1eab55a830f7d2b31f5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -140,12 +140,19 @@ v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v10 = [
+v11 = [
   (v8/*: any*/),
-  (v9/*: any*/)
+  (v10/*: any*/)
 ];
 return {
   "fragment": {
@@ -242,6 +249,7 @@ return {
             "name": "schedulingProfile",
             "plural": false,
             "selections": [
+              (v9/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -249,18 +257,12 @@ return {
                 "name": "scheduler",
                 "storageKey": null
               },
-              (v9/*: any*/)
+              (v10/*: any*/)
             ],
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          (v9/*: any*/)
+          (v9/*: any*/),
+          (v10/*: any*/)
         ],
         "storageKey": null
       },
@@ -281,7 +283,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -375,7 +377,7 @@ return {
                     "name": "email",
                     "storageKey": null
                   },
-                  (v9/*: any*/)
+                  (v10/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -408,7 +410,7 @@ return {
                     "name": "domainId",
                     "storageKey": null
                   },
-                  (v9/*: any*/),
+                  (v10/*: any*/),
                   (v8/*: any*/),
                   {
                     "alias": null,
@@ -417,7 +419,7 @@ return {
                     "kind": "LinkedField",
                     "name": "domain",
                     "plural": false,
-                    "selections": (v10/*: any*/),
+                    "selections": (v11/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -430,7 +432,7 @@ return {
                 "kind": "LinkedField",
                 "name": "resourceGroup",
                 "plural": false,
-                "selections": (v10/*: any*/),
+                "selections": (v11/*: any*/),
                 "storageKey": null
               },
               {
@@ -449,12 +451,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3da253f22e8a20105be669e2bc106dfb",
+    "cacheID": "d8be37338a93f9a39ae1f88527ec244e",
     "id": null,
     "metadata": {},
     "name": "UserFairShareStepQuery",
     "operationKind": "query",
-    "text": "query UserFairShareStepQuery(\n  $resourceGroupId: UUID!\n  $projectId: UUID!\n  $orderBy: [UserFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroup(id: $resourceGroupId) {\n    ...ResourceGroupSchedulerTypeAlertFragment\n    ...FairShareWeightSettingModal_ResourceGroupFragment\n    id\n  }\n  userFairShares: scopedUserFairShares(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {projectId: {equals: $projectId}}, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...UserFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  entityId\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment FairShareWeightSettingModal_UserFragment on UserFairShare {\n  userId\n  projectId\n  weight\n  user {\n    email\n    id\n  }\n  project {\n    domainId\n    id\n  }\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment UsageBucketChartContent_UserFragment on UserFairShare {\n  id\n  resourceGroupId\n  userId\n  projectId\n}\n\nfragment UsageBucketModal_UserFragment on UserFairShare {\n  id\n  resourceGroup {\n    name\n    id\n  }\n  project {\n    name\n    domain {\n      name\n      id\n    }\n    id\n  }\n  user {\n    email\n    id\n  }\n  ...UsageBucketChartContent_UserFragment\n}\n\nfragment UserFairShareTableFragment on UserFairShare {\n  id\n  weight\n  effectiveWeight\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      slotName\n      quantity\n    }\n  }\n  createdAt\n  updatedAt\n  user {\n    username\n    email\n    id\n  }\n  ...FairShareWeightSettingModal_UserFragment\n  ...UsageBucketModal_UserFragment\n}\n"
+    "text": "query UserFairShareStepQuery(\n  $resourceGroupId: UUID!\n  $projectId: UUID!\n  $orderBy: [UserFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroup(id: $resourceGroupId) {\n    ...ResourceGroupSchedulerTypeAlertFragment\n    ...FairShareWeightSettingModal_ResourceGroupFragment\n    id\n  }\n  userFairShares: scopedUserFairShares(scope: {resourceGroupIds: [$resourceGroupId]}, filter: {projectId: {equals: $projectId}}, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...UserFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  entityId\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment FairShareWeightSettingModal_UserFragment on UserFairShare {\n  userId\n  projectId\n  weight\n  user {\n    email\n    id\n  }\n  project {\n    domainId\n    id\n  }\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    entityId\n    scheduler\n    id\n  }\n}\n\nfragment UsageBucketChartContent_UserFragment on UserFairShare {\n  id\n  resourceGroupId\n  userId\n  projectId\n}\n\nfragment UsageBucketModal_UserFragment on UserFairShare {\n  id\n  resourceGroup {\n    name\n    id\n  }\n  project {\n    name\n    domain {\n      name\n      id\n    }\n    id\n  }\n  user {\n    email\n    id\n  }\n  ...UsageBucketChartContent_UserFragment\n}\n\nfragment UserFairShareTableFragment on UserFairShare {\n  id\n  weight\n  effectiveWeight\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      slotName\n      quantity\n    }\n  }\n  createdAt\n  updatedAt\n  user {\n    username\n    email\n    id\n  }\n  ...FairShareWeightSettingModal_UserFragment\n  ...UsageBucketModal_UserFragment\n}\n"
   }
 };
 })();

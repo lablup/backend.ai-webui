@@ -23,14 +23,13 @@
 
 ## 자원 그룹 설정
 - 경로: /admin/scheduler?tab=fair-share
-- 하는 동작: 자원 그룹 default 를 검색해 설정을 누르고 CPU 가중치를 넣는다
-- 기대 결과: 입력한 설정 창이 보인다. 저장하지 않는다
+- 하는 동작: 자원 그룹 default 를 검색해 설정을 누른다
+- 기대 결과: 그 자원 그룹이 쓰는 스케줄링 프로필의 Fair Share 분류가 보인다
 - 실행: fill "input[role=combobox]" "default"
 - 실행: press "Enter"
 - 실행: wait 3000
 - 실행: click "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex])) [data-testid=bai-name-action-settings]"
-- 실행: fill ".uic-modal[data-uic-modal-open] input#resourceWeights_cpu" "2"
-- 실행: wait ".uic-modal[data-uic-modal-open] input#resourceWeights_cpu[value='2']"
+- 실행: wait "[data-testid=scheduling-value-halfLifeDays]"
 - 실행: wait 1000
 
 ## 도메인 단계

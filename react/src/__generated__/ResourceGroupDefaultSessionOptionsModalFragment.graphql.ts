@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4188925b00fa9aff4b6cda5570f583c8>>
+ * @generated SignedSource<<a62d033c4fee107e73e0bc79482b1aa1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,21 +9,10 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type AgentSelectionPolicy = "PREFERRED" | "STRICT" | "%future added value";
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupDefaultSessionOptionsModalFragment$data = {
   readonly name: string;
-  readonly schedulingProfile: {
-    readonly defaultAgentSelectionPolicy: AgentSelectionPolicy;
-    readonly defaultIsPreemptible: boolean;
-    readonly defaultPriority: number;
-    readonly entityId: string;
-    readonly handlerOptions: unknown;
-    readonly resourceGroups: {
-      readonly totalCount: number;
-    };
-  } | null | undefined;
   readonly sessionProfile: {
     readonly clusterMode: ClusterMode | null | undefined;
     readonly entityId: string;
@@ -46,15 +35,7 @@ export type ResourceGroupDefaultSessionOptionsModalFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"ResourceGroupDefaultSessionOptionsModalFragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -70,70 +51,18 @@ return {
     {
       "alias": null,
       "args": null,
-      "concreteType": "SchedulingProfile",
-      "kind": "LinkedField",
-      "name": "schedulingProfile",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "defaultPriority",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "defaultIsPreemptible",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "defaultAgentSelectionPolicy",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "handlerOptions",
-          "storageKey": null
-        },
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "ResourceGroupPage",
-          "kind": "LinkedField",
-          "name": "resourceGroups",
-          "plural": false,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "totalCount",
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
       "concreteType": "SessionProfile",
       "kind": "LinkedField",
       "name": "sessionProfile",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -219,8 +148,7 @@ return {
   "type": "ResourceGroup",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "d628d2ac99596292732e68b81490e2b0";
+(node as any).hash = "f69be73f0e4796ab26f250ebb5e6f162";
 
 export default node;

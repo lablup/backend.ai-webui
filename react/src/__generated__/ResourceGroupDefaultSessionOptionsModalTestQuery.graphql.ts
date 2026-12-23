@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1b833818c357a5a9b35927f2da01ccb0>>
+ * @generated SignedSource<<13a6a341867b73e35975df591ad11472>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -39,13 +39,6 @@ v1 = [
   }
 ],
 v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
-v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -103,71 +96,18 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "SchedulingProfile",
-            "kind": "LinkedField",
-            "name": "schedulingProfile",
-            "plural": false,
-            "selections": [
-              (v2/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "defaultPriority",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "defaultIsPreemptible",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "defaultAgentSelectionPolicy",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "handlerOptions",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroupPage",
-                "kind": "LinkedField",
-                "name": "resourceGroups",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "totalCount",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              },
-              (v3/*: any*/)
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
             "concreteType": "SessionProfile",
             "kind": "LinkedField",
             "name": "sessionProfile",
             "plural": false,
             "selections": [
-              (v2/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "entityId",
+                "storageKey": null
+              },
               {
                 "alias": null,
                 "args": null,
@@ -246,23 +186,23 @@ return {
                 ],
                 "storageKey": null
               },
-              (v3/*: any*/)
+              (v2/*: any*/)
             ],
             "storageKey": null
           },
-          (v3/*: any*/)
+          (v2/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "88cbce28cfdc0f183c15f8163dd02d8d",
+    "cacheID": "c2c019454cbc3a4f9aa309485244230b",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupDefaultSessionOptionsModalTestQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupDefaultSessionOptionsModalTestQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupDefaultSessionOptionsModalFragment\n    id\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    entityId\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    resourceGroups {\n      totalCount\n    }\n    id\n  }\n  sessionProfile {\n    entityId\n    clusterMode\n    kernel {\n      imageId\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n    }\n    id\n  }\n}\n"
+    "text": "query ResourceGroupDefaultSessionOptionsModalTestQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupDefaultSessionOptionsModalFragment\n    id\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  name\n  sessionProfile {\n    entityId\n    clusterMode\n    kernel {\n      imageId\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n    }\n    id\n  }\n}\n"
   }
 };
 })();

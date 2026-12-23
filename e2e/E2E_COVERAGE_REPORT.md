@@ -626,7 +626,7 @@
 
 **Test files:** [`e2e/config/config.spec.ts`](config/config.spec.ts), [`e2e/common/config/page-access-control.spec.ts`](common/config/page-access-control.spec.ts)
 
-**Modals:** `OverlayNetworkSettingModal`, `SchedulerSettingModal`
+**Modals:** `OverlayNetworkSettingModal`
 
 | Feature                                              | Status | Test                                        |
 | ---------------------------------------------------- | ------ | ------------------------------------------- |
@@ -640,7 +640,7 @@
 | Config clear restore behavior                        | ✅     | `Configuration can be cleared to restore`   |
 | showNonInstalledImages setting                       | ✅     | `showNonInstalledImages`                    |
 | Overlay network setting → OverlayNetworkSettingModal | ❌     | -                                           |
-| Scheduler setting → SchedulerSettingModal            | ❌     | -                                           |
+| Scheduler row → scheduling profile list              | ❌     | -                                           |
 
 **Coverage: 🔶 9/11 features**
 

@@ -8,7 +8,7 @@ import type { ResourceGroupDefaultSessionOptionsModalFieldsTestQuery } from '../
 import { BAIApp } from '../../../app-shim';
 import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -75,7 +75,7 @@ const Host = () => {
 
 // A non-batch session profile: the batch fields are never rendered.
 describe('ResourceGroupDefaultSessionOptionsModal with the real session fields', () => {
-  it('sends only the scheduling profile when a scheduler option is edited', async () => {
+  it('sends nothing for the batch box a non-batch profile does not render', async () => {
     const user = userEvent.setup();
     const environment = createMockEnvironment();
     const names: string[] = [];
@@ -84,15 +84,6 @@ describe('ResourceGroupDefaultSessionOptionsModal with the real session fields',
       environment.mock.queueOperationResolver((next) => resolve(next));
       return MockPayloadGenerator.generate(operation, {
         ResourceGroup: () => ({ name: 'rg-a' }),
-        SchedulingProfile: () => ({
-          id: 'U2NoZWR1bGluZ1Byb2ZpbGU6YQ==',
-          entityId: '00000000-0000-0000-0000-0000000000a1',
-          defaultPriority: 1,
-          defaultIsPreemptible: false,
-          defaultAgentSelectionPolicy: 'PREFERRED',
-          handlerOptions: {},
-          resourceGroups: { totalCount: 1 },
-        }),
         SessionProfile: () => ({
           id: 'U2Vzc2lvblByb2ZpbGU6YQ==',
           entityId: '00000000-0000-0000-0000-0000000000b1',
@@ -120,19 +111,11 @@ describe('ResourceGroupDefaultSessionOptionsModal with the real session fields',
       </RelayEnvironmentProvider>,
     );
 
-    const priority = await screen.findByRole('spinbutton', {
-      name: 'session.Priority',
-    });
-    await user.clear(priority);
-    await user.type(priority, '5');
+    await screen.findByRole('spinbutton', { name: /CPU|cpu/i });
     await user.click(screen.getByRole('button', { name: /button.Save/ }));
 
-    await waitFor(() =>
-      expect(names.filter((name) => name.endsWith('Mutation'))).toEqual([
-        'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
-      ]),
-    );
+    // Saving an untouched form sends nothing.
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(names.filter((name) => name.endsWith('Mutation'))).toHaveLength(1);
+    expect(names.filter((name) => name.endsWith('Mutation'))).toEqual([]);
   });
 });

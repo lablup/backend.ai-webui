@@ -6,6 +6,7 @@ import { SchedulingProfileDetailPageQuery } from '../../__generated__/Scheduling
 import BAIErrorBoundary, {
   ErrorWithGraphQL,
 } from '../../components/BAIErrorBoundary';
+import type { SchedulingProfileCategory } from '../../helper/schedulingProfilePath';
 import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
 import SchedulingProfileCreateModal from '../SchedulerPage/components/SchedulingProfileCreateModal';
 import SchedulingDeploymentDefaultSettings from './components/SchedulingDeploymentDefaultSettings';
@@ -47,7 +48,10 @@ const CATEGORIES = [
   { key: 'fairShare', labelKey: 'schedulingProfile.FairShare' },
   { key: 'deployment', labelKey: 'schedulingProfile.DeploymentDefaults' },
   { key: 'resourceGroups', labelKey: 'schedulingProfile.ResourceGroups' },
-] as const;
+] as const satisfies ReadonlyArray<{
+  key: SchedulingProfileCategory;
+  labelKey: string;
+}>;
 
 const tabParser = parseAsStringLiteral(
   CATEGORIES.map((category) => category.key),

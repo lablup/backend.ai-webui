@@ -3,25 +3,15 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import SettingList, { SettingGroup } from '../../../components/SettingList';
+import { SCHEDULING_PROFILE_LIST_PATH } from '../../../helper/schedulingProfilePath';
 import { useResourceSlots } from '../../../hooks/backendai';
-import SchedulerSettingModal from './SchedulerSettingModal';
 import { Banner } from '@lablup/ui-common/Banner';
-import { Button } from '@lablup/ui-common/Button';
-import {
-  BAIUnmountAfterClose,
-  useToggle,
-  type KnownAcceleratorResourceSlotName,
-} from 'backend.ai-ui';
-import { Settings } from 'lucide-react';
-import { Suspense } from 'react';
+import { BAILink, type KnownAcceleratorResourceSlotName } from 'backend.ai-ui';
 import { useTranslation } from 'react-i18next';
 
 const ConfigurationsSettingList = () => {
   'use memo';
   const { t } = useTranslation();
-  const [isOpenSchedulerModal, { toggle: toggleSchedulerModal }] =
-    useToggle(false);
-
   // The read suspends, and a failed one throws to the tab's BAIErrorBoundary (ADR 0049).
   const [resourceSlots] = useResourceSlots();
   const isInstalled = (slotName: KnownAcceleratorResourceSlotName) =>
@@ -37,11 +27,9 @@ const ConfigurationsSettingList = () => {
           title: t('settings.Scheduler'),
           description: t('settings.SchedulerConfiguration'),
           children: (
-            <Button
-              icon={<Settings size="1em" />}
-              label={t('settings.Config')}
-              onClick={toggleSchedulerModal}
-            />
+            <BAILink to={SCHEDULING_PROFILE_LIST_PATH}>
+              {t('schedulingProfile.SchedulingProfiles')}
+            </BAILink>
           ),
           showResetButton: false,
         },
@@ -330,21 +318,11 @@ const ConfigurationsSettingList = () => {
   ];
 
   return (
-    <>
-      <SettingList
-        settingGroups={settingGroupList}
-        showSearchBar
-        showChangedOptionFilter
-      />
-      <Suspense fallback={null}>
-        <BAIUnmountAfterClose>
-          <SchedulerSettingModal
-            onRequestClose={toggleSchedulerModal}
-            open={isOpenSchedulerModal}
-          />
-        </BAIUnmountAfterClose>
-      </Suspense>
-    </>
+    <SettingList
+      settingGroups={settingGroupList}
+      showSearchBar
+      showChangedOptionFilter
+    />
   );
 };
 

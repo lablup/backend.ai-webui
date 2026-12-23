@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<833147fcecdf0f273e7871732c16d584>>
+ * @generated SignedSource<<30ec93ace3a7e37e81bf17b1cf6cadf4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -42,21 +42,21 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "entityId",
   "storageKey": null
 },
 v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "name",
   "storageKey": null
 },
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "id",
   "storageKey": null
 };
 return {
@@ -109,6 +109,7 @@ return {
             "plural": false,
             "selections": [
               (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -137,26 +138,7 @@ return {
                 "name": "handlerOptions",
                 "storageKey": null
               },
-              (v3/*: any*/),
-              (v4/*: any*/),
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "ResourceGroupPage",
-                "kind": "LinkedField",
-                "name": "resourceGroups",
-                "plural": false,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "totalCount",
-                    "storageKey": null
-                  }
-                ],
-                "storageKey": null
-              }
+              (v4/*: any*/)
             ],
             "storageKey": null
           },
@@ -168,7 +150,7 @@ return {
             "name": "sessionProfile",
             "plural": false,
             "selections": [
-              (v2/*: any*/),
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -245,7 +227,7 @@ return {
                     "name": "image",
                     "plural": false,
                     "selections": [
-                      (v2/*: any*/),
+                      (v3/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -285,7 +267,7 @@ return {
                         ],
                         "storageKey": null
                       },
-                      (v3/*: any*/)
+                      (v4/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -299,25 +281,25 @@ return {
                 ],
                 "storageKey": null
               },
-              (v3/*: any*/),
-              (v4/*: any*/)
+              (v4/*: any*/),
+              (v2/*: any*/)
             ],
             "storageKey": null
           },
-          (v2/*: any*/),
-          (v3/*: any*/)
+          (v3/*: any*/),
+          (v4/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "c6140c635bea995896886df3348be022",
+    "cacheID": "44f30f7bc9b692c0554393ad534c8c51",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupDefaultSessionOptionsPanelQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupDefaultSessionOptionsPanelQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupDefaultSessionOptionsPanelFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    entityId\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    resourceGroups {\n      totalCount\n    }\n    id\n  }\n  sessionProfile {\n    entityId\n    clusterMode\n    kernel {\n      imageId\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n    }\n    id\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsPanelFragment on ResourceGroup {\n  schedulingProfile {\n    name\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    id\n  }\n  sessionProfile {\n    name\n    clusterMode\n    kernel {\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n      image {\n        ...BAIImageNodeSimpleTagV2Fragment\n        id\n      }\n    }\n    id\n  }\n  ...ResourceGroupDefaultSessionOptionsModalFragment\n}\n"
+    "text": "query ResourceGroupDefaultSessionOptionsPanelQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    ...ResourceGroupDefaultSessionOptionsPanelFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsModalFragment on ResourceGroup {\n  name\n  sessionProfile {\n    entityId\n    clusterMode\n    kernel {\n      imageId\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n    }\n    id\n  }\n}\n\nfragment ResourceGroupDefaultSessionOptionsPanelFragment on ResourceGroup {\n  schedulingProfile {\n    entityId\n    name\n    defaultPriority\n    defaultIsPreemptible\n    defaultAgentSelectionPolicy\n    handlerOptions\n    id\n  }\n  sessionProfile {\n    name\n    clusterMode\n    kernel {\n      sharedMemory\n      resources {\n        slotName\n        quantity\n      }\n      startupCommand\n      bootstrapScript\n      batchTimeoutSeconds\n      image {\n        ...BAIImageNodeSimpleTagV2Fragment\n        id\n      }\n    }\n    id\n  }\n  ...ResourceGroupDefaultSessionOptionsModalFragment\n}\n"
   }
 };
 })();

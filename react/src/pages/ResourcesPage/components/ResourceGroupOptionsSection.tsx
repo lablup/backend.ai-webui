@@ -14,13 +14,15 @@ interface ResourceGroupOptionsSectionProps {
   title: React.ReactNode;
   // Renders the hover-revealed edit button next to the title.
   onEdit?: () => void;
+  // Rendered next to the title, for a section that is changed somewhere else.
+  extra?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 // A titled group of resource group default options in the detail panel; the title sits above the card.
 const ResourceGroupOptionsSection: React.FC<
   ResourceGroupOptionsSectionProps
-> = ({ title, onEdit, children }) => {
+> = ({ title, onEdit, extra, children }) => {
   'use memo';
   const { t } = useTranslation();
   return (
@@ -43,6 +45,7 @@ const ResourceGroupOptionsSection: React.FC<
             onClick={onEdit}
           />
         ) : null}
+        {extra}
       </BAIFlex>
       <BAICard>{children}</BAICard>
     </BAIFlex>
