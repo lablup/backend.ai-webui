@@ -21,6 +21,7 @@ export type FetchKeyAutoUpdateSettingId =
   | 'project-admin-session'
   | 'pending-session-list'
   | 'session-detail'
+  | 'session-page'
   | 'container-log'
   // Deployment lists
   | 'deployment-list'

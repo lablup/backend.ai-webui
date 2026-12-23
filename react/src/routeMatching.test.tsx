@@ -56,9 +56,12 @@ describe('bare scope roots redirect via index routes', () => {
 
 describe('real routes still win over the catch-alls', () => {
   it.each([
-    ['/admin/session', 'admin > session'],
+    ['/admin/session', 'admin > session > [index]'],
     ['/project/foo/start', 'project/:projectName > start'],
-    ['/project/foo/admin/session', 'project/:projectName > admin > session'],
+    [
+      '/project/foo/admin/session',
+      'project/:projectName > admin > session > [index]',
+    ],
     ['/usersettings', '/usersettings'],
   ])('%s -> %s', (pathname, expected) => {
     expect(matchSignature(pathname)).toBe(expected);
