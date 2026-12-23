@@ -29,7 +29,7 @@ import {
   BAIURLStartIcon,
 } from 'backend.ai-ui';
 import { Grid2x2Plus, History } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface StartActionCardProps {
@@ -196,15 +196,17 @@ export const StartDeploymentPanel: React.FC<PanelComponentProps> = () => {
         }
       />
       {project && (
-        <BAIUnmountAfterClose>
-          {/* On success the modal itself opens the new deployment's page. */}
-          <DeploymentSettingModal
-            open={isOpen}
-            project={project}
-            FirstRevisionModal={DeploymentFirstRevisionModal}
-            onRequestClose={() => setIsOpen(false)}
-          />
-        </BAIUnmountAfterClose>
+        <Suspense fallback={null}>
+          <BAIUnmountAfterClose>
+            {/* On success the modal itself opens the new deployment's page. */}
+            <DeploymentSettingModal
+              open={isOpen}
+              project={project}
+              FirstRevisionModal={DeploymentFirstRevisionModal}
+              onRequestClose={() => setIsOpen(false)}
+            />
+          </BAIUnmountAfterClose>
+        </Suspense>
       )}
     </>
   );

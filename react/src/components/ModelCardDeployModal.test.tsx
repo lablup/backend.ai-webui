@@ -39,7 +39,6 @@ vi.mock('./DeploymentPresetDetailModal', () => ({ default: () => null }));
 
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
-  BAIAvailablePresetSelect: () => null,
   BAIScopedResourceGroupSelect: () => null,
 }));
 
@@ -68,7 +67,7 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
   it('keeps the selection dialog and sends the edited name', async () => {
     const user = userEvent.setup();
     const environment = createMockEnvironment();
-    // One preset and one resource group: the modal deploys at once.
+    // One usable preset and one resource group: the modal deploys at once.
     const resolve = (operation: any) =>
       MockPayloadGenerator.generate(operation, {
         ModelCard: () => ({
@@ -76,13 +75,37 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
           entityId: 'card-id',
           vfolderId: 'vfolder-id',
           availablePresets: {
-            items: [{ entityId: 'preset-id', name: 'preset' }],
+            items: [
+              {
+                entityId: 'cmd-preset',
+                name: 'cmd-preset',
+                runtimeVariantId: 'cmd-id',
+                runtimeVariant: { name: 'cmd' },
+              },
+              {
+                entityId: 'preset-id',
+                name: 'preset',
+                runtimeVariantId: 'vllm-id',
+                runtimeVariant: { name: 'vllm' },
+              },
+            ],
           },
         }),
         ResourceGroupPage: () => ({
           items: [{ entityId: 'rg-id', name: 'rg', isDefault: true }],
         }),
       });
+    // The preset and runtime selects read the label of what they hold.
+    const answerSelects = () => {
+      environment.mock
+        .getAllOperations()
+        .filter((o) => o.request.node.params.name.includes('SelectValueQuery'))
+        .forEach((o) =>
+          act(() =>
+            environment.mock.resolve(o, MockPayloadGenerator.generate(o)),
+          ),
+        );
+    };
     render(
       <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
@@ -118,7 +141,13 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
       return operation.request.variables.input;
     };
 
-    await refuse('deployment_create_conflict');
+    const first = await refuse('deployment_create_conflict');
+    expect(first.initialRevision).toEqual({
+      revisionPresetId: 'preset-id',
+      runtimeVariantId: 'vllm-id',
+      modelMountConfig: { vfolderId: 'vfolder-id' },
+    });
+    answerSelects();
     const name = await screen.findByRole('textbox');
     await user.clear(name);
     await user.type(name, 'renamed');
@@ -131,4 +160,109 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
     );
     expect(screen.getByDisplayValue('renamed')).toBeInTheDocument();
   });
+});
+
+describe('ModelCardDeployModal with only non-model presets listed', () => {
+  it('opens the dialog, deploys nothing by itself and lets a runtime be picked', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    const variant = { id: 'variant-global', entityId: 'vllm-id', name: 'vllm' };
+    const preset = {
+      id: 'preset-global',
+      entityId: 'preset-id',
+      name: 'vllm-small',
+      runtimeVariantId: 'vllm-id',
+    };
+    const resolve = (operation: any) =>
+      MockPayloadGenerator.generate(operation, {
+        ModelCard: () => ({
+          name: 'card',
+          entityId: 'card-id',
+          vfolderId: 'vfolder-id',
+          availablePresets: {
+            items: [
+              {
+                entityId: 'cmd-preset',
+                name: 'cmd-preset',
+                runtimeVariantId: 'cmd-id',
+                runtimeVariant: { name: 'cmd' },
+              },
+            ],
+          },
+        }),
+        ResourceGroupPage: () => ({
+          items: [{ entityId: 'rg-id', name: 'rg', isDefault: true }],
+        }),
+      });
+    for (let i = 0; i < 20; i += 1) {
+      environment.mock.queueOperationResolver((operation) =>
+        operation.request.node.params.name.includes('Select')
+          ? MockPayloadGenerator.generate(operation, {
+              RuntimeVariantPage: () => ({ totalCount: 1, items: [variant] }),
+              RuntimeVariant: () => variant,
+              DeploymentRevisionPresetPage: () => ({
+                totalCount: 1,
+                items: [preset],
+              }),
+            })
+          : null,
+      );
+    }
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <TestRenderer />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    for (const name of [
+      'ModelCardDeployModalTestQuery',
+      'ModelCardDeployModalResourceGroupsQuery',
+    ]) {
+      await waitFor(() => {
+        expect(
+          environment.mock.getMostRecentOperation().request.node.params.name,
+        ).toBe(name);
+      });
+      act(() => environment.mock.resolveMostRecentOperation(resolve));
+    }
+
+    const presetSelect = () =>
+      screen.getByRole('combobox', { name: 'modelStore.Preset' });
+    const deploy = await screen.findByRole('button', {
+      name: 'modelStore.Deploy',
+    });
+    expect(deploy).toHaveAttribute('aria-disabled', 'true');
+    expect(presetSelect()).toHaveAttribute('aria-disabled', 'true');
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    await user.click(presetSelect());
+    await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    // The resource group select is stubbed out, so the form holds its default.
+    await user.click(deploy);
+
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('ModelCardDeployModalMutation');
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input,
+    ).toMatchObject({
+      resourceGroupId: 'rg-id',
+      initialRevision: {
+        revisionPresetId: 'preset-id',
+        runtimeVariantId: 'vllm-id',
+      },
+    });
+  });
+});
+
+// jsdom has none; the selects scroll the highlighted option into view.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
 });

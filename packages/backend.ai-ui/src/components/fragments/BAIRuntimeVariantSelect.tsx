@@ -38,6 +38,8 @@ export interface BAIRuntimeVariantSelectProps extends Omit<
 > {
   /** Runtime variant `entityId` (UUID). */
   value?: string | null;
+  /** Narrows the listed variants; the search text is added to its `name`. */
+  filter?: BAIRuntimeVariantSelectPaginatedQuery['variables']['filter'];
   /** The second argument is the picked option, so a `renderInput` filter can
    * label its token with the variant name while the UUID serializes. */
   onChange?: (value: string | undefined, option?: BAILabeledValue) => void;
@@ -70,6 +72,7 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   onResolvedVariantsChange,
   onResolvedNamesChange,
   isLoading,
+  filter,
   ref,
   ...selectProps
 }) => {
@@ -129,8 +132,11 @@ const BAIRuntimeVariantSelect: React.FC<BAIRuntimeVariantSelectProps> = ({
   const mergedFilter: NonNullable<
     BAIRuntimeVariantSelectPaginatedQuery['variables']['filter']
   > | null = debouncedDeferredValue
-    ? { name: { iContains: debouncedDeferredValue } }
-    : null;
+    ? {
+        ...filter,
+        name: { ...filter?.name, iContains: debouncedDeferredValue },
+      }
+    : (filter ?? null);
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyOffsetPageQuery<

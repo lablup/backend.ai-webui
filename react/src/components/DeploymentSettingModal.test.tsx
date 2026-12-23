@@ -87,28 +87,41 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
   };
 });
 
-// The second step of a create: a stub that confirms a fixed revision.
+// The window of a create: a stub that shows the settings it is handed and
+// confirms a fixed revision.
 const FirstRevisionModalStub = ({
   resourceGroupId,
+  header,
+  footer,
+  validateSettings,
   onSubmit,
   refusal,
 }: DeploymentFirstRevisionModalProps) => (
-  <button
-    type="button"
+  <div
     data-testid="mock-first-revision"
-    data-resource-group-id={resourceGroupId}
+    data-resource-group-id={resourceGroupId ?? ''}
     data-refused={!!refusal}
-    onClick={() =>
-      onSubmit({
-        modelMountConfig: {
-          vfolderId: 'model-folder-id',
-          mountDestination: '/models',
-        },
-      } as never)
-    }
   >
-    submit-first-revision
-  </button>
+    {header}
+    {footer}
+    <button
+      type="button"
+      onClick={() => {
+        validateSettings()
+          .then(() =>
+            onSubmit({
+              modelMountConfig: {
+                vfolderId: 'model-folder-id',
+                mountDestination: '/models',
+              },
+            } as never),
+          )
+          .catch(() => {});
+      }}
+    >
+      submit-first-revision
+    </button>
+  </div>
 );
 
 const renderModal = (
@@ -165,8 +178,9 @@ const fillRequiredFieldsAndSubmit = async (
     'contract-deployment',
   );
   await user.click(screen.getByTestId('mock-resource-group-select'));
-  await user.click(screen.getByRole('button', { name: 'button.Next' }));
-  await user.click(await screen.findByTestId('mock-first-revision'));
+  await user.click(
+    screen.getByRole('button', { name: 'submit-first-revision' }),
+  );
 };
 
 describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
@@ -197,7 +211,7 @@ describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
     expect(operation.request.variables.input.resourceGroupId).toBe(
       'mock-resource-group-id',
     );
-    // The first revision of the second step goes in the same request.
+    // The first revision goes in the same request.
     expect(operation.request.variables.input.initialRevision).toEqual({
       modelMountConfig: {
         vfolderId: 'model-folder-id',
@@ -206,7 +220,7 @@ describe('DeploymentSettingModal project prop contract (ADR-0001)', () => {
     });
   });
 
-  it('cannot submit a create without the first revision step', async () => {
+  it('cannot submit a create without the create window', async () => {
     renderModal(
       { id: 'fixed-project-id', name: 'fixed-project-name' },
       { withFirstRevision: false },
@@ -244,7 +258,9 @@ describe('DeploymentSettingModal deployment name length', () => {
     expect(input).toHaveValue('a'.repeat(92));
 
     await user.click(screen.getByTestId('mock-resource-group-select'));
-    await user.click(screen.getByRole('button', { name: 'button.Next' }));
+    await user.click(
+      screen.getByRole('button', { name: 'submit-first-revision' }),
+    );
 
     expect(
       await screen.findByText('deployment.NameMaxLength'),
@@ -262,8 +278,9 @@ describe('DeploymentSettingModal deployment name length', () => {
     await user.click(screen.getByPlaceholderText('deployment.NamePlaceholder'));
     await user.paste('a'.repeat(91));
     await user.click(screen.getByTestId('mock-resource-group-select'));
-    await user.click(screen.getByRole('button', { name: 'button.Next' }));
-    await user.click(await screen.findByTestId('mock-first-revision'));
+    await user.click(
+      screen.getByRole('button', { name: 'submit-first-revision' }),
+    );
 
     await waitFor(() => {
       expect(getCreateMutations(environment)).toHaveLength(1);
@@ -274,7 +291,11 @@ describe('DeploymentSettingModal deployment name length', () => {
   });
 });
 
-const EditModalRenderer = () => {
+const EditModalRenderer = ({
+  onRequestClose = vi.fn(),
+}: {
+  onRequestClose?: (success: boolean) => void;
+}) => {
   const data = useLazyLoadQuery<DeploymentSettingModalTestQuery>(
     graphql`
       query DeploymentSettingModalTestQuery @relay_test_operation {
@@ -289,7 +310,7 @@ const EditModalRenderer = () => {
     <DeploymentSettingModal
       open
       deploymentFrgmt={data.deployment}
-      onRequestClose={vi.fn()}
+      onRequestClose={onRequestClose}
     />
   ) : null;
 };
@@ -317,7 +338,7 @@ describe('DeploymentSettingModal edit mode', () => {
 
 describe('DeploymentSettingModal rejected create', () => {
   it.each(['image_create_forbidden', 'deployment_create_conflict'])(
-    'stays on the first-revision step and hands it the %s failure',
+    'keeps the create window and hands it the %s failure',
     async (code) => {
       const user = userEvent.setup();
       const { environment, onRequestClose } = renderModal({
@@ -360,7 +381,9 @@ describe('DeploymentSettingModal resource group default', () => {
       screen.getByPlaceholderText('deployment.NamePlaceholder'),
       'single-group',
     );
-    await user.click(screen.getByRole('button', { name: 'button.Next' }));
+    await user.click(
+      screen.getByRole('button', { name: 'submit-first-revision' }),
+    );
   };
 
   it('chooses the only resource group of the project', async () => {
@@ -370,7 +393,10 @@ describe('DeploymentSettingModal resource group default', () => {
 
     await goNext(user);
 
-    expect(await screen.findByTestId('mock-first-revision')).toHaveAttribute(
+    await waitFor(() => {
+      expect(getCreateMutations(environment)).toHaveLength(1);
+    });
+    expect(screen.getByTestId('mock-first-revision')).toHaveAttribute(
       'data-resource-group-id',
       'only-group',
     );
@@ -384,7 +410,10 @@ describe('DeploymentSettingModal resource group default', () => {
 
     await goNext(user);
 
-    expect(await screen.findByTestId('mock-first-revision')).toHaveAttribute(
+    await waitFor(() => {
+      expect(getCreateMutations(environment)).toHaveLength(1);
+    });
+    expect(screen.getByTestId('mock-first-revision')).toHaveAttribute(
       'data-resource-group-id',
       'mock-resource-group-id',
     );
@@ -398,6 +427,128 @@ describe('DeploymentSettingModal resource group default', () => {
     await goNext(user);
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByTestId('mock-first-revision')).not.toBeInTheDocument();
+    expect(getCreateMutations(environment)).toHaveLength(0);
+  });
+});
+
+describe('DeploymentSettingModal edit of a model deployment', () => {
+  const renderEdit = (managedBy: 'MODEL_DEPLOYMENT' | null) => {
+    const environment = createMockEnvironment();
+    const onRequestClose = vi.fn();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        Deployment: () => ({
+          entityId: 'deployment-id',
+          name: 'old-name',
+          tags: [],
+          openToPublic: false,
+          replicaCount: 1,
+          managedBy,
+        }),
+      }),
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <EditModalRenderer onRequestClose={onRequestClose} />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    return { environment, onRequestClose };
+  };
+
+  const rename = async (
+    user: ReturnType<typeof userEvent.setup>,
+    replicas?: string,
+  ) => {
+    const name = await screen.findByDisplayValue('old-name');
+    await user.clear(name);
+    await user.type(name, 'new-name');
+    if (replicas) {
+      const input = screen.getByRole('spinbutton');
+      await user.clear(input);
+      await user.type(input, replicas);
+    }
+    await user.click(screen.getByRole('button', { name: 'button.Save' }));
+  };
+
+  const latest = async (
+    environment: RelayMockEnvironment,
+    mutation: string,
+  ) => {
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe(mutation);
+    });
+    return environment.mock.getMostRecentOperation();
+  };
+
+  it('renames through the model deployment API, then saves the rest', async () => {
+    const user = userEvent.setup();
+    const { environment, onRequestClose } = renderEdit('MODEL_DEPLOYMENT');
+    await rename(user, '3');
+
+    const model = await latest(
+      environment,
+      'DeploymentSettingModalModelUpdateMutation',
+    );
+    expect(model.request.variables).toEqual({
+      id: 'deployment-id',
+      input: { name: 'new-name' },
+    });
+    act(() =>
+      environment.mock.resolve(model, MockPayloadGenerator.generate(model)),
+    );
+
+    const rest = await latest(
+      environment,
+      'DeploymentSettingModalUpdateMutation',
+    );
+    expect(rest.request.variables).toEqual({
+      id: 'deployment-id',
+      input: { replicaCount: 3 },
+    });
+    act(() =>
+      environment.mock.resolve(rest, MockPayloadGenerator.generate(rest)),
+    );
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalledWith(true));
+  });
+
+  it('saves nothing else when the rename is refused', async () => {
+    const user = userEvent.setup();
+    const { environment, onRequestClose } = renderEdit('MODEL_DEPLOYMENT');
+    await rename(user, '3');
+
+    const model = await latest(
+      environment,
+      'DeploymentSettingModalModelUpdateMutation',
+    );
+    act(() => {
+      environment.mock.nextValue(model, {
+        data: null,
+        errors: [{ message: 'refused' }],
+      } as never);
+    });
+
+    await act(async () => {});
+    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(
+      environment.mock
+        .getAllOperations()
+        .map((operation) => operation.request.node.params.name),
+    ).not.toContain('DeploymentSettingModalUpdateMutation');
+  });
+
+  it('renames a general deployment through the deployment API', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderEdit(null);
+    await rename(user);
+
+    const update = await latest(
+      environment,
+      'DeploymentSettingModalUpdateMutation',
+    );
+    expect(update.request.variables.input).toEqual({ name: 'new-name' });
   });
 });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<361983d53e368cec60db7cd2bc0e51cd>>
+ * @generated SignedSource<<7af5a6d074bf4f4ad3330aa4af758e12>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -164,6 +164,13 @@ return {
             "args": null,
             "kind": "ScalarField",
             "name": "projectId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "managedBy",
             "storageKey": null
           },
           {
@@ -432,7 +439,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dac45be231d9e19bfa6275f496a8b8d2",
+    "cacheID": "ea6729005d7434a1194d613d12445369",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -567,6 +574,14 @@ return {
         "deployment.currentRevision.runtimeVariantId": (v13/*: any*/),
         "deployment.entityId": (v9/*: any*/),
         "deployment.id": (v10/*: any*/),
+        "deployment.managedBy": {
+          "enumValues": [
+            "MODEL_DEPLOYMENT"
+          ],
+          "nullable": true,
+          "plural": false,
+          "type": "DeploymentManager"
+        },
         "deployment.project": {
           "enumValues": null,
           "nullable": true,
@@ -598,7 +613,7 @@ return {
     },
     "name": "DeploymentAddRevisionModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  managedBy\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
   }
 };
 })();

@@ -58,6 +58,12 @@ export const docs = {
         'Selected runtime variant `entityId` (UUID). An uncontrolled `defaultValue` works too, since the wrapper resolves the pair through useControllableValue.',
     },
     {
+      name: 'filter',
+      type: 'RuntimeVariantFilter',
+      description:
+        'Narrows the listed variants; the search text is added to its `name`.',
+    },
+    {
       name: 'onChange',
       type: '(value: string | undefined, option?: BAILabeledValue) => void',
       description:

@@ -11,6 +11,10 @@ import {
   DEPLOYMENT_NAME_MAX_LENGTH,
   buildDeploymentNameWithSuffix,
 } from '../helper/deploymentName';
+import {
+  MODEL_RUNTIME_FILTER,
+  NON_MODEL_RUNTIME_NAMES,
+} from '../helper/modelDeploymentRuntime';
 import { useWebUINavigate } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -24,6 +28,7 @@ import {
   BAIFlex,
   BAILink,
   BAIModal,
+  BAIRuntimeVariantSelect,
   BAIScopedResourceGroupSelect,
   BAITextInput,
   type BAIModalProps,
@@ -94,6 +99,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             entityId
             name
             runtimeVariantId
+            runtimeVariant {
+              name
+            }
             ...DeploymentPresetDetailModalFragment
           }
         }
@@ -102,7 +110,11 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     modelCardFrgmt ?? null,
   );
   const modelCardRowId = modelCard?.entityId;
-  const availablePresets = modelCard?.availablePresets.items ?? [];
+  // A preset of a general deployment's runtime cannot start a model deployment.
+  const availablePresets = (modelCard?.availablePresets.items ?? []).filter(
+    (preset) =>
+      !NON_MODEL_RUNTIME_NAMES.includes(preset.runtimeVariant?.name ?? ''),
+  );
 
   // The resource groups of the current project decide whether to render the
   // selection UI or to deploy at once.
@@ -139,13 +151,12 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<ModelCardDeployModalMutation>(graphql`
-      mutation ModelCardDeployModalMutation($input: CreateDeploymentInput!) {
-        createDeployment(input: $input) {
+      mutation ModelCardDeployModalMutation(
+        $input: CreateModelDeploymentInput!
+      ) {
+        createModelDeployment(input: $input) {
           id
           entityId
-          name
-          state
-          desiredState
         }
       }
     `);
@@ -160,8 +171,18 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     string | undefined
   >(undefined);
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
+  // The runtime starts as the one of the first preset, and the preset as the
+  // first one of the chosen runtime.
+  const [userSelectedRuntimeId, setUserSelectedRuntimeId] = useState<
+    string | undefined
+  >(undefined);
+  const effectiveRuntimeId =
+    userSelectedRuntimeId ?? availablePresets[0]?.runtimeVariantId;
   const effectivePresetId =
-    userSelectedPresetId ?? availablePresets[0]?.entityId;
+    userSelectedPresetId ??
+    availablePresets.find(
+      (preset) => preset.runtimeVariantId === effectiveRuntimeId,
+    )?.entityId;
 
   // The name and the resource group are held in an antd Form. `Form.useWatch`
   // subscribes to changes on them so the Deploy button's `disabled` prop
@@ -185,6 +206,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     const presetId = isSilentDeploy
       ? availablePresets[0]?.entityId
       : effectivePresetId;
+    const runtimeVariantId = isSilentDeploy
+      ? availablePresets[0]?.runtimeVariantId
+      : effectiveRuntimeId;
     const resourceGroupId = isSilentDeploy
       ? resourceGroups[0]?.entityId
       : form.getFieldValue('resourceGroupId');
@@ -203,6 +227,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             replicaCount: 1,
             initialRevision: {
               revisionPresetId: presetId,
+              runtimeVariantId,
               modelMountConfig: { vfolderId: modelCard.vfolderId },
             },
           },
@@ -217,7 +242,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             resolve();
             return;
           }
-          const payload = response.createDeployment;
+          const payload = response?.createModelDeployment;
           if (!payload) {
             setRefusal(new Error(t('modelStore.DeployFailed')));
             setWasRefused(true);
@@ -280,7 +305,9 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     return null;
   }
 
-  const noAvailablePresets = availablePresets.length === 0;
+  // A list holding only non-model presets may have model ones past its limit,
+  // so the runtime can still be picked.
+  const noAvailablePresets = !modelCard?.availablePresets.items?.length;
 
   // Selection UI — the user picks a preset and a resource group.
   return (
@@ -362,6 +389,26 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           />
         </Form.Item>
         <Form.Item
+          label={t('deployment.RuntimeVariant')}
+          tooltip={t('deployment.RuntimeVariantTooltip')}
+          required
+        >
+          <Suspense fallback={null}>
+            <BAIRuntimeVariantSelect
+              label={t('deployment.RuntimeVariant')}
+              isLabelHidden
+              filter={MODEL_RUNTIME_FILTER}
+              value={effectiveRuntimeId}
+              onChange={(value) => {
+                setUserSelectedRuntimeId(value);
+                // A preset belongs to its runtime.
+                setUserSelectedPresetId(undefined);
+              }}
+              isDisabled={noAvailablePresets}
+            />
+          </Suspense>
+        </Form.Item>
+        <Form.Item
           label={t('modelStore.Preset')}
           tooltip={t('modelStore.PresetTooltip')}
           required
@@ -371,11 +418,12 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
               label={t('modelStore.Preset')}
               isLabelHidden
               modelCardId={modelCardRowId}
+              runtimeVariantId={effectiveRuntimeId}
               value={effectivePresetId}
               onChange={(value) =>
                 setUserSelectedPresetId(value as string | undefined)
               }
-              isDisabled={noAvailablePresets}
+              isDisabled={noAvailablePresets || !effectiveRuntimeId}
             />
             {/* `Space.Compact` wrapped a single child, so it welded nothing
                 together and is dropped rather than translated to an

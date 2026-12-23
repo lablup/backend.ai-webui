@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e5a0b2958468ce7c471a3623bd77a4e2>>
+ * @generated SignedSource<<c1b3f7c884f20f3ccd749a0c08099113>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,9 +11,10 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type DeploymentAddRevisionModalResourceGroupQuery$variables = {
   id: string;
+  skip: boolean;
 };
 export type DeploymentAddRevisionModalResourceGroupQuery$data = {
-  readonly resourceGroup: {
+  readonly resourceGroup?: {
     readonly name: string;
   } | null | undefined;
 };
@@ -28,6 +29,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "skip"
   }
 ],
 v1 = [
@@ -52,16 +58,23 @@ return {
     "name": "DeploymentAddRevisionModalResourceGroupQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ResourceGroup",
-        "kind": "LinkedField",
-        "name": "resourceGroup",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v2/*: any*/)
-        ],
-        "storageKey": null
+          {
+            "alias": null,
+            "args": (v1/*: any*/),
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "resourceGroup",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -74,37 +87,44 @@ return {
     "name": "DeploymentAddRevisionModalResourceGroupQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*: any*/),
-        "concreteType": "ResourceGroup",
-        "kind": "LinkedField",
-        "name": "resourceGroup",
-        "plural": false,
+        "condition": "skip",
+        "kind": "Condition",
+        "passingValue": false,
         "selections": [
-          (v2/*: any*/),
           {
             "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "id",
+            "args": (v1/*: any*/),
+            "concreteType": "ResourceGroup",
+            "kind": "LinkedField",
+            "name": "resourceGroup",
+            "plural": false,
+            "selections": [
+              (v2/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "id",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           }
-        ],
-        "storageKey": null
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "c87c294692fd43129979ef1b109e5d93",
+    "cacheID": "d171ad7bbe68e6e9fe60ac541078f18a",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddRevisionModalResourceGroupQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalResourceGroupQuery(\n  $id: UUID!\n) {\n  resourceGroup(id: $id) {\n    name\n    id\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalResourceGroupQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  resourceGroup(id: $id) @skip(if: $skip) {\n    name\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5369dca0d6069299bb2ea2f5134b2f9e";
+(node as any).hash = "99bfbeff4fb55115422f90139d4660cb";
 
 export default node;

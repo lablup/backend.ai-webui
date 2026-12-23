@@ -110,7 +110,8 @@ async function setupCommandScenario(
       DeploymentAddRevisionModalVariantDefaultQuery:
         variantDefaultModelDefinitionMock(),
       DeploymentAddRevisionModalManualImageQuery: manualImageResolveMock(),
-      DeploymentAddRevisionModalAddMutation: addRevisionMutationMock(capture),
+      DeploymentAddRevisionModalAddModelRevisionMutation:
+        addRevisionMutationMock(capture),
     });
 
     await createDeploymentAndOpenPage(page, deploymentName);
