@@ -60,7 +60,6 @@ vi.mock('./ResourceGroupSessionExecutionSpecFields', async (importOriginal) => {
   };
 });
 
-const SCHEDULING_ID = '00000000-0000-0000-0000-0000000000a1';
 const SESSION_ID = '00000000-0000-0000-0000-0000000000b1';
 
 const Host = () => {
@@ -94,15 +93,6 @@ const renderModal = (failingOperation?: string) => {
     if (name === failingOperation) return new Error('mutation failed');
     return MockPayloadGenerator.generate(operation, {
       ResourceGroup: () => ({ name: 'rg-a' }),
-      SchedulingProfile: () => ({
-        id: 'U2NoZWR1bGluZ1Byb2ZpbGU6YQ==',
-        entityId: SCHEDULING_ID,
-        defaultPriority: 1,
-        defaultIsPreemptible: false,
-        defaultAgentSelectionPolicy: 'PREFERRED',
-        handlerOptions: {},
-        resourceGroups: { totalCount: 1 },
-      }),
       SessionProfile: () => ({
         id: 'U2Vzc2lvblByb2ZpbGU6YQ==',
         entityId: SESSION_ID,
@@ -136,65 +126,34 @@ const renderModal = (failingOperation?: string) => {
   return { seen, mutations };
 };
 
-const changePriority = async (user: ReturnType<typeof userEvent.setup>) => {
-  const priority = await screen.findByRole('spinbutton', {
-    name: 'session.Priority',
-  });
-  await user.clear(priority);
-  await user.type(priority, '5');
-};
-
 const save = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: /button.Save/ }));
 
 describe('ResourceGroupDefaultSessionOptionsModal save', () => {
-  it('sends only the scheduling profile when only its values changed', async () => {
+  it('sends only the session profile', async () => {
     const user = userEvent.setup();
     const { seen, mutations } = renderModal();
-    await changePriority(user);
-    await save(user);
-
-    await waitFor(() =>
-      expect(mutations()).toEqual([
-        'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
-      ]),
-    );
-    const sent = seen.find((operation) =>
-      operation.name.endsWith('SchedulingMutation'),
-    );
-    expect(sent?.variables.id).toBe(SCHEDULING_ID);
-    expect(sent?.variables.input.defaultPriority).toBe(5);
-  });
-
-  it('sends the scheduling profile first, then the session profile', async () => {
-    const user = userEvent.setup();
-    const { mutations } = renderModal();
-    await changePriority(user);
     await user.click(await screen.findByText('set-multi-node'));
     await save(user);
 
     await waitFor(() =>
       expect(mutations()).toEqual([
-        'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
         'ResourceGroupDefaultSessionOptionsModalSessionMutation',
       ]),
     );
+    const sent = seen.find((operation) =>
+      operation.name.endsWith('SessionMutation'),
+    );
+    expect(sent?.variables.id).toBe(SESSION_ID);
+    expect(sent?.variables.input.clusterMode).toBe('MULTI_NODE');
   });
 
-  it('stops before the session profile when the scheduling profile fails', async () => {
-    const user = userEvent.setup();
-    const { mutations } = renderModal(
-      'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
+  it('offers no scheduling profile value', async () => {
+    renderModal();
+    expect(await screen.findByText('set-multi-node')).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton', { name: 'session.Priority' })).toBe(
+      null,
     );
-    await changePriority(user);
-    await user.click(await screen.findByText('set-multi-node'));
-    await save(user);
-
-    await waitFor(() => expect(mutations()).toHaveLength(1));
-    // Give a wrongly queued second request the chance to appear.
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(mutations()).toEqual([
-      'ResourceGroupDefaultSessionOptionsModalSchedulingMutation',
-    ]);
+    expect(screen.queryByText('resourceGroup.SchedulerOptions')).toBe(null);
   });
 });

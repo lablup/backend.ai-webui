@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<75bf81fe8ff0def98a66053fa0c3c5b4>>
+ * @generated SignedSource<<662ed6acee127737898bf10f1042f504>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,6 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type ResourceGroupSchedulerTypeAlertFragment$data = {
   readonly name: string;
   readonly schedulingProfile: {
+    readonly entityId: string;
     readonly scheduler: string;
   } | null | undefined;
   readonly " $fragmentType": "ResourceGroupSchedulerTypeAlertFragment";
@@ -47,6 +48,13 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
+          "name": "entityId",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
           "name": "scheduler",
           "storageKey": null
         }
@@ -58,6 +66,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "b2bc57541fbaa5359d9788085bb321a4";
+(node as any).hash = "1b6174a4d621ebaaae9d41f6b18b44b0";
 
 export default node;

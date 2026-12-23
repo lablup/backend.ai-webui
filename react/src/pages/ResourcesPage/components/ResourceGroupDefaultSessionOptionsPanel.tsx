@@ -7,9 +7,8 @@ import { ResourceGroupDefaultSessionOptionsPanelQuery } from '../../../__generat
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import { ResourceAllocationFormValue } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import { formatDuration } from '../../../helper';
-import ResourceGroupDefaultSessionOptionsModal, {
-  ResourceGroupDefaultSessionOptionsSection,
-} from './ResourceGroupDefaultSessionOptionsModal';
+import { getSchedulingProfilePath } from '../../../helper/schedulingProfilePath';
+import ResourceGroupDefaultSessionOptionsModal from './ResourceGroupDefaultSessionOptionsModal';
 import ResourceGroupOptionsSection from './ResourceGroupOptionsSection';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -17,6 +16,7 @@ import { Text } from '@lablup/ui-common/Text';
 import {
   BAIFlex,
   BAIImageNodeSimpleTagV2,
+  BAILink,
   BAIMetadataList,
   BAIText,
   BAIUnmountAfterClose,
@@ -45,13 +45,13 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
   'use memo';
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
-  const [editingSection, setEditingSection] =
-    useState<ResourceGroupDefaultSessionOptionsSection | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   const resourceGroup = useFragment(
     graphql`
       fragment ResourceGroupDefaultSessionOptionsPanelFragment on ResourceGroup {
         schedulingProfile {
+          entityId
           name
           defaultPriority
           defaultIsPreemptible
@@ -115,11 +115,7 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
     <BAIFlex direction="column" align="stretch" gap="sm">
       <ResourceGroupOptionsSection
         title={`${t('resourceGroup.SessionProfile')}: ${sessionProfile?.name ?? '-'}`}
-        onEdit={
-          sessionProfile
-            ? () => setEditingSection('sessionExecutionSpec')
-            : undefined
-        }
+        onEdit={sessionProfile ? () => setIsEditing(true) : undefined}
       >
         {sessionProfile ? (
           <BAIMetadataList columns={md ? 2 : 1}>
@@ -187,8 +183,14 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
       </ResourceGroupOptionsSection>
       <ResourceGroupOptionsSection
         title={`${t('resourceGroup.SchedulingProfile')}: ${scheduling?.name ?? '-'}`}
-        onEdit={
-          scheduling ? () => setEditingSection('schedulerOptions') : undefined
+        extra={
+          scheduling ? (
+            <BAILink
+              to={getSchedulingProfilePath(scheduling.entityId, 'session')}
+            >
+              {t('schedulingProfile.EditInProfile')}
+            </BAILink>
+          ) : null
         }
       >
         <BAIMetadataList columns={md ? 2 : 1}>
@@ -221,10 +223,9 @@ const ResourceGroupDefaultSessionOptionsPanelContent: React.FC<
       </ResourceGroupOptionsSection>
       <BAIUnmountAfterClose>
         <ResourceGroupDefaultSessionOptionsModal
-          open={!!editingSection}
-          initialOpenSection={editingSection ?? undefined}
+          open={isEditing}
           resourceGroupFrgmt={resourceGroup}
-          onRequestClose={() => setEditingSection(null)}
+          onRequestClose={() => setIsEditing(false)}
         />
       </BAIUnmountAfterClose>
     </BAIFlex>

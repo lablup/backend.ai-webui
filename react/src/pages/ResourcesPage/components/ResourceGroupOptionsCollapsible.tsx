@@ -9,7 +9,6 @@ import React from 'react';
 
 interface ResourceGroupOptionsCollapsibleProps {
   title: React.ReactNode;
-  defaultIsOpen?: boolean;
   children?: React.ReactNode;
 }
 
@@ -17,13 +16,13 @@ interface ResourceGroupOptionsCollapsibleProps {
 // header is the Collapsible trigger, open by default.
 const ResourceGroupOptionsCollapsible: React.FC<
   ResourceGroupOptionsCollapsibleProps
-> = ({ title, defaultIsOpen = true, children }) => {
+> = ({ title, children }) => {
   'use memo';
   return (
     <BAICard padding={0}>
       <Collapsible
         className="bai-rg-options-collapsible"
-        defaultIsOpen={defaultIsOpen}
+        defaultIsOpen
         trigger={title}
       >
         {children}

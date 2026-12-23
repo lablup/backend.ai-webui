@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<036546068b6fbb6c7f6998df79fd7d85>>
+ * @generated SignedSource<<6ed1583b6d757a577bd04aced30f4fc9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -23,6 +23,7 @@ export type ResourceGroupDetailDrawerFragment$data = {
   readonly isPublic: boolean;
   readonly name: string;
   readonly schedulingProfile: {
+    readonly entityId: string;
     readonly name: string;
     readonly pendingTimeoutSeconds: number;
     readonly scheduler: string;
@@ -40,6 +41,13 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 };
@@ -49,14 +57,8 @@ return {
   "metadata": null,
   "name": "ResourceGroupDetailDrawerFragment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "entityId",
-      "storageKey": null
-    },
     (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -101,6 +103,7 @@ return {
       "plural": false,
       "selections": [
         (v0/*: any*/),
+        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -160,6 +163,6 @@ return {
 };
 })();
 
-(node as any).hash = "f38e61be1589c37c9bd191ccb669c24b";
+(node as any).hash = "088cc6ee8c968300ff46e8b62c2323d8";
 
 export default node;

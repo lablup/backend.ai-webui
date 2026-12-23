@@ -9,7 +9,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { knownAcceleratorResourceSlotNames } from 'backend.ai-ui';
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../app-shim', () => ({
@@ -59,10 +59,10 @@ vi.mock('relay-runtime', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('./SchedulerSettingModal', () => ({
-  default: ({ open }: { open?: boolean }) =>
-    open ? <div role="dialog">scheduler modal</div> : null,
-}));
+const LocationProbe = () => {
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}`}</div>;
+};
 
 // Mirrors the tab in WebUISettingsPage: Suspense outside an error boundary.
 const Tab = ({ children }: { children: ReactNode }) => (
@@ -82,6 +82,7 @@ const renderTab = () =>
         <Tab>
           <ConfigurationsSettingList />
         </Tab>
+        <LocationProbe />
       </QueryClientProvider>
     </MemoryRouter>,
   );
@@ -165,15 +166,20 @@ describe('ConfigurationsSettingList', () => {
     expect(screen.queryByTestId('settings-sso')).toBeNull();
   });
 
-  it('opens the scheduler modal from the Config button', async () => {
+  it('links the scheduler row to the scheduling profile list', async () => {
     getResourceSlots.mockResolvedValue({});
     renderTab();
 
     await findCheckbox('ROCMGPUSupport');
-    expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'settings.Config' }));
-    expect(await screen.findByRole('dialog')).toHaveTextContent(
-      'scheduler modal',
+    const general = within(screen.getByTestId('settings-general'));
+    expect(general.queryByRole('button', { name: /Config/ })).toBeNull();
+    fireEvent.click(
+      general.getByRole('link', {
+        name: 'schedulingProfile.SchedulingProfiles',
+      }),
+    );
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/admin/scheduler?tab=profiles',
     );
   });
 });

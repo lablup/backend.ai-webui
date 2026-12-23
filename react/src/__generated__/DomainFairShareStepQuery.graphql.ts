@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<404112ca78c784bb96dd3e935ee33b40>>
+ * @generated SignedSource<<ba5364b527ae7f5b9170c6e1fb60d31b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -117,6 +117,13 @@ v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 };
@@ -213,6 +220,7 @@ return {
             "name": "schedulingProfile",
             "plural": false,
             "selections": [
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -220,18 +228,12 @@ return {
                 "name": "scheduler",
                 "storageKey": null
               },
-              (v8/*: any*/)
+              (v9/*: any*/)
             ],
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
-          (v8/*: any*/)
+          (v8/*: any*/),
+          (v9/*: any*/)
         ],
         "storageKey": null
       },
@@ -252,7 +254,7 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v8/*: any*/),
+              (v9/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -347,7 +349,7 @@ return {
                     "name": "state",
                     "storageKey": null
                   },
-                  (v8/*: any*/)
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -367,7 +369,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v7/*: any*/),
-                  (v8/*: any*/)
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -380,12 +382,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9ef1943de8ee91b1d47729d0a67d3ade",
+    "cacheID": "fb6fcf39418a33d091261372f9149e61",
     "id": null,
     "metadata": {},
     "name": "DomainFairShareStepQuery",
     "operationKind": "query",
-    "text": "query DomainFairShareStepQuery(\n  $resourceGroupId: UUID!\n  $orderBy: [DomainFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroup(id: $resourceGroupId) {\n    ...ResourceGroupSchedulerTypeAlertFragment\n    ...FairShareWeightSettingModal_ResourceGroupFragment\n    id\n  }\n  domainFairShares: scopedDomainFairShares(scope: {resourceGroupIds: [$resourceGroupId]}, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...DomainFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment DomainFairShareTableFragment on DomainFairShare {\n  id\n  domainId\n  weight\n  effectiveWeight\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      slotName\n      quantity\n    }\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    state\n    id\n  }\n  ...DomainResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_DomainFragment\n  ...UsageBucketModal_DomainFragment\n}\n\nfragment DomainResourceGroupAlertFragment on DomainFairShare {\n  resourceGroupId\n  domainId\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment DomainResourceGroupWarningIconFragment on DomainFairShare {\n  resourceGroupId\n  domainId\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment FairShareWeightSettingModal_DomainFragment on DomainFairShare {\n  domainId\n  weight\n  domain {\n    name\n    id\n  }\n  ...DomainResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  entityId\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment UsageBucketChartContent_DomainFragment on DomainFairShare {\n  id\n  resourceGroupId\n  domainId\n}\n\nfragment UsageBucketModal_DomainFragment on DomainFairShare {\n  id\n  domain {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  ...UsageBucketChartContent_DomainFragment\n}\n"
+    "text": "query DomainFairShareStepQuery(\n  $resourceGroupId: UUID!\n  $orderBy: [DomainFairShareOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  resourceGroup(id: $resourceGroupId) {\n    ...ResourceGroupSchedulerTypeAlertFragment\n    ...FairShareWeightSettingModal_ResourceGroupFragment\n    id\n  }\n  domainFairShares: scopedDomainFairShares(scope: {resourceGroupIds: [$resourceGroupId]}, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...DomainFairShareTableFragment\n      id\n    }\n  }\n}\n\nfragment DomainFairShareTableFragment on DomainFairShare {\n  id\n  domainId\n  weight\n  effectiveWeight\n  calculationSnapshot {\n    fairShareFactor\n    averageDailyDecayedUsage {\n      slotName\n      quantity\n    }\n  }\n  createdAt\n  updatedAt\n  domain {\n    name\n    state\n    id\n  }\n  ...DomainResourceGroupWarningIconFragment\n  ...FairShareWeightSettingModal_DomainFragment\n  ...UsageBucketModal_DomainFragment\n}\n\nfragment DomainResourceGroupAlertFragment on DomainFairShare {\n  resourceGroupId\n  domainId\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment DomainResourceGroupWarningIconFragment on DomainFairShare {\n  resourceGroupId\n  domainId\n  resourceGroup {\n    name\n    id\n  }\n}\n\nfragment FairShareWeightSettingModal_DomainFragment on DomainFairShare {\n  domainId\n  weight\n  domain {\n    name\n    id\n  }\n  ...DomainResourceGroupAlertFragment\n}\n\nfragment FairShareWeightSettingModal_ResourceGroupFragment on ResourceGroup {\n  entityId\n  name\n  schedulingProfile {\n    scheduler\n    id\n  }\n}\n\nfragment ResourceGroupSchedulerTypeAlertFragment on ResourceGroup {\n  name\n  schedulingProfile {\n    entityId\n    scheduler\n    id\n  }\n}\n\nfragment UsageBucketChartContent_DomainFragment on DomainFairShare {\n  id\n  resourceGroupId\n  domainId\n}\n\nfragment UsageBucketModal_DomainFragment on DomainFairShare {\n  id\n  domain {\n    name\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  ...UsageBucketChartContent_DomainFragment\n}\n"
   }
 };
 })();

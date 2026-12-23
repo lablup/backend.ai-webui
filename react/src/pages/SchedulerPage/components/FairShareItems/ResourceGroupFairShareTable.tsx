@@ -6,8 +6,9 @@ import {
   ResourceGroupFairShareTableFragment$data,
   ResourceGroupFairShareTableFragment$key,
 } from '../../../../__generated__/ResourceGroupFairShareTableFragment.graphql';
+import { getSchedulingProfilePath } from '../../../../helper/schedulingProfilePath';
+import { useWebUINavigate } from '../../../../hooks';
 import { useResourceSlotsDetails } from '../../../../hooks/backendai';
-import ResourceGroupFairShareSettingModal from './ResourceGroupFairShareSettingModal';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -18,7 +19,6 @@ import {
   BAIQuestionIconWithTooltip,
   BAITable,
   BAITableProps,
-  BAIUnmountAfterClose,
   ResourceTypeIcon,
   type BAIColumnsType,
   formatResourceSlotAmount,
@@ -27,7 +27,7 @@ import {
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Settings } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -54,9 +54,7 @@ const ResourceGroupFairShareTable: React.FC<
   const { token } = useTheme();
 
   const { mergedResourceSlots } = useResourceSlotsDetails();
-
-  const [selectedResourceGroup, setSelectedResourceGroup] =
-    useState<ResourceGroup | null>(null);
+  const webuiNavigate = useWebUINavigate();
 
   const resourceGroups = useFragment(
     graphql`
@@ -69,6 +67,7 @@ const ResourceGroupFairShareTable: React.FC<
         createdAt
         schedulingProfile {
           id
+          entityId
           name
           fairShare {
             halfLifeDays
@@ -90,7 +89,6 @@ const ResourceGroupFairShareTable: React.FC<
             quantity
           }
         }
-        ...ResourceGroupFairShareSettingModalFragment
       }
     `,
     resourceGroupNodeFragment,
@@ -113,7 +111,18 @@ const ResourceGroupFairShareTable: React.FC<
               key: 'settings',
               title: t('button.Settings'),
               icon: <Settings size="1em" />,
-              onClick: () => setSelectedResourceGroup(record),
+              disabled: record.schedulingProfile
+                ? false
+                : { reason: t('fairShare.NoSchedulingProfile') },
+              onClick: () => {
+                if (!record.schedulingProfile) return;
+                webuiNavigate(
+                  getSchedulingProfilePath(
+                    record.schedulingProfile.entityId,
+                    'fairShare',
+                  ),
+                );
+              },
             },
           ]}
         />
@@ -281,24 +290,13 @@ const ResourceGroupFairShareTable: React.FC<
   ];
 
   return (
-    <>
-      <BAITable
-        scroll={{ x: 'max-content' }}
-        rowKey={'id'}
-        {...tableProps}
-        dataSource={resourceGroups || []}
-        columns={columns}
-      />
-      <BAIUnmountAfterClose>
-        <ResourceGroupFairShareSettingModal
-          resourceGroupNodeFrgmt={selectedResourceGroup}
-          open={!!selectedResourceGroup}
-          onRequestClose={() => {
-            setSelectedResourceGroup(null);
-          }}
-        />
-      </BAIUnmountAfterClose>
-    </>
+    <BAITable
+      scroll={{ x: 'max-content' }}
+      rowKey={'id'}
+      {...tableProps}
+      dataSource={resourceGroups || []}
+      columns={columns}
+    />
   );
 };
 

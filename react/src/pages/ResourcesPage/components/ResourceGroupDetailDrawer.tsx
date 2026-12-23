@@ -7,6 +7,7 @@ import {
   ResourceGroupDetailDrawerFragment$key,
 } from '../../../__generated__/ResourceGroupDetailDrawerFragment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import { getSchedulingProfilePath } from '../../../helper/schedulingProfilePath';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import ResourceGroupDefaultSessionOptionsPanel from './ResourceGroupDefaultSessionOptionsPanel';
 import ResourceGroupSettingModal from './ResourceGroupSettingModal';
@@ -23,6 +24,7 @@ import {
   BAIEntityLabelCell,
   BAIFetchKeyButton,
   BAIFlex,
+  BAILink,
   BAIMetadataList,
   BAISkeleton,
   BAIText,
@@ -100,10 +102,21 @@ const ResourceGroupDetailDrawerContent: React.FC<{
               {renderBoolean(resourceGroup.isPublic)}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.SchedulingProfile')}>
-              {schedulingProfile?.name ?? '-'}
-            </MetadataListItem>
-            <MetadataListItem label={t('resourceGroup.Scheduler')}>
-              {schedulingProfile ? _.toUpper(schedulingProfile.scheduler) : '-'}
+              {schedulingProfile ? (
+                <BAIFlex wrap="wrap" gap="xs">
+                  {`${schedulingProfile.name} (${_.toUpper(schedulingProfile.scheduler)})`}
+                  <BAILink
+                    to={getSchedulingProfilePath(
+                      schedulingProfile.entityId,
+                      'ordering',
+                    )}
+                  >
+                    {t('schedulingProfile.ViewProfile')}
+                  </BAILink>
+                </BAIFlex>
+              ) : (
+                '-'
+              )}
             </MetadataListItem>
             <MetadataListItem label={t('resourceGroup.AllowedSessionTypes')}>
               {_.isEmpty(resourceGroup.allowedSessionTypes) ? (
@@ -190,6 +203,7 @@ const ResourceGroupDetailDrawer: React.FC<ResourceGroupDetailDrawerProps> = ({
         createdAt
         allowedSessionTypes
         schedulingProfile {
+          entityId
           name
           scheduler
           pendingTimeoutSeconds

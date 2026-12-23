@@ -235,8 +235,7 @@ export const SessionExecutionSpecFormFields: React.FC<{
   name: string;
   clusterModeName: string;
   resourceGroupName: string;
-  defaultIsOpen?: boolean;
-}> = ({ name, clusterModeName, resourceGroupName, defaultIsOpen }) => {
+}> = ({ name, clusterModeName, resourceGroupName }) => {
   'use memo';
   const { t } = useTranslation();
   const { resourceSlotsInRG } = useResourceSlotsDetails(resourceGroupName);
@@ -317,7 +316,6 @@ export const SessionExecutionSpecFormFields: React.FC<{
   return (
     <ResourceGroupOptionsCollapsible
       title={t('resourceGroup.SessionExecutionOptions')}
-      defaultIsOpen={defaultIsOpen}
     >
       <BAIFormItem label={t('general.Image')} name={[name, 'imageId']}>
         <ImageSelectField />

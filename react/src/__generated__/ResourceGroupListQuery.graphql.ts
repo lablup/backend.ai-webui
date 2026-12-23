@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<717d77da13ddd963e8ca9928af466600>>
+ * @generated SignedSource<<69e107f0cefad90992d184cc731452e1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -577,6 +577,7 @@ return {
                   (v8/*: any*/),
                   (v15/*: any*/),
                   (v6/*: any*/),
+                  (v7/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -610,12 +611,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "63b5d4d1931cb97e774bc2a1a8e98865",
+    "cacheID": "1379eccf2be17795f59e884b7c8b4359",
     "id": null,
     "metadata": {},
     "name": "ResourceGroupListQuery",
     "operationKind": "query",
-    "text": "query ResourceGroupListQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  adminResourceGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      description\n      isActive\n      isPublic\n      isDefault\n      createdAt\n      entityLabels(orderBy: [{key: ASC}], limit: 100) {\n        ...BAIEntityLabelTokensFragment\n        ...BAIEntityLabelSettingModalFragment\n      }\n      schedulingProfile {\n        name\n        scheduler\n        id\n      }\n      ...ResourceGroupDetailDrawerFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment ResourceGroupDetailDrawerFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  createdAt\n  allowedSessionTypes\n  schedulingProfile {\n    name\n    scheduler\n    pendingTimeoutSeconds\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n  }\n  ...ResourceGroupSettingModalFragment\n}\n\nfragment ResourceGroupSettingModalFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  allowedSessionTypes\n  schedulingProfileId\n}\n"
+    "text": "query ResourceGroupListQuery(\n  $limit: Int!\n  $offset: Int!\n  $filter: AdminResourceGroupFilter\n  $orderBy: [ResourceGroupOrderBy!]\n) {\n  adminResourceGroups(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      description\n      isActive\n      isPublic\n      isDefault\n      createdAt\n      entityLabels(orderBy: [{key: ASC}], limit: 100) {\n        ...BAIEntityLabelTokensFragment\n        ...BAIEntityLabelSettingModalFragment\n      }\n      schedulingProfile {\n        name\n        scheduler\n        id\n      }\n      ...ResourceGroupDetailDrawerFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment ResourceGroupDetailDrawerFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  createdAt\n  allowedSessionTypes\n  schedulingProfile {\n    entityId\n    name\n    scheduler\n    pendingTimeoutSeconds\n    id\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n  }\n  ...ResourceGroupSettingModalFragment\n}\n\nfragment ResourceGroupSettingModalFragment on ResourceGroup {\n  entityId\n  name\n  description\n  isActive\n  isPublic\n  allowedSessionTypes\n  schedulingProfileId\n}\n"
   }
 };
 })();

@@ -64,11 +64,10 @@
 
 ## 스케줄러 설정
 - 경로: /admin/system-settings?tab=configurations
-- 하는 동작: 스케줄러의 설정을 누르고 스케줄러 목록을 연다
-- 기대 결과: 고를 수 있는 스케줄링 프로필이 보인다. 저장하지 않는다
-- 실행: click "[data-testid=settings-general] button:has(.lucide-settings)"
-- 실행: click ".uic-modal[data-uic-modal-open] #profileId"
-- 실행: wait "[role=option]"
+- 하는 동작: 스케줄러의 스케줄링 프로필 링크를 누른다
+- 기대 결과: 스케줄러의 스케줄링 프로필 목록이 보인다
+- 실행: click "[data-testid=settings-general] a"
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait 1000
 
 ## 예전 구성 주소
