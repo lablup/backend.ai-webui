@@ -49,7 +49,7 @@ const EXISTING_POLICY = {
 const EditHost = () => {
   const data = useLazyLoadQuery<StoragePolicyV2SettingModalTestQuery>(
     graphql`
-      query StoragePolicyV2SettingModalTestQuery {
+      query StoragePolicyV2SettingModalTestQuery @relay_test_operation {
         adminStoragePolicies {
           items {
             ...StoragePolicyV2SettingModalFragment

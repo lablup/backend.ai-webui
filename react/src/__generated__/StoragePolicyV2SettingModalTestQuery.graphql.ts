@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<459144ad656f6237f82519701b7aab77>>
+ * @generated SignedSource<<8925115faee6023d3e67ec719613b042>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -136,13 +136,73 @@ const node: ConcreteRequest = {
   "params": {
     "cacheID": "d2bd5be29a4a3ce06de1b5515069101c",
     "id": null,
-    "metadata": {},
+    "metadata": {
+      "relayTestingSelectionTypeInfo": {
+        "adminStoragePolicies": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "StoragePolicyPage"
+        },
+        "adminStoragePolicies.items": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "StoragePolicy"
+        },
+        "adminStoragePolicies.items.entityId": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "UUID"
+        },
+        "adminStoragePolicies.items.id": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "ID"
+        },
+        "adminStoragePolicies.items.maxQuotaScopeSize": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "BigInt"
+        },
+        "adminStoragePolicies.items.maxVfolderCount": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "Int"
+        },
+        "adminStoragePolicies.items.name": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "String"
+        },
+        "adminStoragePolicies.items.permissions": {
+          "enumValues": [
+            "CREATE",
+            "MODIFY",
+            "DELETE",
+            "MOUNT_IN_SESSION",
+            "UPLOAD_FILE",
+            "DOWNLOAD_FILE",
+            "INVITE_OTHERS",
+            "SET_USER_PERM"
+          ],
+          "nullable": false,
+          "plural": true,
+          "type": "StorageVolumePermission"
+        }
+      }
+    },
     "name": "StoragePolicyV2SettingModalTestQuery",
     "operationKind": "query",
     "text": "query StoragePolicyV2SettingModalTestQuery {\n  adminStoragePolicies {\n    items {\n      ...StoragePolicyV2SettingModalFragment\n      id\n    }\n  }\n}\n\nfragment StoragePolicyV2SettingModalFragment on StoragePolicy {\n  id\n  entityId\n  name\n  maxVfolderCount\n  maxQuotaScopeSize\n  permissions\n}\n"
   }
 };
 
-(node as any).hash = "b176650bbb1f03380b53545df4bc27d5";
+(node as any).hash = "546d9f6d86b0287d82852e5847666f8a";
 
 export default node;
