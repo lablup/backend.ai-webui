@@ -25,8 +25,8 @@
 ## 모델 검색
 - 경로: /project/default/model-store?filter={"name":{"iContains":"flow"}}
 - 하는 동작: 모델 이름에 flow 가 든 모델을 검색한다
-- 기대 결과: 검색 조건과 조건에 맞는 모델 카드만 보인다
-- 실행: wait "#astryx-app-shell-main .astryx-grid:not(:has(.astryx-card:not(:has(.uic-text-highlighter__match)))) .uic-text-highlighter__match"
+- 기대 결과: 검색 조건과 조건에 맞는 모델 카드 하나만 보인다
+- 실행: wait "#astryx-app-shell-main .astryx-grid > .astryx-card:only-of-type .uic-text-highlighter__match"
 
 ## 모델 정렬
 - 경로: /project/default/model-store?sort=NAME_ASC
