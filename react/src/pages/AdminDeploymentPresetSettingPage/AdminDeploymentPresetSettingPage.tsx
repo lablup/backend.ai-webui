@@ -4,6 +4,7 @@
  */
 import type { AdminDeploymentPresetSettingPageCreateMutation } from '../../__generated__/AdminDeploymentPresetSettingPageCreateMutation.graphql';
 import type { AdminDeploymentPresetSettingPagePresetQuery } from '../../__generated__/AdminDeploymentPresetSettingPagePresetQuery.graphql';
+import type { AdminDeploymentPresetSettingPageRequestedRuntimeVariantQuery } from '../../__generated__/AdminDeploymentPresetSettingPageRequestedRuntimeVariantQuery.graphql';
 import type { AdminDeploymentPresetSettingPageResourceSlotTypesQuery } from '../../__generated__/AdminDeploymentPresetSettingPageResourceSlotTypesQuery.graphql';
 import type { AdminDeploymentPresetSettingPageRuntimeVariantsQuery } from '../../__generated__/AdminDeploymentPresetSettingPageRuntimeVariantsQuery.graphql';
 import type { AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery } from '../../__generated__/AdminDeploymentPresetSettingPageSelectedRuntimeVariantQuery.graphql';
@@ -228,6 +229,44 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
       },
       { fetchPolicy: sourceRevisionUUID ? 'store-and-network' : 'store-only' },
     );
+
+  // Create mode only: the runtime variant to select (the variant detail page
+  // links here). An id of no variant is ignored.
+  const [runtimeVariantIdParam] = useQueryState(
+    'runtimeVariantId',
+    parseAsString,
+  );
+  const requestedVariantId =
+    !presetId && runtimeVariantIdParam
+      ? runtimeVariantIdParam.toLowerCase()
+      : null;
+  const requestedVariantUUID =
+    requestedVariantId && isValidUUID(requestedVariantId)
+      ? requestedVariantId
+      : null;
+  const { adminRuntimeVariants: requestedVariants } =
+    useLazyLoadQuery<AdminDeploymentPresetSettingPageRequestedRuntimeVariantQuery>(
+      graphql`
+        query AdminDeploymentPresetSettingPageRequestedRuntimeVariantQuery(
+          $filter: AdminRuntimeVariantFilter
+          $skip: Boolean!
+        ) {
+          adminRuntimeVariants(filter: $filter, limit: 1) @skip(if: $skip) {
+            items {
+              entityId
+            }
+          }
+        }
+      `,
+      {
+        filter: { entityId: { equals: requestedVariantUUID } },
+        skip: !requestedVariantUUID,
+      },
+      {
+        fetchPolicy: requestedVariantUUID ? 'store-or-network' : 'store-only',
+      },
+    );
+  const defaultRuntimeVariantId = requestedVariants?.items[0]?.entityId;
 
   const { adminRuntimeVariants } =
     useLazyLoadQuery<AdminDeploymentPresetSettingPageRuntimeVariantsQuery>(
@@ -563,6 +602,7 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
         form={form}
         presetFrgmt={presetFrgmt}
         sourceRevisionFrgmt={sourceRevision}
+        defaultRuntimeVariantId={defaultRuntimeVariantId}
         runtimeVariants={runtimeVariantList}
         resourceSlotTypes={resourceSlotTypeList}
         collectRuntimePresetValuesRef={collectRuntimePresetValuesRef}

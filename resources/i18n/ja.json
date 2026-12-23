@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolderは必須です。"
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "追加",
+    "CreatePresetWithRuntime": "このランタイムでプリセットを作成",
+    "DefaultValue": "デフォルト値",
+    "DeploymentPresets": "デプロイプリセット",
+    "Description": "説明",
+    "DetailTitle": "ランタイムバリアント詳細",
+    "EmptyDescription": "backend.ai リポジトリの最上位フォルダーで、Manager サーバーと同じ設定で次のコマンドを実行すると、デフォルトのランタイムバリアントが追加されます。他のデフォルトデータも読み込み、ロールプリセットはシードファイルの値に戻ります。",
+    "EmptyTitle": "登録されたランタイムバリアントがありません",
+    "ExecutionDefinition": "実行定義",
+    "HealthCheck": "ヘルスチェック",
+    "Key": "キー",
+    "Name": "名前",
+    "NotFound": "ランタイムバリアントが見つかりません。",
+    "ParameterCount": "パラメータ数",
+    "Port": "ポート",
+    "PresetCount": "プリセット数",
+    "Resources": "リソース",
+    "RuntimeParameters": "ランタイムパラメータ",
+    "StartCommand": "開始コマンド",
+    "TabTitle": "ランタイムバリアント"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "パラメータを作成",
     "Name": "名前",

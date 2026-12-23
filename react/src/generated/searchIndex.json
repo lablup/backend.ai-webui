@@ -1571,6 +1571,11 @@
           "param": "tab",
           "key": "runtime-variant-presets",
           "labelKey": "adminRuntimeVariantPreset.TabTitle"
+        },
+        {
+          "param": "tab",
+          "key": "runtime-variants",
+          "labelKey": "adminRuntimeVariant.TabTitle"
         }
       ],
       "settings": [],
@@ -1646,6 +1651,13 @@
         "adminModelCard.TitleTooltip",
         "adminModelCard.UniqueConstraintViolation",
         "adminModelCard.VFolderRequired",
+        "adminRuntimeVariant.Description",
+        "adminRuntimeVariant.EmptyDescription",
+        "adminRuntimeVariant.EmptyTitle",
+        "adminRuntimeVariant.Name",
+        "adminRuntimeVariant.ParameterCount",
+        "adminRuntimeVariant.Port",
+        "adminRuntimeVariant.PresetCount",
         "adminRuntimeVariantPreset.CreatePreset",
         "adminRuntimeVariantPreset.Name",
         "adminRuntimeVariantPreset.PresetDeleted",

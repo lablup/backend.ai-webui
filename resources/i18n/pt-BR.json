@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "O VFolder é obrigatório."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Adicionar",
+    "CreatePresetWithRuntime": "Criar predefinição com este runtime",
+    "DefaultValue": "Valor padrão",
+    "DeploymentPresets": "Predefinições de implantação",
+    "Description": "Descrição",
+    "DetailTitle": "Detalhes da variante de runtime",
+    "EmptyDescription": "Execute o comando abaixo na raiz do repositório backend.ai, com as mesmas configurações do servidor Manager, para adicionar as variantes de runtime padrão. Ele também carrega os demais dados padrão e restaura as predefinições de funções para os valores dos arquivos seed.",
+    "EmptyTitle": "Não há variantes de runtime registradas",
+    "ExecutionDefinition": "Definição de execução",
+    "HealthCheck": "Verificação de integridade",
+    "Key": "Chave",
+    "Name": "Nome",
+    "NotFound": "Variante de runtime não encontrada.",
+    "ParameterCount": "Parâmetros",
+    "Port": "Porta",
+    "PresetCount": "Predefinições",
+    "Resources": "Recursos",
+    "RuntimeParameters": "Parâmetros de runtime",
+    "StartCommand": "Comando de inicialização",
+    "TabTitle": "Variantes de runtime"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Criar Parâmetro",
     "Name": "Nome",

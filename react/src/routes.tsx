@@ -202,6 +202,10 @@ const RBACManagementPage = React.lazy(
 const AdminSessionPage = React.lazy(
   () => import('./pages/AdminSessionPage/AdminSessionPage'),
 );
+const AdminRuntimeVariantDetailPage = React.lazy(
+  () =>
+    import('./pages/AdminRuntimeVariantDetailPage/AdminRuntimeVariantDetailPage'),
+);
 const AdminDeploymentPresetSettingPage = React.lazy(
   () =>
     import('./pages/AdminDeploymentPresetSettingPage/AdminDeploymentPresetSettingPage'),
@@ -757,6 +761,43 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               access: 'superadmin',
               labelKey: 'adminDeploymentPreset.EditPreset',
             },
+          },
+          {
+            path: 'runtime-variants',
+            handle: {
+              scope: 'admin',
+              menuKey: 'admin-deployments',
+              access: 'superadmin',
+              labelKey: 'adminRuntimeVariant.TabTitle',
+              altPath: '/admin/deployments?tab=runtime-variants',
+            },
+            children: [
+              {
+                index: true,
+                element: (
+                  <WebUINavigate
+                    to="/admin/deployments?tab=runtime-variants"
+                    replace
+                  />
+                ),
+              },
+              {
+                path: ':runtimeVariantId',
+                element: (
+                  <BAIErrorBoundary>
+                    <Suspense fallback={<BAISkeleton rows={4} />}>
+                      <AdminRuntimeVariantDetailPage />
+                    </Suspense>
+                  </BAIErrorBoundary>
+                ),
+                handle: {
+                  scope: 'admin',
+                  menuKey: 'admin-deployments',
+                  access: 'superadmin',
+                  labelKey: 'adminRuntimeVariant.DetailTitle',
+                },
+              },
+            ],
           },
           {
             path: ':deploymentId',

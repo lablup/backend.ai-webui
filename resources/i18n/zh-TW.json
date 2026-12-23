@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder 為必填項。"
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "新增",
+    "CreatePresetWithRuntime": "使用此執行環境建立預設集",
+    "DefaultValue": "預設值",
+    "DeploymentPresets": "部署預設集",
+    "Description": "說明",
+    "DetailTitle": "執行環境變體詳情",
+    "EmptyDescription": "在 backend.ai 儲存庫根目錄下，使用與 Manager 伺服器相同的設定執行以下指令，即可新增預設的執行環境變體。此指令也會載入其他預設資料，並將角色預設集重設為種子檔案中的值。",
+    "EmptyTitle": "沒有已註冊的執行環境變體",
+    "ExecutionDefinition": "執行定義",
+    "HealthCheck": "健康檢查",
+    "Key": "鍵",
+    "Name": "名稱",
+    "NotFound": "找不到執行環境變體。",
+    "ParameterCount": "參數數量",
+    "Port": "連接埠",
+    "PresetCount": "預設集數量",
+    "Resources": "資源",
+    "RuntimeParameters": "執行環境參數",
+    "StartCommand": "啟動指令",
+    "TabTitle": "執行環境變體"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "建立參數",
     "Name": "名稱",

@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder wajib diisi."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Tambah",
+    "CreatePresetWithRuntime": "Buat Preset dengan Runtime Ini",
+    "DefaultValue": "Nilai Bawaan",
+    "DeploymentPresets": "Preset Deployment",
+    "Description": "Deskripsi",
+    "DetailTitle": "Detail Varian Runtime",
+    "EmptyDescription": "Jalankan perintah di bawah di direktori utama repositori backend.ai, dengan pengaturan yang sama seperti server Manager, untuk menambahkan varian runtime bawaan. Perintah ini juga memuat data bawaan lain dan mengembalikan preset peran ke nilai berkas seed.",
+    "EmptyTitle": "Belum ada varian runtime yang terdaftar",
+    "ExecutionDefinition": "Definisi Eksekusi",
+    "HealthCheck": "Pemeriksaan Kesehatan",
+    "Key": "Kunci",
+    "Name": "Nama",
+    "NotFound": "Varian runtime tidak ditemukan.",
+    "ParameterCount": "Parameter",
+    "Port": "Port",
+    "PresetCount": "Preset",
+    "Resources": "Sumber Daya",
+    "RuntimeParameters": "Parameter Runtime",
+    "StartCommand": "Perintah Mulai",
+    "TabTitle": "Varian Runtime"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Buat Parameter",
     "Name": "Nama",

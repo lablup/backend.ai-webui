@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder jest wymagany."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Dodaj",
+    "CreatePresetWithRuntime": "Utwórz preset z tym środowiskiem",
+    "DefaultValue": "Wartość domyślna",
+    "DeploymentPresets": "Presety wdrożeń",
+    "Description": "Opis",
+    "DetailTitle": "Szczegóły wariantu środowiska",
+    "EmptyDescription": "Uruchom poniższe polecenie w katalogu głównym repozytorium backend.ai, z tymi samymi ustawieniami co serwer Manager, aby dodać domyślne warianty. Wczytuje ono też pozostałe dane domyślne i przywraca presety ról do wartości z plików seed.",
+    "EmptyTitle": "Brak zarejestrowanych wariantów środowiska",
+    "ExecutionDefinition": "Definicja uruchomienia",
+    "HealthCheck": "Kontrola stanu",
+    "Key": "Klucz",
+    "Name": "Nazwa",
+    "NotFound": "Nie znaleziono wariantu środowiska.",
+    "ParameterCount": "Parametry",
+    "Port": "Port",
+    "PresetCount": "Presety",
+    "Resources": "Zasoby",
+    "RuntimeParameters": "Parametry środowiska",
+    "StartCommand": "Polecenie startowe",
+    "TabTitle": "Warianty środowiska uruchomieniowego"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Utwórz parametr",
     "Name": "Nazwa",

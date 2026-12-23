@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder là bắt buộc."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Thêm",
+    "CreatePresetWithRuntime": "Tạo mẫu với runtime này",
+    "DefaultValue": "Giá trị mặc định",
+    "DeploymentPresets": "Mẫu triển khai",
+    "Description": "Mô tả",
+    "DetailTitle": "Chi tiết biến thể runtime",
+    "EmptyDescription": "Chạy lệnh dưới đây tại thư mục gốc của kho backend.ai, với cùng cấu hình như máy chủ Manager, để thêm các biến thể runtime mặc định. Lệnh này cũng nạp dữ liệu mặc định khác và đặt lại mẫu vai trò theo giá trị trong tệp seed.",
+    "EmptyTitle": "Chưa có biến thể runtime nào được đăng ký",
+    "ExecutionDefinition": "Định nghĩa thực thi",
+    "HealthCheck": "Kiểm tra tình trạng",
+    "Key": "Khóa",
+    "Name": "Tên",
+    "NotFound": "Không tìm thấy biến thể runtime.",
+    "ParameterCount": "Số tham số",
+    "Port": "Cổng",
+    "PresetCount": "Số mẫu cài sẵn",
+    "Resources": "Tài nguyên",
+    "RuntimeParameters": "Tham số runtime",
+    "StartCommand": "Lệnh khởi động",
+    "TabTitle": "Biến thể runtime"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Tạo tham số",
     "Name": "Tên",

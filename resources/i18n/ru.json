@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder обязателен."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Добавить",
+    "CreatePresetWithRuntime": "Создать пресет с этой средой",
+    "DefaultValue": "Значение по умолчанию",
+    "DeploymentPresets": "Пресеты развертывания",
+    "Description": "Описание",
+    "DetailTitle": "Сведения о варианте среды выполнения",
+    "EmptyDescription": "Чтобы добавить варианты по умолчанию, выполните команду ниже в корне репозитория backend.ai с теми же настройками, что и у сервера Manager. Она также загружает другие данные по умолчанию и возвращает пресеты ролей к значениям из seed-файлов.",
+    "EmptyTitle": "Нет зарегистрированных вариантов среды выполнения",
+    "ExecutionDefinition": "Определение запуска",
+    "HealthCheck": "Проверка состояния",
+    "Key": "Ключ",
+    "Name": "Имя",
+    "NotFound": "Вариант среды выполнения не найден.",
+    "ParameterCount": "Параметры",
+    "Port": "Порт",
+    "PresetCount": "Пресеты",
+    "Resources": "Ресурсы",
+    "RuntimeParameters": "Параметры среды выполнения",
+    "StartCommand": "Команда запуска",
+    "TabTitle": "Варианты среды выполнения"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Создать параметр",
     "Name": "Имя",

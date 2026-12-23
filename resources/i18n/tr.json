@@ -209,6 +209,28 @@
     "VFolder": "VFolder",
     "VFolderRequired": "VFolder zorunludur."
   },
+  "adminRuntimeVariant": {
+    "AddParameter": "Ekle",
+    "CreatePresetWithRuntime": "Bu Çalışma Zamanıyla Ön Ayar Oluştur",
+    "DefaultValue": "Varsayılan Değer",
+    "DeploymentPresets": "Dağıtım Ön Ayarları",
+    "Description": "Açıklama",
+    "DetailTitle": "Çalışma Zamanı Varyantı Ayrıntıları",
+    "EmptyDescription": "Varsayılan varyantları eklemek için aşağıdaki komutu backend.ai deposunun kök dizininde, Manager sunucusuyla aynı ayarlarla çalıştırın. Komut diğer varsayılan verileri de yükler ve rol ön ayarlarını seed dosyalarındaki değerlere döndürür.",
+    "EmptyTitle": "Kayıtlı çalışma zamanı varyantı yok",
+    "ExecutionDefinition": "Çalıştırma Tanımı",
+    "HealthCheck": "Sağlık Denetimi",
+    "Key": "Anahtar",
+    "Name": "Ad",
+    "NotFound": "Çalışma zamanı varyantı bulunamadı.",
+    "ParameterCount": "Parametreler",
+    "Port": "Bağlantı Noktası",
+    "PresetCount": "Ön Ayarlar",
+    "Resources": "Kaynaklar",
+    "RuntimeParameters": "Çalışma Zamanı Parametreleri",
+    "StartCommand": "Başlatma Komutu",
+    "TabTitle": "Çalışma Zamanı Varyantları"
+  },
   "adminRuntimeVariantPreset": {
     "CreatePreset": "Parametre Oluştur",
     "Name": "Ad",
