@@ -1607,6 +1607,7 @@
     "TrafficStatus": "Traffic Status",
     "TrafficStatusTooltip": "Whether the replica is currently included in the active pool and serving requests through App Proxy.",
     "UpdatedAt": "Updated At",
+    "UseSelectedImage": "Use the selected image",
     "ViewLogs": "View Logs",
     "ViewRevision": "View Revision",
     "Visibility": "Visibility",

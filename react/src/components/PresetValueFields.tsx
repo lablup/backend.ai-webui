@@ -5,6 +5,7 @@
 import type { PresetValueFieldsImageQuery } from '../__generated__/PresetValueFieldsImageQuery.graphql';
 import type { PresetValueFieldsQuery } from '../__generated__/PresetValueFieldsQuery.graphql';
 import { Form } from '../form-engine';
+import { getImageFullName } from '../helper';
 import { toSlotQuantity } from '../helper/deploymentRevisionJson';
 import {
   buildPresetOverrideDraft,
@@ -30,6 +31,7 @@ import RuntimeParameterFormSection, {
 import { Button } from '@lablup/ui-common/Button';
 import { Divider } from '@lablup/ui-common/Divider';
 import {
+  BAICheckboxInput,
   BAIDynamicUnitInputNumber,
   BAIFlex,
   BAINumberInput,
@@ -142,7 +144,9 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
             id
             imageId
             image {
-              name
+              registryHost
+              image
+              tag
               architecture
             }
             clusterMode
@@ -200,8 +204,14 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const extraArgsName = getExtraArgsEnvName(variantName);
   const base: PresetBase = {
     imageId: preset?.imageId ?? '',
-    imageFullName: preset?.image?.name
-      ? _.compact([preset.image.name, preset.image.architecture]).join('@')
+    // The text the image selectors use, which `Image.name` need not be.
+    imageFullName: preset?.image
+      ? getImageFullName({
+          registry: preset.image.registryHost,
+          namespace: preset.image.image,
+          tag: preset.image.tag ?? '',
+          architecture: preset.image.architecture,
+        })
       : undefined,
     clusterMode:
       preset?.clusterMode === 'MULTI_NODE' ? 'MULTI_NODE' : 'SINGLE_NODE',
@@ -235,6 +245,8 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const [editingRows, setEditingRows] = useState<PresetOverrideRow[]>([]);
   // The image inputs fill themselves in; only what the user picks or types counts.
   const [isImagePicked, setIsImagePicked] = useState(false);
+  // Picking the already filled item changes nothing, so it can be ticked.
+  const [isFilledImageUsed, setIsFilledImageUsed] = useState(false);
   const environments = Form.useWatch('environments', {
     form,
     preserve: true,
@@ -250,9 +262,10 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const draftOf = (values: PresetOverrideValues) =>
     buildPresetOverrideDraft({
       base,
-      editingRows: isImagePicked
-        ? editingRows
-        : editingRows.filter((row) => row !== 'image'),
+      editingRows:
+        isImagePicked || isFilledImageUsed
+          ? editingRows
+          : editingRows.filter((row) => row !== 'image'),
       values,
       params,
       touchedKeys,
@@ -333,18 +346,24 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
     onEdit: () => setEditingRows([...editingRows, row]),
     onRevert: () => {
       setEditingRows(editingRows.filter((other) => other !== row));
-      if (row === 'image') setIsImagePicked(false);
+      if (row === 'image') {
+        setIsImagePicked(false);
+        setIsFilledImageUsed(false);
+      }
       form.resetFields(fieldNames);
     },
   });
 
   // The inputs hold another image than the preset's before anything is picked.
   const filledImageId = environments?.image?.id;
+  const isOtherImageFilled =
+    !environments?.manual &&
+    !!filledImageId &&
+    safeDecodeUuid(filledImageId) !== base.imageId;
   const isPresetImageUnlisted =
     editingRows.includes('image') &&
     !isImagePicked &&
-    (!!environments?.manual ||
-      (!!filledImageId && safeDecodeUuid(filledImageId) !== base.imageId));
+    (!!environments?.manual || isOtherImageFilled);
 
   const clusterModeLabel = {
     SINGLE_NODE: t('session.launcher.SingleNode'),
@@ -394,6 +413,14 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
             <BAIText type="warning">
               {t('deployment.PresetImageNotListed')}
             </BAIText>
+          ) : null}
+          {isPresetImageUnlisted && isOtherImageFilled ? (
+            <BAICheckboxInput
+              value={isFilledImageUsed}
+              onChange={setIsFilledImageUsed}
+            >
+              {t('deployment.UseSelectedImage')}
+            </BAICheckboxInput>
           ) : null}
           <Suspense fallback={<BAISkeleton />}>
             <ImageEnvironmentSelectFormItems

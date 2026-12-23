@@ -8,13 +8,13 @@ import {
   parseModelDefinition,
   toSlotQuantity,
 } from './deploymentRevisionJson';
-import { formatShellCommand } from './parseCliCommand';
 import {
   type RuntimeArg,
   formatExtraArgs,
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
   parseStoredExtraArgs,
+  shellQuote,
 } from './runtimeParameterArgs';
 import { safeDecodeUuid } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -102,7 +102,8 @@ export const effectiveStartCommand = (
     const service = parseModelDefinition(definition)[0]?.service;
     const command =
       service?.command ??
-      (service?.startCommand && formatShellCommand(service.startCommand));
+      // Single quotes, so no outer shell expands a `$` or a backtick.
+      service?.startCommand?.map(shellQuote).join(' ');
     if (command) return command;
   }
   return startupCommand ?? '';

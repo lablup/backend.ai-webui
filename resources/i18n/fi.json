@@ -1620,6 +1620,7 @@
     "TrafficStatus": "Liikenteen tila",
     "TrafficStatusTooltip": "Onko replikka tällä hetkellä aktiivisessa poolissa ja palveleeko se pyyntöjä App Proxyn kautta.",
     "UpdatedAt": "Päivitetty",
+    "UseSelectedImage": "Käytä valittua levykuvaa",
     "ViewLogs": "Näytä lokit",
     "ViewRevision": "Näytä Revision",
     "Visibility": "Näkyvyys",

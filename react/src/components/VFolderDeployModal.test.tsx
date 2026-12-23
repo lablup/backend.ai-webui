@@ -128,7 +128,14 @@ const VARIANT = { id: 'variant-global', entityId: 'vllm-id', name: 'vllm' };
 const PRESET_VALUES = {
   id: 'preset-global',
   imageId: 'image-0000',
-  image: { name: 'cr.example/vllm:1', architecture: 'x86_64' },
+  image: {
+    // Not the text the selectors list the image by.
+    name: 'vllm',
+    registryHost: 'cr.example',
+    image: 'vllm',
+    tag: '1',
+    architecture: 'x86_64',
+  },
   clusterMode: 'SINGLE_NODE',
   clusterSize: 1,
   resourceOpts: { shmem: '64m' },
@@ -691,6 +698,83 @@ describe('VFolderDeployModal preset values at submit', () => {
     PresetValueFieldsQuery: {
       data: { deploymentRevisionPreset: { ...PRESET_VALUES, ...values } },
     },
+  });
+
+  // `Image.name` here is not the text the selectors list the image by.
+  it('keeps a listed preset image whose name differs from the listed text', async () => {
+    isManualImageAllowed = false;
+    const listed = (image: string, entityId: string) => ({
+      entityId,
+      name: image,
+      registryHost: 'cr.example',
+      image,
+      tag: '1',
+      architecture: 'x86_64',
+      accelerators: [],
+      labels: [],
+      resourceLimits: [],
+    });
+    const { change, deploy, revision } = await start({
+      ...NO_NAMESPACES,
+      ...withPreset({ imageId: IMAGE_ID }),
+      launcherImagesPublicQuery: (operation: any) =>
+        MockPayloadGenerator.generate(operation, {
+          ImagePage: () => ({
+            totalCount: 2,
+            items: [
+              listed('alpha', '2f1b1c0a-0000-4000-8000-00000000000a'),
+              listed('vllm', IMAGE_ID),
+            ],
+          }),
+        }),
+    });
+    await change('deployment.Image');
+
+    expect(
+      await screen.findByText('cr.example/vllm:1@x86_64', { exact: false }),
+    ).toBeInTheDocument();
+    await screen.findAllByText(/session.launcher.Environments/);
+    await act(async () => {});
+    expect(
+      screen.queryByText('deployment.PresetImageNotListed'),
+    ).not.toBeInTheDocument();
+    await deploy();
+    expect(await revision()).toEqual(BASE_REVISION);
+  });
+
+  it('sends the image already filled in once it is ticked to be used', async () => {
+    isManualImageAllowed = false;
+    const { user, change, deploy, revision } = await start({
+      ...NO_NAMESPACES,
+      launcherImagesPublicQuery: (operation: any) =>
+        MockPayloadGenerator.generate(operation, {
+          ImagePage: () => ({
+            totalCount: 1,
+            items: [
+              {
+                entityId: IMAGE_ID,
+                name: 'alpha',
+                registryHost: 'cr.example',
+                image: 'alpha',
+                tag: '1',
+                architecture: 'x86_64',
+                accelerators: [],
+                labels: [],
+                resourceLimits: [],
+              },
+            ],
+          }),
+        }),
+    });
+    await change('deployment.Image');
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: 'deployment.UseSelectedImage',
+      }),
+    );
+    await deploy();
+
+    expect(await revision()).toEqual({ ...BASE_REVISION, imageId: IMAGE_ID });
   });
 
   it.each([

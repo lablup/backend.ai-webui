@@ -1620,6 +1620,7 @@
     "TrafficStatus": "Datenverkehrsstatus",
     "TrafficStatusTooltip": "Gibt an, ob das Replikat derzeit im aktiven Pool enthalten ist und Anfragen über App Proxy bedient.",
     "UpdatedAt": "Aktualisiert am",
+    "UseSelectedImage": "Ausgewähltes Image verwenden",
     "ViewLogs": "Protokolle anzeigen",
     "ViewRevision": "Revision anzeigen",
     "Visibility": "Sichtbarkeit",

@@ -1620,6 +1620,7 @@
     "TrafficStatus": "流量状态",
     "TrafficStatusTooltip": "指示副本当前是否被纳入活跃池并通过 App Proxy 处理请求。",
     "UpdatedAt": "更新时间",
+    "UseSelectedImage": "使用选中的镜像",
     "ViewLogs": "查看日志",
     "ViewRevision": "查看 Revision",
     "Visibility": "可见性",

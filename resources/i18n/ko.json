@@ -1620,6 +1620,7 @@
     "TrafficStatus": "트래픽 상태",
     "TrafficStatusTooltip": "복제본이 현재 활성 풀에 포함되어 App Proxy를 통해 요청을 처리 중인지 여부입니다.",
     "UpdatedAt": "수정일",
+    "UseSelectedImage": "선택된 이미지 사용",
     "ViewLogs": "로그 보기",
     "ViewRevision": "리비전 보기",
     "Visibility": "공개 범위",

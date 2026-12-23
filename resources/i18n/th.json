@@ -1617,6 +1617,7 @@
     "TrafficStatus": "สถานะทราฟฟิก",
     "TrafficStatusTooltip": "ระบุว่าเรพลิกากำลังอยู่ใน active pool และให้บริการคำขอผ่าน App Proxy ในขณะนี้หรือไม่",
     "UpdatedAt": "อัปเดตเมื่อ",
+    "UseSelectedImage": "ใช้อิมเมจที่เลือก",
     "ViewLogs": "ดูบันทึก",
     "ViewRevision": "ดู Revision",
     "Visibility": "การมองเห็น",

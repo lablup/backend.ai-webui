@@ -1620,6 +1620,7 @@
     "TrafficStatus": "Статус трафика",
     "TrafficStatusTooltip": "Включена ли реплика в настоящее время в активный пул и обрабатывает ли она запросы через App Proxy.",
     "UpdatedAt": "Обновлено",
+    "UseSelectedImage": "Использовать выбранный образ",
     "ViewLogs": "Просмотреть журналы",
     "ViewRevision": "Просмотреть Revision",
     "Visibility": "Видимость",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ef81e04f295651f20aa7e7f5b067bfbd>>
+ * @generated SignedSource<<ff4f63f058090d92e5b2a033f2efb06f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,7 +21,9 @@ export type PresetValueFieldsQuery$data = {
     readonly id: string;
     readonly image: {
       readonly architecture: string;
-      readonly name: string;
+      readonly image: string;
+      readonly registryHost: string;
+      readonly tag: string | null | undefined;
     } | null | undefined;
     readonly imageId: string;
     readonly modelDefinition: unknown | null | undefined;
@@ -80,38 +82,52 @@ v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "registryHost",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "architecture",
+  "name": "image",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "clusterMode",
+  "name": "tag",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "clusterSize",
+  "name": "architecture",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "resourceOpts",
+  "name": "clusterMode",
   "storageKey": null
 },
 v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "clusterSize",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "resourceOpts",
+  "storageKey": null
+},
+v11 = {
   "alias": null,
   "args": null,
   "concreteType": "ResourceSlotQuantity",
@@ -136,14 +152,14 @@ v9 = {
   ],
   "storageKey": null
 },
-v10 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "environ",
   "storageKey": null
 },
-v11 = {
+v13 = {
   "alias": null,
   "args": null,
   "concreteType": "RuntimeVariantPresetValue",
@@ -168,28 +184,35 @@ v11 = {
   ],
   "storageKey": null
 },
-v12 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "startupCommand",
   "storageKey": null
 },
-v13 = {
+v15 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "modelDefinition",
   "storageKey": null
 },
-v14 = {
+v16 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "readsVfolderConfigFiles",
   "storageKey": null
 },
-v15 = {
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -222,18 +245,20 @@ return {
             "plural": false,
             "selections": [
               (v4/*: any*/),
-              (v5/*: any*/)
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/)
             ],
             "storageKey": null
           },
-          (v6/*: any*/),
-          (v7/*: any*/),
           (v8/*: any*/),
           (v9/*: any*/),
           (v10/*: any*/),
           (v11/*: any*/),
           (v12/*: any*/),
           (v13/*: any*/),
+          (v14/*: any*/),
+          (v15/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -242,9 +267,9 @@ return {
             "name": "runtimeVariant",
             "plural": false,
             "selections": [
-              (v4/*: any*/),
-              (v14/*: any*/),
-              (v15/*: any*/)
+              (v16/*: any*/),
+              (v17/*: any*/),
+              (v18/*: any*/)
             ],
             "storageKey": null
           }
@@ -281,18 +306,20 @@ return {
             "selections": [
               (v4/*: any*/),
               (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
               (v2/*: any*/)
             ],
             "storageKey": null
           },
-          (v6/*: any*/),
-          (v7/*: any*/),
           (v8/*: any*/),
           (v9/*: any*/),
           (v10/*: any*/),
           (v11/*: any*/),
           (v12/*: any*/),
           (v13/*: any*/),
+          (v14/*: any*/),
+          (v15/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -301,9 +328,9 @@ return {
             "name": "runtimeVariant",
             "plural": false,
             "selections": [
-              (v4/*: any*/),
-              (v14/*: any*/),
-              (v15/*: any*/),
+              (v16/*: any*/),
+              (v17/*: any*/),
+              (v18/*: any*/),
               (v2/*: any*/)
             ],
             "storageKey": null
@@ -314,16 +341,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "19122e9dd279cfbcd15fa56306f72064",
+    "cacheID": "0ea5589290010d7c04cb68fbf12794f5",
     "id": null,
     "metadata": {},
     "name": "PresetValueFieldsQuery",
     "operationKind": "query",
-    "text": "query PresetValueFieldsQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    imageId\n    image {\n      name\n      architecture\n      id\n    }\n    clusterMode\n    clusterSize\n    resourceOpts\n    resourceSlots {\n      slotName\n      quantity\n    }\n    environ\n    presetValues {\n      runtimeVariantPresetId\n      value\n    }\n    startupCommand\n    modelDefinition\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      defaultModelDefinition\n      id\n    }\n  }\n}\n"
+    "text": "query PresetValueFieldsQuery(\n  $id: UUID!\n) {\n  deploymentRevisionPreset(id: $id) {\n    id\n    imageId\n    image {\n      registryHost\n      image\n      tag\n      architecture\n      id\n    }\n    clusterMode\n    clusterSize\n    resourceOpts\n    resourceSlots {\n      slotName\n      quantity\n    }\n    environ\n    presetValues {\n      runtimeVariantPresetId\n      value\n    }\n    startupCommand\n    modelDefinition\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      defaultModelDefinition\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e1fc3de46fb08aba74acbb93faa47583";
+(node as any).hash = "a10d220b4dde51c5613d3007957ee284";
 
 export default node;

@@ -1620,6 +1620,7 @@
     "TrafficStatus": "Status Lalu Lintas",
     "TrafficStatusTooltip": "Apakah replika saat ini termasuk dalam pool aktif dan melayani permintaan melalui App Proxy.",
     "UpdatedAt": "Diperbarui Pada",
+    "UseSelectedImage": "Gunakan image yang terpilih",
     "ViewLogs": "Lihat log",
     "ViewRevision": "Lihat Revision",
     "Visibility": "Visibilitas",

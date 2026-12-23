@@ -152,7 +152,25 @@ describe('effectiveStartCommand', () => {
         },
         null,
       ),
-    ).toBe('sh -c "serve --a 1"');
+    ).toBe("sh -c 'serve --a 1'");
+  });
+
+  it('keeps a variable in a command from an outer shell', () => {
+    expect(
+      effectiveStartCommand(
+        null,
+        {
+          models: [
+            {
+              service: {
+                start_command: ['sh', '-c', 'for i in 1 2; do echo $i; done'],
+              },
+            },
+          ],
+        },
+        null,
+      ),
+    ).toBe("sh -c 'for i in 1 2; do echo $i; done'");
   });
 
   const definition = (command: string) => ({

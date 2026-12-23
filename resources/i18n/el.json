@@ -1620,6 +1620,7 @@
     "TrafficStatus": "Κατάσταση κίνησης",
     "TrafficStatusTooltip": "Εάν το αντίγραφο περιλαμβάνεται αυτή τη στιγμή στην ενεργή ομάδα και εξυπηρετεί αιτήματα μέσω App Proxy.",
     "UpdatedAt": "Ενημερώθηκε",
+    "UseSelectedImage": "Χρήση της επιλεγμένης εικόνας",
     "ViewLogs": "Προβολή αρχείων καταγραφής",
     "ViewRevision": "Προβολή Revision",
     "Visibility": "Ορατότητα",

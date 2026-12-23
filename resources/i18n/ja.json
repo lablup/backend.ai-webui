@@ -1620,6 +1620,7 @@
     "TrafficStatus": "トラフィック状態",
     "TrafficStatusTooltip": "レプリカが現在アクティブプールに含まれており、App Proxy 経由でリクエストを処理しているかどうかを示します。",
     "UpdatedAt": "更新日時",
+    "UseSelectedImage": "選択中のイメージを使用",
     "ViewLogs": "ログを表示",
     "ViewRevision": "Revision を表示",
     "Visibility": "公開範囲",

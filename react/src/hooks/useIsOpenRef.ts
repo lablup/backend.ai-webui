@@ -9,6 +9,7 @@ import { useEffect, useRef, type RefObject } from 'react';
  * after an `await`: a window closed meanwhile sends nothing.
  */
 export const useIsOpenRef = (open: boolean): RefObject<boolean> => {
+  'use memo';
   const isOpenRef = useRef(open);
   useEffect(() => {
     isOpenRef.current = open;
