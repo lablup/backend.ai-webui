@@ -64,15 +64,16 @@
 - 실행: click "text=flow-folder-data"
 - 실행: wait "[data-testid=folder-explorer-header]"
 - 실행: wait "text=VFolder ID"
+- 실행: wait "text=이 폴더는 자동 마운트되지 않습니다."
 - 실행: wait 3000
 
 ## 폴더 공유
-- 경로: /project/default/data
+- 경로: /project/default/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
 - 하는 동작: 만든 폴더를 검색하고 공유를 누른다
 - 기대 결과: 프로젝트 폴더의 공유 권한이 보인다. 프로젝트 폴더라 이메일 초대는 없다
-- 실행: fill "[data-testid=vfolder-filter]" "flow-folder-data"
-- 실행: press "Enter"
-- 실행: wait 2000
+- 실행: wait "text=flow-folder-data"
+- 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "[data-testid=bai-name-action-share]"
 - 실행: wait ".uic-modal[data-uic-modal-open] table"
 - 실행: wait 2000
@@ -173,7 +174,7 @@
 ## 이메일 초대
 - 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-invite%22%7D%7D&step=invite
 - 하는 동작: 수락받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
-- 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
+- 기대 결과: 초대장을 보냈다는 알림과 받는 사람의 대기 중인 초대가 보인다. 권한 값은 초대 확인 단계에서 본다
 - 실행: wait "text=flow-folder-invite"
 - 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
 - 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
@@ -181,17 +182,21 @@
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
 - 실행: wait 2000
+- 실행: wait "[popover]:popover-open [role=listbox] [role=option]"
+- 실행: wait "[popover]:popover-open [role=listbox]:not(:has([role=option] ~ [role=option]))"
 - 실행: click "[popover]:popover-open [role=option]"
 - 실행: wait 1000
+- 실행: wait "text=flow-project-admin"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
 - 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
+- 실행: wait "text=flow-project-admin"
 - 실행: wait 2000
 
 ## 거절받을 초대
 - 경로: /project/flow-user/data?statusCategory=active&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-decline%22%7D%7D&step=invite-decline
 - 하는 동작: 거절받을 폴더의 공유에서 프로젝트 관리자를 검색해 고르고 읽기 전용으로 초대한다
-- 기대 결과: 초대장을 보냈다는 알림과 대기 중인 읽기 전용 초대가 보인다
+- 기대 결과: 초대장을 보냈다는 알림과 받는 사람의 대기 중인 초대가 보인다. 권한 값은 초대 확인 단계에서 본다
 - 실행: wait "text=flow-folder-decline"
 - 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
 - 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
@@ -199,11 +204,15 @@
 - 실행: click "text=사용자 검색"
 - 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
 - 실행: wait 2000
+- 실행: wait "[popover]:popover-open [role=listbox] [role=option]"
+- 실행: wait "[popover]:popover-open [role=listbox]:not(:has([role=option] ~ [role=option]))"
 - 실행: click "[popover]:popover-open [role=option]"
 - 실행: wait 1000
+- 실행: wait "text=flow-project-admin"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
 - 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
+- 실행: wait "text=flow-project-admin"
 - 실행: wait 2000
 
 ## 초대받은 계정 로그인
@@ -225,17 +234,22 @@
 - 실행: wait "text=flow-folder-invite"
 - 실행: wait "text=flow-folder-decline"
 - 실행: wait "text=허용"
+- 실행: wait "text=읽기 전용"
 - 실행: wait 1000
 
 ## 초대 거절
 - 경로: /project/flow-project-admin/data?invitation=true
 - 하는 동작: 목록 맨 위(가장 최근)의 초대에서 거부를 누른다
 - 기대 결과: 초대를 거부했다는 알림이 보이고 다른 초대는 남는다
+- 실행: wait "text=flow-folder-invite"
 - 실행: wait "text=flow-folder-decline"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=separator]"
+- 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator] ~ [role=separator]))"
 - 실행: click "text=거부"
 - 실행: wait "text=초대를 거부했습니다"
 - 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator]))"
 - 실행: wait "text=flow-folder-invite"
+- 실행: wait "text=읽기 전용"
 - 실행: wait 2000
 
 ## 초대 수락
@@ -252,6 +266,8 @@
 - 경로: /project/flow-project-admin/data?statusCategory=active
 - 하는 동작: 받은 폴더를 연다
 - 기대 결과: 받은 폴더만 목록에 있고 폴더 정보에 읽기 전용 권한이 보인다
+- 실행: wait "tbody tr[aria-rowindex] a[href*='folder=']"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex]))"
 - 실행: click "text=flow-folder-invite"
 - 실행: wait "[data-testid=folder-explorer-header]"
 - 실행: wait "text=읽기 전용"
