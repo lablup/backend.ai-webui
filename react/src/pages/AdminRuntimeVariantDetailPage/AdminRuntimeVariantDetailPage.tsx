@@ -145,9 +145,12 @@ const AdminRuntimeVariantDetailPage: React.FC = () => {
             {service?.port ?? '-'}
           </MetadataListItem>
           <MetadataListItem label={t('adminRuntimeVariant.HealthCheck')}>
-            {healthCheck?.enable === false
-              ? t('general.Disabled')
-              : (healthCheck?.path ?? '-')}
+            {/* The server runs no check unless `enable` is true. */}
+            {!healthCheck
+              ? '-'
+              : healthCheck.enable
+                ? (healthCheck.path ?? '-')
+                : t('adminRuntimeVariant.HealthCheckDisabled')}
           </MetadataListItem>
         </BAIMetadataList>
       </BAICard>

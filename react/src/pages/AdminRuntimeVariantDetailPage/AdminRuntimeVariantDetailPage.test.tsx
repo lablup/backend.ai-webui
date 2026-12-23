@@ -90,6 +90,35 @@ describe('AdminRuntimeVariantDetailPage', () => {
     expect(screen.getByText('--max-model-len')).toBeInTheDocument();
   });
 
+  it.each([
+    [{ path: '/health' }, 'adminRuntimeVariant.HealthCheckDisabled'],
+    [
+      { enable: false, path: '/health' },
+      'adminRuntimeVariant.HealthCheckDisabled',
+    ],
+    [undefined, '-'],
+  ])('shows no check path for the health check %o', async (check, text) => {
+    renderPage([
+      {
+        ...vllm,
+        defaultModelDefinition: {
+          models: [
+            {
+              service: {
+                start_command: 'serve',
+                port: 8080,
+                health_check: check,
+              },
+            },
+          ],
+        },
+      },
+    ]);
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.queryByText('/health')).not.toBeInTheDocument();
+  });
+
   it('opens the preset form and the parameter modal for the variant', async () => {
     renderPage([vllm]);
 

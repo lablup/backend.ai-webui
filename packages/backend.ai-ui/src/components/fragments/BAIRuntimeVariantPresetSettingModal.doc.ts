@@ -66,6 +66,12 @@ export const docs = {
       description:
         'Category values already used by other presets. They are joined into the category field’s placeholder as a hint — the field remains free text so a new category can be typed — and an empty or omitted list falls back to the generic placeholder.',
     },
+    {
+      name: 'defaultRuntimeVariantId',
+      type: 'string',
+      description:
+        'Runtime variant `entityId` selected when the modal opens to create a preset. Ignored when `presetFrgmt` is given; the field stays editable.',
+    },
   ],
   examples: [
     {
