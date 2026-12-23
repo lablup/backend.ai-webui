@@ -64,9 +64,13 @@
 - 실행: wait 2000
 
 ## 사용자 정의 패널 수정
-- 경로: /project/default/dashboard?from=panel
-- 하는 동작: 카드 목록에서 만든 패널의 수정을 누르고 제목 뒤에 -edited 를 붙여 저장한다
+- 경로: /project/default/dashboard?from=panel&step=edit
+- 하는 동작: 편집을 열고 만든 패널의 수정을 누르고 제목 뒤에 -edited 를 붙여 저장한다
 - 기대 결과: 패널 제목이 바뀐다
+- 실행: click "[data-testid=dashboard-edit-toggle]"
+- 실행: fill "[data-testid=dashboard-card-search]" "flow-dashboard-panel"
+- 실행: wait 1000
+- 실행: wait "[data-testid=dashboard-custom-panels]:not(:has(li ~ li))"
 - 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-square-pen)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']"
 - 실행: click ".uic-modal[data-uic-modal-open] input[value='flow-dashboard-panel']"
@@ -77,9 +81,10 @@
 - 실행: wait 2000
 
 ## 사용자 정의 패널 삭제
-- 경로: /project/default/dashboard?from=panel
-- 하는 동작: 카드 목록을 만든 패널의 이름으로 거른 후 삭제를 누르고 확인한다
+- 경로: /project/default/dashboard?from=panel&step=delete
+- 하는 동작: 편집을 열고 카드 목록을 만든 패널의 이름으로 거른 후 삭제를 누르고 확인한다
 - 기대 결과: 패널이 사라진다
+- 실행: click "[data-testid=dashboard-edit-toggle]"
 - 실행: fill "[data-testid=dashboard-card-search]" "flow-dashboard-panel"
 - 실행: wait 1000
 - 실행: wait "[data-testid=dashboard-custom-panels]:not(:has(li ~ li))"
