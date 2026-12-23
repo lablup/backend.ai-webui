@@ -180,21 +180,23 @@
 - 경로: /project/default/dashboard?type=url&data=%7B%22url%22%3A%22https%3A%2F%2Fexample.com%2Fflow.ipynb%22%7D
 - 하는 동작: type=url 링크를 연다
 - 기대 결과: 가져오기 창이 링크의 내용으로 열린다
-- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=notebook][data-selected]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input[value='https://example.com/flow.ipynb']"
 - 실행: wait 2000
 
 ## import 링크
 - 경로: /import?type=url&data=%7B%22url%22%3A%22https%3A%2F%2Fexample.com%2Fflow.ipynb%22%7D
 - 하는 동작: /import 링크를 연다
 - 기대 결과: 대시보드에서 가져오기 창이 열린다
-- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=notebook][data-selected]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input[value='https://example.com/flow.ipynb']"
 - 실행: wait 2000
 
 ## github 링크
 - 경로: /github?lablup/backend.ai-examples
 - 하는 동작: 저장소 주소가 든 /github 링크를 연다
-- 기대 결과: 가져오기 창이 GitHub 탭으로 열리고 저장소 주소가 채워진다
-- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=github][data-selected]"
+- 기대 결과: 가져오기 창이 노트북 가져오기 탭으로 열리고 저장소 주소가 채워진다
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=notebook][data-selected]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input[value='https://github.com/lablup/backend.ai-examples']"
 - 실행: wait 1000
 
