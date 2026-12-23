@@ -20,8 +20,8 @@ import {
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
 import { useIsDomainAdmin } from '../../../hooks/useIsDomainAdmin';
-import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useUnblockUserLogin } from '../../../hooks/useUnblockUserLogin';
+import { useLastPageFallback } from '../../ProjectPage/hooks/useLastPageFallback';
 import ActAsConfirmModal from './ActAsConfirmModal';
 import BulkCreateUserFromCSVModal from './BulkCreateUserFromCSVModal';
 import PurgeUsersModal from './PurgeUsersModal';

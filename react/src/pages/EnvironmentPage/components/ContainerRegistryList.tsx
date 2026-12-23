@@ -23,12 +23,12 @@ import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginati
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useHiddenColumnKeysSetting } from '../../../hooks/useHiddenColumnKeysSetting';
-import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import {
   useDescribeScanImageError,
   useScanContainerRegistryNamespace,
   type FinishedScan,
 } from '../../../hooks/useScanImage';
+import { useLastPageFallback } from '../../ProjectPage/hooks/useLastPageFallback';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';

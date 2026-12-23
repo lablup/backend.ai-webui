@@ -16,13 +16,13 @@ import { App } from '../../app-shim';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCSVExport } from '../../hooks/useCSVExport';
-import { useLastPageFallback } from '../../hooks/useLastPageFallback';
 import ProjectAdminSettingModal, {
   ProjectAdminSettingQuery,
   buildProjectAdminRoleFilter,
   selectProjectAdminRoles,
 } from './components/ProjectAdminSettingModal';
 import ProjectMembersModal from './components/ProjectMembersModal';
+import { useLastPageFallback } from './hooks/useLastPageFallback';
 import { Badge } from '@lablup/ui-common/Badge';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
