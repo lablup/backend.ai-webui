@@ -60,7 +60,7 @@ const Item = () => {
   );
   return (
     <BAIComputeSessionNodeNotificationItem
-      notification={{ key: 'n1' }}
+      notification={{ key: 'n1', extraData: null }}
       sessionFrgmt={data.session ?? null}
     />
   );
