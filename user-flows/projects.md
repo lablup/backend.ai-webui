@@ -85,10 +85,10 @@
 ## 프로젝트 행의 동작
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&v=2
 - 하는 동작: 프로젝트 행에서 할 수 있는 동작을 본다
-- 기대 결과: 관리자 권한 설정, 수정, 비활성화만 있고 멤버 관리는 없다
+- 기대 결과: 멤버, 관리자 권한 설정, 수정, 비활성화가 있다
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
-- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-set-project-admin]):has([data-testid=bai-name-action-edit]):has([data-testid=bai-name-action-deactivate]):not(:has(.lucide-ellipsis-vertical)):not(:has([data-testid^=bai-name-action]:not([data-testid=bai-name-action-set-project-admin]):not([data-testid=bai-name-action-edit]):not([data-testid=bai-name-action-deactivate])))"
+- 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-members]):has([data-testid=bai-name-action-set-project-admin]):has([data-testid=bai-name-action-edit]):has([data-testid=bai-name-action-deactivate]):not(:has(.lucide-ellipsis-vertical)):not(:has([data-testid^=bai-name-action]:not([data-testid=bai-name-action-members]):not([data-testid=bai-name-action-set-project-admin]):not([data-testid=bai-name-action-edit]):not([data-testid=bai-name-action-deactivate])))"
 - 실행: wait 2000
 
 ## 비활성화 확인
