@@ -83,6 +83,7 @@
 - 경로: /admin/environment?tab=preset
 - 하는 동작: 생성을 누른다
 - 기대 결과: 목록에 새 프리셋이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-environments-preset']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait "text=flow-environments-preset"
@@ -101,10 +102,11 @@
 - 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D
 - 하는 동작: CPU 를 1 올려 저장하고 수정 창을 다시 연다
 - 기대 결과: 저장 알림이 보이고, 다시 연 창의 CPU 가 2 다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-environments-preset']"
 - 실행: click ".uic-modal[data-uic-modal-open] input#resource_slots_cpu"
 - 실행: press "ArrowUp"
 - 실행: press "Tab"
-- 실행: wait 500
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
@@ -119,6 +121,7 @@
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-environments-preset"
+- 실행: wait "button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait 1000
 
 ## 자원 프리셋 삭제
@@ -153,6 +156,7 @@
 - 경로: /admin/environment?tab=registry
 - 하는 동작: 추가를 누른다
 - 기대 결과: 서버 추가 알림이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#registryName[value='flow-environments-reg']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
@@ -166,12 +170,14 @@
 - 실행: click ".uic-modal[data-uic-modal-open] #registryId"
 - 실행: click "text=flow-environments-reg"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#namespace" "flow-environments-ns"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#namespace[value='flow-environments-ns']"
 - 실행: wait 1000
 
 ## 네임스페이스 저장
 - 경로: /admin/environment?tab=registry&step=ns
 - 하는 동작: 추가를 누른다
 - 기대 결과: 목록에 새 레지스트리와 네임스페이스가 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#namespace[value='flow-environments-ns']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-environments-ns"
 - 실행: wait 2000

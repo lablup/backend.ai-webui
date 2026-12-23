@@ -102,6 +102,7 @@
 - 경로: /admin/agent?tab=resourceGroup
 - 하는 동작: 생성을 누른다
 - 기대 결과: 목록에 새 자원 그룹이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resources-rg']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-resources-rg"
 - 실행: wait 3000
@@ -121,12 +122,14 @@
 - 실행: click "dialog.astryx-drawer[open] button:has(.lucide-square-pen)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value=flow-resources-rg]"
 - 실행: click ".uic-modal[data-uic-modal-open] input#active"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#active:not(:checked)"
 - 실행: wait 1000
 
 ## 자원 그룹 비활성화 저장
 - 경로: /admin/agent?tab=resourceGroup
 - 하는 동작: 저장을 누른다
 - 기대 결과: 수정 알림이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resources-rg']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
@@ -143,6 +146,7 @@
 - 실행: wait "text=flow-resources-rg"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-resources-rg"
+- 실행: wait "button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait 1000
 
 ## 자원 그룹 삭제

@@ -35,6 +35,7 @@
 - 경로: /admin/resource-policy
 - 하는 동작: 생성을 누른다
 - 기대 결과: 목록에 새 정책이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resource-policy-main']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-resource-policy-main"
 - 실행: wait 3000
@@ -43,6 +44,7 @@
 - 경로: /admin/resource-policy?tab=resource&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-resource-policy-main%22%7D%7D
 - 하는 동작: 새 정책 이름으로 목록을 좁힌다
 - 기대 결과: 새 정책만 보인다
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex])) tr[aria-rowindex]"
 - 실행: wait "text=flow-resource-policy-main"
 - 실행: wait 2000
 
@@ -58,10 +60,11 @@
 - 경로: /admin/resource-policy?tab=resource&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-resource-policy-main%22%7D%7D
 - 하는 동작: CPU 의 무제한을 끄고 2 를 넣어 저장한 뒤 수정 창을 다시 연다
 - 기대 결과: 저장 알림이 보이고, 다시 연 창의 CPU 가 2 다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resource-policy-main']"
 - 실행: click ".uic-modal[data-uic-modal-open] input[type=checkbox]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[aria-label='CPU']" "2"
 - 실행: press "Tab"
-- 실행: wait 500
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
@@ -76,6 +79,7 @@
 - 실행: wait "text=flow-resource-policy-main"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-resource-policy-main"
+- 실행: wait "button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait 1000
 
 ## 자원 정책 삭제
@@ -106,6 +110,7 @@
 - 경로: /admin/resource-policy?tab=storage
 - 하는 동작: 생성을 누른다
 - 기대 결과: 목록에 새 정책이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resource-policy-storage']"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-resource-policy-storage"
 - 실행: wait 3000
@@ -114,6 +119,7 @@
 - 경로: /admin/resource-policy?tab=storage&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-resource-policy-storage%22%7D%7D
 - 하는 동작: 새 정책 이름으로 목록을 좁힌다
 - 기대 결과: 새 정책만 보인다
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex])) tr[aria-rowindex]"
 - 실행: wait "text=flow-resource-policy-storage"
 - 실행: wait 2000
 
@@ -129,10 +135,11 @@
 - 경로: /admin/resource-policy?tab=storage&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-resource-policy-storage%22%7D%7D
 - 하는 동작: 최대 폴더 수 의 무제한을 끄고 7 를 넣어 저장한 뒤 수정 창을 다시 연다
 - 기대 결과: 저장 알림이 보이고, 다시 연 창의 최대 폴더 수 가 7 다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resource-policy-storage']"
 - 실행: click ".uic-modal[data-uic-modal-open] input[type=checkbox]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input[aria-label='최대 폴더 수']" "7"
 - 실행: press "Tab"
-- 실행: wait 500
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
@@ -147,6 +154,7 @@
 - 실행: wait "text=flow-resource-policy-storage"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-resource-policy-storage"
+- 실행: wait "button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait 1000
 
 ## 스토리지 정책 삭제

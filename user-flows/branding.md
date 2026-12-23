@@ -55,7 +55,7 @@
 - 실행: wait 500
 - 실행: press "Tab"
 - 실행: wait 1000
-- 실행: wait "[data-testid=group-logo-customization]"
+- 실행: wait "[data-testid=group-logo-customization] input[role=spinbutton][value='160']"
 
 ## 적용 없이 나가기
 - 경로: /admin/branding?step=draft
