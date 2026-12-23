@@ -648,7 +648,7 @@
 
 ### 15. Resources (`/agent-summary`, `/agent`)
 
-**Test files:** [`e2e/agent/agent.spec.ts`](agent/agent.spec.ts), [`e2e/project/agent-summary/agent-summary.spec.ts`](project/agent-summary/agent-summary.spec.ts), [`e2e/admin/agent/agent-list-status-tabs.spec.ts`](admin/agent/agent-list-status-tabs.spec.ts), [`e2e/admin/agent/resource-group-detail-drawer.spec.ts`](admin/agent/resource-group-detail-drawer.spec.ts)
+**Test files:** [`e2e/agent/agent.spec.ts`](agent/agent.spec.ts), [`e2e/project/agent-summary/agent-summary.spec.ts`](project/agent-summary/agent-summary.spec.ts), [`e2e/admin/agent/agent-list-status-tabs.spec.ts`](admin/agent/agent-list-status-tabs.spec.ts)
 
 **Tabs:** Agents | Storage Proxies | Resource Groups
 
