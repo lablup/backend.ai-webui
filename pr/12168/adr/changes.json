@@ -1,0 +1,27 @@
+{
+  "base": "main",
+  "head": "refactor/gh-12055-unused-exports",
+  "baseSha": "16a6f0c5ea4e97ed370d10753d7a0bcc76b94e55",
+  "headSha": "b2b83a28290f65d82c46cb6db912d9d67adc866d",
+  "adrs": [
+    {
+      "id": "0058",
+      "status": "modified",
+      "title": "Unused export lint rule for react/src",
+      "files": {
+        "en": {
+          "path": "adr/0058-unused-export-lint-rule-for-react-src.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0058-unused-export-lint-rule-for-react-src.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
