@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04a39a17d7a15c1a4b0c0025935a3f9a>>
+ * @generated SignedSource<<6134058722ab3b223f2f05566531e1ba>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,6 +22,7 @@ export type ModelCardDeployModalFragment$data = {
       readonly runtimeVariantId: string;
       readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
     }>;
+    readonly totalCount: number;
   };
   readonly entityId: string;
   readonly id: string;
@@ -132,6 +133,13 @@ return {
             }
           ],
           "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "totalCount",
+          "storageKey": null
         }
       ],
       "storageKey": "availablePresets(limit:100,orderBy:[{\"rank\":\"ASC\"}])"
@@ -142,6 +150,6 @@ return {
 };
 })();
 
-(node as any).hash = "a5cbef6a5365276affbff76c3b3327a6";
+(node as any).hash = "7f3f73b40ca28eaf5fe4b275454a2477";
 
 export default node;

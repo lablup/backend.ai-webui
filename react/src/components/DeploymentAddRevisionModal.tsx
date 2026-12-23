@@ -33,7 +33,10 @@ import {
   toSlotQuantity,
 } from '../helper/deploymentRevisionJson';
 import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
-import { MODEL_RUNTIME_FILTER } from '../helper/modelDeploymentRuntime';
+import {
+  MODEL_RUNTIME_FILTER,
+  NON_MODEL_RUNTIME_NAMES,
+} from '../helper/modelDeploymentRuntime';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -57,6 +60,7 @@ import {
 } from '../helper/tensorParallelWarning';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useIsOpenRef } from '../hooks/useIsOpenRef';
 import { useModelDefinitionPlaceholders } from '../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import { useRouteScope } from '../hooks/useRouteScope';
@@ -90,6 +94,9 @@ import ModelCardSelect from './ModelCardSelect';
 import ModelServiceHealthCheckFormItems from './ModelServiceFormItems/ModelServiceHealthCheckFormItems';
 import PreStartActionsFormList from './ModelServiceFormItems/PreStartActionsFormList';
 import ServiceConfigurationFormItems from './ModelServiceFormItems/ServiceConfigurationFormItems';
+import PresetValueOverrides, {
+  type PresetValueOverridesHandle,
+} from './PresetValueOverrides';
 import RuntimeParameterFormSection, {
   RUNTIME_PARAMS_NAMESPACE,
   type RuntimeCustomParamRow,
@@ -581,6 +588,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const isModelDeployment = deployment?.managedBy === 'MODEL_DEPLOYMENT';
   // A new model deployment does not offer the runtimes of a general one. An
   // existing deployment keeps every runtime, including the one it runs.
+  const isCreate = !!firstRevision;
   const runtimeFilter = firstRevision ? MODEL_RUNTIME_FILTER : undefined;
   // The admin console's folder creation always shows a project selector.
   const isSystemAdminScope = useRouteScope() === 'admin';
@@ -597,6 +605,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // model-usage folder, or via the manual refresh button. Two refs because
   // the Preset and Custom forms each mount their own BAIScopedVFolderSelect.
   const presetVFolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
+  const presetOverridesRef = useRef<PresetValueOverridesHandle>(null);
   const customVFolderSelectRef = useRef<BAIScopedVFolderSelectRef>(null);
   const [isModelFolderCreateModalOpen, setIsModelFolderCreateModalOpen] =
     useState(false);
@@ -617,6 +626,8 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // (Custom mode) is an async pre-step before the mutation; surface it in the
   // submit button loading state alongside `isAddInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
+  const [isReadingOverrides, setIsReadingOverrides] = useState(false);
+  const isOpenRef = useIsOpenRef(!!open);
 
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
@@ -742,7 +753,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       relayEnvironment,
       graphql`
         query DeploymentAddRevisionModalPresetCountQuery {
-          publicDeploymentRevisionPresets(limit: 1) {
+          publicDeploymentRevisionPresets(limit: 100) {
+            items {
+              runtimeVariant {
+                name
+              }
+            }
             totalCount
           }
         }
@@ -753,8 +769,20 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       .toPromise()
       .then((result) => {
         if (cancelled) return;
+        const presets = result?.publicDeploymentRevisionPresets;
+        // A create offers model runtimes only; with more presets than one page
+        // holds, a model runtime preset may be among the rest.
+        const total = presets?.totalCount ?? 0;
         const isEmpty =
-          (result?.publicDeploymentRevisionPresets.totalCount ?? 0) === 0;
+          total === 0 ||
+          (isCreate &&
+            !!presets &&
+            presets.items.length >= total &&
+            presets.items.every((preset) =>
+              NON_MODEL_RUNTIME_NAMES.includes(
+                preset.runtimeVariant?.name ?? '',
+              ),
+            ));
         // The folder picked while waiting moves to Custom mode, as on a switch.
         const { modelFolderId } = presetForm.getFieldsValue();
         if (isEmpty && modelFolderId) {
@@ -772,7 +800,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, relayEnvironment, presetForm]);
+  }, [open, relayEnvironment, presetForm, isCreate]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
@@ -1909,7 +1937,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     });
   };
 
-  const handlePresetFinish = (values: PresetFormValues): void => {
+  const handlePresetFinish = async (
+    values: PresetFormValues,
+  ): Promise<void> => {
     // Preset mode adds a revision using the selected `revisionPresetId`. Cluster / resource / image / runtime
     // configs are derived server-side from the preset; the client only
     // forwards the model mount source via `modelMountConfig` and the
@@ -1929,6 +1959,13 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       message.error(t('deployment.ModelSourceMissingModelFolder'));
       return;
     }
+    // `submit()` does not wait for this, so the button needs its own state.
+    setIsReadingOverrides(true);
+    const overrides = presetOverridesRef.current
+      ? await presetOverridesRef.current.getOverrides()
+      : {};
+    setIsReadingOverrides(false);
+    if (!overrides || !isOpenRef.current) return;
     addRevision(
       {
         runtimeVariantId: values.runtimeVariantId,
@@ -1937,6 +1974,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           vfolderId: mountVfolderId,
           mountDestination: '/models',
         },
+        ...overrides,
       },
       presetForm,
     );
@@ -2109,6 +2147,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         isAddInFlight ||
         isAddModelInFlight ||
         isResolvingImage ||
+        isReadingOverrides ||
         !!firstRevision?.confirmLoading
       }
       {...restModalProps}
@@ -2178,281 +2217,287 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             }
           />
         ) : (
-          <Form<PresetFormValues>
-            key="preset-form"
-            form={presetForm}
-            layout="vertical"
-            style={{ marginTop: token('--spacing-2') }}
-            onFinish={handlePresetFinish}
-            onFinishFailed={handleFinishFailed}
-            onValuesChange={(changed) => {
-              // A preset belongs to its runtime.
-              if (
-                Object.prototype.hasOwnProperty.call(
-                  changed,
-                  'runtimeVariantId',
-                )
-              ) {
-                presetForm.setFieldsValue({ revisionPresetId: undefined });
-              }
-              // When the model source toggles, reset the other source's fields
-              // so a stale selection can't leak into the submit payload.
-              if (
-                Object.prototype.hasOwnProperty.call(
-                  changed,
-                  'presetModelSource',
-                )
-              ) {
-                const next = changed.presetModelSource as PresetModelSource;
-                setSelectedCardVfolderId(null);
-                presetForm.setFieldsValue({
-                  revisionPresetId: undefined,
-                  modelCardId: undefined,
-                  modelFolderId:
-                    next === 'folder' ? defaultModelFolderId : undefined,
-                });
-              }
-            }}
-            initialValues={{
-              presetModelSource: 'folder',
-              modelFolderId: defaultModelFolderId,
-              runtimeVariantId: currentRevision?.runtimeVariantId ?? undefined,
-            }}
-          >
-            {/* 1) Choose the model source: a model folder or a model card. */}
-            <BAIFormItem
-              name="presetModelSource"
-              label={t('deployment.ModelSource')}
-              tooltip={t('deployment.ModelSourceTooltip')}
-              required
-              rules={[{ required: true }]}
-            >
-              <BAISegmentedControl>
-                <BAISegmentedControlItem
-                  value="folder"
-                  label={t('deployment.ModelFolder')}
-                />
-                <BAISegmentedControlItem
-                  value="card"
-                  label={t('deployment.ModelCard')}
-                />
-              </BAISegmentedControl>
-            </BAIFormItem>
-
-            {/* 2) The source selector — model folder or model card. */}
-            <BAIFormItem dependencies={['presetModelSource']} noStyle>
-              {(form) => {
-                // BAIFormItem render-prop children receive `unknown`
-                // (antd typed this as FormInstance); narrow it back.
-                const { getFieldValue } =
-                  form as FormInstance<PresetFormValues>;
-                const source = getFieldValue(
-                  'presetModelSource',
-                ) as PresetModelSource;
-                return source === 'card' ? (
-                  <BAIFormItem
-                    label={t('deployment.ModelCard')}
-                    tooltip={t('deployment.ModelCardTooltip')}
-                    required
-                  >
-                    <BAIFlex direction="row" gap="xs">
-                      <Suspense
-                        fallback={
-                          <SelectLoadingFallback
-                            label={t('deployment.ModelCard')}
-                          />
-                        }
-                      >
-                        <BAIFormItem
-                          name="modelCardId"
-                          messageVariables={{
-                            label: t('deployment.ModelCard'),
-                          }}
-                          noStyle
-                          rules={[{ required: true }]}
-                        >
-                          <ModelCardSelect
-                            label={t('deployment.ModelCard')}
-                            isLabelHidden
-                            onSelectCard={(card) => {
-                              // A model card resolves to its backing vfolder;
-                              // keep it for submit. Clear the preset since one
-                              // compatible with the previous card may not exist
-                              // for the new one.
-                              setSelectedCardVfolderId(card?.vfolderId ?? null);
-                              presetForm.setFieldsValue({
-                                revisionPresetId: undefined,
-                              });
-                            }}
-                          />
-                        </BAIFormItem>
-                      </Suspense>
-                      <BAIFormItem dependencies={['modelCardId']} noStyle>
-                        {(cardForm) => {
-                          const { getFieldValue: getCardId } =
-                            cardForm as FormInstance<PresetFormValues>;
-                          const selectedCardId = getCardId('modelCardId');
-                          return (
-                            <IconButton
-                              icon={<Info size="1em" />}
-                              label={t('modelStore.ModelCardDetail')}
-                              tooltip={t('modelStore.ModelCardDetail')}
-                              isLoading={isModelCardDetailPending}
-                              isDisabled={!selectedCardId}
-                              onClick={() => {
-                                if (selectedCardId)
-                                  startModelCardDetailTransition(() => {
-                                    setModelCardDetailId(selectedCardId);
-                                  });
-                              }}
-                            />
-                          );
-                        }}
-                      </BAIFormItem>
-                    </BAIFlex>
-                  </BAIFormItem>
-                ) : (
-                  <BAIFormItem
-                    label={t('deployment.ModelFolder')}
-                    tooltip={t('deployment.ModelFolderTooltip')}
-                    required
-                  >
-                    <BAIFlex direction="row" gap="xs">
-                      <Suspense
-                        fallback={
-                          <SelectLoadingFallback
-                            label={t('deployment.ModelFolder')}
-                          />
-                        }
-                      >
-                        <BAIFormItem
-                          name="modelFolderId"
-                          // BAIFormItem drops `label` on noStyle items (the
-                          // outer layout item renders it); keep antd's default
-                          // required-message interpolation via
-                          // messageVariables instead.
-                          messageVariables={{
-                            label: t('deployment.ModelFolder'),
-                          }}
-                          noStyle
-                          rules={[{ required: true }]}
-                        >
-                          <BAIScopedVFolderSelect
-                            ref={presetVFolderSelectRef}
-                            fallbackLabels={revisionFolderFallbackLabels}
-                            label={t('deployment.ModelFolder')}
-                            isLabelHidden
-                            scope={modelFolderScope}
-                            isDisabled={!deploymentProject}
-                            filter={modelFolderFilter}
-                          />
-                        </BAIFormItem>
-                      </Suspense>
-                      <BAIFormItem dependencies={['modelFolderId']} noStyle>
-                        {(folderForm) => {
-                          const { getFieldValue: getModelFolderId } =
-                            folderForm as FormInstance<PresetFormValues>;
-                          const modelFolderId =
-                            getModelFolderId('modelFolderId');
-                          // antd Space.Compact → Astryx ButtonGroup; per-button
-                          // antd Tooltips become the Button's built-in
-                          // `tooltip` prop. The group `label` is aria-only
-                          // (existing key reused).
-                          return (
-                            <ButtonGroup label={t('deployment.ModelFolder')}>
-                              <IconButton
-                                icon={<FolderOpenIcon />}
-                                label={t('modelService.OpenFolder')}
-                                tooltip={t('modelService.OpenFolder')}
-                                isDisabled={!modelFolderId}
-                                onClick={() => {
-                                  if (modelFolderId) {
-                                    openFolderExplorer(modelFolderId);
-                                  }
-                                }}
-                              />
-                              <IconButton
-                                icon={<PlusIcon />}
-                                label={t('data.CreateANewStorageFolder')}
-                                tooltip={t('data.CreateANewStorageFolder')}
-                                // Same gate as the BAIScopedVFolderSelect above.
-                                isDisabled={!deploymentProject}
-                                onClick={() =>
-                                  setIsModelFolderCreateModalOpen(true)
-                                }
-                              />
-                              <IconButton
-                                icon={<RotateCw size="1em" />}
-                                label={t('button.Refresh')}
-                                tooltip={t('button.Refresh')}
-                                onClick={() => {
-                                  startTransition(() => {
-                                    presetVFolderSelectRef.current?.refetch();
-                                  });
-                                }}
-                              />
-                            </ButtonGroup>
-                          );
-                        }}
-                      </BAIFormItem>
-                    </BAIFlex>
-                  </BAIFormItem>
-                );
+          <>
+            <Form<PresetFormValues>
+              key="preset-form"
+              form={presetForm}
+              layout="vertical"
+              style={{ marginTop: token('--spacing-2') }}
+              onFinish={handlePresetFinish}
+              onFinishFailed={handleFinishFailed}
+              onValuesChange={(changed) => {
+                // A preset belongs to its runtime.
+                if (
+                  Object.prototype.hasOwnProperty.call(
+                    changed,
+                    'runtimeVariantId',
+                  )
+                ) {
+                  presetForm.setFieldsValue({ revisionPresetId: undefined });
+                }
+                // When the model source toggles, reset the other source's fields
+                // so a stale selection can't leak into the submit payload.
+                if (
+                  Object.prototype.hasOwnProperty.call(
+                    changed,
+                    'presetModelSource',
+                  )
+                ) {
+                  const next = changed.presetModelSource as PresetModelSource;
+                  setSelectedCardVfolderId(null);
+                  presetForm.setFieldsValue({
+                    revisionPresetId: undefined,
+                    modelCardId: undefined,
+                    modelFolderId:
+                      next === 'folder' ? defaultModelFolderId : undefined,
+                  });
+                }
               }}
-            </BAIFormItem>
-
-            <Suspense
-              fallback={
-                <SelectLoadingFallback label={t('deployment.RuntimeVariant')} />
-              }
+              initialValues={{
+                presetModelSource: 'folder',
+                modelFolderId: defaultModelFolderId,
+                runtimeVariantId:
+                  currentRevision?.runtimeVariantId ?? undefined,
+              }}
             >
+              {/* 1) Choose the model source: a model folder or a model card. */}
               <BAIFormItem
-                name="runtimeVariantId"
-                label={t('deployment.RuntimeVariant')}
-                tooltip={t('deployment.RuntimeVariantTooltip')}
+                name="presetModelSource"
+                label={t('deployment.ModelSource')}
+                tooltip={t('deployment.ModelSourceTooltip')}
+                required
                 rules={[{ required: true }]}
               >
-                <BAIRuntimeVariantSelect
-                  label={t('deployment.RuntimeVariant')}
-                  isLabelHidden
-                  filter={runtimeFilter}
-                />
+                <BAISegmentedControl>
+                  <BAISegmentedControlItem
+                    value="folder"
+                    label={t('deployment.ModelFolder')}
+                  />
+                  <BAISegmentedControlItem
+                    value="card"
+                    label={t('deployment.ModelCard')}
+                  />
+                </BAISegmentedControl>
               </BAIFormItem>
-            </Suspense>
 
-            {/* 3) The preset selector for the chosen source and runtime. In
+              {/* 2) The source selector — model folder or model card. */}
+              <BAIFormItem dependencies={['presetModelSource']} noStyle>
+                {(form) => {
+                  // BAIFormItem render-prop children receive `unknown`
+                  // (antd typed this as FormInstance); narrow it back.
+                  const { getFieldValue } =
+                    form as FormInstance<PresetFormValues>;
+                  const source = getFieldValue(
+                    'presetModelSource',
+                  ) as PresetModelSource;
+                  return source === 'card' ? (
+                    <BAIFormItem
+                      label={t('deployment.ModelCard')}
+                      tooltip={t('deployment.ModelCardTooltip')}
+                      required
+                    >
+                      <BAIFlex direction="row" gap="xs">
+                        <Suspense
+                          fallback={
+                            <SelectLoadingFallback
+                              label={t('deployment.ModelCard')}
+                            />
+                          }
+                        >
+                          <BAIFormItem
+                            name="modelCardId"
+                            messageVariables={{
+                              label: t('deployment.ModelCard'),
+                            }}
+                            noStyle
+                            rules={[{ required: true }]}
+                          >
+                            <ModelCardSelect
+                              label={t('deployment.ModelCard')}
+                              isLabelHidden
+                              onSelectCard={(card) => {
+                                // A model card resolves to its backing vfolder;
+                                // keep it for submit. Clear the preset since one
+                                // compatible with the previous card may not exist
+                                // for the new one.
+                                setSelectedCardVfolderId(
+                                  card?.vfolderId ?? null,
+                                );
+                                presetForm.setFieldsValue({
+                                  revisionPresetId: undefined,
+                                });
+                              }}
+                            />
+                          </BAIFormItem>
+                        </Suspense>
+                        <BAIFormItem dependencies={['modelCardId']} noStyle>
+                          {(cardForm) => {
+                            const { getFieldValue: getCardId } =
+                              cardForm as FormInstance<PresetFormValues>;
+                            const selectedCardId = getCardId('modelCardId');
+                            return (
+                              <IconButton
+                                icon={<Info size="1em" />}
+                                label={t('modelStore.ModelCardDetail')}
+                                tooltip={t('modelStore.ModelCardDetail')}
+                                isLoading={isModelCardDetailPending}
+                                isDisabled={!selectedCardId}
+                                onClick={() => {
+                                  if (selectedCardId)
+                                    startModelCardDetailTransition(() => {
+                                      setModelCardDetailId(selectedCardId);
+                                    });
+                                }}
+                              />
+                            );
+                          }}
+                        </BAIFormItem>
+                      </BAIFlex>
+                    </BAIFormItem>
+                  ) : (
+                    <BAIFormItem
+                      label={t('deployment.ModelFolder')}
+                      tooltip={t('deployment.ModelFolderTooltip')}
+                      required
+                    >
+                      <BAIFlex direction="row" gap="xs">
+                        <Suspense
+                          fallback={
+                            <SelectLoadingFallback
+                              label={t('deployment.ModelFolder')}
+                            />
+                          }
+                        >
+                          <BAIFormItem
+                            name="modelFolderId"
+                            // BAIFormItem drops `label` on noStyle items (the
+                            // outer layout item renders it); keep antd's default
+                            // required-message interpolation via
+                            // messageVariables instead.
+                            messageVariables={{
+                              label: t('deployment.ModelFolder'),
+                            }}
+                            noStyle
+                            rules={[{ required: true }]}
+                          >
+                            <BAIScopedVFolderSelect
+                              ref={presetVFolderSelectRef}
+                              fallbackLabels={revisionFolderFallbackLabels}
+                              label={t('deployment.ModelFolder')}
+                              isLabelHidden
+                              scope={modelFolderScope}
+                              isDisabled={!deploymentProject}
+                              filter={modelFolderFilter}
+                            />
+                          </BAIFormItem>
+                        </Suspense>
+                        <BAIFormItem dependencies={['modelFolderId']} noStyle>
+                          {(folderForm) => {
+                            const { getFieldValue: getModelFolderId } =
+                              folderForm as FormInstance<PresetFormValues>;
+                            const modelFolderId =
+                              getModelFolderId('modelFolderId');
+                            // antd Space.Compact → Astryx ButtonGroup; per-button
+                            // antd Tooltips become the Button's built-in
+                            // `tooltip` prop. The group `label` is aria-only
+                            // (existing key reused).
+                            return (
+                              <ButtonGroup label={t('deployment.ModelFolder')}>
+                                <IconButton
+                                  icon={<FolderOpenIcon />}
+                                  label={t('modelService.OpenFolder')}
+                                  tooltip={t('modelService.OpenFolder')}
+                                  isDisabled={!modelFolderId}
+                                  onClick={() => {
+                                    if (modelFolderId) {
+                                      openFolderExplorer(modelFolderId);
+                                    }
+                                  }}
+                                />
+                                <IconButton
+                                  icon={<PlusIcon />}
+                                  label={t('data.CreateANewStorageFolder')}
+                                  tooltip={t('data.CreateANewStorageFolder')}
+                                  // Same gate as the BAIScopedVFolderSelect above.
+                                  isDisabled={!deploymentProject}
+                                  onClick={() =>
+                                    setIsModelFolderCreateModalOpen(true)
+                                  }
+                                />
+                                <IconButton
+                                  icon={<RotateCw size="1em" />}
+                                  label={t('button.Refresh')}
+                                  tooltip={t('button.Refresh')}
+                                  onClick={() => {
+                                    startTransition(() => {
+                                      presetVFolderSelectRef.current?.refetch();
+                                    });
+                                  }}
+                                />
+                              </ButtonGroup>
+                            );
+                          }}
+                        </BAIFormItem>
+                      </BAIFlex>
+                    </BAIFormItem>
+                  );
+                }}
+              </BAIFormItem>
+
+              <Suspense
+                fallback={
+                  <SelectLoadingFallback
+                    label={t('deployment.RuntimeVariant')}
+                  />
+                }
+              >
+                <BAIFormItem
+                  name="runtimeVariantId"
+                  label={t('deployment.RuntimeVariant')}
+                  tooltip={t('deployment.RuntimeVariantTooltip')}
+                  rules={[{ required: true }]}
+                >
+                  <BAIRuntimeVariantSelect
+                    label={t('deployment.RuntimeVariant')}
+                    isLabelHidden
+                    filter={runtimeFilter}
+                  />
+                </BAIFormItem>
+              </Suspense>
+
+              {/* 3) The preset selector for the chosen source and runtime. In
                 card mode the options are the card's compatible presets. */}
-            <BAIFormItem
-              dependencies={[
-                'presetModelSource',
-                'modelCardId',
-                'runtimeVariantId',
-              ]}
-              noStyle
-            >
-              {(form) => {
-                const { getFieldValue } =
-                  form as FormInstance<PresetFormValues>;
-                const source = getFieldValue(
+              <BAIFormItem
+                dependencies={[
                   'presetModelSource',
-                ) as PresetModelSource;
-                const modelCardId = getFieldValue('modelCardId');
-                const runtimeVariantId = getFieldValue('runtimeVariantId');
-                return (
-                  <BAIFormItem
-                    label={t('modelStore.Preset')}
-                    tooltip={t('modelStore.PresetTooltip')}
-                    required
-                  >
-                    <BAIFlex direction="row" gap="xs">
-                      <Suspense
-                        fallback={
-                          <SelectLoadingFallback
-                            label={t('modelStore.Preset')}
-                          />
-                        }
-                      >
-                        {/* `modelCardId` routes the options through the card's
+                  'modelCardId',
+                  'runtimeVariantId',
+                ]}
+                noStyle
+              >
+                {(form) => {
+                  const { getFieldValue } =
+                    form as FormInstance<PresetFormValues>;
+                  const source = getFieldValue(
+                    'presetModelSource',
+                  ) as PresetModelSource;
+                  const modelCardId = getFieldValue('modelCardId');
+                  const runtimeVariantId = getFieldValue('runtimeVariantId');
+                  return (
+                    <BAIFormItem
+                      label={t('modelStore.Preset')}
+                      tooltip={t('modelStore.PresetTooltip')}
+                      required
+                    >
+                      <BAIFlex direction="row" gap="xs">
+                        <Suspense
+                          fallback={
+                            <SelectLoadingFallback
+                              label={t('modelStore.Preset')}
+                            />
+                          }
+                        >
+                          {/* `modelCardId` routes the options through the card's
                             resource-compatible subset. The "pick a card first"
                             hint rides in `description` because Astryx forbids
                             wrapping a disabled control in a Tooltip.
@@ -2460,75 +2505,89 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                             select's internal search string cannot filter the
                             other source's presets — the two swapped-in element
                             types used to give that for free. */}
-                        <BAIFormItem
-                          name="revisionPresetId"
-                          messageVariables={{ label: t('modelStore.Preset') }}
-                          noStyle
-                          rules={[{ required: true }]}
-                        >
-                          <BAIAvailablePresetSelect
-                            key={source}
-                            modelCardId={
-                              source === 'card' ? modelCardId : undefined
-                            }
-                            runtimeVariantId={runtimeVariantId}
-                            isDisabled={
-                              (source === 'card' && !modelCardId) ||
-                              !runtimeVariantId
-                            }
-                            description={
-                              source === 'card' && !modelCardId
-                                ? t('deployment.SelectModelCardFirst')
-                                : !runtimeVariantId
-                                  ? t('deployment.SelectRuntimeVariantFirst')
-                                  : undefined
-                            }
-                            label={t('modelStore.Preset')}
-                            isLabelHidden
-                          />
-                        </BAIFormItem>
-                      </Suspense>
-                      <BAIFormItem dependencies={['revisionPresetId']} noStyle>
-                        {(presetIdForm) => {
-                          const { getFieldValue: getPresetId } =
-                            presetIdForm as FormInstance<PresetFormValues>;
-                          const selectedId = getPresetId('revisionPresetId');
-                          // PILOT-DECISION: antd `Space.Compact` around a
-                          // SINGLE button carried no grouping — dropped, plain
-                          // IconButton. The external antd Tooltip becomes the
-                          // Button's built-in `tooltip` prop (Astryx forbids
-                          // wrapping a disabled control in Tooltip).
-                          return (
-                            <IconButton
-                              icon={<Info size="1em" />}
-                              label={t('modelService.DeploymentPresetDetail')}
-                              tooltip={t('modelService.DeploymentPresetDetail')}
-                              isLoading={isPresetDetailPending}
-                              isDisabled={!selectedId}
-                              onClick={() => {
-                                if (!selectedId) return;
-                                startPresetDetailTransition(() => {
-                                  setPresetDetailId(selectedId);
-                                });
-                              }}
+                          <BAIFormItem
+                            name="revisionPresetId"
+                            messageVariables={{ label: t('modelStore.Preset') }}
+                            noStyle
+                            rules={[{ required: true }]}
+                          >
+                            <BAIAvailablePresetSelect
+                              key={source}
+                              modelCardId={
+                                source === 'card' ? modelCardId : undefined
+                              }
+                              runtimeVariantId={runtimeVariantId}
+                              isDisabled={
+                                (source === 'card' && !modelCardId) ||
+                                !runtimeVariantId
+                              }
+                              description={
+                                source === 'card' && !modelCardId
+                                  ? t('deployment.SelectModelCardFirst')
+                                  : !runtimeVariantId
+                                    ? t('deployment.SelectRuntimeVariantFirst')
+                                    : undefined
+                              }
+                              label={t('modelStore.Preset')}
+                              isLabelHidden
                             />
-                          );
-                        }}
-                      </BAIFormItem>
-                    </BAIFlex>
-                    {/* Warns when the selected preset's TP value and its fGPU
+                          </BAIFormItem>
+                        </Suspense>
+                        <BAIFormItem
+                          dependencies={['revisionPresetId']}
+                          noStyle
+                        >
+                          {(presetIdForm) => {
+                            const { getFieldValue: getPresetId } =
+                              presetIdForm as FormInstance<PresetFormValues>;
+                            const selectedId = getPresetId('revisionPresetId');
+                            // PILOT-DECISION: antd `Space.Compact` around a
+                            // SINGLE button carried no grouping — dropped, plain
+                            // IconButton. The external antd Tooltip becomes the
+                            // Button's built-in `tooltip` prop (Astryx forbids
+                            // wrapping a disabled control in Tooltip).
+                            return (
+                              <IconButton
+                                icon={<Info size="1em" />}
+                                label={t('modelService.DeploymentPresetDetail')}
+                                tooltip={t(
+                                  'modelService.DeploymentPresetDetail',
+                                )}
+                                isLoading={isPresetDetailPending}
+                                isDisabled={!selectedId}
+                                onClick={() => {
+                                  if (!selectedId) return;
+                                  startPresetDetailTransition(() => {
+                                    setPresetDetailId(selectedId);
+                                  });
+                                }}
+                              />
+                            );
+                          }}
+                        </BAIFormItem>
+                      </BAIFlex>
+                      {/* Warns when the selected preset's TP value and its fGPU
                         quantity conflict (lablup/backend.ai-webui#11283).
                         Inside the item so the message sits right under the
                         input, like a validation warning — outside it would sit
                         a form-item margin below. */}
-                    <PresetTensorParallelFgpuWarning
-                      presetId={presetFormSelectedPresetId}
-                    />
-                  </BAIFormItem>
-                );
-              }}
-            </BAIFormItem>
-          </Form>
+                      <PresetTensorParallelFgpuWarning
+                        presetId={presetFormSelectedPresetId}
+                      />
+                    </BAIFormItem>
+                  );
+                }}
+              </BAIFormItem>
+            </Form>
+            {presetFormSelectedPresetId ? (
+              <PresetValueOverrides
+                key={presetFormSelectedPresetId}
+                ref={presetOverridesRef}
+                presetId={presetFormSelectedPresetId}
+                projectId={deploymentProject?.id ?? deployment?.projectId}
+              />
+            ) : null}
+          </>
         )
       ) : (
         <Form<FormValues>

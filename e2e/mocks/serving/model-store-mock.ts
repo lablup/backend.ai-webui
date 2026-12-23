@@ -305,7 +305,10 @@ export function modelCardDrawerQueryWithMultiPresetsMock() {
   return (_vars: Record<string, any>) => ({
     modelCard: {
       ...MOCK_MODEL_CARD_WITH_MULTI_PRESETS,
-      availablePresets: { items: MULTI_PRESET_NODES },
+      availablePresets: {
+        totalCount: MULTI_PRESET_NODES.length,
+        items: MULTI_PRESET_NODES,
+      },
     },
   });
 }
