@@ -109,11 +109,16 @@ export const MENU_KEY_TO_SCOPE_FEATURE: Record<string, ScopeFeature> = {
     featureKey: 'deployments',
   },
   'project-admin-users': { scope: 'projectAdmin', featureKey: 'users' },
+  'project-admin-audit-log': {
+    scope: 'projectAdmin',
+    featureKey: 'audit-log',
+  },
 
   // --- all other adminMenu (ALL_ADMIN_PAGE_KEYS): global admin scope ---
   'admin-session': { scope: 'admin', featureKey: 'session' },
   'admin-deployments': { scope: 'admin', featureKey: 'deployments' },
   'admin-data': { scope: 'admin', featureKey: 'data' },
+  'admin-audit-log': { scope: 'admin', featureKey: 'audit-log' },
   // Superadmin route; project admins resolve through PROJECT_ADMIN_MENU_KEY_ROUTES.
   'admin-dashboard': { scope: 'admin', featureKey: 'dashboard' },
   // Shared by the system admin console and Project Settings, like `admin-dashboard`.

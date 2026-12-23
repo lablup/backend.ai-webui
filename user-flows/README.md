@@ -66,6 +66,7 @@ The user console is the same as a user's. After switching consoles only two menu
 | Enter project settings, project dashboard and panels | `admin-dashboard` | `/project/:projectName/admin`, `/project/:projectName/admin/dashboard` | `project-dashboard.md` |
 | Project members: list, inactive list, search (adding, removing and role changes have no screen) | `project-admin-users` | `/project/:projectName/admin/users` | `project-members.md` |
 | View and terminate the project's sessions | `project-admin-session` | `/project/:projectName/admin/session` | `project-sessions.md` |
+| Audit log of the project (no flow yet) | `project-admin-audit-log` | `/project/:projectName/admin/audit-log` | - |
 | View and manage the project's deployments | `project-admin-deployments` | `/project/:projectName/admin/deployments`, `/project/:projectName/admin/deployments/:deploymentId` | `project-deployments.md` |
 | Chat on the project admin pages | `admin-chat` | `/project/:projectName/admin/chat/:id?` | `chat.md` |
 
@@ -78,6 +79,7 @@ The user console is the same as a user's. After switching consoles only two menu
 | Projects: create, edit, active and inactive lists, delete, members | `project` | `/admin/project` | `projects.md` |
 | Manage all data folders, create a folder | `admin-data` | `/admin/data` | `admin-data.md` |
 | All sessions, pending sessions | `admin-session` | `/admin/session` | `admin-sessions.md` |
+| Audit log of the system (no flow yet) | `admin-audit-log` | `/admin/audit-log` | - |
 | Manage all deployments | `admin-deployments` | `/admin/deployments`, `/admin/deployments/:deploymentId` | `admin-deployments.md` |
 | Model cards: list and create window | `admin-deployments` | `/admin/deployments` | `model-card.md` |
 | Create and edit deployment presets | `admin-deployments` | `/admin/deployments/deployment-presets/new`, `/admin/deployments/deployment-presets/:presetId/edit` | `deployment-presets.md` |

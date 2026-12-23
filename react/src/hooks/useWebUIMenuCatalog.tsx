@@ -27,6 +27,7 @@ import {
   MessageSquare,
   PackagePlus,
   Palette,
+  ScrollText,
   Settings2,
   SlidersHorizontal,
   User,
@@ -169,6 +170,18 @@ export const useWebUIMenuCatalog = (): ReadonlyArray<WebUIMenuCatalogEntry> => {
       t('webui.menu.ProjectDeployments'),
       <BAIEndpointsIcon style={admin} />,
       'projectAdmin',
+    ),
+    entry(
+      'project-admin-audit-log',
+      t('auditLog.AuditLog'),
+      <ScrollText style={admin} size="1em" />,
+      'projectAdmin',
+    ),
+    entry(
+      'admin-audit-log',
+      t('auditLog.AuditLog'),
+      <ScrollText style={admin} size="1em" />,
+      'admin',
     ),
     entry(
       'credential',

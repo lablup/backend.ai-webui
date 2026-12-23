@@ -33,6 +33,7 @@ export type FetchKeyAutoUpdateSettingId =
   | 'project-admin-data'
   // Other admin / detail surfaces
   | 'project-admin-users'
+  | 'audit-log'
   | 'agent-detail'
   | 'agent-detail-sessions'
   | 'agent-list'
