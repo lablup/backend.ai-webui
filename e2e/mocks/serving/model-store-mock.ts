@@ -229,13 +229,10 @@ export function modelCardDeployModalResourceGroupsSingleMock() {
  */
 export function modelCardDeployModalMutationMock() {
   return () => ({
-    createDeployment: {
-      __typename: 'Deployment',
-      id: btoa(`Deployment:${MOCK_DEPLOYMENT_ID}`),
+    createModelDeployment: {
+      __typename: 'ModelDeployment',
+      id: btoa(`ModelDeployment:${MOCK_DEPLOYMENT_ID}`),
       entityId: MOCK_DEPLOYMENT_ID,
-      name: 'mock-llm-model-deploy-001',
-      state: 'PENDING',
-      desiredState: 'RUNNING',
     },
   });
 }

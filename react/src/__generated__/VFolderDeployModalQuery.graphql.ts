@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<332ed3662c161dcced1ea0a3b32eb048>>
+ * @generated SignedSource<<15aeaa5f34b986f9527ee4edbe2bece1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,6 +20,9 @@ export type VFolderDeployModalQuery$data = {
       readonly entityId: string;
       readonly id: string;
       readonly name: string;
+      readonly runtimeVariant: {
+        readonly name: string;
+      } | null | undefined;
       readonly runtimeVariantId: string;
       readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
     }>;
@@ -151,11 +154,7 @@ v10 = {
   "kind": "ScalarField",
   "name": "isDefault",
   "storageKey": null
-},
-v11 = [
-  (v2/*: any*/),
-  (v4/*: any*/)
-];
+};
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -187,6 +186,18 @@ return {
               (v3/*: any*/),
               (v4/*: any*/),
               (v8/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "RuntimeVariant",
+                "kind": "LinkedField",
+                "name": "runtimeVariant",
+                "plural": false,
+                "selections": [
+                  (v4/*: any*/)
+                ],
+                "storageKey": null
+              },
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -260,18 +271,21 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "description",
+                "concreteType": "RuntimeVariant",
+                "kind": "LinkedField",
+                "name": "runtimeVariant",
+                "plural": false,
+                "selections": [
+                  (v4/*: any*/),
+                  (v2/*: any*/)
+                ],
                 "storageKey": null
               },
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "RuntimeVariant",
-                "kind": "LinkedField",
-                "name": "runtimeVariant",
-                "plural": false,
-                "selections": (v11/*: any*/),
+                "kind": "ScalarField",
+                "name": "description",
                 "storageKey": null
               },
               {
@@ -295,7 +309,10 @@ return {
                 "kind": "LinkedField",
                 "name": "image",
                 "plural": false,
-                "selections": (v11/*: any*/),
+                "selections": [
+                  (v2/*: any*/),
+                  (v4/*: any*/)
+                ],
                 "storageKey": null
               },
               {
@@ -411,16 +428,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "0f3a62f1cc200a67def80ac638dc40ad",
+    "cacheID": "bd2862f0428e375b301d8273e0699410",
     "id": null,
     "metadata": {},
     "name": "VFolderDeployModalQuery",
     "operationKind": "query",
-    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n"
+    "text": "query VFolderDeployModalQuery(\n  $vfolderId: UUID!\n  $projectId: UUID!\n) {\n  vfolder(id: $vfolderId) {\n    id\n    entityId\n    name\n  }\n  publicDeploymentRevisionPresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n  }\n  scopedResourceGroups(scope: {projectIds: [$projectId]}, filter: {isActive: true}, limit: 100) {\n    items {\n      entityId\n      name\n      isDefault\n      id\n    }\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n"
   }
 };
 })();
 
-(node as any).hash = "db14e7d6699827a7b2acb9a0821f5d91";
+(node as any).hash = "75704cbd40512b39927b3dd82dbb9cf3";
 
 export default node;

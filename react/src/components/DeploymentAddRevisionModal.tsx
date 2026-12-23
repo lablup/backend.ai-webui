@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { DeploymentAddRevisionModalAddModelRevisionMutation } from '../__generated__/DeploymentAddRevisionModalAddModelRevisionMutation.graphql';
 import type {
   DeploymentAddRevisionModalAddMutation,
   DeploymentAddRevisionModalAddMutation$data,
@@ -32,6 +33,7 @@ import {
   toSlotQuantity,
 } from '../helper/deploymentRevisionJson';
 import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
+import { MODEL_RUNTIME_FILTER } from '../helper/modelDeploymentRuntime';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
@@ -140,6 +142,7 @@ import { FolderOpenIcon, Info, PlusIcon, RotateCw } from 'lucide-react';
 import React, {
   Suspense,
   startTransition,
+  useDeferredValue,
   useEffect,
   useEffectEvent,
   useRef,
@@ -201,6 +204,8 @@ export type PresetModelSource = 'folder' | 'card';
 export type PresetFormValues = {
   /** Which model source drives this preset revision. */
   presetModelSource: PresetModelSource;
+  /** The preset list is the one of this runtime variant. */
+  runtimeVariantId: string;
   revisionPresetId: string;
   /**
    * UUID of the backing model VFolder. In `folder` mode the user picks it
@@ -235,13 +240,17 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   /** The deployment the revision is added to. Omitted in the first-revision mode. */
   deploymentFrgmt?: DeploymentAddRevisionModal_deployment$key | null;
   /**
-   * First-revision mode of a deployment create: no deployment exists yet, so
-   * the confirmed revision goes to `onSubmit` instead of a mutation, and the
-   * revision is always activated.
+   * First-revision mode, the window of a model deployment create: no
+   * deployment exists yet, so the confirmed revision goes to `onSubmit`
+   * instead of a mutation, and the revision is always activated. `header` and
+   * `footer` are the deployment's own settings around the revision's inputs.
    */
   firstRevision?: {
     project: ProjectContextOrNull;
     resourceGroupName?: string;
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
+    validateSettings?: () => Promise<unknown>;
     confirmLoading: boolean;
     refusal?: unknown;
     onSubmit: (initialRevision: DeploymentInitialRevisionInput) => void;
@@ -462,6 +471,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         id
         entityId
         projectId
+        managedBy
         project {
           name
           type
@@ -568,6 +578,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       : null;
   const resourceGroupName =
     firstRevision?.resourceGroupName ?? deployment?.resourceGroup?.name;
+  const isModelDeployment = deployment?.managedBy === 'MODEL_DEPLOYMENT';
+  // A new model deployment does not offer the runtimes of a general one. An
+  // existing deployment keeps every runtime, including the one it runs.
+  const runtimeFilter = firstRevision ? MODEL_RUNTIME_FILTER : undefined;
   // The admin console's folder creation always shows a project selector.
   const isSystemAdminScope = useRouteScope() === 'admin';
   const { logger } = useBAILogger();
@@ -855,6 +869,36 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       }
     `);
 
+  const [commitAddModelRevision, isAddModelInFlight] =
+    useMutation<DeploymentAddRevisionModalAddModelRevisionMutation>(graphql`
+      mutation DeploymentAddRevisionModalAddModelRevisionMutation(
+        $modelDeploymentId: UUID!
+        $input: AddModelRevisionInput!
+      ) {
+        addModelRevision(modelDeploymentId: $modelDeploymentId, input: $input) {
+          id
+          deploymentRevision {
+            id
+            ...DeploymentRevisionDetail_revision
+            deployment {
+              id
+              currentRevisionId
+              targetRevisionId
+              desiredState
+              currentRevision {
+                id
+                ...DeploymentRevisionDetail_revision
+              }
+              targetRevision {
+                id
+                ...DeploymentRevisionDetail_revision
+              }
+            }
+          }
+        }
+      }
+    `);
+
   // Build a Custom-form prefill object from a preset node read off the
   // singular `deploymentRevisionPreset(id:)` query (resolved via
   // `fetchPresetData`).
@@ -948,6 +992,9 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       if (presetValues.modelFolderId) {
         prefill.modelFolderId = presetValues.modelFolderId;
       }
+      if (presetValues.runtimeVariantId) {
+        prefill.runtimeVariantId = presetValues.runtimeVariantId;
+      }
       setPresetTransferPrefill(
         Object.keys(prefill).length > 0 ? prefill : null,
       );
@@ -969,6 +1016,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       carryOver.presetModelSource = 'folder';
       carryOver.modelCardId = undefined;
       setSelectedCardVfolderId(null);
+    }
+    if (
+      customValues.runtimeVariantId &&
+      customValues.runtimeVariantId !==
+        presetForm.getFieldValue('runtimeVariantId')
+    ) {
+      carryOver.runtimeVariantId = customValues.runtimeVariantId;
+      // A preset belongs to its runtime.
+      carryOver.revisionPresetId = undefined;
     }
     customForm.resetFields();
     setPresetTransferPrefill(null);
@@ -1289,6 +1345,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     presetForm.setFieldsValue({
       presetModelSource: 'folder',
       modelCardId: undefined,
+      runtimeVariantId: sourceRevision.runtimeVariantId ?? undefined,
       revisionPresetId: sourceRevision.revisionPresetId,
       modelFolderId: sourceRevision.modelMountConfig?.vfolderId ?? undefined,
     });
@@ -1321,6 +1378,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       applySourcePresetPrefillOnce();
     }
   }, [effectiveMode]);
+
+  // In the create window the resource group is chosen while the form is up.
+  useEffect(() => {
+    if (firstRevision?.resourceGroupName) {
+      customForm.setFieldValue(
+        'resourceGroup',
+        firstRevision.resourceGroupName,
+      );
+    }
+  }, [customForm, firstRevision?.resourceGroupName, effectiveMode]);
 
   // "Load current revision" entry point — visible mode-independently as the
   // alert above the modal forms. In Custom mode we apply immediately; in
@@ -1739,58 +1806,111 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       mounts: extraMounts,
     };
 
+    addRevision(input, customForm);
+  };
+
+  // Hands the confirmed revision to the create window, or adds it through the
+  // API of the deployment's kind.
+  const addRevision = (
+    revisionInput: DeploymentInitialRevisionInput,
+    submittedForm: { resetFields: () => void },
+  ) => {
     if (firstRevision) {
-      firstRevision.onSubmit(input);
+      firstRevision.onSubmit(revisionInput);
       return;
     }
-
     setRefusedAdd(null);
-    commitAdd({
-      variables: {
-        deploymentId: deployment?.entityId ?? '',
-        input: { ...input, activate: autoActivate },
-      },
-      onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
-          const err = errors[0];
-          if (parseForbiddenCode(getErrorCode(err))) {
-            setRefusedAdd(err);
+    const input = { ...revisionInput, activate: autoActivate };
+    const deploymentId = deployment?.entityId ?? '';
+    if (isModelDeployment) {
+      commitAddModelRevision({
+        variables: { modelDeploymentId: deploymentId, input },
+        onCompleted: (response, errors) => {
+          if (errors && errors.length > 0) {
+            if (parseForbiddenCode(getErrorCode(errors[0]))) {
+              setRefusedAdd(errors[0]);
+              return;
+            }
+            logger.error(
+              '[DeploymentAddRevisionModal] failed to add the revision',
+              errors[0],
+            );
+            message.error(
+              errors[0].message?.includes(
+                'Another deployment is already in progress',
+              )
+                ? t('deployment.AnotherDeploymentInProgress')
+                : (errors[0].message ?? t('general.ErrorOccurred')),
+            );
             return;
           }
-          const isInProgress = err?.message?.includes(
-            'Another deployment is already in progress',
+          submittedForm.resetFields();
+          message.success(t('deployment.RevisionAdded'));
+          onRequestClose(true, response.addModelRevision.deploymentRevision);
+        },
+        onError: (error) => {
+          if (parseForbiddenCode(getErrorCode(error))) {
+            setRefusedAdd(error);
+            return;
+          }
+          logger.error(
+            '[DeploymentAddRevisionModal] failed to add the revision',
+            error,
           );
           message.error(
-            isInProgress
+            error.message?.includes('Another deployment is already in progress')
               ? t('deployment.AnotherDeploymentInProgress')
-              : (err?.message ?? t('general.ErrorOccurred')),
+              : (error.message ?? t('general.ErrorOccurred')),
+          );
+        },
+      });
+      return;
+    }
+    commitAdd({
+      variables: { deploymentId, input },
+      onCompleted: (response, errors) => {
+        if (errors && errors.length > 0) {
+          if (parseForbiddenCode(getErrorCode(errors[0]))) {
+            setRefusedAdd(errors[0]);
+            return;
+          }
+          logger.error(
+            '[DeploymentAddRevisionModal] failed to add the revision',
+            errors[0],
+          );
+          message.error(
+            errors[0].message?.includes(
+              'Another deployment is already in progress',
+            )
+              ? t('deployment.AnotherDeploymentInProgress')
+              : (errors[0].message ?? t('general.ErrorOccurred')),
           );
           return;
         }
-        customForm.resetFields();
+        submittedForm.resetFields();
         message.success(t('deployment.RevisionAdded'));
         onRequestClose(true, response.addDeploymentRevision);
       },
-      onError: (err) => {
-        if (parseForbiddenCode(getErrorCode(err))) {
-          setRefusedAdd(err);
+      onError: (error) => {
+        if (parseForbiddenCode(getErrorCode(error))) {
+          setRefusedAdd(error);
           return;
         }
-        const isInProgress = err.message?.includes(
-          'Another deployment is already in progress',
+        logger.error(
+          '[DeploymentAddRevisionModal] failed to add the revision',
+          error,
         );
         message.error(
-          isInProgress
+          error.message?.includes('Another deployment is already in progress')
             ? t('deployment.AnotherDeploymentInProgress')
-            : (err.message ?? t('general.ErrorOccurred')),
+            : (error.message ?? t('general.ErrorOccurred')),
         );
       },
     });
   };
 
   const handlePresetFinish = (values: PresetFormValues): void => {
-    // Preset mode adds a revision to the current deployment using the
-    // selected `revisionPresetId`. Cluster / resource / image / runtime
+    // Preset mode adds a revision using the selected `revisionPresetId`. Cluster / resource / image / runtime
     // configs are derived server-side from the preset; the client only
     // forwards the model mount source via `modelMountConfig` and the
     // `autoActivate` option. The mount vfolder comes either from the picked
@@ -1809,67 +1929,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       message.error(t('deployment.ModelSourceMissingModelFolder'));
       return;
     }
-    const presetInput: DeploymentInitialRevisionInput = {
-      revisionPresetId: values.revisionPresetId,
-      modelMountConfig: {
-        vfolderId: mountVfolderId,
-        mountDestination: '/models',
+    addRevision(
+      {
+        runtimeVariantId: values.runtimeVariantId,
+        revisionPresetId: values.revisionPresetId,
+        modelMountConfig: {
+          vfolderId: mountVfolderId,
+          mountDestination: '/models',
+        },
       },
-    };
-    if (firstRevision) {
-      firstRevision.onSubmit(presetInput);
-      return;
-    }
-    setRefusedAdd(null);
-    commitAdd({
-      variables: {
-        deploymentId: deployment?.entityId ?? '',
-        input: { ...presetInput, activate: autoActivate },
-      },
-      onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
-          const err = errors[0];
-          if (parseForbiddenCode(getErrorCode(err))) {
-            setRefusedAdd(err);
-            return;
-          }
-          const isInProgress = err?.message?.includes(
-            'Another deployment is already in progress',
-          );
-          logger.error(
-            '[DeploymentAddRevisionModal] addDeploymentRevision (preset) returned errors',
-            errors,
-          );
-          message.error(
-            isInProgress
-              ? t('deployment.AnotherDeploymentInProgress')
-              : (err?.message ?? t('general.ErrorOccurred')),
-          );
-          return;
-        }
-        presetForm.resetFields();
-        message.success(t('deployment.RevisionAdded'));
-        onRequestClose(true, response.addDeploymentRevision);
-      },
-      onError: (error) => {
-        if (parseForbiddenCode(getErrorCode(error))) {
-          setRefusedAdd(error);
-          return;
-        }
-        const isInProgress = error.message?.includes(
-          'Another deployment is already in progress',
-        );
-        logger.error(
-          '[DeploymentAddRevisionModal] addDeploymentRevision (preset) failed',
-          error,
-        );
-        message.error(
-          isInProgress
-            ? t('deployment.AnotherDeploymentInProgress')
-            : (error.message ?? t('general.ErrorOccurred')),
-        );
-      },
-    });
+      presetForm,
+    );
   };
 
   // Watch the custom form's model folder + runtime variant so the placeholder
@@ -1946,7 +2016,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     // before deploy/commit mutations).
     const activeForm = effectiveMode === 'preset' ? presetForm : customForm;
     try {
-      await activeForm.validateFields();
+      await Promise.all([
+        firstRevision?.validateSettings?.(),
+        activeForm.validateFields(),
+      ]);
     } catch {
       handleFinishFailed();
       return;
@@ -1966,7 +2039,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           wrap="wrap"
           style={{ paddingRight: token('--spacing-6') }}
         >
-          <span>{t('deployment.AddRevision')}</span>
+          <span>
+            {firstRevision
+              ? t('deployment.CreateDeployment')
+              : t('deployment.AddRevision')}
+          </span>
           {/* PILOT-DECISION: antd's `style={{fontWeight: 'normal'}}` counter-
               acted the modal title's bold leaking into the Segmented — Astryx
               SegmentedControl styles its own items, so the override is
@@ -1998,7 +2075,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       maxHeight={
         effectiveMode === 'custom' ? CUSTOM_MODE_MODAL_MAX_HEIGHT : undefined
       }
-      okText={t('deployment.AddRevision')}
+      okText={firstRevision ? t('button.Create') : t('deployment.AddRevision')}
       okButtonProps={{
         disabled:
           (effectiveMode === 'preset' && hasNoPresets) || !deploymentProject,
@@ -2029,7 +2106,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         onRequestClose();
       }}
       confirmLoading={
-        isAddInFlight || isResolvingImage || !!firstRevision?.confirmLoading
+        isAddInFlight ||
+        isAddModelInFlight ||
+        isResolvingImage ||
+        !!firstRevision?.confirmLoading
       }
       {...restModalProps}
     >
@@ -2074,6 +2154,11 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         />
       ) : null}
+      {firstRevision?.header ? (
+        <Suspense fallback={<BAISkeleton rows={2} />}>
+          {firstRevision.header}
+        </Suspense>
+      ) : null}
       {effectiveMode === 'preset' ? (
         hasNoPresets ? (
           // Empty-state: per spec, when no preset is available in Preset Mode,
@@ -2101,6 +2186,15 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             onFinish={handlePresetFinish}
             onFinishFailed={handleFinishFailed}
             onValuesChange={(changed) => {
+              // A preset belongs to its runtime.
+              if (
+                Object.prototype.hasOwnProperty.call(
+                  changed,
+                  'runtimeVariantId',
+                )
+              ) {
+                presetForm.setFieldsValue({ revisionPresetId: undefined });
+              }
               // When the model source toggles, reset the other source's fields
               // so a stale selection can't leak into the submit payload.
               if (
@@ -2122,6 +2216,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             initialValues={{
               presetModelSource: 'folder',
               modelFolderId: defaultModelFolderId,
+              runtimeVariantId: currentRevision?.runtimeVariantId ?? undefined,
             }}
           >
             {/* 1) Choose the model source: a model folder or a model card. */}
@@ -2306,10 +2401,33 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               }}
             </BAIFormItem>
 
-            {/* 3) The preset selector for the chosen source. In card mode the
-                options are scoped to the card's compatible presets. */}
+            <Suspense
+              fallback={
+                <SelectLoadingFallback label={t('deployment.RuntimeVariant')} />
+              }
+            >
+              <BAIFormItem
+                name="runtimeVariantId"
+                label={t('deployment.RuntimeVariant')}
+                tooltip={t('deployment.RuntimeVariantTooltip')}
+                rules={[{ required: true }]}
+              >
+                <BAIRuntimeVariantSelect
+                  label={t('deployment.RuntimeVariant')}
+                  isLabelHidden
+                  filter={runtimeFilter}
+                />
+              </BAIFormItem>
+            </Suspense>
+
+            {/* 3) The preset selector for the chosen source and runtime. In
+                card mode the options are the card's compatible presets. */}
             <BAIFormItem
-              dependencies={['presetModelSource', 'modelCardId']}
+              dependencies={[
+                'presetModelSource',
+                'modelCardId',
+                'runtimeVariantId',
+              ]}
               noStyle
             >
               {(form) => {
@@ -2319,6 +2437,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   'presetModelSource',
                 ) as PresetModelSource;
                 const modelCardId = getFieldValue('modelCardId');
+                const runtimeVariantId = getFieldValue('runtimeVariantId');
                 return (
                   <BAIFormItem
                     label={t('modelStore.Preset')}
@@ -2352,11 +2471,17 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                             modelCardId={
                               source === 'card' ? modelCardId : undefined
                             }
-                            isDisabled={source === 'card' && !modelCardId}
+                            runtimeVariantId={runtimeVariantId}
+                            isDisabled={
+                              (source === 'card' && !modelCardId) ||
+                              !runtimeVariantId
+                            }
                             description={
                               source === 'card' && !modelCardId
                                 ? t('deployment.SelectModelCardFirst')
-                                : undefined
+                                : !runtimeVariantId
+                                  ? t('deployment.SelectRuntimeVariantFirst')
+                                  : undefined
                             }
                             label={t('modelStore.Preset')}
                             isLabelHidden
@@ -2561,6 +2686,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
               <BAIRuntimeVariantSelect
                 label={t('deployment.RuntimeVariant')}
                 isLabelHidden
+                filter={runtimeFilter}
                 onResolvedVariantsChange={(map) =>
                   setRuntimeVariantMap((prev) => ({ ...prev, ...map }))
                 }
@@ -2723,6 +2849,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           </Collapsible>
         </Form>
       )}
+      {firstRevision?.footer}
       {/*
         Kept mounted (not gated by `presetDetailId`) for the same reason as the
         model-card boundary below: revealing the preset modal recedes an
@@ -2815,43 +2942,38 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 };
 
 /**
- * The first-revision step of a deployment create: the revision modal without a
- * deployment, collecting `initialRevision` for `createDeployment`. Fills the
- * `FirstRevisionModal` prop of `DeploymentSettingModal`, which places the
- * Suspense boundary the resource group name needs.
+ * The window of a model deployment create: the revision modal without a
+ * deployment, around the settings `DeploymentSettingModal` hands it. Fills its
+ * `FirstRevisionModal` prop, which places the Suspense boundary.
  */
 export const DeploymentFirstRevisionModal: React.FC<
   DeploymentFirstRevisionModalProps
-> = ({
-  open,
-  project,
-  resourceGroupId,
-  confirmLoading,
-  refusal,
-  onSubmit,
-  onCancel,
-}) => {
+> = ({ modalProps, resourceGroupId, onCancel, ...firstRevision }) => {
   'use memo';
+  // Deferred, so that choosing another group does not blank the window.
+  const deferredResourceGroupId = useDeferredValue(resourceGroupId);
   const data = useLazyLoadQuery<DeploymentAddRevisionModalResourceGroupQuery>(
     graphql`
-      query DeploymentAddRevisionModalResourceGroupQuery($id: UUID!) {
-        resourceGroup(id: $id) {
+      query DeploymentAddRevisionModalResourceGroupQuery(
+        $id: UUID!
+        $skip: Boolean!
+      ) {
+        resourceGroup(id: $id) @skip(if: $skip) {
           name
         }
       }
     `,
-    { id: resourceGroupId },
-    { fetchPolicy: 'store-or-network' },
+    { id: deferredResourceGroupId ?? '', skip: !deferredResourceGroupId },
+    {
+      fetchPolicy: deferredResourceGroupId ? 'store-or-network' : 'store-only',
+    },
   );
   return (
     <DeploymentAddRevisionModal
-      open={open}
+      {...modalProps}
       firstRevision={{
-        project,
+        ...firstRevision,
         resourceGroupName: data.resourceGroup?.name,
-        confirmLoading,
-        refusal,
-        onSubmit,
       }}
       onRequestClose={() => onCancel()}
     />

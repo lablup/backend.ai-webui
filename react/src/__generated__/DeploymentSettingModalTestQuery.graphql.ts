@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8477bf40d42072342f5aafc50ed6f268>>
+ * @generated SignedSource<<47273d5f7967273db8e6c4211d96cc5f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -136,6 +136,13 @@ return {
           {
             "alias": null,
             "args": null,
+            "kind": "ScalarField",
+            "name": "managedBy",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
             "concreteType": "ResourceGroup",
             "kind": "LinkedField",
             "name": "resourceGroup",
@@ -152,7 +159,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8f5802ed968614e56db2b73d1fe23fce",
+    "cacheID": "9b56ce7eb82c3489e62d40762c48e865",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -175,6 +182,14 @@ return {
           "type": "UUID"
         },
         "deployment.id": (v3/*: any*/),
+        "deployment.managedBy": {
+          "enumValues": [
+            "MODEL_DEPLOYMENT"
+          ],
+          "nullable": true,
+          "plural": false,
+          "type": "DeploymentManager"
+        },
         "deployment.name": (v4/*: any*/),
         "deployment.openToPublic": {
           "enumValues": null,
@@ -206,7 +221,7 @@ return {
     },
     "name": "DeploymentSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSettingModalTestQuery {\n  deployment(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...DeploymentSettingModal_deployment\n    id\n  }\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  resourceGroup {\n    id\n    name\n  }\n}\n"
+    "text": "query DeploymentSettingModalTestQuery {\n  deployment(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...DeploymentSettingModal_deployment\n    id\n  }\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n"
   }
 };
 })();

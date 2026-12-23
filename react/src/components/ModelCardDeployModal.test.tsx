@@ -39,7 +39,6 @@ vi.mock('./DeploymentPresetDetailModal', () => ({ default: () => null }));
 
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
-  BAIAvailablePresetSelect: () => null,
   BAIScopedResourceGroupSelect: () => null,
 }));
 
@@ -68,7 +67,7 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
   it('keeps the selection dialog and sends the edited name', async () => {
     const user = userEvent.setup();
     const environment = createMockEnvironment();
-    // One preset and one resource group: the modal deploys at once.
+    // One usable preset and one resource group: the modal deploys at once.
     const resolve = (operation: any) =>
       MockPayloadGenerator.generate(operation, {
         ModelCard: () => ({
@@ -76,13 +75,37 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
           entityId: 'card-id',
           vfolderId: 'vfolder-id',
           availablePresets: {
-            items: [{ entityId: 'preset-id', name: 'preset' }],
+            items: [
+              {
+                entityId: 'cmd-preset',
+                name: 'cmd-preset',
+                runtimeVariantId: 'cmd-id',
+                runtimeVariant: { name: 'cmd' },
+              },
+              {
+                entityId: 'preset-id',
+                name: 'preset',
+                runtimeVariantId: 'vllm-id',
+                runtimeVariant: { name: 'vllm' },
+              },
+            ],
           },
         }),
         ResourceGroupPage: () => ({
           items: [{ entityId: 'rg-id', name: 'rg', isDefault: true }],
         }),
       });
+    // The preset and runtime selects read the label of what they hold.
+    const answerSelects = () => {
+      environment.mock
+        .getAllOperations()
+        .filter((o) => o.request.node.params.name.includes('SelectValueQuery'))
+        .forEach((o) =>
+          act(() =>
+            environment.mock.resolve(o, MockPayloadGenerator.generate(o)),
+          ),
+        );
+    };
     render(
       <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
@@ -118,7 +141,13 @@ describe('ModelCardDeployModal after a failed one-click deploy', () => {
       return operation.request.variables.input;
     };
 
-    await refuse('deployment_create_conflict');
+    const first = await refuse('deployment_create_conflict');
+    expect(first.initialRevision).toEqual({
+      revisionPresetId: 'preset-id',
+      runtimeVariantId: 'vllm-id',
+      modelMountConfig: { vfolderId: 'vfolder-id' },
+    });
+    answerSelects();
     const name = await screen.findByRole('textbox');
     await user.clear(name);
     await user.type(name, 'renamed');

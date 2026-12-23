@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c68812871670bf99576cf9e1e769f6fc>>
+ * @generated SignedSource<<04a39a17d7a15c1a4b0c0025935a3f9a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,6 +16,9 @@ export type ModelCardDeployModalFragment$data = {
       readonly entityId: string;
       readonly id: string;
       readonly name: string;
+      readonly runtimeVariant: {
+        readonly name: string;
+      } | null | undefined;
       readonly runtimeVariantId: string;
       readonly " $fragmentSpreads": FragmentRefs<"DeploymentPresetDetailModalFragment">;
     }>;
@@ -111,6 +114,18 @@ return {
               "storageKey": null
             },
             {
+              "alias": null,
+              "args": null,
+              "concreteType": "RuntimeVariant",
+              "kind": "LinkedField",
+              "name": "runtimeVariant",
+              "plural": false,
+              "selections": [
+                (v2/*: any*/)
+              ],
+              "storageKey": null
+            },
+            {
               "args": null,
               "kind": "FragmentSpread",
               "name": "DeploymentPresetDetailModalFragment"
@@ -127,6 +142,6 @@ return {
 };
 })();
 
-(node as any).hash = "cf74cb1f3ec7c385ace0b545a9e001e6";
+(node as any).hash = "a5cbef6a5365276affbff76c3b3327a6";
 
 export default node;

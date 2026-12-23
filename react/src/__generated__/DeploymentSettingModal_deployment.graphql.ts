@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bf4f143b734215a2f1dd014fc8d59944>>
+ * @generated SignedSource<<a5553220b42ef1a95189de3df0169cad>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,13 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentSettingModal_deployment$data = {
   readonly desiredReplicaCount: number | null | undefined;
   readonly entityId: string;
   readonly id: string;
+  readonly managedBy: DeploymentManager | null | undefined;
   readonly name: string;
   readonly openToPublic: boolean;
   readonly replicaCount: number;
@@ -90,6 +92,13 @@ return {
     {
       "alias": null,
       "args": null,
+      "kind": "ScalarField",
+      "name": "managedBy",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
       "concreteType": "ResourceGroup",
       "kind": "LinkedField",
       "name": "resourceGroup",
@@ -106,6 +115,6 @@ return {
 };
 })();
 
-(node as any).hash = "dcc296376b9f5f65c5bb32d10964bded";
+(node as any).hash = "3985dd3c7c3981d433c3c34513374b4f";
 
 export default node;

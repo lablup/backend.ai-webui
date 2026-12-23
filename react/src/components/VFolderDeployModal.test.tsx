@@ -63,14 +63,12 @@ vi.mock('./DeploymentPresetDetailModal', () => ({
   default: () => null,
 }));
 
-// Stub the self-fetching selects from backend.ai-ui: the preset select and the
-// resource-group select fetch their own data internally.
+// Stub the resource-group select, which fetches its own data.
 vi.mock('backend.ai-ui', async (importOriginal) => {
   const React = await import('react');
   const originalModule = await importOriginal<typeof import('backend.ai-ui')>();
   return {
     ...originalModule,
-    BAIAvailablePresetSelect: () => null,
     BAIScopedResourceGroupSelect: (props: any) =>
       React.createElement(
         'button',
@@ -96,7 +94,15 @@ const PAGE_PROJECT = {
   name: 'page-project-name',
 };
 
-const renderModal = () => {
+const VLLM_PRESET = {
+  id: 'preset-global',
+  entityId: PRESET_ID,
+  name: 'mock-preset',
+  runtimeVariantId: 'vllm-id',
+  runtimeVariant: { id: 'vllm-global', name: 'vllm' },
+};
+
+const renderModal = (presets = [VLLM_PRESET]) => {
   const environment: RelayMockEnvironment = createMockEnvironment();
   const onClose = vi.fn();
   // Mirrors the opener: the query is started in the click event and the modal
@@ -117,11 +123,7 @@ const renderModal = () => {
         entityId: 'vf-0000',
         name: FOLDER_NAME,
       }),
-      DeploymentRevisionPreset: () => ({
-        id: 'preset-global',
-        entityId: PRESET_ID,
-        name: 'mock-preset',
-      }),
+      DeploymentRevisionPresetPage: () => ({ items: presets }),
       ResourceGroup: () => ({
         entityId: RESOURCE_GROUP_ID,
         name: 'rg-a',
@@ -129,6 +131,14 @@ const renderModal = () => {
       }),
     }),
   );
+  // The preset and runtime selects read the label of what they hold.
+  for (let i = 0; i < 4; i += 1) {
+    environment.mock.queueOperationResolver((operation) =>
+      operation.request.node.params.name.includes('Select')
+        ? MockPayloadGenerator.generate(operation)
+        : null,
+    );
+  }
   render(
     <RelayEnvironmentProvider environment={environment}>
       <>
@@ -203,7 +213,38 @@ describe('VFolderDeployModal project prop contract (ADR-0001)', () => {
     expect(input.name).toBe(FOLDER_NAME);
     expect(input.initialRevision).toEqual({
       revisionPresetId: PRESET_ID,
+      runtimeVariantId: 'vllm-id',
       modelMountConfig: { vfolderId: 'vf-0000' },
+    });
+  });
+
+  it('passes over a preset of a general deployment runtime', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal([
+      {
+        id: 'custom-preset-global',
+        entityId: 'custom-preset',
+        name: 'custom-preset',
+        runtimeVariantId: 'custom-id',
+        runtimeVariant: { id: 'custom-global', name: 'custom' },
+      },
+      VLLM_PRESET,
+    ]);
+
+    await user.click(await screen.findByTestId('mock-resource-group-select'));
+    await user.click(screen.getByRole('button', { name: 'modelStore.Deploy' }));
+
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('VFolderDeployModalMutation');
+    });
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input
+        .initialRevision,
+    ).toMatchObject({
+      revisionPresetId: PRESET_ID,
+      runtimeVariantId: 'vllm-id',
     });
   });
 });

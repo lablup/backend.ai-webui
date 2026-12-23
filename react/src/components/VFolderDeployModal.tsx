@@ -7,6 +7,10 @@ import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuer
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
+import {
+  MODEL_RUNTIME_FILTER,
+  NON_MODEL_RUNTIME_NAMES,
+} from '../helper/modelDeploymentRuntime';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -20,6 +24,7 @@ import {
   BAIFlex,
   BAILink,
   BAIModal,
+  BAIRuntimeVariantSelect,
   BAIScopedResourceGroupSelect,
   BAITextInput,
   type BAIModalProps,
@@ -58,6 +63,9 @@ export const VFolderDeployQuery = graphql`
         entityId
         name
         runtimeVariantId
+        runtimeVariant {
+          name
+        }
         ...DeploymentPresetDetailModalFragment
       }
     }
@@ -123,7 +131,13 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const { vfolder, publicDeploymentRevisionPresets, scopedResourceGroups } =
     usePreloadedQuery<VFolderDeployModalQuery>(VFolderDeployQuery, queryRef);
 
-  const availablePresets = publicDeploymentRevisionPresets?.items ?? [];
+  // A preset of a general deployment's runtime cannot start a model deployment.
+  const availablePresets = (
+    publicDeploymentRevisionPresets?.items ?? []
+  ).filter(
+    (preset) =>
+      !NON_MODEL_RUNTIME_NAMES.includes(preset.runtimeVariant?.name ?? ''),
+  );
   const resourceGroups = scopedResourceGroups?.items ?? [];
   // The resource group starts as the default (or first) one; the name starts
   // as the folder name.
@@ -136,13 +150,10 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
 
   const [commitDeploy, isInFlightDeploy] =
     useMutation<VFolderDeployModalMutation>(graphql`
-      mutation VFolderDeployModalMutation($input: CreateDeploymentInput!) {
-        createDeployment(input: $input) {
+      mutation VFolderDeployModalMutation($input: CreateModelDeploymentInput!) {
+        createModelDeployment(input: $input) {
           id
           entityId
-          name
-          state
-          desiredState
         }
       }
     `);
@@ -153,8 +164,18 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     string | undefined
   >(undefined);
   const [presetDetailId, setPresetDetailId] = useState<string | null>(null);
+  // The runtime starts as the one of the first preset, and the preset as the
+  // first one of the chosen runtime.
+  const [userSelectedRuntimeId, setUserSelectedRuntimeId] = useState<
+    string | undefined
+  >(undefined);
+  const effectiveRuntimeId =
+    userSelectedRuntimeId ?? availablePresets[0]?.runtimeVariantId;
   const effectivePresetId =
-    userSelectedPresetId ?? availablePresets[0]?.entityId;
+    userSelectedPresetId ??
+    availablePresets.find(
+      (preset) => preset.runtimeVariantId === effectiveRuntimeId,
+    )?.entityId;
 
   // The name and the resource group are held in an antd Form. `Form.useWatch`
   // subscribes to changes on them so the Deploy button's `disabled` prop
@@ -185,6 +206,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             replicaCount: 1,
             initialRevision: {
               revisionPresetId: effectivePresetId,
+              runtimeVariantId: effectiveRuntimeId,
               modelMountConfig: { vfolderId },
             },
           },
@@ -198,7 +220,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             resolve();
             return;
           }
-          const payload = response.createDeployment;
+          const payload = response?.createModelDeployment;
           if (!payload) {
             setRefusal(new Error(t('modelStore.DeployFailed')));
             resolve();
@@ -297,6 +319,26 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
           />
         </Form.Item>
         <Form.Item
+          label={t('deployment.RuntimeVariant')}
+          tooltip={t('deployment.RuntimeVariantTooltip')}
+          required
+        >
+          <Suspense fallback={null}>
+            <BAIRuntimeVariantSelect
+              label={t('deployment.RuntimeVariant')}
+              isLabelHidden
+              filter={MODEL_RUNTIME_FILTER}
+              value={effectiveRuntimeId}
+              onChange={(value) => {
+                setUserSelectedRuntimeId(value);
+                // A preset belongs to its runtime.
+                setUserSelectedPresetId(undefined);
+              }}
+              isDisabled={noAvailablePresets}
+            />
+          </Suspense>
+        </Form.Item>
+        <Form.Item
           label={t('modelStore.Preset')}
           tooltip={t('modelStore.PresetTooltip')}
           required
@@ -305,6 +347,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
             <BAIAvailablePresetSelect
               label={t('modelStore.Preset')}
               isLabelHidden
+              runtimeVariantId={effectiveRuntimeId}
               value={effectivePresetId}
               onChange={(value) =>
                 setUserSelectedPresetId(value as string | undefined)
