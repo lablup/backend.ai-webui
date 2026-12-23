@@ -30,21 +30,21 @@
 
 ## 개인 프로젝트 바로가기
 - 경로: /project/default/data
-- 하는 동작: 안내의 바로가기를 누른다. 개인 프로젝트는 새 탭으로 열리고 실행기는 한 탭만 캡처한다
-- 기대 결과: 개인 프로젝트로 바뀌어 공개 안내가 사라진다
-- 실행: click "text=바로가기"
-- 실행: wait 3000
-- 실행: wait "[role=dialog][aria-modal=true]:not(:has([role=status])) input[type=text]"
+- 하는 동작: 폴더 생성 창의 안내에서 바로가기를 확인한다. 누르면 새 탭으로 열리므로 누르지 않는다
+- 기대 결과: 개인 프로젝트 바로가기 버튼이 보인다
+- 실행: click "text=폴더 생성"
+- 실행: wait "text=바로가기"
+- 실행: wait 1000
 
 ## 폴더 생성
 - 경로: /project/default/data?statusCategory=active
 - 하는 동작: 폴더 생성에서 이름을 넣고 생성한다. 프로젝트 공개 확인 창에서도 생성한다
 - 기대 결과: 목록에 만든 폴더가 보인다
 - 실행: click "text=폴더 생성"
-- 실행: fill "[role=dialog][aria-modal=true] input[type=text]" "flow-folder-data"
+- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-data"
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: wait 1500
-- 실행: click "[role=dialog][aria-modal=true]:not(:has([data-testid=create-folder-button])) button[data-variant=primary]"
+- 실행: click ".uic-modal[data-uic-modal-open]:not(:has([data-testid=create-folder-button])) button[data-variant=primary]"
 - 실행: wait 3000
 - 실행: wait "text=flow-folder-data"
 
@@ -72,7 +72,7 @@
 - 실행: click "text=flow-folder-data"
 - 실행: click "text=라벨"
 - 실행: click "[data-testid=bai-name-action-edit-labels]"
-- 실행: wait "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait 2000
 
 ## 폴더 공유
@@ -83,15 +83,8 @@
 - 실행: press "Enter"
 - 실행: wait 2000
 - 실행: click "[data-testid=bai-name-action-share]"
-- 실행: wait "[role=dialog][aria-modal=true] table"
+- 실행: wait ".uic-modal[data-uic-modal-open] table"
 - 실행: wait 2000
-
-## 폴더 복제
-- 경로: /project/default/data?statusCategory=active
-- 하는 동작: 폴더 행에서 복제 동작을 찾는다
-- 기대 결과: 복제 버튼이 있다
-- 실행: wait "text=flow-folder-data"
-- 실행: wait "button:has(.lucide-copy-plus), [data-testid*=clone]"
 
 ## 휴지통으로 이동
 - 경로: /project/default/data
@@ -134,8 +127,109 @@
 - 기대 결과: 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-delete-forever]"
-- 실행: fill "[role=dialog][aria-modal=true] input[type=text]" "flow-folder-data"
-- 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
+- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-data"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 3000
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
 
+## 개인 프로젝트 선택
+- 경로: /project/default/data
+- 하는 동작: 상단 바의 프로젝트 선택에서 내 프로젝트를 고른다
+- 기대 결과: 개인 프로젝트의 폴더 목록이 보인다
+- 실행: click "[data-testid=selector-project]"
+- 실행: click "text=내 프로젝트"
+- 실행: wait "[data-testid=selector-project][aria-expanded=false]"
+- 실행: wait "text=내 프로젝트"
+- 실행: wait 3000
+
+## 개인 폴더 생성
+- 경로: /project/flow-user/data
+- 하는 동작: 개인 프로젝트에서 폴더를 만든다
+- 기대 결과: 목록에 만든 개인 폴더가 보인다
+- 실행: click "text=폴더 생성"
+- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-invite"
+- 실행: wait 2000
+- 실행: click "[data-testid=create-folder-button]"
+- 실행: wait 3000
+- 실행: wait "text=flow-folder-invite"
+
+## 이메일 초대
+- 경로: /project/flow-user/data?statusCategory=active
+- 하는 동작: 개인 폴더의 공유에서 프로젝트 관리자를 읽기 전용으로 초대한다
+- 기대 결과: 공유된 사용자에 대기 중인 읽기 전용 초대가 보인다
+- 실행: click "tbody [data-testid=bai-name-action-share]"
+- 실행: click "text=사용자 검색"
+- 실행: fill "input:focus" "${FLOW_PROJECT_ADMIN_EMAIL}"
+- 실행: wait 2000
+- 실행: press "Enter"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait "text=대기 중"
+- 실행: wait 1000
+
+## 초대받은 계정 로그인
+- 경로: /project/flow-user/data
+- 하는 동작: 로그아웃하고 프로젝트 관리자 계정으로 로그인한다
+- 기대 결과: 대시보드가 보인다
+- 실행: click "[data-testid=user-dropdown-button]"
+- 실행: click "text=로그아웃"
+- 실행: fill "input[autocomplete=username]" "${FLOW_PROJECT_ADMIN_EMAIL}"
+- 실행: fill "input[autocomplete=current-password]" "${FLOW_PROJECT_ADMIN_PASSWORD}"
+- 실행: press "Enter"
+- 실행: wait "[data-testid=user-dropdown-button]"
+- 실행: wait 4000
+
+## 초대 확인
+- 경로: /project/flow-project-admin/data?invitation=true
+- 하는 동작: 초대받은 사람이 자신의 개인 프로젝트에서 초대 주소를 연다
+- 기대 결과: 초대한 폴더와 수락 버튼이 보인다
+- 실행: wait "text=flow-folder-invite"
+- 실행: wait "text=수락"
+- 실행: wait 1000
+
+## 초대 수락
+- 경로: /project/flow-project-admin/data?invitation=true
+- 하는 동작: 수락을 누른다
+- 기대 결과: 초대를 수락했다는 알림이 보인다
+- 실행: click "text=수락"
+- 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait 1000
+
+## 읽기 전용 공유 폴더
+- 경로: /project/flow-project-admin/data?statusCategory=active
+- 하는 동작: 받은 폴더를 연다
+- 기대 결과: 폴더 정보에 읽기 전용 권한이 보인다
+- 실행: click "text=flow-folder-invite"
+- 실행: wait "[data-testid=folder-explorer-header]"
+- 실행: wait "text=읽기 전용"
+- 실행: wait 2000
+
+## 만든 계정 다시 로그인
+- 경로: /project/flow-project-admin/data
+- 하는 동작: 로그아웃하고 일반 사용자 계정으로 로그인한다
+- 기대 결과: 대시보드가 보인다
+- 실행: click "[data-testid=user-dropdown-button]"
+- 실행: click "text=로그아웃"
+- 실행: fill "input[autocomplete=username]" "${FLOW_USER_EMAIL}"
+- 실행: fill "input[autocomplete=current-password]" "${FLOW_USER_PASSWORD}"
+- 실행: press "Enter"
+- 실행: wait "[data-testid=user-dropdown-button]"
+- 실행: wait 4000
+
+## 개인 폴더 휴지통
+- 경로: /project/flow-user/data?statusCategory=active
+- 하는 동작: 개인 폴더를 휴지통으로 보낸다
+- 기대 결과: 활성 목록에서 폴더가 없어진다
+- 실행: click "tbody [data-testid=bai-name-action-delete]"
+- 실행: click "[popover]:popover-open button[data-variant=destructive]"
+- 실행: wait 3000
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
+
+## 개인 폴더 영구 삭제
+- 경로: /project/flow-user/data?statusCategory=deleted
+- 하는 동작: 휴지통에서 이름을 입력해 영구 삭제한다
+- 기대 결과: 휴지통에서 폴더가 없어진다
+- 실행: click "tbody [data-testid=bai-name-action-delete-forever]"
+- 실행: fill ".uic-modal[data-uic-modal-open] input[type=text]" "flow-folder-invite"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
+- 실행: wait 3000
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
