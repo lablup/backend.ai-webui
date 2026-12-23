@@ -360,7 +360,7 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
       personalProjectId && projectId
         ? projectId === personalProjectId
           ? t('comp:BAIScopedVFolderSelect.MyProject')
-          : (folder.ownership.project?.basicInfo?.name ?? undefined)
+          : (folder.ownership.project?.basicInfo?.name ?? '-')
         : undefined;
     return {
       value: folder.entityId,
@@ -379,7 +379,8 @@ const BAIScopedVFolderSelect: React.FC<BAIScopedVFolderSelectProps> = ({
           folder={folder}
           projectLabel={projectLabel}
           isInvited={
-            !!projectLabel &&
+            !!personalProjectId &&
+            !!projectId &&
             projectId !== personalProjectId &&
             !_.includes(scopeProjectIds, projectId)
           }

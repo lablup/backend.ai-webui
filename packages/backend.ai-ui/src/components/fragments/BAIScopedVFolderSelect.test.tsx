@@ -188,7 +188,7 @@ describe('BAIScopedVFolderSelect options', () => {
         MockPayloadGenerator.generate(operation, {
           Query: () => ({
             scopedVFoldersV2: {
-              count: 4,
+              count: 5,
               edges: [
                 node('mine', personalProjectId, 'personal-name'),
                 node(
@@ -198,6 +198,7 @@ describe('BAIScopedVFolderSelect options', () => {
                 ),
                 node('shared', 'other-project-id', 'other-project'),
                 node('user-owned', null, null),
+                node('unnamed', 'hidden-project-id', null),
               ].map((n) => ({ node: n })),
             },
           }),
@@ -215,5 +216,6 @@ describe('BAIScopedVFolderSelect options', () => {
     expect(optionText('shared')).toContain('other-project');
     expect(optionText('shared')).toContain('Invited');
     expect(optionText('user-owned')).not.toContain('Invited');
+    expect(optionText('unnamed')).toContain('Invited');
   });
 });
