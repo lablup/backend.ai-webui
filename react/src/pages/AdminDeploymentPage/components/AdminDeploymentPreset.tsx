@@ -233,7 +233,7 @@ const AdminDeploymentPreset = ({
       />
       <BAIDeleteConfirmModal
         open={!!deletingPreset}
-        target={t('deployment.ResourcePreset')}
+        target={t('adminDeploymentPreset.DeploymentPreset')}
         requireConfirmInput
         items={
           deletingPreset

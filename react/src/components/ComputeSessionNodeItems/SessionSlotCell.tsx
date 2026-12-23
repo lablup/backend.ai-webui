@@ -24,7 +24,14 @@ import { Text } from '@lablup/ui-common/Text';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { SemanticColor } from 'backend.ai-ui';
-import { BAIBadge, BAIBadgeProps, BAIFlex, formatNumber } from 'backend.ai-ui';
+import {
+  BAIBadge,
+  BAIBadgeProps,
+  BAIFlex,
+  formatNumber,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React, { useContext } from 'react';
 import { graphql, useFragment } from 'react-relay';
@@ -179,10 +186,10 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
                 tooltip={formatPercentTooltip(
                   utilization[getUtilizationMetricName(key)],
                 )}
-                text={formatNumber(value)}
+                text={formatResourceSlotAmount(key, value, mergedResourceSlots)}
               />
               <Divider orientation="vertical" />
-              <Text>{mergedResourceSlots?.[key]?.display_unit}</Text>
+              <Text>{resourceSlotUnit(key, mergedResourceSlots)}</Text>
             </BAIFlex>
           );
         });

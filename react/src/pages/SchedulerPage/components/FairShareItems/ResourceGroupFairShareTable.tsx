@@ -20,9 +20,9 @@ import {
   BAITableProps,
   BAIUnmountAfterClose,
   ResourceTypeIcon,
-  convertToBinaryUnit,
-  formatNumber,
   type BAIColumnsType,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -151,15 +151,13 @@ const ResourceGroupFairShareTable: React.FC<
                         }}
                       />
                       <Text>
-                        {slotName === 'mem'
-                          ? `${formatNumber(convertToBinaryUnit(used, 'g')?.number ?? 0)} / ${formatNumber(convertToBinaryUnit(quantity, 'g')?.number ?? 0)}`
-                          : `${formatNumber(used)} / ${formatNumber(quantity)}`}
+                        {`${formatResourceSlotAmount(slotName, used, mergedResourceSlots)} / ${formatResourceSlotAmount(slotName, quantity, mergedResourceSlots)}`}
                       </Text>
                       <Text
                         color="secondary"
                         style={{ fontSize: token('--spacing-2') }}
                       >
-                        {mergedResourceSlots?.[slotName]?.display_unit}
+                        {resourceSlotUnit(slotName, mergedResourceSlots)}
                       </Text>
                     </BAIFlex>
                   </BAIFlex>

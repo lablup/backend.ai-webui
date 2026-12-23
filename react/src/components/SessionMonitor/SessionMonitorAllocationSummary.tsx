@@ -2,10 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { convertToBinaryUnit } from '../../helper';
 import { useResourceSlotsDetails } from '../../hooks/backendai';
 import { Text } from '@lablup/ui-common/Text';
-import { BAIFlex, formatNumber } from 'backend.ai-ui';
+import {
+  BAIFlex,
+  formatResourceSlotAmount,
+  isBytesResourceSlot,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 
@@ -29,12 +32,12 @@ const SessionMonitorAllocationSummary: React.FC<{
   const text = keys
     .map((key) => {
       const name = mergedResourceSlots?.[key]?.human_readable_name ?? key;
-      if (key === 'mem') {
-        const gib =
-          convertToBinaryUnit(String(allocated.mem), 'g')?.number ?? 0;
-        return `${name} ${formatNumber(gib)}G`;
-      }
-      return `${name} ${formatNumber(allocated[key] ?? 0)}`;
+      const amount = formatResourceSlotAmount(
+        key,
+        allocated[key] ?? 0,
+        mergedResourceSlots,
+      );
+      return `${name} ${amount}${isBytesResourceSlot(key, mergedResourceSlots) ? 'G' : ''}`;
     })
     .join(' · ');
 

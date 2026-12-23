@@ -150,18 +150,17 @@ const StoragePolicyV2SettingModal: React.FC<
               if (!res?.adminCreateStoragePolicy || errors) {
                 message.error(
                   errors?.[0]?.message ||
-                    t('resourcePolicy.CannotCreateResourcePolicy'),
+                    t('resourcePolicy.CannotCreateStoragePolicy'),
                 );
                 onCancel();
               } else {
-                message.success(t('resourcePolicy.ResourcePolicyCreated'));
+                message.success(t('resourcePolicy.StoragePolicyCreated'));
                 onOk();
               }
             },
             onError(error) {
               message.error(
-                error?.message ||
-                  t('resourcePolicy.CannotCreateResourcePolicy'),
+                error?.message || t('resourcePolicy.CannotCreateStoragePolicy'),
               );
             },
           });
@@ -194,18 +193,17 @@ const StoragePolicyV2SettingModal: React.FC<
               if (errors) {
                 message.error(
                   errors?.[0]?.message ||
-                    t('resourcePolicy.CannotUpdateResourcePolicy'),
+                    t('resourcePolicy.CannotUpdateStoragePolicy'),
                 );
                 onCancel();
               } else {
-                message.success(t('resourcePolicy.ResourcePolicyUpdated'));
+                message.success(t('resourcePolicy.StoragePolicyUpdated'));
                 onOk();
               }
             },
             onError(error) {
               message.error(
-                error?.message ||
-                  t('resourcePolicy.CannotUpdateResourcePolicy'),
+                error?.message || t('resourcePolicy.CannotUpdateStoragePolicy'),
               );
             },
           });

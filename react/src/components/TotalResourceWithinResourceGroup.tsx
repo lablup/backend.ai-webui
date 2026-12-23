@@ -30,6 +30,8 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   useIsInBAIBoardItem,
+  toResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -199,19 +201,16 @@ const TotalResourceWithinResourceGroup: React.FC<
             const occupied = totalOccupiedSlots[key] || 0;
             const available = totalAvailableSlots[key] || 0;
 
+            const slots = resourceSlotsDetails?.resourceSlotsInRG;
+            const inUnit = (value: number) =>
+              toResourceSlotAmount(key, value, slots);
             return {
               key,
-              used: {
-                current: convertToNumber(occupied),
-                total: convertToNumber(available),
-              },
-              free: {
-                current: convertToNumber(freeOf(key)),
-                total: convertToNumber(available),
-              },
+              used: { current: inUnit(occupied), total: inUnit(available) },
+              free: { current: inUnit(freeOf(key)), total: inUnit(available) },
               metadata: {
                 title: resourceSlot.human_readable_name,
-                displayUnit: resourceSlot.display_unit,
+                displayUnit: resourceSlotUnit(key, slots),
               },
             };
           },

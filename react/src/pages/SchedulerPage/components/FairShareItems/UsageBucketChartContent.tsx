@@ -21,6 +21,8 @@ import {
   convertToBinaryUnit,
   useLazyOffsetPageQuery,
   formatNumber,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import dayjs, { Dayjs } from 'dayjs';
 import * as _ from 'lodash-es';
@@ -519,21 +521,18 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                           }}
                         >
                           {capacityName} :
-                          {resourceType === 'mem'
-                            ? formatNumber(
-                                convertToBinaryUnit(
-                                  Number(capacityEntries[0].value),
-                                  'g',
-                                )?.number ?? 0,
-                              )
-                            : formatNumber(Number(capacityEntries[0].value))}
+                          {formatResourceSlotAmount(
+                            resourceType,
+                            Number(capacityEntries[0].value),
+                            mergedResourceSlots,
+                          )}
                           <BAIText
                             style={{
                               fontSize: token('--font-size-sm'),
                               color: 'inherit',
                             }}
                           >
-                            {` ${mergedResourceSlots[resourceType]?.display_unit}/${t('fairShare.Days')}`}
+                            {` ${resourceSlotUnit(resourceType, mergedResourceSlots)}/${t('fairShare.Days')}`}
                           </BAIText>
                         </BAIText>
                       </BAIFlex>
@@ -549,19 +548,18 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
                             style={{ color: entry.color || 'inherit' }}
                           >
                             {entry.name} :
-                            {resourceType === 'mem'
-                              ? formatNumber(
-                                  convertToBinaryUnit(Number(entry.value), 'g')
-                                    ?.number ?? 0,
-                                )
-                              : formatNumber(Number(entry.value))}
+                            {formatResourceSlotAmount(
+                              resourceType,
+                              Number(entry.value),
+                              mergedResourceSlots,
+                            )}
                             <BAIText
                               style={{
                                 fontSize: token('--font-size-sm'),
                                 color: 'inherit',
                               }}
                             >
-                              {` ${mergedResourceSlots[resourceType]?.display_unit}/${t('fairShare.Days')}`}
+                              {` ${resourceSlotUnit(resourceType, mergedResourceSlots)}/${t('fairShare.Days')}`}
                             </BAIText>
                           </BAIText>
                         ))}

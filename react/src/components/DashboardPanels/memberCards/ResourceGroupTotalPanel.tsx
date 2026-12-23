@@ -22,6 +22,8 @@ import {
   convertToNumber,
   processMemoryValue,
   useIsInBAIBoardItem,
+  toResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleHelp } from 'lucide-react';
@@ -116,10 +118,12 @@ const ResourceGroupTotal: React.FC<{
           slot
             ? {
                 key,
-                ...entryOf(key, convertToNumber),
+                ...entryOf(key, (value) =>
+                  toResourceSlotAmount(key, value, slots),
+                ),
                 metadata: {
                   title: slot.human_readable_name,
-                  displayUnit: slot.display_unit,
+                  displayUnit: resourceSlotUnit(key, slots),
                 },
               }
             : null,

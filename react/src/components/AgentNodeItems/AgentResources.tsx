@@ -12,9 +12,9 @@ import {
   BAIFlex,
   BAIMetadataList,
   BAIText,
-  convertToBinaryUnit,
   ResourceTypeIcon,
-  formatNumber,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { useTranslation } from 'react-i18next';
@@ -57,11 +57,8 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentFrgmt }) => {
               const percent = _.toFinite(
                 (_.toNumber(resource.used) / capacity) * 100,
               );
-              const isMem = key === 'mem';
               const format = (value: string) =>
-                isMem
-                  ? `${convertToBinaryUnit(value, 'g')?.displayValue}`
-                  : formatNumber(value);
+                formatResourceSlotAmount(key, value, mergedResourceSlots);
               const reserved = _.toNumber(resource.reserved);
               return (
                 <SimpleProgressWithLabel
@@ -74,9 +71,10 @@ const AgentResources: React.FC<AgentResourcesProps> = ({ agentFrgmt }) => {
                     </BAIFlex>
                   }
                   percent={percent.toString()}
-                  description={`${format(resource.used)} / ${format(resource.capacity)}${
-                    isMem ? '' : ` ${slot?.display_unit ?? ''}`
-                  }${reserved > 0 ? ` (${t('agent.Reserved')} ${format(resource.reserved)})` : ''}`}
+                  description={`${format(resource.used)} / ${format(resource.capacity)} ${resourceSlotUnit(
+                    key,
+                    mergedResourceSlots,
+                  )}${reserved > 0 ? ` (${t('agent.Reserved')} ${format(resource.reserved)})` : ''}`}
                 />
               );
             })}

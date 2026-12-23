@@ -24,8 +24,14 @@ import type {
   BAISessionNodesV2Fragment$key,
   SessionState,
 } from '../__generated__/BAISessionNodesV2Fragment.graphql';
-import { convertToBinaryUnit, formatNumber } from '../helper';
+import {
+  convertToBinaryUnit,
+  formatNumber,
+  formatResourceSlotAmount,
+  isBytesResourceSlot,
+} from '../helper';
 import { useBAIi18n } from '../hooks/useBAIi18n';
+import { useBAIResourceSlots } from './provider';
 import { Badge } from '@lablup/ui-common/Badge';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
@@ -148,6 +154,7 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
 }) => {
   'use memo';
   const { t } = useBAIi18n();
+  const { mergedResourceSlots } = useBAIResourceSlots();
   const isLabelable = useIsLabelableEntityType('session');
 
   const sessions = useFragment(
@@ -253,7 +260,20 @@ const BAISessionNodesV2: React.FC<BAISessionNodesV2Props> = ({
           );
           if (occupied.length === 0) return '-';
           return occupied
-            .map((entry) => `${formatNumber(entry.quantity)} ${entry.slotName}`)
+            .map((entry) => {
+              const amount = formatResourceSlotAmount(
+                entry.slotName,
+                entry.quantity,
+                mergedResourceSlots,
+              );
+              const unit = isBytesResourceSlot(
+                entry.slotName,
+                mergedResourceSlots,
+              )
+                ? ' GiB'
+                : '';
+              return `${amount}${unit} ${entry.slotName}`;
+            })
             .join(', ');
         },
       },

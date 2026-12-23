@@ -4,7 +4,8 @@ import {
 } from '../../__generated__/BAIAgentTableFragment.graphql';
 import {
   badgeVariantForStatus,
-  convertToBinaryUnit,
+  formatResourceSlotAmount,
+  resourceSlotUnit,
   formatNumber,
 } from '../../helper';
 import { useBAILogger } from '../../hooks';
@@ -101,9 +102,7 @@ const AllocationCell: React.FC<{
         if (!capacity) return null;
         const percent = _.toFinite((used / capacity) * 100);
         const format = (value: string) =>
-          key === 'mem'
-            ? formatNumber(convertToBinaryUnit(value, 'g')?.number ?? 0)
-            : formatNumber(value);
+          formatResourceSlotAmount(key, value, mergedResourceSlots);
         const usedLabel = format(resource.used);
         const capacityLabel = format(resource.capacity);
         return (
@@ -124,7 +123,7 @@ const AllocationCell: React.FC<{
                 color="secondary"
                 style={{ fontSize: token('--spacing-2') }}
               >
-                {key === 'mem' ? 'GiB' : mergedResourceSlots[key]?.display_unit}
+                {resourceSlotUnit(key, mergedResourceSlots)}
               </Text>
             </BAIFlex>
             <BAIProgressWithLabel

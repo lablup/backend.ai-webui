@@ -6,14 +6,20 @@ import type { UsageRow } from './memberCardData';
 import { Text } from '@lablup/ui-common/Text';
 import {
   ResourceStatistics,
+  isBytesResourceSlot,
   processMemoryValue,
+  resourceSlotUnit,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-type SlotInfo = { human_readable_name?: string; display_unit?: string };
+type SlotInfo = {
+  human_readable_name?: string;
+  display_unit?: string;
+  number_format?: { binary?: boolean };
+};
 type Statistic = {
   used: { current: number; total?: number };
   free: { current: number; total?: number };
@@ -25,9 +31,12 @@ export const toStatistic = (
   row: UsageRow,
   slot: SlotInfo | undefined,
 ): Statistic => {
-  const displayUnit = slot?.display_unit ?? '';
+  const slots = { [row.resourceType]: slot };
+  const displayUnit = resourceSlotUnit(row.resourceType, slots);
   const inUnit = (value: number) =>
-    row.resourceType === 'mem' ? processMemoryValue(value, displayUnit) : value;
+    isBytesResourceSlot(row.resourceType, slots)
+      ? processMemoryValue(value, displayUnit)
+      : value;
   const total =
     row.limit === null ? Number.POSITIVE_INFINITY : inUnit(row.limit);
   const used = inUnit(row.used);
