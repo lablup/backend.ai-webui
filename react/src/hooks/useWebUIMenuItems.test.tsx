@@ -184,3 +184,30 @@ describe('useWebUIMenuItems dashboard entry', () => {
     expect(keys).toContain('project-admin-users');
   });
 });
+
+describe('useWebUIMenuItems console of a turned-off page', () => {
+  // The test config leaves `enableReservoir` off, so the menu has no item.
+  it('keeps the system admin menu on /admin/reservoir', () => {
+    const { adminMenu, isSelectedAdminCategoryMenu } = renderMenu(
+      'superadmin',
+      'superadmin',
+      { path: '/admin/reservoir', menuKey: 'reservoir' },
+    );
+    expect(adminMenu.map((item) => item.key)).not.toContain('reservoir');
+    expect(isSelectedAdminCategoryMenu).toBe(true);
+  });
+
+  it.each([
+    ['a project the user cannot access', '/project/beta/admin/session'],
+    ['an unknown address', '/project/alpha/admin/nope'],
+  ])(
+    'keeps the user menu for a member without admin rights on %s',
+    (_name, path) => {
+      const { isSelectedProjectAdminMenu } = renderMenu('user', 'none', {
+        path,
+        menuKey: path.endsWith('session') ? 'project-admin-session' : '',
+      });
+      expect(isSelectedProjectAdminMenu).toBe(false);
+    },
+  );
+});

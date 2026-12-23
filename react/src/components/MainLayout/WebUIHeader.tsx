@@ -172,17 +172,15 @@ const WebUIHeader: React.FC<WebUIHeaderProps> = () => {
             sibling — see that file. */}
         <BAINotificationButton data-testid="button-notification" />
         {/* The theme toggle sits ON the accent band, so it takes the on-dark media context and its glyph
-            comes out white; on mobile it moves into the user menu. With the WebUI Assistant on, the
-            assistant's button takes its place (the theme stays in User Settings). The assistant and help
-            buttons own tooltips, so they scope the band context to the button, as `BAINotificationButton`. */}
-        {isAssistantEnabled ? (
+            comes out white; on mobile it moves into the user menu. The assistant and help buttons own
+            tooltips, so they scope the band context to the button, as `BAINotificationButton`. */}
+        {isAssistantEnabled && (
           <WebUIAssistantHeaderButton data-testid="button-webui-assistant" />
-        ) : (
-          !isMobile && (
-            <MediaTheme mode={bandMediaMode}>
-              <WebUIThemeToggleButton data-testid="button-theme" />
-            </MediaTheme>
-          )
+        )}
+        {!isMobile && (
+          <MediaTheme mode={bandMediaMode}>
+            <WebUIThemeToggleButton data-testid="button-theme" />
+          </MediaTheme>
         )}
         {!isMobile && (
           <WEBUIHelpButton data-testid="button-help" isOnHeaderBand />

@@ -10,7 +10,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 const VOLUMES_PER_STATE = 100;
 
 /**
- * Hook that checks the state and the storage backend of the storage volumes.
+ * Hook that checks the state of the storage volumes.
  * Suspends while loading storage volume data via GraphQL.
  *
  * TODO(needs-backend): the usage check returns when `StorageVolume` carries
@@ -34,7 +34,6 @@ export function useStorageProxyDiagnostics(
             entityId
             name
             state
-            storageBackendId
           }
         }
         deleted: adminStorageVolumes(
@@ -46,7 +45,6 @@ export function useStorageProxyDiagnostics(
             entityId
             name
             state
-            storageBackendId
           }
         }
       }
@@ -62,7 +60,6 @@ export function useStorageProxyDiagnostics(
       id: item.entityId,
       name: item.name,
       state: item.state,
-      storageBackendId: item.storageBackendId,
     });
     if (issue) results.push(issue);
   }

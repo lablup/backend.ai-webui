@@ -17,7 +17,7 @@
 ## 정보 화면
 - 경로: /admin/dashboard
 - 하는 동작: 사이드바에서 정보 메뉴를 누른다
-- 기대 결과: 매니저 버전, 보안, 구성 요소 카드가 보인다. v2 는 버전 조회가 없어 버전 자리는 - 이다
+- 기대 결과: 보안 카드가 보인다. v2 는 버전 조회가 없어 버전 카드가 없고, 구성 요소 카드도 없다
 - 실행: click "a[href='/admin/information']"
 - 실행: wait ".astryx-card button:has(.lucide-circle-question-mark)"
 - 실행: wait 2000

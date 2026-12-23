@@ -304,6 +304,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       (hasNoDesiredReplicas ||
         (settledModelForm.show && settledModelForm.owner === modelFormOwner))
     : hasNoModels;
+  const hasNoDeploymentSelected =
+    !isCustomEndpoint && !agentEndpointUrl && !chat.provider.deploymentId;
   const isApiKeyMissing =
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
 
@@ -683,9 +685,13 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         ) : null}
         {!baseURL && !showCustomEndpointForm ? (
           <Banner
-            role="alert"
-            title={t('error.InvalidBaseURL')}
-            status="error"
+            role={hasNoDeploymentSelected ? 'status' : 'alert'}
+            title={t(
+              hasNoDeploymentSelected
+                ? 'chatui.SelectDeploymentToStart'
+                : 'error.InvalidBaseURL',
+            )}
+            status={hasNoDeploymentSelected ? 'info' : 'error'}
             style={{
               marginBlock: token('--spacing-3'),
               marginInline: token('--spacing-4'),

@@ -31,9 +31,9 @@
 ## 배포 없는 입력 상태
 - 경로: /project/default/chat
 - 하는 동작: 목록을 닫고 메시지 입력 칸을 본다
-- 기대 결과: 주소가 유효하지 않다는 오류가 보이고 보내기 버튼은 비활성이다
+- 기대 결과: 배포를 선택하라는 안내가 보이고 보내기 버튼은 비활성이다
 - 실행: press "Escape"
-- 실행: wait "text=유효하지 않습니다"
+- 실행: wait "text=배포를 선택하십시오"
 - 실행: wait "button[aria-label='보내기'][disabled], button[aria-label='보내기'][aria-disabled=true]"
 - 실행: wait 1000
 

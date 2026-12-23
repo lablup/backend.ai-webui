@@ -690,15 +690,18 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
     (!PROJECT_ADMIN_MENU_KEY_ROUTES[item.key as string] ||
       getRouteScopeAndKey(item.to ?? '').scope === currentUrlScope);
 
-  const isSelectedProjectAdminMenu = _.some(
-    projectAdminMenu,
-    isCurrentMenuItem,
-  );
+  // The URL scope also counts: a page whose menu item is turned off (config or
+  // blocklist) keeps the menu of its console, if the user has one.
+  const isSelectedProjectAdminMenu =
+    (currentUrlScope === 'projectAdmin' && projectAdminMenu.length > 0) ||
+    _.some(projectAdminMenu, isCurrentMenuItem);
 
-  const isSelectedAdminCategoryMenu = _.some(
-    adminMenu,
-    (item) => !!item && 'key' in item && isCurrentMenuItem(item),
-  );
+  const isSelectedAdminCategoryMenu =
+    currentUrlScope === 'admin' ||
+    _.some(
+      adminMenu,
+      (item) => !!item && 'key' in item && isCurrentMenuItem(item),
+    );
 
   // Role-independent variant: true when the current path is *any* admin
   // category page, regardless of whether the current user's effective role

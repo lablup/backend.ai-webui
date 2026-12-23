@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6797921fcfb53ec23288e4abff486b1a>>
+ * @generated SignedSource<<3aaf5139139f70353e702aa9a6777ccd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,7 +20,6 @@ export type useStorageProxyDiagnosticsQuery$data = {
       readonly id: string;
       readonly name: string;
       readonly state: StorageVolumeState;
-      readonly storageBackendId: string | null | undefined;
     }>;
   };
   readonly ready: {
@@ -29,7 +28,6 @@ export type useStorageProxyDiagnosticsQuery$data = {
       readonly id: string;
       readonly name: string;
       readonly state: StorageVolumeState;
-      readonly storageBackendId: string | null | undefined;
     }>;
     readonly totalCount: number;
   };
@@ -86,13 +84,6 @@ v2 = {
       "args": null,
       "kind": "ScalarField",
       "name": "state",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "storageBackendId",
       "storageKey": null
     }
   ],
@@ -171,16 +162,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "2ba14094b5bc8b3e61ca26c0f628e89f",
+    "cacheID": "1e0f21a13b4bcb8e3231dd43aa1a0bf7",
     "id": null,
     "metadata": {},
     "name": "useStorageProxyDiagnosticsQuery",
     "operationKind": "query",
-    "text": "query useStorageProxyDiagnosticsQuery(\n  $limit: Int!\n) {\n  ready: adminStorageVolumes(filter: {state: {equals: READY}}, limit: $limit) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      storageBackendId\n    }\n  }\n  deleted: adminStorageVolumes(filter: {state: {equals: DELETED}}, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      state\n      storageBackendId\n    }\n  }\n}\n"
+    "text": "query useStorageProxyDiagnosticsQuery(\n  $limit: Int!\n) {\n  ready: adminStorageVolumes(filter: {state: {equals: READY}}, limit: $limit) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n    }\n  }\n  deleted: adminStorageVolumes(filter: {state: {equals: DELETED}}, limit: $limit) {\n    items {\n      id\n      entityId\n      name\n      state\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0e67c81c5e9a1b86573d05aa366229ed";
+(node as any).hash = "41e5e645a0f4689a2ee1173c9ce383ba";
 
 export default node;

@@ -16,6 +16,7 @@ import {
 import { useResourceSlotsDetails } from '../hooks/backendai';
 import BAIFormItem from './BAIFormItem';
 import { Banner } from '@lablup/ui-common/Banner';
+import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Grid } from '@lablup/ui-common/Grid';
 import {
   BAIFlex,
@@ -78,6 +79,7 @@ const ManageImageResourceLimitModal: React.FC<
         image.resourceLimits,
       )
     : [];
+  const hasNoLimits = !!image && _.isEmpty(limits);
 
   const [commitModifyImageInput, isInFlightModifyImageInput] =
     useMutation<ManageImageResourceLimitModalMutation>(graphql`
@@ -151,108 +153,127 @@ const ManageImageResourceLimitModal: React.FC<
       width={640}
       title={t('environment.ModifyMinimumImageResourceLimit')}
       okText={t('button.Save')}
+      // With nothing to edit there is nothing to save.
+      cancelText={hasNoLimits ? t('button.Close') : undefined}
+      footer={
+        hasNoLimits
+          ? (_origin, { CancelBtn }) => (
+              <BAIFlex justify="end">
+                <CancelBtn />
+              </BAIFlex>
+            )
+          : undefined
+      }
       {...BAIModalProps}
     >
-      {/* antd Alert type="info" -> Astryx Banner status="info"; `showIcon`
-          dropped (Banner shows its icon by default). Margin becomes the
-          BAIFlex column gap. */}
-      <BAIFlex direction="column" align="stretch" gap="md">
-        <Banner
-          role="status"
-          status="info"
-          title={t('environment.ResourceLimitAppliesToNewSessionsOnly')}
+      {hasNoLimits ? (
+        <EmptyState
+          title={t('environment.NoImageResourceLimitToModify')}
+          isCompact
         />
-        <Form
-          ref={formRef}
-          layout="vertical"
-          initialValues={_.fromPairs(
-            _.map(limits, (item) => [
-              item.slotName,
-              toInputValue(item.slotName, item.min),
-            ]),
-          )}
-        >
-          {/* ADR 0020 R2: a fixed two-column split. */}
-          <Grid columns={2} columnGap={6} rowGap={4} align="start">
-            {_.map(_.chunk(limits, 2), (resourceLimitChunk, index) => (
-              <Fragment key={index}>
-                {_.map(resourceLimitChunk, (resourceLimit) => {
-                  const key = resourceLimit.slotName;
+      ) : (
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <Banner
+            role="status"
+            status="info"
+            title={t('environment.ResourceLimitAppliesToNewSessionsOnly')}
+          />
+          <Form
+            ref={formRef}
+            layout="vertical"
+            initialValues={_.fromPairs(
+              _.map(limits, (item) => [
+                item.slotName,
+                toInputValue(item.slotName, item.min),
+              ]),
+            )}
+          >
+            {/* ADR 0020 R2: a fixed two-column split. */}
+            <Grid columns={2} columnGap={6} rowGap={4} align="start">
+              {_.map(_.chunk(limits, 2), (resourceLimitChunk, index) => (
+                <Fragment key={index}>
+                  {_.map(resourceLimitChunk, (resourceLimit) => {
+                    const key = resourceLimit.slotName;
 
-                  if (!key) {
-                    return null;
-                  }
+                    if (!key) {
+                      return null;
+                    }
 
-                  return (
-                    <BAIFormItem
-                      key={key}
-                      label={
-                        _.get(mergedResourceSlots, key)?.description ||
-                        _.upperCase(key)
-                      }
-                      name={key}
-                      rules={[
-                        // Minimum resource values are assumed as 1 CPU core and 1 GiB memory.
-                        // Accelerators (e.g., GPUs) have no minimum requirement and can be set arbitrarily.
-                        // To preserve the key, the UI marks this field as required to prevent users from submitting an empty value.
-                        {
-                          required: true,
-                        },
-                        {
-                          validator: (_, value) => {
-                            if (
-                              key === 'mem' &&
-                              value &&
-                              compareNumberWithUnits(
-                                value,
-                                DEFAULT_MIN_MEMORY,
-                              ) < 0
-                            ) {
-                              return Promise.reject(
-                                new Error(
-                                  t('environment.ErrorMinimumValue', {
-                                    value: DEFAULT_MIN_MEMORY,
-                                    key: mergedResourceSlots?.[key]
-                                      ?.description,
-                                  }),
-                                ),
-                              );
-                            }
-                            return Promise.resolve();
+                    return (
+                      <BAIFormItem
+                        key={key}
+                        label={
+                          _.get(mergedResourceSlots, key)?.description ||
+                          _.upperCase(key)
+                        }
+                        name={key}
+                        rules={[
+                          // Minimum resource values are assumed as 1 CPU core and 1 GiB memory.
+                          // Accelerators (e.g., GPUs) have no minimum requirement and can be set arbitrarily.
+                          // To preserve the key, the UI marks this field as required to prevent users from submitting an empty value.
+                          {
+                            required: true,
                           },
-                        },
-                      ]}
-                    >
-                      {key === 'mem' ? (
-                        <BAIDynamicUnitInputNumber
-                          defaultUnit="g"
-                          min={DEFAULT_MIN_MEMORY}
-                          style={{ width: '100%' }}
-                        />
-                      ) : (
-                        // antd InputNumber `suffix` -> Astryx NumberInput
-                        // `units` (MAPPING.md §3.17), via the Form adapter.
-                        <BAINumberInput
-                          width="100%"
-                          aria-label={
-                            _.get(mergedResourceSlots, key)?.description ||
-                            _.upperCase(key)
-                          }
-                          min={
-                            key === 'cpu' ? DEFAULT_MIN_CPU : DEFAULT_MIN_OTHER
-                          }
-                          step={_.includes(key, '.shares') ? 0.1 : 1}
-                          units={mergedResourceSlots?.[key]?.display_unit || ''}
-                        />
-                      )}
-                    </BAIFormItem>
-                  );
-                })}
-              </Fragment>
-            ))}
-          </Grid>
-        </Form>
-      </BAIFlex>
+                          {
+                            validator: (_, value) => {
+                              if (
+                                key === 'mem' &&
+                                value &&
+                                compareNumberWithUnits(
+                                  value,
+                                  DEFAULT_MIN_MEMORY,
+                                ) < 0
+                              ) {
+                                return Promise.reject(
+                                  new Error(
+                                    t('environment.ErrorMinimumValue', {
+                                      value: DEFAULT_MIN_MEMORY,
+                                      key: mergedResourceSlots?.[key]
+                                        ?.description,
+                                    }),
+                                  ),
+                                );
+                              }
+                              return Promise.resolve();
+                            },
+                          },
+                        ]}
+                      >
+                        {key === 'mem' ? (
+                          <BAIDynamicUnitInputNumber
+                            defaultUnit="g"
+                            min={DEFAULT_MIN_MEMORY}
+                            style={{ width: '100%' }}
+                          />
+                        ) : (
+                          // antd InputNumber `suffix` -> Astryx NumberInput
+                          // `units` (MAPPING.md §3.17), via the Form adapter.
+                          <BAINumberInput
+                            width="100%"
+                            aria-label={
+                              _.get(mergedResourceSlots, key)?.description ||
+                              _.upperCase(key)
+                            }
+                            min={
+                              key === 'cpu'
+                                ? DEFAULT_MIN_CPU
+                                : DEFAULT_MIN_OTHER
+                            }
+                            step={_.includes(key, '.shares') ? 0.1 : 1}
+                            units={
+                              mergedResourceSlots?.[key]?.display_unit || ''
+                            }
+                          />
+                        )}
+                      </BAIFormItem>
+                    );
+                  })}
+                </Fragment>
+              ))}
+            </Grid>
+          </Form>
+        </BAIFlex>
+      )}
     </BAIModal>
   );
 };
