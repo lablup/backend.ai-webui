@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7af5a6d074bf4f4ad3330aa4af758e12>>
+ * @generated SignedSource<<c34d01b87470b9b053ea8cfd65566ed2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,9 @@ export type DeploymentAddRevisionModalTestQuery$variables = {
 };
 export type DeploymentAddRevisionModalTestQuery$data = {
   readonly deployment: {
+    readonly currentRevision: {
+      readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource">;
+    } | null | undefined;
     readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_deployment">;
   } | null | undefined;
 };
@@ -135,6 +138,22 @@ return {
             "args": null,
             "kind": "FragmentSpread",
             "name": "DeploymentAddRevisionModal_deployment"
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "DeploymentRevision",
+            "kind": "LinkedField",
+            "name": "currentRevision",
+            "plural": false,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "DeploymentAddRevisionModal_revisionSource"
+              }
+            ],
+            "storageKey": null
           }
         ],
         "storageKey": null
@@ -439,7 +458,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ea6729005d7434a1194d613d12445369",
+    "cacheID": "c8d8d31821cf169f62e2b4cb6e9aef93",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -613,11 +632,11 @@ return {
     },
     "name": "DeploymentAddRevisionModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  managedBy\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
+    "text": "query DeploymentAddRevisionModalTestQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    ...DeploymentAddRevisionModal_deployment\n    currentRevision {\n      ...DeploymentAddRevisionModal_revisionSource\n      id\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on Deployment {\n  id\n  entityId\n  projectId\n  managedBy\n  project {\n    name\n    type\n    id\n  }\n  creator {\n    entityId\n    email\n    id\n  }\n  resourceGroup {\n    name\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "d2957c58f60c2149e43adcf372294257";
+(node as any).hash = "d4edea646366ab30a7b868bfd3941999";
 
 export default node;
