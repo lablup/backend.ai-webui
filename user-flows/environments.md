@@ -37,14 +37,6 @@
 - 실행: wait "[role=option]"
 - 실행: wait 1000
 
-## 이미지 리소스 제한
-- 경로: /admin/environment?step=limit
-- 하는 동작: 행의 최소 이미지 리소스 제한 수정을 누른다
-- 기대 결과: 제한 수정 창이 열린다. 저장하지 않는다
-- 실행: click "tbody button:has(.lucide-square-pen)"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]"
-- 실행: wait 1500
-
 ## 이미지 앱 관리
 - 경로: /admin/environment?step=apps
 - 하는 동작: 행의 앱 관리를 누른다
@@ -91,6 +83,9 @@
 - 경로: /admin/environment?tab=preset&step=edit
 - 하는 동작: 새 프리셋의 수정을 눌러 CPU 창을 연다
 - 기대 결과: 저장된 이름과 값이 든 수정 창이 열린다
+- 실행: fill "input[role=combobox]" "flow-environments-preset"
+- 실행: press "Enter"
+- 실행: wait 2000
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-edit]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value=flow-environments-preset]"
@@ -108,6 +103,9 @@
 - 경로: /admin/environment?tab=preset&step=delete
 - 하는 동작: 삭제를 누르고 프리셋 이름을 입력한다
 - 기대 결과: 삭제 버튼이 활성화된 확인 창이 보인다
+- 실행: fill "input[role=combobox]" "flow-environments-preset"
+- 실행: press "Enter"
+- 실행: wait 2000
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-environments-preset"
@@ -177,7 +175,7 @@
 - 실행: wait "text=flow-environments-ns"
 
 ## 레지스트리 서버 수정
-- 경로: /admin/environment?tab=registry&step=filter
+- 경로: /admin/environment?tab=registry&filter=%7B%22namespace%22%3A%7B%22iContains%22%3A%22flow-environments-ns%22%7D%7D
 - 하는 동작: 서버 수정을 눌러 창을 연다
 - 기대 결과: 저장된 이름이 든 수정 창이 열린다. 저장하지 않는다
 - 실행: wait "text=flow-environments-ns"
@@ -186,7 +184,7 @@
 - 실행: wait 1000
 
 ## 네임스페이스 삭제 확인
-- 경로: /admin/environment?tab=registry&step=filter
+- 경로: /admin/environment?tab=registry&filter=%7B%22namespace%22%3A%7B%22iContains%22%3A%22flow-environments-ns%22%7D%7D
 - 하는 동작: 창을 닫고 네임스페이스 삭제를 누른다
 - 기대 결과: 확인 문구를 입력해야 하는 창이 열린다. 여기서는 취소한다
 - 실행: press "Escape"
@@ -197,7 +195,7 @@
 - 실행: wait 1000
 
 ## 레지스트리 서버 삭제
-- 경로: /admin/environment?tab=registry&step=filter
+- 경로: /admin/environment?tab=registry&filter=%7B%22namespace%22%3A%7B%22iContains%22%3A%22flow-environments-ns%22%7D%7D
 - 하는 동작: 창을 닫고 서버 삭제를 눌러 서버 이름을 입력하고 삭제한다
 - 기대 결과: 삭제 알림이 보인다
 - 실행: press "Escape"

@@ -109,6 +109,9 @@
 - 경로: /admin/agent?tab=resourceGroup
 - 하는 동작: 새 자원 그룹 이름을 누른다
 - 기대 결과: 속성과 기본 세션 옵션이 든 상세가 열린다
+- 실행: fill "input[role=combobox]" "flow-resources-rg"
+- 실행: press "Enter"
+- 실행: wait 2000
 - 실행: click "text=flow-resources-rg"
 - 실행: wait "dialog.astryx-drawer[open] button:has(.lucide-square-pen)"
 - 실행: wait 3000
@@ -136,6 +139,9 @@
 - 기대 결과: 삭제 버튼이 활성화된 확인 창이 보인다
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "[role=radio][aria-checked=false]"
+- 실행: fill "input[role=combobox]" "flow-resources-rg"
+- 실행: press "Enter"
+- 실행: wait 2000
 - 실행: wait "text=flow-resources-rg"
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: fill "input[name=confirmText]" "flow-resources-rg"
