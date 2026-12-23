@@ -78,7 +78,7 @@
 - 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option][id$='-item-0']"
 - 실행: wait 1000
-- 실행: click ".uic-modal[data-uic-modal-open] button[role=combobox]:not(#scopeType)"
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]:not(#scopeType):not([aria-disabled=true])"
 - 실행: wait ":popover-open [role=option]"
 - 실행: click ":popover-open [role=option]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-rbac-role']"
@@ -98,8 +98,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D
 - 하는 동작: 이름으로 거른 목록에서 역할 이름을 누른다
 - 기대 결과: 역할 정보와 권한 탭이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) tr button"
 - 실행: wait "dialog.astryx-drawer[open]"
 - 실행: wait 1000
@@ -110,8 +110,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=1
 - 하는 동작: 상세의 역할 할당 탭을 누른다
 - 기대 결과: 할당한 사용자 목록과 사용자 할당 버튼이 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) tr button"
 - 실행: wait "dialog.astryx-drawer[open]"
 - 실행: wait 1000
@@ -124,21 +124,21 @@
 - 하는 동작: 사용자 할당을 누른다
 - 기대 결과: 사용자를 고르는 창이 열린다
 - 실행: click "dialog.astryx-drawer[open] button:has(.lucide-plus)"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=combobox]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
 - 실행: wait 1000
 
 ## 할당할 사용자 선택
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=1
 - 하는 동작: 목록에서 만든 사용자를 검색해 고른다
 - 기대 결과: 고른 사용자가 창에 보인다
-- 실행: click ".uic-modal[data-uic-modal-open] [role=combobox]"
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
 - 실행: wait ":popover-open input"
 - 실행: fill ":popover-open input" "flow-rbac-user@example.com"
 - 실행: wait 2000
 - 실행: click "text=flow-rbac-user@example.com"
 - 실행: wait 1000
 - 실행: press "Escape"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=combobox]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
 - 실행: wait "text=flow-rbac-user@example.com"
 
 ## 사용자 할당
@@ -156,8 +156,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=2
 - 하는 동작: 역할 할당 탭에서 할당 해제를 누른다
 - 기대 결과: 해제를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) tr button"
 - 실행: wait "dialog.astryx-drawer[open]"
 - 실행: wait 1000
@@ -184,8 +184,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=3
 - 하는 동작: 행의 비활성화를 누른다
 - 기대 결과: 비활성화를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-deactivate]"
 - 실행: wait ":popover-open button[data-variant=destructive]"
 - 실행: wait 1000
@@ -194,8 +194,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&v=3
 - 하는 동작: 확인 창의 비활성화를 누른다
 - 기대 결과: 역할이 활성 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ":popover-open button[data-variant=destructive]"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-deactivate]))"
 - 실행: wait 2000
@@ -204,8 +204,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&status=DELETED
 - 하는 동작: 비활성 목록에서 역할을 찾는다
 - 기대 결과: 역할과 활성화, 삭제 동작이 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait 2000
 
@@ -213,8 +213,8 @@
 - 경로: /admin/rbac?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-rbac-role%22%7D%7D&status=DELETED
 - 하는 동작: 삭제를 누른다
 - 기대 결과: 역할 이름을 넣어야 하는 삭제 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-role"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait 1000
@@ -235,8 +235,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D
 - 하는 동작: 만든 사용자를 비활성화한다
 - 기대 결과: 사용자가 활성 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-toggle-status]"
 - 실행: wait ":popover-open button[data-variant=destructive]"
 - 실행: click ":popover-open button[data-variant=destructive]"
@@ -247,8 +247,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D&status=INACTIVE
 - 하는 동작: 비활성 목록에서 사용자를 삭제한다
 - 기대 결과: 삭제 안내가 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
 - 실행: click ":popover-open [role=menuitem]:has(.lucide-trash-2)"
 - 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
@@ -261,8 +261,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 확인 문구를 넣고 영구 삭제한다
 - 기대 결과: 사용자가 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-rbac-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait "text=flow-rbac-user@example.com"

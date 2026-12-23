@@ -44,8 +44,8 @@
 - 경로: /admin/users
 - 하는 동작: 생성을 누른다
 - 기대 결과: 창이 닫히고 새 사용자가 목록에 보인다
-- 실행: wait 1000
 - 실행: wait ".uic-modal[data-uic-modal-open] input#email[value='flow-users-user@example.com']"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=flow-users-user@example.com"
@@ -55,16 +55,16 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D
 - 하는 동작: 이메일로 거른 목록을 연다
 - 기대 결과: 새 사용자 한 명만 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 사용자 상세
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D
 - 하는 동작: 사용자 정보를 누른다
 - 기대 결과: 계정 정보와 소속을 보여 주는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-info]"
 - 실행: wait ".uic-modal[data-uic-modal-open] [data-testid=bai-name-action-edit-labels]"
 - 실행: wait 2000
@@ -73,8 +73,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=1
 - 하는 동작: 수정을 누른다
 - 기대 결과: 계정 값이 채워진 수정 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
 - 실행: wait ".uic-modal[data-uic-modal-open] #full_name"
 - 실행: wait 1000
@@ -105,8 +105,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=2
 - 하는 동작: 수정 창에서 프로젝트 선택 목록을 연다
 - 기대 결과: 더할 수 있는 프로젝트가 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
 - 실행: click ".uic-modal[data-uic-modal-open] #project_ids"
 - 실행: wait ":popover-open [role=option]"
@@ -123,8 +123,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=3
 - 하는 동작: 행의 추가 작업에서 로그인 차단 해제를 누른다
 - 기대 결과: 차단 해제를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
 - 실행: click ":popover-open [role=menuitem]:has(.lucide-lock-open)"
 - 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
@@ -134,8 +134,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=3
 - 하는 동작: 확인 창의 로그인 차단 해제를 누른다
 - 기대 결과: 차단을 해제했다는 안내가 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 1000
@@ -144,8 +144,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=4
 - 하는 동작: 비활성화를 누른다
 - 기대 결과: 비활성화를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-toggle-status]"
 - 실행: wait ":popover-open button[data-variant=destructive]"
 - 실행: wait 1000
@@ -154,8 +154,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&v=4
 - 하는 동작: 확인 창의 비활성화를 누른다
 - 기대 결과: 사용자가 활성 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ":popover-open button[data-variant=destructive]"
 - 실행: wait "body:not(:has(tbody tr[aria-rowindex]))"
 - 실행: wait 2000
@@ -164,16 +164,16 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE
 - 하는 동작: 비활성 목록에서 사용자를 찾는다
 - 기대 결과: 비활성화한 사용자가 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 사용자 삭제 확인
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE
 - 하는 동작: 행의 추가 작업에서 사용자 삭제를 누른다
 - 기대 결과: 삭제를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) button:has(.lucide-ellipsis-vertical)"
 - 실행: click ":popover-open [role=menuitem]:has(.lucide-trash-2)"
 - 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
@@ -183,8 +183,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE
 - 하는 동작: 확인 창의 삭제를 누른다
 - 기대 결과: 삭제한 상태가 되어 다시 활성화와 영구 삭제를 고를 수 있다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 1000
@@ -193,8 +193,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 행의 영구 삭제를 누른다
 - 기대 결과: 확인 문구를 넣어야 하는 영구 삭제 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait "text=flow-users-user@example.com"
@@ -204,8 +204,8 @@
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-users-user%40example.com%22%7D%7D&status=INACTIVE&v=1
 - 하는 동작: 확인 문구를 넣고 영구 삭제를 누른다
 - 기대 결과: 창이 닫히고 사용자가 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-users-user@example.com"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "영구 삭제"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"

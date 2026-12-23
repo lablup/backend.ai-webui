@@ -33,7 +33,7 @@
 - 하는 동작: 검색 칸을 누른다
 - 기대 결과: 이메일, 사용자 이름 같은 검색 조건을 고를 수 있다
 - 실행: wait "tbody tr[aria-rowindex]"
-- 실행: click "input[placeholder='검색']"
+- 실행: click "text=검색"
 - 실행: wait ":popover-open [role=option]"
 
 ## 멤버 추가와 제거 동작 없음
@@ -41,7 +41,7 @@
 - 하는 동작: 멤버를 더하거나 빼는 버튼이 있는지 본다
 - 기대 결과: 목록을 보는 화면이라 추가 버튼과 행의 수정, 제거 동작이 없다
 - 실행: wait "tbody tr[aria-rowindex]"
-- 실행: wait "body:not(:has(.lucide-plus)):not(:has([data-testid^=bai-name-action]))"
+- 실행: wait "#astryx-app-shell-main:not(:has(button[data-variant=primary], [data-testid^=bai-name-action]))"
 - 실행: wait 3000
 
 ## 멤버 역할 확인

@@ -41,8 +41,8 @@
 - 경로: /admin/project
 - 하는 동작: OK 를 누른다
 - 기대 결과: 창이 닫히고 생성 안내와 새 프로젝트가 보인다
-- 실행: wait 1000
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-projects-project']"
+- 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=flow-projects-project"
@@ -52,8 +52,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D
 - 하는 동작: 이름으로 거른 목록에서 수정을 누른다
 - 기대 결과: 값이 채워진 수정 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-edit]"
 - 실행: wait ".uic-modal[data-uic-modal-open] #description"
 - 실행: wait 1000
@@ -76,10 +76,10 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&v=1
 - 하는 동작: 프로젝트 관리자 권한 설정을 누르고 사용자 선택 목록을 연다
 - 기대 결과: 관리자로 지정할 사용자를 고를 수 있다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-set-project-admin]"
-- 실행: click ".uic-modal[data-uic-modal-open] input[role=combobox], .uic-modal[data-uic-modal-open] button[role=combobox]"
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup=listbox]"
 - 실행: wait ":popover-open [role=option]"
 - 실행: wait 1000
 
@@ -87,8 +87,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&v=2
 - 하는 동작: 프로젝트 행에서 할 수 있는 동작을 본다
 - 기대 결과: 관리자 권한 설정, 수정, 비활성화만 있고 멤버 관리는 없다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "tbody:not(:has(tr ~ tr)):not(:has([data-testid^=bai-name-action]:not([data-testid=bai-name-action-set-project-admin]):not([data-testid=bai-name-action-edit]):not([data-testid=bai-name-action-deactivate])))"
 - 실행: wait 2000
 
@@ -96,8 +96,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&v=3
 - 하는 동작: 비활성화를 누른다
 - 기대 결과: 비활성화를 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-deactivate]"
 - 실행: wait ":popover-open button[data-variant=destructive]"
 - 실행: wait 1000
@@ -106,8 +106,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&v=3
 - 하는 동작: 확인 창의 비활성화를 누른다
 - 기대 결과: 프로젝트가 활성 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ":popover-open button[data-variant=destructive]"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-deactivate]))"
 - 실행: wait 2000
@@ -116,8 +116,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive
 - 하는 동작: 비활성 목록에서 프로젝트를 찾는다
 - 기대 결과: 비활성화한 프로젝트와 활성화, 삭제 동작이 보인다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait 2000
 
@@ -125,8 +125,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive
 - 하는 동작: 삭제를 누른다
 - 기대 결과: 프로젝트 이름을 넣어야 하는 삭제 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-purge]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait 1000
@@ -135,8 +135,8 @@
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive
 - 하는 동작: 프로젝트 이름을 넣고 삭제를 누른다
 - 기대 결과: 창이 닫히고 프로젝트가 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-projects-project"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-projects-project"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"

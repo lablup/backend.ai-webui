@@ -76,8 +76,8 @@
 - 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D
 - 하는 동작: 이름으로 거른 목록에서 모델을 누른다
 - 기대 결과: 일반 폴더는 모델 목록에 보이지 않는다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-admin-data-folder"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "text=모델"
 - 실행: wait "text=표시할 데이터가 없습니다"
 - 실행: wait 2000
@@ -86,8 +86,8 @@
 - 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&v=1
 - 하는 동작: 휴지통으로 이동을 누른다
 - 기대 결과: 이동을 확인하는 창이 열린다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-admin-data-folder"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete]"
 - 실행: wait ":popover-open button[data-variant=destructive]"
 - 실행: wait 1000
@@ -96,8 +96,8 @@
 - 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&v=1
 - 하는 동작: 확인 창의 버튼을 누른다
 - 기대 결과: 폴더가 활성 목록에서 사라진다
-- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: wait "text=flow-admin-data-folder"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click ":popover-open button[data-variant=destructive]"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
