@@ -15,6 +15,7 @@ import BAITabs from '../../components/BAITabs';
 import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { handleRowSelectionChange } from '../../helper';
+import { getRowOpenProps } from '../../helper/rowOpenProps';
 import {
   SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,
@@ -23,6 +24,7 @@ import { useWebUINavigate } from '../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import { useProjectPath } from '../../hooks/useRouteScope';
 import { useSessionStatusPolling } from '../../hooks/useSessionStatusPolling';
 import { toProjectContext } from '../../types/projectContext';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -99,6 +101,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
 
   const location = useLocation();
   const webUINavigate = useWebUINavigate();
+  const buildProjectPath = useProjectPath();
 
   const {
     variables: pageVariables,
@@ -378,6 +381,20 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           setFilter(toEntityLabelFilter(label));
         }}
         sessionsFrgmt={sessionNodes}
+        onRow={(session) =>
+          getRowOpenProps(() => {
+            const params = new URLSearchParams(location.search);
+            params.set('sessionDetail', session.entityId);
+            webUINavigate(
+              {
+                pathname: location.pathname,
+                hash: location.hash,
+                search: params.toString(),
+              },
+              { replace: true },
+            );
+          })
+        }
         loading={isLoading}
         order={order as (typeof availableSessionV2SorterValues)[number]}
         onChangeOrder={(nextOrder) => {
@@ -424,18 +441,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                   <BAINameActionCell
                     title={session.name}
                     showActions="always"
-                    onTitleClick={() => {
-                      const params = new URLSearchParams(location.search);
-                      params.set('sessionDetail', session.entityId);
-                      webUINavigate(
-                        {
-                          pathname: location.pathname,
-                          hash: location.hash,
-                          search: params.toString(),
-                        },
-                        { replace: true },
-                      );
-                    }}
+                    to={buildProjectPath(`session/${session.entityId}`)}
                     actions={filterOutEmpty([
                       {
                         key: 'terminate',

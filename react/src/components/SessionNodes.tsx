@@ -6,7 +6,10 @@ import {
   SessionNodesFragment$data,
   SessionNodesFragment$key,
 } from '../__generated__/SessionNodesFragment.graphql';
+import { getRowOpenProps } from '../helper/rowOpenProps';
+import { useWebUINavigate } from '../hooks';
 import { useEffectiveUserRole } from '../hooks/useIsDomainAdmin';
+import { useProjectPath } from '../hooks/useRouteScope';
 import {
   getUtilizationMetricName,
   SessionUtilizationContext,
@@ -42,6 +45,7 @@ import { PowerOffIcon, SettingsIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
+import { useLocation } from 'react-router-dom';
 
 export type SessionNodeInList = NonNullable<SessionNodesFragment$data[number]>;
 
@@ -68,7 +72,6 @@ interface SessionNodesProps extends Omit<
   'dataSource' | 'columns' | 'onChangeOrder'
 > {
   sessionsFrgmt: SessionNodesFragment$key;
-  onClickSessionName?: (session: SessionNodeInList) => void;
   disableSorter?: boolean;
   /**
    * The scope that lists the sessions, to read their utilization in one
@@ -83,9 +86,12 @@ interface SessionNodesProps extends Omit<
   ) => void;
 }
 
+/**
+ * A row opens the session drawer (`?sessionDetail=`), which the page mounts;
+ * the name links to the session page of the current console.
+ */
 const SessionNodes: React.FC<SessionNodesProps> = ({
   sessionsFrgmt,
-  onClickSessionName,
   disableSorter,
   enableTierColumns,
   utilizationScope,
@@ -95,6 +101,9 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
   'use memo';
   const { t } = useTranslation();
   const userRole = useEffectiveUserRole();
+  const location = useLocation();
+  const webUINavigate = useWebUINavigate();
+  const buildProjectPath = useProjectPath();
   const loginConfig = useEffectiveLoginConfig();
   const [terminateTarget, setTerminateTarget] =
     useState<SessionNodeInList | null>(null);
@@ -196,11 +205,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
             <BAINameActionCell
               title={name}
               showActions="always"
-              onTitleClick={
-                onClickSessionName
-                  ? () => onClickSessionName(session)
-                  : undefined
-              }
+              to={buildProjectPath(`session/${session.entityId}`)}
               actions={filterOutEmpty([
                 enableTierColumns && {
                   key: 'editTier',
@@ -418,6 +423,26 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
         size="small"
         dataSource={filteredSessions}
         columns={columns}
+        onRow={(session) =>
+          getRowOpenProps(() => {
+            const params = new URLSearchParams(location.search);
+            params.set('sessionDetail', session.entityId);
+            // The fragment in the location state saves the drawer a fetch.
+            webUINavigate(
+              {
+                pathname: location.pathname,
+                hash: location.hash,
+                search: params.toString(),
+              },
+              {
+                state: {
+                  sessionDetailDrawerFrgmt: session,
+                  createdAt: new Date().toISOString(),
+                },
+              },
+            );
+          })
+        }
         onChangeOrder={(order) => {
           onChangeOrder?.(
             (order as (typeof availableSessionSorterValues)[number]) || null,

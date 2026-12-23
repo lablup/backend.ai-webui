@@ -14,7 +14,7 @@ import {
   type OnUrlUpdateFunction,
 } from 'nuqs/adapters/testing';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { createMockEnvironment } from 'relay-test-utils';
 
 vi.mock('react-i18next', () => ({
@@ -83,15 +83,22 @@ const renderPage = (search = '') => {
   const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter>
-        <NuqsTestingAdapter
-          searchParams={search}
-          onUrlUpdate={onUrlUpdate}
-          hasMemory
-        >
-          <ProjectAdminSessionPage />
-        </NuqsTestingAdapter>
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter([
+          {
+            path: '*',
+            element: (
+              <NuqsTestingAdapter
+                searchParams={search}
+                onUrlUpdate={onUrlUpdate}
+                hasMemory
+              >
+                <ProjectAdminSessionPage />
+              </NuqsTestingAdapter>
+            ),
+          },
+        ])}
+      />
     </RelayEnvironmentProvider>,
   );
   return { environment, onUrlUpdate };
