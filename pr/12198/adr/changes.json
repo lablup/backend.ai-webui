@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-v2-session-usage-trend",
   "baseSha": "e193f3524e683cae989096aedbb3caa68739b70c",
-  "headSha": "1ae0ca82b23f9f2fffb6bdaae7c9f133782d8111",
+  "headSha": "87b55d2c0a933cff72fde40efa66cdf98befeaef",
   "adrs": [
     {
       "id": "0067",
