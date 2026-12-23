@@ -17,19 +17,16 @@ import {
   withinWindow,
 } from '../../../components/DashboardPanels/timeRange';
 import { useScopedAuditLogUserEmails } from '../../../components/ScopedAuditLog';
-import { buildPath } from '../../../helper/pathBuilder';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
+import AuditLogActor from './AuditLogActor';
 import AuditLogDetailDrawer from './AuditLogDetailDrawer';
-import {
-  auditLogTargetKind,
-  useAuditLogTargetNames,
-} from './useAuditLogTargetNames';
+import AuditLogTarget from './AuditLogTarget';
+import { useAuditLogTargetNames } from './useAuditLogTargetNames';
 import {
   AUDIT_LOG_ACTION_NAMES,
   BAIAdminUserV2Select,
   BAIAuditLogNodes,
   BAIFlex,
-  BAIId,
   BAILink,
   BAIScopedUserSelect,
   BAISelect,
@@ -43,7 +40,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
-import { useDeferredValue, useState, type ReactNode } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 import { useLocation } from 'react-router-dom';
@@ -236,11 +233,6 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
     return { pathname: location.pathname, search: search.toString() };
   };
 
-  const renderActor = (triggeredBy?: string | null): ReactNode => {
-    if (!triggeredBy) return t('auditLog.System');
-    return userEmails[triggeredBy] || <BAIId uuid={triggeredBy} />;
-  };
-
   const typeLabels = auditEntityTypeLabels(
     t,
     _.uniq([
@@ -248,37 +240,6 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
       ..._.compact(items.map((item) => item.entityType)),
     ]),
   );
-
-  const renderTarget = ({
-    entityType,
-    entityId,
-  }: {
-    entityType?: string | null;
-    entityId?: string | null;
-  }): ReactNode => {
-    if (!entityId) return entityType ? typeLabels[entityType] : '-';
-    const kind = auditLogTargetKind(entityType);
-    const name = targetNames[entityId];
-    if (kind && name) {
-      const to =
-        kind === 'session'
-          ? searchWith('sessionDetail', entityId)
-          : kind === 'vfolder'
-            ? searchWith('folder', entityId)
-            : `${buildPath(
-                project ? 'projectAdmin' : 'admin',
-                'deployments',
-                project?.name,
-              )}/${entityId}`;
-      return <BAILink to={to}>{name}</BAILink>;
-    }
-    return (
-      <BAIFlex gap="xs" align="center">
-        {entityType ? typeLabels[entityType] : null}
-        <BAIId uuid={entityId} />
-      </BAIFlex>
-    );
-  };
 
   const actionNames = _.uniq(
     _.compact([
@@ -416,13 +377,26 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
             },
             {
               ...column('triggeredBy'),
-              render: (_value, record) => renderActor(record.triggeredBy),
+              render: (_value, record) => (
+                <AuditLogActor
+                  triggeredBy={record.triggeredBy}
+                  email={userEmails[record.triggeredBy ?? '']}
+                />
+              ),
             },
             column('actionName'),
             {
               key: 'target',
               title: t('auditLog.Target'),
-              render: (_value, record) => renderTarget(record),
+              render: (_value, record) => (
+                <AuditLogTarget
+                  entityType={record.entityType}
+                  entityId={record.entityId}
+                  typeLabel={typeLabels[record.entityType ?? '']}
+                  name={targetNames[record.entityId ?? '']}
+                  project={project}
+                />
+              ),
             },
             column('status'),
           ];
@@ -442,9 +416,22 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
           detailItem
             ? {
                 createdAt: detailItem.createdAt,
-                actor: renderActor(detailItem.triggeredBy),
+                actor: (
+                  <AuditLogActor
+                    triggeredBy={detailItem.triggeredBy}
+                    email={userEmails[detailItem.triggeredBy ?? '']}
+                  />
+                ),
                 action: actionLabel(detailItem.actionName),
-                target: renderTarget(detailItem),
+                target: (
+                  <AuditLogTarget
+                    entityType={detailItem.entityType}
+                    entityId={detailItem.entityId}
+                    typeLabel={typeLabels[detailItem.entityType ?? '']}
+                    name={targetNames[detailItem.entityId ?? '']}
+                    project={project}
+                  />
+                ),
                 result: resultLabel(detailItem.status),
                 requestId: detailItem.requestId,
                 description: detailItem.description,
