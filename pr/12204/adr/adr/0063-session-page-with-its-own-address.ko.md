@@ -1,5 +1,7 @@
 # 0063 — A session page with its own address next to the session drawer
 
+> [ADR 0070](0070-session-lists-open-the-drawer-and-the-page.ko.md)이 Decision 4절의 **Behaviour** 를 대신한다. 목록의 행은 옆 창을, 세션 이름은 페이지를 열고, 옆 창은 표가 없는 요약이다. `?sessionDetail=` 는 계속 옆 창을 연다.
+
 ## Summary
 
 - 세션을 보는 화면은 둘이다. 옆 창(`SessionDetailDrawer`)은 요약이고, 세션 페이지는 문제의 원인을 확인하는 곳이다.

@@ -1,5 +1,7 @@
 # 0063 — A session page with its own address next to the session drawer
 
+> [ADR 0070](0070-session-lists-open-the-drawer-and-the-page.md) replaces **Behaviour** in decision section 4: a list row opens the drawer, a session name opens the page, and the drawer is a summary without tables. `?sessionDetail=` still opens the drawer.
+
 ## Summary
 
 - A session has two views: the drawer (`SessionDetailDrawer`) is the summary, and the session page is where a user finds the cause of a problem.

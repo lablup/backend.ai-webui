@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-v2-session-drawer-summary",
   "baseSha": "2b2b3d1b8d57578bcf932b252d5d2174a8a5fb0d",
-  "headSha": "6dc0135d44d788fe8dcc91efb3903f1059c4610b",
+  "headSha": "8aa924c4dc37e2d7e325b0a9b176c50049aa35b7",
   "adrs": [
     {
       "id": "0063",
@@ -18,10 +18,25 @@
           "status": "modified"
         }
       }
+    },
+    {
+      "id": "0070",
+      "status": "added",
+      "title": "Session lists open the drawer and the page",
+      "files": {
+        "en": {
+          "path": "adr/0070-session-lists-open-the-drawer-and-the-page.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0070-session-lists-open-the-drawer-and-the-page.ko.md",
+          "status": "added"
+        }
+      }
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }
