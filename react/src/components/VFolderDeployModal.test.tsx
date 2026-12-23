@@ -778,6 +778,52 @@ describe('VFolderDeployModal preset values at submit', () => {
   });
 
   it.each([
+    ['filled in from the preset', ''],
+    ['typed', 'cr.example/other:2@x86_64'],
+  ])('sends no image after the name %s is emptied', async (_case, typed) => {
+    const { user, change, deploy, revision } = await start({
+      ...NO_NAMESPACES,
+      launcherImagesPublicQuery: (operation: any) =>
+        MockPayloadGenerator.generate(operation, {
+          ImagePage: () => ({
+            totalCount: 1,
+            items: [
+              {
+                entityId: IMAGE_ID,
+                name: 'alpha',
+                registryHost: 'cr.example',
+                image: 'alpha',
+                tag: '1',
+                architecture: 'x86_64',
+                accelerators: [],
+                labels: [],
+                resourceLimits: [],
+              },
+            ],
+          }),
+        }),
+    });
+    await change('deployment.Image');
+    const manual = await screen.findByRole('textbox', {
+      name: 'session.launcher.ManualImageName',
+    });
+    await waitFor(() => expect(manual).toHaveValue('cr.example/vllm:1@x86_64'));
+    if (typed) {
+      await user.clear(manual);
+      await user.type(manual, typed);
+    }
+    await user.clear(manual);
+
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'deployment.UseSelectedImage',
+      }),
+    ).not.toBeChecked();
+    await deploy();
+    expect(await revision()).toEqual(BASE_REVISION);
+  });
+
+  it.each([
     ['is not in the list', {}],
     ['cannot be read', { image: null }],
   ])(

@@ -384,7 +384,12 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
       component={false}
       layout="vertical"
       onValuesChange={(changed) => {
-        if ('environments' in changed) setIsImagePicked(true);
+        const image = changed.environments;
+        if (!image) return;
+        // Emptying the typed name picks nothing: the selectors fill themselves.
+        const isNameEmptied = 'manual' in image && !image.manual?.trim();
+        setIsImagePicked(!isNameEmptied);
+        if (isNameEmptied) setIsFilledImageUsed(false);
       }}
       initialValues={{
         environments: base.imageFullName ? { version: base.imageFullName } : {},
