@@ -1323,11 +1323,6 @@
       "count": 1
     }
   },
-  "src/pages/StatisticsPage/components/UserSessionsMetrics.tsx": {
-    "bai/no-manual-memoization": {
-      "count": 2
-    }
-  },
   "src/pages/VFolderNodeListPage/components/WebMCPVFolderListTools.tsx": {
     "import-x/no-unused-modules": {
       "count": 2

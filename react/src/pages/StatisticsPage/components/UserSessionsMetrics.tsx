@@ -82,6 +82,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
       useDeferredValue(queryRef),
     );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of initialBoardItems, which must keep its identity
   const sortedMetricMetadata = useMemo(() => {
     const metrics = container_utilization_metric_metadata?.metric_names || [];
 
@@ -147,6 +148,7 @@ const UserSessionsMetrics: React.FC<UserSessionsMetricsProps> = ({
     net_tx: newLineToBrElement(t('statistics.description.NetworkTx')),
   };
 
+  // eslint-disable-next-line bai/no-manual-memoization -- identity drives the render-phase board reset below; a new array each render loops
   const initialBoardItems = useMemo(() => {
     const defaultBoardItem: Array<BAIBoardItem> = _.map(
       sortedMetricMetadata,
