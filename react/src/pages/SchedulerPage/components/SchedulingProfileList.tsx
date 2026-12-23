@@ -10,7 +10,6 @@ import {
   SchedulingProfileOrderBy,
 } from '../../../__generated__/SchedulingProfileListQuery.graphql';
 import { App } from '../../../app-shim';
-import { sanitizeDeploymentFilter } from '../../../components/DeploymentStatusCategoryControl';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import SchedulingProfileCreateModal from './SchedulingProfileCreateModal';
 import {
@@ -31,8 +30,18 @@ import React, { useDeferredValue, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
 
-// A stored address may carry conditions this list does not offer.
-const FILTER_KEYS = ['name'];
+/**
+ * Keeps the name conditions of a URL filter, alone or under `AND`. A stored
+ * address may carry conditions this list does not offer.
+ */
+const pickNameConditions = (
+  filter: AdminSchedulingProfileFilter | null | undefined,
+): AdminSchedulingProfileFilter | undefined => {
+  const conditions = _.castArray(filter?.AND ?? filter)
+    .filter((condition) => _.isPlainObject(condition?.name))
+    .map((condition) => ({ name: condition?.name }));
+  return conditions.length > 1 ? { AND: conditions } : conditions[0];
+};
 
 type SchedulingProfileNode =
   SchedulingProfileListQuery$data['adminSchedulingProfiles']['items'][number];
@@ -69,7 +78,7 @@ const SchedulingProfileList: React.FC = () => {
     order: '-createdAt',
     orderFields: ['name', 'createdAt'],
   });
-  const filter = sanitizeDeploymentFilter(rawFilter, FILTER_KEYS);
+  const filter = pickNameConditions(rawFilter);
   const queryVariables = { ...variables, filter };
   const deferredVariables = useDeferredValue(queryVariables);
 

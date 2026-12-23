@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
 vi.mock('react-i18next', () => ({
@@ -98,10 +98,12 @@ const renderPage = (entry = '/admin/scheduler') => {
     });
   };
   resolveQueries();
+  // nuqs reads the address bar, so the router has to own it.
+  window.history.replaceState(null, '', entry);
   render(
     <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter initialEntries={[entry]}>
-        <NuqsAdapter>
+      <BrowserRouter>
+        <NuqsAdapter defaultOptions={{ shallow: false }}>
           <Suspense fallback="loading">
             <Routes>
               <Route path="/admin/scheduler" element={<SchedulerPage />} />
@@ -110,7 +112,7 @@ const renderPage = (entry = '/admin/scheduler') => {
           </Suspense>
           <LocationProbe />
         </NuqsAdapter>
-      </MemoryRouter>
+      </BrowserRouter>
     </RelayEnvironmentProvider>,
   );
   return { environment };
@@ -172,6 +174,25 @@ describe('SchedulerPage', () => {
       vi.mocked(environment.execute).mock.calls[0][0].operation.request
         .variables.filter,
     ).toBeNull();
+  });
+
+  it.each([
+    ['a name that is not an object', { name: 'gpu' }, null],
+    [
+      'two name conditions',
+      { AND: [{ name: { iContains: 'g' } }, { name: { iContains: 'p' } }] },
+      { AND: [{ name: { iContains: 'g' } }, { name: { iContains: 'p' } }] },
+    ],
+  ])('reads %s from the address', async (_case, stored, sent) => {
+    const { environment } = renderPage(
+      `/admin/scheduler?filter=${encodeURIComponent(JSON.stringify(stored))}`,
+    );
+
+    await screen.findByRole('link', { name: 'gpu-share' });
+    expect(
+      vi.mocked(environment.execute).mock.calls[0][0].operation.request
+        .variables.filter,
+    ).toEqual(sent);
   });
 
   it('copies every value and the slot weights into the new profile', async () => {
