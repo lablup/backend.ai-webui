@@ -224,6 +224,14 @@ Data in those folders can also be reused by mounting it when creating another co
 Users can specify the storage folders to mount in the compute session with the
 folder selector.
 
+The folder list shows the project that owns each folder (**My Project** for your
+personal project). Folders owned by a user rather than a project show no project
+name. An **Invited** label marks a folder shared from a project other than the
+current project and your personal project. If you have no access to that project,
+`-` appears instead of its name.
+
+![=700px](../images/launch_session_folder_selector.webp)
+
 Each selected folder is listed as a row with two path fields:
 
 - **Path in folder (source)**: The subfolder inside the storage folder to mount.
@@ -295,6 +303,13 @@ one session by default.
 Concurrent session launch is capped by the system; if the requested total
 exceeds your remaining session quota, a warning is shown and some sessions may
 be queued until resources become available.
+:::
+
+:::note
+If no resource group that can run sessions is assigned to the current project
+(SFTP-only resource groups do not count), the `Launch` button and the
+**Launch Multiple Sessions** menu are disabled. Hovering over them shows
+"Unavailable because no resource group is assigned to this project."
 :::
 
 If there is an issue with the settings, an error message will be displayed as follows.
