@@ -30,7 +30,7 @@
 
 ## 일반 사용자 생성 시도
 - 경로: /project/default/session/start?step=4&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-user%22%7D
-- 하는 동작: 검토 단계에서 시작을 누르고 확인한다
+- 하는 동작: 검토 단계에서 시작을 누르고 확인한다. 생성되면 세션 목록에서 종료한다
 - 기대 결과: 세션이 만들어져 세션 목록에 보인다
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
@@ -108,6 +108,7 @@
 - 경로: /project/default/session/start?step=4&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%2C%22cluster_mode%22%3A%22single-node%22%2C%22cluster_size%22%3A2%7D
 - 하는 동작: 클러스터 크기 2 의 구성을 검토한다. 에이전트가 한 대라 만들지 않는다
 - 기대 결과: 검토 화면에 단일 노드와 크기 2 가 보인다
+- 실행: wait "text=0.25"
 - 실행: wait "text=단일 노드"
 - 실행: wait 3000
 
@@ -141,8 +142,16 @@
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
 - 실행: wait "tbody tr [data-testid=bai-name-action-terminate]"
-- 실행: wait "text=flow-session-create-main"
 - 실행: wait 3000
+
+## 만든 세션 확인
+- 경로: /project/default/session?type=all&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-create-main%22%7D%7D
+- 하는 동작: 세션 목록을 만든 세션의 이름으로 거른 화면을 새로 연다
+- 기대 결과: 만든 세션 한 행이 보인다
+- 실행: wait ".bai-power-search .astryx-token"
+- 실행: wait "tbody:not(:has(tr:nth-child(2))) tr [data-testid=bai-name-action-terminate]"
+- 실행: wait "text=flow-session-create-main"
+- 실행: wait 1000
 
 ## 배치 세션 입력
 - 경로: /project/default/session/start?formValues=%7B%22sessionType%22%3A%22batch%22%2C%22sessionName%22%3A%22flow-session-create-batch%22%7D
@@ -154,7 +163,7 @@
 ## 최근 기록
 - 경로: /project/default/session/start
 - 하는 동작: 최근 기록을 눌러 템플릿 창을 연다
-- 기대 결과: 최근에 만든 세션 구성이 보인다
+- 기대 결과: 최근 기록 창이 열리고 구성이 보인다
 - 실행: click "text=최근 기록"
 - 실행: wait "[role=dialog][aria-modal=true] table tbody tr[aria-rowindex]"
 - 실행: wait "text=flow-session-create-main"
@@ -168,6 +177,6 @@
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "button[aria-label='세션 종료하기'][aria-disabled=true]"
+- 실행: wait "button[aria-label='세션 종료하기']:not([data-testid])[aria-disabled=true]"
 - 실행: wait 1000
 

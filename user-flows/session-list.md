@@ -28,6 +28,7 @@
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait "tbody tr [data-testid=bai-name-action-terminate]"
 - 실행: wait "text=flow-session-list-main"
 - 실행: wait 5000
 
@@ -37,6 +38,16 @@
 - 기대 결과: 인터랙티브 탭이 선택되고 만든 세션이 보인다
 - 실행: click "button[data-tab-value=interactive]"
 - 실행: wait "button[data-tab-value=interactive][aria-current=true]"
+- 실행: wait 3000
+- 실행: wait "tbody tr [data-testid=bai-name-action-terminate]"
+
+## 타입 탭 이름 확인
+- 경로: /project/default/session?type=interactive&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
+- 하는 동작: 인터랙티브 탭을 만든 세션의 이름으로 거른 화면을 새로 연다
+- 기대 결과: 인터랙티브 탭에 만든 세션 한 행이 보인다
+- 실행: wait "button[data-tab-value=interactive][aria-current=true]"
+- 실행: wait ".bai-power-search .astryx-token"
+- 실행: wait "tbody:not(:has(tr:nth-child(2))) tr [data-testid=bai-name-action-terminate]"
 - 실행: wait "text=flow-session-list-main"
 - 실행: wait 1000
 
@@ -65,6 +76,7 @@
 - 실행: fill ".bai-power-search input[role=combobox]" "flow-session-list-main"
 - 실행: wait 1000
 - 실행: press "Enter"
+- 실행: wait ".bai-power-search .astryx-token"
 - 실행: wait "tbody:not(:has(tr:nth-child(2))) tr [data-testid=bai-name-action-terminate]"
 - 실행: wait "text=flow-session-list-main"
 - 실행: wait 1000
@@ -93,7 +105,7 @@
 - 기대 결과: 상태 전이 기록이 보인다
 - 실행: click "text=flow-session-list-main"
 - 실행: click "button[aria-label='세션 스케줄링 기록']"
-- 실행: wait "text=시도 횟수"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 감사 로그
@@ -197,14 +209,15 @@
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "button[aria-label='세션 종료하기'][aria-disabled=true]"
-- 실행: wait 9000
-- 실행: wait 9000
+- 실행: wait "button[aria-label='세션 종료하기']:not([data-testid])[aria-disabled=true]"
+- 실행: wait 45000
 
 ## 종료된 세션
 - 경로: /project/default/session?type=all&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
 - 하는 동작: 종료됨 필터를 누른다
-- 기대 결과: 종료한 세션이 보인다
+- 기대 결과: 실행 중 목록이 비어 있고 종료됨 목록에 종료한 세션이 보인다
+- 실행: wait ".bai-power-search .astryx-token"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex])) .lucide-inbox"
 - 실행: click "text=종료됨"
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait "text=TERMINATED"
