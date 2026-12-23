@@ -8,10 +8,12 @@ import {
   parseModelDefinition,
   toSlotQuantity,
 } from './deploymentRevisionJson';
+import { formatShellCommand } from './parseCliCommand';
 import {
   type RuntimeArg,
   formatExtraArgs,
   getExtraArgsEnvName,
+  mergeExtraArgsEnv,
   parseStoredExtraArgs,
 } from './runtimeParameterArgs';
 import { safeDecodeUuid } from 'backend.ai-ui';
@@ -98,10 +100,25 @@ export const effectiveStartCommand = (
 ): string => {
   for (const definition of [presetDefinition, variantDefinition]) {
     const service = parseModelDefinition(definition)[0]?.service;
-    const command = service?.command ?? service?.startCommand?.join(' ');
+    const command =
+      service?.command ??
+      (service?.startCommand && formatShellCommand(service.startCommand));
     if (command) return command;
   }
   return startupCommand ?? '';
+};
+
+/**
+ * Bytes of a size written any way the server reads one (`1g`, `1GiB`, `64MB`,
+ * `1024`), or undefined for text that is not such a size.
+ */
+export const parseSizeInBytes = (text: string): number | undefined => {
+  const size = text.trim().toLowerCase().replace(/b$/, '').replace(/i$/, '');
+  const match = /^(.*?)\s*([kmgtp]?)$/.exec(size);
+  const amount = match?.[1] ? Number(match[1]) : NaN;
+  if (!match || !(amount > 0)) return undefined;
+  const bytes = amount * 1024 ** ' kmgtp'.indexOf(match[2] || ' ');
+  return Number.isFinite(bytes) ? Math.floor(bytes) : undefined;
 };
 
 const sizeOf = (value: unknown) => Number(toSlotQuantity(String(value)));
@@ -265,7 +282,17 @@ export const buildPresetOverrideDraft = ({
         })),
       ];
       areArgsChanged = !_.isEqual(sortedArgs(nextArgs), sortedArgs(baseArgs));
-      if (areArgsChanged) environ[extraArgsName] = formatExtraArgs(nextArgs);
+      // A variable of this name added by hand stays, ahead of the arguments.
+      if (areArgsChanged) {
+        Object.assign(
+          environ,
+          mergeExtraArgsEnv(
+            { [extraArgsName]: '', ...environ },
+            extraArgsName,
+            nextArgs,
+          ),
+        );
+      }
     }
     if (presetValues.length > 0 || areArgsChanged) {
       changedRows.push('runtimeParams');

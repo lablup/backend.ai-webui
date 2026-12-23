@@ -17,6 +17,7 @@ import {
 } from '../helper/modelDeploymentRuntime';
 import { useWebUINavigate } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
+import { useIsOpenRef } from '../hooks/useIsOpenRef';
 import { useProjectPath } from '../hooks/useRouteScope';
 import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
@@ -203,6 +204,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const [wasRefused, setWasRefused] = useState(false);
   const isSilentDeploy = isAutoDeployScenario && !wasRefused;
 
+  const isOpenRef = useIsOpenRef(!!open);
   const handleDeploy = async (): Promise<void> => {
     if (!modelCardRowId || !modelCard?.vfolderId || !projectId) return;
     const { vfolderId } = modelCard;
@@ -219,10 +221,12 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     const name = isSilentDeploy ? defaultName : form.getFieldValue('name');
 
     if (!presetId || !resourceGroupId || !name) return;
-    const overrides = presetOverridesRef.current
-      ? await presetOverridesRef.current.getOverrides()
-      : {};
-    if (!overrides) return;
+    let overrides = {};
+    if (presetOverridesRef.current) {
+      const changed = await presetOverridesRef.current.getOverrides();
+      if (!changed || !isOpenRef.current) return;
+      overrides = changed;
+    }
 
     setRefusal(null);
     return new Promise<void>((resolve) => {

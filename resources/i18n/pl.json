@@ -1558,6 +1558,7 @@
     "Paused": "Wstrzymane",
     "PausedTooltip": "Niezakończone wdrożenia z liczbą żądanych replik równą 0, które nie obsługują żądań. Kolumna „Cykl życia” pokazuje, czy ustawiono 0 ręcznie, czy reguła autoskalowania zmniejszyła liczbę do 0. Wracają do obsługi, gdy żądana liczba replik wynosi co najmniej 1.",
     "Phase": "Faza",
+    "PresetImageNotListed": "Obrazu z ustawienia wstępnego nie ma na liście. Jeśli nie wybierzesz ani nie wpiszesz innego, zostanie użyty obraz z ustawienia wstępnego.",
     "PresetImageNotReadable": "Nie można odczytać obrazu z presetu.",
     "PresetMode": "Tryb presetu",
     "PresetValue": "Wartość z presetu",

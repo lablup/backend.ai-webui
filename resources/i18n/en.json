@@ -1545,6 +1545,7 @@
     "Paused": "Paused",
     "PausedTooltip": "Deployments that are not terminated but have Desired Replicas at 0, so they do not handle requests. The Lifecycle column shows whether you set it to 0 or an auto-scaling rule scaled it down. They move back to Serving when Desired Replicas is 1 or more.",
     "Phase": "Phase",
+    "PresetImageNotListed": "The preset's image is not in the list. Unless you pick or type one, the preset's image is used.",
     "PresetImageNotReadable": "The preset image cannot be read.",
     "PresetMode": "Preset Mode",
     "PresetValue": "Preset value",

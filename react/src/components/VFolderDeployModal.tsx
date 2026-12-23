@@ -12,6 +12,7 @@ import {
   NON_MODEL_RUNTIME_NAMES,
 } from '../helper/modelDeploymentRuntime';
 import { useWebUINavigate } from '../hooks';
+import { useIsOpenRef } from '../hooks/useIsOpenRef';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import CreationRefusalBanner from './CreationRefusalBanner';
@@ -190,6 +191,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
   const selectedName = Form.useWatch('name', form);
   const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
+  const isOpenRef = useIsOpenRef(!!modalProps.open);
   const handleDeploy = async (): Promise<void> => {
     if (!vfolderId) return;
 
@@ -200,7 +202,7 @@ const VFolderDeployModal: React.FC<VFolderDeployModalProps> = ({
     const overrides = presetOverridesRef.current
       ? await presetOverridesRef.current.getOverrides()
       : {};
-    if (!overrides) return;
+    if (!overrides || !isOpenRef.current) return;
 
     setRefusal(null);
     return new Promise<void>((resolve) => {

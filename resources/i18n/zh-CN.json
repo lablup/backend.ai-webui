@@ -1558,6 +1558,7 @@
     "Paused": "已暂停",
     "PausedTooltip": "未终止但期望副本数为 0 的部署，因此不处理请求。“生命周期”列会显示是您手动设为 0，还是自动扩缩容规则将其缩减到 0。期望副本数为 1 或以上时会回到服务中。",
     "Phase": "阶段",
+    "PresetImageNotListed": "预设的镜像不在列表中。如果未选择或输入，将使用预设的镜像。",
     "PresetImageNotReadable": "无法读取预设的镜像。",
     "PresetMode": "预设模式",
     "PresetValue": "预设值",

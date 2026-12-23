@@ -1558,6 +1558,7 @@
     "Paused": "Pausiert",
     "PausedTooltip": "Nicht beendete Bereitstellungen mit 0 gewünschten Replikaten, die daher keine Anfragen bearbeiten. Die Spalte „Lebenszyklus“ zeigt, ob Sie den Wert auf 0 gesetzt haben oder eine Auto-Scaling-Regel auf 0 reduziert hat. Bei 1 oder mehr gewünschten Replikaten wechseln sie zurück zu „Aktiv“.",
     "Phase": "Phase",
+    "PresetImageNotListed": "Das Image der Voreinstellung ist nicht in der Liste. Wenn Sie keines auswählen oder eingeben, wird das Image der Voreinstellung verwendet.",
     "PresetImageNotReadable": "Das Image der Voreinstellung kann nicht gelesen werden.",
     "PresetMode": "Preset-Modus",
     "PresetValue": "Wert der Voreinstellung",

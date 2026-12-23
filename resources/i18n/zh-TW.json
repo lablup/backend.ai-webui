@@ -1559,6 +1559,7 @@
     "Paused": "已暫停",
     "PausedTooltip": "未終止但期望副本數為 0 的部署，因此不處理請求。「生命週期」欄會顯示是您手動設為 0，還是自動擴縮容規則將其縮減到 0。期望副本數為 1 或以上時會回到服務中。",
     "Phase": "階段",
+    "PresetImageNotListed": "預設的映像不在清單中。如果未選擇或輸入，將使用預設的映像。",
     "PresetImageNotReadable": "無法讀取預設組合的映像檔。",
     "PresetMode": "預設模式",
     "PresetValue": "預設組合的值",

@@ -6,6 +6,7 @@ import type { RuntimeVariantPresetDef } from '../hooks/useRuntimeParameterSchema
 import {
   buildPresetOverrideDraft,
   effectiveStartCommand,
+  parseSizeInBytes,
   type PresetBase,
   type PresetOverrideValues,
 } from './presetValueOverrides';
@@ -92,6 +93,22 @@ describe('buildPresetOverrideDraft', () => {
     ).toEqual({ environ: { VLLM_EXTRA_ARGS: '--seed 2' } });
   });
 
+  it('keeps a variable added by hand ahead of the custom arguments', () => {
+    expect(
+      buildPresetOverrideDraft({
+        base: { ...BASE, environ: {}, presetValues: [] },
+        editingRows: ['environ', 'runtimeParams'],
+        values: {
+          addedEnviron: [{ variable: 'VLLM_EXTRA_ARGS', value: '--a 1' }],
+          runtimeCustomParams: { c0: '2' },
+        },
+        params: PARAMS,
+        touchedKeys: new Set(),
+        customRows: [{ id: 'c0', name: '--seed' }],
+      }).overrides,
+    ).toEqual({ environ: { VLLM_EXTRA_ARGS: '--a 1 --seed 2' } });
+  });
+
   it('sends a picked image only when it is another one', () => {
     expect(
       draft(['image'], {
@@ -108,7 +125,36 @@ describe('buildPresetOverrideDraft', () => {
   });
 });
 
+describe('parseSizeInBytes', () => {
+  it.each([
+    ['64m', 67108864],
+    ['64MB', 67108864],
+    ['1gb', 1073741824],
+    ['1GiB', 1073741824],
+    [' 1.5 g ', 1610612736],
+    ['1024', 1024],
+  ])('reads %s', (text, bytes) => {
+    expect(parseSizeInBytes(text)).toBe(bytes);
+  });
+
+  it.each(['', 'lots', '1x', '0', '-1g'])('does not read "%s"', (text) => {
+    expect(parseSizeInBytes(text)).toBeUndefined();
+  });
+});
+
 describe('effectiveStartCommand', () => {
+  it('quotes the parts of a command given as a list', () => {
+    expect(
+      effectiveStartCommand(
+        null,
+        {
+          models: [{ service: { start_command: ['sh', '-c', 'serve --a 1'] } }],
+        },
+        null,
+      ),
+    ).toBe('sh -c "serve --a 1"');
+  });
+
   const definition = (command: string) => ({
     models: [{ service: { start_command: command } }],
   });

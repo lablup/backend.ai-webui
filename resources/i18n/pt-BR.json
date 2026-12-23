@@ -1558,6 +1558,7 @@
     "Paused": "Pausado",
     "PausedTooltip": "Implantações não encerradas com 0 réplicas desejadas, portanto não atendem solicitações. A coluna Ciclo de vida mostra se você definiu 0 ou se uma regra de escalonamento automático reduziu o valor. Elas voltam a atender quando as réplicas desejadas são 1 ou mais.",
     "Phase": "Fase",
+    "PresetImageNotListed": "A imagem da predefinição não está na lista. Se você não escolher nem digitar outra, a imagem da predefinição será usada.",
     "PresetImageNotReadable": "Não é possível ler a imagem da predefinição.",
     "PresetMode": "Modo Preset",
     "PresetValue": "Valor da predefinição",

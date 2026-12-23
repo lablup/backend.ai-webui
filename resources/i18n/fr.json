@@ -1409,7 +1409,7 @@
     }
   },
   "deployment": {
-    "AcceleratorAmount": "QuantitÃ© d’accÃ©lÃ©rateurs",
+    "AcceleratorAmount": "Quantité d’accélérateurs",
     "AcceleratorAmountRequired": "Saisissez une quantité supérieure à 0.",
     "AcceleratorTypeRequired": "Sélectionnez l'accélérateur à ajouter.",
     "AccessToken": "Jeton d'accès",
@@ -1558,7 +1558,8 @@
     "Paused": "En pause",
     "PausedTooltip": "Déploiements non terminés dont le nombre de réplicas souhaité est 0 : ils ne traitent aucune requête. La colonne « Cycle de vie » indique si vous l'avez réglé sur 0 ou si une règle de mise à l'échelle automatique l'a réduit. Ils repassent en service lorsque le nombre de réplicas souhaité est d'au moins 1.",
     "Phase": "Phase",
-    "PresetImageNotReadable": "L’image du prÃ©rÃ©glage ne peut pas Ãªtre lue.",
+    "PresetImageNotListed": "L’image du préréglage ne figure pas dans la liste. Si vous n’en choisissez ni n’en saisissez aucune, l’image du préréglage est utilisée.",
+    "PresetImageNotReadable": "L’image du préréglage ne peut pas être lue.",
     "PresetMode": "Mode Preset",
     "PresetValue": "Valeur du préréglage",
     "PresetValues": "Valeurs du préréglage",

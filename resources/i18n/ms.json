@@ -1558,6 +1558,7 @@
     "Paused": "Dijeda",
     "PausedTooltip": "Penggunaan yang belum ditamatkan tetapi bilangan replika yang dikehendaki ialah 0, jadi ia tidak mengendalikan permintaan. Lajur Kitaran Hayat menunjukkan sama ada anda menetapkannya kepada 0 atau peraturan penskalaan automatik mengurangkannya. Ia kembali berkhidmat apabila bilangan replika yang dikehendaki 1 atau lebih.",
     "Phase": "Fasa",
+    "PresetImageNotListed": "Imej pratetap tiada dalam senarai. Jika anda tidak memilih atau menaip imej lain, imej pratetap digunakan.",
     "PresetImageNotReadable": "Imej pratetapan tidak dapat dibaca.",
     "PresetMode": "Mod Praset",
     "PresetValue": "Nilai pratetapan",

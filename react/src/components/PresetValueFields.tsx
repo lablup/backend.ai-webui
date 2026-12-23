@@ -9,6 +9,7 @@ import { toSlotQuantity } from '../helper/deploymentRevisionJson';
 import {
   buildPresetOverrideDraft,
   effectiveStartCommand,
+  parseSizeInBytes,
   type PresetBase,
   type PresetOverrideRow,
   type PresetOverrideValues,
@@ -67,8 +68,13 @@ interface PresetValueFieldsProps {
   ref?: React.Ref<PresetValueOverridesHandle>;
 }
 
-const unitText = (quantity: string) =>
-  convertToBinaryUnit(toSlotQuantity(quantity), 'auto')?.value ?? quantity;
+/** A size as the unit inputs write it, or '' for text that is not a size. */
+const unitText = (quantity: string) => {
+  const bytes = parseSizeInBytes(quantity);
+  return bytes === undefined
+    ? ''
+    : (convertToBinaryUnit(String(bytes), 'auto')?.value ?? '');
+};
 
 /** A row of the list: the preset's value, or its input once "Change" is pressed. */
 const OverrideRow: React.FC<{
@@ -181,7 +187,9 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const slotText = _.fromPairs(
     slots.map(({ slotName, quantity }) => [
       slotName,
-      isBinary(slotName) ? unitText(quantity) : String(Number(quantity)),
+      isBinary(slotName)
+        ? unitText(quantity) || quantity
+        : String(Number(quantity)),
     ]),
   );
   const shmem = (preset?.resourceOpts as { shmem?: unknown } | null)?.shmem;
@@ -225,6 +233,12 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
 
   const [form] = Form.useForm<PresetOverrideValues>();
   const [editingRows, setEditingRows] = useState<PresetOverrideRow[]>([]);
+  // The image inputs fill themselves in; only what the user picks or types counts.
+  const [isImagePicked, setIsImagePicked] = useState(false);
+  const environments = Form.useWatch('environments', {
+    form,
+    preserve: true,
+  });
   const [touchedKeys, setTouchedKeys] = useState<Set<string>>(new Set());
   const [customRows, setCustomRows] = useState<RuntimeCustomParamRow[]>([]);
   const watched = Form.useWatch([], { form, preserve: true });
@@ -236,7 +250,9 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
   const draftOf = (values: PresetOverrideValues) =>
     buildPresetOverrideDraft({
       base,
-      editingRows,
+      editingRows: isImagePicked
+        ? editingRows
+        : editingRows.filter((row) => row !== 'image'),
       values,
       params,
       touchedKeys,
@@ -317,9 +333,18 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
     onEdit: () => setEditingRows([...editingRows, row]),
     onRevert: () => {
       setEditingRows(editingRows.filter((other) => other !== row));
+      if (row === 'image') setIsImagePicked(false);
       form.resetFields(fieldNames);
     },
   });
+
+  // The inputs hold another image than the preset's before anything is picked.
+  const filledImageId = environments?.image?.id;
+  const isPresetImageUnlisted =
+    editingRows.includes('image') &&
+    !isImagePicked &&
+    (!!environments?.manual ||
+      (!!filledImageId && safeDecodeUuid(filledImageId) !== base.imageId));
 
   const clusterModeLabel = {
     SINGLE_NODE: t('session.launcher.SingleNode'),
@@ -339,6 +364,9 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
       form={form}
       component={false}
       layout="vertical"
+      onValuesChange={(changed) => {
+        if ('environments' in changed) setIsImagePicked(true);
+      }}
       initialValues={{
         environments: base.imageFullName ? { version: base.imageFullName } : {},
         slots: slotText,
@@ -362,6 +390,11 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
           }
           {...rowProps('image', ['environments'])}
         >
+          {isPresetImageUnlisted ? (
+            <BAIText type="warning">
+              {t('deployment.PresetImageNotListed')}
+            </BAIText>
+          ) : null}
           <Suspense fallback={<BAISkeleton />}>
             <ImageEnvironmentSelectFormItems
               projectId={projectId ?? undefined}
@@ -463,10 +496,20 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
         </OverrideRow>
         <OverrideRow
           label={t('resourcePreset.SharedMemory')}
-          presetText={base.shmemText}
+          presetText={base.shmemText || String(shmem ?? '')}
           {...rowProps('shmem', ['shmem'])}
         >
-          <Form.Item name="shmem">
+          <Form.Item
+            name="shmem"
+            rules={[
+              {
+                required: !!base.shmemText,
+                message: t('general.ValueRequired', {
+                  name: t('resourcePreset.SharedMemory'),
+                }),
+              },
+            ]}
+          >
             <BAIDynamicUnitInputNumber
               aria-label={t('resourcePreset.SharedMemory')}
             />
@@ -566,7 +609,18 @@ const PresetValueFields: React.FC<PresetValueFieldsProps> = ({
           presetText={base.startCommand}
           {...rowProps('startCommand', ['startCommand'])}
         >
-          <Form.Item name="startCommand">
+          <Form.Item
+            name="startCommand"
+            rules={[
+              {
+                required: !!base.startCommand,
+                whitespace: true,
+                message: t('general.ValueRequired', {
+                  name: t('modelService.StartCommand'),
+                }),
+              },
+            ]}
+          >
             <BAITextArea aria-label={t('modelService.StartCommand')} rows={3} />
           </Form.Item>
         </OverrideRow>

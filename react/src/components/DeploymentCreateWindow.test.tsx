@@ -419,6 +419,79 @@ describe('model deployment create window while a typed image is read', () => {
         ),
     ).toHaveLength(1);
   });
+
+  it('creates nothing once it is gone while the name is read', async () => {
+    const user = userEvent.setup();
+    const environment = createMockEnvironment();
+    answerQueries(environment);
+    const { unmount } = renderWith(
+      environment,
+      <DeploymentSettingModal
+        open
+        project={{ id: 'project-id', name: 'project' }}
+        FirstRevisionModal={DeploymentFirstRevisionModal}
+        onRequestClose={vi.fn()}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'llama-chat',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await user.click(screen.getByRole('button', { name: 'pick-folder' }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'modelStore.Preset' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm-small/ }));
+    await user.click(
+      screen.getByRole('button', { name: /deployment.PresetValues/ }),
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'deployment.Image: general.Change',
+      }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', {
+        name: 'session.launcher.ManualImageName',
+      }),
+      'cr.example/other:2@x86_64',
+    );
+    const create = screen.getByRole('button', { name: 'button.Create' });
+    await user.click(create);
+    const lookup = await waitFor(() => {
+      const operation = operationNamed(
+        environment,
+        'PresetValueFieldsImageQuery',
+      );
+      expect(operation).toBeDefined();
+      return operation!;
+    });
+    unmount();
+
+    act(() =>
+      environment.mock.resolve(lookup, {
+        data: {
+          project: {
+            images: {
+              items: [{ entityId: '2f1b1c0a-0000-4000-8000-000000000001' }],
+            },
+          },
+        },
+      }),
+    );
+
+    await act(async () => {});
+
+    expect(
+      operationNamed(environment, 'DeploymentSettingModalCreateMutation'),
+    ).toBeUndefined();
+  });
 });
 
 const SourceRevisionModal: React.FC = () => {

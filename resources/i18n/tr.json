@@ -1558,6 +1558,7 @@
     "Paused": "Duraklatıldı",
     "PausedTooltip": "Sonlandırılmamış ancak istenen replika sayısı 0 olduğu için istekleri işlemeyen dağıtımlar. Yaşam Döngüsü sütunu, değeri sizin mi 0 yaptığınızı yoksa bir otomatik ölçekleme kuralının mı düşürdüğünü gösterir. İstenen replika sayısı 1 veya daha fazla olduğunda yeniden hizmete döner.",
     "Phase": "Aşama",
+    "PresetImageNotListed": "Ön ayarın imajı listede yok. Bir imaj seçmez veya yazmazsanız ön ayarın imajı kullanılır.",
     "PresetImageNotReadable": "Ön ayarın imajı okunamıyor.",
     "PresetMode": "Ön Ayar Modu",
     "PresetValue": "Ön ayar değeri",

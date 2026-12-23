@@ -1558,6 +1558,7 @@
     "Paused": "Pausado",
     "PausedTooltip": "Implementações não terminadas com 0 réplicas pretendidas, por isso não processam pedidos. A coluna Ciclo de vida mostra se definiu 0 ou se uma regra de escalamento automático reduziu o valor. Voltam a servir quando as réplicas pretendidas são 1 ou mais.",
     "Phase": "Fase",
+    "PresetImageNotListed": "A imagem da predefinição não está na lista. Se não escolher nem escrever outra, é usada a imagem da predefinição.",
     "PresetImageNotReadable": "Não é possível ler a imagem da predefinição.",
     "PresetMode": "Modo Preset",
     "PresetValue": "Valor da predefinição",

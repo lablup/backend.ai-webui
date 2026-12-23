@@ -1558,6 +1558,7 @@
     "Paused": "Dijeda",
     "PausedTooltip": "Deployment yang belum dihentikan tetapi jumlah replika yang diinginkan 0, sehingga tidak menangani permintaan. Kolom Siklus Hidup menunjukkan apakah Anda mengaturnya ke 0 atau aturan penskalaan otomatis menurunkannya. Deployment kembali melayani saat jumlah replika yang diinginkan 1 atau lebih.",
     "Phase": "Tahap",
+    "PresetImageNotListed": "Image preset tidak ada dalam daftar. Jika Anda tidak memilih atau mengetik image lain, image preset yang digunakan.",
     "PresetImageNotReadable": "Image preset tidak dapat dibaca.",
     "PresetMode": "Mode Preset",
     "PresetValue": "Nilai preset",

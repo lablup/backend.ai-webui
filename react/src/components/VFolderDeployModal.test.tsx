@@ -60,10 +60,12 @@ vi.mock('../hooks/useRouteScope', async (importOriginal) => {
   };
 });
 
+let isManualImageAllowed = true;
+
 vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/useWebUIConfig')>()),
   useEffectiveLoginConfig: () => ({
-    allow_manual_image_name_for_session: true,
+    allow_manual_image_name_for_session: isManualImageAllowed,
   }),
 }));
 
@@ -163,6 +165,7 @@ const resolveByName: Record<string, object> = {
 const renderModal = (
   presets = [VLLM_PRESET],
   totalCount = presets.length,
+  // A function answers from the operation it is asked with.
   answers: Record<string, object> = {},
 ) => {
   const byName = { ...resolveByName, ...answers };
@@ -195,10 +198,14 @@ const renderModal = (
     }),
   );
   // What the preset and runtime selects ask for, as often as they ask.
-  for (let i = 0; i < 12; i += 1) {
+  for (let i = 0; i < 40; i += 1) {
     environment.mock.queueOperationResolver((operation) =>
       byName[operation.request.node.params.name]
-        ? (byName[operation.request.node.params.name] as never)
+        ? ((typeof byName[operation.request.node.params.name] === 'function'
+            ? (byName[operation.request.node.params.name] as Function)(
+                operation,
+              )
+            : byName[operation.request.node.params.name]) as never)
         : operation.request.node.params.name.includes('Select')
           ? MockPayloadGenerator.generate(operation, {
               RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
@@ -211,7 +218,7 @@ const renderModal = (
           : null,
     );
   }
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={new QueryClient()}>
       <RelayEnvironmentProvider environment={environment}>
         <Suspense fallback={null}>
@@ -226,7 +233,7 @@ const renderModal = (
       </RelayEnvironmentProvider>
     </QueryClientProvider>,
   );
-  return { environment, onClose };
+  return { environment, onClose, unmount };
 };
 
 describe('VFolderDeployModal project prop contract (ADR-0001)', () => {
@@ -578,6 +585,16 @@ describe('VFolderDeployModal preset values at submit', () => {
   };
 
   beforeEach(() => {
+    isManualImageAllowed = true;
+    // jsdom has none; the slider and the unit inputs observe their size.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('{"imageInfo":{},"tagAlias":{}}')),
@@ -589,7 +606,7 @@ describe('VFolderDeployModal preset values at submit', () => {
 
   const start = async (answers?: Record<string, object>) => {
     const user = userEvent.setup();
-    const { environment } = renderModal(undefined, undefined, answers);
+    const { environment, unmount } = renderModal(undefined, undefined, answers);
     await user.click(await screen.findByTestId('mock-resource-group-select'));
     const trigger = screen.getByRole('button', {
       name: /deployment.PresetValues/,
@@ -616,7 +633,16 @@ describe('VFolderDeployModal preset values at submit', () => {
         .some(
           (o) => o.request.node.params.name === 'VFolderDeployModalMutation',
         );
-    return { user, environment, trigger, change, deploy, revision, sent };
+    return {
+      user,
+      environment,
+      unmount,
+      trigger,
+      change,
+      deploy,
+      revision,
+      sent,
+    };
   };
 
   it('sends a changed value while the list is folded', async () => {
@@ -652,6 +678,168 @@ describe('VFolderDeployModal preset values at submit', () => {
       expect(trigger).toHaveAttribute('aria-expanded', 'true');
     });
     expect(sent()).toBe(false);
+  });
+
+  const NO_NAMESPACES = {
+    launcherImagesNamespacesQuery: {
+      data: {
+        scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
+      },
+    },
+  };
+  const withPreset = (values: object) => ({
+    PresetValueFieldsQuery: {
+      data: { deploymentRevisionPreset: { ...PRESET_VALUES, ...values } },
+    },
+  });
+
+  it.each([
+    ['is not in the list', {}],
+    ['cannot be read', { image: null }],
+  ])(
+    'sends no image the user did not pick when the preset image %s',
+    async (_case, values) => {
+      isManualImageAllowed = false;
+      const { change, deploy, revision } = await start({
+        ...NO_NAMESPACES,
+        ...withPreset(values),
+        launcherImagesPublicQuery: (operation: any) =>
+          MockPayloadGenerator.generate(operation, {
+            ImagePage: () => ({ totalCount: 1 }),
+          }),
+      });
+      await change('deployment.Image');
+
+      expect(
+        await screen.findByText('deployment.PresetImageNotListed'),
+      ).toBeInTheDocument();
+      await deploy();
+      expect(await revision()).toEqual(BASE_REVISION);
+      isManualImageAllowed = true;
+    },
+  );
+
+  it.each([
+    ['1GiB', '1g'],
+    ['64MB', '64m'],
+    ['plenty', 'plenty'],
+  ])('shows a shared memory of %s as %s', async (shmem, shown) => {
+    await start(withPreset({ resourceOpts: { shmem } }));
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+  });
+
+  it('requires a value in an emptied start command input', async () => {
+    const { user, change, deploy, sent } = await start();
+    await change('modelService.StartCommand');
+    await user.clear(
+      screen.getByRole('textbox', { name: 'modelService.StartCommand' }),
+    );
+    await user.tab();
+    await deploy();
+
+    expect(
+      await screen.findByText('general.ValueRequired'),
+    ).toBeInTheDocument();
+    expect(sent()).toBe(false);
+  });
+
+  // The unit input takes no empty value: it goes back to what it held.
+  it('keeps a shared memory that is emptied', async () => {
+    const { user, change, deploy, revision } = await start();
+    await change('resourcePreset.SharedMemory');
+    const inputs = screen.getAllByRole('spinbutton');
+    const input = inputs[inputs.length - 1];
+    await user.clear(input);
+    await user.tab();
+
+    expect(input).toHaveValue('64');
+    await deploy();
+    expect(await revision()).toEqual(BASE_REVISION);
+  });
+
+  it('requires a value in an emptied runtime parameter of the preset', async () => {
+    const { user, change, deploy, sent } = await start({
+      ...withPreset({
+        presetValues: [{ runtimeVariantPresetId: 'p-len', value: '4096' }],
+      }),
+      useRuntimeParameterSchemaQuery: {
+        data: {
+          publicRuntimeVariants: {
+            items: [
+              {
+                id: 'variant-global',
+                entityId: 'vllm-id',
+                name: 'vllm',
+                presets: {
+                  items: [
+                    {
+                      id: 'p-len-global',
+                      entityId: 'p-len',
+                      name: 'max-model-len',
+                      description: null,
+                      rank: 1,
+                      category: null,
+                      displayName: 'max-model-len',
+                      required: false,
+                      presetTarget: 'ARGS',
+                      valueType: 'STR',
+                      defaultValue: null,
+                      key: '--max-model-len',
+                      uiOption: null,
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+    });
+    await change('modelService.RuntimeParamTitle');
+    const input = await screen.findByRole('textbox', {
+      name: 'max-model-len',
+    });
+    await waitFor(() => expect(input).toHaveValue('4096'));
+    await user.clear(input);
+    await user.tab();
+    await deploy();
+
+    expect(
+      await screen.findByText('general.ValueRequired'),
+    ).toBeInTheDocument();
+    expect(sent()).toBe(false);
+  });
+
+  it('sends nothing once the window is gone while an image name is read', async () => {
+    const view = await start({
+      ...NO_NAMESPACES,
+      launcherImagesPublicQuery: {
+        data: { publicImages: { totalCount: 0, items: [] } },
+      },
+    });
+    await view.change('deployment.Image');
+    const manual = await screen.findByRole('textbox', {
+      name: 'session.launcher.ManualImageName',
+    });
+    await view.user.clear(manual);
+    await view.user.type(manual, 'cr.example/other:2@x86_64');
+    await view.deploy();
+    const lookup = await waitFor(() => {
+      const operation = view.environment.mock.getMostRecentOperation();
+      expect(operation.request.node.params.name).toBe(
+        'PresetValueFieldsImageQuery',
+      );
+      return operation;
+    });
+    view.unmount();
+    await act(async () => {
+      view.environment.mock.resolve(lookup, {
+        data: { project: { images: { items: [{ entityId: IMAGE_ID }] } } },
+      });
+    });
+
+    expect(view.sent()).toBe(false);
   });
 
   it('says so when the preset cannot be read, and deploys it as it is', async () => {

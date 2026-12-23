@@ -1558,6 +1558,7 @@
     "Paused": "En pausa",
     "PausedTooltip": "Implementaciones no finalizadas con 0 réplicas deseadas, por lo que no atienden solicitudes. La columna «Ciclo de vida» indica si usted lo estableció en 0 o si una regla de escalado automático lo redujo. Vuelven a En servicio cuando las réplicas deseadas son 1 o más.",
     "Phase": "Fase",
+    "PresetImageNotListed": "La imagen del preajuste no está en la lista. Si no elige ni escribe otra, se usa la imagen del preajuste.",
     "PresetImageNotReadable": "No se puede leer la imagen del preajuste.",
     "PresetMode": "Modo Preset",
     "PresetValue": "Valor del preajuste",

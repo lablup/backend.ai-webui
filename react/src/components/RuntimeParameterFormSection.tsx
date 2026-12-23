@@ -636,6 +636,15 @@ const RuntimeParameterFormSection: React.FC<
             runtimeVariant={runtimeVariant}
             isRaw={rawKeys.has(row.key)}
             onToggleRaw={() => toggleRaw(param)}
+            isValueKept={
+              keepsInitialValues &&
+              (initialPresetValues?.some(
+                (value) => value.presetId === param.entityId,
+              ) ||
+                parseStoredExtraArgs(initialCustomArgs ?? '').some(
+                  (arg) => arg.name === param.key,
+                ))
+            }
             onRemove={
               keepsInitialValues &&
               initialPresetValues?.some(
@@ -906,6 +915,8 @@ interface DefinedParameterRowProps {
   onToggleRaw: () => void;
   /** Left out when the row cannot be removed. */
   onRemove?: () => void;
+  /** The row started with a value, so it cannot be left empty. */
+  isValueKept?: boolean;
 }
 
 const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
@@ -914,6 +925,7 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
   isRaw,
   onToggleRaw,
   onRemove,
+  isValueKept,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -933,6 +945,17 @@ const DefinedParameterRow: React.FC<DefinedParameterRowProps> = ({
           {
             required: true,
             message: t('general.ValueRequired', { name: label }),
+          },
+        ]
+      : []),
+    ...(isValueKept && !param.required
+      ? [
+          {
+            validator: async (_rule: unknown, current: unknown) => {
+              if (valueToText(current) === '') {
+                throw new Error(t('general.ValueRequired', { name: label }));
+              }
+            },
           },
         ]
       : []),

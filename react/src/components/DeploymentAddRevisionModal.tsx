@@ -60,6 +60,7 @@ import {
 } from '../helper/tensorParallelWarning';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
+import { useIsOpenRef } from '../hooks/useIsOpenRef';
 import { useModelDefinitionPlaceholders } from '../hooks/useModelDefinitionDefaults';
 import { useMountableStorageHosts } from '../hooks/useMountableStorageHosts';
 import { useRouteScope } from '../hooks/useRouteScope';
@@ -626,6 +627,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // submit button loading state alongside `isAddInFlight`.
   const [isResolvingImage, setIsResolvingImage] = useState(false);
   const [isReadingOverrides, setIsReadingOverrides] = useState(false);
+  const isOpenRef = useIsOpenRef(!!open);
 
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
@@ -1963,7 +1965,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       ? await presetOverridesRef.current.getOverrides()
       : {};
     setIsReadingOverrides(false);
-    if (!overrides) return;
+    if (!overrides || !isOpenRef.current) return;
     addRevision(
       {
         runtimeVariantId: values.runtimeVariantId,
