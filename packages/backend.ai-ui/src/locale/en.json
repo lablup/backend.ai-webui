@@ -1468,6 +1468,8 @@
     "InviteByEmail": "Invite by e-mail"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Invited",
+    "MyProject": "My Project",
     "NoMountPermission": "You don't have permission to mount this folder.",
     "SelectFolder": "Select Folder"
   },
