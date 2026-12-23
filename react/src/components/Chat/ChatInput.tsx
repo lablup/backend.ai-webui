@@ -42,6 +42,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   disabled,
   dropContainerRef,
 }) => {
+  'use memo';
   const { token } = useTheme();
 
   const ChatInputStyle: CSSProperties = {
@@ -112,21 +113,18 @@ const ChatInput: React.FC<ChatInputProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitKey]);
 
-  const handleInputChange = useCallback(
-    (value: string) => {
-      setInput(value);
-      if (sync) {
-        setSynchronizedMessage(value);
-      }
-    },
-    [sync, setInput, setSynchronizedMessage],
-  );
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (sync) {
+      setSynchronizedMessage(value);
+    }
+  };
 
-  const handleInputCancel = useCallback(() => {
+  const handleInputCancel = () => {
     stop();
-  }, [stop]);
+  };
 
-  const handleInputSubmit = useCallback(() => {
+  const handleInputSubmit = () => {
     if (input || !_.isEmpty(files)) {
       onSendMessage(input, _.isEmpty(files) ? undefined : files);
 
@@ -145,18 +143,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
         });
       }
     }
-  }, [
-    input,
-    files,
-    onSendMessage,
-    setSynchronizedMessage,
-    setSynchronizedAttachment,
-    sync,
-    setInput,
-    setChatSubmitKeyInfo,
-    submitId,
-  ]);
+  };
 
+  // eslint-disable-next-line bai/no-manual-memoization -- ChatSender's drop-listener effect depends on it; the compiler skips this component
   const handleFilesChange = useCallback(
     (nextFiles: File[]) => {
       setFiles(nextFiles);
@@ -168,6 +157,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     [sync, setFiles, setSynchronizedAttachment],
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- ChatSender's drop-listener effect depends on it; the compiler skips this component
   const handleAttachmentOpenChange = useCallback(
     (open: boolean) => {
       setIsOpenAttachments(open);

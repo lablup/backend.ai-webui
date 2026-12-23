@@ -15,7 +15,6 @@ import {
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import { useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 const maxPerContainerRegex = /^max([A-Za-z0-9]+)PerContainer$/;
@@ -147,6 +146,7 @@ export const useResourceLimitAndRemaining = ({
   fetchKey,
   accessibleResourceGroupNames,
 }: Props) => {
+  'use memo';
   const baiClient = useSuspendedBackendaiClient();
   const loginConfig = useEffectiveLoginConfig();
   const [resourceSlots] = useResourceSlots();
@@ -163,12 +163,10 @@ export const useResourceLimitAndRemaining = ({
     currentResourceGroupFrgmt,
   );
 
-  const currentResourceGroupSlotLimits = useMemo(() => {
-    return JSON.parse(
-      currentResourceGroupForLimit?.resource_allocation_limit_for_sessions ||
-        '{}',
-    ) as ResourceSlots;
-  }, [currentResourceGroupForLimit]);
+  const currentResourceGroupSlotLimits = JSON.parse(
+    currentResourceGroupForLimit?.resource_allocation_limit_for_sessions ||
+      '{}',
+  ) as ResourceSlots;
 
   const {
     data: checkPresetInfo,

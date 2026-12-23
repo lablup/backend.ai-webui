@@ -13,7 +13,7 @@ import {
   useQueryStates,
 } from 'nuqs';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   fetchQuery,
   GraphQLTaggedNode,
@@ -333,36 +333,35 @@ interface BAIPaginationOptionState {
 export const useBAIPaginationOptionState = (
   initialOptions: InitialPaginationOption,
 ): BAIPaginationOptionState => {
+  'use memo';
   const [options, setOptions] =
     useState<AntdBasicPaginationOption>(initialOptions);
 
   const { pageSize, current } = options;
-  return useMemo<BAIPaginationOptionState>(() => {
-    return {
-      baiPaginationOption: {
-        limit: pageSize,
-        first: pageSize,
-        offset: current > 1 ? (current - 1) * pageSize : 0,
-      },
-      tablePaginationOption: {
-        pageSize: pageSize,
-        current: current,
-      },
-      setTablePaginationOption: (pagination) => {
-        if (
-          !_.isEqual(pagination, {
-            pageSize,
-            current,
-          })
-        ) {
-          setOptions((current) => ({
-            ...current,
-            ...pagination,
-          }));
-        }
-      },
-    };
-  }, [pageSize, current]);
+  return {
+    baiPaginationOption: {
+      limit: pageSize,
+      first: pageSize,
+      offset: current > 1 ? (current - 1) * pageSize : 0,
+    },
+    tablePaginationOption: {
+      pageSize: pageSize,
+      current: current,
+    },
+    setTablePaginationOption: (pagination) => {
+      if (
+        !_.isEqual(pagination, {
+          pageSize,
+          current,
+        })
+      ) {
+        setOptions((current) => ({
+          ...current,
+          ...pagination,
+        }));
+      }
+    },
+  };
 };
 
 export const useBAIPaginationOptionStateOnSearchParam = (

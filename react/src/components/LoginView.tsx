@@ -415,10 +415,12 @@ const LoginView: React.FC<{
     }
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
   const notification = useCallback((text: string, detail?: string) => {
     setLoginError({ message: text, description: detail });
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
   const open = useCallback(() => {
     // Cancel any pending block timer so the block modal doesn't overlay
     // the login panel (and any error notifications) after a login failure.
@@ -489,6 +491,7 @@ const LoginView: React.FC<{
     t,
   ]);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of postConnectSetup
   const close = useCallback(() => {
     // Cancel any pending block timer so a delayed timer from block()
     // doesn't re-open the block panel after a successful login.
@@ -502,6 +505,7 @@ const LoginView: React.FC<{
     setLoginError(null);
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
   const block = useCallback((message = '', type = '') => {
     setBlockMessage(message);
     setBlockType(type);
@@ -565,6 +569,7 @@ const LoginView: React.FC<{
     setUnsupportedManager(err);
   };
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of postConnectSetup
   const clearSavedLoginInfo = useCallback(() => {
     localStorage.removeItem('backendaiwebui.login.api_key');
     localStorage.removeItem('backendaiwebui.login.secret_key');
@@ -576,6 +581,7 @@ const LoginView: React.FC<{
   // (doGQLConnect) and the sToken SSO path. Keeps the two flows consistent:
   // saved-credentials cleanup, panel close, connected-event dispatch, and
   // endpoint persistence.
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of doGQLConnect
   const postConnectSetup = useCallback(
     (client: ReturnType<typeof createBackendAIClient>['client']) => {
       const event = new CustomEvent('backend-ai-connected', {
@@ -614,6 +620,7 @@ const LoginView: React.FC<{
     ],
   );
 
+  // eslint-disable-next-line bai/no-manual-memoization -- dependency of connectUsingSession
   const doGQLConnect = useCallback(
     async (
       client: ReturnType<typeof createBackendAIClient>['client'],
@@ -658,218 +665,215 @@ const LoginView: React.FC<{
    * needs the login panel to stay open (to preserve form values). Returns
    * 'reopen' for all other cases so the caller reopens the login panel.
    */
-  const handleLoginError = useCallback(
-    (
-      err: unknown,
-      showError: boolean,
-      userId: string,
-      password: string,
-    ): 'keep-open' | 'reopen' => {
-      const e = err as {
-        isLoginError?: boolean;
-        isError?: boolean;
-        type?: string;
-        title?: string;
-        message?: string;
-        description?: string;
-        statusCode?: number;
-        data?: Record<string, unknown>;
-      };
+  const handleLoginError = (
+    err: unknown,
+    showError: boolean,
+    userId: string,
+    password: string,
+  ): 'keep-open' | 'reopen' => {
+    const e = err as {
+      isLoginError?: boolean;
+      isError?: boolean;
+      type?: string;
+      title?: string;
+      message?: string;
+      description?: string;
+      statusCode?: number;
+      data?: Record<string, unknown>;
+    };
 
-      // --- Login errors (envelope responses from /server/login) ---
-      if (e.isLoginError && e.data) {
-        const errorType = extractErrorType(e.data.type as string);
-        const details = ((e.data.details as string) || '') as string;
+    // --- Login errors (envelope responses from /server/login) ---
+    if (e.isLoginError && e.data) {
+      const errorType = extractErrorType(e.data.type as string);
+      const details = ((e.data.details as string) || '') as string;
 
-        switch (errorType) {
-          case 'password-expired':
-            expiredCredentialsRef.current = { username: userId, password };
-            setNeedToResetPassword(true);
-            return 'keep-open';
+      switch (errorType) {
+        case 'password-expired':
+          expiredCredentialsRef.current = { username: userId, password };
+          setNeedToResetPassword(true);
+          return 'keep-open';
 
-          case 'require-totp-registration':
+        case 'require-totp-registration':
+          setTotpRegistrationToken(
+            e.data.two_factor_registration_token as string,
+          );
+          setNeedsOtpRegistration(true);
+          return 'keep-open';
+
+        case 'require-totp-authentication':
+          if (showError && otpRequired) {
+            notification(t('login.PleaseInputOTPCode'));
+          }
+          setOtpRequired(true);
+          setIsLoading(false);
+          return 'reopen';
+
+        case 'rejected-by-hook':
+          if (
+            details.includes('Invalid TOTP code provided') ||
+            details.includes('Failed to validate OTP')
+          ) {
+            setOtpRequired(true);
+            form.setFieldValue('otp', '');
+            setIsLoading(false);
+            if (showError) {
+              notification(t('totp.InvalidTotpCode'));
+            }
+          } else if (showError) {
+            notification(t('error.LoginFailed'), details);
+          }
+          return 'reopen';
+
+        case 'active-login-session-exists':
+          if (forceLoginApprovedRef.current) {
+            // Force-login was already approved but server still returned 409.
+            logger.error(
+              'Force login failed: server returned 409 after force approval',
+            );
+          }
+          if (showError) {
+            modal.confirm({
+              title: t('login.ConcurrentSessionTitle'),
+              content: t('login.ConcurrentSessionDetected'),
+              okText: t('login.Login'),
+              cancelText: t('button.Cancel'),
+              centered: true,
+              onOk: () => {
+                forceLoginApprovedRef.current = true;
+                setIsLoading(true);
+                connectUsingSessionRef.current?.();
+              },
+            });
+          }
+          return 'reopen';
+
+        case 'login-session-expired':
+          if (showError) {
+            notification(t('login.SessionExpired'));
+          }
+          return 'reopen';
+
+        case 'auth-failed':
+          if (showError) {
+            if (details.toLowerCase().includes('email verification')) {
+              notification(t('login.EmailVerificationRequired'));
+            } else {
+              notification(t('error.LoginInformationMismatch'));
+            }
+          }
+          return 'reopen';
+
+        case 'monitor-role-login-forbidden':
+          if (showError) {
+            notification(t('login.MonitorRoleLoginForbidden'));
+          }
+          return 'reopen';
+
+        default:
+          // Legacy string-based fallbacks for backward compatibility
+          // with older backends that may not send a `type` field.
+          if (details.includes('User credential mismatch.')) {
+            if (showError) {
+              notification(t('error.LoginInformationMismatch'));
+            }
+          } else if (
+            details.includes('You must register Two-Factor Authentication.')
+          ) {
             setTotpRegistrationToken(
               e.data.two_factor_registration_token as string,
             );
             setNeedsOtpRegistration(true);
             return 'keep-open';
-
-          case 'require-totp-authentication':
+          } else if (
+            details.includes(
+              'You must authenticate using Two-Factor Authentication.',
+            ) ||
+            details.includes('OTP not provided')
+          ) {
             if (showError && otpRequired) {
               notification(t('login.PleaseInputOTPCode'));
             }
             setOtpRequired(true);
             setIsLoading(false);
             return 'reopen';
-
-          case 'rejected-by-hook':
-            if (
-              details.includes('Invalid TOTP code provided') ||
-              details.includes('Failed to validate OTP')
-            ) {
-              setOtpRequired(true);
-              form.setFieldValue('otp', '');
-              setIsLoading(false);
-              if (showError) {
-                notification(t('totp.InvalidTotpCode'));
-              }
-            } else if (showError) {
-              notification(t('error.LoginFailed'), details);
-            }
-            return 'reopen';
-
-          case 'active-login-session-exists':
-            if (forceLoginApprovedRef.current) {
-              // Force-login was already approved but server still returned 409.
-              logger.error(
-                'Force login failed: server returned 409 after force approval',
-              );
-            }
+          } else if (
+            details.includes('Invalid TOTP code provided') ||
+            details.includes('Failed to validate OTP')
+          ) {
+            setOtpRequired(true);
+            form.setFieldValue('otp', '');
+            setIsLoading(false);
             if (showError) {
-              modal.confirm({
-                title: t('login.ConcurrentSessionTitle'),
-                content: t('login.ConcurrentSessionDetected'),
-                okText: t('login.Login'),
-                cancelText: t('button.Cancel'),
-                centered: true,
-                onOk: () => {
-                  forceLoginApprovedRef.current = true;
-                  setIsLoading(true);
-                  connectUsingSessionRef.current?.();
-                },
-              });
+              notification(t('totp.InvalidTotpCode'));
             }
             return 'reopen';
-
-          case 'login-session-expired':
-            if (showError) {
-              notification(t('login.SessionExpired'));
-            }
-            return 'reopen';
-
-          case 'auth-failed':
-            if (showError) {
-              if (details.toLowerCase().includes('email verification')) {
-                notification(t('login.EmailVerificationRequired'));
-              } else {
-                notification(t('error.LoginInformationMismatch'));
-              }
-            }
-            return 'reopen';
-
-          case 'monitor-role-login-forbidden':
-            if (showError) {
-              notification(t('login.MonitorRoleLoginForbidden'));
-            }
-            return 'reopen';
-
-          default:
-            // Legacy string-based fallbacks for backward compatibility
-            // with older backends that may not send a `type` field.
-            if (details.includes('User credential mismatch.')) {
-              if (showError) {
-                notification(t('error.LoginInformationMismatch'));
-              }
-            } else if (
-              details.includes('You must register Two-Factor Authentication.')
-            ) {
-              setTotpRegistrationToken(
-                e.data.two_factor_registration_token as string,
-              );
-              setNeedsOtpRegistration(true);
-              return 'keep-open';
-            } else if (
-              details.includes(
-                'You must authenticate using Two-Factor Authentication.',
-              ) ||
-              details.includes('OTP not provided')
-            ) {
-              if (showError && otpRequired) {
-                notification(t('login.PleaseInputOTPCode'));
-              }
-              setOtpRequired(true);
-              setIsLoading(false);
-              return 'reopen';
-            } else if (
-              details.includes('Invalid TOTP code provided') ||
-              details.includes('Failed to validate OTP')
-            ) {
-              setOtpRequired(true);
-              form.setFieldValue('otp', '');
-              setIsLoading(false);
-              if (showError) {
-                notification(t('totp.InvalidTotpCode'));
-              }
-              return 'reopen';
-            } else if (details.indexOf('Password expired on ') === 0) {
-              expiredCredentialsRef.current = { username: userId, password };
-              setNeedToResetPassword(true);
-              return 'keep-open';
-            } else if (showError) {
-              const fallbackMessage =
-                (typeof e.title === 'string' && e.title.trim()) ||
-                (typeof e.message === 'string' && e.message.trim()) ||
-                t('error.UnknownError');
-              notification(fallbackMessage);
-            }
-            return 'reopen';
-        }
-      }
-
-      // --- Server errors (429, 502, 503, etc. from _wrapWithPromise) ---
-      if (e.isError && e.type) {
-        const errorType = extractErrorType(e.type);
-        if (showError) {
-          switch (errorType) {
-            case 'login-blocked':
-            case 'too-many-requests':
-            case 'rate-limit-exceeded':
-              notification(t('error.TooManyLoginFailures'));
-              break;
-            case 'server-frozen':
-              notification(t('login.ServerMaintenance'));
-              break;
-            case 'bad-gateway':
-              notification(t('login.ServerUnreachable'));
-              break;
-            case 'invalid-api-params':
-            case 'generic-bad-request':
-              notification(e.title || t('error.LoginFailed'));
-              break;
-            default:
-              notification(
-                e.title || t('error.LoginFailed'),
-                e.description || e.message,
-              );
-              break;
+          } else if (details.indexOf('Password expired on ') === 0) {
+            expiredCredentialsRef.current = { username: userId, password };
+            setNeedToResetPassword(true);
+            return 'keep-open';
+          } else if (showError) {
+            const fallbackMessage =
+              (typeof e.title === 'string' && e.title.trim()) ||
+              (typeof e.message === 'string' && e.message.trim()) ||
+              t('error.UnknownError');
+            notification(fallbackMessage);
           }
-        }
-        return 'reopen';
+          return 'reopen';
       }
+    }
 
-      // --- A refused post-login query: show the manager's text, not the wrapper's ---
-      if (
-        err instanceof SessionAuthFailureError ||
-        (err as Error | null)?.name === 'AuthorizationError'
-      ) {
-        if (showError) {
-          notification(t('error.LoginFailed'), refusalDetail(err) || undefined);
-        }
-        return 'reopen';
-      }
-
-      // --- Unstructured errors (network failures, etc.) ---
+    // --- Server errors (429, 502, 503, etc. from _wrapWithPromise) ---
+    if (e.isError && e.type) {
+      const errorType = extractErrorType(e.type);
       if (showError) {
-        if (e.message) {
-          notification(e.title || t('error.LoginFailed'), e.message);
-        } else {
-          notification(t('error.LoginInformationMismatch'));
+        switch (errorType) {
+          case 'login-blocked':
+          case 'too-many-requests':
+          case 'rate-limit-exceeded':
+            notification(t('error.TooManyLoginFailures'));
+            break;
+          case 'server-frozen':
+            notification(t('login.ServerMaintenance'));
+            break;
+          case 'bad-gateway':
+            notification(t('login.ServerUnreachable'));
+            break;
+          case 'invalid-api-params':
+          case 'generic-bad-request':
+            notification(e.title || t('error.LoginFailed'));
+            break;
+          default:
+            notification(
+              e.title || t('error.LoginFailed'),
+              e.description || e.message,
+            );
+            break;
         }
       }
       return 'reopen';
-    },
-    [notification, t, otpRequired, form, modal, logger],
-  );
+    }
+
+    // --- A refused post-login query: show the manager's text, not the wrapper's ---
+    if (
+      err instanceof SessionAuthFailureError ||
+      (err as Error | null)?.name === 'AuthorizationError'
+    ) {
+      if (showError) {
+        notification(t('error.LoginFailed'), refusalDetail(err) || undefined);
+      }
+      return 'reopen';
+    }
+
+    // --- Unstructured errors (network failures, etc.) ---
+    if (showError) {
+      if (e.message) {
+        notification(e.title || t('error.LoginFailed'), e.message);
+      } else {
+        notification(t('error.LoginInformationMismatch'));
+      }
+    }
+    return 'reopen';
+  };
 
   const handleGQLError = (err: unknown, showError: boolean) => {
     if (err instanceof LoginBootstrapIncompleteError) {
@@ -945,6 +949,7 @@ const LoginView: React.FC<{
     sessionProbeRef.current = startSessionProbe(endpoint);
   };
 
+  // eslint-disable-next-line bai/no-manual-memoization -- its deps leave out handleLoginError, so a new function each render reads a different `otpRequired`
   const connectUsingSession = useCallback(
     async (
       showError = true,
@@ -1097,32 +1102,32 @@ const LoginView: React.FC<{
     [connectUsingSession],
   );
 
-  const connectUsingAPI = useCallback(
-    async (_showError = true, endpointOverride?: string) => {
-      const ep = (endpointOverride ?? apiEndpoint).trim();
-      const apiKey = form.getFieldValue('api_key') || '';
-      const secretKey = form.getFieldValue('secret_key') || '';
+  const connectUsingAPI = async (
+    _showError = true,
+    endpointOverride?: string,
+  ) => {
+    const ep = (endpointOverride ?? apiEndpoint).trim();
+    const apiKey = form.getFieldValue('api_key') || '';
+    const secretKey = form.getFieldValue('secret_key') || '';
 
-      const { client } = createBackendAIClient(apiKey, secretKey, ep, 'API');
-      clientRef.current = client;
-      client.ready = false;
-      const attempt = loginAttemptRef.current;
+    const { client } = createBackendAIClient(apiKey, secretKey, ep, 'API');
+    clientRef.current = client;
+    client.ready = false;
+    const attempt = loginAttemptRef.current;
 
-      try {
-        await probeManager(client);
-        await doGQLConnect(client, undefined, attempt);
-      } catch (err: unknown) {
-        if (attempt !== loginAttemptRef.current) return;
-        if (!(err instanceof LoginProbeCancelledError)) {
-          notification(t('error.CannotConnectToServer'));
-        }
-        setIsLoading(false);
+    try {
+      await probeManager(client);
+      await doGQLConnect(client, undefined, attempt);
+    } catch (err: unknown) {
+      if (attempt !== loginAttemptRef.current) return;
+      if (!(err instanceof LoginProbeCancelledError)) {
+        notification(t('error.CannotConnectToServer'));
       }
-    },
-    [apiEndpoint, form, doGQLConnect, notification, t],
-  );
+      setIsLoading(false);
+    }
+  };
 
-  const handleLogin = useCallback(async () => {
+  const handleLogin = async () => {
     setLoginError(null);
     const isReloginAfterPasswordChange = reloginAfterPasswordChangeRef.current;
     reloginAfterPasswordChangeRef.current = false;
@@ -1186,22 +1191,10 @@ const LoginView: React.FC<{
       setIsLoading(false);
       notification(t('error.LoginFailed'));
     }
-  }, [
-    form,
-    apiEndpoint,
-    serverEndpoint,
-    usesEndpointStep,
-    effectiveConnectionMode,
-    connectUsingSession,
-    connectUsingAPI,
-    notification,
-    open,
-    logger,
-    t,
-  ]);
+  };
 
   // Resolve the effective API endpoint from state or localStorage.
-  const resolveEndpoint = useCallback((): string => {
+  const resolveEndpoint = (): string => {
     let ep = apiEndpoint;
     if (ep === '') {
       const stored = localStorage.getItem('backendaiwebui.api_endpoint');
@@ -1211,33 +1204,23 @@ const LoginView: React.FC<{
       }
     }
     return ep.trim().replace(/\/+$/, '');
-  }, [apiEndpoint]);
+  };
 
   // Login method: attempts silent or interactive login depending on mode.
   // Used by the orchestration hook as `onLogin`.
-  const login = useCallback(
-    async (showError = true) => {
-      const ep = resolveEndpoint();
-      if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
-        await loadConfigFromWebServer(ep);
-      }
-      if (effectiveConnectionMode === 'SESSION') {
-        await connectUsingSession(showError, ep);
-      } else if (effectiveConnectionMode === 'API') {
-        await connectUsingAPI(showError, ep);
-      } else {
-        open();
-      }
-    },
-    [
-      resolveEndpoint,
-      usesEndpointStep,
-      effectiveConnectionMode,
-      connectUsingSession,
-      connectUsingAPI,
-      open,
-    ],
-  );
+  const login = async (showError = true) => {
+    const ep = resolveEndpoint();
+    if (usesEndpointStep && effectiveConnectionMode === 'SESSION') {
+      await loadConfigFromWebServer(ep);
+    }
+    if (effectiveConnectionMode === 'SESSION') {
+      await connectUsingSession(showError, ep);
+    } else if (effectiveConnectionMode === 'API') {
+      await connectUsingAPI(showError, ep);
+    } else {
+      open();
+    }
+  };
 
   // Check if a session login exists on the server.
   // Used by the orchestration hook as `onCheckLogin`.
@@ -1278,12 +1261,12 @@ const LoginView: React.FC<{
 
   // Log out the current session on the server.
   // Used by the orchestration hook as `onLogoutSession`.
-  const logoutSession = useCallback(async (): Promise<void> => {
+  const logoutSession = async (): Promise<void> => {
     sessionProbeRef.current = null;
     if (clientRef.current) {
       await clientRef.current.logout();
     }
-  }, []);
+  };
 
   // Orchestrate the initial login flow (auto-logout, tab counting, etc.)
   // This replaces the Lit shell's firstUpdated() login orchestration.
@@ -1302,53 +1285,44 @@ const LoginView: React.FC<{
   const canChangeSigninMode =
     loginConfig.change_signin_support && !isApiSigninBlocked;
 
-  const handleConnectionModeChange = useCallback(
-    (mode: ConnectionMode) => {
-      if (!canChangeSigninMode) return;
-      setConnectionMode(mode);
-      setLoginError(null);
-      localStorage.setItem('backendaiwebui.connection_mode', mode);
-    },
-    [canChangeSigninMode],
-  );
+  const handleConnectionModeChange = (mode: ConnectionMode) => {
+    if (!canChangeSigninMode) return;
+    setConnectionMode(mode);
+    setLoginError(null);
+    localStorage.setItem('backendaiwebui.connection_mode', mode);
+  };
 
-  const showSignupDialog = useCallback(
-    (preloadToken?: string) => {
-      const ep =
-        (form.getFieldValue('api_endpoint') || '').replace(/\/+$/, '') ||
-        apiEndpoint.trim();
-      if (ep === '') {
-        notification(t('error.APIEndpointIsEmpty'));
-        return;
-      }
-      setApiEndpoint(ep);
-      setSignupPreloadedToken(preloadToken);
-      setShowSignupModal(true);
-    },
-    [form, apiEndpoint, notification, t],
-  );
+  const showSignupDialog = (preloadToken?: string) => {
+    const ep =
+      (form.getFieldValue('api_endpoint') || '').replace(/\/+$/, '') ||
+      apiEndpoint.trim();
+    if (ep === '') {
+      notification(t('error.APIEndpointIsEmpty'));
+      return;
+    }
+    setApiEndpoint(ep);
+    setSignupPreloadedToken(preloadToken);
+    setShowSignupModal(true);
+  };
 
-  const deleteEndpoint = useCallback(
-    (endpoint: string) => {
-      const updated = endpoints.filter((e) => e !== endpoint);
-      setEndpoints(updated);
-      (globalThis as any).backendaioptions.set('endpoints', updated);
+  const deleteEndpoint = (endpoint: string) => {
+    const updated = endpoints.filter((e) => e !== endpoint);
+    setEndpoints(updated);
+    (globalThis as any).backendaioptions.set('endpoints', updated);
 
-      // The env-pinned row is not in `endpoints`, so dropping it has to be
-      // remembered separately or it would reappear on the next load.
-      if (devApiEndpointOverride === endpoint) {
-        const nextDismissed = Array.from(
-          new Set([...dismissedEnvEndpoints, endpoint]),
-        );
-        setDismissedEnvEndpoints(nextDismissed);
-        (globalThis as any).backendaioptions.set(
-          'dismissed_env_endpoints',
-          nextDismissed,
-        );
-      }
-    },
-    [endpoints, dismissedEnvEndpoints],
-  );
+    // The env-pinned row is not in `endpoints`, so dropping it has to be
+    // remembered separately or it would reappear on the next load.
+    if (devApiEndpointOverride === endpoint) {
+      const nextDismissed = Array.from(
+        new Set([...dismissedEnvEndpoints, endpoint]),
+      );
+      setDismissedEnvEndpoints(nextDismissed);
+      (globalThis as any).backendaioptions.set(
+        'dismissed_env_endpoints',
+        nextDismissed,
+      );
+    }
+  };
 
   // Dev-only: pin the VITE_DEFAULT_API_ENDPOINT value at the top of the history
   // so it is selectable before the first login. It is an ordinary row otherwise
@@ -1359,13 +1333,10 @@ const LoginView: React.FC<{
     !endpoints.includes(devApiEndpointOverride) &&
     !dismissedEnvEndpoints.includes(devApiEndpointOverride);
 
-  const selectEndpoint = useCallback(
-    (ep: string) => {
-      setApiEndpoint(ep);
-      form.setFieldValue('api_endpoint', ep);
-    },
-    [form],
-  );
+  const selectEndpoint = (ep: string) => {
+    setApiEndpoint(ep);
+    form.setFieldValue('api_endpoint', ep);
+  };
 
   const endpointHistory: EndpointHistoryEntry[] = [
     ...(isEnvEndpointPinned && devApiEndpointOverride
@@ -1423,17 +1394,17 @@ const LoginView: React.FC<{
     }
   };
 
-  const handleSAMLLogin = useCallback(() => {
+  const handleSAMLLogin = () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
     loginWithSAML(client);
-  }, [apiEndpoint]);
+  };
 
-  const handleOpenIDLogin = useCallback(() => {
+  const handleOpenIDLogin = () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
     loginWithOpenID(client);
-  }, [apiEndpoint]);
+  };
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext
   // out of React state/DevTools; the ref is set alongside setNeedToResetPassword

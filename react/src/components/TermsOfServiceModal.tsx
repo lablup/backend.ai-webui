@@ -11,7 +11,7 @@ import {
   BAIModalProps,
   useSuspenseTanQuery,
 } from 'backend.ai-ui';
-import { Suspense, useMemo } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface TermsOfServiceModalProps extends BAIModalProps {
@@ -19,18 +19,18 @@ interface TermsOfServiceModalProps extends BAIModalProps {
 }
 
 const RenderTOSHtml = () => {
+  'use memo';
   const [selectedLanguage] = useBAISettingUserState('selected_language');
   const defaultLanguage =
     globalThis.navigator.language &&
     globalThis.navigator.language.split('-')[0] === 'ko'
       ? 'ko'
       : 'en';
-  const language = useMemo(() => {
-    if (!selectedLanguage) {
-      return defaultLanguage;
-    }
-    return selectedLanguage === 'ko' ? 'ko' : 'en';
-  }, [selectedLanguage, defaultLanguage]);
+  const language = !selectedLanguage
+    ? defaultLanguage
+    : selectedLanguage === 'ko'
+      ? 'ko'
+      : 'en';
 
   const { data } = useSuspenseTanQuery({
     queryKey: ['termsOfService', language],

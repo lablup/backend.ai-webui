@@ -108,6 +108,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   primaryAppOption,
   onAction,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const loginConfig = useEffectiveLoginConfig();
   const { hideAppsOnBatchSession } = useSuspendedAppTemplateConfig();
@@ -147,10 +148,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const userInfo = useCurrentUserInfo();
   const isOwner = userInfo[0]?.uuid === session?.user_id;
 
-  const hiddenButtons = React.useMemo(
-    () => new Set(hiddenButtonKeys ?? []),
-    [hiddenButtonKeys],
-  );
+  const hiddenButtons = new Set(hiddenButtonKeys ?? []);
   const isVisible = (key: SessionActionButtonKey) => {
     // If system session, hide not applicable buttons
     if (

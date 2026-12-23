@@ -81,6 +81,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
     }
   }, [autoFocus]);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the drop-listener effect below depends on it
   const addFiles = useCallback(
     (incoming: File[]) => {
       const accepted = incoming.filter(isAcceptedFile);
@@ -130,6 +131,7 @@ const ChatSender: React.FC<ChatSenderProps> = ({
 
   // Object URLs for the image previews, revoked when the file set changes so
   // the blobs do not leak across sends.
+  // eslint-disable-next-line bai/no-manual-memoization -- creates object URLs that the effect below revokes when the array changes
   const previewURLs = useMemo(
     () =>
       (files ?? []).map((file) =>

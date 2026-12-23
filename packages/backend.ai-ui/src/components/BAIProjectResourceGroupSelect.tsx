@@ -42,6 +42,7 @@ const BAIProjectResourceGroupSelect: React.FC<
   const [isPendingChangeTransition, startChangeTransition] = useTransition();
 
   const [optimisticValue, setOptimisticValue] = useState();
+  // eslint-disable-next-line bai/no-manual-memoization -- the reset effect depends on it and calls it; the compiler skips this component
   const setControllableValueWithTransition = React.useCallback(
     (v: typeof controllableValue, ...args: any[]) => {
       setOptimisticValue(v);

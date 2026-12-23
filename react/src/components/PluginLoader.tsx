@@ -66,6 +66,7 @@ function PluginLoader() {
   const loadingGuardRef = useRef(false);
   const currentMenuKey = useCurrentMenuKey();
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the load effect depends on it; the compiler cannot compile the dynamic import()
   const loadPlugins = useCallback(
     async (pluginNames: string[]) => {
       if (pluginNames.length === 0) {

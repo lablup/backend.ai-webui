@@ -242,6 +242,7 @@ export const useAnonymousBackendaiClient = ({
 }: {
   api_endpoint: string;
 }) => {
+  // eslint-disable-next-line bai/no-manual-memoization -- the client holds login state, so its identity must not change for one endpoint
   const client = useMemo(() => {
     //@ts-ignore
     const clientConfig = new globalThis.BackendAIClientConfig(
