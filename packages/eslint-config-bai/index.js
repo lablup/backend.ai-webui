@@ -1,4 +1,5 @@
 export { base } from "./base.js";
+export { baiPlugin } from "./plugin.js";
 export {
   buiWrapperFiles,
   buiWrapperImportBans,

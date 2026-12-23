@@ -1,4 +1,200 @@
-// Local rules for react/ and backend.ai-ui, registered as the `bai` plugin.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+// Project rules with ids of their own, so a rule can carry a suppressions baseline (ADR 0054).
+const memoHooks = new Set(["useMemo", "useCallback"]);
+
+// The static name of a key: `a`, `"a"` or `` `a` `` (a computed `[a]` is a variable, not a name).
+const keyName = (node, computed = false) => {
+  if (node.type === "Identifier") return computed ? undefined : node.name;
+  if (node.type === "Literal" && typeof node.value === "string") {
+    return node.value;
+  }
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    return node.quasis[0].value.cooked;
+  }
+  return undefined;
+};
+
+const isReactSource = (node) =>
+  node?.type === "Literal" && node.value === "react";
+
+// `require("react")`, `import("react")` or `await import("react")`.
+const isReactModule = (node) => {
+  const expression = node?.type === "AwaitExpression" ? node.argument : node;
+  if (expression?.type === "ImportExpression") {
+    return isReactSource(expression.source);
+  }
+  return (
+    expression?.type === "CallExpression" &&
+    expression.callee.type === "Identifier" &&
+    expression.callee.name === "require" &&
+    expression.arguments.length === 1 &&
+    isReactSource(expression.arguments[0])
+  );
+};
+
+const noManualMemoization = {
+  meta: {
+    type: "suggestion",
+    docs: {
+      description:
+        "Disallow useMemo and useCallback from react; the React Compiler ('use memo') memoizes.",
+    },
+    schema: [],
+    messages: {
+      banned:
+        "Do not use {{name}}: add 'use memo' to the component or hook body and write a plain value or function (.claude/rules/react-compiler-memoization.md).",
+      reexport:
+        "Do not re-export {{name}} from react; it would let other modules import it past this rule.",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    const reportReferences = (declarator, name) => {
+      for (const variable of sourceCode.getDeclaredVariables(declarator)) {
+        for (const reference of variable.references) {
+          if (reference.init) continue;
+          context.report({
+            node: reference.identifier,
+            messageId: "banned",
+            data: { name },
+          });
+        }
+      }
+    };
+    const reactNamespaces = new Set(["React"]);
+    const isReactNamespace = (node) =>
+      (node?.type === "Identifier" && reactNamespaces.has(node.name)) ||
+      isReactModule(node) ||
+      (node?.type === "MemberExpression" &&
+        keyName(node.property, node.computed) === "default" &&
+        isReactNamespace(node.object));
+    const reportNamespaceExport = (node) =>
+      context.report({
+        node,
+        messageId: "reexport",
+        data: { name: "the React namespace" },
+      });
+    // The pattern a React namespace is bound to: `R`, or `{ useMemo, default: R }`.
+    const bindNamespace = (pattern, owner, isExported) => {
+      if (pattern.type === "Identifier") {
+        reactNamespaces.add(pattern.name);
+        if (isExported) reportNamespaceExport(pattern);
+        return;
+      }
+      if (pattern.type !== "ObjectPattern") return;
+      for (const property of pattern.properties) {
+        if (property.type !== "Property") continue;
+        const target =
+          property.value.type === "AssignmentPattern"
+            ? property.value.left
+            : property.value;
+        if (target.type !== "Identifier") continue;
+        const name = keyName(property.key, property.computed);
+        if (name === "default") reactNamespaces.add(target.name);
+        if (!memoHooks.has(name)) continue;
+        if (isExported) {
+          context.report({
+            node: property,
+            messageId: "reexport",
+            data: { name },
+          });
+        }
+        const variable = sourceCode
+          .getDeclaredVariables(owner)
+          .find((v) => v.name === target.name);
+        for (const reference of variable?.references ?? []) {
+          if (reference.init) continue;
+          context.report({
+            node: reference.identifier,
+            messageId: "banned",
+            data: { name },
+          });
+        }
+      }
+    };
+    return {
+      ImportDeclaration(node) {
+        if (node.source.value !== "react") return;
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type !== "ImportSpecifier" ||
+            keyName(specifier.imported) === "default"
+          ) {
+            reactNamespaces.add(specifier.local.name);
+            continue;
+          }
+          const name = keyName(specifier.imported);
+          if (memoHooks.has(name)) reportReferences(specifier, name);
+        }
+      },
+      "ExportNamedDeclaration, ExportAllDeclaration"(node) {
+        // `export { React };`
+        if (!node.source) {
+          for (const specifier of node.specifiers ?? []) {
+            if (isReactNamespace(specifier.local)) {
+              reportNamespaceExport(specifier);
+            }
+          }
+          return;
+        }
+        if (node.source.value !== "react") return;
+        const names =
+          node.type === "ExportAllDeclaration"
+            ? ["*"]
+            : node.specifiers
+                .map((specifier) => keyName(specifier.local))
+                .filter((name) => memoHooks.has(name) || name === "default");
+        for (const name of names) {
+          context.report({ node, messageId: "reexport", data: { name } });
+        }
+      },
+      ExportDefaultDeclaration(node) {
+        if (isReactNamespace(node.declaration)) reportNamespaceExport(node);
+      },
+      // `R = React;`
+      AssignmentExpression(node) {
+        if (node.left.type === "Identifier" && isReactNamespace(node.right)) {
+          reactNamespaces.add(node.left.name);
+        }
+      },
+      // `const { useMemo } = React;`, `const R = require("react");`
+      VariableDeclarator(node) {
+        if (!isReactNamespace(node.init)) return;
+        bindNamespace(
+          node.id,
+          node,
+          node.parent.parent?.type === "ExportNamedDeclaration",
+        );
+      },
+      // `import("react").then(({ useMemo }) => …)`
+      CallExpression(node) {
+        const { callee } = node;
+        if (
+          callee.type !== "MemberExpression" ||
+          keyName(callee.property, callee.computed) !== "then" ||
+          !isReactModule(callee.object)
+        ) {
+          return;
+        }
+        const [callback] = node.arguments;
+        const [param] = callback?.params ?? [];
+        if (param) bindNamespace(param, callback, false);
+      },
+      MemberExpression(node) {
+        if (!isReactNamespace(node.object)) return;
+        const name = keyName(node.property, node.computed);
+        if (!memoHooks.has(name)) return;
+        context.report({
+          node: node.property,
+          messageId: "banned",
+          data: { name: `React.${name}` },
+        });
+      },
+    };
+  },
+};
 
 // lodash-es is imported as `import * as _ from 'lodash-es'` (ADR 0059).
 // no-restricted-imports cannot express this: any import-name option it takes
@@ -59,6 +255,18 @@ const lodashNamespaceImport = {
 };
 
 export const baiPlugin = {
-  meta: { name: "eslint-plugin-bai" },
-  rules: { "lodash-namespace-import": lodashNamespaceImport },
+  meta: {
+    name: "eslint-plugin-bai",
+    // ESLint's cache keys a plugin by name@version, so the version follows this file's content.
+    version: createHash("sha256")
+      .update(readFileSync(new URL(import.meta.url)))
+      .digest("hex")
+      .slice(0, 12),
+  },
+  rules: {
+    "lodash-namespace-import": lodashNamespaceImport,
+    "no-manual-memoization": noManualMemoization,
+  },
 };
+
+export default baiPlugin;

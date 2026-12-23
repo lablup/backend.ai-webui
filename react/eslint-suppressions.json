@@ -50,8 +50,16 @@
     }
   },
   "src/components/Chat/ChatHistory.ts": {
+    "bai/no-manual-memoization": {
+      "count": 7
+    },
     "import-x/no-unused-modules": {
       "count": 3
+    }
+  },
+  "src/components/Chat/ChatInput.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 5
     }
   },
   "src/components/Chat/ChatMessageContainer.tsx": {
@@ -62,6 +70,11 @@
   "src/components/Chat/ChatParametersButton.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
+    }
+  },
+  "src/components/Chat/ChatSender.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
     }
   },
   "src/components/Chat/CustomEndpointForm.tsx": {
@@ -89,13 +102,31 @@
       "count": 1
     }
   },
+  "src/components/Chat/VirtualChatMessageList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/Chat/openAIModels.ts": {
     "import-x/no-unused-modules": {
       "count": 2
     }
   },
+  "src/components/ComputeSessionNodeItems/ConnectedKernelList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/ComputeSessionNodeItems/SessionActionButtons.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
+      "count": 1
+    }
+  },
+  "src/components/ComputeSessionNodeItems/SessionIdleChecks.tsx": {
+    "bai/no-manual-memoization": {
       "count": 1
     }
   },
@@ -112,6 +143,11 @@
   "src/components/ContainerRegistryEditorModal.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
+    }
+  },
+  "src/components/CustomizedImageList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 3
     }
   },
   "src/components/DashboardPanels/AuditLogNodesPanel.tsx": {
@@ -369,6 +405,11 @@
       "count": 1
     }
   },
+  "src/components/ErrorLogList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
   "src/components/FluentEmojiIcon.tsx": {
     "import-x/no-unused-modules": {
       "count": 2
@@ -439,6 +480,11 @@
       "count": 1
     }
   },
+  "src/components/LoginView.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 20
+    }
+  },
   "src/components/MainLayout/WebUIHeader.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -464,9 +510,19 @@
       "count": 1
     }
   },
+  "src/components/PluginLoader.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/PortSelectFormItem.tsx": {
     "import-x/no-unused-modules": {
       "count": 3
+    }
+  },
+  "src/components/PrivacyPolicyModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
     }
   },
   "src/components/ResourcePresetSelect.tsx": {
@@ -494,6 +550,11 @@
       "count": 2
     }
   },
+  "src/components/SessionDetailDrawer.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/SessionFormItems/ResourceAllocationFormItems.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -514,6 +575,16 @@
       "count": 1
     }
   },
+  "src/components/SessionTemplateModal.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/SessionUsageMonitor.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/SettingItem.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -521,6 +592,11 @@
   },
   "src/components/StorageSelect.tsx": {
     "import-x/no-unused-modules": {
+      "count": 1
+    }
+  },
+  "src/components/TermsOfServiceModal.tsx": {
+    "bai/no-manual-memoization": {
       "count": 1
     }
   },
@@ -539,9 +615,19 @@
       "count": 1
     }
   },
+  "src/components/VFolderPermissionCellV2.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/components/ValidationIssueAlert.tsx": {
     "import-x/no-unused-modules": {
       "count": 2
+    }
+  },
+  "src/components/WEBUINotificationDrawer.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
     }
   },
   "src/components/WebMCPAgentListTools.tsx": {
@@ -795,16 +881,25 @@
     }
   },
   "src/hooks/hooksUsingRelay.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    },
     "import-x/no-unused-modules": {
       "count": 2
     }
   },
   "src/hooks/index.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 1
     }
   },
   "src/hooks/reactPaginationQueryOptions.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 6
     }
@@ -812,6 +907,11 @@
   "src/hooks/useAIAgent.ts": {
     "import-x/no-unused-modules": {
       "count": 3
+    }
+  },
+  "src/hooks/useApiEndpoint.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
     }
   },
   "src/hooks/useAppTemplate.ts": {
@@ -835,6 +935,9 @@
     }
   },
   "src/hooks/useCurrentProject.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 1
     }
@@ -854,6 +957,11 @@
       "count": 1
     }
   },
+  "src/hooks/useHighlight.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/hooks/useIsProjectAgnosticPage.ts": {
     "import-x/no-unused-modules": {
       "count": 3
@@ -864,12 +972,20 @@
       "count": 1
     }
   },
+  "src/hooks/useMemoWithPrevious.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
+    }
+  },
   "src/hooks/usePagedCSVExport.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
     }
   },
   "src/hooks/useResourceLimitAndRemaining.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 3
     }
@@ -885,6 +1001,9 @@
     }
   },
   "src/hooks/useRuntimeParameterSchema.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 3
     }
@@ -975,6 +1094,9 @@
     }
   },
   "src/pages/AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetSettingPageContent.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    },
     "import-x/no-unused-modules": {
       "count": 7
     }
@@ -986,6 +1108,11 @@
   },
   "src/pages/AdminDeploymentPresetSettingPage/helper/presetFormValues.ts": {
     "import-x/no-unused-modules": {
+      "count": 1
+    }
+  },
+  "src/pages/AdminSessionPage/components/PendingSessionNodeList.tsx": {
+    "bai/no-manual-memoization": {
       "count": 1
     }
   },
@@ -1009,6 +1136,11 @@
       "count": 4
     }
   },
+  "src/pages/AgentSummaryPage/components/AgentSummaryList.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/pages/BrandingPage/components/LightDarkColorPicker.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1021,6 +1153,11 @@
   },
   "src/pages/ComputeSessionListPage/components/WebMCPSessionListTools.tsx": {
     "import-x/no-unused-modules": {
+      "count": 3
+    }
+  },
+  "src/pages/DeploymentDetailPage/components/AutoScalingRuleEditorModal.tsx": {
+    "bai/no-manual-memoization": {
       "count": 3
     }
   },
@@ -1067,6 +1204,11 @@
   "src/pages/DeploymentListPage/components/WebMCPDeploymentTools.tsx": {
     "import-x/no-unused-modules": {
       "count": 3
+    }
+  },
+  "src/pages/DiagnosticsPage/DiagnosticsPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 5
     }
   },
   "src/pages/EnvironmentPage/components/ContainerRegistryList.tsx": {
@@ -1134,6 +1276,11 @@
       "count": 1
     }
   },
+  "src/pages/ReservoirPage/ReservoirPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/pages/ReservoirPage/components/ScanArtifactModelsFromHuggingFaceModal.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1184,6 +1331,16 @@
       "count": 1
     }
   },
+  "src/pages/SessionLauncherPage/SessionLauncherPage.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/SessionLauncherPage/components/SessionLauncherFormIncompatibleValueChecker.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
   "src/pages/SessionLauncherPage/components/SessionLauncherWebMCPTool.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
@@ -1197,6 +1354,16 @@
   "src/pages/StatisticsPage/components/AllocationHistoryStatistics.tsx": {
     "import-x/no-unused-modules": {
       "count": 1
+    }
+  },
+  "src/pages/StatisticsPage/components/SessionMetricGraph.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/pages/StatisticsPage/components/UserSessionsMetrics.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 2
     }
   },
   "src/pages/VFolderNodeListPage/components/WebMCPVFolderListTools.tsx": {
@@ -1241,6 +1408,11 @@
   },
   "src/types/diagnostics.ts": {
     "import-x/no-unused-modules": {
+      "count": 2
+    }
+  },
+  "src/usePromiseTracker.ts": {
+    "bai/no-manual-memoization": {
       "count": 2
     }
   }

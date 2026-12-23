@@ -1,1 +1,52 @@
-{}
+{
+  "src/components/BAIAllowedHostNamesSelect.stories.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/BAIDynamicUnitInputNumberWithSlider.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 3
+    }
+  },
+  "src/components/BAIProjectResourceGroupSelect.stories.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/BAIProjectResourceGroupSelect.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/baiClient/FileExplorer/BAIFileExplorer.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/components/fragments/BAISessionAgentIds.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/index.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/useEventNotStable.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/hooks/usePaginatedQuery.ts": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  },
+  "src/tests/RelayResolver.tsx": {
+    "bai/no-manual-memoization": {
+      "count": 1
+    }
+  }
+}
