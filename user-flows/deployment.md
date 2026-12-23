@@ -376,7 +376,7 @@
 - 실행: wait "text=flow-deployment-app"
 - 실행: wait 2000
 
-## 모델 폴더 휴지통으로
+## 관리자 모델 폴더 휴지통으로
 - 경로: /project/default/data
 - 하는 동작: 만든 모델 폴더를 이름으로 검색해 휴지통으로 옮긴다
 - 기대 결과: 검색한 목록에서 폴더가 사라진다
@@ -389,7 +389,7 @@
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
 
-## 모델 폴더 영구 삭제
+## 관리자 모델 폴더 영구 삭제
 - 경로: /project/default/data?statusCategory=deleted
 - 하는 동작: 휴지통에서 폴더를 이름으로 검색해 완전히 지운다
 - 기대 결과: 영구 삭제 안내가 보인다
