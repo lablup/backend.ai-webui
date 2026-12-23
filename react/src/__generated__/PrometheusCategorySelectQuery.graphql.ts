@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4b7883695301d12144758a9e71135244>>
+ * @generated SignedSource<<172cfeefdbff114b17f868c6d6c02cdb>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,7 +16,6 @@ export type PrometheusCategorySelectQuery$data = {
   readonly adminMetricPresetCategories: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
-      readonly id: string;
       readonly name: string;
     }>;
   };
@@ -70,13 +69,6 @@ v1 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "id",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
             "name": "entityId",
             "storageKey": null
           },
@@ -112,16 +104,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "11eb3f71fc06d805d7427e5ab92298c7",
+    "cacheID": "609f6db4b225fb1ff84da1b2c2262529",
     "id": null,
     "metadata": {},
     "name": "PrometheusCategorySelectQuery",
     "operationKind": "query",
-    "text": "query PrometheusCategorySelectQuery(\n  $limit: Int\n) {\n  adminMetricPresetCategories(orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
+    "text": "query PrometheusCategorySelectQuery(\n  $limit: Int\n) {\n  adminMetricPresetCategories(orderBy: [{name: ASC}], limit: $limit) {\n    items {\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b67be5d913cfbf1e78f7bd2cc92a698d";
+(node as any).hash = "9bc330e94593231d02df44a5ec2e95eb";
 
 export default node;

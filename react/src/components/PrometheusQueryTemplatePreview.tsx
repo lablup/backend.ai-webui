@@ -33,12 +33,14 @@ const DEBOUNCE_MS = 800;
  */
 const PrometheusQueryTemplatePreview: React.FC<{
   queryTemplate: string;
-}> = ({ queryTemplate }) => {
+  /** Node metrics (`adminAgentMetric`) instead of session metrics. */
+  isNodeMetric?: boolean;
+}> = ({ queryTemplate, isNodeMetric = false }) => {
   'use memo';
   const { t } = useTranslation();
   return (
     <ErrorBoundary
-      resetKeys={[queryTemplate]}
+      resetKeys={[queryTemplate, isNodeMetric]}
       fallbackRender={({ error }) => {
         return (
           <BAIFlex gap="xxs">
@@ -55,7 +57,10 @@ const PrometheusQueryTemplatePreview: React.FC<{
       <Suspense
         fallback={<LoaderCircle className="bai-icon-spin" size="1em" />}
       >
-        <PrometheusQueryTemplatePreviewContent queryTemplate={queryTemplate} />
+        <PrometheusQueryTemplatePreviewContent
+          queryTemplate={queryTemplate}
+          isNodeMetric={isNodeMetric}
+        />
       </Suspense>
     </ErrorBoundary>
   );
@@ -77,7 +82,8 @@ const PrometheusQueryTemplatePreview: React.FC<{
  */
 const PrometheusQueryTemplatePreviewContent: React.FC<{
   queryTemplate: string;
-}> = ({ queryTemplate }) => {
+  isNodeMetric: boolean;
+}> = ({ queryTemplate, isNodeMetric }) => {
   'use memo';
   const { t } = useTranslation();
   const trimmed = queryTemplate.trim();
@@ -87,34 +93,45 @@ const PrometheusQueryTemplatePreviewContent: React.FC<{
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredKey = useDeferredValue(fetchKey);
 
-  const { adminMetricPresetPreview } =
-    useLazyLoadQuery<PrometheusQueryTemplatePreviewQuery>(
-      graphql`
-        query PrometheusQueryTemplatePreviewQuery($queryTemplate: String!) {
-          adminMetricPresetPreview(input: { queryTemplate: $queryTemplate }) {
-            status
-            result {
-              values {
-                timestamp
-                value
-              }
+  const data = useLazyLoadQuery<PrometheusQueryTemplatePreviewQuery>(
+    graphql`
+      query PrometheusQueryTemplatePreviewQuery(
+        $query: String!
+        $isNodeMetric: Boolean!
+      ) {
+        adminSessionMetric(input: { query: $query }) @skip(if: $isNodeMetric) {
+          status
+          result {
+            values {
+              timestamp
+              value
             }
           }
         }
-      `,
-      { queryTemplate: fetchTemplate },
-      {
-        fetchPolicy: !fetchTemplate ? 'store-only' : 'network-only',
-        fetchKey: deferredKey,
-      },
-    );
+        adminAgentMetric(input: { query: $query }) @include(if: $isNodeMetric) {
+          status
+          result {
+            values {
+              timestamp
+              value
+            }
+          }
+        }
+      }
+    `,
+    { query: fetchTemplate, isNodeMetric },
+    {
+      fetchPolicy: !fetchTemplate ? 'store-only' : 'network-only',
+      fetchKey: deferredKey,
+    },
+  );
+  const preview = isNodeMetric
+    ? data.adminAgentMetric
+    : data.adminSessionMetric;
 
-  const hadDomainError =
-    !!fetchTemplate && adminMetricPresetPreview.status !== 'success';
+  const hadDomainError = !!fetchTemplate && preview?.status !== 'success';
 
-  const value = hadDomainError
-    ? null
-    : formatPreviewValue(adminMetricPresetPreview.result, t);
+  const value = hadDomainError ? null : formatPreviewValue(preview?.result, t);
 
   return fetchTemplate !== trimmed ? (
     <LoaderCircle className="bai-icon-spin" size="1em" />

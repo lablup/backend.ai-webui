@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3bb02e848c80b037b034e2c36b3a9210>>
+ * @generated SignedSource<<9d04a5ccf401a60d804e261f784b4e3d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type CreateDeploymentInput = {
@@ -21,6 +22,7 @@ export type CreateDeploymentInput = {
   replicaCount?: number | null | undefined;
   resourceGroupId: string;
   revisionHistoryLimit?: number | null | undefined;
+  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
@@ -31,10 +33,13 @@ export type InitialDeploymentRevisionInput = {
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
   environ?: unknown | null | undefined;
+  healthCheck?: DeploymentHealthCheckInput | null | undefined;
   imageId?: string | null | undefined;
+  metricsEndpoint?: DeploymentMetricsEndpointInput | null | undefined;
   modelDefinition?: unknown | null | undefined;
-  modelMountConfig: ModelMountConfigInput;
+  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
+  ports?: ReadonlyArray<DeploymentRevisionPortInput> | null | undefined;
   presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
   resourceOpts?: unknown | null | undefined;
   resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
@@ -57,6 +62,23 @@ export type ModelMountConfigInput = {
   permission?: VFolderMountPermission | null | undefined;
   subpath?: string | null | undefined;
   vfolderId: string;
+};
+export type DeploymentRevisionPortInput = {
+  port: number;
+  protocol: DeploymentPortProtocol;
+};
+export type DeploymentHealthCheckInput = {
+  expectedStatusCode?: number | null | undefined;
+  initialDelay?: number | null | undefined;
+  interval?: number | null | undefined;
+  maxRetries?: number | null | undefined;
+  maxWaitTime?: number | null | undefined;
+  path?: string | null | undefined;
+  port: number;
+};
+export type DeploymentMetricsEndpointInput = {
+  path: string;
+  port: number;
 };
 export type DeploymentRevisionMountInput = {
   mountDestination?: string | null | undefined;

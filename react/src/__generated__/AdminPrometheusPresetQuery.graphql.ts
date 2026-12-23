@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<85baf5cdc266be8ab884589e8b5d7e0a>>
+ * @generated SignedSource<<c2babe2c89085d1ac450bc497958ce5f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,7 +19,6 @@ export type AdminMetricPresetFilter = {
   categoryId?: UUIDFilter | null | undefined;
   createdAt?: DateTimeFilter | null | undefined;
   entityId?: UUIDFilter | null | undefined;
-  labels?: EntityLabelRelationFilter | null | undefined;
   metricName?: StringFilter | null | undefined;
   name?: StringFilter | null | undefined;
   updatedAt?: DateTimeFilter | null | undefined;
@@ -70,21 +69,6 @@ export type MetricPresetCategoryFilter = {
   name?: StringFilter | null | undefined;
   updatedAt?: DateTimeFilter | null | undefined;
 };
-export type EntityLabelRelationFilter = {
-  every?: EntityLabelFilter | null | undefined;
-  exists?: boolean | null | undefined;
-  none?: EntityLabelFilter | null | undefined;
-  some?: EntityLabelFilter | null | undefined;
-};
-export type EntityLabelFilter = {
-  createdAt?: DateTimeFilter | null | undefined;
-  entityId?: UUIDFilter | null | undefined;
-  entityType?: StringFilter | null | undefined;
-  fieldId?: UUIDFilter | null | undefined;
-  key?: StringFilter | null | undefined;
-  updatedAt?: DateTimeFilter | null | undefined;
-  value?: StringFilter | null | undefined;
-};
 export type MetricPresetOrderBy = {
   createdAt?: OrderDirection | null | undefined;
   name?: OrderDirection | null | undefined;
@@ -100,7 +84,6 @@ export type AdminPrometheusPresetQuery$variables = {
 export type AdminPrometheusPresetQuery$data = {
   readonly adminMetricPresets: {
     readonly items: ReadonlyArray<{
-      readonly id: string;
       readonly " $fragmentSpreads": FragmentRefs<"PrometheusQueryPresetTableFragment">;
     }>;
     readonly totalCount: number;
@@ -165,17 +148,10 @@ v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -211,7 +187,6 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v6/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -257,7 +232,6 @@ return {
             "selections": [
               (v6/*: any*/),
               (v7/*: any*/),
-              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -344,8 +318,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v6/*: any*/),
-                  (v7/*: any*/),
-                  (v8/*: any*/)
+                  (v7/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -358,16 +331,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c5abe7dfbfb5edb4d60e02b2d3ec84ed",
+    "cacheID": "29ce6fedf748e56d0eea3e41f74b22c6",
     "id": null,
     "metadata": {},
     "name": "AdminPrometheusPresetQuery",
     "operationKind": "query",
-    "text": "query AdminPrometheusPresetQuery(\n  $offset: Int\n  $limit: Int\n  $filter: AdminMetricPresetFilter\n  $orderBy: [MetricPresetOrderBy!]\n) {\n  adminMetricPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      id\n      ...PrometheusQueryPresetTableFragment\n    }\n  }\n}\n\nfragment PrometheusQueryPresetEditorModalFragment on MetricPreset {\n  id\n  entityId\n  name\n  description\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  filterLabels\n  groupLabels\n  targetType\n}\n\nfragment PrometheusQueryPresetTableFragment on MetricPreset {\n  id\n  entityId\n  name\n  description\n  rank\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  targetType\n  filterLabels\n  groupLabels\n  createdAt\n  updatedAt\n  category {\n    id\n    entityId\n    name\n  }\n  ...PrometheusQueryPresetEditorModalFragment\n}\n"
+    "text": "query AdminPrometheusPresetQuery(\n  $offset: Int\n  $limit: Int\n  $filter: AdminMetricPresetFilter\n  $orderBy: [MetricPresetOrderBy!]\n) {\n  adminMetricPresets(offset: $offset, limit: $limit, filter: $filter, orderBy: $orderBy) {\n    totalCount\n    items {\n      ...PrometheusQueryPresetTableFragment\n    }\n  }\n}\n\nfragment PrometheusQueryPresetEditorModalFragment on MetricPreset {\n  entityId\n  name\n  description\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  filterLabels\n  groupLabels\n  targetType\n}\n\nfragment PrometheusQueryPresetTableFragment on MetricPreset {\n  entityId\n  name\n  description\n  rank\n  categoryId\n  metricName\n  queryTemplate\n  timeWindow\n  targetType\n  filterLabels\n  groupLabels\n  createdAt\n  updatedAt\n  category {\n    entityId\n    name\n  }\n  ...PrometheusQueryPresetEditorModalFragment\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dc5f28f54d35254eb5c153692092e20c";
+(node as any).hash = "9c64699c9666b9b8ab0445a8936bd5dc";
 
 export default node;

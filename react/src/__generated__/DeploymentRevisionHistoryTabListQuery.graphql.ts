@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ce9b3eb8ff3355f9e41fe02c0f17cded>>
+ * @generated SignedSource<<0aba915fec7bbb00a101332b2414476d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -87,7 +87,7 @@ export type DeploymentRevisionHistoryTabListQuery$data = {
             readonly name: string;
           } | null | undefined;
           readonly vfolderId: string | null | undefined;
-        };
+        } | null | undefined;
         readonly revisionNumber: number;
         readonly runtimeVariant: {
           readonly name: string;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a2c5b396a7b26f79f89c1fe3787e953d>>
+ * @generated SignedSource<<5042211e86d69bb909578cb3a306ae19>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,7 +18,6 @@ export type DeploymentAutoScalingCardPresetsQuery$data = {
   readonly publicMetricPresets?: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
-      readonly id: string;
       readonly name: string;
     }>;
   };
@@ -95,13 +94,6 @@ v1 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
-                "name": "id",
-                "storageKey": null
-              },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
                 "name": "entityId",
                 "storageKey": null
               },
@@ -139,16 +131,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "f771be30ed8289789306ebcd0dbeb61c",
+    "cacheID": "aead975b5a28921fc88e8d20b010ce14",
     "id": null,
     "metadata": {},
     "name": "DeploymentAutoScalingCardPresetsQuery",
     "operationKind": "query",
-    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
+    "text": "query DeploymentAutoScalingCardPresetsQuery(\n  $ids: [UUID!]!\n  $limit: Int!\n  $skip: Boolean!\n) {\n  publicMetricPresets(filter: {entityId: {in: $ids}}, limit: $limit) @skip(if: $skip) {\n    items {\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b28de74e4c38a206527e3d6ef3bbbff2";
+(node as any).hash = "0547a38eb3d4a0514ba394c0d9142ffb";
 
 export default node;

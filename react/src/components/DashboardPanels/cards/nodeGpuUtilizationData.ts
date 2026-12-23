@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { groupByLabels, replaceTimeWindow } from '../../../helper/metricQuery';
 import type { DateTimeWindow } from '../timeRange';
 import * as _ from 'lodash-es';
 
@@ -46,18 +47,18 @@ const allowsNodeGrouping = (
   allowedGroupLabels.length === 0 ||
   allowedGroupLabels.includes(source.nodeLabel);
 
-const GROUP_BY_PLACEHOLDER = /\$\{\{\s*group_by\s*\}\}/;
-
 /**
  * The preset the card runs and the metric it charts: a preset that can draw one line per
- * node first, then the lowest rank, then the earlier source.
+ * node first, then the lowest rank, then the earlier source. A preset with no target type
+ * has no scoped query and is skipped.
  */
 export const pickGpuUtilPreset = <
   P extends {
     readonly metricName: string;
     readonly queryTemplate: string;
     readonly rank: number;
-    readonly options: { readonly groupLabels: ReadonlyArray<string> };
+    readonly targetType: string | null | undefined;
+    readonly groupLabels: ReadonlyArray<string>;
   },
 >(
   presets: ReadonlyArray<P>,
@@ -68,13 +69,11 @@ export const pickGpuUtilPreset = <
         source.metricName === preset.metricName &&
         source.selectsGpuUtil(preset.queryTemplate),
     );
-    if (sourceIndex < 0) return [];
+    if (sourceIndex < 0 || !preset.targetType) return [];
+    const source = GPU_UTIL_SOURCES[sourceIndex];
     const perNode =
-      GROUP_BY_PLACEHOLDER.test(preset.queryTemplate) &&
-      allowsNodeGrouping(
-        preset.options.groupLabels,
-        GPU_UTIL_SOURCES[sourceIndex],
-      );
+      groupByLabels(preset.queryTemplate, [source.nodeLabel]) !== null &&
+      allowsNodeGrouping(preset.groupLabels, source);
     return [{ preset, sourceIndex, perNode }];
   });
   const best = _.sortBy(candidates, [
@@ -88,20 +87,27 @@ export const pickGpuUtilPreset = <
 };
 
 /**
- * Groups by the source's node label when the preset allows it: its allowed group labels
- * include the label or are empty, which the manager treats as allowing every label. Both
- * lists are always sent: managers up to 26.10.0a15 reject an omitted `filterLabels`
- * (BAI-2098, fixed by lablup/backend.ai#17614), and an empty list works on every version.
+ * The preset's query over the card's step, grouped by the source's node label when the
+ * preset allows it and the query can be grouped.
  */
-export const gpuUtilGroupOptions = (
-  allowedGroupLabels: ReadonlyArray<string>,
+export const toNodeGpuQuery = (
+  preset: {
+    readonly queryTemplate: string;
+    readonly timeWindow: string | null | undefined;
+    readonly groupLabels: ReadonlyArray<string>;
+  },
   source: GpuUtilSource,
-): { filterLabels: []; groupLabels: Array<string> } => ({
-  filterLabels: [],
-  groupLabels: allowsNodeGrouping(allowedGroupLabels, source)
-    ? [source.nodeLabel]
-    : [],
-});
+  timeWindow: string,
+): string => {
+  const query = replaceTimeWindow(
+    preset.queryTemplate,
+    preset.timeWindow,
+    timeWindow,
+  );
+  return allowsNodeGrouping(preset.groupLabels, source)
+    ? (groupByLabels(query, [source.nodeLabel]) ?? query)
+    : query;
+};
 
 /**
  * The range the card queries: a step that draws about {@link GPU_UTIL_POINTS} points over

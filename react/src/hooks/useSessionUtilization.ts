@@ -5,6 +5,7 @@
 import type { useSessionUtilizationAdminQuery } from '../__generated__/useSessionUtilizationAdminQuery.graphql';
 import type { useSessionUtilizationPresetQuery } from '../__generated__/useSessionUtilizationPresetQuery.graphql';
 import type { useSessionUtilizationScopedQuery } from '../__generated__/useSessionUtilizationScopedQuery.graphql';
+import { addLabelMatchers, groupByLabels } from '../helper/metricQuery';
 import { useInterval } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { createContext, useEffect, useState } from 'react';
@@ -13,6 +14,35 @@ import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 const NO_UTILIZATION: SessionUtilization = {};
 const UTILIZATION_REFRESH_MS = 30_000;
 const SESSION_LABEL = 'backendai_session_id';
+const METRIC_LABEL = 'container_metric_name';
+const CONTAINER_METRIC = 'backendai_container_utilization';
+
+/**
+ * The preset's query for every metric of the list at once, one series per kernel: a user runs
+ * a few metric queries at a time.
+ */
+export const toSessionUtilizationQuery = (
+  queryTemplate: string,
+  metricNames: ReadonlyArray<string>,
+): string | null => {
+  const filtered = addLabelMatchers(queryTemplate, CONTAINER_METRIC, [
+    {
+      key: METRIC_LABEL,
+      value: metricNames.map(_.escapeRegExp).join('|'),
+      isRegex: true,
+    },
+    { key: 'value_type', value: 'pct' },
+  ]);
+  if (filtered === null) return null;
+  return (
+    groupByLabels(filtered, [
+      SESSION_LABEL,
+      'backendai_kernel_id',
+      'value_type',
+      METRIC_LABEL,
+    ]) ?? filtered
+  );
+};
 
 /** Utilization percent by session id, then by `container_metric_name`. */
 export type SessionUtilization = Record<string, Record<string, number>>;
@@ -78,7 +108,7 @@ export const toSessionPercents = (
   );
 
 /**
- * One request per metric for the whole list, every 30 s: the container
+ * One request for the whole list, every 30 s: the query of the container
  * utilization preset runs in the scope of the list and answers every session
  * of the scope. A failed request leaves the map empty, so the badges show no
  * value. The preset is looked up once per list.
@@ -89,7 +119,7 @@ export const useSessionUtilization = (
   enabled: boolean,
 ): SessionUtilization => {
   const environment = useRelayEnvironment();
-  const [presetId, setPresetId] = useState<string | null>(null);
+  const [queryTemplate, setQueryTemplate] = useState<string | null>(null);
   const [utilization, setUtilization] = useState<SessionUtilization>({});
   const [tick, setTick] = useState(0);
   const metricKey = _.uniq(metricNames).sort().join(',');
@@ -102,7 +132,7 @@ export const useSessionUtilization = (
   );
 
   useEffect(() => {
-    if (!isActive || presetId) return;
+    if (!isActive || queryTemplate) return;
     let cancelled = false;
     fetchQuery<useSessionUtilizationPresetQuery>(
       environment,
@@ -117,7 +147,7 @@ export const useSessionUtilization = (
             limit: 1
           ) {
             items {
-              entityId
+              queryTemplate
             }
           }
         }
@@ -126,8 +156,8 @@ export const useSessionUtilization = (
     )
       .toPromise()
       .then((data) => {
-        const id = data?.publicMetricPresets.items[0]?.entityId;
-        if (!cancelled && id) setPresetId(id);
+        const template = data?.publicMetricPresets.items[0]?.queryTemplate;
+        if (!cancelled && template) setQueryTemplate(template);
       })
       .catch(() => {
         if (!cancelled) setUtilization({});
@@ -135,84 +165,80 @@ export const useSessionUtilization = (
     return () => {
       cancelled = true;
     };
-  }, [environment, isActive, presetId, tick]);
+  }, [environment, isActive, queryTemplate, tick]);
 
   useEffect(() => {
-    if (!isActive || !presetId) return;
+    if (!isActive || !queryTemplate) return;
     let cancelled = false;
     const parsedScope = JSON.parse(scopeKey) as SessionUtilizationScope;
-    Promise.all(
-      metricKey.split(',').map(async (metricName) => {
-        const input = {
-          filterLabels: [
-            { key: 'container_metric_name', value: metricName },
-            { key: 'value_type', value: 'pct' },
-          ],
-          groupLabels: [SESSION_LABEL, 'backendai_kernel_id', 'value_type'],
-        };
-        const series: SeriesList = parsedScope
-          ? ((
-              await fetchQuery<useSessionUtilizationScopedQuery>(
-                environment,
-                graphql`
-                  query useSessionUtilizationScopedQuery(
-                    $id: UUID!
-                    $scope: MetricPresetScope!
-                    $input: ExecuteMetricPresetInput
-                  ) {
-                    scopedMetricPresetResult(
-                      id: $id
-                      scope: $scope
-                      input: $input
-                    ) {
-                      result {
-                        metric {
-                          key
-                          value
-                        }
-                        values {
-                          value
-                        }
-                      }
-                    }
+    const metrics = metricKey.split(',');
+    const query = toSessionUtilizationQuery(queryTemplate, metrics);
+    // A template the label filters cannot be written into shows no value.
+    if (query === null) return;
+    const input = { query };
+    const request: Promise<SeriesList> = parsedScope
+      ? fetchQuery<useSessionUtilizationScopedQuery>(
+          environment,
+          graphql`
+            query useSessionUtilizationScopedQuery(
+              $scope: SessionMetricScope!
+              $input: SessionMetricQueryInput!
+            ) {
+              scopedSessionMetric(scope: $scope, input: $input) {
+                result {
+                  metric {
+                    key
+                    value
                   }
-                `,
-                { id: presetId, scope: parsedScope, input },
-                { fetchPolicy: 'network-only' },
-              ).toPromise()
-            )?.scopedMetricPresetResult.result ?? [])
-          : ((
-              await fetchQuery<useSessionUtilizationAdminQuery>(
-                environment,
-                graphql`
-                  query useSessionUtilizationAdminQuery(
-                    $id: UUID!
-                    $input: ExecuteMetricPresetInput
-                  ) {
-                    adminMetricPresetResult(id: $id, input: $input) {
-                      result {
-                        metric {
-                          key
-                          value
-                        }
-                        values {
-                          value
-                        }
-                      }
-                    }
+                  values {
+                    value
                   }
-                `,
-                { id: presetId, input },
-                { fetchPolicy: 'network-only' },
-              ).toPromise()
-            )?.adminMetricPresetResult.result ?? []);
-        return [metricName, toSessionPercents(series, metricName)] as const;
-      }),
-    )
-      .then((entries) => {
+                }
+              }
+            }
+          `,
+          { scope: parsedScope, input },
+          { fetchPolicy: 'network-only' },
+        )
+          .toPromise()
+          .then((data) => data?.scopedSessionMetric.result ?? [])
+      : fetchQuery<useSessionUtilizationAdminQuery>(
+          environment,
+          graphql`
+            query useSessionUtilizationAdminQuery(
+              $input: SessionMetricQueryInput!
+            ) {
+              adminSessionMetric(input: $input) {
+                result {
+                  metric {
+                    key
+                    value
+                  }
+                  values {
+                    value
+                  }
+                }
+              }
+            }
+          `,
+          { input },
+          { fetchPolicy: 'network-only' },
+        )
+          .toPromise()
+          .then((data) => data?.adminSessionMetric.result ?? []);
+    request
+      .then((series) => {
         if (cancelled) return;
         const next: SessionUtilization = {};
-        entries.forEach(([metricName, bySession]) => {
+        metrics.forEach((metricName) => {
+          const bySession = toSessionPercents(
+            series.filter((item) =>
+              item.metric.some(
+                (l) => l.key === METRIC_LABEL && l.value === metricName,
+              ),
+            ),
+            metricName,
+          );
           _.forEach(bySession, (percent, sessionId) => {
             if (percent === undefined) return;
             next[sessionId] = { ...next[sessionId], [metricName]: percent };
@@ -226,7 +252,7 @@ export const useSessionUtilization = (
     return () => {
       cancelled = true;
     };
-  }, [environment, presetId, scopeKey, metricKey, isActive, tick]);
+  }, [environment, queryTemplate, scopeKey, metricKey, isActive, tick]);
 
   // Nothing is shown once no running session needs a value.
   return isActive ? utilization : NO_UTILIZATION;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b7d7d7e28b776620541bd2c0fd1e7f14>>
+ * @generated SignedSource<<c422ea03e8a5aa734db411774e466daf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -29,9 +29,9 @@ export type PrometheusQueryPresetEditorModalCreateMutation$data = {
   readonly adminCreateMetricPreset: {
     readonly categoryId: string | null | undefined;
     readonly description: string | null | undefined;
+    readonly entityId: string;
     readonly filterLabels: ReadonlyArray<string>;
     readonly groupLabels: ReadonlyArray<string>;
-    readonly id: string;
     readonly metricName: string;
     readonly name: string;
     readonly queryTemplate: string;
@@ -72,7 +72,7 @@ v1 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "id",
+        "name": "entityId",
         "storageKey": null
       },
       {
@@ -167,16 +167,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "3cd683f4e0363eec403eaf5665f86e64",
+    "cacheID": "a990c6ff0dbff967bea9a583103b92d2",
     "id": null,
     "metadata": {},
     "name": "PrometheusQueryPresetEditorModalCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation PrometheusQueryPresetEditorModalCreateMutation(\n  $input: CreateMetricPresetInput!\n) {\n  adminCreateMetricPreset(input: $input) {\n    id\n    name\n    description\n    rank\n    categoryId\n    metricName\n    queryTemplate\n    timeWindow\n    filterLabels\n    groupLabels\n    targetType\n  }\n}\n"
+    "text": "mutation PrometheusQueryPresetEditorModalCreateMutation(\n  $input: CreateMetricPresetInput!\n) {\n  adminCreateMetricPreset(input: $input) {\n    entityId\n    name\n    description\n    rank\n    categoryId\n    metricName\n    queryTemplate\n    timeWindow\n    filterLabels\n    groupLabels\n    targetType\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "1f52e38190109b46e8fd2c3094251460";
+(node as any).hash = "ff61b744aa99e5a9c5b1dfd3922eaad4";
 
 export default node;

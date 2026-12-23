@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<98ee8c139a49df6b112f1b060bb12e37>>
+ * @generated SignedSource<<68e2d2e63f9c88f12fcaf98c32fec80d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,27 +9,22 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ExecuteMetricPresetInput = {
-  filterLabels?: ReadonlyArray<MetricPresetLabelInput> | null | undefined;
-  groupLabels?: ReadonlyArray<string> | null | undefined;
-  timeRange?: MetricPresetTimeRangeInput | null | undefined;
-  timeWindow?: string | null | undefined;
+export type SessionMetricQueryInput = {
+  dataSourceId?: string | null | undefined;
+  query: string;
+  time?: string | null | undefined;
+  timeRange?: SessionMetricTimeRangeInput | null | undefined;
 };
-export type MetricPresetTimeRangeInput = {
+export type SessionMetricTimeRangeInput = {
   end: string;
   start: string;
   step: string;
 };
-export type MetricPresetLabelInput = {
-  key: string;
-  value: string;
-};
 export type useSessionUtilizationAdminQuery$variables = {
-  id: string;
-  input?: ExecuteMetricPresetInput | null | undefined;
+  input: SessionMetricQueryInput;
 };
 export type useSessionUtilizationAdminQuery$data = {
-  readonly adminMetricPresetResult: {
+  readonly adminSessionMetric: {
     readonly result: ReadonlyArray<{
       readonly metric: ReadonlyArray<{
         readonly key: string;
@@ -51,11 +46,6 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "id"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
     "name": "input"
   }
 ],
@@ -72,24 +62,19 @@ v2 = [
     "args": [
       {
         "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      },
-      {
-        "kind": "Variable",
         "name": "input",
         "variableName": "input"
       }
     ],
-    "concreteType": "MetricPresetResult",
+    "concreteType": "SessionMetricResult",
     "kind": "LinkedField",
-    "name": "adminMetricPresetResult",
+    "name": "adminSessionMetric",
     "plural": false,
     "selections": [
       {
         "alias": null,
         "args": null,
-        "concreteType": "MetricPresetSeries",
+        "concreteType": "SessionMetricSeries",
         "kind": "LinkedField",
         "name": "result",
         "plural": true,
@@ -97,7 +82,7 @@ v2 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "MetricPresetLabel",
+            "concreteType": "SessionMetricLabel",
             "kind": "LinkedField",
             "name": "metric",
             "plural": true,
@@ -116,7 +101,7 @@ v2 = [
           {
             "alias": null,
             "args": null,
-            "concreteType": "MetricPresetValue",
+            "concreteType": "SessionMetricValue",
             "kind": "LinkedField",
             "name": "values",
             "plural": true,
@@ -150,16 +135,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "b804fa98dfa775b81fee8f50d4e3813e",
+    "cacheID": "27d5bd1f94d322b27c9e7fd2f84d2937",
     "id": null,
     "metadata": {},
     "name": "useSessionUtilizationAdminQuery",
     "operationKind": "query",
-    "text": "query useSessionUtilizationAdminQuery(\n  $id: UUID!\n  $input: ExecuteMetricPresetInput\n) {\n  adminMetricPresetResult(id: $id, input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query useSessionUtilizationAdminQuery(\n  $input: SessionMetricQueryInput!\n) {\n  adminSessionMetric(input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "88205e63ff1b51e6b89f630cd2b761c9";
+(node as any).hash = "ba1a6c643758d726aa6c00b51425b6fc";
 
 export default node;

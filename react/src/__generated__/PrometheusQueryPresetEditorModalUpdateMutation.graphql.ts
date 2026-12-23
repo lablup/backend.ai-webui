@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<768000d837c78a801e3aaa7524b244ec>>
+ * @generated SignedSource<<74ca0c33dd374ca76db55b353750dfbe>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -30,14 +30,13 @@ export type PrometheusQueryPresetEditorModalUpdateMutation$data = {
   readonly updateMetricPreset: {
     readonly category: {
       readonly entityId: string;
-      readonly id: string;
       readonly name: string;
     } | null | undefined;
     readonly categoryId: string | null | undefined;
     readonly description: string | null | undefined;
+    readonly entityId: string;
     readonly filterLabels: ReadonlyArray<string>;
     readonly groupLabels: ReadonlyArray<string>;
-    readonly id: string;
     readonly metricName: string;
     readonly name: string;
     readonly queryTemplate: string;
@@ -69,7 +68,7 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "entityId",
   "storageKey": null
 },
 v2 = {
@@ -180,13 +179,6 @@ v3 = [
         "plural": false,
         "selections": [
           (v1/*: any*/),
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
-            "name": "entityId",
-            "storageKey": null
-          },
           (v2/*: any*/)
         ],
         "storageKey": null
@@ -213,16 +205,16 @@ return {
     "selections": (v3/*: any*/)
   },
   "params": {
-    "cacheID": "0dde525486e7bffb5651459a197a036a",
+    "cacheID": "fec8b54f4192eba3f6502694e8c3fffc",
     "id": null,
     "metadata": {},
     "name": "PrometheusQueryPresetEditorModalUpdateMutation",
     "operationKind": "mutation",
-    "text": "mutation PrometheusQueryPresetEditorModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateMetricPresetInput!\n) {\n  updateMetricPreset(id: $id, input: $input) {\n    id\n    name\n    description\n    rank\n    categoryId\n    metricName\n    queryTemplate\n    timeWindow\n    filterLabels\n    groupLabels\n    targetType\n    updatedAt\n    category {\n      id\n      entityId\n      name\n    }\n  }\n}\n"
+    "text": "mutation PrometheusQueryPresetEditorModalUpdateMutation(\n  $id: UUID!\n  $input: UpdateMetricPresetInput!\n) {\n  updateMetricPreset(id: $id, input: $input) {\n    entityId\n    name\n    description\n    rank\n    categoryId\n    metricName\n    queryTemplate\n    timeWindow\n    filterLabels\n    groupLabels\n    targetType\n    updatedAt\n    category {\n      entityId\n      name\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3dbb05e680739ff6ba74c1a62b9177d3";
+(node as any).hash = "de9b8e515028005ced41e3643354a753";
 
 export default node;

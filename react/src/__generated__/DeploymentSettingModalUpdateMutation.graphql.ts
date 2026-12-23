@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<01173f9d04cb6a15179cf1b17e9c1d18>>
+ * @generated SignedSource<<190c8bee5046ddd2454d203dbd8bb6a2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type UpdateDeploymentInput = {
   openToPublic?: boolean | null | undefined;
   replicaCount?: number | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
+  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
