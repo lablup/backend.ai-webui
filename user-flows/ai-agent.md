@@ -47,9 +47,11 @@
 
 ## 에이전트 만들기
 - 경로: /project/default/ai-agent
-- 하는 동작: 이름과 외부 배포 주소를 입력하고 저장한다
+- 하는 동작: 이름, 시스템 프롬프트, 외부 배포 주소를 입력하고 저장한다
 - 기대 결과: 목록에 새 에이전트 카드가 생긴다
 - 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-ai-agent-helper"
+- 실행: click ".uic-modal[data-uic-modal-open] textarea#systemPrompt"
+- 실행: press "You help with user flows."
 - 실행: fill ".uic-modal[data-uic-modal-open] input#endpointUrl" "http://127.0.0.1:9/v1"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait ".agent-card:has([data-color=blue])"
