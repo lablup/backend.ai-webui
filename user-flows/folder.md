@@ -173,7 +173,7 @@
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
-- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 거절받을 초대
@@ -189,7 +189,7 @@
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=초대장을 보냈습니다"
-- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr"
+- 실행: wait ".uic-modal[data-uic-modal-open] tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 초대받은 계정 로그인
@@ -220,6 +220,7 @@
 - 실행: wait "text=flow-folder-decline"
 - 실행: click "text=거부"
 - 실행: wait "text=초대를 거부했습니다"
+- 실행: wait ".uic-modal[data-uic-modal-open]:not(:has([role=separator]))"
 - 실행: wait "text=flow-folder-invite"
 - 실행: wait 2000
 
