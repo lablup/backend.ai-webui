@@ -112,16 +112,21 @@ const GeneralDeploymentSummary: React.FC<{
               {jsonToEntries(revision?.environ).length}
             </MetadataListItem>
             <MetadataListItem label={t('deployment.Mounts')}>
-              {mounts.length > 0 || modelMount?.vfolder ? (
+              {mounts.length > 0 || modelMount?.vfolderId ? (
                 <BAIFlex direction="column" align="start" gap="xxs">
-                  {modelMount?.vfolder &&
+                  {modelMount?.vfolderId &&
                   !mounts.some(
                     (mount) => mount.vfolderId === modelMount.vfolderId,
                   ) ? (
-                    <FolderLink
-                      folderId={modelMount.vfolder.entityId}
-                      folderName={modelMount.vfolder.name}
-                    />
+                    // `vfolder` is null without the permission to read it.
+                    modelMount.vfolder ? (
+                      <FolderLink
+                        folderId={modelMount.vfolder.entityId}
+                        folderName={modelMount.vfolder.name}
+                      />
+                    ) : (
+                      <Text color="secondary">{modelMount.vfolderId}</Text>
+                    )
                   ) : null}
                   {mounts.map((mount, index) =>
                     mount.vfolderId ? (

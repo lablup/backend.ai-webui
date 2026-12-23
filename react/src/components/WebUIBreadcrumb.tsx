@@ -11,12 +11,19 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useMatches } from 'react-router-dom';
 
-// `match.pathname` is decoded by the router; decode an address the same way.
-const toMatchPathname = (href: string) =>
-  new URL(href, window.location.origin).pathname
-    .split('/')
-    .map((segment) => decodeURIComponent(segment).replace(/\//g, '%2F'))
-    .join('/');
+// `match.pathname` is decoded by the router; decode an address the same way,
+// keeping it as it is when it cannot be decoded (the router's `decodePath`).
+const toMatchPathname = (href: string) => {
+  const { pathname } = new URL(href, window.location.origin);
+  try {
+    return pathname
+      .split('/')
+      .map((segment) => decodeURIComponent(segment).replace(/\//g, '%2F'))
+      .join('/');
+  } catch {
+    return pathname;
+  }
+};
 
 interface WebUIBreadcrumbProps extends BAIFlexProps {}
 const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {

@@ -7,9 +7,9 @@ import '../../../__test__/resizeObserver.mock.js';
 import WebUIBreadcrumb from '../../components/WebUIBreadcrumb';
 import DeploymentDetailPage from './DeploymentDetailPage';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
-import { RelayEnvironmentProvider } from 'react-relay';
+import { commitLocalUpdate, RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
@@ -72,13 +72,14 @@ vi.mock('../../components/DeploymentRevisionDetailDrawer', () => ({
 const renderDetail = (
   listPath: string,
   scope: 'project' | 'projectAdmin' | 'admin',
-  url: string,
+  url: string | { pathname: string; state: unknown },
   managedBy: string | null,
 ) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       Deployment: () => ({
+        id: 'deployment-node-id',
         name: 'my-deployment',
         state: 'READY',
         managedBy,
@@ -114,7 +115,7 @@ const renderDetail = (
       <RouterProvider router={router} />
     </RelayEnvironmentProvider>,
   );
-  return router;
+  return { router, environment };
 };
 
 const listCrumb = () =>
@@ -144,7 +145,7 @@ describe.each([
       ['MODEL_DEPLOYMENT', 'model'],
       [null, 'general'],
     ])('links to the list tab (managedBy %s)', async (managedBy, kind) => {
-      const router = renderDetail(
+      const { router } = renderDetail(
         listPath,
         scope,
         `${list}/abc#revisions`,
@@ -161,3 +162,51 @@ describe.each([
     });
   },
 );
+
+// Terminating a model deployment not moved yet moves it, so its kind changes.
+describe('breadcrumb when the kind of the open deployment changes', () => {
+  const list = '/project/default/deployments';
+  const listPath = '/project/:projectName/deployments';
+  const moveToModel = (environment: ReturnType<typeof createMockEnvironment>) =>
+    act(() =>
+      commitLocalUpdate(environment, (store) => {
+        store
+          .get('deployment-node-id')
+          ?.setValue('MODEL_DEPLOYMENT', 'managedBy');
+      }),
+    );
+
+  it('follows the new kind when the page set the address', async () => {
+    const { environment } = renderDetail(
+      listPath,
+      'project',
+      `${list}/abc`,
+      null,
+    );
+    await waitFor(() =>
+      expect(listCrumb()).toHaveAttribute('href', `${list}?tab=general`),
+    );
+
+    moveToModel(environment);
+
+    await waitFor(() =>
+      expect(listCrumb()).toHaveAttribute('href', `${list}?tab=model`),
+    );
+  });
+
+  it('keeps the address a list passed', async () => {
+    const listHref = `${list}?tab=general&current=2`;
+    const { environment, router } = renderDetail(
+      listPath,
+      'project',
+      { pathname: `${list}/abc`, state: { listHref } },
+      null,
+    );
+    await waitFor(() => expect(listCrumb()).toHaveAttribute('href', listHref));
+
+    moveToModel(environment);
+
+    expect(listCrumb()).toHaveAttribute('href', listHref);
+    expect(router.state.location.state).toEqual({ listHref });
+  });
+});

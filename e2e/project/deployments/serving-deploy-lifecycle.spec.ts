@@ -152,10 +152,7 @@ async function addAdvancedRevision(
   folderName: string,
   image: string,
 ): Promise<void> {
-  await page
-    .getByRole('navigation', { name: 'Tabs' })
-    .getByRole('button', { name: 'Add Revision' })
-    .click();
+  await page.getByRole('button', { name: 'Add Revision' }).first().click();
   const dialog = page.getByRole('dialog', { name: /Add Revision/ });
   await expect(dialog).toBeVisible({ timeout: 20000 });
   await dialog.getByRole('radio', { name: 'Advanced Mode' }).click();

@@ -13,10 +13,16 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }));
 
 describe('WebUIBreadcrumb', () => {
-  it.each(['연구팀', 'a&b', 'a+b', 'a@b', '50%', 'a?b', 'a#b'])(
+  it.each([
+    ...['연구팀', 'a&b', 'a+b', 'a@b', '50%', 'a?b', 'a#b'].map((name) => [
+      name,
+      encodeURIComponent(name),
+    ]),
+    // An address typed by hand: the router cannot decode it either.
+    ['50% (not encoded)', '50%'],
+  ])(
     'returns to the list it was opened from in a project named %s',
-    async (name) => {
-      const project = encodeURIComponent(name);
+    async (_name, project) => {
       const listHref = `/project/${project}/deployments?tab=general`;
       const router = createMemoryRouter(
         [

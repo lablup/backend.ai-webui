@@ -162,7 +162,7 @@ const DeploymentRevisionDetail: React.FC<{
 
   const mountConfig = revision.modelMountConfig;
   // A revision of a general deployment names no model (ADR 0065).
-  const hasModel = !!mountConfig?.vfolderId;
+  const hasModel = !!mountConfig;
   const extraMounts = revision.mounts;
   // Drop empty / unnamed entries so the rendered shell block doesn't show
   // bare `="value"` lines if the backend ever returns one.
