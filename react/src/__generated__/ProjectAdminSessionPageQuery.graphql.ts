@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d1e4c35faac37d285b3690c394856f8a>>
+ * @generated SignedSource<<3ad6307a647cfeff3d28f56a1222f209>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -176,6 +176,7 @@ export type SessionOrderBy = {
   updatedAt?: OrderDirection | null | undefined;
 };
 export type ProjectAdminSessionPageQuery$variables = {
+  countFilter?: ScopedSessionFilter | null | undefined;
   filter?: ScopedSessionFilter | null | undefined;
   limit?: number | null | undefined;
   offset?: number | null | undefined;
@@ -183,6 +184,17 @@ export type ProjectAdminSessionPageQuery$variables = {
   projectId: string;
 };
 export type ProjectAdminSessionPageQuery$data = {
+  readonly counts: ReadonlyArray<{
+    readonly groups: ReadonlyArray<{
+      readonly count: number;
+      readonly key: {
+        readonly sessionType: SessionType | null | undefined;
+      };
+    }>;
+    readonly total: {
+      readonly count: number;
+    } | null | undefined;
+  }>;
   readonly scopedSessions: {
     readonly items: ReadonlyArray<{
       readonly desiredState: SessionDesiredState;
@@ -204,29 +216,34 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "filter"
+  "name": "countFilter"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "limit"
+  "name": "filter"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "offset"
+  "name": "limit"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "orderBy"
+  "name": "offset"
 },
 v4 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "orderBy"
+},
+v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "projectId"
 },
-v5 = [
+v6 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -265,53 +282,144 @@ v5 = [
     "name": "scope"
   }
 ],
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "totalCount",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v10 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "state",
   "storageKey": null
 },
-v11 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "desiredState",
   "storageKey": null
 },
-v12 = [
-  (v7/*: any*/),
-  (v9/*: any*/)
+v13 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "count",
+  "storageKey": null
+},
+v14 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "sessionType",
+  "storageKey": null
+},
+v15 = {
+  "alias": "counts",
+  "args": [
+    {
+      "kind": "Variable",
+      "name": "filter",
+      "variableName": "countFilter"
+    },
+    {
+      "kind": "Literal",
+      "name": "groupBy",
+      "value": {
+        "sessionType": {}
+      }
+    },
+    {
+      "items": [
+        {
+          "fields": [
+            {
+              "kind": "Variable",
+              "name": "projectId",
+              "variableName": "projectId"
+            }
+          ],
+          "kind": "ObjectValue",
+          "name": "scope.0"
+        }
+      ],
+      "kind": "ListValue",
+      "name": "scope"
+    }
+  ],
+  "concreteType": "ScopedSessionAggregate",
+  "kind": "LinkedField",
+  "name": "scopedSessionAggregates",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "SessionAggregateValues",
+      "kind": "LinkedField",
+      "name": "total",
+      "plural": false,
+      "selections": [
+        (v13/*: any*/)
+      ],
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "SessionAggregateGroup",
+      "kind": "LinkedField",
+      "name": "groups",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "SessionGroupKey",
+          "kind": "LinkedField",
+          "name": "key",
+          "plural": false,
+          "selections": [
+            (v14/*: any*/)
+          ],
+          "storageKey": null
+        },
+        (v13/*: any*/)
+      ],
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v16 = [
+  (v8/*: any*/),
+  (v10/*: any*/)
 ],
-v13 = [
+v17 = [
   {
     "alias": null,
     "args": null,
@@ -327,12 +435,12 @@ v13 = [
     "storageKey": null
   }
 ],
-v14 = {
+v18 = {
   "kind": "Literal",
   "name": "limit",
   "value": 100
 },
-v15 = {
+v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -346,7 +454,8 @@ return {
       (v1/*: any*/),
       (v2/*: any*/),
       (v3/*: any*/),
-      (v4/*: any*/)
+      (v4/*: any*/),
+      (v5/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -354,13 +463,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
+        "args": (v6/*: any*/),
         "concreteType": "SessionPage",
         "kind": "LinkedField",
         "name": "scopedSessions",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v7/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -369,11 +478,11 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
               (v11/*: any*/),
+              (v12/*: any*/),
               {
                 "args": null,
                 "kind": "FragmentSpread",
@@ -389,7 +498,8 @@ return {
           }
         ],
         "storageKey": null
-      }
+      },
+      (v15/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -397,24 +507,25 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v4/*: any*/),
-      (v0/*: any*/),
-      (v3/*: any*/),
+      (v5/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/)
+      (v4/*: any*/),
+      (v2/*: any*/),
+      (v3/*: any*/),
+      (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "ProjectAdminSessionPageQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v5/*: any*/),
+        "args": (v6/*: any*/),
         "concreteType": "SessionPage",
         "kind": "LinkedField",
         "name": "scopedSessions",
         "plural": false,
         "selections": [
-          (v6/*: any*/),
+          (v7/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -423,11 +534,11 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v7/*: any*/),
               (v8/*: any*/),
               (v9/*: any*/),
               (v10/*: any*/),
               (v11/*: any*/),
+              (v12/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -449,7 +560,7 @@ return {
                 "kind": "LinkedField",
                 "name": "project",
                 "plural": false,
-                "selections": (v12/*: any*/),
+                "selections": (v16/*: any*/),
                 "storageKey": null
               },
               {
@@ -459,7 +570,7 @@ return {
                 "kind": "LinkedField",
                 "name": "resourceGroup",
                 "plural": false,
-                "selections": (v12/*: any*/),
+                "selections": (v16/*: any*/),
                 "storageKey": null
               },
               {
@@ -477,7 +588,7 @@ return {
                     "kind": "LinkedField",
                     "name": "requested",
                     "plural": true,
-                    "selections": (v13/*: any*/),
+                    "selections": (v17/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -487,7 +598,7 @@ return {
                     "kind": "LinkedField",
                     "name": "used",
                     "plural": true,
-                    "selections": (v13/*: any*/),
+                    "selections": (v17/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -501,7 +612,7 @@ return {
                 "name": "mainKernelGroup",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
+                  (v8/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -520,7 +631,7 @@ return {
                 "name": "user",
                 "plural": false,
                 "selections": [
-                  (v7/*: any*/),
+                  (v8/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -534,7 +645,7 @@ return {
               {
                 "alias": null,
                 "args": [
-                  (v14/*: any*/),
+                  (v18/*: any*/),
                   {
                     "kind": "Literal",
                     "name": "orderBy",
@@ -572,21 +683,15 @@ return {
                         "name": "value",
                         "storageKey": null
                       },
-                      (v7/*: any*/),
-                      (v15/*: any*/)
+                      (v8/*: any*/),
+                      (v19/*: any*/)
                     ],
                     "storageKey": null
                   }
                 ],
                 "storageKey": "entityLabels(limit:100,orderBy:[{\"key\":\"ASC\"}])"
               },
-              {
-                "alias": null,
-                "args": null,
-                "kind": "ScalarField",
-                "name": "sessionType",
-                "storageKey": null
-              },
+              (v14/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -604,7 +709,7 @@ return {
               {
                 "alias": null,
                 "args": [
-                  (v14/*: any*/)
+                  (v18/*: any*/)
                 ],
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
@@ -619,7 +724,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v15/*: any*/),
+                      (v19/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -635,13 +740,13 @@ return {
                         "name": "agent",
                         "plural": false,
                         "selections": [
-                          (v8/*: any*/),
                           (v9/*: any*/),
-                          (v7/*: any*/)
+                          (v10/*: any*/),
+                          (v8/*: any*/)
                         ],
                         "storageKey": null
                       },
-                      (v7/*: any*/)
+                      (v8/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -653,20 +758,21 @@ return {
           }
         ],
         "storageKey": null
-      }
+      },
+      (v15/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "4980fab042bd580fd2fc0e973c73ac05",
+    "cacheID": "47b61c5bf2fca69ffc9387e46cc3f4ac",
     "id": null,
     "metadata": {},
     "name": "ProjectAdminSessionPageQuery",
     "operationKind": "query",
-    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query ProjectAdminSessionPageQuery(\n  $projectId: UUID!\n  $filter: ScopedSessionFilter\n  $orderBy: [SessionOrderBy!]\n  $limit: Int\n  $offset: Int\n  $countFilter: ScopedSessionFilter\n) {\n  scopedSessions(scope: {projectIds: [$projectId]}, filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      id\n      entityId\n      name\n      state\n      desiredState\n      ...BAISessionNodesV2Fragment\n      ...TerminateSessionModalFragment\n    }\n  }\n  counts: scopedSessionAggregates(scope: [{projectId: $projectId}], filter: $countFilter, groupBy: {sessionType: {}}) {\n    total {\n      count\n    }\n    groups {\n      key {\n        sessionType\n      }\n      count\n    }\n  }\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionNodesV2Fragment on Session {\n  id\n  entityId\n  name\n  state\n  createdAt\n  terminatedAt\n  project {\n    id\n    name\n  }\n  resourceGroup {\n    id\n    name\n  }\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n  mainKernelGroup {\n    id\n    imageName\n  }\n  user {\n    id\n    email\n  }\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "23790d57f7b8e0f9a3ccd7955ee33038";
+(node as any).hash = "4b809dd84460c3bd1b31289d15d6e15e";
 
 export default node;

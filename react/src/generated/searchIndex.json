@@ -4486,6 +4486,26 @@
           "param": "statusCategory",
           "key": "running",
           "labelKey": "session.Running"
+        },
+        {
+          "param": "type",
+          "key": "all"
+        },
+        {
+          "param": "type",
+          "key": "batch"
+        },
+        {
+          "param": "type",
+          "key": "inference"
+        },
+        {
+          "param": "type",
+          "key": "interactive"
+        },
+        {
+          "param": "type",
+          "key": "system"
         }
       ],
       "settings": [],
@@ -4494,14 +4514,19 @@
         "dialog.error.Error",
         "entityLabel.LabelKey",
         "entityLabel.LabelValue",
+        "general.All",
+        "session.Batch",
         "session.ContainerToCleanUp",
         "session.ForceTerminateWarningMsg",
         "session.ForceTerminateWarningMsg2",
         "session.ForceTerminateWarningMsg3",
+        "session.Inference",
+        "session.Interactive",
         "session.Owner",
         "session.SessionName",
         "session.SessionTerminated",
         "session.SessionsTerminated",
+        "session.System",
         "session.Terminate",
         "session.TerminateSession",
         "session.TerminateSessionsPartialFailureDescription",
