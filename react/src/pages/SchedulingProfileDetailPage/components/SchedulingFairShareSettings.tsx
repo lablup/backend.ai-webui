@@ -4,6 +4,7 @@
  */
 import { SchedulingFairShareSettingsFragment$key } from '../../../__generated__/SchedulingFairShareSettingsFragment.graphql';
 import SchedulingValueList from './SchedulingValueList';
+import { Banner } from '@lablup/ui-common/Banner';
 import { Token } from '@lablup/ui-common/Token';
 import { BAIFlex } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -34,42 +35,48 @@ const SchedulingFairShareSettings: React.FC<{
   );
 
   return (
-    <SchedulingValueList
-      items={[
-        {
-          key: 'halfLifeDays',
-          label: t('fairShare.HalfLifeDays'),
-          value: t('general.Days', { num: fairShare.halfLifeDays }),
-          description: t('fairShare.HalfLifeDaysDescription'),
-        },
-        {
-          key: 'lookbackDays',
-          label: t('fairShare.LookbackDays'),
-          value: t('general.Days', { num: fairShare.lookbackDays }),
-          description: t('fairShare.LookbackDaysDescription'),
-        },
-        {
-          key: 'defaultWeight',
-          label: t('fairShare.DefaultWeight'),
-          value: fairShare.defaultWeight,
-          description: t('fairShare.DefaultWeightDescription'),
-        },
-        {
-          key: 'resourceWeights',
-          label: t('fairShare.ResourceWeights'),
-          value: _.isEmpty(fairShare.resourceWeights) ? (
-            t('schedulingProfile.NotSet')
-          ) : (
-            <BAIFlex gap="xs" wrap="wrap">
-              {_.map(fairShare.resourceWeights, ({ slotName, weight }) => (
-                <Token key={slotName} label={`${slotName}: ${weight}`} />
-              ))}
-            </BAIFlex>
-          ),
-          description: t('fairShare.ResourceWeightsDescription'),
-        },
-      ]}
-    />
+    <BAIFlex direction="column" align="stretch" gap="md">
+      <Banner
+        status="info"
+        title={t('schedulingProfile.FairShareOrderingNotice')}
+      />
+      <SchedulingValueList
+        items={[
+          {
+            key: 'halfLifeDays',
+            label: t('fairShare.HalfLifeDays'),
+            value: t('general.Days', { num: fairShare.halfLifeDays }),
+            description: t('schedulingProfile.HalfLifeDaysDesc'),
+          },
+          {
+            key: 'lookbackDays',
+            label: t('fairShare.LookbackDays'),
+            value: t('general.Days', { num: fairShare.lookbackDays }),
+            description: t('fairShare.LookbackDaysDescription'),
+          },
+          {
+            key: 'defaultWeight',
+            label: t('fairShare.DefaultWeight'),
+            value: fairShare.defaultWeight,
+            description: t('fairShare.DefaultWeightDescription'),
+          },
+          {
+            key: 'resourceWeights',
+            label: t('fairShare.ResourceWeights'),
+            value: _.isEmpty(fairShare.resourceWeights) ? (
+              t('schedulingProfile.NotSet')
+            ) : (
+              <BAIFlex gap="xs" wrap="wrap">
+                {_.map(fairShare.resourceWeights, ({ slotName, weight }) => (
+                  <Token key={slotName} label={`${slotName}: ${weight}`} />
+                ))}
+              </BAIFlex>
+            ),
+            description: t('fairShare.ResourceWeightsDescription'),
+          },
+        ]}
+      />
+    </BAIFlex>
   );
 };
 

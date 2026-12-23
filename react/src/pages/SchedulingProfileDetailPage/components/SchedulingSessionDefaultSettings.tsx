@@ -66,7 +66,7 @@ const SchedulingSessionDefaultSettings: React.FC<{
           label: t('schedulingProfile.CudaShareMemory'),
           value: convertToBinaryUnit(
             String(profile.cudaShareUnitMemory),
-            'g',
+            'auto',
             2,
           )?.displayValue,
           description: t('schedulingProfile.CudaShareMemoryDesc'),

@@ -158,6 +158,13 @@ describe('SchedulingProfileDetailPage', () => {
     expect(screen.getByTestId('search')).toHaveTextContent('?tab=ordering');
   });
 
+  it('tells that the Fair Share values do not order the sessions yet', async () => {
+    renderPage({ search: '?tab=fairShare' });
+    expect(
+      await screen.findByText('schedulingProfile.FairShareOrderingNotice'),
+    ).toBeInTheDocument();
+  });
+
   it('pages through the resource groups that use the profile', async () => {
     const user = userEvent.setup();
     const { operations } = renderPage({ search: '?tab=resourceGroups' });
