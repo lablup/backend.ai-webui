@@ -30,7 +30,7 @@ const SavedWebUISettingList: React.FC = () => {
     'publicConfigByDomain',
     'publicConfig',
   ]);
-  // A change rebuilds both settings layers from these reads, so an unreadable
+  // A change rebuilds every settings layer from these reads, so an unreadable
   // scope would reset its live settings to the defaults: show the error instead.
   if (!domain.scopedAppConfig || !publicConfig.scopedAppConfig) {
     throw new Error(

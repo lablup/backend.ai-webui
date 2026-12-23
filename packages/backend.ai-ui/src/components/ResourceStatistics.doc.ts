@@ -78,7 +78,7 @@ export const docs = {
       name: 'precision',
       type: 'number',
       description: 'Decimal places used when formatting every value.',
-      default: '2',
+      default: 'getMaxDecimalPlaces()',
     },
   ],
   examples: [
