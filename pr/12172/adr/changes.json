@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "feat/gh-11969-v2-domain-admin-users",
-  "baseSha": "d96454eae0275f26b3dea10974829c797a7a1da1",
-  "headSha": "ee5b1dc8707df117b4216f85221cf7b8209aec5a",
+  "baseSha": "efee5879bb97e9afedd8d4ee98681afb0dad6e17",
+  "headSha": "bd65eabe800e4d3538a00641328e939d316a535f",
   "adrs": [
     {
       "id": "0012",

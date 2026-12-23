@@ -26,11 +26,11 @@ flowchart LR
 
 ## Decision
 
-### 1. A domain admin gets the single-user writes
+### 1. 도메인 관리자는 사용자 한 명 단위의 쓰기를 쓴다
 
 `AdminUserManagement`는 보는 사람이 superadmin이거나 `useIsDomainAdmin()`이 참일 때 생성 버튼, 수정 동작, 활성화와 비활성화 동작을 렌더한다.
 
-### 2. Rows and fields the manager refuses are absent
+### 2. 매니저가 거부하는 행 동작과 입력 칸은 없다
 
 | 도메인 관리자에게 없는 것                                                  | 위치                            |
 | -------------------------------------------------------------------------- | ------------------------------- |
@@ -39,7 +39,7 @@ flowchart LR
 
 `UserSettingModal`은 도메인 관리자에게 리소스 정책과 superadmin 역할은 superadmin만 바꾼다고 알린다.
 
-### 3. The other user actions stay superadmin-only
+### 3. 나머지 사용자 동작은 superadmin 전용으로 남는다
 
 여러 명 생성, CSV 생성, 일괄 수정, 삭제, 복원, 완전 삭제, 로그인 차단 해제, 다른 사용자로 사용은 superadmin에게만 렌더한다.
 
