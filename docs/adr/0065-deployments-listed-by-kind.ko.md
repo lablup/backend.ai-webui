@@ -64,7 +64,7 @@ flowchart LR
 ## Consequences
 
 - **Not yet migrated**: 서버가 아직 모델 배포로 옮기지 않은 모델 있는 배포는 `managedBy` 가 없어, 옮겨질 때까지 기본 탭에 보인다.
-- **Detail opened without a list**: 주소나 대시보드 패널로 연 상세에서 목록으로 돌아가면 모델 탭이다.
+- **Detail opened without a list**: 주소나 대시보드 패널로 연 상세에서 목록으로 돌아가면 `managedBy` 로 읽은 그 배포 종류의 탭이다.
 
 ## 출처
 

@@ -117,7 +117,7 @@ flowchart TD
 - **Switch order**: tab handler는 먼저 nuqs setter(`setQueryParams`나 `setQuery`)에 `null`을 넘긴다. 그다음 새 `type`이나 `statusCategory` 값과 함께 저장된 `queryParams`나 기본 `queryParams`를 쓴다. 마지막으로 `tablePaginationOption`을 되살린다. 처음의 reset이 떠나는 tab의 key가 URL에 남지 않게 한다.
 - **Page-level keys**: `AdminComputeSessionListPage`의 `view`처럼 tab이 아니라 page에 속한 key는 snapshot에 넣지 않고 전환마다 다시 쓴다.
 - **Files**: `AdminComputeSessionListPage`, `ComputeSessionListPage`, `VFolderNodeListPage`, `AdminVFolderNodeListPage`.
-- **Page-level tab set with this order**: `AdminDeploymentPage`는 `queryMapRef`의 key를 `tab`으로 하고, 같은 순서로 `history: 'replace'`를 써서 전환한다. 이 page는 click handler에서 들어오는 tab의 query도 시작한다. 이 page는 mount와 tab click 때만 load하므로, 뒤로 가기나 앞으로 가기는 목록을 다시 load하지 않는다. 배포 tab은 자기 목록을 스스로 load하므로 다시 load한다.
+- **Page-level tab set with this order**: `AdminDeploymentPage`는 `queryMapRef`의 key를 `tab`으로 하고, 같은 순서로 `history: 'replace'`를 써서 전환한다. 이 page는 click handler에서 들어오는 tab의 query도 시작한다. 이 page는 mount와 tab click 때만 load하므로, 뒤로 가기나 앞으로 가기는 이 page가 load한 목록을 다시 load하지 않는다. 배포 tab은 자기 목록을 스스로 load하므로 다시 load한다.
 
 ### 6. router가 바꾸는 tab은 router location에서 읽는다
 

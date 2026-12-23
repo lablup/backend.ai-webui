@@ -11,10 +11,10 @@ import { DeploymentSchedulingHistoryModalQuery } from '../../../__generated__/De
 import { App } from '../../../app-shim';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
 import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
+import { deploymentKindParamKey } from '../../../helper/deploymentKind';
 import { useWebUINavigate } from '../../../hooks';
 import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
 import { useProjectPath, useRouteScope } from '../../../hooks/useRouteScope';
-import { deploymentKindParamKey } from '../../DeploymentListPage/helper/deploymentKind';
 import DeploymentSchedulingHistoryModal, {
   DeploymentSchedulingHistoryQuery,
 } from './DeploymentSchedulingHistoryModal';
@@ -35,9 +35,7 @@ import {
   BAIFlex,
   BAIId,
   BAIMetadataList,
-  BAIText,
   BAIUnmountAfterClose,
-  BAIBooleanToken,
   isDeploymentInStoppedCategory,
   toEntityLabelFilter,
   useBAILogger,
@@ -117,21 +115,6 @@ const DeploymentOverviewContent: React.FC<{
         ) : (
           renderFallback()
         )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.EndpointUrl')}>
-        {deployment?.url ? (
-          <BAIText copyable>{deployment.url}</BAIText>
-        ) : (
-          renderFallback()
-        )}
-      </MetadataListItem>
-      <MetadataListItem label={t('deployment.Visibility')}>
-        <BAIBooleanToken
-          value={deployment?.openToPublic}
-          trueLabel={t('deployment.Public')}
-          falseLabel={t('deployment.Private')}
-          fallback={renderFallback()}
-        />
       </MetadataListItem>
       <MetadataListItem label={t('deployment.DesiredReplicas')}>
         {deployment?.desiredReplicaCount ??
@@ -223,8 +206,6 @@ const DeploymentBasicInfoCard: React.FC<DeploymentBasicInfoCardProps> = ({
         desiredState
         targetRevisionId
         projectId
-        url
-        openToPublic
         managedBy
         replicaCount
         desiredReplicaCount

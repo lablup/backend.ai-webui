@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d199646725bbead6a6c4935b205b919e>>
+ * @generated SignedSource<<0e1be38c0f39d71da6c82deda4228742>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,14 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added value";
+export type DeploymentManager = "MODEL_DEPLOYMENT" | "%future added value";
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentRevisionHistoryTab_deployment$data = {
   readonly desiredState: DeploymentDesiredState;
   readonly entityId: string;
   readonly id: string;
+  readonly managedBy: DeploymentManager | null | undefined;
   readonly projectId: string;
   readonly state: DeploymentState;
   readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_deployment">;
@@ -68,6 +70,13 @@ const node: ReaderFragment = {
       "storageKey": null
     },
     {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "managedBy",
+      "storageKey": null
+    },
+    {
       "args": null,
       "kind": "FragmentSpread",
       "name": "DeploymentAddRevisionModal_deployment"
@@ -77,6 +86,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "0406d262f83ab3ae0b9b96c1212c41bc";
+(node as any).hash = "a3fc275763351f3a7bfddc8c600a8267";
 
 export default node;

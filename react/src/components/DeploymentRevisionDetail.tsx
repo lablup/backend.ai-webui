@@ -59,7 +59,9 @@ interface RevisionDetailItem {
 }
 
 // `DeploymentRevisionMount` carries the folder id only, so the name is read here.
-const ExtraMountFolderLink: React.FC<{ folderId: string }> = ({ folderId }) => {
+export const ExtraMountFolderLink: React.FC<{ folderId: string }> = ({
+  folderId,
+}) => {
   'use memo';
   const { vfolder } =
     useLazyLoadQuery<DeploymentRevisionDetailMountFolderQuery>(
@@ -159,6 +161,8 @@ const DeploymentRevisionDetail: React.FC<{
   );
 
   const mountConfig = revision.modelMountConfig;
+  // A revision of a general deployment names no model (ADR 0065).
+  const hasModel = !!mountConfig?.vfolderId;
   const extraMounts = revision.mounts;
   // Drop empty / unnamed entries so the rendered shell block doesn't show
   // bare `="value"` lines if the backend ever returns one.
@@ -307,7 +311,7 @@ const DeploymentRevisionDetail: React.FC<{
           renderFallback()
         ),
     },
-    {
+    hasModel && {
       key: 'model-folder',
       label: t('deployment.ModelFolder'),
       children: mountConfig?.vfolder ? (
@@ -331,11 +335,12 @@ const DeploymentRevisionDetail: React.FC<{
         renderFallback()
       ),
     },
-    allowCustomModelDefinitionPath && {
-      key: 'model-definition-path',
-      label: t('deployment.ModelDefinitionPath'),
-      children: mountConfig?.definitionPath || renderFallback(),
-    },
+    hasModel &&
+      allowCustomModelDefinitionPath && {
+        key: 'model-definition-path',
+        label: t('deployment.ModelDefinitionPath'),
+        children: mountConfig?.definitionPath || renderFallback(),
+      },
     {
       key: 'extra-mounts',
       label: t('deployment.AdditionalMounts'),
@@ -370,12 +375,12 @@ const DeploymentRevisionDetail: React.FC<{
           renderFallback()
         ),
     },
-    {
+    (hasModel || !!revision.runtimeVariant) && {
       key: 'runtime-variant',
       label: t('deployment.RuntimeVariant'),
       children: revision.runtimeVariant?.name || renderFallback(),
     },
-    {
+    (hasModel || presetValues.length > 0) && {
       key: 'runtime-preset-values',
       label: t('modelService.RuntimeParamTitle'),
       children:
@@ -440,12 +445,12 @@ const DeploymentRevisionDetail: React.FC<{
   const modelItems: RevisionDetailItem[] = models.flatMap((model, idx) => {
     const prefix = models.length > 1 ? `[${idx}] ` : '';
     const items: RevisionDetailItem[] = filterOutEmpty([
-      {
+      hasModel && {
         key: `model-name-${idx}`,
         label: `${prefix}${t('modelStore.ModelName')}`,
         children: model.name || renderFallback(),
       },
-      {
+      hasModel && {
         key: `model-path-${idx}`,
         label: `${prefix}${t('modelStore.ModelPath')}`,
         children: model.modelPath || renderFallback(),

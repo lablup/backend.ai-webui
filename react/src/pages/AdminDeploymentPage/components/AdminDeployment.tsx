@@ -22,12 +22,12 @@ import DeploymentStatusCategoryControl, {
   ADMIN_DEPLOYMENT_FILTER_KEYS,
   ADMIN_MODEL_DEPLOYMENT_FILTER_KEYS,
 } from '../../../components/DeploymentStatusCategoryControl';
+import type { DeploymentKind } from '../../../helper/deploymentKind';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useWebUILocation, useWebUINavigate } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useCurrentScope } from '../../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../../hooks/useDeploymentStatusPolling';
-import type { DeploymentKind } from '../../DeploymentListPage/helper/deploymentKind';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {

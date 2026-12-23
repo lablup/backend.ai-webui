@@ -15,6 +15,7 @@ import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisi
 import { isDeploymentTerminationRequested } from '../../../components/DeploymentStatusCategoryControl';
 import FolderLink from '../../../components/FolderLink';
 import { convertToV2OrderBy } from '../../../helper';
+import { deploymentKindOf } from '../../../helper/deploymentKind';
 import { parseModelDefinition } from '../../../helper/deploymentRevisionJson';
 import { buildPath } from '../../../helper/pathBuilder';
 import {
@@ -24,6 +25,7 @@ import {
 } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { startCommandOf } from '../helper/revisionRun';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
@@ -259,6 +261,7 @@ const DeploymentRevisionHistoryTab: React.FC<
         state
         desiredState
         projectId
+        managedBy
         ...DeploymentAddRevisionModal_deployment
       }
     `,
@@ -270,6 +273,8 @@ const DeploymentRevisionHistoryTab: React.FC<
   const isDeploymentStopped =
     isDeploymentInStoppedCategory(deployment.state) ||
     isDeploymentTerminationRequested(deployment);
+
+  const isModelDeployment = deploymentKindOf(deployment.managedBy) === 'model';
 
   // Images the deployment's project and public registries reach (ADR 0012).
   const { id: currentDomainId } = useCurrentDomain();
@@ -351,6 +356,10 @@ const DeploymentRevisionHistoryTab: React.FC<
                   name
                 }
                 modelDefinition
+                startupCommand
+                revisionPreset {
+                  name
+                }
                 image {
                   id
                   name
@@ -495,6 +504,29 @@ const DeploymentRevisionHistoryTab: React.FC<
       (b.fieldId !== currentRevisionId && a.revisionNumber > b.revisionNumber);
     if (aIsBase) openCompare(a, b);
     else openCompare(b, a);
+  };
+
+  const imageColumn: BAIColumnType<RevisionNode> = {
+    title: t('deployment.Image'),
+    key: 'image',
+    render: (_value, record) => {
+      const canonicalName = record.image?.name;
+      const architecture = record.image?.architecture;
+      const fullName =
+        canonicalName && architecture
+          ? `${canonicalName}@${architecture}`
+          : canonicalName;
+      if (!fullName) return '-';
+      return (
+        <BAIText
+          copyable={{ text: fullName }}
+          ellipsis={{ tooltip: fullName }}
+          style={{ maxWidth: 180 }}
+        >
+          {fullName}
+        </BAIText>
+      );
+    },
   };
 
   const columns: BAIColumnType<RevisionNode>[] = [
@@ -644,70 +676,79 @@ const DeploymentRevisionHistoryTab: React.FC<
       render: (value: string | null | undefined) =>
         value ? dayjs(value).format('lll') : '-',
     },
-    {
-      title: t('deployment.ModelVersion'),
-      key: 'modelVersion',
-      defaultHidden: true,
-      render: (_value, record) => {
-        const model = parseModelDefinition(record.modelDefinition)[0];
-        if (!model) return '-';
-        const name = model.name ?? '-';
-        // metadata.version may be a string or a number — coerce to a display string
-        // when present; fall back to name only otherwise.
-        const rawVersion = model.metadata?.version;
-        const version =
-          typeof rawVersion === 'string'
-            ? rawVersion
-            : rawVersion != null
-              ? String(rawVersion)
-              : null;
-        return version ? `${name} (${version})` : name;
-      },
-    },
-    {
-      title: t('deployment.RuntimeVariant'),
-      key: 'runtimeVariantName',
-      render: (_value, record) => record.runtimeVariant?.name ?? '-',
-    },
-    {
-      title: t('deployment.Image'),
-      key: 'image',
-      defaultHidden: true,
-      render: (_value, record) => {
-        const canonicalName = record.image?.name;
-        const architecture = record.image?.architecture;
-        const fullName =
-          canonicalName && architecture
-            ? `${canonicalName}@${architecture}`
-            : canonicalName;
-        if (!fullName) return '-';
-        return (
-          <BAIText
-            copyable={{ text: fullName }}
-            ellipsis={{ tooltip: fullName }}
-            style={{ maxWidth: 180 }}
-          >
-            {fullName}
-          </BAIText>
-        );
-      },
-    },
-    {
-      title: t('deployment.ModelFolder'),
-      key: 'modelFolder',
-      defaultHidden: true,
-      render: (_value, record) => {
-        const vfolder = record.modelMountConfig?.vfolder;
-        const vfolderId = record.modelMountConfig?.vfolderId;
-        if (!vfolder && !vfolderId) return '-';
-        if (vfolder) {
-          return (
-            <FolderLink folderId={vfolder.entityId} folderName={vfolder.name} />
-          );
-        }
-        return <Text color="secondary">{vfolderId}</Text>;
-      },
-    },
+    ...(isModelDeployment
+      ? ([
+          {
+            title: t('deployment.ModelFolder'),
+            key: 'modelFolder',
+            render: (_value, record) => {
+              const vfolder = record.modelMountConfig?.vfolder;
+              const vfolderId = record.modelMountConfig?.vfolderId;
+              if (!vfolder && !vfolderId) return '-';
+              if (vfolder) {
+                return (
+                  <FolderLink
+                    folderId={vfolder.entityId}
+                    folderName={vfolder.name}
+                  />
+                );
+              }
+              return <Text color="secondary">{vfolderId}</Text>;
+            },
+          },
+          {
+            title: t('deployment.RuntimeVariant'),
+            key: 'runtimeVariantName',
+            render: (_value, record) => record.runtimeVariant?.name ?? '-',
+          },
+          {
+            title: t('modelStore.Preset'),
+            key: 'revisionPreset',
+            render: (_value, record) => record.revisionPreset?.name ?? '-',
+          },
+          {
+            title: t('deployment.ModelVersion'),
+            key: 'modelVersion',
+            defaultHidden: true,
+            render: (_value, record) => {
+              const model = parseModelDefinition(record.modelDefinition)[0];
+              if (!model) return '-';
+              const name = model.name ?? '-';
+              // metadata.version may be a string or a number — coerce to a display string
+              // when present; fall back to name only otherwise.
+              const rawVersion = model.metadata?.version;
+              const version =
+                typeof rawVersion === 'string'
+                  ? rawVersion
+                  : rawVersion != null
+                    ? String(rawVersion)
+                    : null;
+              return version ? `${name} (${version})` : name;
+            },
+          },
+          { ...imageColumn, defaultHidden: true },
+        ] as BAIColumnType<RevisionNode>[])
+      : ([
+          imageColumn,
+          {
+            title: t('modelService.StartCommand'),
+            key: 'startCommand',
+            render: (_value, record) => {
+              const command = startCommandOf(record);
+              return command ? (
+                <BAIText
+                  code
+                  ellipsis={{ tooltip: command }}
+                  style={{ maxWidth: 320 }}
+                >
+                  {command}
+                </BAIText>
+              ) : (
+                '-'
+              );
+            },
+          },
+        ] as BAIColumnType<RevisionNode>[])),
     {
       title: (
         <BAIFlex gap="xxs" align="center">
@@ -768,36 +809,43 @@ const DeploymentRevisionHistoryTab: React.FC<
         />
       ),
     },
-    {
-      key: 'modelVfolderId',
-      propertyLabel: t('deployment.ModelFolder'),
-      type: 'uuid' as const,
-      fixedOperator: 'equals' as const,
-      rule: uuidRule,
-      renderInput: ({ onAddCondition, value, isDisabled }) => (
-        <BAIScopedVFolderSelect
-          // `modelVfolderId` is a `UUIDFilter`; the select's value is the folder UUID.
-          label={t('deployment.ModelFolder')}
-          isLabelHidden
-          // Same scope as the revision creation picker.
-          scope={mountableVFolderScope(
-            baiClient.user_uuid,
-            deployment.projectId,
-          )}
-          filter={{
-            AND: [notDeletedVFolderFilter, { usageMode: { equals: 'MODEL' } }],
-          }}
-          value={value}
-          isDisabled={isDisabled}
-          onChange={(next, option) =>
-            onAddCondition(
-              next as string | undefined,
-              Array.isArray(option) ? option[0]?.label : option?.label,
-            )
-          }
-        />
-      ),
-    },
+    ...(isModelDeployment
+      ? ([
+          {
+            key: 'modelVfolderId',
+            propertyLabel: t('deployment.ModelFolder'),
+            type: 'uuid' as const,
+            fixedOperator: 'equals' as const,
+            rule: uuidRule,
+            renderInput: ({ onAddCondition, value, isDisabled }) => (
+              <BAIScopedVFolderSelect
+                // `modelVfolderId` is a `UUIDFilter`; the select's value is the folder UUID.
+                label={t('deployment.ModelFolder')}
+                isLabelHidden
+                // Same scope as the revision creation picker.
+                scope={mountableVFolderScope(
+                  baiClient.user_uuid,
+                  deployment.projectId,
+                )}
+                filter={{
+                  AND: [
+                    notDeletedVFolderFilter,
+                    { usageMode: { equals: 'MODEL' } },
+                  ],
+                }}
+                value={value}
+                isDisabled={isDisabled}
+                onChange={(next, option) =>
+                  onAddCondition(
+                    next as string | undefined,
+                    Array.isArray(option) ? option[0]?.label : option?.label,
+                  )
+                }
+              />
+            ),
+          },
+        ] satisfies Array<BAIGraphQLFilterProperty>)
+      : []),
   ] satisfies Array<BAIGraphQLFilterProperty>;
 
   const filterValue: GraphQLFilter | undefined = queryParams.rvFilter

@@ -9,6 +9,7 @@ import DeploymentAddRevisionModal, {
 } from '../../components/DeploymentAddRevisionModal';
 import DeploymentRevisionDetailDrawer from '../../components/DeploymentRevisionDetailDrawer';
 import { isDeploymentTerminationRequested } from '../../components/DeploymentStatusCategoryControl';
+import { deploymentKindOf } from '../../helper/deploymentKind';
 import { useWebUINavigate } from '../../hooks';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
@@ -29,9 +30,13 @@ import './DeploymentDetailPage.css';
 import DeploymentAccessTokensCard from './components/DeploymentAccessTokensCard';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
+import DeploymentLogButton from './components/DeploymentLogButton';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
+import GeneralDeploymentSummary from './components/GeneralDeploymentSummary';
+import ModelDeploymentSummary from './components/ModelDeploymentSummary';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
+import { useDeploymentListCrumb } from './hooks/useDeploymentListCrumb';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -254,6 +259,7 @@ const DeploymentDetailPage: React.FC = () => {
             desiredReplicaCount
             currentRevisionId
             targetRevisionId
+            managedBy
             project {
               name
             }
@@ -272,6 +278,9 @@ const DeploymentDetailPage: React.FC = () => {
             ...DeploymentReplicasCard_deployment
             ...DeploymentAccessTokensCard_deployment
             ...DeploymentAutoScalingCard_deployment
+            ...ModelDeploymentSummary_deployment
+            ...GeneralDeploymentSummary_deployment
+            ...DeploymentLogButton_deployment
           }
         }
       `,
@@ -284,6 +293,12 @@ const DeploymentDetailPage: React.FC = () => {
           fetchKey === INITIAL_FETCH_KEY ? 'store-and-network' : 'network-only',
       },
     );
+
+  // The kind comes from `managedBy`, not from the address (ADR 0065).
+  const kind = deploymentResult.ok
+    ? deploymentKindOf(deploymentResult.value?.managedBy)
+    : undefined;
+  useDeploymentListCrumb(kind);
 
   if (!deploymentResult.ok) {
     // The manager returns a partial-success GraphQL response for RBAC
@@ -318,6 +333,7 @@ const DeploymentDetailPage: React.FC = () => {
   // outer BAIErrorBoundary anyway.
   const deployment = deploymentResult.value!;
 
+  const isModelDeployment = kind === 'model';
   const deploymentName = deployment.name;
   const deploymentStatus = deployment.state as BAIDeploymentStatus;
   const isDeploymentReady = deploymentStatus === 'READY';
@@ -478,23 +494,6 @@ const DeploymentDetailPage: React.FC = () => {
           role="status"
           status="success"
           title={t('deployment.DeploymentReady')}
-          endContent={
-            !isChatBlocked && (
-              <Button
-                variant="primary"
-                icon={<BotMessageSquareIcon size={token('--font-size-lg')} />}
-                label={t('deployment.StartChatTest')}
-                onClick={() => {
-                  webuiNavigate({
-                    pathname: buildProjectPath('chat'),
-                    search: new URLSearchParams({
-                      deploymentId,
-                    }).toString(),
-                  });
-                }}
-              />
-            )
-          }
         />
       )}
       {/* Also suppress the "no revision" warning once the deployment is
@@ -544,12 +543,66 @@ const DeploymentDetailPage: React.FC = () => {
           }
         />
       )}
-      <BAIFlex direction="row" align="center" gap="sm">
-        {/* `style={{ margin: 0 }}` dropped — it only reset antd's built-in
-            Title margin; Astryx Heading has none. */}
-        <Heading level={3}>{deploymentName}</Heading>
-        <BAIDeploymentStatusBadge status={deploymentStatus} />
+      <BAIFlex
+        direction="row"
+        justify="between"
+        align="center"
+        gap="sm"
+        wrap="wrap"
+      >
+        <BAIFlex direction="row" align="center" gap="sm">
+          {/* `style={{ margin: 0 }}` dropped — it only reset antd's built-in
+              Title margin; Astryx Heading has none. */}
+          <Heading level={3}>{deploymentName}</Heading>
+          <BAIDeploymentStatusBadge status={deploymentStatus} />
+        </BAIFlex>
+        <BAIFlex direction="row" align="center" gap="xs" wrap="wrap">
+          {!isModelDeployment && (
+            <DeploymentLogButton deploymentFrgmt={deployment} />
+          )}
+          <BAIButton
+            type={isModelDeployment ? 'default' : 'primary'}
+            icon={<PlusIcon />}
+            disabled={!!addRevisionDisabledReason}
+            title={addRevisionDisabledReason}
+            // `action` (not `onClick`) wraps the open state update in
+            // `startTransition` so the page stays interactive while the
+            // modal mounts.
+            action={async () => {
+              openAddRevision();
+            }}
+          >
+            {t('deployment.AddRevision')}
+          </BAIButton>
+          {isModelDeployment &&
+            isDeploymentReady &&
+            !hasNoRevision &&
+            !hasNoActiveReplicas &&
+            !isChatBlocked && (
+              <Button
+                variant="primary"
+                icon={<BotMessageSquareIcon size={token('--font-size-lg')} />}
+                label={t('deployment.StartChatTest')}
+                onClick={() => {
+                  webuiNavigate({
+                    pathname: buildProjectPath('chat'),
+                    search: new URLSearchParams({
+                      deploymentId,
+                    }).toString(),
+                  });
+                }}
+              />
+            )}
+        </BAIFlex>
       </BAIFlex>
+      {isModelDeployment ? (
+        <ModelDeploymentSummary deploymentFrgmt={deployment} />
+      ) : (
+        <GeneralDeploymentSummary
+          deploymentFrgmt={deployment}
+          fetchKey={fetchKey}
+        />
+      )}
       <DeploymentBasicInfoCard
         deploymentFrgmt={deployment}
         isPendingRefetch={isPendingRefetch}
@@ -561,9 +614,7 @@ const DeploymentDetailPage: React.FC = () => {
       <DeploymentRevisionCard
         deploymentFrgmt={deployment}
         revisionFetchKey={revisionFetchKey}
-        onAddRevision={openAddRevision}
         revisionCardRef={revisionsSectionRef}
-        addRevisionDisabledReason={addRevisionDisabledReason}
       />
       <DeploymentReplicasCard
         deploymentFrgmt={deployment}

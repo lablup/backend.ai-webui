@@ -258,7 +258,7 @@
 ## 배포 상세 기본 정보
 - 경로: /project/default/deployments
 - 하는 동작: 목록에서 flow-deployment-app 를 눌러 상세를 연다
-- 기대 결과: 기본 정보에 라이프사이클, 엔드포인트 URL, 목표 복제본 수가 보인다
+- 기대 결과: 엔드포인트에 엔드포인트 URL, 기본 정보에 라이프사이클과 목표 복제본 수가 보인다
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-deployment-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
@@ -308,7 +308,7 @@
 
 ## 리비전 히스토리
 - 경로: /project/default/deployments
-- 하는 동작: 리비전 히스토리 탭을 누른다
+- 하는 동작: 처음에 열려 있는 리비전 히스토리 탭을 누른다
 - 기대 결과: 첫 리비전 #1 이 있는 표가 보인다
 - 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-deployment-app"

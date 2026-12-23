@@ -3,41 +3,32 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { DeploymentRevisionCard_deployment$key } from '../../../__generated__/DeploymentRevisionCard_deployment.graphql';
+import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import DeploymentAuditLogTab from './DeploymentAuditLogTab';
 import DeploymentCurrentRevisionTab from './DeploymentCurrentRevisionTab';
 import DeploymentRevisionHistoryTab from './DeploymentRevisionHistoryTab';
-import { BAISkeleton, BAIButton, BAICard, BAIFlex } from 'backend.ai-ui';
-import { PlusIcon } from 'lucide-react';
+import { BAISkeleton, BAICard } from 'backend.ai-ui';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React, { Suspense } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
 interface DeploymentRevisionCardProps {
   deploymentFrgmt: DeploymentRevisionCard_deployment$key | null;
   revisionFetchKey: string;
-  onAddRevision: () => void;
   revisionCardRef?: React.RefObject<HTMLDivElement | null>;
-  /**
-   * Why "Add Revision" is unavailable, decided by the page. The reason IS the
-   * flag (FR-3679): `undefined` enables, a string disables and names why.
-   */
-  addRevisionDisabledReason?: string;
 }
 
 /**
  * DeploymentRevisionCard — top-level revision card on the Deployment detail
- * page. A thin tabbed container: it owns the `BAICard`, the tab state, and the
- * "Add Revision" action only. Each tab's content lives in its own component
- * (current revision / revision history / audit log).
+ * page. A thin tabbed container: it owns the `BAICard` and the tab state. Each
+ * tab's content lives in its own component (revision history / current
+ * revision / audit log).
  */
 const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
   deploymentFrgmt,
   revisionFetchKey,
-  onAddRevision,
   revisionCardRef,
-  addRevisionDisabledReason,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -63,7 +54,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
         'currentRevision',
         'revisionHistory',
         'auditLog',
-      ] as const).withDefault('currentRevision'),
+      ] as const).withDefault('revisionHistory'),
       history: 'replace' as const,
       scroll: false,
     },
@@ -84,45 +75,24 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
       }}
       tabList={[
         {
-          key: 'currentRevision',
-          label: t('deployment.CurrentRevision'),
-        },
-        {
           key: 'revisionHistory',
           label: t('deployment.RevisionHistory'),
+        },
+        {
+          key: 'currentRevision',
+          label: t('deployment.CurrentRevision'),
         },
         {
           key: 'auditLog',
           label: t('auditLog.AuditLog'),
         },
       ]}
-      tabBarExtraContent={
-        <BAIFlex gap="xs" align="center">
-          <BAIButton
-            type="primary"
-            icon={<PlusIcon />}
-            disabled={!!addRevisionDisabledReason}
-            title={addRevisionDisabledReason}
-            // `action` (not `onClick`) wraps the open state update in
-            // `startTransition` so the page stays interactive while the
-            // modal mounts.
-            action={async () => {
-              onAddRevision();
-            }}
-          >
-            {t('deployment.AddRevision')}
-          </BAIButton>
-        </BAIFlex>
-      }
     >
       {activeRevisionTab === 'currentRevision' && (
         <DeploymentCurrentRevisionTab deploymentFrgmt={deployment} />
       )}
       {activeRevisionTab === 'revisionHistory' && deployment && (
-        <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-          fallback={null}
-        >
+        <BAIErrorBoundary resetKeys={[revisionFetchKey]}>
           <Suspense fallback={<BAISkeleton rows={4} />}>
             <DeploymentRevisionHistoryTab
               deploymentFrgmt={deployment}
@@ -130,7 +100,7 @@ const DeploymentRevisionCard: React.FC<DeploymentRevisionCardProps> = ({
               fetchKey={revisionFetchKey}
             />
           </Suspense>
-        </ErrorBoundary>
+        </BAIErrorBoundary>
       )}
       {activeRevisionTab === 'auditLog' && deployment && (
         <DeploymentAuditLogTab
