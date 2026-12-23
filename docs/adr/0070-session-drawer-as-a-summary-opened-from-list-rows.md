@@ -1,4 +1,4 @@
-# 0070 — Session lists open the drawer and the page
+# 0070 — Session drawer as a summary opened from list rows
 
 ## Summary
 
@@ -16,13 +16,15 @@
 flowchart LR
   lists["session lists and pending queue<br/>of the three consoles"]
   notice["start notification"]
-  others["dashboard panels, agent detail<br/>and other screens"]
+  others["dashboard panels<br/>and other screens"]
+  owners["agent detail, deployment replicas,<br/>session monitor"]
   drawer["SessionDetailDrawer"]
   page["SessionDetailPage"]
   lists -->|"row: ?sessionDetail="| drawer
   lists -->|"name link: :sessionId"| page
   notice -->|"name link: :sessionId"| page
   others -->|"?sessionDetail="| drawer
+  owners -->|"sessionId from own state"| drawer
   drawer -->|"button: :sessionId"| page
 ```
 
@@ -38,9 +40,10 @@ flowchart LR
 - **Lists**: In the session lists and the pending queue of the three consoles, a row opens the drawer by click or keyboard (`getRowOpenProps`).
 - **Name**: The name is a link with the address of the session page in the current console, as is the name in the start notification.
 
-### 3. The query parameter stays
+### 3. The other ways to the drawer stay
 
-- **Address**: `?sessionDetail=` opens the drawer, also on dashboard panels, the agent detail, and the other screens that set it.
+- **Address**: `?sessionDetail=` opens the drawer, also from the dashboard panels and the other screens that set it.
+- **Own state**: The agent detail (`AgentSessions`), the deployment replicas (`DeploymentReplicasCard`), and the session monitor (`SessionMonitorDetailDrawer`) open `SessionDetailDrawer` with their own state.
 
 ## Rejected alternatives
 

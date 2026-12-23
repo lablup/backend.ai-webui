@@ -49,7 +49,7 @@ const SessionWaitingReason: React.FC<{
   // data at all, which Relay throws and `@catch` cannot take.
   const {
     data: history,
-    isError,
+    isFetched,
     refetch,
   } = useTanQuery({
     queryKey: ['SessionWaitingReason', session.entityId],
@@ -109,7 +109,7 @@ const SessionWaitingReason: React.FC<{
               ))}
             </BAIFlex>
           )}
-          {!reason && unfinished.length === 0 && (history || isError) && (
+          {!reason && unfinished.length === 0 && isFetched && (
             <BAIText>
               {!history
                 ? t('session.WaitingReasonUnavailable')

@@ -249,6 +249,19 @@ describe('SessionDetailContent summary', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps the notice while a session whose read failed is read again', async () => {
+    const environment = await renderDrawer({});
+    await failLatestRecord(environment);
+    await screen.findByText('session.WaitingReasonUnavailable');
+
+    await refresh(environment);
+    await findRecordQuery(environment);
+
+    expect(
+      screen.getByText('session.WaitingReasonUnavailable'),
+    ).toBeInTheDocument();
+  });
+
   it('keeps the last message while a refresh is running', async () => {
     const environment = await renderDrawer({});
     await answerRecord(environment, 'image pull is slow');
