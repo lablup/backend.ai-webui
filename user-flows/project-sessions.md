@@ -64,6 +64,7 @@
 - 실행: wait 3000
 - 실행: click "input[role=combobox]:not([aria-label*=옵션])"
 - 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
+- 실행: wait 1000
 - 실행: press "Enter"
 - 실행: wait 4000
 - 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
@@ -77,6 +78,7 @@
 - 실행: wait 3000
 - 실행: click "input[role=combobox]:not([aria-label*=옵션])"
 - 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
+- 실행: wait 1000
 - 실행: press "Enter"
 - 실행: wait 4000
 - 실행: wait "tbody:not(:has(tr ~ tr)):has([data-testid=bai-name-action-terminate])"
@@ -129,13 +131,15 @@
 - 기대 결과: 실행 중 목록에 그 이름의 세션이 없다
 - 실행: wait 9000
 - 실행: wait 9000
+- 실행: wait 9000
 - 실행: wait "input[role=combobox]:not([aria-label*=옵션])"
-- 실행: wait 3000
 - 실행: click "input[role=combobox]:not([aria-label*=옵션])"
 - 실행: fill "input[role=combobox]:not([aria-label*=옵션])" "flow-project-sessions-main"
+- 실행: wait 1000
 - 실행: press "Enter"
-- 실행: wait 4000
-- 실행: wait "body:has([role=radio]:checked):has(tbody tr):not(:has(tbody [data-testid=bai-name-action-terminate]))"
+- 실행: wait 9000
+- 실행: wait 9000
+- 실행: wait "body:has(button[aria-label*=flow-project-sessions-main]):has([role=radio]:checked):has(.uic-data-grid__body--empty):not(:has(.uic-data-grid__body--loading))"
 
 ## 종료된 세션 목록
 - 경로: /project/default/admin/session?flow=finished
