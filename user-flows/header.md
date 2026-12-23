@@ -18,14 +18,14 @@
 - 하는 동작: 검색 아이콘을 누른다
 - 기대 결과: 검색 창이 열린다
 - 실행: click "[data-testid=button-global-search]"
-- 실행: wait "[role=dialog] input"
+- 실행: wait "dialog[open] input"
 
 ## 전체 검색 결과
 - 경로: /project/default/dashboard
-- 하는 동작: 세션을 입력한다
-- 기대 결과: 화면과 설정 항목이 결과로 보인다
-- 실행: fill "[role=dialog] input" "세션"
-- 실행: wait "[role=dialog] [role=option]"
+- 하는 동작: SSH 를 입력한다
+- 기대 결과: 설정 항목이 결과로 보인다
+- 실행: fill "dialog[open] input" "SSH"
+- 실행: wait "dialog[open] [role=option]"
 - 실행: wait 1000
 
 ## 알림
@@ -65,7 +65,7 @@
 - 기대 결과: 데스크톱 앱과 CLI 다운로드 창이 열린다
 - 실행: click "[data-testid=user-dropdown-button]"
 - 실행: click "[role=menu] [role=menuitem]:has(.lucide-download)"
-- 실행: wait ".uic-modal[data-uic-modal-open] [role=tab]"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=cli]"
 - 실행: wait 1000
 
 ## Backend.AI 정보

@@ -47,10 +47,11 @@
 
 ## 에이전트 만들기
 - 경로: /project/default/ai-agent
-- 하는 동작: 이름과 시스템 프롬프트를 입력하고 저장한다
+- 하는 동작: 이름, 시스템 프롬프트, 외부 배포 주소를 입력하고 저장한다
 - 기대 결과: 목록에 새 에이전트 카드가 생긴다
 - 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-ai-agent-helper"
 - 실행: fill ".uic-modal[data-uic-modal-open] textarea#systemPrompt" "You help with user flows."
+- 실행: fill ".uic-modal[data-uic-modal-open] input#endpointUrl" "http://127.0.0.1:9/v1"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
 - 실행: wait "text=flow-ai-agent-helper"
 - 실행: wait 2000
@@ -67,24 +68,34 @@
 - 경로: /project/default/ai-agent?from=menu
 - 하는 동작: 만든 에이전트의 더 보기를 누른다
 - 기대 결과: 수정과 삭제가 있는 메뉴가 열린다
-- 실행: click ".agent-card:has(.agent-more-button):last-child .agent-more-button"
-- 실행: wait "[role=menu] [role=menuitem]"
+- 실행: wait "text=flow-ai-agent-helper"
+- 실행: click ".agent-card:has([data-color=blue]) .agent-more-button"
+- 실행: wait "[role=menu] [role=menuitem]:has(.lucide-trash-2)"
+
+## 에이전트 수정 창
+- 경로: /project/default/ai-agent?from=menu
+- 하는 동작: 수정을 누른다
+- 기대 결과: 저장된 값이 채워진 창이 열린다
+- 실행: click "[role=menu] [role=menuitem]:has(.lucide-square-pen)"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-ai-agent-helper']"
 
 ## 에이전트 삭제 확인
-- 경로: /project/default/ai-agent?from=menu
-- 하는 동작: 삭제를 누른다
+- 경로: /project/default/ai-agent?from=delete
+- 하는 동작: 더 보기의 삭제를 누른다
 - 기대 결과: 이름을 입력해 확인하는 창이 열린다
+- 실행: click ".agent-card:has([data-color=blue]) .agent-more-button"
 - 실행: click "[role=menu] [role=menuitem]:has(.lucide-trash-2)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 
 ## 에이전트 삭제
-- 경로: /project/default/ai-agent?from=menu
+- 경로: /project/default/ai-agent?from=delete
 - 하는 동작: 이름을 입력하고 삭제한다
 - 기대 결과: 카드가 사라진다
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-ai-agent-helper"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
 - 실행: wait 2000
 - 실행: wait ".agent-card"
+- 실행: wait "#astryx-app-shell-main:not(:has(.agent-card:has([data-color=blue])))"
 
 ## AI 에이전트 끄기
 - 경로: /project/default/dashboard?settings=general
@@ -98,5 +109,5 @@
 - 경로: /project/default/ai-agent?from=off
 - 하는 동작: AI 에이전트 주소를 직접 연다
 - 기대 결과: 대시보드로 이동한다
-- 실행: wait "[data-board-item-id=mySession]"
+- 실행: wait "[data-board-item-id='mySession']"
 - 실행: wait 2000
