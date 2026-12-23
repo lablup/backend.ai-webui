@@ -222,6 +222,9 @@ const ProjectAdminDeploymentsPage = React.lazy(
   () =>
     import('./pages/ProjectAdminDeploymentsPage/ProjectAdminDeploymentsPage'),
 );
+const SessionDetailPage = React.lazy(
+  () => import('./pages/SessionDetailPage/SessionDetailPage'),
+);
 const ProjectAdminSessionPage = React.lazy(
   () => import('./pages/ProjectAdminSessionPage/ProjectAdminSessionPage'),
 );
@@ -336,6 +339,19 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: { scope: 'project', menuKey: 'session' },
+          },
+          {
+            path: ':sessionId',
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SessionDetailPage />
+              </Suspense>
+            ),
+            handle: {
+              scope: 'project',
+              menuKey: 'session',
+              hideBreadcrumb: true,
+            },
           },
           {
             path: 'start',
@@ -571,19 +587,41 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           },
           {
             path: 'session',
-            Component: () => {
-              useSuspendedBackendaiClient();
-              return (
-                <Suspense fallback={<BAISkeleton rows={4} />}>
-                  <ProjectAdminSessionPage />
-                </Suspense>
-              );
-            },
             handle: {
               scope: 'projectAdmin',
               menuKey: 'project-admin-session',
               labelKey: 'webui.menu.ProjectSessions',
             },
+            children: [
+              {
+                index: true,
+                Component: () => {
+                  useSuspendedBackendaiClient();
+                  return (
+                    <Suspense fallback={<BAISkeleton rows={4} />}>
+                      <ProjectAdminSessionPage />
+                    </Suspense>
+                  );
+                },
+                handle: {
+                  scope: 'projectAdmin',
+                  menuKey: 'project-admin-session',
+                },
+              },
+              {
+                path: ':sessionId',
+                element: (
+                  <Suspense fallback={<BAISkeleton rows={4} />}>
+                    <SessionDetailPage />
+                  </Suspense>
+                ),
+                handle: {
+                  scope: 'projectAdmin',
+                  menuKey: 'project-admin-session',
+                  hideBreadcrumb: true,
+                },
+              },
+            ],
           },
           {
             path: 'deployments',
@@ -689,16 +727,35 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       },
       {
         path: 'session',
-        element: (
-          <Suspense fallback={<BAISkeleton rows={4} />}>
-            <AdminSessionPage />
-          </Suspense>
-        ),
         handle: {
           scope: 'admin',
           menuKey: 'admin-session',
           labelKey: 'webui.menu.Sessions',
         },
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <AdminSessionPage />
+              </Suspense>
+            ),
+            handle: { scope: 'admin', menuKey: 'admin-session' },
+          },
+          {
+            path: ':sessionId',
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SessionDetailPage />
+              </Suspense>
+            ),
+            handle: {
+              scope: 'admin',
+              menuKey: 'admin-session',
+              hideBreadcrumb: true,
+            },
+          },
+        ],
       },
       {
         path: 'deployments',
