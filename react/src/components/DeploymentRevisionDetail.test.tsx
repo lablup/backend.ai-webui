@@ -50,13 +50,16 @@ const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
   ) : null;
 };
 
-const renderDetail = (status?: RevisionStatus) => {
+const renderDetail = (
+  status?: RevisionStatus,
+  modelMountConfig: object | null = {
+    definitionPath: 'custom-definition.yaml',
+  },
+) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
-      DeploymentRevision: () => ({
-        modelMountConfig: { definitionPath: 'custom-definition.yaml' },
-      }),
+      DeploymentRevision: () => ({ modelMountConfig }),
     }),
   );
   render(
@@ -108,5 +111,22 @@ describe('DeploymentRevisionDetail status badge', () => {
     renderDetail('current');
     expect(await screen.findByText('deployment.Current')).toBeInTheDocument();
     expect(screen.queryByText('deployment.Applying')).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentRevisionDetail model rows', () => {
+  it('keeps them for a model revision whose folder is purged', async () => {
+    renderDetail('none', { vfolderId: null, vfolder: null });
+    expect(
+      await screen.findByText('deployment.ModelFolder'),
+    ).toBeInTheDocument();
+  });
+
+  it('drops them for a revision that names no model', async () => {
+    renderDetail('current', null);
+    expect(await screen.findByText('deployment.Current')).toBeInTheDocument();
+    expect(
+      screen.queryByText('deployment.ModelFolder'),
+    ).not.toBeInTheDocument();
   });
 });

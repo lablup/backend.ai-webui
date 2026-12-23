@@ -25,6 +25,10 @@ import DeploymentStatusCategoryControl, {
   MODEL_DEPLOYMENT_FILTER_KEYS,
 } from '../../components/DeploymentStatusCategoryControl';
 import {
+  deploymentKindParser,
+  type DeploymentKind,
+} from '../../helper/deploymentKind';
+import {
   useTabQuerySnapshot,
   useWebUILocation,
   useWebUINavigate,
@@ -34,10 +38,6 @@ import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
 import { useDeploymentStatusPolling } from '../../hooks/useDeploymentStatusPolling';
 import { useProjectPath } from '../../hooks/useRouteScope';
-import {
-  deploymentKindParser,
-  type DeploymentKind,
-} from '../DeploymentListPage/helper/deploymentKind';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {

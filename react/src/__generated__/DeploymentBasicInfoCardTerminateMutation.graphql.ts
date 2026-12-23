@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aa6f20a909106793ee912a5084e56627>>
+ * @generated SignedSource<<fb72ce11114be60bb1584bd9cfae5b68>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,12 +13,21 @@ export type DeploymentDesiredState = "READY" | "TERMINATED" | "%future added val
 export type DeploymentState = "DEPLOYING" | "PENDING" | "READY" | "ROLLING_BACK" | "TERMINATED" | "TERMINATING" | "%future added value";
 export type DeploymentBasicInfoCardTerminateMutation$variables = {
   id: string;
+  isModel: boolean;
 };
 export type DeploymentBasicInfoCardTerminateMutation$data = {
-  readonly terminateDeployment: {
+  readonly terminateDeployment?: {
     readonly desiredState: DeploymentDesiredState;
     readonly id: string;
     readonly state: DeploymentState;
+  };
+  readonly terminateModelDeployment?: {
+    readonly deployment: {
+      readonly desiredState: DeploymentDesiredState;
+      readonly id: string;
+      readonly state: DeploymentState;
+    } | null | undefined;
+    readonly id: string;
   };
 };
 export type DeploymentBasicInfoCardTerminateMutation = {
@@ -32,46 +41,90 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "id"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "isModel"
   }
 ],
 v1 = [
   {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "id"
+  }
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v3 = [
+  (v2/*: any*/),
+  {
     "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "id",
-        "variableName": "id"
-      }
-    ],
-    "concreteType": "Deployment",
-    "kind": "LinkedField",
-    "name": "terminateDeployment",
-    "plural": false,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "state",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "desiredState",
+    "storageKey": null
+  }
+],
+v4 = [
+  {
+    "condition": "isModel",
+    "kind": "Condition",
+    "passingValue": true,
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "state",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "desiredState",
+        "args": (v1/*: any*/),
+        "concreteType": "ModelDeployment",
+        "kind": "LinkedField",
+        "name": "terminateModelDeployment",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Deployment",
+            "kind": "LinkedField",
+            "name": "deployment",
+            "plural": false,
+            "selections": (v3/*: any*/),
+            "storageKey": null
+          }
+        ],
         "storageKey": null
       }
-    ],
-    "storageKey": null
+    ]
+  },
+  {
+    "condition": "isModel",
+    "kind": "Condition",
+    "passingValue": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "Deployment",
+        "kind": "LinkedField",
+        "name": "terminateDeployment",
+        "plural": false,
+        "selections": (v3/*: any*/),
+        "storageKey": null
+      }
+    ]
   }
 ];
 return {
@@ -80,7 +133,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "DeploymentBasicInfoCardTerminateMutation",
-    "selections": (v1/*: any*/),
+    "selections": (v4/*: any*/),
     "type": "Mutation",
     "abstractKey": null
   },
@@ -89,19 +142,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "DeploymentBasicInfoCardTerminateMutation",
-    "selections": (v1/*: any*/)
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "df938237c3efb745f6c8f2ff04f19102",
+    "cacheID": "f0c72b4d84ec16298bbbe3236317b0ef",
     "id": null,
     "metadata": {},
     "name": "DeploymentBasicInfoCardTerminateMutation",
     "operationKind": "mutation",
-    "text": "mutation DeploymentBasicInfoCardTerminateMutation(\n  $id: UUID!\n) {\n  terminateDeployment(id: $id) {\n    id\n    state\n    desiredState\n  }\n}\n"
+    "text": "mutation DeploymentBasicInfoCardTerminateMutation(\n  $id: UUID!\n  $isModel: Boolean!\n) {\n  terminateModelDeployment(id: $id) @include(if: $isModel) {\n    id\n    deployment {\n      id\n      state\n      desiredState\n    }\n  }\n  terminateDeployment(id: $id) @skip(if: $isModel) {\n    id\n    state\n    desiredState\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6f1d143f71ad2cd589cb826016c540af";
+(node as any).hash = "73f08f01e55590287f246dcb1a4e5460";
 
 export default node;

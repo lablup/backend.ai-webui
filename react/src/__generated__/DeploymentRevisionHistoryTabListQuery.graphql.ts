@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0aba915fec7bbb00a101332b2414476d>>
+ * @generated SignedSource<<34e846fe8c0ac8bac5191cfdeeb1e516>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -89,9 +89,13 @@ export type DeploymentRevisionHistoryTabListQuery$data = {
           readonly vfolderId: string | null | undefined;
         } | null | undefined;
         readonly revisionNumber: number;
+        readonly revisionPreset: {
+          readonly name: string;
+        } | null | undefined;
         readonly runtimeVariant: {
           readonly name: string;
         } | null | undefined;
+        readonly startupCommand: string | null | undefined;
         readonly " $fragmentSpreads": FragmentRefs<"DeploymentAddRevisionModal_revisionSource" | "DeploymentRevisionDetail_revision">;
       }>;
       readonly totalCount: number;
@@ -229,56 +233,66 @@ v16 = {
   "name": "name",
   "storageKey": null
 },
-v17 = {
+v17 = [
+  (v16/*: any*/)
+],
+v18 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "modelDefinition",
   "storageKey": null
 },
-v18 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "architecture",
-  "storageKey": null
-},
 v19 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "vfolderId",
+  "name": "startupCommand",
   "storageKey": null
 },
 v20 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "entityId",
+  "name": "architecture",
   "storageKey": null
 },
 v21 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "key",
+  "name": "vfolderId",
   "storageKey": null
 },
 v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "value",
+  "name": "entityId",
   "storageKey": null
 },
 v23 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "mountDestination",
+  "name": "key",
   "storageKey": null
 },
 v24 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "value",
+  "storageKey": null
+},
+v25 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountDestination",
+  "storageKey": null
+},
+v26 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -350,12 +364,21 @@ return {
                     "kind": "LinkedField",
                     "name": "runtimeVariant",
                     "plural": false,
-                    "selections": [
-                      (v16/*: any*/)
-                    ],
+                    "selections": (v17/*: any*/),
                     "storageKey": null
                   },
-                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v19/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "DeploymentRevisionPreset",
+                    "kind": "LinkedField",
+                    "name": "revisionPreset",
+                    "plural": false,
+                    "selections": (v17/*: any*/),
+                    "storageKey": null
+                  },
                   {
                     "alias": null,
                     "args": null,
@@ -366,7 +389,7 @@ return {
                     "selections": [
                       (v11/*: any*/),
                       (v16/*: any*/),
-                      (v18/*: any*/)
+                      (v20/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -378,7 +401,7 @@ return {
                     "name": "modelMountConfig",
                     "plural": false,
                     "selections": [
-                      (v19/*: any*/),
+                      (v21/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -387,7 +410,7 @@ return {
                         "name": "vfolder",
                         "plural": false,
                         "selections": [
-                          (v20/*: any*/),
+                          (v22/*: any*/),
                           (v16/*: any*/)
                         ],
                         "storageKey": null
@@ -508,7 +531,7 @@ return {
                             "name": "items",
                             "plural": true,
                             "selections": [
-                              (v20/*: any*/),
+                              (v22/*: any*/),
                               (v16/*: any*/),
                               {
                                 "alias": null,
@@ -517,7 +540,7 @@ return {
                                 "name": "displayName",
                                 "storageKey": null
                               },
-                              (v21/*: any*/),
+                              (v23/*: any*/),
                               (v11/*: any*/)
                             ],
                             "storageKey": null
@@ -535,7 +558,21 @@ return {
                     ],
                     "storageKey": null
                   },
-                  (v17/*: any*/),
+                  (v18/*: any*/),
+                  (v19/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "DeploymentRevisionPreset",
+                    "kind": "LinkedField",
+                    "name": "revisionPreset",
+                    "plural": false,
+                    "selections": [
+                      (v16/*: any*/),
+                      (v11/*: any*/)
+                    ],
+                    "storageKey": null
+                  },
                   {
                     "alias": null,
                     "args": null,
@@ -546,8 +583,8 @@ return {
                     "selections": [
                       (v11/*: any*/),
                       (v16/*: any*/),
-                      (v18/*: any*/),
                       (v20/*: any*/),
+                      (v22/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -563,8 +600,8 @@ return {
                         "name": "labels",
                         "plural": true,
                         "selections": [
-                          (v21/*: any*/),
-                          (v22/*: any*/)
+                          (v23/*: any*/),
+                          (v24/*: any*/)
                         ],
                         "storageKey": null
                       }
@@ -579,7 +616,7 @@ return {
                     "name": "modelMountConfig",
                     "plural": false,
                     "selections": [
-                      (v19/*: any*/),
+                      (v21/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -588,13 +625,13 @@ return {
                         "name": "vfolder",
                         "plural": false,
                         "selections": [
-                          (v20/*: any*/),
+                          (v22/*: any*/),
                           (v16/*: any*/),
                           (v11/*: any*/)
                         ],
                         "storageKey": null
                       },
-                      (v23/*: any*/),
+                      (v25/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -602,7 +639,7 @@ return {
                         "name": "definitionPath",
                         "storageKey": null
                       },
-                      (v24/*: any*/)
+                      (v26/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -667,8 +704,8 @@ return {
                         "name": "runtimeVariantPresetId",
                         "storageKey": null
                       },
-                      (v21/*: any*/),
-                      (v22/*: any*/)
+                      (v23/*: any*/),
+                      (v24/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -680,8 +717,8 @@ return {
                     "name": "mounts",
                     "plural": true,
                     "selections": [
-                      (v19/*: any*/),
-                      (v23/*: any*/),
+                      (v21/*: any*/),
+                      (v25/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -689,7 +726,7 @@ return {
                         "name": "mountPermission",
                         "storageKey": null
                       },
-                      (v24/*: any*/)
+                      (v26/*: any*/)
                     ],
                     "storageKey": null
                   },
@@ -713,16 +750,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4532662ea3b04701fdd79d0a35ccc0fa",
+    "cacheID": "7047c71787b4b87ea12b4535ddd9178c",
     "id": null,
     "metadata": {},
     "name": "DeploymentRevisionHistoryTabListQuery",
     "operationKind": "query",
-    "text": "query DeploymentRevisionHistoryTabListQuery(\n  $deploymentId: UUID!\n  $filter: DeploymentRevisionFilter\n  $orderBy: [DeploymentRevisionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  deployment(id: $deploymentId) {\n    currentRevisionId\n    targetRevisionId\n    currentRevision {\n      fieldId\n      id\n    }\n    revisions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        fieldId\n        revisionNumber\n        createdAt\n        clusterMode\n        clusterSize\n        runtimeVariant {\n          name\n          id\n        }\n        modelDefinition\n        image {\n          id\n          name\n          architecture\n        }\n        modelMountConfig {\n          vfolderId\n          vfolder {\n            entityId\n            name\n            id\n          }\n        }\n        ...DeploymentRevisionDetail_revision\n        ...DeploymentAddRevisionModal_revisionSource\n      }\n    }\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on DeploymentRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  runtimeVariantId\n  runtimeVariant {\n    name\n    presets(limit: 100) {\n      items {\n        entityId\n        name\n        displayName\n        key\n        id\n      }\n    }\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    key\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      entityId\n      name\n      id\n    }\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  image {\n    id\n    entityId\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition\n}\n"
+    "text": "query DeploymentRevisionHistoryTabListQuery(\n  $deploymentId: UUID!\n  $filter: DeploymentRevisionFilter\n  $orderBy: [DeploymentRevisionOrderBy!]\n  $limit: Int\n  $offset: Int\n) {\n  deployment(id: $deploymentId) {\n    currentRevisionId\n    targetRevisionId\n    currentRevision {\n      fieldId\n      id\n    }\n    revisions(filter: $filter, orderBy: $orderBy, limit: $limit, offset: $offset) {\n      totalCount\n      items {\n        id\n        fieldId\n        revisionNumber\n        createdAt\n        clusterMode\n        clusterSize\n        runtimeVariant {\n          name\n          id\n        }\n        modelDefinition\n        startupCommand\n        revisionPreset {\n          name\n          id\n        }\n        image {\n          id\n          name\n          architecture\n        }\n        modelMountConfig {\n          vfolderId\n          vfolder {\n            entityId\n            name\n            id\n          }\n        }\n        ...DeploymentRevisionDetail_revision\n        ...DeploymentAddRevisionModal_revisionSource\n      }\n    }\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on DeploymentRevision {\n  revisionPresetId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  runtimeVariantId\n  runtimeVariant {\n    name\n    readsVfolderConfigFiles\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      entityId\n      name\n      id\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition\n  image {\n    id\n    name\n    architecture\n  }\n}\n\nfragment DeploymentRevisionDetail_revision on DeploymentRevision {\n  id\n  fieldId\n  revisionNumber\n  createdAt\n  clusterMode\n  clusterSize\n  resourceSlots {\n    slotName\n    quantity\n  }\n  resourceOpts\n  runtimeVariantId\n  runtimeVariant {\n    name\n    presets(limit: 100) {\n      items {\n        entityId\n        name\n        displayName\n        key\n        id\n      }\n    }\n    id\n  }\n  environ\n  presetValues {\n    runtimeVariantPresetId\n    key\n    value\n  }\n  modelMountConfig {\n    vfolderId\n    mountDestination\n    definitionPath\n    subpath\n    vfolder {\n      entityId\n      name\n      id\n    }\n  }\n  mounts {\n    vfolderId\n    mountDestination\n    mountPermission\n    subpath\n  }\n  image {\n    id\n    entityId\n    ...BAIImageNodeSimpleTagV2Fragment\n  }\n  modelDefinition\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f41289cead592f73c5069a430d081c82";
+(node as any).hash = "eadfcf24c074f4f7aa474cd7678bceae";
 
 export default node;

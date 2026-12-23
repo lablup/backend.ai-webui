@@ -120,12 +120,29 @@ vi.mock('./components/DeploymentBasicInfoCard', async () => {
 vi.mock('./components/DeploymentRevisionCard', async () => {
   const React = await import('react');
   return {
-    default: (props: any) =>
-      React.createElement('div', {
-        'data-testid': 'mock-revision-card',
-        'data-add-revision-disabled-reason':
-          props.addRevisionDisabledReason ?? '',
-      }),
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-revision-card' }),
+  };
+});
+vi.mock('./components/ModelDeploymentSummary', async () => {
+  const React = await import('react');
+  return {
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-model-summary' }),
+  };
+});
+vi.mock('./components/GeneralDeploymentSummary', async () => {
+  const React = await import('react');
+  return {
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-general-summary' }),
+  };
+});
+vi.mock('./components/DeploymentLogButton', async () => {
+  const React = await import('react');
+  return {
+    default: () =>
+      React.createElement('div', { 'data-testid': 'mock-log-button' }),
   };
 });
 vi.mock('./components/DeploymentReplicasCard', async () => {
@@ -216,6 +233,9 @@ const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
   );
 };
 
+const addRevisionButton = () =>
+  screen.getByRole('button', { name: /deployment\.AddRevision$/ });
+
 describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
   beforeEach(() => {
     mockIsProjectAgnosticPage = false;
@@ -234,10 +254,7 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
     expect(
       screen.queryByTestId('mock-switch-to-project-button'),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('mock-revision-card')).toHaveAttribute(
-      'data-add-revision-disabled-reason',
-      '',
-    );
+    expect(addRevisionButton()).not.toHaveAttribute('aria-disabled');
     // The replica drawer gets `null` too — no mismatch alert inside it.
     expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
@@ -255,10 +272,10 @@ describe('DeploymentDetailPage project context (ADR-0001, FR-3413)', () => {
       screen.getByTestId('mock-switch-to-project-button'),
     ).toBeInTheDocument();
     // Disabled AND told why — not just disabled (FR-3737).
-    expect(screen.getByTestId('mock-revision-card')).toHaveAttribute(
-      'data-add-revision-disabled-reason',
-      'deployment.AddRevisionDisabledProjectMismatch',
-    );
+    expect(addRevisionButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByText('deployment.AddRevisionDisabledProjectMismatch'),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('mock-replicas-card')).toHaveAttribute(
       'data-project-id',
       'ambient-project-id',
@@ -340,5 +357,41 @@ describe('DeploymentDetailPage no-revision banner', () => {
     expect(
       screen.queryByText('deployment.NoCurrentRevisionDeployed'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentDetailPage by deployment kind (ADR 0065)', () => {
+  const chatButton = () =>
+    screen.queryByRole('button', { name: /deployment\.StartChatTest/ });
+
+  beforeEach(() => {
+    mockIsProjectAgnosticPage = true;
+  });
+
+  it('shows the model and endpoint, and starts a chat, for a model deployment', async () => {
+    renderPage({ managedBy: 'MODEL_DEPLOYMENT' });
+
+    expect(await screen.findByTestId('mock-model-summary')).toBeInTheDocument();
+    expect(chatButton()).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-general-summary')).toBeNull();
+    expect(screen.queryByTestId('mock-log-button')).toBeNull();
+  });
+
+  it('offers no chat while a model deployment is not ready', async () => {
+    renderPage({ managedBy: 'MODEL_DEPLOYMENT', state: 'DEPLOYING' });
+
+    expect(await screen.findByTestId('mock-model-summary')).toBeInTheDocument();
+    expect(chatButton()).toBeNull();
+  });
+
+  it('shows what runs and the logs, with no model or chat, for a general deployment', async () => {
+    renderPage({ managedBy: null });
+
+    expect(
+      await screen.findByTestId('mock-general-summary'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('mock-log-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('mock-model-summary')).toBeNull();
+    expect(chatButton()).toBeNull();
   });
 });

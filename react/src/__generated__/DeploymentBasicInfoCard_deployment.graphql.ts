@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3516dace13fded03438b39913068f62a>>
+ * @generated SignedSource<<2149fbd1cea7810a31aaf7d0ce3d4a5e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -26,7 +26,6 @@ export type DeploymentBasicInfoCard_deployment$data = {
   readonly id: string;
   readonly managedBy: DeploymentManager | null | undefined;
   readonly name: string;
-  readonly openToPublic: boolean;
   readonly project: {
     readonly name: string;
   } | null | undefined;
@@ -37,7 +36,6 @@ export type DeploymentBasicInfoCard_deployment$data = {
   } | null | undefined;
   readonly state: DeploymentState;
   readonly targetRevisionId: string | null | undefined;
-  readonly url: string | null | undefined;
   readonly " $fragmentSpreads": FragmentRefs<"BAIDeploymentTagTokens_deployment" | "DeploymentSettingModal_deployment">;
   readonly " $fragmentType": "DeploymentBasicInfoCard_deployment";
 };
@@ -104,20 +102,6 @@ return {
       "args": null,
       "kind": "ScalarField",
       "name": "projectId",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "url",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "openToPublic",
       "storageKey": null
     },
     {
@@ -223,6 +207,6 @@ return {
 };
 })();
 
-(node as any).hash = "bda9851f65479e54ee4835f4772eb0fc";
+(node as any).hash = "b8970bf18d70534cdc082c3f5facc5b7";
 
 export default node;

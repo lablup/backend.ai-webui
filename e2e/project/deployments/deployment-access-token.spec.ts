@@ -75,12 +75,8 @@ async function addProvisionedRevision(
   page: Page,
   fixtures: DeploymentFixtures,
 ): Promise<void> {
-  // `BAITabList` / Astryx `TabList` renders a `nav[aria-label="Tabs"]` of
-  // plain `<button>`s — `role="tablist"` is never emitted.
-  await page
-    .getByRole('navigation', { name: 'Tabs' })
-    .getByRole('button', { name: 'Add Revision' })
-    .click();
+  // The page header's button; the "no revision" banner has another.
+  await page.getByRole('button', { name: 'Add Revision' }).first().click();
   const dialog = page.getByRole('dialog', { name: /Add Revision/ });
   await expect(dialog).toBeVisible({ timeout: 20000 });
 

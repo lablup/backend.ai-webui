@@ -506,13 +506,16 @@ test(
         timeout: 20_000,
       });
     }
-    await expect(revisionTab(screen, "Current Revision")).toHaveAttribute(
+    await expect(revisionTab(screen, "Revision History")).toHaveAttribute(
       "aria-current",
       "true",
     );
-    for (const tab of ["Revision History", "Audit Log", "Add Revision"]) {
+    for (const tab of ["Current Revision", "Audit Log"]) {
       await expect(revisionTab(screen, tab)).toBeVisible();
     }
+    await expect(
+      screen.getByRole("button", "Add Revision").first(),
+    ).toBeVisible();
 
     await agent.act(
       'Look at the "Replicas", "Auto-scaling" and "Access Tokens" sections',
@@ -976,11 +979,8 @@ test(
 
     await createByAgent(agent, screen, browser, name);
 
-    await agent.act('Open the "Revision History" tab', {
+    await agent.act('Look at the "Revision History" tab, which is open', {
       timeout: ACT_TIMEOUT,
-    });
-    await expect(browser).toHaveURL(/revisionTab=revisionHistory/, {
-      timeout: 20_000,
     });
     await expect(revisionTab(screen, "Revision History")).toHaveAttribute(
       "aria-current",
@@ -1075,7 +1075,7 @@ test(
 
 // ported from: e2e/project/deployments/deployment-lifecycle.spec.ts › admin can open the chat page from "Test in Chat" in the ready banner
 test(
-  'admin can open the chat page from "Test in Chat" in the ready banner',
+  'admin can open the chat page from "Test in Chat" of a ready deployment',
   { session: "admin", timeout: 600_000 },
   async ({ app, agent, screen, browser, deploymentsToCleanup }) => {
     const name = deploymentName("banner-chat");
@@ -1256,7 +1256,7 @@ test(
     await expect(detailHeading(screen, name)).toBeVisible({ timeout: 30_000 });
 
     await agent.act(
-      'Look for a "Test in Chat" button in the "Deployment is ready" banner; it is expected to be missing, which is not a failure',
+      'Look for a "Test in Chat" button next to the deployment name; it is expected to be missing, which is not a failure',
       { timeout: ACT_TIMEOUT },
     );
     await expect(readyBanner(screen)).toBeVisible({ timeout: 15_000 });
