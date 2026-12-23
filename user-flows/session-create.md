@@ -35,8 +35,8 @@
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait "tbody tr [data-testid=bai-name-action-terminate]"
 - 실행: wait "text=flow-session-create-user"
-- 실행: wait "button[aria-label='세션 종료하기']"
 
 ## 관리자 로그인
 - 경로: /project/default/dashboard
@@ -79,7 +79,7 @@
 - 경로: /project/default/session/start?step=2&formValues=%7B%22sessionType%22%3A%22interactive%22%2C%22sessionName%22%3A%22flow-session-create-main%22%7D
 - 하는 동작: 데이터와 폴더 단계를 본다
 - 기대 결과: 폴더 선택 화면이 보인다
-- 실행: wait "button:has(.lucide-rotate-cw)"
+- 실행: wait "text=폴더를 선택해주세요"
 - 실행: wait 3000
 
 ## 네트워크 단계
@@ -94,7 +94,7 @@
 - 하는 동작: 검토 단계에서 시작을 누른다
 - 기대 결과: 마운트한 폴더가 없다는 확인 창이 보인다
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
-- 실행: wait "[role=dialog][aria-modal=true]"
+- 실행: wait "text=계속 진행하시겠습니까"
 - 실행: wait 1000
 
 ## 인터랙티브 세션 생성
@@ -104,8 +104,8 @@
 - 실행: click "button[data-variant=primary]:has(.lucide-circle-play)"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=primary]"
+- 실행: wait "tbody tr [data-testid=bai-name-action-terminate]"
 - 실행: wait "text=flow-session-create-main"
-- 실행: wait "button[aria-label='세션 종료하기']"
 - 실행: wait 3000
 
 ## 배치 세션 입력
@@ -121,6 +121,7 @@
 - 기대 결과: 최근에 만든 세션 구성이 보인다
 - 실행: click "text=최근 기록"
 - 실행: wait "[role=dialog][aria-modal=true] table tbody tr[aria-rowindex]"
+- 실행: wait "text=flow-session-create-main"
 - 실행: wait 1000
 
 ## 만든 세션 종료
@@ -131,6 +132,6 @@
 - 실행: click "button[aria-label='세션 종료하기']:not([data-testid])"
 - 실행: wait 1500
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
-- 실행: wait "text=TERMINAT"
+- 실행: wait "button[aria-label='세션 종료하기']:not([data-testid]):disabled"
 - 실행: wait 1000
 

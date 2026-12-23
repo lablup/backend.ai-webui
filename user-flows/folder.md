@@ -49,11 +49,12 @@
 - 실행: wait "text=flow-folder-data"
 
 ## 타입 필터
-- 경로: /project/default/data?mode=model
-- 하는 동작: 모델 필터를 선택한 목록을 연다
+- 경로: /project/default/data?mode=model&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
+- 하는 동작: 모델 필터를 선택하고 만든 일반 폴더의 이름으로 검색한 목록을 연다
 - 기대 결과: 일반 폴더는 보이지 않는 모델 폴더 목록이 된다
-- 실행: wait "[role=radio][aria-checked=true]"
+- 실행: wait "[data-testid=vfolder-filter]"
 - 실행: wait 3000
+- 실행: wait "tbody:not(:has(a[href*='folder=']))"
 
 ## 폴더 상세
 - 경로: /project/default/data
@@ -95,23 +96,25 @@
 ## 휴지통으로 이동
 - 경로: /project/default/data
 - 하는 동작: 폴더를 검색해 휴지통으로 이동을 누르고 확인한다
-- 기대 결과: 휴지통 탭에 폴더가 보인다
+- 기대 결과: 검색한 활성 목록에서 폴더가 없어진다
 - 실행: fill "[data-testid=vfolder-filter]" "flow-folder-data"
 - 실행: press "Enter"
 - 실행: wait 2000
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 폴더 복원
-- 경로: /project/default/data?statusCategory=deleted
+- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
 - 하는 동작: 휴지통에서 폴더를 복원한다
-- 기대 결과: 휴지통에서 사라지고 활성 목록으로 돌아간다
+- 기대 결과: 검색한 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-restore]"
 - 실행: wait 1500
 - 실행: click "[popover]:popover-open button[data-variant=primary]"
 - 실행: wait 3000
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-restore]))"
 
 ## 다시 휴지통으로
 - 경로: /project/default/data?statusCategory=active
@@ -123,15 +126,16 @@
 - 실행: click "[data-testid=bai-name-action-delete]"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait 3000
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 
 ## 영구 삭제
-- 경로: /project/default/data?statusCategory=deleted
+- 경로: /project/default/data?statusCategory=deleted&filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-folder-data%22%7D%7D
 - 하는 동작: 휴지통에서 폴더 이름을 입력해 영구 삭제한다
-- 기대 결과: 확인 창이 닫힌다
+- 기대 결과: 휴지통 목록에서 폴더가 없어진다
 - 실행: wait "text=flow-folder-data"
 - 실행: click "[data-testid=bai-name-action-delete-forever]"
 - 실행: fill "[role=dialog][aria-modal=true] input[type=text]" "flow-folder-data"
 - 실행: click "[role=dialog][aria-modal=true] button[data-variant=destructive]"
 - 실행: wait 3000
-- 실행: wait "[data-testid=vfolder-filter]"
+- 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete-forever]))"
 
