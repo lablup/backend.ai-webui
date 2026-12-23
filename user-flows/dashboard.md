@@ -92,12 +92,14 @@
 - 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-trash-2)"
 - 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id^=session-]))"
+- 실행: wait 3000
 
 ## 배치 초기화
 - 경로: /project/default/dashboard?from=reset
-- 하는 동작: 편집을 열고 URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
+- 하는 동작: 편집을 열어 사용자 정의 패널이 없는지 보고, URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
 - 기대 결과: 뺀 카드가 돌아와 기본 배치가 된다
 - 실행: click "[data-testid=dashboard-edit-toggle]"
+- 실행: wait "[data-testid=dashboard-custom-panels]:not(:has(li))"
 - 실행: fill "[data-testid=dashboard-card-search]" "URL"
 - 실행: wait 1000
 - 실행: click "li[data-pressable-container] input[type=checkbox]:checked"
