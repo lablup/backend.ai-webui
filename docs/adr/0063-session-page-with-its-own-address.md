@@ -57,7 +57,7 @@ flowchart LR
 
 ## Consequences
 
-- **No entry point**: Nothing on screen links to the page yet, so a user opens it by address.
+- **Entry points**: The session name in the lists and in the start notification, and a button in the drawer, link to the page.
 - **More tabs**: A later record of a session is one more `?tab=` value of this page.
 
 ## Sources

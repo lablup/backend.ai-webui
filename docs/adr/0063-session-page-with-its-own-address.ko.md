@@ -57,7 +57,7 @@ flowchart LR
 
 ## Consequences
 
-- **No entry point**: 아직 화면에서 이 페이지로 가는 링크가 없어 사용자는 주소로 연다.
+- **Entry points**: 세션 목록과 시작 알림의 이름, 옆 창의 단추가 이 페이지로 간다.
 - **More tabs**: 이후 더하는 세션의 기록은 이 페이지의 `?tab=` 값 하나다.
 
 ## 출처
