@@ -739,9 +739,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       .toPromise()
       .then((result) => {
         if (cancelled) return;
-        setHasNoPresets(
-          (result?.publicDeploymentRevisionPresets.totalCount ?? 0) === 0,
-        );
+        const isEmpty =
+          (result?.publicDeploymentRevisionPresets.totalCount ?? 0) === 0;
+        // The folder picked while waiting moves to Custom mode, as on a switch.
+        const { modelFolderId } = presetForm.getFieldsValue();
+        if (isEmpty && modelFolderId) {
+          setPresetTransferPrefill({ modelFolderId });
+        }
+        setHasNoPresets(isEmpty);
       })
       .catch(() => {
         if (cancelled) return;
@@ -753,7 +758,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, relayEnvironment]);
+  }, [open, relayEnvironment, presetForm]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry

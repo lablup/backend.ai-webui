@@ -197,6 +197,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
         {
           'data-testid': 'mock-vfolder-select',
           'data-scope-project-id': props.scope?.projectIds?.[0] ?? '',
+          'data-value': props.value ?? '',
           disabled: props.isDisabled ?? props.disabled,
           onClick: () => props.onChange?.('model-folder-id'),
           type: 'button',
@@ -499,14 +500,19 @@ describe('DeploymentAddRevisionModal preset select (FR-3346)', () => {
 });
 
 describe('DeploymentAddRevisionModal first-revision mode', () => {
-  const renderFirstRevision = ({ presetCount = 1 } = {}) => {
+  // A `null` count leaves the preset lookup pending.
+  const renderFirstRevision = ({
+    presetCount = 1,
+  }: { presetCount?: number | null } = {}) => {
     const environment: RelayMockEnvironment = createMockEnvironment();
-    environment.mock.queueOperationResolver((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        DeploymentRevisionPresetPage: () => ({ totalCount: presetCount }),
-        JSON: () => ({}),
-      }),
-    );
+    if (presetCount !== null) {
+      environment.mock.queueOperationResolver((operation) =>
+        MockPayloadGenerator.generate(operation, {
+          DeploymentRevisionPresetPage: () => ({ totalCount: presetCount }),
+          JSON: () => ({}),
+        }),
+      );
+    }
     render(
       <QueryClientProvider client={new QueryClient()}>
         <RelayEnvironmentProvider environment={environment}>
@@ -525,6 +531,7 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
         </RelayEnvironmentProvider>
       </QueryClientProvider>,
     );
+    return { environment };
   };
 
   afterEach(() => {
@@ -542,6 +549,60 @@ describe('DeploymentAddRevisionModal first-revision mode', () => {
     expect(folderSelect).toBeEnabled();
     // The first revision is always applied, so there is nothing to choose.
     expect(screen.queryByText('deployment.AutoApply')).not.toBeInTheDocument();
+  });
+
+  const getPresetCountLookup = (environment: RelayMockEnvironment) =>
+    environment.mock.findOperation(
+      (operation) =>
+        operation.request.node.params.name ===
+        'DeploymentAddRevisionModalPresetCountQuery',
+    );
+
+  it('keeps the folder picked while the preset lookup was pending', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderFirstRevision({ presetCount: null });
+
+    await user.click(await screen.findByTestId('mock-vfolder-select'));
+    // Pending is not "no preset".
+    expect(
+      screen.queryByTestId('mock-resource-allocation-form'),
+    ).not.toBeInTheDocument();
+
+    act(() =>
+      environment.mock.resolve(
+        getPresetCountLookup(environment),
+        MockPayloadGenerator.generate(getPresetCountLookup(environment), {
+          DeploymentRevisionPresetPage: () => ({ totalCount: 0 }),
+        }),
+      ),
+    );
+
+    expect(
+      await screen.findByTestId('mock-resource-allocation-form'),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-vfolder-select')).toHaveAttribute(
+        'data-value',
+        'model-folder-id',
+      );
+    });
+  });
+
+  it('stays in preset mode when the preset lookup fails', async () => {
+    const { environment } = renderFirstRevision({ presetCount: null });
+    await screen.findByTestId('mock-vfolder-select');
+
+    await act(async () => {
+      environment.mock.reject(
+        getPresetCountLookup(environment),
+        new Error('lookup failed'),
+      );
+    });
+
+    expect(screen.getByTestId('mock-vfolder-select')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-resource-allocation-form'),
+    ).not.toBeInTheDocument();
   });
 
   it('starts in custom mode without a preset and keeps a later switch', async () => {

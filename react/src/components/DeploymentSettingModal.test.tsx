@@ -376,6 +376,20 @@ describe('DeploymentSettingModal resource group default', () => {
     );
   });
 
+  it('keeps the group the user chose before a late answer', async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal(project);
+    await user.click(screen.getByTestId('mock-resource-group-select'));
+    answerResourceGroups(environment, ['only-group']);
+
+    await goNext(user);
+
+    expect(await screen.findByTestId('mock-first-revision')).toHaveAttribute(
+      'data-resource-group-id',
+      'mock-resource-group-id',
+    );
+  });
+
   it('leaves the choice to the user when there are two', async () => {
     const user = userEvent.setup();
     const { environment } = renderModal(project);
