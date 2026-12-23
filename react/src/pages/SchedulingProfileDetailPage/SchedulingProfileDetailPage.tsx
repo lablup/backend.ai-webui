@@ -7,6 +7,7 @@ import BAIErrorBoundary, {
   ErrorWithGraphQL,
 } from '../../components/BAIErrorBoundary';
 import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
+import SchedulingProfileCreateModal from '../SchedulerPage/components/SchedulingProfileCreateModal';
 import SchedulingDeploymentDefaultSettings from './components/SchedulingDeploymentDefaultSettings';
 import SchedulingFairShareSettings from './components/SchedulingFairShareSettings';
 import SchedulingOrderingSettings from './components/SchedulingOrderingSettings';
@@ -24,12 +25,14 @@ import {
   BAICard,
   BAIFlex,
   BAISkeleton,
+  BAIUnmountAfterClose,
   isValidUUID,
   useBAIBreakpoint,
+  useToggle,
 } from 'backend.ai-ui';
 import type { GraphQLFormattedError } from 'graphql';
 import * as _ from 'lodash-es';
-import { ArrowLeft, ChevronRight, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CopyIcon, TriangleAlert } from 'lucide-react';
 import { parseAsStringLiteral } from 'nuqs';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,6 +78,7 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
   const { md } = useBAIBreakpoint();
   const isNarrow = !md;
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
+  const [isCloneOpen, { toggle: toggleClone }] = useToggle(false);
   // Below `md` the rail and the pane are a drill-down (ADR 0020 section 6):
   // without a `tab` in the URL the category list is on screen.
   const isListView = isNarrow && !new URLSearchParams(search).has('tab');
@@ -91,6 +95,7 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
             ...SchedulingPreemptionSettingsFragment
             ...SchedulingFairShareSettingsFragment
             ...SchedulingDeploymentDefaultSettingsFragment
+            ...SchedulingProfileCreateModalFragment
           }
         }
       `,
@@ -186,7 +191,14 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
-      <Heading level={3}>{profile.name}</Heading>
+      <BAIFlex justify="between" gap="sm">
+        <Heading level={3}>{profile.name}</Heading>
+        <Button
+          label={t('button.Clone')}
+          icon={<Icon icon={CopyIcon} size="sm" />}
+          onClick={toggleClone}
+        />
+      </BAIFlex>
       <BAICard>
         {isNarrow ? (
           isListView ? (
@@ -218,6 +230,13 @@ const SchedulingProfileDetail: React.FC<{ profileId: string }> = ({
           />
         )}
       </BAICard>
+      <BAIUnmountAfterClose>
+        <SchedulingProfileCreateModal
+          open={isCloneOpen}
+          sourceProfileFrgmt={profile}
+          onRequestClose={toggleClone}
+        />
+      </BAIUnmountAfterClose>
     </BAIFlex>
   );
 };
