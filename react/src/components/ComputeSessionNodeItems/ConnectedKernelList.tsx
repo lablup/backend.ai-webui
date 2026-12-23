@@ -27,7 +27,7 @@ import {
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { ScrollTextIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -45,6 +45,7 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
   kernelsFrgmt,
   sessionFrgmtForLogModal,
 }) => {
+  'use memo';
   const { t } = useTranslation();
   const [kernelIdForLogModal, setKernelIdForLogModal] = useState<string>();
 
@@ -138,12 +139,10 @@ const ConnectedKernelList: React.FC<ConnectedKernelListProps> = ({
     },
   ]);
 
-  const sortedKernels = useMemo(() => {
-    return _.orderBy(filterOutNullAndUndefined(kernelNodes), [
-      'cluster_role',
-      'cluster_idx',
-    ] as Array<keyof Kernel>);
-  }, [kernelNodes]);
+  const sortedKernels = _.orderBy(filterOutNullAndUndefined(kernelNodes), [
+    'cluster_role',
+    'cluster_idx',
+  ] as Array<keyof Kernel>);
   return (
     <>
       {/* TODO: implement filter when compute_session_node query supports filter */}

@@ -386,6 +386,7 @@ const SessionLauncherPageContent: React.FC<{
     };
   }, []);
 
+  // eslint-disable-next-line bai/no-manual-memoization -- the compiler skips this component; the form would get a new initialValues object on every render
   const mergedInitialValues: SessionLauncherFormValue = useMemo(() => {
     return _.merge(
       {},

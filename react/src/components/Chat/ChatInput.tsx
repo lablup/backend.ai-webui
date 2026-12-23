@@ -9,7 +9,6 @@ import { atom, useAtom } from 'jotai';
 import * as _ from 'lodash-es';
 import React, {
   CSSProperties,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -42,6 +41,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   disabled,
   dropContainerRef,
 }) => {
+  'use memo';
   const { token } = useTheme();
 
   const ChatInputStyle: CSSProperties = {
@@ -112,21 +112,18 @@ const ChatInput: React.FC<ChatInputProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitKey]);
 
-  const handleInputChange = useCallback(
-    (value: string) => {
-      setInput(value);
-      if (sync) {
-        setSynchronizedMessage(value);
-      }
-    },
-    [sync, setInput, setSynchronizedMessage],
-  );
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (sync) {
+      setSynchronizedMessage(value);
+    }
+  };
 
-  const handleInputCancel = useCallback(() => {
+  const handleInputCancel = () => {
     stop();
-  }, [stop]);
+  };
 
-  const handleInputSubmit = useCallback(() => {
+  const handleInputSubmit = () => {
     if (input || !_.isEmpty(files)) {
       onSendMessage(input, _.isEmpty(files) ? undefined : files);
 
@@ -145,35 +142,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
         });
       }
     }
-  }, [
-    input,
-    files,
-    onSendMessage,
-    setSynchronizedMessage,
-    setSynchronizedAttachment,
-    sync,
-    setInput,
-    setChatSubmitKeyInfo,
-    submitId,
-  ]);
+  };
 
-  const handleFilesChange = useCallback(
-    (nextFiles: File[]) => {
-      setFiles(nextFiles);
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
 
-      if (sync) {
-        setSynchronizedAttachment(nextFiles);
-      }
-    },
-    [sync, setFiles, setSynchronizedAttachment],
-  );
+    if (sync) {
+      setSynchronizedAttachment(nextFiles);
+    }
+  };
 
-  const handleAttachmentOpenChange = useCallback(
-    (open: boolean) => {
-      setIsOpenAttachments(open);
-    },
-    [setIsOpenAttachments],
-  );
+  const handleAttachmentOpenChange = (open: boolean) => {
+    setIsOpenAttachments(open);
+  };
 
   return (
     <>

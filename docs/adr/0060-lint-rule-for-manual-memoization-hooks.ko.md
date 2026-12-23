@@ -6,7 +6,7 @@
 
 - [React Compiler](#용어)는 `'use memo'`로 시작하는 component와 hook 본문을 모두 memoize한다. 그래서 `react/`와 `packages/backend.ai-ui/`의 새 코드는 `useMemo`나 `useCallback`을 호출하지 않는다(`.claude/rules/react-compiler-memoization.md` 규칙 2).
 - `packages/eslint-config-bai/plugin.js`의 custom ESLint 규칙 `bai/no-manual-memoization`은 `react` 모듈에서 온 `useMemo`나 `useCallback`에 대한 참조, `react`에서 두 hook을 다시 내보내는 re-export, [React namespace](#용어)를 내보내는 export를 각각 보고한다. `react/eslint.config.js`와 `packages/backend.ai-ui/eslint.config.js`가 이 규칙을 `error`로 켠다.
-- 규칙을 켜는 PR은 기존 사용처 93곳을 ADR 0054의 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)에 기록한다: `react/`의 38개 파일에 81곳, `packages/backend.ai-ui/`의 10개 파일에 12곳이다. #12066이 이들을 교체한다.
+- 규칙을 켜는 PR은 기존 사용처 93곳을 ADR 0054의 [baseline](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md#용어)에 기록한다: `react/`의 38개 파일에 81곳, `packages/backend.ai-ui/`의 10개 파일에 12곳이다. #12066이 이 baseline을 비운다.
 - effect가 호출하는 callback은 `useEffectEvent`를 쓰고, render 사이에 같은 identity를 유지해야 하는 값은 `useRef`를 쓴다. 둘 다 맞지 않으면 그 줄에 `eslint-disable-next-line bai/no-manual-memoization -- <reason>` 주석을 다는 것은 계속 허용한다.
 
 ## Context
@@ -70,8 +70,8 @@ flowchart LR
 
 ### 4. Existing usages
 
-- **Baseline entries**: `react/eslint-suppressions.json`은 38개 파일에 81곳을, `packages/backend.ai-ui/eslint-suppressions.json`은 10개 파일에 12곳을 담는다. 둘 다 `lint:suppress bai/no-manual-memoization`으로 기록했다.
-- **Replacement**: #12066이 이들을 일반 값과 함수로 바꾸고, 본문에 `'use memo'`가 없으면 추가하고, `lint:prune`을 실행한다. ADR 0054가 정한 대로 baseline은 줄어들기만 한다.
+- **Baseline entries**: 규칙을 켠 시점에 `react/eslint-suppressions.json`은 38개 파일에 81곳을, `packages/backend.ai-ui/eslint-suppressions.json`은 10개 파일에 12곳을 담았다. 둘 다 `lint:suppress bai/no-manual-memoization`으로 기록했다.
+- **Replacement**: #12066이 이들을 일반 값과 함수로 바꾸거나 5절의 주석을 달아 남기고, baseline을 정리했다. 이제 두 파일에는 이 규칙의 항목이 없다. baseline은 줄어들기만 하므로(ADR 0054) 다시 추가하지 않는다.
 
 ### 5. Sites that need a stable identity
 

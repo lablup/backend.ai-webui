@@ -18,7 +18,7 @@ This project runs **React 19** (the exact version is the `react` pin in `pnpm-wo
 ## Rules
 
 1. **Add `'use memo'` at the top of every component body and every custom hook body** that would benefit from memoization. This is almost all of them. Never remove an existing `'use memo'` directive.
-2. **Do not introduce `useMemo` or `useCallback`** in new code. Replace existing usages with plain values and plain functions when you touch them, and add `'use memo'` if the enclosing function doesn't already have it. The lint rule `bai/no-manual-memoization` (ADR 0060) fails a new usage in `react/` and `packages/backend.ai-ui/`; the existing ones sit in the suppressions baseline (ADR 0054) until #12066 replaces them.
+2. **Do not introduce `useMemo` or `useCallback`** in new code. Replace existing usages with plain values and plain functions when you touch them, and add `'use memo'` if the enclosing function doesn't already have it. The lint rule `bai/no-manual-memoization` (ADR 0060) fails a new usage in `react/` and `packages/backend.ai-ui/`. #12066 emptied its suppressions baseline (ADR 0054); each usage left in the tree carries a disable comment with its reason (rule 6).
 3. **Callbacks passed to JSX** (`onClick`, `onChange`, `action`, `onSubmit`, …) must be plain inline or named functions. The compiler memoizes them.
 4. **Values derived from props / state** should be plain `const` declarations. If the derivation is expensive *and* measurably slow, consider extracting to a separate module or a hook — but still no `useMemo`.
 5. **Exception — `useEffectEvent`**: when you need a callback inside an effect that should read the latest props/state without triggering re-runs, use `useEffectEvent` (see `use-effect-event.md`). This is complementary to `'use memo'` and does not replace it.
@@ -101,7 +101,7 @@ When editing a file that contains `useMemo` or `useCallback`:
 2. Unwrap each `useMemo(() => expr, deps)` into `const value = expr;`.
 3. Unwrap each `useCallback(fn, deps)` into the original function body, as a plain `const fn = (...)` or inline in JSX.
 4. Drop the `useMemo` / `useCallback` import if it becomes unused.
-5. Run `pnpm --prefix <package> run lint:prune` so the file's `bai/no-manual-memoization` entry in `eslint-suppressions.json` drops with the usages.
+5. Keep a usage that carries a `bai/no-manual-memoization` disable comment unless its reason no longer holds. The compiler skips a body with a `react-hooks/*` disable comment or a dynamic `import()`, so unwrapping there removes the memoization.
 6. Run `bash scripts/verify.sh` — the React Compiler is part of the build pipeline; if the compiler cannot safely memoize something (e.g., mutation in a closure), the lint rule `react-hooks/*` or the build itself will surface the problem.
 
 ## Verification

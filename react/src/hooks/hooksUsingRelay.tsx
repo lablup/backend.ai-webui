@@ -7,7 +7,6 @@ import { hooksUsingRelay_KeyPairQuery } from '../__generated__/hooksUsingRelay_K
 import { hooksUsingRelay_KeyPairResourcePolicyQuery } from '../__generated__/hooksUsingRelay_KeyPairResourcePolicyQuery.graphql';
 import { hooksUsingRelay_ScopedImageReferenceQuery } from '../__generated__/hooksUsingRelay_ScopedImageReferenceQuery.graphql';
 import { SIGNED_32BIT_MAX_INT, useUpdatableState } from 'backend.ai-ui';
-import { useCallback } from 'react';
 import { graphql, FetchPolicy, useLazyLoadQuery } from 'react-relay';
 
 interface FetchOptions {
@@ -20,6 +19,7 @@ const useKeyPairLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   // TODO(needs-backend): #11102 KeyPairV2 has no `concurrency_used`, so this stays on legacy `keypair`.
   const { keypair } = useLazyLoadQuery<hooksUsingRelay_KeyPairQuery>(
@@ -41,9 +41,9 @@ const useKeyPairLazyLoadQuery = (
     },
   );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [keypair, { refresh }] as const;
 };
@@ -53,6 +53,7 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
     fetchPolicy: 'store-and-network',
   },
 ) => {
+  'use memo';
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
   const baiClient = useSuspendedBackendaiClient();
   const [keypair] = useKeyPairLazyLoadQuery(baiClient?._config.accessKey);
@@ -76,9 +77,9 @@ export const useCurrentKeyPairResourcePolicyLazyLoadQuery = (
       },
     );
 
-  const refresh = useCallback(() => {
+  const refresh = () => {
     updateFetchKey();
-  }, [updateFetchKey]);
+  };
 
   return [
     {
