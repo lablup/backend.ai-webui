@@ -29,7 +29,10 @@ import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPagin
 import { useAccessibleProjects } from '../../hooks/useAccessibleProjects';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import { useCreateActionArrival } from '../../hooks/useCreateActionArrival';
-import { useCurrentProjectValue } from '../../hooks/useCurrentProject';
+import {
+  useCurrentProjectValue,
+  useResourceGroupStatusForCurrentProject,
+} from '../../hooks/useCurrentProject';
 import { useVFolderInvitations } from '../../hooks/useVFolderInvitations';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import { toProjectContext } from '../../types/projectContext';
@@ -115,6 +118,8 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
   const { t } = useTranslation();
   const isLabelable = useIsLabelableEntityType('vfolder');
   const currentProject = useCurrentProjectValue();
+  const isResourceGroupMissing =
+    useResourceGroupStatusForCurrentProject().isMissing;
   const projectContext = toProjectContext(currentProject);
   const { personalProject } = useAccessibleProjects();
   const [currentUser] = useCurrentUserInfo();
@@ -531,6 +536,11 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
               order={queryParams.order}
               loading={deferredQueryVariables !== queryVariables}
               project={projectContext}
+              noDeployTooltip={
+                isResourceGroupMissing
+                  ? t('resourceGroup.UnavailableWithoutResourceGroup')
+                  : undefined
+              }
               vfoldersFrgmt={vfolderNodes}
               rowSelection={{
                 type: 'checkbox',
