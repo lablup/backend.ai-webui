@@ -26,7 +26,7 @@ import {
   BAITextInput,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
 
@@ -93,7 +93,7 @@ const PrometheusQueryPresetEditorModal: React.FC<
   const { logger } = useBAILogger();
   const currentUserRole = useCurrentUserRole();
 
-  const preset = useFragment(
+  const presetData = useFragment(
     graphql`
       fragment PrometheusQueryPresetEditorModalFragment on MetricPreset {
         entityId
@@ -110,6 +110,9 @@ const PrometheusQueryPresetEditorModal: React.FC<
     `,
     presetFrgmt ?? null,
   );
+  // `MetricPreset` has no `id`, so Relay keys a list's record by its position and a refetch
+  // can put another preset in it: the preset the modal opened with is kept.
+  const [preset] = useState(presetData);
 
   // The parent unmounts this modal on close via `BAIUnmountAfterClose`, so a
   // fresh form instance re-applies `initialValues` on every open — stale values

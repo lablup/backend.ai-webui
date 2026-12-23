@@ -127,13 +127,15 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   const step = stepOf(dayDiff);
 
   // Every graph asks the same query, which Relay sends once.
+  const query = toContainerMetricsQuery(queryTemplate);
   const { scopedSessionMetric } = useLazyLoadQuery<SessionMetricGraphQuery>(
     graphql`
       query SessionMetricGraphQuery(
         $scope: SessionMetricScope!
         $input: SessionMetricQueryInput!
+        $skip: Boolean!
       ) {
-        scopedSessionMetric(scope: $scope, input: $input) {
+        scopedSessionMetric(scope: $scope, input: $input) @skip(if: $skip) {
           result {
             metric {
               key
@@ -150,13 +152,14 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
     {
       scope: { userId },
       input: {
-        query: toContainerMetricsQuery(queryTemplate),
+        query: query ?? '',
         timeRange: {
           start: dayjs.unix(Number(startDate)).toISOString(),
           end: dayjs.unix(Number(endDate)).toISOString(),
           step,
         },
       },
+      skip: query === null,
     },
     {
       fetchPolicy: 'store-and-network',
@@ -172,7 +175,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   };
 
   const values =
-    scopedSessionMetric.result.find((series) =>
+    scopedSessionMetric?.result.find((series) =>
       series.metric.some(
         (label) => label.key === METRIC_LABEL && label.value === metricName,
       ),
@@ -265,12 +268,15 @@ const METRIC_LABEL = 'container_metric_name';
  * The preset's query as one series per metric; `current` is the raw value the `cpu_util`
  * `/ 10` conversion above expects.
  */
-export const toContainerMetricsQuery = (queryTemplate: string): string => {
+export const toContainerMetricsQuery = (
+  queryTemplate: string,
+): string | null => {
   const filtered = addLabelMatchers(
     queryTemplate,
     'backendai_container_utilization',
     [{ key: 'value_type', value: 'current' }],
   );
+  if (filtered === null) return null;
   return groupByLabels(filtered, [METRIC_LABEL]) ?? filtered;
 };
 

@@ -46,11 +46,13 @@ flowchart LR
 
 `react/src/helper/metricQuery.ts`만 template의 글을 바꾼다.
 
-| Function            | Change                                                     |
-| ------------------- | ---------------------------------------------------------- |
-| `addLabelMatchers`  | 한 metric의 모든 series selector에 matcher를 더한다        |
-| `groupByLabels`     | `by` 절을 더하고, label을 남길 수 없으면 `null`을 돌려준다 |
-| `replaceTimeWindow` | range selector에 있는 preset의 `timeWindow`를 바꾼다       |
+| Function            | Change                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `addLabelMatchers`  | 한 metric의 모든 series selector에 matcher를 더하고, matcher 없이 읽히는 series가 생기면 `null`을 돌려준다 |
+| `groupByLabels`     | `by` 절을 더하고, label을 남길 수 없으면 `null`을 돌려준다                                                 |
+| `replaceTimeWindow` | range selector에 있는 preset의 `timeWindow`를 바꾼다                                                       |
+
+화면은 `addLabelMatchers`가 `null`을 돌려주는 template에는 값을 보이지 않는다. metric을 `__name__`으로 쓴 template이 그렇다.
 
 ### 3. 묶기는 단일 집계만 다룬다
 
@@ -72,6 +74,7 @@ flowchart LR
 - **Allowed labels**: 매니저는 preset의 `filterLabels`와 `groupLabels`를 강제하지 않는다. 노드 GPU 사용률 카드만 `groupLabels`를 따른다.
 - **Literal ranges**: `replaceTimeWindow`는 preset의 `timeWindow`와 같은 값을 직접 쓴 범위도 바꾼다.
 - **New rewrites**: template에 다른 변경이 필요한 화면은 helper에 함수를 더한다.
+- **Record identity**: `MetricPreset`에는 `id`가 없어 Relay가 목록의 preset을 순번으로 구분한다. preset을 고치거나 지우는 component는 창을 열 때의 `entityId`와 값을 보관하고, 나중에 record에서 다시 읽지 않는다.
 
 ## 출처
 

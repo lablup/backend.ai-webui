@@ -24,7 +24,7 @@ const CONTAINER_METRIC = 'backendai_container_utilization';
 export const toSessionUtilizationQuery = (
   queryTemplate: string,
   metricNames: ReadonlyArray<string>,
-): string => {
+): string | null => {
   const filtered = addLabelMatchers(queryTemplate, CONTAINER_METRIC, [
     {
       key: METRIC_LABEL,
@@ -33,6 +33,7 @@ export const toSessionUtilizationQuery = (
     },
     { key: 'value_type', value: 'pct' },
   ]);
+  if (filtered === null) return null;
   return (
     groupByLabels(filtered, [
       SESSION_LABEL,
@@ -171,7 +172,10 @@ export const useSessionUtilization = (
     let cancelled = false;
     const parsedScope = JSON.parse(scopeKey) as SessionUtilizationScope;
     const metrics = metricKey.split(',');
-    const input = { query: toSessionUtilizationQuery(queryTemplate, metrics) };
+    const query = toSessionUtilizationQuery(queryTemplate, metrics);
+    // A template the label filters cannot be written into shows no value.
+    if (query === null) return;
+    const input = { query };
     const request: Promise<SeriesList> = parsedScope
       ? fetchQuery<useSessionUtilizationScopedQuery>(
           environment,

@@ -23,10 +23,10 @@ describe('addLabelMatchers', () => {
 
   it('leaves the metric name inside a string alone', () => {
     expect(
-      addLabelMatchers('label_replace(x{a="m"}, "l", "m", "a", "")', 'm', [
+      addLabelMatchers('label_replace(m, "l", "m", "a", "")', 'm', [
         matchers[0],
       ]),
-    ).toBe('label_replace(x{a="m"}, "l", "m", "a", "")');
+    ).toBe('label_replace(m{value_type="pct"}, "l", "m", "a", "")');
   });
 });
 
@@ -56,4 +56,23 @@ it('replaces the preset window in the range selectors only when there is one', (
     'rate(m[30s]) + rate(n[1h])',
   );
   expect(replaceTimeWindow('rate(m[5m])', null, '30s')).toBe('rate(m[5m])');
+});
+
+describe('addLabelMatchers without a selector to narrow', () => {
+  const matchers = [{ key: 'value_type', value: 'pct' }];
+
+  it('gives no query for a template that names the metric by __name__', () => {
+    expect(addLabelMatchers('sum({__name__="m"})', 'm', matchers)).toBeNull();
+    expect(addLabelMatchers('m + {__name__="m"}', 'm', matchers)).toBeNull();
+  });
+
+  it('gives no query for a template that does not read the metric', () => {
+    expect(addLabelMatchers('sum(other)', 'm', matchers)).toBeNull();
+  });
+
+  it('keeps any template when there is nothing to add', () => {
+    expect(addLabelMatchers('sum({__name__="m"})', 'm', [])).toBe(
+      'sum({__name__="m"})',
+    );
+  });
 });

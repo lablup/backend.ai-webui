@@ -4,7 +4,7 @@
  */
 
 /**
- * The server runs a preset's `queryTemplate` as written (BAI-2616), so the label filters and
+ * The server runs a preset's `queryTemplate` as written, so the label filters and
  * the grouping a screen needs are written into the PromQL here.
  */
 export interface LabelMatcher {
@@ -47,12 +47,18 @@ const closingIndex = (query: string, start: number): number => {
 const matcherText = ({ key, value, isRegex }: LabelMatcher) =>
   `${key}${isRegex ? '=~' : '='}${JSON.stringify(value)}`;
 
-/** Adds the matchers to every series selector of `metricName`. */
+/** A selector that names its metric by `__name__`, which the helper cannot narrow. */
+const NAME_MATCHER = /(?:^|,)\s*__name__\s*[=!]/;
+
+/**
+ * Adds the matchers to every series selector of `metricName`. `null` when there are
+ * matchers to add and a series of the query would be read without them.
+ */
 export const addLabelMatchers = (
   query: string,
   metricName: string,
   matchers: ReadonlyArray<LabelMatcher>,
-): string => {
+): string | null => {
   if (matchers.length === 0) return query;
   const added = matchers.map(matcherText).join(',');
   let result = '';
@@ -65,6 +71,7 @@ export const addLabelMatchers = (
     }
     if (char === '{') {
       const end = closingIndex(query, i);
+      if (NAME_MATCHER.test(query.slice(i + 1, end))) return null;
       i = end < 0 ? query.length : end + 1;
       continue;
     }
@@ -87,7 +94,7 @@ export const addLabelMatchers = (
       copied = i;
     }
   }
-  return result + query.slice(copied);
+  return copied > 0 ? result + query.slice(copied) : null;
 };
 
 const AGGREGATION = /^\s*(?:sum|avg|min|max|count)\b\s*/i;

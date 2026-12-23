@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c03bd7f9f180f5a24a1ca4e2d421452e>>
+ * @generated SignedSource<<5ffe48c4e17e36c97eb45b4c5bfa5fe6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -32,9 +32,10 @@ export type SessionMetricTimeRangeInput = {
 export type SessionMetricGraphQuery$variables = {
   input: SessionMetricQueryInput;
   scope: SessionMetricScope;
+  skip: boolean;
 };
 export type SessionMetricGraphQuery$data = {
-  readonly scopedSessionMetric: {
+  readonly scopedSessionMetric?: {
     readonly result: ReadonlyArray<{
       readonly metric: ReadonlyArray<{
         readonly key: string;
@@ -64,95 +65,108 @@ v1 = {
   "name": "scope"
 },
 v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "skip"
+},
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v3 = [
+v4 = [
   {
-    "alias": null,
-    "args": [
-      {
-        "kind": "Variable",
-        "name": "input",
-        "variableName": "input"
-      },
-      {
-        "kind": "Variable",
-        "name": "scope",
-        "variableName": "scope"
-      }
-    ],
-    "concreteType": "SessionMetricResult",
-    "kind": "LinkedField",
-    "name": "scopedSessionMetric",
-    "plural": false,
+    "condition": "skip",
+    "kind": "Condition",
+    "passingValue": false,
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "concreteType": "SessionMetricSeries",
+        "args": [
+          {
+            "kind": "Variable",
+            "name": "input",
+            "variableName": "input"
+          },
+          {
+            "kind": "Variable",
+            "name": "scope",
+            "variableName": "scope"
+          }
+        ],
+        "concreteType": "SessionMetricResult",
         "kind": "LinkedField",
-        "name": "result",
-        "plural": true,
+        "name": "scopedSessionMetric",
+        "plural": false,
         "selections": [
           {
             "alias": null,
             "args": null,
-            "concreteType": "SessionMetricLabel",
+            "concreteType": "SessionMetricSeries",
             "kind": "LinkedField",
-            "name": "metric",
+            "name": "result",
             "plural": true,
             "selections": [
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "key",
+                "concreteType": "SessionMetricLabel",
+                "kind": "LinkedField",
+                "name": "metric",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "key",
+                    "storageKey": null
+                  },
+                  (v3/*: any*/)
+                ],
                 "storageKey": null
               },
-              (v2/*: any*/)
-            ],
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "SessionMetricValue",
-            "kind": "LinkedField",
-            "name": "values",
-            "plural": true,
-            "selections": [
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "timestamp",
+                "concreteType": "SessionMetricValue",
+                "kind": "LinkedField",
+                "name": "values",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "timestamp",
+                    "storageKey": null
+                  },
+                  (v3/*: any*/)
+                ],
                 "storageKey": null
-              },
-              (v2/*: any*/)
+              }
             ],
             "storageKey": null
           }
         ],
         "storageKey": null
       }
-    ],
-    "storageKey": null
+    ]
   }
 ];
 return {
   "fragment": {
     "argumentDefinitions": [
       (v0/*: any*/),
-      (v1/*: any*/)
+      (v1/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "SessionMetricGraphQuery",
-    "selections": (v3/*: any*/),
+    "selections": (v4/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -160,23 +174,24 @@ return {
   "operation": {
     "argumentDefinitions": [
       (v1/*: any*/),
-      (v0/*: any*/)
+      (v0/*: any*/),
+      (v2/*: any*/)
     ],
     "kind": "Operation",
     "name": "SessionMetricGraphQuery",
-    "selections": (v3/*: any*/)
+    "selections": (v4/*: any*/)
   },
   "params": {
-    "cacheID": "6835eeda1ca19ca6be4760652238d50c",
+    "cacheID": "59df7815adee461845b26b41e0337311",
     "id": null,
     "metadata": {},
     "name": "SessionMetricGraphQuery",
     "operationKind": "query",
-    "text": "query SessionMetricGraphQuery(\n  $scope: SessionMetricScope!\n  $input: SessionMetricQueryInput!\n) {\n  scopedSessionMetric(scope: $scope, input: $input) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
+    "text": "query SessionMetricGraphQuery(\n  $scope: SessionMetricScope!\n  $input: SessionMetricQueryInput!\n  $skip: Boolean!\n) {\n  scopedSessionMetric(scope: $scope, input: $input) @skip(if: $skip) {\n    result {\n      metric {\n        key\n        value\n      }\n      values {\n        timestamp\n        value\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e25c300ae371bee85d90e5223dad3592";
+(node as any).hash = "b6306d1b55f72a2279b0f384be3baaa7";
 
 export default node;

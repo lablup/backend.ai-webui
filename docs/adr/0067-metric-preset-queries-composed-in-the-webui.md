@@ -46,11 +46,13 @@ The node GPU utilization card skips a preset with no target type.
 
 Only `react/src/helper/metricQuery.ts` changes the text of a template.
 
-| Function            | Change                                                               |
-| ------------------- | -------------------------------------------------------------------- |
-| `addLabelMatchers`  | adds matchers to every series selector of one metric                 |
-| `groupByLabels`     | adds a `by` clause, or returns `null` when the labels cannot be kept |
-| `replaceTimeWindow` | replaces the preset's `timeWindow` in range selectors                |
+| Function            | Change                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `addLabelMatchers`  | adds matchers to every series selector of one metric, or returns `null` when a series would be read without them |
+| `groupByLabels`     | adds a `by` clause, or returns `null` when the labels cannot be kept                                             |
+| `replaceTimeWindow` | replaces the preset's `timeWindow` in range selectors                                                            |
+
+A screen shows no value for a template `addLabelMatchers` returns `null` for, such as one that names the metric by `__name__`.
 
 ### 3. Grouping covers a single aggregation
 
@@ -72,6 +74,7 @@ Session utilization selects every metric of the list with one `container_metric_
 - **Allowed labels**: The manager does not enforce a preset's `filterLabels` and `groupLabels`. Only the node GPU utilization card follows `groupLabels`.
 - **Literal ranges**: `replaceTimeWindow` also replaces a range written by hand that equals the preset's `timeWindow`.
 - **New rewrites**: A screen that needs another change to a template adds a function to the helper.
+- **Record identity**: `MetricPreset` has no `id`, so Relay keys a preset in a list by its position. A component that edits or deletes a preset keeps the `entityId` and the values it opened with instead of reading them from the record later.
 
 ## Sources
 
