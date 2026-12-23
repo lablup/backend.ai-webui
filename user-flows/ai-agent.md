@@ -88,10 +88,12 @@
 - 경로: /project/default/ai-agent?from=menu
 - 하는 동작: 비어 있는 설명을 입력하고 저장한다
 - 기대 결과: 카드에 입력한 설명이 보인다
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-ai-agent-helper']"
 - 실행: click ".uic-modal[data-uic-modal-open] textarea#description"
 - 실행: press "flow-ai-agent-edited"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait "text=flow-ai-agent-edited"
 - 실행: wait 2000
 
