@@ -21,7 +21,7 @@ test.describe(
       await setupGraphQLMocks(page, {
         ComputeSessionListPageQuery: () => sessionListMockResponse(),
         SessionDetailContentQuery: (vars) => sessionDetailMockResponse(vars),
-        SessionSchedulingHistoryModalQuery: () =>
+        SessionSchedulingHistoryTableQuery: () =>
           schedulingHistoryMockResponse(),
       });
 

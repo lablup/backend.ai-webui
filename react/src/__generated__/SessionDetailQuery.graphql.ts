@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f91723d66a178022bccafbc904c26b7c>>
+ * @generated SignedSource<<5ab52473da06432d057aad61736e140d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,6 +25,7 @@ export type SessionDetailQuery$data = {
     };
     readonly name: string;
     readonly project: {
+      readonly domainId: string;
       readonly entityId: string;
     } | null | undefined;
     readonly startedAt: string | null | undefined;
@@ -93,31 +94,38 @@ v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "domainId",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "email",
   "storageKey": null
 },
-v7 = [
+v8 = [
   {
     "kind": "Literal",
     "name": "limit",
     "value": 100
   }
 ],
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "tag",
   "storageKey": null
 },
-v10 = [
+v11 = [
   {
     "alias": null,
     "args": null,
@@ -167,7 +175,8 @@ return {
                   "name": "project",
                   "plural": false,
                   "selections": [
-                    (v2/*: any*/)
+                    (v2/*: any*/),
+                    (v6/*: any*/)
                   ],
                   "storageKey": null
                 },
@@ -180,13 +189,13 @@ return {
                   "plural": false,
                   "selections": [
                     (v2/*: any*/),
-                    (v6/*: any*/)
+                    (v7/*: any*/)
                   ],
                   "storageKey": null
                 },
                 {
                   "alias": null,
-                  "args": (v7/*: any*/),
+                  "args": (v8/*: any*/),
                   "concreteType": "KernelPage",
                   "kind": "LinkedField",
                   "name": "kernels",
@@ -289,7 +298,8 @@ return {
                 "plural": false,
                 "selections": [
                   (v2/*: any*/),
-                  (v8/*: any*/)
+                  (v6/*: any*/),
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -302,14 +312,14 @@ return {
                 "plural": false,
                 "selections": [
                   (v2/*: any*/),
-                  (v6/*: any*/),
-                  (v8/*: any*/)
+                  (v7/*: any*/),
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
               {
                 "alias": null,
-                "args": (v7/*: any*/),
+                "args": (v8/*: any*/),
                 "concreteType": "KernelPage",
                 "kind": "LinkedField",
                 "name": "kernels",
@@ -323,7 +333,7 @@ return {
                     "name": "items",
                     "plural": true,
                     "selections": [
-                      (v8/*: any*/),
+                      (v9/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -370,7 +380,7 @@ return {
                         "selections": [
                           (v2/*: any*/),
                           (v3/*: any*/),
-                          (v8/*: any*/)
+                          (v9/*: any*/)
                         ],
                         "storageKey": null
                       }
@@ -380,7 +390,7 @@ return {
                 ],
                 "storageKey": "kernels(limit:100)"
               },
-              (v8/*: any*/),
+              (v9/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -432,7 +442,7 @@ return {
                 "plural": false,
                 "selections": [
                   (v3/*: any*/),
-                  (v8/*: any*/)
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -467,7 +477,7 @@ return {
                     "plural": false,
                     "selections": [
                       (v3/*: any*/),
-                      (v9/*: any*/),
+                      (v10/*: any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -500,11 +510,11 @@ return {
                         ],
                         "storageKey": null
                       },
-                      (v8/*: any*/)
+                      (v9/*: any*/)
                     ],
                     "storageKey": null
                   },
-                  (v8/*: any*/)
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -515,7 +525,7 @@ return {
                 "name": "clusterMode",
                 "storageKey": null
               },
-              (v9/*: any*/),
+              (v10/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -531,7 +541,7 @@ return {
                     "kind": "LinkedField",
                     "name": "requested",
                     "plural": true,
-                    "selections": (v10/*: any*/),
+                    "selections": (v11/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -541,7 +551,7 @@ return {
                     "kind": "LinkedField",
                     "name": "used",
                     "plural": true,
-                    "selections": (v10/*: any*/),
+                    "selections": (v11/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -555,16 +565,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "739f548597293e53cd366026b21fbaff",
+    "cacheID": "558de20122d5c0ae137fa9ee80dc2219",
     "id": null,
     "metadata": {},
     "name": "SessionDetailQuery",
     "operationKind": "query",
-    "text": "query SessionDetailQuery(\n  $id: UUID!\n  $isValidId: Boolean!\n) {\n  session(id: $id) @include(if: $isValidId) {\n    entityId\n    name\n    state\n    startedAt\n    project {\n      entityId\n      id\n    }\n    user {\n      entityId\n      email\n      id\n    }\n    kernels(limit: 100) {\n      items {\n        ...ConnectedKernelListFragment\n        id\n      }\n    }\n    ...EditableSessionNameFragment\n    ...SessionStatusBadgeFragment\n    ...SessionReservationFragment\n    ...SessionActionButtonsFragment\n    ...ContainerLogModalFragment\n    ...SessionOverviewFragment\n    ...SessionUsageTrendFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionOverviewFragment on Session {\n  entityId\n  priority\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    id\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...BAISessionAgentIdsFragment\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SessionUsageTrendFragment on Session {\n  entityId\n  state\n  tag\n  startedAt\n  terminatedAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query SessionDetailQuery(\n  $id: UUID!\n  $isValidId: Boolean!\n) {\n  session(id: $id) @include(if: $isValidId) {\n    entityId\n    name\n    state\n    startedAt\n    project {\n      entityId\n      domainId\n      id\n    }\n    user {\n      entityId\n      email\n      id\n    }\n    kernels(limit: 100) {\n      items {\n        ...ConnectedKernelListFragment\n        id\n      }\n    }\n    ...EditableSessionNameFragment\n    ...SessionStatusBadgeFragment\n    ...SessionReservationFragment\n    ...SessionActionButtonsFragment\n    ...ContainerLogModalFragment\n    ...SessionOverviewFragment\n    ...SessionUsageTrendFragment\n    id\n  }\n}\n\nfragment BAIImageNodeSimpleTagV2Fragment on Image {\n  name\n  tag\n  architecture\n  labels {\n    key\n    value\n  }\n}\n\nfragment BAISessionAgentIdsFragment on Session {\n  kernels(limit: 100) {\n    items {\n      fieldId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment BAISessionClusterModeFragment on Session {\n  clusterMode\n  clusterSize\n}\n\nfragment BAISessionTypeTokenFragment on Session {\n  sessionType\n}\n\nfragment ConnectedKernelListFragment on Kernel {\n  id\n  fieldId\n  clusterHostname\n  clusterIdx\n  clusterRole\n  state\n  containerId\n  agent {\n    entityId\n    name\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment EditableSessionNameFragment on Session {\n  id\n  entityId\n  name\n  state\n  user {\n    entityId\n    id\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment SessionOverviewFragment on Session {\n  entityId\n  priority\n  resourceGroup {\n    name\n    id\n  }\n  mainKernelGroup {\n    imageName\n    startupCommand\n    image {\n      ...BAIImageNodeSimpleTagV2Fragment\n      id\n    }\n    id\n  }\n  ...BAISessionTypeTokenFragment\n  ...BAISessionClusterModeFragment\n  ...BAISessionAgentIdsFragment\n}\n\nfragment SessionReservationFragment on Session {\n  id\n  createdAt\n  startedAt\n  terminatedAt\n}\n\nfragment SessionStatusBadgeFragment on Session {\n  id\n  entityId\n  state\n  desiredState\n  clusterSize\n  kernels(limit: 100) {\n    items {\n      fieldId\n      state\n      id\n    }\n  }\n}\n\nfragment SessionUsageTrendFragment on Session {\n  entityId\n  state\n  tag\n  startedAt\n  terminatedAt\n  resourceAllocation {\n    requested {\n      slotName\n      quantity\n    }\n    used {\n      slotName\n      quantity\n    }\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "3ab041c8696315143a14166e5e44cc00";
+(node as any).hash = "e205995b910437591676e2a5e72b7f3a";
 
 export default node;
