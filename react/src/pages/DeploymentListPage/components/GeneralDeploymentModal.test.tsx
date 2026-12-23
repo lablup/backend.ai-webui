@@ -1157,6 +1157,18 @@ describe('general deployment window', () => {
     },
   );
 
+  it('sends the previous amount when the form switches the type for a new image', async () => {
+    const user = userEvent.setup();
+    const environment = await renderAddRevision({}, { secondImage: ['rocm'] });
+    await imageVersionSelected();
+    await settle();
+    await pickSecondImage(user);
+    await settle();
+
+    const input = await addRevision(user, environment);
+    expect(input.resourceSlots).toEqual([...BASE_SLOTS, KEPT_ROCM]);
+  });
+
   it('keeps the previous accelerators for a typed image name', async () => {
     login.allowManualImageName = true;
     const user = userEvent.setup();
