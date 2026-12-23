@@ -1,5 +1,7 @@
 # 0012 — Scoped search fields in place of admin fields
 
+> [ADR 0061](0061-domain-admin-user-writes.md) replaces the parts of this document that keep user writes superadmin-only: **No scoped write** in Context, **No scoped field** in Decision section 1, and **Scoped writes** in Consequences, each as far as it concerns writing a user. The other decisions stay in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.

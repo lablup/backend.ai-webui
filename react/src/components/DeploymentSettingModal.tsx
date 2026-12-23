@@ -8,6 +8,7 @@ import { DeploymentSettingModal_deployment$key } from '../__generated__/Deployme
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
+import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -77,6 +78,8 @@ export interface DeploymentFirstRevisionModalProps {
   /** UUID of the resource group the deployment is created in. */
   resourceGroupId: string;
   confirmLoading: boolean;
+  /** The permission refusal of the last create, if any. */
+  refusal?: unknown;
   /** Called with the revision input once the user confirms it. */
   onSubmit: (initialRevision: DeploymentInitialRevisionInput) => void;
   /** Back to the deployment settings. */
@@ -131,6 +134,8 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
   // The values of the settings step while the first revision is collected.
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
+  // A permission refusal of the create, shown in the first-revision step.
+  const [refusal, setRefusal] = useState<unknown>(null);
 
   const deployment = useFragment(
     graphql`
@@ -246,6 +251,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
     // Edit mode passes no project, and the compiler reads the closure value
     // while rendering, so check it here before reading `id`.
     if (!project) return;
+    setRefusal(null);
     commitCreate({
       variables: {
         input: {
@@ -260,6 +266,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       },
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
+          if (parseForbiddenCode(getErrorCode(errors[0]))) {
+            setRefusal(errors[0]);
+            return;
+          }
           message.error(
             errors.map((e) => e.message).join('\n') ||
               t('deployment.FailedToCreateDeployment'),
@@ -277,6 +287,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         navigate(buildProjectPath(`deployments/${created.entityId}`));
       },
       onError: (err) => {
+        if (parseForbiddenCode(getErrorCode(err))) {
+          setRefusal(err);
+          return;
+        }
         // Back to the settings, where the field errors are.
         setPendingValues(null);
         showFieldErrors(err);
@@ -463,10 +477,14 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             project={project}
             resourceGroupId={pendingValues.resourceGroup}
             confirmLoading={isCreating}
+            refusal={refusal}
             onSubmit={(initialRevision) =>
               handleCreate(pendingValues, initialRevision)
             }
-            onCancel={() => setPendingValues(null)}
+            onCancel={() => {
+              setRefusal(null);
+              setPendingValues(null);
+            }}
           />
         </Suspense>
       )}

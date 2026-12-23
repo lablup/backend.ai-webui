@@ -5,7 +5,7 @@
 import { VFolderDeployModalQuery } from '../__generated__/VFolderDeployModalQuery.graphql';
 import VFolderDeployModal, { VFolderDeployQuery } from './VFolderDeployModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { loadQuery, RelayEnvironmentProvider } from 'react-relay';
@@ -205,5 +205,45 @@ describe('VFolderDeployModal project prop contract (ADR-0001)', () => {
       revisionPresetId: PRESET_ID,
       modelMountConfig: { vfolderId: 'vf-0000' },
     });
+  });
+});
+
+describe('VFolderDeployModal permission refusal', () => {
+  const refuse = async (code: string, message: string) => {
+    const user = userEvent.setup();
+    const { environment, onClose } = renderModal();
+    await user.click(await screen.findByTestId('mock-resource-group-select'));
+    await user.click(screen.getByRole('button', { name: 'modelStore.Deploy' }));
+    await waitFor(() => {
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('VFolderDeployModalMutation');
+    });
+    const operation = environment.mock.getMostRecentOperation();
+    act(() => {
+      environment.mock.nextValue(operation, {
+        data: null,
+        errors: [{ message, extensions: { code } }],
+      } as never);
+    });
+    return { onClose };
+  };
+
+  it('keeps the dialog and says the image is not permitted', async () => {
+    const { onClose } = await refuse('image_create_forbidden', 'Forbidden');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'forbidden.CannotCreateDeployment forbidden.ImageDeployment',
+    );
+    expect(screen.getByDisplayValue(FOLDER_NAME)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's message and code for an unknown code", async () => {
+    await refuse('widget_create_forbidden', 'no widgets for you');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'no widgets for you (widget_create_forbidden)',
+    );
   });
 });

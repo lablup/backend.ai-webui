@@ -9,6 +9,7 @@ import {
 import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useSetBAINotification } from '../hooks/useBAINotification';
+import { useShowSessionCreationError } from '../hooks/useShowSessionCreationError';
 import {
   StartSessionWithDefaultValue,
   useStartSession,
@@ -116,6 +117,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
 
   const { startSessionWithDefault, upsertSessionNotification } =
     useStartSession();
+  const showSessionCreationError = useShowSessionCreationError();
 
   const commitCreateMutation =
     useMutationWithPromise<ImportRepoFormCreateVFolderMutation>(
@@ -324,10 +326,7 @@ const ImportRepoForm: React.FC<ImportFromURLFormProps> = ({
 
       if (results?.rejected && results.rejected.length > 0) {
         const error = results.rejected[0].reason;
-        app.modal.error({
-          title: error?.title,
-          content: getErrorMessage(error),
-        });
+        showSessionCreationError(error);
       }
     } catch (error: any) {
       app.message.error(getErrorMessage(error));

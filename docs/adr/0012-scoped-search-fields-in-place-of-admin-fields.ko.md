@@ -1,5 +1,7 @@
 # 0012 — Scoped search fields in place of admin fields
 
+> [ADR 0061](0061-domain-admin-user-writes.ko.md)은 이 문서에서 사용자 쓰기를 superadmin 전용으로 두는 부분인 Context의 **No scoped write**, Decision 1절의 **No scoped field**, Consequences의 **Scoped writes**를 사용자 쓰기에 한해 대신한다. 나머지 결정은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
