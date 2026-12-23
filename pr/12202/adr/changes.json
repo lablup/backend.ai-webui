@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "feat/gh-11969-v2-deployment-detail-kinds",
-  "baseSha": "43e15a8bbf6c1feea7c2daa09a88c2d500dff67a",
-  "headSha": "56c6ba0ae464798f28a1cd36d44a3db461fe9b6c",
+  "baseSha": "94b70b771bb98d088d192e1625121cf8f40490c5",
+  "headSha": "9ab294eb226eb9f499376dfac3e960487091ffc8",
   "adrs": [
     {
       "id": "0021",
