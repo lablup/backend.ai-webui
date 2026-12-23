@@ -31,7 +31,12 @@
 - 실행: click "[data-testid=create-folder-button]"
 - 실행: click "[data-testid=shared-folder-confirm-modal] button[data-variant=primary]"
 - 실행: wait "text=폴더를 생성했습니다"
-- 실행: wait "text=flow-project-deployments-model"
+- 실행: fill "[data-testid=vfolder-filter]" "flow-project-deployments-model"
+- 실행: wait 1000
+- 실행: press "Enter"
+- 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']"
+- 실행: wait 3000
+- 실행: wait "body:has(.bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']) tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 
 ## 배포 목록
 - 경로: /project/default/dashboard
@@ -49,6 +54,8 @@
 - 실행: fill "[role=dialog] #name" "flow-project-deployments-app"
 - 실행: wait 1000
 - 실행: click "[role=dialog] #resourceGroup"
+- 실행: wait ".uic-paged-selector__option"
+- 실행: wait "body:not(:has(.uic-paged-selector__option ~ .uic-paged-selector__option))"
 - 실행: click ".uic-paged-selector__option"
 - 실행: wait 1000
 - 실행: click "[role=dialog] #resourceGroup"
@@ -92,8 +99,10 @@
 - 경로: /project/default/deployments?step=restore
 - 하는 동작: 리비전 추가에서 처음 값인 프리셋 모드를 다시 고른다. 계정에 저장되는 설정이다. 추가하지 않는다
 - 기대 결과: 프리셋 모드의 창이 보인다
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-project-deployments-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: click "text=리비전 추가"
 - 실행: wait 2000
@@ -120,6 +129,7 @@
 - 기대 결과: 프로젝트의 배포 목록에 다른 사람이 만든 배포가 보인다
 - 실행: click "a[href$='/admin/dashboard']"
 - 실행: click "a[href='/project/default/admin/deployments']"
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait "text=flow-project-deployments-app"
 - 실행: wait 3000
 
@@ -127,10 +137,13 @@
 - 경로: /project/default/admin/deployments
 - 하는 동작: 목록에서 flow-project-deployments-app 를 눌러 상세를 연다
 - 기대 결과: 배포의 기본 정보, 리비전, 복제본이 보인다
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-project-deployments-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: wait "text=리비전 히스토리"
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: wait "text=replica-"
 - 실행: wait 2000
 
@@ -138,8 +151,10 @@
 - 경로: /project/default/admin/deployments?step=edit
 - 하는 동작: 상세에서 편집을 누른다. 저장하지 않는다
 - 기대 결과: 배포 수정 창이 열린다
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-project-deployments-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: click "button:has(.lucide-square-pen)"
 - 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog] #replicaCount"
@@ -149,8 +164,10 @@
 - 경로: /project/default/admin/deployments?step=revision
 - 하는 동작: 소유자가 아닌 프로젝트 관리자가 리비전 추가를 누른다. 추가하지 않는다
 - 기대 결과: 리비전을 입력하는 창이 열린다
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-project-deployments-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: click "text=리비전 추가"
 - 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]"
@@ -161,9 +178,10 @@
 - 경로: /project/default/admin/deployments?step=delete
 - 하는 동작: 목록에서 flow-project-deployments-app 를 눌러 상세를 열고 더 보기의 배포 삭제를 누른 후 이름을 입력해 지운다
 - 기대 결과: 배포를 종료한다는 안내가 보인다
-- 실행: wait "text=flow-project-deployments-app"
+- 실행: wait "tbody tr[aria-rowindex]"
 - 실행: click "text=flow-project-deployments-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait "text=리비전 히스토리"
 - 실행: wait 3000
 - 실행: click "button:has(.lucide-ellipsis-vertical)"
 - 실행: click "text=배포 삭제"
@@ -174,12 +192,14 @@
 - 실행: wait "text=배포를 종료하는 중입니다"
 
 ## 종료됨 탭
-- 경로: /project/default/admin/deployments?statusCategory=finished
-- 하는 동작: 종료됨 상태를 고른다
-- 기대 결과: 지운 배포가 종료됨 목록에 보인다
-- 실행: wait 3000
+- 경로: /project/default/admin/deployments?filter=%7B%22name%22%3A%7B%22iContains%22%3A%22flow-project-deployments-app%22%7D%7D&step=finished
+- 하는 동작: 이름으로 거른 실행 중 목록에 지운 배포가 없는 것을 확인하고 종료됨 상태를 고른다
+- 기대 결과: 지운 배포가 진행 중 목록에서 빠지고 종료됨 목록에 보인다
+- 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-project-deployments-app']"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex])) .lucide-inbox"
 - 실행: click "text=종료됨"
-- 실행: wait "text=flow-project-deployments-app"
+- 실행: wait 3000
+- 실행: wait "body:has(.bai-power-search .astryx-token button[aria-label$='flow-project-deployments-app']) tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 관리자로 다시 전환
@@ -210,8 +230,9 @@
 - 실행: fill "[data-testid=vfolder-filter]" "flow-project-deployments-model"
 - 실행: wait 1000
 - 실행: press "Enter"
+- 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']"
 - 실행: wait 3000
-- 실행: click "tbody:has(> tr:only-child) [data-testid=bai-name-action-delete]"
+- 실행: click "body:has(.bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']) tbody:has(> tr:only-child) [data-testid=bai-name-action-delete]"
 - 실행: click "text=확인"
 - 실행: wait "tbody:not(:has([data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
@@ -224,8 +245,9 @@
 - 실행: fill "[data-testid=vfolder-filter]" "flow-project-deployments-model"
 - 실행: wait 1000
 - 실행: press "Enter"
+- 실행: wait ".bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']"
 - 실행: wait 3000
-- 실행: click "tbody:has(> tr:only-child) [data-testid=bai-name-action-delete-forever]"
+- 실행: click "body:has(.bai-power-search .astryx-token button[aria-label$='flow-project-deployments-model']) tbody:has(> tr:only-child) [data-testid=bai-name-action-delete-forever]"
 - 실행: fill ".uic-modal[data-uic-modal-open] [role=dialog] input[type=text]" "flow-project-deployments-model"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=destructive]"
