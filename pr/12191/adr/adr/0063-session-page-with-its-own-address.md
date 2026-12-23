@@ -8,7 +8,7 @@
 
 ## Context
 
-- **Drawer only**: A session could be opened only as `?sessionDetail=` over a list, so a quick check and a cause analysis shared one narrow panel.
+- **Drawer only**: A user could open a session only as `?sessionDetail=` over a list, so a quick check and a cause analysis shared one narrow panel.
 - **Three consoles**: The user, project admin and admin consoles each have a session list.
 
 ## Diagram
@@ -19,28 +19,35 @@ flowchart LR
   projectAdmin["/project/:projectName/admin/session/:sessionId"]
   admin["/admin/session/:sessionId"]
   page["SessionDetailPage"]
-  user --> page
-  projectAdmin --> page
-  admin --> page
+  user -->|"sessionId, current project"| page
+  projectAdmin -->|"sessionId, current project"| page
+  admin -->|"sessionId, project = null"| page
 ```
 
 ## Decision
 
 ### 1. One page for three consoles
 
-The page is a `:sessionId` child of each session list route and keeps that route's `menuKey` and access. It takes the project context from the URL space as ADR 0001 describes: `null` under `/admin`, else the current project. A session of another project shows the same warning as the drawer.
+- **Route**: The page is a `:sessionId` child of each session list route and keeps that route's `menuKey` and access.
+- **Project context**: The page takes it from the URL space as ADR 0001 describes: `null` under `/admin`, else the current project.
+- **Other project**: The page shows the same warning as the drawer for a session of another project.
 
 ### 2. Header and tabs
 
-The header holds the name, status, owner (only when it is not the viewer), start time, elapsed time, logs and terminate. The content is in tabs under it, named by `?tab=`, and an unknown value reads as the first tab. The page sets `hideBreadcrumb` and draws its own breadcrumb, which ends with the session name.
+- **Header**: The page shows the name, status, start time, elapsed time, logs and terminate.
+- **Owner**: The header names the owner unless the viewer owns the session, and shows `-` when the server returns no owner.
+- **Tab state**: The page keeps the tab in `?tab=` with a module-level `tabParser` and `useTabQuerySnapshot` (ADR 0021). An unknown value reads as the first tab, and going back returns to the previous tab.
+- **Breadcrumb**: The route sets `hideBreadcrumb`, and the page draws a breadcrumb that ends with the session name.
 
 ### 3. Inaccessible session
 
-A refused, missing or non-UUID id shows a notice inside the page. A `_forbidden` or `_not-found` error code, or a null session, is expected and handled in the page (ADR 0049); any other error reaches the error boundary.
+- **Notice**: The page shows a notice for a refused, missing or non-UUID id.
+- **Expected errors**: The page handles a `_forbidden` or `_not-found` error code and a null session itself (ADR 0049). It throws any other error of the `session` field to the error boundary.
 
 ### 4. The drawer stays
 
-The drawer and `?sessionDetail=` behave as before. The two views share components and each declares its own fragments.
+- **Behaviour**: The drawer and `?sessionDetail=` work as before.
+- **Shared parts**: The two views share components, and each declares its own fragments.
 
 ## Rejected alternatives
 
@@ -50,10 +57,11 @@ The drawer and `?sessionDetail=` behave as before. The two views share component
 
 ## Consequences
 
+- **No entry point**: Nothing on screen links to the page yet, so a user opens it by address.
 - **More tabs**: A later record of a session is one more `?tab=` value of this page.
 
 ## Sources
 
 - #11969 (epic), 2026-12-24.
 
-Related: [ADR 0001](0001-explicit-project-prop-contract.md), [ADR 0049](0049-error-boundary-fallback-policy.md).
+Related: [ADR 0001](0001-explicit-project-prop-contract.md), [ADR 0021](0021-per-tab-url-state-for-multi-tab-pages.md), [ADR 0049](0049-error-boundary-fallback-policy.md).
