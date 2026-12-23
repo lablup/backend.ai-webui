@@ -1469,6 +1469,8 @@
     "InviteByEmail": "透過電子郵件邀請"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "已受邀",
+    "MyProject": "我的專案",
     "NoMountPermission": "您沒有掛載此資料夾的權限。",
     "SelectFolder": "選擇資料夾"
   },

@@ -1469,6 +1469,8 @@
     "InviteByEmail": "이메일로 초대"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "초대됨",
+    "MyProject": "내 프로젝트",
     "NoMountPermission": "이 폴더를 마운트할 권한이 없습니다.",
     "SelectFolder": "폴더를 선택해주세요"
   },

@@ -1469,6 +1469,8 @@
     "InviteByEmail": "E-posta ile davet et"
   },
   "comp:BAIScopedVFolderSelect": {
+    "Invited": "Davetli",
+    "MyProject": "Projem",
     "NoMountPermission": "Bu klasörü bağlama izniniz yok.",
     "SelectFolder": "Klasör Seç"
   },

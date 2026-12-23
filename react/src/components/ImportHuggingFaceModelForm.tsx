@@ -6,6 +6,7 @@ import { ImportHuggingFaceModelFormWritableFoldersQuery } from '../__generated__
 import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useSuspendedBackendaiClient } from '../hooks';
+import { useAccessibleProjects } from '../hooks/useAccessibleProjects';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import {
   StartSessionWithDefaultValue,
@@ -158,6 +159,7 @@ const WritableModelFolderSelect: React.FC<
 > = ({ projectId, ref, onOpenChange, ...selectProps }) => {
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
+  const { personalProject } = useAccessibleProjects();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [isOpen, setIsOpen] = useState(false);
   // Read the writable set once the popup opens or a value needs its label;
@@ -217,6 +219,7 @@ const WritableModelFolderSelect: React.FC<
         onOpenChange?.(open);
       }}
       scope={mountableVFolderScope(baiClient.user_uuid, projectId)}
+      personalProjectId={personalProject?.id}
       filter={{
         AND: [
           notDeletedVFolderFilter,
