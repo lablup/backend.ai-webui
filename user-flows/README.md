@@ -64,7 +64,7 @@ The user console is the same as a user's. After switching consoles only two menu
 | Scenario | Menu key | Path | Flow file |
 |---|---|---|---|
 | Enter project settings, project dashboard and panels | `admin-dashboard` | `/project/:projectName/admin`, `/project/:projectName/admin/dashboard` | `project-dashboard.md` |
-| Project members: list, inactive list, search (adding, removing and role changes have no screen) | `project-admin-users` | `/project/:projectName/admin/users` | `project-members.md` |
+| Project members: list, inactive list, search (adding and removing are on the system admin's Projects page; role changes have no screen) | `project-admin-users` | `/project/:projectName/admin/users` | `project-members.md` |
 | View and terminate the project's sessions | `project-admin-session` | `/project/:projectName/admin/session` | `project-sessions.md` |
 | View and manage the project's deployments | `project-admin-deployments` | `/project/:projectName/admin/deployments`, `/project/:projectName/admin/deployments/:deploymentId` | `project-deployments.md` |
 | Chat on the project admin pages | `admin-chat` | `/project/:projectName/admin/chat/:id?` | `chat.md` |

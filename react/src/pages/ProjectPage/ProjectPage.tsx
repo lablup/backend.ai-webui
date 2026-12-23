@@ -21,6 +21,7 @@ import ProjectAdminSettingModal, {
   buildProjectAdminRoleFilter,
   selectProjectAdminRoles,
 } from './components/ProjectAdminSettingModal';
+import ProjectMembersModal from './components/ProjectMembersModal';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIButton,
@@ -53,6 +54,7 @@ import {
   ShieldUserIcon,
   SquarePenIcon,
   UndoIcon,
+  UsersIcon,
 } from 'lucide-react';
 import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
@@ -100,6 +102,9 @@ const ProjectPage = () => {
     null,
   );
   const [purgingProject, setPurgingProject] = useState<ProjectInList | null>(
+    null,
+  );
+  const [membersProject, setMembersProject] = useState<ProjectInList | null>(
     null,
   );
   const [projectAdminModalProjectId, setProjectAdminModalProjectId] = useState<
@@ -456,6 +461,18 @@ const ProjectPage = () => {
                           title={record.name}
                           showActions="always"
                           actions={[
+                            ...(record.state === 'READY'
+                              ? [
+                                  {
+                                    key: 'members',
+                                    title: t('project.Members'),
+                                    icon: <UsersIcon />,
+                                    onClick: () => {
+                                      setMembersProject(record);
+                                    },
+                                  },
+                                ]
+                              : []),
                             {
                               key: 'set-project-admin',
                               title: t('project.SetProjectAdmin'),
@@ -585,6 +602,14 @@ const ProjectPage = () => {
             toggleBulkEditModal();
           }}
         />
+        <BAIUnmountAfterClose>
+          <ProjectMembersModal
+            open={!!membersProject}
+            projectId={membersProject?.entityId ?? ''}
+            projectName={membersProject?.name ?? ''}
+            onCancel={() => setMembersProject(null)}
+          />
+        </BAIUnmountAfterClose>
         {projectAdminQueryRef != null && (
           <BAIUnmountAfterClose>
             <ProjectAdminSettingModal
