@@ -8,12 +8,12 @@ export interface StorageVolumeInfo {
   id: string;
   name: string;
   state: 'READY' | 'DELETED' | '%future added value';
-  storageBackendId?: string | null;
 }
 
 /**
- * Checks the setup of a storage volume: a deleted volume, or a volume with no
- * storage backend behind it. Returns null for a volume with neither problem.
+ * Checks the state of a storage volume. Returns null unless it is deleted. A
+ * volume with no storage backend is not a problem: the manager leaves it null
+ * until a service declares the volume.
  */
 export function checkStorageVolumeState(
   volume: StorageVolumeInfo,
@@ -26,18 +26,6 @@ export function checkStorageVolumeState(
       titleKey: 'diagnostics.StorageVolumeDeleted',
       descriptionKey: 'diagnostics.StorageVolumeDeletedDesc',
       remediationKey: 'diagnostics.StorageVolumeDeletedFix',
-      interpolationValues: { volumeName: volume.name },
-    };
-  }
-
-  if (!volume.storageBackendId) {
-    return {
-      id: `storage-volume-no-backend-${volume.id}`,
-      severity: 'warning',
-      category: 'storage',
-      titleKey: 'diagnostics.StorageVolumeNoBackend',
-      descriptionKey: 'diagnostics.StorageVolumeNoBackendDesc',
-      remediationKey: 'diagnostics.StorageVolumeNoBackendFix',
       interpolationValues: { volumeName: volume.name },
     };
   }

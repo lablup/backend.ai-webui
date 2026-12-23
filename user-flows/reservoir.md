@@ -24,14 +24,7 @@
 ## 주소로 열기
 - 경로: /admin/reservoir
 - 하는 동작: 주소를 직접 연다
-- 기대 결과: 아티팩트 목록 화면이 보인다
-- 실행: wait "[role=radio]"
+- 기대 결과: 관리자 메뉴가 있고, 이 서버에서 사용할 수 없는 화면이라는 안내가 보인다
+- 실행: wait "nav:has(a[href='/admin/environment'])"
+- 실행: wait "[role=status]:has-text('이 서버에서')"
 - 실행: wait 3000
-
-## 비활성 아티팩트
-- 경로: /admin/reservoir
-- 하는 동작: 비활성 탭을 누른다
-- 기대 결과: 비활성 아티팩트 목록(없으면 빈 목록)이 보인다
-- 실행: click "[role=radio][aria-checked=false]"
-- 실행: wait "[role=radio][data-value=DELETED][aria-checked=true]"
-- 실행: wait 2000

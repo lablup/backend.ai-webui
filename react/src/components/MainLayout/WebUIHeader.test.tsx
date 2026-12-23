@@ -40,6 +40,14 @@ vi.mock('../../hooks/useThemeMode', () => ({
   useThemeMode: () => ({ isDarkMode: false }),
 }));
 
+const assistant = vi.hoisted(() => ({ enabled: false }));
+vi.mock('../../hooks/useBAISetting', () => ({
+  useBAISettingUserState: () => [assistant.enabled, vi.fn()],
+}));
+vi.mock('../WebUIAssistant/WebUIAssistantHeaderButton', () => ({
+  default: () => <div data-testid="stub-assistant" />,
+}));
+
 // The selector block under test — stubbed so this test only asserts WHETHER
 // the header mounts it, not what it renders.
 vi.mock('./WebUIHeaderProjectSelect', () => ({
@@ -184,5 +192,18 @@ describe('WebUIHeader mobile hamburger (FR-3612)', () => {
     const hamburger = screen.getByRole('button', { name: 'webui.menu.Menu' });
     fireEvent.click(hamburger);
     expect(openMobileNav).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('WebUIHeader WebUI Assistant', () => {
+  it('keeps the theme button next to the assistant button', () => {
+    assistant.enabled = true;
+    renderHeaderAt('/project/default/session', {
+      scope: 'project',
+      menuKey: 'session',
+    });
+    expect(screen.getByTestId('stub-assistant')).toBeInTheDocument();
+    expect(screen.getByTestId('stub-theme-toggle')).toBeInTheDocument();
+    assistant.enabled = false;
   });
 });

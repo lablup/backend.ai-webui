@@ -90,6 +90,28 @@ describe('ManageImageResourceLimitModal', () => {
     expect(screen.queryByDisplayValue('1073741824')).not.toBeInTheDocument();
   });
 
+  it('says there is nothing to edit for an image with no limits', async () => {
+    renderModal({
+      entityId: '00000000-0000-4000-8000-000000000001',
+      labels: [],
+      labelOverrides: [],
+      resourceLimits: [],
+    });
+
+    expect(
+      await screen.findByText('environment.NoImageResourceLimitToModify'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'button.Save' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('environment.ResourceLimitAppliesToNewSessionsOnly'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'button.Close' }),
+    ).toBeInTheDocument();
+  });
+
   it('lists the slots the labels declare', async () => {
     renderModal({
       entityId: '00000000-0000-4000-8000-000000000001',

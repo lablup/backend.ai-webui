@@ -13,6 +13,7 @@ import DevReviewRouteLabel, {
 import LocationStateBreadCrumb from './components/LocationStateBreadCrumb';
 import LoginView from './components/LoginView';
 import MainLayoutLoader from './components/MainLayout/MainLayoutLoader';
+import ReservoirFeatureGate from './components/ReservoirFeatureGate';
 import RouteDocumentTitle from './components/RouteDocumentTitle';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import StorageHostFetchErrorBoundary from './components/StorageHostFetchErrorBoundary';
@@ -840,6 +841,7 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       },
       {
         path: 'reservoir',
+        element: <ReservoirFeatureGate />,
         handle: {
           scope: 'admin',
           menuKey: 'reservoir',
