@@ -1255,7 +1255,7 @@
     "ActionName_update_project_resource_policy": "프로젝트 자원 정책 수정",
     "ActionName_update_prometheus_query_preset": "프로메테우스 쿼리 프리셋 수정",
     "ActionName_update_registry_quota": "레지스트리 쿼터 수정",
-    "ActionName_update_replica_group": "레플리카 그룹 수정",
+    "ActionName_update_replica_group": "복제본 그룹 수정",
     "ActionName_update_reservoir_registry": "리저버 레지스트리 수정",
     "ActionName_update_resource_group": "자원 그룹 수정",
     "ActionName_update_resource_group_fair_share_spec": "자원 그룹 Fair Share 설정 수정",
