@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "feat/gh-11969-v2-session-drawer-summary",
   "baseSha": "2b2b3d1b8d57578bcf932b252d5d2174a8a5fb0d",
-  "headSha": "c941f265f43d3df4180593b256acbb7080ddee49",
+  "headSha": "451ba404dc57687193c3865ad3b0056095a36a9d",
   "adrs": [
     {
       "id": "0063",
