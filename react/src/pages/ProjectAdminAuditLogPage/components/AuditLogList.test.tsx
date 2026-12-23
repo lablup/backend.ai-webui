@@ -38,9 +38,6 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks/backendai')>()),
   useCurrentUserInfo: () => [{ uuid: 'me', email: 'me@example.com' }],
 }));
-vi.mock('../../../components/FolderExplorerOpener', () => ({
-  useFolderExplorerOpener: () => ({ generateFolderPath: () => '' }),
-}));
 vi.mock('../../../components/AutoUpdateFetchKeyButton', () => ({
   default: () => null,
 }));

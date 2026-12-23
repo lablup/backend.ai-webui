@@ -16,7 +16,6 @@ import {
   rangeToDateTimeFilter,
   withinWindow,
 } from '../../../components/DashboardPanels/timeRange';
-import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import { useScopedAuditLogUserEmails } from '../../../components/ScopedAuditLog';
 import { buildPath } from '../../../helper/pathBuilder';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
@@ -76,7 +75,6 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
   const { t } = useTranslation();
   const location = useLocation();
   const actionLabel = useAuditLogActionLabel();
-  const { generateFolderPath } = useFolderExplorerOpener();
 
   const [conditions, setConditions] = useQueryStates(
     {
@@ -253,7 +251,7 @@ const AuditLogList = ({ project }: AuditLogListProps) => {
         kind === 'session'
           ? searchWith('sessionDetail', entityId)
           : kind === 'vfolder'
-            ? generateFolderPath(entityId)
+            ? searchWith('folder', entityId)
             : `${buildPath(
                 project ? 'projectAdmin' : 'admin',
                 'deployments',
