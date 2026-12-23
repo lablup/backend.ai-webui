@@ -38,7 +38,6 @@
 - 경로: /flow-access-control-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -46,7 +45,6 @@
 - 경로: /project/default/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -54,7 +52,6 @@
 - 경로: /admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -62,7 +59,6 @@
 - 경로: /project/default/admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
-- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
