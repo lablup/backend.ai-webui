@@ -1,0 +1,42 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-v2-deployment-kinds",
+  "baseSha": "2b7e9c13e887b0291b98b6d99804ddf12d9bc7fc",
+  "headSha": "3b042ccef241947e4a7a8cbaa30cb0eb885277d5",
+  "adrs": [
+    {
+      "id": "0021",
+      "status": "modified",
+      "title": "Per-tab URL state for multi-tab pages",
+      "files": {
+        "en": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0021-per-tab-url-state-for-multi-tab-pages.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0065",
+      "status": "added",
+      "title": "Deployments listed by kind, each kind through its own API",
+      "files": {
+        "en": {
+          "path": "adr/0065-deployments-listed-by-kind.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0065-deployments-listed-by-kind.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
