@@ -10,7 +10,7 @@ import {
   ScopedAuditLogView,
   type ScopedAuditLogViewProps,
 } from '../../../components/ScopedAuditLog';
-import { useFetchKey } from 'backend.ai-ui';
+import { INITIAL_FETCH_KEY, useFetchKey } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { useDeferredValue, useState } from 'react';
 import { graphql, useLazyLoadQuery } from 'react-relay';
@@ -21,6 +21,12 @@ interface ModelDeploymentAuditLogProps extends Pick<
 > {
   deploymentId: string;
 }
+
+const INITIAL_PAGE: {
+  current: number;
+  pageSize: number;
+  filter: ScopedAuditLogFilter | undefined;
+} = { current: 1, pageSize: 10, filter: undefined };
 
 /** `filter` without the records that the read of the other entity type returns. */
 const withoutEntityType = (
@@ -59,11 +65,7 @@ const ModelDeploymentAuditLog = ({
   ...viewProps
 }: ModelDeploymentAuditLogProps) => {
   'use memo';
-  const [page, setPage] = useState<{
-    current: number;
-    pageSize: number;
-    filter: ScopedAuditLogFilter | undefined;
-  }>({ current: 1, pageSize: 10, filter: undefined });
+  const [page, setPage] = useState(INITIAL_PAGE);
   const [fetchKey, updateFetchKey] = useFetchKey();
   const deferredPage = useDeferredValue(page);
   const deferredFetchKey = useDeferredValue(fetchKey);
@@ -114,7 +116,14 @@ const ModelDeploymentAuditLog = ({
       modelFilter: withoutEntityType(deferredPage.filter, 'deployment'),
       limit,
     },
-    { fetchKey: deferredFetchKey, fetchPolicy: 'store-and-network' },
+    {
+      fetchKey: deferredFetchKey,
+      // A later read waits for its response, so the loading state lasts until then.
+      fetchPolicy:
+        deferredPage === INITIAL_PAGE && deferredFetchKey === INITIAL_FETCH_KEY
+          ? 'store-and-network'
+          : 'network-only',
+    },
   );
 
   return (

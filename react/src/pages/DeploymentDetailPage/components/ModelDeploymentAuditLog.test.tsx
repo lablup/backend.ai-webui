@@ -20,6 +20,8 @@ vi.mock('../../../components/ScopedAuditLog', () => ({
         ))}
       </ul>
       <output>{`total ${props.total} page ${props.current}`}</output>
+      {props.isRefetching && <p>loading</p>}
+      <button onClick={props.onRefresh}>refresh</button>
       <button
         onClick={() => props.onPageChange(props.current + 1, props.pageSize)}
       >
@@ -122,4 +124,25 @@ describe('ModelDeploymentAuditLog', () => {
       AND: [userFilter, { entityType: { notEquals: 'deployment' } }],
     });
   });
+
+  it.each(['refresh', 'next', 'filter'])(
+    'keeps the rows and shows loading until the response of a %s',
+    async (action) => {
+      const { requests, respond } = renderAuditLog();
+      await respond();
+      const before = shownTimes();
+
+      await act(async () => {
+        fireEvent.click(screen.getByText(action));
+      });
+
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      expect(shownTimes()).toEqual(before);
+
+      await respond();
+
+      expect(screen.queryByText('loading')).not.toBeInTheDocument();
+      expect(requests).toHaveLength(2);
+    },
+  );
 });
