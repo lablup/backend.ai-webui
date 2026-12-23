@@ -15,7 +15,7 @@
 - 실행: wait 3000
 
 ## 모델 폴더 만들기
-- 경로: /project/default/dashboard
+- 경로: /project/default/dashboard?step=folder
 - 하는 동작: 데이터 메뉴에서 모델 용도의 폴더를 만든다
 - 기대 결과: 폴더를 만들었다는 안내와 새 모델 폴더가 보인다
 - 실행: click "a[href='/project/default/data']"
@@ -46,7 +46,7 @@
 - 실행: wait 3000
 
 ## 배포 기본 정보 입력
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 배포 생성을 누르고 이름과 자원 그룹을 입력한다. 복제본 수는 1 로 둔다
 - 기대 결과: 이름과 고른 자원 그룹 default 가 채워진 배포 생성 창이 보인다
 - 실행: click "text=배포 생성"
@@ -61,7 +61,7 @@
 - 실행: wait 1000
 
 ## 리비전 추가 창
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 다음을 누른다
 - 기대 결과: 첫 리비전을 입력하는 창이 열린다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
@@ -69,7 +69,7 @@
 - 실행: wait 3000
 
 ## 고급 모드 입력
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 고급 모드로 전환하고 모델 폴더와 런타임 변형을 고른다. 이미지는 기본값을 쓰고 자원은 최소 요구사항 할당을 고른다
 - 기대 결과: 모델 폴더, 런타임, 이미지, 자원이 채워진 창이 보인다
 - 실행: click "text=고급 모드"
@@ -85,17 +85,37 @@
 - 실행: wait 2000
 
 ## 배포 만들기
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 리비전 추가를 누른다
 - 기대 결과: 만든 배포의 상세 화면에 리비전 히스토리 탭이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
 - 실행: wait "text=리비전 히스토리"
 - 실행: wait 5000
 
+## 리비전 추가 방식 되돌리기
+- 경로: /project/default/deployments?step=restore
+- 하는 동작: 배포 생성에서 다음까지 다시 가서 처음 값인 프리셋 모드를 고른다. 계정에 저장되는 설정이다. 만들지 않는다
+- 기대 결과: 프리셋 모드의 창이 보인다
+- 실행: click "text=배포 생성"
+- 실행: fill "[role=dialog] #name" "flow-deployment-app"
+- 실행: wait 1000
+- 실행: click "[role=dialog] #resourceGroup"
+- 실행: click ".uic-paged-selector__option"
+- 실행: wait 1000
+- 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
+- 실행: wait 2000
+- 실행: click "text=프리셋 모드"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(#runtimeVariantId))"
+- 실행: wait 3000
+
 ## 모델 폴더 휴지통으로
-- 경로: /project/default/data
+- 경로: /project/default/data?step=trash
 - 하는 동작: 만든 모델 폴더를 이름으로 검색해 휴지통으로 옮긴다
 - 기대 결과: 검색한 목록에서 폴더가 사라진다
+- 실행: wait 30000
+- 실행: wait 30000
+- 실행: wait 30000
+- 실행: wait "text=flow-deployment-model"
 - 실행: fill "[data-testid=vfolder-filter]" "flow-deployment-model"
 - 실행: wait 1000
 - 실행: press "Enter"
@@ -106,9 +126,10 @@
 - 실행: wait 2000
 
 ## 모델 폴더 영구 삭제
-- 경로: /project/default/data?statusCategory=deleted
+- 경로: /project/default/data?statusCategory=deleted&step=purge
 - 하는 동작: 휴지통에서 폴더를 이름으로 검색해 완전히 지운다
 - 기대 결과: 영구 삭제 안내가 보인다
+- 실행: wait "text=flow-deployment-model"
 - 실행: fill "[data-testid=vfolder-filter]" "flow-deployment-model"
 - 실행: wait 1000
 - 실행: press "Enter"
@@ -137,7 +158,7 @@
 - 실행: wait 1000
 
 ## 관리자 모델 폴더 만들기
-- 경로: /project/default/dashboard
+- 경로: /project/default/dashboard?step=folder
 - 하는 동작: 데이터 메뉴에서 모델 용도의 폴더를 만든다
 - 기대 결과: 폴더를 만들었다는 안내와 새 모델 폴더가 보인다
 - 실행: click "a[href='/project/default/data']"
@@ -160,7 +181,7 @@
 - 실행: wait 3000
 
 ## 관리자 배포 기본 정보 입력
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 배포 생성을 누르고 이름과 자원 그룹을 입력한다. 복제본 수는 1 로 둔다
 - 기대 결과: 이름과 고른 자원 그룹 default 가 채워진 배포 생성 창이 보인다
 - 실행: click "text=배포 생성"
@@ -175,7 +196,7 @@
 - 실행: wait 1000
 
 ## 관리자 리비전 추가 창
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 다음을 누른다
 - 기대 결과: 첫 리비전을 입력하는 창이 열린다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
@@ -183,7 +204,7 @@
 - 실행: wait 3000
 
 ## 관리자 고급 모드 입력
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 고급 모드로 전환하고 모델 폴더와 런타임 변형을 고른다. 이미지는 기본값을 쓰고 자원은 최소 요구사항 할당을 고른다
 - 기대 결과: 모델 폴더, 런타임, 이미지, 자원이 채워진 창이 보인다
 - 실행: click "text=고급 모드"
@@ -199,7 +220,7 @@
 - 실행: wait 2000
 
 ## 관리자 배포 만들기
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=create
 - 하는 동작: 리비전 추가를 누른다
 - 기대 결과: 만든 배포의 상세 화면에 리비전 히스토리 탭이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
@@ -236,7 +257,7 @@
 - 실행: wait 1000
 
 ## 접근 토큰 생성 창
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=token
 - 하는 동작: 액세스 토큰 생성을 누른다. 값이 화면에 남으므로 발급하지 않는다
 - 기대 결과: 만료일을 고르는 창이 열린다
 - 실행: click "text=flow-deployment-app"
@@ -269,7 +290,7 @@
 - 실행: wait 2000
 
 ## 오토 스케일링 규칙 추가 창
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=autoscaling
 - 하는 동작: 오토 스케일링 카드의 규칙 추가를 누른다. 저장하지 않는다
 - 기대 결과: 메트릭 프리셋을 고르는 창이 열린다
 - 실행: click "text=flow-deployment-app"
@@ -293,15 +314,13 @@
 - 실행: wait 2000
 
 ## 리비전 추가 고급 모드
-- 경로: /project/default/deployments
-- 하는 동작: 리비전 추가에서 고급 모드로 바꾸고 현재 리비전을 불러온 후 헬스 체크를 켜고 고급 설정을 편다
+- 경로: /project/default/deployments?step=advanced
+- 하는 동작: 리비전 추가에서 현재 리비전을 불러와 고급 모드로 바꾼 후 헬스 체크를 켜고 고급 설정을 편다
 - 기대 결과: 헬스 체크 입력 칸과 고급 설정의 추가 마운트가 보인다
 - 실행: click "text=flow-deployment-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
 - 실행: wait 3000
 - 실행: click "text=리비전 추가"
-- 실행: click "text=고급 모드"
-- 실행: wait 1000
 - 실행: click "text=현재 리비전 불러오기"
 - 실행: wait 3000
 - 실행: click "text=헬스 체크 활성화"
@@ -311,15 +330,14 @@
 - 실행: wait 2000
 
 ## 새 리비전 추가
-- 경로: /project/default/deployments
-- 하는 동작: 리비전 추가에서 고급 모드의 현재 리비전 불러오기를 누르고 그대로 추가한다
+- 경로: /project/default/deployments?step=revision
+- 하는 동작: 리비전 추가에서 현재 리비전 불러오기를 누르고 그대로 추가한다
 - 기대 결과: 리비전 히스토리에 #2 가 보인다
+- 실행: wait "text=flow-deployment-app"
 - 실행: click "text=flow-deployment-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
 - 실행: wait 3000
 - 실행: click "text=리비전 추가"
-- 실행: click "text=고급 모드"
-- 실행: wait 1000
 - 실행: click "text=현재 리비전 불러오기"
 - 실행: wait 3000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=primary]"
@@ -328,10 +346,24 @@
 - 실행: wait "text=#2"
 - 실행: wait 2000
 
+## 관리자 리비전 추가 방식 되돌리기
+- 경로: /project/default/deployments?step=restore
+- 하는 동작: 리비전 추가에서 처음 값인 프리셋 모드를 다시 고른다. 계정에 저장되는 설정이다. 추가하지 않는다
+- 기대 결과: 프리셋 모드의 창이 보인다
+- 실행: click "text=flow-deployment-app"
+- 실행: wait "button:has(.lucide-ellipsis-vertical)"
+- 실행: wait 3000
+- 실행: click "text=리비전 추가"
+- 실행: wait 2000
+- 실행: click "text=프리셋 모드"
+- 실행: wait ".uic-modal[data-uic-modal-open] [role=dialog]:not(:has(#runtimeVariantId))"
+- 실행: wait 3000
+
 ## 복제본 수 변경
-- 경로: /project/default/deployments
+- 경로: /project/default/deployments?step=edit
 - 하는 동작: 편집을 누르고 목표 복제본 수를 0 으로 저장한다
 - 기대 결과: 배포가 업데이트되었다는 안내가 보인다
+- 실행: wait "text=flow-deployment-app"
 - 실행: click "text=flow-deployment-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
 - 실행: wait 3000
@@ -354,9 +386,10 @@
 - 실행: wait 2000
 
 ## 배포 삭제
-- 경로: /project/default/deployments?statusCategory=paused
+- 경로: /project/default/deployments?statusCategory=paused&step=delete
 - 하는 동작: 목록에서 flow-deployment-app 를 눌러 상세를 열고 더 보기의 배포 삭제를 누른 후 이름을 입력해 지운다
 - 기대 결과: 배포를 종료한다는 안내가 보인다
+- 실행: wait "text=flow-deployment-app"
 - 실행: click "text=flow-deployment-app"
 - 실행: wait "button:has(.lucide-ellipsis-vertical)"
 - 실행: wait 3000
@@ -377,9 +410,13 @@
 - 실행: wait 2000
 
 ## 관리자 모델 폴더 휴지통으로
-- 경로: /project/default/data
+- 경로: /project/default/data?step=trash
 - 하는 동작: 만든 모델 폴더를 이름으로 검색해 휴지통으로 옮긴다
 - 기대 결과: 검색한 목록에서 폴더가 사라진다
+- 실행: wait 30000
+- 실행: wait 30000
+- 실행: wait 30000
+- 실행: wait "text=flow-deployment-model"
 - 실행: fill "[data-testid=vfolder-filter]" "flow-deployment-model"
 - 실행: wait 1000
 - 실행: press "Enter"
@@ -390,9 +427,10 @@
 - 실행: wait 2000
 
 ## 관리자 모델 폴더 영구 삭제
-- 경로: /project/default/data?statusCategory=deleted
+- 경로: /project/default/data?statusCategory=deleted&step=purge
 - 하는 동작: 휴지통에서 폴더를 이름으로 검색해 완전히 지운다
 - 기대 결과: 영구 삭제 안내가 보인다
+- 실행: wait "text=flow-deployment-model"
 - 실행: fill "[data-testid=vfolder-filter]" "flow-deployment-model"
 - 실행: wait 1000
 - 실행: press "Enter"
