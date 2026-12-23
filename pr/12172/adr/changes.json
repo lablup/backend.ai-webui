@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-v2-domain-admin-users",
+  "baseSha": "d96454eae0275f26b3dea10974829c797a7a1da1",
+  "headSha": "8aac944ccfaf162c4f0f4feca59693cebcb1abc4",
+  "adrs": [
+    {
+      "id": "0012",
+      "status": "modified",
+      "title": "Scoped search fields in place of admin fields",
+      "files": {
+        "en": {
+          "path": "adr/0012-scoped-search-fields-in-place-of-admin-fields.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0012-scoped-search-fields-in-place-of-admin-fields.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
