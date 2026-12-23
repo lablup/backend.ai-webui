@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Không có người dùng để hiển thị",
     "NumberOfQueries": "Số lượng truy vấn",
     "OnlyShowErrors": "Chỉ hiển thị lỗi",
+    "OnlySuperadminChangesPolicyAndRole": "Chỉ quản trị viên cấp cao mới có thể thay đổi chính sách tài nguyên và vai trò quản trị viên cấp cao.",
     "PermanentlyDelete": "Xóa vĩnh viễn",
     "PermanentlyDeleteUsers": "Xóa người dùng vĩnh viễn",
     "Permission": "Sự cho phép",

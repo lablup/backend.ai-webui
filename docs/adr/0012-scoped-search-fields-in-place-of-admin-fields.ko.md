@@ -23,7 +23,8 @@
 - **Backend direction**: backend.ai의 `api/gql/AGENTS.md`와 `KNOWLEDGE.md`는 `scoped*` 모양을 규약으로 두고, 범위 종류별 field는 새로 만들지 않는 모양이라고 적는다(BA-7742).
 - **Authorization**: `scoped*` field는 scope에 적힌 모든 범위에서 읽기 권한을 검사하고 하나라도 없으면 요청 전체를 거부한다. superadmin은 모든 검사를 통과한다. 결과는 각 범위로 닿는 행의 합집합이고, `filter`는 그 위에 AND로 붙는다. 범위 목록이 모두 비어 있는 scope는 거부된다.
 - **Domain id**: `scoped*` scope는 도메인을 UUID로 받는다. `react/src/hooks/index.tsx`의 `useCurrentDomain()`이 로그인 때 `myUserV2`에서 저장한 도메인 이름과 UUID를 `{ name, id }`로 답한다(#10382).
-- **No scoped write**: 사용자·keypair·리소스 정책·resource preset의 생성과 수정, fair share 가중치는 V2 `admin*` mutation과 legacy mutation이 모두 superadmin만 받고, `scoped*` mutation이 없다. `session_pending_queue`, 리소스 정책 목록, `rg*FairShare*` 조회도 도메인 관리자가 읽을 field가 없다.
+- **User writes**: v2 매니저의 `createUser`, `updateUser`, `joinProjectUsers`, `leaveProjectUsers`는 도메인, 사용자, 프로젝트에 대한 호출자의 권한을 확인하므로 도메인 관리자가 자기 도메인에 대해 호출할 수 있다. 매니저는 리소스 정책과 스토리지 정책, profile, 컨테이너 계정, `SUPERADMIN`과 `MONITOR` 역할을 superadmin에게만 허용하고, superadmin이 아닌 사용자가 자기 계정에 보낸 `updateUser`는 거부한다.
+- **No scoped write**: keypair, 리소스 정책, resource preset의 생성과 수정, fair share 가중치는 V2 `admin*` mutation과 legacy mutation이 모두 superadmin만 받고, `scoped*` mutation이 없다. `session_pending_queue`, 리소스 정책 목록, `rg*FairShare*` 조회도 도메인 관리자가 읽을 field가 없다.
 
 ## 설계도
 
@@ -49,6 +50,8 @@ flowchart LR
 - **System-wide management**: 도메인에 묶이지 않은 엔티티를 superadmin이 만들고 관리하는 화면은 `admin*` field를 유지한다. 리소스 그룹 관리의 `ResourceGroupList`, Agent 설정과 RBAC role 모달의 `BAIAdminResourceGroupSelect`, fair share 설정(`FairShareItems/*`), RBAC 관리 화면과 `BAIAdminUserV2Select`가 여기에 든다. 도메인 scope로 읽으면 그 화면에서 관리할 엔티티가 빠진다.
 - **Superadmin dashboard audit log**: superadmin 대시보드의 감사 로그 카드와 사용자 정의 패널은 `adminAuditLogsV2`로 시스템 기록을 포함한 cluster의 모든 기록을 읽는다. 감사 로그의 도메인 scope는 도메인의 모든 프로젝트와 사용자를 나열해야 하고, superadmin에게 필요한 시스템 기록을 감추며, 보드를 느리게 만들었다([ADR 0027](0027-dashboard-filter-bar.ko.md), "Cluster audit log", 2026-11-17). 멤버와 프로젝트 관리자 대시보드는 `scopedAuditLogsV2`를 그대로 쓴다.
 - **No scoped field**: 읽기나 쓰기에 `scoped*` field가 없으면, 그 동작은 host component가 `useSuspendedBackendaiClient().is_superadmin`이 참일 때만 렌더하고, 도메인 관리자에게 답하는 legacy 읽기가 있으면 그 field를 쓴다. `TODO(needs-backend)`로 backend 요청 issue를 가리킨다.
+
+- **User writes**: host component는 사용자 한 명 생성, 사용자 수정, 활성과 비활성 전환을 superadmin과 도메인 관리자(`useIsDomainAdmin`)에게 렌더한다. 도메인 관리자에게는 매니저가 superadmin에게만 허용하는 field를 보이지도 보내지도 않고, `SUPERADMIN` 사용자, `MONITOR` 사용자, 자기 계정에는 수정과 상태 전환을 보이지 않는다. 여러 명 생성과 일괄 수정, 삭제, 복원, 완전 삭제, 로그인 차단 해제, 다른 사용자로 사용, CSV 내보내기는 superadmin만 한다.
 
 ### 2. scope는 현재 도메인이다
 
@@ -78,7 +81,7 @@ flowchart LR
 - **Domain admin lists**: 도메인 관리자는 `admin*`만 쓰던 목록을 자기 도메인 범위로 본다.
 - **Superadmin lists**: superadmin이 모든 도메인을 보던 목록(Admin › Sessions의 Project filter 등)은 현재 도메인만 보여 준다.
 - **Manager floor**: 26.9.0a4 미만 매니저에서는 이 결정이 바꾼 화면이 동작하지 않는다.
-- **Scoped writes**: `scoped*` mutation이 생기기 전까지 사용자, keypair, 리소스 정책, resource preset, fair share 쓰기는 superadmin만 한다.
+- **Scoped writes**: 도메인 관리자는 자기 도메인의 사용자를 생성, 수정, 활성화, 비활성화한다. 매니저가 도메인 관리자의 쓰기를 받기 전까지 keypair, 리소스 정책, resource preset, fair share 쓰기는 superadmin만 한다.
 
 ## 출처
 

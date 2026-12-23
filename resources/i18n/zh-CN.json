@@ -758,6 +758,7 @@
     "NoUserToDisplay": "无用户显示",
     "NumberOfQueries": "查询数",
     "OnlyShowErrors": "仅显示错误",
+    "OnlySuperadminChangesPolicyAndRole": "只有超级管理员可以更改资源策略和超级管理员角色。",
     "PermanentlyDelete": "永久删除",
     "PermanentlyDeleteUsers": "永久删除用户",
     "Permission": "允许",

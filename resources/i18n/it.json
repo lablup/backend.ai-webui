@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Nessun utente da visualizzare",
     "NumberOfQueries": "Numero di query",
     "OnlyShowErrors": "Mostra solo errori",
+    "OnlySuperadminChangesPolicyAndRole": "Solo un superamministratore può modificare la policy delle risorse e il ruolo di superamministratore.",
     "PermanentlyDelete": "Elimina definitivamente",
     "PermanentlyDeleteUsers": "Elimina definitivamente gli utenti",
     "Permission": "Autorizzazione",

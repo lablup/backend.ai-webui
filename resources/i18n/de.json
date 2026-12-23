@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Keine Benutzer zum Anzeigen",
     "NumberOfQueries": "Anzahl der Abfragen",
     "OnlyShowErrors": "Nur Fehler anzeigen",
+    "OnlySuperadminChangesPolicyAndRole": "Nur ein Superadmin kann die Ressourcenrichtlinie und die Superadmin-Rolle ändern.",
     "PermanentlyDelete": "Dauerhaft löschen",
     "PermanentlyDeleteUsers": "Benutzer dauerhaft löschen",
     "Permission": "Genehmigung",

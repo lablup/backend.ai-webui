@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Δεν υπάρχουν χρήστες για εμφάνιση",
     "NumberOfQueries": "Αριθμός ερωτημάτων",
     "OnlyShowErrors": "Εμφάνιση μόνο σφαλμάτων",
+    "OnlySuperadminChangesPolicyAndRole": "Μόνο ένας υπερδιαχειριστής μπορεί να αλλάξει την πολιτική πόρων και τον ρόλο υπερδιαχειριστή.",
     "PermanentlyDelete": "Διαγραφή οριστικά",
     "PermanentlyDeleteUsers": "Οριστική διαγραφή χρηστών",
     "Permission": "Αδεια",

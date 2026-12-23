@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Görüntülenecek Kullanıcı Yok",
     "NumberOfQueries": "Sorgu Sayısı",
     "OnlyShowErrors": "Yalnızca hataları göster",
+    "OnlySuperadminChangesPolicyAndRole": "Kaynak politikasını ve süper yönetici rolünü yalnızca süper yönetici değiştirebilir.",
     "PermanentlyDelete": "Kalıcı olarak sil",
     "PermanentlyDeleteUsers": "Kullanıcıları Kalıcı Olarak Sil",
     "Permission": "izin",

@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Tiada Pengguna untuk dipaparkan",
     "NumberOfQueries": "Bilangan Pertanyaan",
     "OnlyShowErrors": "Tunjukkan ralat sahaja",
+    "OnlySuperadminChangesPolicyAndRole": "Hanya superadmin boleh menukar dasar sumber dan peranan superadmin.",
     "PermanentlyDelete": "Padam Secara Kekal",
     "PermanentlyDeleteUsers": "Padam Pengguna Secara Kekal",
     "Permission": "Kebenaran",

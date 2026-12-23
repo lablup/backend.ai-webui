@@ -3351,6 +3351,7 @@
         "credential.NoDefaultPlaceholder",
         "credential.NoFileLoaded",
         "credential.OnlyShowErrors",
+        "credential.OnlySuperadminChangesPolicyAndRole",
         "credential.PermanentlyDelete",
         "credential.PermanentlyDeleteUsers",
         "credential.PreviewAndValidation",

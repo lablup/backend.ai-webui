@@ -18,7 +18,6 @@ import { Form, FormInstance } from '../../../form-engine';
 import { isValidIPOrCidr } from '../../../helper';
 import { roleFromV2 } from '../../../helper/userRole';
 import { useCurrentDomain } from '../../../hooks';
-import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useIsSuperAdmin } from '../../../hooks/useIsDomainAdmin';
 import {
   BulkCreateUserErrorModal,
@@ -52,34 +51,6 @@ import * as _ from 'lodash-es';
 import React, { Suspense, useDeferredValue, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
-
-type RoleRange = {
-  [key: string]: string[];
-};
-const permissionRangeOfRoleChanges: RoleRange = {
-  superadmin: [
-    'superadmin',
-    // 'admin',
-    'user',
-    //  'monitor'
-  ],
-  admin: [
-    // 'admin',
-    'user',
-    // 'monitor'
-  ],
-};
-
-/**
- * The resource policy of an update. The field is shown to a superadmin only; for
- * anyone else the form value is undefined, which must not read as clearing the
- * policy.
- */
-export const resourcePolicyForUpdate = (
-  isSuperAdmin: boolean,
-  initialPolicyId: string | null | undefined,
-  formPolicyId: string | null | undefined,
-) => (isSuperAdmin ? formPolicyId : initialPolicyId);
 
 // The three statuses of the form as the fields a user has.
 const statusToFields = (status: FormValues['status'] | undefined) => {
@@ -214,8 +185,8 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
   const { logger } = useBAILogger();
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
 
-  const currentUserRole = useCurrentUserRole();
-  // The resource policy list is an admin search; a domain admin does not pick it.
+  // The resource policy, the container account and the privileged roles are a
+  // superadmin's: a domain admin neither sees nor sends them.
   const isSuperAdmin = useIsSuperAdmin();
   const { id: currentDomainId } = useCurrentDomain();
   const deferredOpen = useDeferredValue(baiModalProps.open);
@@ -530,13 +501,13 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
           ? undefined
           : values.allowed_client_ip,
         needPasswordChange: values.need_password_change || false,
-        resourcePolicyId: resourcePolicyForUpdate(
-          isSuperAdmin,
-          initialValues.resourcePolicyId,
-          values.resource_policy_id,
-        ),
-        containerUid: values.container_uid,
-        containerMainGid: values.container_main_gid,
+        ...(isSuperAdmin
+          ? {
+              resourcePolicyId: values.resource_policy_id,
+              containerUid: values.container_uid,
+              containerMainGid: values.container_main_gid,
+            }
+          : {}),
       } as Parameters<typeof buildUpdateInput>[1]);
 
       const updateUser = _.isEmpty(input)
@@ -578,9 +549,13 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             allowedClientIps: _.isEmpty(values.allowed_client_ip)
               ? null
               : values.allowed_client_ip,
-            resourcePolicyId: values.resource_policy_id || null,
-            containerUid: values.container_uid ?? null,
-            containerMainGid: values.container_main_gid ?? null,
+            ...(isSuperAdmin
+              ? {
+                  resourcePolicyId: values.resource_policy_id || null,
+                  containerUid: values.container_uid ?? null,
+                  containerMainGid: values.container_main_gid ?? null,
+                }
+              : {}),
           },
         },
         onCompleted: (_res, errors) => {
@@ -935,24 +910,18 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
               ]}
             />
           </BAIFormItem>
-          {!!currentUserRole &&
-            currentUserRole in permissionRangeOfRoleChanges && (
-              <BAIFormItem name="role" label={t('credential.Role')}>
-                <BAISelect
-                  showSearch={false}
-                  aria-label={t('credential.Role')}
-                  options={_.map(
-                    permissionRangeOfRoleChanges[currentUserRole],
-                    (item) => {
-                      return {
-                        value: item,
-                        label: item,
-                      };
-                    },
-                  )}
-                />
-              </BAIFormItem>
-            )}
+          {isSuperAdmin && (
+            <BAIFormItem name="role" label={t('credential.Role')}>
+              <BAISelect
+                showSearch={false}
+                aria-label={t('credential.Role')}
+                options={[
+                  { value: 'superadmin', label: 'superadmin' },
+                  { value: 'user', label: 'user' },
+                ]}
+              />
+            </BAIFormItem>
+          )}
           {!!user && (
             // TODO(needs-backend): v2 has no API to turn the 2FA of a user off
             // or on, so the state is shown read-only.
@@ -1028,7 +997,7 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
             />
           </BAIFormItem>
 
-          {!bulkCreate && (
+          {isSuperAdmin && !bulkCreate && (
             <>
               <BAIFormItem
                 name="container_uid"
@@ -1073,6 +1042,14 @@ const UserSettingModal: React.FC<UserSettingModalProps> = ({
                 />
               </BAIFormItem>
             </>
+          )}
+          {!isSuperAdmin && (
+            <BAIAlert
+              type="info"
+              ghostInfoBg={false}
+              showIcon
+              description={t('credential.OnlySuperadminChangesPolicyAndRole')}
+            />
           )}
         </Form>
         {/* The failure report of a bulk create, over the still-open form. */}

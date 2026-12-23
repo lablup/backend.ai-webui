@@ -758,6 +758,7 @@
     "NoUserToDisplay": "Tidak ada Pengguna yang akan ditampilkan",
     "NumberOfQueries": "Jumlah Kueri",
     "OnlyShowErrors": "Tampilkan hanya kesalahan",
+    "OnlySuperadminChangesPolicyAndRole": "Hanya superadmin yang dapat mengubah kebijakan sumber daya dan peran superadmin.",
     "PermanentlyDelete": "Hapus Permanen",
     "PermanentlyDeleteUsers": "Hapus Pengguna Secara Permanen",
     "Permission": "Izin",

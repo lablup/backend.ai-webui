@@ -758,6 +758,7 @@
     "NoUserToDisplay": "ユーザー情報がありません。",
     "NumberOfQueries": "クエリの数",
     "OnlyShowErrors": "エラーのみ表示",
+    "OnlySuperadminChangesPolicyAndRole": "リソースポリシーとスーパー管理者ロールはスーパー管理者のみが変更できます。",
     "PermanentlyDelete": "完全に削除",
     "PermanentlyDeleteUsers": "ユーザーを完全に削除",
     "Permission": "許可",

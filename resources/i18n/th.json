@@ -757,6 +757,7 @@
     "NoUserToDisplay": "ไม่มีผู้ใช้ที่จะแสดง",
     "NumberOfQueries": "จำนวนคำขอ",
     "OnlyShowErrors": "แสดงเฉพาะข้อผิดพลาด",
+    "OnlySuperadminChangesPolicyAndRole": "เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปลี่ยนนโยบายทรัพยากรและบทบาทผู้ดูแลระบบสูงสุดได้",
     "PermanentlyDelete": "ลบถาวร",
     "PermanentlyDeleteUsers": "ลบผู้ใช้อย่างถาวร",
     "Permission": "สิทธิ์",
