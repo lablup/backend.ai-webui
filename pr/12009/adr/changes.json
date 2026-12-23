@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "fix/gh-11863-service-definition-schema",
-  "baseSha": "16a6f0c5ea4e97ed370d10753d7a0bcc76b94e55",
-  "headSha": "592a66b2053081871008b47b9c8e4a04339d664f",
+  "baseSha": "df946f271bc13c141c85d055f199837dbccf4068",
+  "headSha": "2d4fc4b483fc625cad1bf79f5259e1b742503fcc",
   "adrs": [
     {
       "id": "0050",
