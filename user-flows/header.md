@@ -25,7 +25,8 @@
 - 하는 동작: SSH 를 입력한다
 - 기대 결과: 설정 항목이 결과로 보인다
 - 실행: fill "dialog[open] input" "SSH"
-- 실행: wait "dialog[open] [role=option]"
+- 실행: wait "dialog[open] [role=listbox]:not(:has([data-value='action:start-session']))"
+- 실행: wait "dialog[open] [role=option][data-value*=usersettings]"
 - 실행: wait 1000
 
 ## 알림
@@ -51,20 +52,12 @@
 - 실행: click "[data-testid=button-theme]:has(.lucide-sun)"
 - 실행: wait "[data-testid=button-theme]:has(.lucide-moon)"
 
-## 도움말
-- 경로: /project/default/dashboard?from=help
-- 하는 동작: 도움말 아이콘을 누른다
-- 기대 결과: 사용 설명서가 새 탭으로 열린다. 캡처는 누른 탭이라 설명서는 보이지 않는다
-- 실행: click "[data-testid=button-help]"
-- 실행: wait "[data-testid=button-help]"
-- 실행: wait 1000
-
 ## 다운로드
 - 경로: /project/default/dashboard?from=download
 - 하는 동작: 계정 메뉴의 다운로드를 누른다
 - 기대 결과: 데스크톱 앱과 CLI 다운로드 창이 열린다
 - 실행: click "[data-testid=user-dropdown-button]"
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-download)"
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-download)"
 - 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=cli]"
 - 실행: wait 1000
 

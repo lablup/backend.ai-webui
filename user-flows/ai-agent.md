@@ -53,6 +53,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] textarea#systemPrompt" "You help with user flows."
 - 실행: fill ".uic-modal[data-uic-modal-open] input#endpointUrl" "http://127.0.0.1:9/v1"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait ".agent-card:has([data-color=blue])"
 - 실행: wait "text=flow-ai-agent-helper"
 - 실행: wait 2000
 
@@ -70,21 +71,30 @@
 - 기대 결과: 수정과 삭제가 있는 메뉴가 열린다
 - 실행: wait "text=flow-ai-agent-helper"
 - 실행: click ".agent-card:has([data-color=blue]) .agent-more-button"
-- 실행: wait "[role=menu] [role=menuitem]:has(.lucide-trash-2)"
+- 실행: wait "[popover]:popover-open [role=menuitem]:has(.lucide-trash-2)"
 
 ## 에이전트 수정 창
 - 경로: /project/default/ai-agent?from=menu
 - 하는 동작: 수정을 누른다
-- 기대 결과: 저장된 값이 채워진 창이 열린다
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-square-pen)"
+- 기대 결과: 저장된 이름이 채워진 창이 열린다
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-square-pen)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-ai-agent-helper']"
+
+## 에이전트 수정 저장
+- 경로: /project/default/ai-agent?from=menu
+- 하는 동작: 설명을 입력하고 저장한다
+- 기대 결과: 카드에 바뀐 설명이 보인다
+- 실행: fill ".uic-modal[data-uic-modal-open] #description" "flow-ai-agent-edited"
+- 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait "text=flow-ai-agent-edited"
+- 실행: wait 2000
 
 ## 에이전트 삭제 확인
 - 경로: /project/default/ai-agent?from=delete
 - 하는 동작: 더 보기의 삭제를 누른다
 - 기대 결과: 이름을 입력해 확인하는 창이 열린다
 - 실행: click ".agent-card:has([data-color=blue]) .agent-more-button"
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-trash-2)"
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-trash-2)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 
 ## 에이전트 삭제
@@ -93,9 +103,8 @@
 - 기대 결과: 카드가 사라진다
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-ai-agent-helper"
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-color=blue])) .agent-card"
 - 실행: wait 2000
-- 실행: wait ".agent-card"
-- 실행: wait "#astryx-app-shell-main:not(:has(.agent-card:has([data-color=blue])))"
 
 ## AI 에이전트 끄기
 - 경로: /project/default/dashboard?settings=general
@@ -104,6 +113,7 @@
 - 실행: click "[data-testid=items-experimental-ai-agents] input:checked"
 - 실행: wait "[data-testid=items-experimental-ai-agents] input:not(:checked)"
 - 실행: wait 1500
+- 실행: wait "body:not(:has(a[href='/project/default/ai-agent'])) [data-testid=user-settings-modal]"
 
 ## 꺼진 상태의 주소
 - 경로: /project/default/ai-agent?from=off

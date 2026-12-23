@@ -18,7 +18,8 @@
 - 하는 동작: 사이드바의 통계를 누른다
 - 기대 결과: 기간별 자원 할당 기록 그래프가 보인다
 - 실행: click "a[href='/project/default/statistics']"
-- 실행: wait "#astryx-app-shell-main svg.recharts-surface"
+- 실행: wait "a[href='/project/default/statistics'][aria-current=page]"
+- 실행: wait "#astryx-app-shell-main:not(:has([data-board-item-id])) svg.recharts-surface"
 - 실행: wait 3000
 
 ## 세션 기록

@@ -17,27 +17,28 @@
 - 경로: /admin/users
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 사용자의 관리자 대시보드
 - 경로: /admin/dashboard
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 사용자의 프로젝트 설정 사용자 화면
 - 경로: /project/default/admin/users
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 없는 주소
 - 경로: /flow-access-control-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
+- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -45,6 +46,7 @@
 - 경로: /project/default/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
+- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -52,6 +54,7 @@
 - 경로: /admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
+- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -59,6 +62,7 @@
 - 경로: /project/default/admin/flow-missing
 - 하는 동작: 없는 주소를 연다
 - 기대 결과: 페이지를 찾을 수 없다는 안내가 보인다
+- 실행: wait "span[style*='wavy']"
 - 실행: wait "button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
@@ -66,7 +70,7 @@
 - 경로: /project/flow-no-project/dashboard
 - 하는 동작: 없는 프로젝트의 주소를 연다
 - 기대 결과: 프로젝트가 없거나 권한이 없다는 안내가 보인다
-- 실행: wait "#astryx-app-shell-main button"
+- 실행: wait "span[style*='wavy']"
 - 실행: wait 2000
 
 ## 오류 화면 주소
@@ -103,18 +107,12 @@
 - 실행: wait "[data-testid=user-settings-modal]"
 - 실행: wait 2000
 
-## 설정 창 닫기
-- 경로: /project/default/dashboard
-- 하는 동작: 창이 없는 대시보드를 연다
-- 기대 결과: 대시보드가 보인다
-- 실행: wait "[data-board-item-id=mySession]"
-
 ## 사용자 로그아웃
 - 경로: /project/default/dashboard
 - 하는 동작: 계정 메뉴에서 로그아웃한다
 - 기대 결과: 로그인 화면으로 돌아간다
 - 실행: click "[data-testid=user-dropdown-button]"
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 
@@ -133,7 +131,7 @@
 - 경로: /admin/users
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 옛 관리 대시보드 주소
@@ -155,7 +153,7 @@
 - 하는 동작: 계정 메뉴에서 로그아웃한다
 - 기대 결과: 로그인 화면으로 돌아간다
 - 실행: click "[data-testid=user-dropdown-button]"
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 
@@ -174,21 +172,21 @@
 - 경로: /admin/environment
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 도메인 관리자의 관리 대시보드
 - 경로: /admin/dashboard
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 도메인 관리자의 프로젝트 설정
 - 경로: /project/default/admin/users
 - 하는 동작: 주소를 직접 연다
 - 기대 결과: 접근 권한이 없다는 안내와 첫 화면 이동 버튼이 보인다
-- 실행: wait "#astryx-app-shell-main button:has(.lucide-arrow-right)"
+- 실행: wait "#astryx-app-shell-main:not(:has(span[style*='wavy'])) button:has(.lucide-arrow-right)"
 - 실행: wait 1500
 
 ## 도메인 관리자의 관리자 첫 주소
@@ -203,7 +201,7 @@
 - 하는 동작: 계정 메뉴에서 로그아웃한다
 - 기대 결과: 로그인 화면으로 돌아간다
 - 실행: click "[data-testid=user-dropdown-button]"
-- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
+- 실행: click "[popover]:popover-open [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 

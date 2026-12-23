@@ -66,17 +66,20 @@
 - 하는 동작: 카드 목록에서 만든 패널의 삭제를 누르고 확인한다
 - 기대 결과: 패널이 사라진다
 - 실행: click "[data-testid=dashboard-custom-panels] button:has(.lucide-trash-2)"
-- 실행: click "[role=dialog] button[data-variant=destructive]"
+- 실행: click "[popover]:popover-open button[data-variant=destructive]"
 - 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id^=session-]))"
 
 ## 배치 초기화
 - 경로: /project/default/dashboard?from=panel
-- 하는 동작: 기본 배치로 초기화를 누르고 확인한다
-- 기대 결과: 기본 배치로 돌아간다
+- 하는 동작: URL 카드를 뺀 후 기본 배치로 초기화를 누르고 확인한다
+- 기대 결과: 뺀 카드가 돌아와 기본 배치가 된다
+- 실행: fill "[data-testid=dashboard-card-search]" "URL"
+- 실행: click "li[data-pressable-container] input[type=checkbox]:checked"
+- 실행: wait "[data-testid=page-dashboard]:not(:has([data-board-item-id='start.url']))"
 - 실행: click "[data-testid=dashboard-reset-layout]"
-- 실행: click "[role=dialog] button[data-variant=destructive]"
+- 실행: click "[popover]:popover-open button[data-variant=destructive]"
+- 실행: wait "[data-board-item-id='start.url']"
 - 실행: wait 2000
-- 실행: wait "[data-board-item-id='mySession']"
 
 ## 자동 새로고침 주기
 - 경로: /project/default/dashboard?from=panel
@@ -84,7 +87,7 @@
 - 기대 결과: 주기를 고를 수 있다
 - 실행: click "[data-testid=dashboard-edit-toggle]"
 - 실행: click "[data-testid=dashboard-filter-bar] button[aria-haspopup=menu]"
-- 실행: wait "[data-testid=dashboard-filter-bar] [role=menuitemradio]"
+- 실행: wait "[popover]:popover-open [role=menuitemradio]"
 
 ## 패널 기간 선택
 - 경로: /project/default/dashboard?from=panel
@@ -92,7 +95,7 @@
 - 기대 결과: 미리 정한 기간과 날짜를 고를 수 있다
 - 실행: press "Escape"
 - 실행: click "[data-board-item-id=sessionsCreated] [data-testid=panel-header-settings] button"
-- 실행: wait "[data-board-item-id=sessionsCreated] [role=dialog] [role=group] button"
+- 실행: wait "[data-board-item-id=sessionsCreated] [popover]:popover-open [role=group] button"
 
 ## 패널 기간 바꾸기
 - 경로: /project/default/dashboard?from=panel
@@ -209,7 +212,8 @@
 - 기대 결과: Hugging Face 모델을 가져오는 칸이 보인다
 - 실행: click "[data-board-item-id='start.url'] button:not([aria-roledescription]):not([aria-label])"
 - 실행: click "text=Hugging Face"
-- 실행: wait ".uic-modal[data-uic-modal-open] input"
+- 실행: wait ".uic-modal[data-uic-modal-open] [data-tab-value=huggingface][data-selected]"
+- 실행: wait 2000
 
 ## Hugging Face 실험 기능 끄기
 - 경로: /project/default/dashboard?settings=general
