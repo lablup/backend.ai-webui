@@ -20,20 +20,40 @@ const escapeRegExp = (str: string) =>
 const formatPath = (instancePath: string) =>
   instancePath ? instancePath.replace(/^\//, '').replace(/\//g, '.') : 'root';
 
-const KEY_LINE_PATTERN: Record<SchemaTextFormat, (key: string) => RegExp> = {
-  json: (key) => new RegExp(`^\\s*"${key}"\\s*:`),
-  yaml: (key) => new RegExp(`^\\s*${key}\\s*:`),
-  toml: (key) => new RegExp(`^\\s*(?:${key}|"${key}"|'${key}')\\s*=`),
-};
+const TOML_TABLE_HEADER = /^\s*\[{1,2}[^[\],]+\]{1,2}\s*(?:#.*)?$/;
 
-const findLineOfKey = (
+/** The line of a root key; a nested key of the same name is not a match. */
+const findLineOfRootKey = (
   lines: string[],
   format: SchemaTextFormat,
   key: string,
 ): number | undefined => {
-  const pattern = KEY_LINE_PATTERN[format](escapeRegExp(key));
-  const index = lines.findIndex((line) => pattern.test(line));
-  return index === -1 ? undefined : index + 1;
+  const escaped = escapeRegExp(key);
+  const name = `(?:${escaped}|"${escaped}"|'${escaped}')`;
+
+  if (format === 'toml') {
+    // `key = …` / `key.sub = …` above the first table, or `[key]` / `[key.sub]`
+    const assignment = new RegExp(`^\\s*${name}\\s*[=.]`);
+    const table = new RegExp(`^\\s*\\[{1,2}\\s*${name}\\s*[.\\]]`);
+    const firstTable = lines.findIndex((line) => TOML_TABLE_HEADER.test(line));
+    const index = lines.findIndex(
+      (line, i) =>
+        table.test(line) ||
+        ((firstTable === -1 || i < firstTable) && assignment.test(line)),
+    );
+    return index === -1 ? undefined : index + 1;
+  }
+
+  // Root keys are the least indented ones.
+  const pattern = new RegExp(`^(\\s*)${name}\\s*:`);
+  let found: { line: number; indent: number } | undefined;
+  lines.forEach((line, i) => {
+    const indent = pattern.exec(line)?.[1].length;
+    if (indent !== undefined && (!found || indent < found.indent)) {
+      found = { line: i + 1, indent };
+    }
+  });
+  return found?.line;
 };
 
 const parseText = async (
@@ -79,14 +99,23 @@ export const validateTextAgainstSchema = async (
   const lines = text.split('\n');
   // Approximate: the line of the first key of the path, not of the failing value.
   const lineOfKey = new Map<string, number | undefined>();
-  return (validate.errors ?? []).map((error) => {
-    const topKey = error.instancePath.split('/').filter(Boolean)[0];
+  // An `if` error only repeats that the `then` errors beside it exist.
+  const errors = (validate.errors ?? []).filter(
+    (error) => error.keyword !== 'if',
+  );
+  return errors.map((error) => {
+    const unknownKey: string | undefined =
+      error.keyword === 'additionalProperties'
+        ? error.params.additionalProperty
+        : undefined;
+    const topKey =
+      error.instancePath.split('/').filter(Boolean)[0] ?? unknownKey;
     if (topKey !== undefined && !lineOfKey.has(topKey)) {
-      lineOfKey.set(topKey, findLineOfKey(lines, format, topKey));
+      lineOfKey.set(topKey, findLineOfRootKey(lines, format, topKey));
     }
     return {
       kind: 'schema',
-      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}`,
+      message: `${formatPath(error.instancePath)}: ${error.message ?? 'Schema validation error'}${unknownKey === undefined ? '' : ` ('${unknownKey}')`}`,
       line: topKey === undefined ? undefined : lineOfKey.get(topKey),
     };
   });
