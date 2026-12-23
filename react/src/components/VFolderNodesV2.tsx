@@ -532,6 +532,7 @@ interface VFolderNodesV2Props extends Omit<
   noDeployTooltip?: string;
   /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
   personalProjectId?: string;
+  shareRecipient?: 'project' | 'user' | 'either';
 }
 
 const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
@@ -543,6 +544,7 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
   project,
   noDeployTooltip,
   personalProjectId,
+  shareRecipient = 'project',
   ...tableProps
 }) => {
   'use memo';
@@ -997,7 +999,8 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
       </BAIUnmountAfterClose>
       <SharedFolderPermissionInfoModalV2
         vfolderFrgmt={currentSharedVFolder}
-        project={project}
+        project={shareRecipient === 'user' ? null : project}
+        fallsBackToOwnShare={shareRecipient === 'either'}
         open={!!currentSharedVFolder}
         onLeaveFolder={(id) => {
           onRemoveRow?.(id);

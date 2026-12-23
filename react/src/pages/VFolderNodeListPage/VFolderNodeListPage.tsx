@@ -594,6 +594,13 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
                   : undefined
               }
               personalProjectId={personalProject?.id}
+              shareRecipient={
+                !hasScopeSwitch || projectScope === 'current'
+                  ? 'project'
+                  : projectScope === 'personal'
+                    ? 'user'
+                    : 'either'
+              }
               vfoldersFrgmt={vfolderNodes}
               rowSelection={{
                 type: 'checkbox',
