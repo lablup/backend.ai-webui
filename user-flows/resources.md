@@ -62,7 +62,7 @@
 - 기대 결과: 비활성 에이전트 목록(없으면 빈 목록)이 보인다
 - 실행: click "[role=radio][aria-checked=false]"
 - 실행: wait "[role=radio][data-value=INACTIVE][aria-checked=true]"
-- 실행: wait "h3"
+- 실행: wait "h3, tbody tr[aria-rowindex]"
 - 실행: wait 2000
 
 ## 스토리지 프록시
@@ -95,6 +95,7 @@
 - 기대 결과: 입력한 창이 보인다
 - 실행: click "button:has(.lucide-plus)"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-resources-rg"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-resources-rg']"
 - 실행: wait 1000
 
 ## 자원 그룹 생성
@@ -127,7 +128,7 @@
 - 하는 동작: 저장을 누른다
 - 기대 결과: 수정 알림이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
-- 실행: wait ".astryx-toast"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
 
 ## 자원 그룹 삭제 확인
@@ -149,5 +150,5 @@
 - 하는 동작: 삭제를 누른다
 - 기대 결과: 삭제 알림이 보인다
 - 실행: click "button[data-variant=destructive]:not([aria-disabled=true])"
-- 실행: wait ".astryx-toast"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000

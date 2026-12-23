@@ -24,10 +24,10 @@
 
 ## 설정 검색
 - 경로: /admin/system-settings
-- 하는 동작: 검색에 session 을 넣는다
-- 기대 결과: 검색어에 맞는 설정만 보인다
+- 하는 동작: 검색에 CPU 를 넣는다
+- 기대 결과: CPU 설정만 보이고 다른 설정은 사라진다
 - 실행: fill "input[aria-label]" "CPU"
-- 실행: wait "[data-testid^=webui-setting-]"
+- 실행: wait "body:not(:has([data-testid=webui-setting-autoLogout])) [data-testid=webui-setting-maxCPUCoresPerContainer]"
 - 실행: wait 1500
 
 ## JSON 설정
@@ -44,6 +44,7 @@
 - 기대 결과: 입력한 편집 창이 보인다. 발행하지 않는다
 - 실행: click "[data-testid=system-announcement] button"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#title" "flow-system-settings-notice"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#title[value='flow-system-settings-notice']"
 - 실행: wait 1000
 
 ## 모두 초기화 확인

@@ -29,12 +29,29 @@
 - 실행: wait "[data-testid=bai-name-action-edit]"
 - 실행: wait 2000
 
+## 보존 정책 수정 창
+- 경로: /admin/maintenance?tab=retention-policy&step=edit
+- 하는 동작: 기존 정책의 수정을 누른다
+- 기대 결과: 저장된 값이 든 수정 창이 열린다. 저장하지 않는다
+- 실행: click "[data-testid=bai-name-action-edit]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#retentionPeriodDays"
+- 실행: wait 1000
+
+## 보존 정책 삭제 확인
+- 경로: /admin/maintenance?tab=retention-policy&step=delete
+- 하는 동작: 기존 정책의 삭제를 누른다
+- 기대 결과: 삭제 확인 창이 열린다. 삭제하지 않는다
+- 실행: click "[data-testid=bai-name-action-delete]"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=destructive]"
+- 실행: wait 1000
+
 ## 보존 정책 만들기 입력
 - 경로: /admin/maintenance?tab=retention-policy&step=create
 - 하는 동작: 정책 생성을 누르고 보존 기간을 넣는다
 - 기대 결과: 입력한 창이 보인다. 저장하지 않는다
 - 실행: click "button:has(.lucide-plus)"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#retentionPeriodDays" "30"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#retentionPeriodDays[value='30']"
 - 실행: wait 1000
 
 ## 클라이언트 IP 마스킹 탭

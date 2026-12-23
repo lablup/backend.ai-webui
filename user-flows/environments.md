@@ -37,6 +37,14 @@
 - 실행: wait "[role=option]"
 - 실행: wait 1000
 
+## 이미지 자원 제한
+- 경로: /admin/environment?step=limit
+- 하는 동작: 행의 최소 이미지 리소스 제한 수정을 누른다
+- 기대 결과: 최소 이미지 리소스 제한 수정 창이 열린다. 이 이미지는 정해진 제한이 없어 입력 칸이 없다. 저장하지 않는다
+- 실행: click "button[aria-label='최소 이미지 리소스 제한 수정']"
+- 실행: wait ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait 1000
+
 ## 이미지 앱 관리
 - 경로: /admin/environment?step=apps
 - 하는 동작: 행의 앱 관리를 누른다
@@ -68,6 +76,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input#name" "flow-environments-preset"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#resource_slots_cpu" "1"
 - 실행: fill ".uic-modal[data-uic-modal-open] input#resource_slots_mem" "1"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-environments-preset']"
 - 실행: wait 1000
 
 ## 자원 프리셋 생성
@@ -81,7 +90,7 @@
 
 ## 자원 프리셋 수정
 - 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D
-- 하는 동작: 새 프리셋의 수정을 눌러 CPU 창을 연다
+- 하는 동작: 새 프리셋의 수정을 누른다
 - 기대 결과: 저장된 이름과 값이 든 수정 창이 열린다
 - 실행: wait "text=flow-environments-preset"
 - 실행: click "[data-testid=bai-name-action-edit]"
@@ -90,11 +99,18 @@
 
 ## 자원 프리셋 수정 저장
 - 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D
-- 하는 동작: 값을 바꾸지 않고 저장을 누른다
-- 기대 결과: 창이 닫히고 목록이 그대로 보인다
+- 하는 동작: CPU 를 1 올려 저장하고 수정 창을 다시 연다
+- 기대 결과: 저장 알림이 보이고, 다시 연 창의 CPU 가 2 다
+- 실행: click ".uic-modal[data-uic-modal-open] input#resource_slots_cpu"
+- 실행: press "ArrowUp"
+- 실행: press "Tab"
+- 실행: wait 500
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
-- 실행: wait "text=flow-environments-preset"
+- 실행: click "[data-testid=bai-name-action-edit]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#resource_slots_cpu[value='2']"
+- 실행: wait 1000
 
 ## 자원 프리셋 삭제 확인
 - 경로: /admin/environment?tab=preset&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-environments-preset%22%7D%7D&step=delete
@@ -110,7 +126,8 @@
 - 하는 동작: 삭제를 누른다
 - 기대 결과: 삭제 알림이 보이고 목록에서 사라진다
 - 실행: click "button[data-variant=destructive]:not([aria-disabled=true])"
-- 실행: wait ".astryx-toast"
+- 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait "body:not(:has(tbody [data-testid=bai-name-action-delete]))"
 - 실행: wait 2000
 
 ## 레지스트리 탭
@@ -129,6 +146,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] input#url" "https://flow-environments.example.invalid"
 - 실행: click ".uic-modal[data-uic-modal-open] #type"
 - 실행: click "text=harbor2"
+- 실행: wait ".uic-modal[data-uic-modal-open] input#url[value='https://flow-environments.example.invalid']"
 - 실행: wait 1000
 
 ## 레지스트리 서버 저장
@@ -136,7 +154,7 @@
 - 하는 동작: 추가를 누른다
 - 기대 결과: 서버 추가 알림이 보인다
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=primary]"
-- 실행: wait ".astryx-toast"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000
 
 ## 네임스페이스 추가
@@ -166,6 +184,7 @@
 - 실행: fill "input[role=combobox]" "flow-environments-ns"
 - 실행: press "Enter"
 - 실행: wait 3000
+- 실행: wait "tbody:not(:has(tr[aria-rowindex] ~ tr[aria-rowindex])) [data-testid=bai-name-action-server]"
 - 실행: wait "text=flow-environments-ns"
 
 ## 레지스트리 서버 수정
@@ -198,5 +217,5 @@
 - 실행: click "[data-testid=bai-name-action-delete-server]"
 - 실행: fill "input[name=confirmText]" "flow-environments-reg"
 - 실행: click "button[data-variant=destructive]:not([aria-disabled=true])"
-- 실행: wait ".astryx-toast"
+- 실행: wait ".astryx-toast[data-type=info]"
 - 실행: wait 2000

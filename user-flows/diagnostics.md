@@ -25,7 +25,7 @@
 ## 진단 재실행
 - 경로: /admin/diagnostics
 - 하는 동작: 진단 재실행을 누른다
-- 기대 결과: 결과가 다시 보인다
+- 기대 결과: 재실행 버튼을 누른 뒤에도 결과가 보인다
 - 실행: click "button:has(.lucide-rotate-cw)"
 - 실행: wait 3000
 - 실행: wait "svg.lucide-circle-check, svg[class*=lucide-circle-check]"
@@ -43,5 +43,5 @@
 - 하는 동작: 더보기를 누른다
 - 기대 결과: CSV 내보내기 메뉴가 열린다
 - 실행: click "button:has(.lucide-ellipsis-vertical)"
-- 실행: wait "[role=menu] [role=menuitem]"
+- 실행: wait "text=CSV 내보내기"
 - 실행: wait 500
