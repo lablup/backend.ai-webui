@@ -1,0 +1,42 @@
+{
+  "base": "v2",
+  "head": "refactor/gh-11969-v2-metric-preset-api",
+  "baseSha": "78db8d920de152091a31aef64df9e9dd3ead9d2a",
+  "headSha": "6bfd09a4b2834b55139ca6041dd0d12f4245166e",
+  "adrs": [
+    {
+      "id": "0027",
+      "status": "modified",
+      "title": "Dashboard refresh bar and per-card settings",
+      "files": {
+        "en": {
+          "path": "adr/0027-dashboard-filter-bar.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0027-dashboard-filter-bar.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0067",
+      "status": "added",
+      "title": "Metric preset queries composed in the WebUI",
+      "files": {
+        "en": {
+          "path": "adr/0067-metric-preset-queries-composed-in-the-webui.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0067-metric-preset-queries-composed-in-the-webui.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
