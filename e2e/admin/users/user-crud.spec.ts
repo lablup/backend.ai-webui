@@ -383,7 +383,7 @@ test.describe.serial(
       await expect(
         page
           .getByRole('region', { name: 'Notifications' })
-          .getByText(/Permanently deleted \d+ out of \d+ users/),
+          .getByText(/Requested deletion of \d+ out of \d+ users/),
       ).toBeVisible({ timeout: 10000 });
 
       // 13. Verify user completely disappears from inactive users list

@@ -217,7 +217,7 @@
 ## 레지스트리 서버 삭제
 - 경로: /admin/environment?tab=registry&filter=%7B%22namespace%22%3A%7B%22iContains%22%3A%22flow-environments-ns%22%7D%7D
 - 하는 동작: 창을 닫고 서버 삭제를 눌러 서버 이름을 입력하고 삭제한다
-- 기대 결과: 삭제 알림이 보인다
+- 기대 결과: 삭제 요청 알림이 보인다
 - 실행: press "Escape"
 - 실행: wait 1000
 - 실행: wait "text=flow-environments-ns"

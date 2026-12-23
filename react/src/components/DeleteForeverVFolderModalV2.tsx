@@ -170,13 +170,13 @@ const DeleteForeverVFolderModalV2: React.FC<
           }
           if (purgeable.length === 1) {
             message.success(
-              t('data.folders.FolderDeletedForever', {
+              t('data.folders.FolderPurgeRequested', {
                 folderName: purgeable[0]?.name,
               }),
             );
           } else {
             message.success(
-              t('data.folders.MultipleFolderDeletedForever', {
+              t('data.folders.MultipleFolderPurgeRequested', {
                 count: result.succeeded,
                 total: purgeable.length,
               }),

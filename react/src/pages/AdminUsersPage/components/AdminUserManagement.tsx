@@ -28,6 +28,7 @@ import UpdateUsersModal from './UpdateUsersModal';
 import UserInfoModal from './UserInfoModal';
 import UserSettingModal from './UserSettingModal';
 import { WebMCPAdminUserTools } from './WebMCPAdminUserTools';
+import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
@@ -42,6 +43,7 @@ import {
   BAINameActionCell,
   BAISegmentedControl,
   BAISegmentedControlItem,
+  BAIText,
   BAISelectionLabel,
   BAIUnmountAfterClose,
   UserV2InList,
@@ -49,6 +51,7 @@ import {
   filterOutNullAndUndefined,
   useBAILogger,
   useToggle,
+  useStatusPolling,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -223,6 +226,42 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
 
   const selectedUserFragmentRefs = selectedUserList;
 
+  // The worker purges later: the rows being purged are re-read until they go.
+  useStatusPolling({
+    nodesQuery: graphql`
+      query AdminUserManagementPurgingQuery($ids: [ID!]!) {
+        nodes(ids: $ids) {
+          ... on User {
+            id
+            state
+            desiredState
+          }
+        }
+      }
+    `,
+    transitionIds: _.map(
+      _.filter(
+        users,
+        (user) => user.state === 'PURGING' || user.desiredState != null,
+      ),
+      'id',
+    ),
+    onStableTick: _.noop,
+    onVanished: (ids) => {
+      setSelectedUserList((prev) =>
+        prev.filter((user) => !ids.includes(user.id)),
+      );
+      // A page left without rows gives way to the one before it.
+      const isPageGone =
+        current > 1 &&
+        (current - 1) * pageSize >= scopedUsers.totalCount - ids.length;
+      onReload(
+        { ...listState, current: isPageGone ? current - 1 : current },
+        { fetchPolicy: 'network-only' },
+      );
+    },
+  });
+
   // Resolve the full user node (carrying the modal fragment refs) for a row id.
   // The detail / edit modals are driven by the presence of this fragment rather
   // than by an id, so `open` follows whether a user is selected.
@@ -278,6 +317,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
     const isReady = record.state === 'READY';
     const isDeleted = record.state === 'DELETED' && !record.desiredState;
     const userId = record.entityId;
+    const isPurging = record.state === 'PURGING' || record.desiredState != null;
     // The manager refuses a domain admin's change of a superadmin, a monitor or
     // the admin's own account.
     const canChangeUser =
@@ -288,7 +328,16 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
         userId !== bailClient.user_uuid);
     return (
       <BAINameActionCell
-        title={email}
+        title={
+          isPurging ? (
+            <BAIFlex gap="xs">
+              <BAIText ellipsis={{ tooltip: true }}>{email}</BAIText>
+              <Badge variant="warning" label={t('general.Deleting')} />
+            </BAIFlex>
+          ) : (
+            email
+          )
+        }
         showActions="always"
         actions={filterOutEmpty([
           {
@@ -355,19 +404,20 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                   name: record.fullName || record.username || '',
                 }),
             },
-          isSuperAdmin && {
-            key: 'unblock-login',
-            title: t('credential.UnblockLogin'),
-            icon: <LockOpen />,
-            showInMenu: 'always' as const,
-            popConfirm: {
-              title: t('credential.UnblockLoginConfirm'),
-              description: email,
-              okText: t('credential.UnblockLogin'),
-              cancelText: t('button.Cancel'),
-              onConfirm: () => unblockUserLogin(userId),
+          isSuperAdmin &&
+            !isPurging && {
+              key: 'unblock-login',
+              title: t('credential.UnblockLogin'),
+              icon: <LockOpen />,
+              showInMenu: 'always' as const,
+              popConfirm: {
+                title: t('credential.UnblockLoginConfirm'),
+                description: email,
+                okText: t('credential.UnblockLogin'),
+                cancelText: t('button.Cancel'),
+                onConfirm: () => unblockUserLogin(userId),
+              },
             },
-          },
           isSuperAdmin &&
             isReady && {
               key: 'delete',
@@ -673,6 +723,9 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
             setSelectedUserList(users.filter((user) => keys.includes(user.id)));
           },
           selectedRowKeys: selectedUserList.map((user) => user.id),
+          getCheckboxProps: (record) => ({
+            disabled: record.state === 'PURGING' || record.desiredState != null,
+          }),
         }}
         onChangeOrder={(nextOrder) => {
           onReload({ ...listState, order: nextOrder, current: 1 });

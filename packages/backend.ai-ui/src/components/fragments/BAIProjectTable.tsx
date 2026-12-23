@@ -77,6 +77,7 @@ const BAIProjectTable = ({
         integrationName
         type
         state
+        desiredState
         createdAt
         updatedAt
         domain {

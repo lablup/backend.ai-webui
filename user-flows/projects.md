@@ -133,7 +133,7 @@
 ## 삭제
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive
 - 하는 동작: 프로젝트 이름을 넣고 삭제를 누른다
-- 기대 결과: 창이 닫히고 삭제 안내가 보인다
+- 기대 결과: 창이 닫히고 삭제 요청 안내가 보인다
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-projects-project"

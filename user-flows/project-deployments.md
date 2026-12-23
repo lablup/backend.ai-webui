@@ -246,7 +246,7 @@
 ## 모델 폴더 영구 삭제
 - 경로: /project/default/data?statusCategory=deleted&step=purge
 - 하는 동작: 휴지통에서 폴더를 이름으로 검색해 완전히 지운다
-- 기대 결과: 영구 삭제 안내가 보인다
+- 기대 결과: 삭제를 요청했다는 안내가 보인다
 - 실행: wait "text=flow-project-deployments-model"
 - 실행: fill "[data-testid=vfolder-filter]" "flow-project-deployments-model"
 - 실행: wait 1000
@@ -257,4 +257,4 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] [role=dialog] input[type=text]" "flow-project-deployments-model"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] [role=dialog] button[data-variant=destructive]"
-- 실행: wait "text=영구 삭제했습니다"
+- 실행: wait "text=삭제를 요청했습니다"

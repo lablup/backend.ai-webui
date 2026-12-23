@@ -7,7 +7,7 @@ import '../../../../__test__/resizeObserver.mock.js';
 import type { AdminUserManagementQuery as QueryType } from '../../../__generated__/AdminUserManagementQuery.graphql';
 import AdminUserManagement from './AdminUserManagement';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider, type PreloadedQuery } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
@@ -97,7 +97,10 @@ const users = vi.hoisted(() => [
   { entityId: 'watcher', email: 'watcher@example.com', role: 'MONITOR' },
 ]);
 
-const renderList = async () => {
+const renderList = async ({
+  purging = [] as string[],
+  onReload = vi.fn(),
+} = {}) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
@@ -107,8 +110,8 @@ const renderList = async () => {
           ...user,
           id: user.entityId,
           isActive: true,
-          state: 'READY',
-          desiredState: null,
+          state: purging.includes(user.entityId) ? 'DELETED' : 'READY',
+          desiredState: purging.includes(user.entityId) ? 'PURGED' : null,
         })),
       }),
     }),
@@ -128,12 +131,13 @@ const renderList = async () => {
             current: 1,
             pageSize: 10,
           }}
-          onReload={vi.fn()}
+          onReload={onReload}
         />
       </Suspense>
     </RelayEnvironmentProvider>,
   );
   await screen.findAllByText('member@example.com');
+  return environment;
 };
 
 const actionsOf = (email: string) => {
@@ -186,5 +190,49 @@ describe('AdminUserManagement', () => {
 
     expect(createButton()).not.toBeInTheDocument();
     users.forEach(({ email }) => expect(actionsOf(email)).toEqual([]));
+  });
+
+  it('marks a user being purged and hides its write actions', async () => {
+    viewer.isSuperAdmin = true;
+    viewer.isDomainAdmin = false;
+    await renderList({ purging: ['member'] });
+
+    const row = screen.getByText('member@example.com').closest('tr')!;
+    expect(row).toHaveTextContent('general.Deleting');
+    expect(actionsOf('member@example.com')).toEqual([]);
+    expect(
+      row.querySelector('[data-testid="bai-name-action-purge"]'),
+    ).toBeNull();
+    expect(screen.getAllByText('general.Deleting')).toHaveLength(1);
+  });
+
+  it('reads the purging users again and reloads once they are gone', async () => {
+    const onReload = vi.fn();
+    const environment = await renderList({ purging: ['member'], onReload });
+
+    await waitFor(
+      () => expect(environment.mock.getAllOperations()).toHaveLength(1),
+      { timeout: 3000 },
+    );
+    const operation = environment.mock.getMostRecentOperation();
+    expect(operation.request.variables).toEqual({ ids: ['member'] });
+    act(() => {
+      environment.mock.resolve(operation, { data: { nodes: [null] } });
+    });
+
+    await waitFor(() =>
+      expect(onReload).toHaveBeenCalledWith(
+        expect.objectContaining({ current: 1 }),
+        { fetchPolicy: 'network-only' },
+      ),
+    );
+  });
+
+  it('asks for nothing while no user is being purged', async () => {
+    const environment = await renderList();
+
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
   });
 });

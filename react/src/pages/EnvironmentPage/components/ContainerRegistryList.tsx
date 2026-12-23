@@ -28,6 +28,7 @@ import {
   useScanContainerRegistryNamespace,
   type FinishedScan,
 } from '../../../hooks/useScanImage';
+import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Token } from '@lablup/ui-common/Token';
@@ -40,6 +41,7 @@ import {
   BAITable,
   BAISelect,
   BAISwitch,
+  BAIText,
   BAIUnmountAfterClose,
   combineFilters,
   filterOutNullAndUndefined,
@@ -47,6 +49,7 @@ import {
   type BAIColumnsType,
   useBAITableSettingModal,
   useErrorMessageResolver,
+  useStatusPolling,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import {
@@ -77,6 +80,13 @@ export type ContainerRegistry = NonNullable<
 >;
 
 type EditingModal = 'namespace' | 'server' | 'credential';
+
+// A server purge reaches its namespaces only when the worker takes it up.
+const isPurging = (record: ContainerRegistry) =>
+  record.state === 'PURGING' ||
+  record.desiredState != null ||
+  record.registry?.state === 'PURGING' ||
+  record.registry?.desiredState != null;
 
 const toDisplayName = (record: ContainerRegistry) =>
   [record.registry?.registryName, record.namespace].filter(Boolean).join('/');
@@ -158,9 +168,12 @@ const ContainerRegistryList: React.FC<{
               namespace
               isGlobal
               state
+              desiredState
               registry {
                 id
                 entityId
+                state
+                desiredState
                 registryName
                 url
                 type
@@ -193,6 +206,8 @@ const ContainerRegistryList: React.FC<{
       `,
       {
         filter: combineFilters<AdminContainerRegistryNamespaceFilter>([
+          // Without a condition on `state` the server lists only READY rows.
+          { state: { in: ['READY', 'PURGING'] } },
           registryId ? { registryId: { equals: registryId } } : undefined,
           variables.filter,
         ]),
@@ -244,6 +259,7 @@ const ContainerRegistryList: React.FC<{
         purgeContainerRegistryNamespace(id: $id) {
           id
           state
+          desiredState
         }
       }
     `);
@@ -254,6 +270,7 @@ const ContainerRegistryList: React.FC<{
         purgeContainerRegistry(id: $id) {
           id
           state
+          desiredState
         }
       }
     `);
@@ -295,6 +312,37 @@ const ContainerRegistryList: React.FC<{
   const [deletingServer, setDeletingServer] =
     useState<ContainerRegistry | null>(null);
   const [inFlightRowKey, setInFlightRowKey] = useState<string>();
+
+  // The worker purges later: the rows being purged are re-read until they go.
+  useStatusPolling({
+    nodesQuery: graphql`
+      query ContainerRegistryListPurgingQuery($ids: [ID!]!) {
+        nodes(ids: $ids) {
+          ... on ContainerRegistryNamespace {
+            id
+            state
+            desiredState
+            registry {
+              id
+              state
+              desiredState
+            }
+          }
+        }
+      }
+    `,
+    transitionIds: _.map(_.filter(namespaces, isPurging), 'id'),
+    onStableTick: _.noop,
+    onVanished: (ids) => {
+      // A page left without rows gives way to the one before it.
+      const { current, pageSize } = page.tablePaginationOption;
+      const totalCount = adminContainerRegistryNamespaces?.totalCount ?? 0;
+      if (current > 1 && (current - 1) * pageSize >= totalCount - ids.length) {
+        page.setTablePaginationOption({ current: current - 1 });
+      }
+      page.updateFetchKey();
+    },
+  });
 
   const closeModals = () => {
     setEditing(null);
@@ -371,6 +419,7 @@ const ContainerRegistryList: React.FC<{
               : isEnabled
           }
           disabled={
+            isPurging(record) ||
             queryOptions.fetchKey !== page.fetchKey ||
             isInFlightRelationMutation
           }
@@ -428,62 +477,77 @@ const ContainerRegistryList: React.FC<{
       title: t('registry.RegistryName'),
       render: (_value, record) => (
         <BAINameActionCell
-          title={record.registry?.registryName ?? record.registryId}
+          title={
+            isPurging(record) ? (
+              <BAIFlex gap="xs">
+                <BAIText ellipsis={{ tooltip: true }}>
+                  {record.registry?.registryName ?? record.registryId}
+                </BAIText>
+                <Badge variant="warning" label={t('general.Deleting')} />
+              </BAIFlex>
+            ) : (
+              (record.registry?.registryName ?? record.registryId)
+            )
+          }
           showActions="always"
-          actions={_.compact([
-            {
-              key: 'edit',
-              title: t('registry.ModifyNamespace'),
-              icon: <SquarePenIcon />,
-              onClick: () => {
-                setEditing({ modal: 'namespace', record });
-              },
-            },
-            record.registry && {
-              key: 'server',
-              title: t('registry.ModifyServer'),
-              icon: <ServerIcon size="1em" />,
-              onClick: () => {
-                setEditing({ modal: 'server', record });
-              },
-            },
-            record.registry && {
-              key: 'credential',
-              title: _.first(record.registry.credentials.items)
-                ? t('registry.ModifyCredential')
-                : t('registry.AddCredential'),
-              icon: <KeyRoundIcon size="1em" />,
-              onClick: () => {
-                setEditing({ modal: 'credential', record });
-              },
-            },
-            {
-              key: 'rescan',
-              title: t('maintenance.RescanImages'),
-              icon: <RefreshCw size="1em" />,
-              onClick: () => {
-                rescanNamespace(record);
-              },
-            },
-            {
-              key: 'delete',
-              title: t('button.Delete'),
-              icon: <Trash2 size="1em" />,
-              type: 'danger' as const,
-              onClick: () => {
-                setDeletingNamespace(record);
-              },
-            },
-            record.registry && {
-              key: 'delete-server',
-              title: t('registry.DeleteServer'),
-              icon: <Trash2 size="1em" />,
-              type: 'danger' as const,
-              onClick: () => {
-                setDeletingServer(record);
-              },
-            },
-          ])}
+          actions={
+            isPurging(record)
+              ? []
+              : _.compact([
+                  {
+                    key: 'edit',
+                    title: t('registry.ModifyNamespace'),
+                    icon: <SquarePenIcon />,
+                    onClick: () => {
+                      setEditing({ modal: 'namespace', record });
+                    },
+                  },
+                  record.registry && {
+                    key: 'server',
+                    title: t('registry.ModifyServer'),
+                    icon: <ServerIcon size="1em" />,
+                    onClick: () => {
+                      setEditing({ modal: 'server', record });
+                    },
+                  },
+                  record.registry && {
+                    key: 'credential',
+                    title: _.first(record.registry.credentials.items)
+                      ? t('registry.ModifyCredential')
+                      : t('registry.AddCredential'),
+                    icon: <KeyRoundIcon size="1em" />,
+                    onClick: () => {
+                      setEditing({ modal: 'credential', record });
+                    },
+                  },
+                  {
+                    key: 'rescan',
+                    title: t('maintenance.RescanImages'),
+                    icon: <RefreshCw size="1em" />,
+                    onClick: () => {
+                      rescanNamespace(record);
+                    },
+                  },
+                  {
+                    key: 'delete',
+                    title: t('button.Delete'),
+                    icon: <Trash2 size="1em" />,
+                    type: 'danger' as const,
+                    onClick: () => {
+                      setDeletingNamespace(record);
+                    },
+                  },
+                  record.registry && {
+                    key: 'delete-server',
+                    title: t('registry.DeleteServer'),
+                    icon: <Trash2 size="1em" />,
+                    type: 'danger' as const,
+                    onClick: () => {
+                      setDeletingServer(record);
+                    },
+                  },
+                ])
+          }
         />
       ),
     },
@@ -731,7 +795,7 @@ const ContainerRegistryList: React.FC<{
                   page.updateFetchKey();
                   message.success({
                     key: 'registry-deleted',
-                    content: t('registry.RegistrySuccessfullyDeleted'),
+                    content: t('registry.RegistryPurgeRequested'),
                   });
                   setDeletingNamespace(null);
                 }
@@ -787,7 +851,7 @@ const ContainerRegistryList: React.FC<{
                   page.updateFetchKey();
                   message.success({
                     key: 'registry-deleted',
-                    content: t('registry.RegistrySuccessfullyDeleted'),
+                    content: t('registry.RegistryPurgeRequested'),
                   });
                   setDeletingServer(null);
                 }
