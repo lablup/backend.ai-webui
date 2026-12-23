@@ -382,7 +382,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           {buttons}
         </ButtonGroup>
       ) : (
-        <HStack className="bai-accent-pinned" gap={1}>
+        <HStack className="bai-accent-pinned" gap={1} wrap="wrap">
           {buttons}
         </HStack>
       )}

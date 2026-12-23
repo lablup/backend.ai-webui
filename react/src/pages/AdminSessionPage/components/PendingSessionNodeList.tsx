@@ -11,7 +11,6 @@ import EditSessionPriorityModal from '../../../components/ComputeSessionNodeItem
 import SessionNodes from '../../../components/SessionNodes';
 import { Form } from '../../../form-engine';
 import { handleRowSelectionChange } from '../../../helper';
-import { useWebUINavigate } from '../../../hooks';
 import { useBAIOffsetPageStateOnSearchParam } from '../../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
@@ -32,7 +31,6 @@ import { parseAsString, useQueryState } from 'nuqs';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
-import { useLocation } from 'react-router-dom';
 
 type PendingSessionNode = NonNullable<
   NonNullable<
@@ -73,9 +71,6 @@ const PendingSessionNodeList: React.FC = () => {
   >([]);
   const [openBulkEditPriorityModal, setOpenBulkEditPriorityModal] =
     useState(false);
-
-  const webUINavigate = useWebUINavigate();
-  const location = useLocation();
 
   const {
     variables: pageVariables,
@@ -214,26 +209,6 @@ const PendingSessionNodeList: React.FC = () => {
             );
           },
           selectedRowKeys: _.map(selectedSessionList, (i) => i.id),
-        }}
-        onClickSessionName={(session) => {
-          // Set sessionDetailDrawerFrgmt in location state via webUINavigate
-          // instead of directly setting sessionDetailId query param
-          // to avoid additional fetch in SessionDetailDrawer
-          const newSearchParams = new URLSearchParams(location.search);
-          newSearchParams.set('sessionDetail', session.entityId);
-          webUINavigate(
-            {
-              pathname: location.pathname,
-              hash: location.hash,
-              search: newSearchParams.toString(),
-            },
-            {
-              state: {
-                sessionDetailDrawerFrgmt: session,
-                createdAt: new Date().toISOString(),
-              },
-            },
-          );
         }}
         loading={deferredQueryVariables !== queryVariables}
         sessionsFrgmt={pendingSessions}

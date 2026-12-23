@@ -4,3 +4,4 @@
 - A project admin's view of every member's sessions in the project, with the terminate flow of `components/ComputeSessionNodeItems/TerminateSessionModal`.
 - Type tabs match `ComputeSessionListPage` (kept in the `type` URL key); counts are the project's unfinished sessions. Unlike there, a tab keeps the status switch, search filter and sort.
 - The owner column follows the name on this page only.
+- A row of the session table opens the drawer (`?sessionDetail=`) by click or keyboard (`helper/rowOpenProps`); the name links to the session page of the console.

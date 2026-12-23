@@ -4,7 +4,6 @@
  */
 import { BAIComputeSessionNodeNotificationItemFailureQuery } from '../__generated__/BAIComputeSessionNodeNotificationItemFailureQuery.graphql';
 import { BAIComputeSessionNodeNotificationItemFragment$key } from '../__generated__/BAIComputeSessionNodeNotificationItemFragment.graphql';
-import { useWebUINavigate } from '../hooks';
 import {
   NotificationState,
   useSetBAINotification,
@@ -42,7 +41,6 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
   'use memo';
   const { closeNotification } = useSetBAINotification();
   const { t } = useTranslation();
-  const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const node = useFragment(
     graphql`
@@ -88,12 +86,10 @@ const BAIComputeSessionNodeNotificationItem: React.FC<
                   fontWeight: 'normal',
                 }}
                 title={node.name || ''}
-                onClick={() => {
-                  navigate(
-                    `${buildProjectPath('session', { scope: 'project' })}${node.entityId ? `?${new URLSearchParams({ sessionDetail: node.entityId }).toString()}` : ''}`,
-                  );
-                  closeNotification(notification.key);
-                }}
+                to={buildProjectPath(`session/${node.entityId}`, {
+                  scope: 'project',
+                })}
+                onClick={() => closeNotification(notification.key)}
               >
                 {node.name}
               </BAILink>

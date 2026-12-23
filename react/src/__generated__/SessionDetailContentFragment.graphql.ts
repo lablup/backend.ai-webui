@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a3cb751d0a22505d481418e6efa00ad8>>
+ * @generated SignedSource<<da3225e76ac84f425eaa92970792b066>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,11 +25,6 @@ export type SessionDetailContentFragment$data = {
       readonly expireAt: string | null | undefined;
     }>;
   };
-  readonly kernels: {
-    readonly items: ReadonlyArray<{
-      readonly " $fragmentSpreads": FragmentRefs<"ConnectedKernelListFragment">;
-    }>;
-  };
   readonly mainKernelGroup: {
     readonly image: {
       readonly " $fragmentSpreads": FragmentRefs<"BAIImageNodeSimpleTagV2Fragment">;
@@ -49,7 +44,6 @@ export type SessionDetailContentFragment$data = {
   } | null | undefined;
   readonly name: string;
   readonly project: {
-    readonly domainId: string;
     readonly entityId: string;
   } | null | undefined;
   readonly resourceAllocation: {
@@ -73,7 +67,7 @@ export type SessionDetailContentFragment$data = {
     readonly email: string;
     readonly entityId: string;
   } | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTokenFragment" | "ContainerLogModalFragment" | "EditableSessionNameFragment" | "SessionActionButtonsFragment" | "SessionIdleChecksNodeFragment" | "SessionReservationFragment" | "SessionStatusBadgeFragment">;
+  readonly " $fragmentSpreads": FragmentRefs<"BAISessionAgentIdsFragment" | "BAISessionClusterModeFragment" | "BAISessionTypeTokenFragment" | "EditableSessionNameFragment" | "SessionActionButtonsFragment" | "SessionCurrentUsageFragment" | "SessionIdleChecksNodeFragment" | "SessionReservationFragment" | "SessionStatusBadgeFragment" | "SessionWaitingReasonFragment">;
   readonly " $fragmentType": "SessionDetailContentFragment";
 } | null | undefined;
 export type SessionDetailContentFragment$key = {
@@ -113,13 +107,6 @@ v2 = [
   }
 ],
 v3 = [
-  {
-    "kind": "Literal",
-    "name": "limit",
-    "value": 100
-  }
-],
-v4 = [
   (v0/*: any*/),
   (v1/*: any*/)
 ];
@@ -185,14 +172,7 @@ return {
       "name": "project",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "domainId",
-          "storageKey": null
-        }
+        (v0/*: any*/)
       ],
       "storageKey": null
     },
@@ -298,7 +278,13 @@ return {
         },
         {
           "alias": null,
-          "args": (v3/*: any*/),
+          "args": [
+            {
+              "kind": "Literal",
+              "name": "limit",
+              "value": 100
+            }
+          ],
           "concreteType": "KernelGroupVFolderMountPage",
           "kind": "LinkedField",
           "name": "vfolderMounts",
@@ -333,7 +319,7 @@ return {
                   "kind": "LinkedField",
                   "name": "vfolder",
                   "plural": false,
-                  "selections": (v4/*: any*/),
+                  "selections": (v3/*: any*/),
                   "storageKey": null
                 }
               ],
@@ -344,33 +330,6 @@ return {
         }
       ],
       "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": (v3/*: any*/),
-      "concreteType": "KernelPage",
-      "kind": "LinkedField",
-      "name": "kernels",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "Kernel",
-          "kind": "LinkedField",
-          "name": "items",
-          "plural": true,
-          "selections": [
-            {
-              "args": null,
-              "kind": "FragmentSpread",
-              "name": "ConnectedKernelListFragment"
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": "kernels(limit:100)"
     },
     {
       "alias": null,
@@ -414,7 +373,7 @@ return {
       "kind": "LinkedField",
       "name": "dependencies",
       "plural": true,
-      "selections": (v4/*: any*/),
+      "selections": (v3/*: any*/),
       "storageKey": null
     },
     {
@@ -445,11 +404,6 @@ return {
     {
       "args": null,
       "kind": "FragmentSpread",
-      "name": "ContainerLogModalFragment"
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
       "name": "SessionIdleChecksNodeFragment"
     },
     {
@@ -461,6 +415,16 @@ return {
       "args": null,
       "kind": "FragmentSpread",
       "name": "BAISessionClusterModeFragment"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "SessionCurrentUsageFragment"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "SessionWaitingReasonFragment"
     }
   ],
   "type": "Session",
@@ -468,6 +432,6 @@ return {
 };
 })();
 
-(node as any).hash = "8e840c71b5656fe2460eb8dad8a7b08c";
+(node as any).hash = "37d150f989d83d1ad0022a64ce3e9548";
 
 export default node;

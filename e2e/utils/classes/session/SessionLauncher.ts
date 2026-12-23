@@ -460,7 +460,7 @@ export class SessionLauncher {
     // Wait for the session type tab list as a reliable page-ready indicator.
     // The tablist (All / Interactive / Batch / Inference / Upload Sessions) is
     // always rendered, even when no sessions exist or the data API returns an
-    // error. Unlike `.ant-table` or the hidden radio inputs, the tablist is
+    // error. Unlike the table or the hidden radio inputs, the tablist is
     // always visible after navigation to the session page.
     await expect(this.page.getByRole('tablist')).toBeVisible({
       timeout: 10000,
@@ -475,14 +475,13 @@ export class SessionLauncher {
     const sessionRow = this.getSessionRow();
     await expect(sessionRow).toBeVisible({ timeout: 10000 });
 
-    // Click on the session name link
-    const sessionNameLink = sessionRow.getByText(this.options.sessionName);
-    await sessionNameLink.click();
+    // The name goes to the session page; the row opens the drawer.
+    await sessionRow.press('Enter');
 
     // Wait for drawer to open
-    const sessionDetailDrawer = this.page
-      .locator('.ant-drawer')
-      .filter({ hasText: 'Session Info' });
+    const sessionDetailDrawer = this.page.getByRole('dialog', {
+      name: 'Session Info',
+    });
     await expect(sessionDetailDrawer).toBeVisible({ timeout: 10000 });
 
     return sessionDetailDrawer;
