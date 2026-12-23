@@ -3800,6 +3800,20 @@
       "ViewMode": "视图模式",
       "WordWrap": "自动换行"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}} 内存",
+      "AcceleratorUtilization": "{{name}} 利用率",
+      "Forbidden": "您无权查看此会话的指标。",
+      "HourBeforeEnd": "结束前1小时",
+      "LastHour": "最近1小时",
+      "NeverStarted": "此会话从未运行，因此没有指标。",
+      "NoMetricsInRange": "此时间段内没有收集到指标。",
+      "NoMetricsYet": "尚未收集到指标。",
+      "NoPreset": "没有可读取使用量趋势的指标预设。",
+      "StoreUnavailable": "无法从指标存储读取使用量趋势。",
+      "Title": "使用量趋势",
+      "TooManyRequests": "正在运行的指标查询过多。请刷新后重试。"
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "请输入至少 4 个字母、数字、“.”、“_”和“-”的组合字符。",
       "SessionNameInvalidCharacter": "名字中间只能包含字母、数字和\"_\"。",

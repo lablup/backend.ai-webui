@@ -6,6 +6,10 @@ import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__genera
 import { SessionDetailContentFragment$key } from '../__generated__/SessionDetailContentFragment.graphql';
 import { SessionDetailContentQuery } from '../__generated__/SessionDetailContentQuery.graphql';
 import { convertToBinaryUnit } from '../helper';
+import {
+  parseSlotsToNumbers,
+  selectAllocatedResource,
+} from '../helper/sessionAllocatedResource';
 import { getUnifiedSlotNameFromTag } from '../helper/unifiedAcceleratorSlot';
 import {
   useCurrentUserInfo,
@@ -65,46 +69,6 @@ import { useLocation } from 'react-router-dom';
 
 // The highlighter modal carries shiki; load it when the modal first opens.
 const CodeHighlighterModal = React.lazy(() => import('./CodeHighlighterModal'));
-
-type ResourceNumbersResource = React.ComponentProps<
-  typeof ResourceNumbersOfSession
->['resource'];
-
-type SlotQuantity = {
-  readonly slotName: string;
-  readonly quantity: string | number;
-};
-
-/** A slot list as a `{ slotName: quantity }` map. */
-const slotsToMap = (slots?: ReadonlyArray<SlotQuantity> | null) =>
-  _.fromPairs(
-    _.map(slots, (slot) => [slot.slotName, String(slot.quantity)]),
-  ) as Record<string, string>;
-
-// When a session is tagged as using a unified-memory accelerator slot, its
-// quantity is auto-allocated and not meaningfully stored in the requested
-// slots. Surface that slot as the accelerator type so
-// `ResourceNumbersOfSession` renders it as the device description, and drop it
-// from the numeric slot map to avoid showing it twice.
-const buildResourceWithUnifiedSlot = (
-  slots?: ReadonlyArray<SlotQuantity> | null,
-  tag?: string | null,
-) => {
-  const slotMap = slotsToMap(slots);
-  const unifiedSlotName = getUnifiedSlotNameFromTag(tag);
-  return (unifiedSlotName
-    ? { ..._.omit(slotMap, unifiedSlotName), acceleratorType: unifiedSlotName }
-    : slotMap) as unknown as ResourceNumbersResource;
-};
-
-// Parse a slot list into a numeric map, dropping zero-valued slots so that
-// requested vs. allocated slots compare equal when they only differ by
-// absent/zero entries.
-const parseSlotsToNumbers = (slots?: ReadonlyArray<SlotQuantity> | null) =>
-  _.omitBy(
-    _.mapValues(slotsToMap(slots), (value) => _.toNumber(value)),
-    (value) => value === 0,
-  );
 
 const SessionDetailContent: React.FC<{
   id: string;
@@ -269,20 +233,10 @@ const SessionDetailContent: React.FC<{
 
   const resolvedProjectIdOfSession = session?.project?.entityId;
 
-  // Pass both the requested and the actually-allocated (occupied_slots)
-  // resources to `ResourceNumbersOfSession`, which surfaces the allocation as
-  // the primary value and renders any differing slot as `allocated / requested`
-  // (the requested amount shown as a muted reference). Here we only additionally
+  // The allocation is the primary value; `ResourceNumbersOfSession` renders a
+  // differing slot as `allocated / requested`. Here we only additionally
   // compute whether *any* slot differs, to flag the section label with a warning
   // icon.
-  const requestedResource = buildResourceWithUnifiedSlot(
-    session?.resourceAllocation.requested,
-    session?.tag,
-  );
-  const occupiedResource = buildResourceWithUnifiedSlot(
-    session?.resourceAllocation.used,
-    session?.tag,
-  );
   const hasOccupiedSlots = !_.isEmpty(
     parseSlotsToNumbers(session?.resourceAllocation.used),
   );
@@ -465,12 +419,11 @@ const SessionDetailContent: React.FC<{
                   <Token label={session.resourceGroup?.name ?? ''} />
                 </Tooltip>
                 <ResourceNumbersOfSession
-                  resource={
-                    hasOccupiedSlots ? occupiedResource : requestedResource
-                  }
-                  comparedResource={
-                    hasOccupiedSlots ? requestedResource : undefined
-                  }
+                  {...selectAllocatedResource(
+                    session.resourceAllocation.requested,
+                    session.resourceAllocation.used,
+                    session.tag,
+                  )}
                   showDividers
                 />
               </BAIFlex>

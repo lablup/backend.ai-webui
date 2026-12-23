@@ -23,16 +23,32 @@ vi.mock('../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks')>()),
   useSuspendedBackendaiClient: () => ({ _config: {} }),
 }));
-vi.mock('../../hooks/backendai', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
-  useCurrentUserInfo: () => [{ uuid: 'viewer-uuid' }, vi.fn()],
-}));
 vi.mock('../../hooks/useCurrentProject', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useCurrentProject')>()),
   useCurrentProjectValue: () => ({ id: 'project-id', name: 'default' }),
 }));
 vi.mock('../../hooks/useIsProjectAgnosticPage', () => ({
   useIsProjectAgnosticPage: () => false,
+}));
+
+vi.mock('../../hooks/backendai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../hooks/backendai')>()),
+  useCurrentUserInfo: () => [{ uuid: 'viewer-uuid' }, vi.fn()],
+  useResourceSlotsDetails: () => ({
+    mergedResourceSlots: { 'cuda.device': { human_readable_name: 'GPU' } },
+  }),
+}));
+// jsdom has no layout: the chart prints the points it was given.
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }: any) => children,
+  LineChart: ({ data }: any) => (
+    <output data-testid="points">{JSON.stringify(data)}</output>
+  ),
+  CartesianGrid: () => null,
+  Line: () => null,
+  Tooltip: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
 }));
 
 // Children with their own queries, settings or client calls.
@@ -107,6 +123,7 @@ const renderPage = (sessionId = SESSION_ID, search = '') => {
 const resolveSession = (
   environment: ReturnType<typeof createMockEnvironment>,
   ownerId: string | null,
+  overrides: Record<string, unknown> = {},
 ) =>
   act(async () => {
     environment.mock.resolveMostRecentOperation((operation) =>
@@ -126,9 +143,71 @@ const resolveSession = (
             startupCommand: 'python train.py',
             image: null,
           },
+          terminatedAt: null,
+          tag: null,
+          resourceAllocation: {
+            requested: [
+              { slotName: 'cpu', quantity: '2' },
+              { slotName: 'cuda.device', quantity: '1' },
+            ],
+            used: [],
+          },
+          ...overrides,
         }),
       }),
     );
+  });
+
+const TEMPLATE =
+  'sum by (value_type) (backendai_container_utilization{value_type!=""})';
+
+const resolvePreset = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  queryTemplate: string | null = TEMPLATE,
+) =>
+  act(async () => {
+    environment.mock.resolveMostRecentOperation({
+      data: {
+        publicMetricPresets: {
+          items: queryTemplate ? [{ queryTemplate }] : [],
+        },
+      },
+    });
+  });
+
+const series = (metric: string, kernel: string, value: string) => ({
+  metric: [
+    { key: 'container_metric_name', value: metric },
+    { key: 'backendai_kernel_id', value: kernel },
+  ],
+  values: [{ timestamp: 1000, value }],
+});
+
+const resolveMetrics = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  result: ReadonlyArray<ReturnType<typeof series>>,
+) =>
+  act(async () => {
+    environment.mock.resolveMostRecentOperation({
+      data: { scopedSessionMetric: { result } },
+    });
+  });
+
+const failMetrics = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  code: string,
+) =>
+  act(async () => {
+    environment.mock.resolve(environment.mock.getMostRecentOperation(), {
+      data: { scopedSessionMetric: null },
+      errors: [
+        {
+          message: code,
+          path: ['scopedSessionMetric'],
+          extensions: { code },
+        } as any,
+      ],
+    });
   });
 
 const failSession = (
@@ -216,5 +295,112 @@ describe('SessionDetailPage', () => {
     });
 
     expect(screen.getByText('session.SessionNotFound')).toBeInTheDocument();
+  });
+
+  it('draws the last hour of each resource, merging the kernels', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+
+    const { variables } = environment.mock.getMostRecentOperation().request;
+    expect(variables.scope).toEqual({ sessionId: SESSION_ID });
+    expect(variables.input.query).toContain('cpu_util|mem|cuda_util|cuda_mem');
+    const { start, end } = variables.input.timeRange;
+    expect(Date.parse(end) - Date.parse(start)).toBe(3_600_000);
+
+    await resolveMetrics(environment, [
+      series('cpu_util', 'a', '100'),
+      series('cpu_util', 'b', '40'),
+      series('mem', 'a', '20'),
+      series('mem', 'b', '40'),
+      series('cuda_mem', 'a', '88'),
+    ]);
+
+    expect(screen.getByText('session.launcher.CPU')).toBeInTheDocument();
+    expect(screen.getByText('session.launcher.Memory')).toBeInTheDocument();
+    expect(
+      screen.getByText('session.usageTrend.AcceleratorMemory'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('session.usageTrend.AcceleratorUtilization'),
+    ).not.toBeInTheDocument();
+    // 140 % of one core over 2 slots, then the mean of the kernels.
+    expect(
+      screen.getAllByTestId('points').map((node) => node.textContent),
+    ).toEqual(
+      [70, 30, 88].map((value) => JSON.stringify([{ timestamp: 1000, value }])),
+    );
+  });
+
+  it.each([
+    ['metric_store_read_unavailable', 'StoreUnavailable'],
+    ['metric-preset_read_bad-gateway', 'StoreUnavailable'],
+    ['session_read_forbidden', 'Forbidden'],
+    ['session_read_too-many-requests', 'TooManyRequests'],
+  ])('shows the allocation with the reason for %s', async (code, key) => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await failMetrics(environment, code);
+
+    expect(screen.getByText(`session.usageTrend.${key}`)).toBeInTheDocument();
+    expect(
+      screen.getByText('session.launcher.ResourceAllocation'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('python train.py')).toBeInTheDocument();
+  });
+
+  it('shows the allocation when no preset can be used', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment, null);
+    await act(async () => {
+      environment.mock.resolveMostRecentOperation({ data: {} });
+    });
+
+    expect(screen.getByText('session.usageTrend.NoPreset')).toBeInTheDocument();
+  });
+
+  it('says a session that has not started has no metrics yet', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'PENDING',
+      startedAt: null,
+    });
+    await resolvePreset(environment);
+    await act(async () => {
+      environment.mock.resolveMostRecentOperation({ data: {} });
+    });
+
+    expect(
+      screen.getByText('session.usageTrend.NoMetricsYet'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('session.launcher.ResourceAllocation'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('reads the hour before an ended session was terminated', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'TERMINATED',
+      terminatedAt: '2026-12-23T05:00:00.000Z',
+    });
+    await resolvePreset(environment);
+
+    expect(
+      environment.mock.getMostRecentOperation().request.variables.input
+        .timeRange,
+    ).toMatchObject({
+      start: '2026-12-23T04:00:00.000Z',
+      end: '2026-12-23T05:00:00.000Z',
+    });
+    await resolveMetrics(environment, []);
+    expect(
+      screen.getByText('session.usageTrend.NoMetricsInRange'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('session.usageTrend.HourBeforeEnd'),
+    ).toBeInTheDocument();
   });
 });

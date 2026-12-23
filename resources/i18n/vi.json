@@ -3800,6 +3800,20 @@
       "ViewMode": "Chế độ xem",
       "WordWrap": "Ngắt dòng"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Bộ nhớ {{name}}",
+      "AcceleratorUtilization": "Mức sử dụng {{name}}",
+      "Forbidden": "Bạn không có quyền xem số liệu của phiên này.",
+      "HourBeforeEnd": "1 giờ trước khi kết thúc",
+      "LastHour": "1 giờ qua",
+      "NeverStarted": "Phiên này chưa từng chạy nên không có số liệu.",
+      "NoMetricsInRange": "Không có số liệu trong khoảng thời gian này.",
+      "NoMetricsYet": "Chưa thu thập được số liệu.",
+      "NoPreset": "Không có mẫu số liệu nào đọc được xu hướng sử dụng.",
+      "StoreUnavailable": "Không thể đọc xu hướng sử dụng từ kho số liệu.",
+      "Title": "Xu hướng sử dụng",
+      "TooManyRequests": "Có quá nhiều truy vấn số liệu đang chạy. Hãy làm mới để thử lại."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Vui lòng nhập kết hợp ít nhất 4 chữ cái, số, '.', '_' và '-'.",
       "SessionNameInvalidCharacter": "Phần giữa của tên chỉ được chứa các chữ cái trong bảng chữ cái, số và '_'.",

@@ -3800,6 +3800,20 @@
       "ViewMode": "Ansichtsmodus",
       "WordWrap": "Zeilenumbruch"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}}-Speicher",
+      "AcceleratorUtilization": "{{name}}-Auslastung",
+      "Forbidden": "Sie dürfen die Metriken dieser Sitzung nicht einsehen.",
+      "HourBeforeEnd": "Letzte Stunde vor dem Ende",
+      "LastHour": "Letzte Stunde",
+      "NeverStarted": "Diese Sitzung wurde nie ausgeführt und hat daher keine Metriken.",
+      "NoMetricsInRange": "In diesem Zeitraum wurden keine Metriken erfasst.",
+      "NoMetricsYet": "Noch wurden keine Metriken erfasst.",
+      "NoPreset": "Keine Metrikvorlage kann den Nutzungsverlauf lesen.",
+      "StoreUnavailable": "Der Nutzungsverlauf kann nicht aus dem Metrikspeicher gelesen werden.",
+      "Title": "Nutzungsverlauf",
+      "TooManyRequests": "Zu viele Metrikabfragen laufen. Aktualisieren Sie, um es erneut zu versuchen."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Bitte geben Sie eine Kombination aus mindestens 4 Buchstaben, Zahlen, „.“, „_“ und „-“ ein.",
       "SessionNameInvalidCharacter": "Die Mitte eines Namens darf nur Buchstaben des Alphabets, Zahlen und '_' enthalten.",

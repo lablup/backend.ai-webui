@@ -3802,6 +3802,20 @@
       "ViewMode": "檢視模式",
       "WordWrap": "自動換行"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}} 記憶體",
+      "AcceleratorUtilization": "{{name}} 使用率",
+      "Forbidden": "您無權查看此工作階段的指標。",
+      "HourBeforeEnd": "結束前1小時",
+      "LastHour": "最近1小時",
+      "NeverStarted": "此工作階段從未執行，因此沒有指標。",
+      "NoMetricsInRange": "此期間未收集到指標。",
+      "NoMetricsYet": "尚未收集到指標。",
+      "NoPreset": "沒有可讀取使用量趨勢的指標預設。",
+      "StoreUnavailable": "無法從指標儲存讀取使用量趨勢。",
+      "Title": "使用量趨勢",
+      "TooManyRequests": "執行中的指標查詢過多。請重新整理後再試。"
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "請輸入至少 4 個字母、數字、「.」、「_」和「-」的組合字元。",
       "SessionNameInvalidCharacter": "名字中间只能包含字母、数字和\"_\"。",

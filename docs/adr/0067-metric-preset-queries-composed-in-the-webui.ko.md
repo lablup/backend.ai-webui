@@ -48,7 +48,7 @@ flowchart LR
 
 | Function            | Change                                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `addLabelMatchers`  | 한 metric의 모든 series selector에 matcher를 더하고, matcher 없이 읽히는 series가 생기면 `null`을 돌려준다 |
+| `addLabelMatchers`  | 한 metric의 모든 series selector에 matcher를 더하고, `__name__` selector가 있거나 그 metric의 selector가 없으면 `null`을 돌려준다 |
 | `groupByLabels`     | `by` 절을 더하고, label을 남길 수 없으면 `null`을 돌려준다                                                 |
 | `replaceTimeWindow` | range selector에 있는 preset의 `timeWindow`를 바꾼다                                                       |
 

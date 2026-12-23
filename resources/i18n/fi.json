@@ -3798,6 +3798,20 @@
       "ViewMode": "Näkymätila",
       "WordWrap": "Rivitys"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "{{name}}-muisti",
+      "AcceleratorUtilization": "{{name}}-käyttöaste",
+      "Forbidden": "Sinulla ei ole oikeutta nähdä tämän istunnon mittareita.",
+      "HourBeforeEnd": "Viimeinen tunti ennen päättymistä",
+      "LastHour": "Viimeisin tunti",
+      "NeverStarted": "Tätä istuntoa ei koskaan suoritettu, joten sillä ei ole mittareita.",
+      "NoMetricsInRange": "Tältä ajanjaksolta ei kerätty mittareita.",
+      "NoMetricsYet": "Mittareita ei ole vielä kerätty.",
+      "NoPreset": "Mikään mittariesiasetus ei pysty lukemaan käytön kehitystä.",
+      "StoreUnavailable": "Käytön kehitystä ei voida lukea mittaritietovarastosta.",
+      "Title": "Käytön kehitys",
+      "TooManyRequests": "Liian monta mittarikyselyä on käynnissä. Yritä uudelleen päivittämällä."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Kirjoita vähintään 4 kirjaimen, numeroiden, '.', '_' ja '-' yhdistelmä.",
       "SessionNameInvalidCharacter": "Nimen keskellä voi olla vain aakkosia, numeroita ja '_'.",

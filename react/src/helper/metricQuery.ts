@@ -52,7 +52,7 @@ const NAME_MATCHER = /(?:^|,)\s*__name__\s*[=!]/;
 
 /**
  * Adds the matchers to every series selector of `metricName`. `null` when there are
- * matchers to add and a series of the query would be read without them.
+ * matchers to add and the query has a selector by `__name__` or none of `metricName`.
  */
 export const addLabelMatchers = (
   query: string,

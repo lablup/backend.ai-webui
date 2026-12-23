@@ -48,7 +48,7 @@ Only `react/src/helper/metricQuery.ts` changes the text of a template.
 
 | Function            | Change                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `addLabelMatchers`  | adds matchers to every series selector of one metric, or returns `null` when a series would be read without them |
+| `addLabelMatchers`  | adds matchers to every series selector of one metric, or returns `null` for a `__name__` selector or none of the metric |
 | `groupByLabels`     | adds a `by` clause, or returns `null` when the labels cannot be kept                                             |
 | `replaceTimeWindow` | replaces the preset's `timeWindow` in range selectors                                                            |
 

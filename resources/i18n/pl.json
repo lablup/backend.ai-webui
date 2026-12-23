@@ -3801,6 +3801,20 @@
       "ViewMode": "Tryb widoku",
       "WordWrap": "Zawijanie wierszy"
     },
+    "usageTrend": {
+      "AcceleratorMemory": "Pamięć {{name}}",
+      "AcceleratorUtilization": "Wykorzystanie {{name}}",
+      "Forbidden": "Nie masz uprawnień do wyświetlania metryk tej sesji.",
+      "HourBeforeEnd": "Ostatnia godzina przed zakończeniem",
+      "LastHour": "Ostatnia godzina",
+      "NeverStarted": "Ta sesja nigdy nie była uruchomiona, więc nie ma metryk.",
+      "NoMetricsInRange": "W tym okresie nie zebrano metryk.",
+      "NoMetricsYet": "Nie zebrano jeszcze żadnych metryk.",
+      "NoPreset": "Żadne ustawienie metryk nie pozwala odczytać trendu użycia.",
+      "StoreUnavailable": "Nie można odczytać trendu użycia z magazynu metryk.",
+      "Title": "Trend użycia",
+      "TooManyRequests": "Trwa zbyt wiele zapytań o metryki. Odśwież, aby spróbować ponownie."
+    },
     "validation": {
       "PleaseFollowSessionNameRule": "Wprowadź kombinację co najmniej 4 liter, cyfr, „.”, „_” i „-”.",
       "SessionNameInvalidCharacter": "Środek nazwy może zawierać tylko litery alfabetu, cyfry i \"_\".",
