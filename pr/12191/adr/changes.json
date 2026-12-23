@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "feat/gh-11969-v2-session-page",
-  "baseSha": "6a80d2bc79acc9b6fb062fd81c3b70010313dc1d",
-  "headSha": "6af037f19e066130b6671095297c5920a9315384",
+  "baseSha": "1566a9c74eb5362fca3719c7d0d6f61a421fc560",
+  "headSha": "a2f1e2ceccf8991c2a4befea08e7fc2a5a92bfab",
   "adrs": [
     {
       "id": "0063",
