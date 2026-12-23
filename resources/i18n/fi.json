@@ -2221,6 +2221,7 @@
     "Loading": "Ladataan...",
     "Manual": "Manuaalinen",
     "MaxValueNotification": "{{name}} on oltava maksimi {{max}}",
+    "MetricStoreUnavailable": "Mittareita ei voida lukea mittarivarastosta.",
     "ModifiedAt": "Muokattu",
     "NSelected": "{{count}} valittu",
     "NavigateToDetailPage": "Siirry yksityiskohtien sivulle",

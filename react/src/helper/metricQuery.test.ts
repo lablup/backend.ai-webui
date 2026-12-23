@@ -1,5 +1,6 @@
 import {
   addLabelMatchers,
+  isMetricStoreError,
   groupByLabels,
   replaceTimeWindow,
 } from './metricQuery';
@@ -74,5 +75,17 @@ describe('addLabelMatchers without a selector to narrow', () => {
     expect(addLabelMatchers('sum({__name__="m"})', 'm', [])).toBe(
       'sum({__name__="m"})',
     );
+  });
+});
+
+describe('isMetricStoreError', () => {
+  it.each([
+    ['metric-store_read_unavailable', true],
+    ['metric-store_read_bad-gateway', true],
+    ['session-metric_read_bad-request', false],
+    ['session_read_forbidden', false],
+    [undefined, false],
+  ])('reads %s', (code, expected) => {
+    expect(isMetricStoreError(code)).toBe(expected);
   });
 });

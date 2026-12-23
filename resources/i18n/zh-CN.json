@@ -2223,6 +2223,7 @@
     "Loading": "加载中...",
     "Manual": "手册",
     "MaxValueNotification": "{{name}} 必须是最大值 {{max}}",
+    "MetricStoreUnavailable": "无法从指标存储中读取指标。",
     "ModifiedAt": "修改日期",
     "NSelected": "{{count}}已选择",
     "NavigateToDetailPage": "转至详细信息页面",

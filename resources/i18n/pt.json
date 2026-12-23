@@ -2223,6 +2223,7 @@
     "Loading": "A carregar...",
     "Manual": "Manual",
     "MaxValueNotification": "{{name}} deve ser o máximo {{max}}",
+    "MetricStoreUnavailable": "Não é possível ler as métricas do armazenamento de métricas.",
     "ModifiedAt": "Última modificação",
     "NSelected": "{{contagem}} selecionado",
     "NavigateToDetailPage": "Ir para a página de pormenores",

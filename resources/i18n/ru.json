@@ -2221,6 +2221,7 @@
     "Loading": "Загрузка...",
     "Manual": "Руководство",
     "MaxValueNotification": "{{name}} должен быть максимальным {{max}}",
+    "MetricStoreUnavailable": "Не удаётся прочитать метрики из хранилища метрик.",
     "ModifiedAt": "Дата изменения",
     "NSelected": "{{count}} выбран",
     "NavigateToDetailPage": "Перейдите на страницу с подробной информацией",

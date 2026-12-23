@@ -2221,6 +2221,7 @@
     "Loading": "Φόρτωση...",
     "Manual": "Χειροκίνητο",
     "MaxValueNotification": "{{name}} πρέπει να είναι το μέγιστο {{max}}",
+    "MetricStoreUnavailable": "Δεν είναι δυνατή η ανάγνωση μετρήσεων από τον χώρο αποθήκευσης μετρήσεων.",
     "ModifiedAt": "Τελευταία τροποποίηση",
     "NSelected": "{{count}} επιλεγμένα",
     "NavigateToDetailPage": "Μεταβείτε στη σελίδα λεπτομερειών",

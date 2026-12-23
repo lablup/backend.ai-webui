@@ -4,8 +4,14 @@
  */
 import type { SessionMetricGraphQuery } from '../../../__generated__/SessionMetricGraphQuery.graphql';
 import { convertToBinaryUnit, convertToDecimalUnit } from '../../../helper';
-import { addLabelMatchers, groupByLabels } from '../../../helper/metricQuery';
+import { getErrorCode } from '../../../helper/forbiddenError';
+import {
+  addLabelMatchers,
+  groupByLabels,
+  isMetricStoreError,
+} from '../../../helper/metricQuery';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
+import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import './SessionMetricGraph.css';
 import { ChartTooltipContent } from '@lablup/ui-common';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
@@ -21,7 +27,7 @@ import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay';
 import {
   CartesianGrid,
   Legend,
@@ -126,46 +132,69 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   const { token } = useTheme();
   const step = stepOf(dayDiff);
 
-  // Every graph asks the same query, which Relay sends once.
+  const environment = useRelayEnvironment();
+
+  // Every graph asks the same query, which is sent once.
   const query = toContainerMetricsQuery(queryTemplate);
-  const { scopedSessionMetric } = useLazyLoadQuery<SessionMetricGraphQuery>(
-    graphql`
-      query SessionMetricGraphQuery(
-        $scope: SessionMetricScope!
-        $input: SessionMetricQueryInput!
-        $skip: Boolean!
-      ) {
-        scopedSessionMetric(scope: $scope, input: $input) @skip(if: $skip) {
-          result {
-            metric {
-              key
-              value
-            }
-            values {
-              timestamp
-              value
-            }
-          }
-        }
-      }
-    `,
-    {
-      scope: { userId },
-      input: {
-        query: query ?? '',
-        timeRange: {
-          start: dayjs.unix(Number(startDate)).toISOString(),
-          end: dayjs.unix(Number(endDate)).toISOString(),
-          step,
-        },
-      },
-      skip: query === null,
-    },
-    {
-      fetchPolicy: 'store-and-network',
+  // Not `useLazyLoadQuery`: the field is non-null, so a metric store error
+  // answers with no data at all, which Relay throws and `@catch` cannot take.
+  const { data: metric } = useSuspenseTanQuery({
+    queryKey: [
+      'SessionMetricGraph',
+      userId,
+      query,
+      startDate,
+      endDate,
+      step,
       fetchKey,
+    ],
+    queryFn: async () => {
+      if (query === null) return { isStoreError: false, series: [] };
+      try {
+        const data = await fetchQuery<SessionMetricGraphQuery>(
+          environment,
+          graphql`
+            query SessionMetricGraphQuery(
+              $scope: SessionMetricScope!
+              $input: SessionMetricQueryInput!
+            ) {
+              scopedSessionMetric(scope: $scope, input: $input) {
+                result {
+                  metric {
+                    key
+                    value
+                  }
+                  values {
+                    timestamp
+                    value
+                  }
+                }
+              }
+            }
+          `,
+          {
+            scope: { userId },
+            input: {
+              query,
+              timeRange: {
+                start: dayjs.unix(Number(startDate)).toISOString(),
+                end: dayjs.unix(Number(endDate)).toISOString(),
+                step,
+              },
+            },
+          },
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        return {
+          isStoreError: false,
+          series: data?.scopedSessionMetric.result ?? [],
+        };
+      } catch (error) {
+        if (!isMetricStoreError(getErrorCode(error))) throw error;
+        return { isStoreError: true, series: [] };
+      }
     },
-  );
+  });
 
   const convertMetricFunction: Record<
     string,
@@ -175,7 +204,7 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   };
 
   const values =
-    scopedSessionMetric?.result.find((series) =>
+    metric.series.find((series) =>
       series.metric.some(
         (label) => label.key === METRIC_LABEL && label.value === metricName,
       ),
@@ -195,6 +224,10 @@ const SessionMetricGraphBody: React.FC<PrometheusMetricGraphProps> = ({
   );
   const avgUsed = usedNumbers.length > 0 ? _.mean(usedNumbers) : undefined;
   const metricUnit = convertMetricUnit(undefined, metricName).numberUnit;
+
+  if (metric.isStoreError) {
+    return <EmptyState isCompact title={t('general.MetricStoreUnavailable')} />;
+  }
 
   return (
     <>

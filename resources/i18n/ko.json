@@ -2223,6 +2223,7 @@
     "Loading": "로딩 중...",
     "Manual": "수동",
     "MaxValueNotification": "{{ name }} 최대 값은 {{ max }}입니다",
+    "MetricStoreUnavailable": "지표 저장소에서 지표를 읽을 수 없습니다.",
     "ModifiedAt": "수정일",
     "NSelected": "{{count}}개 선택됨",
     "NavigateToDetailPage": "상세 페이지로 이동",

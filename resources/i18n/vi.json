@@ -2223,6 +2223,7 @@
     "Loading": "Đang tải...",
     "Manual": "Thủ công",
     "MaxValueNotification": "{{name}} phải tối đa {{max}}",
+    "MetricStoreUnavailable": "Không thể đọc số liệu từ kho số liệu.",
     "ModifiedAt": "Ngày chỉnh sửa",
     "NSelected": "{{Count}} Đã chọn",
     "NavigateToDetailPage": "Chuyển đến trang chi tiết",

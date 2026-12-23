@@ -2222,6 +2222,7 @@
     "Loading": "Ładowanie...",
     "Manual": "Podręcznik",
     "MaxValueNotification": "{{name}} musi być maksymalna {{max}}.",
+    "MetricStoreUnavailable": "Nie można odczytać metryk z magazynu metryk.",
     "ModifiedAt": "Data modyfikacji",
     "NSelected": "{{count}} wybrany",
     "NavigateToDetailPage": "Przejdź do strony szczegółów",

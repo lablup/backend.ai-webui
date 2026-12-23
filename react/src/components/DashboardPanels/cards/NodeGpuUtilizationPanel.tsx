@@ -5,6 +5,9 @@
 import type { NodeGpuUtilizationPanelPresetsQuery } from '../../../__generated__/NodeGpuUtilizationPanelPresetsQuery.graphql';
 import type { NodeGpuUtilizationPanelResultQuery } from '../../../__generated__/NodeGpuUtilizationPanelResultQuery.graphql';
 import { CATALOG_FETCH_LIMIT } from '../../../helper/const-vars';
+import { getErrorCode } from '../../../helper/forbiddenError';
+import { isMetricStoreError } from '../../../helper/metricQuery';
+import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
 import { useDashboardResourceGroups } from '../DashboardResourceGroups';
 import { ChartBox } from '../ResourceChartPanel';
 import MemberCard from '../memberCards/MemberCard';
@@ -41,7 +44,12 @@ import React, {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 import type { Result } from 'relay-runtime';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -89,6 +97,7 @@ const GpuUtilizationChart: React.FC<{
   'use memo';
   const { t } = useTranslation();
   const colors = useChartColors();
+  const environment = useRelayEnvironment();
   // The axis, the parsing and the refresh key follow the same deferred inputs the query runs on.
   const { start, end, step, timeWindow } = gpuUtilRange(timeRange);
   const deferred = useDeferredValue({
@@ -103,64 +112,85 @@ const GpuUtilizationChart: React.FC<{
       isAgent: preset.targetType === 'AGENT',
     },
   });
-  const data = useLazyLoadQuery<NodeGpuUtilizationPanelResultQuery>(
-    graphql`
-      query NodeGpuUtilizationPanelResultQuery(
-        $scope: SessionMetricScope!
-        $agentScope: AgentMetricScope!
-        $input: SessionMetricQueryInput!
-        $agentInput: AgentMetricQueryInput!
-        $isAgent: Boolean!
-      ) {
-        scopedSessionMetric(scope: $scope, input: $input)
-          @skip(if: $isAgent)
-          @catch(to: RESULT) {
-          status
-          result {
-            metric {
-              key
-              value
+  // Not `useLazyLoadQuery`: the fields are non-null, so a metric store error
+  // answers with no data at all, which Relay throws and `@catch` cannot take.
+  const { data: response } = useSuspenseTanQuery({
+    queryKey: [
+      'NodeGpuUtilizationPanel',
+      deferred.variables,
+      deferred.fetchKey,
+    ],
+    queryFn: async () => {
+      try {
+        const data = await fetchQuery<NodeGpuUtilizationPanelResultQuery>(
+          environment,
+          graphql`
+            query NodeGpuUtilizationPanelResultQuery(
+              $scope: SessionMetricScope!
+              $agentScope: AgentMetricScope!
+              $input: SessionMetricQueryInput!
+              $agentInput: AgentMetricQueryInput!
+              $isAgent: Boolean!
+            ) {
+              scopedSessionMetric(scope: $scope, input: $input)
+                @skip(if: $isAgent)
+                @catch(to: RESULT) {
+                status
+                result {
+                  metric {
+                    key
+                    value
+                  }
+                  values {
+                    timestamp
+                    value
+                  }
+                }
+              }
+              scopedAgentMetric(scope: $agentScope, input: $agentInput)
+                @include(if: $isAgent)
+                @catch(to: RESULT) {
+                status
+                result {
+                  metric {
+                    key
+                    value
+                  }
+                  values {
+                    timestamp
+                    value
+                  }
+                }
+              }
             }
-            values {
-              timestamp
-              value
-            }
-          }
-        }
-        scopedAgentMetric(scope: $agentScope, input: $agentInput)
-          @include(if: $isAgent)
-          @catch(to: RESULT) {
-          status
-          result {
-            metric {
-              key
-              value
-            }
-            values {
-              timestamp
-              value
-            }
-          }
-        }
+          `,
+          {
+            ...deferred.variables,
+            agentScope: deferred.variables.scope,
+            agentInput: deferred.variables.input,
+          },
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        return { data, isStoreError: false };
+      } catch (error) {
+        if (!isMetricStoreError(getErrorCode(error))) throw error;
+        return { data: undefined, isStoreError: true };
       }
-    `,
-    {
-      ...deferred.variables,
-      agentScope: deferred.variables.scope,
-      agentInput: deferred.variables.input,
     },
-    { fetchPolicy: 'store-and-network', fetchKey: deferred.fetchKey },
-  );
+  });
   const result = readOrThrow(
     deferred.variables.isAgent
-      ? data.scopedAgentMetric
-      : data.scopedSessionMetric,
+      ? response.data?.scopedAgentMetric
+      : response.data?.scopedSessionMetric,
     'the GPU utilization preset result',
   );
   if (result && result.status !== 'success') {
     throw new Error(`Prometheus reported status ${result.status}`);
   }
   const series = result ? toNodeGpuSeries(result.result, deferred.source) : [];
+  if (response.isStoreError) {
+    return <GpuUtilizationEmpty title={t('general.MetricStoreUnavailable')} />;
+  }
   if (series.length === 0) {
     return (
       <GpuUtilizationEmpty title={t('dashboard.card.NoGpuUtilizationData')} />

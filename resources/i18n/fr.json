@@ -2222,6 +2222,7 @@
     "Loading": "Chargement...",
     "Manual": "Manuel",
     "MaxValueNotification": "{{nom}} doit être maximum {{max}}",
+    "MetricStoreUnavailable": "Impossible de lire les métriques depuis le stockage des métriques.",
     "ModifiedAt": "Date de modification",
     "NSelected": "{{count}} sélectionné",
     "NavigateToDetailPage": "Aller à la page de détails",

@@ -2223,6 +2223,7 @@
     "Loading": "Wird geladen...",
     "Manual": "Handbuch",
     "MaxValueNotification": "{{name}} muss maximal {{max}} sein",
+    "MetricStoreUnavailable": "Metriken können nicht aus dem Metrikspeicher gelesen werden.",
     "ModifiedAt": "Änderungsdatum",
     "NSelected": "{{Zahl}} ausgewählt",
     "NavigateToDetailPage": "Zur Detailseite gehen",

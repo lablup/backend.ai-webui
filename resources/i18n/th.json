@@ -2214,6 +2214,7 @@
     "Loading": "กำลังโหลด...",
     "Manual": "คู่มือ",
     "MaxValueNotification": "{{name}} ต้องมีค่าสูงสุด {{max}}",
+    "MetricStoreUnavailable": "ไม่สามารถอ่านเมตริกจากที่เก็บเมตริกได้",
     "ModifiedAt": "วันที่แก้ไข",
     "NSelected": "{{count}} เลือก",
     "NavigateToDetailPage": "ไปที่หน้าโดยละเอียด",
