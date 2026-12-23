@@ -19,7 +19,8 @@
 - 기대 결과: 모든 사용자와 프로젝트의 폴더를 보는 표와 폴더 생성 버튼이 보인다
 - 실행: press "Escape"
 - 실행: click "a[href='/admin/data']"
-- 실행: wait "input#vfolder-filter"
+- 실행: wait "[role=group]:has(input[role=combobox])"
+- 실행: wait "button:has(.lucide-plus)"
 - 실행: wait "table thead th"
 - 실행: wait 3000
 
@@ -48,7 +49,7 @@
 - 실행: fill ".uic-modal[data-uic-modal-open] #name" "flow-admin-data-folder"
 - 실행: wait 1000
 - 실행: click "text=호스트를 선택하세요"
-- 실행: click "text=local"
+- 실행: click ":popover-open [role=option]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input#name[value='flow-admin-data-folder']"
 - 실행: wait "text=local"
 - 실행: wait 1000
@@ -112,23 +113,33 @@
 - 실행: wait 2000
 
 ## 영구 삭제 확인 창
-- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&v=3
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&statusCategory=deleted&v=3
 - 하는 동작: 휴지통 탭에서 영구 삭제를 누른다
 - 기대 결과: 폴더 이름을 넣어야 하는 영구 삭제 창이 열린다
-- 실행: click "text=휴지통"
 - 실행: wait "text=flow-admin-data-folder"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete-forever]"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait 1000
 
 ## 영구 삭제
-- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&v=3
-- 하는 동작: 폴더 이름을 넣고 영구 삭제를 누른다
-- 기대 결과: 창이 닫히고 폴더가 목록에서 사라진다
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&statusCategory=deleted&v=4
+- 하는 동작: 휴지통 탭에서 영구 삭제를 누르고 폴더 이름을 넣어 삭제한다
+- 기대 결과: 창이 닫히고 삭제가 접수된다
 - 실행: wait "text=flow-admin-data-folder"
-- 실행: wait "text=flow-admin-data-folder"
+- 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
+- 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-delete-forever]"
+- 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-admin-data-folder"
 - 실행: wait 1000
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
+- 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
+- 실행: wait 20000
+
+## 영구 삭제 결과
+- 경로: /admin/data?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-admin-data-folder%22%7D%7D&statusCategory=deleted&v=5
+- 하는 동작: 휴지통 탭을 다시 연다
+- 기대 결과: 삭제한 폴더가 목록에 없다
+- 실행: wait "text=표시할 데이터가 없습니다"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-delete-forever]))"
-- 실행: wait 3000
+- 실행: wait 2000

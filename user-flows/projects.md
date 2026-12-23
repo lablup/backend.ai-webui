@@ -79,7 +79,7 @@
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: click "tbody:not(:has(tr ~ tr)) [data-testid=bai-name-action-set-project-admin]"
-- 실행: click "text=사용자 검색 및 선택"
+- 실행: click ".uic-modal[data-uic-modal-open] button[aria-haspopup]"
 - 실행: wait ":popover-open [role=option]"
 - 실행: wait 1000
 
@@ -134,7 +134,7 @@
 ## 삭제
 - 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive
 - 하는 동작: 프로젝트 이름을 넣고 삭제를 누른다
-- 기대 결과: 창이 닫히고 프로젝트가 목록에서 사라진다
+- 기대 결과: 창이 닫히고 삭제 안내가 보인다
 - 실행: wait "text=flow-projects-project"
 - 실행: wait "tbody:not(:has(tr ~ tr)) tr[aria-rowindex]"
 - 실행: fill ".uic-modal[data-uic-modal-open] input" "flow-projects-project"
@@ -142,5 +142,12 @@
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait ".astryx-toast[data-type=info]"
+- 실행: wait 20000
+
+## 삭제 결과
+- 경로: /admin/project?filter=%7B%22name%22%3A%7B%22equals%22%3A%22flow-projects-project%22%7D%7D&status=inactive&v=deleted
+- 하는 동작: 비활성 목록을 다시 연다
+- 기대 결과: 삭제한 프로젝트가 목록에 없다
+- 실행: wait "text=표시할 데이터가 없습니다"
 - 실행: wait "body:not(:has([data-testid=bai-name-action-purge]))"
-- 실행: wait 3000
+- 실행: wait 2000

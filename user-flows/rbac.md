@@ -316,7 +316,7 @@
 - 실행: click ".uic-modal[data-uic-modal-open] button[data-variant=destructive]:not([aria-disabled=true])"
 - 실행: wait "body:not(:has(.uic-modal[data-uic-modal-open]))"
 - 실행: wait ".astryx-toast[data-type=info]"
-- 실행: wait 3000
+- 실행: wait 20000
 
 ## 할당한 사용자 삭제 결과
 - 경로: /admin/users?filter=%7B%22email%22%3A%7B%22equals%22%3A%22flow-rbac-user%40example.com%22%7D%7D&status=INACTIVE&v=2
