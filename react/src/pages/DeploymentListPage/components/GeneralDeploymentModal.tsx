@@ -320,6 +320,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       ports: [{ protocol: 'HTTP' }],
       environ: [],
       vfolderMounts: [],
+      allocationPreset: 'auto-select',
     },
     source
       ? {
