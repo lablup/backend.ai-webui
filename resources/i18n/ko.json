@@ -2091,6 +2091,18 @@
       "SelectDateRange": "기간 선택"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "리비전을 추가할 수 없습니다",
+    "CannotCreateDeployment": "배포를 만들 수 없습니다",
+    "CannotStartSession": "세션을 시작할 수 없습니다",
+    "CreateDeployment": "이 프로젝트에서 배포를 만들 권한이 없습니다. 프로젝트 관리자에게 배포 생성 권한을 요청하십시오.",
+    "CreateSession": "이 프로젝트에서 세션을 만들 권한이 없습니다. 프로젝트 관리자에게 세션 생성 권한을 요청하십시오.",
+    "ImageDeployment": "이 이미지로 배포를 만들 권한이 없습니다. 관리자에게 이미지 사용 권한을 요청하십시오.",
+    "ImageRevision": "이 이미지로 리비전을 추가할 권한이 없습니다. 관리자에게 이미지 사용 권한을 요청하십시오.",
+    "ImageSession": "이 이미지로 세션을 만들 권한이 없습니다. 관리자에게 이미지 사용 권한을 요청하십시오.",
+    "UpdateDeployment": "이 배포를 수정할 권한이 없습니다. 프로젝트 관리자에게 배포 수정 권한을 요청하십시오.",
+    "VFolder": "선택한 폴더를 사용할 권한이 없습니다. 폴더 소유자나 관리자에게 폴더 접근 권한을 요청하십시오."
+  },
   "general": {
     "AIAgent": "AI 에이전트",
     "AccessKey": "액세스 키",

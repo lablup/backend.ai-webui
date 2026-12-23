@@ -7,7 +7,7 @@ import DeploymentSettingModal, {
   type DeploymentFirstRevisionModalProps,
 } from './DeploymentSettingModal';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -91,11 +91,13 @@ vi.mock('backend.ai-ui', async (importOriginal) => {
 const FirstRevisionModalStub = ({
   resourceGroupId,
   onSubmit,
+  refusal,
 }: DeploymentFirstRevisionModalProps) => (
   <button
     type="button"
     data-testid="mock-first-revision"
     data-resource-group-id={resourceGroupId}
+    data-refused={!!refusal}
     onClick={() =>
       onSubmit({
         modelMountConfig: {
@@ -286,5 +288,40 @@ describe('DeploymentSettingModal edit mode', () => {
     expect(
       await screen.findByDisplayValue('existing-deployment'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('DeploymentSettingModal permission refusal', () => {
+  it('stays on the first-revision step and hands it the refusal', async () => {
+    const user = userEvent.setup();
+    const { environment, onRequestClose } = renderModal({
+      id: 'fixed-project-id',
+      name: 'fixed-project-name',
+    });
+
+    await fillRequiredFieldsAndSubmit(user);
+    await waitFor(() => {
+      expect(environment.mock.getAllOperations()).toHaveLength(1);
+    });
+    const operation = environment.mock.getMostRecentOperation();
+    act(() => {
+      environment.mock.nextValue(operation, {
+        data: null,
+        errors: [
+          {
+            message: 'Forbidden',
+            extensions: { code: 'image_create_forbidden' },
+          },
+        ],
+      } as never);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-first-revision')).toHaveAttribute(
+        'data-refused',
+        'true',
+      );
+    });
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });

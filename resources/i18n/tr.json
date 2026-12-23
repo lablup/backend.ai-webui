@@ -2089,6 +2089,18 @@
       "SelectDateRange": "Tarih Aralığı Seç"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Revizyon eklenemiyor",
+    "CannotCreateDeployment": "Dağıtım oluşturulamıyor",
+    "CannotStartSession": "Oturum başlatılamıyor",
+    "CreateDeployment": "Bu projede dağıtım oluşturma izniniz yok. Dağıtım oluşturma iznini proje yöneticisinden isteyin.",
+    "CreateSession": "Bu projede oturum oluşturma izniniz yok. Oturum oluşturma iznini proje yöneticisinden isteyin.",
+    "ImageDeployment": "Bu imajla dağıtım oluşturma izniniz yok. İmajı kullanma iznini yöneticinizden isteyin.",
+    "ImageRevision": "Bu imajla revizyon ekleme izniniz yok. İmajı kullanma iznini yöneticinizden isteyin.",
+    "ImageSession": "Bu imajla oturum oluşturma izniniz yok. İmajı kullanma iznini yöneticinizden isteyin.",
+    "UpdateDeployment": "Bu dağıtımı değiştirme izniniz yok. Dağıtım düzenleme iznini proje yöneticisinden isteyin.",
+    "VFolder": "Seçilen klasörü kullanma izniniz yok. Klasör erişimini klasör sahibinden veya yöneticinizden isteyin."
+  },
   "general": {
     "AIAgent": "YZ Aracısı",
     "AccessKey": "Erişim Anahtarı",

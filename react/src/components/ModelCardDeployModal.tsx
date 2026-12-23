@@ -11,9 +11,11 @@ import {
   DEPLOYMENT_NAME_MAX_LENGTH,
   buildDeploymentNameWithSuffix,
 } from '../helper/deploymentName';
+import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useProjectPath } from '../hooks/useRouteScope';
+import CreationRefusalBanner from './CreationRefusalBanner';
 import DeploymentPresetDetailModal from './DeploymentPresetDetailModal';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -172,23 +174,28 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const selectedName = Form.useWatch('name', form);
   const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
+  const [refusal, setRefusal] = useState<unknown>(null);
+  // A refused auto-deploy shows the selection UI to say why, and keeps it
+  // until it is closed: a resubmit clears the banner, not the dialog.
+  const [wasRefused, setWasRefused] = useState(false);
+  const isSilentDeploy = isAutoDeployScenario && !wasRefused;
+
   const handleDeploy = (): Promise<void> => {
     if (!modelCardRowId || !modelCard?.vfolderId || !projectId) {
       return Promise.resolve();
     }
 
-    const presetId = isAutoDeployScenario
+    const presetId = isSilentDeploy
       ? availablePresets[0]?.entityId
       : effectivePresetId;
-    const resourceGroupId = isAutoDeployScenario
+    const resourceGroupId = isSilentDeploy
       ? resourceGroups[0]?.entityId
       : form.getFieldValue('resourceGroupId');
-    const name = isAutoDeployScenario
-      ? defaultName
-      : form.getFieldValue('name');
+    const name = isSilentDeploy ? defaultName : form.getFieldValue('name');
 
     if (!presetId || !resourceGroupId || !name) return Promise.resolve();
 
+    setRefusal(null);
     return new Promise<void>((resolve, reject) => {
       commitDeploy({
         variables: {
@@ -209,6 +216,12 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           // only fires for network errors). Surface the backend message.
           if (errors && errors.length > 0) {
             const firstError = errors[0];
+            if (parseForbiddenCode(getErrorCode(firstError))) {
+              setRefusal(firstError);
+              setWasRefused(true);
+              resolve();
+              return;
+            }
             const errorMessage =
               firstError?.message ?? getErrorMessage(firstError);
             message.error(errorMessage);
@@ -228,6 +241,13 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           resolve();
         },
         onError: (error) => {
+          if (parseForbiddenCode(getErrorCode(error))) {
+            // Handled: the dialog stays open and says why.
+            setRefusal(error);
+            setWasRefused(true);
+            resolve();
+            return;
+          }
           message.error(error.message || t('modelStore.DeployFailed'));
           reject(error);
         },
@@ -271,17 +291,17 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
     afterClose?.();
   });
   useEffect(() => {
-    if (wasOpenRef.current && !open && isAutoDeployScenario) {
+    if (wasOpenRef.current && !open && isSilentDeploy) {
       fireAfterCloseForAutoDeploy();
     }
     wasOpenRef.current = open;
-  }, [open, isAutoDeployScenario]);
+  }, [open, isSilentDeploy]);
 
   // Scenario 2: don't render a modal at all — the effect above will trigger
   // the mutation and navigation. Returning null here means the parent never
   // mounts any modal chrome, avoiding a flash of an empty modal before the
   // serving detail navigation kicks in.
-  if (isAutoDeployScenario) {
+  if (isSilentDeploy) {
     return null;
   }
 
@@ -306,9 +326,13 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
       {...modalProps}
       open={open}
       afterClose={afterClose}
-      onOk={handleDeploy}
+      // The failure is already reported; the dialog stays open.
+      onOk={() => handleDeploy().catch(() => {})}
       onCancel={onClose}
     >
+      {refusal ? (
+        <CreationRefusalBanner error={refusal} kind="deployment" />
+      ) : null}
       {noAvailablePresets && (
         <Banner
           role="status"

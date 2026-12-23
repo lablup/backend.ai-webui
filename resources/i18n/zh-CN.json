@@ -2091,6 +2091,18 @@
       "SelectDateRange": "选择日期范围"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "无法添加修订版本",
+    "CannotCreateDeployment": "无法创建部署",
+    "CannotStartSession": "无法启动会话",
+    "CreateDeployment": "您没有在此项目中创建部署的权限。请向项目管理员申请创建部署的权限。",
+    "CreateSession": "您没有在此项目中创建会话的权限。请向项目管理员申请创建会话的权限。",
+    "ImageDeployment": "您没有使用此镜像创建部署的权限。请向管理员申请该镜像的使用权限。",
+    "ImageRevision": "您没有使用此镜像添加修订版本的权限。请向管理员申请该镜像的使用权限。",
+    "ImageSession": "您没有使用此镜像创建会话的权限。请向管理员申请该镜像的使用权限。",
+    "UpdateDeployment": "您没有修改此部署的权限。请向项目管理员申请编辑部署的权限。",
+    "VFolder": "您没有使用所选文件夹的权限。请向文件夹所有者或管理员申请文件夹访问权限。"
+  },
   "general": {
     "AIAgent": "AI 代理",
     "AccessKey": "访问密钥",

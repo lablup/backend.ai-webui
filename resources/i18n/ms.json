@@ -2089,6 +2089,18 @@
       "SelectDateRange": "Pilih Julat Tarikh"
     }
   },
+  "forbidden": {
+    "CannotAddRevision": "Semakan tidak dapat ditambah",
+    "CannotCreateDeployment": "Deployment tidak dapat dicipta",
+    "CannotStartSession": "Sesi tidak dapat dimulakan",
+    "CreateDeployment": "Anda tiada kebenaran untuk mencipta deployment dalam projek ini. Minta kebenaran mencipta deployment daripada pentadbir projek.",
+    "CreateSession": "Anda tiada kebenaran untuk mencipta sesi dalam projek ini. Minta kebenaran mencipta sesi daripada pentadbir projek.",
+    "ImageDeployment": "Anda tiada kebenaran untuk mencipta deployment dengan imej ini. Minta kebenaran menggunakan imej daripada pentadbir anda.",
+    "ImageRevision": "Anda tiada kebenaran untuk menambah semakan dengan imej ini. Minta kebenaran menggunakan imej daripada pentadbir anda.",
+    "ImageSession": "Anda tiada kebenaran untuk mencipta sesi dengan imej ini. Minta kebenaran menggunakan imej daripada pentadbir anda.",
+    "UpdateDeployment": "Anda tiada kebenaran untuk mengubah deployment ini. Minta kebenaran menyunting deployment daripada pentadbir projek.",
+    "VFolder": "Anda tiada kebenaran untuk menggunakan folder yang dipilih. Minta akses folder daripada pemilik folder atau pentadbir anda."
+  },
   "general": {
     "AIAgent": "Ejen AI",
     "AccessKey": "Kunci akses",
