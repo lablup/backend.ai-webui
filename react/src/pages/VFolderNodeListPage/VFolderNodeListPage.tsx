@@ -697,9 +697,28 @@ const VFolderNodeListPage: React.FC<VFolderNodeListPageProps> = ({
       </BAICard>
       <FolderCreateModal
         open={isOpenCreateModal}
-        project={projectContext}
+        // The switch picks the default target; "All" falls back to the current project.
+        project={
+          hasScopeSwitch && projectScope === 'personal'
+            ? personalProject
+            : projectContext
+        }
+        projectOptions={
+          hasScopeSwitch && projectContext && personalProject
+            ? [
+                {
+                  ...projectContext,
+                  label: `${t('data.CurrentProject')} (${projectContext.name})`,
+                },
+                { ...personalProject, label: t('projectSelect.MyProject') },
+              ]
+            : undefined
+        }
         autoMountScopeType={
-          currentProject.id === personalProject?.id ? 'USER' : 'PROJECT'
+          currentProject.id === personalProject?.id ||
+          (hasScopeSwitch && projectScope === 'personal')
+            ? 'USER'
+            : 'PROJECT'
         }
         initialValues={{
           usage_mode:

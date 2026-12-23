@@ -42,6 +42,7 @@ import {
   BAIAlertIconWithTooltip,
   BAIEntityLabelCell,
   BAIEntityLabelSettingModal,
+  BAIFlex,
   BAIBooleanToken,
   BAIIconWithTooltip,
   BAIModal,
@@ -529,7 +530,7 @@ interface VFolderNodesV2Props extends Omit<
    * service" row action renders disabled with this string as its tooltip.
    */
   noDeployTooltip?: string;
-  /** The viewer's personal project, labelled "My Project" in the Project column. */
+  /** The viewer's personal project: labelled "My Project", and other projects' folders are marked invited. */
   personalProjectId?: string;
 }
 
@@ -847,9 +848,20 @@ const VFolderNodesV2: React.FC<VFolderNodesV2Props> = ({
             render: (__, vfolder) => {
               const projectId = vfolder.ownership?.projectId;
               if (!projectId) return '-';
-              return projectId === personalProjectId
-                ? t('projectSelect.MyProject')
-                : (vfolder.ownership?.project?.basicInfo?.name ?? '-');
+              if (projectId === personalProjectId) {
+                return t('projectSelect.MyProject');
+              }
+              const projectName =
+                vfolder.ownership?.project?.basicInfo?.name ?? '-';
+              // Only the Data page names a personal project; the admin list has none.
+              return personalProjectId && projectId !== project?.id ? (
+                <BAIFlex gap="xs" align="center" wrap="wrap">
+                  {projectName}
+                  <Token label={t('data.InvitedFolder')} />
+                </BAIFlex>
+              ) : (
+                projectName
+              );
             },
           },
           {
