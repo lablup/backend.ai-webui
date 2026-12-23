@@ -34,6 +34,10 @@ import {
   convertToV2OrderBy,
 } from '../../helper';
 import {
+  deploymentKindParamKey,
+  deploymentKindParser,
+} from '../../helper/deploymentKind';
+import {
   ADMIN_MODEL_CARD_FILTER_KEYS,
   sanitizeModelCardFilter,
 } from '../../helper/modelCardFilter';
@@ -44,10 +48,6 @@ import {
 } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
-import {
-  deploymentKindParamKey,
-  deploymentKindParser,
-} from '../DeploymentListPage/helper/deploymentKind';
 import AdminDeployment from './components/AdminDeployment';
 import AdminDeploymentPreset, {
   AdminDeploymentPresetQuery,

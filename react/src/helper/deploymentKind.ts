@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { useRouteScope } from '../../../hooks/useRouteScope';
+import type { useRouteScope } from '../hooks/useRouteScope';
 import { parseAsStringLiteral } from 'nuqs';
 
 /** The kind tabs of the three deployment lists (ADR 0065); the first is the default. */
@@ -17,3 +17,8 @@ export const deploymentKindParser =
 export const deploymentKindParamKey = (
   scope: ReturnType<typeof useRouteScope>,
 ) => (scope === 'admin' ? 'kind' : 'tab');
+
+/** The kind of a deployment, from its `managedBy`: the list tab it is on. */
+export const deploymentKindOf = (
+  managedBy: string | null | undefined,
+): DeploymentKind => (managedBy === 'MODEL_DEPLOYMENT' ? 'model' : 'general');

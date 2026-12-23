@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0c176f80266ad8e6b12f3d863a7c2b1d>>
+ * @generated SignedSource<<12f19117b2b805695cc3b455ce860af1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,12 +10,12 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
-export type SessionSchedulingHistoryModalQuery$variables = {
+export type SessionSchedulingHistoryTableQuery$variables = {
   limit?: number | null | undefined;
   offset?: number | null | undefined;
   sessionId: string;
 };
-export type SessionSchedulingHistoryModalQuery$data = {
+export type SessionSchedulingHistoryTableQuery$data = {
   readonly scopedTransitionHistories: {
     readonly items: ReadonlyArray<{
       readonly " $fragmentSpreads": FragmentRefs<"BAISchedulingHistoryNodesFragment">;
@@ -23,9 +23,9 @@ export type SessionSchedulingHistoryModalQuery$data = {
     readonly totalCount: number;
   };
 };
-export type SessionSchedulingHistoryModalQuery = {
-  response: SessionSchedulingHistoryModalQuery$data;
-  variables: SessionSchedulingHistoryModalQuery$variables;
+export type SessionSchedulingHistoryTableQuery = {
+  response: SessionSchedulingHistoryTableQuery$data;
+  variables: SessionSchedulingHistoryTableQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -88,7 +88,7 @@ return {
     ],
     "kind": "Fragment",
     "metadata": null,
-    "name": "SessionSchedulingHistoryModalQuery",
+    "name": "SessionSchedulingHistoryTableQuery",
     "selections": [
       {
         "alias": null,
@@ -130,7 +130,7 @@ return {
       (v1/*: any*/)
     ],
     "kind": "Operation",
-    "name": "SessionSchedulingHistoryModalQuery",
+    "name": "SessionSchedulingHistoryTableQuery",
     "selections": [
       {
         "alias": null,
@@ -274,16 +274,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b61ed1fa5da4e9d45e4429027e14a01b",
+    "cacheID": "a45164afffb8f05fb93f6447de65ff1d",
     "id": null,
     "metadata": {},
-    "name": "SessionSchedulingHistoryModalQuery",
+    "name": "SessionSchedulingHistoryTableQuery",
     "operationKind": "query",
-    "text": "query SessionSchedulingHistoryModalQuery(\n  $sessionId: UUID!\n  $limit: Int\n  $offset: Int\n) {\n  scopedTransitionHistories(target: {type: \"session\", id: $sessionId}, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAISchedulingHistoryNodesFragment\n    }\n  }\n}\n\nfragment BAISchedulingHistoryNodesFragment on TransitionHistory {\n  id\n  category\n  phase\n  fromState\n  toState\n  result\n  errorCode\n  message\n  attempts\n  createdAt\n  updatedAt\n  actor {\n    __typename\n    type\n    ... on TransitionHistoryUserActor {\n      userId\n    }\n  }\n}\n"
+    "text": "query SessionSchedulingHistoryTableQuery(\n  $sessionId: UUID!\n  $limit: Int\n  $offset: Int\n) {\n  scopedTransitionHistories(target: {type: \"session\", id: $sessionId}, limit: $limit, offset: $offset) {\n    totalCount\n    items {\n      ...BAISchedulingHistoryNodesFragment\n    }\n  }\n}\n\nfragment BAISchedulingHistoryNodesFragment on TransitionHistory {\n  id\n  category\n  phase\n  fromState\n  toState\n  result\n  errorCode\n  message\n  attempts\n  createdAt\n  updatedAt\n  actor {\n    __typename\n    type\n    ... on TransitionHistoryUserActor {\n      userId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "8eae8a417626cba9b79f3c4c7cddd966";
+(node as any).hash = "483ad6741e2be0454113292f2f76c28f";
 
 export default node;

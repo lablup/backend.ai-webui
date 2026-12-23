@@ -13,36 +13,45 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }));
 
 describe('WebUIBreadcrumb', () => {
-  it('returns to the list it was opened from in a project with a non-ASCII name', async () => {
-    const project = encodeURIComponent('연구팀');
-    const listHref = `/project/${project}/deployments?tab=general`;
-    const router = createMemoryRouter(
-      [
+  it.each([
+    ...['연구팀', 'a&b', 'a+b', 'a@b', '50%', 'a?b', 'a#b'].map((name) => [
+      name,
+      encodeURIComponent(name),
+    ]),
+    // An address typed by hand: the router cannot decode it either.
+    ['50% (not encoded)', '50%'],
+  ])(
+    'returns to the list it was opened from in a project named %s',
+    async (_name, project) => {
+      const listHref = `/project/${project}/deployments?tab=general`;
+      const router = createMemoryRouter(
+        [
+          {
+            path: '/project/:projectName/deployments',
+            handle: { labelKey: 'webui.menu.Deployments' },
+            children: [
+              {
+                path: ':deploymentId',
+                handle: { labelKey: 'deployment.Deployment' },
+                element: <WebUIBreadcrumb />,
+              },
+            ],
+          },
+        ],
         {
-          path: '/project/:projectName/deployments',
-          handle: { labelKey: 'webui.menu.Deployments' },
-          children: [
+          initialEntries: [
             {
-              path: ':deploymentId',
-              handle: { labelKey: 'deployment.Deployment' },
-              element: <WebUIBreadcrumb />,
+              pathname: `/project/${project}/deployments/abc`,
+              state: { listHref },
             },
           ],
         },
-      ],
-      {
-        initialEntries: [
-          {
-            pathname: `/project/${project}/deployments/abc`,
-            state: { listHref },
-          },
-        ],
-      },
-    );
-    render(<RouterProvider router={router} />);
+      );
+      render(<RouterProvider router={router} />);
 
-    expect(
-      await screen.findByRole('link', { name: 'webui.menu.Deployments' }),
-    ).toHaveAttribute('href', listHref);
-  });
+      expect(
+        await screen.findByRole('link', { name: 'webui.menu.Deployments' }),
+      ).toHaveAttribute('href', listHref);
+    },
+  );
 });

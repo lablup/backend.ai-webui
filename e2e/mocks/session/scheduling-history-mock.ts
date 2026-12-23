@@ -1,5 +1,5 @@
 /**
- * Mock response for SessionSchedulingHistoryModalQuery.
+ * Mock response for SessionSchedulingHistoryTableQuery.
  *
  * Provides five state transition records covering the lifecycle:
  *   enqueue → schedule-sessions → check → promote → start

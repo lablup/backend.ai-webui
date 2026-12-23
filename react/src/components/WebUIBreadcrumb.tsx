@@ -11,6 +11,20 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useMatches } from 'react-router-dom';
 
+// `match.pathname` is decoded by the router; decode an address the same way,
+// keeping it as it is when it cannot be decoded (the router's `decodePath`).
+const toMatchPathname = (href: string) => {
+  const { pathname } = new URL(href, window.location.origin);
+  try {
+    return pathname
+      .split('/')
+      .map((segment) => decodeURIComponent(segment).replace(/\//g, '%2F'))
+      .join('/');
+  } catch {
+    return pathname;
+  }
+};
+
 interface WebUIBreadcrumbProps extends BAIFlexProps {}
 const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
   // A list passes its address, so the crumb back to it keeps its tab.
@@ -58,11 +72,8 @@ const WebUIBreadcrumb: React.FC<WebUIBreadcrumbProps> = (props) => {
       <Breadcrumbs variant="supporting">
         {_.map(breadcrumbMatches, (match, index) => {
           const isLast = index === breadcrumbMatches.length - 1;
-          // `match.pathname` is decoded and `listHref` is not.
           const isListCrumb =
-            !!listHref &&
-            new URL(listHref, window.location.origin).pathname ===
-              new URL(match.pathname, window.location.origin).pathname;
+            !!listHref && toMatchPathname(listHref) === match.pathname;
           const href = isListCrumb
             ? listHref
             : // @ts-ignore
