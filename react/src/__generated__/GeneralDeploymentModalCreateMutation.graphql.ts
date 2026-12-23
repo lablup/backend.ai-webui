@@ -1,0 +1,173 @@
+/**
+ * @generated SignedSource<<fa541fb0aa5f24a0c26aa476e786eda6>>
+ * @lightSyntaxTransform
+ * @nogrep
+ */
+
+/* tslint:disable */
+/* eslint-disable */
+// @ts-nocheck
+
+import { ConcreteRequest } from 'relay-runtime';
+export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
+export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
+export type CreateDeploymentInput = {
+  agentIds?: ReadonlyArray<string> | null | undefined;
+  initialRevision: InitialDeploymentRevisionInput;
+  name: string;
+  openToPublic?: boolean | null | undefined;
+  projectId: string;
+  replicaCount?: number | null | undefined;
+  resourceGroupId: string;
+  revisionHistoryLimit?: number | null | undefined;
+  routePort?: number | null | undefined;
+  strategy?: string | null | undefined;
+  strategySettings?: unknown | null | undefined;
+  tags?: ReadonlyArray<string> | null | undefined;
+};
+export type InitialDeploymentRevisionInput = {
+  bootstrapScript?: string | null | undefined;
+  callbackUrl?: string | null | undefined;
+  clusterMode?: ClusterMode | null | undefined;
+  clusterSize?: number | null | undefined;
+  environ?: unknown | null | undefined;
+  healthCheck?: DeploymentHealthCheckInput | null | undefined;
+  imageId?: string | null | undefined;
+  metricsEndpoint?: DeploymentMetricsEndpointInput | null | undefined;
+  modelDefinition?: unknown | null | undefined;
+  modelMountConfig?: ModelMountConfigInput | null | undefined;
+  mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
+  ports?: ReadonlyArray<DeploymentRevisionPortInput> | null | undefined;
+  presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
+  resourceOpts?: unknown | null | undefined;
+  resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
+  revisionPresetId?: string | null | undefined;
+  runtimeVariantId?: string | null | undefined;
+  startupCommand?: string | null | undefined;
+  terminationGracePeriod?: number | null | undefined;
+};
+export type ResourceSlotQuantityInput = {
+  quantity: string;
+  slotName: string;
+};
+export type RuntimeVariantPresetValueInput = {
+  runtimeVariantPresetId: string;
+  value: string;
+};
+export type ModelMountConfigInput = {
+  definitionPath?: string | null | undefined;
+  mountDestination?: string | null | undefined;
+  permission?: VFolderMountPermission | null | undefined;
+  subpath?: string | null | undefined;
+  vfolderId: string;
+};
+export type DeploymentRevisionPortInput = {
+  port: number;
+  protocol: DeploymentPortProtocol;
+};
+export type DeploymentHealthCheckInput = {
+  expectedStatusCode?: number | null | undefined;
+  initialDelay?: number | null | undefined;
+  interval?: number | null | undefined;
+  maxRetries?: number | null | undefined;
+  maxWaitTime?: number | null | undefined;
+  path?: string | null | undefined;
+  port: number;
+};
+export type DeploymentMetricsEndpointInput = {
+  path: string;
+  port: number;
+};
+export type DeploymentRevisionMountInput = {
+  mountDestination?: string | null | undefined;
+  mountPermission?: VFolderMountPermission | null | undefined;
+  subpath?: string | null | undefined;
+  vfolderId: string;
+};
+export type GeneralDeploymentModalCreateMutation$variables = {
+  input: CreateDeploymentInput;
+};
+export type GeneralDeploymentModalCreateMutation$data = {
+  readonly createDeployment: {
+    readonly entityId: string;
+    readonly id: string;
+  };
+};
+export type GeneralDeploymentModalCreateMutation = {
+  response: GeneralDeploymentModalCreateMutation$data;
+  variables: GeneralDeploymentModalCreateMutation$variables;
+};
+
+const node: ConcreteRequest = (function(){
+var v0 = [
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "input"
+  }
+],
+v1 = [
+  {
+    "alias": null,
+    "args": [
+      {
+        "kind": "Variable",
+        "name": "input",
+        "variableName": "input"
+      }
+    ],
+    "concreteType": "Deployment",
+    "kind": "LinkedField",
+    "name": "createDeployment",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "id",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      }
+    ],
+    "storageKey": null
+  }
+];
+return {
+  "fragment": {
+    "argumentDefinitions": (v0/*: any*/),
+    "kind": "Fragment",
+    "metadata": null,
+    "name": "GeneralDeploymentModalCreateMutation",
+    "selections": (v1/*: any*/),
+    "type": "Mutation",
+    "abstractKey": null
+  },
+  "kind": "Request",
+  "operation": {
+    "argumentDefinitions": (v0/*: any*/),
+    "kind": "Operation",
+    "name": "GeneralDeploymentModalCreateMutation",
+    "selections": (v1/*: any*/)
+  },
+  "params": {
+    "cacheID": "4faaaeabf088f5a891bb81d2541b3236",
+    "id": null,
+    "metadata": {},
+    "name": "GeneralDeploymentModalCreateMutation",
+    "operationKind": "mutation",
+    "text": "mutation GeneralDeploymentModalCreateMutation(\n  $input: CreateDeploymentInput!\n) {\n  createDeployment(input: $input) {\n    id\n    entityId\n  }\n}\n"
+  }
+};
+})();
+
+(node as any).hash = "fad02c1d9aae904cb6c1b888c5a20426";
+
+export default node;

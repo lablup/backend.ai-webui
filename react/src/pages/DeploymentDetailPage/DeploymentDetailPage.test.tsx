@@ -5,8 +5,11 @@
 import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import DeploymentDetailPage from './DeploymentDetailPage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -102,6 +105,10 @@ vi.mock('../../hooks/useRouteScope', async (importOriginal) => {
     useRouteScope: () => 'project',
   };
 });
+
+vi.mock('../../hooks/useThemeMode', () => ({
+  useThemeMode: () => ({ isDarkMode: false }),
+}));
 
 vi.mock('../../hooks/useWebUIMenuItems', () => ({
   getPathFromMenuKey: () => '/start',
@@ -216,20 +223,24 @@ const renderPage = (deploymentOverrides: Record<string, any> = {}) => {
     }),
   );
   render(
-    <RelayEnvironmentProvider environment={environment}>
-      <MemoryRouter initialEntries={['/deployments/deployment-0000']}>
-        <>
-          <Suspense fallback={null}>
-            <Routes>
-              <Route
-                path="/deployments/:deploymentId"
-                element={<DeploymentDetailPage />}
-              />
-            </Routes>
-          </Suspense>
-        </>
-      </MemoryRouter>
-    </RelayEnvironmentProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <NuqsTestingAdapter>
+        <RelayEnvironmentProvider environment={environment}>
+          <MemoryRouter initialEntries={['/deployments/deployment-0000']}>
+            <>
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route
+                    path="/deployments/:deploymentId"
+                    element={<DeploymentDetailPage />}
+                  />
+                </Routes>
+              </Suspense>
+            </>
+          </MemoryRouter>
+        </RelayEnvironmentProvider>
+      </NuqsTestingAdapter>
+    </QueryClientProvider>,
   );
 };
 
@@ -393,5 +404,71 @@ describe('DeploymentDetailPage by deployment kind (ADR 0065)', () => {
     expect(screen.getByTestId('mock-log-button')).toBeInTheDocument();
     expect(screen.queryByTestId('mock-model-summary')).toBeNull();
     expect(chatButton()).toBeNull();
+  });
+});
+
+describe('DeploymentDetailPage Add revision window', () => {
+  const WITH_MODEL = {
+    runtimeVariantId: 'variant-id',
+    modelDefinition: null,
+    modelMountConfig: { vfolderId: 'folder-id' },
+  };
+  const WITHOUT_MODEL = {
+    runtimeVariantId: null,
+    modelDefinition: null,
+    modelMountConfig: null,
+  };
+
+  beforeAll(() => {
+    // The general window's image list reads this file.
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve({
+        json: () => Promise.resolve({ imageInfo: {}, tagAlias: {} }),
+      }),
+    );
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const clickAddRevision = async (overrides: Record<string, any>) => {
+    mockIsProjectAgnosticPage = true;
+    renderPage(overrides);
+    await screen.findByText('test-deployment');
+    await userEvent.setup().click(addRevisionButton());
+  };
+
+  it.each([
+    [
+      'a model deployment',
+      { managedBy: 'MODEL_DEPLOYMENT', currentRevision: WITH_MODEL },
+    ],
+    [
+      'a model deployment not yet moved',
+      { managedBy: null, currentRevision: WITH_MODEL },
+    ],
+  ])('opens the model window for %s', async (_label, overrides) => {
+    await clickAddRevision(overrides);
+
+    expect(
+      await screen.findByTestId('mock-add-revision-modal'),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a general deployment', { currentRevision: WITHOUT_MODEL }],
+    [
+      'a deployment with no revision',
+      { currentRevision: null, targetRevision: null },
+    ],
+  ])('opens the general window for %s', async (_label, overrides) => {
+    await clickAddRevision({ managedBy: null, ...overrides });
+
+    expect(
+      await screen.findByRole('textbox', { name: 'deployment.StartCommand' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('mock-add-revision-modal'),
+    ).not.toBeInTheDocument();
   });
 });

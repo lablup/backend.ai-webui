@@ -25,7 +25,9 @@ import {
 } from '../../../hooks';
 import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import GeneralDeploymentModal from '../../DeploymentListPage/components/GeneralDeploymentModal';
 import { startCommandOf } from '../helper/revisionRun';
+import { usesGeneralRevisionModal } from '../helper/revisionWindow';
 import DeploymentRevisionCompareDrawer from './DeploymentRevisionCompareDrawer';
 import { Badge } from '@lablup/ui-common/Badge';
 import { Button } from '@lablup/ui-common/Button';
@@ -262,7 +264,22 @@ const DeploymentRevisionHistoryTab: React.FC<
         desiredState
         projectId
         managedBy
+        currentRevision {
+          runtimeVariantId
+          modelDefinition
+          modelMountConfig {
+            vfolderId
+          }
+        }
+        targetRevision {
+          runtimeVariantId
+          modelDefinition
+          modelMountConfig {
+            vfolderId
+          }
+        }
         ...DeploymentAddRevisionModal_deployment
+        ...GeneralDeploymentModal_deployment
       }
     `,
     deploymentFrgmt,
@@ -374,6 +391,7 @@ const DeploymentRevisionHistoryTab: React.FC<
                 }
                 ...DeploymentRevisionDetail_revision
                 ...DeploymentAddRevisionModal_revisionSource
+                ...GeneralDeploymentModal_revision
               }
             }
           }
@@ -1072,15 +1090,27 @@ const DeploymentRevisionHistoryTab: React.FC<
           Mirrors `DeploymentDetailPage` / `VFolderNodesV2`. */}
       <Suspense fallback={null}>
         <BAIUnmountAfterClose>
-          <DeploymentAddRevisionModal
-            open={!!sourceRevisionFrgmt}
-            deploymentFrgmt={deployment}
-            sourceRevisionFrgmt={sourceRevisionFrgmt}
-            onRequestClose={(success) => {
-              setSourceRevisionFrgmt(null);
-              if (success) handleRefresh();
-            }}
-          />
+          {usesGeneralRevisionModal(deployment) ? (
+            <GeneralDeploymentModal
+              open={!!sourceRevisionFrgmt}
+              deploymentFrgmt={deployment}
+              sourceRevisionFrgmt={sourceRevisionFrgmt}
+              onRequestClose={(success) => {
+                setSourceRevisionFrgmt(null);
+                if (success) handleRefresh();
+              }}
+            />
+          ) : (
+            <DeploymentAddRevisionModal
+              open={!!sourceRevisionFrgmt}
+              deploymentFrgmt={deployment}
+              sourceRevisionFrgmt={sourceRevisionFrgmt}
+              onRequestClose={(success) => {
+                setSourceRevisionFrgmt(null);
+                if (success) handleRefresh();
+              }}
+            />
+          )}
         </BAIUnmountAfterClose>
       </Suspense>
     </>
