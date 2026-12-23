@@ -145,6 +145,7 @@ Keep the step so that the blocked screen is captured.
 ### Selectors
 
 - Prefer CSS selectors such as `data-testid`, `autocomplete` and `role`. `text=` depends on the browser language
+- Do not pick a menu or list item by its position. Use something only that item has, such as its icon class (`[role=menuitem]:has(.lucide-log-out)`)
 - There is no file upload command, so an upload goes only as far as the upload window
 
 ### Environment variables

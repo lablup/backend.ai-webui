@@ -79,6 +79,6 @@
 - 경로: /project/default/dashboard
 - 하는 동작: 사용자 정보 변경을 누른다
 - 기대 결과: 성명과 허용된 클라이언트 IP 를 바꾸는 창이 열린다
-- 실행: click "[role=menu] [role=menuitem]:nth-last-of-type(4)"
+- 실행: click "[role=menu] [role=menuitem]:has(.lucide-lock)"
 - 실행: wait ".uic-modal[data-uic-modal-open] input"
 - 실행: wait 1000

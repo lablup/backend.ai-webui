@@ -45,7 +45,7 @@
 - 경로: /project/default/dashboard
 - 하는 동작: 메뉴의 로그아웃을 누른다
 - 기대 결과: 로그인 화면으로 돌아간다
-- 실행: click "[role=menu] [role=menuitem]:last-of-type"
+- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 
@@ -64,7 +64,7 @@
 - 하는 동작: 메뉴에서 로그아웃한다
 - 기대 결과: 로그인 화면으로 돌아간다
 - 실행: click "[data-testid=user-dropdown-button]"
-- 실행: click "[role=menu] [role=menuitem]:last-of-type"
+- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 
@@ -99,7 +99,7 @@
 - 경로: /admin/dashboard
 - 하는 동작: 메뉴에서 로그아웃한다
 - 기대 결과: 로그인 화면으로 돌아간다
-- 실행: click "[role=menu] [role=menuitem]:last-of-type"
+- 실행: click "[role=menu] [role=menuitem]:has(.lucide-log-out)"
 - 실행: wait "input[autocomplete=username]"
 - 실행: wait 3000
 
