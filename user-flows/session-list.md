@@ -43,10 +43,19 @@
 ## 배치 탭
 - 경로: /project/default/session?type=interactive
 - 하는 동작: 배치 탭을 누른다
-- 기대 결과: 배치 탭이 선택되고 인터랙티브 세션은 보이지 않는다
+- 기대 결과: 배치 탭이 선택된다
 - 실행: click "button[data-tab-value=batch]"
 - 실행: wait "button[data-tab-value=batch][aria-current=true]"
 - 실행: wait 3000
+
+## 배치 탭 이름 검색
+- 경로: /project/default/session?type=batch&filter=%7B%22name%22%3A%7B%22contains%22%3A%22flow-session-list-main%22%7D%7D
+- 하는 동작: 배치 탭에서 만든 인터랙티브 세션의 이름으로 거른다
+- 기대 결과: 이름 조건이 걸린 배치 목록이 비어 있다
+- 실행: wait "button[data-tab-value=batch][aria-current=true]"
+- 실행: wait "text=flow-session-list-main"
+- 실행: wait "tbody:not(:has(tr[aria-rowindex])) .lucide-inbox"
+- 실행: wait 1000
 
 ## 이름 검색
 - 경로: /project/default/session?type=all
@@ -75,7 +84,7 @@
 - 기대 결과: 상태 배지가 RUNNING 이다
 - 실행: click "text=flow-session-list-main"
 - 실행: wait "text=세션 타입"
-- 실행: wait "text=RUNNING"
+- 실행: wait "dialog[open] :has(> button[aria-label='세션 스케줄링 기록']) .astryx-badge[title=RUNNING]"
 - 실행: wait 1000
 
 ## 스케줄링 기록
@@ -181,7 +190,7 @@
 - 실행: wait 1000
 
 ## 세션 종료
-- 경로: /project/default/session?type=all
+- 경로: /project/default/session?type=all&step=terminate
 - 하는 동작: flow-session-list-main 세션의 상세에서 세션 종료를 누르고 확인한다
 - 기대 결과: 종료됨 목록에 세션이 보인다
 - 실행: click "text=flow-session-list-main"
