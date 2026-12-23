@@ -239,6 +239,19 @@ describe('VFolderDeployModal permission refusal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('keeps the dialog for a failure other than a permission refusal', async () => {
+    const { onClose } = await refuse(
+      'deployment_create_conflict',
+      'name already taken',
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'name already taken (deployment_create_conflict)',
+    );
+    expect(screen.getByDisplayValue(FOLDER_NAME)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("shows the server's message and code for an unknown code", async () => {
     await refuse('widget_create_forbidden', 'no widgets for you');
 

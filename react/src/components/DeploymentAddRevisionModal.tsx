@@ -607,7 +607,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   const [mode, setMode] = useBAISettingUserState(
     'deploymentRevisionCreationMode',
   );
-  const effectiveMode = mode ?? 'preset';
+  // The preset "empty state" probe runs as a side-effect fetchQuery rather
+  // than part of the main `useLazyLoadQuery`, because reading the count
+  // from the lazy query throws a Suspense up to the nearest parent
+  // boundary — which, with no inner boundary, lands in the deployment
+  // detail page and blanks the whole page while the modal opens.
+  // `undefined` means "still probing"; we render the form optimistically
+  // until the answer arrives.
+  const [hasNoPresets, setHasNoPresets] = useState<boolean | undefined>(
+    undefined,
+  );
+  // Without a preset to pick, the modal starts in Custom mode until the user
+  // switches; the saved preference is left as it was.
+  const [hasSwitchedMode, setHasSwitchedMode] = useState(false);
+  const effectiveMode =
+    hasNoPresets && !hasSwitchedMode ? 'custom' : (mode ?? 'preset');
 
   // After the user clicks "Load current revision" the alert vanishes — there
   // is nothing else to load and the form already reflects the prefill.
@@ -707,16 +721,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // the same runtime already selected must hydrate again.
   const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
 
-  // The preset "empty state" probe runs as a side-effect fetchQuery rather
-  // than part of the main `useLazyLoadQuery`, because reading the count
-  // from the lazy query throws a Suspense up to the nearest parent
-  // boundary — which, with no inner boundary, lands in the deployment
-  // detail page and blanks the whole page while the modal opens.
-  // `undefined` means "still probing"; we render the form optimistically
-  // until the answer arrives.
-  const [hasNoPresets, setHasNoPresets] = useState<boolean | undefined>(
-    undefined,
-  );
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -735,9 +739,14 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       .toPromise()
       .then((result) => {
         if (cancelled) return;
-        setHasNoPresets(
-          (result?.publicDeploymentRevisionPresets.totalCount ?? 0) === 0,
-        );
+        const isEmpty =
+          (result?.publicDeploymentRevisionPresets.totalCount ?? 0) === 0;
+        // The folder picked while waiting moves to Custom mode, as on a switch.
+        const { modelFolderId } = presetForm.getFieldsValue();
+        if (isEmpty && modelFolderId) {
+          setPresetTransferPrefill({ modelFolderId });
+        }
+        setHasNoPresets(isEmpty);
       })
       .catch(() => {
         if (cancelled) return;
@@ -749,7 +758,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, relayEnvironment]);
+  }, [open, relayEnvironment, presetForm]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
@@ -916,6 +925,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
 
   const handleModeChange = async (next: 'preset' | 'custom') => {
     if (next === effectiveMode) return;
+    setHasSwitchedMode(true);
 
     if (effectiveMode === 'preset' && next === 'custom') {
       // Carry the currently selected preset (if any) into the Custom form.

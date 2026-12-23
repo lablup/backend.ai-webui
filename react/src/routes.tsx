@@ -206,6 +206,10 @@ const RBACManagementPage = React.lazy(
 const AdminSessionPage = React.lazy(
   () => import('./pages/AdminSessionPage/AdminSessionPage'),
 );
+const AdminRuntimeVariantDetailPage = React.lazy(
+  () =>
+    import('./pages/AdminRuntimeVariantDetailPage/AdminRuntimeVariantDetailPage'),
+);
 const AdminDeploymentPresetSettingPage = React.lazy(
   () =>
     import('./pages/AdminDeploymentPresetSettingPage/AdminDeploymentPresetSettingPage'),
@@ -225,6 +229,9 @@ const ProjectAdminUsersPage = React.lazy(
 const ProjectAdminDeploymentsPage = React.lazy(
   () =>
     import('./pages/ProjectAdminDeploymentsPage/ProjectAdminDeploymentsPage'),
+);
+const SessionDetailPage = React.lazy(
+  () => import('./pages/SessionDetailPage/SessionDetailPage'),
 );
 const ProjectAdminSessionPage = React.lazy(
   () => import('./pages/ProjectAdminSessionPage/ProjectAdminSessionPage'),
@@ -340,6 +347,19 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               );
             },
             handle: { scope: 'project', menuKey: 'session' },
+          },
+          {
+            path: ':sessionId',
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SessionDetailPage />
+              </Suspense>
+            ),
+            handle: {
+              scope: 'project',
+              menuKey: 'session',
+              hideBreadcrumb: true,
+            },
           },
           {
             path: 'start',
@@ -575,19 +595,41 @@ export const mainLayoutChildRoutes: RouteObject[] = [
           },
           {
             path: 'session',
-            Component: () => {
-              useSuspendedBackendaiClient();
-              return (
-                <Suspense fallback={<BAISkeleton rows={4} />}>
-                  <ProjectAdminSessionPage />
-                </Suspense>
-              );
-            },
             handle: {
               scope: 'projectAdmin',
               menuKey: 'project-admin-session',
               labelKey: 'webui.menu.ProjectSessions',
             },
+            children: [
+              {
+                index: true,
+                Component: () => {
+                  useSuspendedBackendaiClient();
+                  return (
+                    <Suspense fallback={<BAISkeleton rows={4} />}>
+                      <ProjectAdminSessionPage />
+                    </Suspense>
+                  );
+                },
+                handle: {
+                  scope: 'projectAdmin',
+                  menuKey: 'project-admin-session',
+                },
+              },
+              {
+                path: ':sessionId',
+                element: (
+                  <Suspense fallback={<BAISkeleton rows={4} />}>
+                    <SessionDetailPage />
+                  </Suspense>
+                ),
+                handle: {
+                  scope: 'projectAdmin',
+                  menuKey: 'project-admin-session',
+                  hideBreadcrumb: true,
+                },
+              },
+            ],
           },
           {
             path: 'deployments',
@@ -693,16 +735,35 @@ export const mainLayoutChildRoutes: RouteObject[] = [
       },
       {
         path: 'session',
-        element: (
-          <Suspense fallback={<BAISkeleton rows={4} />}>
-            <AdminSessionPage />
-          </Suspense>
-        ),
         handle: {
           scope: 'admin',
           menuKey: 'admin-session',
           labelKey: 'webui.menu.Sessions',
         },
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <AdminSessionPage />
+              </Suspense>
+            ),
+            handle: { scope: 'admin', menuKey: 'admin-session' },
+          },
+          {
+            path: ':sessionId',
+            element: (
+              <Suspense fallback={<BAISkeleton rows={4} />}>
+                <SessionDetailPage />
+              </Suspense>
+            ),
+            handle: {
+              scope: 'admin',
+              menuKey: 'admin-session',
+              hideBreadcrumb: true,
+            },
+          },
+        ],
       },
       {
         path: 'deployments',
@@ -761,6 +822,43 @@ export const mainLayoutChildRoutes: RouteObject[] = [
               access: 'superadmin',
               labelKey: 'adminDeploymentPreset.EditPreset',
             },
+          },
+          {
+            path: 'runtime-variants',
+            handle: {
+              scope: 'admin',
+              menuKey: 'admin-deployments',
+              access: 'superadmin',
+              labelKey: 'adminRuntimeVariant.TabTitle',
+              altPath: '/admin/deployments?tab=runtime-variants',
+            },
+            children: [
+              {
+                index: true,
+                element: (
+                  <WebUINavigate
+                    to="/admin/deployments?tab=runtime-variants"
+                    replace
+                  />
+                ),
+              },
+              {
+                path: ':runtimeVariantId',
+                element: (
+                  <BAIErrorBoundary>
+                    <Suspense fallback={<BAISkeleton rows={4} />}>
+                      <AdminRuntimeVariantDetailPage />
+                    </Suspense>
+                  </BAIErrorBoundary>
+                ),
+                handle: {
+                  scope: 'admin',
+                  menuKey: 'admin-deployments',
+                  access: 'superadmin',
+                  labelKey: 'adminRuntimeVariant.DetailTitle',
+                },
+              },
+            ],
           },
           {
             path: ':deploymentId',

@@ -22,6 +22,11 @@ import type {
   MetricPresetOrderBy,
 } from '../../__generated__/AdminPrometheusPresetQuery.graphql';
 import type {
+  AdminRuntimeVariantListQuery as AdminRuntimeVariantListQueryType,
+  AdminRuntimeVariantFilter,
+  RuntimeVariantOrderBy,
+} from '../../__generated__/AdminRuntimeVariantListQuery.graphql';
+import type {
   AdminRuntimeVariantPresetQuery as AdminRuntimeVariantPresetQueryType,
   AdminRuntimeVariantPresetFilter,
   RuntimeVariantPresetOrderBy,
@@ -61,6 +66,10 @@ import AdminPrometheusPreset, {
   PROMETHEUS_PRESET_FILTER_KEYS,
   sanitizePrometheusPresetOrder,
 } from './components/AdminPrometheusPreset';
+import AdminRuntimeVariantList, {
+  AdminRuntimeVariantListQuery,
+  sanitizeRuntimeVariantOrder,
+} from './components/AdminRuntimeVariantList';
 import AdminRuntimeVariantPreset, {
   AdminRuntimeVariantPresetQuery,
 } from './components/AdminRuntimeVariantPreset';
@@ -88,6 +97,7 @@ const TAB_KEYS = [
   'model-store-management',
   'prometheus-preset',
   'deployment-presets',
+  'runtime-variants',
   'runtime-variant-presets',
 ] as const;
 
@@ -104,6 +114,7 @@ const DEFAULT_ORDER_BY_TAB: Record<TabKey, string | null> = {
   'model-store-management': null,
   'prometheus-preset': null,
   'deployment-presets': '-createdAt',
+  'runtime-variants': 'name',
   'runtime-variant-presets': '-createdAt',
 };
 
@@ -272,6 +283,31 @@ const AdminDeploymentPage: React.FC = () => {
     loadDeploymentPresetQuery(variables, options);
   };
 
+  // --- Runtime variants tab ---
+  const [variantQueryRef, loadVariantQuery] =
+    useQueryLoader<AdminRuntimeVariantListQueryType>(
+      AdminRuntimeVariantListQuery,
+    );
+  const [variantColumnOverrides, setVariantColumnOverrides] =
+    useBAISettingUserState('table_column_overrides.AdminRuntimeVariantList');
+
+  const reloadRuntimeVariants = (
+    variables: AdminRuntimeVariantListQueryType['variables'],
+    options?: UseQueryLoaderLoadQueryOptions,
+  ) => {
+    const nextLimit = variables.limit ?? 10;
+    const nextOffset = variables.offset ?? 0;
+    setQueryParams({
+      filter: variables.filter ?? null,
+      order: convertFirstV2OrderByToString(variables.orderBy),
+    });
+    setTablePaginationOption({
+      pageSize: nextLimit,
+      current: nextOffset > 0 ? Math.floor(nextOffset / nextLimit) + 1 : 1,
+    });
+    loadVariantQuery(variables, options);
+  };
+
   // --- Runtime parameters tab ---
   const [presetQueryRef, loadPresetQuery] =
     useQueryLoader<AdminRuntimeVariantPresetQueryType>(
@@ -402,6 +438,23 @@ const AdminDeploymentPage: React.FC = () => {
           );
         }
         break;
+      case 'runtime-variants':
+        if (!variantQueryRef) {
+          loadVariantQuery(
+            {
+              filter:
+                (params.filter as AdminRuntimeVariantFilter | null) ??
+                undefined,
+              orderBy: convertToV2OrderBy<RuntimeVariantOrderBy>(
+                sanitizeRuntimeVariantOrder(params.order),
+              ),
+              limit,
+              offset,
+            },
+            { fetchPolicy: 'store-and-network' },
+          );
+        }
+        break;
       case 'runtime-variant-presets':
         if (!presetQueryRef) {
           loadPresetQuery(
@@ -490,6 +543,10 @@ const AdminDeploymentPage: React.FC = () => {
       label: t('adminDeploymentPreset.TabTitle'),
     },
     {
+      key: 'runtime-variants',
+      label: t('adminRuntimeVariant.TabTitle'),
+    },
+    {
       key: 'runtime-variant-presets',
       label: t('adminRuntimeVariantPreset.TabTitle'),
     },
@@ -561,6 +618,22 @@ const AdminDeploymentPage: React.FC = () => {
                 tableSettings={{
                   columnOverrides: deploymentPresetColumnOverrides,
                   onColumnOverridesChange: setDeploymentPresetColumnOverrides,
+                }}
+              />
+            ) : (
+              <BAISkeleton />
+            )}
+          </BAIErrorBoundary>
+        )}
+        {currentTab === 'runtime-variants' && (
+          <BAIErrorBoundary>
+            {variantQueryRef ? (
+              <AdminRuntimeVariantList
+                queryRef={variantQueryRef}
+                onReload={reloadRuntimeVariants}
+                tableSettings={{
+                  columnOverrides: variantColumnOverrides,
+                  onColumnOverridesChange: setVariantColumnOverrides,
                 }}
               />
             ) : (

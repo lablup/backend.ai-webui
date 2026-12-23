@@ -3,12 +3,12 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { DeploymentSettingModalCreateMutation } from '../__generated__/DeploymentSettingModalCreateMutation.graphql';
+import { DeploymentSettingModalResourceGroupsQuery } from '../__generated__/DeploymentSettingModalResourceGroupsQuery.graphql';
 import { DeploymentSettingModalUpdateMutation } from '../__generated__/DeploymentSettingModalUpdateMutation.graphql';
 import { DeploymentSettingModal_deployment$key } from '../__generated__/DeploymentSettingModal_deployment.graphql';
 import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
-import { getErrorCode, parseForbiddenCode } from '../helper/forbiddenError';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
@@ -27,9 +27,15 @@ import {
   buildUpdateInput,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useMutation } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useMutation,
+  useRelayEnvironment,
+} from 'react-relay';
 
 interface FormValues {
   name: string;
@@ -78,7 +84,7 @@ export interface DeploymentFirstRevisionModalProps {
   /** UUID of the resource group the deployment is created in. */
   resourceGroupId: string;
   confirmLoading: boolean;
-  /** The permission refusal of the last create, if any. */
+  /** Why the server rejected the last create, if it did. */
   refusal?: unknown;
   /** Called with the revision input once the user confirms it. */
   onSubmit: (initialRevision: DeploymentInitialRevisionInput) => void;
@@ -134,7 +140,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
   // The values of the settings step while the first revision is collected.
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
-  // A permission refusal of the create, shown in the first-revision step.
+  // Why the create failed, shown in the first-revision step.
   const [refusal, setRefusal] = useState<unknown>(null);
 
   const deployment = useFragment(
@@ -157,6 +163,42 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   );
 
   const currentResourceGroup = deployment?.resourceGroup?.name ?? '';
+
+  // A project with a single resource group gets it chosen on a create.
+  const relayEnvironment = useRelayEnvironment();
+  const createProjectId =
+    baiModalProps.open && !deploymentFrgmt ? project?.id : undefined;
+  useEffect(() => {
+    if (!createProjectId) return;
+    const subscription = fetchQuery<DeploymentSettingModalResourceGroupsQuery>(
+      relayEnvironment,
+      graphql`
+        query DeploymentSettingModalResourceGroupsQuery($projectId: UUID!) {
+          scopedResourceGroups(
+            scope: { projectIds: [$projectId] }
+            filter: { isActive: true }
+            limit: 2
+          ) {
+            items {
+              id
+              entityId
+            }
+          }
+        }
+      `,
+      { projectId: createProjectId },
+    ).subscribe({
+      next: (response) => {
+        const items = response.scopedResourceGroups?.items ?? [];
+        if (items.length === 1 && !form.getFieldValue('resourceGroup')) {
+          form.setFieldValue('resourceGroup', items[0].entityId);
+        }
+      },
+      // Without the answer the user picks the group.
+      error: () => {},
+    });
+    return () => subscription.unsubscribe();
+  }, [createProjectId, relayEnvironment, form]);
 
   const [commitCreate, isCreating] =
     useMutation<DeploymentSettingModalCreateMutation>(graphql`
@@ -266,19 +308,12 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
       },
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
-          if (parseForbiddenCode(getErrorCode(errors[0]))) {
-            setRefusal(errors[0]);
-            return;
-          }
-          message.error(
-            errors.map((e) => e.message).join('\n') ||
-              t('deployment.FailedToCreateDeployment'),
-          );
+          setRefusal(errors[0]);
           return;
         }
         const created = response.createDeployment;
         if (!created) {
-          message.error(t('deployment.FailedToCreateDeployment'));
+          setRefusal(new Error(t('deployment.FailedToCreateDeployment')));
           return;
         }
         message.success(t('deployment.DeploymentCreated'));
@@ -287,16 +322,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         navigate(buildProjectPath(`deployments/${created.entityId}`));
       },
       onError: (err) => {
-        if (parseForbiddenCode(getErrorCode(err))) {
-          setRefusal(err);
-          return;
-        }
-        // Back to the settings, where the field errors are.
-        setPendingValues(null);
+        // The step stays open with what was entered; a field error also
+        // shows on the settings once the user goes back.
+        setRefusal(err);
         showFieldErrors(err);
-        message.error(
-          getErrorMessage(err, t('deployment.FailedToCreateDeployment')),
-        );
       },
     });
   };
@@ -412,6 +441,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
                   label={t('modelStore.ResourceGroup')}
                   isLabelHidden
                   scope={{ projectIds: project ? [project.id] : [] }}
+                  filter={{ isActive: true }}
                 />
               </BAIFormItem>
             )}
