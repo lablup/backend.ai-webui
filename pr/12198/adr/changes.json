@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "feat/gh-11969-v2-session-usage-trend",
+  "baseSha": "2b7e9c13e887b0291b98b6d99804ddf12d9bc7fc",
+  "headSha": "62a9be29c6e999af38fdc95929a0dbf5b2552de7",
+  "adrs": [
+    {
+      "id": "0067",
+      "status": "modified",
+      "title": "Metric preset queries composed in the WebUI",
+      "files": {
+        "en": {
+          "path": "adr/0067-metric-preset-queries-composed-in-the-webui.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0067-metric-preset-queries-composed-in-the-webui.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
