@@ -23,7 +23,8 @@ and then create a session.
 
 
 :::note
-The dropdown lists the folders of the current project and the folders that you own or that are shared with you.
+The dropdown lists the folders that are ready to be mounted among the folders of the current project and the folders that you own or that are shared with you.
+Folders on a storage host that does not allow mounting are not listed. Folders with [auto-mount](#automount-folder) configured are not listed either, because the session mounts them automatically.
 Each folder shows information such as its owning project, usage mode, storage host, and your permission.
 Folders in your personal project are shown as **My Project**. A folder that belongs to any project other than the current project and your personal project is marked **Invited**.
 If you have no access to that project, `-` appears instead of its name.
