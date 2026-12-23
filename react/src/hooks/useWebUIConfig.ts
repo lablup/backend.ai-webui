@@ -25,7 +25,7 @@ import {
   WEBUI_SETTINGS_CONFIG_KEY,
   withWebUISettings,
 } from '../helper/webuiSettings';
-import { useBAILogger } from 'backend.ai-ui';
+import { setMaxDecimalPlaces, useBAILogger } from 'backend.ai-ui';
 import { atom, useAtomValue, useStore } from 'jotai';
 import type { createStore } from 'jotai';
 import { useEffect } from 'react';
@@ -71,9 +71,12 @@ export const publicWebUISettingsState = atom<unknown>(undefined);
 /** The signed-in domain's `domainConfig.settings` document (#10436). */
 export const domainWebUISettingsState = atom<unknown>(undefined);
 
+/** The `publicConfig.settings` document, one for every domain (ADR 0062). */
+export const globalWebUISettingsState = atom<unknown>(undefined);
+
 /**
  * The effective config: base with every setting reset to its code default,
- * then the public settings, then the domain's (`withWebUISettings`).
+ * then the public settings, the domain's and the shared ones (`withWebUISettings`).
  */
 export const loginConfigState = atom<LoginConfigState | null>((get) => {
   const base = get(baseLoginConfigState);
@@ -82,6 +85,7 @@ export const loginConfigState = atom<LoginConfigState | null>((get) => {
     base,
     get(publicWebUISettingsState),
     get(domainWebUISettingsState),
+    get(globalWebUISettingsState),
   );
 });
 
@@ -378,16 +382,19 @@ export function useInitializeConfig(): {
 }
 
 /**
- * Sets both `settings` layers, so `loginConfigState` and every
+ * Sets the three `settings` layers, so `loginConfigState` and every
  * `useEffectiveLoginConfig` reader update.
  */
 export function setEffectiveWebUISettings(
   store: JotaiStore,
   publicDoc: unknown,
   domainDoc: unknown,
+  globalDoc: unknown,
 ): void {
   store.set(publicWebUISettingsState, publicDoc);
   store.set(domainWebUISettingsState, domainDoc);
+  store.set(globalWebUISettingsState, globalDoc);
+  setMaxDecimalPlaces(store.get(loginConfigState)?.maxDecimalPlaces);
   store.set(autoLogoutState, store.get(loginConfigState)?.autoLogout ?? false);
 }
 

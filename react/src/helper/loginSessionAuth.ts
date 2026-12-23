@@ -29,7 +29,7 @@ import {
   resolvePublicConfigTarget,
 } from './publicAppConfig';
 import {
-  readDomainWebUISettings,
+  readWebUISettingsRow,
   WEBUI_SETTINGS_CONFIG_KEY,
 } from './webuiSettings';
 import {
@@ -98,7 +98,14 @@ const myUserQuery = graphql`
     }
     # Seeds myAppConfigState (ADR 0033); a failed read keeps the base config.
     myAppConfigs(
-      input: { names: ["publicConfigByDomain", "domainConfig", "userConfig"] }
+      input: {
+        names: [
+          "publicConfigByDomain"
+          "domainConfig"
+          "userConfig"
+          "publicConfig"
+        ]
+      }
     ) @catch(to: NULL) {
       items {
         name
@@ -411,17 +418,34 @@ export async function connectViaGQL(
     ];
   };
 
-  // The domain's `settings` document overrides the base config for the keys
-  // it carries (#10436).
-  const domainSettings = readDomainWebUISettings(response?.myAppConfigs);
+  // The domain's `settings` document and the one every domain shares override
+  // the base config for the keys they carry (#10436, ADR 0062).
+  const domainSettings = readWebUISettingsRow(
+    'domainConfig',
+    response?.myAppConfigs,
+  );
+  const globalSettings = readWebUISettingsRow(
+    'publicConfig',
+    response?.myAppConfigs,
+  );
   const { jotaiStore } = await import('../components/DefaultProviders');
-  const { baseLoginConfigState, domainWebUISettingsState, loginConfigState } =
-    await import('../hooks/useWebUIConfig');
+  const {
+    baseLoginConfigState,
+    loginConfigState,
+    publicWebUISettingsState,
+    setEffectiveWebUISettings,
+  } = await import('../hooks/useWebUIConfig');
   // `cfg` is the effective config callers read from the store; it seeds the base only before config.toml loaded.
   if (!jotaiStore.get(baseLoginConfigState)) {
     jotaiStore.set(baseLoginConfigState, cfg);
   }
-  jotaiStore.set(domainWebUISettingsState, domainSettings);
+  // Before any screen renders: a formatted number is not re-read on change.
+  setEffectiveWebUISettings(
+    jotaiStore,
+    jotaiStore.get(publicWebUISettingsState),
+    domainSettings,
+    globalSettings,
+  );
   // Before `applyConfigToClient` marks the client ready, so no screen renders without it.
   const { setMyAppConfigs } = await import('../hooks/useAppConfig');
   setMyAppConfigs(jotaiStore, response?.myAppConfigs);
@@ -663,6 +687,7 @@ export async function loadConfigFromWebServer(
     autoLogoutState,
     baseLoginConfigState,
     domainWebUISettingsState,
+    globalWebUISettingsState,
     loginConfigState,
     publicWebUISettingsState,
   } = await import('../hooks/useWebUIConfig');
@@ -680,8 +705,9 @@ export async function loadConfigFromWebServer(
     publicWebUISettingsState,
     publicSlice?.[WEBUI_SETTINGS_CONFIG_KEY],
   );
-  // The previous server's domain settings stop applying until this one's sign-in.
+  // The previous server's domain and shared settings stop applying until this one's sign-in.
   jotaiStore.set(domainWebUISettingsState, undefined);
+  jotaiStore.set(globalWebUISettingsState, undefined);
   const { stopAccountUserSettingsSync } =
     await import('./accountUserSettingsSync');
   stopAccountUserSettingsSync();

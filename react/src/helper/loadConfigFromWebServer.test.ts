@@ -18,6 +18,7 @@ vi.mock('../hooks/useWebUIConfig', () => ({
   baseLoginConfigState: Symbol('baseLoginConfigState'),
   publicWebUISettingsState: Symbol('publicWebUISettingsState'),
   domainWebUISettingsState: Symbol('domainWebUISettingsState'),
+  globalWebUISettingsState: Symbol('globalWebUISettingsState'),
   loginConfigState: Symbol('loginConfigState'),
   autoLogoutState: Symbol('autoLogoutState'),
   loginPluginState: Symbol('loginPluginState'),

@@ -12,16 +12,16 @@ import {
 } from '../../../helper/webuiSettings';
 import * as _ from 'lodash-es';
 
-/** The settings as the two app config documents hold them (ADR 0028). */
+/** The settings as the three app config documents hold them (ADR 0028, 0062). */
 export type SettingsJson = Record<WebUISettingScope, Record<string, unknown>>;
 
-const SCOPES: ReadonlyArray<WebUISettingScope> = ['public', 'domain'];
+const SCOPES: ReadonlyArray<WebUISettingScope> = ['public', 'domain', 'global'];
 
 /** Every setting under its scope, with the value `valueOf` gives (saved, else the default). */
 export const toSettingsJson = (
   valueOf: (definition: WebUISettingDefinition) => unknown,
 ): SettingsJson => {
-  const json: SettingsJson = { public: {}, domain: {} };
+  const json: SettingsJson = { public: {}, domain: {}, global: {} };
   for (const definition of WEBUI_SETTING_DEFINITIONS) {
     json[definition.scope][definition.key] = valueOf(definition);
   }

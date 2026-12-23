@@ -9,15 +9,17 @@ import * as _ from 'lodash-es';
 /**
  * The flat `settings` document served through app config (#10436). The same
  * sub-key lives in `publicConfigByDomain.<domain>` (keys the login page needs
- * before sign-in) and in `domainConfig` (everything else). Key names are the
- * former `config.toml` names; a key no document carries keeps its code default
+ * before sign-in) and in `domainConfig` (everything else). The values every
+ * domain shares live in `publicConfig` (ADR 0062). Key names are the former
+ * `config.toml` names; a key no document carries keeps its code default
  * (`getDefaultLoginConfig`).
  */
 export const WEBUI_SETTINGS_CONFIG_KEY = 'settings';
 /** `WebUISettingsPage`'s `?tab=` default; kept a literal there for the search-index extractor. */
 export const WEBUI_SETTINGS_DEFAULT_TAB = 'settings';
 
-export type WebUISettingScope = 'public' | 'domain';
+/** `global`: one value for every domain (`publicConfig`). */
+export type WebUISettingScope = 'public' | 'domain' | 'global';
 export type WebUISettingType = 'boolean' | 'number' | 'string' | 'stringList';
 
 /** Display grouping for the admin page only; the stored document is flat. */
@@ -31,6 +33,7 @@ export type WebUISettingGroup =
   | 'menu'
   | 'downloads'
   | 'account'
+  | 'display'
   | 'plugins';
 
 export interface WebUISettingDefinition {
@@ -328,6 +331,14 @@ export const WEBUI_SETTING_DEFINITIONS: ReadonlyArray<WebUISettingDefinition> =
     def('allowSignout', 'domain', 'boolean', 'account', 'allow_signout'),
     def('allowThemeMode', 'domain', 'boolean', 'account'),
     def('enableExtendLoginSession', 'domain', 'boolean', 'account'),
+
+    // Display. Past 6 places `String()` writes a small number as `1e-7`.
+    {
+      ...def('maxDecimalPlaces', 'global', 'number', 'display'),
+      min: 0,
+      max: 6,
+      isInteger: true,
+    },
   ];
 
 export const WEBUI_SETTING_GROUPS: ReadonlyArray<WebUISettingGroup> = [
@@ -340,6 +351,7 @@ export const WEBUI_SETTING_GROUPS: ReadonlyArray<WebUISettingGroup> = [
   'menu',
   'downloads',
   'account',
+  'display',
   'plugins',
 ];
 
@@ -412,13 +424,14 @@ export const applyWebUISettings = (
 
 /**
  * `state` with every setting field rebuilt from the code default, then the
- * public and domain documents, so a key no document carries falls back to its
- * default. Fields outside the definitions keep the value `state` holds.
+ * public, domain and global documents, so a key no document carries falls back
+ * to its default. Fields outside the definitions keep the value `state` holds.
  */
 export const withWebUISettings = (
   state: LoginConfigState,
   publicDoc: unknown,
   domainDoc: unknown,
+  globalDoc?: unknown,
 ): LoginConfigState => {
   const defaults = getDefaultLoginConfig();
   const base = { ...state };
@@ -426,9 +439,13 @@ export const withWebUISettings = (
     (base as Record<string, unknown>)[field] = defaults[field];
   }
   return applyWebUISettings(
-    applyWebUISettings(base, publicDoc, 'public'),
-    domainDoc,
-    'domain',
+    applyWebUISettings(
+      applyWebUISettings(base, publicDoc, 'public'),
+      domainDoc,
+      'domain',
+    ),
+    globalDoc,
+    'global',
   );
 };
 
@@ -499,10 +516,11 @@ export const withForeignWebUISettings = (
 };
 
 /**
- * The `settings` sub-key of the `domainConfig` row among `myAppConfigs`;
+ * The `settings` sub-key of the `configName` row among `myAppConfigs`;
  * `undefined` when there is no document or the read failed.
  */
-export const readDomainWebUISettings = (
+export const readWebUISettingsRow = (
+  configName: 'domainConfig' | 'publicConfig',
   configs:
     | { items: ReadonlyArray<{ name: string; settings: unknown }> }
     | null
@@ -510,7 +528,7 @@ export const readDomainWebUISettings = (
 ): WebUISettingsDocument | undefined => {
   const doc = _.find(
     configs?.items,
-    (row) => row.name === 'domainConfig',
+    (row) => row.name === configName,
   )?.settings;
   const settings: unknown = (doc as Record<string, unknown> | undefined)?.[
     WEBUI_SETTINGS_CONFIG_KEY
