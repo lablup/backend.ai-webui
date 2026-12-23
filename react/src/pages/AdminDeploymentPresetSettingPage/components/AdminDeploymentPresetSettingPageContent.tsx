@@ -110,6 +110,8 @@ export interface AdminDeploymentPresetSettingPageContentProps {
   presetFrgmt?: AdminDeploymentPresetSettingPageContent_preset$key | null;
   /** Create mode only: a revision whose configuration seeds the form. */
   sourceRevisionFrgmt?: AdminDeploymentPresetSettingPageContent_sourceRevision$key | null;
+  /** Create mode: the runtime variant selected at first. */
+  defaultRuntimeVariantId?: string;
   /** Runtime variants fetched by the parent page layout. */
   runtimeVariants?: ReadonlyArray<{
     entityId: string;
@@ -239,6 +241,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
   form,
   presetFrgmt,
   sourceRevisionFrgmt,
+  defaultRuntimeVariantId,
   runtimeVariants = [],
   resourceSlotTypes = [],
   collectRuntimePresetValuesRef,
@@ -509,6 +512,9 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
       // Model definition is off by default (optional). Seed one empty model so
       // it renders once the switch is turned on.
       modelDefinition: { enabled: false, models: [EMPTY_MODEL_SEED] },
+      ...(defaultRuntimeVariantId
+        ? { runtimeVariantId: defaultRuntimeVariantId }
+        : {}),
       ...(sourceRevision
         ? _.omitBy(
             {
@@ -519,7 +525,13 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           )
         : {}),
     };
-  }, [mode, preset, sourceRevision, isSourceImageSelectable]);
+  }, [
+    mode,
+    preset,
+    sourceRevision,
+    isSourceImageSelectable,
+    defaultRuntimeVariantId,
+  ]);
 
   const applyInitialValues = useEffectEvent(() => {
     if (mode === 'edit') {
