@@ -1,7 +1,6 @@
 import useConnectedBAIClient from '../components/provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { useSuspenseTanQuery } from '../helper/reactQueryAlias';
 import { useDateISOState } from './useUpdatableState';
-import * as _ from 'lodash-es';
 import { useMemo } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 import {

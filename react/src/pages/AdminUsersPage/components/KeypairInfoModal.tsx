@@ -3,11 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { KeypairInfoModalFragment$key } from '../../../__generated__/KeypairInfoModalFragment.graphql';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
 import {
+  BAIMetadataListItem,
   BAIMetadataList,
   BAIModal,
   type BAIModalProps,
@@ -78,18 +78,18 @@ const KeypairInfoModal: React.FC<KeypairInfoModalProps> = ({
           title={t('credential.Information')}
           label={{ position: 'start', width: '40%' }}
         >
-          <MetadataListItem label={t('credential.UserID')}>
+          <BAIMetadataListItem label={t('credential.UserID')}>
             {keypair?.user_id}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.AccessKey')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.AccessKey')}>
             {keypair?.access_key}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.SecretKey')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.SecretKey')}>
             <BAIText copyable={{ text: keypair?.secret_key ?? '' }}>
               {keypair?.secret_key ? '********' : ''}
             </BAIText>
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.Permission')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.Permission')}>
             {keypair?.is_admin ? (
               <HStack gap={1}>
                 <Token color={PRIMARY_TOKEN_COLOR} label="admin" />
@@ -98,32 +98,32 @@ const KeypairInfoModal: React.FC<KeypairInfoModalProps> = ({
             ) : (
               <Token color={tokenColorForTagColor('green')} label="user" />
             )}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.CreatedAt')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.CreatedAt')}>
             {dayjs(keypair?.created_at).format('lll')}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.LastUsed')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.LastUsed')}>
             {keypair?.last_used ? dayjs(keypair?.last_used).format('lll') : '-'}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
         <BAIMetadataList
           title={t('credential.Allocation')}
           label={{ position: 'start', width: '40%' }}
         >
-          <MetadataListItem label={t('credential.ResourcePolicy')}>
+          <BAIMetadataListItem label={t('credential.ResourcePolicy')}>
             {keypair?.resource_policy}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.NumberOfQueries')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.NumberOfQueries')}>
             {keypair?.num_queries}
-          </MetadataListItem>
-          <MetadataListItem label={t('credential.ConcurrentSessions')}>
+          </BAIMetadataListItem>
+          <BAIMetadataListItem label={t('credential.ConcurrentSessions')}>
             {keypair?.concurrency_used}
-          </MetadataListItem>
-          <MetadataListItem
+          </BAIMetadataListItem>
+          <BAIMetadataListItem
             label={`${t('credential.RateLimit')} ${t('credential.For900Seconds')}`}
           >
             {keypair?.rate_limit}
-          </MetadataListItem>
+          </BAIMetadataListItem>
         </BAIMetadataList>
       </VStack>
     </BAIModal>

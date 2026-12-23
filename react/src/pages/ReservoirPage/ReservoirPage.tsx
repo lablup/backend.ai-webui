@@ -20,7 +20,6 @@ import { useSetBAINotification } from '../../hooks/useBAINotification';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
 import ScanArtifactModelsFromHuggingFaceModal from './components/ScanArtifactModelsFromHuggingFaceModal';
 import { Button } from '@lablup/ui-common/Button';
-import { Card } from '@lablup/ui-common/Card';
 import { Grid } from '@lablup/ui-common/Grid';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { HStack } from '@lablup/ui-common/Stack';
@@ -269,7 +268,7 @@ const ReservoirPage: React.FC = () => {
             justified them (`handleStatisticCardClick`) is commented out, so
             the affordance was promising an interaction the card does not
             have. */}
-        <Card style={{ minWidth: 0 }}>
+        <BAICard padding={3} style={{ minWidth: 0 }}>
           <Stat
             label="MODEL"
             value={
@@ -279,7 +278,7 @@ const ReservoirPage: React.FC = () => {
               </HStack>
             }
           />
-        </Card>
+        </BAICard>
       </Grid>
       <BAICard
         activeTabKey={'artifacts'}

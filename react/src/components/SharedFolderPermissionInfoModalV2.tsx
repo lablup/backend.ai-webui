@@ -14,10 +14,10 @@ import type { ProjectContextOrNull } from '../types/projectContext';
 import VFolderPermissionCellV2 from './VFolderPermissionCellV2';
 import { Banner } from '@lablup/ui-common/Banner';
 import { IconButton } from '@lablup/ui-common/IconButton';
-import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { HStack, VStack } from '@lablup/ui-common/Stack';
 import { Heading, Text } from '@lablup/ui-common/Text';
 import {
+  BAIMetadataListItem,
   BAIDeleteConfirmModal,
   BAIPopconfirm,
   filterOutNullAndUndefined,
@@ -368,10 +368,10 @@ const SharedFolderPermissionInfoModalV2: React.FC<
             }
           />
           <BAIMetadataList title={t('data.FolderInfo')} columns={2}>
-            <MetadataListItem label={t('data.folders.Name')}>
+            <BAIMetadataListItem label={t('data.folders.Name')}>
               <BAIText copyable>{vfolder?.metadata?.name ?? ''}</BAIText>
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Type')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Type')}>
               {isUserOwned ? (
                 <HStack gap={2} align="center">
                   <Text>{t('data.User')}</Text>
@@ -383,11 +383,11 @@ const SharedFolderPermissionInfoModalV2: React.FC<
                   <UsersIcon size="1em" />
                 </HStack>
               )}
-            </MetadataListItem>
-            <MetadataListItem label={t('data.folders.Owner')}>
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('data.folders.Owner')}>
               {vfolder?.ownership?.creatorEmail ||
                 vfolder?.ownership?.user?.basicInfo?.email}
-            </MetadataListItem>
+            </BAIMetadataListItem>
           </BAIMetadataList>
 
           <VStack align="stretch" gap={4}>
