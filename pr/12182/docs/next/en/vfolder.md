@@ -22,9 +22,8 @@ only they use, and folders for personal use are project folders in that
 personal project.
 
 The personal project appears as **My Project** in the project selector in the
-top bar. On the Data page, the switch above the folder list sets which folders are
-listed. The counts on the Active and Trash tabs also follow it. The switch has
-the following options:
+top bar. On the Data page, a switch sets which folders are listed. It has the
+following options:
 
 - **All** (default): Folders of the current project and of your personal project, including folders shared with either of them.
 - **Current Project**: Only folders of the project selected in the top bar and folders shared with that project.
@@ -92,9 +91,6 @@ To create a folder for yourself only, select **My Project** as the **Target Proj
 
 If you do not have permission to create folders in the current project, a warning appears and **Create** is disabled. If the **Target Project** field is shown, select **My Project** to create the folder there instead.
 :::
-
-If the new folder does not belong to the project chosen with the switch on the Data page, the
-list changes to **All** so that you can see it.
 
 The folders created here can be [mounted](sessions_all.md#session-mounts) when creating a compute session. Folders are mounted
 under the user's default working directory, `/home/work/`, and the file stored in the mounted
