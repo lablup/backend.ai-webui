@@ -44,7 +44,9 @@ export const useCreationFailure = () => {
         deployment: t('forbidden.CannotCreateDeployment'),
         revision: t('forbidden.CannotAddRevision'),
       }[kind],
-      reason: knownReason ?? getErrorMessage(error),
+      // `getErrorMessage` appends the code of a REST failure; the callers show
+      // the code themselves.
+      reason: knownReason ?? getErrorMessage(error).replace(` (${code})`, ''),
       code,
       isForbidden: !!forbidden,
       isKnownReason: !!knownReason,

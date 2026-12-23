@@ -175,23 +175,23 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
   const selectedResourceGroup = Form.useWatch('resourceGroupId', form);
 
   const [refusal, setRefusal] = useState<unknown>(null);
-  // A refused auto-deploy shows the selection UI to say why.
-  const isSilentDeploy = isAutoDeployScenario && !refusal;
+  // A refused auto-deploy shows the selection UI to say why, and keeps it
+  // until it is closed: a resubmit clears the banner, not the dialog.
+  const [wasRefused, setWasRefused] = useState(false);
+  const isSilentDeploy = isAutoDeployScenario && !wasRefused;
 
   const handleDeploy = (): Promise<void> => {
     if (!modelCardRowId || !modelCard?.vfolderId || !projectId) {
       return Promise.resolve();
     }
 
-    const presetId = isAutoDeployScenario
+    const presetId = isSilentDeploy
       ? availablePresets[0]?.entityId
       : effectivePresetId;
-    const resourceGroupId = isAutoDeployScenario
+    const resourceGroupId = isSilentDeploy
       ? resourceGroups[0]?.entityId
       : form.getFieldValue('resourceGroupId');
-    const name = isAutoDeployScenario
-      ? defaultName
-      : form.getFieldValue('name');
+    const name = isSilentDeploy ? defaultName : form.getFieldValue('name');
 
     if (!presetId || !resourceGroupId || !name) return Promise.resolve();
 
@@ -218,6 +218,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
             const firstError = errors[0];
             if (parseForbiddenCode(getErrorCode(firstError))) {
               setRefusal(firstError);
+              setWasRefused(true);
               resolve();
               return;
             }
@@ -243,6 +244,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
           if (parseForbiddenCode(getErrorCode(error))) {
             // Handled: the dialog stays open and says why.
             setRefusal(error);
+            setWasRefused(true);
             resolve();
             return;
           }
@@ -324,7 +326,8 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
       {...modalProps}
       open={open}
       afterClose={afterClose}
-      onOk={handleDeploy}
+      // The failure is already reported; the dialog stays open.
+      onOk={() => handleDeploy().catch(() => {})}
       onCancel={onClose}
     >
       {refusal ? (

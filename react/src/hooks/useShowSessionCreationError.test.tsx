@@ -68,4 +68,14 @@ describe('useShowSessionCreationError', () => {
     expect(screen.getByText('widget_create_forbidden')).toBeInTheDocument();
     expect(screen.queryByText('widget:1')).not.toBeInTheDocument();
   });
+
+  it('shows the code once for a REST failure that carries it', async () => {
+    await fail(
+      { message: 'no gadgets', error_code: 'gadget_create_forbidden' },
+      'gadget:1',
+    );
+
+    expect(await screen.findByText('no gadgets')).toBeInTheDocument();
+    expect(screen.getByText('gadget_create_forbidden')).toBeInTheDocument();
+  });
 });
