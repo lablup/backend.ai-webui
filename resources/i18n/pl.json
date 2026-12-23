@@ -3822,6 +3822,7 @@
       "NoMetricsInRange": "W tym okresie nie zebrano metryk.",
       "NoMetricsYet": "Nie zebrano jeszcze żadnych metryk.",
       "NoPreset": "Żadne ustawienie metryk nie pozwala odczytać trendu użycia.",
+      "QueryRefused": "Serwer odrzucił zapytanie o trend użycia.",
       "StoreUnavailable": "Nie można odczytać trendu użycia z magazynu metryk.",
       "Title": "Trend użycia",
       "TooManyRequests": "Trwa zbyt wiele zapytań o metryki. Odśwież, aby spróbować ponownie."

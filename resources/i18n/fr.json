@@ -3822,6 +3822,7 @@
       "NoMetricsInRange": "Aucune métrique n'a été collectée sur cette période.",
       "NoMetricsYet": "Aucune métrique n'a encore été collectée.",
       "NoPreset": "Aucun préréglage de métriques ne permet de lire l'évolution de l'utilisation.",
+      "QueryRefused": "Le serveur a refusé la requête d'évolution de l'utilisation.",
       "StoreUnavailable": "L'évolution de l'utilisation ne peut pas être lue depuis le stockage de métriques.",
       "Title": "Évolution de l'utilisation",
       "TooManyRequests": "Trop de requêtes de métriques sont en cours. Actualisez pour réessayer."

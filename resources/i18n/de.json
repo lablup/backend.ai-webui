@@ -3821,6 +3821,7 @@
       "NoMetricsInRange": "In diesem Zeitraum wurden keine Metriken erfasst.",
       "NoMetricsYet": "Noch wurden keine Metriken erfasst.",
       "NoPreset": "Keine Metrikvorlage kann den Nutzungsverlauf lesen.",
+      "QueryRefused": "Der Server hat die Abfrage des Nutzungsverlaufs abgelehnt.",
       "StoreUnavailable": "Der Nutzungsverlauf kann nicht aus dem Metrikspeicher gelesen werden.",
       "Title": "Nutzungsverlauf",
       "TooManyRequests": "Zu viele Metrikabfragen laufen. Aktualisieren Sie, um es erneut zu versuchen."

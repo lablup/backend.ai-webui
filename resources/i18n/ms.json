@@ -3819,6 +3819,7 @@
       "NoMetricsInRange": "Tiada metrik dikumpulkan dalam tempoh ini.",
       "NoMetricsYet": "Belum ada metrik dikumpulkan.",
       "NoPreset": "Tiada pratetap metrik yang boleh membaca trend penggunaan.",
+      "QueryRefused": "Pelayan menolak pertanyaan trend penggunaan.",
       "StoreUnavailable": "Trend penggunaan tidak dapat dibaca daripada storan metrik.",
       "Title": "Trend penggunaan",
       "TooManyRequests": "Terlalu banyak pertanyaan metrik sedang berjalan. Muat semula untuk mencuba lagi."

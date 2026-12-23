@@ -3821,6 +3821,7 @@
       "NoMetricsInRange": "此时间段内没有收集到指标。",
       "NoMetricsYet": "尚未收集到指标。",
       "NoPreset": "没有可读取使用量趋势的指标预设。",
+      "QueryRefused": "服务器拒绝了使用量趋势查询。",
       "StoreUnavailable": "无法从指标存储读取使用量趋势。",
       "Title": "使用量趋势",
       "TooManyRequests": "正在运行的指标查询过多。请刷新后重试。"

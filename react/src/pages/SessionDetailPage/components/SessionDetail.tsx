@@ -20,6 +20,7 @@ import SessionUsageTrend from './SessionUsageTrend';
 import { Banner } from '@lablup/ui-common/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@lablup/ui-common/Breadcrumbs';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import {
   BAICard,
   BAIFlex,
@@ -31,7 +32,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { parseAsStringLiteral } from 'nuqs';
-import React, { Suspense, useState, useTransition } from 'react';
+import React, { Suspense, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
@@ -59,10 +60,8 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   const { currentTab, onTabChange } = useTabQuerySnapshot(tabParser);
   const [isPendingReload, startReloadTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
-  // Moves only with a refresh: a time read while rendering would refetch forever.
-  const [refreshedAt, setRefreshedAt] = useState(() =>
-    new Date().toISOString(),
-  );
+  // Lets a refresh read the usage trend again after it failed.
+  const { reset: resetQueryError } = useQueryErrorResetBoundary();
 
   const { session: result } = useLazyLoadQuery<SessionDetailQuery>(
     graphql`
@@ -175,7 +174,6 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
                 onChange={(newFetchKey) => {
                   startReloadTransition(() => {
                     updateFetchKey(newFetchKey);
-                    setRefreshedAt(new Date().toISOString());
                   });
                 }}
               />
@@ -237,13 +235,9 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
               </BAIText>
             }
           >
-            <BAIErrorBoundary>
+            <BAIErrorBoundary resetKeys={[fetchKey]} onReset={resetQueryError}>
               <Suspense fallback={<BAISkeleton />}>
-                <SessionUsageTrend
-                  sessionFrgmt={session}
-                  refreshedAt={refreshedAt}
-                  fetchKey={fetchKey}
-                />
+                <SessionUsageTrend sessionFrgmt={session} fetchKey={fetchKey} />
               </Suspense>
             </BAIErrorBoundary>
           </BAICard>

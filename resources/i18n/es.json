@@ -3819,6 +3819,7 @@
       "NoMetricsInRange": "No se recopilaron métricas en este periodo.",
       "NoMetricsYet": "Aún no se han recopilado métricas.",
       "NoPreset": "Ningún ajuste de métricas puede leer la tendencia de uso.",
+      "QueryRefused": "El servidor rechazó la consulta de la tendencia de uso.",
       "StoreUnavailable": "No se puede leer la tendencia de uso del almacén de métricas.",
       "Title": "Tendencia de uso",
       "TooManyRequests": "Hay demasiadas consultas de métricas en curso. Actualice para volver a intentarlo."

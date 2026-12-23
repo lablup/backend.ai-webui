@@ -9,7 +9,7 @@ import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfS
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { selectAllocatedResource } from '../../../helper/sessionAllocatedResource';
 import { useResourceSlotsDetails } from '../../../hooks/backendai';
-import { useSuspenseTanQuery } from '../../../hooks/reactQueryAlias';
+import { useTanQuery } from '../../../hooks/reactQueryAlias';
 import {
   getUtilizationMetricName,
   toCpuUtilizationPercent,
@@ -22,13 +22,14 @@ import { Grid } from '@lablup/ui-common/Grid';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
+  BAISkeleton,
   BAIText,
   formatNumber,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   fetchQuery,
@@ -48,19 +49,18 @@ import {
 } from 'recharts';
 
 // The store is absent or does not answer.
-const STORE_ERROR = /^metric-(store|preset)_read_(unavailable|bad-gateway)$/;
+const STORE_ERROR = /^metric-store_read_(unavailable|bad-gateway)$/;
+// The refusals the card explains; any other failure is its error boundary's.
+const REFUSAL = /_(bad-request|forbidden|too-many-requests)$/;
 
 interface SessionUsageTrendProps {
   sessionFrgmt: SessionUsageTrendFragment$key;
-  /** End of the range of a session that has not ended. */
-  refreshedAt: string;
   fetchKey: string;
 }
 
 /** The utilization of one session over an hour, one graph per resource. */
 const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   sessionFrgmt,
-  refreshedAt,
   fetchKey,
 }) => {
   'use memo';
@@ -110,6 +110,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
         }
       `,
       {},
+      { fetchKey, fetchPolicy: 'store-and-network' },
     );
   const { mergedResourceSlots } = useResourceSlotsDetails();
 
@@ -161,26 +162,25 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       )
     : null;
   const isEnded = ['TERMINATED', 'CANCELLED'].includes(session.state);
-  const end = dayjs(
-    isEnded ? (session.terminatedAt ?? refreshedAt) : refreshedAt,
-  );
-  const variables: SessionUsageTrendQuery['variables'] = {
-    scope: { sessionId: session.entityId },
-    input: {
-      query: query ?? '',
-      timeRange: {
-        start: end.subtract(1, 'hour').toISOString(),
-        end: end.toISOString(),
-        step: '1m',
-      },
-    },
-  };
   // Not `useLazyLoadQuery`: the field is non-null, so a refusal answers with no
-  // data at all, which Relay throws and `@catch` cannot take.
-  const { data: metric } = useSuspenseTanQuery({
-    queryKey: ['SessionUsageTrend', variables, fetchKey],
+  // data at all, which Relay throws and `@catch` cannot take. Not suspense
+  // either: a refresh must not hold the page's transition on a slow store.
+  const { data: metric, refetch } = useTanQuery({
+    queryKey: [
+      'SessionUsageTrend',
+      session.entityId,
+      query,
+      session.startedAt,
+      session.terminatedAt,
+      isEnded,
+    ],
     queryFn: async () => {
-      if (query === null || !session.startedAt) return { series: [] };
+      const end = dayjs((isEnded && session.terminatedAt) || undefined);
+      const range = {
+        start: end.subtract(1, 'hour').unix(),
+        end: end.unix(),
+      };
+      if (query === null || !session.startedAt) return { range, series: [] };
       try {
         const data = await fetchQuery<SessionUsageTrendQuery>(
           environment,
@@ -203,18 +203,34 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
               }
             }
           `,
-          variables,
+          {
+            scope: { sessionId: session.entityId },
+            input: {
+              query,
+              timeRange: {
+                start: end.subtract(1, 'hour').toISOString(),
+                end: end.toISOString(),
+                step: '1m',
+              },
+            },
+          },
           { fetchPolicy: 'network-only' },
         ).toPromise();
-        return { series: data?.scopedSessionMetric.result ?? [] };
+        return { range, series: data?.scopedSessionMetric.result ?? [] };
       } catch (error) {
-        const code = getErrorCode(error);
-        if (!code) throw error;
-        return { series: [], code };
+        const code = getErrorCode(error) ?? '';
+        if (!STORE_ERROR.test(code) && !REFUSAL.test(code)) throw error;
+        return { range, series: [], code };
       }
     },
     retry: false,
+    throwOnError: true,
   });
+  // A refresh of the page reads again, unless the last read is still running:
+  // a user runs a few metric queries at a time.
+  useEffect(() => {
+    void refetch({ cancelRefetch: false });
+  }, [fetchKey, refetch]);
 
   if (!session.startedAt) {
     return (
@@ -226,9 +242,11 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
     );
   }
 
-  const code = metric.code ?? '';
+  if (query !== null && !metric) return <BAISkeleton />;
+
+  const code = metric?.code ?? '';
   const unreadableReason =
-    query === null || code.endsWith('_bad-request')
+    query === null
       ? t('session.usageTrend.NoPreset')
       : STORE_ERROR.test(code)
         ? t('session.usageTrend.StoreUnavailable')
@@ -236,7 +254,9 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
           ? t('session.usageTrend.Forbidden')
           : code.endsWith('_too-many-requests')
             ? t('session.usageTrend.TooManyRequests')
-            : null;
+            : code.endsWith('_bad-request')
+              ? t('session.usageTrend.QueryRefused')
+              : null;
 
   if (unreadableReason) {
     return (
@@ -251,11 +271,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
       </BAIFlex>
     );
   }
-  if (code) {
-    throw new Error(code);
-  }
-
-  const { series } = metric;
+  const { series, range } = metric!;
   const drawn = graphs
     .map((graph) => {
       // One series per kernel: the mean, except CPU, a share of all its slots.
@@ -315,7 +331,7 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
               <XAxis
                 type="number"
                 dataKey="timestamp"
-                domain={[end.subtract(1, 'hour').unix(), end.unix()]}
+                domain={[range.start, range.end]}
                 tickFormatter={(value) => dayjs.unix(value).format('HH:mm')}
               />
               <YAxis

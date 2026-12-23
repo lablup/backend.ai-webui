@@ -3821,6 +3821,7 @@
       "NoMetricsInRange": "Không có số liệu trong khoảng thời gian này.",
       "NoMetricsYet": "Chưa thu thập được số liệu.",
       "NoPreset": "Không có mẫu số liệu nào đọc được xu hướng sử dụng.",
+      "QueryRefused": "Máy chủ đã từ chối truy vấn xu hướng sử dụng.",
       "StoreUnavailable": "Không thể đọc xu hướng sử dụng từ kho số liệu.",
       "Title": "Xu hướng sử dụng",
       "TooManyRequests": "Có quá nhiều truy vấn số liệu đang chạy. Hãy làm mới để thử lại."

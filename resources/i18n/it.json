@@ -3819,6 +3819,7 @@
       "NoMetricsInRange": "In questo periodo non sono state raccolte metriche.",
       "NoMetricsYet": "Non sono ancora state raccolte metriche.",
       "NoPreset": "Nessun preset di metriche può leggere l’andamento dell’utilizzo.",
+      "QueryRefused": "Il server ha rifiutato la query sull’andamento dell’utilizzo.",
       "StoreUnavailable": "Impossibile leggere l’andamento dell’utilizzo dall’archivio delle metriche.",
       "Title": "Andamento dell’utilizzo",
       "TooManyRequests": "Sono in esecuzione troppe query di metriche. Aggiorna per riprovare."

@@ -3823,6 +3823,7 @@
       "NoMetricsInRange": "Tidak ada metrik yang dikumpulkan pada periode ini.",
       "NoMetricsYet": "Belum ada metrik yang dikumpulkan.",
       "NoPreset": "Tidak ada preset metrik yang dapat membaca tren penggunaan.",
+      "QueryRefused": "Server menolak kueri tren penggunaan.",
       "StoreUnavailable": "Tren penggunaan tidak dapat dibaca dari penyimpanan metrik.",
       "Title": "Tren penggunaan",
       "TooManyRequests": "Terlalu banyak kueri metrik yang berjalan. Segarkan untuk mencoba lagi."

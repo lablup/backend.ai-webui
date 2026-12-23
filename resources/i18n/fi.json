@@ -3819,6 +3819,7 @@
       "NoMetricsInRange": "Tältä ajanjaksolta ei kerätty mittareita.",
       "NoMetricsYet": "Mittareita ei ole vielä kerätty.",
       "NoPreset": "Mikään mittariesiasetus ei pysty lukemaan käytön kehitystä.",
+      "QueryRefused": "Palvelin hylkäsi käytön kehityksen kyselyn.",
       "StoreUnavailable": "Käytön kehitystä ei voida lukea mittaritietovarastosta.",
       "Title": "Käytön kehitys",
       "TooManyRequests": "Liian monta mittarikyselyä on käynnissä. Yritä uudelleen päivittämällä."

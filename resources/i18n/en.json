@@ -3806,6 +3806,7 @@
       "NoMetricsInRange": "No metrics were collected in this period.",
       "NoMetricsYet": "No metrics have been collected yet.",
       "NoPreset": "No metric preset can read the usage trend.",
+      "QueryRefused": "The server refused the usage trend query.",
       "StoreUnavailable": "The usage trend cannot be read from the metric store.",
       "Title": "Usage trend",
       "TooManyRequests": "Too many metric queries are running. Refresh to try again."

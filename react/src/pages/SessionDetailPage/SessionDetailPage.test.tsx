@@ -61,7 +61,16 @@ const { stub } = vi.hoisted(() => ({
     };
   },
 }));
-vi.mock('../../components/AutoUpdateFetchKeyButton', stub('refresh'));
+vi.mock('../../components/AutoUpdateFetchKeyButton', () => {
+  let count = 0;
+  return {
+    default: ({ onChange }: { onChange: (fetchKey: string) => void }) => (
+      <button type="button" onClick={() => onChange(`refresh-${++count}`)}>
+        refresh
+      </button>
+    ),
+  };
+});
 vi.mock(
   '../../components/ComputeSessionNodeItems/SessionActionButtons',
   stub('actions'),
@@ -123,46 +132,54 @@ const renderPage = (sessionId = SESSION_ID, search = '') => {
   return { environment };
 };
 
+const sessionPayload =
+  (ownerId: string | null, overrides: Record<string, unknown> = {}) =>
+  (operation: any) =>
+    MockPayloadGenerator.generate(operation, {
+      Session: () => ({
+        entityId: SESSION_ID,
+        name: 'train-batch-01',
+        state: 'RUNNING',
+        sessionType: 'BATCH',
+        priority: 7,
+        startedAt: '2026-12-23T00:00:00Z',
+        project: { entityId: 'project-id' },
+        user: ownerId && { entityId: ownerId, email: 'owner@example.com' },
+        resourceGroup: { name: 'gpu-group' },
+        mainKernelGroup: {
+          imageName: 'python:3.12',
+          startupCommand: 'python train.py',
+          image: null,
+        },
+        terminatedAt: null,
+        tag: null,
+        resourceAllocation: {
+          requested: [
+            { slotName: 'cpu', quantity: '2' },
+            { slotName: 'cuda.device', quantity: '1' },
+          ],
+          used: [],
+        },
+        ...overrides,
+      }),
+    });
+
 const resolveSession = (
   environment: ReturnType<typeof createMockEnvironment>,
   ownerId: string | null,
   overrides: Record<string, unknown> = {},
 ) =>
   act(async () => {
-    environment.mock.resolveMostRecentOperation((operation) =>
-      MockPayloadGenerator.generate(operation, {
-        Session: () => ({
-          entityId: SESSION_ID,
-          name: 'train-batch-01',
-          state: 'RUNNING',
-          sessionType: 'BATCH',
-          priority: 7,
-          startedAt: '2026-12-23T00:00:00Z',
-          project: { entityId: 'project-id' },
-          user: ownerId && { entityId: ownerId, email: 'owner@example.com' },
-          resourceGroup: { name: 'gpu-group' },
-          mainKernelGroup: {
-            imageName: 'python:3.12',
-            startupCommand: 'python train.py',
-            image: null,
-          },
-          terminatedAt: null,
-          tag: null,
-          resourceAllocation: {
-            requested: [
-              { slotName: 'cpu', quantity: '2' },
-              { slotName: 'cuda.device', quantity: '1' },
-            ],
-            used: [],
-          },
-          ...overrides,
-        }),
-      }),
+    environment.mock.resolveMostRecentOperation(
+      sessionPayload(ownerId, overrides),
     );
   });
 
 const TEMPLATE =
   'sum by (value_type) (backendai_container_utilization{value_type!=""})';
+
+// react-query notifies its observers in a timer.
+const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const resolvePreset = (
   environment: ReturnType<typeof createMockEnvironment>,
@@ -176,6 +193,7 @@ const resolvePreset = (
         },
       },
     });
+    await tick();
   });
 
 const series = (metric: string, kernel: string, value: string) => ({
@@ -194,6 +212,7 @@ const resolveMetrics = (
     environment.mock.resolveMostRecentOperation({
       data: { scopedSessionMetric: { result } },
     });
+    await tick();
   });
 
 const failMetrics = (
@@ -211,7 +230,46 @@ const failMetrics = (
         },
       ],
     } as any);
+    await tick();
   });
+
+type Environment = ReturnType<typeof createMockEnvironment>;
+
+const pending = (environment: Environment, name: string) =>
+  environment.mock
+    .getAllOperations()
+    .filter((operation) => operation.request.node.params.name === name);
+
+const refresh = () =>
+  userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+const answerMetrics = (environment: Environment, value: string) =>
+  act(async () => {
+    environment.mock.resolve(
+      pending(environment, 'SessionUsageTrendQuery')[0],
+      {
+        data: {
+          scopedSessionMetric: { result: [series('mem', 'a', value)] },
+        },
+      },
+    );
+    await tick();
+  });
+
+const answerRefresh = async (
+  environment: Environment,
+  overrides: Record<string, unknown> = {},
+) => {
+  await refresh();
+  await act(async () => {
+    const operation = pending(environment, 'SessionDetailQuery')[0];
+    environment.mock.resolve(
+      operation,
+      sessionPayload('viewer-uuid', overrides)(operation),
+    );
+    await tick();
+  });
+};
 
 const failSession = (
   environment: ReturnType<typeof createMockEnvironment>,
@@ -337,7 +395,8 @@ describe('SessionDetailPage', () => {
 
   it.each([
     ['metric-store_read_unavailable', 'StoreUnavailable'],
-    ['metric-preset_read_bad-gateway', 'StoreUnavailable'],
+    ['metric-store_read_bad-gateway', 'StoreUnavailable'],
+    ['session-metric_read_bad-request', 'QueryRefused'],
     ['session_read_forbidden', 'Forbidden'],
     ['session_read_too-many-requests', 'TooManyRequests'],
   ])('shows the allocation with the reason for %s', async (code, key) => {
@@ -399,5 +458,61 @@ describe('SessionDetailPage', () => {
     expect(
       screen.getByText('session.usageTrend.HourBeforeEnd'),
     ).toBeInTheDocument();
+  });
+
+  it('recovers on the next refresh from a failed read', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await act(async () => {
+      environment.mock.reject(
+        pending(environment, 'SessionUsageTrendQuery')[0],
+        new Error('network'),
+      );
+      await tick();
+    });
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
+
+    await answerRefresh(environment);
+    await answerMetrics(environment, '20');
+
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+  });
+
+  it('shows the refreshed session while the metrics do not answer', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid');
+    await resolvePreset(environment);
+    await answerMetrics(environment, '20');
+
+    await answerRefresh(environment, { priority: 42 });
+
+    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    // The read in flight is not repeated by the next refresh.
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(1);
+    await answerRefresh(environment, { priority: 43 });
+    expect(screen.getByText('43')).toBeInTheDocument();
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(1);
+  });
+
+  it('reads the metrics once a waiting session starts', async () => {
+    const { environment } = renderPage();
+    await resolveSession(environment, 'viewer-uuid', {
+      state: 'PENDING',
+      startedAt: null,
+    });
+    await resolvePreset(environment);
+    expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
+
+    await answerRefresh(environment);
+    await answerMetrics(environment, '20');
+
+    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
   });
 });
